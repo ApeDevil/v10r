@@ -22,6 +22,7 @@
  * `static-delivery.gate.test.ts` holds these declarations and the route files equal.
  */
 import { ATLAS_PERSPECTIVE_COOKIE, ATLAS_PERSPECTIVES, STAGE_PERSPECTIVES } from '#lib/ontology/atlas-layout.ts';
+import { LEGAL_PAGE_HEADERS } from '#lib/server/legal/index.ts';
 import { PUBLIC_ROUTE_PREFIX } from './crawlable-address.ts';
 
 /** Why a public page is rendered per request. */
@@ -31,9 +32,7 @@ export type DynamicReason =
 	/** It shows what a database or a service holds right now. */
 	| 'live'
 	/** What it shows is decided by the request itself: a search, an experiment round. */
-	| 'request'
-	/** It needs a response header of its own (`X-Robots-Tag`). */
-	| 'header';
+	| 'request';
 
 /**
  * Public routes that stay server-rendered. A key ending in `/*` covers the routes below it.
@@ -43,9 +42,6 @@ export const DYNAMIC_PUBLIC_ROUTES: Readonly<Record<string, DynamicReason>> = {
 	'/blog/*': 'live',
 	'/search': 'request',
 	'/feedback': 'form',
-	// The postal address stays out of search snippets by a response header.
-	'/impressum': 'header',
-	'/privacy': 'header',
 	// Each request renders under its experiment round, and the surface has a runtime switch.
 	'/showcases/3d/product-browser/[...class]': 'request',
 	'/showcases/3d/product-browser/glyphs': 'request',
@@ -96,6 +92,16 @@ export const DYNAMIC_PUBLIC_ROUTES: Readonly<Record<string, DynamicReason>> = {
 	'/showcases/toolkits/image-kit': 'form',
 	'/showcases/toolkits/image-metadata': 'form',
 	'/showcases/workers': 'live',
+};
+
+/**
+ * Public pages whose file leaves with response headers of its own, by page path: the routing table
+ * sends them with the page in every language. The page's load sets the same headers on a rendered
+ * request (a visitor whose shell is personal, the dev server).
+ */
+export const PAGE_FILE_HEADERS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+	'/impressum': LEGAL_PAGE_HEADERS,
+	'/privacy': LEGAL_PAGE_HEADERS,
 };
 
 /**

@@ -9,12 +9,14 @@
  *     personal (`VISITOR_COOKIE_PATTERN`), or a page whose load reads something the request
  *     carries (`REQUEST_STATE`), unless the build wrote a file for exactly that state
  *     (`RequestState.files`, `request-state-files.ts`).
- *  2. A file leaves with the security headers the hook gives a rendered page.
+ *  2. A file leaves with the security headers the hook gives a rendered page, and a page that
+ *     needs headers of its own (`PAGE_FILE_HEADERS`) with those.
  *  3. The docs Markdown layer keeps its contract: an explicit `Accept: text/markdown` on a docs
  *     page and a browser opening a `.md` address still reach the hook that answers them, and the
  *     `Link` headers the hook adds travel with the files.
  *  4. A prerendered endpoint written without an extension (`/api/search-index/en`) leaves as the
- *     JSON it is, not as `application/octet-stream`, so the CDN may compress it.
+ *     JSON it is, not as `application/octet-stream`, so the CDN may compress it; the web app
+ *     manifest of each language leaves as `application/manifest+json`.
  *  5. The table stays small. The adapter writes two routes per page file; a few thousand pages
  *     would pass Vercel's limit on routes per deployment, so those pairs are folded into a few
  *     routes that match the same paths.
@@ -29,6 +31,7 @@ import { decide, type RouteCondition } from '../perf/serve-build-output.ts';
 import { PUBLIC_ROUTE_PREFIX } from '../../src/lib/server/http/crawlable-address.ts';
 import {
 	CROSS_ORIGIN_FILES,
+	PAGE_FILE_HEADERS,
 	REQUEST_STATE,
 	type RequestState,
 	requestStateFile,
@@ -240,11 +243,21 @@ export function staticDeliveryRoutes(config: BuildOutputConfig, facts: StaticDel
 
 	const headers: Route[] = [
 		{ src: PAGE_SRC, headers: { ...PAGE_SECURITY_HEADERS }, continue: true },
+		...Object.entries(PAGE_FILE_HEADERS).map(([path, pageHeaders]) => ({
+			src: `^(?:/(?:${LOCALES.join('|')}))?${escape(path)}$`,
+			headers: { ...pageHeaders },
+			continue: true,
+		})),
 		...CROSS_ORIGIN_FILES.map((folder) => ({
 			src: `^${escape(folder)}.+\\.[A-Za-z0-9]+$`,
 			headers: { 'Access-Control-Allow-Origin': '*' },
 			continue: true,
 		})),
+		{
+			src: `^(?:/(?:${LOCALES.join('|')}))?/manifest\\.webmanifest$`,
+			headers: { 'content-type': 'application/manifest+json' },
+			continue: true,
+		},
 		...alternations(facts.jsonFiles).map((body) => ({
 			src: `^(?:${body})$`,
 			headers: { 'content-type': 'application/json; charset=utf-8' },

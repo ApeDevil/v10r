@@ -1,6 +1,6 @@
 ---
 title: "Localized manifest & installability"
-description: "The web manifest is served dynamically so name/description follow the Paraglide locale cookie, with maskable icons and an explicit cache header that pre-empts…"
+description: "The web manifest is prerendered once per language and each page links the manifest of its own language, so name/description follow the page without a cookie…"
 category: "PWA"
 ---
 
@@ -12,11 +12,11 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** PWA · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** low — static/localized metadata endpoint, no mutation
+**Category:** PWA · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** low — prerendered localized metadata files, no mutation
 
-The web manifest is served dynamically so name/description follow the Paraglide locale cookie, with maskable icons and an explicit cache header that pre-empts the hooks' no-store stamp.
+The web manifest is prerendered once per language and each page links the manifest of its own language, so name/description follow the page without a cookie or a function run; maskable icons.
 
-**When to use:** Use when the app must be installable across locales with a manifest that stays consistent with the visitor's language.
+**When to use:** Use when the app must be installable across locales with a manifest that stays consistent with the page's language.
 
 **Capabilities:** web manifest · installability
 
@@ -29,7 +29,7 @@ The web manifest is served dynamically so name/description follow the Paraglide 
 
 ## Code
 
-- `src/routes/manifest.webmanifest/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/routes/manifest.webmanifest) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/routes/manifest.webmanifest))
+- `src/routes/[[locale=locale]]/manifest.webmanifest/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/routes/[[locale=locale]]/manifest.webmanifest) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/routes/[[locale=locale]]/manifest.webmanifest))
 
 ## Proof
 

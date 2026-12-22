@@ -184,13 +184,14 @@ const PUBLIC_SURFACES: Record<string, string> = {
 		'One agent skill archive listed in the discovery index, built from the static pattern registry; unknown names are 404. No data access.',
 	'[[locale=locale]]/(public)/blog/feed.xml/+server.ts':
 		'Public RSS feed. Reads listPublishedPostsForFeed, so drafts are unreachable by construction.',
+	'[[locale=locale]]/manifest.webmanifest/+server.ts':
+		'PWA manifest, prerendered once per language from constants and messages. No data access.',
 	'[[locale=locale]]/(public)/datenschutz/+server.ts':
 		'Permanent redirect from the old privacy-policy URL to /privacy. No data access; the target is derived from the request path only.',
 	'[[locale=locale]]/(public)/workflows/[slug]/[download]/+server.ts':
 		'Public example-folder zip for a workflow tutorial. Built only from files bundled at build time under content/workflows for catalog slugs; no data access, no user input reaches a path.',
 	'llms.txt/+server.ts':
 		'Agent-facing URL map built from the published docs manifest only — blocked and draft docs are unreachable because it never touches the raw glob. Same published-only resolution as the sitemap.',
-	'manifest.webmanifest/+server.ts': 'Static PWA manifest. No data access; locale read from the request cookie.',
 	'robots.txt/+server.ts': 'Static, environment-aware robots policy. No data access.',
 	'sitemap-blog.xml/+server.ts': 'Public URL index of the blog over published posts only, same resolution as the feed.',
 	'sitemap-pages.xml/+server.ts':

@@ -11036,8 +11036,8 @@
 			"tier": "light",
 			"title": "Localized manifest & installability",
 			"category": "pwa",
-			"summary": "The web manifest is served dynamically so name/description follow the Paraglide locale cookie, with maskable icons and an explicit cache header that pre-empts the hooks' no-store stamp.",
-			"when_to_use": "Use when the app must be installable across locales with a manifest that stays consistent with the visitor's language.",
+			"summary": "The web manifest is prerendered once per language and each page links the manifest of its own language, so name/description follow the page without a cookie or a function run; maskable icons.",
+			"when_to_use": "Use when the app must be installable across locales with a manifest that stays consistent with the page's language.",
 			"avoid_when": [],
 			"alternatives": [],
 			"needs": [],
@@ -11057,7 +11057,7 @@
 			],
 			"code": [
 				{
-					"path": "src/routes/manifest.webmanifest",
+					"path": "src/routes/[[locale=locale]]/manifest.webmanifest",
 					"kind": "dir"
 				}
 			],
@@ -11072,7 +11072,7 @@
 				}
 			],
 			"emulation_notes": [],
-			"risk": "low — static/localized metadata endpoint, no mutation"
+			"risk": "low — prerendered localized metadata files, no mutation"
 		},
 		{
 			"id": "service-worker-caching",

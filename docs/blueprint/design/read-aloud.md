@@ -130,7 +130,7 @@ drawn markup (2026-12-10, en/de/ru):
 | Studio modes (`/studio/architecture/explore`, `design`, `engineer`) | not measured: their results are computed in the browser from the visitor's own workload or draft | Controls and live results, not text in the build; build-time narration cannot reach them |
 | Credits (`/credits`) | Typefaces, Visualization & 3D, Models & Photos (60–176 words) | Attribution lists: names, licenses, links |
 | Hubs (`/docs`, `/workflows`, `/showcases`, `/studio`) | none | Cards and links |
-| Legal (`/privacy`, `/impressum`) | not measured: served per request, not as files | Rendered per request (their `X-Robots-Tag` needs a real response), so build-time narration does not reach them; narrating per request would put the policy on the request path. Hydrated per-locale components: the candidate is a reading drawn by their own load |
+| Legal (`/privacy`, `/impressum`) | not measured | Files since #317 (the routing table sends their `X-Robots-Tag`); build-time narration has not been measured for them yet. Hydrated per-locale components: the candidate is a reading drawn by their own load |
 
 The desk preview and the blog editor preview render without narration on purpose (the editor's
 preview is not the published page).

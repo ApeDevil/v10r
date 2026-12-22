@@ -316,7 +316,7 @@ The complete map of every pattern in this repo — generated from [`pattern-libr
 
 | Pattern | Docs | Code | Showcase |
 |---|---|---|---|
-| [Localized manifest & installability](docs/pattern-library/web-app-manifest.md) _(implemented)_ | [blueprint/pwa.md](docs/blueprint/pwa.md) · [stack/capabilities/pwa.md](docs/stack/capabilities/pwa.md) | [src/routes/manifest.webmanifest/](src/routes/manifest.webmanifest/) | `/showcases/pwa` |
+| [Localized manifest & installability](docs/pattern-library/web-app-manifest.md) _(implemented)_ | [blueprint/pwa.md](docs/blueprint/pwa.md) · [stack/capabilities/pwa.md](docs/stack/capabilities/pwa.md) | [src/routes/[[locale=locale]]/manifest.webmanifest/](src/routes/[[locale=locale]]/manifest.webmanifest/) | `/showcases/pwa` |
 | [Service-worker caching contract](docs/pattern-library/service-worker-caching.md) _(demonstrated)_ | [blueprint/pwa.md](docs/blueprint/pwa.md) | [src/service-worker/index.ts](src/service-worker/index.ts) (built on $app/manifest, $app/service-worker and $app/env (SvelteKit 3); its own tsconfig carries the WebWorker types) · [src/lib/pwa/sw-policy.ts](src/lib/pwa/sw-policy.ts) (offlineShellAssets: what install precaches) | `/showcases/pwa` |
 | [Update flow](docs/pattern-library/pwa-update-flow.md) _(implemented)_ | [blueprint/pwa.md](docs/blueprint/pwa.md) | [src/lib/components/shell/UpdatePrompt.svelte](src/lib/components/shell/UpdatePrompt.svelte) | `/showcases/pwa` |
 | [Web push channel](docs/pattern-library/web-push.md) _(implemented)_ | [blueprint/pwa.md](docs/blueprint/pwa.md) | [src/lib/server/notifications/channels/](src/lib/server/notifications/channels/) | — |
