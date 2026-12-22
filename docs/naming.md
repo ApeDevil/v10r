@@ -98,6 +98,7 @@ For *translation* vocabulary (en/de/ru term lock, voice per locale) see
 | The submitter's opt-in diagnostics | `technical context` (`FeedbackTechnicalContext`, `includeContext`) | `metadata`, `telemetry`, `diagnostics` |
 | Which retriever produced a retrieval step's results | `RetrieverId` (`tier-1` · `tier-2` · `tier-3`, `types/retrieval-trace.ts`) | `engine`, `RetrievalEngine` (named here, never built; R-10), the step's `path` field |
 | The panel workspace | `desk` → `dock` → `workspace` → `panel` | `workbench` |
+| How the Desk's code and data reach the browser, unit by unit, and the record of it (AFS, #361) | **supply unit** (`SupplyUnitRef`: shell, catalog, panel, tool, code, data); the **supply log** (`SupplyLog`, `#lib/desk/supply-log.ts`) of **supply events** (`SupplyEvent`), written by the **supply producer** (`createSupplyProducer`) and read by the **supply inspector**; the playground's two **supply variants** (`SupplyVariant`: `eager`, `adaptive`) at `/showcases/supply/desk/{eager,adaptive}`; a panel's edits belong to its **document key**, not its instance id (`docs/afs/architecture.md`) | `capability` (assistant capability), `activation` (AI rule), `trace` (AI turn), `inspector` alone (turn inspector), `lazy panel` |
 | Per-user personalization storage | pgSchema `personalization` | pgSchema `app` |
 | A Neon branch-operation row | `dbops.operation` | `dbops.run` |
 | An overlay component | `Dialog` | `*Modal.svelte` |
