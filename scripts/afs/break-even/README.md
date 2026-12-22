@@ -142,8 +142,9 @@ two hours and the refinement half an hour; keep the machine otherwise idle while
 ## Results
 
 [`results/report.md`](results/report.md) is generated: every point, every metric, every verdict,
-the noise floor, the model check and the model-only predictions. Run of 2026-12-22 on commit
-975f31b: 126 points (110 base, 16 refinement midpoints), 2,580 trials, none invalid, task parity
+the noise floor, the model check and the model-only predictions. Run of 2026-12-22 with this
+harness on top of commit 975f31b (the report names that base commit; later edits to the harness
+were formatting and labels only): 126 points (110 base, 16 refinement midpoints), 2,580 trials, none invalid, task parity
 held in every trial, one point (5 MB features on N1) left to the model. A/A noise floor of a time
 metric: 16.8 % on N0, 8.6 % on N1, 1.4 % on N2.
 

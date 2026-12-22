@@ -1,6 +1,13 @@
 import { writeFileSync } from 'node:fs';
 import { formatBytes, NETWORK_PROFILES, type NetworkProfile, SERIES, type SeriesId } from './matrix.ts';
-import { type NoiseRule, rankVerdicts, relativeDifference, type Spread, spread, type Verdict } from './statistics.ts';
+import {
+	type NoiseRule,
+	rankVerdicts,
+	relativeDifference,
+	type Spread,
+	type StrategyVerdict,
+	spread,
+} from './statistics.ts';
 import { breakEvenUnusedDecodedBytes, fitLine, type ModelCoefficients, predict } from './transfer-model.ts';
 import { type RunLog, readRunLog, type TrialRecord } from './trial-record.ts';
 
@@ -40,7 +47,7 @@ export interface CellSummary {
 	parity: 'equal' | 'differs';
 	invalidTrials: number;
 	repeatedTrials: number;
-	metrics: Record<string, { spreads: Record<string, Spread | null>; verdicts: Record<string, Verdict> }>;
+	metrics: Record<string, { spreads: Record<string, Spread | null>; verdicts: Record<string, StrategyVerdict> }>;
 	strategyWins: Record<string, string[]>;
 }
 
@@ -198,7 +205,7 @@ function ms(value: number | null): string {
 	return value === null ? 'unknown' : value < 10 ? value.toFixed(1) : Math.round(value).toString();
 }
 
-function mark(verdict: Verdict | undefined): string {
+function mark(verdict: StrategyVerdict | undefined): string {
 	if (verdict === 'wins') return ' ✔';
 	if (verdict === 'loses') return ' ✘';
 	if (verdict === 'inconclusive') return ' ≈';
@@ -276,7 +283,7 @@ export function renderReport(log: RunLog, sources: string[]): string {
 	for (const metric of METRICS.filter((m) => TABLE_METRICS.includes(m.key))) {
 		const tally = STRATEGY_ORDER.map((strategy) => {
 			const verdicts = cells.map((cell) => cell.metrics[metric.key]?.verdicts[strategy]);
-			const count = (v: Verdict) => verdicts.filter((verdict) => verdict === v).length;
+			const count = (v: StrategyVerdict) => verdicts.filter((verdict) => verdict === v).length;
 			return `${count('wins')} won · ${count('inconclusive')} tied · ${count('loses')} lost`;
 		});
 		add(`| ${metric.title} | ${tally.join(' | ')} |`);

@@ -27,7 +27,7 @@ export function spread(values: readonly number[]): Spread {
 	};
 }
 
-export type Verdict = 'wins' | 'loses' | 'inconclusive' | 'unknown';
+export type StrategyVerdict = 'wins' | 'loses' | 'inconclusive' | 'unknown';
 
 export interface NoiseRule {
 	relative: number;
@@ -42,9 +42,9 @@ function separated(better: Spread, worse: Spread, floor: number): boolean {
 	return worse.median - better.median > floor && better.q3 < worse.q1;
 }
 
-export function rankVerdicts(cells: Record<string, Spread | null>, rule: NoiseRule): Record<string, Verdict> {
+export function rankVerdicts(cells: Record<string, Spread | null>, rule: NoiseRule): Record<string, StrategyVerdict> {
 	const known = Object.entries(cells).filter((entry): entry is [string, Spread] => entry[1] !== null && entry[1].n > 0);
-	const verdicts: Record<string, Verdict> = {};
+	const verdicts: Record<string, StrategyVerdict> = {};
 	for (const name of Object.keys(cells)) verdicts[name] = 'unknown';
 	if (known.length === 0) return verdicts;
 	const best = known.reduce((a, b) => (b[1].median < a[1].median ? b : a));
