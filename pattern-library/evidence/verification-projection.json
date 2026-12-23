@@ -11,14 +11,14 @@
 		},
 		"health": {
 			"not-run": 7,
-			"stale": 22,
+			"stale": 25,
 			"unscoped": 14,
 			"unverified-showcase": 187
 		},
 		"invariants": {
 			"verified": 37,
-			"partial": 263,
-			"unverified": 128,
+			"partial": 261,
+			"unverified": 130,
 			"failing": 0
 		}
 	},
@@ -8408,75 +8408,77 @@
 				{
 					"invariant": "adaptive-feature-supply#declared-before-code",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"adaptive-feature-supply/supply-desk-browser"
-					],
-					"gap": "every requested unit was declared, and the nested tool's command shows before its code is asked for; desktop Chromium"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "adaptive-feature-supply#supplied-on-explicit-use",
 					"inherited": false,
 					"status": "partial",
 					"by": [
-						"adaptive-feature-supply/supply-producer",
-						"adaptive-feature-supply/supply-desk-browser"
+						"adaptive-feature-supply/supply-producer"
 					],
-					"gap": "the producer calls a module's loader only when a unit is supplied, with stand-in loaders; what the page asks for is the browser check's; the first load of the adaptive page settles no panel or tool code and the first opening fetches it; desktop Chromium"
+					"gap": "the producer calls a module's loader only when a unit is supplied, with stand-in loaders; what the page asks for is the browser check's"
 				},
 				{
 					"invariant": "adaptive-feature-supply#failure-in-place",
 					"inherited": false,
 					"status": "partial",
 					"by": [
-						"adaptive-feature-supply/supply-producer",
-						"adaptive-feature-supply/supply-desk-browser",
-						"adaptive-feature-supply/supply-scenarios-browser"
+						"adaptive-feature-supply/supply-producer"
 					],
-					"gap": "a rejected load is reported retryable and a second attempt succeeds; the visible error is the browser check's; with scripts refused, Notes shows an error, the sheet keeps its edit, and Retry mounts Notes once; the nested tool's failure is not exercised; with the network off, a loaded unit reopens and an unloaded one fails in place, for real and simulated offline"
+					"gap": "a rejected load is reported retryable and a second attempt succeeds; the visible error is the browser check's"
 				},
 				{
 					"invariant": "adaptive-feature-supply#work-ends-on-close",
 					"inherited": false,
 					"status": "partial",
 					"by": [
-						"adaptive-feature-supply/supply-producer",
-						"adaptive-feature-supply/supply-desk-browser"
+						"adaptive-feature-supply/supply-producer"
 					],
-					"gap": "started work is counted and stopped once; that closing a panel stops it is the browser check's; closing the sheet reports no open work and starts none in the second after; desktop only, because closing on a phone is not covered"
+					"gap": "started work is counted and stopped once; that closing a panel stops it is the browser check's"
 				},
 				{
 					"invariant": "adaptive-feature-supply#edits-outlive-component",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"adaptive-feature-supply/supply-desk-browser",
-						"adaptive-feature-supply/supply-scenarios-browser"
-					],
-					"gap": "edits survive switching, closing and a failed neighbour in both variants; the reload is the scenario check's; a reload, also after going offline, brings the saved edit back when the panel is opened; the demo's own storage only"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "adaptive-feature-supply#retained-not-freed",
 					"inherited": false,
 					"status": "partial",
 					"by": [
-						"adaptive-feature-supply/supply-producer",
-						"adaptive-feature-supply/supply-desk-browser"
+						"adaptive-feature-supply/supply-producer"
 					],
-					"gap": "retained is labelled inferred after the last release and a repeat load reports an unknown size; the browser's own module memory is not observed; reopening settles from memory with an unknown size and marks the code retained"
+					"gap": "retained is labelled inferred after the last release and a repeat load reports an unknown size; the browser's own module memory is not observed"
 				},
 				{
 					"invariant": "adaptive-feature-supply#judged-against-eager",
 					"inherited": false,
 					"status": "partial",
 					"by": [
-						"adaptive-feature-supply/published-findings",
-						"adaptive-feature-supply/supply-desk-browser"
+						"adaptive-feature-supply/published-findings"
 					],
-					"gap": "the figures on the findings page equal the committed benchmark report for both variants; the benchmark itself is not run by the test; both variants end one task with the same sheet; timings are the benchmark's"
+					"gap": "the figures on the findings page equal the committed benchmark report for both variants; the benchmark itself is not run by the test"
 				}
 			],
 			"health": [
+				{
+					"evidence": "adaptive-feature-supply/adoption-calculator-browser",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "adaptive-feature-supply/supply-desk-browser",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "adaptive-feature-supply/supply-scenarios-browser",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
 				{
 					"evidence": "adaptive-feature-supply/showcase-supply",
 					"state": "unverified-showcase",
@@ -8533,54 +8535,34 @@
 				{
 					"evidence": "adaptive-feature-supply/adoption-calculator-browser",
 					"kind": "browser-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "adaptive-feature-supply/supply-desk-browser",
 					"kind": "browser-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"adaptive-feature-supply#declared-before-code",
-						"adaptive-feature-supply#supplied-on-explicit-use",
-						"adaptive-feature-supply#failure-in-place",
-						"adaptive-feature-supply#work-ends-on-close",
-						"adaptive-feature-supply#edits-outlive-component",
-						"adaptive-feature-supply#retained-not-freed",
-						"adaptive-feature-supply#judged-against-eager"
-					],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "adaptive-feature-supply/supply-scenarios-browser",
 					"kind": "browser-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"adaptive-feature-supply#failure-in-place",
-						"adaptive-feature-supply#edits-outlive-component"
-					],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
