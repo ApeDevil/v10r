@@ -17,6 +17,9 @@ export interface SupplySettle {
 	bytes: unknown;
 	cache: unknown;
 	revalidated?: unknown;
+	files?: unknown;
+	fromWire?: unknown;
+	headerOnly?: unknown;
 }
 
 const EVIDENCE_ORDER: readonly SupplyEvidence[] = ['observed', 'inferred', 'unknown', 'simulated'];
@@ -61,7 +64,12 @@ export function classifyDelivery(settle: SupplySettle, evidence: SupplyEvidence)
 	const disagrees = (claim: string) =>
 		`The producer says ${claim}, but the browser reports ${bytes.transfer} bytes on the wire.`;
 
-	if (settle.revalidated === true || (bytes.transfer > 0 && bytes.encoded > 0 && bytes.transfer < bytes.encoded)) {
+	const counted = typeof settle.files === 'number' && typeof settle.headerOnly === 'number';
+	const headersOnly = counted
+		? settle.headerOnly === settle.files
+		: bytes.transfer > 0 && bytes.encoded > 0 && bytes.transfer < bytes.encoded;
+
+	if (settle.revalidated === true || headersOnly) {
 		return {
 			kind: 'revalidation',
 			bytes: bytes.transfer,
@@ -73,12 +81,17 @@ export function classifyDelivery(settle: SupplySettle, evidence: SupplyEvidence)
 
 	if (bytes.transfer > 0) {
 		const claimed = cache !== 'network' && cache !== 'unknown';
+		const partly = counted && typeof settle.fromWire === 'number' && settle.fromWire < Number(settle.files);
 		return {
 			kind: 'transfer',
 			bytes: bytes.transfer,
 			store: null,
 			evidence: claimed ? weakestEvidence(evidence, 'unknown') : evidence,
-			reason: claimed ? disagrees(`it came from ${cache}`) : null,
+			reason: claimed
+				? disagrees(`it came from ${cache}`)
+				: partly
+					? `${String(settle.fromWire)} of ${String(settle.files)} files crossed the wire; the others were reused.`
+					: null,
 		};
 	}
 

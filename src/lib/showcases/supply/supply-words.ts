@@ -31,7 +31,7 @@ export const EVIDENCE_WORDS: Record<SupplyEvidence, string> = {
 	observed: 'The browser or the producer reported it.',
 	inferred: 'Follows from what was observed and a stated rule.',
 	unknown: 'The browser cannot or will not tell.',
-	simulated: 'Staged by the fixture; real state cannot be produced here.',
+	simulated: 'Staged; the real state cannot be produced or controlled here.',
 };
 
 export const STORE_WORDS: Record<NonNullable<SupplyCard['store']>, string> = {

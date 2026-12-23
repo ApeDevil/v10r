@@ -380,5 +380,5 @@ Raw results go beside it as JSON, one object per trial:
 - AFS-01 (#362) fixed the event contract; if AFS-04 changes it, §2 item 4 changes in the same pull request.
 - AFS-04 (#365) chooses P1, P2 and T1, the variant switch, and computes the deferrable set from its
   build manifest.
-- AFS-06 (#367) decides whether C4 has a defined behaviour; if not, C4 is reported as not run.
+- AFS-06 (#367) defined C4's behaviour: after a failed retry the failure state offers Reload page, and saved edits survive it ([scenarios.md](scenarios.md) §5).
 - AFS-07 (#368) writes the runner next to the existing probes and reports against §8 unchanged.

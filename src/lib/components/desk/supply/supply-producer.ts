@@ -27,6 +27,10 @@ export class SupplyFailure extends Error {
 }
 
 const SOURCE = 'supply-producer';
+const OFFLINE_REASON = 'Simulated offline: the request was refused before it left the page.';
+
+export type SupplyEditStore = 'memory' | 'local-storage';
+export type SupplyEditState = 'saved' | 'restored' | 'cleared';
 const CODE_INITIATORS = new Set(['script', 'link', 'other']);
 
 function isCodeEntry(entry: PerformanceResourceTiming): boolean {
@@ -66,6 +70,7 @@ export function createSupplyProducer(log: SupplyLog, variant: SupplyVariant) {
 	const work = new Map<string, Map<string, SupplyWork>>();
 	const pendingTriggers = new Map<string, { trigger: SupplyTrigger; via: string }>();
 	let workSeq = 0;
+	let offlineSimulated = false;
 
 	if (typeof performance.setResourceTimingBufferSize === 'function') performance.setResourceTimingBufferSize(1000);
 
@@ -85,46 +90,120 @@ export function createSupplyProducer(log: SupplyLog, variant: SupplyVariant) {
 	function newEntriesSince(start: number): PerformanceResourceTiming[] {
 		const fresh: PerformanceResourceTiming[] = [];
 		for (const entry of performance.getEntriesByType('resource') as PerformanceResourceTiming[]) {
-			if (entry.startTime < start || claimedEntries.has(entry.name) || !isCodeEntry(entry)) continue;
-			claimedEntries.add(entry.name);
+			const claim = `${entry.name}@${entry.startTime}`;
+			if (entry.startTime < start || claimedEntries.has(claim) || !isCodeEntry(entry)) continue;
+			claimedEntries.add(claim);
 			fresh.push(entry);
 		}
 		return fresh;
 	}
 
+	function settleLoaded(unit: SupplyUnitRef, entries: PerformanceEntry[], seenBefore: boolean) {
+		const timings = entries as PerformanceResourceTiming[];
+		if (timings.length) {
+			emit(unit, 'code-settled', {
+				module: unit.id,
+				outcome: 'ok',
+				bytes: bytesOf(timings),
+				cache: cacheOf(timings),
+				files: timings.length,
+				fromWire: timings.filter((t) => t.transferSize > 0).length,
+				headerOnly: timings.filter((t) => t.transferSize > 0 && t.transferSize < t.encodedBodySize).length,
+			});
+			return;
+		}
+		emit(
+			unit,
+			'code-settled',
+			{ module: unit.id, outcome: 'ok', bytes: null, cache: seenBefore ? 'memory' : 'unknown' },
+			seenBefore ? 'observed' : 'unknown',
+		);
+	}
+
+	function acquire(owner: SupplyUnitRef, dependency: string) {
+		const count = (refs.get(dependency) ?? 0) + 1;
+		refs.set(dependency, count);
+		emit(owner, 'acquired', { dependency, refs: count });
+	}
+
+	function release(owner: SupplyUnitRef, dependency: string) {
+		const count = Math.max(0, (refs.get(dependency) ?? 0) - 1);
+		refs.set(dependency, count);
+		emit(owner, 'released', { dependency, refs: count });
+		if (count === 0 && evaluated.has(dependency))
+			emit(codeUnit(dependency), 'retained', { module: dependency }, 'inferred');
+	}
+
 	async function supply<T>(module: SupplyModule<T>, owner: SupplyUnitRef): Promise<T> {
 		const unit = codeUnit(module.code);
 		const start = performance.now();
+		const seenBefore = module.evaluatedAtStartup || evaluated.has(module.code);
 		emit(unit, 'code-started', { module: module.code, variant });
+		if (offlineSimulated && !seenBefore) {
+			emit(unit, 'code-settled', { module: module.code, outcome: 'error', bytes: null, cache: 'unknown' }, 'simulated');
+			emit(
+				owner,
+				'failed',
+				{ phase: 'code', reason: OFFLINE_REASON, retryable: true, online: navigator.onLine },
+				'simulated',
+			);
+			throw new SupplyFailure(OFFLINE_REASON);
+		}
 		try {
 			const loaded = await module.load();
-			const entries = newEntriesSince(start);
-			const seenBefore = module.evaluatedAtStartup || evaluated.has(module.code);
 			evaluated.add(module.code);
-			if (entries.length) {
-				emit(unit, 'code-settled', {
-					module: module.code,
-					outcome: 'ok',
-					bytes: bytesOf(entries),
-					cache: cacheOf(entries),
-					files: entries.length,
-				});
-			} else {
-				emit(
-					unit,
-					'code-settled',
-					{ module: module.code, outcome: 'ok', bytes: null, cache: seenBefore ? 'memory' : 'unknown' },
-					seenBefore ? 'observed' : 'unknown',
-				);
-			}
+			settleLoaded(unit, newEntriesSince(start), seenBefore);
 			return loaded;
 		} catch (error) {
 			newEntriesSince(start);
 			const reason = error instanceof Error ? error.message : String(error);
 			emit(unit, 'code-settled', { module: module.code, outcome: 'error', bytes: null, cache: 'unknown' });
-			emit(owner, 'failed', { phase: 'code', reason, retryable: true });
+			emit(owner, 'failed', { phase: 'code', reason, retryable: true, online: navigator.onLine });
 			throw new SupplyFailure(reason);
 		}
+	}
+
+	function recordStartup(shell: SupplyUnitRef) {
+		const [navigation] = performance.getEntriesByType('navigation');
+		const loadedHere = navigation && new URL(navigation.name).pathname === location.pathname;
+		const startup: Array<[string, PerformanceEntry[]]> = [
+			['code:page-html', loadedHere ? [navigation] : []],
+			['code:shell', loadedHere ? newEntriesSince(0) : []],
+		];
+		for (const [code, entries] of startup) {
+			const unit = codeUnit(code);
+			emit(unit, 'code-started', { module: code, variant });
+			settleLoaded(unit, entries, false);
+			evaluated.add(code);
+			acquire(shell, code);
+		}
+	}
+
+	function editRecord(owner: SupplyUnitRef, documentKey: string) {
+		const unit: SupplyUnitRef = { kind: 'data', id: `data:${documentKey}-edit`, parent: null };
+		let held = false;
+		return {
+			settle(store: SupplyEditStore, edit: SupplyEditState) {
+				emit(unit, 'data-started', { resource: unit.id });
+				emit(unit, 'data-settled', {
+					resource: unit.id,
+					outcome: 'ok',
+					bytes: null,
+					cache: store === 'memory' ? 'memory' : 'unknown',
+					revalidated: null,
+					store,
+					edit,
+				});
+				if (store !== 'memory' || held) return;
+				held = true;
+				acquire(owner, unit.id);
+			},
+			release() {
+				if (!held) return;
+				held = false;
+				release(owner, unit.id);
+			},
+		};
 	}
 
 	return {
@@ -143,18 +222,17 @@ export function createSupplyProducer(log: SupplyLog, variant: SupplyVariant) {
 			return pending ?? fallback;
 		},
 
-		acquire(owner: SupplyUnitRef, dependency: string) {
-			const count = (refs.get(dependency) ?? 0) + 1;
-			refs.set(dependency, count);
-			emit(owner, 'acquired', { dependency, refs: count });
+		acquire,
+		release,
+		recordStartup,
+		editRecord,
+
+		simulateOffline(on: boolean) {
+			offlineSimulated = on;
 		},
 
-		release(owner: SupplyUnitRef, dependency: string) {
-			const count = Math.max(0, (refs.get(dependency) ?? 0) - 1);
-			refs.set(dependency, count);
-			emit(owner, 'released', { dependency, refs: count });
-			if (count === 0 && evaluated.has(dependency))
-				emit(codeUnit(dependency), 'retained', { module: dependency }, 'inferred');
+		ignoreResourcesSince(start: number) {
+			newEntriesSince(start);
 		},
 
 		markEvaluated(code: string) {
