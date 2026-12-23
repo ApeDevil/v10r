@@ -1,0 +1,90 @@
+# Deploy from GitHub: release `main` when its head commit message carries [deploy-github].
+#
+# The twin of `vr dp` for when maki is out of reach (docs/stack/ops/shipping.md → Deploy
+# away from maki): same lockfile install, deploy gate, production build and prebuilt upload,
+# on a GitHub-hosted runner. Free here because the repository is public. Every other push to
+# `main` skips the job. The Vercel token lives in environment `production-deploy`, which
+# admits `main` only.
+name: Deploy from GitHub
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: contains(github.event.head_commit.message, '[deploy-github]') && !contains(github.event.head_commit.message, '[deploy-vercel]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    environment: production-deploy
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Skip when production already serves this tree
+        id: live
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          set -a
+          . ./.vrrc
+          set +a
+          live="$(curl -sf --max-time 20 -H "Authorization: Bearer $VERCEL_TOKEN" \
+            "https://api.vercel.com/v6/deployments?projectId=$VERCEL_PROJECT_ID&teamId=$VERCEL_ORG_ID&target=production&state=READY&limit=1" \
+            | jq -r '.deployments[0].meta.githubCommitSha // empty')" || live=""
+          if [ -n "$live" ] && git cat-file -e "$live^{commit}" 2>/dev/null \
+            && [ "$(git rev-parse "$live^{tree}")" = "$(git rev-parse "HEAD^{tree}")" ]; then
+            echo "same=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Production already serves this tree (${live::9}); nothing built or uploaded."
+          else
+            echo "same=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        if: steps.live.outputs.same != 'true'
+        with:
+          node-version: 22
+
+      - name: Install the pinned Bun and the lockfile's dependencies
+        if: steps.live.outputs.same != 'true'
+        run: |
+          pin="$(sed -n 's/.*"packageManager": *"bun@\([^"]*\)".*/\1/p' package.json)"
+          npm install --global --silent "bun@$pin"
+          bun install --frozen-lockfile
+          cp .env.placeholder .env
+          heap="$(sed -n 's/.*NODE_OPTIONS=\(--max-old-space-size=[0-9]*\).*/\1/p' compose.yaml)"
+          echo "NODE_OPTIONS=$heap" >> "$GITHUB_ENV"
+          echo "GIT_SHA=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+
+      - name: Gate
+        if: steps.live.outputs.same != 'true'
+        run: bun run validate:deploy
+
+      - name: Production build
+        if: steps.live.outputs.same != 'true'
+        env:
+          NODE_ENV: production
+          VERCEL: "1"
+          VERCEL_ENV: production
+          VERCEL_GIT_COMMIT_SHA: ${{ github.sha }}
+        run: bun run build
+
+      - name: Upload the prebuilt output to production
+        if: steps.live.outputs.same != 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_GIT_COMMIT_SHA: ${{ github.sha }}
+        run: |
+          set -a
+          . ./.vrrc
+          set +a
+          bun run deploy
