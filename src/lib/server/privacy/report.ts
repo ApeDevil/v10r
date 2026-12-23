@@ -231,6 +231,23 @@ async function countWhere(read: () => Promise<{ value: number }[]>): Promise<num
 	return row?.value ?? 0;
 }
 
+export interface UserContentCounts {
+	conversations: number;
+	comments: number;
+	feedback: number;
+	palettes: number;
+}
+
+export async function countUserContent(userId: string): Promise<UserContentCounts> {
+	const [conversations, comments, feedbackCount, palettes] = await Promise.all([
+		countWhere(() => db.select({ value: count() }).from(conversation).where(eq(conversation.userId, userId))),
+		countWhere(() => db.select({ value: count() }).from(comment).where(eq(comment.authorId, userId))),
+		countWhere(() => db.select({ value: count() }).from(feedback).where(eq(feedback.userId, userId))),
+		countWhere(() => db.select({ value: count() }).from(customPalettes).where(eq(customPalettes.createdBy, userId))),
+	]);
+	return { conversations, comments, feedback: feedbackCount, palettes };
+}
+
 export async function collectUserData(
 	userId: string,
 	opts: { currentSessionId?: string } = {},

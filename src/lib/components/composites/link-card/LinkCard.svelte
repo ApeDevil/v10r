@@ -28,38 +28,35 @@ let { href, title, description, icon, sublinks, children, class: className, ...r
 		'relative',
 		'flex flex-col gap-3',
 		'px-fluid-4 py-fluid-5',
-		'bg-surface-1 border border-border rounded-lg',
+		'bg-surface-1 border border-border rounded-card',
 		'transition-all duration-fast',
 		className
 	)}
 	{...rest}
 >
-	{#if icon || sublinks?.length}
-		<div class="flex items-start justify-between gap-3">
-			{#if icon}
-				<span class="{icon} text-3xl text-primary shrink-0" aria-hidden="true"></span>
-			{/if}
-			{#if sublinks?.length}
-				<div class="flex flex-wrap justify-end gap-x-2 gap-y-1 text-xs ml-auto">
-					{#each sublinks as sublink}
-						<a href={localizeHref(sublink.href)} class="sublink">
-							{sublink.label}
-						</a>
-					{/each}
-				</div>
-			{/if}
-		</div>
+	{#if icon}
+		<span class="{icon} text-3xl text-primary shrink-0" aria-hidden="true"></span>
 	{/if}
 
 	{#if children}
 		{@render children()}
 	{:else}
 		<a href={localizeHref(href)} class="card-link no-underline">
-			<h2 class="text-2xl font-medium text-fg m-0">{title}</h2>
+			<h2 class="card-title font-medium text-fg m-0">{title}</h2>
 			{#if description}
 				<p class="text-sm text-muted m-0 mt-3">{description}</p>
 			{/if}
 		</a>
+	{/if}
+
+	{#if sublinks?.length}
+		<div class="flex flex-wrap gap-x-2 gap-y-1 text-xs -mx-2">
+			{#each sublinks as sublink}
+				<a href={localizeHref(sublink.href)} class="sublink">
+					<span class="i-lucide-arrow-right sublink-icon" aria-hidden="true"></span>{sublink.label}
+				</a>
+			{/each}
+		</div>
 	{/if}
 </div>
 
@@ -69,7 +66,7 @@ let { href, title, description, icon, sublinks, children, class: className, ...r
 		content: '';
 		position: absolute;
 		inset: 0;
-		border-radius: 0.5rem;
+		border-radius: var(--radius-card);
 	}
 
 	.card-link:focus-visible {
@@ -93,14 +90,25 @@ let { href, title, description, icon, sublinks, children, class: className, ...r
 	}
 
 	/* Sublinks sit above the stretched link */
+	.card-title {
+		font-size: var(--text-h3);
+	}
+
 	.sublink {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
 		position: relative;
 		z-index: 1;
-		border-radius: 0.25rem;
+		border-radius: var(--radius-sm);
 		padding: 0.25rem 0.5rem;
 		text-decoration: none;
 		color: var(--color-accent);
 		transition: color 150ms, background-color 150ms;
+	}
+
+	.sublink-icon {
+		font-size: 0.875em;
 	}
 
 	.sublink:hover {
@@ -136,6 +144,13 @@ let { href, title, description, icon, sublinks, children, class: className, ...r
 
 		.sublink {
 			transition: none;
+		}
+	}
+
+	@media (pointer: coarse), (max-width: 640px) {
+		.sublink {
+			min-height: 2.75rem;
+			font-size: var(--text-sm);
 		}
 	}
 </style>

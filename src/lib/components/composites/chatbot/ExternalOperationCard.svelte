@@ -172,7 +172,7 @@ const outcomeCopy = $derived.by(() => {
 	.external-op-result pre {
 		margin: 0.25rem 0 0;
 		padding: 0.375rem;
-		border-radius: 0.25rem;
+		border-radius: var(--radius-sm);
 		background-color: color-mix(in srgb, var(--color-muted) 10%, transparent);
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
@@ -194,7 +194,7 @@ const outcomeCopy = $derived.by(() => {
 	}
 	.external-op-quoted {
 		padding: 0.375rem;
-		border-radius: 0.25rem;
+		border-radius: var(--radius-sm);
 		border-left: 3px solid var(--color-error-fg);
 		background-color: color-mix(in srgb, var(--color-error-fg) 5%, transparent);
 	}

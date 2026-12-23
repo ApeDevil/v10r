@@ -227,7 +227,7 @@ function handleKeyDown(e: KeyboardEvent, id: string) {
 	:global(.tab-ghost) {
 		background: var(--surface-1, var(--surface-1));
 		border: 1px solid var(--color-border);
-		border-radius: 4px;
+		border-radius: var(--radius-sm);
 		box-shadow: var(--shadow-lg);
 	}
 

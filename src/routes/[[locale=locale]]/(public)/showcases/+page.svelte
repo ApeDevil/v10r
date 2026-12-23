@@ -3,21 +3,32 @@ import { BackLink, NavGrid, NavSection, PageHeader } from '#lib/components/compo
 import { LinkCard } from '#lib/components/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import * as m from '#lib/paraglide/messages.js';
-import { groupByDomain } from './showcases';
+import { getShowcaseCard, groupByDomain } from './showcases';
 
 const domainGroups = groupByDomain();
 
-const sections = $derived(domainGroups.map((g) => ({ id: g.domain.id, label: g.domain.label() })));
+const starters = ['/showcases/3d', '/showcases/read-aloud', '/showcases/ui'].map(getShowcaseCard);
+
+const sections = $derived(domainGroups.map((g) => ({ id: g.domain.id, label: g.domain.label(), icon: g.domain.icon })));
 </script>
 <PageContainer width="wide" class="pt-7">
 	<PageHeader
 		title={m.showcase_index_title()}
 		description={m.showcase_index_description()}
 		breadcrumbs={[
-			{ label: m.showcase_breadcrumb_home(), href: '/' },
+			{ label: m.nav_home(), href: '/' },
 			{ label: m.showcase_breadcrumb_showcases() }
 		]}
 	/>
+
+	<section class="starters" aria-labelledby="starters-title">
+		<h2 id="starters-title" class="domain-title">{m.showcase_index_start_title()}</h2>
+		<NavGrid>
+			{#each starters as card (card.href)}
+				<LinkCard href={card.href} icon={card.icon} title={card.title()} description={card.description()} />
+			{/each}
+		</NavGrid>
+	</section>
 
 	<NavSection {sections} ariaLabel={m.showcase_index_jumpnav_aria()} />
 
@@ -42,10 +53,14 @@ const sections = $derived(domainGroups.map((g) => ({ id: g.domain.id, label: g.d
 		{/each}
 	</div>
 
-	<BackLink href="/" label={m.showcase_breadcrumb_home()} />
+	<BackLink href="/" label={m.nav_home()} />
 </PageContainer>
 
 <style>
+	.starters {
+		margin-bottom: var(--spacing-6);
+	}
+
 	.domains {
 		display: flex;
 		flex-direction: column;
@@ -59,7 +74,7 @@ const sections = $derived(domainGroups.map((g) => ({ id: g.domain.id, label: g.d
 	}
 
 	.domain-title {
-		font-size: var(--text-fluid-lg);
+		font-size: var(--text-h2);
 		font-weight: 600;
 		color: var(--color-fg);
 		margin: 0 0 var(--spacing-4);

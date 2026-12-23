@@ -42,15 +42,8 @@ const CHAPTER_WORDS: Record<EmergenceChapter, Record<'title' | 'body' | 'picture
 	},
 };
 
-/** Where "skip" goes: the heading of the discipline gateways the narrative ends in. */
-export const EMERGENCE_AFTER = 'home-disciplines-title';
-
 export interface EmergenceStory {
 	title: string;
-	lede: string;
-	skip: string;
-	chaptersLabel: string;
-	after: string;
 	identity: { classification: string; tagline: string };
 	chapters: Array<{
 		id: EmergenceChapter;
@@ -61,9 +54,8 @@ export interface EmergenceStory {
 	}>;
 }
 
-/** The ids the narrative's Read aloud control reads, in order: the lede, then each chapter's heading and text. */
+/** The ids the narrative's Read aloud control reads, in order: each chapter's heading and text. */
 export const EMERGENCE_READING = [
-	'emergence-lede',
 	...EMERGENCE_CHAPTERS.flatMap((id) => [`emergence-${id}-title`, `emergence-${id}-body`]),
 ];
 
@@ -72,10 +64,6 @@ export function emergenceStory(locale: Locale): EmergenceStory {
 	const pictures = emergencePictures();
 	return {
 		title: m.home_emergence_title({}, opts),
-		lede: m.home_emergence_lede({}, opts),
-		skip: m.home_emergence_skip({}, opts),
-		chaptersLabel: m.home_emergence_chapters({}, opts),
-		after: EMERGENCE_AFTER,
 		identity: {
 			classification: m.home_hero_classification({}, opts),
 			tagline: m.home_hero_tagline({}, opts),

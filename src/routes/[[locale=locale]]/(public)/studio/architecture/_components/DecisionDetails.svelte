@@ -94,7 +94,7 @@ const fallback = $derived(decision.alternatives.find((alternative) => alternativ
 
 	h4 {
 		margin: var(--spacing-3) 0 0;
-		font-size: var(--text-fluid-base);
+		font-size: var(--text-h4);
 		font-weight: 600;
 	}
 

@@ -241,7 +241,7 @@ routes/
 <div class="error-content">
   <h1>Error {page.status}</h1>
   <p>{page.error?.message || 'Something went wrong'}</p>
-  <a href="/account/dashboard">Back to dashboard</a>
+  <a href="/account/overview">Back to dashboard</a>
 </div>
 ```
 
@@ -784,7 +784,7 @@ All routes under `/account` require authentication.
 
 **Protection per-route** (not layout - see [auth.md](./auth.md#route-protection)):
 ```ts
-// /account/dashboard/+page.server.ts
+// /account/overview/+page.server.ts
 import { requireAuth } from '#lib/server/auth/guard.ts';
 
 export async function load(event) {
@@ -793,7 +793,7 @@ export async function load(event) {
 }
 ```
 
-### /account/dashboard
+### /account/overview
 
 User's authenticated home.
 

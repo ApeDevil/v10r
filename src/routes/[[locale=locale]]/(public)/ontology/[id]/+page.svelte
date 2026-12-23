@@ -14,7 +14,7 @@
  * server once that reading is open. A condition's form submits `settle`, which the server renders,
  * so a reader without scripts gets the plan too.
  */
-import { PageHeader } from '#lib/components/composites/index.ts';
+import { BackLink, PageHeader } from '#lib/components/composites/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import { Badge, Button } from '#lib/components/primitives/index.ts';
 import AtlasPerspectives from '#lib/components/viz/atlas/AtlasPerspectives.svelte';
@@ -23,6 +23,7 @@ import { localizeHref } from '#lib/i18n/index.ts';
 import { anatomyReaderState } from '#lib/ontology/anatomy-reader-state.ts';
 import { type AnatomyAddress, anatomyHref, atlasHref } from '#lib/ontology/atlas-address.ts';
 import { ATLAS_PERSPECTIVE_COOKIE } from '#lib/ontology/atlas-layout.ts';
+import * as m from '#lib/paraglide/messages.js';
 import { getCookie } from '#lib/utils/cookies.ts';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
@@ -588,6 +589,7 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 		</div>
 		{/if}
 	</section>
+	<BackLink href="/ontology" label={m.nav_ontology()} />
 </PageContainer>
 
 <style>
@@ -919,7 +921,7 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 		margin-bottom: var(--spacing-7);
 	}
 	.reading > h2 {
-		font-size: var(--text-lg);
+		font-size: var(--text-h2);
 		margin: 0;
 	}
 	.readings {

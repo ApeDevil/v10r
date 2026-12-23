@@ -3,7 +3,7 @@ import { localizeHref } from '#lib/i18n/index.ts';
 import { isAuthorizationResumePath, sanitizeInternalPath } from '#lib/utils/safe-path.ts';
 import type { PageServerLoad } from './$types';
 
-const DEFAULT_REDIRECT = '/account/dashboard';
+const DEFAULT_REDIRECT = '/account/overview';
 
 function sanitizeReturnTo(raw: string | null): string {
 	return sanitizeInternalPath(raw) ?? DEFAULT_REDIRECT;

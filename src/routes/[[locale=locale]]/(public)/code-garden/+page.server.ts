@@ -4,6 +4,8 @@ import { render } from 'svelte/server';
 import type { DocEntry } from '#lib/docs/types.ts';
 import { formatNumber } from '#lib/i18n/formatting.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
+import * as m from '#lib/paraglide/messages.js';
+import { baseLocale } from '#lib/paraglide/runtime.js';
 import { readAloudLabels } from '#lib/read-aloud/labels.ts';
 import { getManifest } from '#lib/server/docs/loader.ts';
 import { ROOT_DOCS } from '#lib/server/docs/markdown-urls.ts';
@@ -96,7 +98,7 @@ export const load = ({ locals }) => {
 			tabsNote: copy.tabsNote,
 			furtherHeading: copy.furtherHeading,
 		},
-		credo: doctrine.gardenCredo,
+		credo: locale === baseLocale ? doctrine.gardenCredo : m.garden_credo({}, { locale }),
 		/** The introduction's Read aloud control; the sections carry theirs as drawn. */
 		readAloudIntro: readAloudLabels(copy.title, locale),
 		perspectives: GARDEN_PERSPECTIVES.map((perspective, index) => ({

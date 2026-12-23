@@ -8,6 +8,9 @@ const ledgers = vi.hoisted(() => ({ defaultAllowanceLedger: vi.fn() }));
 vi.mock('#lib/server/auth/application-authorizations.ts', () => authorizations);
 vi.mock('#lib/server/auth/index.ts', () => ({ siteUrl: new URL('https://site.example') }));
 vi.mock('#lib/server/http/allowance-ledger.ts', () => ledgers);
+vi.mock('#lib/server/db/notifications/queries.ts', () => ({
+	getMessagingLinks: vi.fn().mockResolvedValue({ telegram: false, discord: false }),
+}));
 
 const { load, actions } = await import('./+page.server');
 

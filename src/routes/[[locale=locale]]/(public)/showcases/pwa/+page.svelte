@@ -46,7 +46,7 @@ const sections = $derived([
 		title={m.showcase_pwa_title()}
 		description={m.showcase_pwa_description()}
 		breadcrumbs={[
-			{ label: m.showcase_breadcrumb_home(), href: '/' },
+			{ label: m.nav_home(), href: '/' },
 			{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
 			{ label: m.showcase_pwa_title() }
 		]}

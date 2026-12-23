@@ -274,7 +274,7 @@ const statusCopy = $derived.by(() => {
 	.plan-card {
 		margin: 0.5rem 0.75rem;
 		padding: 0.75rem;
-		border-radius: 0.5rem;
+		border-radius: var(--radius-lg);
 		border: 1px solid var(--color-border);
 		background-color: color-mix(in srgb, var(--color-muted) 5%, transparent);
 	}
@@ -302,7 +302,7 @@ const statusCopy = $derived.by(() => {
 	.plan-card-badge {
 		margin-left: auto;
 		padding: 0.125rem 0.5rem;
-		border-radius: 0.25rem;
+		border-radius: var(--radius-sm);
 		font-size: 0.7rem;
 		font-weight: 600;
 		background-color: color-mix(in srgb, var(--color-error-fg) 15%, transparent);
@@ -325,7 +325,7 @@ const statusCopy = $derived.by(() => {
 		display: flex;
 		gap: 0.5rem;
 		padding: 0.375rem;
-		border-radius: 0.25rem;
+		border-radius: var(--radius-sm);
 		border-left: 3px solid transparent;
 	}
 	.plan-card-step-destructive {
@@ -395,7 +395,7 @@ const statusCopy = $derived.by(() => {
 	}
 	.plan-card-status {
 		padding: 0.375rem 0.5rem;
-		border-radius: 0.25rem;
+		border-radius: var(--radius-sm);
 		font-size: 0.75rem;
 		text-align: center;
 	}

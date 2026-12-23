@@ -281,7 +281,7 @@ function restoreExample() {
 		title={m.showcase_ax_title()}
 		description={m.showcase_ax_description()}
 		breadcrumbs={[
-			{ label: m.showcase_breadcrumb_home(), href: '/' },
+			{ label: m.nav_home(), href: '/' },
 			{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
 			{ label: m.showcase_ax_title() }
 		]}

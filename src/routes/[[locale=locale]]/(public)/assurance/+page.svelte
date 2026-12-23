@@ -1,6 +1,8 @@
 <script lang="ts">
+import '../_sections/discipline-plate.css';
+import DisciplinePreview from '../_sections/DisciplinePreview.svelte';
 import '#lib/components/composites/read-aloud/read-aloud.css';
-import { BackLink, PageHeader } from '#lib/components/composites/index.ts';
+import { BackLink, DisciplineMap, PageHeader, PerspectiveTabs } from '#lib/components/composites/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { attachReadAloud, stopReadAloud } from '#lib/read-aloud/attach.ts';
@@ -32,8 +34,6 @@ $effect(() => {
 	const control = whole?.querySelector<HTMLElement>('[data-read-aloud]');
 	if (control) control.dataset.readAloud = current || first;
 });
-
-const NUMERALS = ['I', 'II', 'III', 'IV', 'V'];
 </script>
 
 <svelte:window onhashchange={follow} />
@@ -48,26 +48,18 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V'];
 	>
 		<div class="read-aloud-whole" bind:this={whole}>{@html data.wholeReading}</div>
 	</PageHeader>
+	<DisciplineMap current="/assurance" />
 
 	<div class="assurance">
-		<blockquote class="credo" lang="en">
-			<span class="label" data-read-aloud-skip>{copy.credoLabel}</span>
-			{data.credo}
-		</blockquote>
+		<div class="credo-lead">
+			<DisciplinePreview href="/assurance" />
+			<blockquote class="credo">
+				<span class="label" data-read-aloud-skip>{copy.credoLabel}</span>
+				{data.credo}
+			</blockquote>
+		</div>
 
-		<nav class="perspectives" aria-label={copy.tabsAria}>
-			{#each data.perspectives as perspective, index (perspective.id)}
-				<a
-					href="#{perspective.id}"
-					title={perspective.question}
-					aria-current={perspective.id === (current || first) ? 'true' : undefined}
-				>
-					<span class="numeral" aria-hidden="true">{NUMERALS[index]}</span>
-					<span class="{perspective.icon} icon" aria-hidden="true"></span>
-					<span class="name">{perspective.title}</span>
-				</a>
-			{/each}
-		</nav>
+		<PerspectiveTabs perspectives={data.perspectives} current={current || first} label={copy.tabsAria} />
 		<noscript><p class="muted">{copy.tabsNote}</p></noscript>
 
 		<div class="views" data-scripted={scripted ? 'true' : undefined}>
@@ -103,6 +95,22 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V'];
 </PageContainer>
 
 <style>
+	.credo-lead {
+		display: grid;
+		gap: var(--spacing-4);
+		align-items: center;
+	}
+
+	.credo-lead :global(.gw-plate) {
+		max-width: 18rem;
+	}
+
+	@media (min-width: 768px) {
+		.credo-lead {
+			grid-template-columns: minmax(10rem, 16rem) 1fr;
+		}
+	}
+
 	.credo {
 		max-width: 72ch;
 		margin: var(--spacing-4) 0;
@@ -122,54 +130,6 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V'];
 		text-transform: uppercase;
 		letter-spacing: 0.08em;
 		color: var(--color-muted);
-	}
-
-	.perspectives {
-		position: sticky;
-		top: 0;
-		z-index: 2;
-		display: flex;
-		border: 1px solid var(--color-fg);
-		border-radius: var(--radius-sm);
-		background: var(--surface-1);
-		overflow-x: auto;
-		max-width: 100%;
-	}
-	.perspectives a {
-		display: flex;
-		flex: 1 0 auto;
-		align-items: center;
-		gap: var(--spacing-2);
-		padding: var(--spacing-2) var(--spacing-4);
-		color: var(--color-body);
-		text-decoration: none;
-		font-size: var(--text-sm);
-		white-space: nowrap;
-	}
-	.perspectives a + a {
-		border-left: 1px solid var(--color-border);
-	}
-	.perspectives a:hover {
-		background: color-mix(in srgb, var(--color-fg) 6%, transparent);
-	}
-	.perspectives a:focus-visible {
-		outline: 2px solid var(--color-primary);
-		outline-offset: -2px;
-	}
-	.perspectives a[aria-current='true'] {
-		background: var(--color-fg);
-		color: var(--color-bg);
-	}
-	.numeral {
-		font-family: var(--font-mono, ui-monospace, monospace);
-		font-size: var(--text-xs);
-		letter-spacing: 0.08em;
-		opacity: 0.6;
-		min-width: 1.4em;
-	}
-	.name {
-		font-weight: 600;
-		letter-spacing: 0.02em;
 	}
 
 	.views:not([data-scripted]):has(:global(:target)) > .view:not(:target, :has(:global(:target))),
@@ -195,7 +155,7 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V'];
 	}
 	.assurance :global(h2) {
 		margin: var(--spacing-5) 0 var(--spacing-2);
-		font-size: var(--text-lg);
+		font-size: var(--text-h2);
 	}
 	.assurance :global(.read-aloud-head) {
 		margin: var(--spacing-5) 0 var(--spacing-2);
@@ -205,7 +165,7 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V'];
 	}
 	.assurance :global(h3) {
 		margin: var(--spacing-4) 0 var(--spacing-2);
-		font-size: var(--text-base);
+		font-size: var(--text-h3);
 	}
 	.assurance :global(p) {
 		margin: 0 0 var(--spacing-3);
@@ -1107,20 +1067,6 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V'];
 		.assurance :global(.bowtie [data-side='event'] ul li) {
 			aspect-ratio: auto;
 			border-radius: var(--radius-sm);
-		}
-		.perspectives a {
-			padding: var(--spacing-2) var(--spacing-3);
-		}
-		.numeral {
-			display: none;
-		}
-		.perspectives a:not([aria-current='true']) .name {
-			position: absolute;
-			width: 1px;
-			height: 1px;
-			overflow: hidden;
-			clip-path: inset(50%);
-			white-space: nowrap;
 		}
 	}
 </style>

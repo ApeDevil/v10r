@@ -6,6 +6,7 @@
  * documented Art 6(4) basis — see #lib/server/privacy/report.ts.
  */
 import { cookieName as PARAGLIDE_LOCALE_COOKIE } from '#lib/i18n/index.ts';
+import * as m from '#lib/paraglide/messages.js';
 import { CONSENT_COOKIE } from '#lib/server/analytics/config.ts';
 import { parseConsentTier } from '#lib/server/analytics/consent.ts';
 import { requireAuth } from '#lib/server/http/guards.ts';
@@ -22,7 +23,7 @@ export const load: PageServerLoad = async ({ locals, url, cookies, request, getC
 	setHeaders({ 'Cache-Control': 'no-store, private' });
 
 	return {
-		title: 'Your data',
+		title: m.account_data_title(),
 		welcome: url.searchParams.get('welcome') === '1',
 		consentTier: parseConsentTier(cookies.get(CONSENT_COOKIE)),
 		deviceCookies: cookies.getAll().map((c) => ({

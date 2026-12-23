@@ -74,7 +74,7 @@ const jsonLdScript = $derived(
 	<Stack class="gap-7">
 		<nav class="breadcrumbs" aria-label="Breadcrumb">
 			<ol>
-				<li><a href="/">{m.showcase_breadcrumb_home()}</a><span class="sep" aria-hidden="true">/</span></li>
+				<li><a href="/">{m.nav_home()}</a><span class="sep" aria-hidden="true">/</span></li>
 				<li><a href="/blog">{m.blog_breadcrumb_blog()}</a><span class="sep" aria-hidden="true">/</span></li>
 				<li><span aria-current="page">{post.revision.title}</span></li>
 			</ol>

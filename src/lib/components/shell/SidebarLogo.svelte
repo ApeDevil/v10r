@@ -5,7 +5,6 @@
  * Expanded mode: "velociraptor"
  */
 
-import { localizeHref } from '#lib/i18n/index.ts';
 import { getSidebar } from '#lib/state/sidebar.svelte.ts';
 import { cn } from '#lib/utils/cn.ts';
 
@@ -21,7 +20,7 @@ const sidebar = getSidebar();
 const showText = $derived(forceExpanded || sidebar.expanded);
 </script>
 
-<a href={localizeHref('/')} style:min-height="var(--sidebar-item-size)" class={cn('logo-link flex items-center relative no-underline rounded-md transition-colors duration-fast hover:bg-fg-alpha focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 motion-reduce:transition-none', showText ? 'px-3' : 'justify-center rail-item', className)} aria-label="Home">
+<div style:min-height="var(--sidebar-item-size)" class={cn('flex items-center relative', showText ? 'px-3' : 'justify-center rail-item', className)}>
 	<span
 		class={cn('logo-short font-bold text-fg transition-opacity duration-fast motion-reduce:transition-none', showText ? 'opacity-0' : 'opacity-100')}
 		style="font-size: calc(var(--sidebar-icon-size) * 0.7)"
@@ -29,8 +28,9 @@ const showText = $derived(forceExpanded || sidebar.expanded);
 	>v10r</span>
 	<span
 		class={cn('logo-full font-bold text-base text-fg whitespace-nowrap absolute left-3', showText ? 'logo-visible' : 'logo-hidden')}
+		aria-hidden={!showText}
 	>Velociraptor</span>
-</a>
+</div>
 
 <style>
 	/* "Velociraptor" overlays "v10r" — same vertical position, no DOM swap */

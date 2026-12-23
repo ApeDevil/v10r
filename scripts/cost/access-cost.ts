@@ -179,7 +179,7 @@ export const ACCESS_CASES: readonly AccessCase[] = [
 	{
 		group: 'sign-in',
 		name: 'account page without a session',
-		address: '/account/dashboard',
+		address: '/account/overview',
 		client: BROWSER_CLIENT,
 		status: 303,
 		reason: 'sent to sign-in with no lookup',

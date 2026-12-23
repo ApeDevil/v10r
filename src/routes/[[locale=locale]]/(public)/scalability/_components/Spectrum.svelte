@@ -46,7 +46,7 @@ const GLYPH: Record<string, string> = {
 	</defs>
 </svg>
 
-<ol class="spectrum-track" aria-label={copy.spectrumAria}>
+<ol class="spectrum-track edge-fade" aria-label={copy.spectrumAria}>
 	{#each columns as column, index (column.id)}
 		<li class="spectrum-card" data-arch={column.id} data-current={column.current ? 'true' : undefined} id="profile-{column.id}">
 			<span class="spectrum-step" aria-hidden="true">{index + 1}</span>

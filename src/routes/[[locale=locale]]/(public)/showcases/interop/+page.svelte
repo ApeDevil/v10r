@@ -235,7 +235,7 @@ function depthOf(id: string, spans: { id: string; parentId: string | null }[]): 
 		title={m.showcase_interop_title()}
 		description={m.showcase_interop_description()}
 		breadcrumbs={[
-			{ label: m.showcase_breadcrumb_home(), href: '/' },
+			{ label: m.nav_home(), href: '/' },
 			{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
 			{ label: m.showcase_interop_title() },
 		]}

@@ -7,7 +7,7 @@ import { isAuthorizationResumePath, sanitizeInternalPath } from '#lib/utils/safe
 import { deviceSignInRequestCopy } from '../device-sign-in-copy.ts';
 import type { PageServerLoad } from './$types';
 
-const DEFAULT_REDIRECT = '/account/dashboard';
+const DEFAULT_REDIRECT = '/account/overview';
 
 /** Validate returnTo is a safe relative path (no open redirect) */
 function sanitizeReturnTo(raw: string | null): string {

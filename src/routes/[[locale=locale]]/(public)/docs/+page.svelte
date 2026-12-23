@@ -3,12 +3,13 @@ import { BackLink, PageHeader } from '#lib/components/composites/index.ts';
 import { LinkCard } from '#lib/components/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import { DOCS_SECTIONS } from '#lib/docs/sections.ts';
+import * as m from '#lib/paraglide/messages.js';
 </script>
 <PageContainer width="wide" class="pt-7">
 	<PageHeader
-		title="Documentation"
-		description="Reference docs for how Velociraptor is built — the pattern library, stack decisions, and the principles behind them."
-		breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Docs' }]}
+		title={m.docs_index_title()}
+		description={m.docs_index_description()}
+		breadcrumbs={[{ label: m.nav_home(), href: '/' }, { label: m.nav_docs() }]}
 	/>
 
 	<nav class="docs-nav">
@@ -17,7 +18,7 @@ import { DOCS_SECTIONS } from '#lib/docs/sections.ts';
 		{/each}
 	</nav>
 
-	<BackLink href="/" label="Home" />
+	<BackLink href="/" label={m.nav_home()} />
 </PageContainer>
 
 <style>

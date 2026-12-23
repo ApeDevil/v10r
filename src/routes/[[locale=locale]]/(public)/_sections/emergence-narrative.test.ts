@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { locales } from '#lib/i18n/index.ts';
-import { DISCIPLINE_HREFS } from './discipline-hrefs.ts';
+import { DISCIPLINE_HREFS } from '#lib/nav/disciplines.ts';
 import { EMERGENCE_CHAPTERS, EMERGENCE_VIEW, emergencePictures, plateBox } from './emergence-narrative.ts';
 import { EMERGENCE_READING, emergenceStory } from './emergence-story.ts';
 
@@ -61,6 +61,5 @@ describe('the landing spatial narrative', () => {
 			expect(chapter.pictureLabel.length).toBeGreaterThan(0);
 			expect(EMERGENCE_READING).toContain(`emergence-${chapter.id}-body`);
 		}
-		expect(story.after).toBe('home-disciplines-title');
 	});
 });

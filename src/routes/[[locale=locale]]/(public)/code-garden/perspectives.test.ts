@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import * as m from '#lib/paraglide/messages.js';
 import { load } from './+page.server';
 import { EXPRESSION_EXAMPLES } from './expression-examples';
 import { GARDEN_PERSPECTIVES } from './perspectives';
@@ -16,7 +17,8 @@ describe('the perspectives of /code-garden', () => {
 				expect(perspective.html.length, perspective.id).toBeGreaterThan(400);
 				expect(perspective.html, perspective.id).not.toMatch(/undefined|NaN|\[object Object\]/);
 			}
-			expect(data.credo).toMatch(/^Human intention guides growth/);
+			if (locale === 'en') expect(data.credo).toMatch(/^Human intention guides growth/);
+			else expect(data.credo).toBe(m.garden_credo({}, { locale }));
 			expect(data.further.length).toBeGreaterThanOrEqual(2);
 		}
 	});

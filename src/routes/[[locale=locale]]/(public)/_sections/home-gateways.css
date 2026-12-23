@@ -114,78 +114,9 @@
 	border-color: var(--gw-tone);
 	background: var(--color-fg-alpha);
 }
-
-.gw-plate {
-	display: block;
-	width: 100%;
-	height: auto;
-	aspect-ratio: 200 / 88;
-	background-image: radial-gradient(var(--color-border) 0.6px, transparent 0.6px);
-	background-size: 8px 8px;
-	fill: none;
-	stroke-width: 1.25;
-	stroke-linecap: round;
-	stroke-linejoin: round;
-}
-
-.gw-plate .gw-faint {
-	stroke: var(--color-border);
-}
-
-.gw-plate .gw-ink {
-	stroke: var(--color-fg);
-}
-
-.gw-plate .gw-nodes {
-	fill: var(--color-bg);
-}
-
-.gw-plate .gw-accent {
-	stroke: var(--color-primary);
-}
-
-.gw-plate .gw-accent-fill {
-	fill: var(--color-primary);
-	stroke: none;
-}
-
-.gw-plate .gw-grow {
-	stroke: var(--color-success);
-	stroke-width: 1.5;
-}
-
-.gw-plate .gw-grow-fill {
-	fill: var(--color-success);
-	stroke: none;
-}
-
-.gw-plate .gw-dashed {
-	stroke-dasharray: 3 3;
-}
-
-.gw-plate .gw-chosen {
-	stroke-width: 1.75;
-}
-
-.gw-plate .gw-check {
-	stroke-width: 2;
-}
-
-.gw-plate .gw-ring {
-	opacity: 0.5;
-	transform-origin: 100px 48px;
-	transition: transform var(--duration-normal) ease-out;
-}
-
 .gw-card:hover .gw-ring,
 .gw-card:focus-visible .gw-ring {
 	transform: scale(1.25);
-}
-
-.gw-plate .gw-curve,
-.gw-plate .gw-stems {
-	stroke-dasharray: 260;
-	stroke-dashoffset: 0;
 }
 
 .gw-card:hover .gw-curve,
@@ -230,6 +161,9 @@
 }
 
 .gw-open {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4em;
 	font-family: var(--font-mono, ui-monospace, monospace);
 	font-size: var(--text-fluid-xs);
 	letter-spacing: 0.1em;
@@ -485,4 +419,14 @@
 
 .home-connect-link {
 	color: var(--color-primary);
+}
+
+@media (max-width: 640px) {
+	.sc-direction-title a,
+	.sc-more a,
+	.sc-link {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
+	}
 }
