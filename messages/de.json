@@ -6155,5 +6155,11 @@
 	"account_connections_messaging_linked": "Verknüpft",
 	"account_connections_messaging_unlinked": "Nicht verknüpft",
 	"account_connections_messaging_manage": "Messenger verwalten",
-	"account_data_sessions_moved": "Deine Anmeldesitzungen und Anmeldeanbieter stehen unter Sicherheit & Anmeldung; dort kannst du sie auch beenden."
+	"account_data_sessions_moved": "Deine Anmeldesitzungen und Anmeldeanbieter stehen unter Sicherheit & Anmeldung; dort kannst du sie auch beenden.",
+	"nav_disciplines": "Ingenieurdisziplinen",
+	"showcase_index_start_title": "Beginne mit diesen drei",
+	"nav_group_start": "Start",
+	"nav_group_method": "Methode",
+	"nav_group_build": "Bauen",
+	"nav_group_news": "Neues"
 }

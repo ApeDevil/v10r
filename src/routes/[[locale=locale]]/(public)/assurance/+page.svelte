@@ -1,6 +1,8 @@
 <script lang="ts">
+import '../_sections/discipline-plate.css';
+import DisciplinePreview from '../_sections/DisciplinePreview.svelte';
 import '#lib/components/composites/read-aloud/read-aloud.css';
-import { BackLink, PageHeader, PerspectiveTabs } from '#lib/components/composites/index.ts';
+import { BackLink, DisciplineMap, PageHeader, PerspectiveTabs } from '#lib/components/composites/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { attachReadAloud, stopReadAloud } from '#lib/read-aloud/attach.ts';
@@ -46,12 +48,16 @@ $effect(() => {
 	>
 		<div class="read-aloud-whole" bind:this={whole}>{@html data.wholeReading}</div>
 	</PageHeader>
+	<DisciplineMap current="/assurance" />
 
 	<div class="assurance">
-		<blockquote class="credo">
-			<span class="label" data-read-aloud-skip>{copy.credoLabel}</span>
-			{data.credo}
-		</blockquote>
+		<div class="credo-lead">
+			<DisciplinePreview href="/assurance" />
+			<blockquote class="credo">
+				<span class="label" data-read-aloud-skip>{copy.credoLabel}</span>
+				{data.credo}
+			</blockquote>
+		</div>
 
 		<PerspectiveTabs perspectives={data.perspectives} current={current || first} label={copy.tabsAria} />
 		<noscript><p class="muted">{copy.tabsNote}</p></noscript>
@@ -89,6 +95,22 @@ $effect(() => {
 </PageContainer>
 
 <style>
+	.credo-lead {
+		display: grid;
+		gap: var(--spacing-4);
+		align-items: center;
+	}
+
+	.credo-lead :global(.gw-plate) {
+		max-width: 18rem;
+	}
+
+	@media (min-width: 768px) {
+		.credo-lead {
+			grid-template-columns: minmax(10rem, 16rem) 1fr;
+		}
+	}
+
 	.credo {
 		max-width: 72ch;
 		margin: var(--spacing-4) 0;

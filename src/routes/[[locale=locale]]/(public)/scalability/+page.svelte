@@ -17,7 +17,7 @@
  */
 
 import '#lib/components/composites/read-aloud/read-aloud.css';
-import { BackLink, PageHeader, PerspectiveTabs } from '#lib/components/composites/index.ts';
+import { BackLink, DisciplineMap, PageHeader, PerspectiveTabs } from '#lib/components/composites/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import { Button, Input } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
@@ -167,6 +167,7 @@ $effect(() => (narrated ? attachReadAloud(narrated) : undefined));
 	>
 		<div class="read-aloud-whole">{@html data.wholeReading}</div>
 	</PageHeader>
+	<DisciplineMap current="/scalability" />
 
 	<div class="scale" id="scale-reading" bind:this={narrated}>
 		{@html data.doctrineHtml}

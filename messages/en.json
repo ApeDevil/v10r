@@ -6155,5 +6155,11 @@
 	"account_connections_messaging_linked": "Linked",
 	"account_connections_messaging_unlinked": "Not linked",
 	"account_connections_messaging_manage": "Manage messaging",
-	"account_data_sessions_moved": "Your sign-in sessions and sign-in providers are listed under Security & sign-in, where you can also end them."
+	"account_data_sessions_moved": "Your sign-in sessions and sign-in providers are listed under Security & sign-in, where you can also end them.",
+	"nav_disciplines": "Engineering disciplines",
+	"showcase_index_start_title": "Start with these three",
+	"nav_group_start": "Start",
+	"nav_group_method": "Method",
+	"nav_group_build": "Build",
+	"nav_group_news": "News"
 }

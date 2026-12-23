@@ -15,11 +15,13 @@
  * perspective or leaving the page stops it.
  */
 
-import { BackLink, PageHeader, PerspectiveTabs } from '#lib/components/composites/index.ts';
+import '../_sections/discipline-plate.css';
+import { BackLink, DisciplineMap, PageHeader, PerspectiveTabs } from '#lib/components/composites/index.ts';
 import { ReadAloud } from '#lib/components/composites/read-aloud/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { attachReadAloud, stopReadAloud } from '#lib/read-aloud/attach.ts';
+import DisciplinePreview from '../_sections/DisciplinePreview.svelte';
 import { GARDEN_INTRO_TARGETS } from './reading-targets.ts';
 
 let { data } = $props();
@@ -60,12 +62,16 @@ $effect(() => (reading ? attachReadAloud(reading) : undefined));
 			<ReadAloud target={GARDEN_INTRO_TARGETS} labels={data.readAloudIntro} />
 		</PageHeader>
 	</div>
+	<DisciplineMap current="/code-garden" />
 
 	<div class="garden">
-		<blockquote id="garden-credo" class="credo">
-			<span class="label" data-read-aloud-skip>{copy.credoLabel}</span>
-			{data.credo}
-		</blockquote>
+		<div class="credo-lead">
+			<DisciplinePreview href="/code-garden" />
+			<blockquote id="garden-credo" class="credo">
+				<span class="label" data-read-aloud-skip>{copy.credoLabel}</span>
+				{data.credo}
+			</blockquote>
+		</div>
 
 		<PerspectiveTabs perspectives={data.perspectives} current={current || first} label={copy.tabsAria} />
 		<noscript><p class="muted">{copy.tabsNote}</p></noscript>
@@ -102,6 +108,22 @@ $effect(() => (reading ? attachReadAloud(reading) : undefined));
 </PageContainer>
 
 <style>
+	.credo-lead {
+		display: grid;
+		gap: var(--spacing-4);
+		align-items: center;
+	}
+
+	.credo-lead :global(.gw-plate) {
+		max-width: 18rem;
+	}
+
+	@media (min-width: 768px) {
+		.credo-lead {
+			grid-template-columns: minmax(10rem, 16rem) 1fr;
+		}
+	}
+
 	/* The perspectives are drawn in the build and placed as HTML, so their styles reach them as
 	   :global under .garden. The vocabulary follows /ced: a plate is a drawing in a ruled frame, a
 	   tag says what kind of claim stands beside it. */

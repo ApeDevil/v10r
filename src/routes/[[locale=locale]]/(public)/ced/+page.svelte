@@ -11,8 +11,10 @@
  * load the first time their perspective opens.
  */
 
+import '../_sections/discipline-plate.css';
+import DisciplinePreview from '../_sections/DisciplinePreview.svelte';
 import '#lib/components/composites/read-aloud/read-aloud.css';
-import { BackLink, PageHeader, PerspectiveTabs } from '#lib/components/composites/index.ts';
+import { BackLink, DisciplineMap, PageHeader, PerspectiveTabs } from '#lib/components/composites/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { attachReadAloud, stopReadAloud } from '#lib/read-aloud/attach.ts';
@@ -67,12 +69,16 @@ $effect(() => {
 	>
 		<div class="read-aloud-whole" bind:this={whole}>{@html data.wholeReading}</div>
 	</PageHeader>
+	<DisciplineMap current="/ced" />
 
 	<div class="ced">
-		<blockquote class="credo">
-			<span class="label">{copy.credoLabel}</span>
-			{data.credo}
-		</blockquote>
+		<div class="credo-lead">
+			<DisciplinePreview href="/ced" />
+			<blockquote class="credo">
+				<span class="label">{copy.credoLabel}</span>
+				{data.credo}
+			</blockquote>
+		</div>
 
 		<PerspectiveTabs perspectives={data.perspectives} current={current || first} label={copy.tabsAria} />
 		<noscript><p class="muted">{copy.tabsNote}</p></noscript>
@@ -143,6 +149,22 @@ $effect(() => {
 </PageContainer>
 
 <style>
+	.credo-lead {
+		display: grid;
+		gap: var(--spacing-4);
+		align-items: center;
+	}
+
+	.credo-lead :global(.gw-plate) {
+		max-width: 18rem;
+	}
+
+	@media (min-width: 768px) {
+		.credo-lead {
+			grid-template-columns: minmax(10rem, 16rem) 1fr;
+		}
+	}
+
 	/* The perspectives are drawn in the build and placed as HTML, so their styles reach them as
 	   :global under .ced; the vocabulary is shared: a plate is a drawing, a bar is a share of its
 	   column, a tag says what kind of claim stands beside it. */

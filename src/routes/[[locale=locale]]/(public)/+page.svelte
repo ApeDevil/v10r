@@ -10,6 +10,7 @@ import { setCookie } from '#lib/utils/cookies.ts';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
 import './_sections/emergence-narrative.css';
+import './_sections/discipline-plate.css';
 import './_sections/home-gateways.css';
 import InstancesSection from './_sections/InstancesSection.svelte';
 

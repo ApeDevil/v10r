@@ -8,7 +8,7 @@
  * selected record, the search, the filters and the relationship types drawn each change alone and
  * every picture is a shareable link.
  */
-import { BackLink, PageHeader } from '#lib/components/composites/index.ts';
+import { BackLink, DisciplineMap, PageHeader } from '#lib/components/composites/index.ts';
 import { ReadAloud } from '#lib/components/composites/read-aloud/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import { Badge, Button, Input } from '#lib/components/primitives/index.ts';
@@ -217,6 +217,7 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 			<ReadAloud target={['atlas-intro']} labels={data.readAloudIntro} />
 		</PageHeader>
 	</div>
+	<DisciplineMap current="/ontology" />
 
 	{#if view.projectionRefused}
 		<p class="notice" role="alert">

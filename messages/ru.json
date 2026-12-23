@@ -6155,5 +6155,11 @@
 	"account_connections_messaging_linked": "Подключён",
 	"account_connections_messaging_unlinked": "Не подключён",
 	"account_connections_messaging_manage": "Настроить мессенджеры",
-	"account_data_sessions_moved": "Сеансы входа и способы входа перечислены в разделе «Безопасность и вход», там их можно и завершить."
+	"account_data_sessions_moved": "Сеансы входа и способы входа перечислены в разделе «Безопасность и вход», там их можно и завершить.",
+	"nav_disciplines": "Инженерные дисциплины",
+	"showcase_index_start_title": "Начните с этих трёх",
+	"nav_group_start": "Начало",
+	"nav_group_method": "Метод",
+	"nav_group_build": "Сборка",
+	"nav_group_news": "Новости"
 }

@@ -34,21 +34,8 @@ let { href, title, description, icon, sublinks, children, class: className, ...r
 	)}
 	{...rest}
 >
-	{#if icon || sublinks?.length}
-		<div class="flex items-start justify-between gap-3">
-			{#if icon}
-				<span class="{icon} text-3xl text-primary shrink-0" aria-hidden="true"></span>
-			{/if}
-			{#if sublinks?.length}
-				<div class="flex flex-wrap justify-end gap-x-2 gap-y-1 text-xs ml-auto">
-					{#each sublinks as sublink}
-						<a href={localizeHref(sublink.href)} class="sublink">
-							<span class="i-lucide-arrow-right sublink-icon" aria-hidden="true"></span>{sublink.label}
-						</a>
-					{/each}
-				</div>
-			{/if}
-		</div>
+	{#if icon}
+		<span class="{icon} text-3xl text-primary shrink-0" aria-hidden="true"></span>
 	{/if}
 
 	{#if children}
@@ -60,6 +47,16 @@ let { href, title, description, icon, sublinks, children, class: className, ...r
 				<p class="text-sm text-muted m-0 mt-3">{description}</p>
 			{/if}
 		</a>
+	{/if}
+
+	{#if sublinks?.length}
+		<div class="flex flex-wrap gap-x-2 gap-y-1 text-xs -mx-2">
+			{#each sublinks as sublink}
+				<a href={localizeHref(sublink.href)} class="sublink">
+					<span class="i-lucide-arrow-right sublink-icon" aria-hidden="true"></span>{sublink.label}
+				</a>
+			{/each}
+		</div>
 	{/if}
 </div>
 
