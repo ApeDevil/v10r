@@ -6422,6 +6422,11 @@
 					"field": "code",
 					"value": "src/lib/server/graph/catalog.ts",
 					"reason": "removed in POE Stage 8C (R-6): the Neo4j catalog projection was written but never read, so the code and the claim went with it; the search catalog itself is the per-locale shards"
+				},
+				{
+					"field": "summary",
+					"value": "Documents strategies for keeping references between Postgres and Neo4j valid, since no foreign keys exist across the two stores.",
+					"reason": "The record only \"documents strategies\"; the shipped retirement and reconciliation code does this and is tested."
 				}
 			],
 			"relationships": [],
@@ -6552,7 +6557,18 @@
 			"kind": "workflow",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10). Kind: workflow. A procedure performed on every schema change against an existing database.",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Uses drizzle-kit push for schema changes during development and defers versioned generate/migrate SQL files until production holds real data.",
+					"reason": "v10r is push-only and already applies reviewed diffs to production; the old summary says it defers to generate/migrate files that do not exist."
+				},
+				{
+					"field": "when_to_use",
+					"value": "Follow this while prototyping solo, then switch to generate+migrate before a production database with real user data goes live.",
+					"reason": "Corrected against the code in the December 2026 review."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "db-ops-dev-prod-schema-workflow",
@@ -6695,7 +6711,13 @@
 			"kind": "workflow",
 			"reason": "Taxonomy prefix removed; \"DB\" abbreviation spelled out. Title: \"DB bootstrap & seed\" → \"Database bootstrap and seed\". Kind: workflow. A procedure performed to bring a database to a known state.",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Scripts and seed modules that populate a fresh database with baseline and sample data.",
+					"reason": "States the behaviour now tested."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "db-ops-bootstrap-seed",

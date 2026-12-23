@@ -394,57 +394,57 @@
 		{
 			"id": "app-shell-layout",
 			"batch": "F",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "responsive-sidebar",
 			"batch": "F",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "navigation-structure",
 			"batch": "F",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "keyboard-shortcuts",
 			"batch": "F",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "modal-layer-stack",
 			"batch": "F",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "toasts",
 			"batch": "F",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "session-lifecycle-ui",
 			"batch": "F",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "loading-states",
 			"batch": "F",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "empty-states",
 			"batch": "F",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "page-header",
 			"batch": "F",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "command-palette",
 			"batch": "F",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "component-system",
@@ -765,37 +765,183 @@
 		{
 			"id": "postgres-connection",
 			"batch": "I",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Is one module-level Pool with poolQueryViaFetch still a sound default?",
+			"sources": [
+				{
+					"url": "https://neon.com/docs/serverless/serverless-driver.md",
+					"accessed": "2026-12-23",
+					"version": "page as read",
+					"finding": "HTTP for single or non-interactive queries, WebSocket Pool for interactive transactions; in edge runtimes a pool must be closed within the request."
+				},
+				{
+					"url": "https://raw.githubusercontent.com/neondatabase/serverless/main/CONFIG.md",
+					"accessed": "2026-12-23",
+					"version": "main",
+					"finding": "poolQueryViaFetch is still described as experimental, is global, and affects only Pool.query()."
+				}
+			],
+			"applicability": "v10r runs on Node (Vercel functions or a container), not an edge isolate, so a module-level pool is allowed. The record’s own needs text said \"per-request client\", which the code does not do.",
+			"verification": "Read src/lib/server/db/index.ts against the driver docs. No connection was opened; no test proves the live connection.",
+			"before_after": "Code unchanged. Proposed: correct the needs text, add a TCP-driver alternative and an edge-runtime avoid_when.",
+			"adoption": {
+				"method": "read-through",
+				"result": "One file; copying it needs only the DSN and the schema import.",
+				"gaps": [
+					"The library calls poolQueryViaFetch experimental, and it is set globally for every pool in the process."
+				]
+			},
+			"open": ["Live connection not exercised (no remote database allowed)."]
 		},
 		{
 			"id": "schema-type-inference",
 			"batch": "I",
-			"state": "active"
+			"state": "verified retained",
+			"question": "Can a new pgSchema namespace be missed by drizzle-kit push?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/drizzle-team/drizzle-orm/main/drizzle-orm/src/pg-core/index.ts",
+					"accessed": "2026-12-23",
+					"version": "main",
+					"finding": "pg-core exports no exclusion constraint."
+				}
+			],
+			"applicability": "Drizzle’s table definitions remain the single source of types. The known hole, a namespace absent from schemaFilter, is already closed by a gate.",
+			"verification": "Read schema-filter.gate.test.ts and drizzle.config.ts. The gate itself was not cited by the record.",
+			"before_after": "No code change (schema files are off limits and correct as read). Proposed: cite the existing gate as evidence.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The schema directory and its index can be followed as they are.",
+				"gaps": ["An adopter must copy the schemaFilter gate too; the record did not mention it."]
+			}
 		},
 		{
 			"id": "queries-mutations-split",
 			"batch": "I",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Does the split hold in the code the record points at?",
+			"applicability": "This is a repository convention, so the evidence is the repository. A scan of every queries module found one write (touchPasskeyLastUsed), and one read living in a mutations module (queryTemporalAt).",
+			"verification": "New gate src/lib/server/db/reads-writes.gate.test.ts; passes, and checks that its scan recognises a write. User and showcase db tests pass.",
+			"before_after": "Before: db/user/queries.ts wrote passkey last-used. After: that write is in mutations.ts, the as-of read is in showcase/queries.ts, and the gate stops a new write in a queries module.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The rule can be applied from the summary plus the gate.",
+				"gaps": [
+					"The gate checks writes in queries.ts only; reads inside mutations.ts are legitimate and stay unchecked."
+				]
+			},
+			"changed": [
+				"src/lib/server/db/user/queries.ts",
+				"src/lib/server/db/user/mutations.ts",
+				"src/lib/server/db/user/passkey-queries.pglite.test.ts",
+				"src/lib/server/auth/index.ts",
+				"src/lib/server/db/showcase/mutations.ts",
+				"src/lib/server/db/showcase/queries.ts",
+				"src/lib/server/db/reads-writes.gate.test.ts",
+				"src/routes/[[locale=locale]]/(public)/showcases/db/relational/mutability/+page.server.ts",
+				"docs/blueprint/auth.md"
+			]
 		},
 		{
 			"id": "neo4j-connection",
 			"batch": "I",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Does the HTTP client tell a lost answer from a wrong one?",
+			"sources": [
+				{
+					"url": "https://neo4j.com/docs/query-api/current/",
+					"accessed": "2026-12-23",
+					"version": "current",
+					"finding": "Main use is languages without a supported library; the official driver is recommended where one exists."
+				}
+			],
+			"applicability": "The Query API is supported, so staying driverless is a valid choice, but Neo4j prefers the driver where one exists; the record should say so. The outcome of a cut-off write decides whether ingest records \"failed\" or \"uncertain\".",
+			"verification": "graph/index.test.ts: the cut-off case failed before the fix. Graph tests pass now; graph and retrieval together passed 301/301 after the fix. Fetch is stubbed.",
+			"before_after": "Before: a body cut off after the headers was \"malformed, answered\", so a write that may have happened was recorded as failed. After: \"unavailable\" or \"timeout\" with answered:false.",
+			"adoption": {
+				"method": "read-through",
+				"result": "index.ts, errors.ts and config.ts copy as a unit.",
+				"gaps": ["Environment reads use $app/env/private; replace outside SvelteKit."]
+			},
+			"changed": ["src/lib/server/graph/index.ts", "src/lib/server/graph/index.test.ts"],
+			"open": ["Not run against a real Neo4j."]
 		},
 		{
 			"id": "graph-modeling",
 			"batch": "I",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Is the model the record promises findable, and is its doc current?",
+			"sources": [
+				{
+					"url": "https://neo4j.com/docs/query-api/current/",
+					"accessed": "2026-12-23",
+					"version": "current",
+					"finding": "Main use is languages without a supported library; the official driver is recommended where one exists."
+				}
+			],
+			"applicability": "schema.ts is the authority for labels, relationship types and constraints. docs/blueprint/db/graph.md showed another vocabulary as \"shipped\" and a file tree that does not exist.",
+			"verification": "Existing graph vocabulary gate passes after the edit; it compares Cypher and the docs table with schema.ts.",
+			"before_after": "Doc now points at schema.ts and lists the real files. Proposed: code ref to schema.ts, the gate as evidence, and an avoid_when for one-or-two-hop data.",
+			"adoption": {
+				"method": "read-through",
+				"result": "With schema.ts named, a reader sees node identity, owner scoping and constraints in one file.",
+				"gaps": ["The Page/Feature example in the doc is still illustrative, and says so."]
+			},
+			"changed": ["docs/blueprint/db/graph.md"]
 		},
 		{
 			"id": "graph-traversal",
 			"batch": "I",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Do the cited files contain the traversals the summary names?",
+			"sources": [
+				{
+					"url": "https://neo4j.com/docs/query-api/current/",
+					"accessed": "2026-12-23",
+					"version": "current",
+					"finding": "Main use is languages without a supported library; the official driver is recommended where one exists."
+				}
+			],
+			"applicability": "They did not: shortest path lives in showcases/graph/queries.ts, outside the cited directory. Both traversals are bounded (10 hops; 2 hops) and check every node on the path.",
+			"verification": "Read the Cypher; the existing query tests assert the per-node guards with a mocked client. The doc file changed is shared with graph-modeling.",
+			"before_after": "No code change. Proposed: two exact code refs and two existing test files as evidence.",
+			"adoption": {
+				"method": "read-through",
+				"result": "With exact refs the bounded-hop and guard-every-node shape is directly copyable.",
+				"gaps": ["The doc’s getReadingPath example interpolates depth into Cypher; safe only for a trusted number."]
+			},
+			"changed": ["docs/blueprint/db/graph.md"],
+			"open": ["Query cost on a large graph not measured."]
 		},
 		{
 			"id": "polyglot-freshness",
 			"batch": "I",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Are the doc’s snippets safe to copy, and does v10r ship this?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/postgres/postgres/REL_19_STABLE/doc/src/sgml/ref/select.sgml",
+					"accessed": "2026-12-23",
+					"version": "REL_19_STABLE",
+					"finding": "SKIP LOCKED suits multiple consumers of a queue-like table."
+				},
+				{
+					"url": "https://microservices.io/patterns/data/transactional-outbox.html",
+					"accessed": "2026-12-23",
+					"version": "page as read",
+					"finding": "The relay may publish a message more than once; consumers must be idempotent."
+				}
+			],
+			"applicability": "An agent copies these snippets. Three were wrong: the outbox had no claim (two runs process one event; a crash strands it), reconciliation deleted rows for files uploaded meanwhile, and = ANY(${array}) fails in Drizzle.",
+			"verification": "ANY(array) reproduced on PGlite: \"op ANY/ALL (array) requires array on right side\". The new claim query ran on PGlite: takes 10 of 13 due rows, then the last 3, never the fresh claim or the spent one. Concurrency not shown (one connection).",
+			"before_after": "Before: three defective snippets, \"guaranteed delivery\". After: one-statement claim with SKIP LOCKED and a five-minute reclaim, an age guard, inArray, \"at-least-once\". Proposed: retirement code ref and two existing test files as evidence.",
+			"adoption": {
+				"method": "self-check",
+				"result": "The claim snippet was run as written in the doc, on a scratch table.",
+				"gaps": ["The rest of the doc is still illustrative (sessions, services/*)."]
+			},
+			"changed": ["docs/blueprint/db/polyglot-freshness.md"],
+			"open": ["R2 reconciliation snippet not executed."]
 		},
 		{
 			"id": "object-storage-adapter",
@@ -805,22 +951,161 @@
 		{
 			"id": "temporal-data-modeling",
 			"batch": "I",
-			"state": "active"
+			"state": "verified improved",
+			"question": "What is the state of PostgreSQL temporal features, and does the recommended constraint work?",
+			"sources": [
+				{
+					"url": "https://www.postgresql.org/docs/19/release-19.html",
+					"accessed": "2026-12-23",
+					"version": "19",
+					"finding": "19 is released without FOR PORTION OF."
+				},
+				{
+					"url": "https://www.depesz.com/?p=4446",
+					"accessed": "2026-12-23",
+					"version": "page as read",
+					"finding": "FOR PORTION OF was committed 2026-04-01 and reverted before RC1."
+				},
+				{
+					"url": "https://raw.githubusercontent.com/postgres/postgres/REL_19_STABLE/doc/src/sgml/ddl.sgml",
+					"accessed": "2026-12-23",
+					"version": "REL_19_STABLE",
+					"finding": "Temporal keys use GiST, need btree_gist and forbid empty ranges."
+				},
+				{
+					"url": "https://raw.githubusercontent.com/drizzle-team/drizzle-orm/main/drizzle-orm/src/pg-core/index.ts",
+					"accessed": "2026-12-23",
+					"version": "main",
+					"finding": "pg-core exports no exclusion constraint."
+				}
+			],
+			"applicability": "The doc said FOR PORTION OF was slated for 19. It also recommended an exclusion constraint without its two conditions: btree_gist, and rejecting empty ranges, which overlap nothing.",
+			"verification": "New temporal.pglite.test.ts, 4 tests pass: half-open boundary, instants, refusal of bad periods, and the constraint itself. A drizzle-kit push rehearsal on PGlite left an undeclared EXCLUDE constraint in place.",
+			"before_after": "Doc corrected; \"bitemporal\" label on a valid-time row fixed. Proposed: code ref to the moved as-of query and the test as evidence.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The ladder plus the constraint recipe is enough to add valid time to a table.",
+				"gaps": ["v10r ships no exclusion constraint of its own; the test creates one."]
+			},
+			"changed": [
+				"docs/blueprint/db/relational.md",
+				"src/lib/server/db/showcase/temporal.pglite.test.ts",
+				"src/lib/server/db/showcase/queries.ts"
+			]
 		},
 		{
 			"id": "dev-to-prod-schema-workflow",
 			"batch": "I",
-			"state": "active"
+			"state": "verified retained",
+			"question": "Does v10r follow the workflow the record describes?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/drizzle-team/drizzle-orm/main/drizzle-orm/src/pg-core/index.ts",
+					"accessed": "2026-12-23",
+					"version": "main",
+					"finding": "No exclusion constraints: some DDL always needs a hand-written supplement."
+				}
+			],
+			"applicability": "Partly. Push in development is accurate. For production the record promises generate/migrate files; the repository applies reviewed offline diffs instead (docs/stack/ops/cloud-database-changes.md).",
+			"verification": "schema-diff.sh refuses to run without a ref (exit 1). The push rehearsal ran on PGlite only. Nothing was pushed.",
+			"before_after": "No file changed. Proposed: summary and when_to_use that cover both routes, and refs to the diff script and its doc.",
+			"adoption": {
+				"method": "read-through",
+				"result": "With the second doc linked, both halves of the workflow can be followed.",
+				"gaps": ["No tool stops db:push against a production DSN; the approval is a person."]
+			},
+			"open": [
+				"The db scripts target NEON_DATABASE_URL_PROD, one database for every environment, and have no production-target refusal."
+			],
+			"decision_needed": {
+				"question": "Should db:push and the db scripts refuse, or ask again, when the target is the Neon default branch?",
+				"recommendation": "Yes, once dev and production are separate databases; today one database serves all, so a refusal would block normal work.",
+				"consequence": "Until then a mistaken push reaches production directly."
+			}
 		},
 		{
 			"id": "database-branch-refresh",
 			"batch": "I",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Can the refresh ever overwrite production, and does every run end?",
+			"sources": [
+				{
+					"url": "https://neon.com/docs/reference/api/branches/restore-project-branch.md",
+					"accessed": "2026-12-23",
+					"version": "page as read",
+					"finding": "Any other branch can be the source; no protection of root, default or protected targets is stated."
+				},
+				{
+					"url": "https://neon.com/docs/manage/operations",
+					"accessed": "2026-12-23",
+					"version": "page as read",
+					"finding": "finished and skipped are success; failed, error and cancelled are not."
+				},
+				{
+					"url": "https://neon.com/docs/reference/api/branches/get-project-branch.md",
+					"accessed": "2026-12-23",
+					"version": "page as read",
+					"finding": "Response carries default, protected and parent_id."
+				}
+			],
+			"applicability": "Both were real. Two swapped environment ids would have reset production from dev, and two terminal statuses were unknown to the code.",
+			"verification": "Five new cases failed before the fix; neon, dbops and job tests pass after. Neon is stubbed; no control-plane call was made.",
+			"before_after": "Before: swapped ids were accepted; skipped/error renewed the lease on each poll and held the only slot. After: a default, protected or root target is refused, and all five statuses end the run. Doc names and limits corrected.",
+			"adoption": {
+				"method": "read-through",
+				"result": "neon/ and dbops/ copy together; the table and the poll endpoint are the only other parts.",
+				"gaps": ["An adopter without a Neon plan gets nothing from this record."]
+			},
+			"changed": [
+				"src/lib/server/neon/types.ts",
+				"src/lib/server/neon/client.ts",
+				"src/lib/server/neon/branches.ts",
+				"src/lib/server/neon/branches.test.ts",
+				"src/lib/server/dbops/operations.ts",
+				"src/lib/server/dbops/operations.pglite.test.ts",
+				"docs/blueprint/data/neon-branch-refresh.md"
+			],
+			"open": [
+				"restoreBranchFromParent has no fetch timeout, and a lost restore answer is recorded as failed though it may have run.",
+				"Two simultaneous requests with one idempotency key: the loser gets a conflict, not a replay."
+			],
+			"decision_needed": {
+				"question": "Is it acceptable that a refresh copies real personal data into dev?",
+				"recommendation": "Keep the scheduled refresh off and state it in avoid_when (proposed) until anonymisation exists.",
+				"consequence": "Anyone with dev access sees production personal data after a refresh."
+			}
 		},
 		{
 			"id": "database-bootstrap-seed",
 			"batch": "I",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Is running the seed again safe?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/postgres/postgres/REL_19_STABLE/doc/src/sgml/ref/insert.sgml",
+					"accessed": "2026-12-23",
+					"version": "REL_19_STABLE",
+					"finding": "ON CONFLICT DO NOTHING skips the row; DO UPDATE changes the existing one."
+				}
+			],
+			"applicability": "A seed gets re-run. DO UPDATE is right for reference data and wrong for content people edit; the question is what this code does to rows an administrator has since changed.",
+			"verification": "New run-seed.pglite.test.ts: 3 of 4 cases failed before, 4 pass after. Refusal paths run with an empty environment: every db script tried exits non-zero without its variables; neo4j-reconcile also refuses an unknown source and a non-loopback rehearsal URL.",
+			"before_after": "Before: a re-run reactivated the announcement, republished the demo post, crashed if the post was in the trash, and wrote into someone else’s post under the same slug. After: demo content is inserted once. seed-silly now requires a user id instead of picking the first user.",
+			"adoption": {
+				"method": "read-through",
+				"result": "runSeed takes the shipped schema; an adopter replaces the content modules.",
+				"gaps": [
+					"The linked doc (docs/blueprint/data/README.md) says nothing about seeding.",
+					"Domains and tags are still reset to seed values on each run."
+				]
+			},
+			"changed": [
+				"src/lib/server/db/seed/index.ts",
+				"src/lib/server/db/seed/blog-revisions.ts",
+				"src/lib/server/db/seed/announcements.ts",
+				"src/lib/server/db/seed/run-seed.pglite.test.ts",
+				"scripts/db/seed-silly.ts"
+			]
 		},
 		{
 			"id": "passwordless-auth",
@@ -1261,7 +1546,7 @@
 		{
 			"id": "visitor-style-resolution",
 			"batch": "F",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "audit-log",
@@ -3010,12 +3295,56 @@
 		{
 			"id": "versioned-document-session",
 			"batch": "I",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Does the session keep saving after a conflict, do draft slots stay apart, and does the server lock hold under real concurrency?",
+			"applicability": "The record admitted slot isolation and the real compare-and-swap were untested. A local PostgreSQL 16 was available, so the race was run for real.",
+			"verification": "New document-drafts.test.ts (5 tests) and one autosave test that failed before the fix. Race rehearsal with the real mutations, 40 rounds of 8 writers each for sheet, markdown and record: always 1 saved, 7 conflict. A control without the lock told all 8 \"saved\". The race is not part of the repository tests.",
+			"before_after": "Before: after a conflict, clearing the local edit and refreshing left the conflict on, so later edits never autosaved. After: a read that finds nothing unsaved ends it.",
+			"adoption": {
+				"method": "self-check",
+				"result": "document-autosave.ts and document-drafts.ts import nothing outside the pair and load in plain Bun.",
+				"gaps": ["The adopter supplies load, save and accepts."]
+			},
+			"changed": [
+				"src/lib/state/document-autosave.ts",
+				"src/lib/state/document-autosave.test.ts",
+				"src/lib/state/document-drafts.test.ts"
+			],
+			"open": [
+				"If a save lands but its answer is lost, the retry shows a false conflict; nothing is lost and the user resolves it."
+			]
 		},
 		{
 			"id": "dynamic-attributes",
 			"batch": "I",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Do \"nothing is lost silently\" and \"a record it cannot parse is never overwritten\" hold in merge and on the server?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/postgres/postgres/REL_19_STABLE/doc/src/sgml/json.sgml",
+					"accessed": "2026-12-23",
+					"version": "REL_19_STABLE",
+					"finding": "jsonb keeps neither key order nor duplicate keys, which supports the attributes-as-array note."
+				}
+			],
+			"applicability": "Both invariants are this repository’s own promises, so they were tested directly. Each had a counterexample.",
+			"verification": "Three merge tests and one PGlite test failed before the fixes and pass now. A 20,000-merge fuzz lost an edited, removed attribute 234 times before and never after; the fuzz has no bindings.",
+			"before_after": "Before: a merge could lose the edited copy of an attribute both sides removed, or produce a record the codec refuses when both bound one definition; the server overwrote a stored record in a newer format. After: all three hold; the server answers invalid (HTTP 422).",
+			"adoption": {
+				"method": "self-check",
+				"result": "The core ran outside v10r under Bun after copying two utilities.",
+				"gaps": ["Hidden dependencies: valibot, utils/canonical-json.ts and utils/measure.ts, imported through #lib."]
+			},
+			"changed": [
+				"src/lib/dynamic-attributes/merge.ts",
+				"src/lib/dynamic-attributes/merge.test.ts",
+				"src/lib/server/db/desk/mutations.ts",
+				"src/lib/server/db/desk/record-mutations.pglite.test.ts"
+			],
+			"open": [
+				"merge.ts grew 169 B minified gzip.",
+				"A merge can still exceed the attribute or byte limits; the save is then refused."
+			]
 		},
 		{
 			"id": "asset-rights-manifest",
