@@ -1,6 +1,6 @@
 ---
 title: "Database bootstrap and seed"
-description: "Scripts and seed modules that populate a fresh database with baseline and sample data."
+description: "Scripts and seed modules that populate a fresh database with baseline and sample data; demo content is inserted once, so a re-run never undoes later edits to…"
 category: "Database Operations"
 ---
 
@@ -12,9 +12,9 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** workflow — perform it as a procedure against an existing project; nothing builds on it
 
-**Category:** Database Operations · **Tier:** light · **Maturity (derived):** implemented · **Risk:** low — dev-time tooling, no production runtime dependency
+**Category:** Database Operations · **Tier:** light · **Maturity (derived):** implemented (health: 1 not-run) · **Risk:** low — dev-time tooling, no production runtime dependency
 
-Scripts and seed modules that populate a fresh database with baseline and sample data.
+Scripts and seed modules that populate a fresh database with baseline and sample data; demo content is inserted once, so a re-run never undoes later edits to it.
 
 **When to use:** Run when provisioning a new environment or resetting a dev database to a known-good starting state.
 
@@ -32,6 +32,12 @@ Scripts and seed modules that populate a fresh database with baseline and sample
 
 - `src/lib/server/db/seed/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/db/seed) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/db/seed))
 - `scripts/db/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/scripts/db) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/scripts/db))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- db-test `src/lib/server/db/seed/run-seed.pglite.test.ts` — not executed · claims: Against PGlite, the seed fills an empty database, and a second run neither reverts an administrator’s later changes to the demo post and announcement, revives a trashed post, nor writes into a post someone else wrote under the same slug. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/seed/run-seed.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/seed/run-seed.pglite.test.ts))
 
 ## Relationships
 

@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Notifications · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — internal queue/dispatch, no direct external call from the router itself
+**Category:** Notifications · **Tier:** light · **Maturity (derived):** implemented (health: 2 stale · 1 not-run · 1 unverified-showcase) · **Risk:** low — internal queue/dispatch, no direct external call from the router itself
 
 sendNotification() writes an in-app record, evaluates the settings matrix per channel, then queues outbox rows delivered by an in-process worker on containers or a cron sweep on Vercel.
 
@@ -24,6 +24,14 @@ sendNotification() writes an in-app record, evaluates the settings matrix per ch
 
 **Needs:** required relational-db · conditional email-delivery (when the email channel is enabled; via notification-channels), external-api (when chat channels are enabled (Telegram bot API, Discord); via notification-channels), scheduler (when the host has no persistent process to run the delivery worker (serverless: a cron sweep drains the outbox)) · optional key-value-store (via notification-stream)
 
+## Avoid when
+
+- An alert must arrive within minutes and the host has no persistent process — a daily sweep delivers it up to a day late
+
+## Alternatives
+
+- **A hosted queue that calls the app back (QStash, SQS with a consumer)** — prefer when the host is serverless and external messages must leave within seconds
+
 ## Docs
 
 - [docs/blueprint/notifications/routing.md](/docs/blueprint/notifications/routing) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/notifications/routing.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/notifications/routing.md))
@@ -34,13 +42,16 @@ sendNotification() writes an in-app record, evaluates the settings matrix per ch
 - `src/lib/server/notifications/router.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/router.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/router.ts))
 - `src/lib/server/notifications/outbox.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/outbox.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/outbox.ts))
 - `src/lib/server/db/schema/notifications/` — Schema & delivery log ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/db/schema/notifications) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/db/schema/notifications))
+- `src/lib/server/notifications/send.ts` — sendNotification(): in-app row first, external routing after the response ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/send.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/send.ts))
+- `src/lib/server/jobs/notification-delivery.ts` — The worker: reclaim, claim in batches, send, report under the fence ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/notification-delivery.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/notification-delivery.ts))
 
 ## Evidence
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- db-test `src/lib/server/notifications/outbox.pglite.test.ts` — supports claims only (passed, current; covers no invariant) · claims: createDeliveries writes one immediately-due pending row per channel; claimDeliveries moves due pending rows to processing with attempts incremented and never hands one row to two sequential claimers. markSent and markFailed apply only under a matching attempts fence; failures requeue with backoff, dead-letter at the budget, or fail when not retryable. reclaimStaleDeliveries requeues lapsed processing rows with CLAIM_EXPIRED, without bumping attempts, and leaves every other status alone. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/outbox.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/outbox.pglite.test.ts))
-- db-test `src/lib/server/jobs/notification-delivery.pglite.test.ts` — supports claims only (passed, current; covers no invariant) · claims: The delivery worker sends a pending row and marks it sent, holds a failed row until its backoff elapses, and fails rows with no channel (NO_CHANNEL) or no recipient (NO_RECIPIENT) while counting the attempt. A throwing provider is contained to its own row as WORKER_ERROR, a Telegram 403 deactivates the account, a lapsed claim is reclaimed before draining, and overlapping drains in one process do not stack. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/notification-delivery.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/notification-delivery.pglite.test.ts))
+- db-test `src/lib/server/notifications/outbox.pglite.test.ts` — stale · claims: createDeliveries writes one immediately-due pending row per channel; claimDeliveries moves due pending rows to processing with attempts incremented and never hands one row to two sequential claimers. markSent and markFailed apply only under a matching attempts fence; failures requeue with backoff, dead-letter at the budget, or fail when not retryable. reclaimStaleDeliveries requeues lapsed processing rows with CLAIM_EXPIRED, without bumping attempts, and leaves every other status alone. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/outbox.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/outbox.pglite.test.ts))
+- db-test `src/lib/server/jobs/notification-delivery.pglite.test.ts` — stale · claims: The delivery worker sends a pending row and marks it sent, holds a failed row until its backoff elapses, and fails rows with no channel (NO_CHANNEL) or no recipient (NO_RECIPIENT) while counting the attempt. A throwing provider is contained to its own row as WORKER_ERROR, a Telegram 403 deactivates the account, a lapsed claim is reclaimed before draining, and overlapping drains in one process do not stack. One run drains several batches, stops claiming once its time budget is spent and leaves the rest due; every retry of a delivery carries the same idempotency key. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/notification-delivery.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/notification-delivery.pglite.test.ts))
+- unit-test `src/lib/server/notifications/send.test.ts` — not executed · claims: A failing external route never fails sendNotification; push skips the outbox; quiet hours drop external channels but keep the in-app record, and security alerts are exempt. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/send.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/send.test.ts))
 
 ## Proof
 

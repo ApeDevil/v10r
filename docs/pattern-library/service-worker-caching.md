@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** PWA · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** medium — touches deploy config and can affect every installed client if misconfigured
+**Category:** PWA · **Tier:** light · **Maturity (derived):** implemented (health: 1 stale · 1 not-run · 1 unverified-showcase) · **Risk:** medium — touches deploy config and can affect every installed client if misconfigured
 
 The custom service worker precaches only the icons and the offline page's own assets (parsed from its HTML), fills the rest of the hashed build cache-first as it is used, serves HTML and __data.json network-only, never intercepts /api/* or SSE, and ships a kill switch that force-wipes caches and unregisters on a bad deploy.
 
@@ -28,6 +28,10 @@ The custom service worker precaches only the icons and the offline page's own as
 
 - Unvisited routes must work fully offline — precaching only the offline shell leaves them to the offline page
 
+## Alternatives
+
+- **Workbox** — prefer when several routes need different caching strategies and its routing layer replaces code you would write by hand
+
 ## Docs
 
 - [docs/blueprint/pwa.md](/docs/blueprint/pwa) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/pwa.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/pwa.md))
@@ -41,7 +45,8 @@ The custom service worker precaches only the icons and the offline page's own as
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/pwa/sw-policy.test.ts` — supports claims only (passed, current; covers no invariant) · claims: shouldHandle handles same-origin GET pages and refuses non-GET methods, every /api/ path and any text/event-stream request. isImmutableAsset accepts hashed /_app/immutable/ assets only without a query string, and mayCache accepts only basic 2xx responses without no-store/private or Set-Cookie. offlineShellAssets returns only the build assets the offline HTML references, de-duplicated, and manifestPathname maps base-relative manifest paths to request pathnames, keeping a base path. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/pwa/sw-policy.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/pwa/sw-policy.test.ts))
+- unit-test `src/lib/pwa/sw-policy.test.ts` — stale · claims: shouldHandle handles same-origin GET pages and refuses non-GET methods, every /api/ path and any text/event-stream request. isImmutableAsset accepts hashed /_app/immutable/ assets only without a query string, and mayCache accepts only basic 2xx responses without no-store/private or Set-Cookie. offlineShellAssets returns only the build assets the offline HTML references, de-duplicated, and manifestPathname maps base-relative manifest paths to request pathnames, keeping a base path. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/pwa/sw-policy.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/pwa/sw-policy.test.ts))
+- unit-test `src/lib/pwa/service-worker.test.ts` (1 selected test group) — not executed · claims: Run against fake caches, the shipped worker stores no page or data response, answers an offline navigation only with the offline page, and refuses a hashed asset marked private. Install fetches only the offline shell; activation and sign-out drop earlier builds and leave other features' caches. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/pwa/service-worker.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/pwa/service-worker.test.ts))
 
 ## Proof
 

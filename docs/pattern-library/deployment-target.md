@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Architecture & Request Pipeline · **Tier:** light · **Maturity (derived):** implemented · **Risk:** medium — deployment configuration spans external hosting targets (Vercel, Koyeb)
+**Category:** Architecture & Request Pipeline · **Tier:** light · **Maturity (derived):** implemented (health: 1 not-run) · **Risk:** medium — deployment configuration spans external hosting targets (Vercel, Koyeb)
 
 Covers the deployment setup — Vercel Node.js serverless is the one wired target (adapter-vercel hardcoded); a Bun container target (Koyeb) is a planned portability goal the job system and env parity already accommodate.
 
@@ -31,6 +31,12 @@ Covers the deployment setup — Vercel Node.js serverless is the one wired targe
 
 - `vite.config.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/vite.config.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/vite.config.ts))
 - `vercel.json` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/vercel.json) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/vercel.json))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/deployment-target.gate.test.ts` (2 selected test groups) — not executed · claims: adapter-vercel is configured for one Node runtime, one region and a default duration; no route overrides runtime or region, or runs longer than 90 s. vercel.json schedules exactly the daily sweep and one daily cron per standalone job, each answered by an existing route. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/deployment-target.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/deployment-target.gate.test.ts))
 
 ---
 

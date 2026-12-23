@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Databases & Storage · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** medium — external managed service (Neon Postgres)
+**Category:** Databases & Storage · **Tier:** light · **Maturity (derived):** implemented (health: 1 not-run · 1 unverified-showcase) · **Risk:** medium — external managed service (Neon Postgres)
 
 Drizzle table definitions split across pgSchema() namespaces, one per domain, and re-exported from a single schema index for compile-time type inference.
 
@@ -32,6 +32,12 @@ Drizzle table definitions split across pgSchema() namespaces, one per domain, an
 ## Code
 
 - `src/lib/server/db/schema/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/db/schema) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/db/schema))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/db/schema-filter.gate.test.ts` — not executed · claims: The drizzle-kit schemaFilter lists exactly the declared pgSchema namespaces, so a new namespace cannot be left out of a push. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/schema-filter.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/schema-filter.gate.test.ts))
 
 ## Proof
 

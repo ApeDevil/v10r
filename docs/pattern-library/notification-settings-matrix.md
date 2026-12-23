@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Notifications · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** low — user-scoped preference writes only
+**Category:** Notifications · **Tier:** light · **Maturity (derived):** implemented (health: 2 not-run · 1 unverified-showcase) · **Risk:** low — user-scoped preference writes only
 
 The settings UI renders a channel-by-notification-type matrix backed by a form schema, letting a user toggle which channels receive which notification types.
 
@@ -24,17 +24,30 @@ The settings UI renders a channel-by-notification-type matrix backed by a form s
 
 **Needs:** required relational-db
 
+## Alternatives
+
+- **A row per user, type and channel** — prefer when types or channels are added at run time, so a column per cell would mean a migration each time
+
 ## Docs
 
 - [docs/blueprint/notifications/settings.md](/docs/blueprint/notifications/settings) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/notifications/settings.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/notifications/settings.md))
 
 ## Code
 
-- `src/lib/server/preferences/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/preferences) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/preferences))
+- `src/lib/schemas/app/notification-settings.ts` — The form's cells ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/schemas/app/notification-settings.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/schemas/app/notification-settings.ts))
+- `src/lib/server/db/schema/notifications/notification-settings.ts` — One row per user, one column per cell ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/schema/notifications/notification-settings.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/schema/notifications/notification-settings.ts))
+- `src/lib/server/notifications/router.ts` — channelsForSettings: the matrix as the sender reads it ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/router.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/router.ts))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/notifications/settings-matrix.test.ts` — not executed · claims: Form, stored row and router describe the same cells, and each toggle switches exactly its own channel for its own type. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/settings-matrix.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/settings-matrix.test.ts))
+- unit-test `src/lib/server/notifications/router.test.ts` — not executed · claims: Security alerts always route to email, through a global mute and the never digest as well; types without a push column never route to push. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/router.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/router.test.ts))
 
 ## Proof
 
-- [`/account/notifications`](/account/notifications) (app route, no showcase)
+- [`/account/notifications/settings`](/account/notifications/settings) (app route, no showcase)
 
 ## Relationships
 

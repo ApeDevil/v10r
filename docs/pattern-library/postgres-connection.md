@@ -24,6 +24,14 @@ Sets up the Drizzle client for PostgreSQL using the Neon serverless driver as th
 
 **Needs:** required relational-db (pinned: postgres)
 
+## Avoid when
+
+- An edge runtime that forbids sockets outliving a request — open and close the pool inside each request instead
+
+## Alternatives
+
+- **A TCP driver (pg, postgres.js) with an ordinary pool** — prefer when the server is long-lived, or the database is not Neon
+
 ## Docs
 
 - [docs/blueprint/db/relational.md](/docs/blueprint/db/relational) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/db/relational.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/db/relational.md))

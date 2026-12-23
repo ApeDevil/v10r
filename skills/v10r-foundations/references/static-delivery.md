@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** demonstrated · 1/4 invariants verified, 3 partial · **Risk:** medium — a page that reads the request but is not declared serves a stale or generic file; the gates exist to catch that
+**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** demonstrated (health: 2 stale) · 0/4 invariants verified, 3 partial · **Risk:** medium — a page that reads the request but is not declared serves a stale or generic file; the gates exist to catch that
 
 Every public page is a file on the CDN unless a typed declaration says why it must be rendered, with what request state, and under which render budget. A request that carries only what the file can answer never reaches a function; what still renders is bounded per instance.
 
@@ -42,15 +42,15 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - unit-test `src/lib/server/http/static-delivery.gate.test.ts` — partially verifies (passed, current) · covers file-unless-declared (partly), request-state-budgeted (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/static-delivery.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/static-delivery.gate.test.ts))
 - unit-test `scripts/build/static-delivery-routes.test.ts` — partially verifies (passed, current) · covers declared-state-only (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/build/static-delivery-routes.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/build/static-delivery-routes.test.ts))
-- unit-test `src/lib/server/http/render-budget.test.ts` — verifies (passed, current) · covers request-state-budgeted, dynamic-render-budgeted (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/render-budget.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/render-budget.test.ts))
-- unit-test `src/lib/server/http/render-budget.hook.test.ts` — partially verifies (passed, current) · covers dynamic-render-budgeted (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/render-budget.hook.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/render-budget.hook.test.ts))
+- unit-test `src/lib/server/http/render-budget.test.ts` — stale · covers request-state-budgeted, dynamic-render-budgeted (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/render-budget.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/render-budget.test.ts))
+- unit-test `src/lib/server/http/render-budget.hook.test.ts` — stale · covers dynamic-render-budgeted (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/render-budget.hook.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/render-budget.hook.test.ts))
 
 ## Invariants
 
 - `file-unless-declared` [partially verified] A public page is a file unless it is declared dynamic with a reason; a page cannot become a server render silently.
 - `declared-state-only` [partially verified] Only the request state a file-delivered route declares sends its requests to a function; everything else is answered by the file.
-- `request-state-budgeted` [verified] A render for request state spends a per-instance budget; past it the request is sent to the file, or refused when the file would have answered it.
-- `dynamic-render-budgeted` [partially verified] A declared dynamic page renders at most a fixed number of times per minute per instance for visitors who are not signed in; past that it is refused before its load runs.
+- `request-state-budgeted` [partially verified] A render for request state spends a per-instance budget; past it the request is sent to the file, or refused when the file would have answered it.
+- `dynamic-render-budgeted` [not verified] A declared dynamic page renders at most a fixed number of times per minute per instance for all visitors without an account together, and as often for each account; past that it is refused before its load runs.
 
 ## Emulation notes
 

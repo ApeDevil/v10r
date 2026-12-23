@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** light · **Maturity (derived):** implemented (health: 2 unverified-showcase) · **Risk:** medium — external LLM providers with quota limits
+**Category:** AI · **Tier:** light · **Maturity (derived):** implemented (health: 1 not-run · 2 unverified-showcase) · **Risk:** medium — external LLM providers with quota limits
 
 A vision-capable LLM proposes title, caption, alt text, keywords, and category for an uploaded image, which a human reviews and approves before anything persists.
 
@@ -24,6 +24,15 @@ A vision-capable LLM proposes title, caption, alt text, keywords, and category f
 
 **Needs:** required llm-provider, object-storage, relational-db
 
+## Avoid when
+
+- No human will review the proposal before it is used — the approval is the only quality gate
+- The images may not leave your infrastructure — every analysis sends the picture to a model provider
+
+## Alternatives
+
+- **Read the IPTC/XMP fields embedded in the file** — prefer when the photographs come from agencies or editors who already captioned them
+
 ## Docs
 
 - [docs/blueprint/ai/image-metadata.md](/docs/blueprint/ai/image-metadata) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/ai/image-metadata.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/ai/image-metadata.md))
@@ -33,6 +42,12 @@ A vision-capable LLM proposes title, caption, alt text, keywords, and category f
 
 - `src/lib/server/imagemeta/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/imagemeta) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/imagemeta))
 - `src/lib/server/showcases/image-kit/` — Image Kit ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/showcases/image-kit) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/showcases/image-kit))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- db-test `src/lib/server/imagemeta/save-metadata.pglite.test.ts` (1 selected test group) — not executed · claims: Saving is owner-scoped, stores coordinates only on opt-in, and records unedited model text as an AI draft ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/imagemeta/save-metadata.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/imagemeta/save-metadata.pglite.test.ts))
 
 ## Proof
 

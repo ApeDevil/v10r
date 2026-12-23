@@ -10,7 +10,7 @@ category: "Jobs & Scheduling"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Jobs & Scheduling · **Tier:** deep · **Maturity (derived):** implemented (health: 4 stale · 2 unverified-showcase) · 0/5 invariants verified · **Risk:** medium — touches deploy config and background execution
+**Category:** Jobs & Scheduling · **Tier:** deep · **Maturity (derived):** implemented (health: 4 stale · 2 not-run · 2 unverified-showcase) · 0/6 invariants verified · **Risk:** medium — touches deploy config and background execution
 
 A slug → {execute, cadence} job registry with a unified runner. The registry owns what runs and how often it is due (daily | weekly); the platform owns only the clock — one daily /api/cron/due sweep on Vercel, a flat interval on persistent hosts — so switching hosts needs zero job-code change.
 
@@ -41,8 +41,8 @@ A slug → {execute, cadence} job registry with a unified runner. The registry o
 
 ## Code
 
-- `src/lib/server/jobs/index.ts` — Registry: slug → execute function, nothing more ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/index.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/index.ts))
-- `src/lib/server/jobs/runner.ts` — runJob() unified runner ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/runner.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/runner.ts))
+- `src/lib/server/jobs/index.ts` — Registry: slug → execute, cadence, standalone; insertion order is run order ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/index.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/index.ts))
+- `src/lib/server/jobs/runner.ts` — runJob(): claim, run, log ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/runner.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/runner.ts))
 - `src/lib/server/jobs/scheduler.ts` — Container-mode persistent setInterval scheduler ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/scheduler.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/scheduler.ts))
 - `src/routes/api/cron/[job]/+server.ts` — Dynamic Vercel cron entry ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/cron/[job]/+server.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/cron/[job]/+server.ts))
 - `src/routes/api/cron/due/+server.ts` — The daily sweep: runs jobsDueOn(today) sequentially in registry order ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/cron/due/+server.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/cron/due/+server.ts))
@@ -58,6 +58,8 @@ _What each check covers and its current result (generated ledger; proven = every
 - db-test `src/lib/server/jobs/retention.pglite.test.ts` (2 selected test groups) — stale · covers idempotent-jobs (partly) · claims: aiTelemetryRetention nulls turn bodies past the redact window, deletes past the row window and leaves conversation and message rows. mcpTelemetryRetention nulls caller text and trace ids at the short window while keeping dimensional columns, exempts private rows from that pass, and deletes rows whole at the long window. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/retention.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/retention.pglite.test.ts))
 - db-test `src/lib/server/jobs/retention.pglite.test.ts` (3 selected test groups) — stale · claims: Desk and retrieval retention delete only expired soft-deleted rows (an ancient live file survives), file revisions are pruned by age, and the audit log keeps recent rows. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/retention.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/retention.pglite.test.ts))
 - unit-test `src/lib/server/jobs/dbops-refresh.test.ts` — stale · claims: dbopsRefresh returns 0 without starting an operation unless DBOPS_AUTO_REFRESH_ENABLED is exactly 'true' and Neon is configured, and it checks the flag before Neon. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/dbops-refresh.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/dbops-refresh.test.ts))
+- db-test `src/lib/server/jobs/runner.pglite.test.ts` — not executed · covers single-run-per-job (partly), execution-row-per-run (partly) · claims: A throwing job is stored as its safe diagnostic, never its error text. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/runner.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/runner.pglite.test.ts))
+- unit-test `src/lib/server/jobs/scheduler.test.ts` — not executed · covers registry-order-run-order (partly) · claims: On a persistent host a failing start does not stop the jobs after it, and the interval starts the registry again. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/scheduler.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/scheduler.test.ts))
 
 ## Proof
 
@@ -66,11 +68,12 @@ _What each check covers and its current result (generated ledger; proven = every
 
 ## Invariants
 
-- `registry-owns-cadence` [not verified] The registry owns the job and its cadence; the platform owns only the clock. A host change moves the clock, never a job.
+- `registry-owns-cadence` [not verified] The registry owns the job and its cadence; the platform owns only the clock. A host change moves the clock, never a job; a flat-interval host runs every job each tick, so cadence is the least often it runs.
 - `registry-order-run-order` [not verified] Registry insertion order IS the sweep's run order — producers before consumers (digest before delivery, rollup before cleanup).
 - `standalone-reserved` [not verified] A job rides the shared due-jobs sweep unless it is marked `standalone`, which is reserved for work dominated by external fetches that would blow the sweep's function-duration ceiling.
-- `execution-row-per-run` [not verified] Every run writes its own `job_execution` row through the one runner, success or failure, so a silent job is visible.
+- `execution-row-per-run` [not verified] Every run that ends writes its own `job_execution` row through the one runner, success or failure; a job whose rows stop was killed or never started.
 - `idempotent-jobs` [not verified] Cron delivery is at-least-once — jobs must be idempotent.
+- `single-run-per-job` [not verified] A job never overlaps itself: the runner holds a claim per slug, renewed while the run lives, and a second start is skipped.
 
 ## Emulation notes
 

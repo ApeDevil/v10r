@@ -51,7 +51,7 @@ Every pattern in an adoption relationship, in a valid build order (foundations a
 | 43 | `analytics-rollups` (light) | `v10r-features` | `job-scheduling` | — | — | required relational-db, scheduler |
 | 44 | `service-worker-caching` (light) | `v10r-features` | — | — | — | required service-worker |
 | 45 | `pwa-update-flow` (light) | `v10r-features` | `service-worker-caching` | — | — | required service-worker |
-| 46 | `web-push` (light) | `v10r-features` | `service-worker-caching` | — | — | required service-worker, relational-db · v10r's implementation uses email-delivery |
+| 46 | `web-push` (light) | `v10r-features` | `service-worker-caching` | — | — | required service-worker, relational-db |
 | 47 | `threlte-integration` (light) | `v10r-features` | — | — | — | — |
 | 48 | `model-viewer-customizer` (light) | `v10r-features` | `threlte-integration` | — | — | — |
 | 49 | `product-connection-engine` (deep) | `v10r-features` | — | `threlte-integration` (optional) | — | — |

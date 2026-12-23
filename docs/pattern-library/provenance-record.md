@@ -10,7 +10,7 @@ category: "Derivation & Provenance"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Derivation & Provenance · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 stale) · 0/4 invariants verified, 2 partial · **Risk:** low — mostly columns you already have; the failure mode is pointing provenance at mutable ids
+**Category:** Derivation & Provenance · **Tier:** deep · **Maturity (derived):** implemented (health: 2 stale · 1 invalid-observation · 1 not-run) · 0/4 invariants verified · **Risk:** low — mostly columns you already have; the failure mode is pointing provenance at mutable ids
 
 Where a value came from is recorded with the W3C PROV-DM core only: the entity pinned to a revision or content hash, the activity with its transform version, and the agent (human, software or AI, on whose behalf) — with an explicit erasure decision per trail.
 
@@ -42,21 +42,23 @@ Where a value came from is recorded with the W3C PROV-DM core only: the entity p
 - `src/lib/server/db/schema/desk/revision.ts` — Pre-images with source ai | user; cascade on erasure ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/schema/desk/revision.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/schema/desk/revision.ts))
 - `src/lib/types/turn-trace.ts` — What a turn had, used and cited ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/types/turn-trace.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/types/turn-trace.ts))
 - `src/lib/server/db/schema/admin/audit-log.ts` — Insert-only; no FK on actor so the trail survives the account ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/schema/admin/audit-log.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/schema/admin/audit-log.ts))
+- `src/lib/server/imagemeta/field-provenance.ts` — Attribution derived from the stored proposals, not from the form ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/imagemeta/field-provenance.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/imagemeta/field-provenance.ts))
 
 ## Evidence
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/schemas/image-metadata.test.ts` — supports claims only (passed, current; covers no invariant) · claims: imageMetadataSaveSchema requires a title and alt text, rejects unknown categories, over 25 keywords and out-of-range GPS, and defaults caption and includeLocation; imageAnalysisSchema accepts null AI fields but requires a confidence bucket per field; analysisIsEmpty and emptyImageMetadata behave as named. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/schemas/image-metadata.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/schemas/image-metadata.test.ts))
-- unit-test `src/lib/server/ai/trace/recorder.test.ts` — partially verifies (passed, current) · covers revision-or-hash (partly), append-only (partly) · claims: The recorder snapshot carries every trace key while withholding block text, tool I/O and tool definitions; model calls join request and response per attempt; tool executions merge by call id with caps and compaction; citations mark grounded items; history outlines never quote text. persist writes the trace once with a profileVersion hashed from stable blocks only, and a write failure is logged without rejecting. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/trace/recorder.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/trace/recorder.test.ts))
+- unit-test `src/lib/schemas/image-metadata.test.ts` — stale · claims: imageMetadataSaveSchema requires a title and alt text, rejects unknown categories, over 25 keywords and out-of-range GPS, and defaults caption and includeLocation; imageAnalysisSchema accepts null AI fields but requires a confidence bucket per field; analysisIsEmpty and emptyImageMetadata behave as named. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/schemas/image-metadata.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/schemas/image-metadata.test.ts))
+- unit-test `src/lib/server/ai/trace/recorder.test.ts` — invalid observation · covers revision-or-hash (partly), evidence-append-only (partly) · claims: The recorder snapshot carries every trace key while withholding block text, tool I/O and tool definitions; model calls join request and response per attempt; tool executions merge by call id with caps and compaction; citations mark grounded items; history outlines never quote text. persist writes the trace once with a profileVersion hashed from stable blocks only, and a write failure is logged without rejecting. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/trace/recorder.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/trace/recorder.test.ts))
 - db-test `src/lib/server/admin/audit-csv.pglite.test.ts` (1 selected test group) — stale · claims: streamAuditLogCsv prefixes formula-leading values (=, @) with a quote so no CSV field starts with =, + or @. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/admin/audit-csv.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/admin/audit-csv.pglite.test.ts))
+- db-test `src/lib/server/imagemeta/save-metadata.pglite.test.ts` (2 selected test groups) — not executed · covers ai-human-distinguished (partly) · claims: The browser cannot present unedited model text as human ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/imagemeta/save-metadata.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/imagemeta/save-metadata.pglite.test.ts))
 
 ## Invariants
 
-- `revision-or-hash` [partially verified] Provenance points at a revision or content hash, never only at a mutable id.
+- `revision-or-hash` [not verified] Provenance points at a revision or content hash, never only at a mutable id.
 - `ai-human-distinguished` [not verified] AI and human authorship are distinguished at the field or row where they differ.
 - `erasure-decision-stated` [not verified] Each trail states its erasure decision in the schema — cascade, set null, or retained without a foreign key.
-- `append-only` [partially verified] Provenance is append-only; a correction is a new record.
+- `evidence-append-only` [not verified] The records a claim rests on (revisions, AI proposals, turn traces, audit rows) are append-only; a current-state attribution on a row may be replaced and is checked against them.
 
 ## Emulation notes
 
