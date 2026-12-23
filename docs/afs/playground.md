@@ -115,6 +115,8 @@ memory (E), the tool's command shown before its code (A), `failure-is-visible` a
 `retry-converges` with every script request refused until Retry (A), `edits-survive-close`
 across a tab switch and a close, `no-work-after-dispose` with `openWork: 0`, no network code on
 reopen plus `retained` (A), `demo-storage-only`, and `eager-equivalence` of the final sheet.
+`tests/browser/desk-mobile-bar.spec.ts` repeats `edits-survive-close`, `no-work-after-dispose` and
+the reopen from memory through the phone bar, in an emulated phone viewport.
 
 ## 6. Limits
 
