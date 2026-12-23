@@ -8365,7 +8365,23 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "code",
+					"value": "src/lib/server/ai/context",
+					"reason": "src/lib/server/ai/context holds only history.ts, which has nothing to do with TOON."
+				},
+				{
+					"field": "summary",
+					"value": "A compact, TOON-style serialization packs structured context data for LLM prompts more densely than JSON, currently implemented as a hand-rolled layout rather than the external @toon-format/toon library.",
+					"reason": "The current summary says it is implemented by hand; nothing in the repo encodes it."
+				},
+				{
+					"field": "when_to_use",
+					"value": "Use when prompt context is large structured/tabular data and token budget for the call is tight.",
+					"reason": "Conditions from the measurement and the upstream README."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "ai-toon-format",
@@ -8416,7 +8432,13 @@
 			"kind": "principle",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10). Kind: principle. \"A conceptual audit lens (not a module)\", its own summary: applied when reviewing an agent harness.",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "A conceptual audit lens (not a module) names which slice — loop, context, policy, or tools — owns each agent-harness primitive such as compaction, step caps, and approval gating.",
+					"reason": "The slice list was out of date."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "ai-harness-lens",

@@ -9246,7 +9246,6 @@
 				"surface",
 				"guard",
 				"orchestrator",
-				"rag-demo",
 				"citation",
 				"deskbot split over one guard",
 				"streaming",
@@ -11443,10 +11442,6 @@
 				{
 					"path": "src/lib/server/ai/policy",
 					"kind": "dir"
-				},
-				{
-					"path": "src/lib/server/ai/profile",
-					"note": "Owns composition and the step budget"
 				}
 			],
 			"invariants": [],

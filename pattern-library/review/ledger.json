@@ -5,37 +5,37 @@
 		{
 			"id": "multi-client-core",
 			"batch": "D",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "middleware-hook-chain",
 			"batch": "D",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "rest-api-conventions",
 			"batch": "D",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "error-handling",
 			"batch": "D",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "state-management",
 			"batch": "D",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "deployment-target",
 			"batch": "D",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "testing-infrastructure",
 			"batch": "D",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "pattern-mcp",
@@ -581,37 +581,37 @@
 		{
 			"id": "postgres-connection",
 			"batch": "I",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "schema-type-inference",
 			"batch": "I",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "queries-mutations-split",
 			"batch": "I",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "neo4j-connection",
 			"batch": "I",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "graph-modeling",
 			"batch": "I",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "graph-traversal",
 			"batch": "I",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "polyglot-freshness",
 			"batch": "I",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "object-storage-adapter",
@@ -621,22 +621,22 @@
 		{
 			"id": "temporal-data-modeling",
 			"batch": "I",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "dev-to-prod-schema-workflow",
 			"batch": "I",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "database-branch-refresh",
 			"batch": "I",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "database-bootstrap-seed",
 			"batch": "I",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "passwordless-auth",
@@ -1111,82 +1111,342 @@
 		{
 			"id": "ai-tool-harness",
 			"batch": "L",
-			"state": "pending"
+			"state": "verified improved",
+			"question": "Should approval be decided per tool or by one enforced rule?",
+			"sources": [
+				{
+					"url": "https://cheatsheetseries.owasp.org/cheatsheets/LLM%5FPrompt%5FInjection%5FPrevention%5FCheat%5FSheet.html",
+					"accessed": "2026-12-23",
+					"version": "current page",
+					"finding": "Approval must be verified by the executing component for the exact action, based on operation, target and arguments; permissions are enforced in code at the tool boundary; model output is sanitised before rendering."
+				},
+				{
+					"url": "https://ai-sdk.dev/docs/agents/tool-approvals.md",
+					"accessed": "2026-12-23",
+					"version": "ai 7.0.179, read from the installed package docs",
+					"finding": "SDK approvals rebuilt from client-sent history can be forged unless signed with experimental_toolApprovalSecret."
+				}
+			],
+			"applicability": "The risk tier plus one door matches “verified by the executing component”. The SDK approval flow is not used, so its client-forged history problem does not apply.",
+			"verification": "New gate runs every gated tool of a full turn and scans who imports the desk mutations; profile budget test passes.",
+			"before_after": "Before: no evidence that tools obey the tier, and the step budget was uncited. After: all three invariants have evidence (two partial).",
+			"adoption": {
+				"method": "read-through",
+				"result": "Needs the manifest, governor, door and leak guard; the card names them.",
+				"gaps": ["tools/index.ts pulls in desk types"]
+			},
+			"changed": [
+				"src/lib/server/ai/tool-approval.gate.test.ts",
+				"src/lib/server/ai/policy/governor.test.ts",
+				"docs/blueprint/ai/harness-lens.md"
+			],
+			"open": ["src/lib/types/ai-tools.ts line 109 still names allToolMeta; only its tests were writable for me."]
 		},
 		{
 			"id": "ai-surfaces",
 			"batch": "L",
-			"state": "pending"
+			"state": "verified improved",
+			"question": "What must keep a read-only assistant from acting?",
+			"sources": [
+				{
+					"url": "https://cheatsheetseries.owasp.org/cheatsheets/LLM%5FPrompt%5FInjection%5FPrevention%5FCheat%5FSheet.html",
+					"accessed": "2026-12-23",
+					"version": "current page",
+					"finding": "Approval must be verified by the executing component for the exact action, based on operation, target and arguments; permissions are enforced in code at the tool boundary; model output is sanitised before rendering."
+				}
+			],
+			"applicability": "Least privilege in code: the chatbot does not mount an acting tool.",
+			"verification": "New gate on a composed chatbot turn; existing route test (A-8) passes.",
+			"before_after": "Before: summary, one invariant and the doc described the retired rag-demo and a fallthrough that the code refuses with 400. After: doc corrected, record change proposed.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Two thin routes, one guard, one profile per surface; clear.",
+				"gaps": ["the orchestrator is one large file"]
+			},
+			"changed": [
+				"src/lib/server/ai/tool-approval.gate.test.ts",
+				"docs/blueprint/ai/surfaces.md",
+				"docs/blueprint/ai/README.md"
+			]
 		},
 		{
 			"id": "deskbot-approval-gate",
 			"batch": "L",
-			"state": "pending"
+			"state": "verified improved",
+			"question": "Can what runs differ from what the person approved?",
+			"sources": [
+				{
+					"url": "https://arxiv.org/pdf/2609.21081",
+					"accessed": "2026-12-23",
+					"version": "preprint",
+					"finding": "Two failures: the approval view shows only part of the operation, or pending state changes after approval. Advice: render the complete operation, rebuild and compare at use time, consume the decision once. Small purposive sample."
+				},
+				{
+					"url": "https://checkmarx.com/zero-post/turning-ai-safeguards-into-weapons-with-hitl-dialog-forging/",
+					"accessed": "2026-12-23",
+					"version": "current page",
+					"finding": "Injected content can shape the text of an approval dialog, including its one-line description; derive the description from the final operation."
+				},
+				{
+					"url": "https://cheatsheetseries.owasp.org/cheatsheets/LLM%5FPrompt%5FInjection%5FPrevention%5FCheat%5FSheet.html",
+					"accessed": "2026-12-23",
+					"version": "current page",
+					"finding": "Approval must be verified by the executing component for the exact action, based on operation, target and arguments; permissions are enforced in code at the tool boundary; model output is sanitised before rendering."
+				},
+				{
+					"url": "https://ai-sdk.dev/docs/agents/tool-approvals.md",
+					"accessed": "2026-12-23",
+					"version": "ai 7.0.179, read from the installed package docs",
+					"finding": "SDK approvals rebuilt from client-sent history can be forged unless signed with experimental_toolApprovalSecret."
+				}
+			],
+			"applicability": "Post-approval substitution is closed: args, scopes and baseline are frozen in the database and compared at use. Partial representation is open: see the decision.",
+			"verification": "Reproduced first: cells, rename, cells on one file gave ok, conflict. After the fix all run and undo in reverse; a user save in between still conflicts. Removing the same-state check makes a test fail.",
+			"before_after": "Before: a valid plan failed after approval and blamed the user; a plan could aim a markdown edit at a spreadsheet and fail only after approval. After: both fixed.",
+			"adoption": {
+				"method": "read-through",
+				"result": "approval-issue.ts is import-free; executor and undo need the desk domain and a transactional database.",
+				"gaps": ["approval-boundary.ts also imports the retention policy"]
+			},
+			"changed": [
+				"src/lib/server/ai/proposals/execute-proposal.ts",
+				"src/lib/server/ai/proposals/execute-proposal.pglite.test.ts",
+				"src/lib/server/ai/proposals/plan-validation.ts",
+				"src/lib/server/ai/proposals/plan-validation.test.ts",
+				"src/lib/server/ai/tool-approval.gate.test.ts",
+				"docs/blueprint/ai/surfaces.md"
+			],
+			"open": [
+				"A plan does not pre-check edit passages or rewrites over 8,000 characters; they fail safely after approval.",
+				"PLANNING_GUIDE omits desk_edit_markdown and mentions a resume turn that no longer exists (prompt text, owner decision)."
+			],
+			"decision_needed": {
+				"question": "For desk_propose_plan the card shows an action line written by the model, and does not show the arguments (new content, new name). Should the server write that line from tool and arguments?",
+				"recommendation": "Yes, as part of the planned Desk refactor: server-written action line with the material arguments; model text only as a labelled reason.",
+				"consequence": "Until then a misled model can describe a step in harmless words. Target name, version, risk and undo wording are already server-derived, and undo exists."
+			}
 		},
 		{
 			"id": "layered-rag",
 			"batch": "M",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "retrieval-endpoints",
 			"batch": "M",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "domain-lexicon",
 			"batch": "M",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "chatbot-session",
 			"batch": "L",
-			"state": "pending"
+			"state": "verified retained",
+			"question": "Should a reload resume the running stream or only the messages?",
+			"sources": [
+				{
+					"url": "https://ai-sdk.dev/docs/ai-sdk-ui/chatbot-resume-streams",
+					"accessed": "2026-12-23",
+					"version": "ai 7.0.179, read from the installed package docs",
+					"finding": "Stream resumption needs stored active-stream ids and Redis, and turns a client stop into a disconnect, so stop needs its own endpoint."
+				}
+			],
+			"applicability": "Messages only is the right default here: Stop must cancel the model call, which conflicts with resumable streams.",
+			"verification": "Read; the three existing session tests pass.",
+			"before_after": "No change. Evidence, avoid_when and alternative proposed.",
+			"adoption": {
+				"method": "read-through",
+				"result": "One state file, but it imports generative-ui and turn-trace types.",
+				"gaps": ["CSRF_HEADER", "generative-ui surface keys", "conversation endpoint"]
+			},
+			"open": [
+				"Defect outside my write area: #resumeMessagesIfNeeded in src/lib/state/chatbot-conversation.svelte.ts clears the resume pointer on every non-ok answer, so one 503 loses the thread after a reload, while a network error keeps it. Clear it only on 401, 403 and 404. Not reproduced in a test."
+			]
 		},
 		{
 			"id": "provider-routing",
 			"batch": "L",
-			"state": "pending"
+			"state": "verified improved",
+			"question": "What does a fallback do once a stream has started, and what does it log?",
+			"sources": [
+				{
+					"url": "https://docs.langchain.com/langsmith/llm-gateway-fallbacks",
+					"accessed": "2026-12-23",
+					"version": "current page",
+					"finding": "Gateway fallback on configured status codes (429, 5xx) and transport errors; says nothing about a cooldown or a stream that already started."
+				}
+			],
+			"applicability": "The gateway docs leave the started stream open; our rule (rotate only before content) is stricter and tested.",
+			"verification": "New test failed first: the last provider was cooled twice (google, groq, groq). Passes after the fix; whole file 43 of 43.",
+			"before_after": "Before: a desk turn where every provider returned 429 counted the last one twice on the quota board. After: once. Logs hold SDK type, status and kind; no key material or provider text (existing sentinel tests).",
+			"adoption": {
+				"method": "read-through",
+				"result": "streaming-turn.ts needs only ai and the error module; good to copy.",
+				"gaps": ["providers.ts needs the resilience module"]
+			},
+			"changed": [
+				"src/lib/server/ai/chat-orchestrator.ts",
+				"src/lib/server/ai/chat-orchestrator.test.ts",
+				"docs/blueprint/ai/provider-routing.md"
+			]
 		},
 		{
 			"id": "chatbot-site-awareness",
 			"batch": "L",
-			"state": "pending"
+			"state": "verified improved",
+			"question": "Can the client’s route become prompt text?",
+			"sources": [
+				{
+					"url": "https://cheatsheetseries.owasp.org/cheatsheets/LLM%5FPrompt%5FInjection%5FPrevention%5FCheat%5FSheet.html",
+					"accessed": "2026-12-23",
+					"version": "current page",
+					"finding": "Approval must be verified by the executing component for the exact action, based on operation, target and arguments; permissions are enforced in code at the tool boundary; model output is sanitised before rendering."
+				}
+			],
+			"applicability": "No: the route is a lookup key into a public catalog.",
+			"verification": "New test, 10 cases, passes. The first version used a route without a page and failed; corrected to a real page.",
+			"before_after": "Before: no evidence, doc said “uncommitted”. After: test and corrected status.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Needs a search index and a route normaliser.",
+				"gaps": ["buildSearchIndex is the hidden cost", "route groups are SvelteKit syntax"]
+			},
+			"changed": [
+				"src/lib/server/ai/capabilities/site-awareness.test.ts",
+				"docs/blueprint/ai/site-awareness.md",
+				"docs/blueprint/ai/persistent-chatbot.md"
+			],
+			"open": ["The route of a section page without its own page resolves to nothing; correct, but worth knowing."]
 		},
 		{
 			"id": "graph-rag",
 			"batch": "M",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "turn-trace",
 			"batch": "L",
-			"state": "pending"
+			"state": "verified retained",
+			"question": "Should a trace hold prompt text?",
+			"applicability": "No outside source could be opened: the OpenTelemetry GenAI page has moved and the new file did not load. Judged from the code only.",
+			"verification": "Trace tests pass as part of src/lib/server/ai.",
+			"before_after": "No code change. Two uncited tests proposed as evidence.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Contract, recorder and projections are separate and copyable.",
+				"gaps": ["retention rule", "owner-scoped read"]
+			},
+			"open": ["Research question unanswered."]
 		},
 		{
 			"id": "image-metadata-reader",
 			"batch": "M",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "ai-cost-monitoring",
 			"batch": "L",
-			"state": "pending"
+			"state": "verified improved",
+			"question": "Does the figure stay honest when usage or prices are missing?",
+			"sources": [
+				{
+					"url": "https://aistudio.google.com/docs/pricing",
+					"accessed": "2026-12-23",
+					"version": "current page",
+					"finding": "Output prices include thinking tokens (seen for gemini-2.5-flash-lite). No gemini-2.5-flash price was found in the parts read, so our 0.30/2.50 is NOT re-confirmed."
+				}
+			],
+			"applicability": "Thinking tokens inside output match our “never add them” rule.",
+			"verification": "usage-summary tests pass.",
+			"before_after": "Before: evidence was a showcase link and the doc used surface for workload. After: doc corrected, evidence proposed. Cut calls report no tokens, so the view is a floor; the budget keeps its estimate instead.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Two small pure modules.",
+				"gaps": ["row types come from the database query modules"]
+			},
+			"changed": ["docs/blueprint/ai/cost-monitoring.md"],
+			"open": [
+				"gemini-2.5-flash price (0.30/2.50, verified 2026-06-15) could not be re-confirmed.",
+				"estimateCost counts one missing side as zero."
+			]
 		},
 		{
 			"id": "toon-context-format",
 			"batch": "L",
-			"state": "pending"
+			"state": "verified improved",
+			"question": "Is the claimed 30–60% saving true for our context?",
+			"sources": [
+				{
+					"url": "https://registry.npmjs.org/@toon-format/toon",
+					"accessed": "2026-12-23",
+					"version": "4.4.0 (2026-10-08), README",
+					"finding": "2,474 tokens against 4,308 pretty JSON and 2,892 compact JSON; CSV is smaller on flat data (1,851 against 1,994); own section “When Not to Use TOON”."
+				}
+			],
+			"applicability": "Only for many uniform short rows. Our prompt context is prose.",
+			"verification": "Bytes, hand-written encoder (results/L/toon-bytes.ts), no tokenizer: 60 usage rows 50% under compact JSON; 8 pattern records 2%; CSV smaller both times.",
+			"before_after": "Before: the record said it was implemented by hand (false) and the doc promised 30–60% with samples for models we do not use. After: doc 9,645 to 2,437 bytes with measured figures.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Nothing to adopt: there is no code.",
+				"gaps": ["the code reference points to an unrelated file"]
+			},
+			"changed": ["docs/blueprint/ai/toon.md", "docs/blueprint/ai/graph-rag.md", "docs/blueprint/ai/README.md"],
+			"decision_needed": {
+				"question": "Keep toon-context-format as an evaluated, not adopted note, or retire it?",
+				"recommendation": "Retire it and keep the doc: a pattern library should not list a pattern with no implementation.",
+				"consequence": "Retiring removes one record and its page. Keeping it needs the proposed summary, or it stays false."
+			}
 		},
 		{
 			"id": "ai-deskbot",
 			"batch": "L",
-			"state": "pending"
+			"state": "verified improved",
+			"question": "What is this record’s own promise beside the gate it relies on?",
+			"sources": [
+				{
+					"url": "https://cheatsheetseries.owasp.org/cheatsheets/LLM%5FPrompt%5FInjection%5FPrevention%5FCheat%5FSheet.html",
+					"accessed": "2026-12-23",
+					"version": "current page",
+					"finding": "Approval must be verified by the executing component for the exact action, based on operation, target and arguments; permissions are enforced in code at the tool boundary; model output is sanitised before rendering."
+				}
+			],
+			"applicability": "It is the assembly of surface, scopes and gate; it needs the relation, not more code.",
+			"verification": "Orchestrator desk tests pass (43 in the file).",
+			"before_after": "Before: risk named provider quota, one weak code reference, no relation to the gate. After: proposed. No desk UI touched.",
+			"adoption": {
+				"method": "read-through",
+				"result": "A reader could not get from the card to the gate.",
+				"gaps": ["no builds_on"]
+			},
+			"changed": ["src/lib/server/ai/chat-orchestrator.test.ts"],
+			"open": ["Desk refactor planned by the owner (from memory): kept small."]
 		},
 		{
 			"id": "agent-harness-lens",
 			"batch": "L",
-			"state": "pending"
+			"state": "verified improved",
+			"question": "Does the lens lead to a decision?",
+			"sources": [
+				{
+					"url": "https://cheatsheetseries.owasp.org/cheatsheets/LLM%5FPrompt%5FInjection%5FPrevention%5FCheat%5FSheet.html",
+					"accessed": "2026-12-23",
+					"version": "current page",
+					"finding": "Approval must be verified by the executing component for the exact action, based on operation, target and arguments; permissions are enforced in code at the tool boundary; model output is sanitised before rendering."
+				}
+			],
+			"applicability": "Decision: approval has one owner, now held by a gate. Counterexample: a single model call without tools has no loop to audit.",
+			"verification": "The gate fails when another module imports the desk mutations.",
+			"before_after": "Before: owner table named a removed export and missed a write tool. After: corrected.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The table is usable as a checklist.",
+				"gaps": ["file names are ours"]
+			},
+			"changed": ["docs/blueprint/ai/harness-lens.md", "src/lib/server/ai/tool-approval.gate.test.ts"]
 		},
 		{
 			"id": "pageview-collector",
@@ -1323,47 +1583,47 @@
 		{
 			"id": "notification-outbox",
 			"batch": "O",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "notification-channels",
 			"batch": "O",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "notification-stream",
 			"batch": "O",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "notification-settings-matrix",
 			"batch": "O",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "job-scheduling",
 			"batch": "O",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "web-app-manifest",
 			"batch": "O",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "service-worker-caching",
 			"batch": "O",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "pwa-update-flow",
 			"batch": "O",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "web-push",
 			"batch": "O",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "data-visualization",
@@ -2006,7 +2266,7 @@
 		{
 			"id": "compute-locality",
 			"batch": "D",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "deadline-propagation",
@@ -2107,12 +2367,12 @@
 		{
 			"id": "multi-source-aggregation",
 			"batch": "M",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "name-check",
 			"batch": "M",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "source-of-truth-gate",
@@ -2237,37 +2497,37 @@
 		{
 			"id": "derivation-key",
 			"batch": "M",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "reproducible-artifact-build",
 			"batch": "M",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "provenance-record",
 			"batch": "M",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "durable-step-execution",
 			"batch": "M",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "versioned-document-session",
 			"batch": "I",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "dynamic-attributes",
 			"batch": "I",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "asset-rights-manifest",
 			"batch": "M",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "encryption-key-ring",
@@ -2291,7 +2551,7 @@
 		{
 			"id": "url-search-state",
 			"batch": "D",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "form-draft-recovery",
@@ -2301,12 +2561,52 @@
 		{
 			"id": "untrusted-content-boundary",
 			"batch": "L",
-			"state": "pending"
+			"state": "verified improved",
+			"question": "Can model output still link to an unlisted host?",
+			"sources": [
+				{
+					"url": "https://cheatsheetseries.owasp.org/cheatsheets/LLM%5FPrompt%5FInjection%5FPrevention%5FCheat%5FSheet.html",
+					"accessed": "2026-12-23",
+					"version": "current page",
+					"finding": "Approval must be verified by the executing component for the exact action, based on operation, target and arguments; permissions are enforced in code at the tool boundary; model output is sanitised before rendering."
+				}
+			],
+			"applicability": "Yes, today. The renderer matched http(s):// by prefix; browsers accept more spellings.",
+			"verification": "Seven spellings rendered a live link. With the patch 25 of 25 markdown tests pass, without it 7 fail. New gate proves composeTurn wraps every user-origin tool.",
+			"before_after": "Before: leg 3 is false. After: ready patch, NOT applied because src/lib/utils is outside my write area; minified size 3 bytes smaller.",
+			"adoption": {
+				"method": "self-check",
+				"result": "untrusted-content.ts copied with xml.ts and a five-line manifest: runs, wraps and escapes, an undeclared tool counts as user.",
+				"gaps": ["needs only ai types and an XML escaper"]
+			},
+			"changed": ["src/lib/server/ai/tool-approval.gate.test.ts", "docs/blueprint/ai/untrusted-content.md"],
+			"open": [
+				"Apply results/L/markdown-links.patch before citing no-image-unlisted-link as covered.",
+				"Receipt messages replay file names as assistant text outside the boundary; now stated in the doc."
+			]
 		},
 		{
 			"id": "agent-actions",
 			"batch": "L",
-			"state": "pending"
+			"state": "verified improved",
+			"question": "Can a client action carry a program?",
+			"sources": [
+				{
+					"url": "https://developer.chrome.com/docs/ai/webmcp/secure-tools",
+					"accessed": "2026-12-23",
+					"version": "updated 2026-09-01",
+					"finding": "Hints for untrusted output, read-only and consequential tools; the page does not discuss server-side re-validation."
+				}
+			],
+			"applicability": "WebMCP offers hints; our schema and scope checks are enforced, which is stronger.",
+			"verification": "New schema scan passes for all three actions and has a counterexample.",
+			"before_after": "Before: input schemas were not scanned. After: no unbounded text and no script, selector or command field.",
+			"adoption": {
+				"method": "self-check",
+				"result": "contract.ts, runner.ts and their test copied to a bare folder: pass with only valibot and vitest.",
+				"gaps": ["the Svelte handlers and the continuation rule are Desk-specific"]
+			},
+			"changed": ["src/lib/server/ai/client-actions.gate.test.ts"]
 		},
 		{
 			"id": "mcp-client",
@@ -2351,12 +2651,12 @@
 		{
 			"id": "ai-eval-regression-suite",
 			"batch": "M",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "pim-sheet-transform",
 			"batch": "O",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "cost-efficient-design",
@@ -2366,22 +2666,22 @@
 		{
 			"id": "static-delivery",
 			"batch": "D",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "bounded-address-space",
 			"batch": "D",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "resource-consumption-contract",
 			"batch": "D",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "bounded-observability",
 			"batch": "D",
-			"state": "pending"
+			"state": "active"
 		}
 	]
 }

@@ -2725,6 +2725,15 @@
 				"type": "references"
 			},
 			"why": "A measured trade in client transfer: less startup code against a wait at every opening, decided against an eager twin. AFS-08 (#369, 2026-12-23): integrated from the evidence of program #361."
+		},
+		{
+			"from": "ai-deskbot",
+			"to": "deskbot-approval-gate",
+			"before": "none",
+			"after": {
+				"type": "builds_on"
+			},
+			"why": "The summary already says so; the relation was missing. December 2026 review."
 		}
 	]
 }
