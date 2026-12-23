@@ -1,17 +1,11 @@
 <script lang="ts">
-/**
- * Token values never reach this page (they are hashed server-side and never projected).
- */
 import { Card, ConfirmDialog, EmptyState } from '#lib/components/composites/index.ts';
 import { Stack } from '#lib/components/layout/index.ts';
 import { Badge, Button } from '#lib/components/primitives/index.ts';
-import { formatDate, localizeHref } from '#lib/i18n/index.ts';
-import * as m from '#lib/paraglide/messages.js';
 import { getToast } from '#lib/state/toast.svelte.ts';
 import { enhance } from '$app/forms';
-import { page } from '$app/state';
 
-let { data } = $props();
+let { data, form } = $props();
 const toast = getToast();
 
 type Authorization = (typeof data.authorizations)[number];
@@ -19,12 +13,14 @@ type Authorization = (typeof data.authorizations)[number];
 let target = $state<Authorization | null>(null);
 let confirmOpen = $state(false);
 let revokeForm = $state<HTMLFormElement | null>(null);
+let heading = $state<HTMLHeadingElement | null>(null);
+let readingUsage = $state(false);
 
-function nameOf(authorization: Authorization): string {
-	const identity = authorization.identity;
-	if (identity.kind === 'verified-domain') return identity.recognizedAs ?? identity.declaredName ?? identity.domain;
-	return identity.declaredName ?? m.auth_authorize_unnamed_application();
-}
+let usageRead = $state<string | null>(null);
+
+const usage = $derived(
+	usageRead ?? (form && 'usage' in form ? (form.usage ?? data.allowance?.unavailable) : undefined),
+);
 
 function askRevoke(authorization: Authorization) {
 	target = authorization;
@@ -35,67 +31,89 @@ function askRevoke(authorization: Authorization) {
 <Stack gap="6">
 	<Card>
 		{#snippet header()}
-			<h2 class="text-fluid-lg font-semibold">{m.account_connections_heading()}</h2>
+			<h2 class="text-fluid-lg font-semibold" tabindex="-1" bind:this={heading}>{data.title}</h2>
 		{/snippet}
-		<p class="intro">{m.account_connections_intro()}</p>
+		<p class="intro">{data.copy.intro}</p>
 
 		{#if data.authorizations.length === 0}
-			<EmptyState icon="i-lucide-plug" title={m.account_connections_empty_title()} description={m.account_connections_empty_body()} />
+			<EmptyState icon="i-lucide-plug" title={data.copy.emptyTitle} description={data.copy.emptyBody} />
 		{:else}
 			<ul class="connections">
 				{#each data.authorizations as authorization (authorization.id)}
 					<li class="connection">
 						<div class="connection-info">
 							<p class="connection-name">
-								<strong>{nameOf(authorization)}</strong>
-								{#if authorization.identity.kind === 'verified-domain'}
-									<Badge variant="success">{m.account_connections_verified({ domain: authorization.identity.domain })}</Badge>
+								<strong><bdi>{authorization.name}</bdi></strong>
+								{#if authorization.verifiedDomain}
+									<Badge variant="success">{data.copy.verified}</Badge>
+									<bdi class="muted">{authorization.verifiedDomain}</bdi>
 								{:else}
-									<Badge variant="warning">{m.auth_authorize_self_declared()}</Badge>
+									<Badge variant="warning">{data.copy.selfDeclared}</Badge>
 								{/if}
 							</p>
-							<p class="services">
+							<p class="muted">{data.copy.reach}</p>
+							<ul class="reach">
 								{#each authorization.services as service (service.id)}
-									<Badge variant="secondary">{service.name}</Badge>
+									<li><Badge variant="secondary">{service.name}</Badge> {service.reach}</li>
 								{/each}
 								{#if authorization.staysConnected}
-									<span class="muted">{m.account_connections_stays_connected()}</span>
+									<li>{data.copy.staysConnected}</li>
 								{/if}
-							</p>
+							</ul>
 							<p class="muted">
-								{m.account_connections_authorized_on({ date: formatDate(new Date(authorization.authorizedAt), page.data.locale) })}
-								{#if authorization.lastRenewedAt}
-									· {m.account_connections_last_renewed({ date: formatDate(new Date(authorization.lastRenewedAt), page.data.locale) })}
-								{/if}
+								{authorization.authorizedOn}{#if authorization.lastActivity}{' · '}{authorization.lastActivity}{/if}
 							</p>
 						</div>
-						<Button variant="outline" size="sm" onclick={() => askRevoke(authorization)}>
-							{m.account_connections_revoke()}
+						<Button
+							variant="outline"
+							size="sm"
+							aria-label={authorization.revokeTitle}
+							onclick={() => askRevoke(authorization)}
+						>
+							{data.copy.revoke}
 						</Button>
 					</li>
 				{/each}
 			</ul>
 		{/if}
+
+		{#if data.allowance}
+			<div class="allowance">
+				<p>{data.allowance.shared}</p>
+				<form
+					method="POST"
+					action="?/usage"
+					use:enhance={({ cancel }) => {
+						if (readingUsage) return cancel();
+						readingUsage = true;
+						return async ({ result }) => {
+							readingUsage = false;
+							const read = result.type === 'success' ? result.data?.usage : null;
+							usageRead = typeof read === 'string' ? read : (data.allowance?.unavailable ?? null);
+						};
+					}}
+				>
+					<Button type="submit" variant="outline" size="sm" aria-busy={readingUsage}>{data.allowance.read}</Button>
+				</form>
+				<p class="usage" role="status">{usage}</p>
+			</div>
+		{/if}
 	</Card>
 
 	<Card>
 		{#snippet header()}
-			<h2 class="text-fluid-lg font-semibold">{m.account_connections_messaging_heading()}</h2>
+			<h2 class="text-fluid-lg font-semibold">{data.messaging.heading}</h2>
 		{/snippet}
-		<p class="intro">{m.account_connections_messaging_body()}</p>
+		<p class="intro">{data.messaging.body}</p>
 		<ul class="messaging">
-			{#each [{ name: 'Telegram', linked: data.messaging.telegram }, { name: 'Discord', linked: data.messaging.discord }] as { name, linked } (name)}
+			{#each data.messaging.channels as channel (channel.name)}
 				<li>
-					<span>{name}</span>
-					<Badge variant={linked ? 'success' : 'outline'}>
-						{linked ? m.account_connections_messaging_linked() : m.account_connections_messaging_unlinked()}
-					</Badge>
+					<span>{channel.name}</span>
+					<Badge variant={channel.linked ? 'success' : 'outline'}>{channel.status}</Badge>
 				</li>
 			{/each}
 		</ul>
-		<Button href={localizeHref('/account/notifications/settings')} variant="outline" icon="i-lucide-message-circle">
-			{m.account_connections_messaging_manage()}
-		</Button>
+		<Button href={data.messaging.manageHref} variant="outline" icon="i-lucide-message-circle">{data.messaging.manage}</Button>
 	</Card>
 </Stack>
 
@@ -106,8 +124,10 @@ function askRevoke(authorization: Authorization) {
 	use:enhance={() =>
 		async ({ result, update }) => {
 			await update();
-			if (result.type === 'success') toast.success(m.account_connections_revoked());
-			else if (result.type === 'failure') toast.error(m.account_connections_revoke_failed());
+			if (result.type === 'success') {
+				toast.success(data.copy.revoked);
+				heading?.focus();
+			} else toast.error(data.copy.revokeFailed);
 			target = null;
 		}}
 >
@@ -116,9 +136,9 @@ function askRevoke(authorization: Authorization) {
 
 <ConfirmDialog
 	bind:open={confirmOpen}
-	title={m.account_connections_revoke_title({ application: target ? nameOf(target) : '' })}
-	description={m.account_connections_revoke_consequence()}
-	confirmLabel={m.account_connections_revoke()}
+	title={target?.revokeTitle ?? ''}
+	description={data.copy.revokeConsequence}
+	confirmLabel={data.copy.revoke}
 	destructive
 	onconfirm={() => {
 		confirmOpen = false;
@@ -150,7 +170,8 @@ function askRevoke(authorization: Authorization) {
 		color: var(--color-muted);
 	}
 
-	.connections {
+	.connections,
+	.reach {
 		list-style: none;
 		margin: 0;
 		padding: 0;
@@ -180,8 +201,7 @@ function askRevoke(authorization: Authorization) {
 		min-width: 0;
 	}
 
-	.connection-name,
-	.services {
+	.connection-name {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
@@ -190,9 +210,28 @@ function askRevoke(authorization: Authorization) {
 		overflow-wrap: anywhere;
 	}
 
+	.reach {
+		gap: var(--spacing-1);
+		font-size: var(--text-fluid-sm);
+	}
+
 	.muted {
 		margin: 0;
 		color: var(--color-muted);
 		font-size: var(--text-fluid-xs);
+	}
+
+	.allowance {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--spacing-2);
+		margin-top: var(--spacing-4);
+		padding-top: var(--spacing-4);
+		border-top: 1px solid var(--color-border);
+	}
+
+	.allowance p {
+		margin: 0;
 	}
 </style>
