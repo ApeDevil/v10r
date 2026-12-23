@@ -37,7 +37,7 @@ Cost-Efficient Design read for the bytes that cross a boundary (browser and CDN,
 ## Code
 
 - `src/lib/ced/movement-census.ts` — Reads a measured operation by class of bytes: moved before use, outside a ceiling, encodings unknown ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/ced/movement-census.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/ced/movement-census.ts))
-- `src/lib/server/blog/queries.ts` — listPosts reads the latest revision's three listed columns, at the source ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/blog/queries.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/blog/queries.ts))
+- `src/lib/server/blog/queries.ts` — listPosts reads only the listed columns of one revision per post, at the source ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/blog/queries.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/blog/queries.ts))
 - `src/lib/state/search.svelte.ts` — The search shard loads on the palette's first use, once per locale ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/search.svelte.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/search.svelte.ts))
 - `src/lib/server/perf/served-file-class.ts` — Every served file in one class with a ceiling; an undeclared kind fails the snapshot ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/served-file-class.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/served-file-class.ts))
 

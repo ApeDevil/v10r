@@ -74,8 +74,8 @@ const jsonLdScript = $derived(
 	<Stack class="gap-7">
 		<nav class="breadcrumbs" aria-label="Breadcrumb">
 			<ol>
-				<li><a href="/">{m.nav_home()}</a><span class="sep" aria-hidden="true">/</span></li>
-				<li><a href="/blog">{m.blog_breadcrumb_blog()}</a><span class="sep" aria-hidden="true">/</span></li>
+				<li><a href={localizeHref('/')}>{m.nav_home()}</a><span class="sep" aria-hidden="true">/</span></li>
+				<li><a href={localizeHref('/blog')}>{m.blog_breadcrumb_blog()}</a><span class="sep" aria-hidden="true">/</span></li>
 				<li><span aria-current="page">{post.revision.title}</span></li>
 			</ol>
 		</nav>
@@ -105,12 +105,12 @@ const jsonLdScript = $derived(
 			{#if post.domain || post.tags.length > 0}
 				<div class="post-tags">
 					{#if post.domain}
-						<a href="/blog/domain/{post.domain.slug}" class="tag-link">
+						<a href={localizeHref(`/blog/domain/${post.domain.slug}`)} class="tag-link">
 							<BlogTag tag={post.domain} tier="domain" />
 						</a>
 					{/if}
 					{#each post.tags as t (t.id)}
-						<a href="/blog/tag/{t.slug}" class="tag-link">
+						<a href={localizeHref(`/blog/tag/${t.slug}`)} class="tag-link">
 							<BlogTag tag={t} tier="category" />
 						</a>
 					{/each}

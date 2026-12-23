@@ -1,6 +1,7 @@
 <script lang="ts">
 import { BlogTag } from '#lib/components/blog/index.ts';
-import { formatDate } from '#lib/i18n/index.ts';
+import { Tag } from '#lib/components/primitives/index.ts';
+import { formatDate, isLocale, localizeHref } from '#lib/i18n/index.ts';
 import type { PostListItem } from '#lib/server/blog/types.ts';
 import { page } from '$app/state';
 
@@ -9,13 +10,20 @@ interface Props {
 }
 
 let { post }: Props = $props();
+
+const postLocale = $derived(post.locale && isLocale(post.locale) ? post.locale : undefined);
+const foreignLanguage = $derived(
+	postLocale && postLocale !== page.data.locale
+		? new Intl.DisplayNames([page.data.locale], { type: 'language' }).of(postLocale)
+		: undefined,
+);
 </script>
 
 <article class="post-card">
-	<a href="/blog/{post.slug}" class="post-link">
-		<h2 class="post-title">{post.title}</h2>
+	<a href={localizeHref(`/blog/${post.slug}`, { locale: postLocale })} hreflang={postLocale} class="post-link">
+		<h2 class="post-title" lang={postLocale}>{post.title}</h2>
 		{#if post.summary}
-			<p class="post-summary">{post.summary}</p>
+			<p class="post-summary" lang={postLocale}>{post.summary}</p>
 		{/if}
 	</a>
 
@@ -32,11 +40,14 @@ let { post }: Props = $props();
 			{/if}
 		</span>
 
-		{#if post.domain || post.tags.length > 0}
+		{#if foreignLanguage || post.domain || post.tags.length > 0}
 			<div class="post-tags">
+				{#if foreignLanguage}
+					<Tag label={foreignLanguage} icon="i-lucide-languages" variant="secondary" size="sm" />
+				{/if}
 				{#if post.domain}
 					<a
-						href="/blog/domain/{post.domain.slug}"
+						href={localizeHref(`/blog/domain/${post.domain.slug}`)}
 						class="tag-link"
 						onclick={(e) => e.stopPropagation()}
 					>
@@ -45,7 +56,7 @@ let { post }: Props = $props();
 				{/if}
 				{#each post.tags.slice(0, 2) as t (t.id)}
 					<a
-						href="/blog/tag/{t.slug}"
+						href={localizeHref(`/blog/tag/${t.slug}`)}
 						class="tag-link"
 						onclick={(e) => e.stopPropagation()}
 					>

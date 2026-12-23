@@ -11,6 +11,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 
 	const { items, total } = await listPosts({
 		status: 'published',
+		locale,
 		page,
 		pageSize: PAGE_SIZE,
 		sort: 'published',

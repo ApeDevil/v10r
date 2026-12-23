@@ -22,9 +22,11 @@ export interface PostListItem {
 	updatedAt: Date;
 	/** When non-null, the post is owned by a markdown file at this path. Admin UI hides content edits. */
 	sourcePath: string | null;
-	/** From the latest revision */
+	/** From the published revision for the requested locale, or from the latest revision when none was requested */
 	title: string;
 	summary: string | null;
+	/** The language the title and summary are written in; null for a post without a revision */
+	locale: string | null;
 	/** Subject area (one per post, null for drafts) */
 	domain: { id: string; slug: string; name: string; icon: string | null; color: number | null } | null;
 	/** Content format categories (zero-to-many) */
@@ -83,6 +85,8 @@ export interface ListPostsOptions {
 	domainSlug?: string;
 	tagSlug?: string;
 	search?: string;
+	/** The reader's locale: lists published revisions in it, falling back to English and then any other. */
+	locale?: string;
 	page?: number;
 	pageSize?: number;
 	sort?: 'created' | 'updated' | 'published' | 'title' | 'status';

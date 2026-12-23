@@ -5,13 +5,14 @@ import type { PageServerLoad } from './$types';
 
 const PAGE_SIZE = 12;
 
-export const load: PageServerLoad = async ({ params, url }) => {
+export const load: PageServerLoad = async ({ params, url, locals }) => {
 	const page = readPage(url);
 
 	const [tagRow, { items, total }] = await Promise.all([
 		getTagBySlug(params.tag),
 		listPosts({
 			status: 'published',
+			locale: locals.locale,
 			tagSlug: params.tag,
 			page,
 			pageSize: PAGE_SIZE,
