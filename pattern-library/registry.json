@@ -327,7 +327,7 @@
 				{
 					"path": "src/lib/server",
 					"kind": "dir",
-					"note": "Per-domain modules; canonical shape is [domain]/queries.ts + mutations.ts (+ service.ts only when orchestration spans multiple infra calls)"
+					"note": "Per-domain modules; canonical shape is [domain]/queries.ts + mutations.ts, plus a module named for its operation (send.ts) when a call spans several infrastructure calls"
 				},
 				{
 					"path": "src/hooks.server.ts",
@@ -376,7 +376,7 @@
 					"claims": [
 						{
 							"scope": "security",
-							"claim": "The sequence() call in src/hooks.server.ts lists exactly the eighteen reviewed handlers in the reviewed order."
+							"claim": "The sequence() call in src/hooks.server.ts lists exactly the twenty reviewed handlers in the reviewed order."
 						},
 						{
 							"scope": "security",
@@ -412,7 +412,7 @@
 					"covers": [
 						{
 							"invariant": "domains-framework-free",
-							"partial": "Static import scan (static and dynamic import specifiers) of src/lib/server: no @sveltejs/kit or $app/ import outside the adapter shapes (server/http/**, *.hook.ts, *.adapter.ts), with an empty ratchet. $app/env reads are exempt and ratcheted separately (26 recorded), and the dev/building flags are allowed, so the invariant's literal 'nothing from $app/' is not asserted; a re-export through a non-domain module is not followed."
+							"partial": "Static import scan (static and dynamic specifiers) of src/lib/server: no @sveltejs/kit (any entry point) or $app/ import outside the adapter shapes (server/http/**, *.hook.ts, *.adapter.ts), with an empty ratchet and planted violations. $app/env variable reads are ratcheted separately (26 recorded) and the dev/building flags are allowed, so the literal 'nothing from $app/' is not asserted; a re-export through a non-domain module is not followed."
 						}
 					],
 					"claims": [],
@@ -496,7 +496,7 @@
 			"tier": "light",
 			"title": "Middleware hook chain",
 			"category": "architecture",
-			"summary": "Describes the ordered SvelteKit hook chain in src/hooks.server.ts — security headers, i18n, auth, CSRF, session, consent, and guards — as the single source of truth for request interception.",
+			"summary": "The ordered SvelteKit hook chain in src/hooks.server.ts (recorders, security headers, cheap refusals, i18n, auth, CSRF, session, consent, guards) is the single source of truth for request interception. A hook answers by returning a Response: a throw leaves the chain and loses the outer hooks' headers.",
 			"when_to_use": "Reach for it when adding or reordering cross-cutting request handling such as auth, CSRF, or security headers.",
 			"avoid_when": [
 				"Only one route needs the check: put it in that load or endpoint, where error() and redirect() work as intended"
@@ -533,7 +533,7 @@
 					"claims": [
 						{
 							"scope": "security",
-							"claim": "The sequence() call in src/hooks.server.ts lists exactly the eighteen reviewed handlers in the reviewed order."
+							"claim": "The sequence() call in src/hooks.server.ts lists exactly the twenty reviewed handlers in the reviewed order."
 						},
 						{
 							"scope": "security",
@@ -572,7 +572,7 @@
 			"tier": "light",
 			"title": "REST API conventions",
 			"category": "architecture",
-			"summary": "Defines the file-based +server.ts convention for REST endpoints, covering Valibot validation, error() status codes, pagination, and response envelopes.",
+			"summary": "Defines the file-based +server.ts convention for REST endpoints: Valibot validation, one returned error envelope (never error()), bounded pagination and bodies.",
 			"when_to_use": "Reach for it when building a new REST or SSE endpoint under src/routes/api/.",
 			"avoid_when": [],
 			"alternatives": [
@@ -714,7 +714,7 @@
 			"tier": "light",
 			"title": "Error handling",
 			"category": "architecture",
-			"summary": "Classifies errors into expected, unexpected, form, and API categories, each handled by a distinct SvelteKit mechanism (error(), handleError, fail(), Response.json()).",
+			"summary": "Classifies errors into expected, unexpected, form, and API categories, each with its own mechanism: error() in a load, handleError for faults, fail() in an action, a returned apiError() in an endpoint.",
 			"when_to_use": "Reach for it when deciding how to surface a failure from a load function, form action, or API endpoint.",
 			"avoid_when": [],
 			"alternatives": [],
@@ -990,7 +990,7 @@
 					"claims": [
 						{
 							"scope": "infrastructure",
-							"claim": "Server domain modules import no SvelteKit or $app surface, environment reads stay in a recorded set, cross-domain imports resolve to the target barrel, db imports no sibling domain, errors/ stays beneath the sink, and the domain graph has no growing mutually-recursive cluster."
+							"claim": "Server domain modules import no SvelteKit (any entry point) or $app surface, environment reads stay in a recorded set, cross-domain imports resolve to the target barrel, db imports no sibling domain, errors/ stays beneath the sink, and the domain graph has no growing mutually-recursive cluster; the import scan must find over 1000 edges."
 						},
 						{
 							"scope": "infrastructure",
@@ -24206,7 +24206,7 @@
 			"title": "URL state",
 			"short_title": "URL State",
 			"category": "architecture",
-			"summary": "Search params are read and written through one typed spec shared by loads and components — invalid input falls back instead of throwing, defaults never reach the URL, foreign params survive — and every write picks navigate (goto, the load re-runs) or shallow (replaceState from $app/navigation, no load, no navigation hooks), never raw history.",
+			"summary": "Search params are read and written through one typed spec shared by loads and components — invalid input falls back instead of throwing, defaults never reach the URL, foreign params survive — and every write picks navigate (goto, the load re-runs) or shallow (goto with shallow: true, no load), never raw history.",
 			"when_to_use": "Use when sort, paging, a search term or a view selection must survive reload, sharing and back/forward.",
 			"avoid_when": [
 				"The state is private or sensitive — tokens, emails, anything that must not land in logs, referrers or shared links",
@@ -24267,7 +24267,7 @@
 			],
 			"invariants": [
 				{
-					"key": "one-shared-spec",
+					"key": "shared-spec-read-and-write",
 					"text": "Search params that a page both reads in its load and writes from its component are parsed and written through one shared spec."
 				},
 				{
@@ -24291,7 +24291,7 @@
 					"covers": [
 						{
 							"invariant": "reading-never-throws",
-							"partial": "one hostile/malformed example per codec (non-numeric and fractional integer, unlisted oneOf, 'true' flag, markup token, 500-char text) yields the fallback or a clamp/trim; not a property test over arbitrary input, and duplicate or encoded-invalid keys are not tried"
+							"partial": "A fixed table of hostile inputs (NUL, bidi and lone-surrogate text, numbers out of range, prototype names, 100,000 characters, broken percent-encoding, duplicate and bracketed keys) is tried on every codec and yields valid state, a stable round trip and one canonical URL; not generated arbitrary input."
 						},
 						{
 							"invariant": "fallbacks-not-written"
@@ -27759,7 +27759,7 @@
 						},
 						{
 							"invariant": "dynamic-render-budgeted",
-							"partial": "The per-page instance counter refuses past its limit and skips signed-in visitors; where it runs in the request is asserted by the hook test."
+							"partial": "The per-page instance counter refuses past its limit, and each account has a counter of its own; where it runs in the request is asserted by the hook test."
 						}
 					],
 					"claims": [],

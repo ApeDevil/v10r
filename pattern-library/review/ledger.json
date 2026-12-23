@@ -5,37 +5,221 @@
 		{
 			"id": "multi-client-core",
 			"batch": "D",
-			"state": "active"
+			"state": "verified improved",
+			"question": "What reaches the model when a tool throws, and do all shipped tools avoid it?",
+			"sources": [
+				{
+					"url": "https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling",
+					"accessed": "2026-12-23",
+					"version": "AI SDK 7 (installed 7.0.179)",
+					"finding": "A thrown execute error becomes a tool-error part; stopWhen defaults to isStepCount(1); schemas are inputSchema."
+				}
+			],
+			"applicability": "The foundation record: two of its four invariants had no evidence.",
+			"verification": "New test runs every manifest tool that calls a domain, with the domain rejecting and with forged identities in the input. One real violation found: desk_propose_plan throws when validation cannot reach the database, so the raw error becomes a tool-error part. The framework-import gate missed @sveltejs/kit/hooks; widened, with planted violations. Mutations (a throwing tool, a forged user id) make the test fail.",
+			"before_after": "Before: 0 of 2 tool invariants tested. After: both partly verified, with one recorded violation.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The shape transfers; the doc taught AI SDK 4 names (parameters, maxSteps), Zod, string errors and an api/ folder that no longer exists. Corrected.",
+				"gaps": ["The doc lists four invariants that differ from the four of the record"]
+			},
+			"changed": [
+				"src/lib/server/multi-client-core.test.ts",
+				"src/lib/architecture.gate.test.ts",
+				"docs/blueprint/architecture/multi-client-core.md"
+			],
+			"open": [
+				"src/lib/server/ai/tools/propose-plan.ts (another worker's area): wrap execute in try/catch returning { error: 'Failed to prepare plan.' }, then empty KNOWN_THROWING_TOOLS in the new test",
+				"\"AI tools get a narrower permission set than the human UI\" is not asserted"
+			]
 		},
 		{
 			"id": "middleware-hook-chain",
 			"batch": "D",
-			"state": "active"
+			"state": "verified improved",
+			"question": "What happens to the outer hooks when one hook throws?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/sveltejs/kit/main/documentation/docs/30-advanced/20-hooks.md",
+					"accessed": "2026-12-23",
+					"version": "SvelteKit main (installed 3.1.0)",
+					"finding": "resolve() never throws; an error thrown elsewhere in handle is fatal and answered with JSON or the fallback page."
+				}
+			],
+			"applicability": "Decides how any hook may refuse a request.",
+			"verification": "Read in the installed kit source and the official text: the fatal path answers outside sequence(), so the security headers are not added. devRouteGuard did this with error(404); it now returns a Response. A gate refuses error, redirect and fail in hook files and fails under mutation. The production response itself was not observed.",
+			"before_after": "Before: the one deliberate refusal by throw had no security headers. After: it passes back through securityHeaders.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The doc described 12 handlers with security headers first, a handleFetch that does not exist and fail-closed limiters. It now mirrors all 20 with the reason for the order.",
+				"gaps": []
+			},
+			"changed": [
+				"src/hooks.server.ts",
+				"src/app.d.ts",
+				"src/lib/server/security/handle-chain.gate.test.ts",
+				"docs/blueprint/middleware.md"
+			],
+			"open": [
+				"Two \"cannot happen\" throws in loadStyle and a rethrow in loadAuthentication stay fatal",
+				"No test runs the composed chain"
+			]
 		},
 		{
 			"id": "rest-api-conventions",
 			"batch": "D",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Is one error envelope used by every endpoint, and does hostile paging input stay a 4xx or a default?",
+			"sources": [
+				{
+					"url": "https://www.rfc-editor.org/rfc/rfc9457.txt",
+					"accessed": "2026-12-23",
+					"version": "RFC 9457",
+					"finding": "A standard problem format, not meant to replace an existing domain-specific one."
+				}
+			],
+			"applicability": "Clients branch on error.code, so one deviation breaks them.",
+			"verification": "PGlite refused LIMIT 1.5, OFFSET 12.5, Infinity and 1e+21. parsePagination and parseLimit passed fractions through; seven admin pages parsed page by hand. The comment cursor test failed 4 of 7 cases on the old decoder (RangeError or a refused query on a public endpoint) and passes on the new one. Two gates added; both fail under mutation.",
+			"before_after": "Before: ?pageSize=1.5, ?page=1e21 or a forged comment cursor gave a 500. After: bounded values or the first page.",
+			"adoption": {
+				"method": "self-check",
+				"result": "pagination.ts, response.ts and body.ts ran unchanged under Bun outside the repo.",
+				"gaps": ["The record summary still tells an adopter to use error()"]
+			},
+			"changed": [
+				"src/lib/server/http/pagination.ts",
+				"src/lib/server/http/pagination.test.ts",
+				"src/lib/server/http/page-parameter.gate.test.ts",
+				"src/lib/server/http/error-envelope.gate.test.ts",
+				"src/lib/server/blog/comments/queries.ts",
+				"src/lib/server/blog/comments/comments-cursor.pglite.test.ts",
+				"src/routes/api/admin/db/ops/+server.ts",
+				"src/routes/api/experiences/round/[round]/+server.ts",
+				"src/routes/api/experiences/experience-reads.test.ts",
+				"docs/blueprint/api.md",
+				"src/routes/[[locale=locale]]/admin/ai/usage/+page.server.ts",
+				"src/routes/[[locale=locale]]/admin/ai/retrieval/+page.server.ts",
+				"src/routes/[[locale=locale]]/admin/jobs/+page.server.ts",
+				"src/routes/[[locale=locale]]/admin/cache/+page.server.ts",
+				"src/routes/[[locale=locale]]/admin/content/comments/+page.server.ts",
+				"src/routes/[[locale=locale]]/admin/notifications/+page.server.ts",
+				"src/routes/[[locale=locale]]/admin/db/runs/+page.server.ts",
+				"src/routes/[[locale=locale]]/admin/feedback/+page.server.ts",
+				"src/routes/[[locale=locale]]/account/feedback/+page.server.ts"
+			],
+			"open": ["A NUL in a slug (/blog/tag/%00) may still reach Postgres; not reproduced"],
+			"decision_needed": {
+				"question": "Three admin analytics endpoints (recent, pair, pair/[code]) use the page guard: signed-out callers get a login redirect and non-admins a 404. Move them to guardApiAdmin (401/403 JSON)?",
+				"recommendation": "Yes, it matches every other admin endpoint; then empty the list in error-envelope.gate.test.ts.",
+				"consequence": "Non-admins would get 403 instead of 404, a small change of security posture."
+			}
 		},
 		{
 			"id": "error-handling",
 			"batch": "D",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Which mechanism answers an endpoint error, and what does a client see for an uncaught fault?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/sveltejs/kit/main/documentation/docs/30-advanced/20-hooks.md",
+					"accessed": "2026-12-23",
+					"version": "SvelteKit main (installed 3.1.0)",
+					"finding": "resolve() never throws; an error thrown elsewhere in handle is fatal and answered with JSON or the fallback page."
+				}
+			],
+			"applicability": "The record had a showcase and no test, although tests exist.",
+			"verification": "Read the shipped error-report, diagnostic and repeated-failure tests; all passed in the touched-test run. The doc taught error() in endpoints and an upload sample trusting file.type.",
+			"before_after": "Before: doc and record contradicted response.ts. After: the doc teaches the returned envelope and names the {message, errorId} shape of an uncaught 500.",
+			"adoption": {
+				"method": "self-check",
+				"result": "errors/index.ts with credential-shapes.ts ran outside the repo; response.ts too.",
+				"gaps": ["Code references omit error-report.ts and response.ts (proposed)"]
+			},
+			"changed": ["docs/blueprint/error-handling.md"],
+			"open": ["An uncaught fault in an endpoint answers { message, errorId }, not the envelope"]
 		},
 		{
 			"id": "state-management",
 			"batch": "D",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Can module-level state leak between users during SSR here?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/sveltejs/kit/main/documentation/docs/20-core-concepts/50-state-management.md",
+					"accessed": "2026-12-23",
+					"version": "SvelteKit main",
+					"finding": "Avoid shared state on the server; use context."
+				}
+			],
+			"applicability": "The SSR rule is the reason the record exists and nothing enforced it.",
+			"verification": "New gate lists the thirteen existing module-level states and singletons; a planted fourteenth fails. The list was reviewed by reading, not by an SSR run.",
+			"before_after": "Before: rule in prose only. After: a new module-level state is a reviewed diff.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The choice between module and context is clear from the card and doc.",
+				"gaps": []
+			},
+			"changed": ["src/lib/state/module-state.gate.test.ts"],
+			"open": ["The desk modules are browser-only by use, not by construction"]
 		},
 		{
 			"id": "deployment-target",
 			"batch": "D",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Which Node version runs a Vercel-side build, and does every cron point at real work?",
+			"sources": [
+				{
+					"url": "https://vercel.com/docs/functions/runtimes/node-js/node-js-versions.md",
+					"accessed": "2026-12-23",
+					"version": "updated 2026-10-29",
+					"finding": "engines.node overrides the project setting; >=22.0.0 maps to the latest 26.x."
+				}
+			],
+			"applicability": "The record had no evidence at all.",
+			"verification": "New gate: one runtime, region and default duration; no route overrides runtime or region; crons equal the daily sweep plus the standalone jobs. Mutating a cron path or a route runtime fails it. Nothing was deployed or read from Vercel.",
+			"before_after": "Before: zero evidence, docs with an old git setting and fail-closed limiters. After: configuration held by a test, docs corrected.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Clear for Vercel; the Bun container target is a plan, as the record says.",
+				"gaps": []
+			},
+			"changed": [
+				"src/lib/deployment-target.gate.test.ts",
+				"docs/stack/ops/deployment.md",
+				"docs/blueprint/deployment.md"
+			],
+			"open": [
+				"docs/stack/ops/shipping.md and blueprint/deployment.md step 5 still present the project setting as the control"
+			],
+			"decision_needed": {
+				"question": "package.json engines.node is >=22.17.0; by Vercel's documentation a [deploy-vercel] build then uses the newest major (26.x), not 22. Pin it?",
+				"recommendation": "Set engines.node to 22.x (package.json was off limits here).",
+				"consequence": "Unpinned, a Vercel-side build runs on an engine the gate never tested."
+			}
 		},
 		{
 			"id": "testing-infrastructure",
 			"batch": "D",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Can a source-scanning gate pass because it scanned nothing?",
+			"sources": [
+				{
+					"url": "https://vitest.dev/guide/projects",
+					"accessed": "2026-12-23",
+					"version": "Vitest docs (installed 4.1.12)",
+					"finding": "Projects need unique names; inline projects do not inherit the root globalSetup."
+				}
+			],
+			"applicability": "Gates carry most guarantees in this repo.",
+			"verification": "The framework-import check now requires over 1000 edges and has planted violations. All five new gates (page parameter, error envelope, module state, history writes, deployment target) assert a non-empty scan and were seen to fail under mutation.",
+			"before_after": "Before: the framework rule had an empty allowance and no planted violation of its own. After: it has both.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Lane split and snapshot restore are explained well enough to rebuild.",
+				"gaps": []
+			},
+			"changed": ["src/lib/architecture.gate.test.ts"],
+			"open": ["passWithNoTests is true, so a mistyped path passes silently"]
 		},
 		{
 			"id": "pattern-mcp",
@@ -1663,7 +1847,7 @@
 		{
 			"id": "agentic-parametric-modeling",
 			"batch": "N",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "adaptive-spatial-rendering",
@@ -2266,7 +2450,26 @@
 		{
 			"id": "compute-locality",
 			"batch": "D",
-			"state": "active"
+			"state": "verified retained",
+			"question": "Does the region parser match current Neon host names?",
+			"sources": [
+				{
+					"url": "https://neon.com/docs/introduction/regions",
+					"accessed": "2026-12-23",
+					"version": "page as of access",
+					"finding": "AWS region ids appear in the host; Azure regions are deprecated."
+				}
+			],
+			"applicability": "The parser reads AWS hosts and returns null for Azure ones: honest, not wrong.",
+			"verification": "Read code and test; all claims hold. The single fra1 region is now held by the deployment-target gate.",
+			"adoption": {
+				"method": "self-check",
+				"result": "locality.ts ran outside the repo and printed no credential.",
+				"gaps": []
+			},
+			"open": [
+				"CRITICAL_PATH_HOPS lacks the Render runtime-lab hop that docs/blueprint/velocity/runtime.md lists (velocity worker)"
+			]
 		},
 		{
 			"id": "deadline-propagation",
@@ -2551,7 +2754,38 @@
 		{
 			"id": "url-search-state",
 			"batch": "D",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Does any query string break reading or a later query, and is raw history really unused?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/sveltejs/kit/main/documentation/docs/60-appendix/35-migrating-to-sveltekit-3.md",
+					"accessed": "2026-12-23",
+					"version": "SvelteKit 3",
+					"finding": "pushState/replaceState from $app/navigation are deprecated for goto with shallow: true; navigation hooks fire for shallow navigations."
+				}
+			],
+			"applicability": "Deep record with one unverified and two partial invariants.",
+			"verification": "A NUL passed urlParam.text and PGlite refuses it, so ?q=%00 on an admin list failed; the codec now drops it. 111 hostile URLs across all codecs check valid state, a stable round trip and one canonical form. A gate finds two raw history writes (both drop a secret fragment and keep the router state) and one deprecated replaceState.",
+			"before_after": "Before: ?q=%00 reached the database. After: it reads as empty text. Shipped code grew by a few bytes.",
+			"adoption": {
+				"method": "self-check",
+				"result": "url-state.ts ran unchanged under Bun outside the repo.",
+				"gaps": []
+			},
+			"changed": [
+				"src/lib/state/url-state.ts",
+				"src/lib/state/url-state.test.ts",
+				"src/lib/state/url-history.gate.test.ts"
+			],
+			"open": [
+				"(public)/3d/view uses the deprecated replaceState",
+				"one-shared-spec is not literally true of the admin lists"
+			],
+			"decision_needed": {
+				"question": "Narrow one-shared-spec to params that a load reads and a component writes, or migrate the admin lists?",
+				"recommendation": "Narrow the text; readPage bounds the rest.",
+				"consequence": "A narrower promise may need a new invariant key."
+			}
 		},
 		{
 			"id": "form-draft-recovery",
@@ -2611,42 +2845,42 @@
 		{
 			"id": "mcp-client",
 			"batch": "N",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "mcp-app-provider",
 			"batch": "N",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "portable-experience",
 			"batch": "N",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "agent-to-agent",
 			"batch": "N",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "generative-ui",
 			"batch": "N",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "webmcp",
 			"batch": "N",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "ag-ui-endpoint",
 			"batch": "N",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "agent-observability",
 			"batch": "N",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "ai-eval-regression-suite",
@@ -2666,22 +2900,93 @@
 		{
 			"id": "static-delivery",
 			"batch": "D",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Is a regenerating cache equivalent to a file for cost?",
+			"sources": [
+				{
+					"url": "https://vercel.com/docs/incremental-static-regeneration.md",
+					"accessed": "2026-12-23",
+					"version": "updated 2026-12-16",
+					"finding": "A hit runs no function; a miss or revalidation does, and reads and writes are billed."
+				}
+			],
+			"applicability": "Supports the listed alternative: ISR is still metered.",
+			"verification": "Compared the four invariants with code and existing tests, which pass. The dynamic budget also counts each account; the record and cost-safety.md spoke only of signed-out visitors.",
+			"before_after": "Doc sentence corrected; wording proposed for the record.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The declaration, gate and budget split is adoptable.",
+				"gaps": ["static-delivery.ts imports v10r ontology and legal modules, so only its shape copies"]
+			},
+			"changed": ["docs/stack/ops/cost-safety.md"],
+			"open": ["The real Vercel router is not observed"]
 		},
 		{
 			"id": "bounded-address-space",
 			"batch": "D",
-			"state": "active"
+			"state": "verified retained",
+			"question": "Is a redirect to a declared address better than nofollow or robots.txt?",
+			"sources": [
+				{
+					"url": "https://developers.google.com/crawling/docs/faceted-navigation",
+					"accessed": "2026-12-23",
+					"version": "page as of access",
+					"finding": "Prefers robots.txt disallow or fragments; nofollow only works if every link carries it."
+				}
+			],
+			"applicability": "The guidance binds polite crawlers only, as the record says.",
+			"verification": "Read code against all three invariants; the hook, gate and unit tests pass and the gate requires more than five query readers.",
+			"adoption": {
+				"method": "self-check",
+				"result": "crawlable-address.ts loads outside the repo without aliases.",
+				"gaps": ["Its table and route prefix are v10r values to replace"]
+			},
+			"open": ["A query read through an unknown helper is missed, as recorded"]
 		},
 		{
 			"id": "resource-consumption-contract",
 			"batch": "D",
-			"state": "active"
+			"state": "verified retained",
+			"question": "Does a public cost standard define unknown versus zero?",
+			"sources": [
+				{
+					"url": "https://focus.finops.org/docs/specification/v1-2/glossary/",
+					"accessed": "2026-12-23",
+					"version": "FOCUS 1.2",
+					"finding": "Inconclusive: the glossary does not settle null handling."
+				}
+			],
+			"applicability": "No external support or conflict; the rule stands on the code.",
+			"verification": "workload-cost.ts returns null for an unpriced unit and for a total with no priced line; units stay on separate lines. Both invariants match the code; coverage stays partial.",
+			"adoption": {
+				"method": "self-check",
+				"result": "workload-cost.ts loaded outside the repo; an empty total is null.",
+				"gaps": []
+			},
+			"open": ["Measurement coverage is not modelled"]
 		},
 		{
 			"id": "bounded-observability",
 			"batch": "D",
-			"state": "active"
+			"state": "verified improved",
+			"question": "How do others stop a repeated failure from flooding logs?",
+			"sources": [
+				{
+					"url": "https://opentelemetry.io/blog/2026/log-deduplication-processor/",
+					"accessed": "2026-12-23",
+					"version": "2026",
+					"finding": "Identical logs are collapsed per interval with a count; audit and security logs should be excluded."
+				}
+			],
+			"applicability": "Same idea, placed in a collector; confirms avoid_when.",
+			"verification": "queryCensus wrote one line per request over the ceiling, against rule 7. It now uses logRepeatedFailure, one line per route per minute. No dedicated test for this call; the helper is tested.",
+			"before_after": "Before: log lines grew with traffic. After: with time and routes.",
+			"adoption": {
+				"method": "self-check",
+				"result": "logRepeatedFailure ran outside the repo and reported the held-back count.",
+				"gaps": []
+			},
+			"changed": ["src/hooks.server.ts"]
 		}
 	]
 }

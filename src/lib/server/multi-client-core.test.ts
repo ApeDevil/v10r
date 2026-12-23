@@ -100,8 +100,6 @@ const TOOLS_WITHOUT_A_FAILING_DOMAIN_CALL = [
 
 const SYSTEM_OWNED_TOOLS = ['search_project_docs', 'search_catalog'];
 
-const KNOWN_THROWING_TOOLS: readonly string[] = ['desk_propose_plan'];
-
 type Executable = { inputSchema: unknown; execute?: (input: never, options: never) => unknown };
 
 const tools: Record<string, Executable> = {
@@ -152,9 +150,7 @@ describe('multi-client core: the AI tool adapter', () => {
 			expect(result, name).toMatchObject({ error: expect.any(String) });
 			expect(JSON.stringify(result), name).not.toContain(DRIVER_TEXT);
 		}
-		expect(threw, 'a tool that throws hands the model the raw error text: return { error } instead').toEqual(
-			KNOWN_THROWING_TOOLS,
-		);
+		expect(threw, 'a tool that throws hands the model the raw error text: return { error } instead').toEqual([]);
 	});
 
 	it('acts as the user its factory captured, whatever identity the model writes into the input', async () => {

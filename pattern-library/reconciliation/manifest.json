@@ -2616,7 +2616,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Describes the ordered SvelteKit hook chain in src/hooks.server.ts — security headers, i18n, auth, CSRF, session, consent, and guards — as the single source of truth for request interception.",
+					"reason": "States the one non-obvious rule; an error thrown in a hook is fatal and handled outside the chain."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "architecture-middleware",
@@ -2677,7 +2683,13 @@
 			"kind": "pattern",
 			"reason": "Taxonomy prefix removed; \"patterns\" in a pattern title said nothing, the record is the API conventions (envelope, pagination, errors). Title: \"REST API patterns\" → \"REST API conventions\".",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Defines the file-based +server.ts convention for REST endpoints, covering Valibot validation, error() status codes, pagination, and response envelopes.",
+					"reason": "The summary says error() status codes, which response.ts forbids and no endpoint under /api uses."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "architecture-rest-api",
@@ -2757,7 +2769,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Classifies errors into expected, unexpected, form, and API categories, each handled by a distinct SvelteKit mechanism (error(), handleError, fail(), Response.json()).",
+					"reason": "Response.json() is no longer the API mechanism."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "architecture-error-handling",
