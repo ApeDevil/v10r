@@ -24,8 +24,7 @@ describe('the /assurance page', () => {
 				expect(html).toContain(`id="${entry.id}"`);
 				expect(entry.html.length, entry.id).toBeGreaterThan(800);
 			}
-			if (locale === 'en') expect(data.credo).toMatch(/^Say what is claimed\./);
-			else expect(data.credo).toBe(m.assurance_credo({}, { locale }));
+			expect(data.slots.lead).toContain(locale === 'en' ? 'Say what is claimed.' : m.assurance_credo({}, { locale }));
 			expect(data.further.length).toBeGreaterThanOrEqual(3);
 		}
 	});

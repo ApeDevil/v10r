@@ -11,13 +11,9 @@
  * load the first time their perspective opens.
  */
 
-import '../_sections/discipline-plate.css';
-import DisciplinePreview from '../_sections/DisciplinePreview.svelte';
-import '#lib/components/composites/read-aloud/read-aloud.css';
-import { BackLink, DisciplineMap, PageHeader, PerspectiveTabs } from '#lib/components/composites/index.ts';
-import { PageContainer } from '#lib/components/layout/index.ts';
-import * as m from '#lib/paraglide/messages.js';
-import { attachReadAloud, stopReadAloud } from '#lib/read-aloud/attach.ts';
+import { PerspectiveTabs } from '#lib/components/composites/index.ts';
+import { stopReadAloud } from '#lib/read-aloud/attach.ts';
+import DisciplinePage from '../_sections/DisciplinePage.svelte';
 
 let { data } = $props();
 const copy = $derived(data.copy.page);
@@ -46,9 +42,6 @@ $effect(() => {
 /** The page's lazily loaded parts share one chunk; without script, the drawn text stays. */
 const parts = () => import('./_components/interactive.ts');
 
-/** Read aloud: the controls the drawn perspectives carry (`+page.server.ts`), wired once. */
-let reading = $state<HTMLElement>();
-$effect(() => (reading ? attachReadAloud(reading) : undefined));
 /** The header's whole reading reads the perspective in view. */
 let whole = $state<HTMLElement>();
 $effect(() => {
@@ -59,27 +52,12 @@ $effect(() => {
 
 <svelte:window onhashchange={follow} />
 
-<PageContainer width="wide" class="pt-7">
-	<div bind:this={reading}>
-	<PageHeader
-		title={copy.title}
-		description={copy.description}
-		breadcrumbs={[{ label: m.nav_home(), href: '/' }, { label: copy.title }]}
-		compact
-	>
+<DisciplinePage current="/ced" title={copy.title} slots={data.slots}>
+	{#snippet listen()}
 		<div class="read-aloud-whole" bind:this={whole}>{@html data.wholeReading}</div>
-	</PageHeader>
-	<DisciplineMap current="/ced" />
+	{/snippet}
 
 	<div class="ced">
-		<div class="credo-lead">
-			<DisciplinePreview href="/ced" />
-			<blockquote class="credo">
-				<span class="label">{copy.credoLabel}</span>
-				{data.credo}
-			</blockquote>
-		</div>
-
 		<PerspectiveTabs perspectives={data.perspectives} current={current || first} label={copy.tabsAria} />
 		<noscript><p class="muted">{copy.tabsNote}</p></noscript>
 
@@ -143,28 +121,9 @@ $effect(() => {
 		{@html data.references}
 		{@html data.narrationTemplate}
 	</div>
-	</div>
-
-	<BackLink href="/" label={m.nav_home()} />
-</PageContainer>
+</DisciplinePage>
 
 <style>
-	.credo-lead {
-		display: grid;
-		gap: var(--spacing-4);
-		align-items: center;
-	}
-
-	.credo-lead :global(.gw-plate) {
-		max-width: 18rem;
-	}
-
-	@media (min-width: 768px) {
-		.credo-lead {
-			grid-template-columns: minmax(10rem, 16rem) 1fr;
-		}
-	}
-
 	/* The perspectives are drawn in the build and placed as HTML, so their styles reach them as
 	   :global under .ced; the vocabulary is shared: a plate is a drawing, a bar is a share of its
 	   column, a tag says what kind of claim stands beside it. */
@@ -174,17 +133,6 @@ $effect(() => {
 		--ced-dynamic: var(--color-warning);
 	}
 
-	.credo {
-		max-width: 72ch;
-		margin: var(--spacing-4) 0;
-		padding: var(--spacing-3) var(--spacing-4);
-		border-left: 3px solid var(--color-primary);
-		font-size: var(--text-lg);
-		font-weight: 600;
-		color: var(--color-heading);
-	}
-
-	.label,
 	.ced :global(.cell-label) {
 		display: block;
 		font-family: var(--font-mono, ui-monospace, monospace);
@@ -345,29 +293,6 @@ $effect(() => {
 	.ced :global(.questions details p) {
 		margin: var(--spacing-1) 0 0;
 	}
-	.ced :global(.formula) {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--spacing-2);
-		align-items: center;
-		max-width: none;
-	}
-	.ced :global(.term) {
-		padding: var(--spacing-1) var(--spacing-3);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-sm);
-		font-family: var(--font-mono, ui-monospace, monospace);
-		font-size: var(--text-sm);
-	}
-	.ced :global(.term[data-design]) {
-		border-color: var(--color-primary);
-		color: var(--color-primary);
-		font-weight: 600;
-	}
-	.ced :global(.op) {
-		color: var(--color-muted);
-	}
-
 	/* System flow: layers top to bottom, the admission line between them, deliveries as lanes. */
 	.ced :global(.layers) {
 		display: grid;

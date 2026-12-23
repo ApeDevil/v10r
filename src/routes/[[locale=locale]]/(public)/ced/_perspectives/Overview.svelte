@@ -1,19 +1,12 @@
 <script lang="ts">
 /**
- * Overview: the credo's four steps as a loop, each with the questions it is made of, and the cost
- * model the questions work on. Drawn in the build (`+page.server.ts`); the classes are the page's.
+ * Overview: the credo's four steps as a loop, each with the questions it is made of. Drawn in the build (`+page.server.ts`); the classes are the page's.
  */
 import type { CedView } from './view.ts';
 
 let { view }: { view: CedView } = $props();
 const words = $derived(view.copy.perspectives);
 const page = $derived(view.copy.page);
-const terms = $derived(
-	view.discipline.model
-		.split('=')[1]
-		?.split('×')
-		.map((term) => term.trim()) ?? [],
-);
 </script>
 
 <section id="purpose" aria-labelledby="purpose-heading" class="lead">
@@ -45,15 +38,4 @@ const terms = $derived(
 		</ol>
 		<p class="return"><span class="i-lucide-refresh-cw" aria-hidden="true"></span>{words.feedback}</p>
 	</div>
-</section>
-
-<section aria-labelledby="model-heading">
-	<h3 id="model-heading">{words.model}</h3>
-	<p class="formula" lang="en">
-		{#each terms as term, index (term)}
-			{#if index > 0}<span class="op" aria-hidden="true">×</span>{/if}
-			<span class="term" data-design={index === 1 || index === 2 ? 'true' : undefined}>{term}</span>
-		{/each}
-	</p>
-	<p class="muted">{words.modelNote}</p>
 </section>

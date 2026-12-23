@@ -16,13 +16,11 @@
  * asked for reduced motion; nothing moves on its own.
  */
 
-import '#lib/components/composites/read-aloud/read-aloud.css';
-import { BackLink, DisciplineMap, PageHeader, PerspectiveTabs } from '#lib/components/composites/index.ts';
-import { PageContainer } from '#lib/components/layout/index.ts';
+import { PerspectiveTabs } from '#lib/components/composites/index.ts';
 import { Button, Input } from '#lib/components/primitives/index.ts';
-import * as m from '#lib/paraglide/messages.js';
-import { attachReadAloud, stopReadAloud } from '#lib/read-aloud/attach.ts';
+import { stopReadAloud } from '#lib/read-aloud/attach.ts';
 import type { LaboratoryReading, LaboratorySetting } from '#lib/scalability/bottleneck-laboratory.ts';
+import DisciplinePage from '../_sections/DisciplinePage.svelte';
 import Comparison from './_components/Comparison.svelte';
 import Capacity from './_perspectives/Capacity.svelte';
 import Demand from './_perspectives/Demand.svelte';
@@ -138,6 +136,12 @@ $effect(() => {
 	}
 });
 
+const PHONE = '(max-width: 720px)';
+$effect(() => {
+	if (matchMedia(PHONE).matches)
+		for (const profile of spectrum?.querySelectorAll('details') ?? []) profile.open = false;
+});
+
 /** The perspective the address names: its own fragment, or one of the sections it holds. */
 let current = $state('');
 let scripted = $state(false);
@@ -145,31 +149,23 @@ function follow() {
 	const id = decodeURIComponent(location.hash.slice(1));
 	const target = id ? document.getElementById(id) : null;
 	current = target?.closest('[data-perspective]')?.id ?? first;
+	if (target?.dataset.arch) target.querySelector('details')?.setAttribute('open', '');
 	stopReadAloud();
 }
 $effect(() => {
 	follow();
 	scripted = true;
 });
-
-let narrated: HTMLElement | undefined = $state();
-$effect(() => (narrated ? attachReadAloud(narrated) : undefined));
 </script>
 
 <svelte:window onhashchange={follow} />
 
-<PageContainer width="wide" class="pt-7">
-	<PageHeader
-		title={copy.title}
-		description={copy.description}
-		breadcrumbs={[{ label: m.nav_home(), href: '/' }, { label: copy.title }]}
-		compact
-	>
+<DisciplinePage current="/scalability" title={copy.title} slots={data.slots}>
+	{#snippet listen()}
 		<div class="read-aloud-whole">{@html data.wholeReading}</div>
-	</PageHeader>
-	<DisciplineMap current="/scalability" />
+	{/snippet}
 
-	<div class="scale" id="scale-reading" bind:this={narrated}>
+	<div class="scale" id="scale-reading">
 		{@html data.doctrineHtml}
 
 		<section id="spectrum" aria-labelledby="spectrum-heading">
@@ -313,23 +309,13 @@ $effect(() => (narrated ? attachReadAloud(narrated) : undefined));
 		{@html data.narrationTemplate}
 	</div>
 
-	<BackLink href="/" label={m.nav_home()} />
-</PageContainer>
+</DisciplinePage>
 
 <style>
 	/* The spectrum is drawn in the build and placed as HTML, and the perspectives are child
 	   components, so their styles reach them as :global under .scale. The vocabulary follows /ced
 	   and /code-garden: a plate is a drawing in a ruled frame, a tag says what kind of claim stands
 	   beside it. */
-	.scale :global(.credo) {
-		max-width: 72ch;
-		margin: var(--spacing-4) 0;
-		padding: var(--spacing-3) var(--spacing-4);
-		border-left: 3px solid var(--color-primary);
-		font-size: var(--text-lg);
-		font-weight: 600;
-		color: var(--color-heading);
-	}
 	.scale :global(.cell-label) {
 		display: block;
 		font-family: var(--font-mono, ui-monospace, monospace);
@@ -486,8 +472,15 @@ $effect(() => (narrated ? attachReadAloud(narrated) : undefined));
 		outline-offset: 2px;
 	}
 	.spectrum :global(.spectrum-card h3) {
-		margin: 0 0 var(--spacing-1);
+		display: inline;
+	}
+	.spectrum :global(.spectrum-card summary) {
 		padding-right: var(--spacing-5);
+		cursor: pointer;
+	}
+	.spectrum :global(.spectrum-card summary .tag) {
+		display: table;
+		margin-top: var(--spacing-1);
 	}
 	.spectrum :global(.spectrum-card .tag) {
 		margin-inline-start: 0;
@@ -979,7 +972,12 @@ $effect(() => (narrated ? attachReadAloud(narrated) : undefined));
 			grid-template-columns: minmax(0, 1fr);
 		}
 		.spectrum :global(.spectrum-track) {
-			grid-auto-columns: minmax(78%, 1fr);
+			grid-auto-flow: row;
+			overflow-x: visible;
+			mask-image: none;
+		}
+		.spectrum :global(.spectrum-card) {
+			animation: none;
 		}
 		.laboratory {
 			padding: var(--spacing-3);

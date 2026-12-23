@@ -9,7 +9,9 @@ import * as m from '#lib/paraglide/messages.js';
 
 const WORDS = {
 	title: m.garden_title,
-	description: m.garden_description,
+	leadIntention: m.garden_lead_intention,
+	leadGrowth: m.garden_lead_growth,
+	leadGates: m.garden_lead_gates,
 	credoLabel: m.garden_credo_label,
 	tabsAria: m.garden_tabs_aria,
 	tabsNote: m.garden_tabs_note,

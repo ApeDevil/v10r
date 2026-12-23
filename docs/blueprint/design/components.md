@@ -24,6 +24,9 @@ page; a **page** is one route; a **section** is a titled part of a page; a **vie
 View only (`AppView`), never a page or a perspective. A component is named for what it is, not for
 where it sits: `Panel` belongs to the Desk's dock leaves.
 
+A discipline page fills the slots of `_sections/DisciplinePage.svelte` in one order: title, one-line
+summary, lead picture with the credo as its caption, a walk of three to five steps, "Go deeper".
+
 ```
 Bits UI (headless)
     ↓ wrap with CVA styles
