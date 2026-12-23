@@ -24,6 +24,10 @@ A sliding-window rate limiter factory that produces per-purpose limiters (email,
 
 **Needs:** conditional key-value-store (when more than one instance serves and each cap must hold globally: only the shared store counts a key across instances; the in-process fallback bounds it per instance, so a caller spread over N instances can get up to N × max per window)
 
+## Avoid when
+
+- Login attempts under the default slow-store policy: a slow store lets the request pass. Opt into refusal or decide by the in-process count, and key on account plus address, account, and address separately, so an office behind one address is not locked out
+
 ## Docs
 
 - [docs/blueprint/abuse/rate-limits.md](/docs/blueprint/abuse/rate-limits) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/abuse/rate-limits.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/abuse/rate-limits.md))

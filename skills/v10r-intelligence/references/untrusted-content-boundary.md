@@ -62,6 +62,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - Remember replayed history: results rebuilt from stored messages skip toModelOutput and need the same wrapping.
 - Gate the legs you removed, not only the wrapper: a test that fails when an external tool appears ungated is what keeps the trifecta open.
 - Decide links on the parsed URL, never on a text prefix: browsers read http:evil.example and https:\\evil.example as absolute.
+- Rendering can be adopted alone: sanitize with no images, no class attribute (the app's own utility classes can lay a box over the page) and links only to hosts whose content you trust; a relative link is trusted, so keep open redirects and state-changing GETs out of the app.
 
 ## Relationships
 

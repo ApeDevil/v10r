@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** UI Components & Design System · **Tier:** deep · **Maturity (derived):** implemented (health: 1 unscoped · 1 stale · 8 unverified-showcase) · 0/3 invariants verified · **Risk:** low — frontend only
+**Category:** UI Components & Design System · **Tier:** deep · **Maturity (derived):** implemented (health: 1 unscoped · 1 stale · 3 not-run · 8 unverified-showcase) · 0/3 invariants verified · **Risk:** low — frontend only
 
 A layered component system — Bits UI → primitives (styled atoms) → composites (business logic) → layout (structural wrappers) — styled entirely through CVA → UnoCSS → design-token CSS variables.
 
@@ -45,12 +45,16 @@ A layered component system — Bits UI → primitives (styled atoms) → composi
 - `src/lib/components/composites/menu-bar/` — Menus ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/components/composites/menu-bar) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/components/composites/menu-bar))
 - `src/lib/components/primitives/pane/` — Split panes — Resizable and reorderable split-pane primitives and composites for dividing screen space into adjustable regions. Use when a layout needs user-resizable or drag-reorderable panes, such as a multi-pane workspace. ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/components/primitives/pane) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/components/primitives/pane))
 - `src/lib/components/composites/reorderable-panes/` — Split panes ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/components/composites/reorderable-panes) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/components/composites/reorderable-panes))
+- `src/lib/components/primitives/form-field-context.ts` — How FormField names and describes a control that is not a native input ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/primitives/form-field-context.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/primitives/form-field-context.ts))
 
 ## Evidence
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
 - unit-test `src/lib/components/desk/dock.state.svelte.test.ts` — stale · scope not established ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/dock.state.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/dock.state.svelte.test.ts))
+- unit-test `src/lib/component-first.gate.test.ts` (2 selected test groups) — not executed · covers no-raw-elements (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/component-first.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/component-first.gate.test.ts))
+- unit-test `src/lib/color-token.gate.test.ts` (1 selected test group) — not executed · covers token-styling-pipeline (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/color-token.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/color-token.gate.test.ts))
+- unit-test `src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts` (1 selected test group) — not executed · claims: Inside a FormField, inputs, selects, switches and checkboxes have labels and descriptions that point at real elements; a select is named by its label and value and described by its error. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts))
 
 ## Proof
 

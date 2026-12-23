@@ -1,6 +1,6 @@
 ---
 title: "Design tokens"
-description: "Centralizes breakpoints, fluid typography/spacing clamp() scales, and z-index values in a single tokens.ts file consumed by the UnoCSS theme so no component…"
+description: "Centralizes breakpoints, fluid typography/spacing clamp() scales and z-index names in one tokens.ts file the UnoCSS theme consumes; per-theme values live in…"
 category: "UI Components & Design System"
 ---
 
@@ -12,15 +12,19 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** UI Components & Design System · **Tier:** light · **Maturity (derived):** implemented (health: 2 unverified-showcase) · **Risk:** low — frontend styling only
+**Category:** UI Components & Design System · **Tier:** light · **Maturity (derived):** implemented (health: 2 not-run · 2 unverified-showcase) · **Risk:** low — frontend styling only
 
-Centralizes breakpoints, fluid typography/spacing clamp() scales, and z-index values in a single tokens.ts file consumed by the UnoCSS theme so no component hardcodes design values.
+Centralizes breakpoints, fluid typography/spacing clamp() scales and z-index names in one tokens.ts file the UnoCSS theme consumes; per-theme values live in app.css variables.
 
 **When to use:** Reach for this when adding or changing a spacing, breakpoint, typography, or stacking-order value that should be shared across the app.
 
 **Capabilities:** design tokens · fluid scale · typography scale
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/design-tokens)
+
+## Alternatives
+
+- **The Design Tokens Community Group JSON format** — prefer when tokens are exchanged with design tools or other platforms; its dimensions take px or rem, not clamp()
 
 ## Docs
 
@@ -32,6 +36,14 @@ Centralizes breakpoints, fluid typography/spacing clamp() scales, and z-index va
 - `src/lib/styles/tokens.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/styles/tokens.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/styles/tokens.ts))
 - `uno.config.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/uno.config.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/uno.config.ts))
 - `src/lib/components/primitives/typography/` — Typography — Typography primitive components applying the design system's fluid type scale and heading/body/UI/code character rules. Use for any heading, body, or code text that should follow the app's typographic scale instead of raw HTML tags. ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/components/primitives/typography) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/components/primitives/typography))
+- `src/app.css` — Holds the values tokens.ts references; copy both ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/app.css) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/app.css))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/styles/tokens.test.ts` — not executed · claims: Every fluid size has a rem term and a maximum within 2.5 times its minimum; every named layer resolves to a number, with panel, overlay, modal and tooltip in order. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/styles/tokens.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/styles/tokens.test.ts))
+- unit-test `src/lib/color-token.gate.test.ts` (1 selected test group) — not executed · claims: A colour literal in source fails unless it is a listed data source or exception. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/color-token.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/color-token.gate.test.ts))
 
 ## Proof
 

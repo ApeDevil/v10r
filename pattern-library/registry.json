@@ -8399,16 +8399,7 @@
 				}
 			],
 			"capabilities": ["step-up totp", "re-verification before sensitive actions"],
-			"keywords": [
-				"totp",
-				"step-up",
-				"2fa",
-				"freshness stamp",
-				"backup codes",
-				"change password",
-				"delete account",
-				"stolen session"
-			],
+			"keywords": ["totp", "step-up", "2fa", "freshness stamp", "backup codes", "change password", "stolen session"],
 			"builds_on": [
 				{
 					"id": "passwordless-auth",

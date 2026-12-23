@@ -42,6 +42,7 @@ A browser-edited document stays server-authoritative: debounced serialised saves
 - `src/lib/state/document-drafts.ts` — One localStorage slot per writer; siblings offered, never applied ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/document-drafts.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/document-drafts.ts))
 - `src/lib/components/desk/panels/spreadsheet/spreadsheet-session.svelte.ts` — PUT with expectedVersion ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/panels/spreadsheet/spreadsheet-session.svelte.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/panels/spreadsheet/spreadsheet-session.svelte.ts))
 - `src/routes/api/desk/files/[id]/+server.ts` — 409 version_conflict on a stale base ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/desk/files/[id]/+server.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/desk/files/[id]/+server.ts))
+- `src/lib/server/db/desk/mutations.ts` — The compare-and-swap itself: UPDATE … WHERE version = expected ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/desk/mutations.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/desk/mutations.ts))
 
 ## Evidence
 
@@ -64,6 +65,8 @@ _What each check covers and its current result (generated ledger; proven = every
 - Keep the queue framework-free and test it with fake timers; the UI only subscribes, so a remounting component cannot cancel a save.
 - Name draft slots by user, document and writer: one shared slot per document lets tab B silently erase tab A's only copy.
 - Make reload fetch-then-replace: a reload that clears first turns an offline moment into data loss.
+- A conflict screen shows both texts and offers mine, theirs or a merge; save the choice on the version that was shown, so a third write is a new conflict. A stale recovered draft has no base: a merge cannot run, keeping mine can.
+- Compare unsaved content with null, never by truthiness: an emptied note is a change to save.
 
 ## Relationships
 
@@ -73,6 +76,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
 - [Component-first UI system](/docs/pattern-library/component-system) — UI records are built from the layered component system (component-first); they assume it rather than build it.
 
 **Part of**

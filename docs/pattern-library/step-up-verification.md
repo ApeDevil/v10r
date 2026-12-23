@@ -27,6 +27,7 @@ TOTP or a backup code re-verifies the signed-in user right before a sensitive ac
 ## Avoid when
 
 - Every user must be challenged: accounts without TOTP enrolled pass the gate, so require enrolment first
+- A stolen copy of the session itself is the threat: the proof belongs to the session, so the copy passes too while it is fresh. Bind the proof to the one action (current password or code sent with it) instead
 
 ## Docs
 

@@ -98,7 +98,9 @@ describe('verifyAltcha', () => {
 		const salt = Buffer.from(challenge.parameters.salt, 'hex');
 		for (let counter = 0; ; counter++) {
 			const password = Buffer.concat([nonce, Buffer.from([0, 0, 0, counter])]);
-			const derivedKey = Buffer.from((await deriveKey(challenge.parameters, salt, password)).derivedKey).toString('hex');
+			const derivedKey = Buffer.from((await deriveKey(challenge.parameters, salt, password)).derivedKey).toString(
+				'hex',
+			);
 			if (derivedKey.startsWith(challenge.parameters.keyPrefix)) continue;
 			const unsearched = btoa(JSON.stringify({ challenge, solution: { counter, derivedKey } }));
 			expect(await verifyAltcha(unsearched)).toMatchObject({ allowed: false, status: 403 });

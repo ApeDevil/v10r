@@ -42,8 +42,9 @@ Four separate decisions about an unhealthy dependency — should we call it, how
 
 - `src/lib/server/resilience/breaker.ts` — Shared open-state in Redis with an in-process mirror; no half-open, and why ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/resilience/breaker.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/resilience/breaker.ts))
 - `src/lib/server/resilience/bulkhead.ts` — In-process concurrency compartment that refuses rather than queues without bound ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/resilience/bulkhead.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/resilience/bulkhead.ts))
-- `src/lib/server/resilience//` — shedding.ts (priority admission) and retry.ts (backoff drawn from the request's budget) ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/resilience/) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/resilience/))
+- `src/lib/server/resilience/retry.ts` — Backoff with full jitter, drawn from the request's budget ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/resilience/retry.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/resilience/retry.ts))
 - `src/lib/server/ai/providers.ts` — The AI domain's use of the breaker — policy and vocabulary here, mechanism in resilience/ ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/providers.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/providers.ts))
+- `src/lib/server/resilience/shedding.ts` — Priority admission under pressure ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/resilience/shedding.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/resilience/shedding.ts))
 
 ## Evidence
 
@@ -77,6 +78,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - Size the queue as a burst absorber, not a backlog. An unbounded queue is latency the caller cannot see and a slower way to exhaust memory.
 - Shed by priority against pressure that rises BEFORE capacity is reached. Dropping optional work at half load is how the pool avoids being full for the work that is not optional; critical work is never shed for load alone.
 - Fail-open and fail-closed are both wrong somewhere, so make each call site declare which — `http/rate-limit.ts` splits 'slow' from 'down' for exactly this reason.
+- Count towards the breaker only failures of the dependency itself. A 4xx caused by the request, a caller's abort or a timeout after a leftover sliver of budget would open it for every other caller.
 
 ## Relationships
 

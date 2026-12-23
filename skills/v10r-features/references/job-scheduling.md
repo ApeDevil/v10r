@@ -65,15 +65,16 @@ _What each check covers and its current result (generated ledger; proven = every
 - `registry-owns-cadence` [not verified] The registry owns the job and its cadence; the platform owns only the clock. A host change moves the clock, never a job; a flat-interval host runs every job each tick, so cadence is the least often it runs.
 - `registry-order-run-order` [not verified] Registry insertion order IS the sweep's run order — producers before consumers (digest before delivery, rollup before cleanup).
 - `standalone-reserved` [not verified] A job rides the shared due-jobs sweep unless it is marked `standalone`, which is reserved for work dominated by external fetches that would blow the sweep's function-duration ceiling.
-- `execution-row-per-run` [not verified] Every run that ends writes its own `job_execution` row through the one runner, success or failure; a job whose rows stop was killed or never started.
+- `execution-row-per-run` [not verified] Every run that ends writes its own `job_execution` row through the one runner, success or failure; the write is best effort, so a job whose rows stop was killed, never started or could not log.
 - `idempotent-jobs` [not verified] Cron delivery is at-least-once — jobs must be idempotent.
-- `single-run-per-job` [not verified] A job never overlaps itself: the runner holds a claim per slug, renewed while the run lives, and a second start is skipped.
+- `single-run-per-job` [not verified] A job never overlaps itself: the runner holds a claim per slug, renewed while the run lives, and a second start is skipped. A second fire after the run ended runs again.
 
 ## Emulation notes
 
 - Jobs are a client of domain modules (multi-client core): a job body should call the same domain functions the UI calls.
 - Vercel Hobby rejects sub-daily cron schedules at deploy time, so the serverless clock is one daily wake that asks the registry what is due — not one cron entry per job.
 - Weekly retention sweeps filter on absolute age, so a skipped Sunday is repaired by the next one instead of leaving a gap.
+- For work that must happen once per period, not only never overlap, commit a receipt keyed by (job, period) in the same transaction as the effect, and derive the period from the schedule, not from the arrival time of a late fire.
 
 ## Relationships
 

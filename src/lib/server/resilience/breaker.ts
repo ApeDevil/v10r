@@ -132,12 +132,14 @@ export function defineBreaker(policy: BreakerPolicy): Breaker {
 		const local = failures.get(localKey(subject));
 		if (local) local.expiresAt = Date.now() + seconds * 1000;
 		if (!redis) return;
-		await redis.expire(failKey(subject), Math.ceil(seconds)).catch((err: unknown) =>
-			logRepeatedFailure(
-				`resilience:breaker:${policy.name}:keep`,
-				() => `[resilience:breaker] ${policy.name} could not keep failures for ${subject} ${describeFailure(err)}`,
-			),
-		);
+		await redis
+			.expire(failKey(subject), Math.ceil(seconds))
+			.catch((err: unknown) =>
+				logRepeatedFailure(
+					`resilience:breaker:${policy.name}:keep`,
+					() => `[resilience:breaker] ${policy.name} could not keep failures for ${subject} ${describeFailure(err)}`,
+				),
+			);
 	}
 
 	async function readState(subject: string): Promise<BreakerState> {

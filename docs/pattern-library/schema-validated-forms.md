@@ -1,6 +1,6 @@
 ---
 title: "Schema-validated forms"
-description: "The default form stack: one schema per form (Valibot) validated on the server and enhanced on the client (Superforms v2), type-safe and…"
+description: "The default form stack: one schema per form (Valibot) validated on the server and enhanced on the client (Superforms), type-safe and progressive-enhancement…"
 category: "Forms & Validation"
 ---
 
@@ -12,15 +12,19 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Forms & Validation · **Tier:** light · **Maturity (derived):** implemented (health: 6 unverified-showcase) · **Risk:** low — form validation only, no external services
+**Category:** Forms & Validation · **Tier:** light · **Maturity (derived):** implemented (health: 1 not-run · 6 unverified-showcase) · **Risk:** low — form validation only, no external services
 
-The default form stack: one schema per form (Valibot) validated on the server and enhanced on the client (Superforms v2), type-safe and progressive-enhancement friendly, with the confirm-before-submit, reset-after-submit and edit-existing-data variants layered on the same flow.
+The default form stack: one schema per form (Valibot) validated on the server and enhanced on the client (Superforms), type-safe and progressive-enhancement friendly, with the confirm-before-submit, reset-after-submit and edit-existing-data variants layered on the same flow.
 
 **When to use:** Use as the default for any non-auth form (CRUD, settings, contact) needing server-validated, progressively-enhanced submission, including forms that confirm before submitting, clear after success or pre-populate from existing data.
 
 **Capabilities:** form validation · progressive enhancement · confirm submit · reset after submit · edit forms
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/schema-validated-forms)
+
+## Avoid when
+
+- A command that only names its target (delete, approve) — read it with commandFields instead of a form schema
 
 ## Docs
 
@@ -31,6 +35,12 @@ The default form stack: one schema per form (Valibot) validated on the server an
 
 - `src/lib/schemas/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/schemas) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/schemas))
 - `src/lib/components/composites/form-field/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/components/composites/form-field) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/components/composites/form-field))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts` (2 selected test groups) — not executed · claims: An invalid post returns the submitted values with one error per bad field, and labels and errors reach their controls. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts))
 
 ## Proof
 

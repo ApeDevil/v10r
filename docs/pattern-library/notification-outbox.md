@@ -14,7 +14,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Category:** Notifications · **Tier:** light · **Maturity (derived):** implemented (health: 2 stale · 1 not-run · 1 unverified-showcase) · **Risk:** low — internal queue/dispatch, no direct external call from the router itself
 
-sendNotification() writes an in-app record, evaluates the settings matrix per channel, then queues outbox rows delivered by an in-process worker on containers or a cron sweep on Vercel.
+sendNotification() writes an in-app record, evaluates the settings matrix per channel, then queues outbox rows delivered by an in-process worker on containers or a cron sweep on Vercel. Once a row is queued, delivery is retried and at-least-once; the queueing itself runs after the response.
 
 **When to use:** Use as the single entry point for sending any multi-channel notification instead of calling a channel provider directly.
 
@@ -27,6 +27,7 @@ sendNotification() writes an in-app record, evaluates the settings matrix per ch
 ## Avoid when
 
 - An alert must arrive within minutes and the host has no persistent process — a daily sweep delivers it up to a day late
+- The external message must never be lost: rows are queued after the response, so a crash in between keeps the in-app record but sends nothing. Insert the outbox row in the business transaction instead
 
 ## Alternatives
 

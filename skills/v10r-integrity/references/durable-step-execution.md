@@ -61,6 +61,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - Put the fence in the data, not in the platform: Vercel's maxDuration happens to kill a stalled run, a persistent host does not — lock the run row inside each step's transaction and refuse unless it is still yours.
 - Never re-issue an external call you cannot key idempotently; poll the operation you started instead (dbops), or accept duplicates explicitly (notifications).
 - Heal lazily on read where nothing else needs the slot — a dead run discovered on the next status request needs no extra cron.
+- Give every external call its own time limit, shorter than the lease: one hanging send otherwise stops the worker, and its late report meets the fence.
 
 ## Relationships
 
