@@ -1,11 +1,17 @@
 import type { SupplyEvent, SupplyVariant } from '#lib/desk/supply-log.ts';
-import { catalogIdOf, type SupplyFixture, type SupplyStep } from './supply-picture.ts';
+import {
+	catalogIdOf,
+	type SupplyFixture,
+	type SupplyStep,
+	type SupplyStepTitle,
+	type SupplyStepTitleId,
+} from './supply-picture.ts';
 
 type StepKind = 'load' | 'open' | 'close' | 'edit' | 'clear' | 'retry';
 
 interface OpenStep {
 	kind: StepKind;
-	title: string;
+	title: SupplyStepTitle;
 	events: SupplyEvent[];
 }
 
@@ -20,7 +26,7 @@ export function recordedSteps(events: readonly SupplyEvent[]): SupplyStep[] {
 	let session: string | null = null;
 
 	const labelOf = (unitId: string) => labels.get(catalogIdOf(unitId)) ?? unitId;
-	const begin = (kind: StepKind, title: string, event: SupplyEvent) => {
+	const begin = (kind: StepKind, id: SupplyStepTitleId, event: SupplyEvent, unit?: string) => {
 		const previous = steps.at(-1);
 		const carried: SupplyEvent[] = [];
 		const start = STARTED_BY[event.type];
@@ -29,7 +35,7 @@ export function recordedSteps(events: readonly SupplyEvent[]): SupplyStep[] {
 			carried.push(last);
 			previous?.events.pop();
 		}
-		steps.push({ kind, title, events: carried });
+		steps.push({ kind, title: unit === undefined ? { id } : { id, unit }, events: carried });
 	};
 
 	for (const event of events) {
@@ -37,20 +43,20 @@ export function recordedSteps(events: readonly SupplyEvent[]): SupplyStep[] {
 		const { unit, detail } = event;
 
 		if (event.session !== session) {
-			begin('load', session === null ? 'Page load' : 'Reload', event);
+			begin('load', session === null ? 'page-load' : 'reload', event);
 			session = event.session;
 			opened.clear();
 		} else if (event.type === 'requested' && detail.trigger !== 'restore') {
 			const id = catalogIdOf(unit.id);
-			begin('open', `${opened.has(id) ? 'Reopen' : 'Open'} ${labelOf(unit.id)}`, event);
+			begin('open', opened.has(id) ? 'reopen-unit' : 'open-unit', event, labelOf(unit.id));
 		} else if (event.type === 'closed' && !(unit.kind === 'tool' && current?.kind === 'close')) {
-			begin('close', `Close ${labelOf(unit.id)}`, event);
+			begin('close', 'close-unit', event, labelOf(unit.id));
 		} else if (event.type === 'retried') {
-			begin('retry', `Retry ${labelOf(unit.id)}`, event);
+			begin('retry', 'retry-unit', event, labelOf(unit.id));
 		} else if (event.type === 'data-settled' && detail.edit === 'cleared' && current?.kind !== 'clear') {
-			begin('clear', 'Clear demo data', event);
+			begin('clear', 'clear-demo-data', event);
 		} else if (event.type === 'data-settled' && detail.edit === 'saved' && current?.kind !== 'edit') {
-			begin('edit', 'Edit', event);
+			begin('edit', 'edit', event);
 		}
 
 		if (event.type === 'declared') labels.set(unit.id, String(detail.label));
@@ -65,7 +71,6 @@ export function recordedFixture(variant: SupplyVariant, events: readonly SupplyE
 	return {
 		id: `supply-${variant}-recorded`,
 		variant,
-		title: variant === 'adaptive' ? 'Adaptive supply' : 'Eager supply',
 		provenance: 'recorded',
 		steps: recordedSteps(events),
 	};

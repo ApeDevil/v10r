@@ -1,19 +1,48 @@
 import type { SupplyEvent, SupplyEvidence, SupplyVariant } from '#lib/desk/supply-log.ts';
-import { classifyDelivery, type SupplyDeliveryKind, type SupplyStore, weakestEvidence } from './supply-delivery.ts';
+import {
+	classifyDelivery,
+	type SupplyDeliveryKind,
+	type SupplyReason,
+	type SupplyStore,
+	weakestEvidence,
+} from './supply-delivery.ts';
 
 export const SUPPLY_PLACES = ['desk', 'server', 'network', 'storage', 'runtime'] as const;
 export type SupplyPlace = (typeof SUPPLY_PLACES)[number];
 
+export type SupplyStepTitleId =
+	| 'cold-start'
+	| 'discover-tool'
+	| 'first-open'
+	| 'first-tool-use'
+	| 'edit'
+	| 'close-panel'
+	| 'reopen-same-page'
+	| 'reload-and-reopen'
+	| 'tool-fails'
+	| 'retry'
+	| 'page-load'
+	| 'reload'
+	| 'open-unit'
+	| 'reopen-unit'
+	| 'close-unit'
+	| 'retry-unit'
+	| 'clear-demo-data';
+
+export interface SupplyStepTitle {
+	id: SupplyStepTitleId;
+	unit?: string;
+}
+
 export interface SupplyStep {
 	id: string;
-	title: string;
+	title: SupplyStepTitle;
 	events: readonly SupplyEvent[];
 }
 
 export interface SupplyFixture {
 	id: string;
 	variant: SupplyVariant;
-	title: string;
 	provenance: 'hand-written' | 'recorded';
 	steps: readonly SupplyStep[];
 }
@@ -50,7 +79,7 @@ export interface SupplyCard {
 	edit: SupplyEdit | null;
 	retryable: boolean;
 	evidence: SupplyEvidence;
-	reason: string | null;
+	reason: SupplyReason | null;
 	changed: boolean;
 }
 
@@ -62,7 +91,7 @@ export interface SupplyChange {
 	change: SupplyCardState | 'removed';
 	bytes: number | null;
 	evidence: SupplyEvidence;
-	reason: string | null;
+	reason: SupplyReason | null;
 }
 
 export interface SupplyTotals {
@@ -79,7 +108,7 @@ export interface SupplyTotals {
 
 export interface SupplyFrame {
 	step: string;
-	title: string;
+	title: SupplyStepTitle;
 	cards: readonly SupplyCard[];
 	totals: SupplyTotals;
 	changes: readonly SupplyChange[];
@@ -112,7 +141,7 @@ interface ModuleRecord {
 	refs: number;
 	reusedInPage: number;
 	evidence: SupplyEvidence;
-	reason: string | null;
+	reason: SupplyReason | null;
 	edit: SupplyEdit | null;
 }
 
@@ -123,7 +152,7 @@ interface StoredCopy {
 	reused: number;
 	edit: SupplyEdit | null;
 	evidence: SupplyEvidence;
-	reason: string | null;
+	reason: SupplyReason | null;
 }
 
 interface NetworkRow {
@@ -132,7 +161,7 @@ interface NetworkRow {
 	delivery: SupplyDeliveryKind;
 	bytes: number | null;
 	evidence: SupplyEvidence;
-	reason: string | null;
+	reason: SupplyReason | null;
 }
 
 export function catalogIdOf(unitId: string): string {
@@ -389,14 +418,7 @@ class PictureFold {
 		module.reason = delivery.reason;
 
 		if (delivery.kind === 'transfer') {
-			this.storeCopy(
-				id,
-				kind,
-				'http-cache',
-				false,
-				'inferred',
-				'Kept if the response is cacheable; the browser does not list its cache.',
-			);
+			this.storeCopy(id, kind, 'http-cache', false, 'inferred', { id: 'cacheable-copy' });
 		} else if ((delivery.kind === 'reuse' || delivery.kind === 'revalidation') && delivery.store !== 'memory') {
 			const where = delivery.store ?? 'http-cache';
 			this.storeCopy(id, kind, where, true, delivery.evidence, delivery.reason);
@@ -409,7 +431,7 @@ class PictureFold {
 		store: SupplyStore,
 		reused: boolean,
 		evidence: SupplyEvidence,
-		reason: string | null,
+		reason: SupplyReason | null,
 	) {
 		const key = `${store}:${id}`;
 		const existing = this.stored.get(key);
@@ -472,7 +494,7 @@ class PictureFold {
 				kind,
 				state: 'deployed',
 				evidence: 'inferred',
-				reason: 'Listed from the supply log; the server itself is not read.',
+				reason: { id: 'listed-from-log' },
 			});
 		}
 

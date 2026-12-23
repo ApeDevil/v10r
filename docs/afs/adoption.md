@@ -219,8 +219,16 @@ not part of the measured Desk pages.
 - It calls `adviseAdoption` and shows its answer; no limit or rule is restated in the page.
 - `supply-adoption-form.ts` turns typed text into the rules' inputs. An empty field is unknown, `4-7`
   is a range. Every case of the matrix passes through the form unchanged in its test.
-- Eight cases of the matrix are the examples. The other cases are parity fixtures only.
+- Eight cases of the matrix are the examples (`supply-adoption-examples.ts`). The other cases are parity
+  fixtures only and are not sent to the browser.
 - Every strategy figure is labelled as an estimate, and each answer names its `basis` and `evidence`.
-- The words around the answers are English in every language of the page, like the supply inspector.
+- Its words are in English, German and Russian, one file per language (`supply-adoption-words.<locale>.json`),
+  and so are the supply inspector's (`supply-inspector-words.<locale>.json`). They are not in `messages/`
+  because a message used in the browser ships all three languages to every reader; here a reader fetches one.
+  `supply-localization.test.ts` keeps the languages complete.
+- The rules stay in English in `supply-adoption-rules.json`. The German and Russian files translate their
+  texts; limits, rules and cases exist once.
+- German and Russian pages write and read a decimal comma, English pages a decimal point. The other mark is
+  refused, so `1.600` is never taken for 1.6.
 - Impossible inputs throw a `RangeError` that names the input. An unbounded estimate is `Infinity`
   and means unknown.

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SupplyEvent, SupplyEvidence, SupplyUnitRef } from '#lib/desk/supply-log.ts';
+import en from './supply-inspector-words.en.json';
+import { inspectorPhrases } from './supply-inspector-words.ts';
 import { checkSupplyLog } from './supply-log-checks.ts';
 import { pictureFrames, type SupplyFrame } from './supply-picture.ts';
 import { recordedFixture, recordedSteps } from './supply-recording.ts';
@@ -136,8 +138,10 @@ function session(): Recorder {
 }
 
 const frames = pictureFrames(recordedFixture('adaptive', session().events));
+const english = inspectorPhrases(en, 'en');
+const titleOf = ({ title }: Pick<SupplyFrame, 'title'>) => english.stepTitle(title);
 const titled = (title: string, nth = 0): SupplyFrame => {
-	const found = frames.filter((f) => f.title === title)[nth];
+	const found = frames.filter((f) => titleOf(f) === title)[nth];
 	if (!found) throw new Error(`no frame ${title}`);
 	return found;
 };
@@ -145,7 +149,7 @@ const card = (f: SupplyFrame, place: string, item: string) => f.cards.find((c) =
 
 describe('recordedSteps', () => {
 	it('cuts a recorded log into the steps a person took, in order', () => {
-		expect(frames.map((f) => f.title)).toEqual([
+		expect(frames.map(titleOf)).toEqual([
 			'Page load',
 			'Open Notes',
 			'Edit',
@@ -175,7 +179,7 @@ describe('recordedSteps', () => {
 
 	it('has a step even for an empty log of one load', () => {
 		const one = new Recorder().load('only').emit('mounted', SHELL, { registered: [] });
-		expect(recordedSteps(one.events).map((s) => s.title)).toEqual(['Page load']);
+		expect(recordedSteps(one.events).map(titleOf)).toEqual(['Page load']);
 	});
 });
 
@@ -233,7 +237,10 @@ describe('a recorded session in the supply picture', () => {
 		});
 		const [first] = pictureFrames(recordedFixture('eager', log.events));
 		expect(card(first, 'network', 'code:shell')).toMatchObject({ state: 'transfer', bytes: 9000 });
-		expect(card(first, 'network', 'code:shell')?.reason).toContain('2 of 40 files');
+		expect(card(first, 'network', 'code:shell')?.reason).toEqual({
+			id: 'partly-reused',
+			values: { fromWire: '2', files: '40' },
+		});
 	});
 
 	it('simulated offline: the failure and its retry carry the simulated label', () => {
@@ -253,7 +260,7 @@ describe('a recorded session in the supply picture', () => {
 		log.emit('mounted', NOTES, { registered: ['menus'] });
 
 		const offline = pictureFrames(recordedFixture('adaptive', log.events));
-		expect(offline.map((f) => f.title)).toEqual(['Page load', 'Open Notes', 'Retry Notes']);
+		expect(offline.map(titleOf)).toEqual(['Page load', 'Open Notes', 'Retry Notes']);
 		expect(card(offline[1], 'desk', 'Notes')).toMatchObject({
 			state: 'failed',
 			retryable: true,

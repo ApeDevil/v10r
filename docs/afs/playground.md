@@ -27,7 +27,7 @@ The code lives in `src/lib/components/desk/supply/`:
 | File | Owns |
 |---|---|
 | `supply-catalog.ts` | panel types, the nested tool, their static command lists and the code units each one needs |
-| `supply-producer.ts` | the producer of [architecture.md](architecture.md) §4: the loader wrapper, Resource Timing attribution, reference counts, the work registry |
+| `supply-producer.ts` | the producer of [architecture.md](architecture.md) §4: the loader wrapper, synchronous reuse of loaded code, Resource Timing attribution, reference counts, the work registry |
 | `SupplyPanelHost.svelte` | one panel instance: request, load, failure and retry, mount, visibility, first use, its tool, close and dispose |
 | `supply-sessions.state.svelte.ts` | the edits, kept outside the components and keyed by the demo document, not the panel instance |
 | `SheetPanel.svelte`, `DocumentPanel.svelte`, `ColumnSummaryTool.svelte` | the supplied units |
@@ -79,6 +79,9 @@ The producer follows architecture.md §3.5 with these readings, agreed with AFS-
   started after `code-started` and are not yet claimed by another settle. No entry means
   `bytes: null`; `cache` is then `memory` when the module was evaluated earlier in the page (and
   in E at startup), otherwise `unknown`.
+- A reopened panel or tool takes its component from `reuse`, in the same task as the request:
+  `code-started` and `code-settled` (`cache: memory`, `bytes: null`) follow each other at once
+  ([repeat-activation.md](repeat-activation.md)).
 - Eager loads still emit `code-started` and `code-settled` (`cache: memory`), so both variants
   bound the same windows (measurement §2 item 4).
 - Edits are a data unit of their own (`data:<document>-edit`) with `data-started` and

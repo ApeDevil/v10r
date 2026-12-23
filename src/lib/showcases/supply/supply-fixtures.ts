@@ -1,5 +1,5 @@
 import type { SupplyBytes, SupplyEvent, SupplyEvidence, SupplyUnitRef, SupplyVariant } from '#lib/desk/supply-log.ts';
-import type { SupplyFixture, SupplyStep } from './supply-picture.ts';
+import type { SupplyFixture, SupplyStep, SupplyStepTitleId } from './supply-picture.ts';
 
 const SHELL: SupplyUnitRef = { kind: 'shell', id: 'shell', parent: null };
 const CATALOG: SupplyUnitRef = { kind: 'catalog', id: 'catalog', parent: 'shell' };
@@ -36,10 +36,10 @@ class FixtureLog {
 		this.at = 0;
 	}
 
-	step(id: string, title: string, write: () => void) {
+	step(id: string, title: SupplyStepTitleId, write: () => void) {
 		this.events = [];
 		write();
-		this.steps.push({ id, title, events: this.events });
+		this.steps.push({ id, title: { id: title }, events: this.events });
 	}
 
 	emit(
@@ -119,8 +119,8 @@ class FixtureLog {
 		this.emit('mounted', CATALOG, { registered: ['catalog'] });
 	}
 
-	result(id: string, title: string): SupplyFixture {
-		return { id, variant: this.variant, title, provenance: 'hand-written', steps: this.steps };
+	result(id: string): SupplyFixture {
+		return { id, variant: this.variant, provenance: 'hand-written', steps: this.steps };
 	}
 }
 
@@ -129,7 +129,7 @@ function session(variant: SupplyVariant): SupplyFixture {
 	const log = new FixtureLog(variant);
 	log.page('page-1');
 
-	log.step('F0', 'Cold start', () => {
+	log.step('F0', 'cold-start', () => {
 		log.load(code('shell'), wire(SIZE.shell), 'network');
 		log.acquire(SHELL, code('shell'), 1);
 		log.load(code('catalog'), wire(SIZE.catalog), 'network');
@@ -142,9 +142,9 @@ function session(variant: SupplyVariant): SupplyFixture {
 		log.declareCatalog();
 	});
 
-	log.step('F1', 'Discover the nested tool', () => {});
+	log.step('F1', 'discover-tool', () => {});
 
-	log.step('F2', 'First open of a panel', () => {
+	log.step('F2', 'first-open', () => {
 		log.emit('requested', SHEET, { trigger: 'user', via: 'activity-bar' });
 		if (adaptive) {
 			log.load(code('sheet'), wire(SIZE.sheet), 'network');
@@ -159,7 +159,7 @@ function session(variant: SupplyVariant): SupplyFixture {
 		log.emit('first-use', SHEET, { msSinceRequested: adaptive ? 310 : 120 }, 'simulated');
 	});
 
-	log.step('F3', 'First use of the nested tool', () => {
+	log.step('F3', 'first-tool-use', () => {
 		log.emit('requested', CHART, { trigger: 'user', via: 'menu' });
 		if (adaptive) {
 			log.load(code('chart'), wire(SIZE.chart), 'network');
@@ -172,13 +172,13 @@ function session(variant: SupplyVariant): SupplyFixture {
 		log.emit('work-started', CHART, { work: 'observer', name: 'chart-resize' });
 	});
 
-	log.step('F4', 'Edit', () => {
+	log.step('F4', 'edit', () => {
 		log.edit('unsaved', 'memory');
 		log.acquire(SHEET, data('sheet-edit'), 1);
 		log.edit('saved', 'local-storage');
 	});
 
-	log.step('F5', 'Close the panel', () => {
+	log.step('F5', 'close-panel', () => {
 		log.emit('work-stopped', CHART, { work: 'observer', name: 'chart-resize' });
 		log.emit('hidden', CHART);
 		log.emit('hidden', SHEET);
@@ -195,7 +195,7 @@ function session(variant: SupplyVariant): SupplyFixture {
 			log.emit('retained', code(name), { module: `code:${name}` }, 'inferred');
 	});
 
-	log.step('F6', 'Reopen in the same page', () => {
+	log.step('F6', 'reopen-same-page', () => {
 		log.emit('restored', SHEET, { from: 'undo', state: 'session-reused' });
 		log.emit('requested', SHEET, { trigger: 'undo', via: 'undo' });
 		if (adaptive) {
@@ -213,7 +213,7 @@ function session(variant: SupplyVariant): SupplyFixture {
 
 	log.page('page-2');
 
-	log.step('F7', 'Reload and reopen', () => {
+	log.step('F7', 'reload-and-reopen', () => {
 		log.load(code('shell'), fromCache(SIZE.shell), 'unknown');
 		log.acquire(SHELL, code('shell'), 1);
 		log.load(code('catalog'), fromCache(SIZE.catalog, 'cache'), 'http-cache');
@@ -249,7 +249,7 @@ function session(variant: SupplyVariant): SupplyFixture {
 		log.emit('shown', SHEET);
 	});
 
-	log.step('F8', 'Nested tool fails to load', () => {
+	log.step('F8', 'tool-fails', () => {
 		log.emit('requested', CHART, { trigger: 'user', via: 'menu' });
 		if (adaptive) {
 			log.emit('code-started', code('chart'), { module: 'code:chart' });
@@ -273,7 +273,7 @@ function session(variant: SupplyVariant): SupplyFixture {
 		log.emit('shown', CHART);
 	});
 
-	log.step('F9', 'Retry', () => {
+	log.step('F9', 'retry', () => {
 		if (!adaptive) return;
 		log.emit('retried', CHART, { attempt: 2 }, 'simulated');
 		log.load(code('chart'), wire(SIZE.chart), 'network', 'simulated');
@@ -283,7 +283,7 @@ function session(variant: SupplyVariant): SupplyFixture {
 		log.emit('shown', CHART);
 	});
 
-	return log.result(`supply-${variant}`, adaptive ? 'Adaptive supply' : 'Eager supply');
+	return log.result(`supply-${variant}`);
 }
 
 export const SUPPLY_FIXTURES: Readonly<Record<SupplyVariant, SupplyFixture>> = {

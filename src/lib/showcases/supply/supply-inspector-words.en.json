@@ -1,0 +1,146 @@
+{
+	"page": {
+		"documentTitle": "Supply inspector - Showcases",
+		"title": "Supply inspector",
+		"description": "What happens to code and data while a person discovers, opens, uses, closes and reopens a Desk panel and its nested tool, drawn from a hand-written supply log in an eager and an adaptive variant.",
+		"home": "Home",
+		"showcases": "Showcases"
+	},
+	"places": {
+		"desk": { "name": "Desk", "holds": "What the person sees and can choose" },
+		"server": { "name": "Server", "holds": "The deployed files" },
+		"network": { "name": "Network", "holds": "What the last step moved" },
+		"storage": { "name": "Browser storage", "holds": "Copies kept across page loads" },
+		"runtime": { "name": "Runtime", "holds": "Evaluated code, mounted units and their work" }
+	},
+	"kinds": { "code": "code", "data": "data", "unit": "unit" },
+	"states": {
+		"not-loaded": "not loaded",
+		"loading": "loading",
+		"loaded": "code present",
+		"open": "open",
+		"failed": "failed",
+		"deployed": "deployed",
+		"transfer": "transferred",
+		"revalidation": "revalidated",
+		"reuse": "reused",
+		"unknown": "unknown",
+		"stored": "stored",
+		"active": "active",
+		"retained": "retained",
+		"hidden": "hidden, idle",
+		"removed": "removed"
+	},
+	"evidence": {
+		"observed": { "name": "observed", "meaning": "The browser or the producer reported it." },
+		"inferred": { "name": "inferred", "meaning": "Follows from what was observed and a stated rule." },
+		"unknown": { "name": "unknown", "meaning": "The browser cannot or will not tell." },
+		"simulated": {
+			"name": "simulated",
+			"meaning": "Staged; the real state cannot be produced or controlled here."
+		}
+	},
+	"stores": {
+		"http-cache": "HTTP cache",
+		"service-worker": "service-worker cache",
+		"memory": "page memory",
+		"local-storage": "localStorage"
+	},
+	"edits": { "unsaved": "unsaved", "saved": "saved", "restored": "restored" },
+	"reasons": {
+		"already-evaluated": "No resource entry: the module was already evaluated on this page.",
+		"sizes-not-exposed": "The browser exposed no sizes for this file.",
+		"headers-only": "Only headers crossed the wire: the server answered that the stored copy is unchanged.",
+		"producer-disagrees": "The producer says it came from {origin}, but the browser reports {bytes} bytes on the wire.",
+		"partly-reused": "{fromWire} of {files} files crossed the wire; the others were reused.",
+		"sizes-hidden": "All sizes are 0: the file is cross-origin without Timing-Allow-Origin, or the browser hid them.",
+		"named-http-cache": "deliveryType \"cache\": served from the HTTP cache.",
+		"store-ambiguous": "transferSize 0: the HTTP cache, the memory cache and the service worker cannot be told apart.",
+		"cacheable-copy": "Kept if the response is cacheable; the browser does not list its cache.",
+		"listed-from-log": "Listed from the supply log; the server itself is not read."
+	},
+	"origins": {
+		"network": "the network",
+		"http-cache": "the HTTP cache",
+		"service-worker": "the service worker",
+		"memory": "page memory"
+	},
+	"unseen": [
+		"Memory size of retained code: no supported API measures it without cross-origin isolation.",
+		"The contents of the HTTP cache: the browser reports transfers, never what it keeps.",
+		"Whether a transferSize of 0 came from disk, the memory cache or the service worker.",
+		"Anything after the tab goes to the background, and back/forward-cache restores."
+	],
+	"variants": {
+		"adaptive": { "name": "Adaptive", "log": "Adaptive supply" },
+		"eager": { "name": "Eager", "log": "Eager supply" }
+	},
+	"steps": {
+		"cold-start": "Cold start",
+		"discover-tool": "Discover the nested tool",
+		"first-open": "First open of a panel",
+		"first-tool-use": "First use of the nested tool",
+		"edit": "Edit",
+		"close-panel": "Close the panel",
+		"reopen-same-page": "Reopen in the same page",
+		"reload-and-reopen": "Reload and reopen",
+		"tool-fails": "Nested tool fails to load",
+		"retry": "Retry",
+		"page-load": "Page load",
+		"reload": "Reload",
+		"open-unit": "Open {unit}",
+		"reopen-unit": "Reopen {unit}",
+		"close-unit": "Close {unit}",
+		"retry-unit": "Retry {unit}",
+		"clear-demo-data": "Clear demo data"
+	},
+	"units": { "Sheet": "Sheet", "Chart": "Chart" },
+	"sizes": { "bytes": "{size} B", "kilobytes": "{size} KB", "unknown": "size unknown" },
+	"counts": {
+		"transferred": { "one": "{count} file transferred", "other": "{count} files transferred" },
+		"reused": { "one": "{count} copy reused", "other": "{count} copies reused" },
+		"revalidated": { "one": "{count} file revalidated", "other": "{count} files revalidated" },
+		"failed": { "one": "{count} load failed", "other": "{count} loads failed" },
+		"active": { "one": "{count} active in the runtime", "other": "{count} active in the runtime" },
+		"notObserved": { "one": "{count} change is not observed", "other": "{count} changes are not observed" },
+		"work": { "one": "{count} work item running", "other": "{count} work items running" },
+		"violations": { "one": "{count} violation", "other": "{count} violations" }
+	},
+	"card": {
+		"store": "in {store}",
+		"reused": "reused ×{count}",
+		"edit": "edit {edit}",
+		"work": "work {count}",
+		"retry": "retry",
+		"changed": "changed"
+	},
+	"nothingTransferred": "Nothing transferred",
+	"columns": ["Step", "Place", "Item", "Kind", "Change", "Bytes", "Evidence"],
+	"screen": {
+		"inspector": "Supply inspector",
+		"recorded": "Recorded from this page and its earlier loads in this tab. Sizes are what the browser reported; anything staged is labelled simulated.",
+		"fixture": "Fixture: {log}, hand-written. Every number is illustrative, not a measurement.",
+		"contract": "Supply log contract:",
+		"noViolations": "no violations",
+		"step": "Step",
+		"previous": "Previous step",
+		"next": "Next step",
+		"position": "Step {step} of {count}",
+		"variant": "Variant",
+		"view": "View",
+		"picture": "Picture",
+		"text": "Text view",
+		"place": "Place",
+		"nothingMoved": "Nothing moved in this step.",
+		"empty": "Empty.",
+		"rows": "Rows",
+		"thisStep": "This step",
+		"allSteps": "All steps",
+		"everyChange": "Every change of every step",
+		"changesIn": "Changes in {step}",
+		"noChange": "No change in this step.",
+		"unseen": "What the picture cannot see",
+		"legend": "Evidence labels",
+		"outlines": "Outlines carry the label without colour: solid observed, dashed inferred, dotted unknown, double simulated. An arrow is a transfer; a ring with a count is a reused copy, and its bytes are never added to a transfer."
+	}
+}
