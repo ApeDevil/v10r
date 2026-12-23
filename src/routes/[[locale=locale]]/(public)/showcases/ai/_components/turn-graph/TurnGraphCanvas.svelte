@@ -198,7 +198,7 @@ const height = $derived(
 		/>
 		<div class="fit">
 			<Button variant="secondary" size="sm" onclick={fitEverything}>
-				<span class="i-lucide-maximize h-4 w-4" aria-hidden="true"></span>
+				<span class="i-lucide-maximize h-4 w-4 mr-2" aria-hidden="true"></span>
 				{m.showcase_ai_graph_fit_everything()}
 			</Button>
 		</div>

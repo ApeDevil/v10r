@@ -542,6 +542,7 @@ const resultInto = (toolCallId: string) =>
 	}
 
 	.messages {
+		overflow-wrap: anywhere;
 		display: flex;
 		flex-direction: column;
 		gap: var(--spacing-1);

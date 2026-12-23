@@ -53,7 +53,7 @@ const meta = $derived(META[mode]);
 
 	.mc-sandbox {
 		background: color-mix(in srgb, var(--color-warning) 16%, transparent);
-		color: var(--color-warning);
+		color: var(--color-warning-fg);
 		border-color: color-mix(in srgb, var(--color-warning) 38%, transparent);
 	}
 

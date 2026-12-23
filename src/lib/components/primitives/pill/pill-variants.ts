@@ -5,7 +5,7 @@ export const pillColorVariants = {
 	// for de-emphasized states (off, n/a, historical).
 	muted: 'bg-surface-1 text-muted',
 	success: 'bg-success-light text-success',
-	warning: 'bg-warning-light text-warning',
+	warning: 'bg-warning-light text-warning-fg',
 	error: 'bg-error-bg text-error',
 	outline: 'border border-solid border-fg text-fg',
 };

@@ -1,5 +1,6 @@
 <script lang="ts">
 import { BackLink, PageHeader } from '#lib/components/composites/index.ts';
+import { PageContainer } from '#lib/components/layout/index.ts';
 import { localizeHref } from '#lib/i18n/runtime.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { type SearchResult, type SearchSurface, SURFACE_ORDER } from '#lib/search/types.ts';
@@ -56,6 +57,7 @@ function segments(snippet: string, highlight?: [number, number][]) {
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
+<PageContainer class="py-7">
 <PageHeader
 	title="Search"
 	description={data.q ? `${data.results.length} result${data.results.length === 1 ? '' : 's'} for “${data.q}”` : 'Find pages, documentation, blog posts, and showcase elements.'}
@@ -99,15 +101,15 @@ function segments(snippet: string, highlight?: [number, number][]) {
 </div>
 
 <BackLink href="/" label={m.nav_home()} />
+</PageContainer>
 
 <style>
 	.search-page {
 		max-width: 56rem;
 		margin: 0 auto;
-		padding: var(--space-5) var(--space-4) var(--space-8);
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-6);
+		gap: var(--spacing-6);
 	}
 
 	.search-empty {
@@ -117,7 +119,7 @@ function segments(snippet: string, highlight?: [number, number][]) {
 	.search-group {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
+		gap: var(--spacing-2);
 	}
 
 	.search-group-heading {
@@ -131,7 +133,7 @@ function segments(snippet: string, highlight?: [number, number][]) {
 	.search-list {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-1);
+		gap: var(--spacing-1);
 		list-style: none;
 		margin: 0;
 		padding: 0;
@@ -139,8 +141,8 @@ function segments(snippet: string, highlight?: [number, number][]) {
 
 	.search-result {
 		display: flex;
-		gap: var(--space-3);
-		padding: var(--space-3);
+		gap: var(--spacing-3);
+		padding: var(--spacing-3);
 		border-radius: var(--radius-md);
 		text-decoration: none;
 		color: inherit;
@@ -168,7 +170,7 @@ function segments(snippet: string, highlight?: [number, number][]) {
 	.search-result-title {
 		display: flex;
 		align-items: center;
-		gap: var(--space-2);
+		gap: var(--spacing-2);
 		font-weight: 500;
 	}
 

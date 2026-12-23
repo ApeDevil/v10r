@@ -72,6 +72,8 @@ const cardAriaLabel = $derived(
 		color: var(--color-muted);
 		text-transform: uppercase;
 		letter-spacing: 0.04em;
+		overflow-wrap: anywhere;
+		hyphens: auto;
 	}
 
 	.metric-value {

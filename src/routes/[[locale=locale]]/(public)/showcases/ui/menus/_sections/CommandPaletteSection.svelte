@@ -67,7 +67,7 @@ const inlineGroups: CommandGroup[] = [
 			description="Dialog-based command palette with grouped results, fuzzy search, and keyboard navigation."
 		>
 			<Button variant="outline" onclick={() => (paletteOpen = true)}>
-				<span class="i-lucide-search h-4 w-4" ></span>
+				<span class="i-lucide-search h-4 w-4 mr-2" ></span>
 				Open Command Palette
 				<Kbd class="ml-2" keys="Ctrl+K" size="sm" />
 			</Button>

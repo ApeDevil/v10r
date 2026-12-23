@@ -28,7 +28,7 @@
  * harvester a typed, parsed record instead of prose. Do not add it.
  */
 import { BackLink, Card, PageHeader } from '#lib/components/composites/index.ts';
-import { Stack } from '#lib/components/layout/index.ts';
+import { PageContainer, Stack } from '#lib/components/layout/index.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 
@@ -42,6 +42,7 @@ const operator = $derived(data.operator);
 	<meta name="description" content="Anbieterkennzeichnung nach § 5 DDG." />
 </svelte:head>
 
+<PageContainer class="py-7">
 <PageHeader title="Impressum" description="Angaben gemäß § 5 DDG und § 18 Abs. 2 MStV" centered />
 
 <div class="impressum">
@@ -103,12 +104,13 @@ const operator = $derived(data.operator);
 </div>
 
 <BackLink href="/" label={m.nav_home()} />
+</PageContainer>
 
 <style>
 	.impressum {
 		max-width: 44rem;
 		margin: 0 auto;
-		padding: var(--spacing-6) var(--spacing-4) var(--spacing-8);
+		padding-bottom: var(--spacing-4);
 	}
 
 	h2 {

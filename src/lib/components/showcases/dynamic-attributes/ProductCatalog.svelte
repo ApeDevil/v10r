@@ -353,7 +353,7 @@ function formatTime(iso: string): string {
 					onchange={(next) => (viewing = Number(next) === latest?.revision ? null : Number(next))}
 				/>
 				<Button size="sm" variant="outline" onclick={reset}>
-					<span class="i-lucide-rotate-ccw" aria-hidden="true"></span>
+					<span class="i-lucide-rotate-ccw mr-2" aria-hidden="true"></span>
 					{m.showcase_dynamic_attributes_catalog_reset()}
 				</Button>
 			</div>
@@ -453,7 +453,7 @@ function formatTime(iso: string): string {
 							/>
 							<Select class="add-kind" aria-label={m.attributes_add_kind()} options={kindOptions} bind:value={newKind} />
 							<Button size="sm" variant="outline" disabled={!newLabel.trim()} onclick={addDefinition}>
-								<span class="i-lucide-plus h-4 w-4" aria-hidden="true"></span>
+								<span class="i-lucide-plus h-4 w-4 mr-2" aria-hidden="true"></span>
 								{m.showcase_dynamic_attributes_add_definition()}
 							</Button>
 						</div>
@@ -485,7 +485,7 @@ function formatTime(iso: string): string {
 						<RecordSaveStatus session={product.session} snapshot={product.snapshot} downloadName={product.id} />
 						{#if stale > 0 && latest}
 							<Button size="sm" variant="primary" onclick={sync}>
-								<span class="i-lucide-refresh-cw h-4 w-4" aria-hidden="true"></span>
+								<span class="i-lucide-refresh-cw h-4 w-4 mr-2" aria-hidden="true"></span>
 								{m.showcase_dynamic_attributes_sync({ count: stale, revision: latest.revision })}
 							</Button>
 						{/if}
@@ -509,7 +509,7 @@ function formatTime(iso: string): string {
 							bind:value={bindChoice}
 						/>
 						<Button size="sm" variant="outline" disabled={!bindChoice} onclick={bind}>
-							<span class="i-lucide-book-marked h-4 w-4" aria-hidden="true"></span>
+							<span class="i-lucide-book-marked h-4 w-4 mr-2" aria-hidden="true"></span>
 							{m.showcase_dynamic_attributes_bind()}
 						</Button>
 						<Select
@@ -520,7 +520,7 @@ function formatTime(iso: string): string {
 							bind:value={promoteChoice}
 						/>
 						<Button size="sm" variant="outline" disabled={!promoteChoice} onclick={promote}>
-							<span class="i-lucide-share-2 h-4 w-4" aria-hidden="true"></span>
+							<span class="i-lucide-share-2 h-4 w-4 mr-2" aria-hidden="true"></span>
 							{m.showcase_dynamic_attributes_promote()}
 						</Button>
 					</div>

@@ -256,7 +256,7 @@ const coverageNote = $derived.by(() => {
 	}
 
 	.stat-value--sm {
-		font-size: var(--text-fluid-md);
+		font-size: var(--text-fluid-base);
 	}
 
 	.funnel {

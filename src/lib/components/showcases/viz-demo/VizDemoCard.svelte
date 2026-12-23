@@ -93,6 +93,7 @@ const views = $derived(
 	.viz-demo-card :global(.viz-tabs) {
 		display: flex;
 		gap: 0;
+		overflow-x: auto;
 		border-bottom: 1px solid var(--color-border);
 		background: var(--color-subtle);
 	}

@@ -132,7 +132,7 @@ let {
 
 	.tag:global(.bg-warning) {
 		background-color: color-mix(in srgb, var(--color-warning) 12%, transparent);
-		color: var(--color-warning);
+		color: var(--color-warning-fg);
 	}
 
 	.tag:global(.bg-error) {
