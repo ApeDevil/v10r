@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: contains(github.event.head_commit.message, '[deploy-github]') && !contains(github.event.head_commit.message, '[deploy]')
+    if: contains(github.event.head_commit.message, '[deploy-github]') && !contains(github.event.head_commit.message, '[deploy-vercel]')
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     environment: production-deploy

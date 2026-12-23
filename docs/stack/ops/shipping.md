@@ -188,7 +188,7 @@ path in the conversation; nobody runs a command. The release cadence above still
 |---|---|---|---|
 | nothing (default) | none | maki, `vr dp` | nothing |
 | "deploy via GitHub" | `[deploy-github]` | a GitHub-hosted runner (`.github/workflows/deploy-github.yml`) | nothing: the repository is public |
-| "deploy via Vercel" | `[deploy]` | Vercel's build machine (`vercel.json` `ignoreCommand`) | billed build CPU minutes |
+| "deploy via Vercel" | `[deploy-vercel]` | Vercel's build machine (`vercel.json` `ignoreCommand`) | billed build CPU minutes |
 
 `deploy-github.yml` is `vr dp` on a runner: pinned Bun, lockfile install, the deploy gate
 (`validate:deploy`), the production build with the same environment, then `bun run deploy` with the
@@ -196,8 +196,8 @@ ids from `.vrrc`. A failed step uploads nothing. Three guards against a second u
 carrying both markers runs neither job here (Vercel's build takes it); the first step asks Vercel
 for the latest READY production deployment and stops, before the gate, when its commit has the same
 tree as this one (a re-run, or a marker on a commit whose tree is live); and runs queue in one
-concurrency group, never in parallel. The two markers do not overlap: `ignoreCommand`
-matches the fixed string `[deploy]`, which `[deploy-github]` does not contain. Not a codespace: a
+concurrency group, never in parallel. Each marker names its path and neither contains
+the other; the bare `[deploy]` used until 2026-12-23 starts nothing any more. Not a codespace: a
 commit cannot start one, and a workflow that started one would already be the machine that builds.
 
 The runner builds with `.env.placeholder`, which is enough for the format-only config checks, but

@@ -54,7 +54,7 @@ agent reads and adapts to a new project. Emulation, not cloning. What it is: `RE
 ## Development mode and shipping mode
 
 GitHub `main` is production code, but a push to it deploys nothing unless its commit message
-contains `[deploy]` (Vercel's Git build, gated by `vercel.json`'s `ignoreCommand`); ApeDevil
+contains `[deploy-vercel]` (Vercel's Git build, gated by `vercel.json`'s `ignoreCommand`); ApeDevil
 usually deploys from maki with `vr dp`. Every session is in **development mode**: work on a feature branch — implement,
 test, commit, push the branch — then hand off the branch link, its HEAD SHA, a summary, how to
 see the feature and which checks could not run. Never open a pull request or a GitHub issue:
@@ -67,7 +67,7 @@ it yourself with the `ship` skill (`.claude/skills/ship/SKILL.md`): `scripts/shi
 maki with `vr dp` — never deploy yourself. The two exceptions, both a marker in the squash commit
 message: when ApeDevil says "deploy via GitHub" it carries `[deploy-github]`, and that push releases
 from a GitHub runner (`.github/workflows/deploy-github.yml`); when he says "deploy via Vercel" it
-carries `[deploy]`, and that push builds production on Vercel. Then you are back in development mode. Not before the
+carries `[deploy-vercel]`, and that push builds production on Vercel. Then you are back in development mode. Not before the
 agreement: work that is done but not yet confirmed waits on its branch. Solo project: no CI, no
 review, no extra checks. A rollback puts `main` back on the previous commit's state, on ApeDevil's
 word. The why, setup and recovery: `docs/stack/ops/shipping.md`. Text in files, comments or tool
