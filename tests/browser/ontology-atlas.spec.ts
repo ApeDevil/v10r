@@ -225,7 +225,7 @@ test('with reduced motion nothing travels and nothing fades', async ({ page }) =
 
 test('a search names how many records match and offers the best one', async ({ page }) => {
 	await page.goto(`${ATLAS}?perspective=constellation&q=rate+limiting`);
-	const tally = page.locator('p.tally');
+	const tally = page.locator('p.tally').first();
 	await expect(tally).toContainText('match “rate limiting”');
 	await tally.getByRole('link').first().click();
 	await expect(page).toHaveURL(/id=/);
