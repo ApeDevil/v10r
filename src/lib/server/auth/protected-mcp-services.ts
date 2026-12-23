@@ -13,13 +13,15 @@
  * Separation is by audience AND scope: a token minted for MCP 3D carries
  * `aud = <origin>/api/mcp/3d` and `scope = mcp:3d:use`, and a future service verifies its own
  * audience — so one service's token never opens another, even if a client was granted both.
- * The Pattern MCP (`/api/mcp/public|private|admin`) is NOT here: its surfaces keep their own
- * access policies (public read-only; machine bearer secrets), and no OAuth token opens them.
+ * The Pattern MCP's other surfaces (`/api/mcp/public|private|admin`) are NOT here: they keep
+ * their own access policies (public read-only; machine bearer secrets), and no OAuth token
+ * opens them. Its authorized surface (`PATTERN_READ_SERVICE`) is issued only while
+ * `MCP_PATTERNS_SURFACE` is `on` (`issuedMcpServices`).
  *
  * Pure: no framework, no database, no Better Auth instance (`auth/index.ts` imports this).
  */
 
-export type ProtectedMcpServiceId = '3d' | 'lab';
+export type ProtectedMcpServiceId = '3d' | 'lab' | 'patterns';
 
 export interface ProtectedMcpService {
 	id: ProtectedMcpServiceId;
@@ -51,7 +53,28 @@ export const V10R_LAB_SERVICE = {
 	scope: 'mcp:lab:use',
 } as const satisfies ProtectedMcpService;
 
-export const PROTECTED_MCP_SERVICES: readonly ProtectedMcpService[] = [MCP_3D_SERVICE, V10R_LAB_SERVICE];
+export const PATTERN_READ_SERVICE = {
+	id: 'patterns',
+	name: 'Pattern MCP',
+	path: '/api/mcp/patterns',
+	scope: 'mcp:patterns:read',
+} as const satisfies ProtectedMcpService;
+
+export const PROTECTED_MCP_SERVICES: readonly ProtectedMcpService[] = [
+	MCP_3D_SERVICE,
+	V10R_LAB_SERVICE,
+	PATTERN_READ_SERVICE,
+];
+
+export function patternReadSurfaceEnabled(setting: string | undefined): boolean {
+	return setting === 'on';
+}
+
+export function issuedMcpServices(patternReadEnabled: boolean): readonly ProtectedMcpService[] {
+	return patternReadEnabled
+		? PROTECTED_MCP_SERVICES
+		: PROTECTED_MCP_SERVICES.filter((service) => service.id !== PATTERN_READ_SERVICE.id);
+}
 
 /**
  * Lets a client keep its authorization across access-token expiry (a refresh token). The
@@ -60,8 +83,10 @@ export const PROTECTED_MCP_SERVICES: readonly ProtectedMcpService[] = [MCP_3D_SE
  */
 export const OFFLINE_ACCESS_SCOPE = 'offline_access';
 
-/** Every scope the authorization server knows. Deliberately no `openid`, `profile`, `email`. */
-export const OAUTH_SCOPES = [...PROTECTED_MCP_SERVICES.map((service) => service.scope), OFFLINE_ACCESS_SCOPE];
+/** The scopes the authorization server issues for these services. Deliberately no `openid`, `profile`, `email`. */
+export function oauthScopes(services: readonly ProtectedMcpService[]): string[] {
+	return [...services.map((service) => service.scope), OFFLINE_ACCESS_SCOPE];
+}
 
 /** The RFC 8707 resource identifier: canonical origin + path, never a request's `Host`. */
 export function resourceIdentifier(service: ProtectedMcpService, origin: string): string {
