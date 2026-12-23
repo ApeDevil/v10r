@@ -9,7 +9,7 @@ import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { makeConversation, makeUser } from '#lib/server/test/fixtures.ts';
 import { conversation, message } from '../../db/schema/ai/conversation';
-import { agentProposal } from '../../db/schema/ai/proposal';
+import { agentProposal, type ProposedTarget } from '../../db/schema/ai/proposal';
 import { user } from '../../db/schema/auth/_better-auth';
 import { file } from '../../db/schema/desk';
 
@@ -24,6 +24,8 @@ vi.mock('#lib/server/db/index.ts', async () => {
 
 /** The real receipt writer, with one seam: a test can make the next call throw. */
 let failNextReceipt = false;
+/** Runs once, after the next step committed and before the one behind it starts. */
+let betweenSteps: (() => Promise<unknown>) | undefined;
 vi.mock('#lib/server/db/ai/proposals.ts', async (importOriginal) => {
 	const actual = await importOriginal<typeof import('#lib/server/db/ai/proposals.ts')>();
 	return {
@@ -35,11 +37,18 @@ vi.mock('#lib/server/db/ai/proposals.ts', async (importOriginal) => {
 			}
 			return actual.recordProposalStep(...args);
 		},
+		touchExecuting: async (id: string) => {
+			await actual.touchExecuting(id);
+			const work = betweenSteps;
+			betweenSteps = undefined;
+			await work?.();
+		},
 	};
 });
 
 const { executeProposal, receiptText } = await import('./execute-proposal');
 const { proposalOutcome } = await import('./proposal-outcome');
+const { revertProposal } = await import('./revert-proposal');
 const { approveProposal, createProposal, getProposal, listProposalSteps, markExecuting, recordProposalStep } =
 	await import('#lib/server/db/ai/proposals.ts');
 const { createSpreadsheetFile, updateSpreadsheetByFileId } = await import('#lib/server/db/desk/mutations.ts');
@@ -199,6 +208,81 @@ describe('executeProposal', () => {
 		expect(later.steps).toEqual(live.steps);
 		expect(later.effects).toEqual(live.effects);
 		expect(later.receiptMessage).toBeNull();
+	});
+
+	const cellStep = (fileId: string, cell: string, value: number, target?: ProposedTarget) => ({
+		toolName: 'desk_update_cells',
+		args: { file_id: fileId, updates: [{ cell, value }] },
+		action: `Set ${cell}`,
+		target,
+	});
+
+	it('checks a later step on the same file against what the plan itself left, and undoes them last first', async () => {
+		const { file: sheet } = await createSpreadsheetFile(USER.id, 'Plan twice', { A1: { v: 1 } });
+		const target = (await readProposedTarget(USER.id, sheet.id)) ?? undefined;
+		const proposal = await claimed([
+			cellStep(sheet.id, 'A1', 2, target),
+			{ toolName: 'desk_rename_file', args: { file_id: sheet.id, name: 'Planned' }, action: 'Rename', target },
+			cellStep(sheet.id, 'A1', 3, target),
+		]);
+
+		const outcome = await executeProposal(proposal, USER.id);
+
+		expect(outcome.steps.map((s) => s.kind)).toEqual(['ok', 'ok', 'ok']);
+		const stored = await getSpreadsheetByFileId(sheet.id, USER.id);
+		expect(stored?.file.name).toBe('Planned');
+		expect(stored?.spreadsheet.cells.A1?.v).toBe(3);
+
+		const undone = await revertProposal((await getProposal(proposal.id)) ?? proposal, USER.id);
+
+		expect(undone?.revert?.steps.map((s) => s.kind)).toEqual(['ok', 'ok', 'ok']);
+		const restored = await getSpreadsheetByFileId(sheet.id, USER.id);
+		expect(restored?.file.name).toBe('Plan twice');
+		expect(restored?.spreadsheet.cells.A1?.v).toBe(1);
+	});
+
+	it('still refuses a later step when the user saved the file between two steps of the plan', async () => {
+		const { file: sheet } = await createSpreadsheetFile(USER.id, 'Interleaved', { A1: { v: 1 } });
+		const target = (await readProposedTarget(USER.id, sheet.id)) ?? undefined;
+		const proposal = await claimed([cellStep(sheet.id, 'A1', 2, target), cellStep(sheet.id, 'A1', 3, target)]);
+		betweenSteps = () =>
+			updateSpreadsheetByFileId(sheet.id, USER.id, { cells: { A1: { v: 'mine' } }, expectedVersion: 1 });
+
+		const outcome = await executeProposal(proposal, USER.id);
+
+		expect(outcome.steps.map((s) => s.kind)).toEqual(['ok', 'conflict']);
+		expect((await getSpreadsheetByFileId(sheet.id, USER.id))?.spreadsheet.cells.A1?.v).toBe('mine');
+	});
+
+	it('does not chain steps that were reviewed against different states of the file', async () => {
+		const { file: sheet } = await createSpreadsheetFile(USER.id, 'Two reviews', { A1: { v: 1 } });
+		const older = (await readProposedTarget(USER.id, sheet.id)) ?? undefined;
+		await updateSpreadsheetByFileId(sheet.id, USER.id, { cells: { A1: { v: 'mine' } }, expectedVersion: 0 });
+		const newer = (await readProposedTarget(USER.id, sheet.id)) ?? undefined;
+		const proposal = await claimed([cellStep(sheet.id, 'B1', 2, newer), cellStep(sheet.id, 'A1', 3, older)]);
+
+		const outcome = await executeProposal(proposal, USER.id);
+
+		expect(outcome.steps.map((s) => s.kind)).toEqual(['ok', 'conflict']);
+		expect((await getSpreadsheetByFileId(sheet.id, USER.id))?.spreadsheet.cells.A1?.v).toBe('mine');
+	});
+
+	it('replays under the scopes frozen at proposal time and never one the plan was not granted', async () => {
+		const proposal = await createProposal({
+			conversationId,
+			messageId,
+			payload: [{ toolName: 'desk_create_markdown', args: { name: 'Ungranted', content: 'x' }, action: 'Create' }],
+			consentScopes: ['desk:read'],
+		});
+		await approveProposal(proposal.id, USER.id);
+		const row = await markExecuting(proposal.id);
+		if (!row) throw new Error('claim failed');
+
+		const outcome = await executeProposal(row, USER.id);
+
+		expect(outcome.status).toBe('failed');
+		expect(outcome.failureMessage).toContain('desk:create was not granted');
+		expect((await listFiles(USER.id)).items.map((f) => f.name)).not.toContain('Ungranted');
 	});
 
 	it('writes the receipt text deterministically from the receipts', () => {

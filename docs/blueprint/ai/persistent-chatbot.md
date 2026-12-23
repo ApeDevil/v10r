@@ -1,6 +1,6 @@
 # Persistent / Minimizable Chatbot
 
-> **Status: BUILT + browser-verified, 2026-06-27 (dev, uncommitted).** Converged verdict
+> **Status: BUILT + browser-verified, 2026-06-27.** Converged verdict
 > of a 5-lens cross-pollination (sys · svey · uxy · aiy · laly), then implemented across
 > all three phases. `bun run validate` green (934 tests). Live-verified the full state
 > machine: open (non-modal dock-as-column) → send (grounded answer) → persist across

@@ -89,7 +89,7 @@ Combine vector similarity with graph traversal for best results:
 │  └─────────────┬───────────────────┘                                │
 │                ↓                                                     │
 │  ┌─────────────────────────────────┐                                │
-│  │  ★ encode(context) → TOON ★    │  (30-60% token savings)        │
+│  │  ★ encode(context) → TOON ★    │  (optional, not adopted)       │
 │  └─────────────┬───────────────────┘                                │
 │                ↓                                                     │
 │  ┌─────────────────────────────────┐                                │
@@ -514,7 +514,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
       { vectorLimit: 5, graphDepth: 2 }
     );
 
-    // Format context as TOON (30-60% token savings)
+    // Format context as TOON (optional; toon.md)
     const context = encode({
       documents: documents.map(d => ({
         title: d.title,
@@ -781,7 +781,7 @@ export async function graphQA(question: string) {
 | **Embedding latency** | Batch embeddings, cache results |
 | **Graph query speed** | Indexes on frequently queried properties |
 | **LLM extraction cost** | Run during ingestion, not query time |
-| **Token usage** | Use TOON format (30-60% savings) |
+| **Token usage** | Compact text; see [toon.md](./toon.md) |
 | **Cold starts** | Connection pooling, keep-alive |
 
 ### Recommended Indexes
@@ -874,7 +874,7 @@ question directly. The live vocabulary is [neo4j.md → Vocabulary](../../stack/
 ## Related
 
 - [README.md](./README.md) - AI architecture overview
-- [toon.md](./toon.md) - TOON format for token savings
+- [toon.md](./toon.md) - TOON format, not adopted
 - [../db/graph.md](../db/graph.md) - Neo4j setup and basic model
 - [../db/relational.md](../db/relational.md) - pgvector for embeddings
 - [../../stack/vendors.md](../../stack/vendors.md) - Provider details

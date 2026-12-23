@@ -1187,6 +1187,16 @@ describe('desk turn streaming', () => {
 		expect(persistedTrace().toolExecutions).toEqual([]);
 	});
 
+	it('ends a pre-content 429 no provider could take in one error frame, and cools each provider once', async () => {
+		streamRun.failure = { kind: 'rate_limit', message: 'quota' };
+
+		await orchestrateChat(input);
+		await streamRun.done;
+
+		expect(streamRun.writes.filter((f) => f.type === 'error')).toHaveLength(1);
+		expect(markCooldown.mock.calls).toEqual([['google'], ['groq']]);
+	});
+
 	it('leaves a fallback out whose per-minute ceiling the turn exceeds — no fallback beats a predictable stop', async () => {
 		streamRun.failure = { kind: 'rate_limit', message: 'quota' };
 		streamRun.failOnce = true;

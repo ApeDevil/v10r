@@ -9073,11 +9073,11 @@
 			"code": [
 				{
 					"path": "src/lib/server/ai/tools/index.ts",
-					"note": "The manifest-derived meta maps: chatbotToolMeta/deskbotToolMeta/allToolMeta"
+					"note": "chatbotToolMeta/deskbotToolMeta, derived from TOOL_MANIFEST"
 				},
 				{
 					"path": "src/lib/server/ai/tools/_types.ts",
-					"note": "Risk vocabulary: ToolRisk = read|create|write|destructive; ToolMeta"
+					"note": "Risk vocabulary: ToolRisk = read|view|create|write|destructive; ToolMeta"
 				},
 				{
 					"path": "src/lib/server/ai/policy/governor.ts",
@@ -9158,6 +9158,46 @@
 						}
 					],
 					"environments": ["node"]
+				},
+				{
+					"id": "approval-follows-tier",
+					"kind": "unit-test",
+					"path": "src/lib/server/ai/tool-approval.gate.test.ts",
+					"tests": ["approval follows the risk tier"],
+					"covers": [
+						{
+							"invariant": "risk-tier-approval",
+							"partial": "Every mounted write and destructive tool returns an approval request and changes nothing when called, and no mounted tool has an AI SDK flag that decides approval beside the tier; approval fatigue itself is not measured."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "one-mutation-door",
+					"kind": "unit-test",
+					"path": "src/lib/server/ai/tool-approval.gate.test.ts",
+					"tests": ["one door to a stored change"],
+					"covers": [
+						{
+							"invariant": "single-mutation-door",
+							"partial": "A source scan: only the executor and the undo import the desk mutations; imports made through another module are not followed."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "profile-step-budget",
+					"kind": "unit-test",
+					"path": "src/lib/server/ai/profile/profile.test.ts",
+					"tests": [
+						"the profiles as declarations > budgets steps per profile: 3 for the chatbot, 3 read-only, 5 with a mutating scope"
+					],
+					"covers": [
+						{
+							"invariant": "profile-step-budget"
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [
@@ -9173,7 +9213,7 @@
 			"title": "AI surfaces",
 			"short_title": "AI Surfaces",
 			"category": "ai",
-			"summary": "Two AI surfaces over one shared guard: a read-only, citation-faithful chatbot (Vely) vs an agentic, mutating, approval-gated deskbot — with a showcase-only rag-demo value kept out of production paths.",
+			"summary": "Two AI surfaces over one shared guard: a read-only, citation-faithful chatbot (Vely) and an agentic, mutating, approval-gated deskbot. The route decides the surface; request content never does.",
 			"when_to_use": "Use when one product needs both a safe answer-bot and an acting agent: splitting the surface (not forking the stack) keeps permissions and prompts honest per surface.",
 			"avoid_when": [
 				"The product needs only a read-only answer-bot — ship that one surface and add the acting agent later, together with its approval gate",
@@ -9288,8 +9328,8 @@
 					"text": "A chatbot tool never carries a desk scope; a deskbot tool always does — topology derives from manifest membership, not a scope artifact."
 				},
 				{
-					"key": "rag-demo-not-surface",
-					"text": "rag-demo is not a product surface and must not dilute the chatbot."
+					"key": "route-decides-surface",
+					"text": "The route decides the surface: a chatbot request that is not a fresh user turn is refused, never run as the deskbot."
 				}
 			],
 			"evidence": [
@@ -9404,6 +9444,47 @@
 					"covers": [],
 					"environments": ["browser"],
 					"note": "Deskbot architecture page; the live deskbot runs at /showcases/desk"
+				},
+				{
+					"id": "route-decides-surface",
+					"kind": "unit-test",
+					"path": "src/lib/server/ai/chat-orchestrator.test.ts",
+					"tests": [
+						"orchestrateChat > the route decides the surface: a chatbot request without a fresh user message is refused, never run as the deskbot (A-8)"
+					],
+					"covers": [
+						{
+							"invariant": "route-decides-surface"
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "chatbot-cannot-act",
+					"kind": "unit-test",
+					"path": "src/lib/server/ai/tool-approval.gate.test.ts",
+					"tests": ["the chatbot cannot act on the desk"],
+					"covers": [
+						{
+							"invariant": "chatbot-no-desk-effects",
+							"partial": "A composed chatbot turn mounts no tool that changes stored data, runs in the browser, reaches out or asks for approval; the emitted stream is not inspected for a DeskEffect."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "scope-follows-surface",
+					"kind": "unit-test",
+					"path": "src/lib/server/ai/tools/index.test.ts",
+					"tests": [
+						"TOOL_MANIFEST ⇔ derived meta > deskbot meta carries a gating scope on every tool; chatbot meta carries none"
+					],
+					"covers": [
+						{
+							"invariant": "scope-follows-surface"
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [
@@ -9532,7 +9613,7 @@
 				},
 				{
 					"key": "approval-binds-execution",
-					"text": "Approval binds execution — the persisted args replay under the scopes frozen at proposal time, against the reviewed baseline, and no model turn follows: the door writes a deterministic execution receipt message."
+					"text": "Approval binds execution — the persisted args replay under the scopes frozen at proposal time, against the reviewed baseline (moved on only by the plan’s own earlier steps on the same file), and no model turn follows: the door writes a deterministic execution receipt message."
 				},
 				{
 					"key": "interrupted-run-fenced",
@@ -9757,13 +9838,107 @@
 						}
 					],
 					"environments": ["node"]
+				},
+				{
+					"id": "execute-chained-baseline",
+					"kind": "db-test",
+					"path": "src/lib/server/ai/proposals/execute-proposal.pglite.test.ts",
+					"tests": [
+						"executeProposal > checks a later step on the same file against what the plan itself left, and undoes them last first",
+						"executeProposal > still refuses a later step when the user saved the file between two steps of the plan",
+						"executeProposal > does not chain steps that were reviewed against different states of the file",
+						"executeProposal > replays under the scopes frozen at proposal time and never one the plan was not granted"
+					],
+					"covers": [
+						{
+							"invariant": "approval-binds-execution",
+							"partial": "Two steps on one file chain, a user save between them is a conflict, steps reviewed against different states are not chained, and a step outside the frozen scopes is refused; that no model turn follows is not asserted."
+						},
+						{
+							"invariant": "undo-is-compensation",
+							"partial": "Steps on one file are undone last first; the user-edit conflict is in the revert tests."
+						}
+					],
+					"environments": ["node", "pglite"]
+				},
+				{
+					"id": "lifecycle-door",
+					"kind": "db-test",
+					"path": "src/lib/server/ai/proposals/lifecycle.pglite.test.ts",
+					"tests": ["proposal lifecycle door"],
+					"covers": [
+						{
+							"invariant": "approval-binds-execution",
+							"partial": "Only the owner can answer, the consent window closes on the database clock, two concurrent approvals run the plan once, and a denied plan never runs; the baseline is in the execute tests."
+						},
+						{
+							"invariant": "undo-owner-only",
+							"partial": "A stranger gets not_found on every lifecycle door and a revert runs once."
+						}
+					],
+					"environments": ["node", "pglite"]
+				},
+				{
+					"id": "issued-not-shaped",
+					"kind": "unit-test",
+					"path": "src/lib/server/ai/proposals/approval-boundary.test.ts",
+					"tests": ["only an issued request is an approval request", "stoppedAtApproval"],
+					"covers": [
+						{
+							"invariant": "tool-layer-sentinel",
+							"partial": "Only an object issued by the gate for that tool, call and actor becomes a proposal, a copy or look-alike does not, and the policy must allow the tool."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "approval-follows-tier",
+					"kind": "unit-test",
+					"path": "src/lib/server/ai/tool-approval.gate.test.ts",
+					"tests": ["approval follows the risk tier"],
+					"covers": [
+						{
+							"invariant": "tool-layer-sentinel",
+							"partial": "Every mounted gated tool asks for approval and calls no desk mutation in the loop; the scan covers the tools of a fully granted deskbot turn."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "plan-validation",
+					"kind": "unit-test",
+					"path": "src/lib/server/ai/proposals/plan-validation.test.ts",
+					"tests": ["validateProposedPlan"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A plan with a read step, an unknown tool, bad arguments, a missing file or a target of the wrong kind is refused before a card is shown."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "undo-outside-tools",
+					"kind": "unit-test",
+					"path": "src/lib/server/ai/tool-approval.gate.test.ts",
+					"tests": ["one door to a stored change"],
+					"covers": [
+						{
+							"invariant": "undo-outside-tool-surface",
+							"partial": "Only the executor and the undo import the desk mutations; that a restore is never offered as a tool follows from the manifest and is not asserted here."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [
 				"An earlier design (inline ConfirmCard with a model-minted confirmed=false→true handshake) was superseded and never shipped — do not emulate it; the proposal→approve flow is the proven shape.",
 				"Record who approved and when at the approve route — the audit trail is the point.",
 				"Capture what an undo needs when the step runs (its recovery point, on the receipt, in the same transaction) — reconstructing it later from the current file is guessing.",
-				"Key the revert receipt by the forward step it undoes, with a foreign key onto that receipt: a revert of a step that never ran, or a second undo of one step, then cannot be written at all."
+				"Key the revert receipt by the forward step it undoes, with a foreign key onto that receipt: a revert of a step that never ran, or a second undo of one step, then cannot be written at all.",
+				"When one plan has two steps on the same file, chain the reviewed baseline on what the earlier step left. Comparing both with the original version makes the plan conflict with itself; dropping the check hides a real edit by the user.",
+				"Recognise an approval request by the identity of the object the gate issued, not by its shape: stored content relayed by a tool can have the same shape."
 			],
 			"risk": "high — the safety boundary for AI mutation"
 		},
@@ -10450,8 +10625,13 @@
 			"category": "ai",
 			"summary": "A client-side Svelte state machine keeps Vely's conversation alive across page navigation, minimizing the panel instead of closing it when the user follows a link.",
 			"when_to_use": "Use when a floating chat widget must survive route changes and reloads without losing the live thread.",
-			"avoid_when": [],
-			"alternatives": [],
+			"avoid_when": ["The chat lives on one page: component state plus server-stored messages is enough"],
+			"alternatives": [
+				{
+					"approach": "A resumable stream (stored active stream id, a resume endpoint, a separate stop endpoint)",
+					"prefer_when": "a generation in progress must survive a reload; this pattern reloads finished messages only"
+				}
+			],
 			"needs": ["llm-provider"],
 			"capabilities": ["persistent session", "minimize state"],
 			"keywords": ["chatbot session", "minimize", "dock", "state machine"],
@@ -10482,6 +10662,21 @@
 					"path": "/showcases/ai/chatbot",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "session-host",
+					"kind": "unit-test",
+					"path": "src/lib/state/chatbot-conversation.svelte.test.ts",
+					"tests": ["embedded host"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A page can host the thread: opening does not dock it, a thread started there is parked when the visitor leaves, and reset keeps the host."
+						}
+					],
+					"environments": ["node"],
+					"note": "Reload and user-switch handling of the resume pointer are not tested."
 				}
 			],
 			"emulation_notes": [],
@@ -10495,8 +10690,13 @@
 			"category": "ai",
 			"summary": "Resolver functions pick an active chat, tool-calling, or vision LLM provider per turn and trip a Redis-backed circuit breaker on rate-limited providers.",
 			"when_to_use": "Use when an app must route between multiple LLM providers by capability and needs cross-instance cooldown on failures.",
-			"avoid_when": [],
-			"alternatives": [],
+			"avoid_when": ["There is one provider: a retry with back-off and a clear error is enough"],
+			"alternatives": [
+				{
+					"approach": "A hosted LLM gateway with fallback chains",
+					"prefer_when": "one more hop, vendor and place for the keys is acceptable, and fallback need not depend on what the client has already seen"
+				}
+			],
 			"needs": ["llm-provider"],
 			"capabilities": ["provider routing", "circuit breaker"],
 			"keywords": ["provider registry", "cooldown", "resolver", "fallback", "chat/tools/vision"],
@@ -10517,6 +10717,14 @@
 			"code": [
 				{
 					"path": "src/lib/server/ai/providers.ts"
+				},
+				{
+					"path": "src/lib/server/ai/_shared/streaming-turn.ts",
+					"note": "Rotation: another provider only while no content reached the client"
+				},
+				{
+					"path": "src/lib/server/ai/errors.ts",
+					"note": "Status-based classification; provider prose never reaches a log or client"
 				}
 			],
 			"invariants": [],
@@ -10567,6 +10775,64 @@
 					],
 					"environments": ["node"],
 					"note": "The cache module is mocked to redis: null, so only the in-memory fallback runs; the Redis-backed breaker in the summary is not exercised. 'auto-clears expired cooldowns' asserts only that the result is null or a string."
+				},
+				{
+					"id": "rotation",
+					"kind": "unit-test",
+					"path": "src/lib/server/ai/_shared/streaming-turn.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A failure before any content rotates to the next provider; after content the turn closes with an error note and never repeats text; a user stop never rotates."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "cooldown-once",
+					"kind": "unit-test",
+					"path": "src/lib/server/ai/chat-orchestrator.test.ts",
+					"tests": [
+						"chatbot turn failure > ends a pre-text 429 in one classified error frame, cools the provider once, closes generate as error",
+						"desk turn streaming > ends a pre-content 429 no provider could take in one error frame, and cools each provider once"
+					],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A 429 cools a provider once per failed attempt on both surfaces."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "error-hygiene",
+					"kind": "unit-test",
+					"path": "src/lib/server/ai/errors.test.ts",
+					"tests": ["classifyAiError", "provider error hygiene (release blocker row 26)"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "Message, URL, body, headers and cause of a provider error appear in neither the classified error, the client frame nor the log line."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "breaker-shared",
+					"kind": "unit-test",
+					"path": "src/lib/server/resilience/breaker.shared.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A cooldown opens for every instance and ends at one shared expiry."
+						}
+					],
+					"environments": ["node"],
+					"note": "Redis is a fake."
 				}
 			],
 			"emulation_notes": [],
@@ -10580,8 +10846,13 @@
 			"category": "ai",
 			"summary": "Server-resolved page context is injected as a passive block into the chatbot's prompt so deictic questions like \"how does this work?\" resolve to the page the user is viewing.",
 			"when_to_use": "Use when a floating assistant needs to ground answers in whatever public page the user currently has open.",
-			"avoid_when": [],
-			"alternatives": [],
+			"avoid_when": ["The page shows private data: a route label is safe to send, page content is not"],
+			"alternatives": [
+				{
+					"approach": "Send the selected text or DOM of the page",
+					"prefer_when": "the content is public, the user chose it explicitly, and it enters the prompt as untrusted content"
+				}
+			],
 			"needs": ["llm-provider"],
 			"capabilities": ["page context", "deixis grounding"],
 			"keywords": ["site awareness", "page context", "deixis", "grounding"],
@@ -10597,12 +10868,34 @@
 			"code": [
 				{
 					"path": "src/lib/server/search/page-context.ts"
+				},
+				{
+					"path": "src/lib/server/ai/capabilities/site-awareness.ts",
+					"note": "The prompt block, the deictic rule and the page-seeded query"
 				}
 			],
 			"invariants": [],
-			"evidence": [],
+			"evidence": [
+				{
+					"id": "site-awareness",
+					"kind": "unit-test",
+					"path": "src/lib/server/ai/capabilities/site-awareness.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "A private, dynamic, invented or empty route resolves to nothing, and a title cannot close the prompt block."
+						},
+						{
+							"scope": "capability",
+							"claim": "A public catalog route resolves to the server’s own description; a deictic question seeds retrieval with the page and a self-contained one does not."
+						}
+					],
+					"environments": ["node"]
+				}
+			],
 			"emulation_notes": [],
-			"risk": "medium — external LLM providers with quota limits"
+			"risk": "low — the client sends a route id that is only a lookup key; an unknown, private or dynamic route adds nothing"
 		},
 		{
 			"id": "graph-rag",
@@ -10657,8 +10950,13 @@
 			"category": "ai",
 			"summary": "Every chatbot and deskbot turn records what was available, considered, included per model call, executed and cited — from the actual execution, never a second run — streams it while the turn runs, persists it once, and lets the turn’s owner open it as a three-column turn graph (sources → context and model calls → tools, recorded relations only), a tree and a timeline on the showcase pages.",
 			"when_to_use": "Use when an AI feature must be explainable after the fact: what the prompt contained block by block, what retrieval considered versus what the prompt took, which tools ran with what result, how provider attempts rotated, and what the answer actually cited.",
-			"avoid_when": [],
-			"alternatives": [],
+			"avoid_when": ["Prompts may not be stored at all: keep token counts, timings and hashes only"],
+			"alternatives": [
+				{
+					"approach": "OpenTelemetry spans to a tracing backend",
+					"prefer_when": "operators need latency and errors across services, and the turn’s owner does not need to read the turn"
+				}
+			],
 			"needs": ["relational-db"],
 			"capabilities": ["turn trace", "observability", "turn inspector", "turn graph", "prompt provenance"],
 			"keywords": [
@@ -10820,6 +11118,36 @@
 					"covers": [],
 					"environments": ["browser"],
 					"note": "#orchestration — the same graph and tree with the proposal and its receipts as nodes"
+				},
+				{
+					"id": "model-call-outline",
+					"kind": "unit-test",
+					"path": "src/lib/server/ai/trace/model-call-middleware.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "The per-call outline holds a hash of the system prompt, counts and tool names, not the text."
+						},
+						{
+							"scope": "capability",
+							"claim": "Each stream call is reported and the provider’s stream is returned untouched."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "snapshot-frames",
+					"kind": "unit-test",
+					"path": "src/lib/server/ai/trace/snapshot-frames.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The client holds the whole snapshot after every partial frame."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
@@ -10902,10 +11230,17 @@
 			"tier": "light",
 			"title": "Cost & usage monitoring",
 			"category": "ai",
-			"summary": "Chat and image telemetry are merged into one admin table that derives a reference token cost at read time from a hand-maintained price table, without charging or faking a real bill.",
+			"summary": "Chat and image telemetry stay in two tables and are merged in application code into one admin view, which derives a reference token cost at read time from a hand-maintained price table, never a real bill.",
 			"when_to_use": "Use when multiple AI surfaces need a single cross-surface view of token usage and reference spend.",
-			"avoid_when": [],
-			"alternatives": [],
+			"avoid_when": [
+				"You must enforce a limit or invoice someone: calls cut before usage is reported are missing, so the figure is a floor"
+			],
+			"alternatives": [
+				{
+					"approach": "The provider’s billing or usage export",
+					"prefer_when": "the amounts are paid and must match an invoice"
+				}
+			],
 			"needs": [],
 			"capabilities": ["cost monitoring", "usage telemetry"],
 			"keywords": ["usage summary", "pricing", "admin", "token cost"],
@@ -10935,6 +11270,19 @@
 					"covers": [],
 					"environments": ["browser"],
 					"appRoute": true
+				},
+				{
+					"id": "usage-summary",
+					"kind": "unit-test",
+					"path": "src/lib/server/ai/usage-summary.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Totals are input plus output only, unpriced rows stay null and are named as partial coverage, and unreported tokens never become zero."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
@@ -10946,10 +11294,21 @@
 			"tier": "light",
 			"title": "TOON token-efficient context format",
 			"category": "ai",
-			"summary": "A compact, TOON-style serialization packs structured context data for LLM prompts more densely than JSON, currently implemented as a hand-rolled layout rather than the external @toon-format/toon library.",
-			"when_to_use": "Use when prompt context is large structured/tabular data and token budget for the call is tight.",
-			"avoid_when": [],
-			"alternatives": [],
+			"summary": "TOON writes uniform rows as one field list plus values, so field names are not repeated in a prompt. Evaluated and not adopted here: the prompt context is prose, where it saves almost nothing.",
+			"when_to_use": "Consider it when a prompt carries many rows with the same short fields and the declared row count or nesting rules out CSV.",
+			"avoid_when": [
+				"Items are mostly prose, or nested and irregular: 2% smaller than compact JSON in our measurement"
+			],
+			"alternatives": [
+				{
+					"approach": "Compact JSON",
+					"prefer_when": "the data is irregular or nested"
+				},
+				{
+					"approach": "CSV",
+					"prefer_when": "the data is one flat table; it is smaller than TOON"
+				}
+			],
 			"needs": [],
 			"capabilities": ["prompt compaction", "context formatting"],
 			"keywords": ["toon", "token efficiency", "serialization", "prompt context"],
@@ -10962,16 +11321,11 @@
 					"path": "docs/blueprint/ai/toon.md"
 				}
 			],
-			"code": [
-				{
-					"path": "src/lib/server/ai/context",
-					"kind": "dir"
-				}
-			],
+			"code": [],
 			"invariants": [],
 			"evidence": [],
 			"emulation_notes": [],
-			"risk": "medium — external LLM providers with quota limits"
+			"risk": "low — a prompt format; the main risk is adopting it for a saving the data does not give"
 		},
 		{
 			"id": "ai-deskbot",
@@ -10981,12 +11335,22 @@
 			"category": "ai",
 			"summary": "An agentic AI surface embedded in the desk workspace calls desk-mutating tools, with writes routed through the harness's proposal-and-approval gate.",
 			"when_to_use": "Use when an AI assistant needs to act on a workspace's files and panels, not just answer read-only questions.",
-			"avoid_when": [],
-			"alternatives": [],
+			"avoid_when": ["The assistant only answers questions: a read-only chatbot needs no scopes, proposals or undo"],
+			"alternatives": [
+				{
+					"approach": "Expose the same operations as an external agent’s tools (MCP) behind the same approval gate",
+					"prefer_when": "users already work in another assistant and do not need live workspace awareness"
+				}
+			],
 			"needs": ["llm-provider", "relational-db"],
 			"capabilities": ["agentic ai", "desk tool calling"],
 			"keywords": ["deskbot", "desk integration", "agent", "tool calling", "ai in the desk workspace"],
-			"builds_on": [],
+			"builds_on": [
+				{
+					"id": "deskbot-approval-gate",
+					"why": "Every write the deskbot asks for becomes a proposal a person approves; any human approval gate satisfies it."
+				}
+			],
 			"composes": [],
 			"specializes": null,
 			"references": [],
@@ -10998,6 +11362,10 @@
 			"code": [
 				{
 					"path": "src/lib/server/ai/deskbot-retrieval.ts"
+				},
+				{
+					"path": "src/lib/server/ai/profile/deskbot.ts",
+					"note": "What the deskbot is: identity, capabilities, step budget"
 				}
 			],
 			"invariants": [],
@@ -11008,10 +11376,37 @@
 					"path": "/showcases/desk",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "desk-turns",
+					"kind": "unit-test",
+					"path": "src/lib/server/ai/chat-orchestrator.test.ts",
+					"tests": ["desk turn streaming"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "integration",
+							"claim": "With a fake provider, a desk turn opens one message, writes the proposal card from a gated request, rotates a 429 before content, and stops at the approval."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "desk-retrieval",
+					"kind": "unit-test",
+					"path": "src/lib/server/ai/deskbot-retrieval.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Retrieval asks for the user’s desk corpus only, and a re-ingest keeps the previous copy until the new one exists."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
-			"risk": "medium — external LLM providers with quota limits"
+			"risk": "high — a model proposes changes to the user’s files; only the approval gate stands between them"
 		},
 		{
 			"id": "agent-harness-lens",
@@ -11019,10 +11414,15 @@
 			"tier": "light",
 			"title": "Agent-harness audit lens",
 			"category": "ai",
-			"summary": "A conceptual audit lens (not a module) names which slice — loop, context, policy, or tools — owns each agent-harness primitive such as compaction, step caps, and approval gating.",
+			"summary": "A conceptual audit lens (not a module): for each agent-harness primitive (step cap, compaction, approval gate) name the one slice that owns it, among profile, capabilities, loop, policy and tools.",
 			"when_to_use": "Use when auditing whether an LLM-agent product has the harness primitives it needs and where each one is implemented.",
-			"avoid_when": [],
-			"alternatives": [],
+			"avoid_when": ["One model call without tools: there is no loop to audit"],
+			"alternatives": [
+				{
+					"approach": "Adopt an agent framework and audit its configuration instead",
+					"prefer_when": "the framework already owns the loop, memory and approval"
+				}
+			],
 			"needs": [],
 			"capabilities": ["harness audit", "agent loop"],
 			"keywords": ["harness lens", "compaction", "policy governor", "step cap", "loop/context/policy/tools"],
@@ -11043,6 +11443,10 @@
 				{
 					"path": "src/lib/server/ai/policy",
 					"kind": "dir"
+				},
+				{
+					"path": "src/lib/server/ai/profile",
+					"note": "Owns composition and the step budget"
 				}
 			],
 			"invariants": [],
@@ -11073,6 +11477,20 @@
 						{
 							"scope": "capability",
 							"claim": "requiresApproval is true for write and destructive and false for read and create."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "one-owner-for-approval",
+					"kind": "unit-test",
+					"path": "src/lib/server/ai/tool-approval.gate.test.ts",
+					"tests": ["one door to a stored change"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A representative decision: the approval primitive has one owner, and a second module importing the desk mutations fails the gate."
 						}
 					],
 					"environments": ["node"]
@@ -24157,12 +24575,38 @@
 					],
 					"environments": ["node"],
 					"note": "Prompt-block escaping, not the tool-result boundary; it supports but does not cover the record's invariants. Format-5 note: Prompt-block delimiter escaping and the data rule on both surfaces"
+				},
+				{
+					"id": "leg1-composed-turn",
+					"kind": "unit-test",
+					"path": "src/lib/server/ai/tool-approval.gate.test.ts",
+					"tests": ["the untrusted boundary covers the tool set a turn mounts"],
+					"covers": [
+						{
+							"invariant": "user-results-escaped",
+							"partial": "Every user-origin tool of a composed turn answers the model with one escaped element; the history path of a real turn is not run."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "leg3-link-policy",
+					"kind": "unit-test",
+					"path": "src/lib/utils/markdown.test.ts",
+					"tests": ["renderMarkdown — untrusted link policy (model output)", "renderMarkdown — script and tag surface"],
+					"covers": [
+						{
+							"invariant": "no-image-unlisted-link"
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [
 				"Bound at the model boundary (toModelOutput), not inside each tool — the loop's raw value then keeps feeding sentinels, effects and traces unchanged.",
 				"Remember replayed history: results rebuilt from stored messages skip toModelOutput and need the same wrapping.",
-				"Gate the legs you removed, not only the wrapper: a test that fails when an external tool appears ungated is what keeps the trifecta open."
+				"Gate the legs you removed, not only the wrapper: a test that fails when an external tool appears ungated is what keeps the trifecta open.",
+				"Decide links on the parsed URL, never on a text prefix: browsers read http:evil.example and https:\\\\evil.example as absolute."
 			],
 			"risk": "medium — the wrapper lowers but cannot remove the chance a model follows embedded text; the guarantee comes from leg 2 and leg 3 staying closed, which the gate holds"
 		},
@@ -24531,6 +24975,19 @@
 						{
 							"scope": "capability",
 							"claim": "The client approval and undo runs take the status route as the verdict, never regress a settled run, append the receipt once, deliver effects on attach, and refuse a second decision or undo in flight."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "gate-bounded-input",
+					"kind": "unit-test",
+					"path": "src/lib/server/ai/client-actions.gate.test.ts",
+					"tests": ["a client action names a registered operation, never a program"],
+					"covers": [
+						{
+							"invariant": "registered-operations-only",
+							"partial": "Every registered action’s input schema has only bounded fields (choices, patterns, length limits) and no script, selector, command, code, HTML or URL field; the names are a deny list."
 						}
 					],
 					"environments": ["node"]
