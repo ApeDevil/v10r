@@ -449,22 +449,22 @@
 		{
 			"id": "component-system",
 			"batch": "G",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "design-philosophy",
 			"batch": "G",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "explosive-discovery",
 			"batch": "G",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "latent-cards",
 			"batch": "G",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "read-aloud",
@@ -474,37 +474,37 @@
 		{
 			"id": "design-tokens",
 			"batch": "G",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "tonal-elevation",
 			"batch": "G",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "fluid-styling",
 			"batch": "G",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "schema-validated-forms",
 			"batch": "G",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "validation-timing",
 			"batch": "G",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "multi-step-forms",
 			"batch": "G",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "auth-forms",
 			"batch": "G",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "file-uploads",
@@ -1767,47 +1767,337 @@
 		{
 			"id": "notification-outbox",
 			"batch": "O",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Does the worker survive duplicates, poison rows and a dying process, and does it keep up?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/resend/resend-openapi/main/resend.yaml",
+					"accessed": "2026-12-23",
+					"version": "main branch",
+					"finding": "Sending accepts an Idempotency-Key header, up to 256 characters."
+				},
+				{
+					"url": "https://github.com/resend/resend-node (canary: src/resend.ts, src/interfaces.ts, read raw)",
+					"accessed": "2026-12-23",
+					"version": "canary branch",
+					"finding": "Error names include invalid_idempotent_request and concurrent_idempotent_requests; the latter is worth a retry."
+				},
+				{
+					"url": "https://raw.githubusercontent.com/discord/discord-api-docs/main/developers/resources/message.mdx",
+					"accessed": "2026-12-23",
+					"version": "main branch",
+					"finding": "nonce is at most 25 characters; enforce_nonce drops a repeat from the past few minutes."
+				},
+				{
+					"url": "https://vercel.com/docs/cron-jobs/manage-cron-jobs",
+					"accessed": "2026-12-23",
+					"version": "search result title only; host blocked, page not opened",
+					"finding": "Not used as proof; the 60 s limit is read from the cron routes and the daily limit from the repository docs."
+				}
+			],
+			"applicability": "Holds wherever Postgres is the queue. On Vercel a drain happens once a day; on a persistent host every 15 s.",
+			"verification": "Notification, channel and job tests pass. The same new tests against the original sources: 11 failed, 29 passed (shared run for outbox, channels, jobs and web-push).",
+			"before_after": "Before: one run claimed 25 rows and stopped, so on Vercel at most 25 external messages left per day, and no send had a time limit, so the 5 minute lease was not guaranteed. Now: batches of 5 until the queue is empty or 20 s are spent, 5 s per send, and the delivery id goes out as idempotency key.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The record leads to router, queue, sender and worker once send.ts and the worker are referenced.",
+				"gaps": ["Vercel latency was not stated; proposed as avoid_when."]
+			},
+			"changed": [
+				"src/lib/server/notifications/config.ts",
+				"src/lib/server/jobs/notification-delivery.ts",
+				"src/lib/server/jobs/notification-delivery.pglite.test.ts",
+				"docs/blueprint/notifications/routing.md",
+				"docs/blueprint/notifications/schema.md",
+				"docs/blueprint/architecture/workers.md"
+			],
+			"open": [
+				"Two real database connections racing for SKIP LOCKED are not testable in PGlite.",
+				"No unique key on (notification_id, channel): a repeated enqueue still duplicates (schema change).",
+				"A Telegram send that times out after acceptance arrives twice.",
+				"A digest whose deliveries fail loses that window; the items stay in the inbox."
+			],
+			"decision_needed": {
+				"question": "Security emails wait up to 24 hours on Vercel, because they leave with the daily sweep. Send security messages right after the response, with the outbox as fallback?",
+				"recommendation": "Yes: attempt the claim and send once inside the deferred work for type security.",
+				"consequence": "One extra provider call per security event; without it an alert can arrive a day late."
+			}
 		},
 		{
 			"id": "notification-channels",
 			"batch": "O",
-			"state": "active"
+			"state": "verified improved",
+			"question": "What does each provider promise on timeout, refusal and retry?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/resend/resend-openapi/main/resend.yaml",
+					"accessed": "2026-12-23",
+					"version": "main branch",
+					"finding": "Sending accepts an Idempotency-Key header, up to 256 characters."
+				},
+				{
+					"url": "https://github.com/resend/resend-node (canary: src/resend.ts, src/interfaces.ts, read raw)",
+					"accessed": "2026-12-23",
+					"version": "canary branch",
+					"finding": "Error names include invalid_idempotent_request and concurrent_idempotent_requests; the latter is worth a retry."
+				},
+				{
+					"url": "https://raw.githubusercontent.com/discord/discord-api-docs/main/developers/resources/message.mdx",
+					"accessed": "2026-12-23",
+					"version": "main branch",
+					"finding": "nonce is at most 25 characters; enforce_nonce drops a repeat from the past few minutes."
+				}
+			],
+			"applicability": "Any outbound channel behind a retrying queue.",
+			"verification": "outbound-channels.test.ts covers each of the three providers with fake fetch: no credential, refusal, outage, timeout, key, nonce, escaping. No real provider was called.",
+			"before_after": "Before: no time limit and no deduplication, and the record described validateConnection, getProviderName and encrypted tokens that do not exist. Now: 5 s limit, Resend and Discord deduplicate a retry, and the text matches the code.",
+			"adoption": {
+				"method": "read-through",
+				"result": "A new channel needs one send() and one registry line.",
+				"gaps": [
+					"The docs described a different interface; corrected.",
+					"No disconnect button exists for Telegram or Discord; the doc said it did."
+				]
+			},
+			"changed": [
+				"src/lib/server/notifications/channels/email.ts",
+				"src/lib/server/notifications/channels/telegram.ts",
+				"src/lib/server/notifications/channels/discord.ts",
+				"src/lib/server/notifications/channels/types.ts",
+				"src/lib/server/notifications/channels/outbound-channels.test.ts",
+				"docs/blueprint/notifications/channels.md",
+				"docs/blueprint/notifications/routing.md"
+			],
+			"open": [
+				"Retry-After is ignored in favour of the outbox backoff.",
+				"telegram-linking.ts selects then updates the token, so two simultaneous /start calls could both use it.",
+				"Resend refuses a repeated key with a changed body; a recipient or locale change between retries would then end as failed."
+			]
 		},
 		{
 			"id": "notification-stream",
 			"batch": "O",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Can one user see another user’s events, and does a closed stream give everything back?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/whatwg/html/main/source",
+					"accessed": "2026-12-23",
+					"version": "main branch",
+					"finding": "EventSource fails for good, without reconnecting, on a non-200 answer or a wrong content type."
+				}
+			],
+			"applicability": "Persistent hosts use the in-memory map; serverless needs Redis.",
+			"verification": "stream-route.test.ts (5) and stream.test.ts pass: 401, isolation, slot and timer release, cancel during the first count, self-close.",
+			"before_after": "No fault found in the code. Before, isolation and cleanup had no test and the record cited none; both are tested and proposed as evidence.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The two files suffice to copy the pattern.",
+				"gaps": ["Nothing said that missed events are not replayed; proposed as avoid_when."]
+			},
+			"changed": ["src/lib/server/notifications/stream-route.test.ts"],
+			"open": ["Real Redis pub/sub and proxy buffering were not run."]
 		},
 		{
 			"id": "notification-settings-matrix",
 			"batch": "O",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Do form, database row and router describe the same cells?",
+			"sources": [
+				{
+					"url": "repository code only",
+					"accessed": "2026-12-23",
+					"version": "fb9ff7bb",
+					"finding": "No outside claim is made by this record."
+				}
+			],
+			"applicability": "Fixed set of types and channels, one column per cell.",
+			"verification": "settings-matrix.test.ts (19) and router.test.ts pass.",
+			"before_after": "Before: the record pointed at src/lib/server/preferences, which holds theme and sidebar settings, and at the inbox page. Now: proposals point at the schema, table, router and settings page, and a cell added in only one place fails a test.",
+			"adoption": {
+				"method": "read-through",
+				"result": "With the proposed references the matrix can be followed from form to sender.",
+				"gaps": ["The original code reference led to the wrong feature."]
+			},
+			"changed": ["src/lib/server/notifications/settings-matrix.test.ts", "docs/blueprint/notifications/settings.md"],
+			"open": [
+				"The page shows a security email switch, though the router always sends it: the switch has no effect.",
+				"updateSettings on a missing row saves nothing and reports success; the page load creates the row first, so it needs a direct post."
+			],
+			"decision_needed": {
+				"question": "Lock the security email switch on the settings page?",
+				"recommendation": "Yes, show it on and disabled.",
+				"consequence": "Without it a user can switch it off and still receive the emails."
+			}
 		},
 		{
 			"id": "job-scheduling",
 			"batch": "O",
-			"state": "active"
+			"state": "verified improved",
+			"question": "What happens when runs overlap, a job throws or the host kills a run?",
+			"sources": [
+				{
+					"url": "https://vercel.com/docs/cron-jobs/manage-cron-jobs",
+					"accessed": "2026-12-23",
+					"version": "search result title only; host blocked, page not opened",
+					"finding": "Not used as proof; the 60 s limit is read from the cron routes and the daily limit from the repository docs."
+				}
+			],
+			"applicability": "Daily or weekly work on Vercel or a persistent host.",
+			"verification": "runner.pglite.test.ts (6, two new), scheduler.test.ts and index.test.ts pass; the scheduler order test fails on the original source.",
+			"before_after": "Before: the persistent scheduler started every job at once, so digest and delivery order held only on Vercel, and the claim that prevents overlap was neither promised nor cited. Now: jobs run in registry order, and a new invariant with evidence is proposed.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Registry, runner and one clock adapter are enough.",
+				"gaps": ["The documentation recommended advisory locks although a lease is in use; corrected."]
+			},
+			"changed": [
+				"src/lib/server/jobs/scheduler.ts",
+				"src/lib/server/jobs/scheduler.test.ts",
+				"src/lib/server/jobs/runner.pglite.test.ts",
+				"docs/blueprint/architecture/jobs.md"
+			],
+			"open": [
+				"A run killed by the platform writes no row, so only missing rows reveal it.",
+				"The cron route’s own loop is untested."
+			]
 		},
 		{
 			"id": "web-app-manifest",
 			"batch": "O",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Can one manifest now carry all languages?",
+			"sources": [
+				{
+					"url": "https://developer.mozilla.org/ (Web app manifest *_localized page, read from the MDN content repository)",
+					"accessed": "2026-12-23",
+					"version": "main branch",
+					"finding": "Localized members exist and are experimental."
+				},
+				{
+					"url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/manifests/webapp/localized_members.json",
+					"accessed": "2026-12-23",
+					"version": "main branch",
+					"finding": "Chrome desktop 148 and later; not Chrome Android, Firefox or Safari."
+				}
+			],
+			"applicability": "One prerendered manifest per language works in every installing browser.",
+			"verification": "web-app-manifest.test.ts (4) passes: addresses, identity, language, real icon sizes.",
+			"before_after": "Design kept, because the single-file alternative works in one browser and follows the browser language. Before there was only a showcase as evidence; now identity across languages and icon sizes are tested.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Route plus link helper; the helper was not referenced.",
+				"gaps": []
+			},
+			"changed": ["src/lib/pwa/web-app-manifest.test.ts"],
+			"open": ["Installation on a real phone was not tried."]
 		},
 		{
 			"id": "service-worker-caching",
 			"batch": "O",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Can a private or old response be served after sign-out or a deploy?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/w3c/ServiceWorker/main/index.bs",
+					"accessed": "2026-12-23",
+					"version": "main branch",
+					"finding": "A worker may navigate only a client it controls."
+				}
+			],
+			"applicability": "Personalized pages where offline means a fallback page, not offline work.",
+			"verification": "service-worker.test.ts runs the shipped worker against fake caches: pages and data are never stored, private assets refused, old builds dropped on activation and sign-out.",
+			"before_after": "No caching fault found. Before, only the policy functions were tested, not the worker that uses them.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Worker and policy module copy together.",
+				"gaps": ["pwa.md had a stale status and file path; corrected."]
+			},
+			"changed": [
+				"src/lib/pwa/service-worker.test.ts",
+				"docs/blueprint/pwa.md",
+				"docs/blueprint/architecture/workers.md"
+			],
+			"open": ["Firefox and Safari were not run."]
 		},
 		{
 			"id": "pwa-update-flow",
 			"batch": "O",
-			"state": "active"
+			"state": "verified improved",
+			"question": "What do several open tabs and a slow activation do to the update?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/w3c/ServiceWorker/main/index.bs",
+					"accessed": "2026-12-23",
+					"version": "main branch",
+					"finding": "Activation changes the controller of every open client."
+				}
+			],
+			"applicability": "Any app whose worker waits until the page asks.",
+			"verification": "Chromium lab with a small server and two tabs. Shipped logic lost the clicked navigation in 14 of 48 runs (20 and 300 ms delays); the patched logic in 0 of 32.",
+			"before_after": "Before: during an update the page asks for the new address and reloads the old one at the same time, and the reload can win. The fix waits for the new worker, then opens the address. It is a patch only, since the component is outside this assignment’s files.",
+			"adoption": {
+				"method": "read-through",
+				"result": "One component and the worker message.",
+				"gaps": ["The record said \"no forced reload\"; other tabs do reload. Correction proposed."]
+			},
+			"changed": ["docs/blueprint/pwa.md"],
+			"open": [
+				"Patch file: /tmp/claude-0/-home-user/d3fdc0fc-7362-5b0c-b33e-09488d2944ec/scratchpad/results/O/update-prompt.patch",
+				"Client size effect of the patch not measured.",
+				"Firefox and Safari not run."
+			],
+			"decision_needed": {
+				"question": "Apply update-prompt.patch to src/lib/components/shell/UpdatePrompt.svelte?",
+				"recommendation": "Yes, after a size check.",
+				"consequence": "Without it a click during an update sometimes leaves the user on the old page."
+			}
 		},
 		{
 			"id": "web-push",
 			"batch": "O",
-			"state": "active"
+			"state": "verified improved",
+			"question": "What happens to expired subscriptions and to a tap?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/w3c/push-api/gh-pages/index.html",
+					"accessed": "2026-12-23",
+					"version": "gh-pages branch",
+					"finding": "A declarative message needs title and navigate; a relative navigate resolves against the subscription scope."
+				},
+				{
+					"url": "https://raw.githubusercontent.com/w3c/ServiceWorker/main/index.bs",
+					"accessed": "2026-12-23",
+					"version": "main branch",
+					"finding": "navigate() rejects on a client another worker, or none, controls."
+				},
+				{
+					"url": "web-push package source in node_modules",
+					"accessed": "2026-12-23",
+					"version": "3.6.7",
+					"finding": "Requests accept a timeout option."
+				}
+			],
+			"applicability": "Installed app or browser with a service worker.",
+			"verification": "web-push.test.ts and the push tests in service-worker.test.ts pass; the tap test failed with a TypeError before the fix.",
+			"before_after": "Before: removal of a 404/410 subscription was not awaited and could be lost when the function froze; a tap with only an uncontrolled tab open did nothing; no send limit. All three fixed. The record had no evidence.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Channel, browser helper and worker handler; the code reference named the whole channel directory.",
+				"gaps": []
+			},
+			"changed": [
+				"src/lib/server/notifications/channels/web-push.ts",
+				"src/lib/server/notifications/channels/web-push.test.ts",
+				"src/service-worker/index.ts",
+				"src/lib/pwa/service-worker.test.ts"
+			],
+			"open": ["No push was sent to a real service or phone."],
+			"decision_needed": {
+				"question": "POST /api/notifications/push stores any https address, and the server later posts to it. Restrict it?",
+				"recommendation": "Yes: accept only the known push service hosts.",
+				"consequence": "Without it a signed-in user can make the server send requests to a host of their choice (response not visible to them)."
+			}
 		},
 		{
 			"id": "data-visualization",
@@ -2790,7 +3080,7 @@
 		{
 			"id": "form-draft-recovery",
 			"batch": "G",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "untrusted-content-boundary",
@@ -2890,7 +3180,44 @@
 		{
 			"id": "pim-sheet-transform",
 			"batch": "O",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Does it work for an office user without git or repository, and does it ever guess?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/apache/poi/trunk (XSSFCell.java, SheetDataWriter.java)",
+					"accessed": "2026-12-23",
+					"version": "trunk",
+					"finding": "Numeric cells are written as Java double text, so 4006381333931 is stored as 4.006381333931E12 and 1001 as 1001.0."
+				}
+			],
+			"applicability": "Supplier sheets from Excel or Java software, on machines without Bun or git.",
+			"verification": "All PIM tests pass; the new recipe and program tests fail on the original files (6 failed, 13 passed). The compiled Linux program ran outside any repository with an empty environment: the example gives 9 rows from 10 with three issues on line 7; a recipe with an imagined column exits 2 and writes nothing.",
+			"before_after": "Before: a Java-written workbook gave article number 1001.0 without any warning, 1.200 g became 1.2 g, a German ANSI CSV was misread, and --out could overwrite the export. Now: digits are exact, ambiguous amounts are left for a person unless the recipe names the decimal sign, encodings are read, and an existing file is refused.",
+			"adoption": {
+				"method": "self-check",
+				"result": "Nine files copied into an empty folder ran with three npm packages.",
+				"gaps": [
+					"Hidden needs: src/lib/utils/measure.ts and ServerError from src/lib/server/errors.",
+					"The barrel index.ts also pulls in the AI SDK."
+				]
+			},
+			"changed": [
+				"src/lib/server/pim/csv-table.ts",
+				"src/lib/server/pim/csv-table.test.ts",
+				"src/lib/server/pim/sheet-workbook.ts",
+				"src/lib/server/pim/sheet-workbook.test.ts",
+				"src/lib/server/pim/transform-recipe.ts",
+				"src/lib/server/pim/transform-recipe.test.ts",
+				"src/lib/server/pim/job-folder.test.ts",
+				"src/lib/server/pim/index.ts",
+				"scripts/pim/sheet.ts",
+				"docs/blueprint/pim/sheet-workflow.md"
+			],
+			"open": [
+				"checkSheet and the profile still read 1.200 as 1.2 through src/lib/utils/measure.ts, outside this assignment’s files.",
+				"Windows and macOS programs were not run.",
+				"No live model was called."
+			]
 		},
 		{
 			"id": "cost-efficient-design",

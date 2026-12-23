@@ -9967,7 +9967,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Email (Resend), Telegram (bot API), and Discord (OAuth2) each implement a common provider interface (send/validateConnection/getProviderName) behind their own connection and token-management flow.",
+					"reason": "validateConnection/getProviderName do not exist; there is no token management."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "notifications-channels",
@@ -10113,7 +10119,18 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "code",
+					"value": "src/lib/server/preferences",
+					"reason": "src/lib/server/preferences holds theme and sidebar preferences, not this matrix."
+				},
+				{
+					"field": "showcases",
+					"value": "/account/notifications",
+					"reason": "Corrected against the code in the December 2026 review."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "notifications-settings-matrix",
@@ -10173,7 +10190,28 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "code",
+					"value": "src/lib/server/jobs/index.ts",
+					"reason": "\"execute function, nothing more\" is out of date."
+				},
+				{
+					"field": "code",
+					"value": "src/lib/server/jobs/runner.ts",
+					"reason": "\"execute function, nothing more\" is out of date."
+				},
+				{
+					"field": "invariants",
+					"value": "The registry owns the job and its cadence; the platform owns only the clock. A host change moves the clock, never a job.",
+					"reason": "scheduler.ts ignores cadence; same promise, stated truthfully."
+				},
+				{
+					"field": "invariants",
+					"value": "Every run writes its own `job_execution` row through the one runner, success or failure, so a silent job is visible.",
+					"reason": "scheduler.ts ignores cadence; same promise, stated truthfully."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "jobs-scheduler",
@@ -10468,7 +10506,18 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "code",
+					"value": "src/lib/server/notifications/channels",
+					"reason": "Points at the channel, not at every channel."
+				},
+				{
+					"field": "needs",
+					"value": "email-delivery",
+					"reason": "Only the directory reference brought email in."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "pwa-web-push",
