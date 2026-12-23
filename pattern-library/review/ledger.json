@@ -1,0 +1,986 @@
+{
+	"note": "One row per record reviewed by the pattern-excellence program (December 2026). Development record, read by no product surface. States are exclusive.",
+	"base": "dcbe7d88",
+	"records": [
+		{
+			"id": "multi-client-core",
+			"batch": "D",
+			"state": "pending"
+		},
+		{
+			"id": "middleware-hook-chain",
+			"batch": "D",
+			"state": "pending"
+		},
+		{
+			"id": "rest-api-conventions",
+			"batch": "D",
+			"state": "pending"
+		},
+		{
+			"id": "error-handling",
+			"batch": "D",
+			"state": "pending"
+		},
+		{
+			"id": "state-management",
+			"batch": "D",
+			"state": "pending"
+		},
+		{
+			"id": "deployment-target",
+			"batch": "D",
+			"state": "pending"
+		},
+		{
+			"id": "testing-infrastructure",
+			"batch": "D",
+			"state": "pending"
+		},
+		{
+			"id": "pattern-mcp",
+			"batch": "B",
+			"state": "active"
+		},
+		{
+			"id": "hosted-mcp",
+			"batch": "B",
+			"state": "active"
+		},
+		{
+			"id": "mcp-protocol-evolution",
+			"batch": "B",
+			"state": "active"
+		},
+		{
+			"id": "mcp-authorization",
+			"batch": "J",
+			"state": "active"
+		},
+		{
+			"id": "agentic-architecture",
+			"batch": "E",
+			"state": "pending"
+		},
+		{
+			"id": "wasm-compute-kernel",
+			"batch": "P",
+			"state": "pending"
+		},
+		{
+			"id": "external-service-runtime",
+			"batch": "P",
+			"state": "pending"
+		},
+		{
+			"id": "architecture-engineering",
+			"batch": "E",
+			"state": "pending"
+		},
+		{
+			"id": "app-shell-layout",
+			"batch": "F",
+			"state": "pending"
+		},
+		{
+			"id": "responsive-sidebar",
+			"batch": "F",
+			"state": "pending"
+		},
+		{
+			"id": "navigation-structure",
+			"batch": "F",
+			"state": "pending"
+		},
+		{
+			"id": "keyboard-shortcuts",
+			"batch": "F",
+			"state": "pending"
+		},
+		{
+			"id": "modal-layer-stack",
+			"batch": "F",
+			"state": "pending"
+		},
+		{
+			"id": "toasts",
+			"batch": "F",
+			"state": "pending"
+		},
+		{
+			"id": "session-lifecycle-ui",
+			"batch": "F",
+			"state": "pending"
+		},
+		{
+			"id": "loading-states",
+			"batch": "F",
+			"state": "pending"
+		},
+		{
+			"id": "empty-states",
+			"batch": "F",
+			"state": "pending"
+		},
+		{
+			"id": "page-header",
+			"batch": "F",
+			"state": "pending"
+		},
+		{
+			"id": "command-palette",
+			"batch": "F",
+			"state": "pending"
+		},
+		{
+			"id": "component-system",
+			"batch": "G",
+			"state": "pending"
+		},
+		{
+			"id": "design-philosophy",
+			"batch": "G",
+			"state": "pending"
+		},
+		{
+			"id": "explosive-discovery",
+			"batch": "G",
+			"state": "pending"
+		},
+		{
+			"id": "latent-cards",
+			"batch": "G",
+			"state": "pending"
+		},
+		{
+			"id": "read-aloud",
+			"batch": "H",
+			"state": "pending"
+		},
+		{
+			"id": "design-tokens",
+			"batch": "G",
+			"state": "pending"
+		},
+		{
+			"id": "tonal-elevation",
+			"batch": "G",
+			"state": "pending"
+		},
+		{
+			"id": "fluid-styling",
+			"batch": "G",
+			"state": "pending"
+		},
+		{
+			"id": "schema-validated-forms",
+			"batch": "G",
+			"state": "pending"
+		},
+		{
+			"id": "validation-timing",
+			"batch": "G",
+			"state": "pending"
+		},
+		{
+			"id": "multi-step-forms",
+			"batch": "G",
+			"state": "pending"
+		},
+		{
+			"id": "auth-forms",
+			"batch": "G",
+			"state": "pending"
+		},
+		{
+			"id": "file-uploads",
+			"batch": "H",
+			"state": "pending"
+		},
+		{
+			"id": "locale-routing",
+			"batch": "H",
+			"state": "pending"
+		},
+		{
+			"id": "translated-messages",
+			"batch": "H",
+			"state": "pending"
+		},
+		{
+			"id": "locale-formatting",
+			"batch": "H",
+			"state": "pending"
+		},
+		{
+			"id": "translated-database-content",
+			"batch": "H",
+			"state": "pending"
+		},
+		{
+			"id": "docs-nav-hubs",
+			"batch": "B",
+			"state": "active"
+		},
+		{
+			"id": "pattern-index",
+			"batch": "B",
+			"state": "active"
+		},
+		{
+			"id": "agent-experience",
+			"batch": "B",
+			"state": "active"
+		},
+		{
+			"id": "resource-anchor-integrity",
+			"batch": "C",
+			"state": "active"
+		},
+		{
+			"id": "agent-skills",
+			"batch": "B",
+			"state": "active"
+		},
+		{
+			"id": "comment-free-codebase",
+			"batch": "C",
+			"state": "active"
+		},
+		{
+			"id": "self-expressive-refactoring",
+			"batch": "C",
+			"state": "active"
+		},
+		{
+			"id": "postgres-connection",
+			"batch": "I",
+			"state": "pending"
+		},
+		{
+			"id": "schema-type-inference",
+			"batch": "I",
+			"state": "pending"
+		},
+		{
+			"id": "queries-mutations-split",
+			"batch": "I",
+			"state": "pending"
+		},
+		{
+			"id": "neo4j-connection",
+			"batch": "I",
+			"state": "pending"
+		},
+		{
+			"id": "graph-modeling",
+			"batch": "I",
+			"state": "pending"
+		},
+		{
+			"id": "graph-traversal",
+			"batch": "I",
+			"state": "pending"
+		},
+		{
+			"id": "polyglot-freshness",
+			"batch": "I",
+			"state": "pending"
+		},
+		{
+			"id": "object-storage-adapter",
+			"batch": "H",
+			"state": "pending"
+		},
+		{
+			"id": "temporal-data-modeling",
+			"batch": "I",
+			"state": "pending"
+		},
+		{
+			"id": "dev-to-prod-schema-workflow",
+			"batch": "I",
+			"state": "pending"
+		},
+		{
+			"id": "database-branch-refresh",
+			"batch": "I",
+			"state": "pending"
+		},
+		{
+			"id": "database-bootstrap-seed",
+			"batch": "I",
+			"state": "pending"
+		},
+		{
+			"id": "passwordless-auth",
+			"batch": "J",
+			"state": "active"
+		},
+		{
+			"id": "oauth-sign-in",
+			"batch": "J",
+			"state": "active"
+		},
+		{
+			"id": "route-guards",
+			"batch": "J",
+			"state": "active"
+		},
+		{
+			"id": "grant-requests",
+			"batch": "J",
+			"state": "active"
+		},
+		{
+			"id": "passkeys",
+			"batch": "J",
+			"state": "active"
+		},
+		{
+			"id": "step-up-verification",
+			"batch": "J",
+			"state": "active"
+		},
+		{
+			"id": "proof-of-work-captcha",
+			"batch": "K",
+			"state": "pending"
+		},
+		{
+			"id": "honeypot",
+			"batch": "K",
+			"state": "pending"
+		},
+		{
+			"id": "rate-limiting",
+			"batch": "K",
+			"state": "pending"
+		},
+		{
+			"id": "ai-token-budget",
+			"batch": "K",
+			"state": "pending"
+		},
+		{
+			"id": "bot-decision-audit",
+			"batch": "K",
+			"state": "pending"
+		},
+		{
+			"id": "admin-area",
+			"batch": "K",
+			"state": "pending"
+		},
+		{
+			"id": "gdpr-data-rights",
+			"batch": "K",
+			"state": "pending"
+		},
+		{
+			"id": "consent-cookies",
+			"batch": "K",
+			"state": "pending"
+		},
+		{
+			"id": "data-retention",
+			"batch": "K",
+			"state": "pending"
+		},
+		{
+			"id": "debug-pairing",
+			"batch": "J",
+			"state": "active"
+		},
+		{
+			"id": "visitor-style-resolution",
+			"batch": "F",
+			"state": "pending"
+		},
+		{
+			"id": "audit-log",
+			"batch": "K",
+			"state": "pending"
+		},
+		{
+			"id": "ai-tool-harness",
+			"batch": "L",
+			"state": "pending"
+		},
+		{
+			"id": "ai-surfaces",
+			"batch": "L",
+			"state": "pending"
+		},
+		{
+			"id": "deskbot-approval-gate",
+			"batch": "L",
+			"state": "pending"
+		},
+		{
+			"id": "layered-rag",
+			"batch": "M",
+			"state": "pending"
+		},
+		{
+			"id": "retrieval-endpoints",
+			"batch": "M",
+			"state": "pending"
+		},
+		{
+			"id": "domain-lexicon",
+			"batch": "M",
+			"state": "pending"
+		},
+		{
+			"id": "chatbot-session",
+			"batch": "L",
+			"state": "pending"
+		},
+		{
+			"id": "provider-routing",
+			"batch": "L",
+			"state": "pending"
+		},
+		{
+			"id": "chatbot-site-awareness",
+			"batch": "L",
+			"state": "pending"
+		},
+		{
+			"id": "graph-rag",
+			"batch": "M",
+			"state": "pending"
+		},
+		{
+			"id": "turn-trace",
+			"batch": "L",
+			"state": "pending"
+		},
+		{
+			"id": "image-metadata-reader",
+			"batch": "M",
+			"state": "pending"
+		},
+		{
+			"id": "ai-cost-monitoring",
+			"batch": "L",
+			"state": "pending"
+		},
+		{
+			"id": "toon-context-format",
+			"batch": "L",
+			"state": "pending"
+		},
+		{
+			"id": "ai-deskbot",
+			"batch": "L",
+			"state": "pending"
+		},
+		{
+			"id": "agent-harness-lens",
+			"batch": "L",
+			"state": "pending"
+		},
+		{
+			"id": "pageview-collector",
+			"batch": "K",
+			"state": "pending"
+		},
+		{
+			"id": "consent-gated-sessions",
+			"batch": "K",
+			"state": "pending"
+		},
+		{
+			"id": "user-journeys",
+			"batch": "K",
+			"state": "pending"
+		},
+		{
+			"id": "funnels",
+			"batch": "K",
+			"state": "pending"
+		},
+		{
+			"id": "analytics-rollups",
+			"batch": "K",
+			"state": "pending"
+		},
+		{
+			"id": "notification-outbox",
+			"batch": "O",
+			"state": "pending"
+		},
+		{
+			"id": "notification-channels",
+			"batch": "O",
+			"state": "pending"
+		},
+		{
+			"id": "notification-stream",
+			"batch": "O",
+			"state": "pending"
+		},
+		{
+			"id": "notification-settings-matrix",
+			"batch": "O",
+			"state": "pending"
+		},
+		{
+			"id": "job-scheduling",
+			"batch": "O",
+			"state": "pending"
+		},
+		{
+			"id": "web-app-manifest",
+			"batch": "O",
+			"state": "pending"
+		},
+		{
+			"id": "service-worker-caching",
+			"batch": "O",
+			"state": "pending"
+		},
+		{
+			"id": "pwa-update-flow",
+			"batch": "O",
+			"state": "pending"
+		},
+		{
+			"id": "web-push",
+			"batch": "O",
+			"state": "pending"
+		},
+		{
+			"id": "data-visualization",
+			"batch": "P",
+			"state": "pending"
+		},
+		{
+			"id": "node-graph-layout",
+			"batch": "P",
+			"state": "pending"
+		},
+		{
+			"id": "threlte-integration",
+			"batch": "P",
+			"state": "pending"
+		},
+		{
+			"id": "model-viewer-customizer",
+			"batch": "P",
+			"state": "pending"
+		},
+		{
+			"id": "product-connection-engine",
+			"batch": "P",
+			"state": "pending"
+		},
+		{
+			"id": "asset-production-engine",
+			"batch": "P",
+			"state": "pending"
+		},
+		{
+			"id": "asset-production-pipeline",
+			"batch": "P",
+			"state": "pending"
+		},
+		{
+			"id": "agentic-parametric-modeling",
+			"batch": "N",
+			"state": "pending"
+		},
+		{
+			"id": "adaptive-spatial-rendering",
+			"batch": "P",
+			"state": "pending"
+		},
+		{
+			"id": "scroll-driven-spatial-transformation",
+			"batch": "P",
+			"state": "pending"
+		},
+		{
+			"id": "blog-engine",
+			"batch": "H",
+			"state": "pending"
+		},
+		{
+			"id": "comments",
+			"batch": "H",
+			"state": "pending"
+		},
+		{
+			"id": "markdown-pipeline",
+			"batch": "H",
+			"state": "pending"
+		},
+		{
+			"id": "markdown-editor",
+			"batch": "H",
+			"state": "pending"
+		},
+		{
+			"id": "prerendered-docs-site",
+			"batch": "H",
+			"state": "pending"
+		},
+		{
+			"id": "desk-workspace",
+			"batch": "Q",
+			"state": "pending"
+		},
+		{
+			"id": "desk-spreadsheet-panel",
+			"batch": "Q",
+			"state": "pending"
+		},
+		{
+			"id": "desk-mobile-chrome",
+			"batch": "Q",
+			"state": "pending"
+		},
+		{
+			"id": "desk-panel-menus",
+			"batch": "Q",
+			"state": "pending"
+		},
+		{
+			"id": "desk-ai-effects",
+			"batch": "Q",
+			"state": "pending"
+		},
+		{
+			"id": "desk-explorer",
+			"batch": "Q",
+			"state": "pending"
+		},
+		{
+			"id": "adaptive-feature-supply",
+			"batch": "Q",
+			"state": "pending"
+		},
+		{
+			"id": "optimistic-mutation",
+			"batch": "R",
+			"state": "pending"
+		},
+		{
+			"id": "intent-preloading",
+			"batch": "R",
+			"state": "pending"
+		},
+		{
+			"id": "intent-driven-execution",
+			"batch": "E",
+			"state": "pending"
+		},
+		{
+			"id": "virtualized-rendering",
+			"batch": "R",
+			"state": "pending"
+		},
+		{
+			"id": "idle-work",
+			"batch": "R",
+			"state": "pending"
+		},
+		{
+			"id": "hierarchical-cache",
+			"batch": "A",
+			"state": "active"
+		},
+		{
+			"id": "stale-while-revalidate",
+			"batch": "A",
+			"state": "active"
+		},
+		{
+			"id": "singleflight",
+			"batch": "A",
+			"state": "active"
+		},
+		{
+			"id": "no-waterfall-loading",
+			"batch": "R",
+			"state": "pending"
+		},
+		{
+			"id": "screen-read-model",
+			"batch": "R",
+			"state": "pending"
+		},
+		{
+			"id": "query-budget",
+			"batch": "R",
+			"state": "pending"
+		},
+		{
+			"id": "critical-path-deferred-tail",
+			"batch": "R",
+			"state": "pending"
+		},
+		{
+			"id": "critical-rendering-path",
+			"batch": "R",
+			"state": "pending"
+		},
+		{
+			"id": "heavy-dependency-quarantine",
+			"batch": "R",
+			"state": "pending"
+		},
+		{
+			"id": "side-effect-free-components",
+			"batch": "R",
+			"state": "pending"
+		},
+		{
+			"id": "main-thread-budget",
+			"batch": "R",
+			"state": "pending"
+		},
+		{
+			"id": "resilience-policy",
+			"batch": "A",
+			"state": "active"
+		},
+		{
+			"id": "bounded-work-coalescing",
+			"batch": "A",
+			"state": "active"
+		},
+		{
+			"id": "data-movement-efficiency",
+			"batch": "E",
+			"state": "pending"
+		},
+		{
+			"id": "data-computation-efficiency",
+			"batch": "E",
+			"state": "pending"
+		},
+		{
+			"id": "resource-entitlement",
+			"batch": "E",
+			"state": "pending"
+		},
+		{
+			"id": "resource-adaptive-architecture",
+			"batch": "E",
+			"state": "pending"
+		},
+		{
+			"id": "data-meaning-efficiency",
+			"batch": "E",
+			"state": "pending"
+		},
+		{
+			"id": "scale-appropriate-architecture",
+			"batch": "E",
+			"state": "pending"
+		},
+		{
+			"id": "asset-delivery-pipeline",
+			"batch": "R",
+			"state": "pending"
+		},
+		{
+			"id": "compute-locality",
+			"batch": "D",
+			"state": "pending"
+		},
+		{
+			"id": "deadline-propagation",
+			"batch": "A",
+			"state": "active"
+		},
+		{
+			"id": "latency-tracing",
+			"batch": "R",
+			"state": "pending"
+		},
+		{
+			"id": "performance-budget-ratchet",
+			"batch": "R",
+			"state": "pending"
+		},
+		{
+			"id": "scenario-harness",
+			"batch": "R",
+			"state": "pending"
+		},
+		{
+			"id": "multi-source-aggregation",
+			"batch": "M",
+			"state": "pending"
+		},
+		{
+			"id": "name-check",
+			"batch": "M",
+			"state": "pending"
+		},
+		{
+			"id": "source-of-truth-gate",
+			"batch": "C",
+			"state": "active"
+		},
+		{
+			"id": "evidence-status-dimensions",
+			"batch": "C",
+			"state": "active"
+		},
+		{
+			"id": "software-assurance",
+			"batch": "C",
+			"state": "active"
+		},
+		{
+			"id": "risk-proportionate-assurance",
+			"batch": "C",
+			"state": "active"
+		},
+		{
+			"id": "formal-verification",
+			"batch": "C",
+			"state": "active"
+		},
+		{
+			"id": "derivation-key",
+			"batch": "M",
+			"state": "pending"
+		},
+		{
+			"id": "reproducible-artifact-build",
+			"batch": "M",
+			"state": "pending"
+		},
+		{
+			"id": "provenance-record",
+			"batch": "M",
+			"state": "pending"
+		},
+		{
+			"id": "durable-step-execution",
+			"batch": "M",
+			"state": "pending"
+		},
+		{
+			"id": "versioned-document-session",
+			"batch": "I",
+			"state": "pending"
+		},
+		{
+			"id": "dynamic-attributes",
+			"batch": "I",
+			"state": "pending"
+		},
+		{
+			"id": "asset-rights-manifest",
+			"batch": "M",
+			"state": "pending"
+		},
+		{
+			"id": "encryption-key-ring",
+			"batch": "J",
+			"state": "active"
+		},
+		{
+			"id": "url-search-state",
+			"batch": "D",
+			"state": "pending"
+		},
+		{
+			"id": "form-draft-recovery",
+			"batch": "G",
+			"state": "pending"
+		},
+		{
+			"id": "untrusted-content-boundary",
+			"batch": "L",
+			"state": "pending"
+		},
+		{
+			"id": "agent-actions",
+			"batch": "L",
+			"state": "pending"
+		},
+		{
+			"id": "mcp-client",
+			"batch": "N",
+			"state": "pending"
+		},
+		{
+			"id": "mcp-app-provider",
+			"batch": "N",
+			"state": "pending"
+		},
+		{
+			"id": "portable-experience",
+			"batch": "N",
+			"state": "pending"
+		},
+		{
+			"id": "agent-to-agent",
+			"batch": "N",
+			"state": "pending"
+		},
+		{
+			"id": "generative-ui",
+			"batch": "N",
+			"state": "pending"
+		},
+		{
+			"id": "webmcp",
+			"batch": "N",
+			"state": "pending"
+		},
+		{
+			"id": "ag-ui-endpoint",
+			"batch": "N",
+			"state": "pending"
+		},
+		{
+			"id": "agent-observability",
+			"batch": "N",
+			"state": "pending"
+		},
+		{
+			"id": "ai-eval-regression-suite",
+			"batch": "M",
+			"state": "pending"
+		},
+		{
+			"id": "pim-sheet-transform",
+			"batch": "O",
+			"state": "pending"
+		},
+		{
+			"id": "cost-efficient-design",
+			"batch": "E",
+			"state": "pending"
+		},
+		{
+			"id": "static-delivery",
+			"batch": "D",
+			"state": "pending"
+		},
+		{
+			"id": "bounded-address-space",
+			"batch": "D",
+			"state": "pending"
+		},
+		{
+			"id": "resource-consumption-contract",
+			"batch": "D",
+			"state": "pending"
+		},
+		{
+			"id": "bounded-observability",
+			"batch": "D",
+			"state": "pending"
+		}
+	]
+}
