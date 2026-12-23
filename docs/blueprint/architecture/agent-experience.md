@@ -12,8 +12,8 @@ v10r's consumption model *is* agent-mediated — the PRD's thesis is that an AI 
 |---------|----------|-----------|
 | `.md` docs layer | any HTTP agent (Claude Code, Cursor, and OpenCode send `Accept: text/markdown` today) | every published `/docs/**` page serves raw markdown at its URL + `.md`; the clean URL honors `Accept: text/markdown` with a redirect |
 | `/llms.txt` | agents navigating the docs (llmstxt.org shape) | curated URL map of the whole published corpus, plus an in-band "Instructions for LLM agents" block |
-| Hosted MCP (`POST /api/mcp/public`) | MCP clients without repo access | six read-only pattern tools, every error carrying a `## Next actions` recovery block |
-| Stdio MCP (`mcp/server.ts`) | coding agents with the repo cloned | the same six tools in an ephemeral, network-isolated container |
+| Hosted MCP (`POST /api/mcp/public`) | MCP clients without repo access | nine read-only pattern tools, every error carrying a `## Next actions` recovery block |
+| Stdio MCP (`mcp/server.ts`) | coding agents with the repo cloned | the same nine tools in an ephemeral, network-isolated container |
 
 Repo-level agent instructions live in `AGENTS.md` (the cross-tool convention) and `CLAUDE.md` (Claude Code specifically); both point here rather than duplicating this content.
 
@@ -68,7 +68,7 @@ The hosted `errorResult(body, diag, next)` requires the actions at compile time,
 
 ## validate_snippet
 
-The sixth pattern tool closes the loop `svelte-autofixer` pioneered: submit a snippet, get deterministic line-numbered findings with fixes and doc links, resubmit until clean. It mechanizes the conventions that were previously enforceable only by review: Svelte 5 runes (no `export let`, no `$:`, no stores), component-first, design tokens (including the opacity-modifier trap), Valibot over Zod.
+This pattern tool closes the loop `svelte-autofixer` pioneered: submit a snippet, get deterministic line-numbered findings with fixes and doc links, resubmit until clean. It mechanizes the conventions that were previously enforceable only by review: Svelte 5 runes (no `export let`, no `$:`, no stores), component-first, design tokens (including the opacity-modifier trap), Valibot over Zod.
 
 Contracts worth knowing:
 

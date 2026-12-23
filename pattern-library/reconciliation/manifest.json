@@ -3193,7 +3193,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "emulation_notes",
+					"value": "Before adding Code Mode or tool discovery, extend the benchmark with your own workflows: at v10r's eight tools, discovery only beats direct calls with cached definitions past ~47 tools.",
+					"reason": "Measured on eight tools; the server lists nine and the benchmark crossover moved to 44."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "architecture-mcp-evolution",
@@ -5900,7 +5906,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "alternatives",
+					"value": "MCP skills extension (skills/list, skill:// resources)",
+					"reason": "The SDK ships the extension since 2.4.0, so the old condition is met for everyone."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "ai-agent-skills",

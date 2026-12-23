@@ -3,6 +3,7 @@ import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
 import { registryDigest } from '#patterns/registry-digest.ts';
+import { maturityOf } from '#patterns/schema.ts';
 import { splitSkillFile, validateAgentSkillTree } from './agent-skill-spec';
 import { AGENT_SKILLS_DIR, agentSkillNameFor, renderAgentSkills, SELECTION_AGENT_SKILL } from './agent-skills';
 import { REGISTRY } from './registry';
@@ -50,6 +51,21 @@ describe('renderAgentSkills', () => {
 		for (const pattern of REGISTRY.patterns) {
 			const marker = pattern.tier === 'deep' ? `(references/${pattern.id}.md)` : `(\`${pattern.id}\`,`;
 			expect(indexes.filter((index) => index.includes(marker)).length, pattern.id).toBe(1);
+		}
+	});
+
+	it('states the derived maturity on every index row, emphasised unless it is proven', () => {
+		for (const pattern of REGISTRY.patterns) {
+			const group = REGISTRY.categories.find((category) => category.id === pattern.category)?.group ?? '';
+			const marker = pattern.tier === 'deep' ? `(references/${pattern.id}.md)` : `(\`${pattern.id}\`,`;
+			const row = generated
+				.get(`${agentSkillNameFor(group)}/SKILL.md`)
+				?.split('\n')
+				.find((line) => line.startsWith('- ') && line.includes(marker));
+			const maturity = maturityOf(REGISTRY, pattern.id);
+			const stated = row?.slice(row.indexOf(marker) + marker.length).split(' — ')[0] ?? '';
+			expect(stated, pattern.id).toContain(maturity === 'proven' ? 'proven' : `**${maturity}**`);
+			if (maturity !== 'proven') expect(stated, pattern.id).not.toMatch(/\bproven\b/);
 		}
 	});
 

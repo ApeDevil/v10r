@@ -877,11 +877,34 @@
 			"category": "architecture",
 			"summary": "A read-only local stdio MCP server that exposes v10r's curated pattern registry (docs, code, tests, invariants) to coding agents so they can emulate patterns instead of grepping.",
 			"when_to_use": "Reach for it when an agent needs to query or emulate an existing v10r pattern from outside the repo, or when adding a new pattern record.",
-			"avoid_when": [],
-			"alternatives": [],
+			"avoid_when": [
+				"The agent already works inside the repository and its docs hubs route it — a server adds a process and a tool list for what a file read answers",
+				"The library is a handful of patterns — Agent Skills or one index file carry it without a running server"
+			],
+			"alternatives": [
+				{
+					"approach": "Agent Skills generated from the same registry (agent-skills)",
+					"prefer_when": "consumers load skills and need no search, plan or live code excerpt",
+					"pattern": "agent-skills"
+				},
+				{
+					"approach": "The same tools served over HTTP (hosted-mcp)",
+					"prefer_when": "consumers have no clone of the repository",
+					"pattern": "hosted-mcp"
+				}
+			],
 			"needs": [],
 			"capabilities": ["pattern registry", "agent tooling", "pattern registry mcp server"],
-			"keywords": ["mcp", "pattern registry", "stdio", "emulation", "agent-queryable pattern registry", "local stdio"],
+			"keywords": [
+				"mcp",
+				"pattern registry",
+				"stdio",
+				"emulation",
+				"agent-queryable pattern registry",
+				"local stdio",
+				"pattern catalogue",
+				"coding agents"
+			],
 			"builds_on": [],
 			"composes": [],
 			"specializes": null,
@@ -895,6 +918,14 @@
 				{
 					"path": "mcp",
 					"kind": "dir"
+				},
+				{
+					"path": "mcp/tools.ts",
+					"note": "The tools: argument schemas and dispatch over the shared query layer"
+				},
+				{
+					"path": "pattern-library/query.ts",
+					"note": "The answers, shared with the hosted transport"
 				}
 			],
 			"invariants": [],
@@ -905,6 +936,25 @@
 					"path": "/showcases/mcp",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "stdio-tools-and-security",
+					"kind": "unit-test",
+					"runner": "bun",
+					"path": "mcp/server.test.ts",
+					"tests": ["search", "security", "tools"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Search, card, trace, plan and excerpt answers are text-only, an unknown id lists valid ids, and a registry load failure degrades to an in-band error."
+						},
+						{
+							"scope": "security",
+							"claim": "File excerpts refuse absolute, traversal and denylisted paths and stay bounded."
+						}
+					],
+					"environments": ["bun"]
 				}
 			],
 			"emulation_notes": [],
@@ -918,8 +968,22 @@
 			"category": "architecture",
 			"summary": "Serves the pattern registry and a separate demo-state service over HTTP through distinct trust boundaries — an unauthenticated public endpoint, a bearer-gated private pattern endpoint and a bearer-gated admin endpoint, plus the protected admin page.",
 			"when_to_use": "Reach for it when exposing an MCP tool registry over HTTP with differing authentication and telemetry requirements per surface.",
-			"avoid_when": [],
-			"alternatives": [],
+			"avoid_when": [
+				"Every consumer has the repository cloned — the stdio server needs no endpoint, limiter or token",
+				"A tool mutates state on behalf of an individual person — a shared bearer identifies nobody; use OAuth (mcp-authorization)"
+			],
+			"alternatives": [
+				{
+					"approach": "A local stdio server over the same registry (pattern-mcp)",
+					"prefer_when": "consumers can run a process beside the repository",
+					"pattern": "pattern-mcp"
+				},
+				{
+					"approach": "OAuth-protected MCP services (mcp-authorization)",
+					"prefer_when": "access is granted per person or per application and must be revocable",
+					"pattern": "mcp-authorization"
+				}
+			],
 			"needs": [
 				{
 					"need": "relational-db",
@@ -976,6 +1040,48 @@
 					"covers": [],
 					"environments": ["browser"],
 					"appRoute": true
+				},
+				{
+					"id": "bearer-realms",
+					"kind": "unit-test",
+					"path": "src/lib/server/mcp/auth.test.ts",
+					"tests": ["extractBearer", "verifyAdminMcpBearer", "verifyPrivateMcpBearer", "realm isolation"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "A missing or wrong bearer is 401, an unconfigured realm is 503 and never falls through, and an admin token never authenticates the private surface."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "public-endpoint",
+					"kind": "unit-test",
+					"path": "src/routes/api/mcp/public/server.test.ts",
+					"tests": ["POST /api/mcp/public", "telemetry wiring"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "The public endpoint refuses an admin tool, a cross-origin browser request and an unsupported protocol header, and a rate-limited request records no telemetry."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "transport-parity",
+					"kind": "unit-test",
+					"path": "src/lib/server/mcp/patterns/parity.test.ts",
+					"tests": ["hosted ↔ stdio pattern-tool parity"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "integration",
+							"claim": "Hosted and stdio advertise byte-identical tool definitions and answer the benchmark queries, cards, plans and allowlisted excerpts identically."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
@@ -1309,13 +1415,34 @@
 					],
 					"environments": ["bun"],
 					"note": "The stdio server over SDK in-memory connections, both eras; tool list byte-identical to the registry"
+				},
+				{
+					"id": "bundle-input-digest",
+					"kind": "unit-test",
+					"runner": "bun",
+					"path": "mcp/server.test.ts",
+					"tests": ["the bundle input digest"],
+					"covers": [
+						{
+							"invariant": "bundle-digest-gated",
+							"partial": "the digest is stable for unchanged sources and moves when an imported source changes; that a dependency change moves it, and that mcp:bundle:check refuses a stale committed bundle in the gate, are not asserted here"
+						}
+					],
+					"claims": [
+						{
+							"scope": "infrastructure",
+							"claim": "bundleWithProvenance gives the same digest for the same sources and another one after an imported file changes."
+						}
+					],
+					"environments": ["bun"]
 				}
 			],
 			"emulation_notes": [
 				"Start from mcp/tool-server.ts: it is the whole adaptation layer between a registry and the SDK; pick serveStdio or createMcpHandler per transport.",
 				"On serverless, refuse subscriptions/listen (maxSubscriptions: 0) and serve legacy requests on a stateless transport with JSON responses so no answer streams.",
 				"Pin the SDK exactly and bump it only after the conformance lane and the interop tests hold; keep the conformance lane out of the always-on gate (it needs a running server and the network).",
-				"Before adding Code Mode or tool discovery, extend the benchmark with your own workflows: at v10r's eight tools, discovery only beats direct calls with cached definitions past ~47 tools."
+				"Before adding Code Mode or tool discovery, extend the benchmark with your own workflows: at v10r's nine tools, discovery beats direct calls with cached definitions only past the crossover `mcp:bench` prints (44 tools in December 2026).",
+				"mcp/tool-server.ts copies alone: outside the SDK its only import is the ToolDef type from pattern-library/query.ts."
 			],
 			"risk": "low — protocol layer owned by the official SDK, pinned exactly; both eras pinned by the SDK clients and the conformance suite"
 		},
@@ -3064,7 +3191,16 @@
 				}
 			],
 			"capabilities": ["responsive sidebar", "rail navigation", "mobile drawer"],
-			"keywords": ["sidebar", "rail", "drawer", "fab", "responsive", "rail / drawer / fab"],
+			"keywords": [
+				"sidebar",
+				"rail",
+				"drawer",
+				"fab",
+				"responsive",
+				"rail / drawer / fab",
+				"side menu",
+				"collapsible menu"
+			],
 			"builds_on": [],
 			"composes": [],
 			"specializes": null,
@@ -3768,7 +3904,7 @@
 			"alternatives": [],
 			"needs": [],
 			"capabilities": ["design principles", "token layering"],
-			"keywords": ["design system", "philosophy", "theming", "tokens"],
+			"keywords": ["design system", "philosophy", "theming", "tokens", "dark mode", "theme colors"],
 			"builds_on": [],
 			"composes": [],
 			"specializes": null,
@@ -4206,7 +4342,8 @@
 				"onnx runtime web",
 				"thorsten",
 				"provisioned voice",
-				"sha-256 pin"
+				"sha-256 pin",
+				"read out loud"
 			],
 			"builds_on": [],
 			"composes": [],
@@ -5362,7 +5499,8 @@
 			"when_to_use": "Adopt in any repo meant to be read by AI agents: it turns documentation from a pile of files into an addressable index.",
 			"avoid_when": [
 				"A doc set small enough for one README — a hub per directory adds an index with nothing to route",
-				"Hubs that would restate their files — a hub routes, never summarizes; a summary hub is a second source of truth that drifts"
+				"Hubs that would restate their files — a hub routes, never summarizes; a summary hub is a second source of truth that drifts",
+				"Agent instruction files that repeat the hubs as an overview — keep those to non-standard practices and a pointer to the root hub"
 			],
 			"alternatives": [
 				{
@@ -5403,7 +5541,12 @@
 					"note": "Second example hub (AI subsystem)"
 				}
 			],
-			"code": [],
+			"code": [
+				{
+					"path": "src/lib/server/docs/directory-hubs.gate.test.ts",
+					"note": "The gate that keeps the convention: hub per directory, intro and table, every published file routed"
+				}
+			],
 			"invariants": [
 				{
 					"key": "readme-hub-per-dir",
@@ -5446,11 +5589,35 @@
 					],
 					"environments": ["node"],
 					"note": "The NO-DEAD-WEIGHT check compares arrays with === (node.docsSeq === nearest.docsSeq), which is never true for two distinct arrays, so that test cannot fail. Format-5 note: Every showcase docs button must resolve to a published hub entry"
+				},
+				{
+					"id": "directory-hubs",
+					"kind": "unit-test",
+					"path": "src/lib/server/docs/directory-hubs.gate.test.ts",
+					"tests": ["docs directory hubs"],
+					"covers": [
+						{
+							"invariant": "readme-hub-per-dir",
+							"partial": "every docs directory has a README.md that opens with an intro and holds a table; docs/afs and the generated docs/pattern-library are outside the check, and the 2-3 sentence length is not asserted"
+						},
+						{
+							"invariant": "drill-down-navigation",
+							"partial": "every published file and subdirectory is linked from the hub of its own directory, except the gaps the test pins by name; that a reader follows the route is not testable here"
+						}
+					],
+					"claims": [
+						{
+							"scope": "infrastructure",
+							"claim": "A docs file or directory added without a link from its hub fails the gate, and so does a pinned gap that has been fixed."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [
 				"This is a convention, not code — emulate by writing the hubs, not by copying files.",
-				"Keep hub intros to 2-3 sentences; the topic table is the payload."
+				"Keep hub intros to 2-3 sentences; the topic table is the payload.",
+				"Gate it: a directory without a hub, or a file its hub does not link, should fail a test — here the convention alone had left four published targets unrouted."
 			],
 			"risk": "low — documentation convention only"
 		},
@@ -5755,7 +5922,7 @@
 				},
 				{
 					"path": "src/lib/server/docs/llms-txt.ts",
-					"note": "/llms.txt built per request from the docs manifest"
+					"note": "/llms.txt built from the docs manifest, prerendered at deploy"
 				},
 				{
 					"path": "src/lib/server/mcp/snippet/engine.ts",
@@ -5784,8 +5951,8 @@
 					"text": "Content negotiation is 303 + Vary: Accept + no-store; each cacheable artifact lives at exactly one URL."
 				},
 				{
-					"key": "text-only-results",
-					"text": "Tool results are text-only and never echo caller input beyond the bounded id reflection."
+					"key": "text-only-bounded-echo",
+					"text": "Tool results are text-only; caller input comes back only as a bounded quotation of the request, never the submitted snippet or a raw argument object."
 				},
 				{
 					"key": "instruction-files-clean",
@@ -5887,6 +6054,76 @@
 					"path": "/showcases/ax",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "docs-negotiation",
+					"kind": "unit-test",
+					"path": "src/lib/server/docs/markdown-hook.test.ts",
+					"tests": ["docsMarkdown"],
+					"covers": [
+						{
+							"invariant": "negotiation-303-vary",
+							"partial": "the hook answers a clean URL with 303, Vary: Accept and no-store only on an explicit markdown preference; that each cacheable artifact lives at exactly one URL is not asserted"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Published docs answer as markdown with the contract headers, blocked docs are 404, and browser navigations and data requests pass through."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "error-diagnostics",
+					"kind": "unit-test",
+					"path": "src/lib/server/mcp/diag.test.ts",
+					"tests": [
+						"tool diag — every registry error is classified",
+						"every registry error hands the caller a next step"
+					],
+					"covers": [
+						{
+							"invariant": "errors-carry-recovery",
+							"partial": "sampled hosted-registry errors carry a diag code and a bounded Next actions block naming only tools of that surface; that a new branch without them fails to compile is not demonstrated"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A success carries neither a diag code nor a recovery block."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "registry-fragments",
+					"kind": "unit-test",
+					"path": "src/lib/server/patterns/excerpt.test.ts",
+					"tests": ["registry fragments"],
+					"covers": [
+						{
+							"invariant": "fragments-resolve",
+							"partial": "every cited #fragment resolves to a heading in its file through the excerpt reader; the page renderer's own slugger is not the one exercised"
+						}
+					],
+					"claims": [],
+					"environments": ["node"]
+				},
+				{
+					"id": "text-only-tools",
+					"kind": "unit-test",
+					"runner": "bun",
+					"path": "mcp/server.test.ts",
+					"tests": ["tools"],
+					"covers": [
+						{
+							"invariant": "text-only-bounded-echo",
+							"partial": "five stdio tool answers carry no structuredContent; the bound on quoted input and the hosted explorer App, which adds structuredContent on purpose, are not covered"
+						}
+					],
+					"claims": [],
+					"environments": ["bun"]
 				}
 			],
 			"emulation_notes": [
@@ -6011,7 +6248,7 @@
 			"alternatives": [
 				{
 					"approach": "MCP skills extension (skills/list, skill:// resources)",
-					"prefer_when": "the official SDK serves it and your consumers prefer protocol over files"
+					"prefer_when": "your consumers already hold a connection and load skills through it; the official TypeScript SDK ships it as an experimental extension since 2.4.0"
 				}
 			],
 			"needs": [],
@@ -6098,6 +6335,10 @@
 						{
 							"invariant": "progressive-disclosure-limits",
 							"partial": "Validates the generated tree with the same validator (500-line / 5,000-token ceiling inclusive, chars/4 estimate); placement of detail in references/ is inferred from deep records having reference files, not asserted."
+						},
+						{
+							"invariant": "maturity-honest",
+							"partial": "every group-index row prints the record's derived maturity, emphasised unless proven, and no unproven row says proven; the legend's wording and the reference cards are not checked"
 						}
 					],
 					"claims": [
@@ -6374,10 +6615,6 @@
 				{
 					"path": "src/lib/ced/reference-architecture-cost.ts",
 					"note": "Express: a unit note moved into the name KB_PER_GB (#190)"
-				},
-				{
-					"path": "src/lib/server/jobs/analytics-cleanup.ts",
-					"note": "Encode: a second copy of the pairing window became a read of its owner (#152)"
 				}
 			],
 			"invariants": [
@@ -7035,7 +7272,7 @@
 			"alternatives": [],
 			"needs": ["relational-db", "email-delivery"],
 			"capabilities": ["magic link", "otp"],
-			"keywords": ["better-auth", "passwordless", "sessions", "email"],
+			"keywords": ["better-auth", "passwordless", "sessions", "email", "login without password"],
 			"builds_on": [],
 			"composes": [],
 			"specializes": null,
@@ -10383,7 +10620,7 @@
 			"alternatives": [],
 			"needs": ["relational-db"],
 			"capabilities": ["funnel analysis", "conversion tracking"],
-			"keywords": ["funnel", "session dedup", "conversion"],
+			"keywords": ["funnel", "session dedup", "conversion", "drop-off"],
 			"builds_on": [
 				{
 					"id": "pageview-collector",
@@ -10520,7 +10757,9 @@
 				"schema",
 				"push_subscriptions",
 				"schema & delivery log",
-				"database schema"
+				"database schema",
+				"reliable delivery",
+				"email"
 			],
 			"builds_on": [],
 			"composes": [
@@ -11508,7 +11747,7 @@
 			"alternatives": [],
 			"needs": [],
 			"capabilities": ["material customization", "morph-target presets", "layout reset"],
-			"keywords": ["gltf customizer", "viewer scene", "morph targets", "full-screen"],
+			"keywords": ["gltf customizer", "viewer scene", "morph targets", "full-screen", "3d model", "change colors"],
 			"builds_on": [
 				{
 					"id": "threlte-integration",
@@ -15754,7 +15993,9 @@
 				"dogpile",
 				"cache expiry",
 				"duplicate work",
-				"nobody waits on a lock"
+				"nobody waits on a lock",
+				"concurrent identical requests",
+				"uncached data"
 			],
 			"builds_on": [
 				{
@@ -16436,7 +16677,9 @@
 				"tree shaking",
 				"threejs",
 				"chunk",
-				"baseline is the metric"
+				"baseline is the metric",
+				"heavy library",
+				"slow first load"
 			],
 			"builds_on": [
 				{

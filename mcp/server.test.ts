@@ -9,12 +9,15 @@
  * Run: bun test mcp/
  */
 import { describe, expect, test } from 'bun:test';
-import { resolve } from 'node:path';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { InMemoryTransport, type JSONRPCMessage } from '@modelcontextprotocol/server';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import { loadRegistry } from '../pattern-library/load.ts';
 import { patternGraph } from '../pattern-library/pattern-graph.ts';
 import { scorePatterns, tokenizePatternQuery } from '../pattern-library/search.ts';
+import { bundleWithProvenance } from '../scripts/mcp/bundle-provenance.ts';
 import { readExcerpt, resolveSafe } from './security.ts';
 import { STDIO_IDENTITY, stdioRegistry } from './stdio-server.ts';
 import { createToolServer, type ToolRegistry } from './tool-server.ts';
@@ -226,7 +229,7 @@ describe('stdio — legacy era (initialize handshake)', () => {
 		await conn.close();
 	});
 
-	test('tools/list is the eight tool definitions, byte for byte — no title, annotations or outputSchema', async () => {
+	test('tools/list is the tool definitions, byte for byte — no title, annotations or outputSchema', async () => {
 		const { conn } = await legacyConnection();
 		const list = await conn.send('tools/list');
 		expect(list.result.tools).toEqual(TOOLS);
@@ -333,5 +336,24 @@ describe('stdio — modern era (2026-07-28)', () => {
 		const reply = await conn.send('tools/list', { _meta: { 'io.modelcontextprotocol/protocolVersion': '2026-07-28' } });
 		expect(reply.error.code).toBe(-32602);
 		await conn.close();
+	});
+});
+
+describe('the bundle input digest', () => {
+	test('is stable for the same sources and moves when an imported source changes', async () => {
+		const dir = mkdtempSync(join(tmpdir(), 'bundle-provenance-'));
+		try {
+			const entry = join(dir, 'entry.ts');
+			const imported = join(dir, 'imported.ts');
+			writeFileSync(entry, "import { answer } from './imported.ts';\nconsole.log(answer);\n");
+			writeFileSync(imported, 'export const answer = 1;\n');
+			const digest = async () => (await bundleWithProvenance({ entry, target: 'bun' })).digest;
+			const before = await digest();
+			expect(await digest()).toBe(before);
+			writeFileSync(imported, 'export const answer = 2;\n');
+			expect(await digest()).not.toBe(before);
+		} finally {
+			rmSync(dir, { recursive: true });
+		}
 	});
 });
