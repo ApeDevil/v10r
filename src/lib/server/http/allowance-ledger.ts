@@ -21,6 +21,10 @@ export interface AllowanceLedger {
 	charge(charge: AllowanceCharge): Promise<AllowanceVerdict>;
 }
 
+export interface ReadableAllowanceLedger extends AllowanceLedger {
+	used(counters: readonly AllowanceCounter[], now: number): Promise<number[]>;
+}
+
 export const CHARGE_ALLOWANCE_SCRIPT = `
 local weight = tonumber(ARGV[1])
 local count = #KEYS
@@ -35,6 +39,8 @@ end
 return 0
 `;
 
+export const READ_ALLOWANCE_SCRIPT = `return redis.call('MGET', unpack(KEYS))`;
+
 const EXPIRY_GRACE_MS = 60_000;
 
 export interface ScriptRunner {
@@ -47,7 +53,7 @@ interface AllowanceWindow {
 	resetAt: number;
 }
 
-export function windowsOf({ counters, now }: AllowanceCharge): AllowanceWindow[] {
+export function windowsOf({ counters, now }: Pick<AllowanceCharge, 'counters' | 'now'>): AllowanceWindow[] {
 	return counters.map((counter) => {
 		const startsAt = Math.floor(now / counter.windowMs) * counter.windowMs;
 		return { counter, key: `${counter.key}:${startsAt}`, resetAt: startsAt + counter.windowMs };
@@ -58,7 +64,7 @@ function exhaustedAt(window: AllowanceWindow): AllowanceVerdict {
 	return { charged: false, exhausted: window.counter.name, resetAt: window.resetAt };
 }
 
-export function redisAllowanceLedger(runner: ScriptRunner): AllowanceLedger {
+export function redisAllowanceLedger(runner: ScriptRunner): ReadableAllowanceLedger {
 	return {
 		shared: true,
 		async charge(charge) {
@@ -77,10 +83,20 @@ export function redisAllowanceLedger(runner: ScriptRunner): AllowanceLedger {
 			}
 			return refused === 0 ? { charged: true } : exhaustedAt(windows[refused - 1]);
 		},
+		async used(counters, now) {
+			if (counters.length === 0) return [];
+			const keys = windowsOf({ counters, now }).map((window) => window.key);
+			const values = await runner.eval(READ_ALLOWANCE_SCRIPT, keys, []);
+			const counts = Array.isArray(values) ? values.map((value) => (value === null ? 0 : Number(value))) : [];
+			if (counts.length !== keys.length || counts.some((count) => !Number.isInteger(count) || count < 0)) {
+				throw new Error(`allowance read answered ${JSON.stringify(values)}`);
+			}
+			return counts;
+		},
 	};
 }
 
-export function memoryAllowanceLedger(): AllowanceLedger {
+export function memoryAllowanceLedger(): ReadableAllowanceLedger {
 	const used = new Map<string, { count: number; expiresAt: number }>();
 	return {
 		shared: false,
@@ -95,10 +111,20 @@ export function memoryAllowanceLedger(): AllowanceLedger {
 			}
 			return { charged: true };
 		},
+		async used(counters, now) {
+			return windowsOf({ counters, now }).map((window) => {
+				const entry = used.get(window.key);
+				return entry && entry.expiresAt > now ? entry.count : 0;
+			});
+		},
 	};
 }
 
-export function defaultAllowanceLedger(): AllowanceLedger | null {
+let devLedger: ReadableAllowanceLedger | undefined;
+
+export function defaultAllowanceLedger(): ReadableAllowanceLedger | null {
 	if (redis) return redisAllowanceLedger(redis);
-	return dev ? memoryAllowanceLedger() : null;
+	if (!dev) return null;
+	devLedger ??= memoryAllowanceLedger();
+	return devLedger;
 }

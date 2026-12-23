@@ -102,8 +102,12 @@ export interface CrawlCase {
 	client: CrawlClient;
 	expect: 'file' | 'function';
 	cookie?: string;
-	/** Database calls a function case may make; every other case makes none. */
+	/** Database calls a function case may make, instance start included; every other case makes none. */
 	databaseCalls?: number;
+	/** The status the final answer carries; 200 when not given. */
+	status?: number;
+	/** Log lines the case may write on a warm request, over the plan's limit. */
+	logLines?: number;
 	/** Response headers the final answer must carry. */
 	headers?: Readonly<Record<string, string>>;
 }
@@ -129,7 +133,7 @@ export interface CrawlPlan {
 	scope: RegExp;
 	client: CrawlClient;
 	limits: CrawlLimits;
-	/** Database calls a function instance may make once, on its first request. */
+	/** Database calls a function instance may make once, on its first request, for a case that declares none. */
 	coldStartDatabaseCalls: FunctionAllowance;
 	/** Function address families the files may link to: `<route id>?<sorted query keys>`. */
 	allowances: Readonly<Record<string, FunctionAllowance>>;
@@ -209,6 +213,18 @@ function dynamicCases(): CrawlCase[] {
 		cookie: 'v10r_debug_owner=1',
 		headers: LEGAL_PAGE_HEADERS,
 	});
+	for (const locale of LOCALES) add('unknown address', `${locale}/no-such-address`, { status: 404 });
+	add('unknown address, crawler', '/no-such-address', { client: CRAWLER_CLIENT, status: 404 });
+	add('unknown record', '/ontology/no-such-record', { status: 404 });
+	add('session cookie that does not verify, first on its instance', '/ontology?q=rate', {
+		cookie: SIGNED_IN_COOKIE,
+		databaseCalls: 1,
+		logLines: 1,
+	});
+	add('session cookie that does not verify, again', '/ontology?q=rate&id=toasts', {
+		cookie: SIGNED_IN_COOKIE,
+		databaseCalls: 0,
+	});
 	return cases;
 }
 
@@ -218,8 +234,9 @@ export const CRAWL_PLAN: CrawlPlan = {
 	scope: /^(?:\/(?:de|ru))?\/(?:ontology(?:\/|$)|docs\/pattern-library\/explorer$)/,
 	client: BROWSER_CLIENT,
 	coldStartDatabaseCalls: {
-		max: 1,
-		reason: "Better Auth's OAuth provider seeds its resources once per instance (seedResourcesOnce)",
+		max: 0,
+		reason:
+			'an instance loads Better Auth, whose OAuth provider seeds its resources (seedResourcesOnce), on the first request that carries a session cookie or asks /api/auth/, never at its start (#377)',
 	},
 	limits: {
 		maxAddresses: 40_000,
@@ -382,19 +399,24 @@ async function runCase(site: CrawlSite, plan: CrawlPlan, testCase: CrawlCase): P
 			`${label}: a dynamic control must run exactly one function, ran ${result.functionRuns} [${chain}]. ` +
 				'If it became a file, the control no longer proves the check sees functions: pick another.',
 		);
-	if (final && final.status !== 200 && failures.length === 0)
-		failures.push(`${label}: ended in ${final.status}, not 200 [${chain}]`);
+	const status = testCase.status ?? 200;
+	if (final && final.status !== status && failures.length === 0)
+		failures.push(`${label}: ended in ${final.status}, not ${status} [${chain}]`);
 	for (const [name, value] of Object.entries(testCase.headers ?? {}))
 		if (final && final.headers[name.toLowerCase()] !== value)
 			failures.push(
 				`${label}: answered ${name}: ${final.headers[name.toLowerCase()] ?? '(none)'}, expected ${value} [${chain}]`,
 			);
-	const database = result.serviceCalls.filter((call) => call.service === 'database').length;
+	const database = [
+		...result.serviceCalls,
+		...(testCase.databaseCalls === undefined ? [] : result.coldStartCalls),
+	].filter((call) => call.service === 'database').length;
 	if (database > (testCase.databaseCalls ?? 0))
 		failures.push(`${label}: ${database} database call(s), allowed ${testCase.databaseCalls ?? 0}`);
-	if (result.logLines > plan.limits.maxLogLinesPerRequest)
+	const logLinesAllowed = plan.limits.maxLogLinesPerRequest + (testCase.logLines ?? 0);
+	if (result.logLines > logLinesAllowed)
 		failures.push(
-			`${label}: wrote ${result.logLines} log line(s) on a warm request, allowed ${plan.limits.maxLogLinesPerRequest}: a line per request is billed and multiplies under a crawl`,
+			`${label}: wrote ${result.logLines} log line(s) on a warm request, allowed ${logLinesAllowed}: a line per request is billed and multiplies under a crawl`,
 		);
 	const others = result.serviceCalls.filter((call) => call.service === 'other');
 	if (others.length > 0)
@@ -535,7 +557,10 @@ export async function checkCrawl(site: CrawlSite, plan: CrawlPlan = CRAWL_PLAN):
 		failures.push(...caseFailures);
 	}
 	const coldStartDatabase = cases.reduce(
-		(total, result) => total + result.coldStartCalls.filter((call) => call.service === 'database').length,
+		(total, result, index) =>
+			plan.cases[index].databaseCalls === undefined
+				? total + result.coldStartCalls.filter((call) => call.service === 'database').length
+				: total,
 		0,
 	);
 	const coldStarts = cases.reduce((total, result) => total + result.coldStarts, 0);

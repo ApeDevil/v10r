@@ -52,13 +52,15 @@ const { verifyAdminMcpBearer } = await import('#lib/server/mcp/auth.ts');
 const { MCP_CLIENT_HEADERS } = await import('#lib/server/mcp/mcp-post.ts');
 const { memoryAllowanceLedger } = await import('#lib/server/http/allowance-ledger.ts');
 const { createPatternReadEndpoint } = await import('./pattern-read.adapter.ts');
-const { PATTERN_READ_ALLOWANCE } = await import('./pattern-read-allowance.ts');
+const { accountDayCounter, PATTERN_READ_ALLOWANCE } = await import('./pattern-read-allowance.ts');
 const { POST: publicPost } = await import('../../../../routes/api/mcp/public/+server');
 const patternsRoute = await import('../../../../routes/api/mcp/patterns/+server');
 const patternsDiscovery = await import(
 	'../../../../routes/.well-known/oauth-protected-resource/api/mcp/patterns/+server'
 );
 const authorizationPage = await import('../../../../routes/[[locale=locale]]/auth/authorize/+page.server');
+const connectionsPage = await import('../../../../routes/[[locale=locale]]/account/connections/+page.server');
+const { defaultAllowanceLedger } = await import('#lib/server/http/allowance-ledger.ts');
 
 interface KitActionResult {
 	type: 'success' | 'failure' | 'redirect' | 'error';
@@ -489,5 +491,207 @@ describe('legacy access stays as it is', () => {
 		} as unknown as Event);
 		expect(response.status).toBe(200);
 		expect(await response.text()).toContain('search_patterns');
+	});
+});
+
+describe('connected applications in the account', () => {
+	type LoadEvent = Parameters<typeof connectionsPage.load>[0];
+	type ActionEvent = Parameters<typeof connectionsPage.actions.revoke>[0];
+	type Person = { cookie: string; userId: string };
+	const ledger = defaultAllowanceLedger();
+	if (!ledger) throw new Error('no development ledger');
+
+	const locals = (person: Person, locale = 'en') => ({ user: { id: person.userId }, locale });
+	interface Connection {
+		id: string;
+		name: string;
+		verifiedDomain: string | null;
+		services: { id: string; name: string; reach: string }[];
+		staysConnected: boolean;
+		authorizedOn: string;
+		lastActivity: string | null;
+		revokeTitle: string;
+	}
+	interface ConnectionsData {
+		title: string;
+		authorizations: Connection[];
+		allowance: { shared: string; read: string; unavailable: string } | null;
+		copy: Record<string, string>;
+	}
+	async function connections(person: Person, locale = 'en'): Promise<ConnectionsData> {
+		const data = await connectionsPage.load({
+			locals: locals(person, locale),
+			setHeaders() {},
+		} as unknown as LoadEvent);
+		if (!data) throw new Error('no page data');
+		return data as ConnectionsData;
+	}
+	const submit = (person: Person, fields: Record<string, string>, locale = 'en') =>
+		({
+			locals: locals(person, locale),
+			request: new Request(`${ORIGIN}/account/connections`, form(fields)),
+		}) as unknown as ActionEvent;
+	const revoke = (person: Person, authorizationId: string) =>
+		connectionsPage.actions.revoke(submit(person, { authorizationId }));
+	const usage = (person: Person, locale = 'en') => connectionsPage.actions.usage(submit(person, {}, locale));
+	const served = (token: string) =>
+		patternsRoute.POST({
+			request: mcpRequest(RESOURCE, token),
+			getClientAddress: () => '198.51.100.21',
+		} as unknown as Parameters<typeof patternsRoute.POST>[0]);
+
+	let oscar: Person;
+	let peggy: Person;
+	let oscarA: Tokens;
+	let oscarB: Tokens;
+	let peggyA: Tokens;
+
+	beforeAll(async () => {
+		oscar = await signIn('oscar@example.com');
+		peggy = await signIn('peggy@example.com');
+		oscarA = await tokensFor(oscar.cookie, appA);
+		oscarB = await tokensFor(oscar.cookie, appB);
+		peggyA = await tokensFor(peggy.cookie, appA);
+	});
+
+	it('lists each connection with its identity, reach, dates and the shared allowance, and no credential or client id', async () => {
+		const data = await connections(oscar);
+		expect(data.authorizations.map((authorization) => authorization.name)).toEqual(['Example A', 'Example B']);
+		const [first] = data.authorizations;
+		expect(first.verifiedDomain).toBeNull();
+		expect(first.services).toEqual([
+			{ id: 'patterns', name: 'Pattern MCP', reach: expect.stringContaining('read the Velociraptor pattern library') },
+		]);
+		expect(first.staysConnected).toBe(true);
+		expect(first.authorizedOn).toMatch(/^Authorized \w+ \d+, \d{4}$/);
+		expect(first.lastActivity).toMatch(/^last active \w+ \d+, \d{4}$/);
+		expect(data.allowance?.shared).toContain(
+			`${PATTERN_READ_ALLOWANCE.perAccountPerDay.toLocaleString('en')} calls, at most ${PATTERN_READ_ALLOWANCE.perClientPerDay}`,
+		);
+		const sent = JSON.stringify(data);
+		for (const secret of [oscarA.access_token, oscarA.refresh_token, oscarB.refresh_token, appA, appB]) {
+			expect(sent).not.toContain(secret);
+		}
+	});
+
+	it('reads no usage until the account asks, then exactly one read of its own counter', async () => {
+		const read = vi.spyOn(ledger, 'used');
+		const charged = vi.spyOn(ledger, 'charge');
+		try {
+			await connections(oscar);
+			expect(read).not.toHaveBeenCalled();
+
+			expect((await served(oscarA.access_token)).status).toBe(200);
+			expect((await served(oscarA.access_token)).status).toBe(200);
+			expect((await served(oscarB.access_token)).status).toBe(200);
+			expect((await served(peggyA.access_token)).status).toBe(200);
+			charged.mockClear();
+
+			vi.useFakeTimers({ now: new Date('2026-12-23T14:05:00Z'), toFake: ['Date'] });
+			const mine = await usage(oscar);
+			expect(mine).toEqual({ usage: '3 of 1,000 calls used today, read at 14:05 UTC.' });
+			expect(read).toHaveBeenCalledTimes(1);
+			expect(read.mock.calls[0][0].map((counter) => counter.key)).toEqual([`mcp-patterns:account:${oscar.userId}:day`]);
+			expect(await usage(peggy)).toEqual({ usage: '1 of 1,000 calls used today, read at 14:05 UTC.' });
+			expect(charged).not.toHaveBeenCalled();
+		} finally {
+			read.mockRestore();
+			charged.mockRestore();
+		}
+	});
+
+	it('answers in the reader\u2019s language', async () => {
+		vi.useFakeTimers({ now: new Date('2026-12-23T14:05:00Z'), toFake: ['Date'] });
+		expect(await usage(oscar, 'de')).toEqual({ usage: '3 von 1.000 Aufrufen heute genutzt, abgelesen um 14:05 UTC.' });
+		const german = await connections(oscar, 'de');
+		const russian = await connections(oscar, 'ru');
+		expect(german.title).toBe('Verbundene Anwendungen');
+		expect(german.allowance?.shared).toContain('1.000 Aufrufe, höchstens 500 je Anwendung');
+		expect(german.authorizations[0].revokeTitle).toBe('Example A widerrufen?');
+		expect(russian.title).toBe('Подключённые приложения');
+		expect(russian.authorizations[0].lastActivity).toMatch(/^последняя активность /);
+		const english = await connections(oscar);
+		const words = (data: ConnectionsData) => [
+			data.title,
+			...Object.values(data.copy),
+			...Object.values(data.allowance ?? {}),
+			data.authorizations[0].authorizedOn,
+			data.authorizations[0].services[0].reach,
+		];
+		for (const [index, word] of words(english).entries()) {
+			expect(words(german)[index]).not.toBe(word);
+			expect(words(russian)[index]).not.toBe(word);
+		}
+	});
+
+	it('bounds usage reads per account and stops before the store', async () => {
+		const read = vi.spyOn(ledger, 'used');
+		try {
+			const quinn = await signIn('quinn@example.com');
+			for (let i = 0; i < 6; i++) expect(await usage(quinn)).toMatchObject({ usage: expect.stringContaining('0 of') });
+			read.mockClear();
+			expect(await usage(quinn)).toMatchObject({ status: 429, data: { usage: null } });
+			expect(read).not.toHaveBeenCalled();
+		} finally {
+			read.mockRestore();
+		}
+	});
+
+	it('another account sees none of these connections and cannot revoke them', async () => {
+		const theirs = await connections(peggy);
+		expect(theirs.authorizations.map((authorization) => authorization.name)).toEqual(['Example A']);
+		const [mine] = (await connections(oscar)).authorizations;
+		expect(theirs.authorizations[0].id).not.toBe(mine.id);
+
+		expect(await revoke(peggy, mine.id)).toEqual({ revoked: true });
+		expect((await connections(oscar)).authorizations).toHaveLength(2);
+		expect((await served(oscarA.access_token)).status).toBe(200);
+	});
+
+	it('revoking one application refuses its next call, leaves the other and the account allowance alone, and can be repeated', async () => {
+		const read = vi.spyOn(ledger, 'used').mockRejectedValue(new Error('redis down'));
+		const charged = vi.spyOn(ledger, 'charge');
+		try {
+			expect(await usage(oscar)).toMatchObject({ status: 503, data: { usage: null } });
+			const [first] = (await connections(oscar)).authorizations;
+			expect(await revoke(oscar, first.id)).toEqual({ revoked: true });
+			expect(charged).not.toHaveBeenCalled();
+			read.mockRestore();
+
+			const refused = await served(oscarA.access_token);
+			expect(refused.status).toBe(401);
+			expect(refused.headers.get('www-authenticate')).toContain('invalid_token');
+			const renewed = await authApi(
+				'/oauth2/token',
+				form({ grant_type: 'refresh_token', refresh_token: oscarA.refresh_token, client_id: appA }),
+			);
+			expect(renewed.status).toBeGreaterThanOrEqual(400);
+
+			const before = await ledger.used([accountDayCounter(oscar.userId, PATTERN_READ_ALLOWANCE)], Date.now());
+			expect(await revoke(oscar, first.id)).toEqual({ revoked: true });
+			expect((await connections(oscar)).authorizations.map((authorization) => authorization.name)).toEqual([
+				'Example B',
+			]);
+			expect((await served(oscarB.access_token)).status).toBe(200);
+			expect((await served(peggyA.access_token)).status).toBe(200);
+			const after = await ledger.used([accountDayCounter(oscar.userId, PATTERN_READ_ALLOWANCE)], Date.now());
+			expect(after[0]).toBe(before[0] + 1);
+		} finally {
+			read.mockRestore();
+			charged.mockRestore();
+		}
+	});
+
+	it('refuses a revoke that names nothing', async () => {
+		expect(await connectionsPage.actions.revoke(submit(oscar, {}))).toMatchObject({ status: 400 });
+	});
+
+	it('shows no allowance to an account without a Pattern MCP connection', async () => {
+		const rupert = await signIn('rupert@example.com');
+		expect((await connections(rupert)).allowance).toBeNull();
+		await tokensFor(rupert.cookie, appA, { scope: 'mcp:3d:use offline_access', resource: RESOURCE_3D });
+		const data = await connections(rupert);
+		expect(data.authorizations[0].services.map((service) => service.id)).toEqual(['3d']);
+		expect(data.allowance).toBeNull();
 	});
 });

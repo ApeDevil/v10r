@@ -1,9 +1,12 @@
 import { render } from 'svelte/server';
 import ReadAloud from '#lib/components/composites/read-aloud/ReadAloud.svelte';
+import { SITE_ORIGIN } from '#lib/experiences/experience-address.ts';
+import { localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { readAloudLabels } from '#lib/read-aloud/labels.ts';
 import { readingControlsHtml } from '#lib/server/narration/index.ts';
 import CapabilityTaxonomy from './_sections/CapabilityTaxonomy.svelte';
+import ConnectInvitation from './_sections/ConnectInvitation.svelte';
 import DisciplineGateways from './_sections/DisciplineGateways.svelte';
 import EmergenceNarrative from './_sections/EmergenceNarrative.svelte';
 import { EMERGENCE_READING, emergenceStory } from './_sections/emergence-story.ts';
@@ -41,6 +44,16 @@ export const load = ({ locals }) => {
 					},
 				}).body,
 			) + readingControlsHtml(locals.locale),
+		connect: drawn(
+			render(ConnectInvitation, {
+				props: {
+					lead: m.home_instances_connect_lead({}, { locale: locals.locale }),
+					command: `claude mcp add --transport http v10r ${SITE_ORIGIN}/api/mcp/public`,
+					link: `${localizeHref('/showcases/mcp', { locale: locals.locale })}#connect`,
+					linkLabel: m.home_instances_connect_link({}, { locale: locals.locale }),
+				},
+			}).body,
+		),
 		emergence: drawn(
 			render(EmergenceNarrative, {
 				props: {
