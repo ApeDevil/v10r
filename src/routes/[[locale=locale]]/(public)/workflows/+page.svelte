@@ -4,6 +4,7 @@ import { LinkCard } from '#lib/components/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { groupWorkflowsByCategory, workflowHref } from '#lib/workflows/catalog.ts';
+import plates from './workflow-plates.svg?no-inline';
 
 const categoryGroups = groupWorkflowsByCategory();
 
@@ -31,7 +32,7 @@ const sections = $derived(categoryGroups.map((g) => ({ id: g.category.id, label:
 						{#each group.cards as card}
 							<LinkCard
 								href={workflowHref(card)}
-								icon={card.icon}
+								plate={`${plates}#${card.slug}`}
 								title={card.title()}
 								description={card.description()}
 							/>

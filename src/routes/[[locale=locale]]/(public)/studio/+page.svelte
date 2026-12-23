@@ -1,9 +1,10 @@
 <script lang="ts">
-import { BackLink, NavGrid, PageHeader } from '#lib/components/composites/index.ts';
-import { LinkCard } from '#lib/components/index.ts';
+import { BackLink, PageHeader } from '#lib/components/composites/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
+import { localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
-import { studioAreaHref, studioAreas } from '#lib/studio/catalog.ts';
+import { studioAreaHref, studioAreas, studioModeHref } from '#lib/studio/catalog.ts';
+import plates from './studio-plates.svg?no-inline';
 </script>
 
 <PageContainer width="wide" class="pt-7">
@@ -14,14 +15,25 @@ import { studioAreaHref, studioAreas } from '#lib/studio/catalog.ts';
 	/>
 
 	<section class="areas" aria-label={m.studio_index_areas_aria()}>
-		<div class="area-grid" style:--n={studioAreas.length}>
-			<NavGrid>
-				{#each studioAreas as area}
-					<LinkCard href={studioAreaHref(area)} icon={area.icon} title={area.title()} description={area.description()} />
-				{/each}
-			</NavGrid>
-		</div>
-		<p class="more">{m.studio_index_more()}</p>
+		{#each studioAreas as area (area.id)}
+			<article class="workspace">
+				<header>
+					<h2><a class="focus-ring" href={localizeHref(studioAreaHref(area))}>{area.title()}</a></h2>
+					<p>{area.description()}</p>
+				</header>
+				<ul class="modes">
+					{#each area.modes as mode (mode.slug)}
+						<li>
+							<a class="mode focus-ring" href={localizeHref(studioModeHref(area, mode))}>
+								<svg viewBox="0 0 200 88" aria-hidden="true"><use href={`${plates}#${mode.slug}`} /></svg>
+								<h3>{mode.label()}</h3>
+								<p>{mode.description()}</p>
+							</a>
+						</li>
+					{/each}
+				</ul>
+			</article>
+		{/each}
 	</section>
 
 	<BackLink href="/" label={m.nav_home()} />
@@ -29,20 +41,89 @@ import { studioAreaHref, studioAreas } from '#lib/studio/catalog.ts';
 
 <style>
 	.areas {
-		display: flex;
-		flex-direction: column;
-		gap: var(--spacing-4);
+		display: grid;
+		gap: var(--spacing-6);
 		padding-block: var(--spacing-6);
 	}
 
-	/* Same cap as the workflow hub: a one-card hub keeps the card at grid width. */
-	.area-grid {
-		max-width: min(100%, calc(var(--n) * 280px + (var(--n) - 1) * 1.5rem));
+	.workspace {
+		container-type: inline-size;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-card);
+		background: var(--surface-1);
+		overflow: hidden;
 	}
 
-	.more {
+	header {
+		padding: var(--spacing-5);
+	}
+
+	h2 {
+		font-size: var(--text-h2);
+		font-weight: 600;
+		margin: 0 0 var(--spacing-2);
+	}
+
+	h2 a {
+		color: var(--color-fg);
+	}
+
+	h3 {
+		font-size: var(--text-h3);
+		font-weight: 600;
+		margin: 0;
+	}
+
+	p {
 		color: var(--color-muted);
 		max-width: 65ch;
 		margin: 0;
+	}
+
+	.modes {
+		display: grid;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.modes li {
+		border-top: 1px solid var(--color-border);
+	}
+
+	.mode {
+		display: grid;
+		gap: var(--spacing-2);
+		align-content: start;
+		height: 100%;
+		padding: var(--spacing-5);
+		color: var(--color-fg);
+		text-decoration: none;
+		outline-offset: -2px;
+		transition: background-color var(--duration-fast);
+	}
+
+	.mode:hover {
+		background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+	}
+
+	.mode:hover h3 {
+		text-decoration: underline;
+	}
+
+	.mode svg {
+		width: 100%;
+		height: auto;
+		aspect-ratio: 200 / 88;
+	}
+
+	@container (min-width: 44rem) {
+		.modes {
+			grid-template-columns: repeat(3, 1fr);
+		}
+
+		.modes li + li {
+			border-left: 1px solid var(--color-border);
+		}
 	}
 </style>
