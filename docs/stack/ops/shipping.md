@@ -196,7 +196,10 @@ ids from `.vrrc`. A failed step uploads nothing. Three guards against a second u
 carrying both markers runs neither job here (Vercel's build takes it); the first step asks Vercel
 for the latest READY production deployment and stops, before the gate, when its commit has the same
 tree as this one (a re-run, or a marker on a commit whose tree is live); and runs queue in one
-concurrency group, never in parallel. Each marker names its path and neither contains
+concurrency group, never in parallel. Both readers match the whole commit message, body
+included, so a release message names exactly one marker and describes the other path in words
+(on 2026-12-23 a body that quoted the Vercel marker skipped this job and started a Vercel build,
+cancelled by hand). Each marker names its path and neither contains
 the other; the bare `[deploy]` used until 2026-12-23 starts nothing any more. Not a codespace: a
 commit cannot start one, and a workflow that started one would already be the machine that builds.
 
