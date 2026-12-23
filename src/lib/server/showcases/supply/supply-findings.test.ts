@@ -4,13 +4,13 @@ import { SUPPLY_BENCHMARK, supplyFindings } from './index.ts';
 
 const report = readFileSync('scripts/afs/playground-benchmark/results/report.md', 'utf8');
 
-function row(section: string, start: string): string[] {
-	const from = report.indexOf(section);
+function row(section: string, start: string, text = report): string[] {
+	const lines = text.split('\n');
+	const from = lines.findIndex((line) => line.startsWith(section));
 	expect(from, section).toBeGreaterThan(-1);
-	const line = report
-		.slice(from)
-		.split('\n')
-		.find((candidate) => candidate.startsWith(start));
+	const rest = lines.slice(from + 1);
+	const end = rest.findIndex((line) => line.startsWith('#'));
+	const line = rest.slice(0, end === -1 ? undefined : end).find((candidate) => candidate.startsWith(start));
 	if (!line) throw new Error(`no row ${start} under ${section}`);
 	return line
 		.split('|')
@@ -24,6 +24,12 @@ const pair = (eager: string, adaptive: string) => ({
 });
 
 describe('supply findings', () => {
+	it('reads a measure only from the section it is named under', () => {
+		const text = '## First\n| other | 1 |\n## Second\n| wanted | 2 |';
+		expect(() => row('## First', '| wanted |', text)).toThrow('no row | wanted | under ## First');
+		expect(row('## Second', '| wanted |', text)).toEqual(['wanted', '2']);
+	});
+
 	it('publishes the figures of the generated benchmark report', () => {
 		const startup = row('## Bytes (N0)', '| C0 | 390x844 | startup |');
 		const wholeTask = row('## Bytes (N0)', '| C0 | 390x844 | session |');
