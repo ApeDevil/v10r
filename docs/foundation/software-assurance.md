@@ -67,8 +67,13 @@ that names a file that no longer exists fails the build.
 | Pattern evidence ledger | verification | `pattern-library/evidence/derive-maturity.ts` | Each record's invariants, by applicable, fresh, scoped evidence | Invariants no record declares |
 | Browser specs | both | `tests/browser` | Pages and interactions in headless Chromium, through the page's own surfaces | Other browsers, real devices, assistive technology in use |
 | AI answer evaluation | validation | `docs/blueprint/ai/evals.md` | Answers graded against a golden set of real questions, with a pass-rate floor | Questions outside the set, and live model drift |
-| Access and cost expectations | verification | `scripts/cost/access-cost.ts` | On the production build, every published address is a file or a declared dynamic route inside its declared service work, and each anonymous exception stays under its ceiling | Production volume, real providers and real MCP clients |
 | Production acceptance | validation | `docs/stack/ops/production-acceptance.md` | The owner's checks on the production domain after a deploy | Everything a person did not try |
+
+One claim can sit on several rungs at once, and the words must not blur. For access to the
+hosted and local MCP surfaces, *implemented*, *tested* offline (`bun run cost:access` on the
+production build), *deployed* and *verified* with a real client are recorded apart per surface in
+[access-guarantees.md](../blueprint/abuse/access-guarantees.md); a tested row there leaves
+production volume, real providers and real clients open.
 
 ## Maturity is not proof
 
