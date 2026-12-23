@@ -21,7 +21,7 @@ Lab only: nothing here is served or imported by the app, and only a local origin
 | shown | `requested` → `shown`; for a tab return, pointer down → `shown` |
 | drawn | `requested` → the end of the first frame after `shown` |
 | frames before mount | animation frames that ran while the panel was not there yet |
-| scan | time in the producer's Resource Timing read |
+| scan | upper bound of the producer's Resource Timing read: it ends with the task step, so the log listeners of `code-settled` are inside it |
 
 Modes: `plain`, `inspector` (supply inspector open) and `no-scan` (the Resource Timing read returns
 nothing, to price it).

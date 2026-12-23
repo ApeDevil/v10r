@@ -27,7 +27,7 @@ resolved promise, in the same task, with no frame between.
 |---|---|---|---|
 | Scheduling: `requested` → `code-settled` | 13.0 | 13.4 | observed; 1 frame ran inside it in 48 of 48 reopens, 0 in eager |
 | – `import()` of loaded code, on an idle page | 0.4 | 0.4 | observed, called directly with no input event |
-| – the producer's Resource Timing scan (170 entries) | 0.1 | 0.1 | observed; with the scan returning nothing the reopen took 15.8 and 15.0, unchanged |
+| – the producer's Resource Timing scan (170 entries), at most | 0.1 | 0.1 | observed; with the scan returning nothing the reopen took 15.8 and 15.0, unchanged |
 | Mounting: `code-settled` → `mounted` | 1.8 | 1.5 | observed; the panel's own initialization is inside it |
 | Until `shown` | 1.2 | 0.0 | observed |
 
