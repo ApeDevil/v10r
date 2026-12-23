@@ -202,7 +202,7 @@ let privacyOpen = $state('');
 					{/if}
 
 					<div class="actions">
-						<Button type="submit" variant="primary" size="md" disabled={$submitting}>
+						<Button type="submit" variant="primary" size="md" icon="i-lucide-message-square" disabled={$submitting}>
 							{$submitting ? m.feedback_submitting() : m.feedback_submit()}
 						</Button>
 					</div>

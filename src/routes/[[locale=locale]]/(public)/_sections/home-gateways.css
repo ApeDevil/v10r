@@ -230,6 +230,9 @@
 }
 
 .gw-open {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4em;
 	font-family: var(--font-mono, ui-monospace, monospace);
 	font-size: var(--text-fluid-xs);
 	letter-spacing: 0.1em;

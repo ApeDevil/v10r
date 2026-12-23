@@ -56,7 +56,7 @@ async function switchLocale(locale: Locale) {
 const localeItems = $derived(
 	locales.map((locale) => ({
 		label: localeLabel(locale),
-		icon: locale === currentLocale ? 'i-lucide-check' : undefined,
+		checked: locale === currentLocale,
 		onclick: () => switchLocale(locale),
 	})),
 );

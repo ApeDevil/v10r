@@ -2318,6 +2318,7 @@
 	"footer_copyright": "© {year} Velociraptor.",
 	"footer_credits": "Благодарности",
 	"footer_privacy_policy": "Конфиденциальность",
+	"footer_cookie_preferences": "Настройки cookie",
 	"errors_5xx_feedback_text": "Что-то не так с нашей стороны?",
 	"errors_5xx_feedback_link": "Напишите.",
 	"blog_trailer_feedback": "Что-то не так? Оставьте заметку.",

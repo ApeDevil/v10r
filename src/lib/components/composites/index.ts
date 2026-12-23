@@ -34,6 +34,7 @@ export * from './notifications';
 export * from './page-header';
 export * from './pagination';
 export * from './patterns-shown';
+export * from './perspective-tabs';
 export * from './reorderable-panes';
 export * from './selection-bar';
 export * from './showcase-docs';

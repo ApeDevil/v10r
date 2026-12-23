@@ -8,20 +8,24 @@ type Props = ButtonVariants & {
 	children: Snippet;
 	class?: string;
 	href?: string;
+	/** A Lucide icon class shown beside the label: every control carries an icon and a label. */
+	icon?: string;
 	/** The element, for focus management by the owner. */
 	ref?: HTMLButtonElement | HTMLAnchorElement | null;
 } & Omit<HTMLButtonAttributes, 'class' | 'children'> &
 	Omit<HTMLAnchorAttributes, 'class' | 'children'>;
 
-let { variant, size, class: className, children, href, ref = $bindable(null), ...rest }: Props = $props();
+let { variant, size, class: className, children, href, icon, ref = $bindable(null), ...rest }: Props = $props();
 </script>
 
 {#if href}
 	<a bind:this={ref} {href} class={cn(buttonVariants({ variant, size }), className)} {...rest}>
+		{#if icon}<span class="{icon} button-icon" aria-hidden="true"></span>{/if}
 		{@render children()}
 	</a>
 {:else}
 	<button bind:this={ref} class={cn(buttonVariants({ variant, size }), className)} {...rest}>
+		{#if icon}<span class="{icon} button-icon" aria-hidden="true"></span>{/if}
 		{@render children()}
 	</button>
 {/if}
@@ -38,6 +42,12 @@ let { variant, size, class: className, children, href, ref = $bindable(null), ..
 
 	a {
 		text-decoration: none;
+	}
+
+	.button-icon {
+		flex-shrink: 0;
+		margin-inline-end: 0.5em;
+		font-size: 1.1em;
 	}
 
 	/* Universal hover: lift (not for text-like link actions) */

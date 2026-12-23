@@ -16,7 +16,7 @@
  * asked for reduced motion; nothing moves on its own.
  */
 
-import { BackLink, PageHeader } from '#lib/components/composites/index.ts';
+import { BackLink, PageHeader, PerspectiveTabs } from '#lib/components/composites/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import { Button, Input } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
@@ -148,8 +148,6 @@ $effect(() => {
 	follow();
 	scripted = true;
 });
-
-const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 </script>
 
 <svelte:window onhashchange={follow} />
@@ -270,19 +268,7 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 			<Comparison {reading} {copy} {locale} {currency} />
 		</section>
 
-		<nav class="perspectives" aria-label={copy.tabsAria}>
-			{#each data.perspectives as perspective, index (perspective.id)}
-				<a
-					href="#{perspective.id}"
-					title={perspective.question}
-					aria-current={perspective.id === (current || first) ? 'true' : undefined}
-				>
-					<span class="numeral" aria-hidden="true">{NUMERALS[index]}</span>
-					<span class="{perspective.icon} icon" aria-hidden="true"></span>
-					<span class="name">{perspective.title}</span>
-				</a>
-			{/each}
-		</nav>
+		<PerspectiveTabs perspectives={data.perspectives} current={current || first} label={copy.tabsAria} />
 		<noscript><p class="muted">{copy.tabsNote}</p></noscript>
 
 		<div class="views" data-scripted={scripted ? 'true' : undefined}>
@@ -937,55 +923,6 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 		margin: 0;
 	}
 
-	/* The perspective tabs: a ruled strip with the current one inverted, as on /ced. */
-	.perspectives {
-		position: sticky;
-		top: 0;
-		z-index: 2;
-		display: flex;
-		margin-top: var(--spacing-5);
-		border: 1px solid var(--color-fg);
-		border-radius: var(--radius-sm);
-		background: var(--surface-1);
-		overflow-x: auto;
-		max-width: 100%;
-	}
-	.perspectives a {
-		display: flex;
-		flex: 1 0 auto;
-		align-items: center;
-		gap: var(--spacing-2);
-		padding: var(--spacing-2) var(--spacing-4);
-		color: var(--color-body);
-		text-decoration: none;
-		font-size: var(--text-sm);
-		white-space: nowrap;
-	}
-	.perspectives a + a {
-		border-left: 1px solid var(--color-border);
-	}
-	.perspectives a:hover {
-		background: color-mix(in srgb, var(--color-fg) 6%, transparent);
-	}
-	.perspectives a:focus-visible {
-		outline: 2px solid var(--color-primary);
-		outline-offset: -2px;
-	}
-	.perspectives a[aria-current='true'] {
-		background: var(--color-fg);
-		color: var(--color-bg);
-	}
-	.numeral {
-		font-family: var(--font-mono, ui-monospace, monospace);
-		font-size: var(--text-xs);
-		letter-spacing: 0.08em;
-		opacity: 0.6;
-		min-width: 1.4em;
-	}
-	.name {
-		font-weight: 600;
-		letter-spacing: 0.02em;
-	}
 
 	/* Without script the fragment chooses the view; with it, `data-on` does. */
 	.views:not([data-scripted]):has(:global(:target)) > .view:not(:target, :has(:global(:target))),
@@ -1030,21 +967,6 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 		}
 		.laboratory {
 			padding: var(--spacing-3);
-		}
-		.perspectives a {
-			padding: var(--spacing-2) var(--spacing-3);
-		}
-		.numeral {
-			display: none;
-		}
-		/* A phone shows the six as icons and names only the current one (the rest keep their names for a screen reader). */
-		.perspectives a:not([aria-current='true']) .name {
-			position: absolute;
-			width: 1px;
-			height: 1px;
-			overflow: hidden;
-			clip-path: inset(50%);
-			white-space: nowrap;
 		}
 	}
 </style>

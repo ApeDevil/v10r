@@ -9,11 +9,13 @@ interface Props {
 let { href, label }: Props = $props();
 </script>
 
-<a href={localizeHref(href)} class="back-link"><span aria-hidden="true">← </span>{label}</a>
+<a href={localizeHref(href)} class="back-link"><span class="i-lucide-arrow-left" aria-hidden="true"></span>{label}</a>
 
 <style>
 	.back-link {
-		display: inline-block;
+		display: inline-flex;
+		align-items: center;
+		gap: var(--spacing-2);
 		margin-top: var(--spacing-7);
 		color: var(--color-primary);
 		text-decoration: none;

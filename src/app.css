@@ -1046,6 +1046,12 @@ main h4 {
 	font-size: var(--text-h4);
 }
 
+:where(main p, main li, main dd, main figcaption, .breadcrumbs) a {
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+
 .eyebrow {
 	margin: 0;
 	font-family: var(--font-mono, ui-monospace, monospace);

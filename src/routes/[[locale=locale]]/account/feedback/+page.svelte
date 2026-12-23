@@ -17,7 +17,7 @@ let { data }: PageProps = $props();
 			<h2 class="feedback-title">{m.account_feedback_title()}</h2>
 			<p class="feedback-lede">{m.account_feedback_lede()}</p>
 		</div>
-		<Button href={localizeHref('/feedback')} variant="outline" size="sm">{m.account_feedback_send()}</Button>
+		<Button href={localizeHref('/feedback')} variant="outline" size="sm" icon="i-lucide-message-square">{m.account_feedback_send()}</Button>
 	</header>
 
 	{#if data.items.length === 0}

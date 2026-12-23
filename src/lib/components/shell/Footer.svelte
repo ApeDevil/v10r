@@ -18,47 +18,56 @@ const consent = getConsent();
 			</p>
 		</div>
 		<nav class="flex gap-4 flex-wrap items-center justify-center md:justify-end">
-			<a href={localizeHref('/credits')} class="text-muted text-sm no-underline transition-colors duration-fast hover:text-primary focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 focus-visible:rounded-sm">{m.footer_credits()}</a>
+			<a href={localizeHref('/credits')} class="footer-link">{m.footer_credits()}</a>
 			<!-- The label stays "Impressum" in every locale: § 5 DDG requires the page be
 			     *leicht erkennbar*, and German case law has been unkind to creative labels.
 			     The privacy policy is translated, so its label is too. -->
-			<a href={localizeHref('/impressum')} class="text-muted text-sm no-underline transition-colors duration-fast hover:text-primary focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 focus-visible:rounded-sm">Impressum</a>
-			<a href={localizeHref('/privacy')} class="text-muted text-sm no-underline transition-colors duration-fast hover:text-primary focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 focus-visible:rounded-sm">{m.footer_privacy_policy()}</a>
-			<Button variant="link" size="inline" class="footer-action text-sm" onclick={() => consent.reopenBanner()}>Cookie preferences</Button>
+			<a href={localizeHref('/impressum')} class="footer-link">Impressum</a>
+			<a href={localizeHref('/privacy')} class="footer-link">{m.footer_privacy_policy()}</a>
+			<Button variant="link" size="inline" class="footer-action" onclick={() => consent.reopenBanner()}>{m.footer_cookie_preferences()}</Button>
 			<span class="hidden md:inline-block w-px h-4 bg-border" aria-hidden="true"></span>
 			<a
 				href="https://github.com/ApeDevil/v10r"
 				target="_blank"
 				rel="noopener noreferrer"
 				aria-label={m.footer_source_github_aria()}
-				class="inline-flex items-center gap-1.5 text-muted text-sm no-underline transition-colors duration-fast hover:text-primary focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 focus-visible:rounded-sm"
+				class="footer-link"
 			>
-				<span class="i-lucide-github text-base" aria-hidden="true"></span>
-				<span>GitHub</span>
+				GitHub
 			</a>
 			<a
 				href="https://gitlab.com/ApeDevil/v10r"
 				target="_blank"
 				rel="noopener noreferrer"
 				aria-label={m.footer_source_gitlab_aria()}
-				class="inline-flex items-center gap-1.5 text-muted text-sm no-underline transition-colors duration-fast hover:text-primary focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 focus-visible:rounded-sm"
+				class="footer-link"
 			>
-				<span class="i-lucide-gitlab text-base" aria-hidden="true"></span>
-				<span>GitLab</span>
+				GitLab
 			</a>
 		</nav>
 	</div>
 </footer>
 
 <style>
-	/* The cookie action reads like its sibling footer links: muted, primary on hover. */
+	.footer-link,
 	footer :global(.footer-action.button-link) {
 		color: var(--color-muted);
+		font-size: var(--text-sm);
 		font-weight: inherit;
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.2em;
+		transition: color var(--duration-fast);
 	}
 
+	.footer-link:hover,
 	footer :global(.footer-action.button-link:hover) {
 		color: var(--color-primary);
-		text-decoration: none;
+	}
+
+	.footer-link:focus-visible {
+		outline: 2px solid var(--color-primary);
+		outline-offset: 2px;
+		border-radius: var(--radius-sm);
 	}
 </style>

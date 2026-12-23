@@ -1,5 +1,6 @@
 <script lang="ts">
 import { localizeHref } from '#lib/i18n/index.ts';
+import * as m from '#lib/paraglide/messages.js';
 
 interface Breadcrumb {
 	label: string;
@@ -44,7 +45,7 @@ const processedBreadcrumbs = $derived(
 	bind:clientHeight={headerHeight}
 >
 	{#if breadcrumbs.length > 0}
-		<nav class="breadcrumbs" aria-label="Breadcrumb">
+		<nav class="breadcrumbs" aria-label={m.primitives_breadcrumb_label()}>
 			<ol>
 				{#each processedBreadcrumbs as breadcrumb, i}
 					<li>
@@ -123,13 +124,11 @@ const processedBreadcrumbs = $derived(
 
 	.breadcrumbs a {
 		color: var(--color-primary);
-		text-decoration: none;
 		transition: color var(--duration-fast);
 	}
 
 	.breadcrumbs a:hover {
 		color: var(--color-primary-hover);
-		text-decoration: underline;
 	}
 
 	.breadcrumbs a:focus-visible {

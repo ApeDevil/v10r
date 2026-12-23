@@ -7,7 +7,7 @@ import { groupByDomain } from './showcases';
 
 const domainGroups = groupByDomain();
 
-const sections = $derived(domainGroups.map((g) => ({ id: g.domain.id, label: g.domain.label() })));
+const sections = $derived(domainGroups.map((g) => ({ id: g.domain.id, label: g.domain.label(), icon: g.domain.icon })));
 </script>
 <PageContainer width="wide" class="pt-7">
 	<PageHeader
@@ -59,7 +59,7 @@ const sections = $derived(domainGroups.map((g) => ({ id: g.domain.id, label: g.d
 	}
 
 	.domain-title {
-		font-size: var(--text-fluid-lg);
+		font-size: var(--text-h2);
 		font-weight: 600;
 		color: var(--color-fg);
 		margin: 0 0 var(--spacing-4);

@@ -6,6 +6,7 @@ import { createScrollSpy } from './scrollspy.state.svelte';
 interface Section {
 	id: string;
 	label: string;
+	icon?: string;
 }
 
 interface Props {
@@ -120,6 +121,7 @@ function scrollToSection(id: string) {
 				onfocus={(e) => e.currentTarget.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'nearest', inline: 'center' })}
 				aria-current={activeSection === section.id ? 'true' : undefined}
 			>
+				{#if section.icon}<span class="{section.icon} chip-icon" aria-hidden="true"></span>{/if}
 				{section.label}
 			</button>
 		{/each}
@@ -236,6 +238,7 @@ function scrollToSection(id: string) {
 		flex-shrink: 0;
 		display: inline-flex;
 		align-items: center;
+		gap: var(--spacing-1);
 		/* WCAG 2.5.8 (AA) target floor — non-binding at the current ~25–28px rendered
 		   height, engages only if line-height ever regresses. spacing-6 = 24px. */
 		min-height: var(--spacing-6);

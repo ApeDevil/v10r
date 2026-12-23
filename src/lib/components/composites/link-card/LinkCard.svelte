@@ -43,7 +43,7 @@ let { href, title, description, icon, sublinks, children, class: className, ...r
 				<div class="flex flex-wrap justify-end gap-x-2 gap-y-1 text-xs ml-auto">
 					{#each sublinks as sublink}
 						<a href={localizeHref(sublink.href)} class="sublink">
-							{sublink.label}
+							<span class="i-lucide-arrow-right sublink-icon" aria-hidden="true"></span>{sublink.label}
 						</a>
 					{/each}
 				</div>
@@ -55,7 +55,7 @@ let { href, title, description, icon, sublinks, children, class: className, ...r
 		{@render children()}
 	{:else}
 		<a href={localizeHref(href)} class="card-link no-underline">
-			<h2 class="text-2xl font-medium text-fg m-0">{title}</h2>
+			<h2 class="card-title font-medium text-fg m-0">{title}</h2>
 			{#if description}
 				<p class="text-sm text-muted m-0 mt-3">{description}</p>
 			{/if}
@@ -93,7 +93,14 @@ let { href, title, description, icon, sublinks, children, class: className, ...r
 	}
 
 	/* Sublinks sit above the stretched link */
+	.card-title {
+		font-size: var(--text-h3);
+	}
+
 	.sublink {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
 		position: relative;
 		z-index: 1;
 		border-radius: var(--radius-sm);
@@ -101,6 +108,10 @@ let { href, title, description, icon, sublinks, children, class: className, ...r
 		text-decoration: none;
 		color: var(--color-accent);
 		transition: color 150ms, background-color 150ms;
+	}
+
+	.sublink-icon {
+		font-size: 0.875em;
 	}
 
 	.sublink:hover {
