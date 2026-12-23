@@ -4,12 +4,29 @@ export type SupplyDeliveryKind = 'transfer' | 'reuse' | 'revalidation' | 'failed
 
 export type SupplyStore = 'http-cache' | 'service-worker' | 'memory';
 
+export type SupplyReasonId =
+	| 'already-evaluated'
+	| 'sizes-not-exposed'
+	| 'headers-only'
+	| 'producer-disagrees'
+	| 'partly-reused'
+	| 'sizes-hidden'
+	| 'named-http-cache'
+	| 'store-ambiguous'
+	| 'cacheable-copy'
+	| 'listed-from-log';
+
+export interface SupplyReason {
+	id: SupplyReasonId;
+	values?: Readonly<Record<string, string>>;
+}
+
 export interface SupplyDelivery {
 	kind: SupplyDeliveryKind;
 	bytes: number | null;
 	store: SupplyStore | null;
 	evidence: SupplyEvidence;
-	reason: string | null;
+	reason: SupplyReason | null;
 }
 
 export interface SupplySettle {
@@ -49,7 +66,7 @@ export function classifyDelivery(settle: SupplySettle, evidence: SupplyEvidence)
 				bytes: null,
 				store: 'memory',
 				evidence: weakestEvidence(evidence, 'inferred'),
-				reason: 'No resource entry: the module was already evaluated on this page.',
+				reason: { id: 'already-evaluated' },
 			};
 		}
 		return {
@@ -57,12 +74,14 @@ export function classifyDelivery(settle: SupplySettle, evidence: SupplyEvidence)
 			bytes: null,
 			store: null,
 			evidence: weakestEvidence(evidence, 'unknown'),
-			reason: 'The browser exposed no sizes for this file.',
+			reason: { id: 'sizes-not-exposed' },
 		};
 	}
 
-	const disagrees = (claim: string) =>
-		`The producer says ${claim}, but the browser reports ${bytes.transfer} bytes on the wire.`;
+	const disagrees: SupplyReason = {
+		id: 'producer-disagrees',
+		values: { origin: cache, bytes: String(bytes.transfer) },
+	};
 
 	const counted = typeof settle.files === 'number' && typeof settle.headerOnly === 'number';
 	const headersOnly = counted
@@ -75,7 +94,7 @@ export function classifyDelivery(settle: SupplySettle, evidence: SupplyEvidence)
 			bytes: bytes.transfer,
 			store: storeOf(cache) ?? 'http-cache',
 			evidence: weakestEvidence(evidence, 'inferred'),
-			reason: 'Only headers crossed the wire: the server answered that the stored copy is unchanged.',
+			reason: { id: 'headers-only' },
 		};
 	}
 
@@ -88,9 +107,9 @@ export function classifyDelivery(settle: SupplySettle, evidence: SupplyEvidence)
 			store: null,
 			evidence: claimed ? weakestEvidence(evidence, 'unknown') : evidence,
 			reason: claimed
-				? disagrees(`it came from ${cache}`)
+				? disagrees
 				: partly
-					? `${String(settle.fromWire)} of ${String(settle.files)} files crossed the wire; the others were reused.`
+					? { id: 'partly-reused', values: { fromWire: String(settle.fromWire), files: String(settle.files) } }
 					: null,
 		};
 	}
@@ -101,7 +120,7 @@ export function classifyDelivery(settle: SupplySettle, evidence: SupplyEvidence)
 			bytes: null,
 			store: null,
 			evidence: weakestEvidence(evidence, 'unknown'),
-			reason: 'All sizes are 0: the file is cross-origin without Timing-Allow-Origin, or the browser hid them.',
+			reason: { id: 'sizes-hidden' },
 		};
 	}
 
@@ -111,7 +130,7 @@ export function classifyDelivery(settle: SupplySettle, evidence: SupplyEvidence)
 			bytes: null,
 			store: null,
 			evidence: weakestEvidence(evidence, 'unknown'),
-			reason: disagrees('it came from the network'),
+			reason: disagrees,
 		};
 	}
 
@@ -121,7 +140,7 @@ export function classifyDelivery(settle: SupplySettle, evidence: SupplyEvidence)
 			bytes: 0,
 			store: 'http-cache',
 			evidence: weakestEvidence(evidence, 'inferred'),
-			reason: 'deliveryType "cache": served from the HTTP cache.',
+			reason: { id: 'named-http-cache' },
 		};
 	}
 
@@ -130,6 +149,6 @@ export function classifyDelivery(settle: SupplySettle, evidence: SupplyEvidence)
 		bytes: 0,
 		store: storeOf(cache),
 		evidence: weakestEvidence(evidence, 'unknown'),
-		reason: 'transferSize 0: the HTTP cache, the memory cache and the service worker cannot be told apart.',
+		reason: { id: 'store-ambiguous' },
 	};
 }

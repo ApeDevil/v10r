@@ -3,7 +3,10 @@ import Button from '#lib/components/primitives/button/Button.svelte';
 import { Body, Cell, Header, HeaderCell, Row, Table } from '#lib/components/primitives/table/index.ts';
 import ToggleGroup from '#lib/components/primitives/toggle-group/ToggleGroup.svelte';
 import type { SupplyVariant } from '#lib/desk/supply-log.ts';
+import type { Locale } from '#lib/i18n/index.ts';
+import { inspectorPhrases, type SupplyInspectorWords } from '#lib/showcases/supply/supply-inspector-words.ts';
 import { checkSupplyLog } from '#lib/showcases/supply/supply-log-checks.ts';
+import { fillPhrase } from '#lib/showcases/supply/supply-phrases.ts';
 import {
 	blindSpots,
 	pictureFrames,
@@ -11,21 +14,19 @@ import {
 	type SupplyFixture,
 	type SupplyPlace,
 } from '#lib/showcases/supply/supply-picture.ts';
-import {
-	ALWAYS_UNSEEN,
-	changeRow,
-	EVIDENCE_WORDS,
-	frameSummary,
-	PLACE_WORDS,
-} from '#lib/showcases/supply/supply-words.ts';
 import SupplyCardItem from './SupplyCardItem.svelte';
 
 interface Props {
 	fixtures: Readonly<Partial<Record<SupplyVariant, SupplyFixture>>>;
+	words: SupplyInspectorWords;
+	locale: Locale;
 	follow?: boolean;
 }
 
-let { fixtures, follow = false }: Props = $props();
+let { fixtures, words, locale, follow = false }: Props = $props();
+
+const phrases = $derived(inspectorPhrases(words, locale));
+const screen = $derived(words.screen);
 
 // svelte-ignore state_referenced_locally
 let variant = $state<SupplyVariant>(fixtures.adaptive ? 'adaptive' : 'eager');
@@ -40,27 +41,27 @@ const frames = $derived(fixture ? pictureFrames(fixture) : []);
 const violations = $derived(fixture ? checkSupplyLog(fixture.steps.flatMap((s) => s.events)) : []);
 const stepCount = $derived(frames.length);
 const frame = $derived(frames[Math.min(index, frames.length - 1)]);
-const summary = $derived(frameSummary(frame));
+const summary = $derived(phrases.summary(frame));
 const spots = $derived(blindSpots(frame));
-const rows = $derived((range === 'all' ? frames.flatMap((f) => f.changes) : frame.changes).map(changeRow));
+const rows = $derived((range === 'all' ? frames.flatMap((f) => f.changes) : frame.changes).map(phrases.changeRow));
 
 $effect(() => {
 	if (follow) index = stepCount - 1;
 });
 
-const variantItems = [
-	{ value: 'adaptive', label: 'Adaptive' },
-	{ value: 'eager', label: 'Eager' },
-];
-const viewItems = [
-	{ value: 'picture', label: 'Picture' },
-	{ value: 'text', label: 'Text view' },
-];
-const rangeItems = [
-	{ value: 'step', label: 'This step' },
-	{ value: 'all', label: 'All steps' },
-];
-const placeItems = SUPPLY_PLACES.map((p) => ({ value: p, label: PLACE_WORDS[p].name }));
+const variantItems = $derived([
+	{ value: 'adaptive', label: words.variants.adaptive.name },
+	{ value: 'eager', label: words.variants.eager.name },
+]);
+const viewItems = $derived([
+	{ value: 'picture', label: screen.picture },
+	{ value: 'text', label: screen.text },
+]);
+const rangeItems = $derived([
+	{ value: 'step', label: screen.thisStep },
+	{ value: 'all', label: screen.allSteps },
+]);
+const placeItems = $derived(SUPPLY_PLACES.map((p) => ({ value: p, label: words.places[p].name })));
 
 function go(next: number) {
 	index = Math.max(0, Math.min(frames.length - 1, next));
@@ -83,14 +84,14 @@ function setVariant(next: string) {
 }
 </script>
 
-<section class="inspector" aria-label="Supply inspector" data-supply-variant={variant} data-supply-step={frame.step}>
+<section class="inspector" aria-label={screen.inspector} data-supply-variant={variant} data-supply-step={frame.step}>
 	<p class="fixture" data-evidence={recorded ? 'observed' : 'simulated'}>
 		{recorded
-			? 'Recorded from this page and its earlier loads in this tab. Sizes are what the browser reported; anything staged is labelled simulated.'
-			: `Fixture: ${fixture?.title}, ${fixture?.provenance}. Every number is illustrative, not a measurement.`}
-		Supply log contract:
+			? screen.recorded
+			: fillPhrase(screen.fixture, { log: words.variants[fixture?.variant ?? variant].log })}
+		{screen.contract}
 		<span data-supply-violations={violations.length}>
-			{violations.length === 0 ? 'no violations' : `${violations.length} violations`}
+			{violations.length === 0 ? screen.noViolations : phrases.count('violations', violations.length)}
 		</span>.
 	</p>
 
@@ -98,33 +99,33 @@ function setVariant(next: string) {
 		<div
 			class="stepper"
 			role="toolbar"
-			aria-label="Step"
+			aria-label={screen.step}
 			onkeydown={onStepKey}
 			data-supply-stepper
 		>
-			<Button variant="outline" size="sm" onclick={() => go(index - 1)} aria-disabled={index === 0} aria-label="Previous step">
+			<Button variant="outline" size="sm" onclick={() => go(index - 1)} aria-disabled={index === 0} aria-label={screen.previous}>
 				◀
 			</Button>
 			<span class="position">
-				<strong>{frame.step} · {frame.title}</strong>
-				<span>Step {index + 1} of {frames.length}</span>
+				<strong>{frame.step} · {phrases.stepTitle(frame.title)}</strong>
+				<span>{fillPhrase(screen.position, { step: index + 1, count: frames.length })}</span>
 			</span>
 			<Button
 				variant="outline"
 				size="sm"
 				onclick={() => go(index + 1)}
 				aria-disabled={index === frames.length - 1}
-				aria-label="Next step"
+				aria-label={screen.next}
 			>
 				▶
 			</Button>
 		</div>
 		{#if fixtures.adaptive && fixtures.eager}
-			<div class="switch" role="group" aria-label="Variant">
+			<div class="switch" role="group" aria-label={screen.variant}>
 				<ToggleGroup bind:value={() => variant, setVariant} items={variantItems} size="sm" />
 			</div>
 		{/if}
-		<div class="switch" role="group" aria-label="View">
+		<div class="switch" role="group" aria-label={screen.view}>
 			<ToggleGroup bind:value={() => view, (v) => (view = v === 'text' ? 'text' : 'picture')} items={viewItems} size="sm" />
 		</div>
 	</div>
@@ -132,7 +133,7 @@ function setVariant(next: string) {
 	<p class="summary" role="status" aria-live="polite" data-supply-summary>{summary}</p>
 
 	{#if view === 'picture'}
-		<div class="place-select" role="group" aria-label="Place">
+		<div class="place-select" role="group" aria-label={screen.place}>
 			<ToggleGroup
 				bind:value={() => place, (v) => (place = (SUPPLY_PLACES as readonly string[]).includes(v) ? (v as SupplyPlace) : place)}
 				items={placeItems}
@@ -144,14 +145,14 @@ function setVariant(next: string) {
 			{#each SUPPLY_PLACES as p (p)}
 				{@const cards = frame.cards.filter((c) => c.place === p)}
 				<section class="place" data-place={p} aria-labelledby={`supply-place-${p}`}>
-					<h3 id={`supply-place-${p}`}>{PLACE_WORDS[p].name}</h3>
-					<p class="holds">{PLACE_WORDS[p].holds}</p>
+					<h3 id={`supply-place-${p}`}>{words.places[p].name}</h3>
+					<p class="holds">{words.places[p].holds}</p>
 					{#if cards.length === 0}
-						<p class="empty">{p === 'network' ? 'Nothing moved in this step.' : 'Empty.'}</p>
+						<p class="empty">{p === 'network' ? screen.nothingMoved : screen.empty}</p>
 					{:else}
 						<ul class="cards" aria-labelledby={`supply-place-${p}`}>
 							{#each cards as card (card.key)}
-								<SupplyCardItem {card} />
+								<SupplyCardItem {card} {phrases} />
 							{/each}
 						</ul>
 					{/if}
@@ -159,14 +160,14 @@ function setVariant(next: string) {
 			{/each}
 		</div>
 	{:else}
-		<div class="switch" role="group" aria-label="Rows">
+		<div class="switch" role="group" aria-label={screen.rows}>
 			<ToggleGroup bind:value={() => range, (v) => (range = v === 'all' ? 'all' : 'step')} items={rangeItems} size="sm" />
 		</div>
 		<Table data-supply-text-view>
-			<caption class="caption">{range === 'all' ? 'Every change of every step' : `Changes in ${frame.step}`}</caption>
+			<caption class="caption">{range === 'all' ? screen.everyChange : fillPhrase(screen.changesIn, { step: frame.step })}</caption>
 			<Header>
 				<Row hoverable={false}>
-					{#each ['Step', 'Place', 'Item', 'Kind', 'Change', 'Bytes', 'Evidence'] as heading}
+					{#each words.columns as heading}
 						<HeaderCell>{heading}</HeaderCell>
 					{/each}
 				</Row>
@@ -177,35 +178,32 @@ function setVariant(next: string) {
 						{#each row as value}<Cell>{value}</Cell>{/each}
 					</Row>
 				{:else}
-					<Row hoverable={false}><Cell colspan={7}>No change in this step.</Cell></Row>
+					<Row hoverable={false}><Cell colspan={7}>{screen.noChange}</Cell></Row>
 				{/each}
 			</Body>
 		</Table>
 	{/if}
 
 	<section class="unseen" aria-labelledby="supply-unseen" data-supply-blind-spots={spots.length}>
-		<h3 id="supply-unseen">What the picture cannot see</h3>
+		<h3 id="supply-unseen">{screen.unseen}</h3>
 		<ul>
 			{#each spots as spot (spot.key)}
-				<li><code>{spot.item}</code> ({PLACE_WORDS[spot.place].name}): {spot.reason}</li>
+				<li><code>{phrases.item(spot.item)}</code> ({words.places[spot.place].name}): {spot.reason && phrases.reason(spot.reason)}</li>
 			{/each}
-			{#each ALWAYS_UNSEEN as line}
+			{#each words.unseen as line}
 				<li>{line}</li>
 			{/each}
 		</ul>
 	</section>
 
 	<section class="legend" aria-labelledby="supply-legend">
-		<h3 id="supply-legend">Evidence labels</h3>
+		<h3 id="supply-legend">{screen.legend}</h3>
 		<dl>
-			{#each Object.entries(EVIDENCE_WORDS) as [label, meaning]}
-				<div data-evidence={label}><dt>{label}</dt><dd>{meaning}</dd></div>
+			{#each Object.entries(words.evidence) as [label, { name, meaning }] (label)}
+				<div data-evidence={label}><dt>{name}</dt><dd>{meaning}</dd></div>
 			{/each}
 		</dl>
-		<p>
-			Outlines carry the label without colour: solid observed, dashed inferred, dotted unknown, double simulated. An
-			arrow is a transfer; a ring with a count is a reused copy, and its bytes are never added to a transfer.
-		</p>
+		<p>{screen.outlines}</p>
 	</section>
 </section>
 
@@ -311,7 +309,7 @@ function setVariant(next: string) {
 
 	.legend dt {
 		font-weight: 600;
-		min-width: 6rem;
+		min-width: 8rem;
 	}
 
 	@media (max-width: 64rem) {

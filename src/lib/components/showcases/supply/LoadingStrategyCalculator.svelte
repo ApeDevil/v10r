@@ -6,8 +6,9 @@ import Input from '#lib/components/primitives/input/Input.svelte';
 import RadioGroup from '#lib/components/primitives/radio-group/RadioGroup.svelte';
 import { Body, Cell, Header, HeaderCell, Row, Table } from '#lib/components/primitives/table/index.ts';
 import ToggleGroup from '#lib/components/primitives/toggle-group/ToggleGroup.svelte';
-import { adviseAdoption, type SupplyStrategy } from '#lib/showcases/supply/supply-adoption.ts';
-import { SUPPLY_ADOPTION_CASES } from '#lib/showcases/supply/supply-adoption-cases.ts';
+import type { Locale } from '#lib/i18n/index.ts';
+import { adviseAdoption, type StrategyEstimate, type SupplyStrategy } from '#lib/showcases/supply/supply-adoption.ts';
+import { exampleNamed, SUPPLY_ADOPTION_EXAMPLES } from '#lib/showcases/supply/supply-adoption-examples.ts';
 import {
 	type ConditionNumber,
 	draftConditions,
@@ -15,24 +16,24 @@ import {
 	GROUP_CHOICES,
 	type GroupChoice,
 	type GroupNumber,
+	type InputProblem,
 	readConditions,
 	readGroup,
 } from '#lib/showcases/supply/supply-adoption-form.ts';
 import adoptionRules from '#lib/showcases/supply/supply-adoption-rules.json';
 import {
-	ANSWER_WORDS,
-	CHOICE_WORDS,
-	ESTIMATE_COLUMNS,
-	INPUT_WORDS,
-	LAYERS,
-	measureWords,
-	OUTCOME_WORDS,
-	overallWords,
-	PROBLEM_WORDS,
-	RULE_WORDS,
-	STRATEGY_WORDS,
-	spanWords,
+	ADOPTION_LAYERS,
+	adoptionPhrases,
+	type SupplyAdoptionWords,
 } from '#lib/showcases/supply/supply-adoption-words.ts';
+import { fillPhrase } from '#lib/showcases/supply/supply-phrases.ts';
+
+interface Props {
+	words: SupplyAdoptionWords;
+	locale: Locale;
+}
+
+let { words, locale }: Props = $props();
 
 const MAIN_NUMBERS: GroupNumber[] = [
 	'units',
@@ -74,37 +75,44 @@ const OUTCOME_COLORS = {
 	'measure-first': 'warning',
 } as const;
 
-const PRESETS = [
-	'initialized-but-idle',
-	'small-frequent',
-	'heavy-rare',
-	'mixed-portfolio',
-	'near-tie',
-	'edits-would-be-lost',
-	'nothing-known',
-	'desk-playground',
-];
-const presets = SUPPLY_ADOPTION_CASES.filter(({ id }) => PRESETS.includes(id));
-const presetNamed = (id: string) => presets.find((preset) => preset.id === id) ?? presets[0];
+const STRATEGIES = ['eager', 'lazy', 'adaptive', 'hybrid'] as const satisfies SupplyStrategy[];
+const ESTIMATES = [
+	'startupKb',
+	'sessionKb',
+	'startupWaitMs',
+	'firstUseWaitMs',
+	'rebuildMs',
+	'sessionWaitMs',
+	'hiddenWorkMsPerMinute',
+] as const satisfies (keyof StrategyEstimate)[];
+const OPENING_EXAMPLE = 'initialized-but-idle';
+
+const phrases = $derived(adoptionPhrases(words, locale));
+const answers = $derived<Record<string, string>>({ ...words.choices, ...words.answers });
+const groupNames = $derived<Record<string, string>>(words.groups);
+const listed = (names: readonly string[]) => names.map(phrases.measure).join('; ');
 
 const id = $props.id();
-let presetId = $state('initialized-but-idle');
+const opening = exampleNamed(OPENING_EXAMPLE);
+let exampleId = $state<string>(OPENING_EXAMPLE);
 let shown = $state('0');
-let groups = $state(presetNamed('initialized-but-idle').groups.map(draftGroup));
-let conditions = $state(draftConditions(presetNamed('initialized-but-idle').conditions));
+// svelte-ignore state_referenced_locally
+let groups = $state(opening.groups.map((group) => draftGroup(group, locale)));
+// svelte-ignore state_referenced_locally
+let conditions = $state(draftConditions(opening.conditions, locale));
 
 function load(next: string) {
-	const preset = presetNamed(next);
-	presetId = preset.id;
+	const example = exampleNamed(next);
+	exampleId = example.id;
 	shown = '0';
-	groups = preset.groups.map(draftGroup);
-	conditions = draftConditions(preset.conditions);
+	groups = example.groups.map((group) => draftGroup(group, locale));
+	conditions = draftConditions(example.conditions, locale);
 }
 
 const index = $derived(Math.min(Number(shown), groups.length - 1));
 const draft = $derived(groups[index]);
-const readings = $derived(groups.map(readGroup));
-const conditionsReading = $derived(readConditions(conditions));
+const readings = $derived(groups.map((group) => readGroup(group, locale)));
+const conditionsReading = $derived(readConditions(conditions, locale));
 const result = $derived.by(() => {
 	const read = readings.flatMap(({ value }) => (value ? [value] : []));
 	return read.length === groups.length && conditionsReading.value
@@ -112,22 +120,21 @@ const result = $derived.by(() => {
 		: null;
 });
 const advised = $derived(result?.groups[index]);
-const missing = $derived([...readings[index].missing, ...conditionsReading.missing].map((name) => INPUT_WORDS[name]));
-const status = $derived(result ? overallWords(result.overall) : 'No answer: correct the marked inputs first.');
-const limits = Object.entries(adoptionRules.limits);
+const missing = $derived([...readings[index].missing, ...conditionsReading.missing].map((name) => words.inputs[name]));
+const status = $derived(result ? phrases.overall(result.overall) : words.result.none);
 </script>
 
-{#snippet numbers(names: string[], values: Record<string, string>, problems: Partial<Record<string, keyof typeof PROBLEM_WORDS>>)}
+{#snippet numbers(names: (GroupNumber | ConditionNumber)[], values: Record<string, string>, problems: Partial<Record<string, InputProblem>>)}
 	{#each names as name (name)}
 		{@const problem = problems[name]}
-		<FormField id="{id}-{name}" label={INPUT_WORDS[name as GroupNumber]} error={problem && PROBLEM_WORDS[problem]}>
+		<FormField id="{id}-{name}" label={words.inputs[name]} error={problem && words.problems[problem]}>
 			{#snippet children({ fieldId, describedBy })}
 				<Input
 					id={fieldId}
 					bind:value={values[name]}
 					error={problem !== undefined}
 					aria-describedby={describedBy}
-					placeholder="not known"
+					placeholder={words.form.notKnown}
 					autocomplete="off"
 				/>
 			{/snippet}
@@ -138,61 +145,61 @@ const limits = Object.entries(adoptionRules.limits);
 {#snippet choices(names: GroupChoice[])}
 	{#each names as name (name)}
 		<div role="group" aria-labelledby="{id}-{name}">
-			<span class="label" id="{id}-{name}">{INPUT_WORDS[name]}</span>
+			<span class="label" id="{id}-{name}">{words.inputs[name]}</span>
 			<ToggleGroup
 				bind:value={() => draft[name], (next) => next && (draft[name] = next)}
-				items={GROUP_CHOICES[name].map((value) => ({ value, label: ANSWER_WORDS[value] }))}
+				items={GROUP_CHOICES[name].map((value) => ({ value, label: answers[value] }))}
 			/>
 		</div>
 	{/each}
 {/snippet}
 
-<div class="calculator" lang="en" data-loading-strategy-calculator>
+<div class="calculator" data-loading-strategy-calculator>
 	<div class="presets">
 		<RadioGroup
-			legend="Start from an example"
-			bind:value={() => presetId, load}
-			options={presets.map(({ id: value, title: label }) => ({ value, label }))}
+			legend={words.form.examples}
+			bind:value={() => exampleId, load}
+			options={SUPPLY_ADOPTION_EXAMPLES.map(({ id: value }) => ({ value, label: words.examples[value] }))}
 		/>
-		<div><Button variant="outline" onclick={() => load(presetId)}>Reset the inputs</Button></div>
+		<div><Button variant="outline" onclick={() => load(exampleId)}>{words.form.reset}</Button></div>
 	</div>
 
 	<p class="status" role="status" data-strategy-status>{status}</p>
 
 	{#if groups.length > 1}
-		<div role="group" aria-label="Tools shown">
+		<div role="group" aria-label={words.form.shown}>
 			<ToggleGroup
 				bind:value={() => shown, (next) => next && (shown = next)}
-				items={groups.map(({ name }, position) => ({ value: String(position), label: name }))}
+				items={groups.map(({ name }, position) => ({ value: String(position), label: groupNames[name] ?? name }))}
 			/>
 		</div>
 	{/if}
 
 	<div class="columns">
-		<form aria-label="Your tools" onsubmit={(event) => event.preventDefault()}>
-			<p class="note">Leave a field empty if you do not know it. A range such as 4-7 works too.</p>
+		<form aria-label={words.form.yours} onsubmit={(event) => event.preventDefault()}>
+			<p class="note">{words.form.hint}</p>
 			<fieldset>
-				<legend>The tools</legend>
+				<legend>{words.form.tools}</legend>
 				{@render numbers(MAIN_NUMBERS, draft, readings[index].problems)}
 			</fieldset>
 			<fieldset>
-				<legend>The visit</legend>
+				<legend>{words.form.visit}</legend>
 				{@render numbers(LINK_NUMBERS, conditions, conditionsReading.problems)}
 			</fieldset>
 			<fieldset>
-				<legend>What happens today</legend>
+				<legend>{words.form.today}</legend>
 				{@render choices(TODAY)}
 			</fieldset>
 			<details>
-				<summary>More inputs</summary>
+				<summary>{words.form.more}</summary>
 				<fieldset>
-					<legend class="sr-only">More inputs</legend>
+					<legend class="sr-only">{words.form.more}</legend>
 					{@render numbers(MORE_NUMBERS, draft, readings[index].problems)}
 					{@render numbers(['memoryBudgetMb'], conditions, conditionsReading.problems)}
 					{@render choices(MORE_CHOICES)}
-					<FormField id="{id}-regressions" label="What got worse in your own measurement">
+					<FormField id="{id}-regressions" label={words.form.regressions}>
 						{#snippet children({ fieldId })}
-							<Input id={fieldId} bind:value={draft.regressions} placeholder="nothing" autocomplete="off" />
+							<Input id={fieldId} bind:value={draft.regressions} placeholder={words.form.nothing} autocomplete="off" />
 						{/snippet}
 					</FormField>
 				</fieldset>
@@ -201,31 +208,33 @@ const limits = Object.entries(adoptionRules.limits);
 
 		{#if result && advised}
 			<div class="answers">
-				{#each LAYERS as { name, question, decisions } (name)}
-					<section aria-labelledby="{id}-{name}" data-layer={name}>
-						<h3 id="{id}-{name}">{name}</h3>
-						<p class="note">{question}</p>
-						{#each decisions as { decision, part } (decision)}
+				{#each ADOPTION_LAYERS as { id: layer, decisions } (layer)}
+					<section aria-labelledby="{id}-{layer}" data-layer={layer}>
+						<h3 id="{id}-{layer}">{words.layers[layer].name}</h3>
+						<p class="note">{words.layers[layer].question}</p>
+						{#each decisions as decision (decision)}
 							{@const advice = advised.advice[decision]}
-							{@const rule = adoptionRules.rules[advice.rule]}
+							{@const part = phrases.part(decision)}
 							<div data-decision={decision} data-outcome={advice.outcome} data-rule={advice.rule}>
 								<p>
-									<Badge variant={OUTCOME_COLORS[advice.outcome]}>{OUTCOME_WORDS[advice.outcome]}</Badge>
-									<strong>{part ? `${part}: ` : ''}{CHOICE_WORDS[advice.choice]}</strong>
+									<Badge variant={OUTCOME_COLORS[advice.outcome]}>{words.outcomes[advice.outcome]}</Badge>
+									<strong>{part ? `${part}: ` : ''}{words.choices[advice.choice]}</strong>
 								</p>
-								<p>{RULE_WORDS[advice.rule]}</p>
+								<p>{words.reasons[advice.rule]}</p>
 								{#if decision === 'code'}
 									<p class="note">
-										Startup wait saved / first-use wait added: {spanWords(advised.waitRatio)} (estimate). Up to
-										{adoptionRules.limits.startupWinsUpTo.value} favours startup, from
-										{adoptionRules.limits.onDemandWinsFrom.value} on demand. One first use waits about
-										{spanWords(advised.firstUsePenaltyMs, 'ms')}.
+										{fillPhrase(words.result.waits, {
+											ratio: phrases.span(advised.waitRatio),
+											startup: phrases.exact(adoptionRules.limits.startupWinsUpTo.value),
+											demand: phrases.exact(adoptionRules.limits.onDemandWinsFrom.value),
+											penalty: phrases.span(advised.firstUsePenaltyMs, words.spans.ms),
+										})}
 									</p>
 								{/if}
-								{#if advice.fixFirst.length}<p>Fix first: {advice.fixFirst.map(measureWords).join('; ')}.</p>{/if}
-								{#if advice.measure.length}<p>Measure next: {advice.measure.map(measureWords).join('; ')}.</p>{/if}
-								{#if advice.obligations.length}<p>Then build and test: {advice.obligations.join('; ')}.</p>{/if}
-								<p class="note">Basis: {[rule.basis, ...rule.evidence].join(' · ')}</p>
+								{#if advice.fixFirst.length}<p>{fillPhrase(words.result.fixFirst, { list: listed(advice.fixFirst) })}</p>{/if}
+								{#if advice.measure.length}<p>{fillPhrase(words.result.measureNext, { list: listed(advice.measure) })}</p>{/if}
+								{#if advice.obligations.length}<p>{fillPhrase(words.result.thenBuild, { list: phrases.obligations(advice).join('; ') })}</p>{/if}
+								<p class="note">{fillPhrase(words.result.basis, { list: phrases.basis(adoptionRules.rules[advice.rule]) })}</p>
 							</div>
 						{/each}
 					</section>
@@ -236,26 +245,25 @@ const limits = Object.entries(adoptionRules.limits);
 
 	{#if result}
 		<section aria-labelledby="{id}-strategies">
-			<h3 id="{id}-strategies">Four strategies, estimated</h3>
+			<h3 id="{id}-strategies">{words.result.strategies}</h3>
 			<p class="note">
-				Calculated from your inputs, not measured. A first visit{groups.length > 1 ? ' with all tools together' : ''},
-				without the page itself, data requests or building a tool at first use. Stopping hidden work does not have
-				to discard the tool: rebuilding costs nothing if it stays open, and up to the higher figure if not.
+				{groups.length > 1 ? words.result.allGroups : words.result.oneGroup}
+				{words.result.rebuilding}
 			</p>
 			<Table>
 				<Header>
 					<Row hoverable={false}>
-						<HeaderCell>Strategy</HeaderCell>
-						{#each ESTIMATE_COLUMNS as { key, name, unit } (key)}<HeaderCell>{name} ({unit})</HeaderCell>{/each}
+						<HeaderCell>{words.result.strategy}</HeaderCell>
+						{#each ESTIMATES as key (key)}<HeaderCell>{words.estimates[key]}</HeaderCell>{/each}
 					</Row>
 				</Header>
 				<Body>
-					{#each Object.entries(STRATEGY_WORDS) as [strategy, { name, does }] (strategy)}
-						{@const estimate = result.strategies[strategy as SupplyStrategy]}
+					{#each STRATEGIES as strategy (strategy)}
+						{@const estimate = result.strategies[strategy]}
 						<Row hoverable={false} data-strategy={strategy}>
-							<Cell><strong>{name}</strong><br />{does}</Cell>
-							{#each ESTIMATE_COLUMNS as { key } (key)}
-								<Cell>{estimate ? spanWords(estimate[key]) : 'unknown'}</Cell>
+							<Cell><strong>{words.strategies[strategy].name}</strong><br />{words.strategies[strategy].does}</Cell>
+							{#each ESTIMATES as key (key)}
+								<Cell>{estimate ? phrases.span(estimate[key]) : words.spans.unknown}</Cell>
 							{/each}
 						</Row>
 					{/each}
@@ -264,27 +272,20 @@ const limits = Object.entries(adoptionRules.limits);
 		</section>
 
 		<section aria-labelledby="{id}-trust">
-			<h3 id="{id}-trust">How far to trust this</h3>
+			<h3 id="{id}-trust">{words.result.trust}</h3>
 			{#if result.outsideEvidence.length}
-				<p data-outside-evidence>Outside the measured range: {result.outsideEvidence.map(measureWords).join('; ')}.</p>
+				<p data-outside-evidence>{fillPhrase(words.result.outside, { list: listed(result.outsideEvidence) })}</p>
 			{/if}
 			{#if missing.length}
-				<p data-missing>Not known, so every possible value was considered: {missing.join('; ')}.</p>
+				<p data-missing>{fillPhrase(words.result.missing, { list: missing.join('; ') })}</p>
 			{/if}
-			<p>
-				“Synthetic” results come from generated features, “desk” results from the Desk above, and “protocol” limits
-				were fixed before measuring. Codes such as G1 or M4 are its criteria. “Change” means build and test it, not
-				ship it. Tools in a group count as used independently.
-			</p>
-			<p>Nobody measured: {adoptionRules.unknown.join('; ')}.</p>
+			<p>{words.result.sources}</p>
+			<p>{fillPhrase(words.result.nobody, { list: phrases.unknown.join('; ') })}</p>
 			<details>
-				<summary>Limits the rules use</summary>
+				<summary>{words.result.limits}</summary>
 				<ul>
-					{#each limits as [name, limit] (name)}
-						<li>
-							{Array.isArray(limit.value) ? limit.value.join(' to ') : limit.value}
-							{limit.unit} ({limit.basis}). {limit.evidence}. Applies to: {limit.range}.
-						</li>
+					{#each phrases.limits() as limit (limit)}
+						<li>{limit}</li>
 					{/each}
 				</ul>
 			</details>
@@ -361,6 +362,12 @@ const limits = Object.entries(adoptionRules.limits);
 		display: block;
 		margin-bottom: var(--spacing-2);
 		font-size: var(--text-fluid-sm);
+	}
+
+	form :global(.toggle-group-item) {
+		height: auto;
+		min-height: 2.5rem;
+		padding-block: var(--spacing-1);
 	}
 
 	.status {

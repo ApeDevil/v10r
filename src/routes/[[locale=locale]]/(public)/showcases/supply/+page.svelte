@@ -1,9 +1,13 @@
 <script lang="ts">
-import { type Component, tick } from 'svelte';
+import { tick } from 'svelte';
 import ShowcaseLayout from '#lib/components/composites/showcase-layout/ShowcaseLayout.svelte';
 import Button from '#lib/components/primitives/button/Button.svelte';
 import { Body, Cell, Header, HeaderCell, Row, Table } from '#lib/components/primitives/table/index.ts';
-import { localizeHref } from '#lib/i18n/index.ts';
+import type LoadingStrategyCalculator from '#lib/components/showcases/supply/LoadingStrategyCalculator.svelte';
+import { getLocale, localizeHref } from '#lib/i18n/index.ts';
+import { loadAdoptionWords } from '#lib/showcases/supply/supply-adoption-catalogs.ts';
+import type { SupplyAdoptionWords } from '#lib/showcases/supply/supply-adoption-words.ts';
+import { browser } from '$app/env';
 import { getShowcaseCard } from '../showcases';
 
 let { data } = $props();
@@ -11,15 +15,20 @@ let { data } = $props();
 const card = getShowcaseCard('/showcases/supply');
 const findings = $derived(data.findings);
 
-let Calculator = $state.raw<Component | null>(null);
+const locale = getLocale();
+let calculator = $state.raw<{ Form: typeof LoadingStrategyCalculator; words: SupplyAdoptionWords } | null>(null);
 let failed = $state(false);
 let calculatorHeading: HTMLHeadingElement;
 
 async function openCalculator() {
+	if (!browser) return;
 	failed = false;
 	try {
-		const module = await import('#lib/components/showcases/supply/LoadingStrategyCalculator.svelte');
-		Calculator = module.default;
+		const [{ default: Form }, words] = await Promise.all([
+			import('#lib/components/showcases/supply/LoadingStrategyCalculator.svelte'),
+			loadAdoptionWords(locale),
+		]);
+		calculator = { Form, words };
 		await tick();
 		calculatorHeading.focus();
 	} catch {
@@ -79,8 +88,8 @@ async function openCalculator() {
 		<section aria-labelledby="supply-calculator">
 			<h2 id="supply-calculator" tabindex="-1" bind:this={calculatorHeading}>{findings.calculatorHeading}</h2>
 			<p>{findings.calculatorIntro}</p>
-			{#if Calculator}
-				<Calculator />
+			{#if calculator}
+				<calculator.Form words={calculator.words} {locale} />
 			{:else}
 				{#if failed}<p role="alert">{findings.calculatorFailed}</p>{/if}
 				<div><Button onclick={openCalculator}>{findings.calculatorOpen}</Button></div>
