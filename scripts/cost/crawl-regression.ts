@@ -36,6 +36,7 @@
  *    `scripts/perf/activation-probe.ts`.
  *  - The render budget's 307 under load: the check runs far below 60 renders a minute.
  */
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { LEGAL_PAGE_HEADERS } from '../../src/lib/server/legal/legal-page-headers.ts';
@@ -72,9 +73,14 @@ export interface CrawlClient {
 	headers: Readonly<Record<string, string>>;
 }
 
+export interface SiteRequest {
+	method: 'POST';
+	body: string;
+}
+
 /** The deployment as the check sees it. `run: false` routes without running a function. */
 export interface CrawlSite {
-	answer(address: string, client: CrawlClient, run: boolean): Promise<SiteAnswer>;
+	answer(address: string, client: CrawlClient, run: boolean, request?: SiteRequest): Promise<SiteAnswer>;
 }
 
 export const BROWSER_CLIENT: CrawlClient = {
@@ -293,7 +299,7 @@ export function formAddresses(body: string, base: string): string[] {
 	return found;
 }
 
-function links(body: string, base: string): string[] {
+export function linkedAddresses(body: string, base: string): string[] {
 	const found: string[] = [];
 	for (const match of body.matchAll(/<a\b[^>]*?\bhref="([^"]*)"/g)) {
 		const address = linkAddress(match[1], base);
@@ -509,7 +515,7 @@ async function crawl(site: CrawlSite, plan: CrawlPlan): Promise<[CrawlReport['cr
 			report.parsedFiles++;
 			for (const match of answer.body.matchAll(/<a\b[^>]*?\bhref="([^"]*)"/g))
 				if (!linkAddress(match[1], address) && /^(?:https?:)?\/\//.test(match[1])) report.external++;
-			for (const link of links(answer.body, address)) enqueue(link);
+			for (const link of linkedAddresses(answer.body, address)) enqueue(link);
 			for (const form of formAddresses(answer.body, address)) {
 				if (submitted.has(form)) continue;
 				submitted.add(form);
@@ -683,11 +689,11 @@ export function buildOutputSite(outputDir = resolve('.vercel/output'), seed?: Cr
 	const functionAt = (path: string) => existsSync(join(functionsDir, `${path}.func`));
 	const handlers = new Map<string, { fetch: (request: Request) => Promise<Response> }>();
 	const fileBodies = new Map<string, string>();
-	let calls: OutboundCall[] = [];
+	const callsOfRequest = new AsyncLocalStorage<OutboundCall[]>();
 	const mocked: typeof fetch = async (input, init) => {
 		const url = new URL(input instanceof Request ? input.url : String(input));
 		const service = serviceOf(url);
-		calls.push({ service, host: url.host });
+		callsOfRequest.getStore()?.push({ service, host: url.host });
 		if (service === 'redis') return redisAnswer(url, init?.body);
 		return new Response('mocked: the crawl regression check calls no live provider', { status: 503 });
 	};
@@ -722,7 +728,7 @@ export function buildOutputSite(outputDir = resolve('.vercel/output'), seed?: Cr
 	}
 
 	return {
-		async answer(address, client, run) {
+		async answer(address, client, run, request) {
 			const url = new URL(address, 'http://localhost');
 			const headers = new Headers({ ...client.headers, 'x-forwarded-for': '127.0.0.1', 'x-forwarded-proto': 'https' });
 			const decision = decide(config, { path: url.pathname, query: url.searchParams, headers }, fileAt, functionAt);
@@ -758,8 +764,10 @@ export function buildOutputSite(outputDir = resolve('.vercel/output'), seed?: Cr
 				};
 			}
 			if (decision.answeredBy === 'function' && decision.target && run) {
-				calls = [];
-				const [response, coldStart, logLines] = await runFunction(decision.target, new Request(url.href, { headers }));
+				const calls: OutboundCall[] = [];
+				const [response, coldStart, logLines] = await callsOfRequest.run(calls, () =>
+					runFunction(decision.target as string, new Request(url.href, { headers, ...request })),
+				);
 				const body = await response.text();
 				return {
 					answeredBy: 'function',
@@ -793,7 +801,7 @@ export function buildOutputSite(outputDir = resolve('.vercel/output'), seed?: Cr
 }
 
 /** Placeholder values for what a function asserts at start; never a secret, never a live address. */
-function placeholderEnvironment(): void {
+export function placeholderEnvironment(): void {
 	const path = resolve('.env.placeholder');
 	if (existsSync(path))
 		for (const line of readFileSync(path, 'utf-8').split('\n')) {
