@@ -246,8 +246,9 @@ Read 18 December 2026 on production `fabeb02` (#299). Each status includes the o
 `requests not recorded` warnings count page requests only up to each probe. Billing is the measure.
 
 **Residual exposure.** No hard cap on Pro; billing trails usage by hours to a day. Each new instance
-makes one refused Redis probe and one Better Auth database call, which failed on cold starts on
-17–18 December (cause unknown). Upstash's December quota is spent. The unlinked localized
+makes one refused Redis probe. Since #377 the Better Auth database call (which failed on cold starts
+on 17–18 December, cause unknown) is made by the first request that needs authentication, not by
+every instance ([auth.md](../../blueprint/auth.md#loaded-on-first-use)). Upstash's December quota is spent. The unlinked localized
 `/de|ru/docs/pattern-library/explorer` 308 still runs a function.
 
 **Owner decisions (#284).** D1 project budget; D2 schedule the watchdog; D3 notification channel;
