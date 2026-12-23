@@ -235,7 +235,36 @@
 		{
 			"id": "resource-anchor-integrity",
 			"batch": "C",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Would an off-the-shelf checker replace this?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/eslint/markdown/HEAD/docs/rules/no-missing-link-fragments.md",
+					"accessed": "2026-12-23",
+					"version": "HEAD",
+					"finding": "Checks fragments within one document, using github-slugger. [read directly]"
+				},
+				{
+					"url": "https://lychee.cli.rs/recipes/anchors/",
+					"accessed": "2026-12-23",
+					"version": "current docs",
+					"finding": "--include-fragments is opt-in; its slugs are described only as similar to GitHub's. [WebFetch summary of a stored copy]"
+				}
+			],
+			"applicability": "Neither checks registry refs through this renderer; retain.",
+			"verification": "One-off scan: page renderer and gate agree on all 537 files under docs/, title line aside, and all 58 registry fragments resolve on the rendered page. Kept as tests: registry fragments, planted rename and title link, one parity fixture. Renaming a real heading failed the test and patterns:validate.",
+			"before_after": "Fragment resolution and renderer parity had no test -> both do.",
+			"adoption": {
+				"method": "self-check",
+				"result": "heading-anchors.server.ts runs outside the repo under Bun with no alias (dependencies linked from this worktree).",
+				"gaps": [
+					"Needs unified, remark-parse, remark-frontmatter, remark-gfm, remark-rehype, rehype-slug and unist-util-visit."
+				]
+			},
+			"changed": ["src/lib/docs/heading-anchors.test.ts", "src/lib/server/blog/pipeline.test.ts"],
+			"open": [
+				"validate.ts accepts a link to a page's own title, which the page does not render as an anchor; none exists today and the new test catches one."
+			]
 		},
 		{
 			"id": "agent-skills",
@@ -245,12 +274,82 @@
 		{
 			"id": "comment-free-codebase",
 			"batch": "C",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Is there evidence for or against comment-free code when models read it?",
+			"sources": [
+				{
+					"url": "https://arxiv.org/abs/2601.23059",
+					"accessed": "2026-12-23",
+					"version": "arXiv 2601.23059",
+					"finding": "Comments raised automated bug-fixing accuracy up to threefold when present in training and inference; implementation comments helped most. [WebFetch summary of a stored copy]"
+				},
+				{
+					"url": "https://arxiv.org/abs/2512.20334v2",
+					"accessed": "2026-12-23",
+					"version": "arXiv 2512.20334v2",
+					"finding": "Defective commented-out code raised defects in assistant output by up to 58.17%. [WebFetch summary of a stored copy]"
+				},
+				{
+					"url": "https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/",
+					"accessed": "2026-12-23",
+					"version": "TypeScript 7.0",
+					"finding": "7.0 ships no programmatic API; tools that need one stay on 6.0; a new, different API is expected in 7.1. The repo is on 6.0.3. [WebFetch summary of a stored copy]"
+				}
+			],
+			"applicability": "Mixed: supports banning commented-out code, counts against assuming that no comments always helps a model. The repo already claims no such gain.",
+			"verification": "Rehearsal: transpileModule output was identical after changing a parameter type, deleting an interface and adding an assertion; a comment-stripped syntax tree caught all three. Neither notices a removed @ts-expect-error. To-do markers in src .ts/.js: 0.",
+			"before_after": "The prescribed proof of \"comment-only\" passes 3 of 3 type-only edits -> proposed check passes none of them.",
+			"adoption": {
+				"method": "self-check",
+				"result": "Rule and order are clear; the behaviour check has to be written by each adopter.",
+				"gaps": ["No committed script for the check; a working prototype is rehearsal/comment-only.mjs."]
+			},
+			"open": [
+				"docs/foundation/comment-free-codebase-adoption.md lines 31-34 still prescribe compiled output (outside my write list; replacement text in report.md).",
+				"Earlier pruning passes were accepted on compiled output only; I did not re-check them."
+			],
+			"decision_needed": {
+				"question": "Should the owner's comment rule text name the contrary bug-fixing evidence?",
+				"recommendation": "Yes, in the alternatives entry only; the rule itself is unchanged.",
+				"consequence": "Adopters see the trade-off; no effect in this repo."
+			}
 		},
 		{
 			"id": "self-expressive-refactoring",
 			"batch": "C",
-			"state": "active"
+			"state": "verified improved",
+			"question": "What do agent-made refactorings look like in practice?",
+			"sources": [
+				{
+					"url": "https://arxiv.org/html/2511.04824v1",
+					"accessed": "2026-12-23",
+					"version": "arXiv 2511.04824v1",
+					"finding": "53.9% of refactoring instances sit in commits that do not mention refactoring; the part read reports no behaviour-preservation check. [WebFetch summary, first 100k characters only]"
+				},
+				{
+					"url": "https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/",
+					"accessed": "2026-12-23",
+					"version": "TypeScript 7.0",
+					"finding": "7.0 ships no programmatic API; tools that need one stay on 6.0; a new, different API is expected in 7.1. The repo is on 6.0.3. [WebFetch summary of a stored copy]"
+				}
+			],
+			"applicability": "Supports separate, checked increments.",
+			"verification": "Rehearsed on a scratch copy of format-duration.ts: named one constant; output identical for 90,001 inputs in both functions. Failure path: the same edit with <= slipped in differed at formatTtl(3600). Rename preview of PAIRED_SESSION_TTL_MS listed 9 compiler edits and 6 places it cannot see.",
+			"before_after": "Doc said the record reads as planned; it derives implemented. The comment-only check it prescribed misses type edits. Both corrected (+43 bytes).",
+			"adoption": {
+				"method": "self-check",
+				"result": "Procedure could be followed from the page alone.",
+				"gaps": ["The rename step needs a language server."]
+			},
+			"changed": ["docs/foundation/self-expressive-refactoring.md"],
+			"open": [
+				"Proposed evidence covers 3 of 9 invariants, all partial, and would move the record from implemented to demonstrated."
+			],
+			"decision_needed": {
+				"question": "Attach the two partial evidence entries, which move this workflow to demonstrated?",
+				"recommendation": "Yes: both are results of performed increments and state their gaps.",
+				"consequence": "If declined, drop the three append operations for this id; the doc text stays true either way."
+			}
 		},
 		{
 			"id": "postgres-connection",
@@ -690,17 +789,102 @@
 		{
 			"id": "hierarchical-cache",
 			"batch": "A",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Should a two-tier read consult the shared tier when the local copy is stale?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/Julien-R44/bentocache/main/packages/bentocache/src/cache/get_set/two_tier_handler.ts",
+					"accessed": "2026-12-23",
+					"version": "main; npm latest 1.6.1",
+					"finding": "Before running the factory it re-checks L1, then L2, and returns a valid remote value instead of recomputing."
+				}
+			],
+			"applicability": "Yes, but behind the response (see stale-while-revalidate); foreground reads stay unchanged.",
+			"verification": "LRU test (removing the re-insert makes it fail), shared walk, promotion, failing Redis, per-owner isolation. The key test failed before: owner \"acme:u1\"+\"unread\" equalled owner \"acme\"+\"u1:unread\".",
+			"before_after": "Key collision between two owners: 1 -> 0. Existing keys without special characters are unchanged.",
+			"adoption": {
+				"method": "self-check",
+				"result": "tiered.ts ran outside the repo with Redis null; the only environment is the two Upstash variables.",
+				"gaps": ["no delete exists; invalidation by TTL or revised key was unstated (note proposed)"]
+			},
+			"changed": [
+				"src/lib/server/cache/tiered.ts",
+				"src/lib/server/cache/tiered.test.ts",
+				"src/lib/server/cache/tiered.shared.test.ts",
+				"docs/blueprint/velocity/data.md"
+			],
+			"open": [
+				"No per-user cached value exists in v10r today, so the collision never reached production.",
+				"The id naming every input stays the caller's job."
+			]
 		},
 		{
 			"id": "stale-while-revalidate",
 			"batch": "A",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Does the refresh claim give one refresh between N instances?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/Julien-R44/bentocache/main/packages/bentocache/src/cache/get_set/two_tier_handler.ts",
+					"accessed": "2026-12-23",
+					"version": "main; npm latest 1.6.1",
+					"finding": "Before running the factory it re-checks L1, then L2, and returns a valid remote value instead of recomputing."
+				}
+			],
+			"applicability": "No: a stale local copy hid the fresh shared one, so each instance recomputed in turn once the claim lapsed.",
+			"verification": "3 tests failed before, pass now: adoption, burst commands, TTL shorter than the 30 s claim. Failing refresh and failing Redis also covered. stale-window gate added.",
+			"before_after": "Simulated hour, ttl 300 s, one read round per 20 s per instance. 4 instances: origin runs 44 -> 12, Redis commands 99 -> 71; with 10 concurrent readers 594 -> 107. 1 instance: 12 -> 12 runs, 24 -> 35 commands (one GET per refresh, never per request). 50-reader burst: 51 -> 3 commands.",
+			"adoption": {
+				"method": "self-check",
+				"result": "swr.ts ran outside the repo: stale value returned at once, new value on the next read.",
+				"gaps": ["needs an after-response hook supplied by the host"]
+			},
+			"changed": [
+				"src/lib/server/cache/swr.ts",
+				"src/lib/server/cache/tiered.ts",
+				"src/lib/server/cache/swr.shared.test.ts",
+				"src/lib/server/cache/stale-window.gate.test.ts",
+				"docs/blueprint/velocity/data.md"
+			],
+			"open": [
+				"While an origin keeps failing, a lone stale read costs 2 Redis commands (GET + claim) instead of 1.",
+				"Production effect small today: only the RDAP bootstrap list and the showcase declare a stale window."
+			]
 		},
 		{
 			"id": "singleflight",
 			"batch": "A",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Is one SET NX EX still the right claim, and does a claim alone give one refresh across instances?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/redis/redis-doc/master/commands/set.md",
+					"accessed": "2026-12-23",
+					"version": "master (archived redis-doc)",
+					"finding": "SET key value NX EX n is the simple lock; EX must be a positive integer; the lock frees itself at expiry."
+				},
+				{
+					"url": "https://raw.githubusercontent.com/Julien-R44/bentocache/main/packages/bentocache/src/cache/get_set/two_tier_handler.ts",
+					"accessed": "2026-12-23",
+					"version": "main; npm latest 1.6.1",
+					"finding": "Before running the factory it re-checks L1, then L2, and returns a valid remote value instead of recomputing."
+				}
+			],
+			"applicability": "Applies directly; the claim form is kept. The remote re-check comes from bentocache.",
+			"verification": "The code was already right here; it was untested. Now claim NX+EX, reclaim at expiry, Redis failure and the cold non-waiting caller run on a simulated Redis with a controlled clock. Removing EX makes 4 tests fail.",
+			"before_after": "Verified by test: 1 of 5 invariants -> 3 (lock-carries-expiry, redis-failure-proceeds, dedupe), 2 partial, once proposals land.",
+			"adoption": {
+				"method": "self-check",
+				"result": "singleflight.ts ran in Bun outside the repo: 50 cold readers, 1 compute. Needs a nullable Redis client and two logging helpers.",
+				"gaps": ["imports describeFailure/logRepeatedFailure and ./client"]
+			},
+			"changed": [
+				"src/lib/server/cache/singleflight.test.ts",
+				"src/lib/server/cache/singleflight.shared.test.ts",
+				"src/lib/server/cache/shared-redis.fixture.ts",
+				"docs/blueprint/velocity/data.md"
+			],
+			"open": ["A follower waits as long as the leader work (note proposed).", "No real Redis run."]
 		},
 		{
 			"id": "no-waterfall-loading",
@@ -745,12 +929,64 @@
 		{
 			"id": "resilience-policy",
 			"batch": "A",
-			"state": "active"
+			"state": "verified improved",
+			"question": "How should a shared breaker behave when its store refuses writes but answers reads, and how is a failure window set safely?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/redis/redis-doc/master/commands/incr.md",
+					"accessed": "2026-12-23",
+					"version": "master (archived redis-doc)",
+					"finding": "INCR then a conditional EXPIRE is documented as a race that leaks the key when EXPIRE is lost."
+				}
+			],
+			"applicability": "Upstash over quota behaves this way (the repo's Redis guard has a write-only suspension for it).",
+			"verification": "breaker.shared tests: 3 failed before (refused write read as closed, count without expiry never lapsed, fractional back-off rejected by Redis), all pass now. Bulkhead isolation test added; shedding tests proposed as evidence.",
+			"before_after": "Breaker reported closed right after trip under refused writes: yes -> no. Failure counting: 1 round trip instead of 2 on the first failure; commands per 3-failure opening 4 -> 6 for INCR/EXPIRE, on failures only.",
+			"adoption": {
+				"method": "self-check",
+				"result": "breaker.ts and retry.ts ran outside the repo with Redis null.",
+				"gaps": ["ServerError base class and two log helpers must come along"]
+			},
+			"changed": [
+				"src/lib/server/resilience/breaker.ts",
+				"src/lib/server/resilience/breaker.shared.test.ts",
+				"src/lib/server/resilience/breaker.outage.test.ts",
+				"src/lib/server/resilience/bulkhead.test.ts",
+				"docs/blueprint/velocity/runtime.md"
+			],
+			"open": [
+				"fallback-drops-privileges still has no test: sessionPopulate in hooks.server.ts is not exported.",
+				"name-check/check.ts:205 calls breaker.recordSuccess on cache hits too: one Redis DEL per source per cached request, and it clears failures the dependency did not recover from. Outside my write scope; fix is `if (read.tier === 'origin')`.",
+				"Azure circuit-breaker page could not be opened (404 on the raw path), so not cited."
+			]
 		},
 		{
 			"id": "bounded-work-coalescing",
 			"batch": "A",
-			"state": "active"
+			"state": "verified improved",
+			"question": "What should an equal request get when the run it matches was just abandoned?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/janos/singleflight/master/singleflight.go",
+					"accessed": "2026-12-23",
+					"version": "master",
+					"finding": "When the last waiter leaves it cancels the call AND deletes the key, so the next caller starts fresh."
+				}
+			],
+			"applicability": "Same semantics (cancel on last leave, then forget the key), adapted so the abandoned run still holds its budget slot.",
+			"verification": "Before: a new equal request joined the aborted run and received a cancellation it did not cause (test failed). Now it starts fresh in a free slot or is refused. Finished work is no longer signalled.",
+			"before_after": "Inherited cancellations 1 -> 0; slots held stay within the budget.",
+			"adoption": {
+				"method": "self-check",
+				"result": "work-coalescing.ts + a one-class error file ran outside the repo; no environment, service or provider.",
+				"gaps": []
+			},
+			"changed": [
+				"src/lib/server/resilience/work-coalescing.ts",
+				"src/lib/server/resilience/work-coalescing.test.ts",
+				"docs/blueprint/velocity/runtime.md"
+			],
+			"open": ["No production path uses it yet (the docs say so)."]
 		},
 		{
 			"id": "data-movement-efficiency",
@@ -795,7 +1031,30 @@
 		{
 			"id": "deadline-propagation",
 			"batch": "A",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Is propagating the remaining time still the recommended form?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/grpc/grpc.io/main/content/en/docs/guides/deadlines.md",
+					"accessed": "2026-12-23",
+					"version": "main",
+					"finding": "A deadline is propagated as the remaining timeout with elapsed time deducted; the server must still stop its own work."
+				}
+			],
+			"applicability": "Yes; the clamp in child() is the in-process equivalent. Mechanism retained.",
+			"verification": "New PGlite test of the cited job: hanging feeds spend one budget, previous rows stay, healthy feeds still refresh.",
+			"before_after": "The job never said \"run budget exhausted\" when fetches used the budget, because it checked expired() while 10 s stayed reserved; test failed, now passes. Docs claimed the AI chat orchestrator had not adopted deadlines; it has (all three routes pass one).",
+			"adoption": {
+				"method": "self-check",
+				"result": "deadline.ts + retry.ts ran outside the repo: 3 hanging attempts ended inside one 100 ms budget.",
+				"gaps": ["card did not list the retry test that proves retry-shares-budget (proposed)"]
+			},
+			"changed": [
+				"src/lib/server/jobs/bot-ranges-refresh.ts",
+				"src/lib/server/jobs/bot-ranges-refresh.pglite.test.ts",
+				"docs/blueprint/velocity/runtime.md"
+			],
+			"open": ["No check that every operation in the codebase is bounded."]
 		},
 		{
 			"id": "latency-tracing",
@@ -825,27 +1084,122 @@
 		{
 			"id": "source-of-truth-gate",
 			"batch": "C",
-			"state": "active"
+			"state": "verified improved",
+			"question": "None researched externally: the open questions were about this repository.",
+			"applicability": "n/a",
+			"verification": "New tests: the client enum module must bind every list it exports, and the provider registry read fails loudly while environment keys are set. Mutations caught: unbound mirror; table error returned as []; any key-ring error read as missing; stale retention exemption.",
+			"before_after": "An unbound enum mirror passed silently -> fails. exemptions-shrink had no recorded evidence -> an existing test is proposed.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The binding ladder is portable; the drift tests are v10r-specific examples.",
+				"gaps": []
+			},
+			"changed": ["src/lib/types/db-enums.drift.test.ts", "src/lib/server/ai/provider-registry.test.ts"],
+			"open": ["No external source consulted.", "Invariants stay partial: each check covers one fact."]
 		},
 		{
 			"id": "evidence-status-dimensions",
 			"batch": "C",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Can a producer's own stated confidence stand in for evidence strength?",
+			"sources": [
+				{
+					"url": "https://arxiv.org/pdf/2606.29034",
+					"accessed": "2026-12-23",
+					"version": "arXiv 2606.29034",
+					"finding": "Verbalised evidence grades fell to chance, 25-27 points below an estimator on hidden states. [WebFetch summary, first 100k characters only]"
+				}
+			],
+			"applicability": "Supports confidence-not-acceptance.",
+			"verification": "check.test.ts (13) passes and already covers the gap the record named for missing coverage. Doctrine link anchors still resolve.",
+			"before_after": "truth.md said proven needs verifiedAt, a 180-day staleness warning and three maturity values; all three are gone from the code. Now corrected (file 10 bytes smaller).",
+			"adoption": {
+				"method": "read-through",
+				"result": "Clear from the card.",
+				"gaps": []
+			},
+			"changed": ["docs/blueprint/integrity/truth.md"],
+			"open": [
+				"No test shows that the image save path ignores model confidence. Registry corrections are proposed, not applied."
+			]
 		},
 		{
 			"id": "software-assurance",
 			"batch": "C",
-			"state": "active"
+			"state": "verified retained",
+			"question": "Does the definition match a recognised one?",
+			"sources": [
+				{
+					"url": "https://csrc.nist.gov/glossary/term/software_assurance",
+					"accessed": "2026-12-23",
+					"version": "CNSSI 4009-2022 and NISTIR 8074 v2 definitions",
+					"finding": "One definition is a level of confidence that software functions as intended and is free from vulnerabilities; the other is conformance to requirements. [WebFetch summary of a stored copy]"
+				}
+			],
+			"applicability": "\"With stated confidence\" matches the NIST wording; verification and validation stay distinct.",
+			"verification": "derive-maturity.test.ts (40), assurance-doctrine.test.ts (5) and the assurance page test (12) pass. Decision: a passing model check is not claimed as proof. Counterexample: the comment-only check whose scope was overstated (see comment-free-codebase).",
+			"adoption": {
+				"method": "read-through",
+				"result": "Read-through only: steps are usable without v10r tooling.",
+				"gaps": []
+			},
+			"open": ["All four invariants stay partial; claims outside the registry are held by review."]
 		},
 		{
 			"id": "risk-proportionate-assurance",
 			"batch": "C",
-			"state": "active"
+			"state": "verified retained",
+			"question": "Does current practice support choosing evidence by risk?",
+			"sources": [
+				{
+					"url": "https://queue.acm.org/detail.cfm?id=3712057",
+					"accessed": "2026-12-23",
+					"version": "ACM Queue, Systems Correctness Practices at AWS",
+					"finding": "Lighter methods (model checking, property-based testing, simulation) are the default; proofs are kept for critical boundaries; models are linked to code by trace validation (PObserve) and by differential testing (Cedar). [WebFetch summary of a stored copy]"
+				},
+				{
+					"url": "https://csrc.nist.gov/glossary/term/software_assurance",
+					"accessed": "2026-12-23",
+					"version": "CNSSI 4009-2022 and NISTIR 8074 v2 definitions",
+					"finding": "One definition is a level of confidence that software functions as intended and is free from vulnerabilities; the other is conformance to requirements. [WebFetch summary of a stored copy]"
+				}
+			],
+			"applicability": "Supports the ladder; no change to its text.",
+			"verification": "Decision exercised: payment status changes are severe and silent, with a small finite domain, so the exhaustive rung was chosen over more examples or a proof. Counterexample: the enum mirror is low-risk and mechanical, so one completeness assertion was enough.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Seven factors, ladder and decision guide are findable from the card.",
+				"gaps": []
+			},
+			"open": [
+				"Derives planned with 4 inherited invariants unverified; no machine check can show that a person weighed risk, so no evidence is proposed."
+			]
 		},
 		{
 			"id": "formal-verification",
 			"batch": "C",
-			"state": "active"
+			"state": "verified improved",
+			"question": "When is proof worth it over model checking, and how is a model linked to code?",
+			"sources": [
+				{
+					"url": "https://queue.acm.org/detail.cfm?id=3712057",
+					"accessed": "2026-12-23",
+					"version": "ACM Queue, Systems Correctness Practices at AWS",
+					"finding": "Lighter methods (model checking, property-based testing, simulation) are the default; proofs are kept for critical boundaries; models are linked to code by trace validation (PObserve) and by differential testing (Cedar). [WebFetch summary of a stored copy]"
+				}
+			],
+			"applicability": "Confirms the record: cheaper rungs first, a stated link between model and code.",
+			"verification": "Rehearsed the cheaper rung, not a proof: the real payment decision function explored over 5 statuses x 180 events (900 decisions), 6 properties, all statuses reached. Failure path: 4 planted defects each found; editing the real transition table (expired -> paid) also failed the test.",
+			"before_after": "No runnable example of an exhaustive check -> one, 5 tests, about 20-40 ms.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Card is enough to choose and mostly to decline; the worked example is new.",
+				"gaps": ["No prover is installed, so steps 4-6 (prove, link, trusted base) were not rehearsed."]
+			},
+			"changed": ["src/lib/server/payments/attempt-lifecycle.exhaustive.test.ts"],
+			"open": [
+				"0/3 invariants verified and planned stay honest. The new test must not be attached as evidence: it is not a proof."
+			]
 		},
 		{
 			"id": "derivation-key",
