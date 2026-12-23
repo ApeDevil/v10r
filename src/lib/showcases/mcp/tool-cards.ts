@@ -1,5 +1,5 @@
 /**
- * Hand-curated projections of the MCP server's eight tool definitions
+ * Hand-curated projections of the MCP server's nine tool definitions
  * (`pattern-library/query.ts`, served by both transports) and its handshake
  * sequence (mcp/smoke.ts) for the Pattern MCP showcase. Curated literals, not
  * the schemas themselves, because the card wording is written for people;
@@ -141,7 +141,7 @@ export const HANDSHAKE_STEPS: HandshakeStep[] = [
 	{
 		method: 'tools/list',
 		kind: 'request',
-		purpose: 'Returns the eight tool definitions — name, description, and inputSchema only.',
+		purpose: 'Returns the nine tool definitions — name, description, and inputSchema only.',
 	},
 	{
 		method: 'tools/call',

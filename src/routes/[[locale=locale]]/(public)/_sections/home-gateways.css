@@ -454,3 +454,38 @@
 		transform: none;
 	}
 }
+
+.home-connect {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--spacing-2);
+	max-width: 100%;
+	margin: var(--spacing-5) auto 0;
+	text-align: center;
+	font-size: var(--text-fluid-sm);
+	color: var(--color-muted);
+}
+
+.home-connect-lead {
+	margin: 0;
+}
+
+.home-connect-command {
+	max-width: 100%;
+	margin: 0;
+	padding: var(--spacing-2) var(--spacing-3);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-md);
+	background: var(--color-subtle);
+	color: var(--color-fg);
+	font-family: var(--font-mono, ui-monospace, monospace);
+	font-size: var(--text-fluid-xs);
+	text-align: start;
+	overflow-x: auto;
+	white-space: pre;
+}
+
+.home-connect-link {
+	color: var(--color-primary);
+}

@@ -91,7 +91,7 @@
 		"CDN requests and transfer: inside the team's included allowance in December so far; whether the allowance lasts the month is read at month end.",
 		"Deployment Storage: only bounded per project, by subtraction from the team total.",
 		"Image optimization and Web Analytics events: team-level and below 1 % of the acceptance target; left out.",
-		"Cold starts: each new instance makes one database and one Redis call (#310); they spend Neon's and Upstash's free quotas, not Vercel money, and are not modeled.",
+		"Cold starts: each new instance makes one Redis call (#310); since #377 the Better Auth database call is made by the first request on an instance that needs authentication, not by every instance. Both spend Neon's and Upstash's free quotas, not Vercel money, and are not modeled. The settled factor above was read before #377 and stays until a settled day on a revision that carries it.",
 		"Requests that leave no record (405, 429, a manifest fetch) have unknown real volume: the workload's counts for them are assumptions.",
 		"The Pro subscription is fixed and outside the targets."
 	]

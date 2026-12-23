@@ -153,7 +153,7 @@ $effect(() => {
 	<Divider motif="crosshair" width="content" />
 </div>
 
-<InstancesSection readAloud={data.readAloud} />
+<InstancesSection readAloud={data.readAloud} connect={data.connect} />
 
 <div class="divider-wrap">
 	<Divider motif="crosshair" width="content" />

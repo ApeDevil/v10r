@@ -54,6 +54,7 @@ export default defineConfig({
 						'scripts/pwa/**/*.test.ts',
 						'scripts/db/**/*.test.ts',
 						'scripts/cost/**/*.test.ts',
+						'scripts/afs/**/*.test.ts',
 					],
 					// `exclude` REPLACES vitest's defaults — spread them back or node_modules is scanned.
 					exclude: [...configDefaults.exclude, PGLITE, NEO4J],
