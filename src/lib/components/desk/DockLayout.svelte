@@ -62,6 +62,11 @@ interface Props {
 	 *               host floating chrome — its overlay surfaces portal to body).
 	 */
 	mobileChrome?: 'floating' | 'bar';
+	/**
+	 * Prefix for the theme and workspace keys in localStorage, so a demo Desk keeps its own
+	 * preferences apart from the Desk's. Unset, the Desk's own keys are used.
+	 */
+	storageNamespace?: string;
 	/** Whether the user is authenticated (enables DB persistence). */
 	authenticated?: boolean;
 	/** Server-loaded desk theme (from DB). Null = no DB row yet. */
@@ -103,6 +108,7 @@ let {
 	focusPanelId = null,
 	openPostId = null,
 	mobileChrome = 'floating',
+	storageNamespace,
 	authenticated = false,
 	serverTheme = null,
 	serverPresets = [],
@@ -120,6 +126,10 @@ const isDesktop = new MediaQuery('(min-width: 768px)', true);
 
 // svelte-ignore state_referenced_locally
 const persistKey = typeof persist === 'string' ? persist : undefined;
+// svelte-ignore state_referenced_locally
+const themeKey = storageNamespace ? `${storageNamespace}:desk-theme` : undefined;
+// svelte-ignore state_referenced_locally
+const workspacesKey = storageNamespace ? `${storageNamespace}:desk-workspaces` : undefined;
 
 // Try to restore persisted state, fall back to initial
 // Merge initialPanels over saved panels so config changes (label, icon) always win
@@ -203,7 +213,7 @@ const hasServerData = authenticated && serverTheme !== null;
 // svelte-ignore state_referenced_locally
 const initialTheme: DeskTheme = hasServerData
 	? buildThemeFromServer(serverTheme, serverPresets)
-	: ((browser ? loadDeskSettings() : null) ?? DEFAULT_THEME);
+	: ((browser ? loadDeskSettings(themeKey) : null) ?? DEFAULT_THEME);
 
 // DB sync callbacks (no-op when not authenticated / no server data).
 // Every call goes through `apiFetch` — `/api/desk/` is not CSRF-exempt, so a
@@ -228,7 +238,7 @@ async function saveThemeToApi(theme: DeskTheme) {
 const deskSettings = setDeskSettingsContext(initialTheme, {
 	onCommit: (theme) => {
 		// Always cache to localStorage for instant next-load
-		saveDeskSettings(theme);
+		saveDeskSettings(theme, themeKey);
 		if (authenticated) saveThemeToApi(theme);
 	},
 	onCreatePreset: async (name, workspace, typeStyles) => {
@@ -264,11 +274,11 @@ const hasServerWorkspaces = authenticated && serverWorkspaces.length > 0;
 // svelte-ignore state_referenced_locally
 const initialWorkspaces: Workspace[] = hasServerWorkspaces
 	? buildWorkspacesFromServer(serverWorkspaces)
-	: ((browser ? loadWorkspaceStore()?.workspaces : null) ?? []);
+	: ((browser ? loadWorkspaceStore(workspacesKey)?.workspaces : null) ?? []);
 // svelte-ignore state_referenced_locally
 const initialActiveWorkspaceId = hasServerWorkspaces
 	? serverActiveWorkspaceId
-	: ((browser ? loadWorkspaceStore()?.activeId : null) ?? null);
+	: ((browser ? loadWorkspaceStore(workspacesKey)?.activeId : null) ?? null);
 
 // svelte-ignore state_referenced_locally
 const workspace = setWorkspaceContext(initialWorkspaces, initialActiveWorkspaceId, dock, {
@@ -363,7 +373,7 @@ if (browser) {
 		const ws = $state.snapshot(workspace.workspaces) as Workspace[];
 		const aid = workspace.activeId;
 		clearTimeout(wsTimer);
-		wsTimer = setTimeout(() => saveWorkspaceStore(ws, aid), 300);
+		wsTimer = setTimeout(() => saveWorkspaceStore(ws, aid, workspacesKey), 300);
 	});
 }
 
@@ -400,7 +410,7 @@ if (browser) {
 if (browser) {
 	$effect(() => {
 		const theme = $state.snapshot(deskSettings.theme) as DeskTheme;
-		const timer = setTimeout(() => saveDeskSettings(theme), 300);
+		const timer = setTimeout(() => saveDeskSettings(theme, themeKey), 300);
 		return () => clearTimeout(timer);
 	});
 }
@@ -408,7 +418,7 @@ if (browser) {
 // One-time migration: if authenticated but server has no theme, push localStorage to DB
 // svelte-ignore state_referenced_locally
 if (browser && authenticated && !hasServerData) {
-	const localTheme = loadDeskSettings();
+	const localTheme = loadDeskSettings(themeKey);
 	if (localTheme) {
 		const builtInIds = new Set(['preset-default', 'preset-midnight', 'preset-forest']);
 		const userPresets = localTheme.presets
@@ -430,7 +440,7 @@ if (browser && authenticated && !hasServerData) {
 				if (res.ok)
 					res.json().then((d) => {
 						// `apiOk` wraps in `{ data }`.
-						if (d.data?.migrated) clearDeskSettings();
+						if (d.data?.migrated) clearDeskSettings(themeKey);
 					});
 			})
 			.catch(() => {});

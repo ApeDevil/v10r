@@ -1,5 +1,5 @@
-import type { SupplyBytes, SupplyEvent, SupplyEvidence, SupplyUnitRef } from '#lib/desk/supply-log.ts';
-import type { SupplyFixture, SupplyStep, SupplyVariant } from './supply-picture.ts';
+import type { SupplyBytes, SupplyEvent, SupplyEvidence, SupplyUnitRef, SupplyVariant } from '#lib/desk/supply-log.ts';
+import type { SupplyFixture, SupplyStep } from './supply-picture.ts';
 
 const SHELL: SupplyUnitRef = { kind: 'shell', id: 'shell', parent: null };
 const CATALOG: SupplyUnitRef = { kind: 'catalog', id: 'catalog', parent: 'shell' };

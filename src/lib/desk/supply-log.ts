@@ -8,6 +8,9 @@
  * common ground, so a change here is a change to both.
  */
 
+/** How a variant of the playground hands over panel and tool code: with the page, or on first use. */
+export type SupplyVariant = 'eager' | 'adaptive';
+
 export type SupplyUnitKind = 'shell' | 'catalog' | 'panel' | 'tool' | 'code' | 'data';
 
 export type SupplyEvidence = 'observed' | 'inferred' | 'unknown' | 'simulated';
