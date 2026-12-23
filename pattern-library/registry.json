@@ -14514,6 +14514,10 @@
 				{
 					"path": "src/lib/server/showcases/supply/supply-findings.ts",
 					"note": "The published figures, held to the generated report by a test"
+				},
+				{
+					"path": "src/lib/showcases/supply/supply-adoption.ts",
+					"note": "The adoption rules as a pure function; the calculator on the findings page applies them to your numbers"
 				}
 			],
 			"invariants": [
@@ -14596,6 +14600,33 @@
 					"environments": ["node"]
 				},
 				{
+					"id": "adoption-calculator",
+					"kind": "unit-test",
+					"path": "src/lib/showcases/supply/supply-adoption-form.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Every case of the adoption matrix passes through the calculator's form unchanged, impossible inputs are refused, and an empty input is treated as unknown."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "adoption-calculator-browser",
+					"kind": "browser-test",
+					"path": "tests/browser/supply-calculator.spec.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "integration",
+							"claim": "On a production build in Chromium, the calculator loads only on request, answers without a server request, works by keyboard and on a phone-sized screen, and is absent from the measured Desk pages."
+						}
+					],
+					"environments": ["browser"],
+					"note": "Runs via bun run test:browser against a production build, outside validate."
+				},
+				{
 					"id": "supply-desk-browser",
 					"kind": "browser-test",
 					"path": "tests/browser/supply-desk.spec.ts",
@@ -14667,7 +14698,7 @@
 					"path": "/showcases/supply",
 					"covers": [],
 					"environments": ["browser"],
-					"note": "The findings page"
+					"note": "The findings page, with the calculator"
 				}
 			],
 			"emulation_notes": [

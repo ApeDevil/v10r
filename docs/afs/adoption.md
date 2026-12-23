@@ -210,11 +210,17 @@ partial deploy. Use of different tools in a group is assumed to be independent.
   have to pass on the real application first.
 - No rule predicts what a person opens next. Prediction and a reusable engine stay deferred.
 
-## 9. For the comparison page (#374)
+## 9. The calculator (#374)
 
-- Import `adviseAdoption`; do not restate limits or rules in the page.
-- `SUPPLY_ADOPTION_CASES` are the presets and the parity fixtures.
-- Show `waitRatio` as a range, label every strategy figure as an estimate, and show the rule's
-  `basis` and `evidence` beside its answer.
+`/showcases/supply` offers these rules as a **loading strategy calculator**
+(`LoadingStrategyCalculator.svelte`). It is fetched when someone opens it, runs only in the browser and is
+not part of the measured Desk pages.
+
+- It calls `adviseAdoption` and shows its answer; no limit or rule is restated in the page.
+- `supply-adoption-form.ts` turns typed text into the rules' inputs. An empty field is unknown, `4-7`
+  is a range. Every case of the matrix passes through the form unchanged in its test.
+- Eight cases of the matrix are the examples. The other cases are parity fixtures only.
+- Every strategy figure is labelled as an estimate, and each answer names its `basis` and `evidence`.
+- The words around the answers are English in every language of the page, like the supply inspector.
 - Impossible inputs throw a `RangeError` that names the input. An unbounded estimate is `Infinity`
   and means unknown.
