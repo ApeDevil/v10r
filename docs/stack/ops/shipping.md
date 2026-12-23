@@ -198,7 +198,10 @@ running; if the stop is refused it prints where to stop it by hand). `.devcontai
 defines the machine: the Node 22 dev container image, the GitHub CLI, 4 cores and 16 GB (the client
 build peaks near 5 GB), and `scripts/vr/codespace-create.sh` as its create step (pinned Bun, frozen
 install, `.env` from `.env.placeholder`, `vr` on the PATH). The placeholder `.env` is enough because
-the build checks format only and bakes no value in. One-time setup:
+the build checks format only and bakes no value in. With it the build cannot reach the database:
+the auth module's OAuth resource lookup fails, is logged, and the build still finishes (seen
+2026-12-23 in a cloud session, exit 0). Whether that output equals maki's is not yet compared.
+One-time setup:
 
 1. Vercel → [Account Tokens](https://vercel.com/account/tokens): create a token scoped to the team
    that owns v10r, with an expiry. Copy it; Vercel shows it once.
