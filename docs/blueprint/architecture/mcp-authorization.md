@@ -88,7 +88,7 @@ per service, and each authorization appears and is revoked on one page.
 DCR is bounded as follows:
 - It is unauthenticated by necessity, because a host has no account here.
 - It is limited by the plugin's per-IP register limit (30/min) under the app's machine-endpoint bucket (`OAUTH_MACHINE_RATE_LIMIT_*`, 300/min per IP across token, register, revoke and jwks).
-- Only `OAUTH_SCOPES` may be requested.
+- Only the issued scopes may be requested, under a daily issuance cap.
 - Redirect URIs are matched exactly. Plain `http` is refused except on loopback.
 - Loopback redirects are classified native (`clientRegistrationDefaultApplicationType: 'infer'`, RFC 8252). Without this, MCP Inspector and Claude Code's DCR path fail with `invalid_redirect_uri`, which the PGlite flow test found.
 - A registration without a user's authorization reaches nothing.

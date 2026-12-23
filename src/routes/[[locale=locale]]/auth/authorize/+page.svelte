@@ -63,7 +63,9 @@ let submitting = $state<'allow' | 'deny' | null>(null);
 						<span>
 							<strong>{service.name}</strong> — {service.id === '3d'
 								? m.auth_authorize_scope_mcp_3d()
-								: m.auth_authorize_scope_generic()}
+								: service.id === 'patterns'
+									? m.auth_authorize_scope_mcp_patterns()
+									: m.auth_authorize_scope_generic()}
 						</span>
 					</li>
 				{/each}
@@ -87,7 +89,11 @@ let submitting = $state<'allow' | 'deny' | null>(null);
 			<Alert variant="warning" description={m.auth_authorize_no_known_service()} />
 		{/if}
 
-		{#if form?.message}
+		{#if form?.capped}
+			<Alert variant="error" description={m.auth_authorize_capped()} />
+		{:else if form?.busy}
+			<Alert variant="error" description={m.auth_authorize_busy()} />
+		{:else if form?.message}
 			<Alert variant="error" description={form.message} />
 		{/if}
 
