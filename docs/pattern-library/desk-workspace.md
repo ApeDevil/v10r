@@ -80,6 +80,10 @@ _What each check covers and its current result (generated ledger; proven = every
 
 ## Relationships
 
+**References (context only, never a step)**
+
+- [Adaptive feature supply](/docs/pattern-library/adaptive-feature-supply) — How panel and tool code can arrive on first use, and the measurement that keeps this Desk loading it with the page.
+
 **Applies (principles to review the work against)**
 
 - [Design philosophy & three-tier theming](/docs/pattern-library/design-philosophy) — Visual design decisions and new tokens in these records follow its content-first, accessibility-driven principles and the three-tier token layering.
@@ -96,6 +100,10 @@ _What each check covers and its current result (generated ledger; proven = every
 - [Composed panel menus](/docs/pattern-library/desk-panel-menus)
 - [AI desk effects](/docs/pattern-library/desk-ai-effects)
 - [Explorer panel](/docs/pattern-library/desk-explorer)
+
+**Referenced by**
+
+- [Adaptive feature supply](/docs/pattern-library/adaptive-feature-supply)
 
 
 ---
