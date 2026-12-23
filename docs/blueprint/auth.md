@@ -243,6 +243,18 @@ export const handle = sequence(rateLimitHandle, authHandle, sessionHandle);
 
 **Why `sequence`?** SvelteKit only allows one `handle` export. Use `sequence` from `@sveltejs/kit/hooks` to compose multiple handlers (auth, CORS, logging, etc.).
 
+### Loaded on first use
+
+The example above imports `auth` statically for readability. The real `src/hooks.server.ts` does not: Better Auth is about 400 modules and its OAuth provider runs one database statement (the resource seed) when the instance is built, so a static import charged every new function instance about 0.8 s of CPU and one database wake-up, including for visitors who never sign in (#357, #377).
+
+`loadAuthentication()` in the hooks is one memoised dynamic `import()` of `better-auth/svelte-kit`, `auth/index.ts` and `auth/session.adapter.ts`. It is awaited only when the path starts with `/api/auth/` or the request carries a cookie in the shape Better Auth signs (`SESSION_COOKIE_PATTERN`). Routes that need `auth` themselves (account pages, the authorization page, OAuth discovery, MCP bearer checks) import it at route level, so it loads with the route. Concurrent first requests share the one import, and a failed import is retried by the next request.
+
+What follows from it:
+
+- An anonymous page, 404 or beacon loads no Better Auth module and issues no startup SQL. The first request on an instance that does need authentication pays the load once (about 0.6 s of CPU) and the seed statement.
+- A missing `BETTER_AUTH_SECRET` or OAuth client id fails the first authentication request on Vercel, not the instance start. Persistent platforms still fail at start: the job scheduler imports `auth`.
+- `src/lib/authentication-on-first-use.gate.test.ts` fails when the hooks, the public layouts or the analytics beacons reach Better Auth through a static import; `cost:crawl` allows an instance start zero database calls.
+
 ---
 
 ## Client Configuration
