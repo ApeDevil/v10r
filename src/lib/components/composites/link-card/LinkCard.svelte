@@ -75,7 +75,8 @@ let { href, title, description, icon, plate, sublinks, children, class: classNam
 
 	@media (max-width: 640px) {
 		.card-wrapper[data-plate] {
-			display: flow-root;
+			display: block;
+			contain: layout;
 		}
 
 		.plate {

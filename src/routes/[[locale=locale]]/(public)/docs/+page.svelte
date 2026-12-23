@@ -6,12 +6,7 @@ import { DOCS_SECTIONS } from '#lib/docs/sections.ts';
 import * as m from '#lib/paraglide/messages.js';
 import plates from './docs-plates.svg?no-inline';
 
-const questions: Record<string, () => string> = {
-	'pattern-library': m.docs_map_pattern_library,
-	foundation: m.docs_map_foundation,
-	stack: m.docs_map_stack,
-	blueprint: m.docs_map_blueprint,
-};
+let { data } = $props();
 
 const areas = DOCS_SECTIONS.map((section) => ({ ...section, id: section.href.slice('/docs/'.length) }));
 </script>
@@ -23,11 +18,10 @@ const areas = DOCS_SECTIONS.map((section) => ({ ...section, id: section.href.sli
 	/>
 
 	<div class="docs-map">
-		<p class="docs-map-guide">{m.docs_map_guide()}</p>
 		<nav class="docs-nav">
 			{#each areas as area (area.id)}
 				<div class="docs-area" data-area={area.id}>
-					<p class="docs-question">{questions[area.id]()}</p>
+					<p class="docs-question">{data.questions[area.id]}</p>
 					<LinkCard
 						href={area.href}
 						plate={`${plates}#${area.id}`}
@@ -47,12 +41,6 @@ const areas = DOCS_SECTIONS.map((section) => ({ ...section, id: section.href.sli
 	.docs-map {
 		container-type: inline-size;
 		margin-bottom: var(--spacing-7);
-	}
-
-	.docs-map-guide {
-		color: var(--color-muted);
-		max-width: 65ch;
-		margin: 0 0 var(--spacing-5);
 	}
 
 	.docs-nav {
