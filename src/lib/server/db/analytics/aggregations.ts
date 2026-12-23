@@ -3,7 +3,7 @@
  * These power the dashboard overview and breakdown views.
  */
 
-import { and, desc, eq, gte, lte, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, isNotNull, isNull, lte, sql } from 'drizzle-orm';
 import { getBotCategories } from '#lib/server/db/analytics/bot-queries.ts';
 import { UNKNOWN_CLIENT, UNKNOWN_COUNTRY } from '#lib/server/db/analytics/sentinels.ts';
 import type {
