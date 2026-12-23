@@ -177,6 +177,35 @@ describe('crawl regression check', () => {
 		]);
 	});
 
+	it('holds a case that declares database calls to its own allowance, instance start included', async () => {
+		const seeding = `export default { fetch: async (request) => {
+			if (request.headers.get('cookie')) await fetch('https://ep-fixture.eu-central-1.aws.neon.tech/sql', { method: 'POST', body: '{}' });
+			return new Response('<p>rendered</p>', { headers: { 'content-type': 'text/html' } });
+		} };`;
+		const withCookie = (databaseCalls: number): CrawlCase => ({
+			...functionCase('/ontology/a?cond=c1'),
+			cookie: 'session=1',
+			databaseCalls,
+		});
+		const allowed = await checkCrawl(
+			buildOutputSite(fixture([RENDERED_COND], seeding)),
+			plan({ cases: [withCookie(1)] }),
+		);
+		expect(allowed.cases[0]).toMatchObject({ coldStarts: 1 });
+		expect(allowed.failures).toEqual([]);
+		const over = await checkCrawl(buildOutputSite(fixture([RENDERED_COND], seeding)), plan({ cases: [withCookie(0)] }));
+		expect(over.failures).toEqual([expect.stringContaining('/ontology/a?cond=c1: 1 database call(s), allowed 0')]);
+	});
+
+	it('expects 200 unless a case names another status', async () => {
+		const missing = `export default { fetch: async () => new Response('<p>not found</p>', { status: 404 }) };`;
+		const site = () => buildOutputSite(fixture([RENDERED_COND], missing));
+		const named = await checkCrawl(site(), plan({ cases: [{ ...functionCase('/ontology/a?cond=c1'), status: 404 }] }));
+		expect(named.failures).toEqual([]);
+		const unnamed = await checkCrawl(site(), plan({ cases: [functionCase('/ontology/a?cond=c1')] }));
+		expect(unnamed.failures).toEqual([expect.stringContaining('ended in 404, not 200')]);
+	});
+
 	it('reads the addresses a GET form submits to, one per submit button, and never follows them', async () => {
 		const form =
 			'<form class="settle" method="get" action="/de/ontology/a" data-sveltekit-noscroll="">' +
