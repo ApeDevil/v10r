@@ -10,8 +10,8 @@ better choice. The measured answer here is **eager**: for the Desk as the playgr
 benchmark does not support adaptive supply. The production Desk is unchanged.
 
 The exhibit is `/showcases/supply`: the same Desk in an eager and an adaptive page, and an
-inspector that draws where code and data are at each step. Its calculator applies the adoption
-rules to your own numbers and says separately what to change, keep or measure first.
+inspector that draws where code and data are at each step. Its calculator applies the
+adoption rules to your own numbers.
 
 ## The rules
 

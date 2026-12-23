@@ -14517,7 +14517,7 @@
 				},
 				{
 					"path": "src/lib/showcases/supply/supply-adoption.ts",
-					"note": "The adoption rules as a pure function; the calculator on the findings page applies them to your numbers"
+					"note": "The adoption rules, applied by the calculator"
 				}
 			],
 			"invariants": [
@@ -14607,7 +14607,7 @@
 					"claims": [
 						{
 							"scope": "capability",
-							"claim": "Every case of the adoption matrix passes through the calculator's form unchanged, impossible inputs are refused, and an empty input is treated as unknown."
+							"claim": "Every adoption case passes through the calculator's form unchanged; impossible inputs are refused."
 						}
 					],
 					"environments": ["node"]
@@ -14620,7 +14620,7 @@
 					"claims": [
 						{
 							"scope": "integration",
-							"claim": "On a production build in Chromium, the calculator loads only on request, answers without a server request, works by keyboard and on a phone-sized screen, and is absent from the measured Desk pages."
+							"claim": "On a production build in Chromium, the calculator loads only on request and works by keyboard."
 						}
 					],
 					"environments": ["browser"],
