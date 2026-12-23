@@ -17,6 +17,7 @@ import {
 	type AtlasLayout,
 	type AtlasPerspective,
 	isStagePerspective,
+	OPENING_PERSPECTIVE,
 	type StagePerspective,
 } from '#lib/ontology/atlas-layout.ts';
 import { type AtlasProjection, type AtlasRelationship, atlasOf } from '#patterns/atlas-projection.ts';
@@ -111,7 +112,7 @@ function perspectiveOf(params: URLSearchParams, options: AtlasViewOptions): { id
 	if (asked && (ATLAS_PERSPECTIVES as readonly string[]).includes(asked))
 		return { id: asked as AtlasPerspective, chosen: true };
 	if (options.remembered && isStagePerspective(options.remembered)) return { id: options.remembered, chosen: false };
-	return { id: options.compact ? 'plate' : 'strata', chosen: false };
+	return { id: OPENING_PERSPECTIVE, chosen: false };
 }
 
 /** One projection per registry: the layouts are remembered against it (`atlasLayout`). */

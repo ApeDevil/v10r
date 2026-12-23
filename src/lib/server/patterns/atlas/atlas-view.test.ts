@@ -19,22 +19,21 @@ describe('the Atlas view: one URL, one picture', () => {
 		expect(counts.freeStanding).toBe(atlas.records.filter((record) => record.freeStanding).length);
 	});
 
-	it('defaults to Strata, to the Plate on a phone, and to the remembered stage perspective over both', () => {
-		expect(view().perspective).toBe('strata');
-		expect(view('', { compact: true }).perspective).toBe('plate');
-		expect(view('', { compact: true, remembered: 'wheel' }).perspective).toBe('wheel');
-		expect(view('', { remembered: 'anatomy' }).perspective).toBe('strata');
-		expect(view('', { remembered: 'nonsense' }).perspective).toBe('strata');
+	it('opens with the Constellation on every screen, unless another stage perspective is remembered', () => {
+		expect(view().perspective).toBe('constellation');
+		expect(view('', { remembered: 'wheel' }).perspective).toBe('wheel');
+		expect(view('', { remembered: 'anatomy' }).perspective).toBe('constellation');
+		expect(view('', { remembered: 'nonsense' }).perspective).toBe('constellation');
 	});
 
 	it('marks only a perspective the URL names as the reader’s choice', () => {
 		expect(view('perspective=constellation')).toMatchObject({ perspective: 'constellation', chosen: true });
 		expect(view('', { remembered: 'wheel' }).chosen).toBe(false);
-		expect(view('perspective=bogus')).toMatchObject({ perspective: 'strata', chosen: false });
+		expect(view('perspective=bogus')).toMatchObject({ perspective: 'constellation', chosen: false });
 	});
 
 	it('keeps the Atlas perspective apart from the Explorer perspective (`view`)', () => {
-		expect(view('view=evidence').perspective).toBe('strata');
+		expect(view('view=evidence').perspective).toBe('constellation');
 		expect(view('perspective=wheel&view=evidence').perspective).toBe('wheel');
 	});
 
@@ -52,7 +51,7 @@ describe('the Atlas view: one URL, one picture', () => {
 	});
 
 	it('draws no stage for Anatomy and returns to the perspective the reader came from', () => {
-		expect(view('perspective=anatomy')).toMatchObject({ layout: null, stage: 'strata' });
+		expect(view('perspective=anatomy')).toMatchObject({ layout: null, stage: 'constellation' });
 		expect(view('perspective=anatomy&from=wheel').stage).toBe('wheel');
 		expect(view('perspective=anatomy', { remembered: 'plate' }).stage).toBe('plate');
 	});
@@ -130,7 +129,7 @@ describe('Anatomy: one record opened', () => {
 		expect(opened?.reading.focus.perspectives?.evidence).toBeDefined();
 		expect(opened?.stage).toBe('constellation');
 		expect(opened?.narrowing).toMatchObject({ q: 'agent', rel: ['composes'] });
-		expect(page('agentic-architecture')?.stage).toBe('strata');
+		expect(page('agentic-architecture')?.stage).toBe('constellation');
 		// No Explorer reading opens until the URL asks for one.
 		expect(page('agentic-architecture')?.reading.perspective).toBeNull();
 	});

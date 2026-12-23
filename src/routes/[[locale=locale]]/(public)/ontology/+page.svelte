@@ -95,7 +95,7 @@ $effect(() => {
 $effect(() => {
 	if (view.perspective === 'anatomy' && selected) goto(open(selected.id), { replace: true });
 });
-/** A record on the stage, or named as a landmark or the best match, is selected in place; without scripts its link opens its anatomy. */
+/** A record on the stage, or named as the best match, is selected in place; without scripts its link opens its anatomy. */
 function choose(event: MouseEvent) {
 	const id = (event.target as Element).closest('[data-id]')?.getAttribute('data-id');
 	if (!id || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
@@ -112,17 +112,6 @@ const narrowing = $derived({
 	rel: allTypes ? [] : view.relationshipTypes,
 });
 const titles = $derived(new Map(view.atlas.records.map((record) => [record.id, record.title])));
-const COMPACT_SCREEN = '(max-width: 720px)';
-const fileDefault = $derived(data.staticDelivery && !view.chosen);
-let compactScreen = $state(false);
-$effect(() => {
-	const screen = window.matchMedia(COMPACT_SCREEN);
-	const follow = () => (compactScreen = screen.matches && !/perspective=/.test(location.search + document.cookie));
-	follow();
-	screen.addEventListener('change', follow);
-	return () => screen.removeEventListener('change', follow);
-});
-const perspective = $derived(fileDefault && compactScreen ? 'plate' : view.perspective);
 /**
  * A file cannot set the cookie the server sets for a chosen stage perspective: the page does. The
  * page's own file also answers an address that names its default stage, so the address decides.
@@ -162,16 +151,21 @@ const PACE_LABEL: Record<AtlasPace, string> = {
 	neighbourhood: 'Neighbourhood',
 	everything: 'Everything',
 };
+const perspective = $derived(view.perspective);
 const drawnLinks = $derived(
 	view.atlas.relationships.filter((relationship) => view.relationshipTypes.includes(relationship.type)),
 );
+const touring = $derived(inBrowser && page.url.hash === '#tour' && !selected && !view.matches);
+let toured = $state<string | null>(null);
+const spot = $derived(selected?.id ?? (touring && titles.has(toured ?? '') ? toured : null));
 /** The pace leads while nothing is selected or searched; a selection or a search is a focus of its own. */
-const guided = $derived(!selected && !view.matches && pace !== 'everything');
+const shownPace = $derived(touring ? (toured === 'everything' ? toured : 'landmarks') : pace);
+const guided = $derived(!spot && !view.matches && shownPace !== 'everything');
 const tiers = $derived(
-	selected
-		? focusTiers([selected.id], drawnLinks, 1, chain)
-		: guided && pace !== 'everything'
-			? focusTiers(view.landmarks, drawnLinks, PACE_REACH[pace])
+	spot
+		? focusTiers([spot], drawnLinks, 1, chain)
+		: guided && shownPace !== 'everything'
+			? focusTiers(view.landmarks, drawnLinks, PACE_REACH[shownPace])
 			: null,
 );
 const inFocus = $derived(tiers ? [...tiers.values()].filter((tier) => tier === 'sharp').length : 0);
@@ -228,6 +222,7 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 		<p class="notice" role="alert">No record has the id “{reader.id}”. Ids are never aliased: search for it.</p>
 	{/if}
 
+	<div class="opening">
 	<div class="controls">
 		<AtlasPerspectives
 			perspectives={view.perspectives}
@@ -256,7 +251,7 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 					Best match:
 					<a href={open(view.matches[0])} data-id={view.matches[0]}>{titles.get(view.matches[0])}</a>.
 				{/if}
-				<a href={href({ q: null, kind: null, maturity: null, group: null })} data-sveltekit-noscroll>Clear</a>
+				<a href={href({ q: null, kind: null, maturity: null, group: null })} data-sveltekit-reset="false">Clear</a>
 			{:else}
 				{view.counts.records} records, {view.counts.freeStanding} of them in no relationship.
 			{/if}
@@ -266,37 +261,51 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 
 	<noscript>{@html WITHOUT_SCRIPTS}</noscript>
 	{#if view.layout && !selected && !view.matches}
-		<div class="pace" role="group" aria-label="How much to show">
-			<span class="label">Show</span>
-			{#each Object.entries(PACE_LABEL) as [id, text] (id)}
-				<Button
-					size="sm"
-					variant={pace === id ? 'default' : 'outline'}
-					aria-pressed={pace === id}
-					onclick={() => (pace = id as AtlasPace)}>{text}</Button
-				>
-			{/each}
+		<div class="pace" class:touring>
+			<a class="tour-link" href="#tour">
+				<span class="i-lucide-compass" aria-hidden="true"></span> New here? Start with the 1-minute tour
+			</a>
+			<div class="pace-choice" role="group" aria-label="How much to show">
+				<span class="label">Show</span>
+				{#each Object.entries(PACE_LABEL) as [id, text] (id)}
+					<Button
+						size="sm"
+						variant={pace === id ? 'default' : 'outline'}
+						aria-pressed={pace === id}
+						onclick={() => (pace = id as AtlasPace)}>{text}</Button
+					>
+				{/each}
+			</div>
 			{#if guided}
 				<p class="muted" aria-live="polite">
-					{inFocus} of {view.counts.records} in focus. Start at
-					<span role="presentation" onclick={choose}
-						>{#each view.landmarks as id, index (id)}<a href={open(id)} data-id={id}>{titles.get(id)}</a
-							>{index < view.landmarks.length - 2 ? ', ' : index === view.landmarks.length - 2 ? ' or ' : '.'}{/each}</span
-					>
+					{inFocus} of {view.counts.records} in focus
 				</p>
 			{/if}
 		</div>
 	{/if}
 
 	{#if view.layout}
-		<div class="atlas" data-perspective={perspective} data-compact={fileDefault ? 'plate' : undefined}>
+		<div class="atlas" data-perspective={perspective} data-touring={touring || undefined} id="tour">
+			{#if touring}
+				{#await import('./_components/AtlasTour.svelte') then { default: AtlasTour }}
+					<AtlasTour
+						bind:focus={toured}
+						records={view.atlas.records}
+						relationships={view.atlas.relationships}
+						landmarks={view.landmarks}
+						recordHref={open}
+						leaveHref={href()}
+					/>
+				{/await}
+			{/if}
 			<div class="plate-frame" role="presentation" onclick={choose}>
 				<AtlasStage
 					records={view.atlas.records}
 					relationships={view.atlas.relationships}
 					groups={view.atlas.groups.map((group) => group.id)}
 					layout={view.layout}
-					selected={selected?.id ?? null}
+					selected={spot}
+					{touring}
 					{chain}
 					matches={view.matches}
 					relationshipTypes={view.relationshipTypes}
@@ -320,7 +329,7 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 							<Badge variant="secondary">{selected.tier}</Badge>
 							<span title="Derived from evidence; not a quality score">{selected.maturity}</span>
 						</p>
-						<a class="close" href={href({ id: null })} aria-label="Clear the selection" data-sveltekit-noscroll>
+						<a class="close" href={href({ id: null })} aria-label="Clear the selection" data-sveltekit-reset="false">
 							<span class="i-lucide-x" aria-hidden="true"></span>
 						</a>
 					</header>
@@ -340,7 +349,7 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 							<ul>
 								{#each out as relationship (relationship.to)}
 									<li>
-										<a href={href({ id: relationship.to })} data-sveltekit-noscroll>{titles.get(relationship.to) ?? relationship.to}</a>
+										<a href={href({ id: relationship.to })} data-sveltekit-reset="false">{titles.get(relationship.to) ?? relationship.to}</a>
 										{#if relationship.level}<span class="muted">{relationship.level}{relationship.when ? `, when ${relationship.when}` : ''}</span>{/if}
 										{#if relationship.inheritedFrom}<span class="muted">inherited from {relationship.inheritedFrom}</span>{/if}
 									</li>
@@ -352,7 +361,7 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 							<ul>
 								{#each arriving as relationship (relationship.from)}
 									<li>
-										<a href={href({ id: relationship.from })} data-sveltekit-noscroll>{titles.get(relationship.from) ?? relationship.from}</a>
+										<a href={href({ id: relationship.from })} data-sveltekit-reset="false">{titles.get(relationship.from) ?? relationship.from}</a>
 										{#if relationship.level}<span class="muted">{relationship.level}</span>{/if}
 									</li>
 								{/each}
@@ -381,30 +390,32 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 		</section>
 	{/if}
 
+	</div>
+
 	<details class="fold refine" open={Boolean(narrowing.q || narrowing.kind || narrowing.maturity || narrowing.group || narrowing.rel.length > 0)}>
 	<summary>Refine</summary>
 	<nav class="filters" aria-label="Filters">
 		<div class="filter-row">
 			<span class="label">Kind</span>
-			<a href={href({ kind: null })} aria-current={view.filters.kind === '' ? 'true' : undefined} data-sveltekit-noscroll>all</a>
+			<a href={href({ kind: null })} aria-current={view.filters.kind === '' ? 'true' : undefined} data-sveltekit-reset="false">all</a>
 			{#each view.options.kinds as kind (kind)}
-				<a href={href({ kind })} aria-current={view.filters.kind === kind ? 'true' : undefined} data-sveltekit-noscroll>{kind}</a>
+				<a href={href({ kind })} aria-current={view.filters.kind === kind ? 'true' : undefined} data-sveltekit-reset="false">{kind}</a>
 			{/each}
 		</div>
 		<div class="filter-row">
 			<span class="label">Maturity</span>
-			<a href={href({ maturity: null })} aria-current={view.filters.maturity === '' ? 'true' : undefined} data-sveltekit-noscroll>all</a>
+			<a href={href({ maturity: null })} aria-current={view.filters.maturity === '' ? 'true' : undefined} data-sveltekit-reset="false">all</a>
 			{#each view.options.maturities as maturity (maturity)}
-				<a href={href({ maturity })} aria-current={view.filters.maturity === maturity ? 'true' : undefined} data-sveltekit-noscroll
+				<a href={href({ maturity })} aria-current={view.filters.maturity === maturity ? 'true' : undefined} data-sveltekit-reset="false"
 					>{maturity}</a
 				>
 			{/each}
 		</div>
 		<div class="filter-row">
 			<span class="label">Group</span>
-			<a href={href({ group: null })} aria-current={view.filters.group === '' ? 'true' : undefined} data-sveltekit-noscroll>all</a>
+			<a href={href({ group: null })} aria-current={view.filters.group === '' ? 'true' : undefined} data-sveltekit-reset="false">all</a>
 			{#each view.options.groups as group (group.id)}
-				<a href={href({ group: group.id })} aria-current={view.filters.group === group.id ? 'true' : undefined} data-sveltekit-noscroll
+				<a href={href({ group: group.id })} aria-current={view.filters.group === group.id ? 'true' : undefined} data-sveltekit-reset="false"
 					>{group.title}</a
 				>
 			{/each}
@@ -417,7 +428,7 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 						href={href({ rel: toggled(type) })}
 						aria-current={view.relationshipTypes.includes(type) ? 'true' : undefined}
 						title={view.relationshipTypes.includes(type) ? 'Drawn: follow to hide' : 'Hidden: follow to draw'}
-						data-sveltekit-noscroll>{type.replace('_', ' ')}</a
+						data-sveltekit-reset="false">{type.replace('_', ' ')}</a
 
 					>
 				{/each}
@@ -536,18 +547,30 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 	.atlas {
 		position: relative;
 	}
-	.pace {
+	.pace,
+	.pace-choice {
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--spacing-2) var(--spacing-2);
 		align-items: center;
+	}
+	.pace {
 		margin: 0 0 var(--spacing-2);
+	}
+	.pace.touring {
+		visibility: hidden;
 	}
 	.pace .muted {
 		margin: 0 0 0 var(--spacing-3);
 	}
-	.pace a {
+	.tour-link {
+		display: inline-flex;
+		gap: var(--spacing-2);
+		align-items: center;
+		min-height: 2.75rem;
+		margin-right: var(--spacing-4);
 		color: var(--color-primary);
+		font-weight: 600;
 	}
 	.fold {
 		margin: var(--spacing-3) 0;
@@ -692,10 +715,29 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 		}
 	}
 	@media (max-width: 720px) {
-		/* The zoom controls take their own row above the frame instead of squeezing the caption. */
+		/* On a phone the drawing comes first; what changes it follows. The zoom controls take a row above the frame. */
+		.opening {
+			display: flex;
+			flex-direction: column;
+		}
+		.pace {
+			display: contents;
+		}
+		.tour-link,
+		.atlas {
+			order: -1;
+		}
+		.atlas:not([data-touring]) .plate-frame {
+			margin-top: 2.5rem;
+		}
+		.pace.touring .pace-choice {
+			display: none;
+		}
+		.controls {
+			flex-wrap: wrap;
+		}
 		.caption {
 			padding-right: 0;
-			padding-bottom: 2.25rem;
 		}
 		.plate-frame {
 			aspect-ratio: auto;
@@ -703,10 +745,8 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 			max-height: none;
 		}
 		/* On a phone the Plate is the list below: every record named, at reading size. */
-		.atlas[data-perspective='plate'] .plate-frame,
-		.atlas[data-perspective='plate'] ~ .key-fold,
-		.atlas[data-compact='plate'] .plate-frame,
-		.atlas[data-compact='plate'] ~ .key-fold {
+		.atlas[data-perspective='plate']:not([data-touring]) .plate-frame,
+		.atlas[data-perspective='plate'] ~ .key-fold {
 			display: none;
 		}
 	}

@@ -115,6 +115,47 @@ test('a first look starts at the landmarks, and the reader sets the pace', async
 	await expect(pace).toHaveCount(0);
 });
 
+test('a first visit opens on the Constellation, and the tour walks the landmarks and hands over', async ({ page }) => {
+	for (const width of [1280, 390]) {
+		await page.context().clearCookies();
+		await page.setViewportSize({ width, height: 844 });
+		await page.goto(ATLAS);
+		await expect(page.locator('svg.stage')).toHaveAttribute('data-perspective', 'constellation');
+		await expect(page.locator('svg.stage')).toBeInViewport();
+		await page.getByRole('link', { name: /1-minute tour/ }).click();
+		await expect(page).toHaveURL(/\/ontology#tour$/);
+		const tour = page.getByRole('complementary', { name: 'Tour of the map' });
+		await expect(tour.getByRole('heading')).toBeInViewport();
+		await expect(page.locator('svg.stage')).not.toHaveClass(/tiered/);
+		const names: (string | null)[] = [];
+		for (let step = 0; step < 3; step += 1) {
+			await tour.getByRole('button', { name: 'Next' }).click();
+			const id = await page.locator('svg.stage a.record.selected').getAttribute('data-id');
+			names.push(id);
+			await expect(tour.getByRole('link', { name: 'Open it' })).toHaveAttribute('href', new RegExp(`/ontology/${id}`));
+		}
+		expect(new Set(names).size).toBe(3);
+		await tour.getByRole('button', { name: 'Next' }).click();
+		await tour.getByRole('link', { name: 'Explore the map' }).click();
+		await expect(tour).toHaveCount(0);
+		await expect(page).toHaveURL(/\/ontology$/);
+		await expect(page.locator('svg.stage a.record.landmark')).toHaveCount(3);
+	}
+});
+
+test('Home leads to the tour, and choosing a record or going back ends it', async ({ page }) => {
+	await page.goto('/');
+	await page.getByRole('link', { name: /1-minute tour/ }).click();
+	const tour = page.getByRole('complementary', { name: 'Tour of the map' });
+	await expect(tour).toBeVisible();
+	await page.locator('svg.stage a.record[data-id="layered-rag"]').dispatchEvent('click');
+	await expect(page).toHaveURL(/id=layered-rag$/);
+	await expect(tour).toHaveCount(0);
+	await expect(page.locator('aside.card h2')).toBeVisible();
+	await page.goBack();
+	await expect(tour).toBeVisible();
+});
+
 test('Anatomy without a record offers every record, and the chosen perspective is remembered', async ({ page }) => {
 	await page.goto(`${ATLAS}?perspective=constellation`);
 	await page.goto(ATLAS);

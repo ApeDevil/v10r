@@ -26,10 +26,7 @@ export const load = async ({ url, cookies, request, locals, depends }) => {
 	if (admission === 'refuse') error(503, RENDER_REFUSED);
 
 	const remembered = cookies.get(ATLAS_PERSPECTIVE_COOKIE) ?? null;
-	// A phone's first perspective is the Plate; the request is all the server knows of the screen.
-	const compact =
-		request.headers.get('sec-ch-ua-mobile') === '?1' || /Mobi|Android/i.test(request.headers.get('user-agent') ?? '');
-	const view = atlasView(query, { remembered, compact });
+	const view = atlasView(query, { remembered });
 
 	// The reader's own choice of stage perspective is remembered per device, like the sidebar width.
 	// Written again when unchanged: a cookie from before records became files is hidden from the
@@ -48,7 +45,7 @@ export const load = async ({ url, cookies, request, locals, depends }) => {
 		readAloudIntro: readAloudLabels('Ontology Atlas', locals.locale),
 		title: `Ontology Atlas — ${label}`,
 		description:
-			'Every pattern, principle and workflow of Velociraptor, and how they build on, contain, specialise and reference one another. One ontology, five perspectives: choose the drawing that answers your question, then open any record.',
+			'A map of everything Velociraptor is built from. Each dot is one tested pattern, principle or workflow; each line shows how two of them connect. Select a dot to see what it is for.',
 		// The stage draws a relationship's type, ends, level and provenance; its rationale stays on the
 		// server until a record is opened, which keeps a few kilobytes of prose out of every Atlas page.
 		view: {
