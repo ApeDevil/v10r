@@ -7,15 +7,18 @@
  * getUserImage:       ownership-scoped lookup (every entry point gates on this)
  */
 
-import { and, eq, sql } from 'drizzle-orm';
+import { and, desc, eq, sql } from 'drizzle-orm';
 import type { FieldProvenance, ImageMetadataOutput } from '#lib/schemas/image-metadata.ts';
 import { db } from '#lib/server/db/index.ts';
 import { imageAiProposal, imageAsset, imageMetadata, imageMetadataTag, imageTag } from '#lib/server/db/schema/index.ts';
 import { buildImagemetaKey, deleteImagemetaObject, putImagemetaDerivative } from '#lib/server/store/image.ts';
 import { ALLOWED_MIME, MAX_UPLOAD_SIZE } from './config';
 import { ImageMetaError } from './errors';
+import { attributeFields, normalizeKeywords } from './field-provenance';
 import { processImage, sniffImageMime } from './process';
 import type { ExtractResult, IngestResult } from './types';
+
+const PROPOSALS_COMPARED = 20;
 
 /** Ownership-scoped image lookup. Returns null if the image isn't this user's. */
 export async function getUserImage(userId: string, imageId: string) {
@@ -77,7 +80,7 @@ export async function ingestImage(userId: string, file: File): Promise<IngestRes
 export async function saveImageMetadata(
 	userId: string,
 	data: ImageMetadataOutput,
-	provenance: FieldProvenance,
+	claimedProvenance: FieldProvenance,
 ): Promise<{ metadataId: string }> {
 	const owned = await getUserImage(userId, data.imageId);
 	if (!owned) throw new ImageMetaError('not_found', 'Image not found.');
@@ -87,6 +90,12 @@ export async function saveImageMetadata(
 	const gpsLat = data.includeLocation ? data.gpsLat : null;
 	const gpsLng = data.includeLocation ? data.gpsLng : null;
 	const now = new Date();
+	const proposals = await db
+		.select({ rawProposal: imageAiProposal.rawProposal })
+		.from(imageAiProposal)
+		.where(eq(imageAiProposal.imageId, data.imageId))
+		.orderBy(desc(imageAiProposal.createdAt))
+		.limit(PROPOSALS_COMPARED);
 
 	const fields = {
 		title: data.title,
@@ -95,7 +104,11 @@ export async function saveImageMetadata(
 		category: data.category,
 		gpsLat,
 		gpsLng,
-		fieldProvenance: provenance,
+		fieldProvenance: attributeFields(
+			data,
+			proposals.map((row) => row.rawProposal),
+			claimedProvenance,
+		),
 		approvedBy: userId,
 		approvedAt: now,
 		updatedAt: now,
@@ -112,13 +125,12 @@ export async function saveImageMetadata(
 
 		// Replace the tag set wholesale — simplest correct semantics for an edit.
 		await tx.delete(imageMetadataTag).where(eq(imageMetadataTag.metadataId, metadataId));
-		const uniqueLabels = [...new Set(keywords)];
-		if (uniqueLabels.length > 0) {
+		if (keywords.length > 0) {
 			// Batch the tag upsert + junction insert instead of 2 round-trips per keyword.
 			// onConflictDoUpdate (label set to itself) makes RETURNING yield existing rows too.
 			const tags = await tx
 				.insert(imageTag)
-				.values(uniqueLabels.map((label) => ({ label })))
+				.values(keywords.map((label) => ({ label })))
 				.onConflictDoUpdate({ target: imageTag.label, set: { label: sql`excluded.label` } })
 				.returning({ id: imageTag.id });
 			await tx
@@ -144,17 +156,4 @@ export async function recordProposal(imageId: string, run: Extract<ExtractResult
 		rawProposal: run.analysis,
 		confidence: run.analysis.confidence,
 	});
-}
-
-function normalizeKeywords(keywords: string[]): string[] {
-	const seen = new Set<string>();
-	const out: string[] = [];
-	for (const raw of keywords) {
-		const n = raw.trim().toLowerCase();
-		if (n && !seen.has(n)) {
-			seen.add(n);
-			out.push(n);
-		}
-	}
-	return out;
 }

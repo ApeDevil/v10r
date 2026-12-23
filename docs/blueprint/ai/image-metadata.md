@@ -122,7 +122,7 @@ The `jsonSchema()` in `extract.ts` mirrors the canonical Valibot `imageAnalysisS
 
 Saving the form *is* the approval: a metadata record exists only once a human has approved the whole form, so there is no per-record draft/proposed/rejected lifecycle. Approval is whole-form, not per-field.
 
-`fieldProvenance` (`empty` | `ai-draft` | `human`, per content field) is **advisory audit only** — it never gates save. It rides the save action as a JSON hidden field, parsed defensively: a missing or garbage value defaults every field to `human` (the user is clicking save).
+`fieldProvenance` (`empty` | `ai-draft` | `human`, per content field) is **audit only** and never gates save. The form claims it in a JSON hidden field (missing or garbage reads `human`); on save, text equal to a stored proposal is recorded as `ai-draft` whatever the form claimed.
 
 ### Dedicated `image` schema, not `ai.agent_proposal`
 

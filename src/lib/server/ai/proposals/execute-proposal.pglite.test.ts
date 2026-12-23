@@ -24,8 +24,8 @@ vi.mock('#lib/server/db/index.ts', async () => {
 
 /** The real receipt writer, with one seam: a test can make the next call throw. */
 let failNextReceipt = false;
-/** Runs once, after the next step committed and before the one behind it starts. */
-let betweenSteps: (() => Promise<unknown>) | undefined;
+/** Runs once, after the next step committed: before the one behind it, or before the terminal transition. */
+let afterNextHeartbeat: (() => Promise<unknown>) | undefined;
 vi.mock('#lib/server/db/ai/proposals.ts', async (importOriginal) => {
 	const actual = await importOriginal<typeof import('#lib/server/db/ai/proposals.ts')>();
 	return {
@@ -39,8 +39,8 @@ vi.mock('#lib/server/db/ai/proposals.ts', async (importOriginal) => {
 		},
 		touchExecuting: async (id: string) => {
 			await actual.touchExecuting(id);
-			const work = betweenSteps;
-			betweenSteps = undefined;
+			const work = afterNextHeartbeat;
+			afterNextHeartbeat = undefined;
 			await work?.();
 		},
 	};
@@ -49,8 +49,15 @@ vi.mock('#lib/server/db/ai/proposals.ts', async (importOriginal) => {
 const { executeProposal, receiptText } = await import('./execute-proposal');
 const { proposalOutcome } = await import('./proposal-outcome');
 const { revertProposal } = await import('./revert-proposal');
-const { approveProposal, createProposal, getProposal, listProposalSteps, markExecuting, recordProposalStep } =
-	await import('#lib/server/db/ai/proposals.ts');
+const {
+	approveProposal,
+	createProposal,
+	getProposal,
+	listProposalSteps,
+	markExecuting,
+	markInterruptedIfStale,
+	recordProposalStep,
+} = await import('#lib/server/db/ai/proposals.ts');
 const { createSpreadsheetFile, updateSpreadsheetByFileId } = await import('#lib/server/db/desk/mutations.ts');
 const { getFile, getSpreadsheetByFileId, listFiles } = await import('#lib/server/db/desk/queries.ts');
 const { readProposedTarget } = await import('../tools/proposed-target');
@@ -245,7 +252,7 @@ describe('executeProposal', () => {
 		const { file: sheet } = await createSpreadsheetFile(USER.id, 'Interleaved', { A1: { v: 1 } });
 		const target = (await readProposedTarget(USER.id, sheet.id)) ?? undefined;
 		const proposal = await claimed([cellStep(sheet.id, 'A1', 2, target), cellStep(sheet.id, 'A1', 3, target)]);
-		betweenSteps = () =>
+		afterNextHeartbeat = () =>
 			updateSpreadsheetByFileId(sheet.id, USER.id, { cells: { A1: { v: 'mine' } }, expectedVersion: 1 });
 
 		const outcome = await executeProposal(proposal, USER.id);
@@ -331,5 +338,60 @@ describe('executeProposal', () => {
 		expect((await getProposal(row.id))?.failureMessage).toBe('interrupted');
 		// The fenced step's mutation rolled back with it.
 		expect((await getSpreadsheetByFileId(sheet.id, USER.id))?.spreadsheet.cells.A1?.v).toBe(1);
+	});
+
+	it('reports the stored status when the run is healed after its last step', async () => {
+		const row = await claimed([
+			{ toolName: 'desk_create_markdown', args: { name: 'Slow', content: 'x' }, action: 'Create "Slow"' },
+		]);
+		afterNextHeartbeat = () => markInterruptedIfStale(row.id, -1_000);
+
+		const outcome = await executeProposal(row, USER.id);
+
+		expect(await getProposal(row.id)).toMatchObject({ status: 'failed', failureMessage: 'interrupted' });
+		expect(outcome).toMatchObject({ status: 'failed', failureMessage: 'interrupted' });
+		expect(outcome.steps.map((s) => s.kind)).toEqual(['ok']);
+		expect(outcome.receiptMessage?.text).not.toContain('Ran the approved plan');
+	});
+
+	it('resumes after the last receipt: finished steps are skipped, the rest run once', async () => {
+		const row = await claimed([
+			{ toolName: 'desk_create_markdown', args: { name: 'Resumed first', content: 'x' }, action: 'Create first' },
+			{ toolName: 'desk_create_markdown', args: { name: 'Resumed second', content: 'x' }, action: 'Create second' },
+		]);
+		await recordProposalStep(db, {
+			proposalId: row.id,
+			stepIndex: 0,
+			toolName: 'desk_create_markdown',
+			kind: 'ok',
+			output: { created: true, fileId: 'fil_first', name: 'Resumed first' },
+			createdFileId: 'fil_first',
+		});
+
+		expect((await executeProposal(row, USER.id)).status).toBe('executed');
+		expect((await executeProposal(row, USER.id)).status).toBe('executed');
+
+		expect(await db.select().from(file).where(eq(file.name, 'Resumed first'))).toHaveLength(0);
+		expect(await db.select().from(file).where(eq(file.name, 'Resumed second'))).toHaveLength(1);
+	});
+
+	it('stays stopped at a step an earlier execution recorded as failed', async () => {
+		const row = await claimed([
+			{ toolName: 'desk_delete_file', args: { file_id: 'fil_gone' }, action: 'Delete it' },
+			{ toolName: 'desk_create_markdown', args: { name: 'After a failure', content: 'x' }, action: 'Create after' },
+		]);
+		await recordProposalStep(db, {
+			proposalId: row.id,
+			stepIndex: 0,
+			toolName: 'desk_delete_file',
+			kind: 'conflict',
+			output: null,
+			errorMessage: 'File moved on.',
+		});
+
+		const outcome = await executeProposal(row, USER.id);
+
+		expect(outcome).toMatchObject({ status: 'failed', failureMessage: 'conflict' });
+		expect(await db.select().from(file).where(eq(file.name, 'After a failure'))).toHaveLength(0);
 	});
 });

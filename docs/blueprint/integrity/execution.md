@@ -26,9 +26,8 @@ over. Here is the contract they share:
 
 **Lease time is the database clock.** The outbox and the proposals compare and stamp leases
 with Postgres `now()`, the same clock their claim predicates read. A serverless instance's
-`Date.now()` is a second, skewable opinion. `dbops` still computes its lease in application
-time. That is acceptable there because the lease is generous and only guards crashes, but it
-is a deviation, recorded as one.
+`Date.now()` is a second, skewable opinion. `dbops` stamps and reads its lease the same way.
+A run that loses its last transition reports the stored status, never the one it expected.
 
 **Exactly-once is a claim about the record, not the world.** The receipt and the database
 mutation commit together, so a database effect happens exactly once per step. An external

@@ -16,6 +16,7 @@
 
 import { saveMessages } from '#lib/server/db/ai/mutations.ts';
 import {
+	getProposal,
 	listProposalSteps,
 	lockExecuting,
 	markExecuted,
@@ -76,6 +77,10 @@ export function receiptText(
 	return [head, ...lines].join('\n');
 }
 
+function failureOf(receipt: ProposalStepReceipt): string {
+	return receipt.kind === 'conflict' ? FAILURE_CONFLICT : (receipt.errorMessage ?? 'Step failed.');
+}
+
 /**
  * What a step's file must still be: the state the user reviewed, moved on only by this plan's own
  * earlier steps. Steps reviewed against different states of one file are never chained.
@@ -107,7 +112,12 @@ export async function executeProposal(proposal: ProposalRow, userId: string): Pr
 	for (const [index, step] of proposal.payload.entries()) {
 		// A receipt already present means this step ran in an execution that lost its
 		// terminal transition; it is not run twice.
-		if (steps.some((s) => s.stepIndex === index)) continue;
+		const earlier = steps.find((s) => s.stepIndex === index);
+		if (earlier) {
+			if (earlier.kind === 'ok') continue;
+			failure = failureOf(earlier);
+			break;
+		}
 
 		let row: Awaited<ReturnType<typeof recordProposalStep>>;
 		try {
@@ -149,22 +159,23 @@ export async function executeProposal(proposal: ProposalRow, userId: string): Pr
 		steps.push(receipt);
 		if (row.recovery) written.push(row.recovery);
 		if (receipt.kind !== 'ok') {
-			failure = receipt.kind === 'conflict' ? FAILURE_CONFLICT : (receipt.errorMessage ?? 'Step failed.');
+			failure = failureOf(receipt);
 			break;
 		}
 		await touchExecuting(proposal.id);
 	}
 
-	const status: ProposalStatus = failure === null ? 'executed' : 'failed';
-	if (failure === null) await markExecuted(proposal.id);
-	else await markFailed(proposal.id, failure);
+	const settled =
+		(failure === null ? await markExecuted(proposal.id) : await markFailed(proposal.id, failure)) ??
+		(await getProposal(proposal.id));
+	const status: ProposalStatus = settled?.status ?? 'failed';
 
 	const receiptMessage = await persistReceiptMessage(proposal, userId, steps, status);
 	return {
 		id: proposal.id,
 		status,
 		steps,
-		failureMessage: failure,
+		failureMessage: settled?.failureMessage ?? failure,
 		effects: effectsOfReceipts(steps),
 		receiptMessage,
 		expiresAt: proposal.expiresAt.toISOString(),

@@ -10560,10 +10560,67 @@
 					"path": "/showcases/ai/chatbot",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "tier-sql-owner",
+					"kind": "db-test",
+					"path": "src/lib/server/retrieval/tiers/contextual.pglite.test.ts",
+					"tests": ["tier 1 late materialization > never returns another owner’s chunk"],
+					"covers": [
+						{
+							"invariant": "single-tenant-filter",
+							"partial": "Tier 1 SQL on two owners with the same vocabulary; tiers 2 and 3 are the sibling tests."
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Tier 1 returns only the asking owner’s chunks"
+						}
+					],
+					"environments": ["node", "pglite"]
+				},
+				{
+					"id": "tier-source-scope",
+					"kind": "db-test",
+					"path": "src/lib/server/retrieval/tiers/source-scope.pglite.test.ts",
+					"tests": ["sourceScope in the tier SQL"],
+					"covers": [
+						{
+							"invariant": "single-tenant-filter",
+							"partial": "Tiers 1 and 2 on real rows of two owners and three sources; tier 3 is not run."
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The corpus boundary holds in the tier 1 and 2 SQL"
+						}
+					],
+					"environments": ["node", "pglite"]
+				},
+				{
+					"id": "tools-owner",
+					"kind": "unit-test",
+					"path": "src/lib/server/ai/profile/profile.test.ts",
+					"tests": ["capabilities ≡ TOOL_MANIFEST > offers no tool an argument that names an owner"],
+					"covers": [
+						{
+							"invariant": "tools-bind-user",
+							"partial": "No tool of either profile takes an owner argument and one desk read runs as the turn’s user though the call names another; not every tool is executed."
+						}
+					],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "The model cannot name whose data a tool reads"
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [
-				"'nRAG' in docs is a concept name only — the code identifier is retrieval/retrieve(); do not search for an retrieval module.",
+				"'nRAG' in docs is a concept name only — the code identifier is retrieval/retrieve(); do not search for an nRAG module.",
 				"Build the chunk layer and the ingest-built map first; an LLM-compiled summary layer was tried here and retired — it had no writer and every fresh user started empty."
 			],
 			"risk": "medium — external embedding/LLM providers with quota limits"
@@ -10639,6 +10696,10 @@
 				{
 					"path": "scripts/db/ingest-docs.ts",
 					"note": "Bun script sharing the same planChunks() door"
+				},
+				{
+					"path": "src/lib/server/db/retrieval/docs-corpus.ts",
+					"note": "The docs script’s store: one transaction per document, database passed in"
 				}
 			],
 			"invariants": [
@@ -10651,8 +10712,8 @@
 					"text": "Section-parent chunks are stored with embedding = NULL so tier-1 retrieval never surfaces them."
 				},
 				{
-					"key": "reingest-idempotent",
-					"text": "Re-ingest is resume-safe and idempotent."
+					"key": "keyed-reingest-idempotent",
+					"text": "Re-ingest by the docs script and the desk sync is resume-safe: a source whose derivation key matches is skipped and a changed one replaces its copy; POST /api/retrieval/ingest always creates a new document."
 				}
 			],
 			"evidence": [
@@ -10685,6 +10746,102 @@
 					"covers": [],
 					"environments": ["browser"],
 					"note": "Retrieval now lives as the #retrieval section of the surface pages; the ingest/explorer showcases were retired"
+				},
+				{
+					"id": "section-parents",
+					"kind": "db-test",
+					"path": "src/lib/server/retrieval/tiers/section-parents.pglite.test.ts",
+					"tests": ["an unembedded section parent"],
+					"covers": [
+						{
+							"invariant": "section-parents-unembedded"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Tier 1 never returns an unembedded section, tier 2 does"
+						}
+					],
+					"environments": ["node", "pglite"]
+				},
+				{
+					"id": "docs-corpus-store",
+					"kind": "db-test",
+					"path": "src/lib/server/db/retrieval/docs-corpus.pglite.test.ts",
+					"tests": ["the docs corpus store"],
+					"covers": [
+						{
+							"invariant": "keyed-reingest-idempotent",
+							"partial": "The store only: publish, rollback and duplicate retirement; the script’s own loop is not run."
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A docs document, its key, its chunks and the retirement of the prior copy commit together"
+						}
+					],
+					"environments": ["node", "pglite"]
+				},
+				{
+					"id": "keyed-ingest",
+					"kind": "db-test",
+					"path": "src/lib/server/retrieval/ingest/ingest-retirement.pglite.test.ts",
+					"tests": [
+						"derivation identity (R-2, R-12) > ingests an unchanged document once",
+						"derivation identity (R-2, R-12) > stores the output pinned for this INGEST_TRANSFORM"
+					],
+					"covers": [
+						{
+							"invariant": "keyed-reingest-idempotent",
+							"partial": "The app door with a fake embedder: an unchanged document is skipped without an embedding, a moved title derives again."
+						},
+						{
+							"invariant": "section-parents-unembedded",
+							"partial": "Sections are stored without an embedding by the app door."
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A matching key skips the ingest"
+						}
+					],
+					"environments": ["node", "pglite"]
+				},
+				{
+					"id": "search-route",
+					"kind": "unit-test",
+					"path": "src/routes/api/retrieval/search/server.test.ts",
+					"tests": ["POST /api/retrieval/search"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "The endpoint searches as the signed-in user whatever the body names, and bounds its input"
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "shared-planner",
+					"kind": "unit-test",
+					"path": "src/lib/server/retrieval/plan.test.ts",
+					"tests": ["planChunks", "Bun-importable purity"],
+					"covers": [
+						{
+							"invariant": "one-ingest-door",
+							"partial": "The planner is pure and importable by bare Bun; that both doors call it is read, not asserted."
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The chunker both runtimes import has no app dependency"
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [
@@ -11285,8 +11442,21 @@
 			"category": "ai",
 			"summary": "Vector-similarity chunk retrieval is combined with Neo4j knowledge-graph traversal across three parallel tiers, fused by reciprocal rank fusion, for more explainable answers.",
 			"when_to_use": "Use when vector search alone misses multi-hop relationship queries that a knowledge graph can answer.",
-			"avoid_when": [],
-			"alternatives": [],
+			"avoid_when": [
+				"Questions are single-hop factual lookups — vector plus keyword retrieval answers them at least as well without a second store",
+				"No one can pay the model extraction per section that builds the graph, or keep a second store in step with retirement and erasure"
+			],
+			"alternatives": [
+				{
+					"approach": "Entity and relation tables in Postgres walked by a recursive query",
+					"prefer_when": "traversal is one or two hops and the relational database already holds the chunks"
+				},
+				{
+					"approach": "Vector plus full-text retrieval without a graph tier",
+					"prefer_when": "answers do not need facts joined across documents",
+					"pattern": "layered-rag"
+				}
+			],
 			"needs": ["graph-db", "vector-search", "relational-db", "llm-provider"],
 			"capabilities": ["graph rag", "tiered retrieval"],
 			"keywords": ["neo4j", "rrf fusion", "tiers", "knowledge graph", "three tiers"],
@@ -11541,8 +11711,16 @@
 			"category": "ai",
 			"summary": "A vision-capable LLM proposes title, caption, alt text, keywords, and category for an uploaded image, which a human reviews and approves before anything persists.",
 			"when_to_use": "Use when uploaded media needs AI-drafted metadata but a human must confirm every field before it is saved.",
-			"avoid_when": [],
-			"alternatives": [],
+			"avoid_when": [
+				"No human will review the proposal before it is used — the approval is the only quality gate",
+				"The images may not leave your infrastructure — every analysis sends the picture to a model provider"
+			],
+			"alternatives": [
+				{
+					"approach": "Read the IPTC/XMP fields embedded in the file",
+					"prefer_when": "the photographs come from agencies or editors who already captioned them"
+				}
+			],
 			"needs": ["llm-provider", "object-storage", "relational-db"],
 			"capabilities": ["vision analysis", "human approval", "ai metadata"],
 			"keywords": [
@@ -11599,6 +11777,20 @@
 					"covers": [],
 					"environments": ["browser"],
 					"note": "Image Kit"
+				},
+				{
+					"id": "save-metadata",
+					"kind": "db-test",
+					"path": "src/lib/server/imagemeta/save-metadata.pglite.test.ts",
+					"tests": ["saveImageMetadata"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Saving is owner-scoped, stores coordinates only on opt-in, and records unedited model text as an AI draft"
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [],
@@ -21819,7 +22011,7 @@
 			"code": [
 				{
 					"path": "src/lib/server/name-check/check.ts",
-					"note": "The fan-out: cache → breaker → quota → bulkhead → deadline per source; every error class mapped to one coverage status"
+					"note": "The fan-out: cache → breaker → bulkhead → deadline → quota per source; every error class mapped to one coverage status"
 				},
 				{
 					"path": "src/lib/server/name-check/name-source.ts",
@@ -21860,11 +22052,11 @@
 						},
 						{
 							"invariant": "manual-link-always",
-							"partial": "Asserts every coverage row carries a manualUrl in one run with fixture sources (searched and manual-only); real sources' links and rows for failed or timed-out sources are not checked for a link."
+							"partial": "Every row of one run, and a row refused by an open breaker; real sources’ links are not checked."
 						},
 						{
 							"invariant": "quota-breaker-deadline",
-							"partial": "Asserts a source timing out inside the fan-out deadline and the mapping of a thrown quota_exhausted error; the daily quota mechanism, the breaker, and the deadline being a child of the request budget are not exercised."
+							"partial": "Real breaker, bulkhead and in-memory quota: the breaker opens although cached answers are served, a refused call spends no quota, the limit answers quota_exhausted, a hanging source times out; the shared Redis counters are not run."
 						}
 					],
 					"claims": [
@@ -21914,6 +22106,25 @@
 					"covers": [],
 					"environments": ["browser"],
 					"note": "The form, the report, the coverage table with a manual link on every row"
+				},
+				{
+					"id": "check-route",
+					"kind": "unit-test",
+					"path": "src/routes/api/name-check/server.test.ts",
+					"tests": ["POST /api/name-check"],
+					"covers": [
+						{
+							"invariant": "failure-to-coverage-row",
+							"partial": "The route answers 200 with an unavailable row handed to it; check-fanout shows the row being made."
+						}
+					],
+					"claims": [
+						{
+							"scope": "integration",
+							"claim": "A failed source never changes the HTTP status"
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [
@@ -22066,6 +22277,28 @@
 					"covers": [],
 					"environments": ["browser"],
 					"note": "The form, the report, the coverage table with a manual link on every row"
+				},
+				{
+					"id": "check-route",
+					"kind": "unit-test",
+					"path": "src/routes/api/name-check/server.test.ts",
+					"tests": [
+						"POST /api/name-check > refuses past the limiter",
+						"POST /api/name-check > refuses an unusable query"
+					],
+					"covers": [
+						{
+							"invariant": "limiter-before-fan-out",
+							"partial": "A refused limiter answers 429 and no check runs; the limiter’s own bound without Redis is not run here."
+						}
+					],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "The limiter runs before any source is asked"
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [
@@ -23028,8 +23261,8 @@
 					"text": "Every input that changes the output is listed or covered by the transform version — an undeclared input is the one way the key lies."
 				},
 				{
-					"key": "key-same-insert",
-					"text": "The key is written in the same insert as the output it describes."
+					"key": "key-with-output",
+					"text": "The key sits on the output’s own row and is read as current only once that output committed whole."
 				},
 				{
 					"key": "missing-means-stale",
@@ -23125,6 +23358,52 @@
 					],
 					"environments": ["node"],
 					"note": "Key match keeps the copy and re-stamps it"
+				},
+				{
+					"id": "docs-corpus-commit",
+					"kind": "db-test",
+					"path": "src/lib/server/db/retrieval/docs-corpus.pglite.test.ts",
+					"tests": ["the docs corpus store"],
+					"covers": [
+						{
+							"invariant": "key-with-output",
+							"partial": "Docs lane: key, chunks and retirement commit or roll back together."
+						},
+						{
+							"invariant": "success-only-key",
+							"partial": "Docs lane: a failed store leaves no keyed row and keeps the prior copy."
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "An interrupted derivation leaves no key behind"
+						}
+					],
+					"environments": ["node", "pglite"]
+				},
+				{
+					"id": "ingest-transform-pin",
+					"kind": "db-test",
+					"path": "src/lib/server/retrieval/ingest/ingest-retirement.pglite.test.ts",
+					"tests": ["derivation identity (R-2, R-12)"],
+					"covers": [
+						{
+							"invariant": "inputs-declared",
+							"partial": "Pins the 50-paragraph cap and the prefix to the ingest transform version; other ingest behaviour is not pinned."
+						},
+						{
+							"invariant": "missing-means-stale",
+							"partial": "derivationDecision answers derive for a null key."
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A change of the ingest’s own output fails beside its version"
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [
@@ -23247,11 +23526,10 @@
 						},
 						{
 							"invariant": "check-missing-orphans",
-							"partial": "A listed output that is missing fails (readFile rejects); an orphaned file in the kernel directory not listed in the manifest is not detected."
+							"partial": "Missing, changed and orphaned kernel files and crate files the manifest does not list; a test, not a generator --check."
 						},
 						{
-							"invariant": "toolchain-digest-pinned",
-							"partial": "Asserts the image string matches between build.sh and the manifest but not that it is digest-pinned (the committed value happens to carry @sha256), and does not assert the manifest carries no wall-clock time."
+							"invariant": "toolchain-digest-pinned"
 						}
 					],
 					"claims": [
@@ -23410,6 +23688,10 @@
 				{
 					"path": "src/lib/server/db/schema/admin/audit-log.ts",
 					"note": "Insert-only; no FK on actor so the trail survives the account"
+				},
+				{
+					"path": "src/lib/server/imagemeta/field-provenance.ts",
+					"note": "Attribution derived from the stored proposals, not from the form"
 				}
 			],
 			"invariants": [
@@ -23426,8 +23708,8 @@
 					"text": "Each trail states its erasure decision in the schema — cascade, set null, or retained without a foreign key."
 				},
 				{
-					"key": "append-only",
-					"text": "Provenance is append-only; a correction is a new record."
+					"key": "evidence-append-only",
+					"text": "The records a claim rests on (revisions, AI proposals, turn traces, audit rows) are append-only; a current-state attribution on a row may be replaced and is checked against them."
 				}
 			],
 			"evidence": [
@@ -23455,7 +23737,7 @@
 							"partial": "Shows a grounding item keeps its contentHash through the snapshot and the profile version is a hash; one fixture, and the blog/desk revision schemas are not exercised."
 						},
 						{
-							"invariant": "append-only",
+							"invariant": "evidence-append-only",
 							"partial": "Asserts the recorder calls saveTurnTrace once even if persist is called twice; no assertion that stored traces, revisions or audit rows are never updated, and corrections as new records are not tested."
 						}
 					],
@@ -23485,6 +23767,28 @@
 					],
 					"environments": ["node", "pglite"],
 					"note": "Tests CSV export hardening of the audit log, not its provenance shape."
+				},
+				{
+					"id": "field-attribution",
+					"kind": "db-test",
+					"path": "src/lib/server/imagemeta/save-metadata.pglite.test.ts",
+					"tests": [
+						"saveImageMetadata > records unedited model text as an AI draft",
+						"saveImageMetadata > keeps the claim when no proposal was made"
+					],
+					"covers": [
+						{
+							"invariant": "ai-human-distinguished",
+							"partial": "Image metadata text fields and keywords; a category keeps the claim, and the other trails are not run."
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The browser cannot present unedited model text as human"
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [
@@ -23612,7 +23916,7 @@
 						},
 						{
 							"invariant": "lease-paired-fence",
-							"partial": "Asserts the attempts fence rejects a stale markSent/markFailed and the reaper requeues only lapsed processing rows; it never asserts that a stale owner is refused after the reaper dead-letters a row (a terminal status), and a stale owner's markSent deliberately still lands after a requeue to pending."
+							"partial": "A stale markSent/markFailed is refused after a re-claim and after the reaper dead-letters the row; a late success deliberately still lands after a requeue to pending."
 						}
 					],
 					"claims": [
@@ -23676,15 +23980,15 @@
 						},
 						{
 							"invariant": "lease-paired-fence",
-							"partial": "A run whose status was set to failed(interrupted) directly in the database commits no step and its mutation rolls back; the heal is not produced by markInterruptedIfStale with an expired heartbeat, so the lease-then-fence chain is not run end to end."
+							"partial": "A run healed before a step commits nothing, and one healed by markInterruptedIfStale after its last step reports the stored status; a lapse in real time is not waited for."
 						},
 						{
 							"invariant": "stable-step-identity",
-							"partial": "A step with a pre-existing receipt at stepIndex 0 is not run again (no second file is created); only one single-step payload is exercised."
+							"partial": "A two-step plan resumes after its first receipt and runs the second once."
 						},
 						{
 							"invariant": "terminal-answers-from-receipts",
-							"partial": "proposalOutcome rebuilds the steps and effects of an executed proposal from its receipts; no test re-invokes executeProposal on a terminal proposal to show nothing re-executes."
+							"partial": "A second executeProposal on an executed plan re-executes nothing, and a recorded conflict stays the stop."
 						}
 					],
 					"claims": [
@@ -23711,7 +24015,7 @@
 					"covers": [
 						{
 							"invariant": "conditional-transitions",
-							"partial": "advanceOperation moves running to succeeded once and a second call is a no-op with finishedAt frozen; this is the dbops operation only and no lost race is simulated."
+							"partial": "advanceOperation finishes once, and a cancel during the restore call survives its answer and its failure; dbops only."
 						},
 						{
 							"invariant": "external-effects-declared",
@@ -24460,7 +24764,7 @@
 					"covers": [
 						{
 							"invariant": "one-record-per-file",
-							"partial": "Asserts that the assetCredits paths are unique and equal the files under static/models and static/images/parts; that each record is owned by the module that uses the asset is not asserted."
+							"partial": "Paths are unique and equal the files of the two asset directories, and media elsewhere in static/ or src/ must sit in a declared first-party directory; .archive, content and mcp are not scanned, and ownership by the using module is not asserted."
 						},
 						{
 							"invariant": "no-second-attribution-copy",
@@ -27638,7 +27942,7 @@
 				},
 				{
 					"key": "tools-on-surface",
-					"text": "A case names only tools that exist on its surface."
+					"text": "A tool a case expects to run exists on its surface; a tool it forbids exists somewhere in the manifest, so a forbidden name can never be a typo."
 				},
 				{
 					"key": "floor-never-lowers",
@@ -27698,8 +28002,7 @@
 					"path": "src/lib/server/ai/eval/golden-cases.test.ts",
 					"covers": [
 						{
-							"invariant": "tools-on-surface",
-							"partial": "calls-tool and calls-any-tool tools are checked against the case's surface, but never-calls tools are only checked to exist somewhere in the manifest."
+							"invariant": "tools-on-surface"
 						},
 						{
 							"invariant": "floor-never-lowers",
@@ -27749,6 +28052,24 @@
 					],
 					"environments": ["node"],
 					"note": "The runner against a stand-in HTTP server: cookie, CSRF header, envelopes, failed cases"
+				},
+				{
+					"id": "run-eval-continues",
+					"kind": "unit-test",
+					"path": "src/lib/server/ai/eval/run-eval.test.ts",
+					"tests": ["runEval after a case it cannot obtain"],
+					"covers": [
+						{
+							"invariant": "unobtainable-case-fails"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A refused case fails with its reason and the next one still runs"
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [

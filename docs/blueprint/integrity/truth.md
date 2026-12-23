@@ -108,7 +108,8 @@ interface AssetRights { author: string; license: string /* SPDX id */; source: s
 - Every surface that shows an asset renders `creditLine(rights)`: the part-photo lightbox, and
   `/credits` for everything.
 - `credits/registry.gate.test.ts` lists every file under `static/models/` and
-  `static/images/parts/` and fails unless each is credited exactly once. It also checks every
+  `static/images/parts/` and fails unless each is credited exactly once; media anywhere else in
+  `static/` or `src/` must sit in a declared first-party directory. It also checks every
   license is a well-formed SPDX id (`LicenseRef-PublicDomain` where a source dedicates no
   license) and every attribution-requiring license carries an author and an https source.
 - The license identifiers come from the [SPDX License List](https://spdx.org/licenses/). For

@@ -63,7 +63,7 @@ vi.mock('#lib/server/graph/retrieval/mutations.ts', () => ({
 }));
 
 const { db } = await import('#lib/server/db/index.ts');
-const { ingest, retryGraphDerivation, derivationDecision } = await import('./index');
+const { INGEST_TRANSFORM, ingest, ingestIfChanged, retryGraphDerivation, derivationDecision } = await import('./index');
 const { retireDocuments } = await import('../retirement');
 const { RetrievalError } = await import('../errors');
 const { Neo4jError } = await import('#lib/server/graph/errors.ts');
@@ -182,6 +182,44 @@ describe('derivation identity (R-2, R-12)', () => {
 		expect(derivationDecision({ ...stored, graphMirror: 'failed' }, 'k')).toBe('derive_graph');
 		// A legacy copy's unknown outcome is not re-embedded for its own sake.
 		expect(derivationDecision({ ...stored, derivationOutcome: null }, 'k')).toBe('current');
+	});
+
+	it('stores the output pinned for this INGEST_TRANSFORM: every section, the first 50 paragraphs, embedded', async () => {
+		const long = Array.from({ length: 70 }, (_, i) => `## Part ${i}\n\n${`word${i} `.repeat(160)}`).join('\n\n');
+		const { documentId } = await ingest({ title: 'Long', content: long, sourceType: 'desk', userId: OWNER });
+		const rows = await db
+			.select({ level: chunk.level, embedding: chunk.embedding, contextPrefix: chunk.contextPrefix })
+			.from(chunk)
+			.where(eq(chunk.documentId, documentId));
+		const paragraphs = rows.filter((r) => r.level === 'paragraph');
+		const sections = rows.filter((r) => r.level === 'section');
+		expect({ transform: INGEST_TRANSFORM, paragraphs: paragraphs.length }).toEqual({
+			transform: 'retrieval-ingest@1',
+			paragraphs: 50,
+		});
+		expect(sections.length).toBeGreaterThan(0);
+		expect(sections.every((r) => r.embedding === null && r.contextPrefix === null)).toBe(true);
+		expect(paragraphs.every((r) => r.embedding !== null && r.contextPrefix === 'From "Long":')).toBe(true);
+	});
+
+	it('ingests an unchanged document once: the stored key skips it, a moved title derives it again', async () => {
+		const doc = {
+			title: 'Notes',
+			content: CONTENT,
+			sourcePath: 'desk_file_k',
+			sourceType: 'desk',
+			userId: OWNER,
+		} as const;
+		const first = await ingestIfChanged(doc, null);
+		const [stored] = await db
+			.select()
+			.from(document)
+			.where(eq(document.id, first?.documentId ?? ''));
+		const embedsBefore = embedCalls.count;
+
+		expect(await ingestIfChanged(doc, stored ?? null)).toBeNull();
+		expect(embedCalls.count).toBe(embedsBefore);
+		expect(await ingestIfChanged({ ...doc, title: 'Renamed' }, stored ?? null)).not.toBeNull();
 	});
 
 	it('a partial entity extraction publishes the chunks but records the graph as failed, never written', async () => {

@@ -189,20 +189,22 @@ async function runSource(
 			if (await breaker.isOpen(source.id)) {
 				throw new ResilienceError('breaker_open', `${source.id} is cooling down`);
 			}
-			const limit = DAILY_QUOTA[source.id as LiveNameSourceId];
-			if (limit !== undefined && !(await takeDailyQuota(source.id, limit, base.now()))) {
-				throw new NameSourceError('quota_exhausted', `${source.id} spent its daily quota`);
-			}
 			return bulkheadFor(source).run(() => {
 				const child = deadline.child(SOURCE_CEILING_MS);
-				return child.run(async (signal) => ({
-					retrievedAt: base.now().toISOString(),
-					matches: await source.search(query, { ...base, deadline: child, signal }),
-				}));
+				return child.run(async (signal) => {
+					const limit = DAILY_QUOTA[source.id as LiveNameSourceId];
+					if (limit !== undefined && !(await takeDailyQuota(source.id, limit, base.now()))) {
+						throw new NameSourceError('quota_exhausted', `${source.id} spent its daily quota`);
+					}
+					return {
+						retrievedAt: base.now().toISOString(),
+						matches: await source.search(query, { ...base, deadline: child, signal }),
+					};
+				});
 			});
 		});
 
-		await breaker.recordSuccess(source.id);
+		if (read.tier === 'origin') await breaker.recordSuccess(source.id);
 		const matches = finish(read.value, query);
 		return {
 			coverage: row('complete', {

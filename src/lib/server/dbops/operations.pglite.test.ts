@@ -46,7 +46,7 @@ vi.mock('#lib/server/monitoring/index.ts', () => ({}));
 
 const { db } = await import('#lib/server/db/index.ts');
 const { dbopsOperation } = await import('#lib/server/db/schema/dbops/operation.ts');
-const { startOperation, advanceOperation } = await import('./operations');
+const { startOperation, advanceOperation, cancelOperation } = await import('./operations');
 const { ConflictError } = await import('./types');
 
 const INPUT = {
@@ -111,6 +111,39 @@ describe('startOperation — idempotency replay', () => {
 		expect(b.replayed).toBe(true);
 		expect(b.operation.id).toBe(a.operation.id);
 		expect(restoreBranchFromParent).toHaveBeenCalledTimes(1); // not fired again
+	});
+});
+
+describe('startOperation — canceled while the restore call is in flight', () => {
+	const cancelTheRunningOne = async () => {
+		const [row] = await db.select().from(dbopsOperation);
+		await cancelOperation(row?.id ?? '');
+	};
+
+	it('keeps the cancellation when the restore call then answers', async () => {
+		restoreBranchFromParent.mockImplementationOnce(async () => {
+			await cancelTheRunningOne();
+			return { operations: [{ id: 'op-1', action: 'restore', status: 'running', branchId: 'br-dev' }] };
+		});
+		const { operation } = await startOperation(INPUT);
+		expect(operation.status).toBe('canceled');
+		expect((await db.select().from(dbopsOperation))[0]).toMatchObject({ status: 'canceled', leaseExpiresAt: null });
+	});
+
+	it('keeps the cancellation when the restore call then fails', async () => {
+		restoreBranchFromParent.mockImplementationOnce(async () => {
+			await cancelTheRunningOne();
+			throw new Error('neon refused');
+		});
+		const { operation } = await startOperation(INPUT);
+		expect(operation.status).toBe('canceled');
+		expect((await db.select().from(dbopsOperation))[0]?.status).toBe('canceled');
+	});
+
+	it('records a failed restore call as failed and frees the lock', async () => {
+		restoreBranchFromParent.mockRejectedValueOnce(new Error('neon refused'));
+		expect((await startOperation(INPUT)).operation.status).toBe('failed');
+		expect((await startOperation(INPUT)).operation.status).toBe('running');
 	});
 });
 

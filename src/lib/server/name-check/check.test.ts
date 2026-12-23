@@ -4,6 +4,7 @@ import { clearLocalCache } from '#lib/server/cache/index.ts';
 import { startDeadline } from '#lib/server/http/deadline.ts';
 import { resetBreakers } from '#lib/server/resilience/index.ts';
 import { checkName } from './check';
+import { BREAKER, BULKHEAD, DAILY_QUOTA } from './config';
 import { NameSourceError } from './errors';
 import {
 	type LiveNameSource,
@@ -185,6 +186,46 @@ describe('checkName', () => {
 		const sources = [source('euipo', 'trademark', search)];
 		expect((await checkName(query, { ...options(), sources })).coverage[0]?.status).toBe('unavailable');
 		expect((await checkName(query, { ...options(), sources })).coverage[0]?.status).toBe('complete');
+	});
+
+	it('opens the breaker for a failing source whose cached answers are still served', async () => {
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		const search = vi.fn(async (asked: NameCheckQuery) => {
+			if (asked.raw === 'Velora') return [trademarkDraft('VELORA')];
+			throw new Error('down');
+		});
+		const run = async (name: string) =>
+			(await checkName({ ...query, query: name }, { ...options(), sources: [source('euipo', 'trademark', search)] }))
+				.coverage[0];
+
+		await run('Velora');
+		for (const name of ['Nordwind', 'Suedwind', 'Ostwind']) {
+			expect((await run(name))?.status).toBe('unavailable');
+			expect(await run('Velora')).toMatchObject({ status: 'complete', cached: true });
+		}
+		expect(search).toHaveBeenCalledTimes(1 + BREAKER.failureThreshold);
+
+		const refused = await run('Westwind');
+		expect(refused).toMatchObject({ status: 'unavailable', manualUrl: 'https://registry.example/euipo' });
+		expect(search).toHaveBeenCalledTimes(1 + BREAKER.failureThreshold);
+	});
+
+	it('spends daily quota only on calls that reach the upstream, and answers quota_exhausted past the limit', async () => {
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		const search = vi.fn(async () => [] as NameMatchDraft[]);
+		const run = async (name: string) =>
+			(await checkName({ ...query, query: name }, { ...options(), sources: [source('web', 'web', search)] }))
+				.coverage[0]?.status;
+		const names = (prefix: string, count: number) => Array.from({ length: count }, (_, i) => `${prefix}${i}`);
+
+		const burst = await Promise.all(names('burst', DAILY_QUOTA.web + 10).map(run));
+		const admitted = BULKHEAD.maxConcurrent + BULKHEAD.maxQueued;
+		expect(burst.filter((status) => status === 'complete')).toHaveLength(admitted);
+		expect(burst.filter((status) => status === 'unavailable')).toHaveLength(DAILY_QUOTA.web + 10 - admitted);
+
+		for (const name of names('later', DAILY_QUOTA.web - admitted)) expect(await run(name)).toBe('complete');
+		expect(await run('onemore')).toBe('quota_exhausted');
+		expect(search).toHaveBeenCalledTimes(DAILY_QUOTA.web);
 	});
 
 	it('keeps only matches above the floor, but every domain row', async () => {

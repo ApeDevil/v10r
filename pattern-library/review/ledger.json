@@ -469,7 +469,7 @@
 		{
 			"id": "read-aloud",
 			"batch": "H",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "design-tokens",
@@ -509,27 +509,27 @@
 		{
 			"id": "file-uploads",
 			"batch": "H",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "locale-routing",
 			"batch": "H",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "translated-messages",
 			"batch": "H",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "locale-formatting",
 			"batch": "H",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "translated-database-content",
 			"batch": "H",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "docs-nav-hubs",
@@ -946,7 +946,7 @@
 		{
 			"id": "object-storage-adapter",
 			"batch": "H",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "temporal-data-modeling",
@@ -1698,17 +1698,109 @@
 		{
 			"id": "layered-rag",
 			"batch": "M",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Do both lanes of a hybrid search index the same chunk set?",
+			"sources": [
+				{
+					"url": "https://anthropic.com/news/contextual-retrieval",
+					"accessed": "2026-12-24",
+					"version": "page as served 2026-12-23",
+					"finding": "The same contextualised chunks feed the embedding and the BM25 index, results are rank-fused; below about 200,000 tokens it advises putting the whole corpus in the prompt"
+				},
+				{
+					"url": "https://raw.githubusercontent.com/pgvector/pgvector/master/README.md",
+					"accessed": "2026-12-24",
+					"version": "master",
+					"finding": "Hybrid search is Postgres full-text plus vectors, combined with RRF or a cross-encoder"
+				}
+			],
+			"applicability": "Yes: the text lane here searched unembedded section parents as well, so the same text entered the prompt twice.",
+			"verification": "Failing PGlite test first (section returned beside its paragraph), then green; the parity, owner and access-path tests stay green. New test: no tool of either profile accepts an owner argument, and a desk read runs as the turn user. A tier named twice now runs once.",
+			"before_after": "Tier 1 returned sections through full text; repeated tiers multiplied queries and rank weight. Both gone.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The kernel needs Postgres with pgvector, a generated tsvector and an embedder",
+				"gaps": ["#lib aliases", "embedding provider key or a fake", "user_id on every chunk"]
+			},
+			"changed": [
+				"src/lib/server/retrieval/tiers/contextual.ts",
+				"src/lib/server/retrieval/index.ts",
+				"src/lib/server/retrieval/index.test.ts",
+				"src/lib/server/ai/profile/profile.test.ts"
+			],
+			"open": [
+				"plainto_tsquery ANDs its words, so a query whose words are spread over two paragraphs now depends on the vector lane; not measured on the live corpus"
+			]
 		},
 		{
 			"id": "retrieval-endpoints",
 			"batch": "M",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Do both lanes of a hybrid search index the same chunk set? (shared search)",
+			"sources": [
+				{
+					"url": "https://anthropic.com/news/contextual-retrieval",
+					"accessed": "2026-12-24",
+					"version": "page as served 2026-12-23",
+					"finding": "The same contextualised chunks feed the embedding and the BM25 index, results are rank-fused; below about 200,000 tokens it advises putting the whole corpus in the prompt"
+				},
+				{
+					"url": "https://raw.githubusercontent.com/pgvector/pgvector/master/README.md",
+					"accessed": "2026-12-24",
+					"version": "master",
+					"finding": "Hybrid search is Postgres full-text plus vectors, combined with RRF or a cross-encoder"
+				}
+			],
+			"applicability": "Applies to section-parents-unembedded; idempotence was judged from the code.",
+			"verification": "New tests: section parents, docs corpus store (success, rollback in mid-write, duplicate retirement), keyed ingest skip, search route (owner from the session, 401, 429, input bounds). The script itself was bundled with bun build, not run: it needs the database.",
+			"before_after": "ingest-docs wrote a keyed document row before its chunks, without a transaction: a killed run left a partial copy that every later run skipped (found by reading). Now document, chunks and the retirement of prior copies commit together and duplicates are retired.",
+			"adoption": {
+				"method": "read-through",
+				"result": "planChunks runs bare under Bun (see derivation-key); the endpoints need the app",
+				"gaps": ["session user", "rate limiter", "database and embedder"]
+			},
+			"changed": [
+				"scripts/db/ingest-docs.ts",
+				"src/lib/server/db/retrieval/docs-corpus.ts",
+				"src/lib/server/db/retrieval/docs-corpus.pglite.test.ts",
+				"src/lib/server/retrieval/tiers/section-parents.pglite.test.ts",
+				"src/routes/api/retrieval/search/+server.ts",
+				"src/routes/api/retrieval/search/server.test.ts",
+				"src/lib/server/ai/connections.test.ts",
+				"docs/blueprint/ai/knowledge-base.md"
+			],
+			"open": [
+				"Partial copies written by earlier killed runs keep a matching key and are not detected; compare total_chunks with the chunk count",
+				"Fractional maxChunks or graphDepth now answers 400 instead of reaching the tiers"
+			],
+			"decision_needed": {
+				"question": "Should POST /api/retrieval/ingest skip a document the caller already stored unchanged?",
+				"recommendation": "Keep creating a new document and correct the registry promise (proposed)",
+				"consequence": "Repeated posts keep using the caller's document limit and embedding quota"
+			}
 		},
 		{
 			"id": "domain-lexicon",
 			"batch": "M",
-			"state": "active"
+			"state": "verified retained",
+			"question": "What does SKOS require of label kinds?",
+			"sources": [
+				{
+					"url": "https://www.w3.org/2006/07/SWD/wiki/SKOS/Reference/LexicalLabels.html",
+					"accessed": "2026-12-24",
+					"version": "W3C working wiki draft, not the final Recommendation",
+					"finding": "Label kinds are pairwise disjoint and a resource has at most one prefLabel per language"
+				}
+			],
+			"applicability": "The typed-labels invariant asks for the same single preferred label per language.",
+			"verification": "lexicon-view.test failed for a data reason: the Russian label \"ограничение частоты\" (rate limiting) was added and the test pinned the old list. The label is correct, so the expectation gained the third word. All pattern-library/lexi* tests pass.",
+			"before_after": "1 failing test, now passing; no lexicon data touched.",
+			"adoption": {
+				"method": "read-through",
+				"result": "lexicon-portability.test.ts already runs the resolver on another vocabulary through its adapter",
+				"gaps": ["lexicon-resolver.ts imports MAX_ARG_CHARS from query-contract.ts and stem from search.ts; copy both"]
+			},
+			"changed": ["src/lib/server/patterns/atlas/lexicon-view.test.ts"]
 		},
 		{
 			"id": "chatbot-session",
@@ -1793,7 +1885,25 @@
 		{
 			"id": "graph-rag",
 			"batch": "M",
-			"state": "active"
+			"state": "verified retained",
+			"question": "Which questions does a graph tier answer better than vector retrieval?",
+			"sources": [
+				{
+					"url": "https://arxiv.org/pdf/2502.11371v3",
+					"accessed": "2026-12-24",
+					"version": "v3",
+					"finding": "RAG leads on single-hop detail questions, GraphRAG on multi-hop reasoning; neither wins everywhere"
+				}
+			],
+			"applicability": "Supports an honest avoid_when: the live chatbot requests tier 1 only.",
+			"verification": "Existing graph and retrieval tests pass; no Neo4j run.",
+			"before_after": "Registry gains limits and alternatives (proposed); no code change of its own.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Needs Neo4j, an extraction model and cleanup obligations in Postgres",
+				"gaps": ["Neo4j credentials", "LLM call per section"]
+			},
+			"open": ["docs/blueprint/ai/graph-rag.md still draws a TOON step that is no dependency"]
 		},
 		{
 			"id": "turn-trace",
@@ -1813,7 +1923,34 @@
 		{
 			"id": "image-metadata-reader",
 			"batch": "M",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Does a metadata standard mark AI-written captions or alt text?",
+			"sources": [
+				{
+					"url": "https://iptc.org/news/draft-for-public-comment-new-photo-metadata-fields-for-ai-generated-content/",
+					"accessed": "2026-12-24",
+					"version": "draft for public comment",
+					"finding": "The proposed AI fields describe how an image was generated, not who wrote its description"
+				}
+			],
+			"applicability": "That draft does not cover it, so the application must record it.",
+			"verification": "New PGlite test: attribution, GPS stored only on opt-in, one tag set over repeated saves, another user refused.",
+			"before_after": "The form said who wrote each field and unedited model text could be stored as human. The server now compares it with the stored proposals.",
+			"adoption": {
+				"method": "self-check",
+				"result": "field-provenance.ts ran alone under Bun (its imports are types)",
+				"gaps": ["the feature itself needs sharp, an object store and a vision model"]
+			},
+			"changed": [
+				"src/lib/server/imagemeta/field-provenance.ts",
+				"src/lib/server/imagemeta/handlers.ts",
+				"src/lib/server/imagemeta/save-metadata.pglite.test.ts",
+				"docs/blueprint/ai/image-metadata.md"
+			],
+			"open": [
+				"One indexed read added per save, at most 20 rows",
+				"A category keeps the form claim: equality proves nothing with six values"
+			]
 		},
 		{
 			"id": "ai-cost-monitoring",
@@ -2437,27 +2574,27 @@
 		{
 			"id": "blog-engine",
 			"batch": "H",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "comments",
 			"batch": "H",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "markdown-pipeline",
 			"batch": "H",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "markdown-editor",
 			"batch": "H",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "prerendered-docs-site",
 			"batch": "H",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "desk-workspace",
@@ -3145,12 +3282,57 @@
 		{
 			"id": "multi-source-aggregation",
 			"batch": "M",
-			"state": "active"
+			"state": "verified improved",
+			"question": "What counts as evidence of health for a circuit breaker?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/App-vNext/Polly/main/docs/strategies/circuit-breaker.md",
+					"accessed": "2026-12-24",
+					"version": "main",
+					"finding": "The circuit samples executions against the resource and probes it after the break"
+				}
+			],
+			"applicability": "A cached answer is no execution against the source.",
+			"verification": "Both tests failed on the old code: the breaker did not open while cached reads arrived, and refused calls spent quota. Both pass now; a row refused by the open breaker keeps its manual link.",
+			"before_after": "A cache hit reset the failure count; a full bulkhead spent daily quota. Order is now cache, breaker, bulkhead, deadline, quota.",
+			"adoption": {
+				"method": "read-through",
+				"result": "check.ts imports the cache, resilience and deadline modules through #lib",
+				"gaps": ["#lib/server/cache", "#lib/server/resilience", "#lib/server/http/deadline", "Redis optional"]
+			},
+			"changed": [
+				"src/lib/server/name-check/check.ts",
+				"src/lib/server/name-check/check.test.ts",
+				"docs/blueprint/name-check.md"
+			]
 		},
 		{
 			"id": "name-check",
 			"batch": "M",
-			"state": "active"
+			"state": "verified improved",
+			"question": "What should a name search cover, and what may it promise?",
+			"sources": [
+				{
+					"url": "https://www.uspto.gov/trademarks/search/comprehensive-clearance-search-similar-trademarks",
+					"accessed": "2026-12-24",
+					"version": "page as served 2026-12-22",
+					"finding": "Lists registers, business and domain registries and the web; a search helps avoid a refusal"
+				}
+			],
+			"applicability": "Supports a descriptive report with manual links and no verdict.",
+			"verification": "New route test: a refused limiter answers 429 and no source is asked, an unusable query is refused, a failed source still answers 200.",
+			"before_after": "limiter-before-fan-out had no evidence; it has now. The breaker and quota fix applies here too.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The endpoint needs the IP limiter, the request deadline and sealed connections",
+				"gaps": ["ENCRYPTION_KEY", "source credentials", "Redis optional"]
+			},
+			"changed": [
+				"src/routes/api/name-check/server.test.ts",
+				"src/lib/server/name-check/check.ts",
+				"docs/blueprint/name-check.md"
+			],
+			"open": ["name-never-logged has no evidence yet"]
 		},
 		{
 			"id": "source-of-truth-gate",
@@ -3275,22 +3457,119 @@
 		{
 			"id": "derivation-key",
 			"batch": "M",
-			"state": "active"
+			"state": "verified improved",
+			"question": "What makes a cached output stale without a key change?",
+			"sources": [
+				{
+					"url": "https://bazel.build/basics/hermeticity",
+					"accessed": "2026-12-24",
+					"version": "page as served 2026-12-24",
+					"finding": "Non-hermetic builds come from timestamps, host tools and services outside the build"
+				}
+			],
+			"applicability": "By analogy: an input the key does not name. The 50-paragraph cap was one.",
+			"verification": "New test pins the stored output beside INGEST_TRANSFORM, so changing the cap fails until the version is decided. Another shows an unchanged document costs no embedding and a new title derives again.",
+			"before_after": "The cap could change silently; a killed docs run left a valid key on partial output. Both closed. Text with $& or {chunk} is now placed in the context prompt verbatim.",
+			"adoption": {
+				"method": "self-check",
+				"result": "content-hash.ts, plan.ts and markdown-split.ts ran alone under Bun; the key moved with the version and repeated for equal inputs",
+				"gaps": ["none beyond the three files"]
+			},
+			"changed": [
+				"src/lib/server/retrieval/ingest/index.ts",
+				"src/lib/server/retrieval/ingest/ingest-retirement.pglite.test.ts",
+				"src/lib/server/retrieval/ingest/contextual-prep.ts",
+				"src/lib/server/retrieval/ingest/enrichment-budget.test.ts",
+				"docs/blueprint/integrity/derivation.md"
+			],
+			"open": ["A document over 50 paragraphs is cut and still recorded complete"]
 		},
 		{
 			"id": "reproducible-artifact-build",
 			"batch": "M",
-			"state": "active"
+			"state": "verified improved",
+			"question": "What must a build manifest list?",
+			"sources": [
+				{
+					"url": "https://slsa.dev/provenance/v1",
+					"accessed": "2026-12-24",
+					"version": "v1",
+					"finding": "Completeness of resolvedDependencies is best effort; externalParameters must be recorded and verified"
+				}
+			],
+			"applicability": "With a hand-listed manifest, a new source file would go unrecorded.",
+			"verification": "kernel-manifest.test.ts now compares the crate files with the inputs and the kernel directory with the outputs, requires an @sha256 image and allows no other key. No mutation was run on these new assertions.",
+			"before_after": "Nothing checked for an orphan artifact, an undeclared crate file, a tag-only image or an extra field; the test now does.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The test needs only Node; build.sh needs podman and the pinned Rust image",
+				"gaps": ["host container runtime"]
+			},
+			"changed": ["src/lib/wasm/kernel-manifest.test.ts"],
+			"open": [
+				"no-clock-network stays unasserted; a text search of the pattern, MCP, skills and PIM build scripts found no Date, Math.random or fetch",
+				"The kernel was not rebuilt"
+			]
 		},
 		{
 			"id": "provenance-record",
 			"batch": "M",
-			"state": "active"
+			"state": "verified improved",
+			"question": "How does PROV treat attribution and corrections?",
+			"sources": [
+				{
+					"url": "https://www.w3.org/TR/prov-primer/",
+					"accessed": "2026-12-24",
+					"version": "W3C Note",
+					"finding": "Attribution expresses an agent's responsibility; each revision is a new entity"
+				}
+			],
+			"applicability": "Image proposals are append-only rows; image_metadata.field_provenance is replaced on save.",
+			"verification": "PGlite test shows a false human claim corrected from the stored proposals.",
+			"before_after": "The attribution was whatever the browser sent; it is now checked. The append-only invariant is narrowed to the evidence records (proposed).",
+			"adoption": {
+				"method": "self-check",
+				"result": "field-provenance.ts ran alone under Bun",
+				"gaps": ["a stored raw proposal to compare with"]
+			},
+			"changed": [
+				"src/lib/server/imagemeta/field-provenance.ts",
+				"src/lib/server/imagemeta/save-metadata.pglite.test.ts"
+			],
+			"open": ["erasure-decision-stated still has no executable evidence"]
 		},
 		{
 			"id": "durable-step-execution",
 			"batch": "M",
-			"state": "active"
+			"state": "verified improved",
+			"question": "How do Postgres-backed engines resume?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/dbos-inc/dbos-transact-ts/main/README.md",
+					"accessed": "2026-12-24",
+					"version": "main",
+					"finding": "Workflows resume from the last completed step; an event id can be the idempotency key"
+				}
+			],
+			"applicability": "Same shape as the receipts here.",
+			"verification": "Failing tests first: a plan healed after its last step reported executed; a recorded conflict was stepped over on re-entry; a cancel during the restore call became failed or got a lease again. Further tests passed at once: resume runs step 2 once, a repeat re-executes nothing, a dead-lettered delivery refuses its late owner.",
+			"before_after": "Reports and rows could disagree; both now read the stored status, and the dbops writes after the restore call are conditional.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Needs Postgres transactions and a database clock",
+				"gaps": ["drizzle schema for run and receipt", "an executor for each step"]
+			},
+			"changed": [
+				"src/lib/server/ai/proposals/execute-proposal.ts",
+				"src/lib/server/ai/proposals/execute-proposal.pglite.test.ts",
+				"src/lib/server/dbops/operations.ts",
+				"src/lib/server/dbops/operations.pglite.test.ts",
+				"src/lib/server/notifications/outbox.pglite.test.ts",
+				"docs/blueprint/integrity/execution.md"
+			],
+			"open": [
+				"Two simultaneous dbops starts with one idempotency key: from reading, the loser gets a conflict error, not the replay; not tested"
+			]
 		},
 		{
 			"id": "versioned-document-session",
@@ -3349,7 +3628,29 @@
 		{
 			"id": "asset-rights-manifest",
 			"batch": "M",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Which files must carry licensing information?",
+			"sources": [
+				{
+					"url": "https://reuse.software/spec-3.3/",
+					"accessed": "2026-12-24",
+					"version": "3.3",
+					"finding": "Every covered file must have licensing information; the exceptions are listed"
+				}
+			],
+			"applicability": "Same direction: the gate should start from all media, not from two directories.",
+			"verification": "A temporary image in a new static directory made the new test fail, then was removed. The test also requires each declared directory to hold media.",
+			"before_after": "Media outside static/models and static/images/parts escaped the gate; now it must be credited or sit in a declared first-party directory.",
+			"adoption": {
+				"method": "self-check",
+				"result": "asset-rights.ts ran alone under Bun: CC-BY needs attribution, CC0 does not",
+				"gaps": ["the gate test reads the repository layout"]
+			},
+			"changed": ["src/lib/credits/registry.gate.test.ts", "docs/blueprint/integrity/truth.md"],
+			"open": [
+				"I assumed static/showcases/3d, static/icons, static/logo, the primitive logo and the static root are first-party; no rights record says so, the owner should confirm",
+				".archive, content/workflows and mcp assets are not scanned"
+			]
 		},
 		{
 			"id": "encryption-key-ring",
@@ -3504,7 +3805,30 @@
 		{
 			"id": "ai-eval-regression-suite",
 			"batch": "M",
-			"state": "active"
+			"state": "verified improved",
+			"question": "What pass rate should a regression suite hold, and what should it grade?",
+			"sources": [
+				{
+					"url": "https://anthropic.com/engineering/demystifying-evals-for-ai-agents",
+					"accessed": "2026-12-24",
+					"version": "page as served 2026-12-23",
+					"finding": "Regression evals should pass at nearly 100%; code graders are fast and reproducible but brittle; prefer grading the result over the path"
+				}
+			],
+			"applicability": "The committed floor is 0, so --check passes at any rate until a live run is recorded.",
+			"verification": "New test: a case refused with 429 fails and the next case still runs. Graders ran against fakes only.",
+			"before_after": "unobtainable-case-fails now fully shown; tools-on-surface wording corrected (proposed).",
+			"adoption": {
+				"method": "self-check",
+				"result": "graders.ts and scorecard.ts ran alone under Bun: 0.5 fails a 0.6 floor and holds 0.5",
+				"gaps": ["a recorded turn trace", "live runs need a signed-in session"]
+			},
+			"changed": ["src/lib/server/ai/eval/run-eval.test.ts", "docs/blueprint/ai/evals.md"],
+			"decision_needed": {
+				"question": "When is the first live run recorded and the floor raised?",
+				"recommendation": "One local run, then set baseline.json to its rate",
+				"consequence": "Until then the floor protects nothing; a run spends free-tier quota"
+			}
 		},
 		{
 			"id": "pim-sheet-transform",
