@@ -23,7 +23,7 @@ const cursorOf = (value: unknown) => Buffer.from(JSON.stringify(value)).toString
 
 beforeAll(async () => {
 	await db.insert(user).values({ id: 'usr_cursor', name: 'Ada', email: 'ada@example.test' });
-	await db.insert(post).values({ id: thread.postId, slug: 'cursor', authorId: 'usr_cursor' });
+	await db.insert(post).values({ id: thread.postId, slug: 'cursor', authorId: 'usr_cursor', status: 'published' });
 	await db.insert(revision).values({
 		id: 'rev_cursor',
 		...thread,

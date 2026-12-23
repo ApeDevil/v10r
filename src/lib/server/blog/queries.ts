@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { type AnyColumn, and, asc, count, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import { localeRegconfig } from '#lib/server/db/regconfig.ts';
 import { user } from '#lib/server/db/schema/auth/index.ts';
@@ -25,6 +25,25 @@ import type {
 
 const DEFAULT_PAGE_SIZE = 20;
 
+/** The slug, or the title or summary the list shows, contains the text; `strpos` takes `%` and `_` literally. */
+function matchesLatestRevision(text: string) {
+	const latest = db
+		.selectDistinctOn([revision.postId], {
+			postId: revision.postId,
+			title: revision.title,
+			summary: revision.summary,
+		})
+		.from(revision)
+		.orderBy(revision.postId, desc(revision.createdAt))
+		.as('latest');
+	const contains = (column: AnyColumn) => sql`strpos(lower(${column}), lower(${text})) > 0`;
+	const byHeadline = db
+		.select({ postId: latest.postId })
+		.from(latest)
+		.where(sql`${contains(latest.title)} OR ${contains(latest.summary)}`);
+	return sql`(${contains(post.slug)} OR ${inArray(post.id, byHeadline)})`;
+}
+
 export async function listPosts(options: ListPostsOptions = {}): Promise<{
 	items: PostListItem[];
 	total: number;
@@ -46,24 +65,23 @@ export async function listPosts(options: ListPostsOptions = {}): Promise<{
 	if (authorId) conditions.push(eq(post.authorId, authorId));
 
 	if (domainSlug) {
-		const [domainRow] = await db.select({ id: domain.id }).from(domain).where(eq(domain.slug, domainSlug)).limit(1);
-		if (!domainRow) return { items: [], total: 0 };
-		conditions.push(eq(post.domainId, domainRow.id));
+		conditions.push(
+			inArray(post.domainId, db.select({ id: domain.id }).from(domain).where(eq(domain.slug, domainSlug))),
+		);
 	}
-
-	let tagFilterPostIds: string[] | undefined;
 	if (tagSlug) {
-		const tagRow = await db.select({ id: tag.id }).from(tag).where(eq(tag.slug, tagSlug)).limit(1);
-		if (tagRow.length === 0) return { items: [], total: 0 };
-
-		const taggedPosts = await db
-			.select({ postId: postTag.postId })
-			.from(postTag)
-			.where(eq(postTag.tagId, tagRow[0].id));
-		tagFilterPostIds = taggedPosts.map((r) => r.postId);
-		if (tagFilterPostIds.length === 0) return { items: [], total: 0 };
-		conditions.push(inArray(post.id, tagFilterPostIds));
+		conditions.push(
+			inArray(
+				post.id,
+				db
+					.select({ postId: postTag.postId })
+					.from(postTag)
+					.innerJoin(tag, eq(tag.id, postTag.tagId))
+					.where(eq(tag.slug, tagSlug)),
+			),
+		);
 	}
+	if (search) conditions.push(matchesLatestRevision(search));
 
 	const where = and(...conditions);
 
@@ -176,7 +194,7 @@ export async function listPosts(options: ListPostsOptions = {}): Promise<{
 		domainMap.set(d.id, d);
 	}
 
-	let items: PostListItem[] = posts.map((p) => {
+	const items: PostListItem[] = posts.map((p) => {
 		const rev = revisionMap.get(p.id);
 		return {
 			...p,
@@ -186,14 +204,6 @@ export async function listPosts(options: ListPostsOptions = {}): Promise<{
 			tags: tagMap.get(p.id) ?? [],
 		};
 	});
-
-	if (search) {
-		const q = search.toLowerCase();
-		items = items.filter(
-			(item) =>
-				item.title.toLowerCase().includes(q) || item.slug.includes(q) || item.summary?.toLowerCase().includes(q),
-		);
-	}
 
 	return { items, total };
 }
@@ -495,6 +505,25 @@ export async function listPublishedPostsForFeed(limit = 20): Promise<
 			authorName: p.authorName,
 		};
 	});
+}
+
+/** Each published post's address: the locales it is published in, the only ones that answer. */
+export async function listPublishedPostAddresses(
+	limit: number,
+): Promise<{ slug: string; locales: string[]; lastModified: Date }[]> {
+	return db
+		.select({
+			slug: post.slug,
+			locales: sql<string[]>`array_agg(${publishedRevision.locale} ORDER BY ${publishedRevision.locale})`,
+			lastModified: sql`greatest(${post.publishedAt}, max(${revision.createdAt}))`.mapWith(revision.createdAt),
+		})
+		.from(post)
+		.innerJoin(publishedRevision, eq(publishedRevision.postId, post.id))
+		.innerJoin(revision, eq(revision.id, publishedRevision.revisionId))
+		.where(and(eq(post.status, 'published'), isNull(post.deletedAt)))
+		.groupBy(post.id)
+		.orderBy(desc(post.publishedAt))
+		.limit(limit);
 }
 
 export async function getTagsForPost(postId: string) {

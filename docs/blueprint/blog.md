@@ -2,7 +2,7 @@
 
 ## Vision
 
-A multipurpose markdown editor that lives in the **desk** (DockLayout), with **blog posts as the first content type**. Custom syntax via `remark-directive`, wikilinks for cross-references, rendered through a unified pipeline. DB-backed with immutable revisions, multi-author, i18n, public + authenticated reading.
+A multipurpose markdown editor that lives in the **desk** (DockLayout), with **blog posts as the first content type**. Custom syntax via `remark-directive`, wikilinks for cross-references, rendered through a unified pipeline. **Not built**: CodeMirror (the editor is a textarea), slash commands, RAG/Neo4j sync and ISR on publish. DB-backed with immutable revisions, multi-author, i18n, public + authenticated reading.
 
 The editor is content-type-agnostic — blog posts are the first implementation, but the same infrastructure serves notes, docs, announcements, and any future markdown-based content. Non-markdown content types (spreadsheets, future diagrams) are documented separately in [desk/](./desk/).
 

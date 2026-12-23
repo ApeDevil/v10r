@@ -2,6 +2,7 @@ import { and, count, desc, eq, isNull, lt, or, type SQL, sql } from 'drizzle-orm
 import { db } from '#lib/server/db/index.ts';
 import { user } from '#lib/server/db/schema/auth/_better-auth.ts';
 import { comment } from '#lib/server/db/schema/blog/comment.ts';
+import { post } from '#lib/server/db/schema/blog/post.ts';
 import type { CommentStatus } from '#lib/types/db-enums.ts';
 
 const DEFAULT_LIMIT = 20;
@@ -33,6 +34,9 @@ interface ListResult {
 	nextCursor: string | null;
 	crossLocaleTotals: Record<string, number>;
 }
+
+/** A thread is public only while its post is. */
+const onlinePost = and(eq(post.id, comment.postId), eq(post.status, 'published'), isNull(post.deletedAt));
 
 function encodeCursor(createdAt: Date, id: string): string {
 	return Buffer.from(JSON.stringify({ t: createdAt.toISOString(), i: id })).toString('base64url');
@@ -104,6 +108,7 @@ export async function listComments(params: ListParams): Promise<ListResult> {
 		})
 		.from(comment)
 		.innerJoin(user, eq(comment.authorId, user.id))
+		.innerJoin(post, onlinePost)
 		.where(and(...conds))
 		.orderBy(desc(comment.createdAt), desc(comment.id))
 		.limit(limit + 1);
@@ -129,6 +134,7 @@ export async function listComments(params: ListParams): Promise<ListResult> {
 	const totalsRows = await db
 		.select({ locale: comment.locale, count: sql<number>`count(*)::int` })
 		.from(comment)
+		.innerJoin(post, onlinePost)
 		.where(and(eq(comment.postId, postId), eq(comment.status, 'visible'), isNull(comment.deletedAt)))
 		.groupBy(comment.locale);
 
@@ -154,7 +160,7 @@ export async function listForModeration(params: ModerationListParams = {}) {
 	const conds = [isNull(comment.deletedAt)];
 	if (params.status && params.status !== 'all') conds.push(eq(comment.status, params.status));
 	if (params.postId) conds.push(eq(comment.postId, params.postId));
-	if (params.q) conds.push(sql`${comment.body} ILIKE ${`%${params.q}%`}`);
+	if (params.q) conds.push(sql`strpos(lower(${comment.body}), lower(${params.q})) > 0`);
 
 	const where = and(...conds);
 

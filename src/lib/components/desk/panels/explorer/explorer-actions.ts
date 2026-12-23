@@ -284,16 +284,10 @@ export async function dispatchRename(_state: ExplorerState, node: ExplorerNode, 
 	}
 }
 
-type LeafDeleteSpec = {
-	url: (id: string) => string;
-	/** When true, parse error body and throw on !ok (legacy strict endpoint — blog-asset). */
-	strict?: boolean;
-};
-
-const LEAF_DELETE_ROUTES: Partial<Record<NodeSource, LeafDeleteSpec>> = {
-	'desk-file': { url: (id) => `/api/desk/files/${id}` },
-	'blog-post': { url: (id) => `/api/blog/posts/${id}` },
-	'blog-asset': { url: (id) => `/api/blog/assets/${id}`, strict: true },
+const LEAF_DELETE_ROUTES: Partial<Record<NodeSource, string>> = {
+	'desk-file': '/api/desk/files/',
+	'blog-post': '/api/blog/posts/',
+	'blog-asset': '/api/blog/assets/',
 };
 
 /**
@@ -303,15 +297,12 @@ const LEAF_DELETE_ROUTES: Partial<Record<NodeSource, LeafDeleteSpec>> = {
  * preview) before invoking.
  */
 export async function dispatchDeleteLeaf(_state: ExplorerState, node: ExplorerNode, ctx: ActionContext): Promise<void> {
-	const spec = LEAF_DELETE_ROUTES[node.source];
-	if (!spec) return;
+	const route = LEAF_DELETE_ROUTES[node.source];
+	if (!route) return;
 
 	try {
-		const res = await apiFetch(spec.url(node.id), { method: 'DELETE' });
-		if (spec.strict && !res.ok) {
-			const data = await res.json().catch(() => ({}));
-			throw new Error((data as { message?: string }).message || 'Delete failed');
-		}
+		const res = await apiFetch(route + node.id, { method: 'DELETE' });
+		if (!res.ok) throw new Error((await parseError(res))?.message || 'Delete failed');
 		await ctx.refresh();
 	} catch (e) {
 		ctx.setError(e instanceof Error ? e.message : 'Delete failed');

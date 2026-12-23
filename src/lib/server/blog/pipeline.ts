@@ -36,6 +36,8 @@ export interface RenderResult {
 	narration?: NarrationReport;
 	/** The control that reads the whole document, for the page's header, when one is offered. */
 	wholeReading?: string;
+	/** `html` is only a notice that rendering failed: show it, never store or publish it. */
+	failed?: true;
 }
 
 export interface RenderOptions {
@@ -103,6 +105,9 @@ export function narrationFor(locale: string): RenderOptions {
 function getProcessor(): Promise<BlogProcessor> {
 	if (!processorPromise) {
 		processorPromise = buildProcessor();
+		processorPromise.catch(() => {
+			processorPromise = null;
+		});
 	}
 	return processorPromise;
 }
@@ -128,6 +133,7 @@ export async function renderBlogPost(markdown: string, options: RenderOptions = 
 			html: '<p class="render-error">Failed to render content.</p>',
 			embeds: [],
 			toc: [],
+			failed: true,
 		};
 	}
 }

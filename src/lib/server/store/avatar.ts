@@ -83,6 +83,12 @@ export async function uploadAvatar(userId: string, file: File): Promise<string> 
 	);
 
 	const avatarUrl = `/${key}`;
+	const [previous] = await db.select({ image: user.image }).from(user).where(eq(user.id, userId)).limit(1);
+	// A picture of another type has another key, which nothing names once the row changes: account
+	// erasure, reading the current key, would leave it behind. Before the row, so a retry repeats it.
+	if (previous?.image?.startsWith(`/${AVATAR_PREFIX}`) && previous.image !== avatarUrl) {
+		await client.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: previous.image.slice(1) }));
+	}
 	await db.update(user).set({ image: avatarUrl, updatedAt: new Date() }).where(eq(user.id, userId));
 	return avatarUrl;
 }

@@ -5735,9 +5735,11 @@
 			"tier": "light",
 			"title": "File uploads",
 			"category": "forms",
-			"summary": "Server-side file upload handling that processes images with Sharp and persists them to Cloudflare R2, validating file metadata via Valibot rather than the file bytes themselves in-schema.",
-			"when_to_use": "Use when a form needs to accept file uploads (e.g. images) that are processed and stored server-side.",
-			"avoid_when": [],
+			"summary": "Direct-to-storage uploads: the server checks type and size, signs a one-object address and a ticket, and records the file only after reading back what was stored.",
+			"when_to_use": "Use when signed-in users upload images or models that the app stores and later serves.",
+			"avoid_when": [
+				"Anonymous uploads, or files whose content must be verified: the type is the client's signed claim, not read from the bytes."
+			],
 			"alternatives": [],
 			"needs": [
 				"object-storage",
@@ -5747,8 +5749,8 @@
 					"why": "v10r records upload metadata (avatars, blog assets) in Postgres"
 				}
 			],
-			"capabilities": ["file uploads", "image processing"],
-			"keywords": ["file upload", "sharp", "r2", "object storage", "withfiles"],
+			"capabilities": ["file uploads", "signed upload tickets"],
+			"keywords": ["file upload", "presigned upload", "r2", "object storage", "withfiles"],
 			"builds_on": [
 				{
 					"id": "object-storage-adapter",
@@ -5761,11 +5763,18 @@
 			"docs": [
 				{
 					"path": "docs/blueprint/forms.md"
+				},
+				{
+					"path": "docs/stack/data/r2.md"
 				}
 			],
 			"code": [
 				{
-					"path": "src/lib/server/store",
+					"path": "src/lib/server/store/blog",
+					"kind": "dir"
+				},
+				{
+					"path": "src/routes/api/blog/assets",
 					"kind": "dir"
 				}
 			],
@@ -5795,10 +5804,44 @@
 					"path": "/showcases/db/storage/transfer",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "upload-issuance",
+					"kind": "unit-test",
+					"path": "src/lib/server/store/blog/upload-issuance.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "The signed address covers content type and length, and the object's name and extension never come from the caller's file name."
+						}
+					],
+					"environments": ["node"],
+					"tests": ["generateBlogUploadUrl"],
+					"note": "Signed offline; not tried against real R2."
+				},
+				{
+					"id": "asset-lifecycle",
+					"kind": "unit-test",
+					"path": "src/routes/api/blog/assets/asset-lifecycle.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "Confirming refuses and deletes an object of another type or too many bytes, and refuses another user's ticket."
+						},
+						{
+							"scope": "capability",
+							"claim": "Deleting an asset a post still shows keeps its object; a store failure after the row is gone does not fail the request."
+						}
+					],
+					"environments": ["node"],
+					"tests": ["deleting an asset", "confirming an upload"],
+					"note": "Database and store are fakes."
 				}
 			],
 			"emulation_notes": [],
-			"risk": "medium — server-side file handling (sharp, r2 storage)"
+			"risk": "medium — accepts user files; the store enforces type and size through the signature"
 		},
 		{
 			"id": "locale-routing",
@@ -5849,6 +5892,20 @@
 					"path": "/showcases/i18n",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "blog-sitemap-locales",
+					"kind": "unit-test",
+					"path": "src/routes/sitemap-blog.xml/sitemap-blog.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The blog sitemap names a post only in the locales it is published in."
+						}
+					],
+					"environments": ["node"],
+					"tests": ["names only the addresses a partly translated post answers at"]
 				}
 			],
 			"emulation_notes": [],
@@ -5860,13 +5917,13 @@
 			"tier": "light",
 			"title": "Translated messages",
 			"category": "i18n",
-			"summary": "Compile-time translated messages via Paraglide JS v2 using ICU MessageFormat, authored as per-language JSON files that compile to typed functions.",
+			"summary": "Compile-time translated messages via Paraglide JS v2 in inlang's message format, authored as per-language JSON files that compile to typed functions.",
 			"when_to_use": "Use when adding or editing any user-facing translatable string.",
 			"avoid_when": [],
 			"alternatives": [],
 			"needs": [],
-			"capabilities": ["compiled messages", "icu messageformat"],
-			"keywords": ["paraglide", "i18n messages", "icu", "translations", "paraglide js", "compile-time"],
+			"capabilities": ["compiled messages", "plural variants"],
+			"keywords": ["paraglide", "i18n messages", "plural", "translations", "paraglide js", "compile-time"],
 			"builds_on": [],
 			"composes": [],
 			"specializes": null,
@@ -5894,6 +5951,20 @@
 					"path": "/showcases/i18n",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "plural-forms",
+					"kind": "unit-test",
+					"path": "src/lib/i18n/plurals.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "No en, de or ru message contains ICU plural or select syntax, and every counted variant message carries each CLDR category of its locale or a catch-all."
+						}
+					],
+					"environments": ["node"],
+					"note": "Titles are built at runtime, so the whole file is selected."
 				}
 			],
 			"emulation_notes": [],
@@ -5905,9 +5976,11 @@
 			"tier": "light",
 			"title": "Formatting & CLDR plural correctness",
 			"category": "i18n",
-			"summary": "Locale-explicit date, number, currency, percent, and relative-time formatting helpers built on the native Intl API, decoupled from the translation locale to avoid SSR/CSR hydration mismatches.",
+			"summary": "Locale-explicit date, number, currency, percent, and relative-time formatting on the native Intl API: the server uses a fixed region per language, the browser the reader's own.",
 			"when_to_use": "Use whenever displaying a date, number, currency, or relative-time value that should format per the visitor's locale.",
-			"avoid_when": [],
+			"avoid_when": [
+				"Text must be identical in the server's HTML and the browser: pass a full locale tag to Intl instead."
+			],
 			"alternatives": [],
 			"needs": [],
 			"capabilities": ["locale formatting", "cldr plurals"],
@@ -5943,6 +6016,24 @@
 					"path": "/showcases/i18n",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "intl-formatting",
+					"kind": "unit-test",
+					"path": "src/lib/i18n/formatting.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Dates, numbers, currency and relative times follow the given language, with Russian day forms and an explicit time zone."
+						},
+						{
+							"scope": "capability",
+							"claim": "A server ignores the host's own languages; a browser uses the reader's region only for the page's language."
+						}
+					],
+					"environments": ["node"],
+					"tests": ["getFormattingLocale", "formatting", "formatRelative"]
 				}
 			],
 			"emulation_notes": [],
@@ -5976,7 +6067,22 @@
 				}
 			],
 			"invariants": [],
-			"evidence": [],
+			"evidence": [
+				{
+					"id": "tc-fallback",
+					"kind": "unit-test",
+					"path": "src/lib/i18n/translate.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "tc() returns the requested translation, else the source, else the first non-empty translation, else an empty string; an empty translation counts as missing."
+						}
+					],
+					"environments": ["node"],
+					"tests": ["tc"]
+				}
+			],
 			"emulation_notes": [],
 			"risk": "low — schema convention, no external services"
 		},
@@ -7685,6 +7791,21 @@
 					"path": "/showcases/db/storage/transfer",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "signed-headers",
+					"kind": "unit-test",
+					"path": "src/lib/server/store/blog/upload-issuance.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "A presigned upload address signs content-length, content-type and host."
+						}
+					],
+					"environments": ["node"],
+					"tests": ["signs the type and the size, so the store refuses any other upload"],
+					"note": "Reads the signature; the refusal itself was not tried against real R2."
 				}
 			],
 			"emulation_notes": [],
@@ -16138,6 +16259,25 @@
 					"covers": [],
 					"environments": ["browser"],
 					"appRoute": true
+				},
+				{
+					"id": "publication",
+					"kind": "unit-test",
+					"path": "src/lib/server/blog/publication.pglite.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Readers get the published revision of their locale; a later draft stays out of the post page."
+						},
+						{
+							"scope": "capability",
+							"claim": "A revision that could not be rendered is refused, publishing makes the post's own images public and no other author's, and a commented post can be unpublished."
+						}
+					],
+					"environments": ["node"],
+					"tests": ["publishing a revision", "the images of a published post", "unpublishing a post"],
+					"note": "Runs on PGlite."
 				}
 			],
 			"emulation_notes": [],
@@ -16176,7 +16316,7 @@
 			],
 			"code": [
 				{
-					"path": "src/lib/server/blog",
+					"path": "src/lib/server/blog/comments",
 					"kind": "dir"
 				}
 			],
@@ -16190,6 +16330,25 @@
 					"environments": ["browser"],
 					"appRoute": true,
 					"note": "Comment threads on blog posts"
+				},
+				{
+					"id": "moderation",
+					"kind": "unit-test",
+					"path": "src/lib/server/blog/comments/moderation.pglite.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "A removed comment stays removed through hide, unhide and an edit already in flight; only the author edits or deletes a comment, inside the window."
+						},
+						{
+							"scope": "capability",
+							"claim": "A hidden comment is seen by its author only, and an unpublished post shows and accepts no comments."
+						}
+					],
+					"environments": ["node"],
+					"tests": ["writing a comment", "the author", "moderation"],
+					"note": "Runs on PGlite."
 				}
 			],
 			"emulation_notes": [],
@@ -16201,7 +16360,7 @@
 			"tier": "light",
 			"title": "Markdown pipeline and custom syntax",
 			"category": "content",
-			"summary": "A remark/rehype-based markdown rendering pipeline extended with custom directive syntax for embeds; wikilink cross-references are designed for but not yet implemented.",
+			"summary": "A remark/rehype-based markdown rendering pipeline that sanitizes its output and adds custom directive syntax for embeds.",
 			"when_to_use": "Use when rendering blog/content markdown that needs project-specific directive syntax beyond plain CommonMark.",
 			"avoid_when": [],
 			"alternatives": [],
@@ -16218,7 +16377,7 @@
 				}
 			],
 			"capabilities": ["directive syntax", "markdown ast processing"],
-			"keywords": ["remark", "rehype", "directives", "wikilinks"],
+			"keywords": ["remark", "rehype", "directives"],
 			"builds_on": [],
 			"composes": [],
 			"specializes": null,
@@ -16236,6 +16395,12 @@
 				{
 					"path": "src/lib/content-syntax",
 					"kind": "dir"
+				},
+				{
+					"path": "src/lib/server/blog/pipeline.ts"
+				},
+				{
+					"path": "src/lib/server/blog/sanitize-schema.ts"
 				}
 			],
 			"invariants": [],
@@ -16253,7 +16418,25 @@
 						}
 					],
 					"environments": ["node"],
-					"note": "Exercises renderBlogPost in src/lib/server/blog/pipeline.ts, which is not among the record's listed code paths (src/lib/server/content, src/lib/content-syntax)."
+					"note": null
+				},
+				{
+					"id": "hostile-markdown",
+					"kind": "unit-test",
+					"path": "src/lib/server/blog/hostile-markdown.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "Seventeen hostile inputs (script, event handlers, svg, encoded and reference javascript: links, code languages, directive attributes, footnotes) leave no running tag, handler, unsafe address or style in the output."
+						},
+						{
+							"scope": "capability",
+							"claim": "A failed highlighter start marks that render as failed and is retried by the next one."
+						}
+					],
+					"environments": ["node"],
+					"note": "Most titles are built at runtime, so the whole file is selected."
 				}
 			],
 			"emulation_notes": [],
@@ -16265,17 +16448,17 @@
 			"tier": "light",
 			"title": "Markdown editor",
 			"category": "content",
-			"summary": "A CodeMirror-based source markdown editor with a slash-command palette that auto-inserts custom syntax.",
-			"when_to_use": "Use when authoring or editing markdown content that relies on the project's custom directive syntax.",
-			"avoid_when": [],
+			"summary": "A plain-text markdown editor panel with immutable saves, a publish confirmation and a live server-rendered preview.",
+			"when_to_use": "Use when authors edit markdown posts inside the desk and need to see the published rendering.",
+			"avoid_when": ["You need syntax highlighting, completion or an editor outside the desk workspace."],
 			"alternatives": [],
 			"needs": [],
-			"capabilities": ["codemirror editing", "slash commands"],
-			"keywords": ["markdown editor", "codemirror", "slash command", "authoring"],
+			"capabilities": ["source editing", "live preview"],
+			"keywords": ["markdown editor", "preview", "authoring"],
 			"builds_on": [
 				{
 					"id": "markdown-pipeline",
-					"why": "The slash commands insert the custom syntax the pipeline renders."
+					"why": "The preview renders through the same pipeline as the published post."
 				}
 			],
 			"composes": [],
@@ -16301,6 +16484,20 @@
 					"covers": [],
 					"environments": ["browser"],
 					"note": "EditorPanel in the desk workspace"
+				},
+				{
+					"id": "api-answers",
+					"kind": "unit-test",
+					"path": "src/lib/components/desk/read-api-data.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The panels' reader unwraps the API's data envelope and shows the server's message for a refusal."
+						}
+					],
+					"environments": ["node"],
+					"tests": ["readApiData"]
 				}
 			],
 			"emulation_notes": [],
@@ -16312,14 +16509,19 @@
 			"tier": "light",
 			"title": "Prerendered docs site",
 			"category": "content",
-			"summary": "A prerendered documentation site where each page both explains and demonstrates the feature it documents.",
-			"when_to_use": "Use when publishing static, self-verifying documentation pages alongside the live app.",
+			"summary": "A documentation site prerendered from the repository's own markdown, which lists only published files and stops the build when a page does not render.",
+			"when_to_use": "Use when a repository's markdown docs should also be readable, linkable pages without a runtime cost.",
 			"avoid_when": [],
 			"alternatives": [],
 			"needs": [],
-			"capabilities": ["prerendered docs", "self-documenting pages"],
+			"capabilities": ["prerendered docs", "docs manifest"],
 			"keywords": ["docs", "prerender", "static site"],
-			"builds_on": [],
+			"builds_on": [
+				{
+					"id": "markdown-pipeline",
+					"why": "Each page renders through the markdown pipeline; any renderer that reports failure satisfies it."
+				}
+			],
 			"composes": [],
 			"specializes": null,
 			"references": [],
@@ -16343,6 +16545,20 @@
 					"covers": [],
 					"environments": ["browser"],
 					"appRoute": true
+				},
+				{
+					"id": "published-docs",
+					"kind": "unit-test",
+					"path": "src/lib/server/docs/published-docs.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Hub, blocked and unlisted files have no page, and a page that fails to render throws instead of being prerendered."
+						}
+					],
+					"environments": ["node"],
+					"tests": ["published docs"]
 				}
 			],
 			"emulation_notes": [],

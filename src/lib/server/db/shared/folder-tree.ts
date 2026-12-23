@@ -60,17 +60,26 @@ export class FolderNotEmptyError extends Error {
 
 /** Postgres unique-violation SQLSTATE. */
 export const PG_UNIQUE_VIOLATION = '23505';
+const PG_FOREIGN_KEY_VIOLATION = '23503';
 
 /**
  * Drizzle wraps driver errors in `DrizzleQueryError`, exposing the original via
  * `.cause`. Walk the cause chain up to a reasonable depth to handle nested wrappers.
  */
 export function isUniqueViolation(e: unknown): boolean {
+	return hasPgCode(e, PG_UNIQUE_VIOLATION);
+}
+
+export function isForeignKeyViolation(e: unknown): boolean {
+	return hasPgCode(e, PG_FOREIGN_KEY_VIOLATION);
+}
+
+function hasPgCode(e: unknown, expected: string): boolean {
 	let current: unknown = e;
 	for (let depth = 0; depth < 5 && current; depth++) {
 		if (typeof current === 'object' && current !== null) {
 			const code = (current as { code?: unknown }).code;
-			if (code === PG_UNIQUE_VIOLATION) return true;
+			if (code === expected) return true;
 			current = (current as { cause?: unknown }).cause;
 		} else {
 			break;

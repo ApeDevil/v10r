@@ -12,6 +12,7 @@ import {
 	updatePanelContext,
 } from '#lib/components/desk/index.ts';
 import PanelEmptyState from '#lib/components/desk/PanelEmptyState.svelte';
+import { readApiData } from '#lib/components/desk/read-api-data.ts';
 import { Button, Spinner } from '#lib/components/primitives/index.ts';
 import { isLocale, localizeHref } from '#lib/i18n/index.ts';
 import type { PostStatus } from '#lib/types/db-enums.ts';
@@ -22,6 +23,20 @@ import type { SaveState } from './types';
 
 interface Props {
 	panelId: string;
+}
+
+interface LoadedPost {
+	post: { id: string; slug: string; status: PostStatus };
+	latestRevision: {
+		id: string;
+		title: string;
+		summary: string | null;
+		markdown: string;
+		locale: string;
+		createdAt: string;
+	} | null;
+	tags: typeof tags;
+	domain: typeof domain;
 }
 
 let { panelId }: Props = $props();
@@ -91,8 +106,7 @@ async function loadDocument(id: string) {
 	error = '';
 	try {
 		const res = await apiFetch(`/api/blog/posts/${id}`);
-		if (!res.ok) throw new Error('Failed to load post');
-		const data = await res.json();
+		const data = await readApiData<LoadedPost>(res, 'Failed to load post');
 
 		postId = data.post.id;
 		slug = data.post.slug;
@@ -211,12 +225,7 @@ async function save() {
 			body: JSON.stringify({ title, summary, markdown, locale }),
 		});
 
-		const data = await res.json().catch(() => ({}));
-		if (!res.ok) {
-			throw new Error(data.message || 'Failed to save');
-		}
-
-		const { revision } = data;
+		const { revision } = await readApiData<{ revision: { id: string } }>(res, 'Failed to save');
 		revisionId = revision.id;
 		savedMarkdown = markdown;
 		lastSavedAt = new Date();
@@ -241,11 +250,7 @@ async function publish() {
 			body: JSON.stringify({ locale }),
 		});
 
-		const data = await res.json().catch(() => ({}));
-		if (!res.ok) {
-			throw new Error(data.message || 'Failed to publish');
-		}
-
+		await readApiData(res, 'Failed to publish');
 		status = 'published';
 	} catch (e) {
 		error = e instanceof Error ? e.message : 'Publish failed';

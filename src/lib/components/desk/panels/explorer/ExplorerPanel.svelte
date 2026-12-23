@@ -5,6 +5,7 @@ import type { MenuBarMenu } from '#lib/components/composites/menu-bar/types.ts';
 import { filePanelId } from '#lib/components/desk/file-panel.ts';
 import type { PanelDefinition } from '#lib/components/desk/index.ts';
 import { focusPanel, getDeskBus, getDockContext, getPanelMenus } from '#lib/components/desk/index.ts';
+import { readApiData } from '#lib/components/desk/read-api-data.ts';
 import { Button, Spinner } from '#lib/components/primitives/index.ts';
 import { DESK_PANELS } from '#lib/desk/panels.ts';
 import { dataRootNode } from './adapters';
@@ -29,6 +30,11 @@ import { ExplorerUploads } from './explorer-uploads.state.svelte';
 import MoveToDialog from './MoveToDialog.svelte';
 import type { ExplorerNode } from './node';
 import type { AssetListItem, ExplorerPostItem, FileListItem } from './types';
+
+interface CreatedPost {
+	post: { id: string; slug: string; status: ExplorerPostItem['status']; folderId: string | null };
+	revision?: { title: string };
+}
 
 interface Props {
 	/** Panel instance id — menu/AI-context registrations key on it. */
@@ -280,8 +286,7 @@ async function createNewPost() {
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({ slug, folderId: newPostFolder?.id ?? null }),
 		});
-		const body = await res.json().catch(() => ({}));
-		if (!res.ok) throw new Error(body.message || 'Failed to create post');
+		const body = await readApiData<CreatedPost>(res, 'Failed to create post');
 		slugInput = '';
 		showNewPostForm = false;
 		await data.fetchAll(explorerState);
@@ -342,8 +347,7 @@ async function handleImportChange(e: Event) {
 			headers: { 'Content-Type': 'text/markdown' },
 			body: text,
 		});
-		const body = await res.json().catch(() => ({}));
-		if (!res.ok) throw new Error(body.message || 'Import failed');
+		const body = await readApiData<CreatedPost>(res, 'Import failed');
 		await data.fetchAll(explorerState);
 		openPost({
 			id: body.post.id,
