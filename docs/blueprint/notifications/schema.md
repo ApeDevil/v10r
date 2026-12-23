@@ -50,7 +50,6 @@ Stores Telegram chat_id for sending messages.
 | `telegram_username` | text | | Display in UI |
 | `is_active` | boolean | NOT NULL, DEFAULT true | False if bot blocked |
 | `linked_at` | timestamptz | NOT NULL, DEFAULT NOW() | Audit |
-| `unlinked_at` | timestamptz | | Soft delete timestamp |
 
 **Indexes:**
 - `user_id` (unique) - lookup by user
@@ -58,7 +57,7 @@ Stores Telegram chat_id for sending messages.
 
 **Design decisions:**
 - One-to-one with user (UNIQUE constraint)
-- Soft delete via `is_active` + `unlinked_at` for audit trail
+- `is_active` turns false when Telegram answers 403; linking again reactivates the row
 - No tokens stored - Telegram uses chat_id only
 
 ---
@@ -182,9 +181,7 @@ A row being retried is `pending` with `attempts > 0` and a future `next_attempt_
 - Partial index WHERE `status = 'dead'` - for the admin dashboard (`getDeadDeliveries`)
 - `(channel, created_at)` index - channel health stats (`getChannelHealthStats`)
 
-**Retention:**
-- `sent` records: 7 days
-- `failed` records: 30 days
+**Retention:** none of its own; rows cascade with their notification
 
 ---
 
@@ -239,7 +236,7 @@ CREATE TABLE notification_channel_settings (
 | Query | Frequency | Index |
 |-------|-----------|-------|
 | Get Telegram chat_id for user | Every send | `user_telegram_accounts.user_id` (unique) |
-| Get Discord credentials for user | Every send | `user_discord_accounts.user_id` (unique) |
+| Get Discord user id for user | Every send | `user_discord_accounts.user_id` (unique) |
 | Get push subscriptions for user | Every push send | `push_subscriptions.user_id` |
 | Get settings for user | Every send | `notification_settings.user_id` (PK) |
 | Validate verification token | On deep link | `telegram_verification_tokens.token` (unique) |
@@ -248,9 +245,8 @@ CREATE TABLE notification_channel_settings (
 
 | Query | Frequency | Index |
 |-------|-----------|-------|
-| Tokens needing refresh | Hourly job | Partial on `token_expires_at` |
 | Expired verification tokens | Daily cleanup | Partial on `expires_at` |
-| Failed deliveries for retry | Periodic | Partial on `status = 'failed'` |
+| Failed deliveries | Admin review | Partial on `status = 'failed'` |
 | Deliveries for notification | Debugging | `notification_id` |
 
 ### Partial Indexes
@@ -258,11 +254,6 @@ CREATE TABLE notification_channel_settings (
 Partial indexes reduce size and improve performance for filtered queries:
 
 ```sql
--- Only active accounts needing refresh
-CREATE INDEX user_discord_accounts_needs_refresh_idx
-ON user_discord_accounts (token_expires_at)
-WHERE is_active = true AND token_refresh_failed_at IS NULL;
-
 -- Only unused verification tokens
 CREATE INDEX telegram_verification_tokens_cleanup_idx
 ON telegram_verification_tokens (expires_at)
@@ -298,8 +289,7 @@ CREATE TABLE user_telegram_accounts (
   telegram_chat_id TEXT NOT NULL UNIQUE,
   telegram_username TEXT,
   is_active BOOLEAN NOT NULL DEFAULT true,
-  linked_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  unlinked_at TIMESTAMPTZ
+  linked_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 -- user_discord_accounts
@@ -308,19 +298,9 @@ CREATE TABLE user_discord_accounts (
   user_id TEXT NOT NULL UNIQUE REFERENCES "user"(id) ON DELETE CASCADE,
   discord_user_id TEXT NOT NULL UNIQUE,
   discord_username TEXT,
-  access_token TEXT NOT NULL,
-  refresh_token TEXT NOT NULL,
-  token_expires_at TIMESTAMPTZ NOT NULL,
   is_active BOOLEAN NOT NULL DEFAULT true,
-  token_refresh_failed_at TIMESTAMPTZ,
-  linked_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  tokens_refreshed_at TIMESTAMPTZ,
-  unlinked_at TIMESTAMPTZ
+  linked_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-
-CREATE INDEX user_discord_accounts_needs_refresh_idx
-ON user_discord_accounts (token_expires_at)
-WHERE is_active = true AND token_refresh_failed_at IS NULL;
 ```
 
 ### Migration 2: Verification Tokens

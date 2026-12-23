@@ -27,6 +27,7 @@ import exampleSheet from '../../src/lib/server/pim/fixtures/supplier-sheet.csv' 
 import {
 	applyRecipe,
 	checkSheet,
+	decodeCsv,
 	groupIssues,
 	ProductDataError,
 	type ProductSheet,
@@ -92,7 +93,7 @@ function resolveJob(input: string): JobFiles {
 
 async function readProductSheet(path: string): Promise<ProductSheet> {
 	const ext = extname(path).toLowerCase();
-	if (ext === '.csv') return productSheetFromTable(parseCsv(readFileSync(path, 'utf8')));
+	if (ext === '.csv') return productSheetFromTable(parseCsv(decodeCsv(readFileSync(path))));
 	if (ext === '.xlsx') {
 		const bytes = readFileSync(path);
 		const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
@@ -103,7 +104,7 @@ async function readProductSheet(path: string): Promise<ProductSheet> {
 
 function readJson(path: string): unknown {
 	try {
-		return JSON.parse(readFileSync(path, 'utf8'));
+		return JSON.parse(readFileSync(path, 'utf8').replace(/^\uFEFF/, ''));
 	} catch (err) {
 		return fail(`${path} is not valid JSON: ${err instanceof Error ? err.message : err}`);
 	}
@@ -180,7 +181,7 @@ try {
 				copyFileSync(recipePath, join(dir, 'recipe.json'));
 				if (job.target) copyFileSync(job.target, join(dir, 'target.json'));
 				out = join(dir, `${basename(job.sheet, extname(job.sheet))}-review.xlsx`);
-			}
+			} else if (existsSync(out)) fail(`${out} already exists; a run never overwrites a file. Choose another --out.`);
 			if (extname(out).toLowerCase() === '.csv') writeFileSync(out, toCsv(productSheetToTable(run.sheet)));
 			else writeFileSync(out, await writeWorkbook(runWorkbookSheets({ recipe, run, check })));
 

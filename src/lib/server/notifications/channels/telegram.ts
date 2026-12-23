@@ -1,5 +1,6 @@
 import { describeFailure } from '#lib/server/errors/index.ts';
 import { TELEGRAM_BOT_TOKEN } from '$app/env/private';
+import { DELIVERY_SEND_TIMEOUT_MS } from '../config';
 import type { DeliveryChannel, DeliveryPayload, DeliveryResult } from './types';
 
 export class TelegramChannel implements DeliveryChannel {
@@ -20,6 +21,7 @@ export class TelegramChannel implements DeliveryChannel {
 			const res = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
+				signal: AbortSignal.timeout(DELIVERY_SEND_TIMEOUT_MS),
 				body: JSON.stringify({
 					chat_id: chatId,
 					text: `<b>${escapeHtml(payload.subject)}</b>\n\n${escapeHtml(payload.body)}`,

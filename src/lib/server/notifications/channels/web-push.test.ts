@@ -96,6 +96,29 @@ describe('WebPushChannel', () => {
 		expect(result.providerMessageId).toBe('1/2 devices');
 	});
 
+	it('prunes on 404 too, and only answers once the removal is written', async () => {
+		mockSubscriptions.mockResolvedValue([sub('https://push.example/dead')]);
+		mockSend.mockRejectedValue(pushError(404));
+		let removed = false;
+		mockPrune.mockImplementationOnce(async () => {
+			await new Promise((resolve) => setTimeout(resolve, 5));
+			removed = true;
+		});
+
+		await channel.send({ to: 'user-1', subject: 'v10r', body: 'x' });
+
+		expect(removed).toBe(true);
+	});
+
+	it('keeps a subscription whose send failed for a passing reason', async () => {
+		mockSubscriptions.mockResolvedValue([sub('https://push.example/busy')]);
+		mockSend.mockRejectedValue(pushError(503));
+
+		await channel.send({ to: 'user-1', subject: 'v10r', body: 'x' });
+
+		expect(mockPrune).not.toHaveBeenCalled();
+	});
+
 	it('reports ALL_PRUNED (not retryable) when every endpoint is dead', async () => {
 		mockSubscriptions.mockResolvedValue([sub('https://push.example/dead')]);
 		mockSend.mockRejectedValue(pushError(410));

@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { detectCsvSeparator, parseCsv, toCsv } from './csv-table';
+import { decodeCsv, detectCsvSeparator, parseCsv, toCsv } from './csv-table';
+
+describe('decodeCsv', () => {
+	it('reads both encodings a German Excel saves, and its Unicode text', () => {
+		const text = 'Maße;Farbe\nØ 8;weiß';
+		const windows1252 = Uint8Array.from(text, (ch) => ch.charCodeAt(0));
+		expect(decodeCsv(new TextEncoder().encode(text))).toBe(text);
+		expect(decodeCsv(windows1252)).toBe(text);
+		expect(decodeCsv(new Uint8Array(Buffer.from(`\uFEFF${text}`, 'utf16le')))).toBe(text);
+	});
+});
 
 describe('parseCsv', () => {
 	it('reads the separator Excel used for the locale', () => {

@@ -2,7 +2,7 @@
 
 Backend architecture for multi-channel notification delivery.
 
-**Runtime model:** Container-first (persistent Bun process), with Vercel serverless as compatible fallback.
+**Runtime model:** one outbox, drained by an in-process worker on a persistent host and by the daily cron sweep on Vercel.
 
 ---
 
@@ -13,7 +13,7 @@ Backend architecture for multi-channel notification delivery.
 │                         sendNotification()                           │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │                                                                              │
-│  Input: { userId, type, title, body, entityRef?, actionUrl?, groupKey? }    │
+│  Input: { userId, actorId?, type, messageKey, messageParams?, actionUrl? }  │
 │                                                                              │
 │  1. Create in-app notification record (always)                              │
 │  2. Load user settings + connected channels                                  │
@@ -26,7 +26,7 @@ Backend architecture for multi-channel notification delivery.
 │     - Container: in-process worker polls and delivers                       │
 │     - Vercel: the daily /api/cron/due sweep delivers pending records        │
 │                                                                              │
-│  Output: { notificationId, queuedChannels[] }                               │
+│  Output: the in-app notification row                                        │
 │                                                                              │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -35,22 +35,16 @@ Backend architecture for multi-channel notification delivery.
 
 ## Provider Interface
 
-Each channel provider implements a common interface:
+Each channel implements one method, `send(payload)`, and never throws for a provider's answer:
 
-| Method | Purpose |
-|--------|---------|
-| `send(delivery)` | Send notification, return result |
-| `validateConnection(userId)` | Check if channel is usable |
-| `getProviderName()` | Return provider identifier |
-
-### Delivery Result
-
-| Field | Type | Description |
+| Result field | Type | Description |
 |-------|------|-------------|
-| `status` | enum | `sent`, `failed`, `skipped` |
-| `externalId` | string? | Provider's message ID |
-| `error` | string? | Error message if failed |
-| `retryable` | boolean | Whether to retry on failure |
+| `success` | boolean | The provider accepted the message |
+| `providerMessageId` | string? | Provider's message ID |
+| `errorCode`, `errorMessage` | string? | Why it failed |
+| `retryable` | boolean? | Whether the worker may try again |
+
+`payload.idempotencyKey` is the delivery id, the same on every retry. A send is cut off after `DELIVERY_SEND_TIMEOUT_MS` (5 s) and counts as retryable.
 
 ---
 
@@ -60,10 +54,10 @@ Each channel provider implements a common interface:
 
 | Aspect | Detail |
 |--------|--------|
-| **SDK** | `resend` npm package |
+| **SDK** | Raw `fetch()` to `https://api.resend.com/emails`, with an `Idempotency-Key` |
 | **Rate limit** | 100/day free tier, 50K/mo on Pro |
 | **Failure modes** | Bounce, spam block, invalid address |
-| **Retry strategy** | 3 attempts with exponential backoff |
+| **Retry strategy** | Retry on 429, 5xx and network errors |
 
 ### Telegram Provider (Bot API via fetch)
 
@@ -78,15 +72,10 @@ Each channel provider implements a common interface:
 
 | Aspect | Detail |
 |--------|--------|
-| **SDK** | Direct REST API calls |
-| **Rate limit** | Dynamic, parse from response headers |
-| **Failure modes** | Token expired, DMs disabled, rate limited |
-| **Retry strategy** | Refresh token on 401, retry on 429 |
-
-**Critical:** Discord rate limits are NOT hard-coded. Always parse:
-- `X-RateLimit-Limit`
-- `X-RateLimit-Remaining`
-- `X-RateLimit-Reset`
+| **SDK** | Direct REST API calls with the bot token, enforced `nonce` |
+| **Rate limit** | Dynamic, sent in response headers |
+| **Failure modes** | DMs disabled, rate limited |
+| **Retry strategy** | Retry on 429 and 5xx, mark inactive on 403 |
 
 ### Web Push Provider
 
@@ -102,26 +91,9 @@ Unlike the other three providers, Web Push never goes through the outbox — see
 
 ---
 
-## Rate Limiting Strategy
+## Rate Limits
 
-### Per-Provider Limits
-
-| Provider | Window | Max Requests | On Limit |
-|----------|--------|--------------|----------|
-| Resend | 1 day | 100 (free) | Queue for next day |
-| Telegram | 1 second | 30 global | Backoff + retry |
-| Discord | Dynamic | From headers | Respect `Retry-After` |
-
-### Implementation Options
-
-| Approach | Runtime | Pros | Cons |
-|----------|---------|------|------|
-| **In-process tracker** | Container | Zero deps, in-memory, fast | Lost on restart |
-| **Database-backed** | Both | Persistent, no external deps | Adds DB queries |
-| **Inngest built-in** | Vercel | Zero config, per-step limits | Requires Inngest |
-| **Upstash Redis** | Both | Fast, distributed, survives restarts | Another service |
-
-**Recommendation:** Database-backed rate tracking for container (simple, persistent). Inngest's `rateLimit` for Vercel deployments. Both use the same outbox table.
+No provider budget is tracked: a 429 is retryable and waits for the outbox backoff, which ignores `Retry-After`. Sends are sequential, so one worker stays below Telegram's 30 messages a second. Resend's free tier allows 100 emails a day; the excess is retried and then dead-lettered.
 
 ---
 
@@ -151,7 +123,7 @@ Vercel serverless:
 
 | Benefit | Explanation |
 |---------|-------------|
-| **Transactional safety** | Delivery records created in same transaction as notification |
+| **Durable intent** | Rows are written after the response, separately from the notification: a crash in between loses the external sends, never the in-app record |
 | **Retry from source** | Failed deliveries can be retried from database state |
 | **Observability** | Full audit trail of what was sent where |
 | **Decoupling** | Request handler doesn't wait for external APIs |
@@ -170,7 +142,7 @@ The delivery worker runs on its own `setInterval` in `src/lib/server/jobs/delive
 | Aspect | Detail |
 |--------|--------|
 | **Trigger** | `setInterval` (15s, `DEFAULT_DELIVERY_INTERVAL_MS`) |
-| **Processing** | Atomic claim (`FOR UPDATE SKIP LOCKED`) of `DELIVERY_BATCH_SIZE` due rows |
+| **Processing** | Atomic claims (`FOR UPDATE SKIP LOCKED`) of `DELIVERY_BATCH_SIZE` due rows until the queue is empty or the drain budget is spent |
 | **Retry** | Exponential backoff via `next_attempt_at`; dead-lettered when the budget is spent |
 | **Recovery** | Stale claims reclaimed after `DELIVERY_CLAIM_LEASE_MS` at the top of each drain |
 | **Advantage** | Zero external dependencies, immediate pickup, full control |
@@ -232,7 +204,7 @@ Inside the window, external channels are **dropped, not deferred**. The in-app n
 - **Idempotency, not a lock.** `claimDigestRecipients` stamps `last_digest_at` in the same `UPDATE … FROM (SELECT … FOR UPDATE)` that selects due users, so a second cron fire in the same window matches zero rows. Same shape as `claimDeliveries`, and one statement for the same reason (`db.transaction()` takes the WebSocket path Bun mishandles).
 - **The carrier row.** `notification_deliveries.notification_id` is `NOT NULL`, but a digest summarizes N notifications rather than being one. `createDigestCarrier` writes a **pre-archived** notification holding the subject (`notif_digest_subject` + `{count}`); `archived_at` is set so it never appears in the inbox or the unread count. The body rides on the new nullable `notification_deliveries.body_override`.
 - **Per-channel bodies.** Telegram and Discord hard-cap message length — exceeding it is a *rejected* send, not a truncated one — so `renderDigest` takes a budget and the digest renders once per channel. Overflow is reported in the body (`… +N more`), never silently dropped.
-- **Honest limit.** Hobby crons are daily-only, so `weekly` is a code-level gate (a 7-day window) inside the same daily job, and with ±59min jitter on both the digest job (`0 7`) and the delivery drain (`0 8`), a digest lands **0–24h** after generation.
+- **Honest limit.** Hobby crons are daily-only, so `weekly` is a code-level gate (a 7-day window) inside the same daily job, and the sweep drains the outbox right after building the digests. What exceeds the drain budget waits for the next day.
 
 **Security alerts bypass all of it** — quiet hours, digest suppression, and the global mute. Previously `mutedUntil` was checked *before* the security force-send, so a global mute suppressed security alerts while an explicit `emailSecurity: false` did not; the two mutes disagreed about the one category that matters most. Resolved in favour of always-deliver.
 
@@ -245,20 +217,17 @@ Inside the window, external channels are **dropped, not deferred**. The in-app n
 | Error Type | Retryable | Action |
 |------------|-----------|--------|
 | **Network timeout** | Yes | Retry with backoff |
-| **Rate limited (429)** | Yes | Respect `Retry-After` |
+| **Rate limited (429), 5xx** | Yes | Retry with backoff |
 | **Bot blocked (403)** | No | Mark channel inactive |
-| **Invalid token (401)** | Maybe | Refresh token, then retry once |
-| **User not found** | No | Mark channel inactive |
-| **Malformed payload** | No | Log error, skip |
+| **Any other 4xx** | No | `failed` |
 
 ### Channel Deactivation
 
-When a channel fails permanently:
+When Telegram or Discord answers 403:
 
 1. Set `is_active = false` on the account row (`user_telegram_accounts` / `user_discord_accounts`)
 2. Error detail is recorded per-delivery in `notification_deliveries.error_code` / `error_message` — the account row stores no error string
-3. Send notification via other channels: "Your {channel} is disconnected"
-4. Surface in settings UI with "Reconnect" button
+3. The settings page shows the channel as inactive with its connect button; no message is sent about it
 
 ---
 
@@ -270,7 +239,7 @@ When a channel fails permanently:
 |--------|---------|
 | `notification_id` | Parent notification |
 | `channel` | email, telegram, discord (never `push` — see [Web Push Bypasses the Outbox](#web-push-bypasses-the-outbox)) |
-| `status` | pending, processing, sent, failed, skipped, retrying, dead |
+| `status` | pending, processing, sent, failed, dead |
 | `attempts` | Retry count |
 | `provider_message_id` | External reference |
 | `error_code` | Provider error code |
@@ -280,15 +249,7 @@ When a channel fails permanently:
 
 ### Retention Policy
 
-> **Not implemented.** No job prunes `notification_deliveries` by status. The per-status table below is aspirational.
-
-| Status | Retention |
-|--------|-----------|
-| `sent` | 7 days |
-| `failed` | 30 days |
-| `skipped` | 7 days |
-
-The existing `jobs/notification-cleanup.ts` only touches the `notifications` table: it archives at `NOTIFICATION_ARCHIVE_DAYS` (30) and hard-deletes at `NOTIFICATION_DELETE_DAYS` (90).
+Deliveries have no window of their own; they go with their notification. `jobs/notification-cleanup.ts` archives those after 30 days and deletes them after 90 (`retention/schedule.ts`).
 
 ---
 
@@ -303,11 +264,11 @@ src/lib/server/notifications/
 ├── stream.ts               # SSE: notifyUser() + connection registry (container only)
 ├── health.ts               # Channel health stats   (token encryption: #lib/server/security/aes-gcm.ts)
 ├── render-message.ts       # Notification → channel message body
-├── telegram.ts             # Telegram link/verification helpers
-└── providers/
-    ├── index.ts            # Provider registry (getProvider by channel)
-    ├── types.ts            # Provider interface
-    ├── email.ts            # Resend provider
+├── telegram-linking.ts     # Telegram link/verification
+└── channels/
+    ├── index.ts            # Channel registry (getChannel)
+    ├── types.ts            # DeliveryChannel, payload and result
+    ├── email.ts            # Resend via fetch()
     ├── telegram.ts         # Raw fetch() to Bot API
     ├── discord.ts          # Discord REST provider
     └── web-push.ts         # WebPushChannel (VAPID, per-device fan-out)

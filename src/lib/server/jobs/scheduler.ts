@@ -10,11 +10,14 @@ declare global {
 	var __v10r_scheduler: ReturnType<typeof setInterval> | undefined;
 }
 
-function runAll() {
+async function runAll() {
 	for (const slug of Object.keys(jobs)) {
-		runJob(slug, 'scheduler')
-			.then((r) => console.log(`[scheduler] ${slug}: ${r.status} (${r.durationMs}ms)`))
-			.catch((err) => console.error(`[scheduler] ${slug} unexpected:`, describeFailure(err)));
+		try {
+			const run = await runJob(slug, 'scheduler');
+			console.log(`[scheduler] ${slug}: ${run.status} (${run.durationMs}ms)`);
+		} catch (err) {
+			console.error(`[scheduler] ${slug} unexpected:`, describeFailure(err));
+		}
 	}
 }
 

@@ -3,6 +3,7 @@ import { deletePushSubscriptionByEndpoint, touchPushSubscription } from '#lib/se
 import { getPushSubscriptions } from '#lib/server/db/notifications/queries.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
 import { BETTER_AUTH_URL, VAPID_PRIVATE_KEY, VAPID_PUBLIC_KEY, VAPID_SUBJECT } from '$app/env/private';
+import { DELIVERY_SEND_TIMEOUT_MS } from '../config';
 import type { DeliveryChannel, DeliveryPayload, DeliveryResult } from './types';
 
 /** Declarative Web Push format marker (WebKit explainer / W3C Push API draft). */
@@ -67,6 +68,7 @@ export class WebPushChannel implements DeliveryChannel {
 		let sent = 0;
 		let pruned = 0;
 		let lastError: DeliveryResult | null = null;
+		const subscriptionWrites: Promise<void>[] = [];
 
 		for (const subscription of subscriptions) {
 			try {
@@ -77,15 +79,16 @@ export class WebPushChannel implements DeliveryChannel {
 						vapidDetails: { subject, publicKey: VAPID_PUBLIC_KEY, privateKey: VAPID_PRIVATE_KEY },
 						TTL: 24 * 60 * 60,
 						urgency: 'normal',
+						timeout: DELIVERY_SEND_TIMEOUT_MS,
 					},
 				);
 				sent++;
-				touchPushSubscription(subscription.endpoint).catch(() => {});
+				subscriptionWrites.push(touchPushSubscription(subscription.endpoint).catch(() => {}));
 			} catch (err) {
 				const statusCode = (err as { statusCode?: number }).statusCode ?? 0;
 				if (statusCode === 404 || statusCode === 410) {
 					pruned++;
-					deletePushSubscriptionByEndpoint(subscription.endpoint).catch(() => {});
+					subscriptionWrites.push(deletePushSubscriptionByEndpoint(subscription.endpoint).catch(() => {}));
 					continue;
 				}
 				lastError = {
@@ -96,6 +99,8 @@ export class WebPushChannel implements DeliveryChannel {
 				};
 			}
 		}
+
+		await Promise.all(subscriptionWrites);
 
 		if (sent > 0) {
 			return { success: true, providerMessageId: `${sent}/${subscriptions.length} devices` };

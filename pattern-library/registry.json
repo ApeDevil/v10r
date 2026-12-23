@@ -12056,8 +12056,15 @@
 			"category": "notifications",
 			"summary": "sendNotification() writes an in-app record, evaluates the settings matrix per channel, then queues outbox rows delivered by an in-process worker on containers or a cron sweep on Vercel.",
 			"when_to_use": "Use as the single entry point for sending any multi-channel notification instead of calling a channel provider directly.",
-			"avoid_when": [],
-			"alternatives": [],
+			"avoid_when": [
+				"An alert must arrive within minutes and the host has no persistent process — a daily sweep delivers it up to a day late"
+			],
+			"alternatives": [
+				{
+					"approach": "A hosted queue that calls the app back (QStash, SQS with a consumer)",
+					"prefer_when": "the host is serverless and external messages must leave within seconds"
+				}
+			],
 			"needs": [
 				"relational-db",
 				{
@@ -12125,6 +12132,14 @@
 					"path": "src/lib/server/db/schema/notifications",
 					"kind": "dir",
 					"note": "Schema & delivery log"
+				},
+				{
+					"path": "src/lib/server/notifications/send.ts",
+					"note": "sendNotification(): in-app row first, external routing after the response"
+				},
+				{
+					"path": "src/lib/server/jobs/notification-delivery.ts",
+					"note": "The worker: reclaim, claim in batches, send, report under the fence"
 				}
 			],
 			"invariants": [],
@@ -12164,6 +12179,10 @@
 						{
 							"scope": "capability",
 							"claim": "A throwing provider is contained to its own row as WORKER_ERROR, a Telegram 403 deactivates the account, a lapsed claim is reclaimed before draining, and overlapping drains in one process do not stack."
+						},
+						{
+							"scope": "capability",
+							"claim": "One run drains several batches, stops claiming once its time budget is spent and leaves the rest due; every retry of a delivery carries the same idempotency key."
 						}
 					],
 					"environments": ["node", "pglite"],
@@ -12175,6 +12194,19 @@
 					"path": "/showcases/notifications/pipeline",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "send-routing",
+					"kind": "unit-test",
+					"path": "src/lib/server/notifications/send.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A failing external route never fails sendNotification; push skips the outbox; quiet hours drop external channels but keep the in-app record, and security alerts are exempt."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
@@ -12186,10 +12218,15 @@
 			"tier": "light",
 			"title": "Channel providers",
 			"category": "notifications",
-			"summary": "Email (Resend), Telegram (bot API), and Discord (OAuth2) each implement a common provider interface (send/validateConnection/getProviderName) behind their own connection and token-management flow.",
+			"summary": "Email (Resend), Telegram (bot API), Discord (bot DMs after an OAuth2 link) and Web Push each implement one method, send(), which is cut off after five seconds and answers success or an error marked retryable or final.",
 			"when_to_use": "Use when adding or maintaining an outbound notification channel that must plug into the shared router and outbox.",
 			"avoid_when": [],
-			"alternatives": [],
+			"alternatives": [
+				{
+					"approach": "A hosted notification service (Novu, Knock, Courier)",
+					"prefer_when": "several products share many channels and templates, and another processor of recipient data is acceptable"
+				}
+			],
 			"needs": [
 				"relational-db",
 				{
@@ -12232,10 +12269,31 @@
 					"path": "/showcases/notifications/channels",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "outbound-channels",
+					"kind": "unit-test",
+					"path": "src/lib/server/notifications/channels/outbound-channels.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Without its credential each of email, Telegram and Discord fails for good and calls nobody; a refused recipient is final, an outage or timeout is retryable."
+						},
+						{
+							"scope": "capability",
+							"claim": "Email repeats the delivery id as Idempotency-Key and Discord as an enforced nonce; a full batch of timed-out sends ends inside the claim lease and the sweep's function limit."
+						},
+						{
+							"scope": "security",
+							"claim": "The email body is HTML-escaped."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
-			"risk": "low — outbound sends only, credentials encrypted at rest"
+			"risk": "medium — sends to third parties: a timed-out send that was accepted can arrive twice on Telegram, which offers no deduplication; bot tokens live in the environment, only recipient ids are stored"
 		},
 		{
 			"id": "notification-stream",
@@ -12245,8 +12303,15 @@
 			"category": "notifications",
 			"summary": "One SSE route serves notifications in real time over two transports: an in-memory connection map on a persistent host, Redis pub/sub on Vercel serverless; the account pages re-run their load via invalidate() instead of holding a stream open.",
 			"when_to_use": "Use when the UI needs near-real-time in-app notification delivery without standing up a third-party pub/sub service.",
-			"avoid_when": [],
-			"alternatives": [],
+			"avoid_when": [
+				"Clients must receive every event — neither transport replays what was sent while a client was disconnected, so the stored inbox stays the source"
+			],
+			"alternatives": [
+				{
+					"approach": "Polling the unread count",
+					"prefer_when": "a delay of a minute is acceptable and held-open serverless functions cost more than the requests"
+				}
+			],
 			"needs": [
 				"relational-db",
 				{
@@ -12316,6 +12381,36 @@
 					"covers": [],
 					"environments": ["browser"],
 					"note": "Live events feed"
+				},
+				{
+					"id": "stream-transports",
+					"kind": "unit-test",
+					"path": "src/lib/server/notifications/stream.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A persistent host uses the in-memory registry and never Redis, serverless publishes without a local copy, and a failed publish degrades to local delivery; concurrent streams per user are capped."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "stream-route",
+					"kind": "unit-test",
+					"path": "src/lib/server/notifications/stream-route.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "The stream answers 401 without a session and carries only its own user's events."
+						},
+						{
+							"scope": "capability",
+							"claim": "It frees its slot and timers when the client leaves, also during the first count, and ends itself before the platform would."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
@@ -12330,7 +12425,12 @@
 			"summary": "The settings UI renders a channel-by-notification-type matrix backed by a form schema, letting a user toggle which channels receive which notification types.",
 			"when_to_use": "Use when users need granular per-channel, per-type control over which notifications they receive.",
 			"avoid_when": [],
-			"alternatives": [],
+			"alternatives": [
+				{
+					"approach": "A row per user, type and channel",
+					"prefer_when": "types or channels are added at run time, so a column per cell would mean a migration each time"
+				}
+			],
 			"needs": ["relational-db"],
 			"capabilities": ["settings matrix", "channel preferences"],
 			"keywords": ["settings matrix", "preferences", "notification types", "channel × type"],
@@ -12345,19 +12445,53 @@
 			],
 			"code": [
 				{
-					"path": "src/lib/server/preferences",
-					"kind": "dir"
+					"path": "src/lib/schemas/app/notification-settings.ts",
+					"note": "The form's cells"
+				},
+				{
+					"path": "src/lib/server/db/schema/notifications/notification-settings.ts",
+					"note": "One row per user, one column per cell"
+				},
+				{
+					"path": "src/lib/server/notifications/router.ts",
+					"note": "channelsForSettings: the matrix as the sender reads it"
 				}
 			],
 			"invariants": [],
 			"evidence": [
 				{
-					"id": "showcase-account-notifications",
+					"id": "showcase-account-notifications-settings",
 					"kind": "showcase",
-					"path": "/account/notifications",
+					"path": "/account/notifications/settings",
 					"covers": [],
 					"environments": ["browser"],
 					"appRoute": true
+				},
+				{
+					"id": "settings-matrix",
+					"kind": "unit-test",
+					"path": "src/lib/server/notifications/settings-matrix.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Form, stored row and router describe the same cells, and each toggle switches exactly its own channel for its own type."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "router-rules",
+					"kind": "unit-test",
+					"path": "src/lib/server/notifications/router.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Security alerts always route to email, through a global mute and the never digest as well; types without a push column never route to push."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
@@ -12448,11 +12582,11 @@
 			"code": [
 				{
 					"path": "src/lib/server/jobs/index.ts",
-					"note": "Registry: slug → execute function, nothing more"
+					"note": "Registry: slug → execute, cadence, standalone; insertion order is run order"
 				},
 				{
 					"path": "src/lib/server/jobs/runner.ts",
-					"note": "runJob() unified runner"
+					"note": "runJob(): claim, run, log"
 				},
 				{
 					"path": "src/lib/server/jobs/scheduler.ts",
@@ -12484,7 +12618,7 @@
 			"invariants": [
 				{
 					"key": "registry-owns-cadence",
-					"text": "The registry owns the job and its cadence; the platform owns only the clock. A host change moves the clock, never a job."
+					"text": "The registry owns the job and its cadence; the platform owns only the clock. A host change moves the clock, never a job; a flat-interval host runs every job each tick, so cadence is the least often it runs."
 				},
 				{
 					"key": "registry-order-run-order",
@@ -12496,11 +12630,15 @@
 				},
 				{
 					"key": "execution-row-per-run",
-					"text": "Every run writes its own `job_execution` row through the one runner, success or failure, so a silent job is visible."
+					"text": "Every run that ends writes its own `job_execution` row through the one runner, success or failure; a job whose rows stop was killed or never started."
 				},
 				{
 					"key": "idempotent-jobs",
 					"text": "Cron delivery is at-least-once — jobs must be idempotent."
+				},
+				{
+					"key": "single-run-per-job",
+					"text": "A job never overlaps itself: the runner holds a claim per slug, renewed while the run lives, and a second start is skipped."
 				}
 			],
 			"evidence": [
@@ -12596,6 +12734,46 @@
 					"environments": ["browser"],
 					"appRoute": true,
 					"note": "Registered jobs"
+				},
+				{
+					"id": "runner-claim-and-log",
+					"kind": "db-test",
+					"path": "src/lib/server/jobs/runner.pglite.test.ts",
+					"covers": [
+						{
+							"invariant": "single-run-per-job",
+							"partial": "A second start is skipped, a lapsed claim is taken over, a live one respected and a long run renews its lease; PGlite has one connection, so two processes racing for the claim are not shown."
+						},
+						{
+							"invariant": "execution-row-per-run",
+							"partial": "A successful and a throwing run write one row each and a skipped start none; a run killed mid-way is not exercised."
+						}
+					],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "A throwing job is stored as its safe diagnostic, never its error text."
+						}
+					],
+					"environments": ["node", "pglite"]
+				},
+				{
+					"id": "persistent-scheduler",
+					"kind": "unit-test",
+					"path": "src/lib/server/jobs/scheduler.test.ts",
+					"covers": [
+						{
+							"invariant": "registry-order-run-order",
+							"partial": "The persistent scheduler runs one job at a time in registry order; the cron route's loop is not exercised."
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "On a persistent host a failing start does not stop the jobs after it, and the interval starts the registry again."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [
@@ -12614,7 +12792,12 @@
 			"summary": "The web manifest is prerendered once per language and each page links the manifest of its own language, so name/description follow the page without a cookie or a function run; maskable icons.",
 			"when_to_use": "Use when the app must be installable across locales with a manifest that stays consistent with the page's language.",
 			"avoid_when": [],
-			"alternatives": [],
+			"alternatives": [
+				{
+					"approach": "One manifest with name_localized and description_localized",
+					"prefer_when": "every target browser reads the localized members (Chrome desktop 148 and later only, as of December 2026) and the text may follow the browser's language, not the page's"
+				}
+			],
 			"needs": [],
 			"capabilities": ["web manifest", "installability"],
 			"keywords": ["manifest.webmanifest", "maskable icons", "paraglide"],
@@ -12634,6 +12817,10 @@
 				{
 					"path": "src/routes/[[locale=locale]]/manifest.webmanifest",
 					"kind": "dir"
+				},
+				{
+					"path": "src/lib/pwa/web-app-manifest.ts",
+					"note": "The manifest address of a page's language"
 				}
 			],
 			"invariants": [],
@@ -12644,6 +12831,19 @@
 					"path": "/showcases/pwa",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "manifest-per-language",
+					"kind": "unit-test",
+					"path": "src/lib/pwa/web-app-manifest.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The prerendered files are exactly the addresses pages link; id, start_url and scope are equal in every language, so a language switch never makes a second app; every icon has its declared size, maskable ones included."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
@@ -12660,7 +12860,12 @@
 			"avoid_when": [
 				"Unvisited routes must work fully offline — precaching only the offline shell leaves them to the offline page"
 			],
-			"alternatives": [],
+			"alternatives": [
+				{
+					"approach": "Workbox",
+					"prefer_when": "several routes need different caching strategies and its routing layer replaces code you would write by hand"
+				}
+			],
 			"needs": ["service-worker"],
 			"capabilities": ["service worker", "offline fallback"],
 			"keywords": ["service worker", "cache contract", "kill switch", "precache", "offline shell", "html network-only"],
@@ -12712,6 +12917,24 @@
 					"path": "/showcases/pwa",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "worker-as-shipped",
+					"kind": "unit-test",
+					"path": "src/lib/pwa/service-worker.test.ts",
+					"tests": ["the worker as shipped"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "Run against fake caches, the shipped worker stores no page or data response, answers an offline navigation only with the offline page, and refuses a hashed asset marked private."
+						},
+						{
+							"scope": "capability",
+							"claim": "Install fetches only the offline shell; activation and sign-out drop earlier builds and leave other features' caches."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
@@ -12725,8 +12948,15 @@
 			"category": "pwa",
 			"summary": "A pending service-worker update rides the next client-side navigation silently, or for navigation-less sessions surfaces one persistent reload toast after 30 minutes, and never auto-activates with skipWaiting().",
 			"when_to_use": "Use when releasing a new service-worker version without disrupting an in-progress user session.",
-			"avoid_when": [],
-			"alternatives": [],
+			"avoid_when": [
+				"Pages hold input that does not survive a reload — when one tab activates the new worker, every open tab reloads"
+			],
+			"alternatives": [
+				{
+					"approach": "skipWaiting() on install",
+					"prefer_when": "the worker caches nothing a page still running the old build could need"
+				}
+			],
 			"needs": ["service-worker"],
 			"capabilities": ["update prompt", "service worker update"],
 			"keywords": ["skipwaiting", "controllerchange", "update toast", "silent", "idle toast", "no auto skipwaiting"],
@@ -12757,10 +12987,27 @@
 					"path": "/showcases/pwa",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "waits-until-asked",
+					"kind": "unit-test",
+					"path": "src/lib/pwa/service-worker.test.ts",
+					"tests": [
+						"the worker as shipped > installs only the offline shell and waits instead of taking over",
+						"the worker as shipped > takes over only when the page asks"
+					],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A new worker waits after install and takes over only when the page asks."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
-			"risk": "low — UI prompt only, no forced reload"
+			"risk": "medium — activating an update reloads every open tab, so unsaved input in another tab is lost unless it is stored"
 		},
 		{
 			"id": "web-push",
@@ -12770,17 +13017,11 @@
 			"category": "pwa",
 			"summary": "Web push uses one Declarative Web Push JSON payload carrying no PII (brand title, generic body, same-origin navigate path) so real content only loads after tap-through session auth, delivered synchronously and bypassing the outbox.",
 			"when_to_use": "Use when adding browser push notifications that must render on iOS Safari without SW code while staying privacy-safe on lock screens.",
-			"avoid_when": [],
-			"alternatives": [],
-			"needs": [
-				"service-worker",
-				"relational-db",
-				{
-					"need": "email-delivery",
-					"level": "implementation",
-					"why": "the channels directory it points at also holds the email channel"
-				}
+			"avoid_when": [
+				"The message must arrive — a push is sent once, without retry, and the browser may drop the subscription"
 			],
+			"alternatives": [],
+			"needs": ["service-worker", "relational-db"],
 			"capabilities": ["web push", "declarative push"],
 			"keywords": ["vapid", "declarative web push", "push_subscriptions", "no pii", "declarative json"],
 			"builds_on": [
@@ -12799,14 +13040,50 @@
 			],
 			"code": [
 				{
-					"path": "src/lib/server/notifications/channels",
-					"kind": "dir"
+					"path": "src/lib/server/notifications/channels/web-push.ts",
+					"note": "Fan-out per device; 404/410 removes the subscription"
+				},
+				{
+					"path": "src/lib/pwa/push.ts",
+					"note": "Subscribe and unsubscribe this device"
 				}
 			],
 			"invariants": [],
-			"evidence": [],
+			"evidence": [
+				{
+					"id": "web-push-channel",
+					"kind": "unit-test",
+					"path": "src/lib/server/notifications/channels/web-push.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "The payload is the declarative shape with nothing beyond the generic line."
+						},
+						{
+							"scope": "capability",
+							"claim": "A send reaches every device of the user; 404 and 410 remove the subscription before the send answers, and a passing failure keeps it."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "push-in-worker",
+					"kind": "unit-test",
+					"path": "src/lib/pwa/service-worker.test.ts",
+					"tests": ["push in the worker"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The worker always shows a notification, even for a payload it cannot read; a tap reuses a tab it controls and otherwise opens a window."
+						}
+					],
+					"environments": ["node"]
+				}
+			],
 			"emulation_notes": [],
-			"risk": "low — no PII in payload, subscriptions capped and pruned per user"
+			"risk": "medium — no PII in the payload and subscriptions are capped and pruned, but the server posts to an endpoint the browser supplied, so check its host before storing it"
 		},
 		{
 			"id": "data-visualization",
@@ -27314,7 +27591,7 @@
 				},
 				{
 					"path": "src/lib/server/pim/sheet-workbook.ts",
-					"note": "Text-only .xlsx read/write: stored digits, never a float"
+					"note": "Text-only .xlsx read/write: stored digits, never a float; Java's 4.0E12 and 1001.0 read as plain digits"
 				},
 				{
 					"path": "src/lib/server/pim/gtin.ts",
@@ -27331,6 +27608,10 @@
 				{
 					"path": "scripts/pim/build.ts",
 					"note": "bun run pim:build — one self-contained program per OS for machines with no Bun, git or repo"
+				},
+				{
+					"path": "src/lib/server/pim/csv-table.ts",
+					"note": "decodeCsv: UTF-8, UTF-16 and Windows-1252; the locale's separator"
 				}
 			],
 			"invariants": [
@@ -27402,7 +27683,7 @@
 						},
 						{
 							"invariant": "unreadable-left-reported",
-							"partial": "For normalize_gtin and convert_unit on the worked example, unreadable values stay exactly as they were and are listed with source line 7; other ops are not exercised."
+							"partial": "normalize_gtin and convert_unit leave unreadable values as they were with their source line, 1.200 g stays unresolved until the recipe names the decimal sign, and split lists a value with too few parts; map_values is not exercised here."
 						},
 						{
 							"invariant": "model-writes-only-recipe",
@@ -27448,7 +27729,7 @@
 					"covers": [
 						{
 							"invariant": "values-stay-text",
-							"partial": "The .xlsx round trip keeps '1E5', '0012345678905' and '08' as written, and a numeric cell is read as its stored digits; the CSV path and the full file-to-file pipeline are not exercised."
+							"partial": "The .xlsx round trip keeps '1E5', '0012345678905' and '08' as written, and a numeric cell is read as its stored digits, exponent and trailing .0 included; the CSV path is not exercised in this file."
 						}
 					],
 					"claims": [
@@ -27473,6 +27754,28 @@
 					],
 					"environments": ["node"],
 					"note": "Profile size independent of row count"
+				},
+				{
+					"id": "job-folder-runs",
+					"kind": "unit-test",
+					"path": "src/lib/server/pim/job-folder.test.ts",
+					"covers": [
+						{
+							"invariant": "runs-never-overwrite",
+							"partial": "In a folder outside any repository two runs leave two dated folders, each with its recipe and target, and the export unchanged; two runs started at the same moment are not shown."
+						},
+						{
+							"invariant": "missing-column-refused-whole",
+							"partial": "The program refuses an imagined column and writes no output folder."
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "An --out file that exists is refused, the export itself included; a Windows-1252 export and a recipe with a byte order mark are read."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [

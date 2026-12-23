@@ -101,9 +101,11 @@ Vercel sends one HTTP GET a day to `/api/cron/due`. The endpoint validates the b
 
 ```typescript
 // scheduler.ts — persistent platforms only
-function runAll() {
+async function runAll() {
   for (const slug of Object.keys(jobs)) {
-    runJob(slug, 'scheduler');
+    try {
+      await runJob(slug, 'scheduler'); // registry order; one failure never stops the rest
+    } catch (err) { /* logged */ }
   }
 }
 
@@ -254,7 +256,7 @@ post. If a row names the key, the object stays. The job deletes what is *not* in
 
 ### The Runner
 
-`runJob(slug, trigger)` wraps any job execution with timing, error capture, and logging. It serves scheduled and manual triggers. It returns a `JobResult` object — `{ slug, status, durationMs, resultCount, errorMessage }` — not a bare count.
+`runJob(slug, trigger)` wraps any job execution with timing, error capture, and logging. It serves scheduled and manual triggers. It returns a `JobResult` — `{ slug, status, durationMs, resultCount, errorMessage }`. A job that is already running is not started twice: the run holds a `jobs.job_claim` lease (15 min, renewed while it lives), and a second start answers `skipped` and writes no row. A run the platform kills writes none either.
 
 Logging is inlined in `runJob()` (`runner.ts`): a fire-and-forget `db.insert(jobExecution)` whose failure never masks the job outcome. This is the only logging path — there is no separate logging utility.
 
@@ -359,8 +361,8 @@ export const actions: Actions = {
 ### Hardening Checklist
 
 - **Idempotency**: All scheduled jobs must produce the same outcome whether run once or twice. Use upserts or check-before-act patterns.
-- **Concurrency control**: If a job takes longer than its interval, use PostgreSQL advisory locks to prevent parallel execution.
-- **Error sanitization**: Strip database URLs, tokens, and API keys from error messages before storing in `job_execution`.
+- **Concurrency control**: `runJob()` holds one lease per job, so runs never overlap. Session advisory locks would not survive the pooler.
+- **Error sanitization**: `job_execution` stores `describeFailure(err)`, never the error's text.
 - **Rate limiting**: Cron endpoints should be rate-limited (5/hour per job slug). Admin trigger actions should be rate-limited (3/minute per admin).
 - **Audit logging**: Manual job triggers should log the admin user ID alongside the execution record.
 - **Response redaction**: The cron endpoint should return only status and timing, not error messages.
