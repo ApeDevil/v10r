@@ -853,7 +853,7 @@ Composite `#lib/components/composites/step-up-dialog`: TOTP-or-backup-code entry
 
 ### Login DTO projection
 
-`db/user/queries.ts` adds `listPasskeyDtos` (projects **out** `publicKey` / `credentialID` / `counter` / raw `aaguid`; resolves `aaguid` → a human label via `getAuthenticatorName` from `@better-auth/passkey`), `countPasskeys`, and `touchPasskeyLastUsed`.
+`db/user/queries.ts` adds `listPasskeyDtos` (projects **out** `publicKey` / `credentialID` / `counter` / raw `aaguid`; resolves `aaguid` → a human label via `getAuthenticatorName` from `@better-auth/passkey`) and `countPasskeys`; `touchPasskeyLastUsed` is in `db/user/mutations.ts`.
 
 ---
 
@@ -1017,7 +1017,7 @@ src/
 │   │   │   ├── factor-changes.ts # Audit + revoke + notify chokepoint
 │   │   │   ├── public-user.ts    # publicUser() — client-safe {id,email,name,image,emailVerified}
 │   │   │   └── send-auth-email.ts # Magic-link / OTP / factor-change templates
-│   │   └── db/user/queries.ts    # listPasskeyDtos, countPasskeys, touchPasskeyLastUsed
+│   │   └── db/user/queries.ts    # listPasskeyDtos, countPasskeys
 │   ├── components/composites/step-up-dialog/  # TOTP / backup-code re-verify
 │   └── auth-client.ts            # twoFactorClient() + passkeyClient()
 ├── routes/

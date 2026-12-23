@@ -163,7 +163,7 @@ export async function advanceOperation(runId: string): Promise<PublicBranchOpera
 		const ops = await Promise.all(row.neonOperationIds.map((opId) => getOperation(opId)));
 		const statuses = Object.fromEntries(ops.map((o) => [o.id, o.status]));
 		const anyFailed = ops.some((o) => NEON_OP_TERMINAL_FAIL.includes(o.status));
-		const allOk = ops.every((o) => o.status === NEON_OP_TERMINAL_OK);
+		const allOk = ops.every((o) => NEON_OP_TERMINAL_OK.includes(o.status));
 		const guard = and(eq(dbopsOperation.id, runId), eq(dbopsOperation.status, 'running'));
 
 		if (anyFailed) {

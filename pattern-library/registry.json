@@ -6870,14 +6870,21 @@
 			"category": "databases",
 			"summary": "Sets up the Drizzle client for PostgreSQL using the Neon serverless driver as the app's single database connection entrypoint.",
 			"when_to_use": "Reach for it whenever server-side code needs a database handle to run Drizzle queries.",
-			"avoid_when": [],
-			"alternatives": [],
+			"avoid_when": [
+				"An edge runtime that forbids sockets outliving a request — open and close the pool inside each request instead"
+			],
+			"alternatives": [
+				{
+					"approach": "A TCP driver (pg, postgres.js) with an ordinary pool",
+					"prefer_when": "the server is long-lived, or the database is not Neon"
+				}
+			],
 			"needs": [
 				{
 					"need": "relational-db",
 					"level": "required",
 					"pinned": "postgres",
-					"why": "the pattern is the Postgres connection setup itself (serverless driver, pooling, per-request client)"
+					"why": "the pattern is the Postgres connection setup itself (one module-level pool; single queries go over HTTP, interactive transactions over WebSocket)"
 				}
 			],
 			"capabilities": ["db connection", "serverless driver"],
@@ -6958,6 +6965,19 @@
 					"path": "/showcases/db/relational/types",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "schema-filter-gate",
+					"kind": "unit-test",
+					"path": "src/lib/server/db/schema-filter.gate.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "integration",
+							"claim": "The drizzle-kit schemaFilter lists exactly the declared pgSchema namespaces, so a new namespace cannot be left out of a push."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
@@ -6971,7 +6991,9 @@
 			"category": "databases",
 			"summary": "Splits each domain's database access into separate queries.ts (reads) and mutations.ts (writes) modules.",
 			"when_to_use": "Apply when structuring a new domain's database layer so reads and writes stay independently reusable across UI, API, and job clients.",
-			"avoid_when": [],
+			"avoid_when": [
+				"A read and a write must be one atomic statement (a queue claim, a compare-and-swap) — that belongs in mutations.ts whole"
+			],
 			"alternatives": [],
 			"needs": [
 				"relational-db",
@@ -7006,6 +7028,19 @@
 					"path": "/showcases/db/relational/mutability",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "reads-writes-gate",
+					"kind": "unit-test",
+					"path": "src/lib/server/db/reads-writes.gate.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "No queries module under src/lib/server contains a write (insert, update or delete); the scan is checked to find the modules and to recognise a write."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
@@ -7020,7 +7055,12 @@
 			"summary": "Connects to a managed Neo4j Aura database over its HTTP Query API via fetch, with no driver, session, or connection pool.",
 			"when_to_use": "Reach for it when server code needs to execute Cypher queries against the graph store.",
 			"avoid_when": [],
-			"alternatives": [],
+			"alternatives": [
+				{
+					"approach": "The official Neo4j driver over Bolt",
+					"prefer_when": "the runtime has a supported driver and needs multi-statement transactions, causal bookmarks or high throughput"
+				}
+			],
 			"needs": [
 				{
 					"need": "graph-db",
@@ -7057,6 +7097,27 @@
 					"path": "/showcases/db/graph/connection",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "cypher-client",
+					"kind": "unit-test",
+					"path": "src/lib/server/graph/index.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "integration",
+							"claim": "Every request carries a server-side execution bound and is never resent without it."
+						},
+						{
+							"scope": "integration",
+							"claim": "With a stubbed fetch, a body cut off after the headers is reported as unanswered, so the caller treats a write as uncertain; a complete body that is not JSON is malformed."
+						},
+						{
+							"scope": "security",
+							"claim": "Credentials never appear in a raised error."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
@@ -7070,7 +7131,9 @@
 			"category": "databases",
 			"summary": "Defines how entities and their relationships are represented as nodes and edges in the Neo4j graph.",
 			"when_to_use": "Use when deciding how to structure related entities, such as recommendations or knowledge graphs, that would otherwise need recursive SQL.",
-			"avoid_when": [],
+			"avoid_when": [
+				"Relationships are one or two fixed hops — foreign keys and a join answer them without a second store to keep in step"
+			],
 			"alternatives": [],
 			"needs": ["graph-db"],
 			"capabilities": ["graph modeling"],
@@ -7088,6 +7151,10 @@
 				{
 					"path": "src/lib/server/graph",
 					"kind": "dir"
+				},
+				{
+					"path": "src/lib/server/graph/schema.ts",
+					"note": "Declared labels, relationship types, identities and constraints for both graphs"
 				}
 			],
 			"invariants": [],
@@ -7098,6 +7165,19 @@
 					"path": "/showcases/db/graph/model",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "graph-vocabulary-gate",
+					"kind": "unit-test",
+					"path": "src/lib/server/graph/schema.gate.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "integration",
+							"claim": "Every label and relationship type named in the application Cypher is declared, every retrieval relationship has a reader, and setup statements derive from the declaration."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
@@ -7139,6 +7219,14 @@
 				{
 					"path": "src/lib/server/graph",
 					"kind": "dir"
+				},
+				{
+					"path": "src/lib/server/showcases/graph/queries.ts",
+					"note": "findDemoShortestPath: at most 10 hops, every node on the path label-checked"
+				},
+				{
+					"path": "src/lib/server/graph/retrieval/queries.ts",
+					"note": "expandViaGraph: 1–2 hops, every node on the path owner-checked"
 				}
 			],
 			"invariants": [],
@@ -7149,6 +7237,32 @@
 					"path": "/showcases/db/graph/traversal",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "demo-graph-scope",
+					"kind": "unit-test",
+					"path": "src/lib/server/showcases/graph/queries.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "With a mocked client, the Cypher sent for the shortest path guards both endpoints and every node on the path, and neighbour reads guard both directions."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "retrieval-graph-queries",
+					"kind": "unit-test",
+					"path": "src/lib/server/graph/retrieval/queries.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "With a mocked client, the multi-hop expansion and the shortest path scope every node on the path to the owner and to live documents, each in one statement."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
@@ -7160,9 +7274,9 @@
 			"tier": "light",
 			"title": "Polyglot freshness",
 			"category": "databases",
-			"summary": "Documents strategies for keeping references between Postgres and Neo4j valid, since no foreign keys exist across the two stores.",
+			"summary": "Keeps references between Postgres and Neo4j valid without cross-store foreign keys: retire the Postgres row first, record a graph-cleanup obligation, close it only after an empty read-back, and reconcile the rest.",
 			"when_to_use": "Apply when a delete or update in one store, such as a Postgres user or item, must propagate to or invalidate related Neo4j nodes.",
-			"avoid_when": [],
+			"avoid_when": ["One store can hold both shapes — a recursive query in Postgres needs no reconciliation at all"],
 			"alternatives": [],
 			"needs": ["relational-db", "graph-db"],
 			"capabilities": ["cross-store consistency"],
@@ -7180,10 +7294,41 @@
 				{
 					"path": "src/lib/server/retrieval/graph-reconciliation.ts",
 					"note": "Fail-closed Postgres/Neo4j inventory and reconciliation plan"
+				},
+				{
+					"path": "src/lib/server/retrieval/retirement.ts",
+					"note": "Tombstone plus a fenced cleanup obligation that a late write reopens"
 				}
 			],
 			"invariants": [],
-			"evidence": [],
+			"evidence": [
+				{
+					"id": "retirement",
+					"kind": "db-test",
+					"path": "src/lib/server/retrieval/retirement.pglite.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "integration",
+							"claim": "Against PGlite with a fake graph: content leaves retrieval even when Neo4j is down, the cleanup obligation stays open until an empty read-back, and a graph write that lands after retirement reopens it."
+						}
+					],
+					"environments": ["node", "pglite"]
+				},
+				{
+					"id": "graph-reconciliation",
+					"kind": "unit-test",
+					"path": "src/lib/server/retrieval/graph-reconciliation.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "integration",
+							"claim": "The plan removes only what no live document of the same owner supports, reports unfinished and other-owner footprints instead of deleting them, binds its digest to its scope, and fails closed on malformed inventories."
+						}
+					],
+					"environments": ["node"]
+				}
+			],
 			"emulation_notes": [],
 			"risk": "medium — spans two external managed services (Postgres, Neo4j)"
 		},
@@ -7260,7 +7405,12 @@
 			"avoid_when": [
 				"Nobody asks what was true at a past date — updated_at plus a revision table answers every edit-history question"
 			],
-			"alternatives": [],
+			"alternatives": [
+				{
+					"approach": "WITHOUT OVERLAPS keys and PERIOD foreign keys",
+					"prefer_when": "PostgreSQL 18 or later is guaranteed and the schema is written in SQL"
+				}
+			],
 			"needs": [
 				"relational-db",
 				{
@@ -7299,7 +7449,7 @@
 					"note": "Valid time + recorded_at"
 				},
 				{
-					"path": "src/lib/server/db/showcase/mutations.ts",
+					"path": "src/lib/server/db/showcase/queries.ts",
 					"note": "queryTemporalAt — the as-of query"
 				},
 				{
@@ -7316,6 +7466,23 @@
 					"covers": [],
 					"environments": ["browser"],
 					"note": "#temporal — query what was valid on a date"
+				},
+				{
+					"id": "temporal-periods",
+					"kind": "db-test",
+					"path": "src/lib/server/db/showcase/temporal.pglite.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Two adjacent half-open periods give their shared instant to the later one only, as-of reads compare instants rather than wall clocks, and a period that ends at or before its start is refused."
+						},
+						{
+							"scope": "integration",
+							"claim": "The exclusion constraint the doc describes, applied to PGlite with btree_gist, refuses overlapping periods of one entity and accepts adjacent ones and other entities."
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [],
@@ -7327,9 +7494,11 @@
 			"tier": "light",
 			"title": "Dev-to-prod schema workflow",
 			"category": "db-ops",
-			"summary": "Uses drizzle-kit push for schema changes during development and defers versioned generate/migrate SQL files until production holds real data.",
-			"when_to_use": "Follow this while prototyping solo, then switch to generate+migrate before a production database with real user data goes live.",
-			"avoid_when": [],
+			"summary": "Uses drizzle-kit push while data is disposable; once production holds real data, a change is reviewed SQL — a diff computed offline and rehearsed on a branch copy, or versioned generate/migrate files.",
+			"when_to_use": "Follow this while prototyping solo, and switch to reviewed SQL before a production database with real user data goes live.",
+			"avoid_when": [
+				"Several people change the schema at once — push has no history to merge; use generated migrations from the start"
+			],
 			"alternatives": [],
 			"needs": ["relational-db"],
 			"capabilities": ["schema migration workflow"],
@@ -7341,11 +7510,19 @@
 			"docs": [
 				{
 					"path": "docs/blueprint/data/drizzle-workflow.md"
+				},
+				{
+					"path": "docs/stack/ops/cloud-database-changes.md",
+					"note": "Offline diff, rehearsal on a temporary branch, apply on approval"
 				}
 			],
 			"code": [
 				{
 					"path": "drizzle.config.ts"
+				},
+				{
+					"path": "scripts/db/schema-diff.sh",
+					"note": "SQL between two commits’ schemas, no database contacted"
 				}
 			],
 			"invariants": [],
@@ -7361,7 +7538,10 @@
 			"category": "db-ops",
 			"summary": "Resets the dev Neon Postgres branch from its production parent through Neon's control-plane API, recording each run in a ledger and surfacing it at an admin-only page.",
 			"when_to_use": "Use when developers need production-like data in the dev branch on demand or on a schedule, without a manual dump and restore.",
-			"avoid_when": [],
+			"avoid_when": [
+				"Production holds personal data that must not reach developers — the reset copies it unmasked",
+				"The dev branch holds work worth keeping, or has child branches — the reset replaces it and is refused with children"
+			],
 			"alternatives": [],
 			"needs": [
 				{
@@ -7402,6 +7582,36 @@
 					"covers": [],
 					"environments": ["browser"],
 					"appRoute": true
+				},
+				{
+					"id": "reset-target-refusal",
+					"kind": "unit-test",
+					"path": "src/lib/server/neon/branches.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "With a stubbed Neon API, a default, protected or root branch is refused as the reset target, so swapped branch ids cannot overwrite production."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "operation-ledger",
+					"kind": "db-test",
+					"path": "src/lib/server/dbops/operations.pglite.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "One refresh may be in flight at a time; a repeated idempotency key replays without a second restore; every terminal Neon status ends the operation and frees the slot."
+						},
+						{
+							"scope": "security",
+							"claim": "The public view of an operation carries no branch or operation ids."
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [],
@@ -7413,7 +7623,7 @@
 			"tier": "light",
 			"title": "Database bootstrap and seed",
 			"category": "db-ops",
-			"summary": "Scripts and seed modules that populate a fresh database with baseline and sample data.",
+			"summary": "Scripts and seed modules that populate a fresh database with baseline and sample data; demo content is inserted once, so a re-run never undoes later edits to it.",
 			"when_to_use": "Run when provisioning a new environment or resetting a dev database to a known-good starting state.",
 			"avoid_when": [],
 			"alternatives": [],
@@ -7452,7 +7662,21 @@
 				}
 			],
 			"invariants": [],
-			"evidence": [],
+			"evidence": [
+				{
+					"id": "seed-rerun",
+					"kind": "db-test",
+					"path": "src/lib/server/db/seed/run-seed.pglite.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "integration",
+							"claim": "Against PGlite, the seed fills an empty database, and a second run neither reverts an administrator’s later changes to the demo post and announcement, revives a trashed post, nor writes into a post someone else wrote under the same slug."
+						}
+					],
+					"environments": ["node", "pglite"]
+				}
+			],
 			"emulation_notes": [],
 			"risk": "low — dev-time tooling, no production runtime dependency"
 		},
@@ -23627,11 +23851,11 @@
 						},
 						{
 							"invariant": "one-unsaved-place",
-							"partial": "With a mocked drafts store: drafts are not cleared on network failure, edits made during an in-flight save or a reload survive, a 409 loser keeps its draft, and recovered/dismissed drafts are discarded; per-writer slot isolation in document-drafts.ts and 'no other tab can erase' are not tested."
+							"partial": "With a mocked drafts store: drafts are not cleared on network failure, edits made during an in-flight save or a reload survive, a 409 loser keeps its draft, and recovered/dismissed drafts are discarded; slot isolation is asserted in document-drafts.test.ts."
 						},
 						{
 							"invariant": "conflict-user-resolved",
-							"partial": "A conflict sets snapshot.conflict, blocks further saves, and ends only on discardAndReload or a successful rebase, and a refusing merge leaves the conflict in place; it runs against mocks and a fake in-memory server, not the HTTP route."
+							"partial": "A conflict sets snapshot.conflict, blocks further saves, and ends on discardAndReload, a successful rebase, or a read that finds nothing unsaved; a refusing merge leaves it in place; it runs against mocks and a fake in-memory server, not the HTTP route."
 						},
 						{
 							"invariant": "session-outlives-component",
@@ -23683,6 +23907,41 @@
 						}
 					],
 					"environments": ["node"]
+				},
+				{
+					"id": "draft-slots",
+					"kind": "unit-test",
+					"path": "src/lib/state/document-drafts.test.ts",
+					"covers": [
+						{
+							"invariant": "one-unsaved-place",
+							"partial": "With an in-memory Storage: a writer never touches another writer’s slot, siblings are listed newest first without malformed slots, and a closed tab’s work reaches the next session; a real browser with two tabs is not exercised."
+						}
+					],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "Sign-out erasure removes exactly one user’s slots, also for identifiers containing the separator."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "server-compare-and-swap",
+					"kind": "db-test",
+					"path": "src/lib/server/db/desk/mutations.pglite.test.ts",
+					"tests": [
+						"rejects stale UI and AI writes without changing content, metadata, or revision history",
+						"refuses a write against a version that is no longer the stored one"
+					],
+					"covers": [
+						{
+							"invariant": "base-version-cas",
+							"partial": "The real mutations reject a stale version and change nothing for spreadsheets and markdown; PGlite is one connection, so truly concurrent writers are not exercised."
+						}
+					],
+					"claims": [],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [
@@ -23928,13 +24187,17 @@
 						},
 						{
 							"invariant": "nothing-lost-silently",
-							"partial": "Shows merge keeps a removed-vs-edited attribute and keeps removals restorable; the other clauses are asserted elsewhere."
+							"partial": "Shows merge keeps a removed-vs-edited attribute, the edited copy when both sides removed it, both values when both sides bound one definition, and restorable removals; the other clauses are asserted elsewhere."
 						}
 					],
 					"claims": [
 						{
 							"scope": "capability",
 							"claim": "Three-way merge combines edits by attribute id and part without conflict, reports a value clash keeping the local edit, keeps an attribute removed on one side and edited on the other, applies untouched removals as restorable, keeps both sides' additions and the reorder, and is the identity when one side is unchanged."
+						},
+						{
+							"scope": "capability",
+							"claim": "When both sides bound the same dictionary definition, the merge stays storable: the stored binding wins, the other attribute turns local with its value, and a clash is reported."
 						}
 					],
 					"environments": ["node"]
@@ -24033,7 +24296,7 @@
 						},
 						{
 							"invariant": "one-codec-guards-writes",
-							"partial": "Shows four invalid or hostile documents return invalid and the stored version stays 0; a stored row the codec cannot parse is never seeded, so \"never overwritten\" is not asserted on the server, and client/server codec identity is not checked."
+							"partial": "Shows four invalid or hostile documents return invalid with the stored version still 0, and a stored newer-format record is left untouched with no revision written; client/server codec identity is not checked."
 						},
 						{
 							"invariant": "nothing-lost-silently",

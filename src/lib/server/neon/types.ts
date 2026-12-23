@@ -10,6 +10,8 @@ export interface NeonBranch {
 	id: string;
 	name: string;
 	parentId: string | null;
+	/** The project's default branch, or one marked protected: never a target to overwrite. */
+	guarded: boolean;
 	createdAt: string;
 	updatedAt: string;
 	/** Logical data size of the branch in bytes (may be absent on some plans). */
@@ -21,6 +23,7 @@ export type NeonOperationStatus =
 	| 'running'
 	| 'finished'
 	| 'failed'
+	| 'error'
 	| 'cancelling'
 	| 'cancelled'
 	| 'skipped';
@@ -55,5 +58,6 @@ export interface NeonBranchStatus {
 	storageThreshold: ThresholdLevel;
 }
 
-export const NEON_OP_TERMINAL_OK: NeonOperationStatus = 'finished';
-export const NEON_OP_TERMINAL_FAIL: NeonOperationStatus[] = ['failed', 'cancelled'];
+/** Neon skips an operation it did not need; both count as done. */
+export const NEON_OP_TERMINAL_OK: NeonOperationStatus[] = ['finished', 'skipped'];
+export const NEON_OP_TERMINAL_FAIL: NeonOperationStatus[] = ['failed', 'error', 'cancelled'];

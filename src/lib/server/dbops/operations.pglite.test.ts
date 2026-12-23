@@ -31,14 +31,15 @@ vi.mock('#lib/server/db/index.ts', async () => {
 	return { db };
 });
 
+const neonStatuses = await vi.hoisted(() => import('#lib/server/neon/types.ts'));
+
 vi.mock('#lib/server/neon/index.ts', () => ({
 	neonConfigured: () => neonConfigured(),
 	resolveTargets: () => resolveTargets(),
 	hasChildren: (id: string) => hasChildren(id),
 	restoreBranchFromParent: (a: string, b: string) => restoreBranchFromParent(a, b),
 	getOperation: (id: string) => getOperation(id),
-	NEON_OP_TERMINAL_OK: 'finished',
-	NEON_OP_TERMINAL_FAIL: ['failed', 'cancelled'],
+	...neonStatuses,
 }));
 
 vi.mock('#lib/server/monitoring/index.ts', () => ({}));
@@ -136,6 +137,26 @@ describe('advanceOperation — terminal idempotency', () => {
 		const advanced = await advanceOperation(operation.id);
 		expect(advanced?.status).toBe('failed');
 		expect(advanced?.error?.message).toBeTruthy();
+	});
+});
+
+describe('advanceOperation — every terminal Neon status ends the operation', () => {
+	it.each([
+		['finished', 'succeeded'],
+		['skipped', 'succeeded'],
+		['failed', 'failed'],
+		['error', 'failed'],
+		['cancelled', 'failed'],
+		['cancelling', 'running'],
+	])('Neon %s → %s', async (neonStatus, expected) => {
+		const { operation } = await startOperation(INPUT);
+		getOperation.mockResolvedValueOnce({
+			id: 'op-1',
+			action: 'restore',
+			status: neonStatus,
+			branchId: 'br-dev',
+		});
+		expect((await advanceOperation(operation.id))?.status).toBe(expected);
 	});
 });
 

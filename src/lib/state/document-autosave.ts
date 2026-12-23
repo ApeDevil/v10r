@@ -83,6 +83,7 @@ export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 				content = confirmed = remote.content;
 				version = remote.version;
 				loaded = true;
+				conflict = false;
 				options.apply(content);
 			}
 			error = false;

@@ -47,6 +47,8 @@ type RawBranch = {
 	id: string;
 	name: string;
 	parent_id?: string | null;
+	default?: boolean;
+	protected?: boolean;
 	created_at: string;
 	updated_at: string;
 	logical_size?: number | null;
@@ -64,6 +66,7 @@ function toBranch(raw: RawBranch): NeonBranch {
 		id: raw.id,
 		name: raw.name,
 		parentId: raw.parent_id ?? null,
+		guarded: !!(raw.default || raw.protected),
 		createdAt: raw.created_at,
 		updatedAt: raw.updated_at,
 		logicalSize: raw.logical_size ?? null,

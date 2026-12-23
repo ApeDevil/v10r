@@ -24,7 +24,8 @@ import {
 // Use relative import — the Better Auth CLI resolves no import alias, `#lib` included (Issue #2252)
 import { db } from '../db';
 import { user as userTable } from '../db/schema/auth/_better-auth';
-import { countPasskeys, touchPasskeyLastUsed } from '../db/user/queries';
+import { touchPasskeyLastUsed } from '../db/user/mutations';
+import { countPasskeys } from '../db/user/queries';
 import { authorizationAlreadyCovers } from './application-authorizations';
 import {
 	EMAIL_OTP_EXPIRES_IN,

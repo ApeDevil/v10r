@@ -108,6 +108,22 @@ describe('document autosave lifecycle', () => {
 		expect(f.autosave.snapshot).toMatchObject({ conflict: false, unsaved: false });
 	});
 
+	it('ends a conflict once a read finds nothing unsaved, so later edits save again', async () => {
+		const f = fixture();
+		await f.autosave.refresh();
+		f.autosave.stage(cells('typing'));
+		f.load.mockResolvedValue({ content: cells('AI'), version: 1 });
+		await f.autosave.refresh();
+		expect(f.autosave.snapshot.conflict).toBe(true);
+		f.autosave.stage(null);
+		await f.autosave.refresh();
+		expect(f.autosave.snapshot).toMatchObject({ conflict: false, unsaved: false });
+		expect(f.apply).toHaveBeenLastCalledWith(cells('AI'));
+		f.autosave.change(cells('next edit'));
+		await vi.advanceTimersByTimeAsync(2000);
+		expect(f.save).toHaveBeenCalledWith({ content: cells('next edit'), version: 1 });
+	});
+
 	it('ignores out-of-order reads and reads that raced with a local edit', async () => {
 		const f = fixture();
 		await f.autosave.refresh();
