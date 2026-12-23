@@ -183,7 +183,7 @@ $effect(() => {
 	}
 	.assurance :global([data-kind='both']),
 	.assurance :global([data-kind='maturity']) {
-		--tag: var(--color-warning);
+		--tag: var(--color-warning-fg);
 	}
 
 	.assurance :global(.terms),
@@ -287,7 +287,7 @@ $effect(() => {
 		--fill: color-mix(in srgb, var(--color-success) 50%, transparent);
 	}
 	.assurance :global(:is(.claims, .status-stack) [data-status='proposed']) {
-		--tag: var(--color-warning);
+		--tag: var(--color-warning-fg);
 		--fill: var(--color-warning);
 	}
 	.assurance :global(:is(.claims, .status-stack) [data-status='unknown']) {

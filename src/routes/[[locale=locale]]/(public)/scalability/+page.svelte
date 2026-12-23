@@ -420,7 +420,7 @@ $effect(() => {
 	.scale :global([data-kind='illustrative']),
 	.scale :global([data-kind='floor']),
 	.scale :global([data-kind='degraded']) {
-		--tag: var(--color-warning);
+		--tag: var(--color-warning-fg);
 	}
 	.scale :global([data-kind='refused']),
 	.scale :global([data-kind='unsupported']),
@@ -432,7 +432,7 @@ $effect(() => {
 	}
 	.scale :global([data-severity='degraded']),
 	.scale :global([data-severity='billed']) {
-		--tag: var(--color-warning);
+		--tag: var(--color-warning-fg);
 	}
 
 	/* The spectrum: a horizontal track of cards, current Velociraptor marked, the evaluated one ringed. */
@@ -660,7 +660,7 @@ $effect(() => {
 	.scale :global([data-kind='prepared']),
 	.scale :global([data-kind='optional']),
 	.scale :global([data-kind='proposed']) {
-		--tag: var(--color-warning);
+		--tag: var(--color-warning-fg);
 	}
 	.scale :global([data-kind='essential']),
 	.scale :global([data-kind='required']),
