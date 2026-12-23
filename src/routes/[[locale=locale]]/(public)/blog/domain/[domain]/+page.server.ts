@@ -5,13 +5,14 @@ import type { PageServerLoad } from './$types';
 
 const PAGE_SIZE = 12;
 
-export const load: PageServerLoad = async ({ params, url }) => {
+export const load: PageServerLoad = async ({ params, url, locals }) => {
 	const page = readPage(url);
 
 	const [domainRow, { items, total }] = await Promise.all([
 		getDomainBySlug(params.domain),
 		listPosts({
 			status: 'published',
+			locale: locals.locale,
 			domainSlug: params.domain,
 			page,
 			pageSize: PAGE_SIZE,
