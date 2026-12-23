@@ -360,8 +360,11 @@ class ChatbotSession {
 		try {
 			const res = await fetch(`/api/ai/conversations/${this.conversationId}`);
 			if (!res.ok) {
-				this.#clearPointer();
-				this.conversationId = undefined;
+				const threadIsGone = res.status < 500 && res.status !== 429;
+				if (threadIsGone) {
+					this.#clearPointer();
+					this.conversationId = undefined;
+				}
 				return;
 			}
 			const { data } = await res.json();

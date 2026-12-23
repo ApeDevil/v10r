@@ -76,3 +76,23 @@ describe('embedded host', () => {
 		release();
 	});
 });
+
+describe('resuming a stored thread', () => {
+	it.each([
+		{ status: 404, kept: false },
+		{ status: 401, kept: false },
+		{ status: 503, kept: true },
+		{ status: 429, kept: true },
+	])('answers $status by keeping the thread: $kept', async ({ status, kept }) => {
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => new Response('{}', { status })),
+		);
+		chatbotConversation.conversationId = 'conv_1';
+
+		await chatbotConversation.open();
+
+		expect(fetch).toHaveBeenCalledTimes(1);
+		expect(chatbotConversation.conversationId).toBe(kept ? 'conv_1' : undefined);
+	});
+});

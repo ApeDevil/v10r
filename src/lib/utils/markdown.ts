@@ -77,13 +77,9 @@ export interface RenderMarkdownOptions {
 	untrusted?: boolean;
 }
 
-function isTrustedHref(href: string): boolean {
-	// Relative and same-origin paths are not absolute URLs and never reach here.
-	try {
-		return TRUSTED_LINK_HOSTS.has(new URL(href).hostname.toLowerCase());
-	} catch {
-		return false;
-	}
+/** Parsed as a browser does, not matched by prefix: `http:evil.example` leaves the site too. */
+function absoluteUrl(href: string): URL | null {
+	return URL.canParse(href) ? new URL(href) : null;
 }
 
 function buildOptions(untrusted: boolean): sanitizeHtml.IOptions {
@@ -106,13 +102,13 @@ function buildOptions(untrusted: boolean): sanitizeHtml.IOptions {
 			// same tab so SvelteKit client-routes them — and the chatbot can minimize as the
 			// destination page takes over. Only absolute http(s) URLs are treated as external.
 			a: (_tagName, attribs) => {
-				const href = attribs.href ?? '';
-				if (/^https?:\/\//i.test(href)) {
-					if (untrusted && !isTrustedHref(href)) {
-						// Keep the text, drop the link. `span` survives ALLOWED_TAGS, so the
-						// words stay exactly where the author put them.
-						return { tagName: 'span', attribs: {} };
-					}
+				const url = absoluteUrl(attribs.href ?? '');
+				if (untrusted && url && !TRUSTED_LINK_HOSTS.has(url.hostname)) {
+					// Keep the text, drop the link. `span` survives ALLOWED_TAGS, so the
+					// words stay exactly where the author put them.
+					return { tagName: 'span', attribs: {} };
+				}
+				if (url && /^https?:$/.test(url.protocol)) {
 					return {
 						tagName: 'a',
 						attribs: { ...attribs, rel: 'noopener noreferrer', target: '_blank' },

