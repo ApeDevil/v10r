@@ -192,7 +192,11 @@ path in the conversation; nobody runs a command. The release cadence above still
 
 `deploy-github.yml` is `vr dp` on a runner: pinned Bun, lockfile install, the deploy gate
 (`validate:deploy`), the production build with the same environment, then `bun run deploy` with the
-ids from `.vrrc`. A failed step uploads nothing. The two markers do not overlap: `ignoreCommand`
+ids from `.vrrc`. A failed step uploads nothing. Three guards against a second upload: a message
+carrying both markers runs neither job here (Vercel's build takes it); the first step asks Vercel
+for the latest READY production deployment and stops, before the gate, when its commit has the same
+tree as this one (a re-run, or a marker on a commit whose tree is live); and runs queue in one
+concurrency group, never in parallel. The two markers do not overlap: `ignoreCommand`
 matches the fixed string `[deploy]`, which `[deploy-github]` does not contain. Not a codespace: a
 commit cannot start one, and a workflow that started one would already be the machine that builds.
 
