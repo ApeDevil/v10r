@@ -20,7 +20,7 @@ No request left the machine, nothing was deployed and no production traffic was 
 |---|---|
 | **observed** | read from the browser or the lab server in the run: requests, wire bytes, counts, times at profile N0, supply-log events |
 | **simulated** | measured under DevTools emulation: profile N1 (150 ms latency, 1.6 Mbit/s down, 0.75 up, 4× CPU) |
-| **inferred** | computed from observed data: the compressed size of each body (gzip level 9; the lab server sends files uncompressed), the candidate causes in §4 |
+| **inferred** | computed from observed data: the compressed size of each body (gzip at zlib's default level 6; the lab server sends files uncompressed), the candidate causes in §4 |
 | **unknown** | not observable here: §7 |
 
 Requests seen by the lab server are **observed requests**. They are not server work and not a cost:
@@ -34,17 +34,17 @@ a file request costs on a CDN was not measured and is not estimated here.
 | Build | commit 0768a2b, production build, served by `scripts/perf/serve-build-output.ts` |
 | Browser | Chromium 159.0.8154.112, headless, driven through Playwright 1.56.1 and the DevTools protocol |
 | Machine | cloud container, 4 cores (Xeon 2.10 GHz), Linux 6.18; one trial at a time, started only below a load average of 2 |
-| Trials | 532, none stopped by a fault, none voided by a validity check (X1–X4) |
+| Trials | 556, none stopped by a fault, none voided by a validity check (X1–X4) |
 | Timing suite | 15 trials per arm, profile and viewport; arms E, E2 (second eager arm for the noise floor) and A in one seeded shuffled order; cold load (C0) and reload (C1) in one session, return visit (C2) on a persistent profile after a relaunch |
 | Idle suite | 8 trials per arm and viewport with the protocol's idle windows (10 s, 10 s, 30 s); plain, recorder and inspector arms of both variants in one shuffled order |
-| Scenarios | 3 trials per variant, profile and viewport: failure and retry, rapid switching, close before arrival, offline, stale build |
+| Scenarios | 3 trials per variant, profile and viewport: failure and retry, rapid switching, close before arrival, restored state, offline, stale build |
 | Viewports | 1440×900, and 390×844 with touch and a mobile user agent |
 
 ## 3. Result against the protocol's criteria
 
 | Id | Outcome | Evidence |
 |---|---|---|
-| G1 state checks | pass | sheet digest and notes text equal in every run of both variants (424 E, 288 A), and after the failure task |
+| G1 state checks | pass | sheet digest and notes text equal the result derived from the fixture and the task's edits in every run of both variants (424 E, 288 A), and after the failure task; saved state is restored before any new edit after a reload and after a relaunch (12 of 12 per variant) |
 | G2 discoverability | pass | catalogs equal; the tool command was visible before its code was requested in 288 of 288 adaptive runs |
 | G3 failure and retry | pass | 12 of 12: error state shown, opened on Retry without a reload, sheet edit kept, one mount |
 | G4 no work after close | pass on desktop, **not run on the phone viewport** (§6) | `openWork: 0` and no work started after `disposed` in every desktop run; no recorded callback from the closed panel's files |
@@ -53,7 +53,7 @@ a file request costs on a CDN was not measured and is not estimated here.
 | M2 session bytes | pass | A/E 1.006 on the wire, 1.001 in compressed code (bound 1.10) |
 | M3 shell ready | pass | N0: −7 ms phone (within noise), −21 ms desktop (faster beyond noise). N1: −288 and −322 ms, inside a noise floor of ±470 ms |
 | M4 first-use penalty | **regression on N1 for the Notes panel** | N0: +12 to +14 ms per unit (bound 100). N1: sheet +265 / +230 ms, tool +234 / +231 ms, Notes **+318 / +328 ms** (bound 300; phone / desktop) |
-| M5 repeat use | **regression in latency**; no refetch | 0 of 180 adaptive runs fetched code again (reopen, reload, return visit). Activation with code already loaded is slower beyond noise in all 28 comparisons: +8 to +17 ms on N0, +26 to +92 ms on N1 |
+| M5 repeat use | **regression in latency**; no refetch | 0 of 150 adaptive runs fetched code again (reopen on desktop, reload, return visit; reopen was not run on the phone viewport). Activation with code already loaded is slower beyond noise in all 28 comparisons: +8 to +17 ms on N0, +26 to +92 ms on N1 |
 | M6 idle work | pass on desktop, **above noise on the phone viewport by task time only** | requests 0 and timers equal in both variants everywhere. Task time, phone: 1.0 → 1.2 ms in the first 10 s window (floor ±0.1) and 29.6 → 33.8 ms in the 30 s window (floor ±1.5); desktop 59.2 → 55.4 ms (A lower) |
 
 **Adoption recommendation.** The protocol allows a recommendation only when G1–G5 pass, M1 succeeds
@@ -110,6 +110,7 @@ of on-demand loading does not appear, because both playground variants suspend a
 | every trial uses the full idle windows | the 15-trial timing suite uses 0.5 s, 1 s, 1 s; the full windows are measured in a separate 8-trial suite | the report prints both for the timed metrics; activation times agree within a few ms |
 | S8 close and S9 reopen on both viewports | not run at 390×844 | the only close action on the phone bar opens a menu that crashes the page in both variants (§8). G4, repeat activation at S9 and close-before-arrival are desktop only |
 | inspector run through its own URL | switched on by the page's own session flag before load | same code path |
+| G1 under C1 and C2 reads the restored state | the task script applies its edits again under C1 and C2 before reading; restoration is checked by a separate restored-state scenario that reads the sheet and the notes on opening | 24 trials instead of every C1 and C2 run |
 | F refuses one request | every code request of the first attempt is refused until the error state shows | refusing one let a parallel request complete the load |
 | C3 offline | server stopped and browser offline after a relaunch, with sheet and tool loaded and Notes never loaded | the browser's offline switch alone does not stop the service worker's own fetches. An offline page navigation shows the offline page in both variants |
 | C2 priming | the priming visit runs unthrottled | only the measured visit is throttled |

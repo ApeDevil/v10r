@@ -110,3 +110,8 @@ export function readTrialLines(path: string): TrialLine[] {
 		.filter(Boolean)
 		.map((line) => JSON.parse(line) as TrialLine);
 }
+
+export function localOrigin(value: string): string {
+	if (!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(value)) throw new Error('Only a local origin is measured.');
+	return value;
+}

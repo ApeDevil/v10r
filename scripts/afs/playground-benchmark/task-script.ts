@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { Locator, Page } from 'playwright';
+import { SHEET_FIXTURE } from '../../../src/lib/components/desk/supply/supply-fixtures.ts';
 import type { SupplyEvent } from '../../../src/lib/desk/supply-log.ts';
 import type { IdleReading } from './idle-recorder.ts';
 import type {
@@ -13,7 +14,7 @@ import type {
 
 const SHEET = 'Budget sheet';
 const NOTES = 'Notes';
-const NOTES_TEXT = '# Edited notes';
+export const NOTES_TEXT = '# Edited notes';
 const WAIT = { timeout: 60_000 };
 
 export interface DeskTask {
@@ -152,6 +153,22 @@ function work(before: Record<string, number>, after: Record<string, number>): Wo
 
 function sheetDigest(cells: string[]): string {
 	return createHash('sha256').update(JSON.stringify(cells)).digest('hex').slice(0, 12);
+}
+
+const SHEET_GRID = { rows: 12, columns: 'ABCDEF' };
+
+export function expectedSheetDigest(): string {
+	const cells: Record<string, string> = Object.fromEntries(
+		Object.entries(SHEET_FIXTURE).map(([address, cell]) => [address, String(cell.v)]),
+	);
+	cells.B2 = '5';
+	cells.B6 = String([2, 3, 4, 5].reduce((sum, row) => sum + Number(cells[`B${row}`]), 0));
+	const texts: string[] = [];
+	for (let row = 1; row <= SHEET_GRID.rows; row++) {
+		texts.push(String(row));
+		for (const column of SHEET_GRID.columns) texts.push(cells[`${column}${row}`] ?? '');
+	}
+	return sheetDigest(texts);
 }
 
 async function visibleSheet(page: Page): Promise<string> {
@@ -555,6 +572,46 @@ export async function closeBeforeArrival(page: Page, url: string) {
 		reopened: await page.getByTestId('supply-document').isVisible(),
 		codeSettles: settles.map((event) => String(event.detail.cache)),
 		pageErrors: errors,
+	};
+}
+
+async function stateAtOpen(page: Page) {
+	await catalogButton(page, SHEET).click();
+	await page.getByTestId('supply-sheet').waitFor(WAIT);
+	const sheet = await visibleSheet(page);
+	await catalogButton(page, NOTES).click();
+	const notes = await page.getByRole('textbox', { name: 'Notes source' }).inputValue();
+	return { sheet, notes };
+}
+
+export async function restoredStateTask(
+	page: Page,
+	url: string,
+	relaunch: () => Promise<{ page: Page; network: NetworkView }>,
+) {
+	await openShell(page, url);
+	await openSheetAndEdit(page);
+	await page
+		.getByRole('toolbar', { name: `${SHEET} commands` })
+		.getByRole('button', { name: 'Column summary' })
+		.click();
+	const savedBeforeTool = await savedEdits(page);
+	await page.getByTestId('column-summary').getByRole('button', { name: 'Insert summary' }).click();
+	await untilSaved(page, savedBeforeTool);
+	await catalogButton(page, NOTES).click();
+	const savedBeforeNotes = await savedEdits(page);
+	await page.getByRole('textbox', { name: 'Notes source' }).fill(NOTES_TEXT);
+	await untilSaved(page, savedBeforeNotes);
+	await openShell(page, url);
+	const afterReload = await stateAtOpen(page);
+	const next = await relaunch();
+	await openShell(next.page, url);
+	const afterRelaunch = await stateAtOpen(next.page);
+	return {
+		sheetAfterReload: afterReload.sheet,
+		notesAfterReload: afterReload.notes,
+		sheetAfterRelaunch: afterRelaunch.sheet,
+		notesAfterRelaunch: afterRelaunch.notes,
 	};
 }
 

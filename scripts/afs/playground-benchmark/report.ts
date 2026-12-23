@@ -2,7 +2,8 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { brotliCompressSync, gzipSync } from 'node:zlib';
 import { type Spread, spread } from '../break-even/statistics.ts';
-import { readTrialLines, type ScriptRun, type TrialLine } from './trial-line.ts';
+import { expectedSheetDigest, NOTES_TEXT } from './task-script.ts';
+import { localOrigin, readTrialLines, type ScriptRun, type TrialLine } from './trial-line.ts';
 
 const RESULTS = 'scripts/afs/playground-benchmark/results';
 const RAW = join(RESULTS, 'raw');
@@ -22,6 +23,10 @@ function argument(name: string): string | undefined {
 	return at === -1 ? undefined : process.argv[at + 1];
 }
 
+function isCode(kind: string) {
+	return kind === 'script' || kind === 'style';
+}
+
 async function compact(from: string, origin: string) {
 	const sizes: Record<string, FileSize> = existsSync(SIZES) ? JSON.parse(readFileSync(SIZES, 'utf-8')) : {};
 	const files = readdirSync(from).filter((name) => name.endsWith('.jsonl'));
@@ -31,7 +36,10 @@ async function compact(from: string, origin: string) {
 		for (const line of lines) for (const run of line.runs) for (const request of run.requests) paths.add(request.path);
 	for (const path of paths) {
 		if (sizes[path]) continue;
-		const response = await fetch(origin + path);
+		if (!path.startsWith('/')) continue;
+		const address = new URL(path, origin);
+		if (address.origin !== origin) continue;
+		const response = await fetch(address);
 		if (!response.ok) continue;
 		const body = Buffer.from(await response.arrayBuffer());
 		sizes[path] = {
@@ -40,7 +48,16 @@ async function compact(from: string, origin: string) {
 			brotli: brotliCompressSync(body).byteLength,
 		};
 	}
-	writeFileSync(SIZES, `${JSON.stringify(Object.fromEntries(Object.entries(sizes).sort()), null, 0)}\n`);
+	const unsized = new Set<string>();
+	for (const { lines } of all)
+		for (const line of lines)
+			for (const run of line.runs)
+				for (const request of run.requests) if (isCode(request.kind) && !sizes[request.path]) unsized.add(request.path);
+	if (unsized.size > 0)
+		throw new Error(
+			`The origin does not serve ${unsized.size} measured code files, first ${[...unsized][0]}: serve the measured build.`,
+		);
+	writeFileSync(SIZES, `${JSON.stringify(Object.fromEntries(Object.entries(sizes).sort()), null, '\t')}\n`);
 
 	const sheetFiles = new Set<string>();
 	for (const { lines } of all)
@@ -83,7 +100,7 @@ async function compact(from: string, origin: string) {
 }
 
 const from = argument('from');
-if (from) await compact(from, argument('origin') ?? 'http://localhost:4180');
+if (from) await compact(from, localOrigin(argument('origin') ?? 'http://localhost:4180'));
 
 const lines: CompactLine[] = readdirSync(RAW)
 	.filter((name) => name.endsWith('.jsonl.gz'))
@@ -122,7 +139,6 @@ function sumTotals(
 	return sum;
 }
 
-const isCode = (kind: string) => kind === 'script' || kind === 'style';
 const kb = (bytes: number) => (bytes / 1024).toFixed(1);
 const ms = (value: number) => (Math.abs(value) >= 100 ? value.toFixed(0) : value.toFixed(1));
 const cell = (s: Spread) => (s.n === 0 ? 'n/a' : `${ms(s.median)} [${ms(s.min)}–${ms(s.max)}]`);
@@ -165,7 +181,7 @@ if (faults.length + invalid.length > 0) {
 say(
 	'## Bytes (N0)',
 	'',
-	'JS + CSS, compressed estimate: gzip level 9 of each observed body (inferred). Wire: bytes the browser reports for the page\'s own requests, headers included, from an uncompressed lab server (observed). "From network": requests that were not answered by a cache or the service worker.',
+	'JS + CSS, compressed estimate: gzip at zlib\'s default level (6) of each observed body (inferred). Wire: bytes the browser reports for the page\'s own requests, headers included, from an uncompressed lab server (observed). "From network": requests that were not answered by a cache or the service worker.',
 	'',
 );
 say(
@@ -355,8 +371,17 @@ for (const profile of PROFILES)
 			['C1 reload, whole script', 'C1', () => true],
 			['C2 return visit, whole script', 'C2', () => true],
 		] as const) {
-			const set = cells(GROUP_OF[condition], 'A', profile, viewport, condition);
-			if (set.length === 0) continue;
+			const recorded = cells(GROUP_OF[condition], 'A', profile, viewport, condition);
+			if (recorded.length === 0) continue;
+			const set =
+				condition === 'C0'
+					? recorded.filter(({ run }) => run.activations['P1-repeat'] && run.activations['T1-repeat'])
+					: recorded;
+			if (set.length === 0) {
+				say(`| ${profile} | ${viewport} | ${where} | 0 | not run | not run |`);
+				note('M5', `${profile} ${viewport} ${where}: not run`);
+				continue;
+			}
 			const hits = set.filter(({ run }) => sumTotals(run, (w, k, d) => pick(w) && isCode(k) && d === 'network', 0) > 0);
 			const paths = new Set(
 				hits.flatMap(({ run }) =>
@@ -512,9 +537,12 @@ const count = (group: string, arm: string, test: (outcome: Record<string, unknow
 };
 
 say('## Gates', '', '| Gate | E | A | Evidence |', '|---|---|---|---|');
-const expected = digest('S7')[0];
+const expected = expectedSheetDigest();
 say(
-	`| G1 state digest after S7, S9; notes text at S6 and at the end | ${byArm('E', (run) => run.digests.S7 === expected && (run.digests.S9 ?? expected) === expected && run.digests.notesAtS6 === '# Edited notes' && run.digests.notesAtEnd === '# Edited notes')} | ${byArm('A', (run) => run.digests.S7 === expected && (run.digests.S9 ?? expected) === expected && run.digests.notesAtS6 === '# Edited notes' && run.digests.notesAtEnd === '# Edited notes')} | every script run under C0, C1, C2; sheet digest \`${digest('S7').join(', ')}\` (S7), \`${digest('S9').join(', ')}\` (S9) |`,
+	`| G1 state digest after S7, S9; notes text at S6 and at the end | ${byArm('E', (run) => run.digests.S7 === expected && (run.digests.S9 ?? expected) === expected && run.digests.notesAtS6 === NOTES_TEXT && run.digests.notesAtEnd === NOTES_TEXT)} | ${byArm('A', (run) => run.digests.S7 === expected && (run.digests.S9 ?? expected) === expected && run.digests.notesAtS6 === NOTES_TEXT && run.digests.notesAtEnd === NOTES_TEXT)} | every script run under C0, C1, C2, against the digest derived from the fixture and the task's two edits (\`${expected}\`); observed \`${digest('S7').join(', ')}\` (S7), \`${digest('S9').join(', ')}\` (S9). The script applies its edits again under C1 and C2, so restoration is the next row |`,
+);
+say(
+	`| G1 saved state restored before any new edit, after a reload and after a relaunch | ${count('restored-state', 'E', (o) => o.sheetAfterReload === expected && o.notesAfterReload === NOTES_TEXT && o.sheetAfterRelaunch === expected && o.notesAfterRelaunch === NOTES_TEXT)} | ${count('restored-state', 'A', (o) => o.sheetAfterReload === expected && o.notesAfterReload === NOTES_TEXT && o.sheetAfterRelaunch === expected && o.notesAfterRelaunch === NOTES_TEXT)} | restored-state scenario: sheet digest and notes text read on opening |`,
 );
 const catalogs = (arm: 'E' | 'A') =>
 	[
@@ -543,7 +571,7 @@ say(
 say('');
 
 say('## Scenarios', '', '| Scenario | Arm | Profile | Viewport | n | Outcome |', '|---|---|---|---|---|---|');
-for (const group of ['failure', 'rapid-switch', 'close-before-arrival', 'offline', 'stale-build'])
+for (const group of ['failure', 'rapid-switch', 'close-before-arrival', 'restored-state', 'offline', 'stale-build'])
 	for (const profile of PROFILES)
 		for (const viewport of VIEWPORTS)
 			for (const arm of ['E', 'A']) {

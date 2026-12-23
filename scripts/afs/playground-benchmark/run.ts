@@ -12,6 +12,7 @@ import {
 	failureTask,
 	offlineUnloadedTask,
 	rapidSwitchTask,
+	restoredStateTask,
 	shellReady,
 	staleBuildTask,
 	supplyLog,
@@ -27,6 +28,7 @@ import type {
 	TrialLine,
 	VariantName,
 } from './trial-line.ts';
+import { localOrigin } from './trial-line.ts';
 
 const CHROMIUM = process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium';
 const LAUNCH = {
@@ -47,8 +49,7 @@ function argument(name: string): string | undefined {
 	return at === -1 ? undefined : process.argv[at + 1];
 }
 
-const origin = argument('origin') ?? 'http://localhost:4180';
-if (!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) throw new Error('Only a local origin is measured.');
+const origin = localOrigin(argument('origin') ?? 'http://localhost:4180');
 const suite = argument('suite') ?? 'head';
 const out = argument('out') ?? `scripts/afs/playground-benchmark/results/raw/${suite}.jsonl`;
 const seed = Number(argument('seed') ?? 368);
@@ -488,7 +489,8 @@ async function main() {
 	if (existsSync(out)) {
 		for (const line of readFileSync(out, 'utf-8').split('\n').filter(Boolean)) {
 			const row = JSON.parse(line) as TrialLine;
-			if (!row.fault) done.add(keyOf(row.arm, row.profile, row.viewport, row.trial, row.group));
+			const valid = (row.runs ?? []).every((run) => run.problems.length === 0);
+			if (!row.fault && valid) done.add(keyOf(row.arm, row.profile, row.viewport, row.trial, row.group));
 		}
 	}
 	const probe = await chromium.launch(LAUNCH);
@@ -567,6 +569,15 @@ async function main() {
 								trial,
 								(stage) => closeBeforeArrival(stage.page, url),
 								false,
+							);
+						if (!skip('restored-state'))
+							await scenario(
+								'restored-state',
+								arm,
+								rig,
+								trial,
+								(stage, _context, relaunch) => restoredStateTask(stage.page, url, relaunch),
+								true,
 							);
 						const build = argument('build');
 						const newBuild = argument('new-build');
