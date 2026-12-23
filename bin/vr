@@ -22,6 +22,9 @@ vr — solo-dev cli (acts on the git repo you're standing in)
                     with PROMOTION=conversation it gates + pushes only the feature branch)
   ship-local, sl    ship, then build in the container + upload the prebuilt output
   deploy, dp        gate + build + upload the pushed main HEAD prebuilt (-n: no upload)
+  deploy-codespace, dc
+                    the same release from a GitHub Codespace, no container (away from maki)
+  deploy-vercel, dv have Vercel build the pushed main HEAD (billed; pushes a [deploy] marker commit)
   validate, v       run the full gate (bun run validate); --build adds a
                     production build + perf-ratchet check (validate:build)
   refresh, ref      refresh derived surfaces (bun run refresh) in the container
@@ -34,7 +37,7 @@ vr — solo-dev cli (acts on the git repo you're standing in)
 
 Runs against the current repo's compose.yaml + git remote. The container and
 service are read from compose.yaml (zero config). Branch/remote overrides go in a
-committed .vrrc or V10R_* env. Run `vr ship -h`, `vr deploy -h` or `vr ref -h` for flags.
+committed .vrrc or V10R_* env. Run `vr ship -h`, `vr deploy -h`, `vr dc -h`, `vr dv -h` or `vr ref -h` for flags.
 EOF
 }
 
@@ -45,6 +48,8 @@ case "$cmd" in
 	ship|s)        exec bash "$SCRIPTS/ship.sh" "$@" ;;
 	ship-local|sl) exec bash "$SCRIPTS/ship.sh" --deploy "$@" ;;
 	deploy|dp)     exec bash "$SCRIPTS/deploy.sh" "$@" ;;
+	deploy-codespace|dc) exec bash "$SCRIPTS/deploy-codespace.sh" "$@" ;;
+	deploy-vercel|dv)    exec bash "$SCRIPTS/deploy-vercel.sh" "$@" ;;
 	validate|v)    exec bash "$SCRIPTS/validate.sh" "$@" ;;
 	refresh|ref)   exec bash "$SCRIPTS/refresh.sh" "$@" ;;
 	dev)           require_repo; exec "${COMPOSE[@]}" up "$@" ;;

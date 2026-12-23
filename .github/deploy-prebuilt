@@ -1,9 +1,12 @@
-Production deploys two ways, both from main:
+Production deploys three ways, all from main:
 
 - From maki (usual): ApeDevil runs `vr down && git switch main && git pull --ff-only && vr dp`, a prebuilt upload. Unchanged.
+- From a GitHub Codespace, away from maki: `vr dc`, the same prebuilt upload built on the
+  codespace (docs/stack/ops/shipping.md, "Deploy away from maki").
 - Vercel's Git build: a push to main builds on Vercel only when its commit
   message (for a squash merge, the PR title) contains [deploy]. Every other
   push, and every branch but main, is skipped by vercel.json's ignoreCommand.
-  Put [deploy] in only when ApeDevil says "deploy via Vercel".
+  Put [deploy] in only when ApeDevil says "deploy via Vercel". `vr dv` pushes an empty
+  commit with the marker to release what is already on main.
 
 The ignoreCommand no longer reads this file; it stays as the note of the rule.
