@@ -69,6 +69,12 @@ that names a file that no longer exists fails the build.
 | AI answer evaluation | validation | `docs/blueprint/ai/evals.md` | Answers graded against a golden set of real questions, with a pass-rate floor | Questions outside the set, and live model drift |
 | Production acceptance | validation | `docs/stack/ops/production-acceptance.md` | The owner's checks on the production domain after a deploy | Everything a person did not try |
 
+One claim can sit on several rungs at once, and the words must not blur. For access to the
+hosted and local MCP surfaces, *implemented*, *tested* offline (`bun run cost:access` on the
+production build), *deployed* and *verified* with a real client are recorded apart per surface in
+[access-guarantees.md](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/abuse/access-guarantees.md) (in the repository); a tested row there leaves
+production volume, real providers and real clients open.
+
 ## Maturity is not proof
 
 The pattern registry derives a maturity for every record: planned, implemented, demonstrated or

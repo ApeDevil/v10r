@@ -14,15 +14,9 @@ const doc = opened.doc;
 const html = $derived(renderMarkdown(doc.text));
 
 // svelte-ignore state_referenced_locally
-producer.emit(unit, 'data-settled', {
-	resource: `document-session:${documentKey}`,
-	outcome: 'ok',
-	bytes: null,
-	cache: opened.origin === 'local-storage' ? 'unknown' : 'memory',
-	revalidated: null,
-	store: opened.origin === 'local-storage' ? 'local-storage' : 'memory',
-	edit: opened.origin === 'fixture' ? 'saved' : 'restored',
-});
+const edits = producer.editRecord(unit, documentKey);
+if (opened.origin === 'local-storage') edits.settle('local-storage', 'restored');
+if (opened.edited) edits.settle('memory', 'restored');
 
 let handledCommand = 0;
 $effect(() => {
@@ -33,19 +27,16 @@ $effect(() => {
 
 let stopSave: (() => void) | null = null;
 
+function save() {
+	sessions.saveDocument(documentKey);
+	edits.settle('memory', 'saved');
+	edits.settle('local-storage', 'saved');
+}
+
 function scheduleSave() {
 	stopSave?.();
 	const timer = setTimeout(() => {
-		sessions.saveDocuments();
-		producer.emit(unit, 'data-settled', {
-			resource: `document-session:${documentKey}`,
-			outcome: 'ok',
-			bytes: null,
-			cache: 'memory',
-			revalidated: null,
-			store: 'local-storage',
-			edit: 'saved',
-		});
+		save();
 		stopSave?.();
 		stopSave = null;
 	}, 400);
@@ -64,10 +55,11 @@ onMount(() => {
 	);
 	return () => {
 		if (stopSave) {
-			sessions.saveDocuments();
+			save();
 			stopSave();
 		}
 		stopListening();
+		edits.release();
 	};
 });
 </script>

@@ -1,8 +1,14 @@
 <script lang="ts">
-import { onMount } from 'svelte';
+import { type Component, onMount } from 'svelte';
 import { DockLayout, loadDockState } from '#lib/components/desk/index.ts';
 import { Button } from '#lib/components/primitives/index.ts';
-import { createSupplyLog, type SupplyLog, type SupplyVariant } from '#lib/desk/supply-log.ts';
+import {
+	createSupplyLog,
+	type SupplyLog,
+	type SupplyRecording,
+	type SupplyUnitRef,
+	type SupplyVariant,
+} from '#lib/desk/supply-log.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import { getToast } from '#lib/state/toast.svelte.ts';
 import SupplyPanelHost from './SupplyPanelHost.svelte';
@@ -15,6 +21,7 @@ import {
 	SUPPLY_TOOLS,
 	supplyPanelType,
 } from './supply-catalog.ts';
+import { createSupplyLogHistory } from './supply-log-history.ts';
 import type { SupplyModules } from './supply-panel.ts';
 import { createSupplyProducer } from './supply-producer.ts';
 import { createSupplySessions } from './supply-sessions.state.svelte.ts';
@@ -22,9 +29,21 @@ import { createSupplySessions } from './supply-sessions.state.svelte.ts';
 interface Props {
 	variant: SupplyVariant;
 	modules: SupplyModules;
+	loadInspector: () => Promise<Component<{ recording: SupplyRecording }>>;
 }
 
-let { variant, modules }: Props = $props();
+let { variant, modules, loadInspector }: Props = $props();
+
+const SCENARIOS = [
+	['Cold start', "open this page in a new private window. A page cannot empty the browser's code caches."],
+	['Warm reload', 'Reload page. The inspector shows what the browser reused, revalidated or fetched again.'],
+	['Same-page reopen', "close a panel's tab, then open it again from the activity bar."],
+	['Cleared demo data', 'Reset demo data removes the saved edits and layout of this demo only, then reloads.'],
+	[
+		'Offline',
+		'Simulate offline refuses code this page has not run yet and labels the result simulated. For a real one, switch the network off in the browser.',
+	],
+] as const;
 
 const toast = getToast();
 // svelte-ignore state_referenced_locally
@@ -33,6 +52,13 @@ const log = createSupplyLog(crypto.randomUUID());
 const producer = createSupplyProducer(log, variant);
 // svelte-ignore state_referenced_locally
 const sessions = createSupplySessions(variant);
+// svelte-ignore state_referenced_locally
+const history = createSupplyLogHistory(sessions.prefix);
+// svelte-ignore state_referenced_locally
+const recording: SupplyRecording = { variant, earlier: history.earlier, log };
+const clearedBefore = history.earlier.at(-1)?.detail.edit === 'cleared';
+const inspectorKey = `${sessions.prefix}inspector-open`;
+const shell: SupplyUnitRef = { kind: 'shell', id: 'shell', parent: null };
 const layoutKey = `${sessions.prefix}layout`;
 const namespace = sessions.prefix.slice(0, -1);
 
@@ -48,6 +74,8 @@ for (const tool of Object.values(SUPPLY_TOOLS)) {
 	if (!modules.tools[tool.name].evaluatedAtStartup) continue;
 	for (const code of [tool.code, ...tool.dependencies]) producer.markEvaluated(code);
 }
+
+producer.recordStartup(shell);
 
 const catalogUnit = { kind: 'catalog', id: 'catalog', parent: 'shell' } as const;
 for (const type of SUPPLY_PANEL_TYPES) {
@@ -71,13 +99,50 @@ if (restoredTree) {
 	for (const id of Object.keys(restoredTree.panels)) producer.expectTrigger(id, 'restore', 'reload');
 }
 
+let Inspector = $state<Component<{ recording: SupplyRecording }> | null>(null);
+let inspectorFailed = $state(false);
+let offlineSimulated = $state(false);
+
+async function showInspector() {
+	const start = performance.now();
+	inspectorFailed = false;
+	try {
+		Inspector = await loadInspector();
+		sessionStorage.setItem(inspectorKey, '1');
+	} catch {
+		inspectorFailed = true;
+	}
+	producer.ignoreResourcesSince(start);
+}
+
+function hideInspector() {
+	Inspector = null;
+	sessionStorage.removeItem(inspectorKey);
+}
+
 onMount(() => {
-	producer.emit({ kind: 'shell', id: 'shell', parent: null }, 'mounted', { registered: ['dock', 'bus', 'menus'] });
+	producer.emit(shell, 'mounted', { registered: ['dock', 'bus', 'menus'] });
+	const keep = () => history.keep(log);
+	window.addEventListener('pagehide', keep);
+	const stopKeeping = producer.startWork(shell, 'listener', 'log-history', () =>
+		window.removeEventListener('pagehide', keep),
+	);
 	producer.emit(catalogUnit, 'mounted', { registered: ['activity-bar', 'menus'] });
+	if (sessionStorage.getItem(inspectorKey)) void showInspector();
+	return () => {
+		stopKeeping();
+		keep();
+	};
 });
+
+function simulateOffline() {
+	offlineSimulated = !offlineSimulated;
+	producer.simulateOffline(offlineSimulated);
+}
 
 function resetDemo() {
 	sessions.reset();
+	for (const type of SUPPLY_PANEL_TYPES) producer.editRecord(shell, type).settle('local-storage', 'cleared');
 	location.reload();
 }
 </script>
@@ -91,11 +156,20 @@ function resetDemo() {
 	Open Budget sheet or Notes from the activity bar. Edits stay in this browser under the demo's own keys.
 </p>
 <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-	<a href={localizeHref(`/showcases/supply/desk/${variant === 'eager' ? 'adaptive' : 'eager'}`)}>
+	<a href={localizeHref(`/showcases/supply/desk/${variant === 'eager' ? 'adaptive' : 'eager'}`)} data-sveltekit-reload>
 		Compare with {variant === 'eager' ? 'adaptive' : 'eager'} supply
 	</a>
-	<Button size="sm" variant="outline" onclick={resetDemo}>Reset demo data</Button>
+	<div class="flex flex-wrap gap-2" role="group" aria-label="Cache scenarios">
+		<Button size="sm" variant="outline" onclick={() => location.reload()}>Reload page</Button>
+		<Button size="sm" variant="outline" aria-pressed={offlineSimulated} onclick={simulateOffline}>
+			Simulate offline: {offlineSimulated ? 'on' : 'off'}
+		</Button>
+		<Button size="sm" variant="outline" onclick={resetDemo}>Reset demo data</Button>
+	</div>
 </div>
+{#if clearedBefore}
+	<p class="text-fluid-sm mb-2" role="status">Demo data cleared. Code caches untouched.</p>
+{/if}
 <div class="flex border rounded-md overflow-hidden" style="height: min(42rem, 75svh); min-height: 24rem">
 	<DockLayout
 		initialRoot={SUPPLY_INITIAL_ROOT}
@@ -130,5 +204,27 @@ function resetDemo() {
 		{/snippet}
 	</DockLayout>
 </div>
+
+<section class="mt-4" aria-labelledby="supply-scenarios">
+	<h2 id="supply-scenarios" class="text-fluid-lg font-semibold">Cache scenarios</h2>
+	<dl class="text-fluid-sm text-muted grid gap-1 mt-1">
+		{#each SCENARIOS as [name, how]}
+			<div><dt class="inline font-semibold">{name}:</dt> <dd class="inline">{how}</dd></div>
+		{/each}
+	</dl>
+	<div class="flex flex-wrap items-center gap-2 mt-3">
+		{#if Inspector}
+			<Button size="sm" variant="outline" onclick={hideInspector}>Hide supply inspector</Button>
+		{:else}
+			<Button size="sm" onclick={showInspector}>Show supply inspector</Button>
+		{/if}
+		{#if inspectorFailed}
+			<span role="alert">The supply inspector could not load.</span>
+		{/if}
+	</div>
+	{#if Inspector}
+		<div class="mt-3"><Inspector {recording} /></div>
+	{/if}
+</section>
 </main>
 

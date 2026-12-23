@@ -19,31 +19,22 @@ sheet.fromJSON(opened.cells);
 sessions.liveSheets.set(documentKey, sheet);
 
 // svelte-ignore state_referenced_locally
-producer.emit(unit, 'data-settled', {
-	resource: `sheet-session:${documentKey}`,
-	outcome: 'ok',
-	bytes: null,
-	cache: opened.origin === 'local-storage' ? 'unknown' : 'memory',
-	revalidated: null,
-	store: opened.origin === 'local-storage' ? 'local-storage' : 'memory',
-	edit: opened.origin === 'fixture' ? 'saved' : 'restored',
-});
+const edits = producer.editRecord(unit, documentKey);
+if (opened.origin === 'local-storage') edits.settle('local-storage', 'restored');
+if (opened.edited) edits.settle('memory', 'restored');
 
 let stopSave: (() => void) | null = null;
+
+function save(cells: SpreadsheetCells) {
+	sessions.saveSheet(documentKey, cells);
+	edits.settle('memory', 'saved');
+	edits.settle('local-storage', 'saved');
+}
 
 function scheduleSave(cells: SpreadsheetCells) {
 	stopSave?.();
 	const timer = setTimeout(() => {
-		sessions.saveSheet(documentKey, cells);
-		producer.emit(unit, 'data-settled', {
-			resource: `sheet-session:${documentKey}`,
-			outcome: 'ok',
-			bytes: null,
-			cache: 'memory',
-			revalidated: null,
-			store: 'local-storage',
-			edit: 'saved',
-		});
+		save(cells);
 		stopSave?.();
 		stopSave = null;
 	}, 400);
@@ -67,10 +58,11 @@ onMount(() => {
 	);
 	return () => {
 		if (stopSave) {
-			sessions.saveSheet(documentKey, sheet.toJSON());
+			save(sheet.toJSON());
 			stopSave();
 		}
 		stopListening();
+		edits.release();
 		sessions.liveSheets.delete(documentKey);
 	};
 });

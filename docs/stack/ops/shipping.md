@@ -135,7 +135,8 @@ once a `vr dp` of that SHA succeeded. Never "deployed" or "live" for a merge.
 
 ## Deploy
 
-Production deploys **only from maki, with `vr dp`**. A push or squash to `main` never deploys:
+Production deploys **from maki, with `vr dp`**, unless the commit carries one of the markers in
+*Deploy away from maki* below. A push or squash to `main` without a marker never deploys:
 Vercel build minutes ran out on 2026-12-03 and a squash still auto-built, so the Git builds are
 off. Cloud sessions build and validate, then report the release state (*Status wording*, above);
 they never deploy themselves. When ApeDevil releases follows *Release cadence*, above.
@@ -176,6 +177,47 @@ is baked in, because every variable is read at runtime from Vercel's own environ
 
 After the first `vr dp`, check that both crons are still listed in Vercel → v10r → Settings →
 Cron Jobs.
+
+### Deploy away from maki
+
+When maki is out of reach, a commit on `main` releases itself by a marker in its message (owner
+decision, 2026-12-23). Claude writes the marker into the squash commit when ApeDevil asks for that
+path in the conversation; nobody runs a command. The release cadence above still decides when.
+
+| ApeDevil says | Marker | Builds on | Costs |
+|---|---|---|---|
+| nothing (default) | none | maki, `vr dp` | nothing |
+| "deploy via GitHub" | `[deploy-github]` | a GitHub-hosted runner (`.github/workflows/deploy-github.yml`) | nothing: the repository is public |
+| "deploy via Vercel" | `[deploy-vercel]` | Vercel's build machine (`vercel.json` `ignoreCommand`) | billed build CPU minutes |
+
+`deploy-github.yml` is `vr dp` on a runner: pinned Bun, lockfile install, the deploy gate
+(`validate:deploy`), the production build with the same environment, then `bun run deploy` with the
+ids from `.vrrc`. A failed step uploads nothing. Three guards against a second upload: a message
+carrying both markers runs neither job here (Vercel's build takes it); the first step asks Vercel
+for the latest READY production deployment and stops, before the gate, when its commit has the same
+tree as this one (a re-run, or a marker on a commit whose tree is live); and runs queue in one
+concurrency group, never in parallel. The heap cap reaches the gate and the build inside their
+own commands, because a runner refuses `NODE_OPTIONS` written to its shared environment file.
+Both readers match the whole commit message, body
+included, so a release message names exactly one marker and describes the other path in words
+(on 2026-12-23 a body that quoted the Vercel marker skipped this job and started a Vercel build,
+cancelled by hand). Each marker names its path and neither contains
+the other; the bare `[deploy]` used until 2026-12-23 starts nothing any more. Not a codespace: a
+commit cannot start one, and a workflow that started one would already be the machine that builds.
+
+The runner builds with `.env.placeholder`, which is enough for the format-only config checks, but
+it cannot reach the database: the auth module's OAuth resource lookup fails, is logged, and the
+build still finishes (seen 2026-12-23 in a cloud session, exit 0). Whether that output equals
+maki's is not yet compared, and the workflow has not released production yet.
+
+One-time setup:
+
+1. Vercel → [Account Tokens](https://vercel.com/account/tokens): create a token scoped to the team
+   that owns v10r, with an expiry. Copy it; Vercel shows it once.
+2. GitHub → v10r → Settings → Environments → *New environment* `production-deploy`; under
+   *Deployment branches and tags* choose *Selected branches and tags* and add `main`.
+3. In that environment → *Environment secrets* → *Add environment secret*: name `VERCEL_TOKEN`,
+   the token as value.
 
 Why a GitHub Action and not a mirror setting: GitLab's pull mirror (GitLab fetches from GitHub)
 is Premium-only, and its free push mirror runs the wrong direction.
