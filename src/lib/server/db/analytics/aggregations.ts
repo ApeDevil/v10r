@@ -387,39 +387,30 @@ export async function getTrafficComposition(days: number): Promise<TrafficCompos
 export async function getFunnelSteps(days: number, steps: { label: string; path: string }[]): Promise<FunnelStep[]> {
 	if (steps.length === 0) return [];
 	const cutoff = new Date(Date.now() - days * 86400000);
-	const paths = steps.map((step) => step.path);
-	const reached = (index: number) => sql.raw(`reached_${index}`);
-
-	const stages = steps.map((step, i) =>
-		i === 0
-			? sql`${reached(i)} AS (
-				SELECT session_id, min(position) AS position FROM hits WHERE path = ${step.path} GROUP BY session_id
-			)`
-			: sql`${reached(i)} AS (
-				SELECT h.session_id, min(h.position) AS position
-				FROM hits h JOIN ${reached(i - 1)} before ON before.session_id = h.session_id
-				WHERE h.path = ${step.path} AND h.position > before.position
-				GROUP BY h.session_id
-			)`,
-	);
-	const counts = steps.map((_, i) => sql`SELECT ${i}::int AS step, count(*)::int AS count FROM ${reached(i)}`);
+	const stepRows = steps.map((step, i) => sql`(${i}::int, ${step.path}::text)`);
 
 	// Confirmed sessions only: a funnel over crawler sessions measures crawl order, not conversion.
 	const rows = rowsOf<{ step: number; count: number }>(
 		await db.execute(sql`
-			WITH hits AS (
-				SELECT e.session_id, e.path, row_number() OVER (PARTITION BY e.session_id ORDER BY e.timestamp, e.id) AS position
+			WITH RECURSIVE steps (step, path) AS (VALUES ${sql.join(stepRows, sql`, `)}),
+			visits AS (
+				SELECT array_agg(e.path::text ORDER BY e.timestamp, e.id) AS paths
 				FROM analytics.events e
 				JOIN analytics.sessions s ON s.id = e.session_id
-				WHERE e.path IN (${sql.join(
-					paths.map((path) => sql`${path}`),
-					sql`, `,
-				)})
+				WHERE e.path IN (SELECT path FROM steps)
 				  AND e.event_type = 'pageview' AND e.timestamp >= ${cutoff} AND e.debug_owner_id IS NULL
 				  AND s.human_confirmed_at IS NOT NULL AND s.debug_owner_id IS NULL
+				GROUP BY e.session_id
 			),
-			${sql.join(stages, sql`, `)}
-			${sql.join(counts, sql` UNION ALL `)}
+			reached (step, paths, position) AS (
+				SELECT steps.step, visits.paths, array_position(visits.paths, steps.path)
+				FROM visits JOIN steps ON steps.step = 0
+				UNION ALL
+				SELECT steps.step, reached.paths, array_position(reached.paths, steps.path, reached.position + 1)
+				FROM reached JOIN steps ON steps.step = reached.step + 1
+				WHERE reached.position IS NOT NULL
+			)
+			SELECT step, count(position)::int AS count FROM reached GROUP BY step
 		`),
 	);
 

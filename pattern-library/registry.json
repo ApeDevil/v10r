@@ -468,7 +468,7 @@
 					"covers": [
 						{
 							"invariant": "tools-return-errors",
-							"partial": "Every manifest tool that calls a domain is run with that domain rejecting: all return { error } without the driver text except desk_propose_plan, recorded in the test as a known throwing tool."
+							"partial": "Every manifest tool that calls a domain is run with that domain rejecting: all return { error } without the driver text. Tools that reach no domain are not run."
 						},
 						{
 							"invariant": "userid-by-closure",
@@ -12724,7 +12724,7 @@
 			"title": "Update flow",
 			"category": "pwa",
 			"summary": "A pending service-worker update rides the next client-side navigation silently, or for navigation-less sessions surfaces one persistent reload toast after 30 minutes, and never auto-activates with skipWaiting().",
-			"when_to_use": "Use when rolling out a new service-worker version without disrupting an in-progress user session.",
+			"when_to_use": "Use when releasing a new service-worker version without disrupting an in-progress user session.",
 			"avoid_when": [],
 			"alternatives": [],
 			"needs": ["service-worker"],
