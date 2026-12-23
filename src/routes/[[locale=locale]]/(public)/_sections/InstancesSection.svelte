@@ -6,7 +6,7 @@ import { fadeIn } from '../_components/fadeIn';
 import { HOME_READING } from './home-reading.ts';
 
 /** This section's Read aloud control, drawn on the server (`+page.server.ts`) and placed as HTML. */
-let { readAloud }: { readAloud: string } = $props();
+let { readAloud, connect }: { readAloud: string; connect: string } = $props();
 let section = $state<HTMLElement>();
 $effect(() => (section ? attachReadAloud(section) : undefined));
 
@@ -116,6 +116,8 @@ const wildInstances: Instance[] = [
 	<p class="instances-description" id={HOME_READING[1]}>
 		{m.home_instances_description()}
 	</p>
+
+	{@html connect}
 
 	<div class="wild-section">
 		<h3 class="wild-label">{m.home_instances_practical_example()}</h3>

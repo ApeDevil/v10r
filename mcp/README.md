@@ -8,7 +8,7 @@ A read-only MCP server that makes v10r's "emulate, don't clone" contract executa
 The hosted HTTP transport is `src/lib/server/mcp/`, and the app reads the same registry
 through the `#patterns/*` subpath import (package.json `imports`) — one record set, three readers.
 
-Interactive showcase: `/showcases/mcp` — registry stats, dependency graph, container architecture, and the protocol handshake, computed live from `registry.json`. Design rationale: [docs/blueprint/architecture/pattern-mcp.md](../docs/blueprint/architecture/pattern-mcp.md).
+Which way to connect (hosted, this container, or the offline package) is answered for visitors at `/showcases/mcp#connect`. Interactive showcase: `/showcases/mcp` — registry stats, dependency graph, container architecture, and the protocol handshake, computed live from `registry.json`. Design rationale: [docs/blueprint/architecture/pattern-mcp.md](../docs/blueprint/architecture/pattern-mcp.md).
 
 ## How it works
 
@@ -27,7 +27,7 @@ podman run -i --rm --network=none -v <repo>:/v10r:ro docker.io/oven/bun:1.4.5 bu
 | `server.bundle.js` | Generated: `stdio-server.ts` with the SDK inlined, what `server.ts` runs in the container. Its first line records an input digest; `bun run mcp:bundle:check` (in `validate`) fails when it is stale |
 | `tool-server.ts` | The one bridge from a v10r tool registry to the SDK's `McpServer` — shared with the hosted transport (`#mcp/*`): registry-owned argument validation, generic error on a throw, `diag` stripped, build `_meta` |
 | `security.ts` | Path containment (realpath prefix check) + secret denylist + bounded excerpts |
-| `tools.ts` | The eight tools — a thin stdio adapter over the shared query layer in `../pattern-library/query.ts` (the hosted transport reads the same module) |
+| `tools.ts` | The nine tools — a thin stdio adapter over the shared query layer in `../pattern-library/query.ts` (the hosted transport reads the same module) |
 | `snippet.ts` + `snippet-rules.json` | `validate_snippet` rule engine |
 | `public-excerpts.snapshot.json` | Generated excerpt snapshot served by the hosted transport |
 | `local/` | The offline package: the hosted public registry bundled for Node with its snapshot, a verifying launcher, and the user guide (`local/README.md`). `bun run mcp:local:build` writes `local/dist/`; design and trust model below |
@@ -107,7 +107,7 @@ claude mcp add --scope user --transport stdio v10r-patterns -- \
   docker.io/oven/bun:1.4.5 bun /v10r/mcp/server.ts
 ```
 
-No clone at all? The same eight tools are served over HTTP at `POST https://www.v10r.dev/api/mcp/public` — no podman, no mount, no setup.
+No clone at all? The same nine tools are served over HTTP at `POST https://www.v10r.dev/api/mcp/public` — no podman, no mount, no setup.
 
 Retrieval quality and token cost are measured, not assumed: `bun run mcp:bench` (see
 [`../pattern-library/bench/`](../pattern-library/bench/)) reports relevance on two labelled query
@@ -132,7 +132,7 @@ Pick a tier first. A **light** record is an index row: pointers to docs/code/sho
 
 ## Also served over HTTP (read-only)
 
-This same curated registry is also exposed read-only at `POST /api/mcp/public` — no bearer token, same eight tools, no mutation path. It's a separate hosted trust surface built on the same SDK bridge, not a change to anything in this directory: the local stdio server described above is unchanged, remains read-only, and keeps running exactly as documented — ephemeral container, network-isolated, repo mounted `:ro`. There is also a separate, unrelated private admin MCP (`/api/mcp/admin`, bearer-gated, demo-state tools only) that has nothing to do with the pattern registry. Full detail: [docs/blueprint/architecture/hosted-mcp.md](../docs/blueprint/architecture/hosted-mcp.md).
+This same curated registry is also exposed read-only at `POST /api/mcp/public` — no bearer token, same nine tools, no mutation path. It's a separate hosted trust surface built on the same SDK bridge, not a change to anything in this directory: the local stdio server described above is unchanged, remains read-only, and keeps running exactly as documented — ephemeral container, network-isolated, repo mounted `:ro`. There is also a separate, unrelated private admin MCP (`/api/mcp/admin`, bearer-gated, demo-state tools only) that has nothing to do with the pattern registry. Full detail: [docs/blueprint/architecture/hosted-mcp.md](../docs/blueprint/architecture/hosted-mcp.md).
 
 ## Constraints worth knowing
 
