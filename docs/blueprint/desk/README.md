@@ -16,6 +16,8 @@ The origin design for the shared infrastructure (DockLayout, panel registry, act
 - **Layout presets** — opinionated starting arrangements (writing, reviewing, dashboard)
 - **Panel registry** — `desk-panels.ts` maps panel type strings to Svelte components
 
+Every panel's code except the record panel's arrives with the page. A measured alternative, code supplied on first opening, is in [Adaptive Feature Supply](../architecture/adaptive-feature-supply.md); the measurement did not support it for this Desk.
+
 ### Focus Architecture
 
 Exactly one focused panel per dock instance, on every surface. Menus, Vely's page context, and the mobile visible panel all derive from it — none of them holds its own copy.

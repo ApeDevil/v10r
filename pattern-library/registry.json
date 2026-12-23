@@ -13789,7 +13789,12 @@
 			"builds_on": [],
 			"composes": [],
 			"specializes": null,
-			"references": [],
+			"references": [
+				{
+					"id": "adaptive-feature-supply",
+					"why": "How panel and tool code can arrive on first use, and the measurement that keeps this Desk loading it with the page."
+				}
+			],
 			"docs": [
 				{
 					"path": "docs/blueprint/desk/README.md",
@@ -14407,6 +14412,288 @@
 			],
 			"emulation_notes": [],
 			"risk": "medium — mutates posts, assets, and files through their APIs"
+		},
+		{
+			"id": "adaptive-feature-supply",
+			"kind": "pattern",
+			"tier": "deep",
+			"title": "Adaptive feature supply",
+			"short_title": "Feature Supply",
+			"category": "desk",
+			"summary": "A workspace declares every panel and nested tool up front and supplies each one's code when it is first opened, with one deterministic rule each for discovery, supply, initialization, suspension and retention. The Desk comparison found less startup code but slower openings, so loading everything with the page stays the better choice there.",
+			"when_to_use": "Use when a workspace offers large, rarely opened panels or tools whose code weighs on startup, and an equivalent eager version can be built and measured beside it. The rules on discovery, work after close and edits hold with either supply.",
+			"avoid_when": [
+				"The units are small: a few kilobytes cost less to send with the page than the round trips to fetch them on first use",
+				"Most units are used in most sessions: the total transfer is the same and every first opening adds a wait",
+				"Opening must feel immediate on slow connections, or every unit must work offline after one visit",
+				"No eager version has been measured beside it: startup bytes alone do not show whether the added states and failure path are repaid"
+			],
+			"alternatives": [
+				{
+					"approach": "Eager supply: import every panel and tool with the page",
+					"prefer_when": "units are small, mostly used, or must open at once; the measured result for the Desk playground"
+				},
+				{
+					"approach": "Heavy dependency quarantine: only the one large library behind an import",
+					"pattern": "heavy-dependency-quarantine",
+					"prefer_when": "a single heavy dependency, not the number of features, makes the page large"
+				}
+			],
+			"needs": [],
+			"capabilities": [
+				"feature discovery before code",
+				"code supplied on first use",
+				"unit lifecycle log",
+				"work ended on close",
+				"eager and adaptive comparison"
+			],
+			"keywords": [
+				"adaptive feature supply",
+				"eager loading",
+				"lazy panel",
+				"on-demand code",
+				"first-use wait",
+				"panel lifecycle",
+				"feature catalog",
+				"startup code",
+				"suspend",
+				"retain"
+			],
+			"builds_on": [],
+			"composes": [],
+			"specializes": null,
+			"references": [
+				{
+					"id": "desk-workspace",
+					"why": "The workspace the comparison is drawn on; the pattern needs panels and tools, not this dock."
+				},
+				{
+					"id": "cost-efficient-design",
+					"why": "The method the trade is judged by: the whole operation with the same outcome, not the startup file alone."
+				},
+				{
+					"id": "data-movement-efficiency",
+					"why": "Moved when used is its rule; here the measured price of that rule is a wait at every first use."
+				},
+				{
+					"id": "heavy-dependency-quarantine",
+					"why": "The narrower tool for one large library; this one decides for a set of features and their lifecycle."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/blueprint/architecture/adaptive-feature-supply.md",
+					"note": "The five rules, the lifecycle, the measured comparison, when eager is preferable and the limits"
+				}
+			],
+			"code": [
+				{
+					"path": "src/lib/components/desk/supply/supply-catalog.ts",
+					"note": "Panels, the nested tool, their commands and the code units each needs, declared without importing any of them"
+				},
+				{
+					"path": "src/lib/components/desk/supply/supply-producer.ts",
+					"note": "The loader wrapper, reference counts, registered work and the events of each transition"
+				},
+				{
+					"path": "src/lib/components/desk/supply/SupplyPanelHost.svelte",
+					"note": "One panel instance: request, load, failure and retry, mount, visibility, nested tool, close"
+				},
+				{
+					"path": "src/lib/components/desk/supply/supply-sessions.state.svelte.ts",
+					"note": "Edits held outside the components, by document"
+				},
+				{
+					"path": "src/lib/components/desk/supply/supply-modules-adaptive.ts",
+					"note": "The adaptive half; supply-modules-eager.ts is the same shape with static imports"
+				},
+				{
+					"path": "src/lib/desk/supply-log.ts",
+					"note": "The event contract shared by producer and inspector"
+				},
+				{
+					"path": "src/lib/server/showcases/supply/supply-findings.ts",
+					"note": "The published figures, held to the generated report by a test"
+				}
+			],
+			"invariants": [
+				{
+					"key": "declared-before-code",
+					"text": "Every unit, nested tools and their commands included, is declared by a static catalog before any of its code is requested; nothing becomes reachable only after its code has loaded."
+				},
+				{
+					"key": "supplied-on-explicit-use",
+					"text": "A unit's code is requested only by an explicit action or by saved state that brings the unit back, never by a guess, and the page's startup carries none of it."
+				},
+				{
+					"key": "failure-in-place",
+					"text": "A failed load leaves a visible, retryable error where the unit would be; other units keep working, and a retry that succeeds mounts the unit once."
+				},
+				{
+					"key": "work-ends-on-close",
+					"text": "Every listener, observer and timer a unit starts is registered; closing the unit stops all of them, and the count of work still open is checked, not assumed."
+				},
+				{
+					"key": "edits-outlive-component",
+					"text": "Edits belong to the document and live outside the component, so switching, closing, reopening, a failed load and a reload keep them."
+				},
+				{
+					"key": "retained-not-freed",
+					"text": "Code that has been evaluated is reported as retained after close and is reused without a transfer; a size the browser does not expose is unknown, never zero."
+				},
+				{
+					"key": "judged-against-eager",
+					"text": "Adaptive supply is adopted only after a comparison with an eager twin that ends the same task in the same state, on first and repeat opening as well as startup, against bounds fixed before the run."
+				}
+			],
+			"evidence": [
+				{
+					"id": "supply-producer",
+					"kind": "unit-test",
+					"path": "src/lib/components/desk/supply/supply-producer.test.ts",
+					"covers": [
+						{
+							"invariant": "supplied-on-explicit-use",
+							"partial": "the producer calls a module's loader only when a unit is supplied, with stand-in loaders; what the page asks for is the browser check's"
+						},
+						{
+							"invariant": "failure-in-place",
+							"partial": "a rejected load is reported retryable and a second attempt succeeds; the visible error is the browser check's"
+						},
+						{
+							"invariant": "work-ends-on-close",
+							"partial": "started work is counted and stopped once; that closing a panel stops it is the browser check's"
+						},
+						{
+							"invariant": "retained-not-freed",
+							"partial": "retained is labelled inferred after the last release and a repeat load reports an unknown size; the browser's own module memory is not observed"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The producer loads a unit only when it is supplied, reports a failed load as retryable, counts open work down to zero, and labels retained code as inferred with an unknown transfer size."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "published-findings",
+					"kind": "unit-test",
+					"path": "src/lib/server/showcases/supply/supply-findings.test.ts",
+					"covers": [
+						{
+							"invariant": "judged-against-eager",
+							"partial": "the figures on the findings page equal the committed benchmark report for both variants; the benchmark itself is not run by the test"
+						}
+					],
+					"claims": [
+						{
+							"scope": "performance",
+							"claim": "The published eager and adaptive figures equal those of the generated benchmark report, and each says whether it was observed, calculated or simulated."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "supply-desk-browser",
+					"kind": "browser-test",
+					"path": "tests/browser/supply-desk.spec.ts",
+					"routes": ["/showcases/supply/desk/eager", "/showcases/supply/desk/adaptive"],
+					"covers": [
+						{
+							"invariant": "declared-before-code",
+							"partial": "every requested unit was declared, and the nested tool's command shows before its code is asked for; desktop Chromium"
+						},
+						{
+							"invariant": "supplied-on-explicit-use",
+							"partial": "the first load of the adaptive page settles no panel or tool code and the first opening fetches it; desktop Chromium"
+						},
+						{
+							"invariant": "failure-in-place",
+							"partial": "with scripts refused, Notes shows an error, the sheet keeps its edit, and Retry mounts Notes once; the nested tool's failure is not exercised"
+						},
+						{
+							"invariant": "work-ends-on-close",
+							"partial": "closing the sheet reports no open work and starts none in the second after; desktop only, because closing on a phone is not covered"
+						},
+						{
+							"invariant": "edits-outlive-component",
+							"partial": "edits survive switching, closing and a failed neighbour in both variants; the reload is the scenario check's"
+						},
+						{
+							"invariant": "retained-not-freed",
+							"partial": "reopening settles from memory with an unknown size and marks the code retained"
+						},
+						{
+							"invariant": "judged-against-eager",
+							"partial": "both variants end one task with the same sheet; timings are the benchmark's"
+						}
+					],
+					"claims": [
+						{
+							"scope": "integration",
+							"claim": "On a production build in Chromium, the eager and adaptive Desk pages complete the same task with the same result; the adaptive one fetches panel and tool code on first opening and recovers from a refused load."
+						}
+					],
+					"environments": ["browser"],
+					"note": "Runs via bun run test:browser against a production build, outside validate."
+				},
+				{
+					"id": "supply-scenarios-browser",
+					"kind": "browser-test",
+					"path": "tests/browser/supply-scenarios.spec.ts",
+					"routes": ["/showcases/supply/desk/eager", "/showcases/supply/desk/adaptive"],
+					"covers": [
+						{
+							"invariant": "edits-outlive-component",
+							"partial": "a reload, also after going offline, brings the saved edit back when the panel is opened; the demo's own storage only"
+						},
+						{
+							"invariant": "failure-in-place",
+							"partial": "with the network off, a loaded unit reopens and an unloaded one fails in place, for real and simulated offline"
+						}
+					],
+					"claims": [
+						{
+							"scope": "integration",
+							"claim": "On a production build in Chromium, a warm reload reuses code and restores the edit, resetting the demo removes only its own data, and an offline adaptive page opens only units it has already loaded."
+						}
+					],
+					"environments": ["browser"],
+					"note": "Runs via bun run test:browser against a production build, outside validate."
+				},
+				{
+					"id": "showcase-supply",
+					"kind": "showcase",
+					"path": "/showcases/supply",
+					"covers": [],
+					"environments": ["browser"],
+					"note": "The findings page"
+				},
+				{
+					"id": "showcase-supply-eager",
+					"kind": "showcase",
+					"path": "/showcases/supply/desk/eager",
+					"covers": [],
+					"environments": ["browser"]
+				},
+				{
+					"id": "showcase-supply-adaptive",
+					"kind": "showcase",
+					"path": "/showcases/supply/desk/adaptive",
+					"covers": [],
+					"environments": ["browser"]
+				}
+			],
+			"emulation_notes": [
+				"Build the eager twin first from the same catalog, markup and data, and change only how a module arrives: two routes, not a parameter, or the eager imports end up in the adaptive page too.",
+				"Take the five decisions apart. Discovery, ended work and edits outside the component are worth adopting with eager supply; only the supply decision needs the benchmark.",
+				"Register a panel's commands from the catalog, not from its mounted component, or a tool disappears from menus until its code has loaded.",
+				"Fix the bounds before measuring and include repeat openings: here the startup target was met, and opening an already loaded panel was still slower in every comparison.",
+				"Count requests per first use, not only bytes. Units of 4 to 7 KB that each need 4 to 7 requests lost to eager on a slow connection."
+			],
+			"risk": "low — a wrong choice costs waiting time, not data, as long as edits live outside the component"
 		},
 		{
 			"id": "optimistic-mutation",
@@ -16920,7 +17207,10 @@
 					"id": "window-scoped-tool-rows",
 					"kind": "db-test",
 					"path": "src/lib/server/ai/eval/turn-history-read.pglite.test.ts",
-					"tests": ["turn history read, baseline against a turn-scoped read", "window-scoped recorded rows, adversarial and legacy threads"],
+					"tests": [
+						"turn history read, baseline against a turn-scoped read",
+						"window-scoped recorded rows, adversarial and legacy threads"
+					],
 					"covers": [
 						{
 							"invariant": "selected-at-source",
@@ -25244,6 +25534,10 @@
 				{
 					"id": "intent-driven-execution",
 					"why": "The reading of when work starts: a guess never runs a function, and work started on intent ends itself."
+				},
+				{
+					"id": "adaptive-feature-supply",
+					"why": "A measured trade in client transfer: less startup code against a wait at every opening, decided against an eager twin."
 				}
 			],
 			"docs": [

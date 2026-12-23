@@ -10,7 +10,7 @@ category: "Desk Workspace"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Desk Workspace · **Tier:** deep · **Maturity (derived):** demonstrated (health: 2 unverified-showcase) · 0/6 invariants verified, 3 partial · **Risk:** medium — persists workspace layout locally and via the file registry; no cross-user surface
+**Category:** Desk Workspace · **Tier:** deep · **Maturity (derived):** implemented (health: 4 stale · 2 unverified-showcase) · 0/6 invariants verified · **Risk:** medium — persists workspace layout locally and via the file registry; no cross-user surface
 
 A full-page multi-panel workspace on a binary split-tree dock: resizable panes, drag-and-drop tabs, a panel-type registry, typed cross-panel pub/sub (DeskBus), one persisted desktop tree with total focus derivation, and a mobile chrome that is a projection over the same state — never a second layout.
 
@@ -51,10 +51,10 @@ A full-page multi-panel workspace on a binary split-tree dock: resizable panes, 
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/components/desk/dock.state.svelte.test.ts` (3 selected test groups) — partially verifies (passed, current) · covers one-focused-panel (partly) · claims: createDockState derives a single focusedLeafId/focusedPanelId: first non-empty leaf by default, a restored persisted leaf, a fallback when the stored leaf leaves the tree, and null only when no panel is open. addPanel and ensurePanelType move focus to the inserted or existing panel; focusPanel activates and focuses idempotently and reports presence; openOrCycle cycles instances and creates one when absent. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/dock.state.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/dock.state.svelte.test.ts))
-- unit-test `src/lib/components/desk/dock.state.svelte.test.ts` (1 selected test group) — partially verifies (passed, current) · covers effect-leaves-visible (partly) · claims: focusSeq increments on every setFocusedLeaf call, repeats included. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/dock.state.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/dock.state.svelte.test.ts))
-- unit-test `src/lib/components/desk/dock.state.svelte.test.ts` (15 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: The dock operations find, replace, split, add and remove tabs in the binary split tree, promote a sibling on removal, compute depth and drop zones (20% edges), and cycle panels of a type. The dock reducer activates, closes, moves (center = tab, edge = split, MAX_DEPTH falls back to tab), reorders and drags panels; the unsaved-close guard holds unsaved panels behind one confirm per batch; onPanelClosed fires on every close path; duplicatePanel mints a twin naming the same file. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/dock.state.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/dock.state.svelte.test.ts))
-- unit-test `src/lib/server/desk/schemas.parity.test.ts` — partially verifies (passed, current) · covers schema-field-parity (partly) · claims: CreateWorkspaceSchema keeps every top-level key of a Required<DockLayoutState> literal, SyncWorkspaceSchema preserves focusedLeafId, and focusedLeafId stays optional. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/desk/schemas.parity.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/desk/schemas.parity.test.ts))
+- unit-test `src/lib/components/desk/dock.state.svelte.test.ts` (3 selected test groups) — stale · covers one-focused-panel (partly) · claims: createDockState derives a single focusedLeafId/focusedPanelId: first non-empty leaf by default, a restored persisted leaf, a fallback when the stored leaf leaves the tree, and null only when no panel is open. addPanel and ensurePanelType move focus to the inserted or existing panel; focusPanel activates and focuses idempotently and reports presence; openOrCycle cycles instances and creates one when absent. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/dock.state.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/dock.state.svelte.test.ts))
+- unit-test `src/lib/components/desk/dock.state.svelte.test.ts` (1 selected test group) — stale · covers effect-leaves-visible (partly) · claims: focusSeq increments on every setFocusedLeaf call, repeats included. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/dock.state.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/dock.state.svelte.test.ts))
+- unit-test `src/lib/components/desk/dock.state.svelte.test.ts` (15 selected test groups) — stale · claims: The dock operations find, replace, split, add and remove tabs in the binary split tree, promote a sibling on removal, compute depth and drop zones (20% edges), and cycle panels of a type. The dock reducer activates, closes, moves (center = tab, edge = split, MAX_DEPTH falls back to tab), reorders and drags panels; the unsaved-close guard holds unsaved panels behind one confirm per batch; onPanelClosed fires on every close path; duplicatePanel mints a twin naming the same file. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/dock.state.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/dock.state.svelte.test.ts))
+- unit-test `src/lib/server/desk/schemas.parity.test.ts` — stale · covers schema-field-parity (partly) · claims: CreateWorkspaceSchema keeps every top-level key of a Required<DockLayoutState> literal, SyncWorkspaceSchema preserves focusedLeafId, and focusedLeafId stays optional. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/desk/schemas.parity.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/desk/schemas.parity.test.ts))
 
 ## Proof
 
@@ -64,11 +64,11 @@ _What each check covers and its current result (generated ledger; proven = every
 ## Invariants
 
 - `desktop-tree-persisted` [not verified] The persisted DockLayoutState is always the desktop tree; mobile is a projection over it — mobile paths may focus, open, or close panels, never split or resize.
-- `one-focused-panel` [partially verified] Exactly one focused panel per dock instance on every surface. Menus, AI page context, and the mobile visible panel all derive from it; every activation path writes through focusPanel().
-- `schema-field-parity` [partially verified] Every DockLayoutState field must exist in DockLayoutStateSchema in the same commit — valibot strips unknown keys silently, so a missed field diverges the DB lane without an error.
+- `one-focused-panel` [not verified] Exactly one focused panel per dock instance on every surface. Menus, AI page context, and the mobile visible panel all derive from it; every activation path writes through focusPanel().
+- `schema-field-parity` [not verified] Every DockLayoutState field must exist in DockLayoutStateSchema in the same commit — valibot strips unknown keys silently, so a missed field diverges the DB lane without an error.
 - `no-module-state` [not verified] No module-level $state for per-dock-instance concerns (panel menus, mobile surfaces) — context-scope them so two dock instances on one page cannot cross-talk. Singleton-ness follows the resource: per-tab resources like the visual viewport may be module singletons.
 - `same-menu-array` [not verified] Desktop panel kebab and mobile commands sheet render the same composePanelMenus() array — a difference between them is a bug.
-- `effect-leaves-visible` [partially verified] A desk effect that surfaces a panel leaves it visible without further interaction — overlay auto-close (focusSeq) is part of the effect, not a courtesy.
+- `effect-leaves-visible` [not verified] A desk effect that surfaces a panel leaves it visible without further interaction — overlay auto-close (focusSeq) is part of the effect, not a courtesy.
 
 ## Emulation notes
 
@@ -79,6 +79,10 @@ _What each check covers and its current result (generated ledger; proven = every
 - Keep closed panels in the panels registry (only the tree entry is removed) — that is what makes close-undo a cheap re-attach instead of a state reconstruction.
 
 ## Relationships
+
+**References (context only, never a step)**
+
+- [Adaptive feature supply](/docs/pattern-library/adaptive-feature-supply) — How panel and tool code can arrive on first use, and the measurement that keeps this Desk loading it with the page.
 
 **Applies (principles to review the work against)**
 
@@ -96,6 +100,10 @@ _What each check covers and its current result (generated ledger; proven = every
 - [Composed panel menus](/docs/pattern-library/desk-panel-menus)
 - [AI desk effects](/docs/pattern-library/desk-ai-effects)
 - [Explorer panel](/docs/pattern-library/desk-explorer)
+
+**Referenced by**
+
+- [Adaptive feature supply](/docs/pattern-library/adaptive-feature-supply)
 
 
 ---

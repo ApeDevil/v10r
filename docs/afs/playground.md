@@ -124,5 +124,6 @@ reopen plus `retained` (A), `demo-storage-only`, and `eager-equivalence` of the 
   out: every file it reads is inlined into each of the five functions and counts against
   `cost:daily`'s function-bundle ceiling (this page alone is ~41 KB there).
 - The supply inspector is loaded on request below the dock, and the cache scenarios sit next to
-  Reset demo data: [scenarios.md](scenarios.md) (AFS-06). The hub card and pattern record are
-  AFS-08's.
+  Reset demo data: [scenarios.md](scenarios.md) (AFS-06). The findings page is `/showcases/supply`,
+  the record is `adaptive-feature-supply`, and the published reading is
+  `docs/blueprint/architecture/adaptive-feature-supply.md`.
