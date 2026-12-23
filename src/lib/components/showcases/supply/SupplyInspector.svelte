@@ -2,6 +2,7 @@
 import Button from '#lib/components/primitives/button/Button.svelte';
 import { Body, Cell, Header, HeaderCell, Row, Table } from '#lib/components/primitives/table/index.ts';
 import ToggleGroup from '#lib/components/primitives/toggle-group/ToggleGroup.svelte';
+import type { SupplyVariant } from '#lib/desk/supply-log.ts';
 import { checkSupplyLog } from '#lib/showcases/supply/supply-log-checks.ts';
 import {
 	blindSpots,
@@ -9,7 +10,6 @@ import {
 	SUPPLY_PLACES,
 	type SupplyFixture,
 	type SupplyPlace,
-	type SupplyVariant,
 } from '#lib/showcases/supply/supply-picture.ts';
 import {
 	ALWAYS_UNSEEN,

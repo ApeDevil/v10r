@@ -1,4 +1,4 @@
-import type { SupplyEvent, SupplyEvidence } from '#lib/desk/supply-log.ts';
+import type { SupplyEvent, SupplyEvidence, SupplyVariant } from '#lib/desk/supply-log.ts';
 import { classifyDelivery, type SupplyDeliveryKind, type SupplyStore, weakestEvidence } from './supply-delivery.ts';
 
 export const SUPPLY_PLACES = ['desk', 'server', 'network', 'storage', 'runtime'] as const;
@@ -9,8 +9,6 @@ export interface SupplyStep {
 	title: string;
 	events: readonly SupplyEvent[];
 }
-
-export type SupplyVariant = 'adaptive' | 'eager';
 
 export interface SupplyFixture {
 	id: string;
