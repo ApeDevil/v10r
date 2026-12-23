@@ -186,6 +186,9 @@ Before a release that adds a public route, a query parameter or a link that chan
    `scripts/cost/daily-rates.json`. Function-run ceilings, the function-bundle byte ceiling and
    declared targets fail it; a known target miss is printed with its reason. `--assumptions`
    lists what the model cannot know.
+   Last it runs `cost:access` (#338): every address the sitemap publishes is a file or a
+   declared dynamic route inside its declared service work, and the anonymous exceptions
+   (sign-in, consent, discovery, refused credentials, keep-alive) stay inside their ceilings.
 2. For a new state-in-address page, run the crawl probe against `vite preview` with the page as
    start and scope. It must report `exhausted: true` for a crawler user agent.
 3. Serve the build (`node --experimental-strip-types scripts/perf/serve-build-output.ts`) and
