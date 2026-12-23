@@ -299,4 +299,12 @@
 		<g stroke="var(--color-error)" stroke-width="2"><path d="M166 62h8"/></g>
 		<g stroke="var(--color-primary)" stroke-width="1.75"><rect x="140" y="12" width="38" height="11" rx="3"/></g>
 	</symbol>
+	<symbol id="supply" viewBox="0 0 200 88" fill="none" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+		<g stroke="var(--color-muted)" stroke-opacity=".55"><rect x="20" y="10" width="160" height="68" rx="4"/><path d="M20 22h160"/></g>
+		<g fill="var(--color-primary)" fill-opacity=".18"><rect x="28" y="30" width="44" height="40" rx="3"/></g>
+		<g stroke="var(--color-primary)" stroke-width="1.75"><rect x="28" y="30" width="44" height="40" rx="3"/></g>
+		<g stroke="var(--color-muted)" stroke-opacity=".6" stroke-dasharray="3 3"><rect x="80" y="30" width="44" height="40" rx="3"/><rect x="132" y="30" width="40" height="18" rx="3"/><rect x="132" y="52" width="40" height="18" rx="3"/></g>
+		<path stroke="var(--color-muted)" stroke-opacity=".6" stroke-width="3" d="M36 40h26M36 49h18M36 58h22"/>
+		<g stroke="var(--color-primary)" stroke-width="1.75"><path d="M102 40v18M95 51l7 7 7-7"/></g>
+	</symbol>
 </svg>
