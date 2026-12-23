@@ -31,7 +31,7 @@
 	margin: 0;
 	padding: 0;
 	display: grid;
-	grid-template-columns: 1fr;
+	grid-template-columns: minmax(0, 1fr);
 	gap: var(--spacing-5);
 }
 
@@ -79,7 +79,7 @@
 @media (max-width: 639px) {
 	.gw-card {
 		display: grid;
-		grid-template-columns: 7.5rem 1fr;
+		grid-template-columns: 7.5rem minmax(0, 1fr);
 		grid-template-areas: "plate head" "plate why" "plate open";
 		column-gap: var(--spacing-4);
 		row-gap: var(--spacing-2);
@@ -92,6 +92,7 @@
 	}
 
 	.gw-head {
+		min-width: 0;
 		grid-area: head;
 		margin-top: 0;
 	}
@@ -145,12 +146,16 @@
 	color: var(--color-muted);
 	letter-spacing: 0.1em;
 	min-width: 2.5ch;
+	flex-shrink: 0;
 }
 
 .gw-label {
 	font-family: var(--font-heading, system-ui, sans-serif);
 	font-size: var(--text-fluid-lg);
 	font-weight: 700;
+	min-width: 0;
+	overflow-wrap: anywhere;
+	hyphens: auto;
 }
 
 .gw-why {

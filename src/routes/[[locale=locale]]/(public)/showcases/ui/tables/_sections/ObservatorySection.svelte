@@ -168,6 +168,11 @@ const columns: { key: SortKey; label: string; align?: 'right'; mono?: boolean }[
 		--color-border: #2a2d3a;
 		--color-subtle: #1a1d28;
 		--surface-1: #14161f;
+		--color-body: #c6cad4;
+		--color-input: #14161f;
+		--color-input-border: #5b6078;
+		--color-primary: #8fb0ff;
+		--color-on-primary: #0f1117;
 		background: var(--color-bg);
 		color: var(--color-fg);
 	}

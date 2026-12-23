@@ -245,7 +245,7 @@ const statusCopy = $derived.by(() => {
 		{#if canUndo}
 			<div class="plan-card-actions">
 				<Button variant="outline" size="sm" disabled={busy} onclick={onundo}>
-					<span class="i-lucide-undo-2" aria-hidden="true"></span>
+					<span class="i-lucide-undo-2 mr-2" aria-hidden="true"></span>
 					{m.ai_plan_undo()}
 				</Button>
 			</div>

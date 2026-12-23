@@ -32,7 +32,7 @@ let { children, variant = 'default', class: className }: Props = $props();
 
 	span:global(.bg-warning) {
 		background-color: color-mix(in srgb, var(--color-warning) 10%, transparent);
-		color: var(--color-warning);
+		color: var(--color-warning-fg);
 	}
 
 	span:global(.bg-error) {

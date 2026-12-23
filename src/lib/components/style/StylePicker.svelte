@@ -80,7 +80,7 @@ async function pickPalette(id: string, name: string) {
 
 		<div class="group-actions">
 			<Button type="button" variant="outline" onclick={() => oncustomize?.()}>
-				<span class="i-lucide-wand-2 text-icon-sm" aria-hidden="true"></span>
+				<span class="i-lucide-wand-2 text-icon-sm mr-2" aria-hidden="true"></span>
 				{m.showcase_shell_style_action_customize()}
 			</Button>
 		</div>

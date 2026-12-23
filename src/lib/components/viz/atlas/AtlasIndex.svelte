@@ -117,7 +117,7 @@ const filed = $derived.by(() => {
 		color: var(--color-muted);
 	}
 	.count {
-		opacity: 0.7;
+		color: var(--color-muted);
 	}
 	ul {
 		list-style: none;

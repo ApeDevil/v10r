@@ -76,7 +76,7 @@ async function transfer() {
 		<div class="result-head">
 			<h2 id="result-title">{m.studio_explore_result_title()}</h2>
 			<Button variant="primary" onclick={transfer}>
-				<span class="i-lucide-pencil-ruler" aria-hidden="true"></span>
+				<span class="i-lucide-pencil-ruler mr-2" aria-hidden="true"></span>
 				{m.studio_explore_transfer()}
 			</Button>
 		</div>
@@ -296,7 +296,7 @@ async function transfer() {
 
 	.chosen {
 		font-weight: 600;
-		font-size: var(--text-fluid-md);
+		font-size: var(--text-fluid-base);
 	}
 
 	.missing {

@@ -211,7 +211,7 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 
 	<div class="controls">
 		<Button href={stage(reader.stage)} variant="outline" size="sm">
-			<span class="i-lucide-arrow-left" aria-hidden="true"></span>
+			<span class="i-lucide-arrow-left mr-2" aria-hidden="true"></span>
 			Back to {stageLabel}
 		</Button>
 		<AtlasPerspectives
@@ -627,7 +627,7 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 		margin: 0 0 var(--spacing-2);
 	}
 	.count {
-		opacity: 0.7;
+		color: var(--color-muted);
 		letter-spacing: 0;
 	}
 	.badges {

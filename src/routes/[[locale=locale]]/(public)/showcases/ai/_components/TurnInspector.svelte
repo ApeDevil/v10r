@@ -189,7 +189,7 @@ function onTimelineSelect(rowId: string) {
 							aria-label={m.showcase_ai_graph_close_detail()}
 							onclick={() => inspector.select(null)}
 						>
-							<span class="i-lucide-x h-4 w-4" aria-hidden="true"></span>
+							<span class="i-lucide-x h-4 w-4 mr-2" aria-hidden="true"></span>
 							{m.showcase_ai_graph_close_detail()}
 						</Button>
 					</div>

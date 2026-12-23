@@ -390,7 +390,7 @@ function share(value: number, max: number) {
 		height: var(--spacing-2);
 		border-radius: var(--radius-sm);
 		overflow: hidden;
-		background: var(--color-surface-2);
+		background: var(--surface-2);
 	}
 
 	.origin-seg {
@@ -526,7 +526,7 @@ function share(value: number, max: number) {
 		width: 8rem;
 		height: var(--spacing-1);
 		border-radius: var(--radius-sm);
-		background: var(--color-surface-2);
+		background: var(--surface-2);
 		overflow: hidden;
 		flex: none;
 	}
@@ -548,7 +548,7 @@ function share(value: number, max: number) {
 		height: var(--spacing-2);
 		border-radius: var(--radius-sm);
 		overflow: hidden;
-		background: var(--color-surface-2);
+		background: var(--surface-2);
 		min-width: 6rem;
 	}
 

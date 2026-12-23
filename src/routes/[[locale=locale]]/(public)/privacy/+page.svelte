@@ -14,7 +14,7 @@
  * same change that adds it to the code.
  */
 import { BackLink, Card, PageHeader } from '#lib/components/composites/index.ts';
-import { Stack } from '#lib/components/layout/index.ts';
+import { PageContainer, Stack } from '#lib/components/layout/index.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import PolicyDe from './_policy/PolicyDe.svelte';
@@ -54,6 +54,7 @@ const facts = $derived({ operator: data.operator, cookieNames: data.cookies, ret
 	<meta name="description" content="{version.title}, v10r.dev — {version.description}." />
 </svelte:head>
 
+<PageContainer class="py-7">
 <PageHeader title={version.title} description={version.description} centered />
 
 <div class="policy">
@@ -73,12 +74,13 @@ const facts = $derived({ operator: data.operator, cookieNames: data.cookies, ret
 </div>
 
 <BackLink href="/" label={m.nav_home()} />
+</PageContainer>
 
 <style>
 	.policy {
 		max-width: 48rem;
 		margin: 0 auto;
-		padding: var(--spacing-6) var(--spacing-4) var(--spacing-8);
+		padding-bottom: var(--spacing-4);
 	}
 
 	.policy :global(h2) {

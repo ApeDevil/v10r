@@ -376,7 +376,7 @@ $effect(() => (narrated ? attachReadAloud(narrated) : undefined));
 		margin: 0 0 var(--spacing-3);
 		max-width: 78ch;
 	}
-	.scale :global(a) {
+	.scale :global(a:not([data-for])) {
 		color: var(--color-primary);
 	}
 	.scale :global(.muted) {

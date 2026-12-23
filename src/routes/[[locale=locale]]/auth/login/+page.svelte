@@ -405,7 +405,7 @@ onMount(() => {
 						<Button
 							variant="default"
 							size="md"
-							class="flex-1 min-w-0 justify-center whitespace-nowrap"
+							class="flex-1 justify-center whitespace-nowrap"
 							disabled={!canSubmit}
 							onclick={handleMagicLink}
 						>
@@ -421,7 +421,7 @@ onMount(() => {
 						<Button
 							variant="outline"
 							size="md"
-							class="flex-1 min-w-0 justify-center whitespace-nowrap"
+							class="flex-1 justify-center whitespace-nowrap"
 							disabled={!canSubmit}
 							onclick={handleOtp}
 						>
@@ -589,6 +589,7 @@ onMount(() => {
 
 	.email-actions {
 		display: flex;
+		flex-wrap: wrap;
 		gap: var(--spacing-2);
 	}
 

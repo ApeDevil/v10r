@@ -37,7 +37,7 @@ function setOptions(next: SelectOption[]) {
 			aria-controls="{inputId}-options"
 			onclick={() => (editing = !editing)}
 		>
-			<span class="i-lucide-settings-2 h-4 w-4" aria-hidden="true"></span>
+			<span class="i-lucide-settings-2 h-4 w-4 mr-2" aria-hidden="true"></span>
 			{m.attributes_select_edit_options()}
 		</Button>
 	{/if}
