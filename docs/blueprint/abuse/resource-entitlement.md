@@ -89,6 +89,15 @@ each named in the bound's `enforcedBy`. A test fails if a named file disappears.
   announcements) and, on the style showcase, the reader's own palettes
   (`GET /api/style/palettes`). No file holds account data.
 
+### Hosted tools through an authorized application
+
+The table above has no row for the MCP surfaces. An authorized Pattern MCP (`mcp:patterns:read`,
+off by default) admits an account through an application it consented to, under application,
+account and site bounds charged in one Redis command, with no larger tier and no administrator
+bypass. Which caller reaches which surface, and what is implemented, tested and deployed:
+[access-guarantees.md](./access-guarantees.md). The mechanism:
+[authorized-pattern-mcp.md](../architecture/authorized-pattern-mcp.md).
+
 ## Deny and limit behaviour
 
 `admitOperation` walks the bounds in table order and stops at the first refusal. A refused

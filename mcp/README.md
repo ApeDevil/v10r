@@ -8,7 +8,7 @@ A read-only MCP server that makes v10r's "emulate, don't clone" contract executa
 The hosted HTTP transport is `src/lib/server/mcp/`, and the app reads the same registry
 through the `#patterns/*` subpath import (package.json `imports`) — one record set, three readers.
 
-Which way to connect (hosted, this container, or the offline package) is answered for visitors at `/showcases/mcp#connect`. Interactive showcase: `/showcases/mcp` — registry stats, dependency graph, container architecture, and the protocol handshake, computed live from `registry.json`. Design rationale: [docs/blueprint/architecture/pattern-mcp.md](../docs/blueprint/architecture/pattern-mcp.md).
+Which way to connect (hosted, this container, or the offline package) is answered for visitors at `/showcases/mcp#connect`. What each way guarantees, costs and records, which parts are released or deployed, and what an authorized hosted surface would add: [docs/blueprint/abuse/access-guarantees.md](../docs/blueprint/abuse/access-guarantees.md). Interactive showcase: `/showcases/mcp` — registry stats, dependency graph, container architecture, and the protocol handshake, computed live from `registry.json`. Design rationale: [docs/blueprint/architecture/pattern-mcp.md](../docs/blueprint/architecture/pattern-mcp.md).
 
 ## How it works
 

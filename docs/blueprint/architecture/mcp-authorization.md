@@ -1,6 +1,6 @@
 # MCP Authorization — authenticated specialized MCP services
 
-**Status:** accepted 2026-11-26 for MCP 3D, on branch `claude/cloud/mcp-3d`; not shipped.
+**Status:** accepted 2026-11-26; MCP 3D is deployed. Status of every surface: [access-guarantees.md](../abuse/access-guarantees.md).
 **Supersedes:** the 2026-11-26 decision that MCP 3D is public and unauthenticated (not approved).
 
 Velociraptor runs specialized MCP services (first: MCP 3D at `/api/mcp/3d`; second: v10r Lab at
