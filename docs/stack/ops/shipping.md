@@ -198,7 +198,8 @@ for the latest READY production deployment and stops, before the gate, when its 
 tree as this one (a re-run, or a marker on a commit whose tree is live); and runs queue in one
 concurrency group, never in parallel. The heap cap reaches the gate and the build inside their
 own commands, because a runner refuses `NODE_OPTIONS` written to its shared environment file.
-Both readers match the whole commit message, body
+A marker releases only through the commit that carries it, and a ship needs a tree change, so
+commits already on `main` are released by the next marked ship. Both readers match the whole commit message, body
 included, so a release message names exactly one marker and describes the other path in words
 (on 2026-12-23 a body that quoted the Vercel marker skipped this job and started a Vercel build,
 cancelled by hand). Each marker names its path and neither contains
