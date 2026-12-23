@@ -63,8 +63,8 @@ owner — but a warm serverless instance would accumulate one entry per user it 
 serve, which is memory pressure bought for a hit rate personal data rarely has.
 
 **Failure behaviour.** With no Redis configured, every shared read is a miss and every write
-is a no-op. A miss is always correct, only slower — which is why this degrades silently where
-the rate limiter, guarding something that breaks when unbounded, must not.
+is a no-op. A miss is always correct, only slower, so this degrades silently where the rate
+limiter must not.
 
 **The CDN tier stores only what it is allowed to.** Vercel's CDN caches a function response
 only when it carries `s-maxage` (`max-age` alone is a browser instruction), and never one
@@ -84,10 +84,10 @@ style or an admin-only `Server-Timing` detail disqualifies it.
 - Every cache entry has a declared owner and scope.
 - Cache keys represent all inputs affecting the result.
 - Sensitive user data never crosses a cache scope.
-- Invalidation behaviour is explicit.
+- Invalidation is expiry or a changed key: no delete reaches another instance's local tier.
 - The local tier is bounded (`LOCAL_MAX_ENTRIES`), oldest-used evicted first.
 
-**Implementation.** `src/lib/server/cache/tiered.ts`, tests in `tiered.test.ts`.
+**Implementation.** `src/lib/server/cache/tiered.ts`, tests in `tiered*.test.ts`.
 
 ## Stale-while-revalidate
 
@@ -130,7 +130,7 @@ a stale window, one without — waits out a real 1s TTL, then reads both. The st
 recomputes on the reader's time; the lenient one returns the stale value with no origin call
 at all and hands its refresh to `deferAfterResponse`.
 
-**Implementation.** `src/lib/server/cache/swr.ts`, tests in `swr.test.ts`.
+**Implementation.** `src/lib/server/cache/swr.ts`, tests in `swr*.test.ts`.
 
 ## Singleflight / stampede protection
 
@@ -153,24 +153,24 @@ receives a different answer than the caller that did the work. Entries drop on s
 deduplicates, it does not memoize.
 
 `claimRefresh` is cross-instance: one instance wins the right to refresh a key and the others
-do not bother. **Used only on the stale-while-revalidate path**, where losing means "someone
-else is refreshing, keep serving stale" — never on a cold miss.
+do not bother. **Used only on the stale-while-revalidate path**, where losing means "keep
+serving stale", never on a cold miss. A stale *local* copy first looks at the shared tier: the
+claim cannot tell it that another instance already refreshed.
 
 **That restriction is the design.** A lock a cold caller waits on turns a slow dependency into
 a queue and one failed leader into an outage. The invariant "stampede protection must not
-introduce unbounded waiting" is satisfied here by never making anyone wait: a loser with
-nothing to serve computes, and duplicate work beats a stalled request.
+introduce unbounded waiting" holds because nobody waits: a loser with nothing to serve computes.
 
 **Invariants.**
 
 - Only equivalent work is coalesced (same key, same intent).
-- The lock always carries an expiry, so a leader that dies blocks the next refresh for at most
-  `RECLAIMABLE_AFTER_SECONDS`, not forever.
+- The lock always carries an expiry, never longer than the TTL, so a dead leader blocks the next
+  refresh for at most `RECLAIMABLE_AFTER_SECONDS`.
 - A Redis failure lets the refresh proceed — the alternative is a value ageing with nobody
   allowed to renew it.
 - TTL jitter (in `tiered.ts`) is the other half: it stops sibling keys expiring together.
 
-**Implementation.** `src/lib/server/cache/singleflight.ts`, tests in `singleflight.test.ts`.
+**Implementation.** `src/lib/server/cache/singleflight.ts`, tests in `singleflight*.test.ts`.
 
 ## No-waterfall data loading
 

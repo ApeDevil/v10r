@@ -15425,15 +15425,14 @@
 						},
 						{
 							"invariant": "key-encodes-inputs",
-							"partial": "Only the owner is shown in the key (u1 vs u2 differ); no other answer-changing input is checked."
+							"partial": "Owner and id both change the key, and an owner containing the separator cannot collide with another owner and id; that the id names every input is the caller's job."
 						},
 						{
 							"invariant": "freshness-on-policy",
 							"partial": "staleFor defaults to 0, a value past ttl within staleFor is served as not fresh, and past ttl+staleFor it is dropped; the absence of a call-site freshness override is not asserted."
 						},
 						{
-							"invariant": "bounded-lru-local",
-							"partial": "Writing LOCAL_MAX_ENTRIES+5 keys evicts the first written; no read happens between writes, so least-recently-used is not told apart from first-in-first-out."
+							"invariant": "bounded-lru-local"
 						},
 						{
 							"invariant": "no-redis-always-miss",
@@ -15495,13 +15494,37 @@
 					"covers": [],
 					"environments": ["browser"],
 					"note": "Redis cache client"
+				},
+				{
+					"id": "tiered-shared",
+					"kind": "unit-test",
+					"path": "src/lib/server/cache/tiered.shared.test.ts",
+					"covers": [
+						{
+							"invariant": "no-redis-always-miss",
+							"partial": "with a configured but failing Redis a shared read is a miss and a write does not throw; the unconfigured case is in tiered-cache-policy"
+						},
+						{
+							"invariant": "declared-owner-scope",
+							"partial": "a per-user value read back through the shared tier answers only its owner; that every entry in the codebase goes through cacheKey is not asserted"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A read walks local, then shared, then misses; a shared hit is promoted so the next read sends no Redis command, and the Redis expiry covers TTL plus stale window."
+						}
+					],
+					"environments": ["node"],
+					"note": "Redis is an in-memory fake with NX, EX and a controlled clock."
 				}
 			],
 			"emulation_notes": [
 				"Store the freshness horizon INSIDE the envelope rather than relying on Redis TTL: Redis expiry is a floor that reclaims memory, and the envelope has to survive a read from the local tier where no Redis TTL exists.",
 				"Jitter the per-key TTL. Keys written together otherwise expire together, and synchronised expiry is how a cache becomes a stampede.",
 				"Default per-user policies to skipping the local tier: the tier is correct there, but a warm serverless instance accumulates one entry per user it happened to serve.",
-				"The CDN is a tier with its own admission rules: Vercel caches a function response only with s-maxage (max-age alone is the browser's) and never one that sets a cookie. v10r's crawler endpoints carried s-maxage and were never cached, because every cookieless crawler was handed a style cookie; the cookie is now kept only on app-shell responses."
+				"The CDN is a tier with its own admission rules: Vercel caches a function response only with s-maxage (max-age alone is the browser's) and never one that sets a cookie. v10r's crawler endpoints carried s-maxage and were never cached, because every cookieless crawler was handed a style cookie; the cookie is now kept only on app-shell responses.",
+				"Invalidate by expiry or by putting a revision in the key id. A delete in the shared tier cannot reach the local copies other instances hold, so with the local tier on, the TTL is the real staleness bound."
 			],
 			"risk": "medium — a mis-scoped key is a data leak, which is why the key builder refuses rather than warns"
 		},
@@ -15625,11 +15648,51 @@
 					"path": "/showcases/velocity/data",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "read-through-shared",
+					"kind": "unit-test",
+					"path": "src/lib/server/cache/swr.shared.test.ts",
+					"covers": [
+						{
+							"invariant": "revalidation-never-blocks",
+							"partial": "stale values return before the refresh runs, on several instances with a simulated Redis and with Redis failing; the platform's real after-response hook is replaced"
+						}
+					],
+					"claims": [
+						{
+							"scope": "performance",
+							"claim": "Four instances with one stale key run the origin once between them; the other three adopt the stored refresh."
+						},
+						{
+							"scope": "performance",
+							"claim": "50 concurrent stale readers on one instance send 3 Redis commands (GET, claim, write) instead of one claim each."
+						},
+						{
+							"scope": "capability",
+							"claim": "A failing refresh keeps the stale value served, and another instance refreshes once the claim lapses; a TTL shorter than 30 s still refreshes every TTL."
+						}
+					],
+					"environments": ["node"],
+					"note": "Redis is an in-memory fake with NX, EX and a controlled clock."
+				},
+				{
+					"id": "stale-window-gate",
+					"kind": "unit-test",
+					"path": "src/lib/server/cache/stale-window.gate.test.ts",
+					"covers": [
+						{
+							"invariant": "stale-not-security-state",
+							"partial": "no source under auth, security, abuse, payments, reserve or privacy uses the cache read path; authorization reads elsewhere are not detected"
+						}
+					],
+					"claims": [],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [
 				"Send the background refresh through the platform's after-response mechanism, not a dangling promise: on a serverless host the instance can be frozen the moment the response returns, and a refresh killed halfway leaves the value stale forever with clean logs.",
-				"Only one instance should refresh a shared stale key — combine this with a refresh claim, and note that losing the claim means 'keep serving stale', never 'wait'."
+				"Only one instance should refresh a shared stale key: read the shared tier first (another instance may have refreshed it already), then take a refresh claim held no longer than the TTL. Losing the claim means 'keep serving stale', never 'wait'."
 			],
 			"risk": "medium — the staleness window is a correctness decision, not a tuning knob"
 		},
@@ -15727,7 +15790,7 @@
 					"covers": [
 						{
 							"invariant": "equivalent-work-coalesced",
-							"partial": "asserts one execution per key, separate keys kept apart, and that both followers reject; does not assert followers receive the same rejection object/message, and \"same intent\" is left to the caller-chosen key"
+							"partial": "asserts one execution per key, separate keys kept apart, and that the follower receives the leader's own error object; \"same intent\" is left to the caller-chosen key"
 						},
 						{
 							"invariant": "dedupe-not-memoize"
@@ -15757,8 +15820,7 @@
 							"claim": "With Redis mocked to null, claimRefresh resolves true so every caller may refresh."
 						}
 					],
-					"environments": ["node"],
-					"note": "Redis is mocked to null for the whole file, so the NX+EX claim, its expiry and the Redis-error path are never executed."
+					"environments": ["node"]
 				},
 				{
 					"id": "showcase-showcases-velocity-data",
@@ -15766,12 +15828,38 @@
 					"path": "/showcases/velocity/data",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "claim-refresh-shared",
+					"kind": "unit-test",
+					"path": "src/lib/server/cache/singleflight.shared.test.ts",
+					"covers": [
+						{
+							"invariant": "lock-carries-expiry"
+						},
+						{
+							"invariant": "redis-failure-proceeds"
+						},
+						{
+							"invariant": "no-unbounded-waiting",
+							"partial": "a cold caller computes while another instance holds the refresh claim; an in-process follower still waits as long as the leader's work, which the caller must bound"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Of two instances on one simulated Redis, one wins the claim, sent as one SET with NX and EX; a dead holder's claim is granted again at its expiry and not a second before."
+						}
+					],
+					"environments": ["node"],
+					"note": "Redis is an in-memory fake with NX, EX and a controlled clock, not a real server."
 				}
 			],
 			"emulation_notes": [
 				"The thousand-to-one collapse happens in-process, because a burst lands on an instance rather than on a cluster. The cross-instance claim is the smaller, second-order win.",
 				"Reserve the distributed claim for the refresh path. A lock a cold caller waits on turns a slow dependency into a queue.",
-				"TTL jitter belongs with this pattern even though it lives in the cache module: desynchronising expiry prevents the stampede that coalescing then has to absorb."
+				"TTL jitter belongs with this pattern even though it lives in the cache module: desynchronising expiry prevents the stampede that coalescing then has to absorb.",
+				"A follower waits exactly as long as the leader's work, so give that work its own deadline: one hung leader otherwise holds its key for the life of the process."
 			],
 			"risk": "low — degrades to duplicate work, never to a stall"
 		},
@@ -16824,11 +16912,73 @@
 					"path": "/showcases/velocity/runtime",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "breaker-shared",
+					"kind": "unit-test",
+					"path": "src/lib/server/resilience/breaker.shared.test.ts",
+					"covers": [
+						{
+							"invariant": "mechanisms-observable",
+							"partial": "a breaker logs the count and window that opened it; bulkhead and shedding are covered by their own evidence"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Instances on one simulated Redis share the open state, the failure count and a reset."
+						},
+						{
+							"scope": "capability",
+							"claim": "A breaker stays open on the instance that tripped it when Redis refuses the write but still answers reads, and a count that lost its expiry gets one with the next failure."
+						}
+					],
+					"environments": ["node"],
+					"note": "Redis is an in-memory fake with NX, EX and a controlled clock."
+				},
+				{
+					"id": "bulkhead-unit",
+					"kind": "unit-test",
+					"path": "src/lib/server/resilience/bulkhead.test.ts",
+					"covers": [
+						{
+							"invariant": "bulkhead-isolates-failure"
+						},
+						{
+							"invariant": "refusal-not-failure",
+							"partial": "a full bulkhead rejects with ResilienceError and never calls the work; the breaker leaves that throw to its call site"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Concurrency and queue stay at their limits, a freed slot goes to the waiter, and a refusal maps to 503."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "shedding-unit",
+					"kind": "unit-test",
+					"path": "src/lib/server/resilience/shedding.test.ts",
+					"covers": [
+						{
+							"invariant": "mechanisms-observable",
+							"partial": "every shed decision returns load or budget as its reason; breaker and bulkhead are covered by their own evidence"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Background work is shed before deferred, and critical work is never shed for load."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [
 				"Keep the four mechanisms as four modules. Every attempt to merge them produces a 'resilient call' wrapper whose defaults are wrong for most call sites and whose behaviour nobody can predict at the one that matters.",
-				"Breaker state belongs in shared storage on serverless — an in-process breaker lets every cold instance independently rediscover the outage, which is the hammering it exists to prevent. Mirror it in memory and write the mirror FIRST, so a failed shared write cannot silently leave the breaker closed.",
+				"Breaker state belongs in shared storage on serverless — an in-process breaker lets every cold instance independently rediscover the outage, which is the hammering it exists to prevent. Mirror it in memory, write the mirror FIRST, and let an opening the store never accepted outrank its \"closed\": a store over quota can refuse writes and still answer reads.",
 				"Skip the half-open state. The first caller after the window is the probe; a true half-open needs a second lock to admit exactly one request, and a handful of duplicate probes is cheaper than that coordination.",
 				"A bulkhead bounds one instance and no amount of local bookkeeping changes that. Say so where it is defined — the fleet-wide bound is the platform's concurrency setting and the dependency's connection limit.",
 				"Size the queue as a burst absorber, not a backlog. An unbounded queue is latency the caller cannot see and a slower way to exhaust memory.",
@@ -16936,7 +17086,7 @@
 				},
 				{
 					"key": "leave-without-cancelling",
-					"text": "A participant that leaves does not cancel the others; the work is signalled to stop only when the last participant has left, and its slot is released only when the work settles."
+					"text": "A participant that leaves does not cancel the others; the work is signalled to stop only when the last participant has left, from then on nobody can join it, and its slot is released only when the work settles."
 				}
 			],
 			"evidence": [
@@ -18843,6 +18993,37 @@
 					"path": "/showcases/velocity/runtime",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "retry-one-budget",
+					"kind": "unit-test",
+					"path": "src/lib/server/resilience/retry.test.ts",
+					"tests": ["the budget"],
+					"covers": [
+						{
+							"invariant": "retry-shares-budget"
+						}
+					],
+					"claims": [],
+					"environments": ["node"]
+				},
+				{
+					"id": "bot-ranges-one-budget",
+					"kind": "db-test",
+					"path": "src/lib/server/jobs/bot-ranges-refresh.pglite.test.ts",
+					"covers": [
+						{
+							"invariant": "fallback-per-leaf",
+							"partial": "the cited job keeps a source's previous rows when its feed fails or the budget ends; other leaves are not exercised"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Hanging feeds spend one shared budget: only the first source's three documents are requested, and the failure names the exhausted run."
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [

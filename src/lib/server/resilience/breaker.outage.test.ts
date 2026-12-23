@@ -9,7 +9,8 @@ vi.mock('#lib/server/cache/index.ts', () => {
 	const fail = async () => {
 		throw new Error('ERR max requests limit exceeded');
 	};
-	return { redis: { get: fail, set: fail, incr: fail, expire: fail, del: fail } };
+	const chain: Record<string, () => unknown> = { incr: () => chain, expire: () => chain, exec: fail };
+	return { redis: { get: fail, set: fail, del: fail, pipeline: () => chain } };
 });
 
 const { defineBreaker, resetBreakers } = await import('./breaker');

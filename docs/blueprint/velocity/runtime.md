@@ -323,8 +323,8 @@ over an hour from ever adding up to an outage.
 State lives in Redis with an in-process mirror, because on serverless there is no single
 process to hold it: every cold instance would independently rediscover that a provider is
 down, which is exactly the hammering the breaker exists to prevent. The mirror is written
-**first** — a Redis write that fails after the dependency refused us would otherwise leave
-the breaker closed and the retry storm intact.
+**first** and outranks a readable Redis that never stored the opening: a store that refuses
+writes but answers reads would otherwise report the breaker closed.
 
 There is deliberately **no half-open state**. The first caller after the window is the probe;
 the breaker simply closes, and one more failure reopens it. A true half-open — admit exactly
@@ -446,8 +446,9 @@ caller someone else's answer. A key that leaves the scope out leaks results acro
 **Failure and cancellation.** Every participant receives the run's own result or rejection;
 nothing is kept after it settles, so the next request after a failure starts fresh. A
 participant that leaves does not cancel the others; when the last one leaves, the work is
-signalled to stop. The slot is released when the work settles, not when its participants leave,
-so abandoned work cannot be overtaken by more work than the budget allows.
+signalled to stop and can no longer be joined. The slot is released when the work settles, not
+when its participants leave, so abandoned work cannot be overtaken by more work than the budget
+allows.
 
 It is not [durable step execution](../integrity/execution.md#durable-step-execution): a join ends with its participants.
 Work that must survive the request, or retry after a crash, belongs in a job.
@@ -496,14 +497,12 @@ second in the chain — a budget that starts partway down bounds a subset of the
 their sum, so a slow morning did not produce a timeout but a **kill** — the platform ended the
 function at `maxDuration`, the sources fetched so far were already committed, and the rest
 appeared nowhere. One 50s budget turns that into the outcome the job already knew how to
-report. The External Service Lab's actions are the second: each call to the separately deployed
-service runs under `locals.deadline.child(8 s, reserve 0.5 s)`, with retries inside the same
-budget (`docs/blueprint/architecture/external-service.md`).
-
-**Not yet adopted:** the AI chat orchestrator, where three providers × `AbortSignal.timeout(30_000)`
-per attempt is the largest unbounded sum in the codebase. Stamping the budget is cheap;
-nothing is bounded until a leaf takes a child and honours it, and this file names the leaves
-that have rather than implying coverage.
+report. The External Service Lab's actions run each call under `locals.deadline.child(8 s,
+reserve 0.5 s)`, with retries inside the same budget
+(`docs/blueprint/architecture/external-service.md`). The name check gives each source a child of
+one fan-out budget, and every model call of an AI chat turn takes a child of the turn's 55 s with
+a reserve for persisting the answer. Stamping the budget is cheap; nothing is bounded until a leaf
+takes a child and honours it.
 
 **Invariants.**
 

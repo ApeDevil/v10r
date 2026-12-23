@@ -140,4 +140,43 @@ describe('defineWorkCoalescing', () => {
 		await flush();
 		expect(pool.running).toBe(0);
 	});
+
+	it('starts fresh instead of joining a run its last participant abandoned, within the budget', async () => {
+		const pool = defineWorkCoalescing({ name: 'render', maxConcurrent: 2 });
+		const stopping = gate();
+		const honoursSignal = async (signal: AbortSignal) => {
+			await stopping.opened;
+			signal.throwIfAborted();
+			return 'first';
+		};
+		const only = new AbortController();
+		const abandoned = pool.run(render('a'), honoursSignal, only.signal);
+		only.abort(new Error('client went away'));
+		await expect(abandoned).rejects.toThrow('client went away');
+
+		const held = gate();
+		const second = pool.run(render('a'), async () => held.opened);
+		expect(pool.running).toBe(2);
+		expect(pool.participants(render('a'))).toBe(1);
+		await expect(pool.run(render('b'), async () => 'over budget')).rejects.toMatchObject({ kind: 'bulkhead_full' });
+
+		stopping.open('stopped');
+		await flush();
+		expect(pool.running).toBe(1);
+		expect(pool.participants(render('a'))).toBe(1);
+		held.open('master');
+		await expect(second).resolves.toBe('master');
+		expect(pool.running).toBe(0);
+	});
+
+	it('does not signal work that already finished', async () => {
+		const pool = defineWorkCoalescing({ name: 'render', maxConcurrent: 1 });
+		let runSignal!: AbortSignal;
+		await pool.run(render('a'), async (signal) => {
+			runSignal = signal;
+			return 'master';
+		});
+		await flush();
+		expect(runSignal.aborted).toBe(false);
+	});
 });

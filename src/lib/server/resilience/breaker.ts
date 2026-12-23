@@ -84,8 +84,11 @@ export interface Breaker {
 	reset(subject: string): Promise<void>;
 }
 
-/** Open-until times, by `${name}:${subject}`. Fallback store when Redis is unavailable. */
-const openUntil = new Map<string, number>();
+/**
+ * Open-until times, by `${name}:${subject}`. Answers when Redis cannot, and also when Redis
+ * answers "closed" about an opening it never stored (`shared: false`).
+ */
+const openUntil = new Map<string, { retryAt: number; shared: boolean }>();
 /** Failure counts, by `${name}:${subject}`, with their own window expiry. */
 const failures = new Map<string, { count: number; expiresAt: number }>();
 
@@ -100,22 +103,21 @@ export function defineBreaker(policy: BreakerPolicy): Breaker {
 	const failKey = (subject: string) => `breaker:${policy.name}:${subject}:failures`;
 	const localKey = (subject: string) => `${policy.name}:${subject}`;
 
-	function localRetryAt(subject: string): number | null {
-		const retryAt = openUntil.get(localKey(subject));
-		if (retryAt === undefined) return null;
-		if (Date.now() >= retryAt) {
-			openUntil.delete(localKey(subject));
-			return null;
-		}
-		return retryAt;
+	function localState(subject: string, onlyUnshared: boolean): BreakerState {
+		const mirror = openUntil.get(localKey(subject));
+		if (mirror && Date.now() >= mirror.retryAt) openUntil.delete(localKey(subject));
+		else if (mirror && !(onlyUnshared && mirror.shared)) return { open: true, retryAt: mirror.retryAt };
+		return { open: false, retryAt: null };
 	}
 
 	async function open(subject: string, openForSeconds: number): Promise<void> {
 		const retryAt = Date.now() + openForSeconds * 1000;
-		openUntil.set(localKey(subject), retryAt);
+		const mirror = { retryAt, shared: false };
+		openUntil.set(localKey(subject), mirror);
 		if (!redis) return;
 		try {
-			await redis.set(openKey(subject), retryAt, { ex: openForSeconds });
+			await redis.set(openKey(subject), retryAt, { ex: Math.max(1, Math.ceil(openForSeconds)) });
+			mirror.shared = true;
 		} catch (err) {
 			logRepeatedFailure(
 				`resilience:breaker:${policy.name}:open`,
@@ -128,11 +130,11 @@ export function defineBreaker(policy: BreakerPolicy): Breaker {
 		if (redis) {
 			try {
 				const retryAt = await redis.get<number>(openKey(subject));
-				// The shared record is authoritative when it is readable, in BOTH directions:
-				// a missing key means another instance reset it or the expiry lapsed, and the
-				// local mirror saying otherwise is just stale.
-				if (retryAt === null || retryAt === undefined) return { open: false, retryAt: null };
-				return Date.now() < retryAt ? { open: true, retryAt } : { open: false, retryAt: null };
+				// The shared record is authoritative in BOTH directions for an opening it holds or
+				// held: a missing key means another instance reset it or the expiry lapsed. An
+				// opening Redis refused to store is only known here, so the mirror keeps it.
+				if (retryAt && Date.now() < retryAt) return { open: true, retryAt };
+				return localState(subject, true);
 			} catch (err) {
 				logRepeatedFailure(
 					`resilience:breaker:${policy.name}:read`,
@@ -140,8 +142,7 @@ export function defineBreaker(policy: BreakerPolicy): Breaker {
 				);
 			}
 		}
-		const retryAt = localRetryAt(subject);
-		return { open: retryAt !== null, retryAt };
+		return localState(subject, false);
 	}
 
 	return {
@@ -163,10 +164,10 @@ export function defineBreaker(policy: BreakerPolicy): Breaker {
 
 			if (redis) {
 				try {
-					count = await redis.incr(failKey(subject));
-					// Only the first failure sets the window. Refreshing it on every failure
-					// would make a steady trickle look like a burst and eventually trip.
-					if (count === 1) await redis.expire(failKey(subject), window);
+					// NX: only a count without a window gets one. Refreshing it on every failure
+					// would make a steady trickle look like a burst, and an INCR whose EXPIRE was
+					// lost would count forever.
+					[count] = await redis.pipeline().incr(failKey(subject)).expire(failKey(subject), window, 'NX').exec();
 				} catch (err) {
 					logRepeatedFailure(
 						`resilience:breaker:${policy.name}:count`,

@@ -22,10 +22,11 @@
  * Failure and cancellation: every participant receives the run's own result or rejection; nothing is
  * memoized, so the next request after a failure starts fresh. A participant that gives up (its
  * `signal` aborts) leaves without affecting the others; when the LAST participant leaves, the run's
- * own signal aborts so the work can stop. The slot is released when the work settles, whatever the
- * outcome, so a failed or abandoned run never holds a claim. In-process only: across instances the
- * same rule needs a shared claim with an expiry (see `claimRefresh`), and the fleet-wide bound is the
- * platform's concurrency setting.
+ * own signal aborts so the work can stop, and the run can no longer be joined: the next equal request
+ * starts fresh in a free slot instead of inheriting a cancellation. The slot is released when the
+ * work settles, whatever the outcome, so a failed or abandoned run never holds a claim. In-process
+ * only: across instances the same rule needs a shared claim with an expiry (see `claimRefresh`), and
+ * the fleet-wide bound is the platform's concurrency setting.
  */
 import { ResilienceError } from './errors';
 
@@ -45,7 +46,7 @@ export interface WorkIdentity {
 
 export interface WorkCoalescing {
 	readonly name: string;
-	/** Distinct runs in flight. */
+	/** Runs holding a slot, including abandoned ones whose work has not settled yet. */
 	readonly running: number;
 	/** Participants in the run for `identity`, 0 when none. Diagnostics and tests. */
 	participants(identity: WorkIdentity): number;
@@ -67,15 +68,18 @@ const identityKey = (identity: WorkIdentity) => JSON.stringify([identity.scope, 
 export function defineWorkCoalescing(policy: WorkCoalescingPolicy): WorkCoalescing {
 	const maxConcurrent = Math.max(1, policy.maxConcurrent);
 	const runs = new Map<string, Run>();
+	let slotsHeld = 0;
 
-	function participate<T>(entry: Run, signal: AbortSignal | undefined): Promise<T> {
+	function participate<T>(key: string, entry: Run, signal: AbortSignal | undefined): Promise<T> {
 		entry.participants++;
 		let left = false;
 		const leave = () => {
 			if (left) return;
 			left = true;
 			entry.participants--;
-			if (entry.participants === 0) entry.abandon.abort();
+			if (entry.participants > 0 || runs.get(key) !== entry) return;
+			runs.delete(key);
+			entry.abandon.abort();
 		};
 		if (!signal) return (entry.result as Promise<T>).finally(leave);
 		if (signal.aborted) {
@@ -106,7 +110,7 @@ export function defineWorkCoalescing(policy: WorkCoalescingPolicy): WorkCoalesci
 	return {
 		name: policy.name,
 		get running() {
-			return runs.size;
+			return slotsHeld;
 		},
 		participants(identity) {
 			return runs.get(identityKey(identity))?.participants ?? 0;
@@ -114,9 +118,9 @@ export function defineWorkCoalescing(policy: WorkCoalescingPolicy): WorkCoalesci
 		run<T>(identity: WorkIdentity, work: (signal: AbortSignal) => Promise<T>, signal?: AbortSignal): Promise<T> {
 			const key = identityKey(identity);
 			const existing = runs.get(key);
-			if (existing) return participate<T>(existing, signal);
+			if (existing) return participate<T>(key, existing, signal);
 			if (signal?.aborted) return Promise.reject(signal.reason);
-			if (runs.size >= maxConcurrent) {
+			if (slotsHeld >= maxConcurrent) {
 				return Promise.reject(
 					new ResilienceError('bulkhead_full', `${policy.name} is at capacity (${maxConcurrent} distinct runs)`),
 				);
@@ -127,7 +131,8 @@ export function defineWorkCoalescing(policy: WorkCoalescingPolicy): WorkCoalesci
 				result: new Promise<T>((resolve) => {
 					settle = resolve;
 				}).finally(() => {
-					runs.delete(key);
+					slotsHeld--;
+					if (runs.get(key) === entry) runs.delete(key);
 				}),
 				participants: 0,
 				abandon,
@@ -135,7 +140,8 @@ export function defineWorkCoalescing(policy: WorkCoalescingPolicy): WorkCoalesci
 			// Claimed before the work starts: the slot and the identity are taken in this turn, so a
 			// re-entrant or concurrent request for the same work joins instead of starting it again.
 			runs.set(key, entry);
-			const joined = participate<T>(entry, signal);
+			slotsHeld++;
+			const joined = participate<T>(key, entry, signal);
 			settle((async () => work(abandon.signal))());
 			return joined;
 		},
