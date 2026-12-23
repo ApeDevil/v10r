@@ -1,8 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
-const { CHARGE_ALLOWANCE_SCRIPT, memoryAllowanceLedger, redisAllowanceLedger, windowsOf } = await import(
-	'./allowance-ledger.ts'
-);
+const { CHARGE_ALLOWANCE_SCRIPT, READ_ALLOWANCE_SCRIPT, memoryAllowanceLedger, redisAllowanceLedger, windowsOf } =
+	await import('./allowance-ledger.ts');
 
 const DAY = 86_400_000;
 const MIDNIGHT = Date.parse('2026-12-20T00:00:00Z');
@@ -13,7 +12,7 @@ const counters = [
 
 describe('windowsOf', () => {
 	it('aligns a daily window to UTC midnight, so every pool resets at 00:00 UTC', () => {
-		const [window] = windowsOf({ counters, weight: 1, now: MIDNIGHT + 5 * 3_600_000 });
+		const [window] = windowsOf({ counters, now: MIDNIGHT + 5 * 3_600_000 });
 		expect(window.resetAt).toBe(MIDNIGHT + DAY);
 		expect(window.key).toBe(`c:${MIDNIGHT}`);
 	});
@@ -47,6 +46,15 @@ describe('memoryAllowanceLedger', () => {
 		expect((await ledger.charge({ counters, weight: 3, now: MIDNIGHT })).charged).toBe(false);
 		expect((await ledger.charge({ counters, weight: 2, now: MIDNIGHT })).charged).toBe(true);
 	});
+
+	it('reads what the current window has used, without charging', async () => {
+		const ledger = memoryAllowanceLedger();
+		expect(await ledger.used(counters, MIDNIGHT)).toEqual([0, 0]);
+		await ledger.charge({ counters, weight: 2, now: MIDNIGHT });
+		expect(await ledger.used(counters, MIDNIGHT + 1)).toEqual([2, 2]);
+		expect(await ledger.used(counters, MIDNIGHT + 1)).toEqual([2, 2]);
+		expect(await ledger.used(counters, MIDNIGHT + DAY)).toEqual([0, 0]);
+	});
 });
 
 describe('redisAllowanceLedger', () => {
@@ -72,6 +80,25 @@ describe('redisAllowanceLedger', () => {
 			await expect(
 				redisAllowanceLedger({ eval: async () => answer }).charge({ counters, weight: 1, now: MIDNIGHT }),
 			).rejects.toThrow();
+		}
+	});
+
+	it('reads the window keys in one command and counts a missing key as zero', async () => {
+		const runner = { eval: vi.fn(async () => ['2', null]) };
+		expect(await redisAllowanceLedger(runner).used(counters, MIDNIGHT + 1)).toEqual([2, 0]);
+		expect(runner.eval).toHaveBeenCalledTimes(1);
+		expect(runner.eval).toHaveBeenCalledWith(READ_ALLOWANCE_SCRIPT, [`c:${MIDNIGHT}`, `s:${MIDNIGHT}`], []);
+	});
+
+	it('sends no command when there is nothing to read', async () => {
+		const runner = { eval: vi.fn() };
+		expect(await redisAllowanceLedger(runner).used([], MIDNIGHT)).toEqual([]);
+		expect(runner.eval).not.toHaveBeenCalled();
+	});
+
+	it('treats a usage answer it cannot read as a failure, never as zero', async () => {
+		for (const answer of [null, 'OK', ['2'], ['2', 'x'], ['2', '-1']]) {
+			await expect(redisAllowanceLedger({ eval: async () => answer }).used(counters, MIDNIGHT)).rejects.toThrow();
 		}
 	});
 });
