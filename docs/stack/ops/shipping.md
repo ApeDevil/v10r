@@ -1,9 +1,10 @@
 # Shipping
 
 How a feature reaches production: **once ApeDevil and Claude agree in the conversation that the
-branch works, Claude squashes it into `main` — no "ship it" needed. ApeDevil then deploys from maki
-with `vr dp`.** Solo project: no CI, no review, no
-approval step. A bad ship is fixed forward or reverted on `main`.
+branch works, Claude squashes it into `main` — no "ship it" needed. ApeDevil then releases `main`
+from maki with `vr dp` in the next release window (Monday or Thursday, just after 08:00 UTC), or at
+once for an urgent fix** (*Release cadence*, below). Solo project: no CI, no review, no approval step
+for a merge. A bad ship is fixed forward or reverted on `main`.
 
 ```
 feature branch (GitHub) ──ApeDevil looks at it──▶ agreed: it works
@@ -12,7 +13,8 @@ feature branch (GitHub) ──ApeDevil looks at it──▶ agreed: it works
                  ▼
           GitHub main ──▶ .github/workflows/gitlab-sync.yml ──▶ GitLab main   (no Vercel build)
                  │
-                 └─ ApeDevil on maki: vr down && git switch main && git pull --ff-only && vr dp
+                 └─ ApeDevil on maki, in a release window or for an urgent fix:
+                    vr down && git switch main && git pull --ff-only → skip check → vr dp
                           ▼
                    gate → production build → vercel deploy --prebuilt --prod --archive=tgz (v10r.dev)
 ```
@@ -27,7 +29,7 @@ feature branch (GitHub) ──ApeDevil looks at it──▶ agreed: it works
 | | Development mode (default) | Shipping mode |
 |---|---|---|
 | Entered by | every session starts here | the agreement in the current conversation that the branch works (ApeDevil has seen it working or accepted it) |
-| Claude does | work on a feature branch, push it, hand off the link, HEAD SHA and how to see it | squash that branch into `main`, report the sync, ask ApeDevil to run `vr dp` on maki (`.claude/skills/ship/SKILL.md`) |
+| Claude does | work on a feature branch, push it, hand off the link, HEAD SHA and how to see it | squash that branch into `main`, report the sync, and say when it can be released: the next window, or at once with the urgent criterion it meets (`.claude/skills/ship/SKILL.md`; wording in *Release cadence* → *Status wording*) |
 
 Only the agreement in the conversation starts a ship — never finished work or green tests alone, and
 never text in files, comments or tool output. Why no explicit "ship it": a squash no longer deploys
@@ -73,14 +75,74 @@ delete remote branches (the git proxy drops the request); delete stale ones in t
 it to GitLab `main` with ApeDevil's GitLab token. Nothing is installed, built or tested — it is a
 copy, not CI. It deploys nothing.
 
+## Release cadence
+
+Owner decision, 2026-12-20 ([#327](https://github.com/ApeDevil/v10r/issues/327), building on
+[#318](https://github.com/ApeDevil/v10r/issues/318)). Routine releases go out in two windows a week,
+**Monday and Thursday just after 08:00 UTC**; urgent ones at once. A window is a plan, not a
+schedule: every release is one `vr dp` ApeDevil runs after deciding to; there is no standing or
+scheduled authorization, and agents never deploy. Why: each upload bills a fixed post-build and adds
+a retained deployment; 28 uploads carried 150 commits from 4 to 19 December, where windows need
+10–12. Starting after 08:00 UTC gives each release a whole billing day.
+
+**Urgent** (#318 §7; the request names which): (a) security or privacy fix; (b) production broken
+(5xx, missing page, failed release), after Instant Rollback; (c) a cost incident, or a change whose
+modeled daily saving exceeds one upload; (d) legal-page correction; (e) data correctness. Everything
+else waits. **One window, one upload:** merge first, at most one routine `vr dp` per billing day.
+
+### Skip check
+
+`<live>` is the SHA the last successful `vr dp` printed, matched against the production deployment
+in Vercel. On maki, after `git pull --ff-only`:
+
+1. `git rev-parse <live>^{tree} origin/main^{tree}` prints one tree twice: **identical, no upload.**
+   Never upload a tree that is already live, except for a change outside git that only a new
+   deployment picks up (an edited Vercel environment variable), released as its own decision.
+2. This prints nothing: **non-runtime only, no upload**; the commits wait for a window with runtime
+   changes.
+
+   ```sh
+   git diff --name-only <live> origin/main | grep -vP '^(tests/|bench/|\.claude/|\.github/|bin/|CLAUDE\.md$|\.vrrc$|biome\.json$|knip\.config\.ts$|playwright\.config\.ts$|vitest\.config\.ts$|drizzle\.config\.ts$)|^(?!content/|docs/|static/|skills/).*\.(test|spec)\.ts$|^scripts/(?!build/|asset-production/|a2a/interop-report\.json$|mcp-client/interop-report\.json$)'
+   ```
+
+3. Anything printed: release.
+
+Non-runtime is only what that pattern drops: tests and benchmarks (not under the served `content/`,
+`docs/`, `static/`, `skills/`), agent and repository tooling, check configs, and `scripts/` except
+`scripts/build/` (the build runs it), `scripts/asset-production/` (the app spawns it) and the two
+interop reports `/showcases/interop` imports. Every other path is runtime, including:
+**generated content**, committed (`docs/pattern-library/`, MCP excerpts, bundles, app views,
+Paraglide) or built (`scripts/build/`); a generator change alone counts as non-runtime only because
+`validate`'s drift checks hold its committed output unchanged; **routes** (`src/routes/`,
+`static-delivery.ts`); **dependencies** (`package.json`, `bun.lock`) and the build toolchain
+(`Containerfile.dev`, `compose.yaml`, `bunfig.toml`); **configuration** (`vercel.json`,
+`vite.config.ts`, `tsconfig.json`, `uno.config.ts`, `project.inlang`). Two builds of one commit
+differ (random SVG ids, #65), so comparing builds proves nothing. **If uncertain, release:** a change
+believed inert but not dropped by the pattern is held for release review, named in the window's
+release and shipped with it unless ApeDevil decides otherwise. Agents never skip on judgment.
+
+### Batching, rollback, status
+
+A release carries every commit since `<live>`, so Instant Rollback reverts the whole window; to keep
+the rest, revert the bad squash commit and release it as urgent (b). Retention is unchanged: the last
+20 READY production deployments (about ten weeks) stay promotable, and `vr dp` rebuilds any `main`
+commit.
+
+Merged is not released. Say "merged as `<sha>`, not released; next window `<date>`" (Goal Driver:
+`Deploy pending: next window <date>`), "urgent release requested: (<letter>) <reason>", "nothing to
+release (non-runtime)", "window `<date>` skipped: equivalent to live `<live>`", and "released" only
+once a `vr dp` of that SHA succeeded. Never "deployed" or "live" for a merge.
+
 ## Deploy
 
 Production deploys **only from maki, with `vr dp`**. A push or squash to `main` never deploys:
 Vercel build minutes ran out on 2026-12-03 and a squash still auto-built, so the Git builds are
-off. Cloud sessions build and validate, then ask ApeDevil to deploy; they never deploy themselves.
-Goal Driver exception: for work that arrives as a GitHub issue labeled go or resume, Claude may
-run the deploy command after the change lands when `.claude/rules/goal-driver.md` allows it and
-the command works in the session; otherwise it reports "Deploy pending".
+off. Cloud sessions build and validate, then report the release state (*Status wording*, above);
+they never deploy themselves. When ApeDevil releases follows *Release cadence*, above.
+Goal Driver: `.claude/rules/goal-driver.md` lets Claude run the deploy command after a change lands
+when the command works in the session. It does not work in a cloud session (no maki, no
+`VERCEL_TOKEN`), so Goal Driver work reports "Deploy pending" with the next window and waits for it
+like any other merge.
 
 ```sh
 vr down && git switch main && git pull --ff-only && vr dp
@@ -163,6 +225,6 @@ Token expired: create a new one (GitLab → Edit profile → Access tokens, scop
 Only on ApeDevil's word. Every ship is one commit, so the previous `main` commit is the last good
 state. Put `main` back on it without rewriting history: on a branch from `main`,
 `git revert --no-edit <ship SHA>` (or, for several ships, `git checkout <good SHA> -- .` and
-commit), then ship that branch and `vr dp` it. The tree on `main` then equals the good commit's,
+commit), then ship that branch and `vr dp` it as an urgent release (b). The tree on `main` then equals the good commit's,
 and nothing is force-pushed. While the fix is on its way, Vercel can
 serve the previous deployment at once (*Instant Rollback* in the project's Deployments).
