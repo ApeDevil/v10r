@@ -1,0 +1,221 @@
+{
+	"version": 1,
+	"sources": {
+		"synthetic": "scripts/afs/break-even/results/report.md",
+		"desk": "docs/afs/benchmark.md",
+		"protocol": "docs/afs/measurement.md"
+	},
+	"limits": {
+		"evaluationMsPerKb": {
+			"value": 0.102,
+			"unit": "ms per KB gzip at CPU 1x",
+			"basis": "inferred",
+			"evidence": "synthetic: 0.0267 ms per decoded KB at a gzip ratio of 0.261",
+			"range": "generated JavaScript on one server CPU"
+		},
+		"startupWinsUpTo": {
+			"value": 0.72,
+			"unit": "startup wait saved / first-use wait added",
+			"basis": "simulated",
+			"evidence": "synthetic: highest ratio at which eager won session wait on N1 or N2",
+			"range": "150 ms and 1.6 Mbit/s to 40 ms and 20 Mbit/s, 2 to 100 units"
+		},
+		"onDemandWinsFrom": {
+			"value": 1.6,
+			"unit": "startup wait saved / first-use wait added",
+			"basis": "simulated",
+			"evidence": "synthetic: lowest ratio above every inconclusive point at which lazy won session wait on N1 or N2",
+			"range": "150 ms and 1.6 Mbit/s to 40 ms and 20 Mbit/s, 2 to 100 units"
+		},
+		"smallestWaitDifference": {
+			"value": 2,
+			"unit": "ms",
+			"basis": "protocol",
+			"evidence": "synthetic: absolute floor below which a time difference never counted",
+			"range": "any profile"
+		},
+		"smallestStartupSaving": {
+			"value": 5,
+			"unit": "KB gzip leaving the startup download",
+			"basis": "protocol",
+			"evidence": "protocol: M1, fixed before any result",
+			"range": "whole page, cold visit"
+		},
+		"unmeasuredActivationOverhead": {
+			"value": [0, 23],
+			"unit": "ms per activation at CPU 1x",
+			"basis": "simulated",
+			"evidence": "desk: +8 to +17 ms on N0 and +26 to +92 ms at 4x CPU with the code already loaded",
+			"range": "three Desk units, cause not isolated"
+		},
+		"longTask": {
+			"value": 50,
+			"unit": "ms of main-thread time",
+			"basis": "protocol",
+			"evidence": "protocol: long-task boundary of section 5.2",
+			"range": "whole startup"
+		},
+		"hiddenWorkNoise": {
+			"value": 8,
+			"unit": "ms of task time per minute per unit",
+			"basis": "observed",
+			"evidence": "desk: M6, a 4 ms difference in a 30 s window that was not evidence of extra work",
+			"range": "idle Desk playground at CPU 1x"
+		},
+		"rebuildLoss": {
+			"value": 32,
+			"unit": "ms of rebuilding per session",
+			"basis": "observed",
+			"evidence": "synthetic: random switching, median 9 rebuilds, session wait 101 ms against 69 ms",
+			"range": "5 used units, 40 steps, CPU 1x, loopback"
+		}
+	},
+	"evidenceRange": {
+		"roundTripMs": [40, 150],
+		"downloadKbps": [1600, 20000],
+		"cpuSlowdown": [1, 4],
+		"codeKb": [0.26, 1305],
+		"totalUnits": [2, 100]
+	},
+	"rules": {
+		"discovery-visible": { "decision": "discovery", "basis": "observed", "evidence": ["desk: G2"] },
+		"discovery-hidden": {
+			"decision": "discovery",
+			"basis": "observed",
+			"evidence": ["desk: G2", "synthetic: 23 B of manifest per unit"]
+		},
+		"discovery-unknown": { "decision": "discovery", "basis": "unknown", "evidence": ["protocol: G2"] },
+		"code-startup-cheaper": {
+			"decision": "code",
+			"basis": "simulated",
+			"evidence": ["synthetic: session wait", "desk: M4, M5"]
+		},
+		"code-on-demand-cheaper": {
+			"decision": "code",
+			"basis": "simulated",
+			"evidence": ["synthetic: session wait", "synthetic: startup ms"]
+		},
+		"code-near-tie": { "decision": "code", "basis": "simulated", "evidence": ["synthetic: session wait"] },
+		"code-saving-too-small": { "decision": "code", "basis": "protocol", "evidence": ["protocol: M1"] },
+		"code-over-budget": {
+			"decision": "code",
+			"basis": "inferred",
+			"evidence": ["protocol: M4", "synthetic: transfer model"]
+		},
+		"code-gate-unmet": { "decision": "code", "basis": "protocol", "evidence": ["protocol: G1-G5"] },
+		"code-own-run-regressed": {
+			"decision": "code",
+			"basis": "observed",
+			"evidence": ["protocol: section 8", "desk: section 3"]
+		},
+		"code-undecided": { "decision": "code", "basis": "unknown", "evidence": [] },
+		"code-outside-evidence": { "decision": "code", "basis": "unknown", "evidence": [] },
+		"data-none": { "decision": "data", "basis": "observed", "evidence": [] },
+		"data-startup-cheaper": { "decision": "data", "basis": "inferred", "evidence": ["synthetic: transfer model"] },
+		"data-startup-not-cheaper": { "decision": "data", "basis": "inferred", "evidence": ["synthetic: transfer model"] },
+		"data-saving-too-small": { "decision": "data", "basis": "inferred", "evidence": ["protocol: M1"] },
+		"data-never-measured": {
+			"decision": "data",
+			"basis": "unknown",
+			"evidence": ["desk: fixtures are part of the build"]
+		},
+		"initialization-already-first-use": {
+			"decision": "initialization",
+			"basis": "observed",
+			"evidence": ["synthetic: init series"]
+		},
+		"initialization-startup-harmless": {
+			"decision": "initialization",
+			"basis": "protocol",
+			"evidence": ["protocol: section 5.2"]
+		},
+		"initialization-wasted-at-startup": {
+			"decision": "initialization",
+			"basis": "inferred",
+			"evidence": ["synthetic: init series", "protocol: section 5.2"]
+		},
+		"initialization-over-budget": {
+			"decision": "initialization",
+			"basis": "unknown",
+			"evidence": ["synthetic: init series"]
+		},
+		"initialization-undecided": { "decision": "initialization", "basis": "unknown", "evidence": [] },
+		"suspension-already-stops": { "decision": "suspension", "basis": "observed", "evidence": ["desk: G4, M6"] },
+		"suspension-must-work": { "decision": "suspension", "basis": "inferred", "evidence": [] },
+		"suspension-nothing-to-stop": { "decision": "suspension", "basis": "observed", "evidence": ["desk: M6"] },
+		"suspension-stops-idle-work": {
+			"decision": "suspension",
+			"basis": "inferred",
+			"evidence": ["synthetic: idle callbacks", "desk: hidden panels run no timers"]
+		},
+		"suspension-undecided": { "decision": "suspension", "basis": "unknown", "evidence": [] },
+		"memory-within-budget": { "decision": "memory", "basis": "inferred", "evidence": [] },
+		"memory-edits-at-risk": { "decision": "memory", "basis": "protocol", "evidence": ["protocol: G1"] },
+		"memory-rebuild-costs-more": {
+			"decision": "memory",
+			"basis": "observed",
+			"evidence": ["synthetic: switching series"]
+		},
+		"memory-over-budget": { "decision": "memory", "basis": "inferred", "evidence": ["synthetic: switching series"] },
+		"memory-already-disposed": {
+			"decision": "memory",
+			"basis": "observed",
+			"evidence": ["synthetic: switching series"]
+		},
+		"memory-undecided": {
+			"decision": "memory",
+			"basis": "unknown",
+			"evidence": ["synthetic: heap is whole-page only"]
+		},
+		"storage-as-is": {
+			"decision": "storage",
+			"basis": "observed",
+			"evidence": ["desk: M5, 0 of 150 runs fetched code again"]
+		},
+		"storage-save-edits": {
+			"decision": "storage",
+			"basis": "observed",
+			"evidence": ["desk: G1", "desk: restored after reload and relaunch"]
+		},
+		"storage-cache-ahead": {
+			"decision": "storage",
+			"basis": "observed",
+			"evidence": ["desk: G5, a never-loaded unit fails offline"]
+		},
+		"storage-undecided": { "decision": "storage", "basis": "unknown", "evidence": [] }
+	},
+	"obligations": {
+		"discovery": { "declared-ahead": ["static catalog entry and command list for every unit"] },
+		"code": {
+			"on-demand": [
+				"pending, error and retry states",
+				"response to a stale build",
+				"failure, offline and repeat-use tests",
+				"rerun of G1-G5 and M1-M6"
+			],
+			"startup": ["rerun of G1-G5 and M1-M6"]
+		},
+		"data": {},
+		"initialization": { "first-use": ["construction separated from import", "first-use latency measurement"] },
+		"suspension": {
+			"stops": ["pause and resume of every timer, listener and stream", "check that no work runs while hidden"]
+		},
+		"memory": {
+			"disposed": ["edits kept outside the instance", "rebuild latency measurement"],
+			"kept": ["memory measurement with every used unit open"]
+		},
+		"storage": {
+			"save-edits": ["versioned storage of edits", "restore test"],
+			"cache-ahead": ["bounded precache list", "total transfer measurement"]
+		}
+	},
+	"unknown": [
+		"CPU, energy and memory on real phones",
+		"memory per unit",
+		"Brotli, HTTP/3 and CDN behaviour",
+		"preload hints",
+		"server work behind data requests",
+		"whether people find nested tools sooner",
+		"build effort in hours"
+	]
+}
