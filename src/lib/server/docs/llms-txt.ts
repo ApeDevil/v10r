@@ -139,6 +139,7 @@ export function buildLlmsTxt(manifest: DocsManifest, origin: string = PROD_ORIGI
 		`- [Software Assurance](${origin}/assurance): Verification and validation told apart from testing, formal verification and evidence; risk-proportionate assurance with a decision guide. Agents: the records software-assurance, risk-proportionate-assurance and formal-verification.`,
 		`- [Showcases](${origin}/showcases): Every pattern proven live in a running page.`,
 		`- [Public MCP endpoint](${origin}/api/mcp/public): JSON-RPC 2.0 over HTTP; read-only pattern tools.`,
+		`- [Connect the Pattern MCP](${origin}/showcases/mcp#connect): Which way to connect (hosted, local container, offline package) and the commands.`,
 		'',
 	];
 	return lines.join('\n');

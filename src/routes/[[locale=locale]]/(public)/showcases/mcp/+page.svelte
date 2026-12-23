@@ -15,6 +15,7 @@ import { LinkCard } from '#lib/components/index.ts';
 import { Body, Cell, Header, HeaderCell, Row, Table } from '#lib/components/primitives/table/index.ts';
 import { VizDemoCard } from '#lib/components/showcases/viz-demo/index.ts';
 import { DagGraph, FlowDiagram, StateDiagram } from '#lib/components/viz/index.ts';
+import { localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { HANDSHAKE_STEPS, TOOL_CARDS } from '#lib/showcases/mcp/tool-cards.ts';
 
@@ -22,11 +23,14 @@ import { HANDSHAKE_STEPS, TOOL_CARDS } from '#lib/showcases/mcp/tool-cards.ts';
 // itself must never enter the client module graph (dev-server fs.allow 403).
 let { data } = $props();
 
-const sections = [
+const connect = $derived(data.connect);
+
+const sections = $derived([
+	{ id: 'connect', label: connect.title },
 	{ id: 'registry-dag', label: 'Dependency Graph' },
 	{ id: 'architecture', label: 'Architecture' },
 	{ id: 'tools-protocol', label: 'Tools & Protocol' },
-];
+]);
 
 const stats = $derived(data.stats);
 const dagData = $derived(data.dag);
@@ -100,7 +104,7 @@ const handshakeEdges: Edge[] = [
 	{ id: 'h-start', source: 'start', target: 'initialize', type: 'smoothstep', label: 'spawn' },
 	{ id: 'h-init', source: 'initialize', target: 'initialized', type: 'smoothstep', label: 'version + instructions' },
 	{ id: 'h-list', source: 'initialized', target: 'tools-list', type: 'smoothstep', label: 'no reply' },
-	{ id: 'h-call', source: 'tools-list', target: 'tools-call', type: 'smoothstep', label: '6 tool defs' },
+	{ id: 'h-call', source: 'tools-list', target: 'tools-call', type: 'smoothstep', label: '9 tool defs' },
 	{ id: 'h-end', source: 'tools-call', target: 'end', type: 'smoothstep', label: 'stdin EOF, exit 0', animated: true },
 ];
 </script>
@@ -122,6 +126,61 @@ const handshakeEdges: Edge[] = [
 
 	<svelte:boundary>
 	<main class="content">
+		<section id="connect" class="section">
+			<h2 class="section-title">{connect.title}</h2>
+			<p class="section-description">{connect.intro}</p>
+			<div class="connect">
+				<Table>
+					<Header>
+						<Row hoverable={false}>
+							<HeaderCell>{connect.optionHeader}</HeaderCell>
+							<HeaderCell>{connect.whenHeader}</HeaderCell>
+							<HeaderCell>{connect.needsHeader}</HeaderCell>
+						</Row>
+					</Header>
+					<Body>
+						<Row>
+							<Cell><strong>{connect.hostedName}</strong></Cell>
+							<Cell>{connect.hostedWhen}</Cell>
+							<Cell>{connect.hostedNeeds}</Cell>
+						</Row>
+						<Row>
+							<Cell>{connect.containerName}</Cell>
+							<Cell>{connect.containerWhen}</Cell>
+							<Cell>{connect.containerNeeds}</Cell>
+						</Row>
+						<Row>
+							<Cell>{connect.packageName}</Cell>
+							<Cell>{connect.packageWhen}</Cell>
+							<Cell>{connect.packageNeeds}</Cell>
+						</Row>
+					</Body>
+				</Table>
+
+				<div class="connect-step">
+					<h3 class="connect-heading">{connect.hostedHeading}</h3>
+					<pre class="connect-code"><code>{connect.hostedCommand}</code></pre>
+					<p class="dag-caption">{connect.hostedOther}</p>
+					<pre class="connect-code"><code>{connect.hostedEndpoint}</code></pre>
+				</div>
+
+				<div class="connect-step">
+					<h3 class="connect-heading">{connect.containerHeading}</h3>
+					<pre class="connect-code"><code>{connect.containerCommand}</code></pre>
+					<p class="dag-caption">{connect.containerBody}</p>
+				</div>
+
+				<div class="connect-step">
+					<h3 class="connect-heading">{connect.othersHeading}</h3>
+					<p class="dag-caption">
+						{connect.othersModeling}
+						<a class="connect-link" href={localizeHref('/showcases/3d/mcp')}>{connect.othersModelingLink}</a>
+					</p>
+					<p class="dag-caption">{connect.othersRest}</p>
+				</div>
+			</div>
+		</section>
+
 		<div class="stats-grid" role="group" aria-label="Registry statistics">
 			<div class="stat-card">
 				<span class="stat-value">{stats.patternCount}</span>
@@ -255,7 +314,7 @@ const dagData = toDagData(registry); // deep-tier subgraph only
 		<section id="tools-protocol" class="section">
 			<h2 class="section-title">{m.showcase_mcp_section_tools()}</h2>
 			<p class="section-description">
-				The six read-only tools the server advertises, and the JSON-RPC handshake every session starts with.
+				The nine read-only tools the server advertises, and the JSON-RPC handshake every session starts with.
 			</p>
 
 			<div class="tool-grid">
@@ -432,6 +491,41 @@ const dagData = toDagData(registry); // deep-tier subgraph only
 		font-size: var(--text-fluid-sm);
 		color: var(--color-muted);
 		line-height: 1.5;
+	}
+
+	.connect {
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-6);
+	}
+
+	.connect-step {
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-2);
+	}
+
+	.connect-heading {
+		margin: 0;
+		font-size: var(--text-fluid-lg);
+		font-weight: 600;
+		color: var(--color-fg);
+	}
+
+	.connect-code {
+		margin: 0;
+		padding: var(--spacing-2) var(--spacing-3);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		background: var(--color-subtle);
+		font-family: var(--font-mono);
+		font-size: var(--text-fluid-xs);
+		overflow-x: auto;
+		white-space: pre;
+	}
+
+	.connect-link {
+		color: var(--color-primary);
 	}
 
 	.tool-grid {
