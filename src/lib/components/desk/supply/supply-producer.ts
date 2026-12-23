@@ -65,6 +65,7 @@ function bytesOf(entries: PerformanceResourceTiming[]): SupplyBytes {
 
 export function createSupplyProducer(log: SupplyLog, variant: SupplyVariant) {
 	const evaluated = new Set<string>();
+	const loadedValues = new Map<string, unknown>();
 	const claimedEntries = new Set<string>();
 	const refs = new Map<string, number>();
 	const work = new Map<string, Map<string, SupplyWork>>();
@@ -134,6 +135,14 @@ export function createSupplyProducer(log: SupplyLog, variant: SupplyVariant) {
 			emit(codeUnit(dependency), 'retained', { module: dependency }, 'inferred');
 	}
 
+	function reuse<T>(module: SupplyModule<T>): T | null {
+		if (!loadedValues.has(module.code)) return null;
+		const unit = codeUnit(module.code);
+		emit(unit, 'code-started', { module: module.code, variant });
+		settleLoaded(unit, [], true);
+		return loadedValues.get(module.code) as T;
+	}
+
 	async function supply<T>(module: SupplyModule<T>, owner: SupplyUnitRef): Promise<T> {
 		const unit = codeUnit(module.code);
 		const start = performance.now();
@@ -152,6 +161,7 @@ export function createSupplyProducer(log: SupplyLog, variant: SupplyVariant) {
 		try {
 			const loaded = await module.load();
 			evaluated.add(module.code);
+			loadedValues.set(module.code, loaded);
 			settleLoaded(unit, newEntriesSince(start), seenBefore);
 			return loaded;
 		} catch (error) {
@@ -210,6 +220,7 @@ export function createSupplyProducer(log: SupplyLog, variant: SupplyVariant) {
 		variant,
 		log,
 		emit,
+		reuse,
 		supply,
 
 		expectTrigger(instanceId: string, trigger: SupplyTrigger, via: string) {
