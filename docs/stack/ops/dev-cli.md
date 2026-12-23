@@ -34,8 +34,6 @@ repo you're in.
 | `vr ship` / `vr s` | Gate + promote the current branch toward `main` (see below); in v10r (`PROMOTION=conversation`) gate + push the feature branch only |
 | `vr ship-local` / `vr sl` | The ship train plus a prebuilt deploy: build in the container after the gate, upload after the push (repos with `DEPLOY_MODE=prebuilt`) |
 | `vr deploy` / `vr dp` | Gate + build + upload the pushed `main` HEAD prebuilt — v10r's only production deploy (`shipping.md` → *Deploy*), elsewhere the retry/redeploy path; `-n` gates and builds only |
-| `vr deploy-codespace` / `vr dc` | The same release from a GitHub Codespace: gate + build + upload on the codespace itself, no container, then stop the codespace (`shipping.md` → *Deploy away from maki*) |
-| `vr deploy-vercel` / `vr dv` | Have Vercel build the pushed `main` HEAD: pushes one empty `[deploy]` marker commit onto `main`. Billed build minutes; the last resort |
 | `vr validate` / `vr v` | Run the full gate (`bun run validate`) in the repo's container; `--build` adds `bun run validate:build` |
 | `vr refresh` / `vr ref` | Refresh derived pattern-library surfaces (`bun run refresh`) in the container |
 | `vr dev` | Start the dev server (`podman compose up`, foreground) |

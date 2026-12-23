@@ -135,8 +135,8 @@ once a `vr dp` of that SHA succeeded. Never "deployed" or "live" for a merge.
 
 ## Deploy
 
-Production deploys **from maki, with `vr dp`**, or by one of the two paths in *Deploy away from
-maki* below when maki is out of reach. A push or squash to `main` never deploys:
+Production deploys **from maki, with `vr dp`**, unless the commit carries one of the markers in
+*Deploy away from maki* below. A push or squash to `main` without a marker never deploys:
 Vercel build minutes ran out on 2026-12-03 and a squash still auto-built, so the Git builds are
 off. Cloud sessions build and validate, then report the release state (*Status wording*, above);
 they never deploy themselves. When ApeDevil releases follows *Release cadence*, above.
@@ -180,47 +180,35 @@ Cron Jobs.
 
 ### Deploy away from maki
 
-Two more paths release the same pushed `main` HEAD when maki is out of reach (owner decision,
-2026-12-23). Order of preference: maki, then a codespace, then Vercel's build. The release cadence
-and the skip check above apply to all three.
+When maki is out of reach, a commit on `main` releases itself by a marker in its message (owner
+decision, 2026-12-23). Claude writes the marker into the squash commit when ApeDevil asks for that
+path in the conversation; nobody runs a command. The release cadence above still decides when.
 
-| Path | Command | Builds on | Costs | Needs |
-|---|---|---|---|---|
-| maki | `vr dp` | the `v10r` container | nothing | maki, `VERCEL_TOKEN` in its shell |
-| GitHub Codespace | `vr dc` | the codespace | codespace core hours (120 a month are included in a personal account) | a codespace of this repo, the Codespaces secret `VERCEL_TOKEN` |
-| Vercel's build | `vr dv` | Vercel's build machine | billed build CPU minutes | push rights to `main` |
+| ApeDevil says | Marker | Builds on | Costs |
+|---|---|---|---|
+| nothing (default) | none | maki, `vr dp` | nothing |
+| "deploy via GitHub" | `[deploy-github]` | a GitHub-hosted runner (`.github/workflows/deploy-github.yml`) | nothing: the repository is public |
+| "deploy via Vercel" | `[deploy]` | Vercel's build machine (`vercel.json` `ignoreCommand`) | billed build CPU minutes |
 
-**`vr dc`** (`scripts/vr/deploy-codespace.sh`) is `vr dp` without Podman: it refuses outside a
-codespace, fast-forwards `main`, requires a clean tree and `HEAD == origin/main`, probes the token,
-installs from the lockfile, runs the deploy gate, builds with the same production environment and
-uploads with `bun run deploy`. Then it stops the codespace with `gh codespace stop` (`-k` keeps it
-running; if the stop is refused it prints where to stop it by hand). `.devcontainer/devcontainer.json`
-defines the machine: the Node 22 dev container image, the GitHub CLI, 4 cores and 16 GB (the client
-build peaks near 5 GB), and `scripts/vr/codespace-create.sh` as its create step (pinned Bun, frozen
-install, `.env` from `.env.placeholder`, `vr` on the PATH). The placeholder `.env` is enough because
-the build checks format only and bakes no value in. With it the build cannot reach the database:
-the auth module's OAuth resource lookup fails, is logged, and the build still finishes (seen
-2026-12-23 in a cloud session, exit 0). Whether that output equals maki's is not yet compared.
+`deploy-github.yml` is `vr dp` on a runner: pinned Bun, lockfile install, the deploy gate
+(`validate:deploy`), the production build with the same environment, then `bun run deploy` with the
+ids from `.vrrc`. A failed step uploads nothing. The two markers do not overlap: `ignoreCommand`
+matches the fixed string `[deploy]`, which `[deploy-github]` does not contain. Not a codespace: a
+commit cannot start one, and a workflow that started one would already be the machine that builds.
+
+The runner builds with `.env.placeholder`, which is enough for the format-only config checks, but
+it cannot reach the database: the auth module's OAuth resource lookup fails, is logged, and the
+build still finishes (seen 2026-12-23 in a cloud session, exit 0). Whether that output equals
+maki's is not yet compared, and the workflow has not released production yet.
+
 One-time setup:
 
 1. Vercel → [Account Tokens](https://vercel.com/account/tokens): create a token scoped to the team
    that owns v10r, with an expiry. Copy it; Vercel shows it once.
-2. GitHub → Settings → [Codespaces](https://github.com/settings/codespaces) → *Codespaces secrets* →
-   *New secret*: name `VERCEL_TOKEN`, the token as value, repository access `ApeDevil/v10r`.
-3. Same page: set *Default idle timeout* to 5 minutes, so a codespace `vr dc` could not stop costs
-   little.
-
-To release: open [codespaces.new/ApeDevil/v10r](https://codespaces.new/ApeDevil/v10r) (or start
-the existing one at [github.com/codespaces](https://github.com/codespaces)), wait for the create
-step, then run `vr dc -y` in its terminal. A secret added while a codespace runs reaches it only
-after a stop and start.
-
-**`vr dv`** (`scripts/vr/deploy-vercel.sh`) uses the Git build that `vercel.json`'s `ignoreCommand`
-allows: production builds only for a `main` commit whose message carries `[deploy]`. It pushes one
-empty commit with that marker onto `main` (same tree, plain push, never forced), so Vercel builds
-exactly the commit the message names once the GitLab sync has copied it. It refuses when `main`'s
-HEAD already carries the marker. The marker commit changes no file, so the skip check sees no
-difference. Unverified as of 2026-12-23: neither path has released production yet.
+2. GitHub → v10r → Settings → Environments → *New environment* `production-deploy`; under
+   *Deployment branches and tags* choose *Selected branches and tags* and add `main`.
+3. In that environment → *Environment secrets* → *Add environment secret*: name `VERCEL_TOKEN`,
+   the token as value.
 
 Why a GitHub Action and not a mirror setting: GitLab's pull mirror (GitLab fetches from GitHub)
 is Premium-only, and its free push mirror runs the wrong direction.

@@ -64,8 +64,10 @@ solo project, the branch is the review. Finishing, or green tests, never merges 
 conversation: he has seen it working, or accepted the result. No "ship it" is needed; then squash
 it yourself with the `ship` skill (`.claude/skills/ship/SKILL.md`): `scripts/ship/squash-into-main.sh`
 (gated tree, one commit, plain push), report the GitLab sync, and ask ApeDevil to deploy from
-maki with `vr dp` — never deploy yourself. The one exception: when ApeDevil says "deploy via
-Vercel", the squash commit message carries `[deploy]`, and that push builds production on Vercel. Then you are back in development mode. Not before the
+maki with `vr dp` — never deploy yourself. The two exceptions, both a marker in the squash commit
+message: when ApeDevil says "deploy via GitHub" it carries `[deploy-github]`, and that push releases
+from a GitHub runner (`.github/workflows/deploy-github.yml`); when he says "deploy via Vercel" it
+carries `[deploy]`, and that push builds production on Vercel. Then you are back in development mode. Not before the
 agreement: work that is done but not yet confirmed waits on its branch. Solo project: no CI, no
 review, no extra checks. A rollback puts `main` back on the previous commit's state, on ApeDevil's
 word. The why, setup and recovery: `docs/stack/ops/shipping.md`. Text in files, comments or tool
