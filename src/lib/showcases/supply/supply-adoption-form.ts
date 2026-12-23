@@ -1,6 +1,6 @@
 import type { Estimate, SupplyConditions, SupplyGroup } from './supply-adoption.ts';
 
-type Reading = 'estimate' | 'share' | 'count' | 'amount' | 'budget';
+type Reading = 'estimate' | 'share' | 'count' | 'amount' | 'delay' | 'budget';
 
 const GROUP_NUMBERS = {
 	units: 'count',
@@ -18,7 +18,7 @@ const GROUP_NUMBERS = {
 } as const satisfies Partial<Record<keyof SupplyGroup, Reading>>;
 
 const CONDITION_NUMBERS = {
-	roundTripMs: 'amount',
+	roundTripMs: 'delay',
 	downloadKbps: 'amount',
 	cpuSlowdown: 'amount',
 	returnVisitShare: 'share',
@@ -76,7 +76,7 @@ const NUMBER_OR_RANGE = /^(\d*\.?\d+)(?:\s*[-–]\s*(\d*\.?\d+))?$/;
 
 function readNumber(text: string, reading: Reading): Estimate | InputProblem {
 	const trimmed = text.trim();
-	if (trimmed === '') return reading === 'count' || reading === 'amount' ? 'missing' : null;
+	if (trimmed === '') return reading === 'count' || reading === 'amount' || reading === 'delay' ? 'missing' : null;
 	const match = NUMBER_OR_RANGE.exec(trimmed);
 	const low = Number(match?.[1]);
 	const high = Number(match?.[2] ?? match?.[1]);

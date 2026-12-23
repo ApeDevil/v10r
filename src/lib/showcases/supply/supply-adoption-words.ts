@@ -76,7 +76,7 @@ export const RULE_WORDS: Record<AdoptionRuleId, string> = {
 	'data-saving-too-small': 'Too little data would leave the startup download to matter.',
 	'data-never-measured': 'Data requests and server work were never measured here, so an estimate is not enough.',
 	'initialization-already-first-use': 'The tool is already built only when someone opens it.',
-	'initialization-startup-harmless': 'Building unused tools at startup costs less than one long task.',
+	'initialization-startup-harmless': 'Little startup work is wasted on tools that visits never use.',
 	'initialization-wasted-at-startup': 'Startup spends noticeable time building tools that many visits never open.',
 	'initialization-over-budget': 'Building the tool may take longer than a first use is allowed to.',
 	'initialization-undecided': 'The cost of building unused tools is not clear enough.',

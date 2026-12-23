@@ -63,6 +63,11 @@ describe('typed inputs', () => {
 		expect(read.problems).toEqual({ [name]: problem });
 	});
 
+	it('accepts a link without delay, as the rules do', () => {
+		expect(readConditions({ ...visit, roundTripMs: '0' }).value?.roundTripMs).toBe(0);
+		expect(adviceFor({}, { roundTripMs: '0' }).outsideEvidence).toEqual(['roundTripMs']);
+	});
+
 	it('refuses an impossible visit', () => {
 		const read = readConditions({
 			...visit,

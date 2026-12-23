@@ -16,13 +16,31 @@ async function choosePreset(page: Page, name: string) {
 	await page.getByRole('radio', { name, exact: true }).click();
 }
 
+const isCalculator = (script: string) => script.includes('data-loading-strategy-calculator');
+
+function recordScripts(page: Page): string[] {
+	const scripts: string[] = [];
+	page.on('response', async (response) => {
+		if (response.url().endsWith('.js')) scripts.push(await response.text().catch(() => ''));
+	});
+	return scripts;
+}
+
 const decision = (page: Page, name: string) => page.locator(`[data-decision="${name}"]`);
 
 test('fetches the calculator on request, answers in the browser and asks no server', async ({ page }) => {
 	const errors: string[] = [];
 	const requested: string[] = [];
 	page.on('pageerror', (error) => errors.push(error.message));
-	const calculator = await openCalculator(page);
+	const scripts = recordScripts(page);
+	await page.goto(PAGE);
+	await page.waitForLoadState('networkidle');
+	expect(scripts.length).toBeGreaterThan(10);
+	expect(scripts.filter(isCalculator)).toEqual([]);
+	await page.getByRole('button', { name: 'Open the calculator' }).click();
+	const calculator = page.locator('[data-loading-strategy-calculator]');
+	await expect(calculator).toBeVisible();
+	await expect.poll(() => scripts.filter(isCalculator).length).toBe(1);
 	await expect(page.getByRole('heading', { name: 'Which way fits your tools?' })).toBeFocused();
 
 	await expect(decision(page, 'suspension')).toHaveAttribute('data-outcome', 'adopt');
@@ -117,14 +135,11 @@ test('a failed load leaves the page and offers another try', async ({ page }) =>
 });
 
 test('the measured Desk pages never ask for the calculator', async ({ page }) => {
-	const scripts: string[] = [];
-	page.on('response', async (response) => {
-		if (response.url().endsWith('.js')) scripts.push(await response.text().catch(() => ''));
-	});
+	const scripts = recordScripts(page);
 	for (const variant of ['eager', 'adaptive']) {
 		await page.goto(`/showcases/supply/desk/${variant}`);
 		await page.waitForLoadState('networkidle');
 	}
 	expect(scripts.length).toBeGreaterThan(50);
-	expect(scripts.filter((text) => text.includes('data-loading-strategy-calculator'))).toEqual([]);
+	expect(scripts.filter(isCalculator)).toEqual([]);
 });
