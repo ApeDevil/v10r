@@ -4,7 +4,7 @@ description: "Choose which v10r SvelteKit reference patterns to emulate, and in 
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "87d4a4f84a3d4705"
+  registry-digest: "4ecdfa76a9c4ba91"
   generated: "true"
 ---
 
@@ -34,7 +34,7 @@ Use this before any v10r group agent skill when the task is "what should this pr
 
 Fewer patterns is the better plan: catalogs over-recommend, and every adopted pattern is code the project must own.
 
-Maturity is evidence, not opinion: **proven** = a linked test or showcase, verified at a recorded date; **implemented** = the code exists but no proof surface is linked; **planned** = design only. Treat implemented and planned rows as unverified.
+Maturity is derived from the evidence, never declared: **proven** = every declared invariant is verified by current evidence; **demonstrated** = part of the record is; **implemented** = code exists, nothing current verifies it; **planned** = no code. Check the reference before relying on anything short of proven.
 
 ## Group agent skills
 

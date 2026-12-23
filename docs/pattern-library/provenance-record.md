@@ -10,7 +10,7 @@ category: "Derivation & Provenance"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Derivation & Provenance · **Tier:** deep · **Maturity (derived):** demonstrated · 0/4 invariants verified, 2 partial · **Risk:** low — mostly columns you already have; the failure mode is pointing provenance at mutable ids
+**Category:** Derivation & Provenance · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 stale) · 0/4 invariants verified, 2 partial · **Risk:** low — mostly columns you already have; the failure mode is pointing provenance at mutable ids
 
 Where a value came from is recorded with the W3C PROV-DM core only: the entity pinned to a revision or content hash, the activity with its transform version, and the agent (human, software or AI, on whose behalf) — with an explicit erasure decision per trail.
 
@@ -49,7 +49,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - unit-test `src/lib/schemas/image-metadata.test.ts` — supports claims only (passed, current; covers no invariant) · claims: imageMetadataSaveSchema requires a title and alt text, rejects unknown categories, over 25 keywords and out-of-range GPS, and defaults caption and includeLocation; imageAnalysisSchema accepts null AI fields but requires a confidence bucket per field; analysisIsEmpty and emptyImageMetadata behave as named. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/schemas/image-metadata.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/schemas/image-metadata.test.ts))
 - unit-test `src/lib/server/ai/trace/recorder.test.ts` — partially verifies (passed, current) · covers revision-or-hash (partly), append-only (partly) · claims: The recorder snapshot carries every trace key while withholding block text, tool I/O and tool definitions; model calls join request and response per attempt; tool executions merge by call id with caps and compaction; citations mark grounded items; history outlines never quote text. persist writes the trace once with a profileVersion hashed from stable blocks only, and a write failure is logged without rejecting. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/trace/recorder.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/trace/recorder.test.ts))
-- db-test `src/lib/server/admin/audit-csv.pglite.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: streamAuditLogCsv prefixes formula-leading values (=, @) with a quote so no CSV field starts with =, + or @. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/admin/audit-csv.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/admin/audit-csv.pglite.test.ts))
+- db-test `src/lib/server/admin/audit-csv.pglite.test.ts` (1 selected test group) — stale · claims: streamAuditLogCsv prefixes formula-leading values (=, @) with a quote so no CSV field starts with =, + or @. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/admin/audit-csv.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/admin/audit-csv.pglite.test.ts))
 
 ## Invariants
 

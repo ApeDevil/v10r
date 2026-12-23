@@ -12,13 +12,13 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Admin & Privacy · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** medium — retention gaps or over-eager purges both carry compliance/data-loss risk
+**Category:** Admin & Privacy · **Tier:** light · **Maturity (derived):** implemented (health: 4 not-run · 1 unverified-showcase) · **Risk:** medium — retention gaps or over-eager purges both carry compliance/data-loss risk
 
 Scheduled jobs that enforce data-retention policy by purging stale records on a fixed cadence, using the shared backend jobs framework.
 
 **When to use:** Use when a new data domain needs an automatic expiry/purge cycle rather than indefinite retention.
 
-**Capabilities:** scheduled purge · retention policy
+**Capabilities:** scheduled purge · retention policy · retention schedule
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/data-retention)
 
@@ -31,6 +31,16 @@ Scheduled jobs that enforce data-retention policy by purging stale records on a 
 ## Code
 
 - `src/lib/server/jobs/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/jobs) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/jobs))
+- `src/lib/server/retention/` — The schedule the jobs, the privacy page and the gates read ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/retention) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/retention))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/retention/schedule.gate.test.ts` (1 selected test group) — not executed · claims: Every window lives in one schedule, names a job that exists and reads it; a hard-coded window fails. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retention/schedule.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retention/schedule.gate.test.ts))
+- unit-test `src/lib/server/retention/coverage.gate.test.ts` (1 selected test group) — not executed · claims: Every table is scheduled, bound to a parent by cascade, or has a declared ending. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retention/coverage.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retention/coverage.gate.test.ts))
+- db-test `src/lib/server/retention/analytics-windows.pglite.test.ts` (2 selected test groups) — not executed · claims: A window is whole UTC days, also across a clock change in the server's time zone. A row on the edge stays, a row past it goes, and a second run changes nothing. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retention/analytics-windows.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retention/analytics-windows.pglite.test.ts))
+- db-test `src/lib/server/jobs/retention.pglite.test.ts` (3 selected test groups) — not executed · claims: Desk and retrieval sweeps delete only expired trash, never a live file or document. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/retention.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/retention.pglite.test.ts))
 
 ## Proof
 

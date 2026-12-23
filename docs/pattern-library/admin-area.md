@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Admin & Privacy · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** medium — gates privileged access; guard bugs risk privilege escalation
+**Category:** Admin & Privacy · **Tier:** light · **Maturity (derived):** implemented (health: 2 not-run · 1 unverified-showcase) · **Risk:** medium — gates privileged access; guard bugs risk privilege escalation
 
 The overall admin area architecture — a vertical sidebar, route guards, and a canonical data-table pattern reused across admin pages.
 
@@ -31,6 +31,14 @@ The overall admin area architecture — a vertical sidebar, route guards, and a 
 ## Code
 
 - `src/lib/server/admin/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/admin) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/admin))
+- `src/lib/server/http/guards.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/guards.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/guards.ts))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/http/guards.test.ts` (2 selected test groups) — not executed · claims: A non-admin gets a 404, not a 403, and nobody is admin when the setting is empty; the user id is the only key. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/guards.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/guards.test.ts))
+- unit-test `src/lib/server/security/authz-coverage.gate.test.ts` (2 selected test groups) — not executed · claims: Every API endpoint and form action calls a guard or stands on an allowlist with a reason. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/security/authz-coverage.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/security/authz-coverage.gate.test.ts))
 
 ## Proof
 

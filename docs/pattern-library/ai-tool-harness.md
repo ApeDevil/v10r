@@ -10,7 +10,7 @@ category: "AI"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** deep · **Maturity (derived):** demonstrated · 0/3 invariants verified, 1 partial · **Risk:** high — governs what an LLM is allowed to execute
+**Category:** AI · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 stale · 3 not-run) · 0/3 invariants verified · **Risk:** high — governs what an LLM is allowed to execute
 
 Tool definitions are thin wrappers whose risk-tier metadata and per-surface membership live in a registry, with harness concerns (agent loop, compaction, policy) factored out separately.
 
@@ -39,8 +39,8 @@ Tool definitions are thin wrappers whose risk-tier metadata and per-surface memb
 
 ## Code
 
-- `src/lib/server/ai/tools/index.ts` — The manifest-derived meta maps: chatbotToolMeta/deskbotToolMeta/allToolMeta ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tools/index.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tools/index.ts))
-- `src/lib/server/ai/tools/_types.ts` — Risk vocabulary: ToolRisk = read|create|write|destructive; ToolMeta ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tools/_types.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tools/_types.ts))
+- `src/lib/server/ai/tools/index.ts` — chatbotToolMeta/deskbotToolMeta, derived from TOOL_MANIFEST ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tools/index.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tools/index.ts))
+- `src/lib/server/ai/tools/_types.ts` — Risk vocabulary: ToolRisk = read|view|create|write|destructive; ToolMeta ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tools/_types.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tools/_types.ts))
 - `src/lib/server/ai/policy/governor.ts` — requiresApproval(risk) — the stated rule; shouldRequirePlan lives in capabilities/desk-plan.ts ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/policy/governor.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/policy/governor.ts))
 - `src/lib/server/ai/tool-leak-guard.ts` — Guard against tool/surface leakage ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tool-leak-guard.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tool-leak-guard.ts))
 - `src/lib/server/ai/loop/compact.ts` — Loop compaction (harness side) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/loop/compact.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/loop/compact.ts))
@@ -50,13 +50,16 @@ Tool definitions are thin wrappers whose risk-tier metadata and per-surface memb
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
 - unit-test `src/lib/server/ai/tools/index.test.ts` — supports claims only (passed, current; covers no invariant) · claims: chatbotToolMeta and deskbotToolMeta hold exactly their surface's manifest tools; every deskbot entry carries a scope and no chatbot entry has one. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tools/index.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tools/index.test.ts))
-- unit-test `src/lib/server/ai/policy/governor.test.ts` — partially verifies (passed, current) · covers risk-tier-approval (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/policy/governor.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/policy/governor.test.ts))
+- unit-test `src/lib/server/ai/policy/governor.test.ts` — stale · covers risk-tier-approval (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/policy/governor.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/policy/governor.test.ts))
 - unit-test `src/lib/server/ai/tool-leak-guard.test.ts` — supports claims only (passed, current; covers no invariant) · claims: stripTextualToolCall and the stream guard remove textual tool-call leaks while leaving legitimate prose and non-text parts untouched. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tool-leak-guard.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tool-leak-guard.test.ts))
 - unit-test `src/lib/server/ai/loop/compact.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Oversized tool results become ref projections within a compaction context, resolvable by resolveRef, scoped to the top-level run. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/loop/compact.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/loop/compact.test.ts))
+- unit-test `src/lib/server/ai/tool-approval.gate.test.ts` (1 selected test group) — not executed · covers risk-tier-approval (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tool-approval.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tool-approval.gate.test.ts))
+- unit-test `src/lib/server/ai/tool-approval.gate.test.ts` (1 selected test group) — not executed · covers single-mutation-door (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tool-approval.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tool-approval.gate.test.ts))
+- unit-test `src/lib/server/ai/profile/profile.test.ts` (1 selected test group) — not executed · covers profile-step-budget ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/profile/profile.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/profile/profile.test.ts))
 
 ## Invariants
 
-- `risk-tier-approval` [partially verified] Risk-tiered approval gates, not per-tool needsApproval flags — approval fatigue is reproducible; the tier rule is the working pattern.
+- `risk-tier-approval` [not verified] Risk-tiered approval gates, not per-tool needsApproval flags — approval fatigue is reproducible; the tier rule is the working pattern.
 - `single-mutation-door` [not verified] executeDeskToolCall is the single door for mutating tool execution (one SSOT).
 - `profile-step-budget` [not verified] The profile's stepBudget caps agent steps per scope (read-only including desk:ask = 3, mutation = 5).
 

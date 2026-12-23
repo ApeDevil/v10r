@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** 3D · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 stale · 1 unverified-showcase) · 1/14 invariants verified, 11 partial · **Risk:** medium — per-account CPU per call (bounded by schema, estimate, budget, deadline, per-account and surface limits); mesh checks prove closed manifolds, never printability or strength; not yet exercised in a real MCP host with authorization
+**Category:** 3D · **Tier:** deep · **Maturity (derived):** demonstrated (health: 2 stale · 1 unverified-showcase) · 1/14 invariants verified, 10 partial · **Risk:** medium — per-account CPU per call (bounded by schema, estimate, budget, deadline, per-account and surface limits); mesh checks prove closed manifolds, never printability or strength; not yet exercised in a real MCP host with authorization
 
 An assistant describes a solid as a typed feature graph — parameters, operations, outputs — never as code; one deterministic Manifold (WASM) kernel, run as a generator of the asset production engine, validates, builds, inspects and encodes it on a separate stateless MCP service, in the visitor's browser and in tests alike, and a model link in the URL fragment reproduces it anywhere without storage. An MCP App draws a server-side preview mesh; the native viewer runs the kernel in a Web Worker.
 
@@ -62,7 +62,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - unit-test `src/lib/asset-production/modeling/modeling.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers asset-production-engine#glb-inspection (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/asset-production/modeling/modeling.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/asset-production/modeling/modeling.test.ts))
 - unit-test `src/lib/server/mcp/modeling/tools.test.ts` (1 selected test group) — partially verifies (passed, current) · covers separate-service (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/mcp/modeling/tools.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/mcp/modeling/tools.test.ts))
 - unit-test `src/lib/server/mcp/modeling/tools.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: The committed View is self-contained, makes no network or storage call and compiles no WebAssembly. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/mcp/modeling/tools.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/mcp/modeling/tools.test.ts))
-- db-test `src/lib/server/auth/mcp-authorization.pglite.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers requires-account (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts))
+- db-test `src/lib/server/auth/mcp-authorization.pglite.test.ts` (2 selected test groups) — stale · covers requires-account (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts))
 - unit-test `src/lib/asset-production/engine.test.ts` (1 selected test group) — verifies (passed, current) · covers asset-production-engine#framework-free-core ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/asset-production/engine.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/asset-production/engine.test.ts))
 - live-check `https://www.v10r.dev/api/mcp/3d` — passed on a deployment, not current proof for this code · claims: The deployed 3D endpoint refuses an unauthenticated initialize with 401 and a Bearer challenge naming its protected-resource metadata and the mcp:3d:use scope, and that metadata resolves. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/https://www.v10r.dev/api/mcp/3d) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/https://www.v10r.dev/api/mcp/3d))
 
@@ -78,7 +78,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - `refused-before-kernel` [partially verified] A model over any limit is refused before the kernel runs, with the path of the field; the real triangle count and a deadline are checked between operations.
 - `never-logged` [not verified] Model definitions are never logged, traced or recorded.
 - `separate-service` [partially verified] The MCP 3D service shares protocol infrastructure with the Pattern MCP and nothing else: separate endpoint, identity, registry, App and limits.
-- `requires-account` [partially verified] The MCP 3D service requires a Velociraptor account: an OAuth access token for its audience on every request (mcp-authorization).
+- `requires-account` [not verified] The MCP 3D service requires a Velociraptor account: an OAuth access token for its audience on every request (mcp-authorization).
 
 Inherited from [Asset production engine](asset-production-engine.md) (specializes); the status is this record's own verification:
 

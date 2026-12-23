@@ -22,7 +22,7 @@ AI tool results dispatch typed desk effects (open/focus/refresh/highlight/notify
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/desk-ai-effects)
 
-**Needs:** required llm-provider (via ai-deskbot), relational-db (via ai-deskbot, desk-workspace)
+**Needs:** required llm-provider (via ai-deskbot, ai-surfaces, ai-tool-harness, deskbot-approval-gate), relational-db (via ai-deskbot, desk-workspace, deskbot-approval-gate, durable-step-execution)
 
 ## Docs
 

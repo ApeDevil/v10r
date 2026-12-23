@@ -1,6 +1,6 @@
 ---
 title: "Funnels"
-description: "Funnel conversion is computed as count(distinct session_id) per step in one grouped query, so a reload mid-funnel is deduped instead of double-counted."
+description: "Funnel conversion counts each session once per step, and only when it reached every earlier step first, in one query, so neither a reload nor a visit out of…"
 category: "Analytics"
 ---
 
@@ -12,9 +12,9 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Analytics · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** low — read-only aggregate query
+**Category:** Analytics · **Tier:** light · **Maturity (derived):** implemented (health: 1 not-run · 1 unverified-showcase) · **Risk:** low — read-only aggregate query
 
-Funnel conversion is computed as count(distinct session_id) per step in one grouped query, so a reload mid-funnel is deduped instead of double-counted.
+Funnel conversion counts each session once per step, and only when it reached every earlier step first, in one query, so neither a reload nor a visit out of order inflates a step.
 
 **When to use:** Use when measuring step-by-step conversion through a defined sequence of pages or events.
 
@@ -31,6 +31,12 @@ Funnel conversion is computed as count(distinct session_id) per step in one grou
 ## Code
 
 - `src/lib/server/db/analytics/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/db/analytics) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/db/analytics))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- db-test `src/lib/server/analytics/session-paths.pglite.test.ts` (1 selected test group) — not executed · claims: A session counts for a step only after every step before it, once however often it reloads, so a later step never exceeds an earlier one. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/analytics/session-paths.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/analytics/session-paths.pglite.test.ts))
 
 ## Proof
 

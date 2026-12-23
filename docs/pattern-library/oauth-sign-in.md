@@ -1,6 +1,6 @@
 ---
 title: "OAuth sign-in"
-description: "Sign-in via OAuth 2.0 providers, GitHub and Google, wired through Better Auth's built-in OAuth plugin."
+description: "Sign-in via OAuth 2.0 providers, GitHub and Google, configured as Better Auth social providers, with provider tokens encrypted at rest."
 category: "Identity & Access"
 ---
 
@@ -12,9 +12,9 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Identity & Access · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** medium — external managed service (OAuth identity providers)
+**Category:** Identity & Access · **Tier:** light · **Maturity (derived):** implemented (health: 1 not-run · 1 unverified-showcase) · **Risk:** medium — external managed service (OAuth identity providers)
 
-Sign-in via OAuth 2.0 providers, GitHub and Google, wired through Better Auth's built-in OAuth plugin.
+Sign-in via OAuth 2.0 providers, GitHub and Google, configured as Better Auth social providers, with provider tokens encrypted at rest.
 
 **When to use:** Offer it alongside magic link/OTP as an alternative sign-in path for users who prefer an existing provider account.
 
@@ -24,6 +24,14 @@ Sign-in via OAuth 2.0 providers, GitHub and Google, wired through Better Auth's 
 
 **Needs:** required external-api, relational-db · conditional key-value-store (when sessions must be revoked across instances (the revocation list is shared)) · v10r's implementation uses email-delivery
 
+## Avoid when
+
+- You need the provider's API on the user's behalf: these grants ask for identity scopes only
+
+## Alternatives
+
+- **Email link or code** — prefer when users may lack a provider account, or no third party should learn of the sign-in
+
 ## Docs
 
 - [docs/blueprint/auth.md](/docs/blueprint/auth) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/auth.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/auth.md))
@@ -31,6 +39,12 @@ Sign-in via OAuth 2.0 providers, GitHub and Google, wired through Better Auth's 
 ## Code
 
 - `src/lib/server/auth/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/auth) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/auth))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- db-test `src/lib/server/auth/oauth-sign-in.pglite.test.ts` — not executed · claims: The callback refuses a made-up or replayed state and a different browser; a return address on another site is refused; an existing account is linked only when both sides verified the address; the provider token is stored encrypted. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/oauth-sign-in.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/oauth-sign-in.pglite.test.ts))
 
 ## Proof
 

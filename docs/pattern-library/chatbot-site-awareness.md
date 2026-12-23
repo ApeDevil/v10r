@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** light · **Maturity (derived):** implemented · **Risk:** medium — external LLM providers with quota limits
+**Category:** AI · **Tier:** light · **Maturity (derived):** implemented (health: 1 not-run) · **Risk:** low — the client sends a route id that is only a lookup key; an unknown, private or dynamic route adds nothing
 
 Server-resolved page context is injected as a passive block into the chatbot's prompt so deictic questions like "how does this work?" resolve to the page the user is viewing.
 
@@ -24,6 +24,14 @@ Server-resolved page context is injected as a passive block into the chatbot's p
 
 **Needs:** required llm-provider
 
+## Avoid when
+
+- The page shows private data: a route label is safe to send, page content is not
+
+## Alternatives
+
+- **Send the selected text or DOM of the page** — prefer when the content is public, the user chose it explicitly, and it enters the prompt as untrusted content
+
 ## Docs
 
 - [docs/blueprint/ai/site-awareness.md](/docs/blueprint/ai/site-awareness) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/ai/site-awareness.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/ai/site-awareness.md))
@@ -31,6 +39,13 @@ Server-resolved page context is injected as a passive block into the chatbot's p
 ## Code
 
 - `src/lib/server/search/page-context.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/search/page-context.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/search/page-context.ts))
+- `src/lib/server/ai/capabilities/site-awareness.ts` — The prompt block, the deictic rule and the page-seeded query ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/capabilities/site-awareness.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/capabilities/site-awareness.ts))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/ai/capabilities/site-awareness.test.ts` — not executed · claims: A private, dynamic, invented or empty route resolves to nothing, and a title cannot close the prompt block. A public catalog route resolves to the server’s own description; a deictic question seeds retrieval with the page and a self-contained one does not. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/capabilities/site-awareness.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/capabilities/site-awareness.test.ts))
 
 ## Relationships
 

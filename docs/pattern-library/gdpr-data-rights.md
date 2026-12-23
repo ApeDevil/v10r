@@ -1,6 +1,6 @@
 ---
 title: "GDPR data rights"
-description: "A privacy aggregator that collects everything the app knows about a user into one report, backing the view, export and erasure surfaces GDPR requires, and a…"
+description: "A privacy aggregator that collects the personal data the app holds about a user into one report, with a register of the user-owned tables it does not read…"
 category: "Admin & Privacy"
 ---
 
@@ -12,9 +12,9 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Admin & Privacy · **Tier:** light · **Maturity (derived):** implemented (health: 4 unverified-showcase) · **Risk:** medium — legal-compliance surface; incomplete data collection breaches GDPR obligations
+**Category:** Admin & Privacy · **Tier:** light · **Maturity (derived):** implemented (health: 5 not-run · 4 unverified-showcase) · **Risk:** medium — legal-compliance surface; incomplete data collection breaches GDPR obligations
 
-A privacy aggregator that collects everything the app knows about a user into one report, backing the view, export and erasure surfaces GDPR requires, and a visitor "your data" page that streams cookie state, live request metadata and the same report.
+A privacy aggregator that collects the personal data the app holds about a user into one report, with a register of the user-owned tables it does not read yet, backing the view, export and erasure surfaces GDPR requires, and a visitor "your data" page that streams cookie state, live request metadata and the same report.
 
 **When to use:** Use whenever a new domain stores personal data and must be reflected in access, portability or erasure requests, and when visitors should see what analytics has captured about them.
 
@@ -35,6 +35,16 @@ A privacy aggregator that collects everything the app knows about a user into on
 - `src/routes/api/account/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/routes/api/account) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/routes/api/account))
 - `src/lib/server/db/user/` — User management — User account routes and server-side data access covering profile, settings, notifications, security, and GDPR data export. Use when building or modifying the account area where users manage their own identity, security factors, and personal data. ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/db/user) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/db/user))
 - `src/lib/server/analytics/` — Visitor "my data" transparency — An authenticated "Your data" page streams cookie state, live request metadata, and a full collectUserData report so a visitor can see what analytics has captured about them. Use when a product needs a self-service transparency/export view satisfying a GDPR Art. 15 access request. ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/analytics) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/analytics))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- db-test `src/lib/server/privacy/privacy.pglite.test.ts` (3 selected test groups) — not executed · claims: The report carries no token values or earlier full addresses and no other user's events. Deleting the user removes sessions, accounts and the signed-in behaviour rows, and can be repeated. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/privacy/privacy.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/privacy/privacy.pglite.test.ts))
+- db-test `src/lib/server/privacy/report-coverage.gate.pglite.test.ts` (1 selected test group) — not executed · claims: Every user-owned table is read by the report or listed with the reason it is not; a new unlisted table fails the gate. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/privacy/report-coverage.gate.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/privacy/report-coverage.gate.pglite.test.ts))
+- db-test `src/lib/server/privacy/erasure-fence.pglite.test.ts` (2 selected test groups) — not executed · claims: Erasure stops with the account intact when the graph or object store cannot confirm deletion, and a retry completes it. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/privacy/erasure-fence.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/privacy/erasure-fence.pglite.test.ts))
+- db-test `src/lib/server/privacy/mutations.pglite.test.ts` (2 selected test groups) — not executed · claims: Erasure deletes what belongs to the user alone and clears their name from records that stay. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/privacy/mutations.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/privacy/mutations.pglite.test.ts))
+- db-test `src/lib/server/privacy/analytics-session.pglite.test.ts` (2 selected test groups) — not executed · claims: A visitor reads and erases only the session their cookie names, never a colliding visitor's. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/privacy/analytics-session.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/privacy/analytics-session.pglite.test.ts))
 
 ## Proof
 

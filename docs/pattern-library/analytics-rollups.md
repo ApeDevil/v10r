@@ -1,6 +1,6 @@
 ---
 title: "Rollup & cleanup jobs"
-description: "Two scheduled jobs aggregate yesterday's events into a daily_page_stats table and enforce per-table retention windows (60-180 days) across the analytics tables."
+description: "Two scheduled jobs aggregate yesterday's events into a daily_page_stats table and enforce each table's own retention window from the shared schedule across…"
 category: "Analytics"
 ---
 
@@ -12,9 +12,9 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Analytics · **Tier:** light · **Maturity (derived):** demonstrated · **Risk:** low — background job scoped to analytics tables, idempotent
+**Category:** Analytics · **Tier:** light · **Maturity (derived):** implemented (health: 1 stale · 2 not-run) · **Risk:** low — background job scoped to analytics tables, idempotent
 
-Two scheduled jobs aggregate yesterday's events into a daily_page_stats table and enforce per-table retention windows (60-180 days) across the analytics tables.
+Two scheduled jobs aggregate yesterday's events into a daily_page_stats table and enforce each table's own retention window from the shared schedule across the analytics tables.
 
 **When to use:** Use this pair as the pattern for turning raw event tables into a trend-friendly daily rollup while keeping storage bounded.
 
@@ -37,7 +37,9 @@ Two scheduled jobs aggregate yesterday's events into a daily_page_stats table an
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- db-test `src/lib/server/jobs/analytics-rollup.pglite.test.ts` — supports claims only (passed, current; covers no invariant) · claims: analyticsRollup aggregates yesterday's events into one daily_page_stats row per path with pageviews, unique visitors and average engagement duration, and returns the upserted row count. Re-running the rollup upserts the same rows instead of duplicating them. Bounce rate counts only single-page sessions with no engagement event. Traffic from sessions never human-confirmed is counted only in unconfirmedPageviews, so a crawler-only path gets a row with zeroed headline columns. Events tagged with a debug owner are excluded from the rollup. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/analytics-rollup.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/analytics-rollup.pglite.test.ts))
+- db-test `src/lib/server/jobs/analytics-rollup.pglite.test.ts` — stale · claims: analyticsRollup aggregates yesterday's events into one daily_page_stats row per path with pageviews, unique visitors and average engagement duration, and returns the upserted row count. Re-running the rollup upserts the same rows instead of duplicating them. Bounce rate counts only single-page sessions with no engagement event. Traffic from sessions never human-confirmed is counted only in unconfirmedPageviews, so a crawler-only path gets a row with zeroed headline columns. Events tagged with a debug owner are excluded from the rollup. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/analytics-rollup.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/analytics-rollup.pglite.test.ts))
+- db-test `src/lib/server/retention/analytics-windows.pglite.test.ts` (1 selected test group) — not executed · claims: The cleanup keeps the row on each window's edge, deletes the one past it, and changes nothing on a second run. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retention/analytics-windows.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retention/analytics-windows.pglite.test.ts))
+- db-test `src/lib/server/jobs/analytics-rollup.pglite.test.ts` (3 selected test groups) — not executed · claims: Average engaged time weighs each session once per page. The rolled-up day is a UTC day whatever the database time zone, and a re-run picks up late events. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/analytics-rollup.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/analytics-rollup.pglite.test.ts))
 
 ## Relationships
 
@@ -47,7 +49,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **References (context only, never a step)**
 
-- [Data retention policy & purge jobs](/docs/pattern-library/data-retention) — The general retention policy; this record enforces only the analytics tables' own windows (60-180 days) beside the daily rollup.
+- [Data retention policy & purge jobs](/docs/pattern-library/data-retention) — The general retention policy; this record applies only the analytics tables' windows from its schedule, beside the daily rollup.
 
 **Assumes (platform conventions in scope)**
 

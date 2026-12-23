@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** low — client-side state only, no external calls
+**Category:** AI · **Tier:** light · **Maturity (derived):** implemented (health: 1 not-run · 1 unverified-showcase) · **Risk:** low — client-side state only, no external calls
 
 A client-side Svelte state machine keeps Vely's conversation alive across page navigation, minimizing the panel instead of closing it when the user follows a link.
 
@@ -24,6 +24,14 @@ A client-side Svelte state machine keeps Vely's conversation alive across page n
 
 **Needs:** required llm-provider · conditional relational-db (when conversations are kept beyond the page; via ai-surfaces)
 
+## Avoid when
+
+- The chat lives on one page: component state plus server-stored messages is enough
+
+## Alternatives
+
+- **A resumable stream (stored active stream id, a resume endpoint, a separate stop endpoint)** — prefer when a generation in progress must survive a reload; this pattern reloads finished messages only
+
 ## Docs
 
 - [docs/blueprint/ai/persistent-chatbot.md](/docs/blueprint/ai/persistent-chatbot) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/ai/persistent-chatbot.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/ai/persistent-chatbot.md))
@@ -31,6 +39,12 @@ A client-side Svelte state machine keeps Vely's conversation alive across page n
 ## Code
 
 - `src/lib/state/chatbot-conversation.svelte.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/chatbot-conversation.svelte.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/chatbot-conversation.svelte.ts))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/state/chatbot-conversation.svelte.test.ts` (1 selected test group) — not executed · claims: A page can host the thread: opening does not dock it, a thread started there is parked when the visitor leaves, and reset keeps the host. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/chatbot-conversation.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/chatbot-conversation.svelte.test.ts))
 
 ## Proof
 

@@ -1,6 +1,6 @@
 ---
 title: "AI daily token budget"
-description: "A per-user daily token cap that prevents a single authenticated user from exhausting AI quota through cost-amplification abuse. A shared key-value store…"
+description: "A per-user daily token cap, under a site-wide one, that prevents a single authenticated user from exhausting AI quota through cost-amplification abuse. A…"
 category: "Anti-Abuse"
 ---
 
@@ -12,9 +12,9 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Anti-Abuse · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** medium — governs AI cost exposure; misconfiguration can allow spend amplification
+**Category:** Anti-Abuse · **Tier:** light · **Maturity (derived):** implemented (health: 2 not-run · 1 unverified-showcase) · **Risk:** medium — governs AI cost exposure; misconfiguration can allow spend amplification
 
-A per-user daily token cap that prevents a single authenticated user from exhausting AI quota through cost-amplification abuse. A shared key-value store (Redis) sums a user's charges across instances; every charge is also counted in process memory, which gates alone when the store is unavailable and bounds spend per instance only.
+A per-user daily token cap, under a site-wide one, that prevents a single authenticated user from exhausting AI quota through cost-amplification abuse. A shared key-value store (Redis) sums a user's charges across instances; every charge is also counted in process memory, which gates alone when the store is unavailable: optional work is then refused, and required work is bounded per instance only.
 
 **When to use:** Apply it to any AI-backed feature where per-user spend must be bounded before a request is served.
 
@@ -31,6 +31,13 @@ A per-user daily token cap that prevents a single authenticated user from exhaus
 ## Code
 
 - `src/lib/server/ai/budget.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/budget.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/budget.ts))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/ai/budget.test.ts` (4 selected test groups) — not executed · claims: Tokens are reserved before the call and settled to actual usage; parallel reservations pass only up to the cap. A site-wide cap bounds all accounts together. When Redis fails, optional work is refused and required work runs up to a per-instance outage allowance. Spend during an outage is added to the shared totals once, before anything is admitted after recovery. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/budget.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/budget.test.ts))
+- unit-test `src/lib/server/ai/metered-calls.gate.test.ts` (1 selected test group) — not executed · claims: Every model call site found by the source scan is listed and shows how it is paid for; an unlisted one fails the gate. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/metered-calls.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/metered-calls.gate.test.ts))
 
 ## Proof
 

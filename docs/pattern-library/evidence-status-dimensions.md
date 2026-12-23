@@ -10,7 +10,7 @@ category: "Truth & Evidence"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Truth & Evidence · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 0/5 invariants verified, 5 partial · **Risk:** low — a modelling discipline; the cost is more fields where one number was tempting
+**Category:** Truth & Evidence · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 not-run · 1 unverified-showcase) · 0/5 invariants verified, 5 partial · **Risk:** low — a modelling discipline; the cost is more fields where one number was tempting
 
 "How sure are we?" is several questions — what the evidence suggests, how far we looked, who produced it and how confident they were, whether the reference still resolves, and when it goes stale — each stored in its own field, never merged into one score.
 
@@ -51,6 +51,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - unit-test `src/lib/server/ai/catalog-citations.test.ts` — partially verifies (passed, current) · covers evidence-not-conclusion-names (partly) · claims: A tool-surfaced path is exists, a real but unsurfaced path is drifted, an invented path is none, after normalising locale prefix and anchor and deduping repeats. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/catalog-citations.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/catalog-citations.test.ts))
 - unit-test `src/lib/server/perf/budgets.test.ts` — partially verifies (passed, current) · covers machine-verifiable-grades (partly), distinct-dimension-fields (partly) · claims: Every budget has warn below fail, a lab/field kind and a note; threshold values fall in the better band; every Web Vitals metric maps to a field budget and an unknown metric maps to null. hasEnoughSamples gates at MIN_SAMPLES_FOR_P75. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/budgets.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/budgets.test.ts))
 - unit-test `src/lib/server/patterns/registry.test.ts` — supports claims only (passed, current; covers no invariant) · claims: parseRegistry accepts the committed registry and rejects deep cards without avoid_when, needs outside the closed vocabulary or missing their condition/reason/pin, duplicate needs, an unknown format, and alternatives without approach or prefer_when. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/patterns/registry.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/patterns/registry.test.ts))
+- unit-test `src/lib/server/name-check/check.test.ts` (4 selected test groups) — not executed · covers missing-coverage-recorded (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/name-check/check.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/name-check/check.test.ts))
 
 ## Proof
 
@@ -68,7 +69,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - Start from the question a reader will ask next ("did all sources answer?", "did a human check this?") and give each its own field; the merged score is what is left when nobody asked.
 - Name the type before the UI: once a field is called `verdict` or `safe`, the interface will present it as a conclusion no matter what the docs say.
-- Keep the grade coarse enough that `validate` can check it. v10r's maturity has three rungs because a fourth ("browser-verified") had no machine-checkable proof.
+- Keep the grade coarse enough that a machine can derive it. v10r derives maturity from recorded runs; no record states its own.
 
 ## Relationships
 

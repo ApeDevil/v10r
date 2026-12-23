@@ -4,7 +4,7 @@ description: "v10r reference patterns for Data in SvelteKit + TypeScript apps (D
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "87d4a4f84a3d4705"
+  registry-digest: "4ecdfa76a9c4ba91"
   generated: "true"
 ---
 
@@ -14,7 +14,7 @@ metadata:
 
 ## When to use
 
-Use this agent skill when a task in a SvelteKit + TypeScript project touches Databases & Storage, Database Operations and a proven reference implementation would beat inventing one. v10r is a pattern library for *emulation*, not cloning: adapt the shape and keep the invariants; do not copy files wholesale.
+Use this agent skill when a task in a SvelteKit + TypeScript project touches Databases & Storage, Database Operations and a reference implementation would beat inventing one. v10r is a pattern library for *emulation*, not cloning: adapt the shape and keep the invariants; do not copy files wholesale.
 
 To choose among patterns across groups, or to order several, use the `v10r-architecture-selection` agent skill first.
 
@@ -27,7 +27,7 @@ To choose among patterns across groups, or to order several, use the `v10r-archi
 5. Index row (no reference file): its docs page is `https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/<id>.md` — pointers to docs, code and proof, but no recorded invariants, so treat it as orientation, not a contract.
 6. When the v10r Pattern MCP is connected (`https://www.v10r.dev/api/mcp/public`, or the local stdio server), `get_pattern {ids, sections}` returns the live card and `get_file_excerpt` the cited code; prefer it over these generated copies.
 
-Maturity is evidence, not opinion: **proven** = a linked test or showcase, verified at a recorded date; **implemented** = the code exists but no proof surface is linked; **planned** = design only. Treat implemented and planned rows as unverified.
+Maturity is derived from the evidence, never declared: **proven** = every declared invariant is verified by current evidence; **demonstrated** = part of the record is; **implemented** = code exists, nothing current verifies it; **planned** = no code. Check the reference before relying on anything short of proven.
 
 ## Pattern index
 

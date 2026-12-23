@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Runtime Velocity · **Tier:** deep · **Maturity (derived):** demonstrated · 4/5 invariants verified, 1 partial · **Risk:** low — degrades to a refusal the caller sees, never to a duplicate expensive run or a stall
+**Category:** Runtime Velocity · **Tier:** deep · **Maturity (derived):** implemented (health: 1 stale) · 0/5 invariants verified · **Risk:** low — degrades to a refusal the caller sees, never to a duplicate expensive run or a stall
 
 Expensive work is admitted in one step: a request whose whole identity (every output-changing input and the owner's scope) matches a run in flight joins it without a new allocation, distinct work takes a slot from a declared budget, and past the budget it is refused before anything is allocated. No implicit queue, no result across owners.
 
@@ -39,15 +39,15 @@ Expensive work is admitted in one step: a request whose whole identity (every ou
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/server/resilience/work-coalescing.test.ts` (1 selected test group) — verifies (passed, current) · covers exact-identity-joins (partly), admission-atomic, refuse-not-queue, shared-outcome-not-memoized, leave-without-cancelling · claims: Three concurrent requests for one identity start the work once; a third distinct request at a budget of two is refused with bulkhead_full before its work starts. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/resilience/work-coalescing.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/resilience/work-coalescing.test.ts))
+- unit-test `src/lib/server/resilience/work-coalescing.test.ts` (1 selected test group) — stale · covers exact-identity-joins (partly), admission-atomic, refuse-not-queue, shared-outcome-not-memoized, leave-without-cancelling · claims: Three concurrent requests for one identity start the work once; a third distinct request at a budget of two is refused with bulkhead_full before its work starts. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/resilience/work-coalescing.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/resilience/work-coalescing.test.ts))
 
 ## Invariants
 
-- `exact-identity-joins` [partially verified] A request joins a run only when its whole identity matches: every input that changes the output and the owner or authorization scope. A result is never shared across scopes.
-- `admission-atomic` [verified] Lookup, admission and registration of a run are one step: equal work never starts twice and distinct work never exceeds the declared budget.
-- `refuse-not-queue` [verified] Past the budget, distinct work is refused before anything is allocated; there is no implicit queue and no unbounded waiting. Joining equal work takes no slot.
-- `shared-outcome-not-memoized` [verified] Every participant receives the run's own result or rejection, and nothing is kept once it settles: the next request after a failure starts fresh.
-- `leave-without-cancelling` [verified] A participant that leaves does not cancel the others; the work is signalled to stop only when the last participant has left, and its slot is released only when the work settles.
+- `exact-identity-joins` [not verified] A request joins a run only when its whole identity matches: every input that changes the output and the owner or authorization scope. A result is never shared across scopes.
+- `admission-atomic` [not verified] Lookup, admission and registration of a run are one step: equal work never starts twice and distinct work never exceeds the declared budget.
+- `refuse-not-queue` [not verified] Past the budget, distinct work is refused before anything is allocated; there is no implicit queue and no unbounded waiting. Joining equal work takes no slot.
+- `shared-outcome-not-memoized` [not verified] Every participant receives the run's own result or rejection, and nothing is kept once it settles: the next request after a failure starts fresh.
+- `leave-without-cancelling` [not verified] A participant that leaves does not cancel the others; the work is signalled to stop only when the last participant has left, from then on nobody can join it, and its slot is released only when the work settles.
 
 ## Emulation notes
 

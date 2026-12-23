@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Jobs & Scheduling · **Tier:** deep · **Maturity (derived):** demonstrated (health: 2 unverified-showcase) · 0/5 invariants verified, 4 partial · **Risk:** medium — touches deploy config and background execution
+**Category:** Jobs & Scheduling · **Tier:** deep · **Maturity (derived):** implemented (health: 4 stale · 2 unverified-showcase) · 0/5 invariants verified · **Risk:** medium — touches deploy config and background execution
 
 A slug → {execute, cadence} job registry with a unified runner. The registry owns what runs and how often it is due (daily | weekly); the platform owns only the clock — one daily /api/cron/due sweep on Vercel, a flat interval on persistent hosts — so switching hosts needs zero job-code change.
 
@@ -48,10 +48,10 @@ A slug → {execute, cadence} job registry with a unified runner. The registry o
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/server/jobs/index.test.ts` — partially verifies (passed, current) · covers registry-owns-cadence (partly), registry-order-run-order (partly), standalone-reserved (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/index.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/index.test.ts))
-- db-test `src/lib/server/jobs/retention.pglite.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers idempotent-jobs (partly) · claims: aiTelemetryRetention nulls turn bodies past the redact window, deletes past the row window and leaves conversation and message rows. mcpTelemetryRetention nulls caller text and trace ids at the short window while keeping dimensional columns, exempts private rows from that pass, and deletes rows whole at the long window. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/retention.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/retention.pglite.test.ts))
-- db-test `src/lib/server/jobs/retention.pglite.test.ts` (3 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: Desk and retrieval retention delete only expired soft-deleted rows (an ancient live file survives), file revisions are pruned by age, and the audit log keeps recent rows. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/retention.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/retention.pglite.test.ts))
-- unit-test `src/lib/server/jobs/dbops-refresh.test.ts` — supports claims only (passed, current; covers no invariant) · claims: dbopsRefresh returns 0 without starting an operation unless DBOPS_AUTO_REFRESH_ENABLED is exactly 'true' and Neon is configured, and it checks the flag before Neon. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/dbops-refresh.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/dbops-refresh.test.ts))
+- unit-test `src/lib/server/jobs/index.test.ts` — stale · covers registry-owns-cadence (partly), registry-order-run-order (partly), standalone-reserved (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/index.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/index.test.ts))
+- db-test `src/lib/server/jobs/retention.pglite.test.ts` (2 selected test groups) — stale · covers idempotent-jobs (partly) · claims: aiTelemetryRetention nulls turn bodies past the redact window, deletes past the row window and leaves conversation and message rows. mcpTelemetryRetention nulls caller text and trace ids at the short window while keeping dimensional columns, exempts private rows from that pass, and deletes rows whole at the long window. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/retention.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/retention.pglite.test.ts))
+- db-test `src/lib/server/jobs/retention.pglite.test.ts` (3 selected test groups) — stale · claims: Desk and retrieval retention delete only expired soft-deleted rows (an ancient live file survives), file revisions are pruned by age, and the audit log keeps recent rows. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/retention.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/retention.pglite.test.ts))
+- unit-test `src/lib/server/jobs/dbops-refresh.test.ts` — stale · claims: dbopsRefresh returns 0 without starting an operation unless DBOPS_AUTO_REFRESH_ENABLED is exactly 'true' and Neon is configured, and it checks the flag before Neon. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/dbops-refresh.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/dbops-refresh.test.ts))
 
 ## Proof
 
@@ -60,11 +60,11 @@ _What each check covers and its current result (generated ledger; proven = every
 
 ## Invariants
 
-- `registry-owns-cadence` [partially verified] The registry owns the job and its cadence; the platform owns only the clock. A host change moves the clock, never a job.
-- `registry-order-run-order` [partially verified] Registry insertion order IS the sweep's run order — producers before consumers (digest before delivery, rollup before cleanup).
-- `standalone-reserved` [partially verified] A job rides the shared due-jobs sweep unless it is marked `standalone`, which is reserved for work dominated by external fetches that would blow the sweep's function-duration ceiling.
+- `registry-owns-cadence` [not verified] The registry owns the job and its cadence; the platform owns only the clock. A host change moves the clock, never a job.
+- `registry-order-run-order` [not verified] Registry insertion order IS the sweep's run order — producers before consumers (digest before delivery, rollup before cleanup).
+- `standalone-reserved` [not verified] A job rides the shared due-jobs sweep unless it is marked `standalone`, which is reserved for work dominated by external fetches that would blow the sweep's function-duration ceiling.
 - `execution-row-per-run` [not verified] Every run writes its own `job_execution` row through the one runner, success or failure, so a silent job is visible.
-- `idempotent-jobs` [partially verified] Cron delivery is at-least-once — jobs must be idempotent.
+- `idempotent-jobs` [not verified] Cron delivery is at-least-once — jobs must be idempotent.
 
 ## Emulation notes
 

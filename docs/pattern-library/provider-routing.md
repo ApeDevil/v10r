@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** light · **Maturity (derived):** demonstrated · **Risk:** medium — external LLM providers with quota limits
+**Category:** AI · **Tier:** light · **Maturity (derived):** implemented (health: 2 stale · 4 not-run) · **Risk:** medium — external LLM providers with quota limits
 
 Resolver functions pick an active chat, tool-calling, or vision LLM provider per turn and trip a Redis-backed circuit breaker on rate-limited providers.
 
@@ -24,6 +24,14 @@ Resolver functions pick an active chat, tool-calling, or vision LLM provider per
 
 **Needs:** required llm-provider · conditional key-value-store (when breaker state must be shared across instances; via resilience-policy)
 
+## Avoid when
+
+- There is one provider: a retry with back-off and a clear error is enough
+
+## Alternatives
+
+- **A hosted LLM gateway with fallback chains** — prefer when one more hop, vendor and place for the keys is acceptable, and fallback need not depend on what the client has already seen
+
 ## Docs
 
 - [docs/blueprint/ai/provider-routing.md](/docs/blueprint/ai/provider-routing) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/ai/provider-routing.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/ai/provider-routing.md))
@@ -31,13 +39,19 @@ Resolver functions pick an active chat, tool-calling, or vision LLM provider per
 ## Code
 
 - `src/lib/server/ai/providers.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/providers.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/providers.ts))
+- `src/lib/server/ai/_shared/streaming-turn.ts` — Rotation: another provider only while no content reached the client ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/_shared/streaming-turn.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/_shared/streaming-turn.ts))
+- `src/lib/server/ai/errors.ts` — Status-based classification; provider prose never reaches a log or client ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/errors.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/errors.ts))
 
 ## Evidence
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/server/ai/providers.test.ts` (5 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: User provider preferences are stored per user and can be cleared. resolveActiveProvider honours a configured preference, then the project default, then registry order, skipping entries whose key did not decrypt, and returns null when nothing is configured. getFallbackProviders excludes the active provider and unconfigured entries. resolveToolProvider and resolveVisionProvider return only tool-capable or vision-capable recognized models, ignoring a preference or default that lacks the capability, and return null when none qualifies. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/providers.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/providers.test.ts))
-- unit-test `src/lib/server/ai/providers.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: With Redis mocked away, markCooldown makes isCooledDown true and getCooldownResumeAt return a future ISO timestamp, and an uncooled provider returns null. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/providers.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/providers.test.ts))
+- unit-test `src/lib/server/ai/providers.test.ts` (5 selected test groups) — stale · claims: User provider preferences are stored per user and can be cleared. resolveActiveProvider honours a configured preference, then the project default, then registry order, skipping entries whose key did not decrypt, and returns null when nothing is configured. getFallbackProviders excludes the active provider and unconfigured entries. resolveToolProvider and resolveVisionProvider return only tool-capable or vision-capable recognized models, ignoring a preference or default that lacks the capability, and return null when none qualifies. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/providers.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/providers.test.ts))
+- unit-test `src/lib/server/ai/providers.test.ts` (1 selected test group) — stale · claims: With Redis mocked away, markCooldown makes isCooledDown true and getCooldownResumeAt return a future ISO timestamp, and an uncooled provider returns null. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/providers.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/providers.test.ts))
+- unit-test `src/lib/server/ai/_shared/streaming-turn.test.ts` — not executed · claims: A failure before any content rotates to the next provider; after content the turn closes with an error note and never repeats text; a user stop never rotates. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/_shared/streaming-turn.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/_shared/streaming-turn.test.ts))
+- unit-test `src/lib/server/ai/chat-orchestrator.test.ts` (2 selected test groups) — not executed · claims: A 429 cools a provider once per failed attempt on both surfaces. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/chat-orchestrator.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/chat-orchestrator.test.ts))
+- unit-test `src/lib/server/ai/errors.test.ts` (2 selected test groups) — not executed · claims: Message, URL, body, headers and cause of a provider error appear in neither the classified error, the client frame nor the log line. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/errors.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/errors.test.ts))
+- unit-test `src/lib/server/resilience/breaker.shared.test.ts` — not executed · claims: A cooldown opens for every instance and ends at one shared expiry. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/resilience/breaker.shared.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/resilience/breaker.shared.test.ts))
 
 ## Relationships
 

@@ -1,6 +1,6 @@
 ---
 title: "Consent & cookies"
-description: "Client-side consent state and a consent banner component that gate any cookie or storage write, satisfying ePrivacy/TDDDG consent requirements."
+description: "Client-side consent state and a consent banner component that gate non-essential cookie and storage writes, as ePrivacy/TDDDG require."
 category: "Admin & Privacy"
 ---
 
@@ -12,9 +12,9 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Admin & Privacy · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** medium — consent bugs cause non-compliant cookie writes
+**Category:** Admin & Privacy · **Tier:** light · **Maturity (derived):** implemented (health: 2 not-run · 1 unverified-showcase) · **Risk:** medium — consent bugs cause non-compliant cookie writes
 
-Client-side consent state and a consent banner component that gate any cookie or storage write, satisfying ePrivacy/TDDDG consent requirements.
+Client-side consent state and a consent banner component that gate non-essential cookie and storage writes, as ePrivacy/TDDDG require.
 
 **When to use:** Use before writing any non-essential cookie or client-side tracking value that requires prior user consent.
 
@@ -30,6 +30,13 @@ Client-side consent state and a consent banner component that gate any cookie or
 
 - `src/lib/state/consent.svelte.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/consent.svelte.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/consent.svelte.ts))
 - `src/lib/components/shell/ConsentBanner.svelte` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/shell/ConsentBanner.svelte) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/shell/ConsentBanner.svelte))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/state/consent.svelte.test.ts` (1 selected test group) — not executed · claims: Consent starts undecided and resets to undecided, never to a granted tier. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/consent.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/consent.svelte.test.ts))
+- db-test `src/lib/server/analytics/analytics.pglite.test.ts` (2 selected test groups) — not executed · claims: A missing, unknown or retired tier counts as no consent. The analytics session cookie is set only with analytics consent and deleted on the next request after it is withdrawn. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/analytics/analytics.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/analytics/analytics.pglite.test.ts))
 
 ## Proof
 

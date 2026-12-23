@@ -10,7 +10,7 @@ category: "Data Velocity"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Data Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 4 unverified-showcase) · 0/5 invariants verified, 5 partial · **Risk:** medium — a mis-scoped key is a data leak, which is why the key builder refuses rather than warns
+**Category:** Data Velocity · **Tier:** deep · **Maturity (derived):** implemented (health: 2 stale · 1 not-run · 4 unverified-showcase) · 0/5 invariants verified · **Risk:** medium — a mis-scoped key is a data leak, which is why the key builder refuses rather than warns
 
 A read walks outward from process memory to Redis to the origin. The policy declares namespace, TTL, stale window and scope, and `cacheKey` refuses both scope mistakes — a per-user key with no owner, and a shared key handed one.
 
@@ -51,8 +51,9 @@ A read walks outward from process memory to Redis to the origin. The policy decl
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/server/cache/tiered.test.ts` — partially verifies (passed, current) · covers declared-owner-scope (partly), key-encodes-inputs (partly), freshness-on-policy (partly), bounded-lru-local (partly), no-redis-always-miss (partly) · claims: definePolicy refuses a non-kebab-case namespace and a non-positive ttl, keeps the local tier off for per-user values unless asked, and prefixes keys with cache:. TTL jitter is pinned at the extremes of Math.random so two keys of one policy written together expire at different times. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/tiered.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/tiered.test.ts))
-- unit-test `src/lib/server/style/cookie-scope.test.ts` — supports claims only (passed, current; covers no invariant) · claims: scopeStyleCookie keeps the style cookie on HTML pages and page data, strips only it (not lookalikes or other cookies) from endpoint responses so they stay CDN-cacheable, and tolerates immutable headers. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/style/cookie-scope.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/style/cookie-scope.test.ts))
+- unit-test `src/lib/server/cache/tiered.test.ts` — stale · covers declared-owner-scope (partly), key-encodes-inputs (partly), freshness-on-policy (partly), bounded-lru-local, no-redis-always-miss (partly) · claims: definePolicy refuses a non-kebab-case namespace and a non-positive ttl, keeps the local tier off for per-user values unless asked, and prefixes keys with cache:. TTL jitter is pinned at the extremes of Math.random so two keys of one policy written together expire at different times. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/tiered.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/tiered.test.ts))
+- unit-test `src/lib/server/style/cookie-scope.test.ts` — stale · claims: scopeStyleCookie keeps the style cookie on HTML pages and page data, strips only it (not lookalikes or other cookies) from endpoint responses so they stay CDN-cacheable, and tolerates immutable headers. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/style/cookie-scope.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/style/cookie-scope.test.ts))
+- unit-test `src/lib/server/cache/tiered.shared.test.ts` — not executed · covers no-redis-always-miss (partly), declared-owner-scope (partly) · claims: A read walks local, then shared, then misses; a shared hit is promoted so the next read sends no Redis command, and the Redis expiry covers TTL plus stale window. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/tiered.shared.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/tiered.shared.test.ts))
 
 ## Proof
 
@@ -63,11 +64,11 @@ _What each check covers and its current result (generated ledger; proven = every
 
 ## Invariants
 
-- `declared-owner-scope` [partially verified] Every cache entry has a declared owner and scope; `cacheKey` throws on a per-user policy with no owner AND on a shared policy handed one — the second is the more dangerous, because it parks a personal value where everyone reads.
-- `key-encodes-inputs` [partially verified] A cache key encodes every input that changes the answer. A key that does not is a data leak, not a performance bug.
-- `freshness-on-policy` [partially verified] Freshness lives on the policy (`ttl`, `staleFor`), never argued at the call site; `staleFor` defaults to 0 because serving stale is a decision about correctness.
-- `bounded-lru-local` [partially verified] The local tier is bounded and evicts oldest-used first.
-- `no-redis-always-miss` [partially verified] With no Redis configured every shared read is a miss and every write a no-op — a miss is always correct, only slower.
+- `declared-owner-scope` [not verified] Every cache entry has a declared owner and scope; `cacheKey` throws on a per-user policy with no owner AND on a shared policy handed one — the second is the more dangerous, because it parks a personal value where everyone reads.
+- `key-encodes-inputs` [not verified] A cache key encodes every input that changes the answer. A key that does not is a data leak, not a performance bug.
+- `freshness-on-policy` [not verified] Freshness lives on the policy (`ttl`, `staleFor`), never argued at the call site; `staleFor` defaults to 0 because serving stale is a decision about correctness.
+- `bounded-lru-local` [not verified] The local tier is bounded and evicts oldest-used first.
+- `no-redis-always-miss` [not verified] With no Redis configured every shared read is a miss and every write a no-op — a miss is always correct, only slower.
 
 ## Emulation notes
 
@@ -75,6 +76,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - Jitter the per-key TTL. Keys written together otherwise expire together, and synchronised expiry is how a cache becomes a stampede.
 - Default per-user policies to skipping the local tier: the tier is correct there, but a warm serverless instance accumulates one entry per user it happened to serve.
 - The CDN is a tier with its own admission rules: Vercel caches a function response only with s-maxage (max-age alone is the browser's) and never one that sets a cookie. v10r's crawler endpoints carried s-maxage and were never cached, because every cookieless crawler was handed a style cookie; the cookie is now kept only on app-shell responses.
+- Invalidate by expiry or by putting a revision in the key id. A delete in the shared tier cannot reach the local copies other instances hold, so with the local tier on, the TTL is the real staleness bound.
 
 ## Relationships
 

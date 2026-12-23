@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Identity & Access · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unscoped) · **Risk:** low — application-level authorization logic, Postgres-backed
+**Category:** Identity & Access · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 not-run) · **Risk:** low — application-level authorization logic, Postgres-backed
 
 A request-approve-expire workflow where users request a named capability, an admin approves or denies it, and pending requests auto-expire after 14 days.
 
@@ -23,6 +23,10 @@ A request-approve-expire workflow where users request a named capability, an adm
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/grant-requests)
 
 **Needs:** required relational-db · conditional scheduler (when grant requests expire on a schedule)
+
+## Avoid when
+
+- A fixed operator set is enough: an environment list of admin ids needs no tables or approval queue
 
 ## Docs
 
@@ -38,7 +42,7 @@ A request-approve-expire workflow where users request a named capability, an adm
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
 - unit-test `src/lib/server/http/guards.test.ts` (2 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: guardApiBlogAuthor returns the user for a blog-author grant or an admin, 401 when unauthenticated and 403 for a signed-in user without the grant. readsGrants loads grants only for /api/blog/* paths, and a source scan finds no reader of locals.grants or importer of guardApiBlogAuthor outside that predicate. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/guards.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/guards.test.ts))
-- unit-test `src/lib/server/http/guards.test.ts` (8 selected test groups) — passed, scope not established (counts for nothing) · scope not established ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/guards.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/guards.test.ts))
+- db-test `src/lib/server/auth/grants.pglite.test.ts` — not executed · claims: One pending request per user and capability; approval creates the grant, denial does not, and a request resolves once; requests older than 14 days expire while resolved ones never do. Granting and revoking delete the user's sessions; revoked grants stay as history. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/grants.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/grants.pglite.test.ts))
 
 ## Relationships
 

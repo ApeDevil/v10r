@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Architecture & Request Pipeline · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** low — read-only, network-isolated container
+**Category:** Architecture & Request Pipeline · **Tier:** light · **Maturity (derived):** implemented (health: 1 not-run · 1 unverified-showcase) · **Risk:** low — read-only, network-isolated container
 
 A read-only local stdio MCP server that exposes v10r's curated pattern registry (docs, code, tests, invariants) to coding agents so they can emulate patterns instead of grepping.
 
@@ -22,6 +22,16 @@ A read-only local stdio MCP server that exposes v10r's curated pattern registry 
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/pattern-mcp)
 
+## Avoid when
+
+- The agent already works inside the repository and its docs hubs route it — a server adds a process and a tool list for what a file read answers
+- The library is a handful of patterns — Agent Skills or one index file carry it without a running server
+
+## Alternatives
+
+- **Agent Skills generated from the same registry (agent-skills)** — prefer when consumers load skills and need no search, plan or live code excerpt
+- **The same tools served over HTTP (hosted-mcp)** — prefer when consumers have no clone of the repository
+
 ## Docs
 
 - [docs/blueprint/architecture/pattern-mcp.md](/docs/blueprint/architecture/pattern-mcp) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/architecture/pattern-mcp.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/architecture/pattern-mcp.md))
@@ -29,6 +39,14 @@ A read-only local stdio MCP server that exposes v10r's curated pattern registry 
 ## Code
 
 - `mcp/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/mcp) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/mcp))
+- `mcp/tools.ts` — The tools: argument schemas and dispatch over the shared query layer ([GitHub](https://github.com/ApeDevil/v10r/blob/main/mcp/tools.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/mcp/tools.ts))
+- `pattern-library/query.ts` — The answers, shared with the hosted transport ([GitHub](https://github.com/ApeDevil/v10r/blob/main/pattern-library/query.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/pattern-library/query.ts))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `mcp/server.test.ts` (3 selected test groups) — not executed · claims: Search, card, trace, plan and excerpt answers are text-only, an unknown id lists valid ids, and a registry load failure degrades to an in-band error. File excerpts refuse absolute, traversal and denylisted paths and stay bounded. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/mcp/server.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/mcp/server.test.ts))
 
 ## Proof
 
