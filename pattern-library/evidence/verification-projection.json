@@ -10,7 +10,6 @@
 			"proven": 1
 		},
 		"health": {
-			"failed": 1,
 			"not-run": 9,
 			"stale": 22,
 			"unscoped": 14,
@@ -3167,23 +3166,19 @@
 					"by": []
 				}
 			],
-			"health": [
-				{
-					"evidence": "docs-nav-hubs/markdown-urls",
-					"state": "failed",
-					"detail": "resolveMarkdownRequest > resolves the two root architecture docs: the given combination of arguments (null and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string; ROOT_DOCS > titles match the files own H1s (drift guard on the hardcoded literals): docs/system-abstraction.md: expected null not to be null"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "docs-nav-hubs/markdown-urls",
 					"kind": "unit-test",
-					"decision": "failed",
-					"counts": false,
-					"result": "failed",
+					"decision": "supports-claims",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{

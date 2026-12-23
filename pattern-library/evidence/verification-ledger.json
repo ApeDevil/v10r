@@ -6999,20 +6999,17 @@
 			"record": "docs-nav-hubs",
 			"kind": "unit-test",
 			"lane": "vitest",
-			"result": "failed",
+			"result": "passed",
 			"counts": {
-				"passed": 5,
-				"failed": 2,
+				"passed": 7,
+				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
 				"skipped": 0,
 				"missing": 0
 			},
 			"missing": [],
-			"failures": [
-				"resolveMarkdownRequest > resolves the two root architecture docs: the given combination of arguments (null and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string",
-				"ROOT_DOCS > titles match the files own H1s (drift guard on the hardcoded literals): docs/system-abstraction.md: expected null not to be null"
-			],
+			"failures": [],
 			"covers": [],
 			"declaredEnvironments": [
 				"node"
@@ -7025,7 +7022,7 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-23T19:39:43.785Z",
+			"executedAt": "2026-12-23T19:49:53.842Z",
 			"contentIdentity": "77505e418ec5854db2a7eba198243d70",
 			"packages": {},
 			"invariantDigests": {},
@@ -7033,7 +7030,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "9a3aa4e3-864f-4480-9791-ecb5f815389d"
+			"run": "c92944b4-dab7-40bc-b920-198f98ab9f07"
 		},
 		{
 			"evidence": "domain-lexicon/lexical-discovery",
@@ -12487,8 +12484,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-23T19:39:43.785Z",
-			"contentIdentity": "6124b8a2d595945b0538b233c2e58773",
+			"executedAt": "2026-12-23T19:49:53.842Z",
+			"contentIdentity": "c84993a589407c66ae673a99f805c39b",
 			"packages": {},
 			"invariantDigests": {
 				"multi-client-core#domains-framework-free": "b68cc3f480d65c05"
@@ -12497,7 +12494,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "9a3aa4e3-864f-4480-9791-ecb5f815389d"
+			"run": "c92944b4-dab7-40bc-b920-198f98ab9f07"
 		},
 		{
 			"evidence": "multi-client-core/csrf-transport-gate",
@@ -12527,15 +12524,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-23T19:39:43.785Z",
-			"contentIdentity": "baae956ba995e31516feec1326309aa3",
+			"executedAt": "2026-12-23T19:49:53.842Z",
+			"contentIdentity": "38488f7b3a0ec358830d5c1de317f924",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "9a3aa4e3-864f-4480-9791-ecb5f815389d"
+			"run": "c92944b4-dab7-40bc-b920-198f98ab9f07"
 		},
 		{
 			"evidence": "multi-client-core/handle-chain-order",
@@ -12565,15 +12562,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-23T19:39:43.785Z",
-			"contentIdentity": "a93dbdb93b9dd43f2df98497dc2a24ee",
+			"executedAt": "2026-12-23T19:49:53.842Z",
+			"contentIdentity": "9c36fe09db440e06f2af500be4d78268",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "9a3aa4e3-864f-4480-9791-ecb5f815389d"
+			"run": "c92944b4-dab7-40bc-b920-198f98ab9f07"
 		},
 		{
 			"evidence": "multi-client-core/profile-manifest-equivalence",
@@ -12608,8 +12605,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-23T19:39:43.785Z",
-			"contentIdentity": "3b7180a5e65871a5d8332107678c1e25",
+			"executedAt": "2026-12-23T19:49:53.842Z",
+			"contentIdentity": "3a2e57c06416f14deb6a047ab81b64e9",
 			"packages": {},
 			"invariantDigests": {
 				"multi-client-core#manifest-fail-closed": "2e9252bdbca1b092"
@@ -12618,7 +12615,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "9a3aa4e3-864f-4480-9791-ecb5f815389d"
+			"run": "c92944b4-dab7-40bc-b920-198f98ab9f07"
 		},
 		{
 			"evidence": "multi-source-aggregation/check-fanout",
