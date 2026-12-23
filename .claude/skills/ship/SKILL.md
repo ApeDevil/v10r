@@ -34,6 +34,11 @@ Constants: repo `ApeDevil/v10r` · Vercel team `team_IVXwC6zuqs8ydqkq9advPv4w`, 
    to run, on maki: `vr down && git switch main && git pull --ff-only && vr dp`. If he says it
    ran, you may check `list_deployments(projectId, teamId, target=production)` (match by
    created time; prebuilt uploads carry no git SHA) and report its state.
+   Marker exception: when ApeDevil said "deploy via GitHub" or "deploy via Vercel" in this
+   conversation, the commit message from step 1 ends its subject with `[deploy-github]` or
+   `[deploy-vercel]`, and the push releases by itself (`docs/stack/ops/shipping.md` → *Deploy away
+   from maki*). Then report the run instead of asking for `vr dp`: for `[deploy-github]` the
+   `deploy-github.yml` run of the ship SHA, for `[deploy-vercel]` the Vercel deployment.
    Goal Driver exception: for work that arrives as a GitHub issue labeled go or resume, Claude may
    run the deploy command after the change lands when `.claude/rules/goal-driver.md` allows it and
    the command works in the session; otherwise it reports "Deploy pending".
