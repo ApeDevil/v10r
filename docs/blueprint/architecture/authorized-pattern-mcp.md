@@ -61,6 +61,15 @@ grants.
 - **No rows.** Refusals write nothing; one aggregate log line a minute
   (`mcp.pattern_read.refused`, counts by reason only).
 
+## Connections page
+
+`/account/connections` lists each application with its reach, dates and Revoke; the last
+active date is the latest access renewal, so no call writes a row. With the switch on, an
+account with a Pattern MCP connection also sees the shared allowance (static numbers) and
+"Show today's usage": one Redis read of its own daily counter per press, at most 6 a minute
+per account and instance, never on page load and never polled. Revoking needs no Redis, is
+refused on the application's next call, and answers the same when repeated.
+
 ## OAuth issuance controls
 
 A separate switch, `OAUTH_ISSUANCE_CONTROLS`, independent of `MCP_PATTERNS_SURFACE` and off by
