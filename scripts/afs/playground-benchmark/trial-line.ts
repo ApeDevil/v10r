@@ -3,11 +3,11 @@ import { gunzipSync } from 'node:zlib';
 
 export type VariantName = 'eager' | 'adaptive';
 export type ArmName = 'E' | 'E2' | 'A';
-export type NetworkProfile = 'N0' | 'N1';
-export type CacheCondition = 'C0' | 'C1' | 'C2-prime' | 'C2';
+export type ProtocolProfile = 'N0' | 'N1';
+export type ProtocolCacheCondition = 'C0' | 'C1' | 'C2-prime' | 'C2';
 export type IdleLength = 'full' | 'short';
 
-export interface RunEnvironment {
+export interface ProbeEnvironment {
 	sha: string;
 	chromium: string;
 	playwright: string;
@@ -77,7 +77,7 @@ export interface TaskRecord {
 }
 
 export interface ScriptRun extends TaskRecord {
-	condition: CacheCondition;
+	condition: ProtocolCacheCondition;
 	requests: RecordedRequest[];
 	workerRequests: string[];
 	supplyCode: Array<{ unit: string; cache: string; bytes: { transfer: number; encoded: number } | null }>;
@@ -87,10 +87,10 @@ export interface ScriptRun extends TaskRecord {
 
 export interface TrialLine {
 	suite: string;
-	environment: RunEnvironment;
+	environment: ProbeEnvironment;
 	group: string;
 	arm: ArmName;
-	profile: NetworkProfile;
+	profile: ProtocolProfile;
 	viewport: string;
 	trial: number;
 	order: number;

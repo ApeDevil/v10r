@@ -34,7 +34,11 @@ async function compact(from: string, origin: string) {
 		const response = await fetch(origin + path);
 		if (!response.ok) continue;
 		const body = Buffer.from(await response.arrayBuffer());
-		sizes[path] = { body: body.byteLength, gzip: gzipSync(body).byteLength, brotli: brotliCompressSync(body).byteLength };
+		sizes[path] = {
+			body: body.byteLength,
+			gzip: gzipSync(body).byteLength,
+			brotli: brotliCompressSync(body).byteLength,
+		};
 	}
 	writeFileSync(SIZES, `${JSON.stringify(Object.fromEntries(Object.entries(sizes).sort()), null, 0)}\n`);
 
@@ -44,7 +48,8 @@ async function compact(from: string, origin: string) {
 			if (line.arm === 'A')
 				for (const run of line.runs)
 					for (const request of run.requests)
-						if (request.window === 'P1' && request.kind === 'script') sheetFiles.add(request.path.split('/').at(-1) ?? '');
+						if (request.window === 'P1' && request.kind === 'script')
+							sheetFiles.add(request.path.split('/').at(-1) ?? '');
 
 	for (const { name, lines } of all) {
 		const out = lines.map((line): CompactLine => {
@@ -95,14 +100,20 @@ interface Cell {
 
 function cells(group: string, arm: string, profile: string, viewport: string, condition: string): Cell[] {
 	return good
-		.filter((line) => line.group === group && line.arm === arm && line.profile === profile && line.viewport === viewport)
+		.filter(
+			(line) => line.group === group && line.arm === arm && line.profile === profile && line.viewport === viewport,
+		)
 		.flatMap((line) => line.runs.filter((run) => run.condition === condition).map((run) => ({ line, run })))
 		.filter(({ run }) => run.problems.length === 0);
 }
 
 const GROUP_OF: Record<string, string> = { C0: 'session', C1: 'session', C2: 'return' };
 
-function sumTotals(run: CompactRun, pick: (window: string, kind: string, disposition: string) => boolean, column: number) {
+function sumTotals(
+	run: CompactRun,
+	pick: (window: string, kind: string, disposition: string) => boolean,
+	column: number,
+) {
 	let sum = 0;
 	for (const [key, value] of Object.entries(run.totals)) {
 		const [window, kind, disposition] = key.split('|');
@@ -116,7 +127,8 @@ const kb = (bytes: number) => (bytes / 1024).toFixed(1);
 const ms = (value: number) => (Math.abs(value) >= 100 ? value.toFixed(0) : value.toFixed(1));
 const cell = (s: Spread) => (s.n === 0 ? 'n/a' : `${ms(s.median)} [${ms(s.min)}–${ms(s.max)}]`);
 const iqr = (s: Spread) => (s.n === 0 ? '' : ms(s.q3 - s.q1));
-const signed = (value: number, format: (v: number) => string = ms) => `${value > 0 ? '+' : value < 0 ? '−' : ''}${format(Math.abs(value))}`;
+const signed = (value: number, format: (v: number) => string = ms) =>
+	`${value > 0 ? '+' : value < 0 ? '−' : ''}${format(Math.abs(value))}`;
 const distinct = (values: number[]) => new Set(values).size;
 
 const out: string[] = [];
@@ -124,7 +136,9 @@ const say = (...text: string[]) => out.push(...text);
 
 const environment = good[0]?.environment;
 const faults = lines.filter((line) => line.fault);
-const invalid = good.flatMap((line) => line.runs.filter((run) => run.problems.length > 0).map((run) => ({ line, run })));
+const invalid = good.flatMap((line) =>
+	line.runs.filter((run) => run.problems.length > 0).map((run) => ({ line, run })),
+);
 say(
 	'# AFS-07 playground benchmark results (generated)',
 	'',
@@ -137,13 +151,27 @@ say(
 );
 if (faults.length + invalid.length > 0) {
 	say('| Voided or faulted | Arm | Profile | Viewport | Trial | Reason |', '|---|---|---|---|---|---|');
-	for (const line of faults) say(`| ${line.group} | ${line.arm} | ${line.profile} | ${line.viewport} | ${line.trial} | ${line.fault?.replaceAll('\n', ' ').slice(0, 160)} |`);
-	for (const { line, run } of invalid) say(`| ${line.group} ${run.condition} | ${line.arm} | ${line.profile} | ${line.viewport} | ${line.trial} | ${run.problems.join('; ').slice(0, 160)} |`);
+	for (const line of faults)
+		say(
+			`| ${line.group} | ${line.arm} | ${line.profile} | ${line.viewport} | ${line.trial} | ${line.fault?.replaceAll('\n', ' ').slice(0, 160)} |`,
+		);
+	for (const { line, run } of invalid)
+		say(
+			`| ${line.group} ${run.condition} | ${line.arm} | ${line.profile} | ${line.viewport} | ${line.trial} | ${run.problems.join('; ').slice(0, 160)} |`,
+		);
 	say('');
 }
 
-say('## Bytes (N0)', '', 'JS + CSS, compressed estimate: gzip level 9 of each observed body (inferred). Wire: bytes the browser reports for the page\'s own requests, headers included, from an uncompressed lab server (observed). "From network": requests that were not answered by a cache or the service worker.', '');
-say('| Condition | Viewport | Window | E JS+CSS KB gz | A JS+CSS KB gz | A − E | E requests | A requests | E wire KB | A wire KB | Identical over trials |', '|---|---|---|---|---|---|---|---|---|---|---|');
+say(
+	'## Bytes (N0)',
+	'',
+	'JS + CSS, compressed estimate: gzip level 9 of each observed body (inferred). Wire: bytes the browser reports for the page\'s own requests, headers included, from an uncompressed lab server (observed). "From network": requests that were not answered by a cache or the service worker.',
+	'',
+);
+say(
+	'| Condition | Viewport | Window | E JS+CSS KB gz | A JS+CSS KB gz | A − E | E requests | A requests | E wire KB | A wire KB | Identical over trials |',
+	'|---|---|---|---|---|---|---|---|---|---|---|',
+);
 const deferrable: Record<string, number> = {};
 const startupSaving: Record<string, number> = {};
 for (const condition of ['C0', 'C1', 'C2'])
@@ -153,8 +181,12 @@ for (const condition of ['C0', 'C1', 'C2'])
 			const read = (arm: string) => {
 				const set = cells(GROUP_OF[condition], arm, 'N0', viewport, condition);
 				const networkOnly = condition !== 'C0';
-				const code = set.map(({ run }) => sumTotals(run, (w, k, d) => inWindow(w) && isCode(k) && (!networkOnly || d === 'network'), 3));
-				const requests = set.map(({ run }) => sumTotals(run, (w, _k, d) => inWindow(w) && (!networkOnly || d === 'network'), 0));
+				const code = set.map(({ run }) =>
+					sumTotals(run, (w, k, d) => inWindow(w) && isCode(k) && (!networkOnly || d === 'network'), 3),
+				);
+				const requests = set.map(({ run }) =>
+					sumTotals(run, (w, _k, d) => inWindow(w) && (!networkOnly || d === 'network'), 0),
+				);
 				const wire = set.map(({ run }) => sumTotals(run, (w) => inWindow(w), 1));
 				return { code, requests, wire, n: set.length };
 			};
@@ -171,7 +203,9 @@ for (const condition of ['C0', 'C1', 'C2'])
 say('');
 for (const viewport of VIEWPORTS) {
 	const set = cells('session', 'A', 'N0', viewport, 'C0');
-	deferrable[viewport] = spread(set.map(({ run }) => sumTotals(run, (w, k) => (w === 'T1' || w === 'P2') && isCode(k), 3))).median;
+	deferrable[viewport] = spread(
+		set.map(({ run }) => sumTotals(run, (w, k) => (w === 'T1' || w === 'P2') && isCode(k), 3)),
+	).median;
 	const first = spread(set.map(({ run }) => sumTotals(run, (w, k) => w === 'P1' && isCode(k), 3))).median;
 	say(
 		`Deferrable set (${viewport}): ${kb(deferrable[viewport])} KB gz (code fetched on first use of T1 and P2 in A). Cold startup saving: ${kb(startupSaving[viewport] ?? 0)} KB gz = ${(((startupSaving[viewport] ?? 0) / deferrable[viewport]) * 100).toFixed(0)} % of it. P1's own first-use code: ${kb(first)} KB gz.`,
@@ -179,7 +213,12 @@ for (const viewport of VIEWPORTS) {
 	);
 }
 
-say('### First-use and repeat-use requests in A (N0, C0, median per window)', '', '| Viewport | Window | Requests | JS+CSS KB gz | Wire KB | From network |', '|---|---|---|---|---|---|');
+say(
+	'### First-use and repeat-use requests in A (N0, C0, median per window)',
+	'',
+	'| Viewport | Window | Requests | JS+CSS KB gz | Wire KB | From network |',
+	'|---|---|---|---|---|---|',
+);
 for (const viewport of VIEWPORTS)
 	for (const window of ['P1', 'T1', 'P2', 'P1-repeat', 'T1-repeat']) {
 		const set = cells('session', 'A', 'N0', viewport, 'C0');
@@ -190,12 +229,25 @@ for (const viewport of VIEWPORTS)
 	}
 say('');
 
-say('### What the lab server saw per script run (N0, median)', '', 'File requests answered by the server during one run of the task script, service-worker fetches included; function invocations in the same span.', '', '| Condition | Viewport | E files | A files | E functions | A functions |', '|---|---|---|---|---|---|');
+say(
+	'### What the lab server saw per script run (N0, median)',
+	'',
+	'File requests answered by the server during one run of the task script, service-worker fetches included; function invocations in the same span.',
+	'',
+	'| Condition | Viewport | E files | A files | E functions | A functions |',
+	'|---|---|---|---|---|---|',
+);
 for (const condition of ['C0', 'C1', 'C2'])
 	for (const viewport of VIEWPORTS) {
 		const read = (arm: string, key: 'files' | 'functions') =>
-			spread(cells(GROUP_OF[condition], arm, 'N0', viewport, condition).flatMap(({ run }) => (run.server.session ? [run.server.session[key]] : []))).median;
-		say(`| ${condition} | ${viewport} | ${read('E', 'files')} | ${read('A', 'files')} | ${read('E', 'functions')} | ${read('A', 'functions')} |`);
+			spread(
+				cells(GROUP_OF[condition], arm, 'N0', viewport, condition).flatMap(({ run }) =>
+					run.server.session ? [run.server.session[key]] : [],
+				),
+			).median;
+		say(
+			`| ${condition} | ${viewport} | ${read('E', 'files')} | ${read('A', 'files')} | ${read('E', 'functions')} | ${read('A', 'functions')} |`,
+		);
 	}
 say('');
 
@@ -214,7 +266,9 @@ const TIME_METRICS: Array<[string, Reader]> = [
 ];
 
 function values(set: Cell[], read: Reader): number[] {
-	return set.map(({ run }) => read(run)).filter((value): value is number => typeof value === 'number' && !Number.isNaN(value));
+	return set
+		.map(({ run }) => read(run))
+		.filter((value): value is number => typeof value === 'number' && !Number.isNaN(value));
 }
 
 function noiseFloor(profile: string, viewport: string, condition: string, read: Reader, group = 'session'): number {
@@ -226,37 +280,74 @@ function noiseFloor(profile: string, viewport: string, condition: string, read: 
 }
 
 const verdicts: Record<string, string[]> = {};
-const note = (target: string, text: string) => (verdicts[target] ??= []).push(text);
+const note = (target: string, text: string) => {
+	const list = verdicts[target] ?? [];
+	list.push(text);
+	verdicts[target] = list;
+};
 
-say('## Times', '', 'Median [min–max] in milliseconds, interquartile range beside it. Noise floor: the larger of |median E − median E2| (two interleaved eager arms) and 5 % of the E median; for C2 the C0 floor of the same profile and viewport. N1 is simulated (150 ms latency, 1.6 Mbit/s down, 4× CPU).', '');
+say(
+	'## Times',
+	'',
+	'Median [min–max] in milliseconds, interquartile range beside it. Noise floor: the larger of |median E − median E2| (two interleaved eager arms) and 5 % of the E median; for C2 the C0 floor of the same profile and viewport. N1 is simulated (150 ms latency, 1.6 Mbit/s down, 4× CPU).',
+	'',
+);
 for (const profile of PROFILES)
 	for (const viewport of VIEWPORTS)
 		for (const condition of ['C0', 'C1', 'C2']) {
 			const e = cells(GROUP_OF[condition], 'E', profile, viewport, condition);
 			const a = cells(GROUP_OF[condition], 'A', profile, viewport, condition);
 			if (e.length === 0 || a.length === 0) continue;
-			say(`### ${profile} · ${viewport} · ${condition} (n = ${e.length} E, ${a.length} A)`, '', '| Metric | E | IQR | A | IQR | A − E | Noise floor | Reading |', '|---|---|---|---|---|---|---|---|');
+			say(
+				`### ${profile} · ${viewport} · ${condition} (n = ${e.length} E, ${a.length} A)`,
+				'',
+				'| Metric | E | IQR | A | IQR | A − E | Noise floor | Reading |',
+				'|---|---|---|---|---|---|---|---|',
+			);
 			for (const [name, read] of TIME_METRICS) {
 				const se = spread(values(e, read));
 				const sa = spread(values(a, read));
 				if (se.n === 0 || sa.n === 0) continue;
 				const floor = noiseFloor(profile, viewport, condition, read);
 				const delta = sa.median - se.median;
-				const reading = Math.abs(delta) <= floor ? 'within noise' : delta < 0 ? 'A faster beyond noise' : 'A slower beyond noise';
-				say(`| ${name} | ${cell(se)} | ${iqr(se)} | ${cell(sa)} | ${iqr(sa)} | ${signed(delta)} | ±${ms(floor)} | ${reading} |`);
+				const reading =
+					Math.abs(delta) <= floor ? 'within noise' : delta < 0 ? 'A faster beyond noise' : 'A slower beyond noise';
+				say(
+					`| ${name} | ${cell(se)} | ${iqr(se)} | ${cell(sa)} | ${iqr(sa)} | ${signed(delta)} | ±${ms(floor)} | ${reading} |`,
+				);
 				const where = `${profile} ${viewport} ${condition}`;
-				if (name === 'shell ready' && condition === 'C0') note('M3', `${where}: ${signed(delta)} ms, floor ±${ms(floor)}: ${delta <= 0 || Math.abs(delta) <= floor ? 'pass' : 'REGRESSION'}`);
+				if (name === 'shell ready' && condition === 'C0')
+					note(
+						'M3',
+						`${where}: ${signed(delta)} ms, floor ±${ms(floor)}: ${delta <= 0 || Math.abs(delta) <= floor ? 'pass' : 'REGRESSION'}`,
+					);
 				if (name.startsWith('first activation') && condition === 'C0') {
 					const bound = profile === 'N0' ? 100 : 300;
-					note('M4', `${where} ${name.slice(17)}: ${signed(delta)} ms (bound ${bound}): ${delta <= bound ? 'pass' : 'REGRESSION'}`);
+					note(
+						'M4',
+						`${where} ${name.slice(17)}: ${signed(delta)} ms (bound ${bound}): ${delta <= bound ? 'pass' : 'REGRESSION'}`,
+					);
 				}
-				if (name.startsWith('repeat activation') && condition === 'C0') note('M5', `${where} ${name.slice(18)} latency: ${signed(delta)} ms, floor ±${ms(floor)}: ${delta <= floor ? 'within noise or faster' : 'SLOWER BEYOND NOISE'}`);
-				if (name.startsWith('first activation') && condition !== 'C0') note('M5', `${where} ${name.slice(17)} latency: ${signed(delta)} ms, floor ±${ms(floor)}: ${delta <= floor ? 'within noise or faster' : 'SLOWER BEYOND NOISE'}`);
+				if (name.startsWith('repeat activation') && condition === 'C0')
+					note(
+						'M5',
+						`${where} ${name.slice(18)} latency: ${signed(delta)} ms, floor ±${ms(floor)}: ${delta <= floor ? 'within noise or faster' : 'SLOWER BEYOND NOISE'}`,
+					);
+				if (name.startsWith('first activation') && condition !== 'C0')
+					note(
+						'M5',
+						`${where} ${name.slice(17)} latency: ${signed(delta)} ms, floor ±${ms(floor)}: ${delta <= floor ? 'within noise or faster' : 'SLOWER BEYOND NOISE'}`,
+					);
 			}
 			say('');
 		}
 
-say('## Repeat use: code requests from the network (M5)', '', '| Profile | Viewport | Where | A runs | Runs with a code request from the network | Paths |', '|---|---|---|---|---|---|');
+say(
+	'## Repeat use: code requests from the network (M5)',
+	'',
+	'| Profile | Viewport | Where | A runs | Runs with a code request from the network | Paths |',
+	'|---|---|---|---|---|---|',
+);
 for (const profile of PROFILES)
 	for (const viewport of VIEWPORTS)
 		for (const [where, condition, pick] of [
@@ -267,18 +358,39 @@ for (const profile of PROFILES)
 			const set = cells(GROUP_OF[condition], 'A', profile, viewport, condition);
 			if (set.length === 0) continue;
 			const hits = set.filter(({ run }) => sumTotals(run, (w, k, d) => pick(w) && isCode(k) && d === 'network', 0) > 0);
-			const paths = new Set(hits.flatMap(({ run }) => run.requests.filter((r) => pick(r.window) && isCode(r.kind) && r.disposition === 'network').map((r) => r.path)));
-			say(`| ${profile} | ${viewport} | ${where} | ${set.length} | ${hits.length} | ${[...paths].slice(0, 4).join(', ') || 'none'} |`);
-			note('M5', `${profile} ${viewport} ${where}: ${hits.length} of ${set.length} runs refetched code: ${hits.length === 0 ? 'pass' : 'REGRESSION'}`);
+			const paths = new Set(
+				hits.flatMap(({ run }) =>
+					run.requests
+						.filter((r) => pick(r.window) && isCode(r.kind) && r.disposition === 'network')
+						.map((r) => r.path),
+				),
+			);
+			say(
+				`| ${profile} | ${viewport} | ${where} | ${set.length} | ${hits.length} | ${[...paths].slice(0, 4).join(', ') || 'none'} |`,
+			);
+			note(
+				'M5',
+				`${profile} ${viewport} ${where}: ${hits.length} of ${set.length} runs refetched code: ${hits.length === 0 ? 'pass' : 'REGRESSION'}`,
+			);
 		}
 say('');
 
-say('## Idle work (full-length windows: S1 10 s, S8 10 s, S10 30 s; N0, C0)', '', 'Task and script time from the browser\'s own counters; timer fires, animation frames and observer callbacks from the injected recorder (recorder arm only); server requests from the lab server.', '');
+say(
+	'## Idle work (full-length windows: S1 10 s, S8 10 s, S10 30 s; N0, C0)',
+	'',
+	"Task and script time from the browser's own counters; timer fires, animation frames and observer callbacks from the injected recorder (recorder arm only); server requests from the lab server.",
+	'',
+);
 for (const viewport of VIEWPORTS) {
 	const head = (arm: string) => cells('full-head', arm, 'N0', viewport, 'C0');
 	const rec = (arm: string) => cells('full-recorder', arm, 'N0', viewport, 'C0');
 	if (head('E').length === 0) continue;
-	say(`### ${viewport} (n = ${head('E').length} E, ${head('A').length} A; recorder n = ${rec('E').length}/${rec('A').length})`, '', '| Window | Metric | E | A | A − E | Noise floor | Reading |', '|---|---|---|---|---|---|---|');
+	say(
+		`### ${viewport} (n = ${head('E').length} E, ${head('A').length} A; recorder n = ${rec('E').length}/${rec('A').length})`,
+		'',
+		'| Window | Metric | E | A | A − E | Noise floor | Reading |',
+		'|---|---|---|---|---|---|---|',
+	);
 	for (const window of ['S1', 'S8', 'S10']) {
 		const rows: Array<[string, Reader, 'head' | 'rec']> = [
 			['task ms', (run) => run.idle[window]?.taskMs, 'head'],
@@ -298,16 +410,40 @@ for (const viewport of VIEWPORTS) {
 			if (se.n === 0 || sa.n === 0) continue;
 			const floor = source === 'head' ? noiseFloor('N0', viewport, 'C0', read, 'full-head') : Number.NaN;
 			const delta = sa.median - se.median;
-			const reading = Number.isNaN(floor) ? (delta === 0 ? 'equal' : delta < 0 ? 'A lower' : 'A higher') : Math.abs(delta) <= floor ? 'within noise' : delta < 0 ? 'A lower beyond noise' : 'A higher beyond noise';
-			say(`| ${window} | ${name} | ${cell(se)} | ${cell(sa)} | ${signed(delta)} | ${Number.isNaN(floor) ? 'n/a' : `±${ms(floor)}`} | ${reading} |`);
-			if (window !== 'S8' && (name === 'task ms' || name === 'page requests' || name === 'timer fires')) note('M6', `${viewport} ${window} ${name}: E ${ms(se.median)}, A ${ms(sa.median)}: ${reading}`);
+			const reading = Number.isNaN(floor)
+				? delta === 0
+					? 'equal'
+					: delta < 0
+						? 'A lower'
+						: 'A higher'
+				: Math.abs(delta) <= floor
+					? 'within noise'
+					: delta < 0
+						? 'A lower beyond noise'
+						: 'A higher beyond noise';
+			say(
+				`| ${window} | ${name} | ${cell(se)} | ${cell(sa)} | ${signed(delta)} | ${Number.isNaN(floor) ? 'n/a' : `±${ms(floor)}`} | ${reading} |`,
+			);
+			if (window !== 'S8' && (name === 'task ms' || name === 'page requests' || name === 'timer fires'))
+				note('M6', `${viewport} ${window} ${name}: E ${ms(se.median)}, A ${ms(sa.median)}: ${reading}`);
 		}
 	}
 	const heap = (arm: string) => spread(values(head(arm), (run) => run.heapKb));
-	say('', `JS heap after a forced collection at the end of the script (observed, indicative, whole page): E ${heap('E').median.toFixed(0)} KB, A ${heap('A').median.toFixed(0)} KB.`, '');
+	say(
+		'',
+		`JS heap after a forced collection at the end of the script (observed, indicative, whole page): E ${heap('E').median.toFixed(0)} KB, A ${heap('A').median.toFixed(0)} KB.`,
+		'',
+	);
 }
 
-say('## Recorder and inspector overhead (N0, C0, full-length windows)', '', 'Recorder overhead = recorder arm − plain arm; inspector overhead = inspector arm − plain arm, same variant.', '', '| Viewport | Variant | Metric | Plain | With recorder | Δ | With inspector | Δ |', '|---|---|---|---|---|---|---|---|');
+say(
+	'## Recorder and inspector overhead (N0, C0, full-length windows)',
+	'',
+	'Recorder overhead = recorder arm − plain arm; inspector overhead = inspector arm − plain arm, same variant.',
+	'',
+	'| Viewport | Variant | Metric | Plain | With recorder | Δ | With inspector | Δ |',
+	'|---|---|---|---|---|---|---|---|',
+);
 for (const viewport of VIEWPORTS)
 	for (const arm of ['E', 'A']) {
 		const plain = cells('full-head', arm, 'N0', viewport, 'C0');
@@ -330,16 +466,30 @@ for (const viewport of VIEWPORTS)
 			const p = spread(values(plain, read));
 			const r = spread(values(recorder, read));
 			const i = spread(values(inspector, read));
-			const percent = (s: Spread) => (s.n === 0 ? 'n/a' : `${signed(s.median - p.median)} (${p.median === 0 ? 'n/a' : `${signed(((s.median - p.median) / p.median) * 100, (v) => v.toFixed(0))} %`})`);
-			say(`| ${viewport} | ${arm} | ${name} | ${ms(p.median)} | ${r.n ? ms(r.median) : 'n/a'} | ${percent(r)} | ${i.n ? ms(i.median) : 'n/a'} | ${percent(i)} |`);
+			const percent = (s: Spread) =>
+				s.n === 0
+					? 'n/a'
+					: `${signed(s.median - p.median)} (${p.median === 0 ? 'n/a' : `${signed(((s.median - p.median) / p.median) * 100, (v) => v.toFixed(0))} %`})`;
+			say(
+				`| ${viewport} | ${arm} | ${name} | ${ms(p.median)} | ${r.n ? ms(r.median) : 'n/a'} | ${percent(r)} | ${i.n ? ms(i.median) : 'n/a'} | ${percent(i)} |`,
+			);
 		}
 	}
 say('');
 
-say('## Shortened idle windows: effect on the timed metrics (N0, C0, desktop and phone)', '', 'The 15-trial timing runs use short idle windows (0.5 s, 1 s, 1 s); the full-length runs above use the protocol\'s windows. Same metric, both ways.', '', '| Viewport | Variant | Metric | Short idle (n) | Full idle (n) |', '|---|---|---|---|---|');
+say(
+	'## Shortened idle windows: effect on the timed metrics (N0, C0, desktop and phone)',
+	'',
+	"The 15-trial timing runs use short idle windows (0.5 s, 1 s, 1 s); the full-length runs above use the protocol's windows. Same metric, both ways.",
+	'',
+	'| Viewport | Variant | Metric | Short idle (n) | Full idle (n) |',
+	'|---|---|---|---|---|',
+);
 for (const viewport of VIEWPORTS)
 	for (const arm of ['E', 'A'])
-		for (const [name, read] of TIME_METRICS.filter(([metric]) => metric === 'shell ready' || metric.includes('activation'))) {
+		for (const [name, read] of TIME_METRICS.filter(
+			([metric]) => metric === 'shell ready' || metric.includes('activation'),
+		)) {
 			const short = spread(values(cells('session', arm, 'N0', viewport, 'C0'), read));
 			const full = spread(values(cells('full-head', arm, 'N0', viewport, 'C0'), read));
 			if (short.n === 0 || full.n === 0) continue;
@@ -350,7 +500,9 @@ say('');
 const allRuns = good.filter((line) => line.runs.length > 0).flatMap((line) => line.runs.map((run) => ({ line, run })));
 const digest = (key: string) => [...new Set(allRuns.map(({ run }) => run.digests[key]).filter(Boolean))];
 const byArm = (arm: 'E' | 'A', read: (run: CompactRun) => boolean | null) => {
-	const set = allRuns.filter(({ line, run }) => (arm === 'A' ? line.arm === 'A' : line.arm !== 'A') && read(run) !== null);
+	const set = allRuns.filter(
+		({ line, run }) => (arm === 'A' ? line.arm === 'A' : line.arm !== 'A') && read(run) !== null,
+	);
 	return `${set.filter(({ run }) => read(run)).length}/${set.length}`;
 };
 const scenario = (group: string, arm: string) => good.filter((line) => line.group === group && line.arm === arm);
@@ -361,13 +513,33 @@ const count = (group: string, arm: string, test: (outcome: Record<string, unknow
 
 say('## Gates', '', '| Gate | E | A | Evidence |', '|---|---|---|---|');
 const expected = digest('S7')[0];
-say(`| G1 state digest after S7, S9; notes text at S6 and at the end | ${byArm('E', (run) => run.digests.S7 === expected && (run.digests.S9 ?? expected) === expected && run.digests.notesAtS6 === '# Edited notes' && run.digests.notesAtEnd === '# Edited notes')} | ${byArm('A', (run) => run.digests.S7 === expected && (run.digests.S9 ?? expected) === expected && run.digests.notesAtS6 === '# Edited notes' && run.digests.notesAtEnd === '# Edited notes')} | every script run under C0, C1, C2; sheet digest \`${digest('S7').join(', ')}\` (S7), \`${digest('S9').join(', ')}\` (S9) |`);
-const catalogs = (arm: 'E' | 'A') => [...new Set(allRuns.filter(({ line }) => (arm === 'A') === (line.arm === 'A')).map(({ line, run }) => `${line.viewport}: ${run.catalog.aria.replaceAll('\n', ' ⏎ ')} :: ${run.catalog.declared.map((d) => `${d.id}=${d.label}[${d.via.join('+')}]`).join('; ')}`))].sort();
+say(
+	`| G1 state digest after S7, S9; notes text at S6 and at the end | ${byArm('E', (run) => run.digests.S7 === expected && (run.digests.S9 ?? expected) === expected && run.digests.notesAtS6 === '# Edited notes' && run.digests.notesAtEnd === '# Edited notes')} | ${byArm('A', (run) => run.digests.S7 === expected && (run.digests.S9 ?? expected) === expected && run.digests.notesAtS6 === '# Edited notes' && run.digests.notesAtEnd === '# Edited notes')} | every script run under C0, C1, C2; sheet digest \`${digest('S7').join(', ')}\` (S7), \`${digest('S9').join(', ')}\` (S9) |`,
+);
+const catalogs = (arm: 'E' | 'A') =>
+	[
+		...new Set(
+			allRuns
+				.filter(({ line }) => (arm === 'A') === (line.arm === 'A'))
+				.map(
+					({ line, run }) =>
+						`${line.viewport}: ${run.catalog.aria.replaceAll('\n', ' ⏎ ')} :: ${run.catalog.declared.map((d) => `${d.id}=${d.label}[${d.via.join('+')}]`).join('; ')}`,
+				),
+		),
+	].sort();
 const sameCatalog = JSON.stringify(catalogs('E')) === JSON.stringify(catalogs('A'));
-say(`| G2 discoverability parity | catalog sets ${catalogs('E').length} | ${sameCatalog ? 'equal to E' : 'DIFFERENT'}; tool command shown before its code: ${byArm('A', (run) => run.catalog.toolShownBeforeItsCode)} | accessibility snapshot of the catalog and \`declared\` events, every run |`);
-say(`| G3 failure and retry | n/a (${count('failure', 'E', (o) => o.aborted === 0 && o.errorShown === false)} had no request to refuse) | error shown ${count('failure', 'A', (o) => o.errorShown === true)}, opened on Retry ${count('failure', 'A', (o) => o.retryOpened === true)}, no reload ${count('failure', 'A', (o) => o.reloads === 0)}, P1 edit kept ${count('failure', 'A', (o) => o.sheetEditKept === true)}, one mount ${count('failure', 'A', (o) => o.notesMounts === 1)} | failure scenario |`);
-say(`| G4 no work after close (desktop; not run on phone) | openWork 0 and no work-started after disposed: ${byArm('E', (run) => (run.disposed ? run.disposed.openWork === 0 && run.disposed.workAfterDispose === 0 && run.disposed.started === run.disposed.stopped : null))}; recorded callbacks from P1's files in S8: ${byArm('E', (run) => (run.closedPanelWork === undefined ? null : run.closedPanelWork === 0))} runs with none | ${byArm('A', (run) => (run.disposed ? run.disposed.openWork === 0 && run.disposed.workAfterDispose === 0 && run.disposed.started === run.disposed.stopped : null))}; ${byArm('A', (run) => (run.closedPanelWork === undefined ? null : run.closedPanelWork === 0))} runs with none | supply log in every desktop run; recorder stacks in the recorder arm |`);
-say(`| G5 offline after a return visit | loaded units open ${count('offline', 'E', (o) => o.sheetOpened === true && o.toolOpened === true && o.editKept === true)}; never-loaded P2 opens ${count('offline', 'E', (o) => o.notesOpened === true)} | loaded units open ${count('offline', 'A', (o) => o.sheetOpened === true && o.toolOpened === true && o.editKept === true)}; never-loaded P2 shows the error state ${count('offline', 'A', (o) => o.notesErrorShown === true && o.notesOpened === false)}, \`online: false\` ${count('offline', 'A', (o) => o.failedOnline === false)} | offline scenario (server stopped and browser offline) |`);
+say(
+	`| G2 discoverability parity | catalog sets ${catalogs('E').length} | ${sameCatalog ? 'equal to E' : 'DIFFERENT'}; tool command shown before its code: ${byArm('A', (run) => run.catalog.toolShownBeforeItsCode)} | accessibility snapshot of the catalog and \`declared\` events, every run |`,
+);
+say(
+	`| G3 failure and retry | n/a (${count('failure', 'E', (o) => o.aborted === 0 && o.errorShown === false)} had no request to refuse) | error shown ${count('failure', 'A', (o) => o.errorShown === true)}, opened on Retry ${count('failure', 'A', (o) => o.retryOpened === true)}, no reload ${count('failure', 'A', (o) => o.reloads === 0)}, P1 edit kept ${count('failure', 'A', (o) => o.sheetEditKept === true)}, one mount ${count('failure', 'A', (o) => o.notesMounts === 1)} | failure scenario |`,
+);
+say(
+	`| G4 no work after close (desktop; not run on phone) | openWork 0 and no work-started after disposed: ${byArm('E', (run) => (run.disposed ? run.disposed.openWork === 0 && run.disposed.workAfterDispose === 0 && run.disposed.started === run.disposed.stopped : null))}; recorded callbacks from P1's files in S8: ${byArm('E', (run) => (run.closedPanelWork === undefined ? null : run.closedPanelWork === 0))} runs with none | ${byArm('A', (run) => (run.disposed ? run.disposed.openWork === 0 && run.disposed.workAfterDispose === 0 && run.disposed.started === run.disposed.stopped : null))}; ${byArm('A', (run) => (run.closedPanelWork === undefined ? null : run.closedPanelWork === 0))} runs with none | supply log in every desktop run; recorder stacks in the recorder arm |`,
+);
+say(
+	`| G5 offline after a return visit | loaded units open ${count('offline', 'E', (o) => o.sheetOpened === true && o.toolOpened === true && o.editKept === true)}; never-loaded P2 opens ${count('offline', 'E', (o) => o.notesOpened === true)} | loaded units open ${count('offline', 'A', (o) => o.sheetOpened === true && o.toolOpened === true && o.editKept === true)}; never-loaded P2 shows the error state ${count('offline', 'A', (o) => o.notesErrorShown === true && o.notesOpened === false)}, \`online: false\` ${count('offline', 'A', (o) => o.failedOnline === false)} | offline scenario (server stopped and browser offline) |`,
+);
 say('');
 
 say('## Scenarios', '', '| Scenario | Arm | Profile | Viewport | n | Outcome |', '|---|---|---|---|---|---|');
@@ -380,25 +552,54 @@ for (const group of ['failure', 'rapid-switch', 'close-before-arrival', 'offline
 				const summary = new Map<string, number>();
 				for (const line of set) {
 					const outcome = { ...(line.outcome ?? {}) } as Record<string, unknown>;
-					if (typeof outcome.switchMs === 'number') outcome.switchMs = `${Math.round((outcome.switchMs as number) / 20) * 20}±10`;
+					if (typeof outcome.switchMs === 'number')
+						outcome.switchMs = `${Math.round((outcome.switchMs as number) / 20) * 20}±10`;
 					delete outcome.offlineRequests;
 					delete outcome.notesEvents;
 					delete outcome.firstInstanceEvents;
-					if (typeof outcome.notesFailureReason === 'string') outcome.notesFailureReason = (outcome.notesFailureReason as string).replace(/http\S+\/([^/]+?)\.[\w-]+\.(css|js)/, '$1.$2');
-					const text = Object.entries(outcome).map(([key, value]) => `${key} ${JSON.stringify(value)}`).join(', ');
+					if (typeof outcome.notesFailureReason === 'string')
+						outcome.notesFailureReason = (outcome.notesFailureReason as string).replace(
+							/http\S+\/([^/]+?)\.[\w-]+\.(css|js)/,
+							'$1.$2',
+						);
+					const text = Object.entries(outcome)
+						.map(([key, value]) => `${key} ${JSON.stringify(value)}`)
+						.join(', ');
 					summary.set(text, (summary.get(text) ?? 0) + 1);
 				}
-				say(`| ${group} | ${arm} | ${profile} | ${viewport} | ${set.length} | ${[...summary].map(([text, n]) => `${n}×: ${text}`).join(' · ')} |`);
+				say(
+					`| ${group} | ${arm} | ${profile} | ${viewport} | ${set.length} | ${[...summary].map(([text, n]) => `${n}×: ${text}`).join(' · ')} |`,
+				);
 			}
 say('');
 
-say('## Producer cross-check', '', 'The playground\'s own `code-settled` sizes against the probe\'s network record for the same window (A, N0, C0, wire bytes).', '', '| Viewport | Unit | Producer transfer (median) | Probe wire (median) | Agree |', '|---|---|---|---|---|');
+say(
+	'## Producer cross-check',
+	'',
+	"The playground's own `code-settled` sizes against the probe's network record for the same window (A, N0, C0, wire bytes).",
+	'',
+	'| Viewport | Unit | Producer transfer (median) | Probe wire (median) | Agree |',
+	'|---|---|---|---|---|',
+);
 for (const viewport of VIEWPORTS)
-	for (const [unit, window] of [['code:sheet-panel', 'P1'], ['code:column-summary-tool', 'T1'], ['code:document-panel', 'P2']] as const) {
+	for (const [unit, window] of [
+		['code:sheet-panel', 'P1'],
+		['code:column-summary-tool', 'T1'],
+		['code:document-panel', 'P2'],
+	] as const) {
 		const set = cells('session', 'A', 'N0', viewport, 'C0');
-		const producer = spread(set.map(({ run }) => run.supplyCode.find((settle) => settle.unit === unit && settle.bytes)?.bytes?.transfer ?? Number.NaN).filter((v) => !Number.isNaN(v))).median;
+		const producer = spread(
+			set
+				.map(
+					({ run }) =>
+						run.supplyCode.find((settle) => settle.unit === unit && settle.bytes)?.bytes?.transfer ?? Number.NaN,
+				)
+				.filter((v) => !Number.isNaN(v)),
+		).median;
 		const probe = spread(set.map(({ run }) => sumTotals(run, (w) => w === window, 1))).median;
-		say(`| ${viewport} | ${unit} | ${producer} | ${probe} | ${producer === probe ? 'yes' : `no (${signed(producer - probe, (v) => String(v))} B)`} |`);
+		say(
+			`| ${viewport} | ${unit} | ${producer} | ${probe} | ${producer === probe ? 'yes' : `no (${signed(producer - probe, (v) => String(v))} B)`} |`,
+		);
 	}
 say('');
 
@@ -406,10 +607,19 @@ say('## Targets against measurement.md §8', '');
 for (const viewport of VIEWPORTS) {
 	const saving = startupSaving[viewport] ?? 0;
 	const share = saving / deferrable[viewport];
-	note('M1', `${viewport}: A lower by ${kb(saving)} KB gz (needs ≥ 5), ${(share * 100).toFixed(0)} % of the deferrable set (needs ≥ 80): ${saving >= 5 * 1024 && share >= 0.8 ? 'success' : saving > 0 ? 'partial or inconclusive' : 'REGRESSION'}`);
-	const total = (arm: string) => spread(cells('session', arm, 'N0', viewport, 'C0').map(({ run }) => sumTotals(run, () => true, 1))).median;
-	const code = (arm: string) => spread(cells('session', arm, 'N0', viewport, 'C0').map(({ run }) => sumTotals(run, (_w, k) => isCode(k), 3))).median;
-	note('M2', `${viewport}: session wire bytes A/E = ${(total('A') / total('E')).toFixed(3)}; session JS+CSS gz A/E = ${(code('A') / code('E')).toFixed(3)} (bound 1.10): ${total('A') <= total('E') * 1.1 ? 'pass' : 'REGRESSION'}`);
+	note(
+		'M1',
+		`${viewport}: A lower by ${kb(saving)} KB gz (needs ≥ 5), ${(share * 100).toFixed(0)} % of the deferrable set (needs ≥ 80): ${saving >= 5 * 1024 && share >= 0.8 ? 'success' : saving > 0 ? 'partial or inconclusive' : 'REGRESSION'}`,
+	);
+	const total = (arm: string) =>
+		spread(cells('session', arm, 'N0', viewport, 'C0').map(({ run }) => sumTotals(run, () => true, 1))).median;
+	const code = (arm: string) =>
+		spread(cells('session', arm, 'N0', viewport, 'C0').map(({ run }) => sumTotals(run, (_w, k) => isCode(k), 3)))
+			.median;
+	note(
+		'M2',
+		`${viewport}: session wire bytes A/E = ${(total('A') / total('E')).toFixed(3)}; session JS+CSS gz A/E = ${(code('A') / code('E')).toFixed(3)} (bound 1.10): ${total('A') <= total('E') * 1.1 ? 'pass' : 'REGRESSION'}`,
+	);
 }
 for (const target of ['M1', 'M2', 'M3', 'M4', 'M5', 'M6']) {
 	say(`**${target}**`, '');

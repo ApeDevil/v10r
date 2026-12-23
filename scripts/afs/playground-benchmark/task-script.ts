@@ -110,8 +110,7 @@ function sheetCell(page: Page, row: number, col: number): Locator {
 
 async function savedEdits(page: Page): Promise<number> {
 	return (await supplyLog(page)).filter(
-		(event) =>
-			event.type === 'data-settled' && event.detail.store === 'local-storage' && event.detail.edit === 'saved',
+		(event) => event.type === 'data-settled' && event.detail.store === 'local-storage' && event.detail.edit === 'saved',
 	).length;
 }
 
@@ -226,7 +225,12 @@ export async function deskTask(task: DeskTask): Promise<{ record: TaskRecord; pr
 		if (requested) moments[`requested:${name}`] = requested.at;
 		moments[`ready:${name}`] = to;
 		windows.push({ name, from, to, work: work(before, after) });
-		activations[name] = { latencyMs: requested ? to - from : null, longTasks: 0, longExcessMs: 0, ...work(before, after) };
+		activations[name] = {
+			latencyMs: requested ? to - from : null,
+			longTasks: 0,
+			longExcessMs: 0,
+			...work(before, after),
+		};
 		if (needsMount && !requested) problems.push(`X2 no requested event for ${name}`);
 	};
 
@@ -321,7 +325,8 @@ export async function deskTask(task: DeskTask): Promise<{ record: TaskRecord; pr
 		const last = own.findLast((event) => event.type === 'disposed');
 		disposed = {
 			openWork: typeof last?.detail.openWork === 'number' ? last.detail.openWork : null,
-			workAfterDispose: own.filter((event) => event.type === 'work-started' && event.seq > (last?.seq ?? Infinity)).length,
+			workAfterDispose: own.filter((event) => event.type === 'work-started' && event.seq > (last?.seq ?? Infinity))
+				.length,
 			started: own.filter((event) => event.type === 'work-started').length,
 			stopped: own.filter((event) => event.type === 'work-stopped').length,
 		};
@@ -340,7 +345,8 @@ export async function deskTask(task: DeskTask): Promise<{ record: TaskRecord; pr
 	const shell = log.find((event) => event.unit.id === 'catalog' && event.type === 'mounted');
 	moments.shellReady = shell?.at ?? Number.NaN;
 	moments.fcp = await page.evaluate(
-		() => performance.getEntriesByType('paint').find((entry) => entry.name === 'first-contentful-paint')?.startTime ?? -1,
+		() =>
+			performance.getEntriesByType('paint').find((entry) => entry.name === 'first-contentful-paint')?.startTime ?? -1,
 	);
 	const serverEnd = await task.server();
 
@@ -543,7 +549,8 @@ export async function closeBeforeArrival(page: Page, url: string) {
 	return {
 		closedWhileLoading: loading,
 		firstInstanceEvents: first.filter((event) => event.unit.id === unit).map((event) => event.type),
-		openWorkLeft: first.filter((event) => event.unit.id === unit && event.type === 'work-started').length -
+		openWorkLeft:
+			first.filter((event) => event.unit.id === unit && event.type === 'work-started').length -
 			first.filter((event) => event.unit.id === unit && event.type === 'work-stopped').length,
 		reopened: await page.getByTestId('supply-document').isVisible(),
 		codeSettles: settles.map((event) => String(event.detail.cache)),
@@ -559,7 +566,10 @@ export async function offlineUnloadedTask(
 ) {
 	await openShell(page, url);
 	await openSheetAndEdit(page);
-	await page.getByRole('toolbar', { name: `${SHEET} commands` }).getByRole('button', { name: 'Column summary' }).click();
+	await page
+		.getByRole('toolbar', { name: `${SHEET} commands` })
+		.getByRole('button', { name: 'Column summary' })
+		.click();
 	await page.getByTestId('column-summary').waitFor(WAIT);
 	await sleep(1500);
 	const next = await relaunch();
@@ -656,8 +666,13 @@ export async function staleBuildTask(page: Page, url: string, deployNewBuild: ()
 	};
 	if (errorShown) {
 		await page.getByRole('button', { name: 'Retry', exact: true }).click();
-		const reload = page.getByTestId('supply-document').or(page.locator('[data-supply-unit] button', { hasText: 'Reload page' }));
-		await reload.first().waitFor({ timeout: 20_000 }).catch(() => {});
+		const reload = page
+			.getByTestId('supply-document')
+			.or(page.locator('[data-supply-unit] button', { hasText: 'Reload page' }));
+		await reload
+			.first()
+			.waitFor({ timeout: 20_000 })
+			.catch(() => {});
 		result.retryFailedAgain = await error.isVisible();
 		const offer = page.locator('[data-supply-unit]').getByRole('button', { name: 'Reload page' });
 		result.reloadOffered = await offer.isVisible();
@@ -667,12 +682,10 @@ export async function staleBuildTask(page: Page, url: string, deployNewBuild: ()
 	}
 	await shellReady(page);
 	await catalogButton(page, NOTES).click();
-	result.openedAfterReload = await opened
-		.waitFor({ timeout: 20_000 })
-		.then(
-			() => true,
-			() => false,
-		);
+	result.openedAfterReload = await opened.waitFor({ timeout: 20_000 }).then(
+		() => true,
+		() => false,
+	);
 	result.headingAfterReload = await heading();
 	await catalogButton(page, SHEET).click();
 	await page.getByTestId('supply-sheet').waitFor(WAIT);

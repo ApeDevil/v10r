@@ -2,7 +2,7 @@ import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { cpus, loadavg, platform, release, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { type BrowserContext, type CDPSession, chromium, type Page } from 'playwright';
+import { type BrowserContext, type CDPSession, chromium } from 'playwright';
 import { type SupplyEvent, validateSupplyEvent } from '../../../src/lib/desk/supply-log.ts';
 import { IDLE_RECORDER, type IdleReading } from './idle-recorder.ts';
 import {
@@ -18,11 +18,11 @@ import {
 } from './task-script.ts';
 import type {
 	ArmName,
-	CacheCondition,
 	IdleLength,
-	NetworkProfile,
+	ProbeEnvironment,
+	ProtocolCacheCondition,
+	ProtocolProfile,
 	RecordedRequest,
-	RunEnvironment,
 	ScriptRun,
 	TrialLine,
 	VariantName,
@@ -53,7 +53,7 @@ const suite = argument('suite') ?? 'head';
 const out = argument('out') ?? `scripts/afs/playground-benchmark/results/raw/${suite}.jsonl`;
 const seed = Number(argument('seed') ?? 368);
 const trials = Number(argument('trials') ?? 15);
-const profiles = (argument('profiles') ?? 'N0').split(',') as NetworkProfile[];
+const profiles = (argument('profiles') ?? 'N0').split(',') as ProtocolProfile[];
 const viewports = (argument('viewports') ?? '1440x900,390x844').split(',');
 const sha = argument('sha') ?? execFileSync('git', ['rev-parse', '--short', 'HEAD']).toString().trim();
 
@@ -178,7 +178,7 @@ async function serverCounters(): Promise<{ files: number; functions: number } | 
 interface Rig {
 	variant: VariantName;
 	viewport: string;
-	profile: NetworkProfile;
+	profile: ProtocolProfile;
 	idle: IdleLength;
 	recorder: boolean;
 	inspector: boolean;
@@ -233,7 +233,7 @@ function contextOptions(viewport: string) {
 
 type Stage = Awaited<ReturnType<typeof newPage>>;
 
-async function scriptRun(stage: Stage, rig: Rig, condition: CacheCondition, navigate: 'goto' | 'reload') {
+async function scriptRun(stage: Stage, rig: Rig, condition: ProtocolCacheCondition, navigate: 'goto' | 'reload') {
 	const { page, cdp, network, consoleErrors, workerRequests } = stage;
 	network.requests.length = 0;
 	network.foreign.length = 0;
@@ -307,7 +307,13 @@ async function serveBuild(directory: string): Promise<ChildProcess> {
 	);
 	for (let tries = 0; tries < 100; tries += 1) {
 		await sleep(100);
-		if (await fetch(`${scenarioOrigin}/__build-output/stats`).then((r) => r.ok, () => false)) return server;
+		if (
+			await fetch(`${scenarioOrigin}/__build-output/stats`).then(
+				(r) => r.ok,
+				() => false,
+			)
+		)
+			return server;
 	}
 	throw new Error(`no server from ${directory}`);
 }
@@ -320,7 +326,7 @@ async function stopServing(server: ChildProcess) {
 	await sleep(200);
 }
 
-let environment: RunEnvironment;
+let environment: ProbeEnvironment;
 const done = new Set<string>();
 
 function write(line: Omit<TrialLine, 'environment' | 'suite'>) {
@@ -348,7 +354,19 @@ async function sessionPair(arm: ArmName, rig: Rig, trial: number, order: number,
 		fault = String(error).slice(0, 400);
 	}
 	await browser.close();
-	write({ group, arm, profile: rig.profile, viewport: rig.viewport, trial, order, loadStart, loadEnd: loadavg()[0], rig, runs, fault });
+	write({
+		group,
+		arm,
+		profile: rig.profile,
+		viewport: rig.viewport,
+		trial,
+		order,
+		loadStart,
+		loadEnd: loadavg()[0],
+		rig,
+		runs,
+		fault,
+	});
 }
 
 async function returnVisit(arm: ArmName, rig: Rig, trial: number, order: number) {
@@ -357,8 +375,7 @@ async function returnVisit(arm: ArmName, rig: Rig, trial: number, order: number)
 	const runs: ScriptRun[] = [];
 	let fault: string | null = null;
 	try {
-		const launch = () =>
-			chromium.launchPersistentContext(directory, { ...LAUNCH, ...contextOptions(rig.viewport) });
+		const launch = () => chromium.launchPersistentContext(directory, { ...LAUNCH, ...contextOptions(rig.viewport) });
 		let context = await launch();
 		const prime = await newPage(context, { ...rig, profile: 'N0' });
 		runs.push(await scriptRun(prime, { ...rig, profile: 'N0', idle: 'short' }, 'C2-prime', 'goto'));
@@ -370,7 +387,19 @@ async function returnVisit(arm: ArmName, rig: Rig, trial: number, order: number)
 		fault = String(error).slice(0, 400);
 	}
 	rmSync(directory, { recursive: true, force: true });
-	write({ group: 'return', arm, profile: rig.profile, viewport: rig.viewport, trial, order, loadStart, loadEnd: loadavg()[0], rig, runs, fault });
+	write({
+		group: 'return',
+		arm,
+		profile: rig.profile,
+		viewport: rig.viewport,
+		trial,
+		order,
+		loadStart,
+		loadEnd: loadavg()[0],
+		rig,
+		runs,
+		fault,
+	});
 }
 
 async function scenario(
@@ -384,44 +413,59 @@ async function scenario(
 	const loadStart = await calmMachine();
 	const directory = persistent ? mkdtempSync(join(tmpdir(), 'afs-profile-')) : null;
 	let browser: Awaited<ReturnType<typeof chromium.launch>> | null = null;
-	let context: BrowserContext;
+	let context: BrowserContext | undefined;
 	const open = async () => {
+		let opened: BrowserContext;
 		if (directory) {
-			context = await chromium.launchPersistentContext(directory, {
+			opened = await chromium.launchPersistentContext(directory, {
 				...LAUNCH,
 				...contextOptions(rig.viewport),
 			});
 		} else {
 			browser = await chromium.launch(LAUNCH);
-			context = await browser.newContext(contextOptions(rig.viewport));
+			opened = await browser.newContext(contextOptions(rig.viewport));
 		}
-		return newPage(context, rig);
+		context = opened;
+		return { stage: await newPage(opened, rig), opened };
 	};
 	let outcome: Record<string, unknown> = {};
 	let fault: string | null = null;
 	try {
-		const stage = await open();
-		outcome = await body(stage, context!, async () => {
-			await context.close();
-			return open();
+		const { stage, opened } = await open();
+		outcome = await body(stage, opened, async () => {
+			await context?.close();
+			return (await open()).stage;
 		});
 	} catch (error) {
 		fault = String(error).slice(0, 600);
 	}
-	await context!?.close().catch(() => {});
+	await context?.close().catch(() => {});
 	await (browser as { close(): Promise<void> } | null)?.close().catch(() => {});
 	if (directory) rmSync(directory, { recursive: true, force: true });
-	write({ group: name, arm, profile: rig.profile, viewport: rig.viewport, trial, order: 0, loadStart, loadEnd: loadavg()[0], rig, runs: [], outcome, fault });
+	write({
+		group: name,
+		arm,
+		profile: rig.profile,
+		viewport: rig.viewport,
+		trial,
+		order: 0,
+		loadStart,
+		loadEnd: loadavg()[0],
+		rig,
+		runs: [],
+		outcome,
+		fault,
+	});
 }
 
-function baseRig(arm: ArmName, viewport: string, profile: NetworkProfile, extra: Partial<Rig> = {}): Rig {
+function baseRig(arm: ArmName, viewport: string, profile: ProtocolProfile, extra: Partial<Rig> = {}): Rig {
 	return { variant: variantOf(arm), viewport, profile, idle: 'short', recorder: false, inspector: false, ...extra };
 }
 
 async function eachTrial(
 	group: string,
 	arms: string[],
-	profile: NetworkProfile,
+	profile: ProtocolProfile,
 	viewport: string,
 	count: number,
 	run: (arm: ArmName, trial: number, order: number, mode: string) => Promise<void>,
@@ -482,7 +526,15 @@ async function main() {
 				};
 				await eachTrial(
 					'full',
-					['E|full-head', 'E2|full-head', 'A|full-head', 'E|full-recorder', 'A|full-recorder', 'E|full-inspector', 'A|full-inspector'],
+					[
+						'E|full-head',
+						'E2|full-head',
+						'A|full-head',
+						'E|full-recorder',
+						'A|full-recorder',
+						'E|full-inspector',
+						'A|full-inspector',
+					],
 					profile,
 					viewport,
 					trials,
@@ -499,9 +551,23 @@ async function main() {
 						if (!skip('failure'))
 							await scenario('failure', arm, rig, trial, (stage) => failureTask(stage.page, url, stage.network), false);
 						if (!skip('rapid-switch'))
-							await scenario('rapid-switch', arm, rig, trial, (stage) => rapidSwitchTask(stage.page, url, stage.network), false);
+							await scenario(
+								'rapid-switch',
+								arm,
+								rig,
+								trial,
+								(stage) => rapidSwitchTask(stage.page, url, stage.network),
+								false,
+							);
 						if (!skip('close-before-arrival'))
-							await scenario('close-before-arrival', arm, rig, trial, (stage) => closeBeforeArrival(stage.page, url), false);
+							await scenario(
+								'close-before-arrival',
+								arm,
+								rig,
+								trial,
+								(stage) => closeBeforeArrival(stage.page, url),
+								false,
+							);
 						const build = argument('build');
 						const newBuild = argument('new-build');
 						const own = `${scenarioOrigin}/showcases/supply/desk/${rig.variant}`;
@@ -512,7 +578,8 @@ async function main() {
 								arm,
 								rig,
 								trial,
-								(stage, context, relaunch) => offlineUnloadedTask(stage.page, own, relaunch, () => stopServing(server)),
+								(stage, _context, relaunch) =>
+									offlineUnloadedTask(stage.page, own, relaunch, () => stopServing(server)),
 								true,
 							);
 							await stopServing(server);
