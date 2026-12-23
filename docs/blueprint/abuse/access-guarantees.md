@@ -21,7 +21,8 @@ without a separate owner decision.
 
 Read on 23 December 2026: `main` holds everything described here; production serves `e0671f8`
 (`https://www.v10r.dev/_app/version.json`), which is older than #336, #337, #338 and the
-connection guide on `/showcases/mcp`.
+connection guide on `/showcases/mcp`. Every "deployed" below is as of that read: once a later `main`
+is deployed, the rows that say no for #336 to #338 are deployed and still off.
 
 ## Status words
 
