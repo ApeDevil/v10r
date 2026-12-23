@@ -489,3 +489,13 @@
 .home-connect-link {
 	color: var(--color-primary);
 }
+
+@media (max-width: 640px) {
+	.sc-direction-title a,
+	.sc-more a,
+	.sc-link {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
+	}
+}

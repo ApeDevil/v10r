@@ -262,6 +262,8 @@
 	"shell_vely_resume": "Resume Vely",
 	"shell_shuffle_style": "Shuffle style",
 	"shell_main_navigation": "Main navigation",
+	"shell_open_menu": "Open menu",
+	"shell_close_menu": "Close menu",
 	"nav_section_scroll_more": "More sections: scroll sideways",
 	"docs_index_title": "Documentation",
 	"docs_index_description": "Reference docs for how Velociraptor is built: the pattern library, stack decisions, and the principles behind them.",

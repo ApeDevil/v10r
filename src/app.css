@@ -304,6 +304,10 @@
 	--text-fluid-2xl: clamp(1.5rem, 1.2rem + 1.5vw, 2rem);
 	--text-fluid-3xl: clamp(1.875rem, 1.5rem + 2vw, 2.5rem);
 	--text-fluid-4xl: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
+	--text-xs: var(--text-fluid-xs);
+	--text-sm: var(--text-fluid-sm);
+	--text-base: var(--text-fluid-base);
+	--text-lg: var(--text-fluid-lg);
 	--text-h1: clamp(1.75rem, 1.4rem + 1.5vw, 2.25rem);
 	--text-h2: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
 	--text-h3: 1.1875rem;
@@ -1033,6 +1037,12 @@ h6 {
 	font-family: var(--font-heading, system-ui, sans-serif);
 }
 
+@media (max-width: 640px) {
+	:root {
+		--text-fluid-xs: 0.875rem;
+	}
+}
+
 main h1 {
 	font-size: var(--text-h1);
 }
@@ -1050,6 +1060,45 @@ main h4 {
 	text-decoration: underline;
 	text-decoration-thickness: 1px;
 	text-underline-offset: 0.2em;
+}
+
+@property --edge-fade-start {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0px;
+}
+@property --edge-fade-end {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 2.5rem;
+}
+
+.edge-fade {
+	mask-image: linear-gradient(
+		to right,
+		transparent,
+		currentColor var(--edge-fade-start),
+		currentColor calc(100% - var(--edge-fade-end)),
+		transparent
+	);
+	animation: edge-fade linear both;
+	animation-timeline: scroll(self inline);
+}
+
+@keyframes edge-fade {
+	0% {
+		--edge-fade-start: 0px;
+		--edge-fade-end: 2.5rem;
+	}
+	8%,
+	92% {
+		--edge-fade-start: 2.5rem;
+		--edge-fade-end: 2.5rem;
+	}
+	100% {
+		--edge-fade-start: 2.5rem;
+		--edge-fade-end: 0px;
+	}
 }
 
 .eyebrow {

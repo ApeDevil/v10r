@@ -149,4 +149,11 @@ let { href, title, description, icon, sublinks, children, class: className, ...r
 			transition: none;
 		}
 	}
+
+	@media (pointer: coarse), (max-width: 640px) {
+		.sublink {
+			min-height: 2.75rem;
+			font-size: var(--text-sm);
+		}
+	}
 </style>

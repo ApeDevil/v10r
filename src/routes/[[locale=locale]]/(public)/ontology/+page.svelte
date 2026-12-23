@@ -31,6 +31,10 @@ import { page } from '$app/state';
 let { data } = $props();
 
 let intro: HTMLElement | undefined = $state();
+let filedOpen = $state(true);
+$effect(() => {
+	filedOpen = perspective === 'plate' || !matchMedia('(max-width: 640px)').matches;
+});
 $effect(() => (intro ? attachReadAloud(intro) : undefined));
 /**
  * The page's data draws a perspective, and a search when the address asks for one. What else the
@@ -424,13 +428,16 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 	<section class="filed" aria-labelledby="filed-heading">
 		<h2 id="filed-heading">Every record, as filed</h2>
 		<p class="muted">Filing is navigation: a neighbour in a category is not a dependency. Each record opens its anatomy.</p>
-		<AtlasIndex
-			groups={view.atlas.groups}
-			records={view.atlas.records}
-			matches={view.matches}
-			selected={selected?.id ?? null}
-			recordHref={open}
-		/>
+		<details class="filed-list" bind:open={filedOpen}>
+			<summary>{view.counts.records} records by category</summary>
+			<AtlasIndex
+				groups={view.atlas.groups}
+				records={view.atlas.records}
+				matches={view.matches}
+				selected={selected?.id ?? null}
+				recordHref={open}
+			/>
+		</details>
 	</section>
 	<footer class="colophon">
 		<span>{view.counts.records} records</span>
@@ -701,5 +708,12 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 		.atlas[data-compact='plate'] ~ .key-fold {
 			display: none;
 		}
+	}
+	.filed-list > summary {
+		display: flex;
+		align-items: center;
+		min-height: 2.75rem;
+		cursor: pointer;
+		font-weight: 600;
 	}
 </style>

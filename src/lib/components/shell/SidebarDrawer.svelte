@@ -1,5 +1,6 @@
 <script lang="ts">
 import { IconButton } from '#lib/components/primitives/index.ts';
+import { locales, localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { accountShellOf } from '#lib/state/account-shell.svelte.ts';
 import { layerStack, setLayerScope } from '#lib/state/layer-stack.svelte.ts';
@@ -33,6 +34,14 @@ setLayerScope('sidebar-drawer');
 
 const sidebar = getSidebar();
 const user = $derived(accountShellOf(page.data).session?.user ?? null);
+
+const currentLocale = $derived(page.data.locale ?? 'en');
+const currentHref = $derived(page.url.pathname + page.url.search + page.url.hash);
+const LANGUAGE_LABELS: Record<string, () => string> = {
+	en: m.shell_language_en,
+	de: m.shell_language_de,
+	ru: m.shell_language_ru,
+};
 
 let drawerRef: HTMLElement | undefined = $state();
 let overlayRef: HTMLElement | undefined = $state();
@@ -131,7 +140,7 @@ function handleOverlayClick() {
 	>
 		<div class="flex items-center justify-between gap-3 p-4 border-b border-border">
 			<SidebarLogo forceExpanded />
-			<IconButton icon="i-lucide-x" label="Close menu" size="md" class="min-w-[44px] min-h-[44px] text-2xl" onclick={() => sidebar.closeMobile()} />
+			<IconButton icon="i-lucide-x" label={m.shell_close_menu()} size="md" class="min-w-[44px] min-h-[44px] text-2xl" onclick={() => sidebar.closeMobile()} />
 		</div>
 
 		<SidebarTriggers forceExpanded />
@@ -141,6 +150,20 @@ function handleOverlayClick() {
 		<div class="p-2 border-t border-border">
 			{#if !user}
 				<ThemeToggle forceExpanded />
+				<nav class="drawer-languages" aria-label={m.shell_language_choose()}>
+					<span class="i-lucide-globe language-icon" aria-hidden="true"></span>
+					{#each locales as locale (locale)}
+						<a
+							href={localizeHref(currentHref, { locale })}
+							lang={locale}
+							hreflang={locale}
+							aria-current={locale === currentLocale ? 'true' : undefined}
+							data-sveltekit-reload
+						>
+							{LANGUAGE_LABELS[locale]?.() ?? locale}
+						</a>
+					{/each}
+				</nav>
 			{/if}
 			<DiceRollButton forceExpanded />
 			<UserMenu user={user ? { id: user.id, name: user.name ?? '', email: user.email } : null} variant="drawer" forceExpanded />
@@ -201,5 +224,42 @@ function handleOverlayClick() {
 
 	:global(.dark) .grain-glow-left {
 		display: block; /* dark mode only */
+	}
+
+	.drawer-languages {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--spacing-1);
+		min-height: 2.75rem;
+		padding-inline: var(--spacing-3);
+	}
+	.language-icon {
+		margin-inline-end: var(--spacing-2);
+		font-size: 1.125rem;
+		color: var(--color-muted);
+	}
+	.drawer-languages a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
+		padding-inline: var(--spacing-2);
+		border-radius: var(--radius-control);
+		color: var(--color-fg);
+		font-size: var(--text-sm);
+		text-decoration: none;
+	}
+	.drawer-languages a[aria-current='true'] {
+		font-weight: 600;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+	.sidebar-drawer {
+		--sidebar-item-size: 2.75rem;
+	}
+	.sidebar-drawer :global(.nav-accordion a) {
+		display: flex;
+		align-items: center;
+		min-height: 2.75rem;
 	}
 </style>

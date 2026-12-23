@@ -1,5 +1,6 @@
 <script lang="ts">
 import { Button } from '#lib/components/primitives/button/index.ts';
+import * as m from '#lib/paraglide/messages.js';
 import { getSidebar } from '#lib/state/sidebar.svelte.ts';
 import { cn } from '#lib/utils/cn.ts';
 
@@ -28,7 +29,7 @@ function handleClick() {
 		className
 	)}
 	onclick={handleClick}
-	aria-label="Open menu"
+	aria-label={m.shell_open_menu()}
 >
 	{#snippet children()}
 		<span class="i-lucide-menu text-icon-lg"></span>

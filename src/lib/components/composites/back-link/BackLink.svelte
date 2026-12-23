@@ -16,6 +16,7 @@ let { href, label }: Props = $props();
 		display: inline-flex;
 		align-items: center;
 		gap: var(--spacing-2);
+		min-height: 2.75rem;
 		margin-top: var(--spacing-7);
 		color: var(--color-primary);
 		text-decoration: none;

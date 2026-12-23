@@ -310,4 +310,10 @@ function scrollToSection(id: string) {
 			display: none;
 		}
 	}
+
+	@media (pointer: coarse), (max-width: 640px) {
+		.nav-chip {
+			min-height: 2.75rem;
+		}
+	}
 </style>

@@ -65,6 +65,18 @@ const consent = getConsent();
 		color: var(--color-primary);
 	}
 
+	@media (max-width: 767.98px) {
+		footer {
+			padding-bottom: var(--fab-reserve-bottom);
+		}
+		.footer-link,
+		footer :global(.footer-action.button-link) {
+			display: inline-flex;
+			align-items: center;
+			min-height: 2.75rem;
+		}
+	}
+
 	.footer-link:focus-visible {
 		outline: 2px solid var(--color-primary);
 		outline-offset: 2px;
