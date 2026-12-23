@@ -11,12 +11,16 @@ let {
 	collected,
 	statusLabel,
 	why = '',
+	href = null,
+	openLabel = '',
 }: {
 	label: string;
 	value?: string | number | null;
 	collected: boolean;
 	statusLabel: string;
 	why?: string;
+	href?: string | null;
+	openLabel?: string;
 } = $props();
 </script>
 
@@ -29,6 +33,9 @@ let {
 		{#if why}
 			<span class="field-why">{why}</span>
 		{/if}
+		{#if href && openLabel}
+			<a class="field-open" {href}>{openLabel}</a>
+		{/if}
 	</div>
 	<span class="status-pill" class:collected aria-hidden="true">
 		<span class={collected ? 'i-lucide-check text-icon-xs' : 'i-lucide-minus text-icon-xs'}></span>
@@ -37,6 +44,13 @@ let {
 </div>
 
 <style>
+	.field-open {
+		align-self: flex-start;
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
+	}
+
 	.data-field {
 		display: flex;
 		justify-content: space-between;

@@ -15,6 +15,7 @@ import {
 	PROTECTED_MCP_SERVICES,
 	serviceForResource,
 } from '#lib/server/auth/protected-mcp-services.ts';
+import { getMessagingLinks } from '#lib/server/db/notifications/queries.ts';
 import { readCommandFields } from '#lib/server/http/command-form.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -22,9 +23,13 @@ export const load: PageServerLoad = async ({ locals, setHeaders }) => {
 	if (!locals.user) redirect(303, localizeHref('/auth/login?returnTo=/account/connections'));
 	setHeaders({ 'Cache-Control': 'no-store, private' });
 
-	const authorizations = await listApplicationAuthorizations(locals.user.id);
+	const [authorizations, messaging] = await Promise.all([
+		listApplicationAuthorizations(locals.user.id),
+		getMessagingLinks(locals.user.id),
+	]);
 	return {
 		title: m.nav_connections(),
+		messaging,
 		authorizations: authorizations.map((authorization) => {
 			const fromResources = (authorization.resources ?? [])
 				.map((resource) => serviceForResource(resource, siteUrl.origin))

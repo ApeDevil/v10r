@@ -15,7 +15,8 @@ const ROUTES = join(process.cwd(), 'src/routes/[[locale=locale]]');
 
 /** Pages a registry entry does not list, with the page they are reached from. */
 const REACHED_FROM: Readonly<Record<string, string>> = {
-	'/account/data': '/account/settings',
+	'/account/feedback': '/account/data',
+	'/account/notifications': '/account/overview',
 	'/account/notifications/settings': '/account/notifications',
 	'/account/notifications/settings/discord/callback': '/account/notifications/settings',
 	'/admin/content/posts/preview/[slug]/[locale]': '/admin/content/posts',

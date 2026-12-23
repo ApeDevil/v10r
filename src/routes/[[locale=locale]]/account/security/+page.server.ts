@@ -5,7 +5,7 @@ import { localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { passkeysEnabled } from '#lib/server/auth/index.ts';
 import { requireStepUp } from '#lib/server/auth/step-up.ts';
-import { getUserSessions, listPasskeyDtos, revokeSession } from '#lib/server/db/user/index.ts';
+import { getUserOAuthSummary, getUserSessions, listPasskeyDtos, revokeSession } from '#lib/server/db/user/index.ts';
 import { readCommandFields } from '#lib/server/http/command-form.ts';
 import { maskIp } from '#lib/server/privacy/index.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -28,15 +28,19 @@ export const load: PageServerLoad = async ({ locals, setHeaders }) => {
 
 	const currentSessionId = locals.session.id;
 
-	const [passkeys, sessions] = await Promise.all([
+	const [passkeys, sessions, providers] = await Promise.all([
 		passkeysEnabled ? listPasskeyDtos(locals.user.id) : Promise.resolve([]),
 		getUserSessions(locals.user.id),
+		getUserOAuthSummary(locals.user.id),
 	]);
 
 	return {
 		title: m.nav_security(),
 		passkeysEnabled,
 		twoFactorEnabled: !!locals.user.twoFactorEnabled,
+		providers: providers
+			.filter((p) => p.provider !== 'credential')
+			.map((p) => ({ provider: p.provider, linkedAt: p.linkedAt?.toISOString() ?? null })),
 		deviceSignIn: {
 			heading: m.account_device_sign_in_heading({}, { locale: locals.locale }),
 			body: m.account_device_sign_in_body({}, { locale: locals.locale }),

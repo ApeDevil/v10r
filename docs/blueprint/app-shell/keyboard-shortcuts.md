@@ -318,7 +318,7 @@ function normalizeKey(event: KeyboardEvent): string {
       label: 'G H',
       description: 'Go to Home',
       category: 'navigation',
-      action: () => goto('/account/dashboard'),
+      action: () => goto('/account/overview'),
     });
 
     registerShortcut({

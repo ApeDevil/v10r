@@ -5,7 +5,7 @@
 import { Card, ConfirmDialog, EmptyState } from '#lib/components/composites/index.ts';
 import { Stack } from '#lib/components/layout/index.ts';
 import { Badge, Button } from '#lib/components/primitives/index.ts';
-import { formatDate } from '#lib/i18n/index.ts';
+import { formatDate, localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { getToast } from '#lib/state/toast.svelte.ts';
 import { enhance } from '$app/forms';
@@ -77,6 +77,26 @@ function askRevoke(authorization: Authorization) {
 			</ul>
 		{/if}
 	</Card>
+
+	<Card>
+		{#snippet header()}
+			<h2 class="text-fluid-lg font-semibold">{m.account_connections_messaging_heading()}</h2>
+		{/snippet}
+		<p class="intro">{m.account_connections_messaging_body()}</p>
+		<ul class="messaging">
+			{#each [{ name: 'Telegram', linked: data.messaging.telegram }, { name: 'Discord', linked: data.messaging.discord }] as { name, linked } (name)}
+				<li>
+					<span>{name}</span>
+					<Badge variant={linked ? 'success' : 'outline'}>
+						{linked ? m.account_connections_messaging_linked() : m.account_connections_messaging_unlinked()}
+					</Badge>
+				</li>
+			{/each}
+		</ul>
+		<Button href={localizeHref('/account/notifications/settings')} variant="outline" icon="i-lucide-message-circle">
+			{m.account_connections_messaging_manage()}
+		</Button>
+	</Card>
 </Stack>
 
 <form
@@ -111,6 +131,20 @@ function askRevoke(authorization: Authorization) {
 />
 
 <style>
+	.messaging {
+		list-style: none;
+		margin: 0 0 var(--spacing-4);
+		padding: 0;
+	}
+
+	.messaging li {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--spacing-3);
+		min-height: 2.75rem;
+	}
+
 	.intro {
 		margin: 0 0 var(--spacing-4);
 		color: var(--color-muted);

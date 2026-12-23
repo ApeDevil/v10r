@@ -1,12 +1,13 @@
 <script lang="ts">
 import { Card } from '#lib/components/composites/index.ts';
 import { Stack } from '#lib/components/layout/index.ts';
-import { Badge, Button, Spinner } from '#lib/components/primitives/index.ts';
+import { Button, Spinner } from '#lib/components/primitives/index.ts';
 import { DataField } from '#lib/components/transparency/index.ts';
 import { formatDate, localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { type ConsentTier, getConsent } from '#lib/state/consent.svelte.ts';
 import { page } from '$app/state';
+import AccountDeletion from '../_components/AccountDeletion.svelte';
 
 let { data } = $props();
 
@@ -27,18 +28,40 @@ type DataReport = Awaited<typeof data.report>;
 function storedRows(report: DataReport) {
 	const messaging =
 		(report.notifications.data?.telegramLinked ?? false) || (report.notifications.data?.discordLinked ?? false);
-	const counted = (label: string, value: number, why: string) => ({ label, value, collected: value > 0, why });
+	const counted = (label: string, value: number, why: string, href: string | null = null) => ({
+		label,
+		value,
+		collected: value > 0,
+		why,
+		href: href && value > 0 ? localizeHref(href) : null,
+	});
 	const rows = [
 		counted(m.account_data_field_ai(), report.ai.data?.conversationCount ?? 0, m.account_data_field_ai_why()),
 		counted(m.account_data_field_desk(), report.desk.data?.fileCount ?? 0, m.account_data_field_desk_why()),
-		counted(m.account_data_field_comments(), report.blogComments.data?.count ?? 0, m.account_data_field_comments_why()),
-		counted(m.account_data_field_feedback(), report.feedback.data?.count ?? 0, m.account_data_field_feedback_why()),
-		counted(m.account_data_field_palettes(), report.palettes.data?.count ?? 0, m.account_data_field_palettes_why()),
+		counted(
+			m.account_data_field_comments(),
+			report.blogComments.data?.count ?? 0,
+			m.account_data_field_comments_why(),
+			'/blog',
+		),
+		counted(
+			m.account_data_field_feedback(),
+			report.feedback.data?.count ?? 0,
+			m.account_data_field_feedback_why(),
+			'/account/feedback',
+		),
+		counted(
+			m.account_data_field_palettes(),
+			report.palettes.data?.count ?? 0,
+			m.account_data_field_palettes_why(),
+			'/showcases/shell/style',
+		),
 		{
 			label: m.account_data_field_messaging(),
 			value: null,
 			collected: messaging,
 			why: m.account_data_field_messaging_why(),
+			href: messaging ? localizeHref('/account/connections') : null,
 		},
 	];
 	return rows.sort((a, b) => Number(b.collected) - Number(a.collected));
@@ -65,11 +88,6 @@ function formatTimestamp(iso: string): string {
 				{data.welcome ? m.account_data_welcome_body() : m.account_data_intro()}
 			</p>
 		</div>
-		{#if data.welcome}
-			<Button href={localizeHref('/account/dashboard')}>
-				{m.account_data_continue()}
-			</Button>
-		{/if}
 	</div>
 
 	{#if !revealed}
@@ -104,6 +122,8 @@ function formatTimestamp(iso: string): string {
 							collected={row.collected}
 							statusLabel={row.collected ? m.account_data_status_collected() : m.account_data_status_empty()}
 							why={row.why}
+							href={row.href}
+							openLabel={m.account_overview_open()}
 						/>
 					{/each}
 				</div>
@@ -142,73 +162,10 @@ function formatTimestamp(iso: string): string {
 			</Card>
 
 			<Card>
-				{#snippet header()}
-					<h3 class="text-fluid-base font-semibold">{m.account_data_heading_sessions()}</h3>
-				{/snippet}
-				<p class="text-sm text-muted mb-4">{m.account_data_sessions_framing()}</p>
-				{#if report.sessions.available && report.sessions.data}
-					<div role="list">
-						{#if report.sessions.data.current}
-							<div class="session-block">
-								<div class="flex items-center gap-2 mb-1">
-									<Badge variant="success">{m.account_data_session_current()}</Badge>
-								</div>
-								<DataField
-									label={m.account_data_field_ip()}
-									value={report.sessions.data.current.ipAddress}
-									collected={true}
-									statusLabel={m.account_data_status_collected()}
-									why={m.account_data_session_ip_why()}
-								/>
-								<DataField
-									label={m.account_data_field_device()}
-									value={report.sessions.data.current.userAgent}
-									collected={true}
-									statusLabel={m.account_data_status_collected()}
-								/>
-							</div>
-						{/if}
-						{#each report.sessions.data.prior as prior}
-							<div class="session-block">
-								<div class="flex items-center gap-2 mb-1">
-									<Badge variant="outline">{m.account_data_session_prior()}</Badge>
-									<span class="text-xs text-muted">{formatTimestamp(prior.createdAt)}</span>
-								</div>
-								<DataField
-									label={m.account_data_field_ip()}
-									value={prior.ipAddress}
-									collected={true}
-									statusLabel={m.account_data_status_collected()}
-									why={m.account_data_session_masked_why()}
-								/>
-							</div>
-						{/each}
-					</div>
-					<p class="text-xs text-muted mt-3">{m.account_data_sessions_revoke_hint()}</p>
-				{:else}
-					<p class="text-sm text-muted">{m.account_data_section_unavailable()}</p>
-				{/if}
-			</Card>
-
-			<Card>
-				{#snippet header()}
-					<h3 class="text-fluid-base font-semibold">{m.account_data_heading_oauth()}</h3>
-				{/snippet}
-				{#if report.oauthAccounts.available && (report.oauthAccounts.data?.length ?? 0) > 0}
-					<div role="list">
-						{#each report.oauthAccounts.data ?? [] as acc}
-							<DataField
-								label={acc.provider}
-								value={acc.scope ?? '—'}
-								collected={true}
-								statusLabel={m.account_data_status_collected()}
-								why={m.account_data_oauth_why()}
-							/>
-						{/each}
-					</div>
-				{:else}
-					<p class="text-sm text-muted">{m.account_data_oauth_none()}</p>
-				{/if}
+				<p class="text-sm text-muted mb-4">{m.account_data_sessions_moved()}</p>
+				<Button href={localizeHref('/account/security')} variant="outline" icon="i-lucide-shield-check">
+					{m.nav_security()}
+				</Button>
 			</Card>
 		{:catch}
 			<Card>
@@ -291,16 +248,14 @@ function formatTimestamp(iso: string): string {
 			{/snippet}
 			<p class="text-sm text-muted mb-4">{m.account_data_actions_intro()}</p>
 			<div class="flex flex-wrap gap-3">
-				<Button href="/api/account/data/export" variant="outline" data-sveltekit-preload-data="false">
-					<span class="i-lucide-download h-4 w-4 mr-1"></span>
+				<Button href="/api/account/data/export" variant="outline" icon="i-lucide-download" data-sveltekit-preload-data="false">
 					{m.account_data_download()}
-				</Button>
-				<Button href={localizeHref('/account/settings')} variant="outline">
-					{m.account_data_manage_account()}
 				</Button>
 			</div>
 		</Card>
 	{/if}
+
+	<AccountDeletion />
 </Stack>
 
 <style>
@@ -327,10 +282,6 @@ function formatTimestamp(iso: string): string {
 		display: flex;
 		align-items: center;
 		gap: var(--spacing-3);
-	}
-
-	.session-block {
-		padding: var(--spacing-2) 0;
 	}
 
 	.tier-buttons {

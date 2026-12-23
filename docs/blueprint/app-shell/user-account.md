@@ -6,16 +6,20 @@ User account management for identity, security, and GDPR compliance. High-stakes
 
 ```
 /account/
-├── +layout.svelte           # PageHeader (Home / Account) + tabs
-├── +page.server.ts          # Redirect → /account/dashboard
-├── dashboard/               # Profile overview, linked accounts, passkey nudge
-├── settings/                # Preferences, avatar, data link, delete account
-├── notifications/           # Notification center (+ settings/ per channel)
-├── security/                # Passkeys, TOTP, active sessions (revoke)
-└── data/
-    ├── +page.svelte         # GDPR data hub (transparency mirror + export)
-    └── +page.server.ts      # Prepare data view
+├── +layout.svelte           # PageHeader (Home / Account), notifications bell, section tabs
+├── +page.server.ts          # Redirect → /account/overview
+├── overview/                # Setup checklist, "Your things" counts, recent activity, user ID under Advanced
+├── data/                    # My data: GDPR transparency mirror, export, account deletion
+├── settings/                # Profile & preferences: avatar, name, appearance, locale
+├── security/                # Security & sign-in: passkeys, TOTP, sign-in providers, sessions (revoke)
+├── connections/             # Connected applications and messaging links
+├── notifications/           # Reached from the bell (+ settings/ per channel)
+└── feedback/                # Sent feedback, reached from My data
 ```
+
+The five sections are `accountSections` in `src/lib/nav/account.ts`; notifications and sent
+feedback are reached from their parent page (`routes.gate.test.ts`). Account deletion posts to
+the settings page's `deleteAccount` action from My data.
 
 The section is reached exclusively through the user menu (user button → Account);
 there is no sidebar nav entry for it.
