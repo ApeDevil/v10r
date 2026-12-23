@@ -10,12 +10,14 @@
  * needs to be read (bands, frames, arcs, captions). Client-safe: types and plain values only.
  */
 
-export const ATLAS_PERSPECTIVES = ['strata', 'wheel', 'plate', 'constellation', 'anatomy'] as const;
+export const ATLAS_PERSPECTIVES = ['constellation', 'strata', 'wheel', 'plate', 'anatomy'] as const;
 export type AtlasPerspective = (typeof ATLAS_PERSPECTIVES)[number];
 
 /** The perspectives drawn on the stage; Anatomy opens one record instead. */
-export const STAGE_PERSPECTIVES = ['strata', 'wheel', 'plate', 'constellation'] as const;
+export const STAGE_PERSPECTIVES = ['constellation', 'strata', 'wheel', 'plate'] as const;
 export type StagePerspective = (typeof STAGE_PERSPECTIVES)[number];
+
+export const OPENING_PERSPECTIVE = 'constellation' satisfies StagePerspective;
 
 /** Where the reader's own choice of stage perspective is kept, per device. */
 export const ATLAS_PERSPECTIVE_COOKIE = 'atlas-perspective';

@@ -4,21 +4,19 @@
  *
  * The record's page is a file (#lib/server/http/static-delivery.ts) that holds all five Explorer
  * readings. Which reading is open (`view`), the stage to go back to (`from`, else the one this
- * device chose last, else the default for its screen) and the finder's narrowing carried for the
+ * device chose last, else the opening one) and the finder's narrowing carried for the
  * way back are read from the address here, in the browser for a file and on the server for a
  * rendered page: one function, so the two cannot disagree. Settled planner conditions (`cond`) are
  * not reader state in this sense: they change what the planner computes, and stay on the server.
  *
  * Client-safe: plain values only.
  */
-import { isStagePerspective, type StagePerspective } from './atlas-layout.ts';
+import { isStagePerspective, OPENING_PERSPECTIVE, type StagePerspective } from './atlas-layout.ts';
 
 /** What the device says, where the address does not name a stage. */
 export interface ReaderDevice {
 	/** The stage perspective this device chose last (the cookie), if any. */
 	remembered?: string | null;
-	/** A phone-sized client: its first perspective is the Plate. */
-	compact?: boolean;
 }
 
 /** The values a narrowing parameter may take; anything else is read as not narrowed. */
@@ -45,7 +43,7 @@ export function returnStage(params: Query, device: ReaderDevice): StagePerspecti
 	const from = params.get('from');
 	if (from && isStagePerspective(from)) return from;
 	if (device.remembered && isStagePerspective(device.remembered)) return device.remembered;
-	return device.compact ? 'plate' : 'strata';
+	return OPENING_PERSPECTIVE;
 }
 
 const oneOf = (value: string | null, allowed: readonly string[]): string =>

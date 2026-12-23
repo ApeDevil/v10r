@@ -6,7 +6,7 @@ describe('requestStateFileJobs', () => {
 	it('writes every Atlas perspective but the page default once per language, beside the page and under no page address (#200)', () => {
 		const jobs = requestStateFileJobs();
 		expect(jobs).toHaveLength((ATLAS_PERSPECTIVES.length - 1) * 3);
-		expect(jobs.some((job) => job.query === 'perspective=strata')).toBe(false);
+		expect(jobs.some((job) => job.query === 'perspective=constellation')).toBe(false);
 		expect(new Set(jobs.map((job) => job.file)).size).toBe(jobs.length);
 		expect(jobs).toContainEqual({
 			address: '/de/ontology',
