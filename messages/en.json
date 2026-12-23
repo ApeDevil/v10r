@@ -6204,6 +6204,7 @@
 	"showcase_supply_calculator_intro": "Enter what you know about your own tools. The answer says separately what to change, what to keep and what to measure first. It is a calculation in your browser, not a measurement.",
 	"showcase_supply_calculator_open": "Open the calculator",
 	"showcase_supply_calculator_failed": "The calculator did not load. Check your connection and try again.",
+	"showcase_supply_inspector_failed": "The supply inspector could not load. Check your connection and try again.",
 	"showcase_supply_eager_heading": "When sending everything is better",
 	"showcase_supply_eager_small": "The parts are small. Here each was 4 to 7 KB, and fetching one took 4 to 7 requests.",
 	"showcase_supply_eager_used": "Most parts are used in most visits. The total is then the same, and every first opening adds a wait.",

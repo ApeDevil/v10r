@@ -64,7 +64,7 @@ describe('classifyDelivery', () => {
 			'observed',
 		);
 		expect(ambiguous).toMatchObject({ kind: 'reuse', bytes: 0, evidence: 'unknown' });
-		expect(ambiguous.reason).toMatch(/cannot be told apart/);
+		expect(ambiguous.reason).toEqual({ id: 'store-ambiguous' });
 		expect(
 			classifyDelivery(
 				ok({ transfer: 0, encoded: 9000, decoded: 27000, deliveryType: 'cache' }, 'unknown'),
@@ -76,7 +76,7 @@ describe('classifyDelivery', () => {
 	it('marks a producer claim the browser contradicts as unknown and says why', () => {
 		const zeroFromNetwork = classifyDelivery(ok({ transfer: 0, encoded: 9000, decoded: 27000 }, 'network'), 'observed');
 		expect(zeroFromNetwork).toMatchObject({ kind: 'unknown', bytes: null, evidence: 'unknown' });
-		expect(zeroFromNetwork.reason).toMatch(/network/);
+		expect(zeroFromNetwork.reason).toEqual({ id: 'producer-disagrees', values: { origin: 'network', bytes: '0' } });
 		const bytesFromMemory = classifyDelivery(ok({ transfer: 9300, encoded: 9000, decoded: 1 }, 'memory'), 'observed');
 		expect(bytesFromMemory).toMatchObject({ kind: 'transfer', bytes: 9300, evidence: 'unknown' });
 	});

@@ -1,0 +1,318 @@
+{
+	"layers": {
+		"discovery": { "name": "Auffindbarkeit", "question": "Ist das Werkzeug sichtbar, bevor sein Code da ist?" },
+		"supply": { "name": "Bereitstellung", "question": "Wann werden Code und Daten geladen?" },
+		"initialization": { "name": "Initialisierung", "question": "Wann wird das Werkzeug aufgebaut?" },
+		"suspension": { "name": "Ruhezustand", "question": "Arbeitet ein verdecktes Werkzeug weiter?" },
+		"retention": {
+			"name": "Aufbewahrung",
+			"question": "Was bleibt, wenn das Werkzeug verdeckt oder geschlossen ist?"
+		}
+	},
+	"parts": { "code": "Code", "data": "Daten", "memory": "Offene Instanz", "storage": "Gespeicherte Kopien" },
+	"outcomes": {
+		"leave-unchanged": "Behalten",
+		"adopt": "Ändern",
+		"measure-first": "Zuerst messen",
+		"partial-adoption": "Für einige Werkzeuge ändern"
+	},
+	"decisions": {
+		"discovery": "Auffindbarkeit",
+		"code": "Bereitstellung des Codes",
+		"data": "Bereitstellung der Daten",
+		"initialization": "Initialisierung",
+		"suspension": "Ruhezustand",
+		"memory": "offene Instanz",
+		"storage": "gespeicherte Kopien"
+	},
+	"choices": {
+		"declared-ahead": "vor dem Code aufgeführt",
+		"after-loading": "erst nach dem Laden aufgeführt",
+		"startup": "beim Start",
+		"on-demand": "bei Bedarf",
+		"first-use": "bei der ersten Nutzung",
+		"keeps-working": "arbeitet weiter",
+		"stops": "ruht, wenn verdeckt",
+		"kept": "bleibt erhalten",
+		"disposed": "wird verworfen",
+		"as-is": "wie heute",
+		"save-edits": "Änderungen speichern",
+		"cache-ahead": "Code vorab speichern"
+	},
+	"answers": {
+		"yes": "Ja",
+		"no": "Nein",
+		"unknown": "Nicht bekannt",
+		"not-needed": "Nein",
+		"needed": "Ja",
+		"cached-ahead": "Ja, vorab gespeichert"
+	},
+	"reasons": {
+		"discovery-visible": "Das Werkzeug ist schon zu sehen, bevor sein Code da ist.",
+		"discovery-hidden": "Das Werkzeug erscheint erst, wenn sein Code geladen ist. Führe jedes Werkzeug vorab auf.",
+		"discovery-unknown": "Prüfe, ob das Werkzeug aufgeführt ist, bevor sein Code lädt.",
+		"code-startup-cheaper": "Die ersten Nutzungen würden länger warten, als der kleinere Start einspart.",
+		"code-on-demand-cheaper": "Der Code, den die meisten Besuche nie nutzen, kostet beim Start mehr, als die ersten Nutzungen warten würden.",
+		"code-near-tie": "Beide Wege kosten etwa gleich viel. Eine Änderung würde ihren Aufwand nicht lohnen.",
+		"code-saving-too-small": "Der Start würde um zu wenig Code kleiner, als dass es zählt.",
+		"code-over-budget": "Bei Bedarf würde insgesamt Zeit sparen, aber die erste Nutzung läge über deiner Grenze.",
+		"code-gate-unmet": "Bei Bedarf würde Zeit sparen, aber eine Voraussetzung dafür fehlt.",
+		"code-own-run-regressed": "Deine eigene Messung wurde schlechter, und das wiegt mehr als jede Schätzung.",
+		"code-undecided": "Die Eingaben lassen mehr als eine Antwort zu.",
+		"code-outside-evidence": "Deine Eingaben liegen außerhalb des Gemessenen. Eine Änderung wird deshalb noch nicht empfohlen.",
+		"data-none": "Es gibt keine Daten zu verschieben.",
+		"data-startup-cheaper": "Die meisten Besuche brauchen die Daten. Späteres Laden brächte nur zusätzliches Warten.",
+		"data-startup-not-cheaper": "Die Daten schon beim Start zu senden, wäre nicht günstiger.",
+		"data-saving-too-small": "Der Start würde um zu wenig Daten kleiner, als dass es zählt.",
+		"data-never-measured": "Datenanfragen und Serverarbeit wurden hier nie gemessen. Eine Schätzung reicht deshalb nicht.",
+		"initialization-already-first-use": "Das Werkzeug wird schon jetzt erst beim Öffnen aufgebaut.",
+		"initialization-startup-harmless": "Der Start verschwendet nur wenig Arbeit für Werkzeuge, die ein Besuch nie nutzt.",
+		"initialization-wasted-at-startup": "Der Start verbringt spürbar Zeit mit Werkzeugen, die viele Besuche nie öffnen.",
+		"initialization-over-budget": "Der Aufbau des Werkzeugs dauert vielleicht länger, als eine erste Nutzung dauern darf.",
+		"initialization-undecided": "Es ist nicht klar genug, was der Aufbau ungenutzter Werkzeuge kostet.",
+		"suspension-already-stops": "Verdeckte Werkzeuge arbeiten schon jetzt nicht.",
+		"suspension-must-work": "Die Arbeit im Verdeckten wird gebraucht und läuft weiter.",
+		"suspension-nothing-to-stop": "Ein verdecktes Werkzeug leistet keine messbare Arbeit.",
+		"suspension-stops-idle-work": "Verdeckte Werkzeuge arbeiten umsonst. Beende diese Arbeit; das offene Werkzeug und sein Zustand können bleiben.",
+		"suspension-undecided": "Finde heraus, wie viel ein verdecktes Werkzeug arbeitet und ob etwas darauf angewiesen ist.",
+		"memory-within-budget": "Die offenen Werkzeuge passen in deine Speichergrenze.",
+		"memory-edits-at-risk": "Beim Verwerfen gingen Änderungen verloren. Speichere sie zuerst an anderer Stelle.",
+		"memory-rebuild-costs-more": "Ein neuer Aufbau bei jeder Rückkehr kostet mehr, als das Werkzeug offen zu halten.",
+		"memory-over-budget": "Die offenen Werkzeuge überschreiten deine Speichergrenze und sind schnell neu aufgebaut.",
+		"memory-already-disposed": "Verdeckte Werkzeuge werden schon jetzt verworfen. Der neue Aufbau ist günstig, oder der Speicher verlangt es.",
+		"memory-undecided": "Speicherbedarf oder Kosten des neuen Aufbaus sind nicht klar genug.",
+		"storage-as-is": "Änderungen sind sicher, und mehr muss nicht gespeichert werden.",
+		"storage-save-edits": "Änderungen liegen nur im offenen Werkzeug. Speichere sie außerhalb.",
+		"storage-cache-ahead": "Ein nie geöffnetes Werkzeug kann offline nicht laden. Speichere seinen Code vorab.",
+		"storage-undecided": "Prüfe, ob Änderungen erhalten bleiben und ob Offline-Nutzung nötig ist."
+	},
+	"inputs": {
+		"units": "Anzahl ähnlicher Werkzeuge",
+		"usageProbability": "Besuche, die ein bestimmtes Werkzeug nutzen (%)",
+		"codeKb": "Code je Werkzeug (KB, komprimiert)",
+		"sharedKb": "Gemeinsamer Code dieser Werkzeuge (KB, komprimiert)",
+		"firstUseRoundTrips": "Anfragen nacheinander bei der ersten Nutzung",
+		"repeatUses": "Erneutes Öffnen je Besuch",
+		"activationOverheadMs": "Zusätzliche Verzögerung je Öffnen (ms)",
+		"initializationMs": "Zeit für den Aufbau eines Werkzeugs (ms)",
+		"hiddenWorkMsPerMinute": "Arbeit im Verdeckten (ms je Minute)",
+		"memoryMb": "Speicher je offenem Werkzeug (MB)",
+		"dataKb": "Daten je Werkzeug (KB, komprimiert)",
+		"dataRoundTrips": "Anfragen nacheinander für Daten",
+		"roundTripMs": "Umlaufzeit (ms)",
+		"downloadKbps": "Download (kbit/s)",
+		"cpuSlowdown": "Verlangsamung des Prozessors (1 = Desktop)",
+		"returnVisitShare": "Besuche mit bereits gespeichertem Code (%)",
+		"firstUseBudgetMs": "Längste vertretbare Wartezeit bei der ersten Nutzung (ms)",
+		"memoryBudgetMb": "Speichergrenze für diese Werkzeuge (MB)",
+		"sharedAtStartup": "Lädt der gemeinsame Code ohnehin beim Start?",
+		"mustWorkWhileHidden": "Muss ein verdecktes Werkzeug weiterarbeiten?",
+		"editsSurvive": "Bleiben Änderungen nach dem Schließen erhalten?",
+		"visibleBeforeCode": "Ist das Werkzeug aufgeführt, bevor sein Code lädt?",
+		"failureCanRetry": "Lässt sich fehlgeschlagenes Laden wiederholen?",
+		"closeStopsWork": "Beendet Schließen jede Arbeit?",
+		"offline": "Muss es offline öffnen?",
+		"codeToday": "Code",
+		"dataToday": "Daten",
+		"initializationToday": "Aufbau",
+		"suspensionToday": "Verdecktes Werkzeug",
+		"memoryToday": "Offene Instanz"
+	},
+	"measures": {
+		"dataLatency": "Dauer einer Datenanfrage",
+		"serverWorkPerRequest": "Serverarbeit je Datenanfrage",
+		"totalUnits": "Anzahl aller Werkzeuge",
+		"offline": "Offline-Nutzung"
+	},
+	"problems": {
+		"not-a-number": "Schreibe eine Zahl wie 4,3 oder einen Bereich wie 4-7, oder lass das Feld leer.",
+		"missing": "Diese Zahl wird gebraucht.",
+		"one-number": "Schreibe eine einzelne Zahl, keinen Bereich.",
+		"whole-number": "Schreibe eine ganze Zahl.",
+		"above-zero": "Der Wert muss größer als 0 sein.",
+		"over-100": "Der Wert darf nicht über 100 % liegen.",
+		"order": "Schreibe die kleinere Zahl zuerst."
+	},
+	"strategies": {
+		"eager": { "name": "Alles sofort", "does": "alles beim Start" },
+		"lazy": { "name": "Bei Bedarf", "does": "Code bei der ersten Nutzung, dann behalten" },
+		"adaptive": { "name": "Adaptiv", "does": "wie bei Bedarf, und verdeckte Werkzeuge ruhen" },
+		"hybrid": { "name": "Gemischt", "does": "häufige Werkzeuge beim Start, der Rest bei Bedarf" }
+	},
+	"estimates": {
+		"startupKb": "Code beim Start (KB)",
+		"sessionKb": "Code je Besuch (KB)",
+		"startupWaitMs": "Warten beim Start (ms)",
+		"firstUseWaitMs": "Warten beim Öffnen (ms)",
+		"rebuildMs": "Neuer Aufbau (ms)",
+		"sessionWaitMs": "Warten insgesamt (ms)",
+		"hiddenWorkMsPerMinute": "Arbeit im Verdeckten (ms/min)"
+	},
+	"examples": {
+		"small-frequent": "Zehn kleine Werkzeuge, die die meisten Sitzungen nutzen",
+		"heavy-rare": "Zwei schwere Werkzeuge, die eine von zwanzig Sitzungen nutzt",
+		"mixed-portfolio": "Kleine häufige Werkzeuge neben schweren seltenen",
+		"near-tie": "Ersparnis beim Start und Warten bei der ersten Nutzung fast gleich",
+		"initialized-but-idle": "Ein ständig wieder geöffnetes Werkzeug: aufgebaut lassen, Arbeit im Verdeckten beenden",
+		"edits-would-be-lost": "Schwere seltene Werkzeuge, die Änderungen nur in der offenen Instanz halten",
+		"nothing-known": "Noch gar keine Messung",
+		"desk-playground": "Der Desk-Versuch, wie in AFS-07 gemessen"
+	},
+	"groups": { "small-frequent": "kleine häufige Werkzeuge", "heavy-rare": "schwere seltene Werkzeuge" },
+	"basis": {
+		"observed": "beobachtet",
+		"inferred": "abgeleitet",
+		"simulated": "simuliert",
+		"protocol": "Protokoll",
+		"unknown": "unbekannt"
+	},
+	"spans": {
+		"ms": "ms",
+		"range": "{low} bis {high}",
+		"open": "{low} oder mehr",
+		"unknown": "unbekannt"
+	},
+	"form": {
+		"examples": "Mit einem Beispiel beginnen",
+		"reset": "Eingaben zurücksetzen",
+		"shown": "Gezeigte Werkzeuge",
+		"yours": "Deine Werkzeuge",
+		"hint": "Lass ein Feld leer, wenn du den Wert nicht kennst. Auch ein Bereich wie 4-7 geht.",
+		"tools": "Die Werkzeuge",
+		"visit": "Der Besuch",
+		"today": "Was heute geschieht",
+		"more": "Weitere Eingaben",
+		"regressions": "Was in deiner eigenen Messung schlechter wurde",
+		"notKnown": "nicht bekannt",
+		"nothing": "nichts"
+	},
+	"result": {
+		"none": "Keine Antwort: Korrigiere zuerst die markierten Eingaben.",
+		"waits": "Eingespartes Warten beim Start / zusätzliches Warten bei der ersten Nutzung: {ratio} (Schätzung). Bis {startup} spricht es für den Start, ab {demand} für Laden bei Bedarf. Eine erste Nutzung wartet etwa {penalty}.",
+		"fixFirst": "Zuerst beheben: {list}.",
+		"measureNext": "Als Nächstes messen: {list}.",
+		"thenBuild": "Dann bauen und testen: {list}.",
+		"basis": "Grundlage: {list}",
+		"strategies": "Vier Strategien, geschätzt",
+		"oneGroup": "Aus deinen Eingaben berechnet, nicht gemessen. Ein erster Besuch, ohne die Seite selbst, ohne Datenanfragen und ohne den Aufbau eines Werkzeugs bei der ersten Nutzung.",
+		"allGroups": "Aus deinen Eingaben berechnet, nicht gemessen. Ein erster Besuch mit allen Werkzeugen zusammen, ohne die Seite selbst, ohne Datenanfragen und ohne den Aufbau eines Werkzeugs bei der ersten Nutzung.",
+		"rebuilding": "Wer Arbeit im Verdeckten beendet, muss das Werkzeug nicht verwerfen: Bleibt es offen, kostet der neue Aufbau nichts, sonst höchstens den größeren Wert.",
+		"strategy": "Strategie",
+		"trust": "Wie weit man dem trauen kann",
+		"outside": "Außerhalb des gemessenen Bereichs: {list}.",
+		"missing": "Nicht bekannt, deshalb wurde jeder mögliche Wert berücksichtigt: {list}.",
+		"sources": "„Synthetisch“ heißt: mit erzeugten Funktionen gemessen. „Desk“ meint den Desk oben, und „Protokoll“ nennt Grenzen, die vor dem Messen feststanden. Kürzel wie G1 oder M4 sind seine Kriterien. „Ändern“ heißt bauen und testen, nicht ausliefern. Werkzeuge einer Gruppe gelten als unabhängig voneinander genutzt.",
+		"nobody": "Von niemandem gemessen: {list}.",
+		"limits": "Grenzen, die die Regeln verwenden",
+		"limit": "{value} {unit} ({basis}). {evidence}. Gilt für: {range}."
+	},
+	"rules": {
+		"limits": {
+			"evaluationMsPerKb": {
+				"unit": "ms je KB gzip bei CPU 1x",
+				"evidence": "synthetisch: 0,0267 ms je entpacktem KB bei einem gzip-Verhältnis von 0,261",
+				"range": "erzeugtes JavaScript auf einer Server-CPU"
+			},
+			"startupWinsUpTo": {
+				"unit": "eingespartes Warten beim Start / zusätzliches Warten bei der ersten Nutzung",
+				"evidence": "synthetisch: höchstes Verhältnis, bei dem „alles sofort“ auf N1 oder N2 insgesamt weniger warten ließ",
+				"range": "150 ms und 1,6 Mbit/s bis 40 ms und 20 Mbit/s, 2 bis 100 Einheiten"
+			},
+			"onDemandWinsFrom": {
+				"unit": "eingespartes Warten beim Start / zusätzliches Warten bei der ersten Nutzung",
+				"evidence": "synthetisch: niedrigstes Verhältnis über jedem unentschiedenen Punkt, bei dem „bei Bedarf“ auf N1 oder N2 insgesamt weniger warten ließ",
+				"range": "150 ms und 1,6 Mbit/s bis 40 ms und 20 Mbit/s, 2 bis 100 Einheiten"
+			},
+			"smallestWaitDifference": {
+				"unit": "ms",
+				"evidence": "synthetisch: feste Untergrenze, unter der ein Zeitunterschied nie zählte",
+				"range": "jedes Profil"
+			},
+			"smallestStartupSaving": {
+				"unit": "KB gzip weniger im Start-Download",
+				"evidence": "Protokoll: M1, vor jedem Ergebnis festgelegt",
+				"range": "ganze Seite, erster Besuch"
+			},
+			"unmeasuredActivationOverhead": {
+				"unit": "ms je Öffnen bei CPU 1x",
+				"evidence": "Desk: +8 bis +17 ms auf N0 und +26 bis +92 ms bei 4x CPU mit bereits geladenem Code",
+				"range": "drei Desk-Einheiten, Ursache nicht eingegrenzt"
+			},
+			"longTask": {
+				"unit": "ms Zeit im Hauptthread",
+				"evidence": "Protokoll: Grenze für lange Aufgaben aus Abschnitt 5.2",
+				"range": "gesamter Start"
+			},
+			"hiddenWorkNoise": {
+				"unit": "ms Rechenzeit je Minute und Einheit",
+				"evidence": "Desk: M6, 4 ms Unterschied in einem Fenster von 30 s, kein Beleg für zusätzliche Arbeit",
+				"range": "ruhender Desk-Versuch bei CPU 1x"
+			},
+			"rebuildLoss": {
+				"unit": "ms für neuen Aufbau je Sitzung",
+				"evidence": "synthetisch: zufälliges Wechseln, im Median 9 neue Aufbauten, Warten insgesamt 101 ms gegenüber 69 ms",
+				"range": "5 genutzte Einheiten, 40 Schritte, CPU 1x, lokaler Server"
+			}
+		},
+		"obligations": {
+			"discovery": {
+				"declared-ahead": ["fester Katalogeintrag und Befehlsliste für jede Einheit"]
+			},
+			"code": {
+				"on-demand": [
+					"Zustände für Warten, Fehler und Wiederholen",
+					"Verhalten bei einem veralteten Build",
+					"Tests für Fehler, Offline und wiederholte Nutzung",
+					"erneuter Lauf von G1-G5 und M1-M6"
+				],
+				"startup": ["erneuter Lauf von G1-G5 und M1-M6"]
+			},
+			"data": {},
+			"initialization": {
+				"first-use": ["Aufbau vom Import getrennt", "Messung der Wartezeit bei der ersten Nutzung"]
+			},
+			"suspension": {
+				"stops": [
+					"Anhalten und Fortsetzen jedes Timers, Listeners und Streams",
+					"Prüfung, dass im Verdeckten keine Arbeit läuft"
+				]
+			},
+			"memory": {
+				"disposed": ["Änderungen außerhalb der Instanz", "Messung der Dauer des neuen Aufbaus"],
+				"kept": ["Speichermessung mit allen genutzten Einheiten offen"]
+			},
+			"storage": {
+				"save-edits": ["versionierte Speicherung der Änderungen", "Test der Wiederherstellung"],
+				"cache-ahead": ["begrenzte Liste für das Speichern vorab", "Messung der Gesamtübertragung"]
+			}
+		},
+		"unknown": [
+			"CPU, Energie und Speicher auf echten Handys",
+			"Speicher je Einheit",
+			"Verhalten von Brotli, HTTP/3 und CDN",
+			"Preload-Hinweise",
+			"Serverarbeit hinter Datenanfragen",
+			"ob Menschen verschachtelte Werkzeuge schneller finden",
+			"Bauaufwand in Stunden"
+		],
+		"sources": { "synthetic": "synthetisch", "desk": "Desk", "protocol": "Protokoll" },
+		"findings": {
+			"23 B of manifest per unit": "23 B Manifest je Einheit",
+			"session wait": "Warten insgesamt",
+			"startup ms": "Startdauer in ms",
+			"transfer model": "Übertragungsmodell",
+			"section 8": "Abschnitt 8",
+			"section 3": "Abschnitt 3",
+			"section 5.2": "Abschnitt 5.2",
+			"fixtures are part of the build": "Beispieldaten sind Teil des Builds",
+			"init series": "Messreihe zum Aufbau",
+			"idle callbacks": "Aufrufe im Leerlauf",
+			"hidden panels run no timers": "verdeckte Panels haben keine laufenden Timer",
+			"switching series": "Messreihe zum Wechseln",
+			"heap is whole-page only": "Heap nur für die ganze Seite messbar",
+			"M5, 0 of 150 runs fetched code again": "M5, 0 von 150 Läufen luden Code erneut",
+			"restored after reload and relaunch": "nach Neuladen und Neustart wiederhergestellt",
+			"G5, a never-loaded unit fails offline": "G5, eine nie geladene Einheit scheitert offline"
+		}
+	}
+}

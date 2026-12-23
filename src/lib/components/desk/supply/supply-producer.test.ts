@@ -73,4 +73,34 @@ describe('supply producer', () => {
 			detail: { bytes: null, cache: 'memory' },
 		});
 	});
+
+	it('hands back loaded code at once, without a second load, and nothing before the first one', async () => {
+		const { log, producer } = adaptiveProducer();
+		const load = vi.fn(() => Promise.resolve('Sheet'));
+		const module = sheet(load);
+		expect(producer.reuse(module)).toBeNull();
+		expect(log.snapshot()).toEqual([]);
+
+		await producer.supply(module, panel);
+		producer.simulateOffline(true);
+		expect(producer.reuse(module)).toBe('Sheet');
+		expect(load).toHaveBeenCalledOnce();
+		expect(log.snapshot().at(-1)).toMatchObject({
+			type: 'code-settled',
+			detail: { outcome: 'ok', bytes: null, cache: 'memory' },
+		});
+		expect(checkSupplyLog(log.snapshot())).toEqual([]);
+	});
+
+	it('keeps nothing from a failed load, so Retry loads again', async () => {
+		const { producer } = adaptiveProducer();
+		vi.stubGlobal('navigator', { onLine: true });
+		const load = vi.fn().mockRejectedValueOnce(new Error('refused')).mockResolvedValueOnce('Sheet');
+		const module = sheet(load);
+		await expect(producer.supply(module, panel)).rejects.toBeInstanceOf(SupplyFailure);
+		vi.unstubAllGlobals();
+		expect(producer.reuse(module)).toBeNull();
+		await expect(producer.supply(module, panel)).resolves.toBe('Sheet');
+		expect(producer.reuse(module)).toBe('Sheet');
+	});
 });
