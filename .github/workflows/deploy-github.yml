@@ -62,12 +62,12 @@ jobs:
           bun install --frozen-lockfile
           cp .env.placeholder .env
           heap="$(sed -n 's/.*NODE_OPTIONS=\(--max-old-space-size=[0-9]*\).*/\1/p' compose.yaml)"
-          echo "NODE_OPTIONS=$heap" >> "$GITHUB_ENV"
+          echo "HEAP_CAP=$heap" >> "$GITHUB_ENV"
           echo "GIT_SHA=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
 
       - name: Gate
         if: steps.live.outputs.same != 'true'
-        run: bun run validate:deploy
+        run: NODE_OPTIONS="$HEAP_CAP" bun run validate:deploy
 
       - name: Production build
         if: steps.live.outputs.same != 'true'
@@ -76,7 +76,7 @@ jobs:
           VERCEL: "1"
           VERCEL_ENV: production
           VERCEL_GIT_COMMIT_SHA: ${{ github.sha }}
-        run: bun run build
+        run: NODE_OPTIONS="$HEAP_CAP" bun run build
 
       - name: Upload the prebuilt output to production
         if: steps.live.outputs.same != 'true'
