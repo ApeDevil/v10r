@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+	<symbol id="pattern-library" viewBox="0 0 200 88" fill="none" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+		<g stroke="var(--color-muted)" stroke-opacity=".55"><rect x="16" y="10" width="38" height="30" rx="3"/><rect x="60" y="10" width="38" height="30" rx="3"/><rect x="16" y="48" width="38" height="30" rx="3"/><rect x="104" y="48" width="38" height="30" rx="3"/><rect x="148" y="10" width="38" height="30" rx="3"/><rect x="148" y="48" width="38" height="30" rx="3"/></g>
+		<g fill="var(--color-primary)" fill-opacity=".18"><rect x="60" y="48" width="38" height="30" rx="3"/></g>
+		<g stroke="var(--color-primary)" stroke-width="1.75"><rect x="104" y="10" width="38" height="30" rx="3"/></g>
+		<g fill="var(--color-primary)"><circle cx="123" cy="22" r="5"/><circle cx="79" cy="60" r="5"/></g>
+		<g stroke="var(--color-muted)" stroke-opacity=".55"><circle cx="35" cy="22" r="5"/><circle cx="79" cy="22" r="5"/><circle cx="167" cy="22" r="5"/><circle cx="35" cy="60" r="5"/><circle cx="123" cy="60" r="5"/><circle cx="167" cy="60" r="5"/></g>
+		<path stroke="var(--color-muted)" stroke-opacity=".6" stroke-width="3" d="M26 34h18M70 34h18M114 34h18M158 34h18M26 72h18M70 72h18M114 72h18M158 72h18"/>
+	</symbol>
+	<symbol id="foundation" viewBox="0 0 200 88" fill="none" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+		<g fill="var(--color-primary)" fill-opacity=".18"><path d="M20 78h160l-12-14H32z"/></g>
+		<g stroke="var(--color-primary)" stroke-width="1.75"><path d="M20 78h160l-12-14H32z"/></g>
+		<g stroke="var(--color-fg)"><circle cx="100" cy="34" r="24"/></g>
+		<g fill="var(--color-primary)"><path d="M100 14l6 20h-12z"/></g>
+		<g stroke="var(--color-fg)"><path d="M100 54l6-20h-12z"/></g>
+		<g stroke="var(--color-muted)" stroke-opacity=".55"><path d="M100 6v4M72 34h-6M134 34h-6"/></g>
+	</symbol>
+	<symbol id="stack" viewBox="0 0 200 88" fill="none" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+		<g fill="var(--color-primary)" fill-opacity=".18"><path d="M100 6l60 18-60 18-60-18z"/></g>
+		<g stroke="var(--color-primary)" stroke-width="1.75"><path d="M100 6l60 18-60 18-60-18z"/></g>
+		<g stroke="var(--color-fg)"><path d="M40 40l60 18 60-18"/></g>
+		<g stroke="var(--color-muted)" stroke-opacity=".55"><path d="M40 56l60 18 60-18"/></g>
+	</symbol>
+	<symbol id="blueprint" viewBox="0 0 200 88" fill="none" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+		<g stroke="var(--color-muted)" stroke-opacity=".55"><path d="M14 14h172M14 30h172M14 46h172M14 62h172M14 78h172M30 6v76M62 6v76M94 6v76M126 6v76M158 6v76" stroke-dasharray="1 3"/></g>
+		<g stroke="var(--color-fg)"><path d="M30 14h64v32H30zM94 30h64v48H94zM30 46v32h64"/></g>
+		<g stroke="var(--color-primary)" stroke-width="1.75"><path d="M30 14l64 32M126 30v18M94 62h16"/></g>
+		<g fill="var(--color-primary)"><circle cx="94" cy="46" r="3.5"/><circle cx="30" cy="14" r="3.5"/></g>
+	</symbol>
+</svg>
