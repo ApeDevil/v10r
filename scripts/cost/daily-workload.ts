@@ -2,7 +2,7 @@ import { BROWSER_CLIENT, CRAWLER_CLIENT, type CrawlClient } from './crawl-regres
 
 export type ModeledDayName = 'idle' | 'quiet' | 'ordinary' | 'crawler-wave' | 'deploy-day';
 
-export type CostTarget = 'goal' | 'acceptance';
+export type CostTarget = 'ambition' | 'acceptance';
 
 export interface RequestClass {
 	name: string;
@@ -22,7 +22,23 @@ export interface ModeledDay {
 	missReason?: string;
 }
 
-export const MAX_FUNCTION_BUNDLE_BYTES = 264_500_000;
+export interface ReleaseCadence {
+	name: string;
+	perWeek: number;
+	why: string;
+}
+
+export const MAX_FUNCTION_BUNDLE_BYTES = 264_700_000;
+
+export const RELEASE_CADENCES: readonly ReleaseCadence[] = [
+	{ name: 'current', perWeek: 11.2, why: 'about 1.6 `vr dp` a day in December (#318)' },
+	{
+		name: 'two windows',
+		perWeek: 2,
+		why: 'Monday and Thursday after 08:00 UTC, urgent fixes exempt (#327, an owner policy, not activated here)',
+	},
+	{ name: 'one window', perWeek: 1, why: 'one routine release a week' },
+];
 
 const COND = 'agentic-architecture%2Fcomposes%2Fag-ui-endpoint%3Asatisfied';
 
@@ -179,6 +195,14 @@ export const REQUEST_CLASSES: readonly RequestClass[] = [
 		expect: 'function',
 		why: 'its 404 names the address in canonical and alternate links (#310 C5, kept rendered in #317)',
 		perDay: ordinary(100, 300),
+	},
+	{
+		name: 'browser on a docs Markdown address',
+		address: '/docs/foundation/cost-efficient-design.md',
+		client: BROWSER_CLIENT,
+		expect: 'file',
+		why: 'the routing table sends a document request to the page (#331); browser-shaped crawlers follow the alternate link',
+		perDay: { idle: 40, quiet: 40, ordinary: 100, 'crawler-wave': 100, 'deploy-day': 100 },
 	},
 	{
 		name: 'old privacy address',

@@ -2,9 +2,9 @@ import { cimd } from '@better-auth/cimd';
 import { fetchClientMetadataResource } from '@better-auth/cimd/node';
 import { oauthProvider } from '@better-auth/oauth-provider';
 import { passkey } from '@better-auth/passkey';
-import { betterAuth } from 'better-auth';
+import { type BetterAuthPlugin, betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
-import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
+import { APIError, createAuthMiddleware, getSessionFromCtx, isAPIError } from 'better-auth/api';
 import { emailOTP, jwt, magicLink, twoFactor } from 'better-auth/plugins';
 import { eq } from 'drizzle-orm';
 import { describeFailure } from '#lib/server/errors/index.ts';
@@ -16,13 +16,16 @@ import {
 	GITHUB_CLIENT_SECRET,
 	GOOGLE_CLIENT_ID,
 	GOOGLE_CLIENT_SECRET,
+	MCP_PATTERNS_SURFACE,
 	NODE_ENV,
+	OAUTH_ISSUANCE_CONTROLS,
 	VERCEL_ENV,
 } from '$app/env/private';
 // Use relative import — the Better Auth CLI resolves no import alias, `#lib` included (Issue #2252)
 import { db } from '../db';
 import { user as userTable } from '../db/schema/auth/_better-auth';
 import { countPasskeys, touchPasskeyLastUsed } from '../db/user/queries';
+import { authorizationAlreadyCovers } from './application-authorizations';
 import {
 	EMAIL_OTP_EXPIRES_IN,
 	EMAIL_OTP_MAX_ATTEMPTS,
@@ -36,11 +39,18 @@ import { findRedeemableDeviceSignIn, redeemDeviceSignIn } from './device-sign-in
 import { deviceSignInSessions } from './device-sign-in-session';
 import { type FactorChangeAction, onFactorChanged } from './factor-changes';
 import {
+	type OAuthIssuanceLease,
+	type OAuthIssuanceRefusal,
+	oauthIssuanceOf,
+	siteOAuthIssuanceControls,
+} from './oauth-issuance-controls';
+import {
+	issuedMcpServices,
 	MCP_ACCESS_TOKEN_TTL,
 	MCP_REFRESH_TOKEN_TTL,
-	OAUTH_SCOPES,
 	OFFLINE_ACCESS_SCOPE,
-	PROTECTED_MCP_SERVICES,
+	oauthScopes,
+	patternReadSurfaceEnabled,
 	resourceIdentifier,
 } from './protected-mcp-services';
 import { magicLinkTemplate, otpTemplate, sendAuthEmail } from './send-auth-email';
@@ -59,6 +69,10 @@ if (!BETTER_AUTH_SECRET || BETTER_AUTH_SECRET.length < 32) {
 /** The canonical site URL (`site-url.ts`): `BETTER_AUTH_URL`, or the Vite dev server in dev. */
 export const siteUrl = resolveSiteUrl(BETTER_AUTH_URL, dev);
 const baseURL = siteUrl.origin;
+
+const issuedServices = issuedMcpServices(patternReadSurfaceEnabled(MCP_PATTERNS_SURFACE));
+const issuedScopes = oauthScopes(issuedServices);
+
 const githubClientId = requireEnv('GITHUB_CLIENT_ID', GITHUB_CLIENT_ID);
 const githubClientSecret = requireEnv('GITHUB_CLIENT_SECRET', GITHUB_CLIENT_SECRET);
 const googleClientId = requireEnv('GOOGLE_CLIENT_ID', GOOGLE_CLIENT_ID);
@@ -98,6 +112,81 @@ const STEP_UP_REQUIRED_PATHS = new Set([
 	'/two-factor/generate-backup-codes',
 	'/passkey/verify-registration',
 ]);
+
+const issuanceControls = siteOAuthIssuanceControls(OAUTH_ISSUANCE_CONTROLS, BETTER_AUTH_SECRET);
+
+const ISSUANCE_REFUSALS = {
+	exhausted: { status: 'TOO_MANY_REQUESTS', code: 'OAUTH_ISSUANCE_CAPPED' },
+	throttled: { status: 'TOO_MANY_REQUESTS', code: 'OAUTH_ISSUANCE_BUSY' },
+	busy: { status: 'TOO_MANY_REQUESTS', code: 'OAUTH_ISSUANCE_BUSY' },
+	unavailable: { status: 'SERVICE_UNAVAILABLE', code: 'OAUTH_ISSUANCE_UNAVAILABLE' },
+} as const;
+
+function issuanceRefused(refusal: OAuthIssuanceRefusal): APIError {
+	const { status, code } = ISSUANCE_REFUSALS[refusal.reason];
+	const what = refusal.issuance === 'registration' ? 'New application registrations' : 'New application authorizations';
+	return new APIError(
+		status,
+		{
+			error: 'temporarily_unavailable',
+			code,
+			error_description:
+				refusal.reason === 'exhausted' ? `${what} are paused for today.` : `${what} are paused; try again shortly.`,
+		},
+		{ 'Retry-After': String(refusal.retryAfterSeconds) },
+	);
+}
+
+async function repeatsGivenAuthorization(ctx: Parameters<typeof getSessionFromCtx>[0]): Promise<boolean> {
+	const session = ctx.context.session ?? (await getSessionFromCtx(ctx));
+	const body = ctx.body as { oauth_query?: unknown; scope?: unknown } | undefined;
+	if (!session || typeof body?.oauth_query !== 'string') return false;
+	const signed = new URLSearchParams(body.oauth_query);
+	const clientId = signed.get('client_id');
+	const scope = typeof body.scope === 'string' ? body.scope : signed.get('scope');
+	if (!clientId || !scope) return false;
+	return authorizationAlreadyCovers({
+		userId: session.user.id,
+		clientId,
+		scopes: scope.split(' ').filter(Boolean),
+		resource: signed.get('resource'),
+	});
+}
+
+function issuanceSucceeded(returned: unknown): boolean {
+	if (isAPIError(returned)) return false;
+	return !(returned instanceof Response) || returned.ok;
+}
+
+const oauthIssuanceControlsPlugin = {
+	id: 'oauth-issuance-controls',
+	hooks: {
+		before: [
+			{
+				matcher: (ctx) => issuanceControls.enabled && oauthIssuanceOf(ctx.path ?? '', ctx.body) !== null,
+				handler: createAuthMiddleware(async (ctx) => {
+					const issuance = await issuanceControls.admit(
+						ctx.path,
+						ctx.body,
+						ctx.headers?.get('x-client-ip') ?? null,
+						() => repeatsGivenAuthorization(ctx),
+					);
+					if (issuance && !issuance.admitted) throw issuanceRefused(issuance.refusal);
+					if (issuance) return { context: { oauthIssuanceLease: issuance.lease } };
+				}),
+			},
+		],
+		after: [
+			{
+				matcher: (ctx) => issuanceControls.enabled && oauthIssuanceOf(ctx.path ?? '', ctx.body) !== null,
+				handler: createAuthMiddleware(async (ctx) => {
+					const lease = (ctx as { oauthIssuanceLease?: OAuthIssuanceLease }).oauthIssuanceLease;
+					if (lease) await issuanceControls.settle(lease, issuanceSucceeded(ctx.context.returned));
+				}),
+			},
+		],
+	},
+} satisfies BetterAuthPlugin;
 
 const beforeHook = createAuthMiddleware(async (ctx) => {
 	// Disabling TOTP / rotating backup codes must be proven by a live factor,
@@ -354,16 +443,18 @@ export const auth = betterAuth({
 		 * 2025-11-25+) or by Dynamic Client Registration (kept because hosts still use it).
 		 * Registration is unauthenticated by necessity — an MCP host has no account here — so
 		 * it is bounded instead: public clients only in practice (PKCE S256 is required for
-		 * every client), exact redirect-URI matching, only the scopes in `OAUTH_SCOPES`, the
+		 * every client), exact redirect-URI matching, only the issued scopes (`oauthScopes`), the
 		 * plugin's per-IP register limit plus the app's machine-endpoint bucket (hooks), and a
-		 * client name that the authorization page labels as self-declared.
+		 * client name that the authorization page labels as self-declared. With
+		 * `OAUTH_ISSUANCE_CONTROLS=on`, new registrations and new authorizations are also bounded
+		 * site-wide (`oauth-issuance-controls.ts`); sign-in, refresh and revocation never are.
 		 */
 		jwt(),
 		oauthProvider({
 			loginPage: '/auth/login',
 			consentPage: '/auth/authorize',
-			scopes: OAUTH_SCOPES,
-			resources: PROTECTED_MCP_SERVICES.map((service) => ({
+			scopes: issuedScopes,
+			resources: issuedServices.map((service) => ({
 				identifier: resourceIdentifier(service, baseURL),
 				name: service.name,
 				// The resource's scope filter applies to every scope of the token, protocol scopes
@@ -390,10 +481,10 @@ export const auth = betterAuth({
 			// registered client — DCR or metadata document — is linked to the protected MCP
 			// services, so removing a link is a per-client kill switch for one service. The
 			// user's authorization, not the link, is what grants access.
-			clientRegistrationDefaultResources: PROTECTED_MCP_SERVICES.map((service) => resourceIdentifier(service, baseURL)),
-			clientRegistrationDefaultScopes: OAUTH_SCOPES,
-			clientRegistrationAllowedScopes: OAUTH_SCOPES,
-			advertisedMetadata: { scopes_supported: OAUTH_SCOPES },
+			clientRegistrationDefaultResources: issuedServices.map((service) => resourceIdentifier(service, baseURL)),
+			clientRegistrationDefaultScopes: issuedScopes,
+			clientRegistrationAllowedScopes: issuedScopes,
+			advertisedMetadata: { scopes_supported: issuedScopes },
 			// The RFC 8414 document is served at the origin root by
 			// routes/.well-known/oauth-authorization-server/api/auth (issuer has a path).
 			silenceWarnings: { oauthAuthServerConfig: true, openidConfig: true },
@@ -423,5 +514,6 @@ export const auth = betterAuth({
 					}),
 				]
 			: []),
+		oauthIssuanceControlsPlugin,
 	],
 });

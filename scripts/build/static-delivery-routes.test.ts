@@ -284,7 +284,17 @@ describe('staticDeliveryRoutes', () => {
 			Vary: 'Sec-Fetch-Dest',
 		});
 		expect(request('/docs/stack/redis.md').headers['X-Frame-Options']).toBeUndefined();
-		expect(request('/docs/stack/redis.md', { 'sec-fetch-dest': 'document' }).answeredBy).toBe('function');
+		expect(request('/docs/stack/redis.md', { 'sec-fetch-dest': 'document' })).toMatchObject({
+			answeredBy: 'route',
+			status: 303,
+			headers: { Location: '/docs/stack/redis', Vary: 'Sec-Fetch-Dest', 'Cache-Control': 'no-store' },
+		});
+		expect(request('/docs/stack/redis.md', { 'sec-fetch-dest': 'empty' })).toMatchObject({ answeredBy: 'file' });
+		expect(request('/docs/stack/gone.md', { 'sec-fetch-dest': 'document' })).toMatchObject({
+			answeredBy: 'function',
+			target: `${PUBLIC_ROUTE_PREFIX}/docs/stack/[slug]`,
+		});
+		expect(request('/docs/stack/redis.md/__data.json')).toMatchObject({ answeredBy: 'function' });
 		expect(request('/docs/stack/redis', { accept: 'text/markdown, text/html;q=0.5' }).answeredBy).toBe('function');
 		expect(request('/docs/stack/redis', { accept: 'text/html' }).answeredBy).toBe('file');
 		expect(request('/ontology/toasts', { accept: 'text/markdown' }).answeredBy).toBe('file');

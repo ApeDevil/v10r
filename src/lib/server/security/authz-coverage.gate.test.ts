@@ -171,6 +171,8 @@ const PUBLIC_SURFACES: Record<string, string> = {
 		'RFC 9728 protected resource metadata for MCP 3D. Public by definition (the 401 challenge points clients here); static JSON — resource URL, authorization server, scope — no user data, no database.',
 	'.well-known/oauth-protected-resource/api/mcp/v10r-lab/+server.ts':
 		'RFC 9728 protected resource metadata for v10r Lab. Public by definition (the 401 challenge points clients here); static JSON — resource URL, authorization server, scope — no user data, no database. The endpoint it describes also requires the owner.',
+	'.well-known/oauth-protected-resource/api/mcp/patterns/+server.ts':
+		'RFC 9728 protected resource metadata for the authorized Pattern MCP. Public by definition (the 401 challenge points clients here); static JSON — resource URL, authorization server, scope — no user data, no database. 404 unless MCP_PATTERNS_SURFACE is on.',
 	'(dev)/keyboard-diagnostics/log/+server.ts':
 		'Log sink for the on-device keyboard diagnostics page. `(dev)` routes 404 in production (devRouteGuard), and the handler only echoes the request body to the dev server stdout — nothing is stored, read back, or acted on.',
 

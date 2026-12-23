@@ -2,19 +2,39 @@
 	"provider": "vercel",
 	"plan": "pro",
 	"region": "fra1",
-	"checked": "2026-12-19",
+	"checked": "2026-12-22",
 	"currency": "USD",
-	"targets": { "acceptance": 0.05, "goal": 0.02 },
+	"targets": {
+		"acceptance": 0.05,
+		"ambition": 0.01
+	},
 	"sources": [
 		"https://vercel.com/docs/pricing/regional-pricing/fra1",
 		"https://vercel.com/docs/fluid-compute/pricing",
-		"v10r billing records of 17 and 18 December 2026, read with scripts/cost/billing-units.ts (#310); only unit prices and ratios leave them"
+		"v10r billing records of 17 and 18 December 2026, read with scripts/cost/billing-units.ts (#310); only unit prices and ratios leave them",
+		"v10r billing record of 20 December 2026, the first whole settled day on one revision (#319); only ratios leave it"
 	],
 	"traffic": {
-		"invocations": { "per": 1000000, "price": 0.6, "basis": "list price; billed records match" },
-		"activeCpuHours": { "per": 1, "price": 0.184, "basis": "fra1 rate implied by billed records" },
-		"provisionedMemoryGbHours": { "per": 1, "price": 0.0152, "basis": "fra1 rate implied by billed records" },
-		"originTransferGb": { "per": 1, "price": 0.081, "basis": "fra1 rate implied by billed records, rounded" },
+		"invocations": {
+			"per": 1000000,
+			"price": 0.6,
+			"basis": "list price; billed records match"
+		},
+		"activeCpuHours": {
+			"per": 1,
+			"price": 0.184,
+			"basis": "fra1 rate implied by billed records"
+		},
+		"provisionedMemoryGbHours": {
+			"per": 1,
+			"price": 0.0152,
+			"basis": "fra1 rate implied by billed records"
+		},
+		"originTransferGb": {
+			"per": 1,
+			"price": 0.081,
+			"basis": "fra1 rate implied by billed records, rounded"
+		},
 		"cdnRequests": {
 			"per": 1000000,
 			"price": 2.0,
@@ -32,7 +52,11 @@
 		"originKb": 12,
 		"memoryGbSeconds": 0.063,
 		"low": 0.5,
-		"high": 2
+		"high": 2,
+		"settled": {
+			"factor": 5.4,
+			"basis": "20 December, settled and whole on 09a9d09 (#319): billed compute per function run was 5.4× the mix average above. At a few thousand runs a day, each fresh instance's start (Better Auth, one database statement) outweighs the work it answers; the factor is a calibration of today's starts, not a rate, and shrinks as runs per instance grow."
+		}
 	},
 	"storage": {
 		"functionStorageGbDay": {
@@ -50,8 +74,10 @@
 		},
 		"retainedDeployments": {
 			"today": 48,
-			"floor": 2,
-			"basis": "48 production deployments retained on 19 December (#310); the floor is the live deployment and one rollback. Retention is an owner decision (#310 C1)."
+			"basis": "48 production deployments retained on 19 December (#310). Pro keeps the last 20 ready production deployments whatever the retention, plus the aliased one: 21 is the floor without deleting by hand (#318, #325). 3 (live, one rollback, one pinned) needs manual deletion, an owner decision outside this check. Retention keeps 30 days of releases.",
+			"platformFloor": 21,
+			"manualFloor": 3,
+			"retentionDays": 30
 		}
 	},
 	"build": {
@@ -61,6 +87,7 @@
 	},
 	"unknowns": [
 		"Per-route CPU, memory and origin bytes: every function run is priced at the mix average with a 0.5×–2× range.",
+		"Fresh-instance starts: their count per day is not in the billing record, so the settled factor is read from one whole day (#319) and applied to every modeled day; a day with more runs per instance costs less per run.",
 		"CDN requests and transfer: inside the team's included allowance in December so far; whether the allowance lasts the month is read at month end.",
 		"Deployment Storage: only bounded per project, by subtraction from the team total.",
 		"Image optimization and Web Analytics events: team-level and below 1 % of the acceptance target; left out.",
