@@ -46,7 +46,7 @@ import { reportServerError } from '#lib/server/http/error-report.ts';
 import { readsGrants } from '#lib/server/http/guards.ts';
 import { createLimiter, isDocumentRequest, type Limiter } from '#lib/server/http/rate-limit.ts';
 import { dynamicRenderBudget } from '#lib/server/http/render-budget.hook.ts';
-import { startRequestTiming, toServerTimingHeader } from '#lib/server/http/request-timing.ts';
+import { timeRequestsFor } from '#lib/server/http/request-timing.hook.ts';
 import { apiError } from '#lib/server/http/response.ts';
 import { SESSION_COOKIE_PATTERN } from '#lib/server/http/static-delivery.ts';
 import { clearOwnerCookie, PAIRING_COOKIE, verifyOwnerCookie } from '#lib/server/pairing/cookie.ts';
@@ -149,52 +149,8 @@ const TWO_FACTOR_VERIFY_PATHS = new Set([
 	'/api/auth/two-factor/verify-otp',
 ]);
 
-/**
- * Request timing — outermost, so `total` really is the whole request.
- *
- * It sits ABOVE `securityHeaders` rather than below it because a handler can only
- * measure what it wraps, and the chain itself is a thing worth measuring: the gap
- * between `total` and the spans downstream layers recorded IS the middleware cost.
- * Nothing security-relevant moves as a result — `securityHeaders` still stamps
- * `locals.clientIp` before any limiter or auth handler reads it, which is the
- * invariant its position exists to hold (see handle-chain.gate.test.ts).
- *
- * `Server-Timing` is readable by any client, so the span breakdown is disclosure:
- * it maps internal architecture and hands out a timing oracle. Full detail goes only
- * to callers who already see internals — admins, and devices paired for debugging.
- * Everyone else gets `total`, which tells them what they could measure anyway.
- *
- * Prerendered routes never reach this handler on Vercel: they are served as static
- * files by the CDN. Coverage is dynamic responses, and the docs say so rather than
- * implying otherwise.
- */
-const requestTiming: Handle = async ({ event, resolve }) => {
-	const timing = startRequestTiming();
-	event.locals.timing = timing;
-	// The one request id. Minted here, never per domain; read from locals downstream.
-	event.locals.requestId = crypto.randomUUID();
-
-	const response = await resolve(event);
-
-	// Same guard as securityHeaders: a Response.redirect() downstream has IMMUTABLE
-	// headers, and instrumentation must never be the thing that 500s a request.
-	try {
-		const detail = isAdminUserId(event.locals.user?.id) || event.locals.debugOwnerId !== null;
-		const header = toServerTimingHeader(timing, { detail });
-		// The round-trip count is joined to the spans HERE rather than inside
-		// `toServerTimingHeader`, which deliberately knows nothing about the database.
-		// This is the one place both request-scoped recorders are in scope, and "620ms,
-		// and 47 of them were queries" is the pair an admin is actually reading for.
-		// Admin-only, same disclosure rule as the spans themselves.
-		const queries = detail && event.locals.queries ? `, db_queries;desc="${event.locals.queries.count}"` : '';
-		if (header) response.headers.set('Server-Timing', header + queries);
-	} catch {
-		// Deliberately silent: an immutable-header response is a normal shape, and a
-		// log line per redirect would be the noisiest thing in the chain.
-	}
-
-	return response;
-};
+/** Outermost, so `total` is the whole request; `handle-chain.gate.test.ts` holds the order. */
+const requestTiming = timeRequestsFor(isAdminUserId);
 
 /**
  * Request budget

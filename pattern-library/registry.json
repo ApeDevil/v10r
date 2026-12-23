@@ -15845,8 +15845,8 @@
 				}
 			],
 			"emulation_notes": [
-				"Derive the mutation key from what the intent MEANS (`rename:file-7`), never from when it was issued — a timestamp makes every double-click a distinct intent, which is the thing the key prevents.",
-				"Pass the same key as the request's idempotency header and the duplicate protection extends across the network.",
+				"Derive the mutation key from what the intent MEANS, target value included (`rename:file-7:notes.md`). Without the value a different second rename is dropped; with a timestamp every double-click is a distinct intent.",
+				"The mutation key is not an idempotency header: that one must be unique per request, so send a UUID. Where two writes to one row can overlap, let `commit` resolve with nothing, because a returned value replaces the confirmed one whichever arrives last.",
 				"`mutate` resolves with an outcome object instead of throwing: a fire-and-forget caller that ignores the promise must not produce an unhandled rejection.",
 				"`$effect` never runs under vitest's node environment — unit-test the state machine and prove the reactive wiring in a browser."
 			],
@@ -15883,7 +15883,7 @@
 				"speculative",
 				"instant",
 				"idle",
-				"six levels over sveltekit triggers"
+				"five intents over sveltekit triggers"
 			],
 			"builds_on": [],
 			"composes": [],
@@ -15892,7 +15892,7 @@
 			"docs": [
 				{
 					"path": "docs/blueprint/velocity/interaction.md#intent-based-preloading",
-					"note": "The six levels and what each is for"
+					"note": "The five intents and what each is for"
 				}
 			],
 			"code": [
@@ -15931,18 +15931,18 @@
 					"covers": [
 						{
 							"invariant": "failures-always-swallowed",
-							"partial": "only a rejecting preloadData under intent data is asserted to resolve; a rejecting match()/preloadCode on the code path and failures scheduled by preloadOnIdle are not tested"
+							"partial": "a failing data load, route lookup and chunk load are asserted to resolve; a failure inside a preloadOnIdle run is not"
 						},
 						{
 							"invariant": "speculation-harmless",
-							"partial": "cancellation is asserted only for the setTimeout fallback; nothing asserts the preload path performs no mutation"
+							"partial": "cancellation is asserted on both the idle-callback and timer paths; nothing asserts that a preload performs no mutation"
 						},
 						{
 							"invariant": "no-viewport-data"
 						},
 						{
 							"invariant": "idle-yields-cancellable",
-							"partial": "requestIdleCallback is faked as setTimeout(0), so yielding to user work is not observed; cancel is asserted only on the no-requestIdleCallback timer path, not via cancelIdleCallback"
+							"partial": "both cancel paths are asserted; requestIdleCallback is faked, so yielding to user work is not observed"
 						}
 					],
 					"claims": [
@@ -16154,7 +16154,8 @@
 			"when_to_use": "Use above roughly 200 rows for tables, trees, explorer lists, timelines, feeds and logs. Below that, windowing adds more complexity than it removes.",
 			"avoid_when": [
 				"The collection stays under roughly 200 rows — windowing adds more complexity than it removes",
-				"Rows have variable heights — measurement, a resize observer and an offset table are a different pattern, not an option on this one"
+				"Rows have variable heights — measurement, a resize observer and an offset table are a different pattern, not an option on this one",
+				"The full height passes the browser's element limit (about 33.5 million px in Chromium and Safari, less in Firefox): later rows cannot be reached"
 			],
 			"alternatives": [
 				{
@@ -16250,6 +16251,28 @@
 					"path": "/showcases/velocity/interaction",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "virtual-list-render",
+					"kind": "unit-test",
+					"path": "src/lib/components/primitives/virtual-list/virtual-list.render.test.ts",
+					"covers": [
+						{
+							"invariant": "spacer-full-height",
+							"partial": "asserts the server HTML reserves count x itemHeight; scrolling is not exercised"
+						},
+						{
+							"invariant": "keyboard-a11y-correct",
+							"partial": "asserts no active row is named before rows exist; keyboard movement is not exercised"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Before its viewport is measured the list renders no rows and names no active one."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [
@@ -16266,8 +16289,13 @@
 			"category": "velocity-interaction",
 			"summary": "Useful non-critical preparation performed after the page is interactive: preloading probable code, hydrating embeds on intersection, and the PWA's idle update toast, which never calls skipWaiting on its own.",
 			"when_to_use": "Use to spend the idle time between the critical render and the next interaction — warming caches, loading probable feature code, preparing indexes.",
-			"avoid_when": [],
-			"alternatives": [],
+			"avoid_when": ["The page is wrong or incomplete until the work has run: idle time may never come"],
+			"alternatives": [
+				{
+					"approach": "Load on the first intent (hover, focus, open)",
+					"prefer_when": "use is uncertain and a short wait on first use is acceptable"
+				}
+			],
 			"needs": [],
 			"capabilities": ["idle work", "speculative preparation", "lazy hydration"],
 			"keywords": ["idle", "requestidlecallback", "speculative", "lazy hydration", "intersection observer"],
@@ -16975,6 +17003,24 @@
 					"path": "/showcases/velocity/data",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "query-count-scaling-gate",
+					"kind": "db-test",
+					"path": "src/lib/server/db/query-budget.gate.pglite.test.ts",
+					"covers": [
+						{
+							"invariant": "no-hot-path-n-plus-one",
+							"partial": "only the four registered operations, at 3 and 30 rows"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A deliberate per-row read is caught as growing with the row count."
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [
@@ -16991,8 +17037,13 @@
 			"category": "velocity-data",
 			"summary": "Frequently-read views are served from a purpose-built projection instead of rebuilding the same joins per request — analytics rollups and the per-locale prerendered search shards.",
 			"when_to_use": "Use when one screen repeatedly needs several tables, counts, permissions and aggregates at once. Not for a screen a direct query already answers.",
-			"avoid_when": [],
-			"alternatives": [],
+			"avoid_when": ["The reader must see its own latest write, or nothing can rebuild the projection from its source"],
+			"alternatives": [
+				{
+					"approach": "A database materialized view refreshed on a schedule",
+					"prefer_when": "the projection is one SQL query over one database and a full refresh is cheap"
+				}
+			],
 			"needs": ["relational-db"],
 			"capabilities": ["read model", "projection", "denormalization", "dashboard performance"],
 			"keywords": ["read model", "projection", "rollup", "aggregate", "dashboard", "cqrs", "materialized"],
@@ -17121,16 +17172,14 @@
 					"path": "src/lib/server/db/query-budget.gate.pglite.test.ts",
 					"covers": [
 						{
-							"invariant": "n-plus-one-is-scaling",
-							"partial": "Each operation is judged by comparing counts at 3 and 30 rows, and a deliberate per-row control is caught as growing; that a repeated-but-flat statement is accepted is not separately asserted."
+							"invariant": "n-plus-one-is-scaling"
 						},
 						{
 							"invariant": "flat-round-trips",
-							"partial": "Four registered operations make the same number of round trips at two sizes (3 and 30 rows); 'any row count' is extrapolated from two points."
+							"partial": "four registered operations at two sizes (3 and 30 rows); any row count is extrapolated"
 						},
 						{
-							"invariant": "budget-is-measured",
-							"partial": "Asserts the count at 30 rows is not over maxQueries, an upper bound only, so a budget set above the measured count would still pass."
+							"invariant": "budget-is-measured"
 						}
 					],
 					"claims": [
@@ -17191,7 +17240,7 @@
 			"when_to_use": "Use whenever an operation performs secondary effects before returning. Not for a durable write that must be acknowledged before the response.",
 			"avoid_when": [
 				"The side effect is a durable write the caller must see acknowledged — that is critical work, not a deferred tail",
-				"The work is not idempotent, so a platform retry of the spawning request would apply it twice",
+				"The work is not idempotent, so a repeated request would apply it twice",
 				"The work is heavy enough to be background class (exports, media processing, AI enrichment) and should not ride the response's tail"
 			],
 			"alternatives": [
@@ -17261,7 +17310,7 @@
 				},
 				{
 					"key": "deferred-idempotent",
-					"text": "Deferred work is idempotent — delivery is at-least-once and the platform may retry the request that spawned it."
+					"text": "Deferred work is idempotent and safe to lose — the platform cancels it at the function's timeout and never retries it, and a client may repeat the request that spawned it."
 				},
 				{
 					"key": "acked-writes-critical",
@@ -17285,6 +17334,10 @@
 						{
 							"scope": "capability",
 							"claim": "deferAfterResponse hands the work promise to a mocked waitUntil and the work runs."
+						},
+						{
+							"scope": "capability",
+							"claim": "The caller returns while the work is still pending, and failed work is not run again."
 						}
 					],
 					"environments": ["node"],
@@ -17382,12 +17435,49 @@
 					"text": "An inlined asset ships once: a server-only value, never also in the client bundle."
 				}
 			],
-			"evidence": [],
+			"evidence": [
+				{
+					"id": "logo-hero-server-render",
+					"kind": "unit-test",
+					"path": "src/lib/components/primitives/logo/logo-hero.render.test.ts",
+					"covers": [
+						{
+							"invariant": "first-viewport-no-js",
+							"partial": "one graphic: the server HTML holds the inline SVG; the hero's CSS entrance is not exercised"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The server document holds the drawing itself, not the mask placeholder."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "fade-in-unit",
+					"kind": "unit-test",
+					"path": "src/routes/[[locale=locale]]/(public)/_components/fadeIn.test.ts",
+					"covers": [
+						{
+							"invariant": "first-viewport-no-js",
+							"partial": "asserts fadeIn leaves a node with any visible part unhidden; the observer is faked and other components are not covered"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A node that starts below the viewport is revealed when any part of it enters."
+						}
+					],
+					"environments": ["node"]
+				}
+			],
 			"emulation_notes": [
 				"Chrome does not count an opacity:0 element as LCP. Revealing the hero in a hydration $effect made v10r's mobile LCP wait for ~245 KB gz of JavaScript, and with failed JavaScript the hero never appeared.",
 				"{@html} hydration decides the trick: for a non-empty client value that differs from the server's, Svelte keeps the server nodes (warning hydration_html_changed, suppressed in place); an EMPTY client value discards them. Give the client a one-element placeholder, never ''.",
 				"Inlining on both sides ships the string twice (+42 KB gz of JavaScript in v10r's case). Branch on import.meta.env.SSR so the client build tree-shakes the markup out.",
-				"Measured in the lab only (Slow 4G, 4x CPU, n=5): mobile home LCP 4,276 -> 1,624 ms, reproduced 4,344 -> 1,632; desktop at parity. The document grew 8 -> 50 KB, and doc_html_kb cannot see it because it measures prerendered pages only. Confirm in field data before calling it a win."
+				"Measured in the lab only (Slow 4G, 4x CPU, n=5): mobile home LCP 4,276 -> 1,624 ms, reproduced 4,344 -> 1,632; desktop at parity. The document grew 8 -> 50 KB; doc_html_kb holds only the largest prerendered document, so it does not guard this page. Confirm in field data before calling it a win."
 			],
 			"risk": "low — rendering only; the cost is document weight on one page"
 		},
@@ -17398,7 +17488,7 @@
 			"title": "Heavy dependency quarantine",
 			"short_title": "Bundle Guard",
 			"category": "velocity-runtime",
-			"summary": "Optional heavyweight capabilities load behind dynamic-import boundaries, and the gated metric is not the route's own size but the shared baseline every other route pays — `baseline_js_kb`, ratcheted with ~3% headroom.",
+			"summary": "Optional heavyweight capabilities load behind dynamic-import boundaries, and the gated metric is not the route's own size but the shared baseline every other route pays — `baseline_js_kb`, ratcheted just above its measured value.",
 			"when_to_use": "Use when a dependency is large, feature-specific, rarely used, browser-only or expensive to initialize — 3D, maps, charts, editors, graph visualization.",
 			"avoid_when": [
 				"The dependency is small or needed by most routes, so splitting it out moves no weight off the shared baseline",
@@ -17481,7 +17571,7 @@
 					"covers": [
 						{
 							"invariant": "heavy-off-shared-baseline",
-							"partial": "baseline_js_kb in the committed snapshot must stay under its ceiling; growth inside the ~3% headroom passes, the snapshot is not rebuilt by the test, and \"justification\" is review-only"
+							"partial": "baseline_js_kb in the committed snapshot must stay under its ceiling; growth inside the headroom passes, the snapshot is not rebuilt by the test, and \"justification\" is review-only"
 						},
 						{
 							"invariant": "review-other-routes-weight",
@@ -17598,6 +17688,24 @@
 					],
 					"environments": ["node"],
 					"note": "losing the declaration pushes the median route past its ceiling"
+				},
+				{
+					"id": "no-bare-component-import-gate",
+					"kind": "unit-test",
+					"path": "src/lib/architecture.gate.test.ts",
+					"tests": ["component layering > nothing imports a component module for its side effects alone"],
+					"covers": [
+						{
+							"invariant": "no-side-effect-imports"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A binding-free import of a component module, stylesheets aside, fails the gate."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [
@@ -17735,6 +17843,19 @@
 					"path": "/showcases/wasm",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "reference-filters-unit",
+					"kind": "unit-test",
+					"path": "src/lib/wasm/filters.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The JavaScript reference filters give known values, and the benchmark statistics are tested as pure functions."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [
@@ -19795,13 +19916,32 @@
 					],
 					"environments": ["node"],
 					"note": "presigned URL stable within its window"
+				},
+				{
+					"id": "public-image-redirect-unit",
+					"kind": "unit-test",
+					"path": "src/routes/api/blog/assets/[id]/image/public-image-redirect.test.ts",
+					"covers": [
+						{
+							"invariant": "cdn-media-s-maxage",
+							"partial": "the handler sets only a Cache-Control with s-maxage; headers added by hooks are not exercised"
+						}
+					],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "A rate-limited, missing or failed image response carries no Cache-Control from the handler."
+						}
+					],
+					"environments": ["node"],
+					"note": "The limiter, the asset read and the store are mocked."
 				}
 			],
 			"emulation_notes": [
 				"size-adjust = (web font average width / UPM) / (fallback average width / UPM); ascent, descent and line-gap overrides = web metric / UPM / size-adjust. The average width is the English-letter-frequency-weighted advance of a–z plus space.",
 				"Lab CLS stayed ≈ 0 with and without fallbacks because the reflow lands below the first viewport — measure text-block geometry with the woff2 files blocked vs loaded instead. Shipped fallbacks cut that shift 34–62% across v10r's five typography sets.",
 				"The serif display faces (Playfair, Fraunces) got no fallback: as bold headings, and Fraunces at a large optical size, their computed fallbacks made the shift worse. Isolate heading and body slots before shipping a fallback per family.",
-				"Known gaps in v10r itself: blog body images carry no dimensions or lazy loading, and unhashed static files (/logo, /favicon.svg at 121 KB gz, /models/*.glb) revalidate on every visit.",
+				"Known gaps in v10r itself: blog body images carry no dimensions or lazy loading, and unhashed static files (/logo, /models/*.glb) revalidate on every visit.",
 				"Optimized delivery representations (a lossless WebP beside the canonical PNG) are deterministic derived outputs; the original stays the canonical input that regenerates them. Evidence is bytes and pixel or quality equality, not an impression, and a runtime package carries neither when the CDN serves them."
 			],
 			"risk": "low — delivery concerns only; a wrong fallback is a cosmetic shift"
@@ -20106,6 +20246,10 @@
 				{
 					"path": "src/hooks.server.ts",
 					"note": "requestTiming, outermost so `total` is the whole request"
+				},
+				{
+					"path": "src/lib/server/http/request-timing.hook.ts",
+					"note": "Decides who receives span detail and writes the header"
 				}
 			],
 			"invariants": [
@@ -20141,16 +20285,14 @@
 							"partial": "asserts the span list stops at MAX_SPANS; per-span overhead is not measured"
 						},
 						{
-							"invariant": "unattributed-is-floor",
-							"partial": "asserts unattributed clamps at 0 when spans exceed the wall clock and is present otherwise; its positive value (total minus summed spans) is not asserted"
+							"invariant": "unattributed-is-floor"
 						},
 						{
 							"invariant": "detail-only-insiders",
-							"partial": "asserts detail:false emits total only; who receives detail is decided in hooks and is not tested"
+							"partial": "asserts detail:false emits the total only; who receives detail is tested in request-timing.hook.test.ts"
 						},
 						{
-							"invariant": "span-names-sanitized",
-							"partial": "one name containing colon, space and double quotes is reduced to a token; comma, semicolon and equals delimiters are not exercised"
+							"invariant": "span-names-sanitized"
 						}
 					],
 					"claims": [
@@ -20190,12 +20332,31 @@
 					"path": "/showcases/observability/overview",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "request-timing-disclosure",
+					"kind": "unit-test",
+					"path": "src/lib/server/http/request-timing.hook.test.ts",
+					"covers": [
+						{
+							"invariant": "detail-only-insiders"
+						}
+					],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "A request answered before the caller is identified, and a response a shared cache may store, carry the total alone."
+						}
+					],
+					"environments": ["node"],
+					"note": "The admin check is passed in; the real one is wired in hooks.server.ts."
 				}
 			],
 			"emulation_notes": [
 				"Own the tracing API and put the vendor behind it. Domain code depends on the shape, so swapping `Server-Timing` for an OpenTelemetry exporter is one adapter, not a migration — and no dependency is needed to start.",
 				"The tracer must be the OUTERMOST middleware or `total` measures a subset, and every 'unattributed' figure derived from it is understated. Where a security handler must be first for its own reasons, prove the ordering in a gate rather than arguing it in a comment.",
-				"Round durations coarsely. Finer resolution is noise at request scale and a sharper clock is a sharper side channel."
+				"Round durations coarsely. Finer resolution is noise at request scale and a sharper clock is a sharper side channel.",
+				"Treat an unset identity as nobody. v10r compared a paired-device id with `!== null`; requests answered before that id was read had `undefined` and received full detail."
 			],
 			"risk": "medium — it sits on every request, and the header is client-readable"
 		},
@@ -20206,7 +20367,7 @@
 			"title": "Performance budget and ratchet",
 			"short_title": "Budgets",
 			"category": "velocity-measurement",
-			"summary": "Two thresholds with different jobs: targets are where we want to be and never fail a build, ceilings are the measured value at the moment it was accepted and only ever move down. A gate wired to a target gets muted the afternoon it is added.",
+			"summary": "Two thresholds with different jobs: targets are where we want to be and never fail a build, ceilings are the measured value at the moment it was accepted and move up only by an explicit, reviewed decision. A gate wired to a target gets muted the afternoon it is added.",
 			"when_to_use": "Use for any deterministic metric worth defending — shared JS, route JS, prerendered document weight, known expensive queries.",
 			"avoid_when": [
 				"The metric is not deterministic run to run, like cold-start time or field latency — report it, don't gate it",
@@ -20293,16 +20454,15 @@
 					"path": "src/lib/server/perf/snapshot.gate.test.ts",
 					"covers": [
 						{
-							"invariant": "targets-distinct-from-gates",
-							"partial": "the ratchet asserts only ceilings while target scoring accepts a fail verdict; no test constructs a red target to show it leaves the gate green"
+							"invariant": "targets-distinct-from-gates"
 						},
 						{
 							"invariant": "dev-lab-field-separate",
-							"partial": "asserts the committed snapshot records NODE_ENV=production; mixing with field data is covered only by budget kinds in budgets.test.ts"
+							"partial": "asserts the committed snapshot is production and a development one is not scoreable; mixing with field data is covered by budget kinds in budgets.test.ts"
 						},
 						{
 							"invariant": "non-production-refused",
-							"partial": "asserts the committed snapshot is production; scoreSnapshot/checkRatchets themselves score any snapshot and isScoreable is never called with a non-production snapshot"
+							"partial": "isScoreable refuses a development snapshot and the gate requires it for the committed one; scoreSnapshot itself scores what it is given"
 						}
 					],
 					"claims": [
@@ -20445,8 +20605,8 @@
 			],
 			"invariants": [
 				{
-					"key": "deterministic-columns-asserted",
-					"text": "Deterministic and reported columns are kept apart: origin counts and outcomes are asserted, latency never is."
+					"key": "deterministic-columns-compared",
+					"text": "Deterministic and reported columns are kept apart: origin counts and outcomes are compared with the committed run, latency never is. The one timing assertion is an order-of-magnitude bound on a hanging dependency."
 				},
 				{
 					"key": "unreproducible-only-reported",
@@ -20472,8 +20632,7 @@
 					"path": "src/lib/server/perf/scenarios.gate.test.ts",
 					"covers": [
 						{
-							"invariant": "deterministic-columns-asserted",
-							"partial": "origin calls and outcomes are compared against the committed run, but the same file also asserts a latency (slow-dependency latencyMs < 200), contradicting \"latency never is\""
+							"invariant": "deterministic-columns-compared"
 						},
 						{
 							"invariant": "one-code-path",

@@ -43,4 +43,21 @@ describe('deferAfterResponse', () => {
 		expect(handedOver).not.toHaveBeenCalled();
 		expect(console.error).toHaveBeenCalledWith('[after-response] search:index threw before deferral:', 'type=Error');
 	});
+
+	it('returns to the caller while the work is still running', () => {
+		const settled = vi.fn();
+		const returned = deferAfterResponse('graph:sync', () => new Promise(() => {}).then(settled));
+
+		expect(returned).toBeUndefined();
+		expect(handedOver).toHaveBeenCalledTimes(1);
+		expect(settled).not.toHaveBeenCalled();
+	});
+
+	it('runs failed work once: a retry belongs to a job, not to this wrapper', async () => {
+		const work = vi.fn(() => Promise.reject(new Error('neon down')));
+		deferAfterResponse('outbox:route', work);
+		await handedOver.mock.calls[0][0];
+
+		expect(work).toHaveBeenCalledTimes(1);
+	});
 });

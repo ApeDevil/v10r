@@ -44,8 +44,8 @@ two files.
 - Deferred work is never necessary for the correctness of the returned result.
 - Deferred failures are logged, never rethrown — the response is gone and there is nobody to
   tell.
-- Deferred work is idempotent: delivery is at-least-once and the platform may retry the
-  request that spawned it.
+- Deferred work may be lost: it shares the function's timeout and is never retried. It is also
+  idempotent, because a client may repeat the request.
 - A durable write that must be acknowledged is critical, not deferred.
 
 **Implementation.** `src/lib/server/platform/after-response.ts`, tests in `after-response.test.ts`.
@@ -81,8 +81,8 @@ there by design (`hydration_html_changed`, suppressed in place). The client valu
 navigation the placeholder draws the same picture as a CSS mask from a hashed, immutably
 cached file.
 
-**The price.** +42 KB gz on every document of that page, because HTML is not cached.
-`doc_html_kb` measures prerendered documents only, so no gate sees it.
+**The price.** +42 KB gz on every document of that page. `doc_html_kb` holds only the largest
+prerendered document, so the home page can grow to that size unseen.
 
 **Use when** the LCP element is a graphic discovered late (a CSS background or mask, or
 inserted by JavaScript) and small enough — roughly 50 KB gz or less — to ride every document
@@ -133,10 +133,9 @@ to initialize.
 > Did this capability make every other route heavier?
 
 `baseline_js_kb` in `budgets.json` answers exactly that — the client JS every route loads
-regardless of page. Its ratchet is 85 KB against a measured 82.7 KB, so under 3 KB of
-headroom stands between an ordinary import and a gate failure. That is deliberate: the
-ceiling carries ~3% headroom to absorb a feature, and explicitly not enough to absorb a heavy
-dependency, which is what it exists for. `median_route_js_kb` asks the same question one
+regardless of page. Its ceiling in `budgets.json` sits just above the measured value, so little
+stands between an ordinary import and a gate failure. That is deliberate: the headroom may
+absorb a feature, and explicitly not a heavy dependency, which is what it exists for. `median_route_js_kb` asks the same question one
 level up — a layout every public page shares is a baseline too, just not the root one.
 
 **Closed surfaces load on intent.** A dialog or palette that is closed on every page load is
@@ -261,10 +260,8 @@ ignores `max-age` alone) answers repeat views without invoking the function, and
 `no-store, private`. The presigned URL is signed against a 15-minute window, so it is
 byte-identical across requests in that window and the image stays browser-cached, and it is
 valid for longer than the sum of those three cache lifetimes. The image toolkit handles resize
-and format conversion. `@sveltejs/enhanced-img` is not in use. `doc_html_kb` (ceiling 5 KB)
-measures prerendered documents only — SSR documents are invisible to it, including the home
-page, which inlines its LCP graphic on purpose (see
-[Critical rendering path](#critical-rendering-path)).
+and format conversion. `@sveltejs/enhanced-img` is not in use. `doc_html_kb` holds the largest
+prerendered document; server-rendered ones are invisible to it.
 
 **Invariants.**
 
@@ -275,7 +272,7 @@ page, which inlines its LCP graphic on purpose (see
   the same as marking nothing.
 - A web font gets a fallback face only where measurement shows it reduces the shift at swap.
 
-**Known gaps.** `/logo/*`, `/favicon.svg` (121 KB gz), `/models/*.glb` and `/images/parts/*`
+**Known gaps.** `/logo/*`, `/models/*.glb` and `/images/parts/*`
 are unhashed and get Vercel's default `max-age=0, must-revalidate`, so every visit
 revalidates them. 255 Lucide icons ride the render-blocking root CSS (~13 KB gz).
 

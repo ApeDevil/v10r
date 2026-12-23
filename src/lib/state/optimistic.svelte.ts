@@ -33,10 +33,10 @@ export interface OptimisticMutation<T> {
 	/**
 	 * Stable identity for this intent — the client-side idempotency key.
 	 *
-	 * Derive it from what the mutation MEANS (`rename:file-7`), not from when it was
-	 * issued: a timestamp makes every double-click a distinct intent, which is exactly
-	 * the thing this prevents. Pass the same value as the request's idempotency header
-	 * and the protection extends across the network.
+	 * Derive it from what the mutation MEANS, target value included
+	 * (`rename:file-7:notes.md`): a timestamp makes every double-click a distinct intent,
+	 * and a key without the value drops a second, different rename. It is not a network
+	 * idempotency key: a later, equal rename would get the first one's stored answer.
 	 */
 	key: string;
 	/** Produce the optimistic value from the confirmed one. Pure; re-run on every read. */
@@ -45,8 +45,9 @@ export interface OptimisticMutation<T> {
 	 * The authoritative write.
 	 *
 	 * Resolve with the server's confirmed value to reconcile against it — that is how a
-	 * server-assigned id replaces a temporary one. Resolve with nothing to accept the
-	 * optimistic value as confirmed.
+	 * server-assigned id replaces a temporary one. It replaces the whole confirmed value,
+	 * so only the newest answer may win: where two writes to one row can overlap, resolve
+	 * with nothing, which accepts the optimistic value in issue order.
 	 */
 	// `undefined` cannot express this: the common case is `async () => {}`, whose type is
 	// Promise<void>, and it would not typecheck against Promise<T | undefined>.
@@ -61,6 +62,8 @@ interface PendingIntent<T> {
 	seq: number;
 	key: string;
 	apply: (base: T) => T;
+	/** The server accepted it, but an older intent is still in flight, so it keeps its place in the order. */
+	settled?: boolean;
 }
 
 /** Temporary client-side id for a row the server has not assigned one to yet. */
@@ -73,7 +76,7 @@ export function isTemporaryId(id: string): boolean {
 }
 
 export class OptimisticValue<T> {
-	/** Last value the server confirmed. Never speculative. */
+	/** What the server confirmed, up to the oldest intent still in flight. Never speculative. */
 	#base = $state.raw<T>(undefined as T);
 	/**
 	 * `$state.raw`, not `$state`, and the distinction is load-bearing.
@@ -105,9 +108,9 @@ export class OptimisticValue<T> {
 		return this.#pending.reduce((value, intent) => intent.apply(value), this.#base);
 	}
 
-	/** What the server last confirmed, with nothing speculative applied. */
+	/** What the server has confirmed, with nothing speculative applied. */
 	get confirmed(): T {
-		return this.#base;
+		return this.#pending.reduce((value, intent) => (intent.settled ? intent.apply(value) : value), this.#base);
 	}
 
 	get status(): OptimisticStatus {
@@ -122,7 +125,7 @@ export class OptimisticValue<T> {
 
 	/** Keys of the intents currently in flight — for per-row pending affordances. */
 	get pendingKeys(): string[] {
-		return this.#pending.map((intent) => intent.key);
+		return this.#pending.filter((intent) => !intent.settled).map((intent) => intent.key);
 	}
 
 	isPending(key: string): boolean {
@@ -134,10 +137,11 @@ export class OptimisticValue<T> {
 	 *
 	 * Pending intents are deliberately KEPT and re-folded on top. A reconcile that
 	 * dropped them would make an in-flight rename flicker back to the old name the
-	 * moment an unrelated refresh landed.
+	 * moment an unrelated refresh landed. Settled ones go: `next` is newer than their answer.
 	 */
 	reconcile(next: T): void {
 		this.#base = next;
+		this.#pending = this.#pending.filter((intent) => !intent.settled);
 	}
 
 	/** Discard the recorded failure without touching state. */
@@ -155,16 +159,15 @@ export class OptimisticValue<T> {
 
 		const settle = (async (): Promise<OptimisticOutcome> => {
 			try {
-				const confirmed = await mutation.commit();
-				// Fold the intent into the base BEFORE dropping it from the pending list, so
-				// `current` never briefly loses the change between the two assignments.
-				this.#base = confirmed === undefined ? mutation.apply(this.#base) : (confirmed as T);
-				this.#pending = this.#pending.filter((p) => p.seq !== intent.seq);
+				// Awaited through a wrapper so a synchronous throw also settles after the key is registered.
+				const confirmed = await (async () => mutation.commit())();
+				this.#settle(intent.seq, confirmed === undefined);
+				if (confirmed !== undefined) this.reconcile(confirmed as T);
 				return { ok: true };
 			} catch (cause) {
 				// Rollback: dropping the intent is the whole undo. Later intents stay applied
 				// because they are folded over the unchanged base.
-				this.#pending = this.#pending.filter((p) => p.seq !== intent.seq);
+				this.#settle(intent.seq, false);
 				const error = cause instanceof Error ? cause : new Error(String(cause));
 				this.#error = error;
 				return { ok: false, error };
@@ -175,5 +178,20 @@ export class OptimisticValue<T> {
 
 		this.#inFlight.set(mutation.key, settle);
 		return settle;
+	}
+
+	/**
+	 * Mark one intent accepted, or drop it, then fold every accepted intent with nothing older in
+	 * flight into the base. Folding in ISSUE order, not in the order the responses arrive, is what
+	 * keeps a late answer from overwriting a newer change.
+	 */
+	#settle(seq: number, accepted: boolean): void {
+		const next = accepted
+			? this.#pending.map((p) => (p.seq === seq ? { ...p, settled: true } : p))
+			: this.#pending.filter((p) => p.seq !== seq);
+		const open = next.findIndex((p) => !p.settled);
+		const confirmed = open < 0 ? next : next.slice(0, open);
+		this.#base = confirmed.reduce((value, p) => p.apply(value), this.#base);
+		this.#pending = next.slice(confirmed.length);
 	}
 }

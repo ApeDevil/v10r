@@ -11199,7 +11199,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "emulation_notes",
+					"value": "Known gaps in v10r itself: blog body images carry no dimensions or lazy loading, and unhashed static files (/logo, /favicon.svg at 121 KB gz, /models/*.glb) revalidate on every visit.",
+					"reason": "The shell links small PNG icons, not the SVG."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "velocity-asset-delivery",

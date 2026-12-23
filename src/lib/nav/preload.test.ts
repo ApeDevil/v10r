@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { preloadCode, preloadData } from '$app/navigation';
+import { match } from '$app/paths';
 import { type PreloadIntent, preloadAttributes, preloadNow, preloadOnIdle } from './preload';
 
 vi.mock('$app/navigation', () => ({ preloadCode: vi.fn(), preloadData: vi.fn() }));
@@ -74,6 +75,13 @@ describe('preloadNow', () => {
 		data.mockRejectedValue(new Error('offline'));
 		await expect(preloadNow('/x', 'data')).resolves.toBeUndefined();
 	});
+
+	it('swallows a failed route lookup and a failed chunk', async () => {
+		vi.mocked(match).mockRejectedValueOnce(new Error('no manifest'));
+		await expect(preloadNow('/x', 'code')).resolves.toBeUndefined();
+		code.mockRejectedValue(new Error('chunk gone after a deploy'));
+		await expect(preloadNow('/x', 'code')).resolves.toBeUndefined();
+	});
 });
 
 describe('preloadOnIdle', () => {
@@ -85,15 +93,21 @@ describe('preloadOnIdle', () => {
 		Reflect.deleteProperty(globalThis, 'window');
 	});
 
+	const idleCallbacks = { cancelled: 0 };
+
 	/** Node has no `window`; these tests supply the narrow slice this module touches. */
-	function installWindow(withIdleCallback: boolean): void {
+	function installWindow(withIdleCallback: boolean, saveData?: boolean): void {
 		const fake: Record<string, unknown> = {
 			setTimeout: globalThis.setTimeout.bind(globalThis),
 			clearTimeout: globalThis.clearTimeout.bind(globalThis),
+			navigator: saveData === undefined ? {} : { connection: { saveData } },
 		};
 		if (withIdleCallback) {
 			fake.requestIdleCallback = (cb: () => void) => globalThis.setTimeout(cb, 0) as unknown as number;
-			fake.cancelIdleCallback = (handle: number) => globalThis.clearTimeout(handle);
+			fake.cancelIdleCallback = (handle: number) => {
+				idleCallbacks.cancelled++;
+				globalThis.clearTimeout(handle);
+			};
 		}
 		Object.defineProperty(globalThis, 'window', { value: fake, configurable: true, writable: true });
 	}
@@ -134,14 +148,33 @@ describe('preloadOnIdle', () => {
 		vi.useRealTimers();
 	});
 
-	it('cancels scheduled work so a navigation away leaves nothing behind', async () => {
+	it.each([
+		['idle callback', true],
+		['timer', false],
+	])('cancels the scheduled %s so a navigation away leaves nothing behind', async (_kind, withIdleCallback) => {
 		vi.useFakeTimers();
-		installWindow(false);
+		installWindow(withIdleCallback);
+		idleCallbacks.cancelled = 0;
 
 		preloadOnIdle('/x', 'code')();
 		await vi.advanceTimersByTimeAsync(5000);
 
 		expect(code).not.toHaveBeenCalled();
+		expect(idleCallbacks.cancelled).toBe(withIdleCallback ? 1 : 0);
+		vi.useRealTimers();
+	});
+
+	it('spends nothing on a guess when the visitor asked to save data', async () => {
+		vi.useFakeTimers();
+		installWindow(true, true);
+		preloadOnIdle('/x', 'code');
+		await vi.advanceTimersByTimeAsync(5000);
+		expect(code).not.toHaveBeenCalled();
+
+		installWindow(true, false);
+		preloadOnIdle('/x', 'code');
+		await vi.advanceTimersByTimeAsync(5000);
+		expect(code).toHaveBeenCalledTimes(1);
 		vi.useRealTimers();
 	});
 });

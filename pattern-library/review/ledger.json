@@ -1478,12 +1478,58 @@
 		{
 			"id": "optimistic-mutation",
 			"batch": "R",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Do overlapping answers, a synchronous throw and reused keys keep the promise of exact rollback and one execution?",
+			"sources": [
+				{
+					"url": "https://www.ietf.org/archive/id/draft-ietf-httpapi-idempotency-key-header-09.html",
+					"accessed": "2026-12-23",
+					"version": "draft-09",
+					"finding": "The key must be unique and must not be reused with a different payload; a UUID is recommended."
+				}
+			],
+			"applicability": "The advice to reuse the intent key as an idempotency header conflicts with the draft, so it is corrected, not adopted.",
+			"verification": "optimistic.svelte.test.ts 16/16, including 4 new tests; the synchronous-throw and out-of-order tests failed before the fix.",
+			"before_after": "Before: a commit that threw synchronously left its key pending for ever, and an older answer arriving last became the confirmed value. After: the key is freed, and accepted intents fold in issue order. A server-returned whole value still replaces the confirmed one, so overlapping writes to one row should resolve with nothing. +113 bytes gz.",
+			"adoption": {
+				"method": "self-check",
+				"result": "Compiled and ran outside the repository: a rejected rename rolled back, the next one was confirmed.",
+				"gaps": ["needs the Svelte compiler"]
+			},
+			"changed": [
+				"src/lib/state/optimistic.svelte.ts",
+				"src/lib/state/optimistic.svelte.test.ts",
+				"docs/blueprint/velocity/interaction.md"
+			]
 		},
 		{
 			"id": "intent-preloading",
 			"batch": "R",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Does programmatic idle preloading respect the reduced-data signal that SvelteKit's own link triggers respect?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/api/Window.json",
+					"accessed": "2026-12-23",
+					"version": "main",
+					"finding": "requestIdleCallback in Safari is still behind a preview flag."
+				},
+				{
+					"url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/html/elements/script.json",
+					"accessed": "2026-12-23",
+					"version": "main",
+					"finding": "Speculation Rules: Chrome 109, Safari 27.3, Firefox partial in preview."
+				}
+			],
+			"applicability": "SvelteKit's client returns early under saveData; preloadOnIdle did not. Speculation Rules would duplicate SvelteKit's preloading for client navigation: no change.",
+			"verification": "preload.test.ts 17/17; the Save-Data test failed first. Failed match and chunk load, and both cancel paths, are now tested.",
+			"before_after": "preloadOnIdle now does nothing under Save-Data. Docs and registry said six levels; the type has five.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The policy depends on SvelteKit's $app/navigation and its data attributes only.",
+				"gaps": ["SvelteKit only"]
+			},
+			"changed": ["src/lib/nav/preload.ts", "src/lib/nav/preload.test.ts", "docs/blueprint/velocity/README.md"]
 		},
 		{
 			"id": "intent-driven-execution",
@@ -1493,12 +1539,61 @@
 		{
 			"id": "virtualized-rendering",
 			"batch": "R",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Do focus and row ids stay valid with two lists, a shrinking list and server rendering, and how tall can the spacer be?",
+			"sources": [
+				{
+					"url": "https://developer.mozilla.org/docs/Web/Accessibility/ARIA/Attributes/aria-activedescendant",
+					"accessed": "2026-12-23",
+					"version": "n/a",
+					"finding": "The value must name an owned element that exists and is in view when focused."
+				},
+				{
+					"url": "https://bugs.webkit.org/show_bug.cgi?id=195158",
+					"accessed": "2026-12-23",
+					"version": "n/a",
+					"finding": "Safari's largest element is 33,554,428 px; Firefox's limit is lower (figures in the report are estimates)."
+				}
+			],
+			"applicability": "The ARIA rule applies directly. The height limit bounds the pattern; splitting the spacer is not justified for lists of this size.",
+			"verification": "Reproduced in Chromium with a scratch page, fixed and rerun there; 15/15 tests, 2 of them new server-render tests. A 1,000,000 x 40 px list measured scrollHeight 33,554,432.",
+			"before_after": "Before: two lists shared row ids, and aria-activedescendant could name a missing row. After: ids are per instance and the attribute appears only while its row is rendered. Rows past about 838,000 at 40 px remain unreachable in Chromium; this is now documented.",
+			"adoption": {
+				"method": "self-check",
+				"result": "Component ran on a standalone page in Chromium.",
+				"gaps": ["needs cn() and the color and radius tokens"]
+			},
+			"changed": [
+				"src/lib/components/primitives/virtual-list/VirtualList.svelte",
+				"src/lib/components/primitives/virtual-list/virtual-list.render.test.ts",
+				"docs/blueprint/velocity/interaction.md"
+			]
 		},
 		{
 			"id": "idle-work",
 			"batch": "R",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Does deferred preparation behave when it is updated, passed by or replaced before it runs?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/api/Window.json",
+					"accessed": "2026-12-23",
+					"version": "main",
+					"finding": "requestIdleCallback in Safari is still behind a preview flag."
+				}
+			],
+			"applicability": "Safari still needs the timer fallback that the code has.",
+			"verification": "hydrate-embeds.test.ts 5/5; 3 failed before the fix.",
+			"before_after": "Before: passing the same descriptor array again emptied the embeds, embeds scrolled past still mounted, and a late import mounted after replacement. After: each set of embeds owns its state and ends cleanly. 1068 to 876 bytes gz.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The action takes a node and descriptors; the chart, map and similar loaders are the adopter's.",
+				"gaps": ["embed loaders are project code"]
+			},
+			"changed": ["src/lib/actions/hydrate-embeds.ts", "src/lib/actions/hydrate-embeds.test.ts"],
+			"open": [
+				"AppShell.svelte (outside my bounds) imports the command palette with no catch: a failed chunk is an unhandled rejection and that open does nothing."
+			]
 		},
 		{
 			"id": "hierarchical-cache",
@@ -1603,42 +1698,191 @@
 		{
 			"id": "no-waterfall-loading",
 			"batch": "R",
-			"state": "active"
+			"state": "verified retained",
+			"question": "Do the cited paths still run independent reads together, and is any serial wave left?",
+			"sources": [
+				{
+					"url": "https://svelte.dev/docs/kit/load",
+					"accessed": "2026-12-23",
+					"version": "SvelteKit 3 docs (first 100,000 characters read)",
+					"finding": "Avoid waterfalls: do work that does not depend on parent() before awaiting it; attach a noop catch to a streamed promise."
+				}
+			],
+			"applicability": "Matches the record. The advice about parent() is SvelteKit-specific and adds nothing to the invariants.",
+			"verification": "Read sessionPopulate: the revocation check and grant lookup share one Promise.all. measurements.test.ts passes. The N+1 invariant has real evidence in the query-budget gate (proposed).",
+			"before_after": "No code change. blog/queries.ts is not cited by this record, so its waterfall is reported, not fixed.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The rule is framework-free; the showcase shows clock and call count.",
+				"gaps": ["bounded-fan-out has no test"]
+			},
+			"open": [
+				"listPosts with a tag reads the tag, then every tagged post id, then the page: two extra waves and an unbounded id list. One subquery through post_tag and tag would remove both."
+			]
 		},
 		{
 			"id": "screen-read-model",
 			"batch": "R",
-			"state": "active"
+			"state": "verified retained",
+			"question": "When is a projection the wrong choice, and what keeps it rebuildable?",
+			"sources": [
+				{
+					"url": "https://www.postgresql.org/docs/current/rules-materializedviews.html",
+					"accessed": "2026-12-23",
+					"version": "PostgreSQL 19",
+					"finding": "A materialized view is not always current and is refreshed by a scheduled job."
+				}
+			],
+			"applicability": "The staleness and scheduled-refresh trade-off is the same one the rollup makes, so it supports the missing avoid_when and alternatives.",
+			"verification": "Read the daily rollup and the prerendered search shards; the rollup's existing PGlite test passes.",
+			"before_after": "No code change. The rollup is idempotent per day, but the job computes one day only, so a skipped run leaves a hole until that day is recomputed by argument. The record had no avoid_when or alternatives; both are proposed.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The SQL is specific to this schema; the shape (rebuild one day by argument, idempotently) carries over.",
+				"gaps": ["no generic code to copy"]
+			},
+			"open": ["Nothing in the cited code detects a missing rollup day."]
 		},
 		{
 			"id": "query-budget",
 			"batch": "R",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Is each budget the measured count, and is a repeated but flat statement accepted?",
+			"applicability": "No outside source was needed: both questions are about this gate.",
+			"verification": "query-budget.gate.pglite.test.ts passes with the new tests: all four budgets equal the measured count, and two fixed lookups are not called N+1.",
+			"before_after": "Before: a budget with slack passed, and the acceptance side of 'scaling, not repetition' was untested. After: a saved round trip must be banked by lowering the budget.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Needs a driver with a statement logger and a throwaway database.",
+				"gaps": [
+					"Drizzle logger and PGlite in this version",
+					"seqscan-reported-first has no test: the path classifier in db-explain.ts is not exported"
+				]
+			},
+			"changed": ["src/lib/server/db/query-budget.gate.pglite.test.ts"]
 		},
 		{
 			"id": "critical-path-deferred-tail",
 			"batch": "R",
-			"state": "active"
+			"state": "verified improved",
+			"question": "What does the platform guarantee about work handed to waitUntil?",
+			"sources": [
+				{
+					"url": "https://vercel.com/docs/functions/functions-api-reference/vercel-functions-package",
+					"accessed": "2026-12-23",
+					"version": "updated 2026-12-16",
+					"finding": "waitUntil promises have the function's own timeout and are cancelled when it is reached; they are not retried."
+				}
+			],
+			"applicability": "Directly applicable: the record and docs claimed at-least-once delivery, and the platform offers best effort.",
+			"verification": "after-response.test.ts passes with 2 new tests: the caller returns while work is pending, and failed work runs once.",
+			"before_after": "Docs now say the work may be lost, shares the function's timeout and is never retried. The wrapper is unchanged; its own comment already said best effort. The registry invariant still needs the same correction.",
+			"adoption": {
+				"method": "read-through",
+				"result": "One function; replace describeFailure with any safe error formatter.",
+				"gaps": ["@vercel/functions", "waitUntil is mocked in the tests"]
+			},
+			"changed": ["src/lib/server/platform/after-response.test.ts", "docs/blueprint/velocity/runtime.md"]
 		},
 		{
 			"id": "critical-rendering-path",
 			"batch": "R",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Is everything in the first viewport visible without waiting for JavaScript?",
+			"sources": [
+				{
+					"url": "https://web.dev/articles/optimize-lcp",
+					"accessed": "2026-12-23",
+					"version": "updated 2025-03-31",
+					"finding": "An LCP element hidden until JavaScript loads delays LCP; inlined content cannot be cached across pages; a CSS-only resource may be preloaded with high priority."
+				}
+			],
+			"applicability": "Supports the rule against hiding the LCP element. The page allows a preload for CSS-only images; the repository measured no gain, so its choice stands.",
+			"verification": "fadeIn.test.ts 4/4 and a Chromium check of a partly visible and a very tall node. New LogoHero server-render test: the SVG is inline.",
+			"before_after": "Before: a card showing 10 of its 200 px was hidden at hydration, and a card over ten viewports tall never appeared. After: any visible pixel counts. 387 to 374 bytes gz. The record had no evidence; two entries are proposed.",
+			"adoption": {
+				"method": "read-through",
+				"result": "fadeIn is a plain element function; LogoHero needs Vite's ?raw and ?url imports.",
+				"gaps": ["LCP figures not re-measured"]
+			},
+			"changed": [
+				"src/routes/[[locale=locale]]/(public)/_components/fadeIn.ts",
+				"src/routes/[[locale=locale]]/(public)/_components/fadeIn.test.ts",
+				"src/lib/components/primitives/logo/logo-hero.render.test.ts",
+				"docs/blueprint/velocity/runtime.md"
+			],
+			"open": [
+				"doc_html_kb holds only the largest prerendered document (98.7 KB), so the home page can grow to that size unseen."
+			]
 		},
 		{
 			"id": "heavy-dependency-quarantine",
 			"batch": "R",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Do the quoted baseline and headroom figures match the committed budget?",
+			"applicability": "No outside source was needed: this is a check against budgets.json and snapshot.json.",
+			"verification": "Compared docs with the committed snapshot 98a10e6: baseline 100 KB against 101.3, about 1.3%, not 3%.",
+			"before_after": "Docs quoted 82.7 KB against 85 KB and 3% headroom. runtime.md now points to budgets.json instead of repeating figures. The registry summary and one evidence note still say ~3%. No code change.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The rule is dynamic import plus a gate on the shared baseline.",
+				"gaps": ["the snapshot was not rebuilt: builds are not allowed here"]
+			},
+			"changed": [
+				"docs/blueprint/velocity/runtime.md",
+				"docs/blueprint/velocity/measurement.md",
+				"docs/blueprint/velocity/coverage.md"
+			]
 		},
 		{
 			"id": "side-effect-free-components",
 			"batch": "R",
-			"state": "active"
+			"state": "verified retained",
+			"question": "Does an unmatched module keep its package.json sideEffects under a rule list, as the record says and Rolldown's docs seem to deny?",
+			"sources": [
+				{
+					"url": "https://rolldown.rs/reference/InputOptions.treeshake",
+					"accessed": "2026-12-23",
+					"version": "n/a",
+					"finding": "First matching rule wins; the page says unmatched modules behave as `true`."
+				}
+			],
+			"applicability": "The docs wording is misleading for this case; the repository's note is right for the installed 1.2.15.",
+			"verification": "Bundled a small fixture four ways: a function returning true kept the package that declares sideEffects false; the rule list and the default dropped it. The architecture gate passes.",
+			"before_after": "No code change. The gate that forbids side-effect-only component imports exists but is not listed as evidence; proposed.",
+			"adoption": {
+				"method": "self-check",
+				"result": "The rule list worked in a fixture outside the repository tree.",
+				"gaps": ["declaration-covers-pure-dir has no test"]
+			}
 		},
 		{
 			"id": "main-thread-budget",
 			"batch": "R",
-			"state": "active"
+			"state": "verified retained",
+			"question": "Would scheduler.yield or long-animation-frame data justify changing the worker guidance?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/api/Scheduler.json",
+					"accessed": "2026-12-23",
+					"version": "main",
+					"finding": "scheduler.yield: Chrome 129, Firefox 142, not Safari."
+				},
+				{
+					"url": "https://web.dev/articles/optimize-long-tasks",
+					"accessed": "2026-12-23",
+					"version": "updated 2024-12-19",
+					"finding": "A task over 50 ms is long; scheduler.yield is the tool for yielding; isInputPending is no longer recommended."
+				}
+			],
+			"applicability": "Yielding suits work that must stay on the main thread. The cited code moves work to workers, and Safari lacks yield, so nothing changes.",
+			"verification": "Read the worker, the parity test and the benchmark helpers: transfer is timed as separate copy-in and copy-out stages. The wasm test files pass.",
+			"before_after": "No code change. filters.test.ts already tests the reference filters and the statistics helpers, but the record does not list it; proposed.",
+			"adoption": {
+				"method": "read-through",
+				"result": "palette.ts and bench.ts are pure; analyseImage needs OffscreenCanvas.",
+				"gaps": ["transfer cost is measured in the showcase, not asserted"]
+			}
 		},
 		{
 			"id": "resilience-policy",
@@ -1735,7 +1979,29 @@
 		{
 			"id": "asset-delivery-pipeline",
 			"batch": "R",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Does the public image response meet the CDN's caching conditions, and do refusals stay out of the cache?",
+			"sources": [
+				{
+					"url": "https://vercel.com/docs/caching/cdn-cache",
+					"accessed": "2026-12-23",
+					"version": "updated 2026-12-16",
+					"finding": "s-maxage caches a function's 302; set-cookie, private, no-store or Vary: Cookie prevents it."
+				}
+			],
+			"applicability": "The CDN conditions match the invariant: s-maxage and no cookie on the 302.",
+			"verification": "New public-image-redirect.test.ts 4/4: the redirect sets only Cache-Control; 429, 404 and 502 carry none. It tests the handler, not the headers that hooks add.",
+			"before_after": "Docs listed the 121 KB favicon as fetched on every visit; the shell links small PNGs instead. Corrected in runtime.md and coverage.md; one registry note remains.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The redirect needs a store that signs stable URLs; the font script reads woff2 directly.",
+				"gaps": ["blog body images still lack dimensions and lazy loading"]
+			},
+			"changed": [
+				"src/routes/api/blog/assets/[id]/image/public-image-redirect.test.ts",
+				"docs/blueprint/velocity/runtime.md",
+				"docs/blueprint/velocity/coverage.md"
+			]
 		},
 		{
 			"id": "compute-locality",
@@ -1773,17 +2039,70 @@
 		{
 			"id": "latency-tracing",
 			"batch": "R",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Who receives span detail when a request is answered before the caller is identified?",
+			"sources": [
+				{
+					"url": "https://www.w3.org/TR/2026/WD-server-timing-20261102/",
+					"accessed": "2026-12-23",
+					"version": "WD 2026-11-02",
+					"finding": "A server may give metrics to authenticated users only and nothing at all to others."
+				}
+			],
+			"applicability": "The specification leaves disclosure to the server; the record already promises insiders only.",
+			"verification": "Reproduced with a test that showed span names and times to an anonymous caller. Now request-timing.hook.test.ts 5/5, request-timing.test.ts and the handler-order gate pass.",
+			"before_after": "Before: debugOwnerId !== null was true for undefined, so redirects, refusals and /api/auth/* gave anonymous callers span detail and the query count. After: only an identified admin or paired device gets it, and never on a response a shared cache may store. The handler moved out of hooks.server.ts with the admin check passed in.",
+			"adoption": {
+				"method": "self-check",
+				"result": "request-timing.ts ran alone outside the repository.",
+				"gaps": ["type-check not run"]
+			},
+			"changed": [
+				"src/hooks.server.ts",
+				"src/lib/server/http/request-timing.hook.ts",
+				"src/lib/server/http/request-timing.hook.test.ts",
+				"src/lib/server/http/request-timing.test.ts",
+				"docs/blueprint/velocity/measurement.md",
+				"docs/blueprint/velocity/coverage.md"
+			],
+			"open": ["Production keeps the old behaviour until this is merged and deployed."]
 		},
 		{
 			"id": "performance-budget-ratchet",
 			"batch": "R",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Does a red target really leave the gate green, and is a development snapshot refused?",
+			"sources": [
+				{
+					"url": "https://web.dev/articles/incorporate-performance-budgets-into-your-build-tools",
+					"accessed": "2026-12-23",
+					"version": "2019-02-01",
+					"finding": "Describes blocking a merge on a size limit; says nothing on targets versus ceilings or on noisy metrics."
+				}
+			],
+			"applicability": "The article covers blocking on size only and does not contradict the two-threshold rule.",
+			"verification": "snapshot.gate.test.ts passes with 6 new tests: a red target stays green, four script ceilings accept the limit and refuse 0.1 KB more, a development snapshot is not scoreable.",
+			"before_after": "The summary says ceilings only ever move down, while the record's own invariant and the budget history allow a reviewed raise; rewording proposed. Docs figures updated.",
+			"adoption": {
+				"method": "read-through",
+				"result": "One JSON file, a scorer and a gate; the snapshot script is tied to SvelteKit's output.",
+				"gaps": ["snapshot script is SvelteKit-specific"]
+			},
+			"changed": ["src/lib/server/perf/snapshot.gate.test.ts", "docs/blueprint/velocity/measurement.md"]
 		},
 		{
 			"id": "scenario-harness",
 			"batch": "R",
-			"state": "active"
+			"state": "verified retained",
+			"question": "Does the gate keep the promise that latency is never asserted?",
+			"applicability": "No outside source was needed: the contradiction is inside the repository.",
+			"verification": "Read the gate: it compares origin calls and outcomes, and also asserts that a hanging dependency returns in under 200 ms. The gate passes.",
+			"before_after": "No code change. The bound is an order of magnitude and worth keeping, so the invariant should name it. The promise changes, so a new key is proposed.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The method carries over; the scenarios drive this project's cache and resilience modules.",
+				"gaps": ["scenarios are project-specific"]
+			}
 		},
 		{
 			"id": "multi-source-aggregation",

@@ -165,6 +165,80 @@ describe('OptimisticValue', () => {
 		expect(value.confirmed[0].name).toBe('new');
 	});
 
+	it('frees the key when the commit throws before returning a promise', async () => {
+		const value = new OptimisticValue<Row[]>([{ id: '1', name: 'old' }]);
+		const broken = () => {
+			throw new Error('could not build the request');
+		};
+
+		const failed = await value.mutate({ key: 'rename:1:new', apply: rename('1', 'new'), commit: broken });
+		expect(failed.ok).toBe(false);
+		expect(value.isPending('rename:1:new')).toBe(false);
+
+		const retried = await value.mutate({ key: 'rename:1:new', apply: rename('1', 'new'), commit: async () => {} });
+		expect(retried).toEqual({ ok: true });
+		expect(value.confirmed[0].name).toBe('new');
+	});
+
+	it('keeps the newest intent on top when the responses arrive out of order', async () => {
+		const value = new OptimisticValue<Row[]>([{ id: '1', name: 'a' }]);
+		const older = deferred<void>();
+
+		const first = value.mutate({ key: 'rename:1:b', apply: rename('1', 'b'), commit: () => older.promise });
+		await value.mutate({ key: 'rename:1:c', apply: rename('1', 'c'), commit: async () => {} });
+
+		expect(value.current[0].name).toBe('c');
+		expect(value.confirmed[0].name).toBe('c');
+		expect(value.pendingKeys).toEqual(['rename:1:b']);
+
+		older.resolve();
+		await first;
+
+		expect(value.current[0].name).toBe('c');
+		expect(value.confirmed[0].name).toBe('c');
+		expect(value.status).toBe('idle');
+	});
+
+	it('keeps an older change to another row visible when a newer commit returns the whole value', async () => {
+		const value = new OptimisticValue<Row[]>([
+			{ id: '1', name: 'a' },
+			{ id: '2', name: 'b' },
+		]);
+		const older = deferred<void>();
+
+		const first = value.mutate({ key: 'rename:1:A', apply: rename('1', 'A'), commit: () => older.promise });
+		await value.mutate({
+			key: 'rename:2:B',
+			apply: rename('2', 'B'),
+			commit: async () => [
+				{ id: '1', name: 'a' },
+				{ id: '2', name: 'B (server)' },
+			],
+		});
+		expect(value.current.map((r) => r.name)).toEqual(['A', 'B (server)']);
+
+		older.resolve();
+		await first;
+		expect(value.confirmed.map((r) => r.name)).toEqual(['A', 'B (server)']);
+	});
+
+	it('does not apply a confirmed intent again over a refresh that already contains it', async () => {
+		const value = new OptimisticValue<number>(0);
+		const older = deferred<void>();
+		const add = (amount: number) => (total: number) => total + amount;
+
+		const first = value.mutate({ key: 'add:1', apply: add(1), commit: () => older.promise });
+		await value.mutate({ key: 'add:10', apply: add(10), commit: async () => {} });
+		value.reconcile(10);
+
+		expect(value.confirmed).toBe(10);
+		expect(value.current).toBe(11);
+
+		older.reject(new Error('nope'));
+		await first;
+		expect(value.current).toBe(10);
+	});
+
 	it('reports which keys are in flight', () => {
 		const value = new OptimisticValue<Row[]>([]);
 		const server = deferred<void>();

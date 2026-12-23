@@ -25,8 +25,8 @@ being true. Maturity (`proven`/`implemented`) lives in the registry, not here.
 | First viewport visible without JavaScript | Implemented | `critical-rendering-path` | CSS-only hero entrance; `fadeIn` hides only below-the-fold cards |
 | Fonts and text rendering | Implemented | `asset-delivery-pipeline` | metric-matched fallbacks for the sans and mono families cut swap shift 34–62%; preloading rejected (FCP +60–120 ms) |
 | Render-blocking CSS | Incomplete | `asset-delivery-pipeline` | 255 Lucide icons in the root CSS (~13 KB gz); the theme script waits for every stylesheet |
-| Rendering mode per route | Incomplete | — | SSR everywhere; `ssr = false` justified on `/3d` and `/showcases/desk`, unexplained on `/showcases/ui`, whose prerendered primitives page bakes a signed-out shell |
-| Anonymous HTML at the edge | Missing | — | a per-visitor random style and analytics confirm token make every public page unique, so none can be CDN-cached or prerendered; product decision |
+| Rendering mode per route | Incomplete | — | public pages prerender unless they say why not; `ssr = false` justified on `/3d` and `/showcases/desk`, unexplained on `/showcases/ui`, whose prerendered primitives page bakes a signed-out shell |
+| Anonymous HTML at the edge | Implemented | — | `prerender = 'auto'` on the public layout: public pages are files unless a route opts out |
 | Redirects and server work before first byte | Implemented | — | no landing redirect; an anonymous request makes no network call before `load` |
 | Streaming non-critical server data | Incomplete | `critical-path-deferred-tail` | the signed-in root layout awaits announcements; a streamed promise would take it off the path |
 
@@ -34,7 +34,7 @@ being true. Maturity (`proven`/`implemented`) lives in the registry, not here.
 
 | Concern | Status | Record | Evidence / gap |
 |---|---|---|---|
-| Shared baseline guarded | Implemented | `heavy-dependency-quarantine` | `baseline_js_kb` 82.9 against an 85 KB ceiling |
+| Shared baseline guarded | Implemented | `heavy-dependency-quarantine` | `baseline_js_kb` 100 against a 101.3 KB ceiling |
 | Route budget measures what a visitor downloads | Implemented | `performance-budget-ratchet` | baseline + every layout + page; the old metric under-reported the median by 81 KB |
 | Barrels tree-shake | Implemented | `side-effect-free-components` | median route 296.7 → 241.9 KB gz from one declaration |
 | Heavy libraries behind dynamic imports | Implemented | `heavy-dependency-quarantine` | Threlte, MapLibre, Chart.js, xyflow, the chatbot and the AI SDK are lazy; Shiki is server-only |
@@ -95,10 +95,10 @@ being true. Maturity (`proven`/`implemented`) lives in the registry, not here.
 | Concern | Status | Record | Evidence / gap |
 |---|---|---|---|
 | R2 delivery | Implemented | `asset-delivery-pipeline` | redirect carries `s-maxage`; presigned in 15-minute windows so the URL is stable |
-| SVG weight | Incomplete | `asset-delivery-pipeline` | logos −37%; the favicon is 121 KB gz and needs a simpler mark |
+| SVG weight | Incomplete | `asset-delivery-pipeline` | logos −37%; the tab icon is a small PNG, the drawing behind it is 120 KB gz |
 | Dimensions and lazy loading | Missing | `asset-delivery-pipeline` | blog body images have neither |
 | Responsive formats (`srcset`, AVIF/WebP) | Missing | — | no `enhanced-img`; blog images ship as uploaded |
-| Static asset cache headers | Missing | — | unhashed `/logo`, `/favicon.svg`, `/models/*.glb` (7.2 MB) and `/images/parts` revalidate every visit |
+| Static asset cache headers | Missing | — | unhashed `/logo`, `/models/*.glb` (7.2 MB) and `/images/parts` revalidate every visit |
 | Video | Not audited | — | |
 
 ## H. Heavy computation and visualization
@@ -126,8 +126,8 @@ being true. Maturity (`proven`/`implemented`) lives in the registry, not here.
 | Concern | Status | Record | Evidence / gap |
 |---|---|---|---|
 | Field, lab and development kept apart | Implemented | `performance-budget-ratchet` | |
-| Server timing | Implemented | `latency-tracing` | admin-only span detail on a public-cached response is unconfirmed |
+| Server timing | Implemented | `latency-tracing` | span detail only for an identified insider, never on a response a CDN may store |
 | Adverse-condition scenarios | Implemented | `scenario-harness` | the grid's empty rows are listed in [measurement.md](./measurement.md#performance-scenario-harness) |
-| HTML, CSS and font budgets | Incomplete | `performance-budget-ratchet` | `doc_html_kb` sees prerendered documents only; no CSS or font budget |
+| HTML, CSS and font budgets | Incomplete | `performance-budget-ratchet` | fonts, icons, images and data have ceilings; `doc_html_kb` sees prerendered documents only; no separate CSS budget |
 | Rendering lab in the repo | Missing | — | the LCP/CLS/TBT harness of this pass lived outside the repository |
 | Contract fields per pattern | Incomplete | — | purpose, preconditions, use / avoid, invariants and proof are record fields; bundle impact, server cost, caching semantics and failure behaviour are prose in these docs |
