@@ -7394,7 +7394,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "A shared Decision type and audit trail that lets the anti-abuse layers (captcha, honeypot, rate limits) record and explain their bot/allow decisions consistently.",
+					"reason": "'Audit trail' and 'bot/allow decisions' are false: logBlocked writes a console line for denials only, stores nothing, and only the auth gate calls it."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "anti-abuse-bot-decision-audit",
@@ -7610,7 +7616,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Client-side consent state and a consent banner component that gate any cookie or storage write, satisfying ePrivacy/TDDDG consent requirements.",
+					"reason": "Essential cookies (sign-in, the choice itself) are written without consent; and code cannot promise legal compliance."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "admin-privacy-consent-cookies",
@@ -7889,6 +7901,16 @@
 					"field": "summary",
 					"value": "Admin-side systems for recording an audit trail of privileged actions and publishing site announcements, all under the admin server module.",
 					"reason": "rewritten: the summary now describes the audit trail and names the announcements feature as a neighbour in the same module rather than part of the pattern"
+				},
+				{
+					"field": "keywords",
+					"value": "announcements",
+					"reason": "announcements was listed twice and is another feature."
+				},
+				{
+					"field": "when_to_use",
+					"value": "Use when an admin action needs to be logged or a message needs to be broadcast to users.",
+					"reason": "Broadcasting a message is the announcements feature, not this pattern."
 				}
 			],
 			"relationships": [],
@@ -9541,7 +9563,28 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "capabilities",
+					"value": "cookieless sessions",
+					"reason": "No cookieless session is written any more."
+				},
+				{
+					"field": "keywords",
+					"value": "cookieless day-rotating id",
+					"reason": "The collector derives no cookieless id any more."
+				},
+				{
+					"field": "summary",
+					"value": "Session identification switches between a cookie-based id under the analytics consent tier and a cookieless hash(visitorId + UTC day) id under the necessary tier, so both tiers still produce a countable session.",
+					"reason": "The cookieless day-hash session below consent no longer exists in the collector."
+				},
+				{
+					"field": "when_to_use",
+					"value": "Use when session tracking must stay legally gated by consent tier (TDDDG/ePrivacy) while still counting unique sessions at the lowest tier.",
+					"reason": "The old text promised unique sessions at the lowest tier."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "analytics-consent-sessions",
@@ -9602,7 +9645,18 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Page-to-page journeys are computed in Postgres with a LEAD() window function over consecutive pageviews in a session and shown as a ranked table rather than an aggregate flow diagram.",
+					"reason": "Pairs, not whole journeys."
+				},
+				{
+					"field": "when_to_use",
+					"value": "Use when you need real per-visitor navigation paths without merging visitors with different journeys into one misleading diagram.",
+					"reason": "'Real per-visitor paths' is more than the query returns."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "analytics-journeys",
@@ -9659,7 +9713,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Funnel conversion is computed as count(distinct session_id) per step in one grouped query, so a reload mid-funnel is deduped instead of double-counted.",
+					"reason": "The funnel now counts a step only after every earlier one."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "analytics-funnels",
@@ -9723,6 +9783,16 @@
 					"field": "capabilities",
 					"value": "data retention",
 					"reason": "Slice 4.1 (2026-11-29): misleading ownership — the general retention policy is data-retention's; this record enforces analytics-only windows, now 'analytics retention windows', and references data-retention"
+				},
+				{
+					"field": "tests",
+					"value": "src/lib/server/jobs/analytics-rollup.pglite.test.ts",
+					"reason": "Corrected against the code in the December 2026 review."
+				},
+				{
+					"field": "summary",
+					"value": "Two scheduled jobs aggregate yesterday's events into a daily_page_stats table and enforce per-table retention windows (60-180 days) across the analytics tables.",
+					"reason": "The job's windows run from 1 to 395 days, not 60-180."
 				}
 			],
 			"relationships": [],

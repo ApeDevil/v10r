@@ -166,8 +166,8 @@ describe('collectUserData — report shape', () => {
 		expect(report.behavior.available).toBe(true);
 		expect(report.behavior.data?.eventCount).toBe(1);
 		expect(report.behavior.data?.topRoutes[0]?.route).toBe('/account/settings');
-		// Legitimate interest, not consent: the banner governs the anonymous lane.
-		expect(report.behavior.basis).toBe('legitimate_interest');
+		// The lane is written only with analytics consent, and /privacy names Art. 6(1)(a) for it.
+		expect(report.behavior.basis).toBe('consent');
 	});
 
 	it('does not report another user’s events', async () => {

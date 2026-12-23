@@ -14,6 +14,8 @@ interface Props {
 	/** Fired with the solved payload string. Token is single-use — re-mount the
 	 *  component (e.g. with `{#key}`) after the parent consumes it. */
 	onverified?: (payload: string) => void;
+	/** Fired when the solved challenge ran out before it was used; the payload is refused from then on. */
+	onexpired?: () => void;
 }
 
 let {
@@ -23,6 +25,7 @@ let {
 	hideLogo = true,
 	class: className,
 	onverified,
+	onexpired,
 }: Props = $props();
 
 let widget = $state<(HTMLElement & { configure?: (cfg: object) => void }) | undefined>();
@@ -42,9 +45,12 @@ $effect(() => {
 		const detail = (e as CustomEvent<{ payload: string }>).detail;
 		if (detail?.payload) onverified?.(detail.payload);
 	};
+	const onExpired = () => onexpired?.();
 	el.addEventListener('verified', onVerified);
+	el.addEventListener('expired', onExpired);
 	return () => {
 		el.removeEventListener('verified', onVerified);
+		el.removeEventListener('expired', onExpired);
 	};
 });
 </script>

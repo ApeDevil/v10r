@@ -1,7 +1,19 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { checkHoneypot, HONEYPOT_MIN_FILL_MS } from './honeypot';
 
+afterEach(() => {
+	vi.useRealTimers();
+});
+
 describe('checkHoneypot', () => {
+	it('admits at the minimum fill time and refuses one millisecond before it, or a render time in the future', () => {
+		vi.useFakeTimers({ now: 1_000_000 });
+		const checkAt = (renderedAt: number) => checkHoneypot({ honeypot: '', renderedAt }).allowed;
+		expect(checkAt(1_000_000 - HONEYPOT_MIN_FILL_MS)).toBe(true);
+		expect(checkAt(1_000_000 - HONEYPOT_MIN_FILL_MS + 1)).toBe(false);
+		expect(checkAt(1_000_001)).toBe(false);
+	});
+
 	it('allows a clean, human-paced submission', () => {
 		const renderedAt = Date.now() - (HONEYPOT_MIN_FILL_MS + 3000);
 		expect(checkHoneypot({ honeypot: '', renderedAt }).allowed).toBe(true);

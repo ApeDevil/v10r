@@ -2,27 +2,24 @@ import { deriveKey } from 'altcha-lib/algorithms/pbkdf2';
 import { create } from 'altcha-lib/frameworks/sveltekit';
 import { redis } from '#lib/server/cache/index.ts';
 import { describeFailure, logRepeatedFailure } from '#lib/server/errors/index.ts';
-import { ALTCHA_HMAC_KEY, BOT_DETECTION_MODE } from './config';
+import { ALTCHA_CHALLENGE_EXPIRY_MS, ALTCHA_HMAC_KEY, BOT_DETECTION_MODE } from './config';
 import { allowed, denied } from './decision';
 import type { Decision } from './types';
 
 /**
- * Upstash-backed replay store. ALTCHA records each consumed challenge
- * signature so a stolen / replayed payload is rejected on the second use.
- * Store TTL is set via Redis EX so entries auto-expire after the challenge
- * window — no manual sweep needed.
+ * One solution, one use. altcha-lib 2.0 asks its store `get`, then `set`, before it verifies: two
+ * simultaneous uses both read "unused", and an unsigned payload still writes. So the library only
+ * gets the local copy to refuse a known replay cheaply, and a verified challenge is claimed
+ * afterwards, atomically (SET NX), by `claimChallenge`.
  *
- * Every consumed signature is also remembered in process memory for the same
- * window. When Redis is unconfigured, out of quota or unreachable, the store
- * answers from that copy instead of throwing — a throw here surfaced as
- * "Invalid captcha payload" and refused every captcha-guarded form, sign-in
- * included. Per-instance replay protection during an outage beats none, and
- * beats refusing everyone.
+ * Every claim is also kept in process memory for the same window. When Redis is unconfigured, out
+ * of quota or unreachable that copy decides alone, instead of a throw that would refuse every
+ * captcha-guarded form, sign-in included.
  */
 const REPLAY_KEY_PREFIX = 'altcha:nonce:';
 const REPLAY_TTL_SECONDS = 10 * 60;
 const LOCAL_REPLAY_MAX = 20_000;
-/** Signature → epoch ms it may be forgotten. Insertion order is expiry order. */
+/** Challenge nonce → epoch ms it may be forgotten. Insertion order is expiry order. */
 const localReplays = new Map<string, number>();
 
 function rememberLocally(key: string): void {
@@ -34,36 +31,30 @@ function rememberLocally(key: string): void {
 	}
 }
 
-function seenLocally(key: string): true | null {
-	return (localReplays.get(key) ?? 0) > Date.now() ? true : null;
+function seenLocally(key: string): boolean {
+	return (localReplays.get(key) ?? 0) > Date.now();
 }
 
-const replayStore = {
-	async get(key: string) {
-		if (!redis) return seenLocally(key);
-		try {
-			return (await redis.get(`${REPLAY_KEY_PREFIX}${key}`)) ?? seenLocally(key);
-		} catch (err) {
-			logRepeatedFailure(
-				'altcha:replay-read',
-				() => `[altcha] replay check is local only, Redis unavailable ${describeFailure(err)}`,
-			);
-			return seenLocally(key);
-		}
-	},
-	async set(key: string, _value: boolean) {
-		rememberLocally(key);
-		if (!redis) return;
-		try {
-			await redis.set(`${REPLAY_KEY_PREFIX}${key}`, '1', { ex: REPLAY_TTL_SECONDS });
-		} catch (err) {
-			logRepeatedFailure(
-				'altcha:replay-write',
-				() => `[altcha] replay recorded locally only, Redis unavailable ${describeFailure(err)}`,
-			);
-		}
-	},
+const knownReplays = {
+	get: (key: string) => seenLocally(key) || null,
+	set: () => {},
 };
+
+/** True for the first claim of a challenge, false for every later one. */
+async function claimChallenge(nonce: string): Promise<boolean> {
+	if (seenLocally(nonce)) return false;
+	rememberLocally(nonce);
+	if (!redis) return true;
+	try {
+		return (await redis.set(`${REPLAY_KEY_PREFIX}${nonce}`, '1', { nx: true, ex: REPLAY_TTL_SECONDS })) !== null;
+	} catch (err) {
+		logRepeatedFailure(
+			'altcha:replay-claim',
+			() => `[altcha] replay check is local only, Redis unavailable ${describeFailure(err)}`,
+		);
+		return true;
+	}
+}
 
 const altcha = ALTCHA_HMAC_KEY
 	? create({
@@ -72,8 +63,9 @@ const altcha = ALTCHA_HMAC_KEY
 			createChallengeParameters: () => ({
 				algorithm: 'PBKDF2/SHA-256',
 				cost: 100_000,
+				expiresAt: new Date(Date.now() + ALTCHA_CHALLENGE_EXPIRY_MS),
 			}),
-			store: replayStore,
+			store: knownReplays,
 		})
 	: null;
 
@@ -95,9 +87,13 @@ async function verifyAltchaInternal(payload: string | null): Promise<Decision> {
 	}
 
 	try {
-		const result = await altcha.verify(payload, deriveKey, ALTCHA_HMAC_KEY, undefined, replayStore);
+		const result = await altcha.verify(payload, deriveKey, ALTCHA_HMAC_KEY, undefined, knownReplays);
 		if (result.error || !result.verification?.verified) {
 			return denied('altcha', result.error ?? 'Invalid or replayed captcha', 403);
+		}
+		const { payload: solved } = result;
+		if (!solved || !('challenge' in solved) || !(await claimChallenge(solved.challenge.parameters.nonce))) {
+			return denied('altcha', 'Invalid or replayed captcha', 403);
 		}
 		return allowed;
 	} catch {

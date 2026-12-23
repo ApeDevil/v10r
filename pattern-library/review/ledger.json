@@ -825,47 +825,235 @@
 		{
 			"id": "proof-of-work-captcha",
 			"batch": "K",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Can one solved challenge be used twice, and does it ever expire?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/altcha-org/altcha-lib/main/docs/store.md",
+					"accessed": "2026-12-23",
+					"version": "main (npm latest 2.10.0; installed 2.0.3)",
+					"finding": "Record a challenge as used only after it verified, in one atomic step."
+				}
+			],
+			"applicability": "Public forms behind one or more instances with a shared store.",
+			"verification": "altcha.test.ts, 7 cases, pass. On the old code 3 failed: no expiry, and 4 of 4 simultaneous uses were let through.",
+			"before_after": "Simultaneous uses accepted 4 → 1. Expiry none → 5 minutes, the value already shown on the showcase. Redis commands per first use 3 → 1; per edited or foreign-signed payload 1 or more → 0.",
+			"adoption": {
+				"method": "self-check",
+				"result": "altcha.ts ran in Bun outside the repo with 3 stub modules: challenge, solve, accept, refuse replay.",
+				"gaps": [
+					"Needs ALTCHA_HMAC_KEY, BOT_DETECTION_MODE, a redis client (may be null) and two error-logging functions"
+				]
+			},
+			"changed": [
+				"src/lib/server/abuse/altcha.ts",
+				"src/lib/server/abuse/config.ts",
+				"src/lib/server/abuse/altcha.test.ts",
+				"docs/blueprint/abuse/captcha.md"
+			],
+			"open": [
+				"The login page keeps a solution after it expired: a visitor who waits over 5 minutes is refused once, then gets a fresh widget. Patch 04 fixes it.",
+				"If Redis records a claim but its reply is lost and the client retries, one valid solution is refused.",
+				"No browser run."
+			],
+			"decision_needed": {
+				"question": "Upgrade altcha-lib 2.0.3 to 2.10.0?",
+				"recommendation": "Yes, separately: its docs describe an atomic setIfAbsent that could replace claimChallenge.",
+				"consequence": "Less own code; the replay test decides whether it is safe."
+			}
 		},
 		{
 			"id": "honeypot",
 			"batch": "K",
-			"state": "active"
+			"state": "verified improved",
+			"question": "What happens at the time boundary, and what can a bot forge?",
+			"applicability": "Low-value public forms; as a first filter.",
+			"verification": "honeypot.test.ts, 5 cases, pass.",
+			"before_after": "No evidence cited → one test cited, with the exact 2000/1999 ms edge and a render time in the future.",
+			"adoption": {
+				"method": "self-check",
+				"result": "honeypot.ts ran in Bun outside the repo; needs only decision.ts and types.ts.",
+				"gaps": ["The hidden field and the renderedAt field must be built in the form; the card does not show how"]
+			},
+			"changed": ["src/lib/server/abuse/honeypot.test.ts", "docs/blueprint/abuse/honeypot.md"],
+			"open": ["renderedAt is client-sent and forgeable; now stated as a limit.", "No outside source was used."]
 		},
 		{
 			"id": "rate-limiting",
 			"batch": "K",
-			"state": "active"
+			"state": "verified improved",
+			"question": "What does the limiter do when Redis is down, out of quota, or slow?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/upstash/docs/main/redis/sdks/ratelimit-ts/features.mdx",
+					"accessed": "2026-12-23",
+					"version": "main, 2026-12-23",
+					"finding": "On timeout (default 5 s) the SDK lets the request pass."
+				}
+			],
+			"applicability": "Any endpoint; the local fallback bounds each key per instance.",
+			"verification": "Read rate-limit.test.ts, per-email.test.ts, ip-bucket.test.ts against the code; all three ran and pass.",
+			"before_after": "No test cited → three. The record promised bounding when the store is slow; in code a slow answer passes by default, so the text now says so.",
+			"adoption": {
+				"method": "self-check",
+				"result": "rate-limit.ts ran in Bun with redis null: admitted 2, refused the third.",
+				"gaps": ["Imports $app/env for the dev flag; in dev without Redis it does not limit at all"]
+			},
+			"changed": ["docs/blueprint/abuse/rate-limits.md"],
+			"open": ["Upstash's own sliding window is mocked in every test."]
 		},
 		{
 			"id": "ai-token-budget",
 			"batch": "K",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Is spend bounded under parallel requests and in an outage?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/OWASP/www-project-top-10-for-large-language-model-applications/main/2_0_vulns/LLM10_UnboundedConsumption.md",
+					"accessed": "2026-12-23",
+					"version": "main, 2026-12-23",
+					"finding": "Recommends rate limits and user quotas."
+				}
+			],
+			"applicability": "AI features where a request's cost is known only afterwards.",
+			"verification": "Read budget.test.ts and metered-calls.gate.test.ts against budget.ts; both ran and pass.",
+			"before_after": "No test cited → two. The summary left out the site-wide cap and that optional work is refused in an outage.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Findable; the reserve-then-settle flow is in the linked doc.",
+				"gaps": ["The card does not name the two caps' settings"]
+			},
+			"changed": ["docs/blueprint/abuse/ai-budget.md"],
+			"open": ["In an outage each instance may spend 50,000 tokens of required work."]
 		},
 		{
 			"id": "bot-decision-audit",
 			"batch": "K",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Is there an audit trail?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Logging_Cheat_Sheet.md",
+					"accessed": "2026-12-23",
+					"version": "master, 2026-12-23",
+					"finding": "Protect logs against tampering and unauthorised change; record who, what, when, where."
+				}
+			],
+			"applicability": "Where platform log retention is enough.",
+			"verification": "audit.test.ts, 4 cases, pass; decision.test.ts, 20 cases, pass.",
+			"before_after": "Claimed: a trail of bot and allow decisions. In fact: one console line per denial, not stored, written only by the auth gate. Text corrected, both files cited.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Small and copyable.",
+				"gaps": ["Nothing told the reader where the line goes"]
+			},
+			"changed": ["src/lib/server/abuse/audit.test.ts", "docs/blueprint/abuse/README.md"],
+			"open": ["Honeypot denials on the feedback form are not logged."]
 		},
 		{
 			"id": "admin-area",
 			"batch": "K",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Can an admin page ship without a guard?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/sveltejs/kit/main/documentation/docs/20-core-concepts/20-load.md",
+					"accessed": "2026-12-23",
+					"version": "main, 2026-12-23",
+					"finding": "A guard in +layout.server.js covers a child page only if that page awaits parent(); guard in handle or in the page load."
+				}
+			],
+			"applicability": "Admin areas on SvelteKit.",
+			"verification": "Read guards.test.ts and authz-coverage.gate.test.ts against the code; both ran and pass.",
+			"before_after": "No test cited → two; the guard file added to the code list.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Pages, guards and the table can be found from the linked doc.",
+				"gaps": ["The card does not say that every page needs its own guard"]
+			},
+			"open": [
+				"The coverage gate scans endpoints and form actions, not page load functions.",
+				"The /admin index redirects have no guard of their own; they show no data."
+			]
 		},
 		{
 			"id": "gdpr-data-rights",
 			"batch": "K",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Does the report hold every table that belongs to a user?",
+			"applicability": "Apps with one relational database as the main store.",
+			"verification": "New gate compares every user-owned table with the SQL the report runs. All privacy tests pass.",
+			"before_after": "Coverage unknown → measured: 17 user-owned tables are missing and now listed by name; a new one fails the gate. The report called consent-based behaviour data 'legitimate interest'; now 'consent', as the privacy page says.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The code list is broad.",
+				"gaps": ["Which file is the entry point (report.ts) is not said"]
+			},
+			"changed": [
+				"src/lib/server/privacy/report.ts",
+				"src/lib/server/privacy/privacy.pglite.test.ts",
+				"src/lib/server/privacy/report-coverage.gate.pglite.test.ts"
+			],
+			"open": [
+				"I changed one existing assertion in privacy.pglite.test.ts from 'legitimate_interest' to 'consent' to match.",
+				"The legal texts (EDPB, GDPR, TDDDG) could not be opened: hosts blocked for this session. No legal claim here rests on a source.",
+				"docs/stack/capabilities/gdpr.md has stale statements; patch 05."
+			],
+			"decision_needed": {
+				"question": "Add the 17 missing tables to the data report?",
+				"recommendation": "Yes, starting with content the user wrote: posts, assistant documents, grant requests.",
+				"consequence": "Until then the export is incomplete. More queries per export, which is rate limited."
+			}
 		},
 		{
 			"id": "consent-cookies",
 			"batch": "K",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Is consent recorded as it was given, and does refusal write nothing?",
+			"applicability": "Two-tier consent with first-party analytics.",
+			"verification": "Existing tests read; in the scratch copy with patch 03, 4 route and 3 state tests pass. On the old route 2 of 4 failed.",
+			"before_after": "Summary claimed to gate any cookie; only non-essential ones are gated. Two tests cited.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Banner and state are named.",
+				"gaps": ["The server side of the gate was not linked"]
+			},
+			"open": [
+				"Consent evidence is wrong today: a first grant is stored as a change with equal before and after, and a change on /account/data is not stored. Patch 03.",
+				"The banner was not run in a browser.",
+				"The legal texts (EDPB, GDPR, TDDDG) could not be opened: hosts blocked for this session. No legal claim here rests on a source."
+			],
+			"decision_needed": {
+				"question": "Apply patch 03?",
+				"recommendation": "Yes. It changes no policy, only what is recorded.",
+				"consequence": "Without it the stored evidence cannot show a first grant."
+			}
 		},
 		{
 			"id": "data-retention",
 			"batch": "K",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Is anything deleted a day early or late?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/javascript/reference/global_objects/date/setdate/index.md",
+					"accessed": "2026-12-23",
+					"version": "main, 2026-12-23",
+					"finding": "setDate works in local time and shifts across clock changes; setUTCDate does not."
+				}
+			],
+			"applicability": "Any store with windows in whole days.",
+			"verification": "analytics-windows test, 5 cases, pass; 2 failed on the old cutoff. Both schedule gates pass.",
+			"before_after": "Cutoff could be an hour off in a server time zone with clock changes → exact UTC days. Production on UTC was not affected. Four test files cited, schedule folder added.",
+			"adoption": {
+				"method": "read-through",
+				"result": "With the schedule folder listed, policy and jobs can both be found.",
+				"gaps": []
+			},
+			"changed": ["src/lib/server/retention/schedule.ts", "src/lib/server/retention/analytics-windows.pglite.test.ts"],
+			"open": [
+				"Exact edges are tested for the analytics tables; other jobs are tested well inside and outside their windows."
+			]
 		},
 		{
 			"id": "debug-pairing",
@@ -894,7 +1082,31 @@
 		{
 			"id": "audit-log",
 			"batch": "K",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Is the trail append-only, and does the export show all of it?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Logging_Cheat_Sheet.md",
+					"accessed": "2026-12-23",
+					"version": "master, 2026-12-23",
+					"finding": "Protect logs against tampering and unauthorised change; record who, what, when, where."
+				},
+				{
+					"url": "https://raw.githubusercontent.com/OWASP/www-community/master/pages/attacks/CSV_Injection.md",
+					"accessed": "2026-12-23",
+					"version": "master, 2026-12-23",
+					"finding": "Tab, carriage return, line feed and full-width = + - @ also start a formula."
+				}
+			],
+			"applicability": "Admin actions in a relational database with triggers.",
+			"verification": "audit-csv test, 10 cases, pass; 7 failed on the old audit.ts.",
+			"before_after": "'To' date dropped the whole last day → included. A malformed date failed the page → ignored. Paging could repeat or lose rows of one instant → stable. Export covers four more formula prefixes.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Findable.",
+				"gaps": ["The append-only trigger lives in the database supplements, which the card did not mention"]
+			},
+			"changed": ["src/lib/server/admin/audit.ts", "src/lib/server/admin/audit-csv.pglite.test.ts"]
 		},
 		{
 			"id": "ai-tool-harness",
@@ -979,27 +1191,134 @@
 		{
 			"id": "pageview-collector",
 			"batch": "K",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Does a visitor without consent leave anything behind?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/sveltejs/kit/main/documentation/docs/30-advanced/20-hooks.md",
+					"accessed": "2026-12-23",
+					"version": "main, 2026-12-23",
+					"finding": "Several handle functions run in the order given to sequence."
+				}
+			],
+			"applicability": "SvelteKit apps with a server hook.",
+			"verification": "Read the collector tests against the hook; they pass.",
+			"before_after": "Three explanations were false: a cookieless session, an 'open' limiter, and unthrottled collection. Corrected; the consent and miss tests are cited.",
+			"adoption": {
+				"method": "read-through",
+				"result": "One file to start from.",
+				"gaps": ["Buffers and the confirm endpoint are not in the code list"]
+			},
+			"open": ["Below consent a counter without identifier is still written; the text now says so."]
 		},
 		{
 			"id": "consent-gated-sessions",
 			"batch": "K",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Is a session still counted without consent?",
+			"applicability": "Products that accept having no unique visitors without consent.",
+			"verification": "Read consent.ts, collector.hook.ts and their tests; they pass.",
+			"before_after": "The record described a cookieless daily session that the collector no longer writes. Summary, use, capability and keyword corrected; five test groups cited.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The old card would have led to the wrong build.",
+				"gaps": []
+			},
+			"changed": ["docs/blueprint/analytics/activation.md"],
+			"open": [
+				"The pairing page still derives a cookieless session id below consent (src/routes/[[locale=locale]]/pair/[code]/+page.server.ts:76); another worker's area.",
+				"The legal texts (EDPB, GDPR, TDDDG) could not be opened: hosts blocked for this session. No legal claim here rests on a source."
+			]
 		},
 		{
 			"id": "user-journeys",
 			"batch": "K",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Do steps stay in time order and within one visitor?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/postgres/postgres/master/doc/src/sgml/func/func-window.sgml",
+					"accessed": "2026-12-23",
+					"version": "master, 2026-12-23",
+					"finding": "lead() reads the following row within the partition."
+				}
+			],
+			"applicability": "Session-keyed page views in Postgres.",
+			"verification": "New session-paths test, 6 cases, passes in the scratch copy with patch 01; 3 failed on the old code.",
+			"before_after": "getTopTransitions treats the driver's result as an array and throws. From the code, the production page catches this and shows empty lists; production was not looked at. The record now names the query file.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The record listed only the beacon, not the query.",
+				"gaps": []
+			},
+			"open": ["The fix is in src/lib/server/db, outside my write area."],
+			"decision_needed": {
+				"question": "Apply patch 01?",
+				"recommendation": "Yes, first of the five.",
+				"consequence": "Without it the journeys page very likely stays empty in production."
+			}
 		},
 		{
 			"id": "funnels",
 			"batch": "K",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Does a step count only after the steps before it?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/PostHog/posthog.com/master/contents/docs/product-analytics/funnels.mdx",
+					"accessed": "2026-12-23",
+					"version": "master, 2026-12-23",
+					"finding": "Steps are sequential by default."
+				},
+				{
+					"url": "https://raw.githubusercontent.com/plausible/docs/master/docs/funnel-analysis.md",
+					"accessed": "2026-12-23",
+					"version": "master, 2026-12-23",
+					"finding": "The default funnel is sequential: all steps, in order."
+				}
+			],
+			"applicability": "Fixed page sequences within one session.",
+			"verification": "session-paths test in the scratch copy: passes with patch 01.",
+			"before_after": "Same data: old counts 4, 3, 4 (a later step above an earlier one); ordered counts 4, 2, 1. Until the patch is in, the record states that order is not checked.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Buildable from the query.",
+				"gaps": []
+			},
+			"open": ["Numbers on the funnels page will drop when the patch is applied."],
+			"decision_needed": {
+				"question": "Count funnels in order (patch 01)?",
+				"recommendation": "Yes; both tools I read do so.",
+				"consequence": "Lower but true conversion numbers."
+			}
 		},
 		{
 			"id": "analytics-rollups",
 			"batch": "K",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Is a day a UTC day, and is a re-run safe?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/postgres/postgres/master/doc/src/sgml/func/func-datetime.sgml",
+					"accessed": "2026-12-23",
+					"version": "master, 2026-12-23",
+					"finding": "AT TIME ZONE converts to a named zone; without a stated zone the session's time zone applies."
+				}
+			],
+			"applicability": "Daily rollups in Postgres.",
+			"verification": "Cleanup edges tested in the worktree (pass). Rollup: 11 cases pass in the scratch copy with patch 02; 1 failed on the old code.",
+			"before_after": "Average engaged time counted a session again for every reload (35,000 ms against a true 30,000). '60-180 days' was false: 1 to 395.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Both jobs are named.",
+				"gaps": []
+			},
+			"open": ["Past daily rows keep their old averages until recomputed."],
+			"decision_needed": {
+				"question": "Apply patch 02?",
+				"recommendation": "Yes.",
+				"consequence": "Averages change slightly from the next run."
+			}
 		},
 		{
 			"id": "notification-outbox",

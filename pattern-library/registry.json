@@ -7817,7 +7817,9 @@
 			"category": "anti-abuse",
 			"summary": "A self-hosted proof-of-work captcha where the client solves a CPU-bound puzzle and the server verifies an HMAC-signed payload via altcha-lib.",
 			"when_to_use": "Reach for it on public forms that need bot resistance without third-party captcha services or extra user interaction.",
-			"avoid_when": [],
+			"avoid_when": [
+				"The attacker can pay for CPU time: proof of work prices each submission, it does not tell a person from a program"
+			],
 			"alternatives": [],
 			"needs": [
 				{
@@ -7854,6 +7856,47 @@
 					"path": "/showcases/abuse/captcha",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "captcha-single-use",
+					"kind": "unit-test",
+					"path": "src/lib/server/abuse/altcha.test.ts",
+					"tests": ["verifyAltcha"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A solved challenge is accepted once: its replay, on this instance or another, and all but one of several simultaneous submissions are refused."
+						},
+						{
+							"scope": "capability",
+							"claim": "A challenge expires after five minutes, before the record of its use does."
+						},
+						{
+							"scope": "capability",
+							"claim": "When Redis fails, one instance keeps accepting solutions and refusing replays."
+						},
+						{
+							"scope": "capability",
+							"claim": "A first use costs one Redis command; an edited or foreign-signed challenge costs none."
+						}
+					],
+					"environments": ["node"],
+					"note": "Redis is an in-memory stand-in; the browser widget is not exercised."
+				},
+				{
+					"id": "captcha-modes",
+					"kind": "unit-test",
+					"path": "src/lib/server/abuse/decision.test.ts",
+					"tests": ["verifyAltcha — configuration and bypass modes", "assertProductionConfig"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Without a signing key verification refuses; a production build refuses to start in dry_run or off mode or with a placeholder key."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
@@ -7867,7 +7910,9 @@
 			"category": "anti-abuse",
 			"summary": "A no-interaction bot check combining a hidden form field bots tend to fill with a minimum elapsed-time threshold between render and submit.",
 			"when_to_use": "Use on forms where adding a visible captcha would hurt conversion but basic bot filtering is still needed.",
-			"avoid_when": [],
+			"avoid_when": [
+				"As the only defence: the render time comes from the client and can be forged, so pair it with a rate limit"
+			],
 			"alternatives": [],
 			"needs": [
 				{
@@ -7925,6 +7970,21 @@
 					"environments": ["browser"],
 					"appRoute": true,
 					"note": "Feedback capture"
+				},
+				{
+					"id": "honeypot-checks",
+					"kind": "unit-test",
+					"path": "src/lib/server/abuse/honeypot.test.ts",
+					"tests": ["checkHoneypot"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A filled trap field, a submission under the minimum fill time, and a missing, non-finite or future render time are refused; a clean submission at the minimum is admitted."
+						}
+					],
+					"environments": ["node"],
+					"note": "The check function only; the feedback form around it is not exercised."
 				}
 			],
 			"emulation_notes": [],
@@ -7936,8 +7996,8 @@
 			"tier": "light",
 			"title": "Rate limiting",
 			"category": "anti-abuse",
-			"summary": "A sliding-window rate limiter factory that produces per-purpose limiters (email, IP, comments, grants). A shared key-value store (Upstash Redis) enforces each cap globally, across every instance; when the store is unavailable an in-process limiter with the same caps takes over, which bounds each key per instance only, so losing the store costs precision, never availability.",
-			"when_to_use": "Use whenever an endpoint or action needs abuse-resistant request throttling that keeps bounding callers when the shared store is slow, out of quota or down.",
+			"summary": "A sliding-window rate limiter factory that produces per-purpose limiters (email, IP, comments, grants). A shared key-value store (Upstash Redis) enforces each cap globally, across every instance; when the store is unavailable an in-process limiter with the same caps takes over, which bounds each key per instance only, so losing the store costs precision, never availability. A store that is merely slow is a separate policy: the request passes by default, or is refused where the limiter opts in.",
+			"when_to_use": "Use whenever an endpoint or action needs abuse-resistant request throttling that keeps bounding callers when the shared store is out of quota or down.",
 			"avoid_when": [],
 			"alternatives": [],
 			"needs": [
@@ -7975,6 +8035,62 @@
 					"path": "/showcases/abuse/rate-limits",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "limiter-failure-posture",
+					"kind": "unit-test",
+					"path": "src/lib/server/http/rate-limit.test.ts",
+					"tests": [
+						"createLimiter failure posture",
+						"createLimiter onError policy",
+						"createLimiter peek (read without consuming)",
+						"createLocalLimiter"
+					],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "When Redis is unconfigured or throws, a production limiter counts in process memory: it admits up to the cap, then refuses."
+						},
+						{
+							"scope": "capability",
+							"claim": "The local window slides, and it forgets the oldest key past its key ceiling."
+						},
+						{
+							"scope": "capability",
+							"claim": "A Redis answer slower than the deadline follows the limiter's onTimeout policy, separate from onError."
+						}
+					],
+					"environments": ["node"],
+					"note": "The Upstash SDK is mocked; its own sliding window is not tested."
+				},
+				{
+					"id": "limiter-keys",
+					"kind": "unit-test",
+					"path": "src/lib/server/abuse/ip-bucket.test.ts",
+					"tests": ["normalizeIpKey", "ipLimitKey"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "IPv6 callers share one bucket per /64, IPv4-mapped addresses key as IPv4, and an unknown address still gets a bucket."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "email-limit",
+					"kind": "unit-test",
+					"path": "src/lib/server/abuse/rate-limit/per-email.test.ts",
+					"tests": ["checkEmailRateLimit", "recordEmailSend"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The email limit is checked without using a slot and charged only on a send, under the same key."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
@@ -7986,7 +8102,7 @@
 			"tier": "light",
 			"title": "AI daily token budget",
 			"category": "anti-abuse",
-			"summary": "A per-user daily token cap that prevents a single authenticated user from exhausting AI quota through cost-amplification abuse. A shared key-value store (Redis) sums a user's charges across instances; every charge is also counted in process memory, which gates alone when the store is unavailable and bounds spend per instance only.",
+			"summary": "A per-user daily token cap, under a site-wide one, that prevents a single authenticated user from exhausting AI quota through cost-amplification abuse. A shared key-value store (Redis) sums a user's charges across instances; every charge is also counted in process memory, which gates alone when the store is unavailable: optional work is then refused, and required work is bounded per instance only.",
 			"when_to_use": "Apply it to any AI-backed feature where per-user spend must be bounded before a request is served.",
 			"avoid_when": [],
 			"alternatives": [],
@@ -8022,6 +8138,48 @@
 					"path": "/showcases/abuse/ai-budget",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "budget-reservations",
+					"kind": "unit-test",
+					"path": "src/lib/server/ai/budget.test.ts",
+					"tests": ["checkUserBudget", "reserveTokens", "without Redis", "after an outage"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Tokens are reserved before the call and settled to actual usage; parallel reservations pass only up to the cap."
+						},
+						{
+							"scope": "capability",
+							"claim": "A site-wide cap bounds all accounts together."
+						},
+						{
+							"scope": "capability",
+							"claim": "When Redis fails, optional work is refused and required work runs up to a per-instance outage allowance."
+						},
+						{
+							"scope": "capability",
+							"claim": "Spend during an outage is added to the shared totals once, before anything is admitted after recovery."
+						}
+					],
+					"environments": ["node"],
+					"note": "Redis is mocked."
+				},
+				{
+					"id": "metered-call-sites",
+					"kind": "unit-test",
+					"path": "src/lib/server/ai/metered-calls.gate.test.ts",
+					"tests": ["metered AI calls"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Every model call site found by the source scan is listed and shows how it is paid for; an unlisted one fails the gate."
+						}
+					],
+					"environments": ["node"],
+					"note": "A source scan, not a run."
 				}
 			],
 			"emulation_notes": [],
@@ -8033,9 +8191,11 @@
 			"tier": "light",
 			"title": "Bot decision & abuse audit",
 			"category": "anti-abuse",
-			"summary": "A shared Decision type and audit trail that lets the anti-abuse layers (captcha, honeypot, rate limits) record and explain their bot/allow decisions consistently.",
+			"summary": "A shared Decision type for the anti-abuse layers (captcha, honeypot, rate limits), one place that turns a denial into a response, and one structured log line per blocked request.",
 			"when_to_use": "Use when a new abuse-detection signal needs to plug into the shared decision and audit-logging pipeline.",
-			"avoid_when": [],
+			"avoid_when": [
+				"Blocks must be queryable or retained: the line goes to the platform log only, and only where a caller logs it"
+			],
 			"alternatives": [],
 			"needs": [],
 			"capabilities": ["decision aggregation", "audit logging"],
@@ -8046,15 +8206,15 @@
 			"references": [
 				{
 					"id": "proof-of-work-captcha",
-					"why": "One of the anti-abuse layers whose decisions it records."
+					"why": "Returns this Decision type; the auth gate logs its denials."
 				},
 				{
 					"id": "honeypot",
-					"why": "One of the anti-abuse layers whose decisions it records."
+					"why": "Returns this Decision type; the feedback form does not log its denials."
 				},
 				{
 					"id": "rate-limiting",
-					"why": "One of the anti-abuse layers whose decisions it records."
+					"why": "Returns this Decision type; the auth gate logs its denials."
 				}
 			],
 			"docs": [
@@ -8078,6 +8238,34 @@
 					"path": "/showcases/abuse",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "blocked-decision-line",
+					"kind": "unit-test",
+					"path": "src/lib/server/abuse/audit.test.ts",
+					"tests": ["logBlocked"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A denial from the captcha, honeypot or rate limit writes one parseable structured log line; an allowed request writes nothing."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "decision-responses",
+					"kind": "unit-test",
+					"path": "src/lib/server/abuse/decision.test.ts",
+					"tests": ["decisionResponse", "authDecisionResponse"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A denial becomes an API or auth-client error response with its status and retry time; answering an allowed decision throws."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
@@ -8114,6 +8302,9 @@
 				{
 					"path": "src/lib/server/admin",
 					"kind": "dir"
+				},
+				{
+					"path": "src/lib/server/http/guards.ts"
 				}
 			],
 			"invariants": [],
@@ -8124,6 +8315,35 @@
 					"path": "/showcases/admin",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "admin-gate",
+					"kind": "unit-test",
+					"path": "src/lib/server/http/guards.test.ts",
+					"tests": ["requireAdmin", "admin gate — ADMIN_USER_ID comma-separated list"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "A non-admin gets a 404, not a 403, and nobody is admin when the setting is empty; the user id is the only key."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "endpoint-guard-coverage",
+					"kind": "unit-test",
+					"path": "src/lib/server/security/authz-coverage.gate.test.ts",
+					"tests": ["authz coverage — /api endpoints", "authz coverage — form actions and non-/api endpoints"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "Every API endpoint and form action calls a guard or stands on an allowlist with a reason."
+						}
+					],
+					"environments": ["node"],
+					"note": "A source scan. Page load functions are outside it."
 				}
 			],
 			"emulation_notes": [],
@@ -8135,7 +8355,7 @@
 			"tier": "light",
 			"title": "GDPR data rights",
 			"category": "admin-privacy",
-			"summary": "A privacy aggregator that collects everything the app knows about a user into one report, backing the view, export and erasure surfaces GDPR requires, and a visitor \"your data\" page that streams cookie state, live request metadata and the same report.",
+			"summary": "A privacy aggregator that collects the personal data the app holds about a user into one report, with a register of the user-owned tables it does not read yet, backing the view, export and erasure surfaces GDPR requires, and a visitor \"your data\" page that streams cookie state, live request metadata and the same report.",
 			"when_to_use": "Use whenever a new domain stores personal data and must be reflected in access, portability or erasure requests, and when visitors should see what analytics has captured about them.",
 			"avoid_when": [],
 			"alternatives": [],
@@ -8239,6 +8459,85 @@
 					"covers": [],
 					"environments": ["browser"],
 					"note": "Visitor \"my data\" transparency"
+				},
+				{
+					"id": "report-contents",
+					"kind": "db-test",
+					"path": "src/lib/server/privacy/privacy.pglite.test.ts",
+					"tests": ["collectUserData — no secrets cross out", "collectUserData — report shape", "deleteUserData"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The report carries no token values or earlier full addresses and no other user's events."
+						},
+						{
+							"scope": "capability",
+							"claim": "Deleting the user removes sessions, accounts and the signed-in behaviour rows, and can be repeated."
+						}
+					],
+					"environments": ["node", "pglite"]
+				},
+				{
+					"id": "report-coverage",
+					"kind": "db-test",
+					"path": "src/lib/server/privacy/report-coverage.gate.pglite.test.ts",
+					"tests": ["personal data report coverage"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Every user-owned table is read by the report or listed with the reason it is not; a new unlisted table fails the gate."
+						}
+					],
+					"environments": ["node", "pglite"],
+					"note": "The list currently holds known gaps, among them blog drafts, desk folders, notifications and retrieval documents."
+				},
+				{
+					"id": "erasure-order",
+					"kind": "db-test",
+					"path": "src/lib/server/privacy/erasure-fence.pglite.test.ts",
+					"tests": ["the withdrawal fence comes first", "every stop is honest and retryable"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Erasure stops with the account intact when the graph or object store cannot confirm deletion, and a retry completes it."
+						}
+					],
+					"environments": ["node", "pglite"],
+					"note": "Graph and object stores are stand-ins."
+				},
+				{
+					"id": "erasure-actors",
+					"kind": "db-test",
+					"path": "src/lib/server/privacy/mutations.pglite.test.ts",
+					"tests": [
+						"deleteUserData — erases historical actors, deletes what is theirs alone",
+						"deleteUserData — retrieval-active user"
+					],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Erasure deletes what belongs to the user alone and clears their name from records that stay."
+						}
+					],
+					"environments": ["node", "pglite"]
+				},
+				{
+					"id": "visitor-session-rights",
+					"kind": "db-test",
+					"path": "src/lib/server/privacy/analytics-session.pglite.test.ts",
+					"tests": ["access to the session this browser holds", "erasure of the session this browser holds"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A visitor reads and erases only the session their cookie names, never a colliding visitor's."
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [],
@@ -8250,7 +8549,7 @@
 			"tier": "light",
 			"title": "Consent & cookies",
 			"category": "admin-privacy",
-			"summary": "Client-side consent state and a consent banner component that gate any cookie or storage write, satisfying ePrivacy/TDDDG consent requirements.",
+			"summary": "Client-side consent state and a consent banner component that gate non-essential cookie and storage writes, as ePrivacy/TDDDG require.",
 			"when_to_use": "Use before writing any non-essential cookie or client-side tracking value that requires prior user consent.",
 			"avoid_when": [],
 			"alternatives": [],
@@ -8282,6 +8581,39 @@
 					"path": "/showcases/privacy/cookies",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "consent-default",
+					"kind": "unit-test",
+					"path": "src/lib/state/consent.svelte.test.ts",
+					"tests": ["createConsentState — default is null, never auto-granted"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Consent starts undecided and resets to undecided, never to a granted tier."
+						}
+					],
+					"environments": ["node"],
+					"note": "The banner itself is not rendered."
+				},
+				{
+					"id": "session-cookie-gate",
+					"kind": "db-test",
+					"path": "src/lib/server/analytics/analytics.pglite.test.ts",
+					"tests": ["parseConsentTier", "analyticsCollector — session cookie requires analytics consent"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A missing, unknown or retired tier counts as no consent."
+						},
+						{
+							"scope": "capability",
+							"claim": "The analytics session cookie is set only with analytics consent and deleted on the next request after it is withdrawn."
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [],
@@ -8306,7 +8638,7 @@
 					"when": "retained data includes stored files"
 				}
 			],
-			"capabilities": ["scheduled purge", "retention policy"],
+			"capabilities": ["scheduled purge", "retention policy", "retention schedule"],
 			"keywords": ["data retention", "purge", "jobs", "privacy", "gdpr"],
 			"builds_on": [
 				{
@@ -8326,6 +8658,11 @@
 				{
 					"path": "src/lib/server/jobs",
 					"kind": "dir"
+				},
+				{
+					"path": "src/lib/server/retention",
+					"kind": "dir",
+					"note": "The schedule the jobs, the privacy page and the gates read"
 				}
 			],
 			"invariants": [],
@@ -8336,6 +8673,70 @@
 					"path": "/showcases/privacy/retention",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "retention-schedule-gates",
+					"kind": "unit-test",
+					"path": "src/lib/server/retention/schedule.gate.test.ts",
+					"tests": ["retention schedule"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Every window lives in one schedule, names a job that exists and reads it; a hard-coded window fails."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "retention-table-coverage",
+					"kind": "unit-test",
+					"path": "src/lib/server/retention/coverage.gate.test.ts",
+					"tests": ["retention coverage"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Every table is scheduled, bound to a parent by cascade, or has a declared ending."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "retention-window-edges",
+					"kind": "db-test",
+					"path": "src/lib/server/retention/analytics-windows.pglite.test.ts",
+					"tests": ["retentionCutoff", "analyticsCleanup at the edge of each window"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A window is whole UTC days, also across a clock change in the server's time zone."
+						},
+						{
+							"scope": "capability",
+							"claim": "A row on the edge stays, a row past it goes, and a second run changes nothing."
+						}
+					],
+					"environments": ["node", "pglite"]
+				},
+				{
+					"id": "retention-live-rows",
+					"kind": "db-test",
+					"path": "src/lib/server/jobs/retention.pglite.test.ts",
+					"tests": [
+						"retrievalRetention — never touches a live document",
+						"deskRetention — never touches a live file",
+						"auditLogRetention — age-caps admin.audit_log"
+					],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Desk and retrieval sweeps delete only expired trash, never a live file or document."
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [],
@@ -8537,13 +8938,13 @@
 			"tier": "light",
 			"title": "Audit log",
 			"category": "admin-privacy",
-			"summary": "An append-only audit trail of privileged admin actions — who did what to which record, when — under the admin server module (which also hosts the site-announcements feature).",
-			"when_to_use": "Use when an admin action needs to be logged or a message needs to be broadcast to users.",
+			"summary": "An audit trail of privileged admin actions that the database refuses to edit, kept for a set period — who did what to which record, when — under the admin server module (which also hosts the site-announcements feature).",
+			"when_to_use": "Use when an admin action needs to be logged.",
 			"avoid_when": [],
 			"alternatives": [],
 			"needs": ["relational-db"],
 			"capabilities": ["audit log"],
-			"keywords": ["audit log", "announcements", "admin", "announcements"],
+			"keywords": ["audit log", "admin"],
 			"builds_on": [],
 			"composes": [],
 			"specializes": null,
@@ -8568,6 +8969,44 @@
 					"covers": [],
 					"environments": ["browser"],
 					"appRoute": true
+				},
+				{
+					"id": "audit-log-read-write",
+					"kind": "db-test",
+					"path": "src/lib/server/admin/audit-csv.pglite.test.ts",
+					"tests": ["queryAuditLog", "recordAuditEvent", "streamAuditLogCsv"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "An event records who did what to which record and rolls back with the change it belongs to."
+						},
+						{
+							"scope": "capability",
+							"claim": "A date range includes its whole first and last UTC day; paging rows of one instant repeats and loses none."
+						},
+						{
+							"scope": "capability",
+							"claim": "The CSV export neutralizes spreadsheet formulas."
+						}
+					],
+					"environments": ["node", "pglite"]
+				},
+				{
+					"id": "audit-append-only",
+					"kind": "db-test",
+					"path": "src/lib/server/db/persistence-constraints.pglite.test.ts",
+					"tests": [
+						"Append-only provenance (schema supplements) > refuses any change to an audit or job record, and still lets retention delete it"
+					],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "The database refuses to change an audit row and still lets retention delete it."
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [],
@@ -10648,7 +11087,7 @@
 			"tier": "light",
 			"title": "Pageview collector hook",
 			"category": "analytics",
-			"summary": "A hooks.server.ts middleware stage that runs last in the hook sequence and records public GET pageviews into separate anonymous and authenticated lanes only after auth and routing have resolved; sessions gain human_confirmed_at via a confirm ping sent only with analytics consent so dashboards count JS-corroborated visitors, and collection is muted in dev because every environment shares one database.",
+			"summary": "A hooks.server.ts middleware stage that runs last in the hook sequence and records public GET pageviews into separate anonymous and authenticated lanes, only with analytics consent, after auth and routing have resolved (below that tier it only counts the request); sessions gain human_confirmed_at via a confirm ping sent only with analytics consent so dashboards count JS-corroborated visitors, and collection is muted in dev because every environment shares one database.",
 			"when_to_use": "Reach for it when first-party pageview logging needs to sit directly in the request hook chain instead of a third-party analytics script.",
 			"avoid_when": [],
 			"alternatives": [],
@@ -10657,7 +11096,7 @@
 				{
 					"need": "key-value-store",
 					"level": "optional",
-					"why": "per-IP collection limit (rl:analytics:pageview, onError open): without it collection still works, unthrottled"
+					"why": "per-IP collection limit (rl:analytics:pageview): without it each instance counts on its own"
 				}
 			],
 			"capabilities": ["pageview tracking", "first-party pageview collection"],
@@ -10665,7 +11104,7 @@
 			"builds_on": [
 				{
 					"id": "consent-gated-sessions",
-					"why": "The session id is the consent cookie under the analytics tier and the cookieless day-rotating hash otherwise (collector.hook.ts uses deriveCookielessSessionId and hasConsent from consent.ts)."
+					"why": "Reads the consent tier: events and a session id only at the analytics tier, a counter without identifier below it."
 				},
 				{
 					"id": "critical-path-deferred-tail",
@@ -10677,7 +11116,7 @@
 			"references": [
 				{
 					"id": "rate-limiting",
-					"why": "Uses the shared limiter factory for a per-IP collection limit, but with onError 'open': without the key-value store collection is unthrottled rather than blocked, so the limiter's local-fallback contract and its required key-value store do not apply."
+					"why": "Uses the shared limiter for a per-IP collection limit, with its default local fallback."
 				}
 			],
 			"docs": [
@@ -10698,6 +11137,33 @@
 					"path": "/showcases/analytics/overview",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "collector-writes",
+					"kind": "db-test",
+					"path": "src/lib/server/analytics/analytics.pglite.test.ts",
+					"tests": [
+						"analyticsCollector — session cookie requires analytics consent",
+						"analyticsCollector — below the analytics tier a render is counted, not recorded",
+						"analyticsCollector — misses write nothing",
+						"confirm endpoint — answers only at the analytics tier"
+					],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Without analytics consent a page view writes no event, session or cookie, only an increment of a counter without an identifier."
+						},
+						{
+							"scope": "capability",
+							"claim": "Unmatched routes and rejected loads write nothing."
+						},
+						{
+							"scope": "capability",
+							"claim": "A confirm ping is honoured only at the analytics tier."
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [],
@@ -10709,13 +11175,15 @@
 			"tier": "light",
 			"title": "Consent-gated sessions",
 			"category": "analytics",
-			"summary": "Session identification switches between a cookie-based id under the analytics consent tier and a cookieless hash(visitorId + UTC day) id under the necessary tier, so both tiers still produce a countable session.",
-			"when_to_use": "Use when session tracking must stay legally gated by consent tier (TDDDG/ePrivacy) while still counting unique sessions at the lowest tier.",
-			"avoid_when": [],
+			"summary": "A session id cookie exists only at the analytics consent tier. Below it no session is written and a stale id is deleted; the page view adds to a counter that holds no identifier.",
+			"when_to_use": "Use when session tracking must depend on the visitor's consent and a plain page count is enough without it.",
+			"avoid_when": [
+				"Unique visitors must be counted without consent: below the analytics tier only requests are countable"
+			],
 			"alternatives": [],
 			"needs": [],
-			"capabilities": ["consent management", "cookieless sessions"],
-			"keywords": ["consent tier", "eprivacy", "session id", "cookieless", "cookieless day-rotating id"],
+			"capabilities": ["consent management", "identifier-free counting"],
+			"keywords": ["consent tier", "eprivacy", "session id", "cookieless"],
 			"builds_on": [
 				{
 					"id": "consent-cookies",
@@ -10746,6 +11214,30 @@
 					"path": "/showcases/analytics/privacy",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "consent-gates-session",
+					"kind": "db-test",
+					"path": "src/lib/server/analytics/analytics.pglite.test.ts",
+					"tests": [
+						"parseConsentTier",
+						"hasConsent",
+						"analyticsCollector — session cookie requires analytics consent",
+						"analyticsCollector — below the analytics tier a render is counted, not recorded",
+						"landing endpoint — answers only at the analytics tier"
+					],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Without consent no session cookie, session row or event is written."
+						},
+						{
+							"scope": "capability",
+							"claim": "A withdrawn consent deletes the stale session cookie on the next page view."
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [],
@@ -10757,9 +11249,9 @@
 			"tier": "light",
 			"title": "User journeys",
 			"category": "analytics",
-			"summary": "Page-to-page journeys are computed in Postgres with a LEAD() window function over consecutive pageviews in a session and shown as a ranked table rather than an aggregate flow diagram.",
-			"when_to_use": "Use when you need real per-visitor navigation paths without merging visitors with different journeys into one misleading diagram.",
-			"avoid_when": [],
+			"summary": "Page-to-page journeys are computed in Postgres with a LEAD() window function over consecutive pageviews in a session and shown as a ranked table of page-to-page steps rather than an aggregate flow diagram.",
+			"when_to_use": "Use when you need to see which page visitors go to next, without merging different journeys into one misleading diagram.",
+			"avoid_when": ["Whole paths matter: the table ranks single page-to-page steps"],
 			"alternatives": [],
 			"needs": ["relational-db"],
 			"capabilities": ["user journeys", "session analysis"],
@@ -10781,6 +11273,10 @@
 			"code": [
 				{
 					"path": "src/lib/analytics/journey-beacon.ts"
+				},
+				{
+					"path": "src/lib/server/db/analytics/aggregations.ts",
+					"note": "getTopTransitions: the LEAD() query"
 				}
 			],
 			"invariants": [],
@@ -10791,6 +11287,20 @@
 					"path": "/showcases/analytics/journeys",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "transition-query",
+					"kind": "db-test",
+					"path": "src/lib/server/analytics/session-paths.pglite.test.ts",
+					"tests": ["getTopTransitions"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Steps follow each session in time order, never join two visitors, and leave out reloads, unconfirmed and debug-owned sessions."
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [],
@@ -10802,7 +11312,7 @@
 			"tier": "light",
 			"title": "Funnels",
 			"category": "analytics",
-			"summary": "Funnel conversion is computed as count(distinct session_id) per step in one grouped query, so a reload mid-funnel is deduped instead of double-counted.",
+			"summary": "Funnel conversion counts each session once per step, and only when it reached every earlier step first, in one query, so neither a reload nor a visit out of order inflates a step.",
 			"when_to_use": "Use when measuring step-by-step conversion through a defined sequence of pages or events.",
 			"avoid_when": [],
 			"alternatives": [],
@@ -10837,6 +11347,20 @@
 					"path": "/showcases/analytics/funnels",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "funnel-query",
+					"kind": "db-test",
+					"path": "src/lib/server/analytics/session-paths.pglite.test.ts",
+					"tests": ["getFunnelSteps"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A session counts for a step only after every step before it, once however often it reloads, so a later step never exceeds an earlier one."
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [],
@@ -10848,7 +11372,7 @@
 			"tier": "light",
 			"title": "Rollup & cleanup jobs",
 			"category": "analytics",
-			"summary": "Two scheduled jobs aggregate yesterday's events into a daily_page_stats table and enforce per-table retention windows (60-180 days) across the analytics tables.",
+			"summary": "Two scheduled jobs aggregate yesterday's events into a daily_page_stats table and enforce each table's own retention window from the shared schedule across the analytics tables.",
 			"when_to_use": "Use this pair as the pattern for turning raw event tables into a trend-friendly daily rollup while keeping storage bounded.",
 			"avoid_when": [],
 			"alternatives": [],
@@ -10866,7 +11390,7 @@
 			"references": [
 				{
 					"id": "data-retention",
-					"why": "The general retention policy; this record enforces only the analytics tables' own windows (60-180 days) beside the daily rollup."
+					"why": "The general retention policy; this record applies only the analytics tables' windows from its schedule, beside the daily rollup."
 				}
 			],
 			"docs": [
@@ -10912,7 +11436,43 @@
 						}
 					],
 					"environments": ["node", "pglite"],
-					"note": "Pins the rollup half; the cleanup job shares the registry plumbing"
+					"note": "Pins the rollup half; cleanup-window-edges pins the cleanup"
+				},
+				{
+					"id": "cleanup-window-edges",
+					"kind": "db-test",
+					"path": "src/lib/server/retention/analytics-windows.pglite.test.ts",
+					"tests": ["analyticsCleanup at the edge of each window"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The cleanup keeps the row on each window's edge, deletes the one past it, and changes nothing on a second run."
+						}
+					],
+					"environments": ["node", "pglite"]
+				},
+				{
+					"id": "rollup-day-edges",
+					"kind": "db-test",
+					"path": "src/lib/server/jobs/analytics-rollup.pglite.test.ts",
+					"tests": [
+						"analyticsRollup > averages engaged time over sessions, so reloading a page does not weigh a session twice",
+						"analyticsRollup > recomputes a day that gained late events, and leaves the other days alone",
+						"analyticsRollup > refuses a malformed day before it reaches the database"
+					],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Average engaged time weighs each session once per page."
+						},
+						{
+							"scope": "capability",
+							"claim": "The rolled-up day is a UTC day whatever the database time zone, and a re-run picks up late events."
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [],

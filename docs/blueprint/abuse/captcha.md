@@ -46,7 +46,7 @@ cost: 100_000           // iterations — slow enough to deter bots, fast enough
 
 // Replay store
 REPLAY_KEY_PREFIX = 'altcha:nonce:'
-REPLAY_TTL_SECONDS = 600   // 10 minutes — auto-expired by Redis EX
+REPLAY_TTL_SECONDS = 600   // outlives the 5-minute challenge (ALTCHA_CHALLENGE_EXPIRY_MS)
 ```
 
 The `altcha` instance is created via `create()` from `altcha-lib/frameworks/sveltekit` and is `null` when `ALTCHA_HMAC_KEY` is absent. Every downstream call guards on this.
@@ -66,7 +66,7 @@ Returns a `Decision` (`{ allowed: true }` or `{ allowed: false, layer: 'altcha',
 
 ### Replay Protection
 
-Each solved payload carries a nonce. On first verify, the nonce is written to Redis (`altcha:nonce:{nonce}`, TTL 600s). A second use of the same payload hits the key and is rejected. Every consumed nonce is also remembered in process memory for the same 600 s. If Redis is unconfigured, out of quota or unreachable, the store answers from that copy instead of throwing (a throw surfaced as "Invalid captcha payload" and refused every captcha-guarded form) — per-instance replay protection during an outage.
+A challenge expires 5 minutes after it is issued (signed `expiresAt`). The server verifies the solution, then claims its nonce with one `SET NX` (`altcha:nonce:{nonce}`, TTL 600 s): of several simultaneous uses one wins, on any instance. altcha-lib 2.0's own `get` then `set` lets all of them through (later versions take an atomic `setIfAbsent`). Claims are also kept in process memory; if Redis is unconfigured, out of quota or unreachable, that copy decides, so replay protection holds per instance and sign-in keeps working.
 
 ---
 
@@ -93,7 +93,7 @@ Returns 503 if `BOT_DETECTION_MODE === 'off'`.
 | `hideFooter` | `true` | Hide the ALTCHA branding strip |
 | `hideLogo` | `true` | Hide the ALTCHA logo |
 | `onverified` | — | Called with the solved payload string |
-| `onexpired` | — | Called when an in-flight challenge expires |
+| `onexpired` | — | The solved challenge ran out before use; drop the payload |
 
 ### Gotchas
 

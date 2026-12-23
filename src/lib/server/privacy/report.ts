@@ -49,7 +49,7 @@ import { describeFailure } from '#lib/server/errors/index.ts';
 export const REPORT_SCHEMA_VERSION = '2026-11-26';
 
 /** Legal basis per domain — Art 20 portability applies only to consent/contract data. */
-export type LegalBasis = 'contract' | 'consent' | 'legitimate_interest';
+export type LegalBasis = 'contract' | 'consent';
 
 interface Section<T> {
 	available: boolean;
@@ -463,13 +463,13 @@ export async function collectUserData(
 			]);
 			return { imageCount, metadataCount, withGpsCount };
 		}),
-		// Authenticated-lane analytics. Basis is legitimate interest (improving the
-		// product), NOT consent — the consent banner governs the anonymous visitor
-		// lane only, and that lane is deliberately not reachable from here.
+		// Authenticated-lane analytics, recorded only with analytics consent
+		// (collector.hook.ts; an account is not consent). The anonymous visitor
+		// lane is deliberately not reachable from here.
 		// Portable: it is observed behavioural data about the user, and Art 20
 		// covers data "provided by" the data subject, which the EDPB reads to
 		// include observed activity.
-		settle('legitimate_interest', true, async () => {
+		settle('consent', true, async () => {
 			const [totals, topRoutes] = await Promise.all([
 				db
 					.select({

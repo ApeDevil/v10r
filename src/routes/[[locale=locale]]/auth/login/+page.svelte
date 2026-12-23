@@ -359,7 +359,7 @@ onMount(() => {
 
 				<div class="captcha-row">
 					{#key captchaKey}
-						<Altcha onverified={(payload) => (altchaToken = payload)} />
+						<Altcha onverified={(payload) => (altchaToken = payload)} onexpired={() => (altchaToken = null)} />
 					{/key}
 				</div>
 

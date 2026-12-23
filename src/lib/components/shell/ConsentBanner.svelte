@@ -14,24 +14,10 @@ function accept(tier: ConsentTier) {
 	consent.setTier(tier);
 	consent.closeBanner();
 	showCustomize = false;
-	persistToServer(tier);
 }
 
 function saveCustom() {
 	accept(analyticsOn ? 'analytics' : 'necessary');
-}
-
-/** Fire-and-forget POST to record consent event server-side */
-function persistToServer(tier: ConsentTier) {
-	const body = new FormData();
-	body.set('tier', tier);
-	fetch('/api/consent?/set', {
-		method: 'POST',
-		body,
-		headers: { 'x-requested-with': 'fetch' },
-	}).catch(() => {
-		// Best-effort audit trail — don't block the user
-	});
 }
 
 const visible = $derived(browser && (consent.needsBanner || consent.bannerOpen));
