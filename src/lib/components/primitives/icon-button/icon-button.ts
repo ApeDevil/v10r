@@ -7,7 +7,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
  */
 export const iconButtonVariants = cva(
 	[
-		'icon-button inline-flex shrink-0 items-center justify-center rounded-md border-0 bg-transparent',
+		'icon-button inline-flex shrink-0 items-center justify-center rounded-control border-0 bg-transparent',
 		'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
 		'disabled:pointer-events-none disabled:opacity-50',
 	],

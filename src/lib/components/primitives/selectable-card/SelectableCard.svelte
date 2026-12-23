@@ -53,7 +53,7 @@ let { selected, look = 'card', class: className, children, type = 'button', ...r
 	.selectable-card-card {
 		padding: var(--spacing-3);
 		border: 2px solid var(--color-border);
-		border-radius: var(--radius-lg);
+		border-radius: var(--radius-card);
 		background: var(--surface-1);
 		transition:
 			border-color var(--duration-fast),

@@ -100,7 +100,7 @@ const description = $derived(
 	}
 
 	.category h3 {
-		font-size: var(--text-base);
+		font-size: var(--text-h3);
 		font-weight: 600;
 		color: var(--color-fg);
 		margin: 0 0 var(--spacing-2);

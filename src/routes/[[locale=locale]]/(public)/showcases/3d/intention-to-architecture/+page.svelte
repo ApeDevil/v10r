@@ -26,7 +26,7 @@ const WITHOUT_SCRIPTS =
 		title={narrative.copy.title}
 		description={narrative.copy.lede}
 		breadcrumbs={[
-			{ label: m.showcase_breadcrumb_home(), href: '/' },
+			{ label: m.nav_home(), href: '/' },
 			{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
 			{ label: m.showcase_3d_title(), href: '/showcases/3d' },
 			{ label: narrative.copy.title }

@@ -11,7 +11,9 @@ A third protected service beside MCP 3D and v10r Lab ([mcp-authorization.md](./m
 (`patternRegistryWithExplorer`), served to a signed-in account through an application the
 account authorized, with scope `mcp:patterns:read` and audience `<origin>/api/mcp/patterns`.
 The anonymous public surface, the private and admin bearers and their clients stay exactly as
-they are; the new path is an addition, never a replacement.
+they are; the new path is an addition, never a replacement. Where it stands beside the other
+surfaces, the activation order, rollback and the client tests still to run:
+[access-guarantees.md](../abuse/access-guarantees.md).
 
 | Piece | Where |
 |---|---|

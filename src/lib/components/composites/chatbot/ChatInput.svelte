@@ -136,7 +136,7 @@ function handleKeydown(e: KeyboardEvent) {
 		min-width: 16px;
 		height: 16px;
 		padding: 0 4px;
-		border-radius: 8px;
+		border-radius: var(--radius-lg);
 		font-size: 10px;
 		font-weight: 600;
 		line-height: 16px;

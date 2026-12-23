@@ -17,7 +17,7 @@ let { header, footer, children, class: className, id }: Props = $props();
 <article
 	{id}
 	class={cn(
-		'rounded-lg border border-border bg-surface-1 shadow-sm',
+		'rounded-card border border-border bg-surface-1 shadow-sm',
 		// Anchor cards must clear the sticky NavSection chip bar. Spelled as an arbitrary
 		// value because the project spacing scale overrides Tailwind's for the keys it
 		// defines (`scroll-mt-7` is 2rem, not 1.75rem) — a bare numeric class here would

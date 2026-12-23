@@ -4,12 +4,14 @@ import type { PriceList } from '#lib/ced/workload-cost.ts';
 import type { DocEntry } from '#lib/docs/types.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
+import { baseLocale } from '#lib/paraglide/runtime.js';
 import { defaultSetting, GROWTH_STEPS, hasHosts, readSetting } from '#lib/scalability/bottleneck-laboratory.ts';
 import { DEMAND_BOUNDS, DEMAND_MIX_EXAMPLES } from '#lib/scalability/demand-mix.ts';
 import { EVALUATION_LIMITS } from '#lib/scalability/scale-evaluation.ts';
 import { getManifest } from '#lib/server/docs/loader.ts';
 import { resourceAdaptation } from '#lib/server/docs/resource-adaptation.ts';
 import { SCALE_DOCTRINE_SOURCE, scaleDoctrine } from '#lib/server/docs/scale-doctrine.ts';
+import { narrateHtml, narrationTemplateHtml, wholeReadingHtml } from '#lib/server/narration/index.ts';
 import { docsUrlFor } from '#lib/server/patterns/index.ts';
 import {
 	capacityTransitions,
@@ -25,6 +27,8 @@ import Pressure from './_components/Pressure.svelte';
 import Spectrum from './_components/Spectrum.svelte';
 import { type ArchitectureFacts, type ScaleEvidence, type SpectrumColumn, scaleCopy } from './page-copy.ts';
 import { pressureView } from './pressure.ts';
+
+const HYDRATION_MARKS = /<!--(?:\[-?\d*|\]|)-->/g;
 
 /** The six perspectives, in display order; the first is the default. A perspective is a fragment, never a query. */
 const PERSPECTIVES = [
@@ -90,8 +94,11 @@ function spectrumColumns(): SpectrumColumn[] {
 // by the same call the browser makes on each change, so a reader without script still sees it.
 export const load = ({ locals }) => {
 	const locale = locals.locale;
+	const narrated = (html: string) =>
+		narrateHtml(html.replace(HYDRATION_MARKS, ''), { lang: locale, template: false }).html;
 	const copy = scaleCopy(locale);
-	const doctrine = scaleDoctrine();
+	const quoted = scaleDoctrine();
+	const doctrine = { ...quoted, credo: locale === baseLocale ? quoted.credo : m.scale_credo({}, { locale }) };
 	const published = new Set(
 		Object.values(getManifest()).flatMap((entries: DocEntry[]) => entries.map((entry) => entry.sourcePath)),
 	);
@@ -170,20 +177,23 @@ export const load = ({ locals }) => {
 		reading,
 		// The laboratory's dated price list travels in the file's data, not in its script.
 		prices,
-		doctrineHtml: render(Doctrine, { props: { doctrine, copy, locale } }).body,
-		evidenceHtml:
+		doctrineHtml: narrated(render(Doctrine, { props: { doctrine, copy } }).body),
+		evidenceHtml: narrated(
 			render(Pressure, { props: { pressure: pressureView(resourceAdaptation(), locale) } }).body +
-			render(Evidence, {
-				props: {
-					evidence,
-					further,
-					links,
-					copy,
-					locale,
-					navCed: m.nav_ced({}, { locale }),
-					navStudio: m.nav_studio({}, { locale }),
-				},
-			}).body,
+				render(Evidence, {
+					props: {
+						evidence,
+						further,
+						links,
+						copy,
+						locale,
+						navCed: m.nav_ced({}, { locale }),
+						navStudio: m.nav_studio({}, { locale }),
+					},
+				}).body,
+		),
+		narrationTemplate: narrationTemplateHtml(locale, 'document'),
+		wholeReading: wholeReadingHtml({ targets: ['scale-reading'], mode: 'document', label: copy.title }),
 		pricesChecked: prices.checked,
 	};
 };

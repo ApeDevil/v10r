@@ -62,7 +62,7 @@ const ariaLabel = $derived(
 		max-width: 100%;
 		padding: 0.25rem 0.625rem;
 		border: 1px solid var(--color-border);
-		border-radius: 6px;
+		border-radius: var(--radius-md);
 		background-color: color-mix(in srgb, var(--color-muted) 8%, transparent);
 		color: var(--color-fg);
 		text-decoration: none;
@@ -96,7 +96,7 @@ const ariaLabel = $derived(
 		letter-spacing: 0.03em;
 		color: var(--color-muted);
 		border: 1px solid var(--color-border);
-		border-radius: 4px;
+		border-radius: var(--radius-sm);
 		padding: 0.05rem 0.3rem;
 	}
 	.chip-en {
@@ -105,7 +105,7 @@ const ariaLabel = $derived(
 		font-weight: 700;
 		color: var(--color-primary);
 		border: 1px solid var(--color-primary);
-		border-radius: 4px;
+		border-radius: var(--radius-sm);
 		padding: 0.02rem 0.25rem;
 	}
 </style>

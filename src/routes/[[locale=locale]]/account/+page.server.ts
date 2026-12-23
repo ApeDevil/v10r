@@ -3,5 +3,5 @@ import { localizeHref } from '#lib/i18n/index.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async () => {
-	redirect(303, localizeHref('/account/dashboard'));
+	redirect(303, localizeHref('/account/overview'));
 };

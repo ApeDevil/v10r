@@ -8,7 +8,8 @@
  * selected record, the search, the filters and the relationship types drawn each change alone and
  * every picture is a shareable link.
  */
-import { PageHeader } from '#lib/components/composites/index.ts';
+import { BackLink, DisciplineMap, PageHeader } from '#lib/components/composites/index.ts';
+import { ReadAloud } from '#lib/components/composites/read-aloud/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import { Badge, Button, Input } from '#lib/components/primitives/index.ts';
 import AtlasIndex from '#lib/components/viz/atlas/AtlasIndex.svelte';
@@ -21,11 +22,20 @@ import { ATLAS_PERSPECTIVE_COOKIE } from '#lib/ontology/atlas-layout.ts';
 import { ATLAS_PACE_KEY, type AtlasPace, focusTiers, isAtlasPace, PACE_REACH } from '#lib/ontology/atlas-pace.ts';
 import { atlasMatches, atlasReaderState } from '#lib/ontology/atlas-reader-state.ts';
 import { type AtlasRecordDetails, recordDetailsOf } from '#lib/ontology/atlas-record-details.ts';
+import * as m from '#lib/paraglide/messages.js';
+import { attachReadAloud } from '#lib/read-aloud/attach.ts';
 import { setCookie } from '#lib/utils/cookies.ts';
 import { goto, invalidate, preloadData } from '$app/navigation';
 import { page } from '$app/state';
 
 let { data } = $props();
+
+let intro: HTMLElement | undefined = $state();
+let filedOpen = $state(true);
+$effect(() => {
+	filedOpen = perspective === 'plate' || !matchMedia('(max-width: 640px)').matches;
+});
+$effect(() => (intro ? attachReadAloud(intro) : undefined));
 /**
  * The page's data draws a perspective, and a search when the address asks for one. What else the
  * address names (the selection, the filters, the relationship types drawn) is read from it once
@@ -197,12 +207,17 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 </script>
 
 <PageContainer width="wide" class="pt-7">
-	<PageHeader
-		title="Ontology Atlas"
-		description={data.description}
-		breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Ontology' }]}
-		compact
-	/>
+	<div id="atlas-intro" lang="en" bind:this={intro}>
+		<PageHeader
+			title="Ontology Atlas"
+			description={data.description}
+			breadcrumbs={[{ label: m.nav_home(), href: '/' }, { label: m.nav_ontology() }]}
+			compact
+		>
+			<ReadAloud target={['atlas-intro']} labels={data.readAloudIntro} />
+		</PageHeader>
+	</div>
+	<DisciplineMap current="/ontology" />
 
 	{#if view.projectionRefused}
 		<p class="notice" role="alert">
@@ -414,13 +429,16 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 	<section class="filed" aria-labelledby="filed-heading">
 		<h2 id="filed-heading">Every record, as filed</h2>
 		<p class="muted">Filing is navigation: a neighbour in a category is not a dependency. Each record opens its anatomy.</p>
-		<AtlasIndex
-			groups={view.atlas.groups}
-			records={view.atlas.records}
-			matches={view.matches}
-			selected={selected?.id ?? null}
-			recordHref={open}
-		/>
+		<details class="filed-list" bind:open={filedOpen}>
+			<summary>{view.counts.records} records by category</summary>
+			<AtlasIndex
+				groups={view.atlas.groups}
+				records={view.atlas.records}
+				matches={view.matches}
+				selected={selected?.id ?? null}
+				recordHref={open}
+			/>
+		</details>
 	</section>
 	<footer class="colophon">
 		<span>{view.counts.records} records</span>
@@ -429,6 +447,7 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 		<span>{view.counts.freeStanding} free-standing</span>
 		<span title="Content identity of the registry drawn: the same registry the MCP tools read">registry <code>{view.registryDigest}</code></span>
 	</footer>
+	<BackLink href="/" label={m.nav_home()} />
 </PageContainer>
 
 <style>
@@ -580,17 +599,9 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 		position: relative;
 		padding-right: var(--spacing-6);
 	}
-	.eyebrow {
-		margin: 0;
-		font-family: var(--font-mono, ui-monospace, monospace);
-		font-size: var(--text-xs);
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--color-muted);
-	}
 	.card h2 {
 		margin: var(--spacing-1) 0 var(--spacing-2);
-		font-size: var(--text-lg);
+		font-size: var(--text-h2);
 		line-height: 1.2;
 	}
 	.card h3 {
@@ -655,7 +666,7 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 	}
 	.filed h2,
 	.choose h2 {
-		font-size: var(--text-lg);
+		font-size: var(--text-h2);
 		margin: 0 0 var(--spacing-1);
 	}
 	.filed .muted,
@@ -698,5 +709,12 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 		.atlas[data-compact='plate'] ~ .key-fold {
 			display: none;
 		}
+	}
+	.filed-list > summary {
+		display: flex;
+		align-items: center;
+		min-height: 2.75rem;
+		cursor: pointer;
+		font-weight: 600;
 	}
 </style>

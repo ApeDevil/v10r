@@ -452,7 +452,7 @@ $effect(() => {
 		display: flex;
 		gap: 4px;
 		padding: 8px 12px;
-		border-radius: 8px;
+		border-radius: var(--radius-lg);
 		background: color-mix(in srgb, var(--color-muted) 12%, transparent);
 	}
 

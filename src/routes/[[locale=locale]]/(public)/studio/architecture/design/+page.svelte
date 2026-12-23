@@ -245,7 +245,7 @@ function onKeydown(event: KeyboardEvent) {
 	}
 
 	h3 {
-		font-size: var(--text-fluid-base);
+		font-size: var(--text-h3);
 		font-weight: 600;
 		margin: 0;
 	}

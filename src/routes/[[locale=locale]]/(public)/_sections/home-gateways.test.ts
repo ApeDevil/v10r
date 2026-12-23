@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { locales } from '#lib/i18n/index.ts';
+import { DISCIPLINE_HREFS } from '#lib/nav/disciplines.ts';
 import { navItems } from '#lib/nav/nav.ts';
 import { showcases } from '#lib/showcases/catalog/registry.ts';
-import { DISCIPLINE_HREFS } from './discipline-hrefs.ts';
 import { homeGateways } from './home-gateways.ts';
 
 describe('landing gateways', () => {

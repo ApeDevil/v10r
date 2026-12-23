@@ -9,6 +9,8 @@ import type { DocEntry } from '#lib/docs/types.ts';
 import { formatNumber } from '#lib/i18n/formatting.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import { anatomyHref } from '#lib/ontology/atlas-address.ts';
+import * as m from '#lib/paraglide/messages.js';
+import { baseLocale } from '#lib/paraglide/runtime.js';
 import { DAILY_TOKEN_CAP, OUTAGE_INSTANCE_TOKEN_CAP, SITE_DAILY_TOKEN_CAP } from '#lib/server/ai/config.ts';
 import { allocationLenses, costDiscipline, costEvidence, dataLenses } from '#lib/server/docs/cost-discipline.ts';
 import { getManifest } from '#lib/server/docs/loader.ts';
@@ -145,7 +147,7 @@ export const load = ({ locals }) => {
 		title: 'Cost-Efficient Design',
 		/** The page's own words, the lab's and the examples' (`page-copy.ts`); the perspectives carry theirs as drawn. */
 		copy: { page: copy.page, lab: copy.lab, amplification: copy.amplification, examples: copy.examples },
-		credo: discipline.credo,
+		credo: locale === baseLocale ? discipline.credo : m.ced_credo({}, { locale }),
 		growth: discipline.growth.map((row) => ({ growth: row.growth, defect: row.defect })),
 		perspectives: CED_PERSPECTIVES.map((perspective) => ({
 			id: perspective.id,

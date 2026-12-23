@@ -84,7 +84,7 @@ const sections = $derived([
 		title={m.showcase_i18n_title()}
 		description={m.showcase_i18n_description()}
 		breadcrumbs={[
-			{ label: m.showcase_breadcrumb_home(), href: '/' },
+			{ label: m.nav_home(), href: '/' },
 			{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
 			{ label: m.showcase_i18n_title() }
 		]}
@@ -241,7 +241,7 @@ const sections = $derived([
 		<p>{m.showcase_i18n_type_safety_desc()}</p>
 	</section>
 
-	<BackLink href="/showcases" label="Showcases" />
+	<BackLink href="/showcases" label={m.showcase_breadcrumb_showcases()} />
 </PageContainer>
 {/key}
 

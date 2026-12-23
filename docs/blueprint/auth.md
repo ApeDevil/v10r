@@ -407,7 +407,7 @@ export const userProfile = pgTable('user_profile', {
 
     const result = await authClient.signIn.magicLink({
       email,
-      callbackURL: '/account/dashboard',
+      callbackURL: '/account/overview',
     });
 
     if (result.error) {
@@ -501,7 +501,7 @@ export const userProfile = pgTable('user_profile', {
       return;
     }
 
-    goto('/account/dashboard');
+    goto('/account/overview');
   }
 
   async function handleResend() {
@@ -515,7 +515,7 @@ export const userProfile = pgTable('user_profile', {
     // Request new magic link (which also triggers new OTP)
     await authClient.signIn.magicLink({
       email,
-      callbackURL: '/account/dashboard',
+      callbackURL: '/account/overview',
     });
   }
 
@@ -714,7 +714,7 @@ addition is that the login page carries an OAuth authorization request across si
 ### Server-Side (Recommended)
 
 ```typescript
-// src/routes/[[locale=locale]]/account/dashboard/+page.server.ts
+// src/routes/[[locale=locale]]/account/overview/+page.server.ts
 import { redirect } from '@sveltejs/kit';
 import { auth } from '#lib/server/auth/index.ts';
 

@@ -99,6 +99,22 @@ function askRevoke(authorization: Authorization) {
 			</div>
 		{/if}
 	</Card>
+
+	<Card>
+		{#snippet header()}
+			<h2 class="text-fluid-lg font-semibold">{data.messaging.heading}</h2>
+		{/snippet}
+		<p class="intro">{data.messaging.body}</p>
+		<ul class="messaging">
+			{#each data.messaging.channels as channel (channel.name)}
+				<li>
+					<span>{channel.name}</span>
+					<Badge variant={channel.linked ? 'success' : 'outline'}>{channel.status}</Badge>
+				</li>
+			{/each}
+		</ul>
+		<Button href={data.messaging.manageHref} variant="outline" icon="i-lucide-message-circle">{data.messaging.manage}</Button>
+	</Card>
 </Stack>
 
 <form
@@ -135,6 +151,20 @@ function askRevoke(authorization: Authorization) {
 />
 
 <style>
+	.messaging {
+		list-style: none;
+		margin: 0 0 var(--spacing-4);
+		padding: 0;
+	}
+
+	.messaging li {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--spacing-3);
+		min-height: 2.75rem;
+	}
+
 	.intro {
 		margin: 0 0 var(--spacing-4);
 		color: var(--color-muted);

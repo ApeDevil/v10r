@@ -15,11 +15,13 @@
  * perspective or leaving the page stops it.
  */
 
-import { BackLink, PageHeader } from '#lib/components/composites/index.ts';
+import '../_sections/discipline-plate.css';
+import { BackLink, DisciplineMap, PageHeader, PerspectiveTabs } from '#lib/components/composites/index.ts';
 import { ReadAloud } from '#lib/components/composites/read-aloud/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { attachReadAloud, stopReadAloud } from '#lib/read-aloud/attach.ts';
+import DisciplinePreview from '../_sections/DisciplinePreview.svelte';
 import { GARDEN_INTRO_TARGETS } from './reading-targets.ts';
 
 let { data } = $props();
@@ -44,8 +46,6 @@ $effect(() => {
 });
 
 $effect(() => (reading ? attachReadAloud(reading) : undefined));
-
-const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 </script>
 
 <svelte:window onhashchange={follow} />
@@ -62,26 +62,18 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 			<ReadAloud target={GARDEN_INTRO_TARGETS} labels={data.readAloudIntro} />
 		</PageHeader>
 	</div>
+	<DisciplineMap current="/code-garden" />
 
 	<div class="garden">
-		<blockquote id="garden-credo" class="credo" lang="en">
-			<span class="label" data-read-aloud-skip>{copy.credoLabel}</span>
-			{data.credo}
-		</blockquote>
+		<div class="credo-lead">
+			<DisciplinePreview href="/code-garden" />
+			<blockquote id="garden-credo" class="credo">
+				<span class="label" data-read-aloud-skip>{copy.credoLabel}</span>
+				{data.credo}
+			</blockquote>
+		</div>
 
-		<nav class="perspectives" aria-label={copy.tabsAria}>
-			{#each data.perspectives as perspective, index (perspective.id)}
-				<a
-					href="#{perspective.id}"
-					title={perspective.question}
-					aria-current={perspective.id === (current || first) ? 'true' : undefined}
-				>
-					<span class="numeral" aria-hidden="true">{NUMERALS[index]}</span>
-					<span class="{perspective.icon} icon" aria-hidden="true"></span>
-					<span class="name">{perspective.title}</span>
-				</a>
-			{/each}
-		</nav>
+		<PerspectiveTabs perspectives={data.perspectives} current={current || first} label={copy.tabsAria} />
 		<noscript><p class="muted">{copy.tabsNote}</p></noscript>
 
 		<div class="views" data-scripted={scripted ? 'true' : undefined}>
@@ -116,6 +108,22 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 </PageContainer>
 
 <style>
+	.credo-lead {
+		display: grid;
+		gap: var(--spacing-4);
+		align-items: center;
+	}
+
+	.credo-lead :global(.gw-plate) {
+		max-width: 18rem;
+	}
+
+	@media (min-width: 768px) {
+		.credo-lead {
+			grid-template-columns: minmax(10rem, 16rem) 1fr;
+		}
+	}
+
 	/* The perspectives are drawn in the build and placed as HTML, so their styles reach them as
 	   :global under .garden. The vocabulary follows /ced: a plate is a drawing in a ruled frame, a
 	   tag says what kind of claim stands beside it. */
@@ -140,54 +148,6 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 		color: var(--color-muted);
 	}
 
-	/* The tabs: a ruled strip with the current one inverted, as on /ced. */
-	.perspectives {
-		position: sticky;
-		top: 0;
-		z-index: 2;
-		display: flex;
-		border: 1px solid var(--color-fg);
-		border-radius: var(--radius-sm);
-		background: var(--surface-1);
-		overflow-x: auto;
-		max-width: 100%;
-	}
-	.perspectives a {
-		display: flex;
-		flex: 1 0 auto;
-		align-items: center;
-		gap: var(--spacing-2);
-		padding: var(--spacing-2) var(--spacing-4);
-		color: var(--color-body);
-		text-decoration: none;
-		font-size: var(--text-sm);
-		white-space: nowrap;
-	}
-	.perspectives a + a {
-		border-left: 1px solid var(--color-border);
-	}
-	.perspectives a:hover {
-		background: color-mix(in srgb, var(--color-fg) 6%, transparent);
-	}
-	.perspectives a:focus-visible {
-		outline: 2px solid var(--color-primary);
-		outline-offset: -2px;
-	}
-	.perspectives a[aria-current='true'] {
-		background: var(--color-fg);
-		color: var(--color-bg);
-	}
-	.numeral {
-		font-family: var(--font-mono, ui-monospace, monospace);
-		font-size: var(--text-xs);
-		letter-spacing: 0.08em;
-		opacity: 0.6;
-		min-width: 1.4em;
-	}
-	.name {
-		font-weight: 600;
-		letter-spacing: 0.02em;
-	}
 
 	/* Without script the fragment chooses the view; with it, `data-on` does. A browser without
 	   :has() shows every view in turn, which still reads. */
@@ -214,14 +174,14 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 	}
 	.garden :global(h2) {
 		margin: var(--spacing-5) 0 var(--spacing-2);
-		font-size: var(--text-lg);
+		font-size: var(--text-h2);
 	}
 	.garden :global(.read-aloud-head) {
 		margin: var(--spacing-5) 0 var(--spacing-2);
 	}
 	.garden :global(h3) {
 		margin: 0;
-		font-size: var(--text-base);
+		font-size: var(--text-h3);
 	}
 	.garden :global(p) {
 		margin: 0 0 var(--spacing-3);
@@ -569,23 +529,6 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 			grid-template-columns: minmax(0, 1fr);
 			gap: var(--spacing-1);
 			margin-left: calc(var(--rung) * var(--spacing-2));
-		}
-	}
-	@media (max-width: 720px) {
-		.perspectives a {
-			padding: var(--spacing-2) var(--spacing-3);
-		}
-		.numeral {
-			display: none;
-		}
-		/* A phone shows the six as icons and names only the current one (the rest keep their names for a screen reader). */
-		.perspectives a:not([aria-current='true']) .name {
-			position: absolute;
-			width: 1px;
-			height: 1px;
-			overflow: hidden;
-			clip-path: inset(50%);
-			white-space: nowrap;
 		}
 	}
 </style>

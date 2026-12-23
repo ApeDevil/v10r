@@ -50,6 +50,11 @@ $effect(() => {
 	followAccountShell(page.data);
 });
 
+$effect(() => {
+	const locale = page.data.locale ?? page.params.locale ?? baseLocale;
+	if (document.documentElement.lang !== locale) document.documentElement.lang = locale;
+});
+
 // Sync style state when server data changes (e.g. after navigation). The data of a page served
 // as a file never changes and names no visitor's style, so there the state keeps its own.
 $effect(() => {

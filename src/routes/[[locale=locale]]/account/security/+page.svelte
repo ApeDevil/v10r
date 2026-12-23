@@ -481,6 +481,24 @@ function formatPasskeyDate(iso: string | null): string {
 
 	<Card>
 		{#snippet header()}
+			<h2 class="text-fluid-lg font-semibold">{m.account_heading_linked_accounts()}</h2>
+		{/snippet}
+		{#if data.providers.length > 0}
+			<ul class="providers">
+				{#each data.providers as provider (provider.provider)}
+					<li>
+						<span class="capitalize">{provider.provider}</span>
+						<Badge variant="success">{m.account_badge_connected()}</Badge>
+					</li>
+				{/each}
+			</ul>
+		{:else}
+			<p class="text-sm text-muted">{m.account_dashboard_no_linked_accounts()}</p>
+		{/if}
+	</Card>
+
+	<Card>
+		{#snippet header()}
 			<h2 class="text-fluid-lg font-semibold">{m.account_heading_sessions()}</h2>
 		{/snippet}
 
@@ -556,6 +574,20 @@ function formatPasskeyDate(iso: string | null): string {
 />
 
 <style>
+	.providers {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.providers li {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--spacing-3);
+		min-height: 2.75rem;
+	}
+
 	.session-row {
 		display: flex;
 		justify-content: space-between;

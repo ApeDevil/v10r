@@ -71,7 +71,7 @@ let expanded = $state(false);
 	.viz-card-head :global(.expand-btn) {
 		width: 1.75rem;
 		height: 1.75rem;
-		border-radius: 0.375rem;
+		border-radius: var(--radius-md);
 		border: 1px solid transparent;
 		transition: color 150ms, background 150ms, border-color 150ms;
 	}
@@ -101,7 +101,7 @@ let expanded = $state(false);
 		flex-direction: column;
 		background: var(--color-bg);
 		border: 1px solid var(--color-border);
-		border-radius: 0.75rem;
+		border-radius: var(--radius-xl);
 		box-shadow: var(--shadow-modal);
 		overflow: hidden;
 	}
@@ -134,7 +134,7 @@ let expanded = $state(false);
 		align-items: center;
 		gap: 0.5rem;
 		padding: 0.375rem 0.625rem;
-		border-radius: 0.375rem;
+		border-radius: var(--radius-md);
 		color: var(--color-muted);
 		background: transparent;
 		border: 1px solid var(--color-border);

@@ -61,11 +61,11 @@ test.describe('Read aloud on /code-garden', () => {
 		expect(spoken.map((utterance) => [utterance.lang, utterance.voice])).toEqual([
 			['de', 'Device German'],
 			['de', 'Device German'],
-			['en', 'Device English'],
+			['de', 'Device German'],
 		]);
 		const title = (await page.locator('#garden-intro h1').textContent())?.trim();
 		expect(spoken[0].text).toBe(`${title}.`);
-		expect(spoken[2].text).toMatch(/^Human intention guides growth/);
+		expect(spoken[2].text).toMatch(/^Menschliche Absicht lenkt das Wachstum/);
 		// Not read: the breadcrumbs, the control itself, the "Credo" label.
 		expect(spoken.map((utterance) => utterance.text).join(' ')).not.toMatch(/Startseite|Vorlesen|Credo /);
 		await expect(control(page, INTRO)).toHaveAttribute('data-read-aloud-state', 'idle');
@@ -611,7 +611,7 @@ test.describe('Composed pages: /ced and the landing page', () => {
 			expect(spoken.join(' ')).not.toContain('v10r(');
 		});
 
-	test('the landing narrative reads its lede and every step, in order', async ({ page }) => {
+	test('the landing narrative reads every step, in order', async ({ page }) => {
 		await speech(page, { voices: ON_DEVICE });
 		await page.goto('/');
 		const control = page.locator('[data-emergence] [data-read-aloud]');
@@ -623,7 +623,6 @@ test.describe('Composed pages: /ced and the landing page', () => {
 		const spoken = (await recordOf(page)).spoken.map((u) => u.text).join(' ');
 		const first = await page.locator('#emergence-complexity-body').innerText();
 		const last = await page.locator('#emergence-foundations-body').innerText();
-		expect(spoken.startsWith(await page.locator('#emergence-lede').innerText())).toBe(true);
 		expect(spoken.indexOf(first.slice(0, 40))).toBeLessThan(spoken.indexOf(last.slice(0, 40)));
 		expect(spoken).not.toContain('·');
 	});
@@ -1095,7 +1094,7 @@ test.describe('Voice Assistance', () => {
 	test('names each missing language of a mixed-language text in the page’s language', async ({ page }) => {
 		await speech(page, { voices: [ON_DEVICE[0]] });
 		await open(page, '/de/code-garden');
-		await control(page, INTRO).click();
+		await control(page, 'garden-lead').click();
 		await expect(condition(page, 'missing')).toBeVisible();
 		await expect(condition(page, 'missing')).toContainText('Deutsch');
 		await expect(condition(page, 'missing')).not.toContainText('Englisch');

@@ -13,9 +13,10 @@
  * schedule via the load. A new vendor, cookie or data category is added here in the
  * same change that adds it to the code.
  */
-import { Card, PageHeader } from '#lib/components/composites/index.ts';
+import { BackLink, Card, PageHeader } from '#lib/components/composites/index.ts';
 import { Stack } from '#lib/components/layout/index.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
+import * as m from '#lib/paraglide/messages.js';
 import PolicyDe from './_policy/PolicyDe.svelte';
 import PolicyEn from './_policy/PolicyEn.svelte';
 import PolicyRu from './_policy/PolicyRu.svelte';
@@ -71,6 +72,8 @@ const facts = $derived({ operator: data.operator, cookieNames: data.cookies, ret
 	</Card>
 </div>
 
+<BackLink href="/" label={m.nav_home()} />
+
 <style>
 	.policy {
 		max-width: 48rem;
@@ -80,7 +83,7 @@ const facts = $derived({ operator: data.operator, cookieNames: data.cookies, ret
 
 	.policy :global(h2) {
 		margin: 0 0 var(--spacing-2);
-		font-size: var(--text-fluid-sm);
+		font-size: var(--text-h2);
 		font-weight: 600;
 		letter-spacing: 0.02em;
 		text-transform: uppercase;

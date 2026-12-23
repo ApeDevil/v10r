@@ -196,6 +196,7 @@ const wildInstances: Instance[] = [
 
 	.instances {
 		padding: var(--spacing-5) var(--spacing-fluid-3) var(--spacing-8);
+		width: 100%;
 		max-width: 80rem;
 		margin: 0 auto;
 	}

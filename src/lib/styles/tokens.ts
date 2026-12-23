@@ -22,7 +22,7 @@ export const containers = {
  * Rule: max ≤ 2.5× min to ensure 200% zoom works.
  */
 export const fontSize = {
-	'fluid-xs': 'clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem)', // Captions
+	'fluid-xs': 'var(--text-fluid-xs)', // Captions: 14 px on phones
 	'fluid-sm': 'clamp(0.875rem, 0.8rem + 0.25vw, 1rem)', // Small text
 	'fluid-base': 'clamp(1rem, 0.9rem + 0.5vw, 1.125rem)', // Body
 	'fluid-lg': 'clamp(1.125rem, 1rem + 0.5vw, 1.25rem)', // Lead
@@ -182,6 +182,9 @@ export const borderRadius = {
 	lg: 'var(--radius-lg)',
 	xl: 'var(--radius-xl)',
 	full: 'var(--radius-full)',
+	control: 'var(--radius-control)',
+	card: 'var(--radius-card)',
+	chip: 'var(--radius-chip)',
 } as const;
 
 /** Shadow tokens (CSS variable references — values live in app.css, theme-aware in dark mode).
