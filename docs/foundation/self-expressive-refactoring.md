@@ -130,7 +130,7 @@ An increment is accepted when each of these is true and shown:
 | Semantic ownership: each fact it touches has one owner, and the owner is the one the vocabulary and the architecture name | the diff; a reference query for each moved or renamed symbol |
 | References complete: no caller, test, document, string contract or configuration still uses an old name | a compiler rename without aliases, then a word sweep of what the compiler cannot see (docs, string data, test titles) |
 | Knowledge retained: every removed comment or file held nothing that is now lost | the comment exceptions table; in doubt, the comment stays |
-| Behaviour preserved | for comment-only edits, identical compiled output with comments stripped; for any other edit, the tests that cover it, a focused test binding the consumers of a moved rule, and one deliberate mutation that the test catches |
+| Behaviour preserved | for comment-only edits, an identical syntax tree with comments stripped (compiled output hides type edits); for any other edit, the tests that cover it, a focused test binding the consumers of a moved rule, and one deliberate mutation that the test catches |
 | Public semantics unchanged | interface, response, stored format and identifier unchanged, or a separate goal for the change |
 | Gates and budgets pass | the repository's full verification run, reported as it came out |
 | Findings separate | contradictions and candidate defects listed, not fixed |
@@ -214,8 +214,8 @@ The evidence comes from one repository that was written under most of these rule
 one developer and agents, in TypeScript and Svelte. It shows the process can run increment by
 increment without behaviour changes and that its checks catch what they claim to. It does not show
 that it pays off in a codebase that is larger, older, multi-team or untested. The registry derives
-the record's maturity from executed evidence; with no automated check bound to a performed process,
-it reads as planned, and that is the honest reading.
+the record's maturity from executed evidence; a check holds an increment's result, not that the
+sequence was followed, so most invariants read as unverified, and that is the honest reading.
 
 ## In a different stack
 
@@ -225,7 +225,7 @@ Copy the order and the checks, not the tooling.
 |---|---|
 | `naming.md` with a gate that reads its retired terms | any single vocabulary file the build or a test reads |
 | `architecture.gate.test.ts` | an import-rule linter or architecture test (dependency-cruiser, ArchUnit, import-linter, a module boundary check) |
-| `ts.transpileModule` with `removeComments`, the Svelte compiler | the language's compiler or parser, to compare output with comments stripped; bytecode or AST comparison where there is no transpiler |
+| `ts.createPrinter({ removeComments: true })` over the parsed file, the Svelte compiler | the language's parser, to compare the tree with comments stripped, types included |
 | The TypeScript language service for references and renames | the language server for that stack (rename without aliasing, find references) |
 | PGlite-backed tests in the `db` lane | whatever runs the real query engine in tests, so characterization covers queries |
 | `bun run validate` | the one command that runs every check the repository trusts |

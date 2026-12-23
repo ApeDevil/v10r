@@ -5953,11 +5953,11 @@
 					"claims": [
 						{
 							"scope": "capability",
-							"claim": "headingAnchors returns github-slugger ids for one fixture, including underscores, non-ASCII letters, slash runs, -1 de-duplication, and skipping a heading inside a code fence."
+							"claim": "headingAnchors returns github-slugger ids for one fixture, including underscores, non-ASCII letters, slash runs, -1 de-duplication, and skipping a heading inside a code fence; every registry fragment names a heading left once the page moves its title line to the header, and a renamed heading or a link to the title is reported."
 						}
 					],
 					"environments": ["node"],
-					"note": "The fragment check in pattern-library/validate.ts that consumes these anchors is not exercised by this file."
+					"note": "The test applies the anchors itself; the same check inside pattern-library/validate.ts runs in patterns:validate."
 				},
 				{
 					"id": "agent-instruction-paths",
@@ -5976,6 +5976,20 @@
 					],
 					"environments": ["node"],
 					"note": "Relevant to inherited source-of-truth-gate#@2 (non-empty scan asserted) and #@3 (stale-allowance check), but ABSENT_ON_PURPOSE is empty, so the allowance loop runs zero times."
+				},
+				{
+					"id": "renderer-anchor-parity",
+					"kind": "unit-test",
+					"path": "src/lib/server/blog/pipeline.test.ts",
+					"tests": ["renderBlogPost heading anchors"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "integration",
+							"claim": "The page renderer gives headings the ids headingAnchors computes, on one fixture with punctuation, non-ASCII letters, links, duplicates and a code fence."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
@@ -6162,7 +6176,7 @@
 			"alternatives": [
 				{
 					"approach": "A documented commenting convention (explain the why, not the what)",
-					"prefer_when": "a team has no owners for rationale besides the source and accepts comments as its record of decisions"
+					"prefer_when": "a team has no owners for rationale besides the source and accepts comments as its record of decisions, or its models measurably work better with implementation comments"
 				},
 				{
 					"approach": "Literate programming",
@@ -6247,7 +6261,7 @@
 				},
 				{
 					"key": "behaviour-preserved",
-					"text": "A pruning change is comment-only, shown by identical compiled output with comments stripped before and after each changed file."
+					"text": "A pruning change is comment-only, shown for each changed file by an identical syntax tree with comments stripped; compiled output alone hides a changed type."
 				},
 				{
 					"key": "no-count-target",
@@ -6259,7 +6273,7 @@
 				"State the rule once, in one doctrine section with the two tables, and make the agent instructions file point to it in one line; a second copy of the tables drifts like any comment.",
 				"Give every kind of knowledge an owner before pruning: vocabulary for names, declarations for domain facts, tests for rules, hub-routed documents for decisions.",
 				"Count comments with the language's parser and exclude generated, vendored, checksum-pinned and separately authorized files before the pass, each with its reason.",
-				"Judge unit by unit, by area, and record removed, trimmed, transferred and retained; prove each changed file comment-only by comparing compiled output with comments stripped.",
+				"Judge unit by unit, by area, and record removed, trimmed, transferred and retained; prove each changed file comment-only by comparing its syntax tree with comments stripped, and re-run the type check and linter for directives.",
 				"Hold the rule in review against the tables; add a gate only where a measurement shows it separates narration from the exceptions. Here a to-do gate would have guarded zero occurrences and a history-note match mixed provenance with protocol versions.",
 				"Report findings the pass uncovers (a comment that contradicts the code) instead of deleting them."
 			],
@@ -6360,6 +6374,10 @@
 				{
 					"path": "src/lib/ced/reference-architecture-cost.ts",
 					"note": "Express: a unit note moved into the name KB_PER_GB (#190)"
+				},
+				{
+					"path": "src/lib/server/jobs/analytics-cleanup.ts",
+					"note": "Encode: a second copy of the pairing window became a read of its owner (#152)"
 				}
 			],
 			"invariants": [
@@ -6406,7 +6424,7 @@
 				"Before the first increment in an area, write down its baseline, its boundaries and exclusions, and the open questions about intent; an area without checks starts with characterization tests only.",
 				"Choose one concept per increment, where friction is real (a commented literal, a second name, a second copy of a fact), and order increments by dependency: characterize, name, move, consolidate, prune, then gate.",
 				"Rename with the language server without aliasing, then sweep the words it cannot see (documents, contract strings, test titles), then run every gate.",
-				"Bind a moved rule with one focused test over both consumers and mutate the code once to see it fail; prove a comment-only change by comparing compiled output with comments stripped.",
+				"Bind a moved rule with one focused test over both consumers and mutate the code once to see it fail; prove a comment-only change by comparing syntax trees with comments stripped.",
 				"Report each increment as removed, renamed, moved, retained and excluded, with findings listed apart; a review that changes nothing is a finished increment."
 			],
 			"risk": "medium — a behaviour-preserving discipline; a careless rename or move can change public semantics, which the entry conditions, the behaviour check and the stop criteria guard against"
@@ -19962,11 +19980,15 @@
 					"covers": [
 						{
 							"invariant": "one-fact-one-owner",
-							"partial": "20 client enum mirrors are asserted equal, order included, to their pgEnum owners; that no other copy exists is not asserted."
+							"partial": "21 client enum mirrors are asserted equal, order included, to their pgEnum owners, and every value list db-enums.ts exports must be bound; copies outside that module are not looked for."
 						},
 						{
 							"invariant": "four-copy-kinds",
 							"partial": "Exemplifies the drift-tested kind for the enum mirrors only; it does not classify every non-owner copy."
+						},
+						{
+							"invariant": "non-empty-scan",
+							"partial": "The scan of exported value lists asserts it found some; one drift test only."
 						}
 					],
 					"environments": ["node"],
@@ -19980,6 +20002,10 @@
 						{
 							"invariant": "one-fact-one-owner",
 							"partial": "Asserts that drizzle.config.ts schemaFilter equals the pgSchema namespaces declared under schema/; one fact only."
+						},
+						{
+							"invariant": "non-empty-scan",
+							"partial": "Both the schema scan and the config scan are asserted non-empty; one drift test only."
 						}
 					],
 					"environments": ["node"]
@@ -19992,6 +20018,14 @@
 						{
 							"invariant": "one-fact-one-owner",
 							"partial": "Asserts that no job file hard-codes RETENTION_DAYS/ARCHIVE_DAYS/DELETE_DAYS and that every job named by a rule imports the retention barrel; a textual scan, not proof that the job reads the window it publishes."
+						},
+						{
+							"invariant": "non-empty-scan",
+							"partial": "The job scan fails when it reads no module or cannot read one; one drift test only."
+						},
+						{
+							"invariant": "exemptions-shrink",
+							"partial": "Each expiry-driven sweep must still exist, be named by no retention rule and sweep by expiresAt, or the test fails; one exemption list only."
 						}
 					],
 					"claims": [
@@ -20009,7 +20043,7 @@
 					"covers": [
 						{
 							"invariant": "non-empty-scan",
-							"partial": "Both suites in this file assert non-empty scans (credits, npm/docs/showcase/service/data subsets, shipped assets and asset credits); the other drift tests listed for this record carry no such control."
+							"partial": "Both suites in this file assert non-empty scans (credits, npm/docs/showcase/service/data subsets, shipped assets and asset credits); one registry only."
 						},
 						{
 							"invariant": "one-fact-one-owner",
@@ -20051,7 +20085,7 @@
 					"covers": [
 						{
 							"invariant": "owner-read-loud",
-							"partial": "Asserts that an undecryptable key or a missing key ring marks the entry undecryptable and the registry degraded with no instance and no default, never empty; the loadProviderRegistry DB read path and the absence of an env fallback (src/lib/server/ai/index.ts) are not exercised."
+							"partial": "Asserts that an undecryptable key or a missing key ring marks the entry undecryptable and the registry degraded with no instance and no default, never empty; the read itself is provider-registry-owner-read."
 						}
 					],
 					"claims": [
@@ -20083,8 +20117,19 @@
 							"claim": "The import closure of connections.ts and provider-connections.ts contains no $ or # alias imports and no import.meta."
 						}
 					],
-					"environments": ["node"],
-					"note": "Undecryptable key marks the registry degraded"
+					"environments": ["node"]
+				},
+				{
+					"id": "provider-registry-owner-read",
+					"kind": "unit-test",
+					"path": "src/lib/server/ai/provider-registry.test.ts",
+					"covers": [
+						{
+							"invariant": "owner-read-loud",
+							"partial": "With provider keys set in the environment, loadProviderRegistry and loadEmbeddingConnection reject SETTINGS_UNREADABLE when the table cannot be read, an unopenable key degrades the registry, and neither case nor an empty table yields a usable provider; one owner only."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [
@@ -20323,12 +20368,30 @@
 					"covers": [],
 					"environments": ["browser"],
 					"note": "Signal, reasons and per-source coverage rendered side by side"
+				},
+				{
+					"id": "name-check-coverage",
+					"kind": "unit-test",
+					"path": "src/lib/server/name-check/check.test.ts",
+					"tests": [
+						"checkName > runs every source in scope and reports each one, manual ones included",
+						"checkName > turns a failing source into a coverage row instead of failing the check",
+						"checkName > maps each source error kind to its own coverage status",
+						"checkName > times a slow source out inside the fan-out budget"
+					],
+					"covers": [
+						{
+							"invariant": "missing-coverage-recorded",
+							"partial": "Manual, failing, out-of-quota, unconfigured and timed-out sources each keep a row with their own status in the report; the name check only."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [
 				"Start from the question a reader will ask next (\"did all sources answer?\", \"did a human check this?\") and give each its own field; the merged score is what is left when nobody asked.",
 				"Name the type before the UI: once a field is called `verdict` or `safe`, the interface will present it as a conclusion no matter what the docs say.",
-				"Keep the grade coarse enough that `validate` can check it. v10r's maturity has three rungs because a fourth (\"browser-verified\") had no machine-checkable proof."
+				"Keep the grade coarse enough that a machine can derive it. v10r derives maturity from recorded runs; no record states its own."
 			],
 			"risk": "low — a modelling discipline; the cost is more fields where one number was tempting"
 		},
@@ -20570,7 +20633,7 @@
 				},
 				{
 					"approach": "Model checking",
-					"prefer_when": "the state space of a small model, such as a protocol or a state machine, can be explored completely"
+					"prefer_when": "the state space of a small model, such as a protocol or a state machine, can be explored completely (here: src/lib/server/payments/attempt-lifecycle.exhaustive.test.ts)"
 				},
 				{
 					"approach": "Runtime enforcement (a constraint, a type, an assertion)",
