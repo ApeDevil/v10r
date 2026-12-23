@@ -72,7 +72,7 @@ that names a file that no longer exists fails the build.
 One claim can sit on several rungs at once, and the words must not blur. For access to the
 hosted and local MCP surfaces, *implemented*, *tested* offline (`bun run cost:access` on the
 production build), *deployed* and *verified* with a real client are recorded apart per surface in
-[access-guarantees.md](../blueprint/abuse/access-guarantees.md); a tested row there leaves
+[access-guarantees.md](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/abuse/access-guarantees.md) (in the repository); a tested row there leaves
 production volume, real providers and real clients open.
 
 ## Maturity is not proof

@@ -411,7 +411,7 @@ Program #324 carried the same question to the MCP surfaces: reading stays a file
 the anonymous Pattern MCP stays, and metered hosted tools are admitted per account through an
 authorized application that is built and switched off. `bun run cost:access` holds the anonymous
 side at build time. What each caller may reach, what is tested and what is deployed:
-[access-guarantees.md](../blueprint/abuse/access-guarantees.md).
+[access-guarantees.md](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/abuse/access-guarantees.md) (in the repository).
 
 | Lens | Resource entitlement | Data meaning efficiency |
 |---|---|---|

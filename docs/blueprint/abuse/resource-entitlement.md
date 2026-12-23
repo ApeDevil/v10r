@@ -95,8 +95,9 @@ The table above has no row for the MCP surfaces. An authorized Pattern MCP (`mcp
 off by default) admits an account through an application it consented to, under application,
 account and site bounds charged in one Redis command, with no larger tier and no administrator
 bypass. Which caller reaches which surface, and what is implemented, tested and deployed:
-[access-guarantees.md](./access-guarantees.md). The mechanism:
-[authorized-pattern-mcp.md](../architecture/authorized-pattern-mcp.md).
+[access-guarantees.md](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/abuse/access-guarantees.md). The mechanism:
+[authorized-pattern-mcp.md](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/architecture/authorized-pattern-mcp.md).
+Both are repository documents, not site pages.
 
 ## Deny and limit behaviour
 

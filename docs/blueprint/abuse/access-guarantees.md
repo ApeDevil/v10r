@@ -140,8 +140,9 @@ a coding agent once it is released, and the container when working on this repos
 
 **Enforced constants (code).** `/api/mcp/public` 60/min per address. Authorized surface
 (`PATTERN_READ_ALLOWANCE`): 60/min per address in memory, 500/day per application, 30/min and
-1,000/day per account, 10,000/day for the site, 2 in flight per account and 8 per instance,
-reset at 00:00 UTC with up to 30 s of jitter in `Retry-After`. These are conservative test
+1,000/day per account, 10,000/day for the site, 2 in flight per account and 8 per instance.
+A refusal's `Retry-After` runs to the end of the window that refused it, a minute or a day, with
+up to 30 s of jitter. These are conservative test
 values, not approved quotas (#332 D7). Issuance controls: `MEASURED_OAUTH_ISSUANCE_LIMITS` is
 `null`, so there is no number to state.
 
@@ -212,7 +213,9 @@ Anonymous requests that still run a function, each bounded and held by `cost:acc
 | Authorized surface off, or switched off again | 404 before any work | use `/api/mcp/public` or the offline package; consents stay listed and revocable |
 | No or invalid token | 401 with the challenge | the client signs in again |
 | Application revoked, account suspended | 401 on the next call | authorize again; a suspended account cannot |
-| A bound reached | 429 naming the bound, `Retry-After` to the UTC reset plus jitter | wait; another application adds nothing |
+| A daily bound reached (application, account, site) | 429 naming the bound, `Retry-After` to the end of that window plus jitter | wait until then; another application adds nothing |
+| The account's minute bound or the address bound reached | 429 with that bound's own short `Retry-After` (the end of the minute for the account) | retry within a minute |
+| Too many calls in flight | 503 `busy`, `Retry-After` 2 s | retry |
 | Counter store failing, suspended or absent | 503, no tool runs | `/api/mcp/public` and the offline package are unaffected |
 | Database unreadable | 503 | the same |
 | New connections capped or issuance store down | consent page shows its own message; 429 or 503 | existing connections, sign-in, refresh and revocation keep working; try after the UTC day |
@@ -236,7 +239,7 @@ metadata document is refreshed; that never affects its existing access.
 | 1 | Read production once, read-only: new `oauth_client` rows a day by registration source, new `oauth_consent` rows a day, their busiest day; set `MEASURED_OAUTH_ISSUANCE_LIMITS` above it with a stated margin | not started |
 | 2 | `OAUTH_ISSUANCE_CONTROLS=on` | not approved |
 | 3 | Decide the live values of `PATTERN_READ_ALLOWANCE` from provider allowances minus the essential reserve (#332 D7) | open |
-| 4 | `MCP_PATTERNS_SURFACE=on` for an owner-only window, then the client tests below | not approved |
+| 4 | `MCP_PATTERNS_SURFACE=on`, then the client tests below. The switch admits **every** account that authorizes an application, not the owner alone: unlike v10r Lab, the endpoint has no owner check. An owner-only window therefore needs one built first, or a separately protected deployment | not approved; the owner check is not built |
 | 5 | Announce the authorized surface as an option | not approved |
 | 6 | Anything that changes what `/api/mcp/public` offers | not proposed; its own decision |
 
@@ -256,8 +259,7 @@ refused.
 
 ## Outstanding client tests
 
-None of these has been run. Each needs the owner-only window of step 4 and records its result as
-verified.
+None of these has been run. Each needs step 4 and records its result as verified.
 
 | Client | To show |
 |---|---|
@@ -288,6 +290,7 @@ distributed from a separate GitHub Releases repository with signed artifacts. On
 |---|---|---|
 | Deploy of `main` | #336, #337, #338 | ships everything off |
 | Measured issuance limits, then each activation | #336 | steps 1, 2 and 4 above |
+| How a first test window is kept to the owner | #330 step 1 | the switch opens the surface to every account; no owner check exists on it |
 | Live allowance values, essential reserve, site pools | #332 D7 | placeholders today |
 | A trusted tier: the grant kind and class shares | #332 D2, D3 | not built; separate review |
 | Entitlement rows for protocol, hosted tool, modeling, live showcase, showcase action, registration | #332 D1 | the table still has five operations |
