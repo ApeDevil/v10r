@@ -19,10 +19,11 @@ does today. The authorized Pattern MCP is an addition that is switched off. Sign
 required for anything that is anonymous today, no endpoint is retired, and none of that changes
 without a separate owner decision.
 
-Read on 23 December 2026: `main` holds everything described here; production serves `e0671f8`
-(`https://www.v10r.dev/_app/version.json`), which is older than #336, #337, #338 and the
-connection guide on `/showcases/mcp`. Every "deployed" below is as of that read: once a later `main`
-is deployed, the rows that say no for #336 to #338 are deployed and still off.
+Read on 23 December 2026, 12:50 UTC: production serves `7ffb5b8`
+(`https://www.v10r.dev/_app/version.json`), which contains #336, #337, #338 and the connection
+guide on `/showcases/mcp`. One anonymous `GET` each of `/api/mcp/patterns` and its resource
+metadata answered 404: the authorized surface is deployed and off. This record itself is newer
+than that deploy.
 
 ## Status words
 
@@ -88,14 +89,14 @@ needs an audited, revocable grant set by an administrator and its own review.
 | `/api/mcp/public` | yes | `public/server.test.ts`, conformance lane | yes, still anonymous | in use by the owner's hosts (#309) |
 | Repository container (stdio) | yes | `test:mcp` | not applicable | Claude Code (pattern-mcp.md) |
 | Offline package `v10r-patterns-local` | yes | parity 82 calls, launcher and signature tests, `mcp:local:rehearse` | **not released**: no key, no distribution repository, no signed release | Claude Code 2.1.353 and Codex 0.179.0 connected to a rehearsal build in isolated configurations; no model turn, no other client |
-| `/api/mcp/patterns` and its resource metadata | yes | 21 cost expectations, 16 seeded regressions, PGlite flow | **no**, and **off** when it is | none |
-| OAuth issuance controls | yes | zero calls when off; throttle, leases, caps, settle | no, and off; limits unmeasured (`null`) | none |
-| Consent page for the Pattern MCP (en, de, ru) | yes | PGlite action pipeline | no | none |
-| `/account/connections`: reach, last active, Revoke | yes | PGlite, Chromium keyboard journey | no (#337); the earlier list is | none against production |
+| `/api/mcp/patterns` and its resource metadata | yes | 21 cost expectations, 16 seeded regressions, PGlite flow | yes, **off**: 404 read once | none |
+| OAuth issuance controls | yes | zero calls when off; throttle, leases, caps, settle | yes, off by default (not observable from outside); limits unmeasured (`null`) | none |
+| Consent page for the Pattern MCP (en, de, ru) | yes | PGlite action pipeline | yes, unreachable while the scope is not issued | none |
+| `/account/connections`: reach, last active, Revoke | yes | PGlite, Chromium keyboard journey | yes | none against production |
 | MCP 3D | yes | 29 PGlite cases | yes | ChatGPT, by the owner, 27 November; Claude untested |
 | Declared crawler, sitemap and dynamic route ceilings | yes | `cost:access`, 6 seeded regressions | build-time only | not applicable |
 
-Still anonymous after everything above is deployed and switched on: reading, `/api/mcp/public`,
+Still anonymous, also once everything above is switched on: reading, `/api/mcp/public`,
 the experience tools, protocol discovery documents, sign-in pages and the consent choice.
 
 ## Client setup
@@ -235,7 +236,7 @@ metadata document is refreshed; that never affects its existing access.
 
 | Step | What | State |
 |---|---|---|
-| 0 | A deploy of `main`: ships the code, everything off | pending |
+| 0 | A deploy of `main`: ships the code, everything off | done 23 December (`7ffb5b8`) |
 | 1 | Read production once, read-only: new `oauth_client` rows a day by registration source, new `oauth_consent` rows a day, their busiest day; set `MEASURED_OAUTH_ISSUANCE_LIMITS` above it with a stated margin | not started |
 | 2 | `OAUTH_ISSUANCE_CONTROLS=on` | not approved |
 | 3 | Decide the live values of `PATTERN_READ_ALLOWANCE` from provider allowances minus the essential reserve (#332 D7) | open |
@@ -288,7 +289,6 @@ distributed from a separate GitHub Releases repository with signed artifacts. On
 
 | Decision | From | Note |
 |---|---|---|
-| Deploy of `main` | #336, #337, #338 | ships everything off |
 | Measured issuance limits, then each activation | #336 | steps 1, 2 and 4 above |
 | How a first test window is kept to the owner | #330 step 1 | the switch opens the surface to every account; no owner check exists on it |
 | Live allowance values, essential reserve, site pools | #332 D7 | placeholders today |
