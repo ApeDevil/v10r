@@ -15,7 +15,13 @@ const ANONYMOUS_REQUEST_ENTRIES = [
 	'src/routes/api/analytics/journey/landing/+server.ts',
 ] as const;
 
-const AUTHENTICATION_MODULES = ['src/lib/server/auth/index.ts', 'src/lib/server/auth/session.adapter.ts'] as const;
+const REQUEST_AUTHENTICATION = 'src/request-authentication.server.ts';
+
+const AUTHENTICATION_MODULES = [
+	REQUEST_AUTHENTICATION,
+	'src/lib/server/auth/index.ts',
+	'src/lib/server/auth/session.adapter.ts',
+] as const;
 
 const isAuthenticationPackage = (specifier: string) =>
 	specifier === 'better-auth' || specifier.startsWith('better-auth/') || specifier.startsWith('@better-auth/');
@@ -90,14 +96,16 @@ describe('authentication is loaded by the first request that needs it', () => {
 	}
 
 	it('sees a static import of Better Auth when there is one', () => {
-		const reach = staticReach('src/lib/server/auth/session.adapter.ts');
+		const reach = staticReach(REQUEST_AUTHENTICATION);
 		expect([...reach.packages.keys()].some(isAuthenticationPackage)).toBe(true);
 		expect(reach.modules.has('src/lib/server/auth/index.ts')).toBe(true);
+		expect(reach.modules.has('src/lib/server/auth/session.adapter.ts')).toBe(true);
 	});
 
 	it('the hooks load authentication through one memoised import', () => {
 		const hooks = readFileSync(join(ROOT, 'src/hooks.server.ts'), 'utf8');
-		expect(hooks.match(/import\('#lib\/server\/auth\/index\.ts'\)/g)).toHaveLength(1);
-		expect(hooks).toMatch(/authentication \?\?= importAuthentication\(\)/);
+		expect(hooks.match(/import\('\.\/request-authentication\.server\.ts'\)/g)).toHaveLength(2);
+		expect(hooks).toMatch(/authentication \?\?= import\('\.\/request-authentication\.server\.ts'\)/);
+		expect(hooks).not.toMatch(/import\('#lib\/server\/auth\//);
 	});
 });

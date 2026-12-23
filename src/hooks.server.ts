@@ -649,19 +649,10 @@ function authRateLimited(event: RequestEvent, reset: number, message: string): R
 
 const AUTH_API_PREFIX = '/api/auth/';
 
-let authentication: ReturnType<typeof importAuthentication> | undefined;
-
-async function importAuthentication() {
-	const [{ svelteKitHandler }, { auth }, { readRequestSession }] = await Promise.all([
-		import('better-auth/svelte-kit'),
-		import('#lib/server/auth/index.ts'),
-		import('#lib/server/auth/session.adapter.ts'),
-	]);
-	return { svelteKitHandler, auth, readRequestSession };
-}
+let authentication: Promise<typeof import('./request-authentication.server.ts')> | undefined;
 
 function loadAuthentication() {
-	authentication ??= importAuthentication().catch((err) => {
+	authentication ??= import('./request-authentication.server.ts').catch((err) => {
 		authentication = undefined;
 		throw err;
 	});
