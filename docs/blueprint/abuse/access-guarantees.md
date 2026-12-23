@@ -19,7 +19,7 @@ does today. The authorized Pattern MCP is an addition that is switched off. Sign
 required for anything that is anonymous today, no endpoint is retired, and none of that changes
 without a separate owner decision.
 
-Read on 23 December 2026: `main` is `d4626a1`; production serves `e0671f8`
+Read on 23 December 2026: `main` holds everything described here; production serves `e0671f8`
 (`https://www.v10r.dev/_app/version.json`), which is older than #336, #337, #338 and the
 connection guide on `/showcases/mcp`.
 
@@ -231,7 +231,7 @@ metadata document is refreshed; that never affects its existing access.
 
 | Step | What | State |
 |---|---|---|
-| 0 | `vr dp` of `main`: ships the code, everything off | pending |
+| 0 | A deploy of `main`: ships the code, everything off | pending |
 | 1 | Read production once, read-only: new `oauth_client` rows a day by registration source, new `oauth_consent` rows a day, their busiest day; set `MEASURED_OAUTH_ISSUANCE_LIMITS` above it with a stated margin | not started |
 | 2 | `OAUTH_ISSUANCE_CONTROLS=on` | not approved |
 | 3 | Decide the live values of `PATTERN_READ_ALLOWANCE` from provider allowances minus the essential reserve (#332 D7) | open |
@@ -247,7 +247,7 @@ production until the controls run there.
 **Rollback.** Unset `MCP_PATTERNS_SURFACE`: the endpoint and its metadata answer 404, the scope
 leaves `scopes_supported`, no new code is issued for it. Unset `OAUTH_ISSUANCE_CONTROLS`: no
 store, database or session read on any path. Both are read at build time, so each change is an
-environment change followed by a new build and `vr dp`. No schema was added, so there is nothing
+environment change followed by a new build and deploy. No schema was added, so there is nothing
 to migrate back. Consents and registered clients stay in the database, listed and revocable. A code rollback is the usual one: `main`
 back on the previous commit's tree, on the owner's word. For the offline package: `rollback` on
 the user's machine; a bad release is answered by a newer signed version, because older ones are
@@ -285,7 +285,7 @@ distributed from a separate GitHub Releases repository with signed artifacts. On
 
 | Decision | From | Note |
 |---|---|---|
-| `vr dp` of `main` | #336, #337, #338 | ships everything off |
+| Deploy of `main` | #336, #337, #338 | ships everything off |
 | Measured issuance limits, then each activation | #336 | steps 1, 2 and 4 above |
 | Live allowance values, essential reserve, site pools | #332 D7 | placeholders today |
 | A trusted tier: the grant kind and class shares | #332 D2, D3 | not built; separate review |
