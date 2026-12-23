@@ -243,6 +243,14 @@ export const handle = sequence(rateLimitHandle, authHandle, sessionHandle);
 
 **Why `sequence`?** SvelteKit only allows one `handle` export. Use `sequence` from `@sveltejs/kit/hooks` to compose multiple handlers (auth, CORS, logging, etc.).
 
+### Loaded on first use
+
+The example above imports `auth` statically for readability. The real `src/hooks.server.ts` does not: Better Auth is about 400 modules and its OAuth provider runs one database statement (the resource seed) when it is built, so a static import cost every new function instance about 0.8 s of CPU and a database wake-up, even for visitors who never sign in (#377).
+
+`loadAuthentication()` is one memoised dynamic `import()` of `src/request-authentication.server.ts`, awaited only when the path starts with `/api/auth/` or the request carries a cookie in the shape Better Auth signs. Routes that need `auth` import it themselves. Concurrent first requests share the import; a failed one is retried. On Vercel a missing auth secret therefore fails the first authentication request, not the instance start.
+
+Gates: `src/lib/authentication-on-first-use.gate.test.ts` (no static import from the hooks, public layouts or beacons) and `cost:crawl` (an instance start makes zero database calls).
+
 ---
 
 ## Client Configuration
