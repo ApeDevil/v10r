@@ -10,7 +10,8 @@ better choice. The measured answer here is **eager**: for the Desk as the playgr
 benchmark does not support adaptive supply. The production Desk is unchanged.
 
 The exhibit is `/showcases/supply`: the same Desk in an eager and an adaptive page, and an
-inspector that draws where code and data are at each step.
+inspector that draws where code and data are at each step. Its calculator applies the
+adoption rules to your own numbers.
 
 ## The rules
 
@@ -113,6 +114,7 @@ Loading ahead on a prediction and a reusable supply engine are deliberately abse
 | Catalog, producer, panel host, edits | `src/lib/components/desk/supply/` |
 | The event contract | `src/lib/desk/supply-log.ts` |
 | Inspector and log checks | `src/lib/showcases/supply/`, `src/lib/components/showcases/supply/` |
+| Adoption rules and the calculator | `src/lib/showcases/supply/supply-adoption*`, `LoadingStrategyCalculator.svelte` |
 | Contract, protocol and full reading | `docs/afs/` (not published on the site) |
 | Benchmark, raw trials, generated report | `scripts/afs/playground-benchmark/` |
 | Synthetic benchmark | `scripts/afs/break-even/` |

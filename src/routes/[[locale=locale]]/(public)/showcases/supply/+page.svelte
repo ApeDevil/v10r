@@ -1,5 +1,7 @@
 <script lang="ts">
+import { type Component, tick } from 'svelte';
 import ShowcaseLayout from '#lib/components/composites/showcase-layout/ShowcaseLayout.svelte';
+import Button from '#lib/components/primitives/button/Button.svelte';
 import { Body, Cell, Header, HeaderCell, Row, Table } from '#lib/components/primitives/table/index.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import { getShowcaseCard } from '../showcases';
@@ -8,6 +10,22 @@ let { data } = $props();
 
 const card = getShowcaseCard('/showcases/supply');
 const findings = $derived(data.findings);
+
+let Calculator = $state.raw<Component | null>(null);
+let failed = $state(false);
+let calculatorHeading: HTMLHeadingElement;
+
+async function openCalculator() {
+	failed = false;
+	try {
+		const module = await import('#lib/components/showcases/supply/LoadingStrategyCalculator.svelte');
+		Calculator = module.default;
+		await tick();
+		calculatorHeading.focus();
+	} catch {
+		failed = true;
+	}
+}
 </script>
 
 <ShowcaseLayout {card}>
@@ -56,6 +74,17 @@ const findings = $derived(data.findings);
 					<dd>{rule}</dd>
 				{/each}
 			</dl>
+		</section>
+
+		<section aria-labelledby="supply-calculator">
+			<h2 id="supply-calculator" tabindex="-1" bind:this={calculatorHeading}>{findings.calculatorHeading}</h2>
+			<p>{findings.calculatorIntro}</p>
+			{#if Calculator}
+				<Calculator />
+			{:else}
+				{#if failed}<p role="alert">{findings.calculatorFailed}</p>{/if}
+				<div><Button onclick={openCalculator}>{findings.calculatorOpen}</Button></div>
+			{/if}
 		</section>
 
 		<section aria-labelledby="supply-eager">
