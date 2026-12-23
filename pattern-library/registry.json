@@ -27661,7 +27661,9 @@
 				{
 					"path": "src/lib/client-actions/webmcp.ts"
 				},
-				"src/lib/client-actions/model-context.ts"
+				{
+					"path": "src/lib/client-actions/model-context.ts"
+				}
 			],
 			"invariants": [],
 			"evidence": [

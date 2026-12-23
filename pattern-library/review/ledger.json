@@ -374,7 +374,7 @@
 		{
 			"id": "agentic-architecture",
 			"batch": "E",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "wasm-compute-kernel",
@@ -389,7 +389,7 @@
 		{
 			"id": "architecture-engineering",
 			"batch": "E",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "app-shell-layout",
@@ -2559,7 +2559,34 @@
 		{
 			"id": "agentic-parametric-modeling",
 			"batch": "N",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Do invalid or extreme parameters stay bounded, and are the unlogged and one-engine promises true?",
+			"sources": [
+				{
+					"url": "https://registry.npmjs.org/manifold-3d",
+					"accessed": "2026-12-23",
+					"version": "4.0.0 (2026-12-09); installed 3.5.5",
+					"finding": "A major behind; release notes could not be fetched."
+				}
+			],
+			"applicability": "never-logged had no evidence, and the real triangle check was never exercised.",
+			"verification": "A grid whose estimate passes and real count does not; nine edge operations; field paths; marker model against console and stdio; import graph of the tools.",
+			"before_after": "No defect found; four evidence gaps closed. Self-check: all six example models gave identical GLB digests on Bun 1.4.5 and Node 22.24.",
+			"adoption": {
+				"method": "self-check",
+				"result": "21 files with valibot, fflate, manifold-3d and three built every example outside the repo under Bun and Node.",
+				"gaps": ["The endpoint needs OAuth and a rate limiter; only the kernel side was copied."]
+			},
+			"changed": ["src/lib/asset-production/modeling/modeling.test.ts", "src/lib/server/mcp/modeling/tools.test.ts"],
+			"open": [
+				"Same bytes in a browser is still unverified.",
+				"Memory says one AI host was verified end to end on 2026-11-27, while the repo doc and registry risk say not verified; needs the person's confirmation, no change proposed."
+			],
+			"decision_needed": {
+				"question": "Upgrade manifold-3d to 4.0?",
+				"recommendation": "Not now; first check it against the m1 link compatibility snapshots.",
+				"consequence": "A kernel change can alter geometry behind links already shared."
+			}
 		},
 		{
 			"id": "adaptive-spatial-rendering",
@@ -2690,7 +2717,7 @@
 		{
 			"id": "intent-driven-execution",
 			"batch": "E",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "virtualized-rendering",
@@ -3105,32 +3132,32 @@
 		{
 			"id": "data-movement-efficiency",
 			"batch": "E",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "data-computation-efficiency",
 			"batch": "E",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "resource-entitlement",
 			"batch": "E",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "resource-adaptive-architecture",
 			"batch": "E",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "data-meaning-efficiency",
 			"batch": "E",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "scale-appropriate-architecture",
 			"batch": "E",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "asset-delivery-pipeline",
@@ -3765,42 +3792,329 @@
 		{
 			"id": "mcp-client",
 			"batch": "N",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Is the outbound guard complete, and does the pinned official client still fit the protocol?",
+			"sources": [
+				{
+					"url": "https://www.iana.org/assignments/iana-ipv6-special-registry/iana-ipv6-special-registry.xhtml",
+					"accessed": "2026-12-23",
+					"version": "updated 2025-10-09",
+					"finding": "2001::/23, 100::/64, 100:0:0:1::/64, 64:ff9b:1::/48, 3fff::/20 and 5f00::/16 are not globally reachable; 6to4 and Teredo are N/A (stored copy)."
+				},
+				{
+					"url": "https://registry.npmjs.org/@modelcontextprotocol/client",
+					"accessed": "2026-12-23",
+					"version": "2.6.0 (2026-12-17); installed 2.4.0",
+					"finding": "Two minors behind; changelogs add options and patch a transitive dependency, nothing seen that breaks this use."
+				}
+			],
+			"applicability": "Every request to an MCP peer resolves through the shared address policy, so a gap there reaches both protocols.",
+			"verification": "Address probe, then permanent cases in endpoint-guard.test.ts; gate and interop suites on real loopback sockets. The Python-peer database suite was not run.",
+			"before_after": "13 of 16 probed special-purpose addresses were classed public; all are now non-public, and four neighbouring public addresses stay allowed. The unused unpinned resolver is gone.",
+			"adoption": {
+				"method": "self-check",
+				"result": "peer-tools, projection, peer-call and the egress trio (14 files, official client only) connected, listed and called an echo tool from outside the repo under Bun.",
+				"gaps": [
+					"The module index pulls 128 modules, including the database.",
+					"Some relative imports have no file extension, so plain Node type stripping cannot load them; Bun or a bundler can."
+				]
+			},
+			"changed": [
+				"src/lib/server/http/egress-address.ts",
+				"src/lib/server/ai/mcp-client/endpoint-guard.test.ts",
+				"src/lib/server/ai/mcp-client/mcp-client.gate.test.ts",
+				"src/lib/server/ai/mcp-client/peer-interop.test.ts",
+				"docs/naming.md",
+				"docs/blueprint/code-garden/knip-triage.md"
+			],
+			"open": [
+				"write-only-proposes is shown through the deskbot turn only in a suite that skips without Python and mcp==2.3.0.",
+				"6to4 and Teredo are refused by our choice; the registry marks them N/A."
+			],
+			"decision_needed": {
+				"question": "Upgrade @modelcontextprotocol/client and server 2.4.0 to 2.6.0 and ext-apps 2.1.0 to 2.2.0?",
+				"recommendation": "Yes, as one dependency change with the interop suites.",
+				"consequence": "Without it v10r misses a dependency patch; the ext-apps changelog could not be read, so read it first."
+			}
 		},
 		{
 			"id": "mcp-app-provider",
 			"batch": "N",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Are the \"calls only its own tool\" and \"text answer is complete\" promises shown by a test?",
+			"sources": [
+				{
+					"url": "https://registry.npmjs.org/@modelcontextprotocol/ext-apps",
+					"accessed": "2026-12-23",
+					"version": "2.2.0 (2026-12-16); installed 2.1.0",
+					"finding": "One minor behind; changelog path returned 404, not read."
+				}
+			],
+			"applicability": "Both are invariants; neither was asserted where it matters.",
+			"verification": "pattern-explorer.test.ts: the View source has one callServerTool, naming explore_patterns; a focus answer carries text and structuredContent, and the text names every dependent.",
+			"before_after": "Two recorded evidence gaps closed. No production code changed. The doc no longer calls the View unshipped branch work.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The View metadata, build script and registry wrapper read as portable.",
+				"gaps": [
+					"The example registry reaches the whole docs content graph (6,437 modules); an adopter replaces the tool and data, keeping only the View wiring."
+				]
+			},
+			"changed": ["src/lib/server/mcp/apps/pattern-explorer.test.ts", "docs/blueprint/ai/mcp-apps.md"],
+			"open": [
+				"The test reads the View source, not the calls in the built bundle.",
+				"That the View is absent from the client bundle needs a build."
+			]
 		},
 		{
 			"id": "portable-experience",
 			"batch": "N",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Can malformed input make an exposure guess, and does the site-tool publication match current browsers?",
+			"sources": [
+				{
+					"url": "https://developer.chrome.com/docs/ai/webmcp/updates.md",
+					"accessed": "2026-12-23",
+					"version": "Chrome 151+",
+					"finding": "registerTool returns a promise (read through a web fetch; host blocked for direct download)."
+				}
+			],
+			"applicability": "The invariant says never a guess between two readings; an address of the wrong type was ignored and answered with the initial state.",
+			"verification": "Probe of six malformed calls, then permanent tests for three tools; site-tool test with a refusing model context.",
+			"before_after": "A non-text address was answered as success on all three tools; now invalid_args. A refused site tool was listed as published with an unhandled rejection; now taken out. An empty address still counts as left out.",
+			"adoption": {
+				"method": "self-check",
+				"result": "Six files with no packages ran under Bun and Node 22: tools registered, the address round-tripped.",
+				"gaps": ["Site origin and locale prefixes are constants in experience-address.ts."]
+			},
+			"changed": [
+				"src/lib/server/mcp/experiences/tools.ts",
+				"src/lib/server/mcp/experiences/tools.test.ts",
+				"src/lib/experiences/experience-site-tools.ts",
+				"src/lib/experiences/experience-site-tools.test.ts",
+				"src/routes/[[locale=locale]]/(public)/showcases/experiences/[[experience]]/+page.svelte"
+			],
+			"open": ["Browser suites were not run."]
 		},
 		{
 			"id": "agent-to-agent",
 			"batch": "N",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Do concurrent callers stay apart, and can the served skill delegate?",
+			"sources": [
+				{
+					"url": "https://registry.npmjs.org/@a2a-js/sdk",
+					"accessed": "2026-12-23",
+					"version": "1.3.0 = latest",
+					"finding": "The installed SDK is current; it ships an Express handler only, so the web adapter remains necessary."
+				},
+				{
+					"url": "https://www.iana.org/assignments/iana-ipv6-special-registry/iana-ipv6-special-registry.xhtml",
+					"accessed": "2026-12-23",
+					"version": "updated 2025-10-09",
+					"finding": "2001::/23, 100::/64, 100:0:0:1::/64, 64:ff9b:1::/48, 3fff::/20 and 5f00::/16 are not globally reachable; 6to4 and Teredo are N/A (stored copy)."
+				}
+			],
+			"applicability": "Isolation was shown only for sequential requests; the no-delegation invariant had no evidence.",
+			"verification": "Two in-flight SendMessage calls sharing message and context ids plus a ListTasks; an import-graph test with a positive control on the delegating side.",
+			"before_after": "Both promises now tested and hold. Address fix shared with mcp-client. The registry risk (\"not yet wired to a route\") is false and a correction is proposed; the doc's outcome names and expiry owner now match the code.",
+			"adoption": {
+				"method": "self-check",
+				"result": "Both sides copied (30 and 34 files) with the SDK alone: the copied delegate got a report from the copied agent over loopback under Bun. Node type stripping refuses a TypeScript parameter property.",
+				"gaps": ["Most of both copies is Architecture Studio, the example skill."]
+			},
+			"changed": [
+				"src/lib/server/a2a/http.adapter.test.ts",
+				"src/lib/server/module-reach.ts",
+				"docs/blueprint/ai/agent-to-agent.md"
+			],
+			"open": [
+				"The official TCK was not run.",
+				"prepare shows the disclosure before checking the card's interface origin against the allowlist; the send is still refused.",
+				"Refusal of replayed inbound messages is not promised: the skill is deterministic and read-only."
+			]
 		},
 		{
 			"id": "generative-ui",
 			"batch": "N",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Is the policy really in front of the protocol core, and how far behind is the core?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/a2ui-project/a2ui/main/typescript/core/web_core/CHANGELOG.md",
+					"accessed": "2026-12-23",
+					"version": "0.19.0; installed 0.15.0",
+					"finding": "0.16 to 0.19 carry many breaking changes; 0.19 aligns with the settled v1.0 schemas and adds its own expanded-node limit."
+				},
+				{
+					"url": "https://registry.npmjs.org/@a2ui/web_core/0.19.0",
+					"accessed": "2026-12-23",
+					"version": "0.19.0",
+					"finding": "Depends on zod 4, which removes the reason for the zod dedupe plugin."
+				},
+				{
+					"url": "https://registry.npmjs.org/@a2ui/agent",
+					"accessed": "2026-12-23",
+					"version": "0.4.1; installed 0.1.0",
+					"finding": "Three minors behind."
+				}
+			],
+			"applicability": "The Svelte adapter and the policy are custom; no official Svelte renderer is known from the sources read, so the necessity still holds.",
+			"verification": "A spy on the core's message processor over every adversarial fixture the policy refuses, with a valid batch as control.",
+			"before_after": "policy-before-core was inferred from side effects; now the processor is shown to receive nothing. No production change.",
+			"adoption": {
+				"method": "self-check",
+				"result": "Policy and action contract (6 files, valibot) and the compiler (8 files) ran under Bun and Node outside the repo.",
+				"gaps": ["The Svelte renderer was not copied; it needs the component library and tokens."]
+			},
+			"changed": [
+				"src/lib/components/composites/generative-surface/rendered-surface.state.svelte.test.ts",
+				"docs/blueprint/ai/generative-ui.md"
+			],
+			"open": ["The atomic database claim for a press is not exercised by cited evidence."],
+			"decision_needed": {
+				"question": "Upgrade @a2ui/web_core to 0.19 and @a2ui/agent to 0.4?",
+				"recommendation": "Yes, as its own task: re-run the bench and both suites, then delete the zod dedupe.",
+				"consequence": "v1.0 wire details have moved since 0.15, so interop with current A2UI peers will drift."
+			}
 		},
 		{
 			"id": "webmcp",
 			"batch": "N",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Is document.modelContext still the API, and does the adapter handle its current return value?",
+			"sources": [
+				{
+					"url": "https://developer.chrome.com/docs/ai/webmcp/updates.md",
+					"accessed": "2026-12-23",
+					"version": "through Chrome 160",
+					"finding": "Still documents document.modelContext; registerTool returns a promise since 151."
+				},
+				{
+					"url": "https://raw.githubusercontent.com/webmachinelearning/webmcp/main/README.md",
+					"accessed": "2026-12-23",
+					"version": "main",
+					"finding": "The explainer now proposes window.toolManager.registerTool in place of document.modelContext."
+				},
+				{
+					"url": "https://groups.google.com/a/chromium.org/g/blink-dev/c/lkdLdy5VPoA/m/i7z0TIoUCQAJ",
+					"accessed": "2026-12-23",
+					"version": "Intent to Extend, 2026-10-28",
+					"finding": "Origin trial extended to 162."
+				}
+			],
+			"applicability": "A rejected registration went unhandled and stayed in published, so the page overclaimed and the name was locked.",
+			"verification": "Rejecting, throwing and dispose-aborted fakes; old code failed three new tests with unhandled rejections, new code passes.",
+			"before_after": "Refused names leave published and can be retried. Minified size went from 2,477 to 2,451 bytes (webmcp) and 2,053 to 2,040 (site tools); gzip rose by 37 and 11 bytes.",
+			"adoption": {
+				"method": "self-check",
+				"result": "Five files with valibot published one action to a fake context under Bun.",
+				"gaps": [
+					"The risk catalogue (types/ai-tools.ts) must be replaced by the adopter's own.",
+					"Extensionless imports stop plain Node type stripping."
+				]
+			},
+			"changed": [
+				"src/lib/client-actions/model-context.ts",
+				"src/lib/client-actions/webmcp.ts",
+				"src/lib/client-actions/webmcp.test.ts",
+				"docs/blueprint/ai/webmcp.md",
+				"docs/blueprint/architecture/agentic-architecture/verification.md"
+			],
+			"open": [
+				"The interop page copies published once, so a late refusal is not redrawn there.",
+				"No real browser agent run."
+			],
+			"decision_needed": {
+				"question": "Move to window.toolManager?",
+				"recommendation": "Not yet; wait until a browser documents it. model-context.ts is the seam, though tool fields change shape too.",
+				"consequence": "None now."
+			}
 		},
 		{
 			"id": "ag-ui-endpoint",
 			"batch": "N",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Does the official client accept every event order the projector emits?",
+			"sources": [
+				{
+					"url": "https://registry.npmjs.org/@ag-ui/core",
+					"accessed": "2026-12-23",
+					"version": "1.0.7; installed 1.0.5",
+					"finding": "Changelog describes maintenance for core and hardening in the client."
+				}
+			],
+			"applicability": "When the model sends input the tool schema refuses, the projector left the tool call open.",
+			"verification": "verifyEvents from the installed @ag-ui/client over a whole turn and over refused input, streamed and whole.",
+			"before_after": "Streamed: the client refused RUN_FINISHED because a call was still active. Whole: a result arrived for a call never started. Both now emit start, end, result; the refusal text stays withheld.",
+			"adoption": {
+				"method": "self-check",
+				"result": "The projector ran alone under Bun.",
+				"gaps": [
+					"run-input needs the app's request schema and tool manifest; the result ticket needs a server key from the environment (24 files together)."
+				]
+			},
+			"changed": [
+				"src/lib/server/ai/ag-ui/ui-stream-to-ag-ui.ts",
+				"src/lib/server/ai/ag-ui/ui-stream-to-ag-ui.test.ts"
+			],
+			"open": [
+				"Custom SSE framing remains because the official encoder brings a protobuf transport; the reason holds."
+			],
+			"decision_needed": {
+				"question": "Upgrade @ag-ui/core and client to 1.0.7?",
+				"recommendation": "Yes, low effort, with the route suite.",
+				"consequence": "The client is a test dependency here, so little changes at run time."
+			}
 		},
 		{
 			"id": "agent-observability",
 			"batch": "N",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Do the spans match the convention revision they are pinned to?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/open-telemetry/semantic-conventions-genai/v0.1.0/docs/gen-ai/gen-ai-agent-spans.md",
+					"accessed": "2026-12-23",
+					"version": "v0.1.0",
+					"finding": "The internal invoke_agent table lists agent name and conversation id, not agent id."
+				},
+				{
+					"url": "https://raw.githubusercontent.com/open-telemetry/semantic-conventions-genai/v0.1.0/docs/gen-ai/execute-tool.md",
+					"accessed": "2026-12-23",
+					"version": "v0.1.0",
+					"finding": "Agent name and conversation id are conditionally required on execute_tool."
+				},
+				{
+					"url": "https://raw.githubusercontent.com/open-telemetry/semantic-conventions-genai/v0.1.0/docs/gen-ai/client-inference.md",
+					"accessed": "2026-12-23",
+					"version": "v0.1.0",
+					"finding": "Conversation id is conditionally required on inference spans."
+				},
+				{
+					"url": "https://raw.githubusercontent.com/open-telemetry/semantic-conventions-genai/main/CHANGELOG.md",
+					"accessed": "2026-12-23",
+					"version": "v0.1.0",
+					"finding": "agent.id removed from internal agent spans (#242)."
+				}
+			],
+			"applicability": "The projection claims revision 0.1.0 and has all three values.",
+			"verification": "Span tests over the committed fixtures plus the cross-protocol scenario.",
+			"before_after": "The root claimed gen_ai.agent.id, and child spans lacked conversation and agent. Now conversation id is on every span, agent name on tool spans, and the surface is v10r.surface. No content or new identifier leaves: the conversation id was already on the root.",
+			"adoption": {
+				"method": "self-check",
+				"result": "Two files, no packages, ran under Bun.",
+				"gaps": ["The TurnTrace type is the contract; the adopter must map a record onto it."]
+			},
+			"changed": [
+				"src/lib/server/ai/trace/gen-ai-spans.ts",
+				"src/lib/server/ai/trace/gen-ai-spans.test.ts",
+				"docs/blueprint/ai/agent-observability.md"
+			],
+			"open": [
+				"main has since added gen_ai.agent.invocation.root; adopt it when the pin moves.",
+				"No exporter exists, so nothing was checked against a backend."
+			]
 		},
 		{
 			"id": "ai-eval-regression-suite",
@@ -3875,7 +4189,7 @@
 		{
 			"id": "cost-efficient-design",
 			"batch": "E",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "static-delivery",
