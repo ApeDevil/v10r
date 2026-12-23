@@ -6,7 +6,8 @@ import {
 	type SupplyConditions,
 	type SupplyGroup,
 } from './supply-adoption.ts';
-import { BROADBAND, SLOW_PHONE, SUPPLY_ADOPTION_CASES } from './supply-adoption-cases.ts';
+import { BROADBAND, SUPPLY_ADOPTION_CASES } from './supply-adoption-cases.ts';
+import { SLOW_PHONE } from './supply-adoption-examples.ts';
 import adoptionRules from './supply-adoption-rules.json';
 
 function caseNamed(id: string) {

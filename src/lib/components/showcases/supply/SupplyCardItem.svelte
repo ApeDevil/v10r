@@ -1,14 +1,18 @@
 <script lang="ts">
+import type { InspectorPhrases } from '#lib/showcases/supply/supply-inspector-words.ts';
+import { fillPhrase } from '#lib/showcases/supply/supply-phrases.ts';
 import type { SupplyCard } from '#lib/showcases/supply/supply-picture.ts';
-import { cardLabel, formatSupplyBytes, STATE_WORDS, STORE_WORDS } from '#lib/showcases/supply/supply-words.ts';
 
 interface Props {
 	card: SupplyCard;
+	phrases: InspectorPhrases;
 }
 
-let { card }: Props = $props();
+let { card, phrases }: Props = $props();
 
-const label = $derived(cardLabel(card));
+const words = $derived(phrases.words);
+
+const label = $derived(phrases.cardLabel(card));
 const prefix = $derived(
 	card.state === 'transfer'
 		? '↓'
@@ -39,24 +43,24 @@ const prefix = $derived(
 	{/if}
 	<span class="line">
 		{#if prefix}<span class="prefix" aria-hidden="true">{prefix}</span>{/if}
-		<span class="item">{card.item}</span>
+		<span class="item">{phrases.item(card.item)}</span>
 	</span>
 	<span class="line meta" aria-hidden="true">
-		<span class="kind">{card.kind}</span>
+		<span class="kind">{words.kinds[card.kind]}</span>
 		<span class="state">
 			{#if card.state === 'active'}<span class="dot"></span>{/if}
-			{STATE_WORDS[card.state]}
+			{words.states[card.state]}
 		</span>
-		{#if card.bytes !== null && card.bytes > 0}<span>{formatSupplyBytes(card.bytes)}</span>{/if}
-		{#if card.store && card.place === 'storage'}<span>{STORE_WORDS[card.store]}</span>{/if}
-		{#if card.reused > 0}<span class="reuse">reused ×{card.reused}</span>{/if}
-		{#if card.work > 0}<span>work {card.work}</span>{/if}
-		{#if card.retryable}<span>retry</span>{/if}
+		{#if card.bytes !== null && card.bytes > 0}<span>{phrases.bytes(card.bytes)}</span>{/if}
+		{#if card.store && card.place === 'storage'}<span>{words.stores[card.store]}</span>{/if}
+		{#if card.reused > 0}<span class="reuse">{fillPhrase(words.card.reused, { count: card.reused })}</span>{/if}
+		{#if card.work > 0}<span>{fillPhrase(words.card.work, { count: card.work })}</span>{/if}
+		{#if card.retryable}<span>{words.card.retry}</span>{/if}
 	</span>
 	<span class="line meta" aria-hidden="true">
-		{#if card.edit}<span class="edit">✎ edit · {card.edit}</span>{/if}
-		<span class="evidence">{card.evidence === 'unknown' ? '? ' : ''}{card.evidence}{card.evidence === 'simulated' ? ' · sim' : ''}</span>
-		{#if card.changed}<span class="changed">changed</span>{/if}
+		{#if card.edit}<span class="edit">✎ {fillPhrase(words.card.edit, { edit: words.edits[card.edit] })}</span>{/if}
+		<span class="evidence">{card.evidence === 'unknown' ? '? ' : ''}{words.evidence[card.evidence].name}</span>
+		{#if card.changed}<span class="changed">{words.card.changed}</span>{/if}
 	</span>
 </li>
 

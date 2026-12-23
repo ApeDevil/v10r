@@ -5,15 +5,14 @@ import type {
 	SupplyConditions,
 	SupplyGroup,
 } from './supply-adoption.ts';
-
-export const SLOW_PHONE: SupplyConditions = {
-	roundTripMs: 150,
-	downloadKbps: 1600,
-	cpuSlowdown: 4,
-	returnVisitShare: 0,
-	firstUseBudgetMs: 300,
-	memoryBudgetMb: 50,
-};
+import {
+	exampleNamed,
+	HEAVY_RARE,
+	MEASURED_TOOLS,
+	PATIENT,
+	SLOW_PHONE,
+	SMALL_FREQUENT,
+} from './supply-adoption-examples.ts';
 
 export const BROADBAND: SupplyConditions = {
 	...SLOW_PHONE,
@@ -21,68 +20,6 @@ export const BROADBAND: SupplyConditions = {
 	downloadKbps: 20000,
 	cpuSlowdown: 1,
 };
-
-const MEASURED_TOOLS: SupplyGroup = {
-	name: 'tools',
-	units: 10,
-	usageProbability: 0.2,
-	codeKb: 10,
-	sharedKb: 0,
-	sharedAtStartup: false,
-	firstUseRoundTrips: 1,
-	repeatUses: 1,
-	activationOverheadMs: 0,
-	initializationMs: 1,
-	hiddenWorkMsPerMinute: 0,
-	mustWorkWhileHidden: false,
-	memoryMb: 1,
-	dataKb: 0,
-	dataRoundTrips: 1,
-	editsSurvive: true,
-	visibleBeforeCode: true,
-	failureCanRetry: true,
-	closeStopsWork: true,
-	offline: 'not-needed',
-	regressions: [],
-	today: {
-		code: 'startup',
-		data: 'startup',
-		initialization: 'first-use',
-		suspension: 'stops',
-		memory: 'kept',
-	},
-};
-
-const HEAVY_RARE: SupplyGroup = {
-	...MEASURED_TOOLS,
-	name: 'heavy rare tools',
-	units: 2,
-	usageProbability: 0.05,
-	codeKb: 100,
-};
-
-const SMALL_FREQUENT: SupplyGroup = {
-	...MEASURED_TOOLS,
-	name: 'small frequent tools',
-	usageProbability: 0.8,
-	codeKb: 2,
-};
-
-const DESK_UNITS: SupplyGroup = {
-	...MEASURED_TOOLS,
-	name: 'Desk playground units',
-	units: 3,
-	usageProbability: 1,
-	codeKb: [4.3, 6.7],
-	firstUseRoundTrips: [1, 2],
-	repeatUses: 1,
-	activationOverheadMs: [8, 23],
-	initializationMs: null,
-	memoryMb: null,
-	regressions: ['M4', 'M5'],
-};
-
-const PATIENT: SupplyConditions = { ...SLOW_PHONE, firstUseBudgetMs: 1000 };
 
 export interface SupplyAdoptionCase {
 	id: string;
@@ -96,18 +33,14 @@ export interface SupplyAdoptionCase {
 
 export const SUPPLY_ADOPTION_CASES: readonly SupplyAdoptionCase[] = [
 	{
-		id: 'small-frequent',
+		...exampleNamed('small-frequent'),
 		title: 'Ten small tools that most sessions use',
-		groups: [SMALL_FREQUENT],
-		conditions: SLOW_PHONE,
 		overall: { code: 'leave-unchanged' },
 		rules: [{ code: 'code-startup-cheaper' }],
 	},
 	{
-		id: 'heavy-rare',
+		...exampleNamed('heavy-rare'),
 		title: 'Two heavy tools that one session in twenty uses',
-		groups: [HEAVY_RARE],
-		conditions: PATIENT,
 		overall: { code: 'adopt', suspension: 'leave-unchanged', memory: 'leave-unchanged' },
 		rules: [{ code: 'code-on-demand-cheaper' }],
 	},
@@ -120,10 +53,8 @@ export const SUPPLY_ADOPTION_CASES: readonly SupplyAdoptionCase[] = [
 		rules: [{ code: 'code-over-budget' }],
 	},
 	{
-		id: 'mixed-portfolio',
+		...exampleNamed('mixed-portfolio'),
 		title: 'Small frequent tools beside heavy rare ones',
-		groups: [SMALL_FREQUENT, HEAVY_RARE],
-		conditions: PATIENT,
 		overall: { code: 'partial-adoption' },
 		rules: [{ code: 'code-startup-cheaper' }, { code: 'code-on-demand-cheaper' }],
 	},
@@ -210,10 +141,8 @@ export const SUPPLY_ADOPTION_CASES: readonly SupplyAdoptionCase[] = [
 		rules: [{ code: 'code-startup-cheaper' }],
 	},
 	{
-		id: 'near-tie',
+		...exampleNamed('near-tie'),
 		title: 'Startup saving and first-use wait almost equal',
-		groups: [{ ...MEASURED_TOOLS, codeKb: 7 }],
-		conditions: SLOW_PHONE,
 		overall: { code: 'leave-unchanged' },
 		rules: [{ code: 'code-near-tie' }],
 	},
@@ -234,19 +163,8 @@ export const SUPPLY_ADOPTION_CASES: readonly SupplyAdoptionCase[] = [
 		rules: [{ code: 'code-startup-cheaper' }],
 	},
 	{
-		id: 'initialized-but-idle',
+		...exampleNamed('initialized-but-idle'),
 		title: 'A tool reopened all the time: keep it initialized, stop its hidden work',
-		groups: [
-			{
-				...SMALL_FREQUENT,
-				repeatUses: 10,
-				initializationMs: 10,
-				hiddenWorkMsPerMinute: 200,
-				memoryMb: null,
-				today: { ...MEASURED_TOOLS.today, suspension: 'keeps-working' },
-			},
-		],
-		conditions: SLOW_PHONE,
 		overall: { code: 'leave-unchanged', suspension: 'adopt', memory: 'leave-unchanged' },
 		rules: [{ suspension: 'suspension-stops-idle-work', memory: 'memory-rebuild-costs-more' }],
 	},
@@ -304,10 +222,8 @@ export const SUPPLY_ADOPTION_CASES: readonly SupplyAdoptionCase[] = [
 		rules: [{ code: 'code-startup-cheaper', initialization: 'initialization-wasted-at-startup' }],
 	},
 	{
-		id: 'edits-would-be-lost',
+		...exampleNamed('edits-would-be-lost'),
 		title: 'Heavy rare tools that keep edits only in the open instance',
-		groups: [{ ...HEAVY_RARE, editsSurvive: false, memoryMb: 40 }],
-		conditions: PATIENT,
 		overall: { code: 'leave-unchanged', memory: 'leave-unchanged', storage: 'adopt' },
 		rules: [{ code: 'code-gate-unmet', memory: 'memory-edits-at-risk', storage: 'storage-save-edits' }],
 	},
@@ -354,33 +270,8 @@ export const SUPPLY_ADOPTION_CASES: readonly SupplyAdoptionCase[] = [
 		rules: [{ code: 'code-near-tie' }],
 	},
 	{
-		id: 'nothing-known',
+		...exampleNamed('nothing-known'),
 		title: 'No measurement at all',
-		groups: [
-			{
-				...MEASURED_TOOLS,
-				usageProbability: null,
-				codeKb: null,
-				sharedKb: null,
-				sharedAtStartup: null,
-				firstUseRoundTrips: null,
-				repeatUses: null,
-				activationOverheadMs: null,
-				initializationMs: null,
-				hiddenWorkMsPerMinute: null,
-				mustWorkWhileHidden: null,
-				memoryMb: null,
-				dataKb: null,
-				dataRoundTrips: null,
-				editsSurvive: null,
-				visibleBeforeCode: null,
-				failureCanRetry: null,
-				closeStopsWork: null,
-				offline: null,
-				today: { ...MEASURED_TOOLS.today, initialization: 'startup', suspension: 'keeps-working' },
-			},
-		],
-		conditions: { ...SLOW_PHONE, returnVisitShare: null, firstUseBudgetMs: null, memoryBudgetMb: null },
 		overall: {
 			discovery: 'measure-first',
 			code: 'measure-first',
@@ -410,10 +301,8 @@ export const SUPPLY_ADOPTION_CASES: readonly SupplyAdoptionCase[] = [
 		rules: [{ code: 'code-own-run-regressed' }],
 	},
 	{
-		id: 'desk-playground',
+		...exampleNamed('desk-playground'),
 		title: 'The Desk playground as measured in AFS-07',
-		groups: [DESK_UNITS],
-		conditions: { ...SLOW_PHONE, memoryBudgetMb: null },
 		overall: {
 			discovery: 'leave-unchanged',
 			code: 'leave-unchanged',

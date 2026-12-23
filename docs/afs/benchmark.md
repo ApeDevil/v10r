@@ -152,14 +152,17 @@ variants are compared only inside one interleaved suite.
 On the phone layout, "More panel actions" in `DockMobileBar.svelte` crashes the page with
 `Context "Menu.Group | Menu.RadioGroup" not found`, in both variants. It is the Desk's own
 component, not playground code, so it was left unchanged here and is the reason for the phone gap in
-§6.
+§6. #392 fixed it: the menu's heading sat outside the group it needs.
+`tests/browser/desk-mobile-bar.spec.ts` holds the close, G4 and S9's reopen at an emulated 390×844 in
+both variants. It checks behaviour, not time, so the figures in this file are unchanged, and no
+hardware phone was used.
 
 ## 9. What would change the recommendation
 
 - Remove or explain the fixed activation cost, then repeat M5.
 - Fetch a unit's code in fewer requests, or supply only units large enough to pay for their round
   trips, then repeat M4 on N1.
-- Fix the phone close action, then run G4 and S9 at 390×844.
+- Time S8 and S9 at 390×844, which the phone close action (§8) no longer blocks.
 
 None of this is done here. Predictive loading and a reusable engine stay deferred, as the program
 decided.

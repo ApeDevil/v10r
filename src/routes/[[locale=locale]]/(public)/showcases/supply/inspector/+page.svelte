@@ -3,14 +3,18 @@ import { PageHeader } from '#lib/components/composites/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import SupplyInspector from '#lib/components/showcases/supply/SupplyInspector.svelte';
 import { SUPPLY_FIXTURES } from '#lib/showcases/supply/supply-fixtures.ts';
+
+let { data } = $props();
+
+const page = $derived(data.words.page);
 </script>
 
 <PageContainer width="wide" class="py-7">
 	<PageHeader
-		title="Supply inspector"
-		description="What happens to code and data while a person discovers, opens, uses, closes and reopens a Desk panel and its nested tool, drawn from a hand-written supply log in an eager and an adaptive variant."
-		breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Showcases', href: '/showcases' }, { label: 'Adaptive Feature Supply', href: '/showcases/supply' }, { label: 'Supply inspector' }]}
+		title={page.title}
+		description={page.description}
+		breadcrumbs={[{ label: page.home, href: '/' }, { label: page.showcases, href: '/showcases' }, { label: 'Adaptive Feature Supply', href: '/showcases/supply' }, { label: page.title }]}
 		compact
 	/>
-	<SupplyInspector fixtures={SUPPLY_FIXTURES} />
+	<SupplyInspector fixtures={SUPPLY_FIXTURES} words={data.words} locale={data.inspectorLocale} />
 </PageContainer>

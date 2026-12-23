@@ -1,0 +1,149 @@
+{
+	"page": {
+		"documentTitle": "Supply Inspector - Showcases",
+		"title": "Supply Inspector",
+		"description": "Was mit Code und Daten geschieht, während jemand ein Desk-Panel und sein verschachteltes Werkzeug entdeckt, öffnet, nutzt, schließt und wieder öffnet. Gezeichnet aus einem von Hand geschriebenen Protokoll, einmal mit allem sofort und einmal bei Bedarf.",
+		"home": "Startseite",
+		"showcases": "Showcases"
+	},
+	"places": {
+		"desk": { "name": "Desk", "holds": "Was zu sehen ist und gewählt werden kann" },
+		"server": { "name": "Server", "holds": "Die ausgelieferten Dateien" },
+		"network": { "name": "Netzwerk", "holds": "Was der letzte Schritt übertragen hat" },
+		"storage": { "name": "Browser-Speicher", "holds": "Kopien, die das Neuladen überstehen" },
+		"runtime": { "name": "Laufzeit", "holds": "Ausgeführter Code, eingebundene Einheiten und ihre Arbeit" }
+	},
+	"kinds": { "code": "Code", "data": "Daten", "unit": "Einheit" },
+	"states": {
+		"not-loaded": "nicht geladen",
+		"loading": "lädt",
+		"loaded": "Code vorhanden",
+		"open": "offen",
+		"failed": "fehlgeschlagen",
+		"deployed": "bereitgestellt",
+		"transfer": "übertragen",
+		"revalidation": "geprüft, unverändert",
+		"reuse": "wiederverwendet",
+		"unknown": "unbekannt",
+		"stored": "gespeichert",
+		"active": "aktiv",
+		"retained": "behalten",
+		"hidden": "verdeckt, ruht",
+		"removed": "entfernt"
+	},
+	"evidence": {
+		"observed": { "name": "beobachtet", "meaning": "Der Browser oder die Seite selbst hat es gemeldet." },
+		"inferred": { "name": "abgeleitet", "meaning": "Folgt aus Beobachtetem und einer genannten Regel." },
+		"unknown": { "name": "unbekannt", "meaning": "Der Browser kann oder will es nicht sagen." },
+		"simulated": {
+			"name": "simuliert",
+			"meaning": "Gestellt; der echte Zustand lässt sich hier nicht erzeugen oder steuern."
+		}
+	},
+	"stores": {
+		"http-cache": "HTTP-Cache",
+		"service-worker": "Service-Worker-Cache",
+		"memory": "Seitenspeicher",
+		"local-storage": "localStorage"
+	},
+	"edits": { "unsaved": "nicht gespeichert", "saved": "gespeichert", "restored": "wiederhergestellt" },
+	"reasons": {
+		"already-evaluated": "Kein Ressourceneintrag: Das Modul wurde auf dieser Seite schon ausgeführt.",
+		"sizes-not-exposed": "Der Browser hat für diese Datei keine Größen genannt.",
+		"headers-only": "Nur Header wurden übertragen: Der Server antwortete, dass die gespeicherte Kopie unverändert ist.",
+		"producer-disagrees": "Die Seite meldet als Herkunft: {origin}. Der Browser meldet aber {bytes} übertragene Bytes.",
+		"partly-reused": "{fromWire} von {files} Dateien wurden übertragen, die anderen wiederverwendet.",
+		"sizes-hidden": "Alle Größen sind 0: Die Datei hat eine fremde Herkunft ohne Timing-Allow-Origin, oder der Browser verbirgt sie.",
+		"named-http-cache": "deliveryType „cache“: aus dem HTTP-Cache geliefert.",
+		"store-ambiguous": "transferSize 0: HTTP-Cache, Speicher-Cache und Service Worker lassen sich nicht unterscheiden.",
+		"cacheable-copy": "Bleibt erhalten, wenn die Antwort gespeichert werden darf. Der Browser legt seinen Cache nicht offen.",
+		"listed-from-log": "Aus dem Protokoll übernommen; der Server selbst wird nicht gelesen."
+	},
+	"origins": {
+		"network": "Netzwerk",
+		"http-cache": "HTTP-Cache",
+		"service-worker": "Service Worker",
+		"memory": "Seitenspeicher"
+	},
+	"unseen": [
+		"Speichergröße von behaltenem Code: Keine unterstützte API misst sie ohne Cross-Origin-Isolation.",
+		"Der Inhalt des HTTP-Cache: Der Browser meldet Übertragungen, nie, was er behält.",
+		"Ob eine transferSize von 0 von der Festplatte, aus dem Speicher-Cache oder vom Service Worker kam.",
+		"Alles, nachdem der Tab in den Hintergrund wechselt, und Wiederherstellungen über Vor und Zurück."
+	],
+	"variants": {
+		"adaptive": { "name": "Bei Bedarf", "log": "Laden bei Bedarf" },
+		"eager": { "name": "Alles sofort", "log": "alles sofort laden" }
+	},
+	"steps": {
+		"cold-start": "Erster Start",
+		"discover-tool": "Das verschachtelte Werkzeug entdecken",
+		"first-open": "Ein Panel zum ersten Mal öffnen",
+		"first-tool-use": "Das verschachtelte Werkzeug zum ersten Mal nutzen",
+		"edit": "Bearbeiten",
+		"close-panel": "Das Panel schließen",
+		"reopen-same-page": "Auf derselben Seite wieder öffnen",
+		"reload-and-reopen": "Neu laden und wieder öffnen",
+		"tool-fails": "Das verschachtelte Werkzeug lädt nicht",
+		"retry": "Erneut versuchen",
+		"page-load": "Seite laden",
+		"reload": "Neu laden",
+		"open-unit": "{unit} öffnen",
+		"reopen-unit": "{unit} wieder öffnen",
+		"close-unit": "{unit} schließen",
+		"retry-unit": "{unit} erneut versuchen",
+		"clear-demo-data": "Beispieldaten löschen"
+	},
+	"units": { "Sheet": "Tabelle", "Chart": "Diagramm" },
+	"sizes": { "bytes": "{size} B", "kilobytes": "{size} KB", "unknown": "Größe unbekannt" },
+	"counts": {
+		"transferred": { "one": "{count} Datei übertragen", "other": "{count} Dateien übertragen" },
+		"reused": { "one": "{count} Kopie wiederverwendet", "other": "{count} Kopien wiederverwendet" },
+		"revalidated": {
+			"one": "{count} Datei geprüft, unverändert",
+			"other": "{count} Dateien geprüft, unverändert"
+		},
+		"failed": { "one": "{count} Ladevorgang fehlgeschlagen", "other": "{count} Ladevorgänge fehlgeschlagen" },
+		"active": { "one": "{count} aktiv in der Laufzeit", "other": "{count} aktiv in der Laufzeit" },
+		"notObserved": { "one": "{count} Änderung nicht beobachtet", "other": "{count} Änderungen nicht beobachtet" },
+		"work": { "one": "{count} laufende Arbeit", "other": "{count} laufende Arbeiten" },
+		"violations": { "one": "{count} Verstoß", "other": "{count} Verstöße" }
+	},
+	"card": {
+		"store": "Ort: {store}",
+		"reused": "wiederverwendet ×{count}",
+		"edit": "Änderung {edit}",
+		"work": "Arbeit {count}",
+		"retry": "wiederholbar",
+		"changed": "geändert"
+	},
+	"nothingTransferred": "Nichts übertragen",
+	"columns": ["Schritt", "Ort", "Element", "Art", "Änderung", "Größe", "Beleg"],
+	"screen": {
+		"inspector": "Supply Inspector",
+		"recorded": "Aufgezeichnet von dieser Seite und ihren früheren Ladevorgängen in diesem Tab. Die Größen hat der Browser gemeldet; Gestelltes ist als simuliert gekennzeichnet.",
+		"fixture": "Beispiel: {log}, von Hand geschrieben. Jede Zahl dient der Veranschaulichung und ist keine Messung.",
+		"contract": "Regeln des Protokolls:",
+		"noViolations": "keine Verstöße",
+		"step": "Schritt",
+		"previous": "Vorheriger Schritt",
+		"next": "Nächster Schritt",
+		"position": "Schritt {step} von {count}",
+		"variant": "Variante",
+		"view": "Ansicht",
+		"picture": "Bild",
+		"text": "Textansicht",
+		"place": "Ort",
+		"nothingMoved": "In diesem Schritt wurde nichts übertragen.",
+		"empty": "Leer.",
+		"rows": "Zeilen",
+		"thisStep": "Dieser Schritt",
+		"allSteps": "Alle Schritte",
+		"everyChange": "Jede Änderung jedes Schritts",
+		"changesIn": "Änderungen in {step}",
+		"noChange": "Keine Änderung in diesem Schritt.",
+		"unseen": "Was das Bild nicht sehen kann",
+		"legend": "Belegarten",
+		"outlines": "Die Umrandung zeigt die Belegart auch ohne Farbe: durchgezogen beobachtet, gestrichelt abgeleitet, gepunktet unbekannt, doppelt simuliert. Ein Pfeil ist eine Übertragung. Ein Ring mit Anzahl ist eine wiederverwendete Kopie; ihre Bytes zählen nie als Übertragung."
+	}
+}
