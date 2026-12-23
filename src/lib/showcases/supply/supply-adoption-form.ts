@@ -1,3 +1,4 @@
+import type { Locale } from '#lib/i18n/index.ts';
 import type { Estimate, SupplyConditions, SupplyGroup } from './supply-adoption.ts';
 
 type Reading = 'estimate' | 'share' | 'count' | 'amount' | 'delay' | 'budget';
@@ -66,20 +67,26 @@ export interface DraftReading<T, K extends string> {
 const keysOf = <K extends string>(record: Record<K, unknown>) => Object.keys(record) as K[];
 const settle = (value: number) => Number(value.toPrecision(12));
 
-function draftNumber(estimate: Estimate, reading: Reading): string {
+const decimalMark = (locale: Locale) => (locale === 'en' ? '.' : ',');
+
+function draftNumber(estimate: Estimate, reading: Reading, locale: Locale): string {
 	if (estimate === null) return '';
 	const ends = typeof estimate === 'number' ? [estimate] : estimate;
-	return ends.map((end) => String(reading === 'share' ? settle(end * 100) : end)).join('-');
+	return ends
+		.map((end) => String(reading === 'share' ? settle(end * 100) : end).replace('.', decimalMark(locale)))
+		.join('-');
 }
 
-const NUMBER_OR_RANGE = /^(\d*\.?\d+)(?:\s*[-–]\s*(\d*\.?\d+))?$/;
+const NUMBER_OR_RANGE = /^(\d*[.,]?\d+)(?:\s*[-–]\s*(\d*[.,]?\d+))?$/;
 
-function readNumber(text: string, reading: Reading): Estimate | InputProblem {
+function readNumber(text: string, reading: Reading, locale: Locale): Estimate | InputProblem {
 	const trimmed = text.trim();
 	if (trimmed === '') return reading === 'count' || reading === 'amount' || reading === 'delay' ? 'missing' : null;
 	const match = NUMBER_OR_RANGE.exec(trimmed);
-	const low = Number(match?.[1]);
-	const high = Number(match?.[2] ?? match?.[1]);
+	const parse = (digits = '') =>
+		digits.includes(locale === 'en' ? ',' : '.') ? Number.NaN : Number(digits.replace(',', '.'));
+	const low = parse(match?.[1]);
+	const high = parse(match?.[2] ?? match?.[1]);
 	if (!match || !Number.isFinite(low) || !Number.isFinite(high)) return 'not-a-number';
 	const single = match[2] === undefined;
 	if (!single && reading !== 'estimate' && reading !== 'share') return 'one-number';
@@ -93,11 +100,11 @@ function readNumber(text: string, reading: Reading): Estimate | InputProblem {
 	return single ? low : [low, high];
 }
 
-function readNumbers<K extends string>(draft: Record<K, string>, readings: Record<K, Reading>) {
+function readNumbers<K extends string>(draft: Record<K, string>, readings: Record<K, Reading>, locale: Locale) {
 	const values: Partial<Record<K, Estimate>> = {};
 	const problems: Partial<Record<K, InputProblem>> = {};
 	for (const key of keysOf(readings)) {
-		const read = readNumber(draft[key], readings[key]);
+		const read = readNumber(draft[key], readings[key], locale);
 		if (typeof read === 'string') problems[key] = read;
 		else values[key] = read;
 	}
@@ -107,9 +114,9 @@ function readNumbers<K extends string>(draft: Record<K, string>, readings: Recor
 const draftAnswer = (answer: boolean | null) => (answer === null ? 'unknown' : answer ? 'yes' : 'no');
 const readAnswer = (text: string) => (text === 'unknown' ? null : text === 'yes');
 
-export function draftGroup(group: SupplyGroup): GroupDraft {
+export function draftGroup(group: SupplyGroup, locale: Locale): GroupDraft {
 	const numbers = Object.fromEntries(
-		keysOf(GROUP_NUMBERS).map((key) => [key, draftNumber(group[key], GROUP_NUMBERS[key])]),
+		keysOf(GROUP_NUMBERS).map((key) => [key, draftNumber(group[key], GROUP_NUMBERS[key], locale)]),
 	) as Record<GroupNumber, string>;
 	return {
 		...numbers,
@@ -130,14 +137,14 @@ export function draftGroup(group: SupplyGroup): GroupDraft {
 	};
 }
 
-export function draftConditions(conditions: SupplyConditions): ConditionsDraft {
+export function draftConditions(conditions: SupplyConditions, locale: Locale): ConditionsDraft {
 	return Object.fromEntries(
-		keysOf(CONDITION_NUMBERS).map((key) => [key, draftNumber(conditions[key], CONDITION_NUMBERS[key])]),
+		keysOf(CONDITION_NUMBERS).map((key) => [key, draftNumber(conditions[key], CONDITION_NUMBERS[key], locale)]),
 	) as ConditionsDraft;
 }
 
-export function readGroup(draft: GroupDraft): DraftReading<SupplyGroup, GroupNumber | GroupChoice> {
-	const { values, problems, missing } = readNumbers<GroupNumber>(draft, GROUP_NUMBERS);
+export function readGroup(draft: GroupDraft, locale: Locale): DraftReading<SupplyGroup, GroupNumber | GroupChoice> {
+	const { values, problems, missing } = readNumbers<GroupNumber>(draft, GROUP_NUMBERS, locale);
 	const unanswered = keysOf(GROUP_CHOICES).filter((key) => draft[key] === 'unknown');
 	if (Object.keys(problems).length > 0) return { value: null, problems, missing: [...missing, ...unanswered] };
 	return {
@@ -168,7 +175,10 @@ export function readGroup(draft: GroupDraft): DraftReading<SupplyGroup, GroupNum
 	};
 }
 
-export function readConditions(draft: ConditionsDraft): DraftReading<SupplyConditions, ConditionNumber> {
-	const { values, problems, missing } = readNumbers<ConditionNumber>(draft, CONDITION_NUMBERS);
+export function readConditions(
+	draft: ConditionsDraft,
+	locale: Locale,
+): DraftReading<SupplyConditions, ConditionNumber> {
+	const { values, problems, missing } = readNumbers<ConditionNumber>(draft, CONDITION_NUMBERS, locale);
 	return { value: Object.keys(problems).length > 0 ? null : (values as SupplyConditions), problems, missing };
 }
