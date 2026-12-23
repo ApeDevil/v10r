@@ -20,6 +20,7 @@ import { notificationDeliveries } from '#lib/server/db/schema/notifications/deli
 import { readCommandFields } from '#lib/server/http/command-form.ts';
 import { safeDeferPromise } from '#lib/server/http/defer.ts';
 import { requireAdmin } from '#lib/server/http/guards.ts';
+import { readPage } from '#lib/server/http/pagination.ts';
 import { probeChannels } from '#lib/server/notifications/health.ts';
 import { renderNotification } from '#lib/server/notifications/render-message.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -42,7 +43,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 
 	const channel = url.searchParams.get('channel') || 'all';
 	const status = url.searchParams.get('status') || 'all';
-	const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
+	const page = readPage(url);
 
 	const [healthStats, deadEntriesRaw, announcements, connectedAccounts] = await Promise.all([
 		getChannelHealthStats(),

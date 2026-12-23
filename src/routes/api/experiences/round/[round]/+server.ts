@@ -6,8 +6,9 @@
  * every exposure stays public and read-only whatever is pinned. Session cookie, `HttpOnly`,
  * `SameSite=Lax`; `return` must be a site path (`/…`, never `//…`), anything else goes to the lab.
  */
-import { error, redirect } from '@sveltejs/kit';
+import { redirect } from '@sveltejs/kit';
 import { parseRound, ROUND_COOKIE } from '#lib/experiences/experiment-rounds.ts';
+import { apiError } from '#lib/server/http/response.ts';
 import type { RequestHandler } from './$types';
 
 const LAB = '/showcases/experiences';
@@ -27,7 +28,7 @@ export const GET: RequestHandler = ({ params, url, cookies }) => {
 		redirect(303, back);
 	}
 	const round = parseRound(params.round);
-	if (!round) error(400, 'Unknown round: use r0, r1, r2, r3, r4, r5 or clear.');
+	if (!round) return apiError(400, 'unknown_round', 'Unknown round: use r0, r1, r2, r3, r4, r5 or clear.');
 	cookies.set(ROUND_COOKIE, round, { path: '/', httpOnly: true, sameSite: 'lax' });
 	redirect(303, back);
 };

@@ -1,4 +1,4 @@
-import { error, type RequestEvent } from '@sveltejs/kit';
+import type { RequestEvent } from '@sveltejs/kit';
 import { type Handle, sequence } from '@sveltejs/kit/hooks';
 import { cookieMaxAge, locales, localizeHref, cookieName as PARAGLIDE_LOCALE_COOKIE } from '#lib/i18n/index.ts';
 import { paraglideMiddleware } from '#lib/paraglide/server.js';
@@ -191,8 +191,10 @@ const queryCensus: Handle = async ({ event, resolve }) => {
 
 	if (census.count > REQUEST_QUERY_CEILING) {
 		const worst = census.worst();
-		console.warn(
-			`[query-census] ${event.request.method} ${event.url.pathname} made ${census.count} queries ` +
+		logRepeatedFailure(
+			`query-census:${event.route.id}`,
+			() =>
+				`[query-census] ${event.request.method} ${event.url.pathname} made ${census.count} queries ` +
 				`(ceiling ${REQUEST_QUERY_CEILING})` +
 				(worst ? `; most repeated shape ×${worst.times}: ${worst.shape}` : ''),
 		);
@@ -807,7 +809,7 @@ const debugOwnerLoader: Handle = async ({ event, resolve }) => {
  */
 const devRouteGuard: Handle = async ({ event, resolve }) => {
 	if (!import.meta.env.DEV && event.route.id?.includes('/(dev)/')) {
-		error(404, 'Not Found');
+		return new Response('Not Found', { status: 404, headers: { 'content-type': 'text/plain' } });
 	}
 	return resolve(event);
 };

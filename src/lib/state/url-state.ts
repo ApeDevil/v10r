@@ -25,12 +25,12 @@ const TEXT_MAX_LENGTH = 200;
 
 /** The codecs a spec is built from. */
 export const urlParam = {
-	/** Free text, trimmed and capped; empty is the fallback. */
+	/** Free text without NULs (a database refuses them), trimmed and capped; empty is the fallback. */
 	text(fallback = '', maxLength = TEXT_MAX_LENGTH): UrlParam<string> {
 		return {
 			fallback,
-			parse: (raw) => raw?.trim().slice(0, maxLength) || fallback,
-			serialize: (value) => (value === fallback || value === '' ? null : value),
+			parse: (raw) => raw?.replaceAll('\0', '').trim().slice(0, maxLength) || fallback,
+			serialize: (value) => (value === fallback ? null : value || null),
 		};
 	},
 

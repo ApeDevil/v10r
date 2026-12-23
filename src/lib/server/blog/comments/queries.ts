@@ -40,8 +40,12 @@ function encodeCursor(createdAt: Date, id: string): string {
 
 function decodeCursor(cursor: string): { createdAt: Date; id: string } | null {
 	try {
-		const obj = JSON.parse(Buffer.from(cursor, 'base64url').toString('utf-8')) as { t: string; i: string };
-		return { createdAt: new Date(obj.t), id: obj.i };
+		const obj = JSON.parse(Buffer.from(cursor, 'base64url').toString('utf-8')) as { t: unknown; i: unknown };
+		if (typeof obj.t !== 'string' || !/^[1-9]\d{3}-/.test(obj.t)) return null;
+		if (typeof obj.i !== 'string' || obj.i.includes('\0')) return null;
+		const createdAt = new Date(obj.t);
+		if (Number.isNaN(createdAt.getTime())) return null;
+		return { createdAt, id: obj.i };
 	} catch {
 		return null;
 	}

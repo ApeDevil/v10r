@@ -26,15 +26,15 @@ declare global {
 			debugOwnerId: string | null;
 			/** Resolved locale for this request. URL > cookie > baseLocale, validated against ALLOWED_LOCALES. */
 			locale: import('#lib/i18n/index.ts').Locale;
-			/** Canonical client IP. Stamped in securityHeaders (handler #2) from event.getClientAddress(). NULL during prerender/build. */
+			/** Canonical client IP. Stamped in securityHeaders from event.getClientAddress(). NULL during prerender/build. */
 			clientIp: string | null;
-			/** The request id: minted once by requestTiming (handler #1); every log line and downstream call of this request carries it. */
+			/** The request id: minted once by requestTiming; every log line and downstream call of this request carries it. */
 			requestId: string;
-			/** Span recorder for this request. Stamped by requestTiming (handler #1), so it is always present; every layer records into it and Server-Timing renders it. */
+			/** Span recorder for this request. Stamped by requestTiming, the first handler, so it is always present; every layer records into it and Server-Timing renders it. */
 			timing: import('#lib/server/http/request-timing.ts').RequestTiming;
 			/** Latency budget for this request. Downstream work takes `child()` slices of it, never a fresh timeout. */
 			deadline: import('#lib/server/http/deadline.ts').Deadline;
-			/** Round-trip counter for this request. Stamped by queryCensus (handler #3), so it covers auth's session lookup too. */
+			/** Round-trip counter for this request. Stamped by queryCensus, so it covers auth's session lookup too. */
 			queries: import('#lib/server/db/query-census.ts').QueryCensus;
 			/** Active capability grants for the authenticated user. Empty array when signed out or no active grants. Populated by populateGrants hook. */
 			grants: import('#lib/server/auth/grants.ts').GrantKind[];

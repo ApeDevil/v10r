@@ -94,9 +94,9 @@ in `#lib/server/http/static-delivery.ts`:
   only in a browser that remembers a sign-in (`#lib/state/account-shell.svelte.ts`, #203). A page
   served as a file never reads the account in its load (`static-delivery.gate.test.ts`).
 
-A page declared dynamic has no file, so each request is a render. For visitors who are not signed in
-each such page renders at most 60 times per minute per instance (`DYNAMIC_RENDER_BUDGET`, hook
-`dynamicRenderBudget`); past that the request gets a 503 before its load reads anything.
+A page declared dynamic has no file, so each request is a render.
+Each such page renders at most 60 times per minute per instance for all visitors without an account
+together, and as often for each account (`DYNAMIC_RENDER_BUDGET`, hook `dynamicRenderBudget`); past that the request gets a 503 before its load reads anything.
 
 `scripts/build/static-delivery-routes.ts` writes the last two into the deployment's routing table
 after the build, with the security headers and the Markdown negotiation a file would otherwise

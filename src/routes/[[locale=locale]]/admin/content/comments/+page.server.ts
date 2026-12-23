@@ -2,6 +2,7 @@ import { fail } from '@sveltejs/kit';
 import { hideComment, listForModeration, removeComment, unhideComment } from '#lib/server/blog/comments/index.ts';
 import { commandFields, readCommandFields } from '#lib/server/http/command-form.ts';
 import { requireAdmin } from '#lib/server/http/guards.ts';
+import { readPage } from '#lib/server/http/pagination.ts';
 import type { CommentStatus } from '#lib/types/db-enums.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -13,7 +14,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 	const status = (STATUSES.has(statusParam) ? statusParam : 'all') as CommentStatus | 'all';
 	const postId = url.searchParams.get('postId') ?? undefined;
 	const q = url.searchParams.get('q') ?? undefined;
-	const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
+	const page = readPage(url);
 
 	const result = await listForModeration({ status, postId, q, page, pageSize: 25 });
 	return { ...result, filters: { status, postId: postId ?? '', q: q ?? '' } };

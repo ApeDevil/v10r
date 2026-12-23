@@ -459,6 +459,29 @@
 					"covers": [],
 					"environments": ["browser"],
 					"note": "Request-cycle visualizer"
+				},
+				{
+					"id": "multi-client-tool-adapter",
+					"kind": "unit-test",
+					"path": "src/lib/server/multi-client-core.test.ts",
+					"tests": ["multi-client core: the AI tool adapter"],
+					"covers": [
+						{
+							"invariant": "tools-return-errors",
+							"partial": "Every manifest tool that calls a domain is run with that domain rejecting: all return { error } without the driver text except desk_propose_plan, recorded in the test as a known throwing tool."
+						},
+						{
+							"invariant": "userid-by-closure",
+							"partial": "Every desk tool calls its domain with the factory's user id even when the input carries a forged one; that the factory is only reached after authentication is not asserted here."
+						}
+					],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "Each manifest tool is either run against a failing domain or named as calling none."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [
@@ -475,7 +498,9 @@
 			"category": "architecture",
 			"summary": "Describes the ordered SvelteKit hook chain in src/hooks.server.ts — security headers, i18n, auth, CSRF, session, consent, and guards — as the single source of truth for request interception.",
 			"when_to_use": "Reach for it when adding or reordering cross-cutting request handling such as auth, CSRF, or security headers.",
-			"avoid_when": [],
+			"avoid_when": [
+				"Only one route needs the check: put it in that load or endpoint, where error() and redirect() work as intended"
+			],
 			"alternatives": [],
 			"needs": [],
 			"capabilities": ["request interception", "cross-cutting concerns"],
@@ -521,6 +546,21 @@
 					],
 					"environments": ["node"],
 					"note": "A static text parse of hooks.server.ts; it pins the order, not the runtime behaviour of any handler (e.g. that authHandler terminates /api/auth/*). Format-5 note: Pins middleware presence and load-bearing order"
+				},
+				{
+					"id": "hook-answers-by-returning",
+					"kind": "unit-test",
+					"path": "src/lib/server/security/handle-chain.gate.test.ts",
+					"tests": ["a hook that answers a request"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "No hook file (hooks.server.ts, *.hook.ts) imports error, redirect or fail from @sveltejs/kit; the matcher is shown to fire and to spare apiError."
+						}
+					],
+					"environments": ["node"],
+					"note": "Source scan; a plain throw of another error is not seen."
 				}
 			],
 			"emulation_notes": [],
@@ -535,7 +575,12 @@
 			"summary": "Defines the file-based +server.ts convention for REST endpoints, covering Valibot validation, error() status codes, pagination, and response envelopes.",
 			"when_to_use": "Reach for it when building a new REST or SSE endpoint under src/routes/api/.",
 			"avoid_when": [],
-			"alternatives": [],
+			"alternatives": [
+				{
+					"approach": "RFC 9457 problem details (application/problem+json)",
+					"prefer_when": "third parties consume the API with generic tooling and no error format exists yet"
+				}
+			],
 			"needs": [
 				{
 					"need": "key-value-store",
@@ -617,6 +662,47 @@
 					],
 					"environments": ["node"],
 					"note": "Redis and the Upstash SDK are mocked."
+				},
+				{
+					"id": "api-error-envelope",
+					"kind": "unit-test",
+					"path": "src/lib/server/http/error-envelope.gate.test.ts",
+					"tests": ["API error envelope"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "apiError and apiValidationError answer { error: { code, message, fields? } }; no endpoint under src/routes/api imports the framework's error(), and a bare-string error body appears only in the two MCP endpoints whose protocol defines it."
+						}
+					],
+					"environments": ["node"],
+					"note": "Source scan of over 100 endpoints. Three admin analytics endpoints still use a page guard and are listed in the test."
+				},
+				{
+					"id": "bounded-pagination",
+					"kind": "unit-test",
+					"path": "src/lib/server/http/pagination.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "page, pageSize and limit are whole numbers within their bounds for missing, negative, fractional, infinite and text input; a forged cursor reads as no cursor, and a cursor is offered only while another page exists."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "page-parameter-gate",
+					"kind": "unit-test",
+					"path": "src/lib/server/http/page-parameter.gate.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "No server route reads the page parameter by hand; at least six read it through readPage or parsePagination."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
@@ -652,6 +738,14 @@
 				{
 					"path": "src/lib/errors",
 					"kind": "dir"
+				},
+				{
+					"path": "src/lib/server/http/error-report.ts",
+					"note": "reportServerError: errorId and one log line for faults only"
+				},
+				{
+					"path": "src/lib/server/http/response.ts",
+					"note": "The API error envelope"
 				}
 			],
 			"invariants": [],
@@ -662,6 +756,34 @@
 					"path": "/showcases/shell/errors",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "error-report",
+					"kind": "unit-test",
+					"path": "src/lib/server/http/error-report.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "handleError gives faults an errorId and one log line and leaves errors thrown on purpose with their own body."
+						}
+					],
+					"environments": ["node"],
+					"note": "Runs reportServerError directly, not through SvelteKit."
+				},
+				{
+					"id": "api-error-envelope",
+					"kind": "unit-test",
+					"path": "src/lib/server/http/error-envelope.gate.test.ts",
+					"tests": ["API error envelope"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Every endpoint under /api returns the { error: { code, message } } envelope and never throws the framework error."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
@@ -732,6 +854,21 @@
 						}
 					],
 					"environments": ["node"]
+				},
+				{
+					"id": "module-state-gate",
+					"kind": "unit-test",
+					"path": "src/lib/state/module-state.gate.test.ts",
+					"tests": ["module-level reactive state"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "Module-level $state and exported singletons in src/lib/**/*.svelte.ts are exactly the thirteen reviewed browser-only ones; a new one fails, and a factory or class field is not reported."
+						}
+					],
+					"environments": ["node"],
+					"note": "Source scan of .svelte.ts modules: it does not prove that a listed module is never written during SSR, nor see plain module variables."
 				}
 			],
 			"emulation_notes": [],
@@ -771,7 +908,27 @@
 				}
 			],
 			"invariants": [],
-			"evidence": [],
+			"evidence": [
+				{
+					"id": "deployment-target-gate",
+					"kind": "unit-test",
+					"path": "src/lib/deployment-target.gate.test.ts",
+					"tests": ["deployment target", "scheduled work"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "infrastructure",
+							"claim": "adapter-vercel is configured for one Node runtime, one region and a default duration; no route overrides runtime or region, or runs longer than 90 s."
+						},
+						{
+							"scope": "infrastructure",
+							"claim": "vercel.json schedules exactly the daily sweep and one daily cron per standalone job, each answered by an existing route."
+						}
+					],
+					"environments": ["node"],
+					"note": "Reads configuration files; the deployed function is not observed."
+				}
+			],
 			"emulation_notes": [],
 			"risk": "medium — deployment configuration spans external hosting targets (Vercel, Koyeb)"
 		},
@@ -24111,7 +24268,7 @@
 			"invariants": [
 				{
 					"key": "one-shared-spec",
-					"text": "Every search param a page uses is parsed and written through one spec shared by its load and its component."
+					"text": "Search params that a page both reads in its load and writes from its component are parsed and written through one shared spec."
 				},
 				{
 					"key": "reading-never-throws",
@@ -24123,7 +24280,7 @@
 				},
 				{
 					"key": "no-direct-history",
-					"text": "No code writes history directly; view state uses shallow replaceState, load-driving state uses goto."
+					"text": "No code writes view or load state to history directly: both go through goto, shallow for view state. Dropping a secret from the fragment is the one raw write, and it keeps the router's entry state."
 				}
 			],
 			"evidence": [
@@ -24191,6 +24348,20 @@
 					"covers": [],
 					"environments": ["browser"],
 					"note": "Navigate: the range preset re-runs the load"
+				},
+				{
+					"id": "url-history-gate",
+					"kind": "unit-test",
+					"path": "src/lib/state/url-history.gate.test.ts",
+					"tests": ["history writes"],
+					"covers": [
+						{
+							"invariant": "no-direct-history",
+							"partial": "Scans every source file: the only raw history writes are the two that drop a secret fragment and pass history.state through; one page still uses the deprecated $app/navigation replaceState and is listed."
+						}
+					],
+					"claims": [],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [
@@ -27544,7 +27715,7 @@
 				},
 				{
 					"key": "dynamic-render-budgeted",
-					"text": "A declared dynamic page renders at most a fixed number of times per minute per instance for visitors who are not signed in; past that it is refused before its load runs."
+					"text": "A declared dynamic page renders at most a fixed number of times per minute per instance for all visitors without an account together, and as often for each account; past that it is refused before its load runs."
 				}
 			],
 			"evidence": [
@@ -27904,7 +28075,12 @@
 			"avoid_when": [
 				"The event must be recorded individually (an audit event, a security event) — those are records, not logs"
 			],
-			"alternatives": [],
+			"alternatives": [
+				{
+					"approach": "A log-deduplication processor in the telemetry collector (OpenTelemetry logdedup)",
+					"prefer_when": "a collector already sits between the application and a metered log store"
+				}
+			],
 			"needs": [],
 			"capabilities": ["throttled failure logging", "batched dashboard writes"],
 			"keywords": ["logging", "log flood", "observability", "cardinality", "metered logs", "quota", "cost"],
