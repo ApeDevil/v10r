@@ -23,6 +23,19 @@ describe('renderMarkdown — script and tag surface', () => {
 		expect(html).not.toContain('attacker.example');
 	});
 
+	it('drops class from model output, so it cannot borrow the page’s layout utilities', () => {
+		const html = renderMarkdown(
+			'<div class="fixed inset-0">Session expired</div> <a class="fixed inset-0" href="https://github.com/x">go</a>',
+		);
+		expect(html).not.toContain('class=');
+		expect(html).toContain('Session expired');
+	});
+
+	it('drops a scheme split by whitespace inside a raw link', () => {
+		for (const gap of ['\t', '\n', '&#9;', '&#10;'])
+			expect(renderMarkdown(`<a href="java${gap}script:alert(1)">x</a>`)).not.toContain('href');
+	});
+
 	it('drops event-handler attributes', () => {
 		expect(renderMarkdown('<div onclick="steal()">x</div>')).not.toContain('onclick');
 	});

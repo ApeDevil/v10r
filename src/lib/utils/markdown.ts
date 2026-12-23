@@ -85,10 +85,8 @@ function absoluteUrl(href: string): URL | null {
 function buildOptions(untrusted: boolean): sanitizeHtml.IOptions {
 	return {
 		allowedTags: ALLOWED_TAGS,
-		allowedAttributes: {
-			a: ['href', 'target', 'rel'],
-			'*': ['class'],
-		},
+		// No `class` for untrusted content: the app's own utility classes could lay a box over the page.
+		allowedAttributes: { a: ['href', 'target', 'rel'], ...(untrusted ? {} : { '*': ['class'] }) },
 		// `mailto:` is dropped for untrusted content: a mailto href carries
 		// `?subject=` and `?body=`, which is the same exfiltration shape as an
 		// http query string wearing a different scheme.
@@ -133,10 +131,9 @@ const AUTHORED_OPTIONS = buildOptions(false);
  * collapsed every list, heading and fenced block into one run-on paragraph, so
  * an assistant's entire answer rendered as a single line of prose.
  *
- * Keeping them does not reopen the bypass. A link destination containing raw
- * whitespace is not a link at all - CommonMark ends the destination at the
- * first space, tab or newline, so the scheme never becomes an href. Pinned by
- * test rather than trusted.
+ * Keeping them does not reopen the bypass: a markdown destination ends at the first
+ * whitespace, and in raw HTML sanitize-html judges the href with the whitespace removed.
+ * Pinned by test rather than trusted.
  */
 // biome-ignore lint/suspicious/noControlCharactersInRegex: intentional - this regex strips control characters before HTML sanitisation
 const CONTROL_CHARS_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;

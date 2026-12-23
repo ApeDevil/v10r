@@ -1,3 +1,4 @@
+import type { Payload } from 'altcha-lib';
 import { deriveKey } from 'altcha-lib/algorithms/pbkdf2';
 import { create } from 'altcha-lib/frameworks/sveltekit';
 import { redis } from '#lib/server/cache/index.ts';
@@ -79,6 +80,12 @@ export async function altchaChallengeHandler(): Promise<Response> {
 	return altcha.challengeHandler();
 }
 
+/** The library confirms that the key belongs to the challenge; the required prefix is ours to check. */
+function meetsDifficulty({ challenge, solution }: Payload): boolean {
+	const { keyPrefix } = challenge.parameters;
+	return keyPrefix.length > 0 && solution.derivedKey.startsWith(keyPrefix);
+}
+
 async function verifyAltchaInternal(payload: string | null): Promise<Decision> {
 	if (!payload) return denied('altcha', 'Missing captcha solution', 400);
 	if (!altcha || !ALTCHA_HMAC_KEY) {
@@ -92,7 +99,10 @@ async function verifyAltchaInternal(payload: string | null): Promise<Decision> {
 			return denied('altcha', result.error ?? 'Invalid or replayed captcha', 403);
 		}
 		const { payload: solved } = result;
-		if (!solved || !('challenge' in solved) || !(await claimChallenge(solved.challenge.parameters.nonce))) {
+		if (!solved || !('challenge' in solved) || !meetsDifficulty(solved)) {
+			return denied('altcha', 'Invalid or replayed captcha', 403);
+		}
+		if (!(await claimChallenge(solved.challenge.parameters.nonce))) {
 			return denied('altcha', 'Invalid or replayed captcha', 403);
 		}
 		return allowed;

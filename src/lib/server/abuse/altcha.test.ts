@@ -90,6 +90,24 @@ describe('verifyAltcha', () => {
 		expect(await second.verifyAltcha(payload)).toMatchObject({ allowed: false, status: 403 });
 	});
 
+	it('refuses an answer that skipped the search, without claiming its challenge', async () => {
+		const redis = fakeRedis();
+		const { verifyAltcha } = await loadInstance(redis);
+		const { challenge } = JSON.parse(atob(await cheapPayload()));
+		const nonce = Buffer.from(challenge.parameters.nonce, 'hex');
+		const salt = Buffer.from(challenge.parameters.salt, 'hex');
+		for (let counter = 0; ; counter++) {
+			const password = Buffer.concat([nonce, Buffer.from([0, 0, 0, counter])]);
+			const derivedKey = Buffer.from((await deriveKey(challenge.parameters, salt, password)).derivedKey).toString('hex');
+			if (derivedKey.startsWith(challenge.parameters.keyPrefix)) continue;
+			const unsearched = btoa(JSON.stringify({ challenge, solution: { counter, derivedKey } }));
+			expect(await verifyAltcha(unsearched)).toMatchObject({ allowed: false, status: 403 });
+			break;
+		}
+		expect(redis.commands).toEqual([]);
+		expect((await verifyAltcha(await solve(challenge))).allowed).toBe(true);
+	});
+
 	it('lets one of several simultaneous submissions of the same solution through', async () => {
 		const redis = fakeRedis();
 		const payload = await cheapPayload();

@@ -72,11 +72,11 @@ export function readAllowlistedExcerpt(requested: string, request: ExcerptReques
 	if (!isAllowlisted(path)) {
 		return {
 			ok: false,
-			text: `'${path}' is not an allowlisted file. The hosted endpoint only excerpts files referenced by deep-tier pattern records — use a path from get_pattern / trace_capability output. Docs referenced by light index records are readable as raw markdown at https://www.v10r.dev/<docs-path-without-.md>.md.`,
+			text: `'${path}' is not an allowlisted file. The hosted endpoint only excerpts files referenced by deep-tier pattern records — a light record's paths and the files inside a listed directory are not served here. Read docs as raw markdown at https://www.v10r.dev/<docs-path-without-.md>.md and code at https://github.com/ApeDevil/v10r/blob/main/<path>.`,
 			diag: 'not_found',
 			next: [
 				{ tool: 'trace_capability', why: 'trace the capability to find which registry files cover it.' },
-				{ tool: 'get_pattern', why: 'the full card lists every readable code entry point.' },
+				{ tool: 'get_pattern', why: 'a deep record’s card lists the files this tool reads.' },
 			],
 		};
 	}

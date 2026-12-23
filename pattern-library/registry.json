@@ -8381,7 +8381,8 @@
 			"summary": "TOTP or a backup code re-verifies the signed-in user right before a sensitive action; success stamps a short-lived proof for that session only, in a shared key-value store (Redis) and in process memory, and gated actions refuse without it. With the store unavailable the gate reads only this instance's copy, so another instance asks again.",
 			"when_to_use": "Use when sensitive actions (disabling a factor, changing credentials) must require a recent second-factor verification, not just a valid session.",
 			"avoid_when": [
-				"Every user must be challenged: accounts without TOTP enrolled pass the gate, so require enrolment first"
+				"Every user must be challenged: accounts without TOTP enrolled pass the gate, so require enrolment first",
+				"A stolen copy of the session itself is the threat: the proof belongs to the session, so the copy passes too while it is fresh. Bind the proof to the one action (current password or code sent with it) instead"
 			],
 			"alternatives": [],
 			"needs": [
@@ -8398,7 +8399,16 @@
 				}
 			],
 			"capabilities": ["step-up totp", "re-verification before sensitive actions"],
-			"keywords": ["totp", "step-up", "2fa", "freshness stamp", "backup codes"],
+			"keywords": [
+				"totp",
+				"step-up",
+				"2fa",
+				"freshness stamp",
+				"backup codes",
+				"change password",
+				"delete account",
+				"stolen session"
+			],
 			"builds_on": [
 				{
 					"id": "passwordless-auth",
@@ -8492,7 +8502,7 @@
 			"tier": "light",
 			"title": "ALTCHA proof-of-work captcha",
 			"category": "anti-abuse",
-			"summary": "A self-hosted proof-of-work captcha where the client solves a CPU-bound puzzle and the server verifies an HMAC-signed payload via altcha-lib.",
+			"summary": "A self-hosted proof-of-work captcha where the client solves a CPU-bound puzzle and the server verifies the signed challenge via altcha-lib, checks that the answer meets the required prefix (the library does not in random mode), and accepts it once within five minutes.",
 			"when_to_use": "Reach for it on public forms that need bot resistance without third-party captcha services or extra user interaction.",
 			"avoid_when": [
 				"The attacker can pay for CPU time: proof of work prices each submission, it does not tell a person from a program"
@@ -8556,6 +8566,10 @@
 						{
 							"scope": "capability",
 							"claim": "A first use costs one Redis command; an edited or foreign-signed challenge costs none."
+						},
+						{
+							"scope": "security",
+							"claim": "A correctly derived answer that misses the required prefix is refused without using up its challenge."
 						}
 					],
 					"environments": ["node"],
@@ -8675,7 +8689,9 @@
 			"category": "anti-abuse",
 			"summary": "A sliding-window rate limiter factory that produces per-purpose limiters (email, IP, comments, grants). A shared key-value store (Upstash Redis) enforces each cap globally, across every instance; when the store is unavailable an in-process limiter with the same caps takes over, which bounds each key per instance only, so losing the store costs precision, never availability. A store that is merely slow is a separate policy: the request passes by default, or is refused where the limiter opts in.",
 			"when_to_use": "Use whenever an endpoint or action needs abuse-resistant request throttling that keeps bounding callers when the shared store is out of quota or down.",
-			"avoid_when": [],
+			"avoid_when": [
+				"Login attempts under the default slow-store policy: a slow store lets the request pass. Opt into refusal or decide by the in-process count, and key on account plus address, account, and address separately, so an office behind one address is not locked out"
+			],
 			"alternatives": [],
 			"needs": [
 				{
@@ -8685,7 +8701,7 @@
 				}
 			],
 			"capabilities": ["sliding window", "local fallback", "per-key limiter"],
-			"keywords": ["rate limit", "upstash", "redis", "throttling", "abuse"],
+			"keywords": ["rate limit", "upstash", "redis", "throttling", "abuse", "login attempts", "brute force"],
 			"builds_on": [],
 			"composes": [],
 			"specializes": null,
@@ -10306,6 +10322,10 @@
 				{
 					"key": "undo-owner-only",
 					"text": "The one undo a plan has belongs to the owner of its conversation — checked in the claim itself, so no door can spend it for someone else; a plan whose steps recorded no recovery point is refused rather than 'undone' as a no-op."
+				},
+				{
+					"key": "approval-single-use",
+					"text": "An approval is claimed once, by the owner of its conversation, before it expires on the database clock; every later or concurrent claim is refused."
 				}
 			],
 			"evidence": [
@@ -10550,6 +10570,10 @@
 						{
 							"invariant": "undo-owner-only",
 							"partial": "A stranger gets not_found on every lifecycle door and a revert runs once."
+						},
+						{
+							"invariant": "approval-single-use",
+							"partial": "Only the owner can answer, an expired proposal is refused on the database clock, and of two concurrent approvals one runs; PGlite is one connection, so a true race is not exercised."
 						}
 					],
 					"environments": ["node", "pglite"]
@@ -10614,7 +10638,8 @@
 				"Capture what an undo needs when the step runs (its recovery point, on the receipt, in the same transaction) — reconstructing it later from the current file is guessing.",
 				"Key the revert receipt by the forward step it undoes, with a foreign key onto that receipt: a revert of a step that never ran, or a second undo of one step, then cannot be written at all.",
 				"When one plan has two steps on the same file, chain the reviewed baseline on what the earlier step left. Comparing both with the original version makes the plan conflict with itself; dropping the check hides a real edit by the user.",
-				"Recognise an approval request by the identity of the object the gate issued, not by its shape: stored content relayed by a tool can have the same shape."
+				"Recognise an approval request by the identity of the object the gate issued, not by its shape: stored content relayed by a tool can have the same shape.",
+				"A gate for one change at a time needs neither durable steps nor undo: claim, change and approval record fit one transaction. Show the person the stored arguments, not only a description the model wrote."
 			],
 			"risk": "high — the safety boundary for AI mutation"
 		},
@@ -12766,10 +12791,11 @@
 			"tier": "light",
 			"title": "Notification router, outbox and delivery worker",
 			"category": "notifications",
-			"summary": "sendNotification() writes an in-app record, evaluates the settings matrix per channel, then queues outbox rows delivered by an in-process worker on containers or a cron sweep on Vercel.",
+			"summary": "sendNotification() writes an in-app record, evaluates the settings matrix per channel, then queues outbox rows delivered by an in-process worker on containers or a cron sweep on Vercel. Once a row is queued, delivery is retried and at-least-once; the queueing itself runs after the response.",
 			"when_to_use": "Use as the single entry point for sending any multi-channel notification instead of calling a channel provider directly.",
 			"avoid_when": [
-				"An alert must arrive within minutes and the host has no persistent process — a daily sweep delivers it up to a day late"
+				"An alert must arrive within minutes and the host has no persistent process — a daily sweep delivers it up to a day late",
+				"The external message must never be lost: rows are queued after the response, so a crash in between keeps the in-app record but sends nothing. Insert the outbox row in the business transaction instead"
 			],
 			"alternatives": [
 				{
@@ -13275,7 +13301,9 @@
 				"delivery",
 				"registered jobs",
 				"retention jobs",
-				"cleanup jobs"
+				"cleanup jobs",
+				"nightly cleanup",
+				"scheduler fires twice"
 			],
 			"builds_on": [],
 			"composes": [],
@@ -13342,7 +13370,7 @@
 				},
 				{
 					"key": "execution-row-per-run",
-					"text": "Every run that ends writes its own `job_execution` row through the one runner, success or failure; a job whose rows stop was killed or never started."
+					"text": "Every run that ends writes its own `job_execution` row through the one runner, success or failure; the write is best effort, so a job whose rows stop was killed, never started or could not log."
 				},
 				{
 					"key": "idempotent-jobs",
@@ -13350,7 +13378,7 @@
 				},
 				{
 					"key": "single-run-per-job",
-					"text": "A job never overlaps itself: the runner holds a claim per slug, renewed while the run lives, and a second start is skipped."
+					"text": "A job never overlaps itself: the runner holds a claim per slug, renewed while the run lives, and a second start is skipped. A second fire after the run ended runs again."
 				}
 			],
 			"evidence": [
@@ -13491,7 +13519,8 @@
 			"emulation_notes": [
 				"Jobs are a client of domain modules (multi-client core): a job body should call the same domain functions the UI calls.",
 				"Vercel Hobby rejects sub-daily cron schedules at deploy time, so the serverless clock is one daily wake that asks the registry what is due — not one cron entry per job.",
-				"Weekly retention sweeps filter on absolute age, so a skipped Sunday is repaired by the next one instead of leaving a gap."
+				"Weekly retention sweeps filter on absolute age, so a skipped Sunday is repaired by the next one instead of leaving a gap.",
+				"For work that must happen once per period, not only never overlap, commit a receipt keyed by (job, period) in the same transaction as the effect, and derive the period from the schedule, not from the arrival time of a late fire."
 			],
 			"risk": "medium — touches deploy config and background execution"
 		},
@@ -18309,7 +18338,9 @@
 			],
 			"emulation_notes": [
 				"Send the background refresh through the platform's after-response mechanism, not a dangling promise: on a serverless host the instance can be frozen the moment the response returns, and a refresh killed halfway leaves the value stale forever with clean logs.",
-				"Only one instance should refresh a shared stale key: read the shared tier first (another instance may have refreshed it already), then take a refresh claim held no longer than the TTL. Losing the claim means 'keep serving stale', never 'wait'."
+				"Only one instance should refresh a shared stale key: read the shared tier first (another instance may have refreshed it already), then take a refresh claim held no longer than the TTL. Losing the claim means 'keep serving stale', never 'wait'.",
+				"Who may read a cached value is decided by the cache key, not here: see hierarchical-cache (declared-owner-scope, key-encodes-inputs) before caching anything that differs per account.",
+				"The stale window is also the outage tolerance: past it a dead origin is an error. Give the refresh its own time limit, or one hung refresh holds back every later one for that key."
 			],
 			"risk": "medium — the staleness window is a correctness decision, not a tuning knob"
 		},
@@ -19531,13 +19562,16 @@
 					"note": "In-process concurrency compartment that refuses rather than queues without bound"
 				},
 				{
-					"path": "src/lib/server/resilience/",
-					"kind": "dir",
-					"note": "shedding.ts (priority admission) and retry.ts (backoff drawn from the request's budget)"
+					"path": "src/lib/server/resilience/retry.ts",
+					"note": "Backoff with full jitter, drawn from the request's budget"
 				},
 				{
 					"path": "src/lib/server/ai/providers.ts",
 					"note": "The AI domain's use of the breaker — policy and vocabulary here, mechanism in resilience/"
+				},
+				{
+					"path": "src/lib/server/resilience/shedding.ts",
+					"note": "Priority admission under pressure"
 				}
 			],
 			"invariants": [
@@ -19697,7 +19731,8 @@
 				"A bulkhead bounds one instance and no amount of local bookkeeping changes that. Say so where it is defined — the fleet-wide bound is the platform's concurrency setting and the dependency's connection limit.",
 				"Size the queue as a burst absorber, not a backlog. An unbounded queue is latency the caller cannot see and a slower way to exhaust memory.",
 				"Shed by priority against pressure that rises BEFORE capacity is reached. Dropping optional work at half load is how the pool avoids being full for the work that is not optional; critical work is never shed for load alone.",
-				"Fail-open and fail-closed are both wrong somewhere, so make each call site declare which — `http/rate-limit.ts` splits 'slow' from 'down' for exactly this reason."
+				"Fail-open and fail-closed are both wrong somewhere, so make each call site declare which — `http/rate-limit.ts` splits 'slow' from 'down' for exactly this reason.",
+				"Count towards the breaker only failures of the dependency itself. A 4xx caused by the request, a caller's abort or a timeout after a leftover sliver of budget would open it for every other caller."
 			],
 			"risk": "medium — fail-open and fail-closed are both wrong somewhere"
 		},
@@ -24364,7 +24399,8 @@
 				"Take lease time from the database clock (`now()`), the same clock the claim predicate reads; an instance's Date.now() is a second, skewable opinion.",
 				"Put the fence in the data, not in the platform: Vercel's maxDuration happens to kill a stalled run, a persistent host does not — lock the run row inside each step's transaction and refuse unless it is still yours.",
 				"Never re-issue an external call you cannot key idempotently; poll the operation you started instead (dbops), or accept duplicates explicitly (notifications).",
-				"Heal lazily on read where nothing else needs the slot — a dead run discovered on the next status request needs no extra cron."
+				"Heal lazily on read where nothing else needs the slot — a dead run discovered on the next status request needs no extra cron.",
+				"Give every external call its own time limit, shorter than the lease: one hanging send otherwise stops the worker, and its late report meets the fence."
 			],
 			"risk": "medium — leases without fences and app-clock leases are the classic failures; both are checked here"
 		},
@@ -24416,7 +24452,8 @@
 				"crdt",
 				"save queue",
 				"drafts",
-				"explicit conflict"
+				"explicit conflict",
+				"two tabs"
 			],
 			"builds_on": [],
 			"composes": [],
@@ -24444,6 +24481,10 @@
 				{
 					"path": "src/routes/api/desk/files/[id]/+server.ts",
 					"note": "409 version_conflict on a stale base"
+				},
+				{
+					"path": "src/lib/server/db/desk/mutations.ts",
+					"note": "The compare-and-swap itself: UPDATE … WHERE version = expected"
 				}
 			],
 			"invariants": [
@@ -24572,7 +24613,9 @@
 			"emulation_notes": [
 				"Keep the queue framework-free and test it with fake timers; the UI only subscribes, so a remounting component cannot cancel a save.",
 				"Name draft slots by user, document and writer: one shared slot per document lets tab B silently erase tab A's only copy.",
-				"Make reload fetch-then-replace: a reload that clears first turns an offline moment into data loss."
+				"Make reload fetch-then-replace: a reload that clears first turns an offline moment into data loss.",
+				"A conflict screen shows both texts and offers mine, theirs or a merge; save the choice on the version that was shown, so a third write is a new conflict. A stale recovered draft has no base: a merge cannot run, keeping mine can.",
+				"Compare unsaved content with null, never by truthiness: an emptied note is a change to save."
 			],
 			"risk": "low — the failure mode is a silent overwrite, which the version check turns into a visible conflict"
 		},
@@ -25750,7 +25793,10 @@
 				"jailbreak",
 				"poisoned document",
 				"delimiter",
-				"one rule per leg"
+				"one rule per leg",
+				"formatted ai answers",
+				"hostile links",
+				"sanitize html"
 			],
 			"builds_on": [
 				{
@@ -25939,7 +25985,8 @@
 				"Bound at the model boundary (toModelOutput), not inside each tool — the loop's raw value then keeps feeding sentinels, effects and traces unchanged.",
 				"Remember replayed history: results rebuilt from stored messages skip toModelOutput and need the same wrapping.",
 				"Gate the legs you removed, not only the wrapper: a test that fails when an external tool appears ungated is what keeps the trifecta open.",
-				"Decide links on the parsed URL, never on a text prefix: browsers read http:evil.example and https:\\\\evil.example as absolute."
+				"Decide links on the parsed URL, never on a text prefix: browsers read http:evil.example and https:\\\\evil.example as absolute.",
+				"Rendering can be adopted alone: sanitize with no images, no class attribute (the app's own utility classes can lay a box over the page) and links only to hosts whose content you trust; a relative link is trusted, so keep open redirects and state-changing GETs out of the app."
 			],
 			"risk": "medium — the wrapper lowers but cannot remove the chance a model follows embedded text; the guarantee comes from leg 2 and leg 3 staying closed, which the gate holds"
 		},
@@ -26379,7 +26426,10 @@
 				"execution claim",
 				"content screen",
 				"peer directory",
-				"external tools projected into the one catalogue"
+				"external tools projected into the one catalogue",
+				"ssrf protection",
+				"user-supplied url",
+				"internal addresses"
 			],
 			"builds_on": [
 				{
@@ -26426,6 +26476,14 @@
 				{
 					"path": "src/lib/server/ai/capabilities/external-tools.ts",
 					"note": "Deskbot capability mounting activated peer tools as gated tools"
+				},
+				{
+					"path": "src/lib/server/ai/mcp-client/endpoint-guard.ts",
+					"note": "The guard as used for a peer"
+				},
+				{
+					"path": "src/lib/server/http/pinned-fetch.ts",
+					"note": "Connects to the checked address, keeps the name for SNI and certificate"
 				}
 			],
 			"invariants": [
@@ -26448,6 +26506,10 @@
 				{
 					"key": "write-only-proposes",
 					"text": "Write-risk external tools never contact the peer from the agent loop; they only propose."
+				},
+				{
+					"key": "egress-pinned",
+					"text": "A peer request connects only to an address that was checked for that request: every DNS answer is public or explicitly listed for its port, the socket opens to the checked address with certificate and SNI for the name, and a redirect is an error."
 				}
 			],
 			"evidence": [
@@ -26584,7 +26646,11 @@
 						"createMcpPeerFetch over TLS, pinned > reaches https://peer.test by its pinned address with SNI, certificate and Host for the name",
 						"isNonPublicAddress"
 					],
-					"covers": [],
+					"covers": [
+						{
+							"invariant": "egress-pinned"
+						}
+					],
 					"claims": [
 						{
 							"scope": "security",
@@ -26757,7 +26823,8 @@
 			"emulation_notes": [
 				"Validate structuredContent yourself with the SDK's validator: the SDK's callTool throws on a mismatch, which would turn a bad peer into a failed turn.",
 				"Give write-risk tools an execute that returns the approval sentinel; a tool with no execute is a client action in the AI SDK.",
-				"Start from peer-tools.ts, projection.ts and peer-call.ts, not the module's index: with the shared egress files that is 14 files and the official client, while the index also loads the operator directory and its database."
+				"Start from peer-tools.ts, projection.ts and peer-call.ts, not the module's index: with the shared egress files that is 14 files and the official client, while the index also loads the operator directory and its database.",
+				"To fetch any address a user supplies (webhook, link preview, tool server), take only the egress files: egress-address.ts, pinned-fetch.ts and peer-egress.ts in server/http. Where users, not operators, name the address, list no private exceptions."
 			],
 			"risk": "high if wired without review — contained by default-write risk, fingerprint pins and the egress guard"
 		},

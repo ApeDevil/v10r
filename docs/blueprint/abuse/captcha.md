@@ -64,6 +64,10 @@ if (!decision.allowed) return decisionResponse(decision);
 
 Returns a `Decision` (`{ allowed: true }` or `{ allowed: false, layer: 'altcha', ... }`).
 
+### Difficulty
+
+The challenge names the prefix a derived key must start with; finding one is the work (256 tries on average with the default `00`). In random mode altcha-lib 2.0 only confirms that the submitted key was derived from this challenge, so `verifyAltcha` compares the prefix itself. The library's own alternative is a fixed `counter` with `hmacKeySignatureSecret`.
+
 ### Replay Protection
 
 A challenge expires 5 minutes after it is issued (signed `expiresAt`). The server verifies the solution, then claims its nonce with one `SET NX` (`altcha:nonce:{nonce}`, TTL 600 s): of several simultaneous uses one wins, on any instance. altcha-lib 2.0's own `get` then `set` lets all of them through (later versions take an atomic `setIfAbsent`). Claims are also kept in process memory; if Redis is unconfigured, out of quota or unreachable, that copy decides, so replay protection holds per instance and sign-in keeps working.

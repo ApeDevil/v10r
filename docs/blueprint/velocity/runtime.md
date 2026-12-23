@@ -315,7 +315,9 @@ Two ways to open, and the difference matters. `trip()` is for a dependency that 
 to back off — a 429 with `Retry-After` is an instruction, not a signal to be inferred by
 counting to five first. `recordFailure()` is for the inferred case: failures counted inside a
 window, opening at the threshold. The window is what stops a slow drip of unrelated errors
-over an hour from ever adding up to an outage.
+over an hour from ever adding up to an outage. Count only failures of the dependency: a 4xx
+caused by the request, a caller's own abort, or a timeout after a leftover sliver of budget
+would open the breaker for everyone.
 
 State lives in Redis with an in-process mirror, because on serverless there is no single
 process to hold it: every cold instance would independently rediscover that a provider is
@@ -324,7 +326,8 @@ down, which is exactly the hammering the breaker exists to prevent. The mirror i
 writes but answers reads would otherwise report the breaker closed.
 
 There is deliberately **no half-open state**. The first caller after the window is the probe;
-the breaker simply closes, and one more failure reopens it. A true half-open — admit exactly
+the breaker simply closes, and one more failure reopens it (opening keeps the failure count
+alive for one window past the pause; a success clears it). A true half-open — admit exactly
 one request, hold the rest — needs a second lock and another round trip, and a handful of
 simultaneous probes is cheaper than that coordination. Same trade
 [`singleflight`](./data.md#singleflight--stampede-protection) makes when it refuses to let a

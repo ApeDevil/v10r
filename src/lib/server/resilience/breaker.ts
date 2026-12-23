@@ -38,7 +38,8 @@
  * ## No half-open state
  *
  * The first caller after `retryAt` IS the probe: the breaker simply closes and lets
- * traffic through, and one more failure reopens it. A true half-open — admit exactly
+ * traffic through, and one more failure reopens it, because opening keeps the failure count
+ * alive for one window past `retryAt`. A true half-open — admit exactly
  * one request and hold the rest — needs a second lock and another round trip to
  * coordinate, and would buy nothing here: a handful of simultaneous probes costs a
  * handful of failed calls, and that is cheaper than the coordination it replaces.
@@ -126,6 +127,19 @@ export function defineBreaker(policy: BreakerPolicy): Breaker {
 		}
 	}
 
+	async function keepFailures(subject: string): Promise<void> {
+		const seconds = policy.openForSeconds + policy.failureWindowSeconds;
+		const local = failures.get(localKey(subject));
+		if (local) local.expiresAt = Date.now() + seconds * 1000;
+		if (!redis) return;
+		await redis.expire(failKey(subject), Math.ceil(seconds)).catch((err: unknown) =>
+			logRepeatedFailure(
+				`resilience:breaker:${policy.name}:keep`,
+				() => `[resilience:breaker] ${policy.name} could not keep failures for ${subject} ${describeFailure(err)}`,
+			),
+		);
+	}
+
 	async function readState(subject: string): Promise<BreakerState> {
 		if (redis) {
 			try {
@@ -185,6 +199,7 @@ export function defineBreaker(policy: BreakerPolicy): Breaker {
 					`${count} failures in ${window}s, backing off for ${policy.openForSeconds}s.`,
 			);
 			await open(subject, policy.openForSeconds);
+			await keepFailures(subject);
 			return true;
 		},
 

@@ -104,7 +104,7 @@ current.
 | fresh hit | inside TTL, returned as-is |
 | stale hit | past TTL, inside the stale window — returned **immediately**, refresh started behind the response |
 | miss | computed, coalesced so a burst rebuilds once, then stored |
-| stale-if-error | the origin failed and a stale value exists, so the stale value keeps being served |
+| stale-if-error | the origin failed and a stale value exists, so it keeps being served until the stale window ends |
 
 **Use when** slightly stale is better than waiting: dashboards, feeds, metadata, public
 content, aggregate counts, search suggestions.
@@ -113,6 +113,10 @@ content, aggregate counts, search suggestions.
 consistency, or destructive-action validation. A stale permission is a wrong permission, and
 this module cannot tell the difference — the call site can, which is why the policy lives
 there.
+
+**The stale window is also the outage tolerance.** Past it the entry is gone and a dead origin
+is an error, so choose it from the longest outage to ride out. `compute` needs its own time
+limit: a refresh that hangs holds back every later refresh of that key in the process.
 
 **The refresh goes through `deferAfterResponse`,** not a dangling promise. On Vercel the
 instance can be frozen the moment the response returns, and a refresh silently killed halfway

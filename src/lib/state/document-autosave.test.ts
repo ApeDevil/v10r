@@ -243,8 +243,26 @@ describe('document autosave lifecycle', () => {
 		expect(f.autosave.snapshot.unsaved).toBe(false);
 	});
 
+	it('saves and backs up content that is empty, such as a cleared note', async () => {
+		const save = vi.fn(async () => ({ status: 'saved' as const, version: 1 }));
+		const drafts = { write: vi.fn(), clear: vi.fn(), discard: vi.fn(), list: () => [] };
+		const note = createDocumentAutosave<string>({
+			load: async () => ({ content: 'text', version: 0 }),
+			save,
+			drafts,
+			apply: () => {},
+		});
+		await note.refresh();
+		note.change('');
+		expect(drafts.write).toHaveBeenCalledWith(0, '');
+		await note.flush();
+		expect(save).toHaveBeenCalledExactlyOnceWith({ content: '', version: 0 });
+		expect(note.snapshot.unsaved).toBe(false);
+	});
+
 	describe('rebase', () => {
-		const merge = (base: Cells, local: Cells, remote: Cells): Cells | null => {
+		const merge = (base: Cells | undefined, local: Cells, remote: Cells): Cells | null => {
+			if (!base) return null;
 			const out: Cells = { ...remote };
 			for (const key of Object.keys(local)) {
 				if (local[key]?.v === base[key]?.v) continue;
@@ -286,13 +304,15 @@ describe('document autosave lifecycle', () => {
 			expect(f.autosave.draft).toEqual({ content: cells('mine'), version: 0 });
 		});
 
-		it('refuses without a known base (a stale draft was adopted) and when the load fails', async () => {
+		it('without a known base (a stale draft was adopted) leaves the choice to the resolver, and stays when the load fails', async () => {
 			const f = fixture();
 			f.load.mockResolvedValue({ content: cells('server'), version: 4 });
 			await f.autosave.refresh();
 			f.autosave.recover({ key: 'old', content: cells('draft'), version: 2, updatedAt: 1 });
 			expect(f.autosave.snapshot).toMatchObject({ conflict: true, canRebase: false });
 			expect(await f.autosave.rebase(merge)).toBe('unresolved');
+			expect(await f.autosave.rebase((_base, local) => local)).toBe('merged');
+			expect(f.save).toHaveBeenLastCalledWith({ content: cells('draft'), version: 4 });
 
 			const g = fixture();
 			await g.autosave.refresh();

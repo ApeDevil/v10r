@@ -2937,37 +2937,37 @@
 		{
 			"id": "desk-workspace",
 			"batch": "Q",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "desk-spreadsheet-panel",
 			"batch": "Q",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "desk-mobile-chrome",
 			"batch": "Q",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "desk-panel-menus",
 			"batch": "Q",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "desk-ai-effects",
 			"batch": "Q",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "desk-explorer",
 			"batch": "Q",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "adaptive-feature-supply",
 			"batch": "Q",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "optimistic-mutation",
