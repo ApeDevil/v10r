@@ -10143,21 +10143,21 @@
 			],
 			"observed": {
 				"runner": "vitest 4.1.12",
-				"runtime": "node 22.23.5",
+				"runtime": "node 22.24.0",
 				"platform": "linux-x64",
 				"environments": [
 					"node"
 				]
 			},
-			"executedAt": "2026-12-20T12:00:12.013Z",
-			"contentIdentity": "a7049caba185e811850e3c3d64411f32",
+			"executedAt": "2026-12-23T11:30:10.002Z",
+			"contentIdentity": "40a6081b1f5b96b407d44adcd0b01d6c",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "06395466-2024-4fbf-a651-892a9cde65bf"
+			"run": "40871212-aec4-4703-a2b0-2182e5331cb1"
 		},
 		{
 			"evidence": "job-scheduling/jobs-due-on",
@@ -10194,14 +10194,14 @@
 			],
 			"observed": {
 				"runner": "vitest 4.1.12",
-				"runtime": "node 22.23.5",
+				"runtime": "node 22.24.0",
 				"platform": "linux-x64",
 				"environments": [
 					"node"
 				]
 			},
-			"executedAt": "2026-12-20T12:00:12.013Z",
-			"contentIdentity": "78e0db34264acf58037d4eb29817fbf0",
+			"executedAt": "2026-12-23T11:30:10.002Z",
+			"contentIdentity": "849b51b6c92933811ab4b75ffd450cef",
 			"packages": {},
 			"invariantDigests": {
 				"job-scheduling#registry-owns-cadence": "97b7a85dd0b3cf80",
@@ -10212,7 +10212,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "06395466-2024-4fbf-a651-892a9cde65bf"
+			"run": "40871212-aec4-4703-a2b0-2182e5331cb1"
 		},
 		{
 			"evidence": "job-scheduling/retention-sweeps-idempotent",
@@ -10242,15 +10242,15 @@
 			],
 			"observed": {
 				"runner": "vitest 4.1.12",
-				"runtime": "node 22.23.5",
+				"runtime": "node 22.24.0",
 				"platform": "linux-x64",
 				"environments": [
 					"node",
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-20T12:00:12.013Z",
-			"contentIdentity": "59342c7fa566ee45d5cfc13224d904ce",
+			"executedAt": "2026-12-23T11:30:10.002Z",
+			"contentIdentity": "d6244faa394512e5ac6c6aa3e886f1d8",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"drizzle-orm": "0.45.2"
@@ -10262,7 +10262,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "06395466-2024-4fbf-a651-892a9cde65bf"
+			"run": "40871212-aec4-4703-a2b0-2182e5331cb1"
 		},
 		{
 			"evidence": "job-scheduling/retention-sweeps-live-rows",
@@ -10287,15 +10287,15 @@
 			],
 			"observed": {
 				"runner": "vitest 4.1.12",
-				"runtime": "node 22.23.5",
+				"runtime": "node 22.24.0",
 				"platform": "linux-x64",
 				"environments": [
 					"node",
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-20T12:00:12.013Z",
-			"contentIdentity": "f2477563575f3fd8e18fe15a3714e093",
+			"executedAt": "2026-12-23T11:30:10.002Z",
+			"contentIdentity": "2af2efc97385b364263b94718cce20a9",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"drizzle-orm": "0.45.2"
@@ -10305,7 +10305,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "06395466-2024-4fbf-a651-892a9cde65bf"
+			"run": "40871212-aec4-4703-a2b0-2182e5331cb1"
 		},
 		{
 			"evidence": "latency-tracing/handle-chain-tracer-outermost",
