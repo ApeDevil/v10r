@@ -40,22 +40,152 @@
 		{
 			"id": "pattern-mcp",
 			"batch": "B",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Does an agent asking in its own words find the right record, and does the server say so when it cannot?",
+			"sources": [
+				{
+					"url": "https://registry.npmjs.org/@modelcontextprotocol/server",
+					"accessed": "2026-12-23",
+					"version": "2.6.0 (2026-12-17); repo pins 2.4.0",
+					"finding": "Two minor releases behind; 2.6.0 changes wire behaviour (schema-invalid params on spec methods answer -32602)."
+				},
+				{
+					"url": "repository measurement: 47 labelled intents over stdio",
+					"accessed": "2026-12-23",
+					"version": "base dcbe7d88",
+					"finding": "32 of 47 in the top 3; English 32 of 39, German 0 of 4, Russian 0 of 4 on the committed registry."
+				}
+			],
+			"applicability": "Applies to any lexical catalogue: words outside its index language are dropped without a trace, so a wrong answer looks confident.",
+			"verification": "mcp:bench before and after: relevance identical, tools/list 2,695 tokens unchanged. bun test mcp/server.test.ts 26 cases; mcp/smoke.ts OK on entry, bundle and source, and without node_modules; lexical-evidence tests; discovery run repeated.",
+			"before_after": "Before: \"вход без пароля\" ranked other records as strong with no warning. Now search, trace and plan name the words they did not read and ask for English. Ranking is unchanged on purpose: counting unread words lowered the lexicon holdout (52.8 to 50.9) and was reverted. The benchmark reported 0 steps for all plans because its pattern was stale; it now reads them (18 of 18 required covered) and fails when it reads none. The smoke check failed on the untouched base (it expected 8 tools); repaired. With the proposals: 45 of 47 in a scratch copy.",
+			"adoption": {
+				"method": "self-check",
+				"result": "The zero-install entry, bundle and registry JSON ran alone in an empty directory.",
+				"gaps": ["It also needs pattern-library/evidence/verification-projection.json; the failure message names it"]
+			},
+			"changed": [
+				"pattern-library/search.ts",
+				"pattern-library/query.ts",
+				"pattern-library/lexical-evidence.test.ts",
+				"mcp/stdio-server.ts",
+				"mcp/tools.ts",
+				"mcp/smoke.ts",
+				"mcp/README.md",
+				"scripts/mcp/retrieval-bench.ts",
+				"docs/blueprint/architecture/pattern-mcp.md"
+			],
+			"open": [
+				"The proposals were written after seeing the misses, so 45 of 47 is a fit, not an independent result",
+				"Bundle and excerpts must be rebuilt"
+			]
 		},
 		{
 			"id": "hosted-mcp",
 			"batch": "B",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Does the doc describe the endpoint as it is, and can a consumer without a clone read what a card cites?",
+			"sources": [
+				{
+					"url": "https://registry.npmjs.org/@modelcontextprotocol/server",
+					"accessed": "2026-12-23",
+					"version": "2.6.0 (2026-12-17); repo pins 2.4.0",
+					"finding": "Two minor releases behind; 2.6.0 changes wire behaviour (schema-invalid params on spec methods answer -32602)."
+				}
+			],
+			"applicability": "Applies to a registry served over HTTP with several trust levels.",
+			"verification": "src/lib/server/mcp tests pass except one parity case: hosted excerpts come from the committed snapshot, which must be rebuilt after the doc edits. No production host was contacted and MCP_PATTERNS_SURFACE was not touched.",
+			"before_after": "The doc gave the snapshot as ~784 KB growing to ~2.5 MB; measured 663 files, ~6.1 MB, and the light rows would add 182 files, ~1.7 MB. Corrected. The record cites no test although auth, endpoint and parity tests exist; proposed.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The three endpoints, bearer realms and rate limiter are findable from the doc.",
+				"gaps": ["Light-record code is not readable through the hosted get_file_excerpt"]
+			},
+			"changed": ["docs/blueprint/architecture/hosted-mcp.md"],
+			"open": ["The hosted route was not started, only its tests were run"],
+			"decision_needed": {
+				"question": "Should hosted light-record code be readable, by snapshot or by a link?",
+				"recommendation": "Name the public repository URL in the hosted instructions; do not grow the snapshot by 1.7 MB",
+				"consequence": "Changes a public contract text; without it hosted users see file paths they cannot open"
+			}
 		},
 		{
 			"id": "mcp-protocol-evolution",
 			"batch": "B",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Is the dual-era design still right against the current SDK, and does the bridge travel?",
+			"sources": [
+				{
+					"url": "https://registry.npmjs.org/@modelcontextprotocol/server",
+					"accessed": "2026-12-23",
+					"version": "2.6.0 (2026-12-17); repo pins 2.4.0",
+					"finding": "Two minor releases behind; 2.6.0 changes wire behaviour (schema-invalid params on spec methods answer -32602)."
+				},
+				{
+					"url": "https://github.com/modelcontextprotocol/typescript-sdk (server CHANGELOG)",
+					"accessed": "2026-12-23",
+					"version": "2.4.0-2.6.0",
+					"finding": "2.4.0 added the experimental skills extension; 2.6.0 moved its wiring into the McpServer constructor."
+				},
+				{
+					"url": "https://github.com/modelcontextprotocol/typescript-sdk",
+					"accessed": "2026-12-23",
+					"version": "README, main",
+					"finding": "v2 is stable and implements 2026-07-28; v1 gets fixes for at least six months after 2026-07-27."
+				}
+			],
+			"applicability": "Applies to any MCP server with clients on both generations.",
+			"verification": "bun tests on both stdio eras pass. New test: the bundle input digest is stable and moves when an imported source changes. The conformance suite was not run.",
+			"before_after": "bundle-digest-gated had no evidence; now a partial one. The emulation note cites eight tools and a crossover of ~47; the benchmark prints nine and 44: proposed.",
+			"adoption": {
+				"method": "self-check",
+				"result": "mcp/tool-server.ts copied alone served a foreign one-tool registry in both eras and hid a thrown error.",
+				"gaps": ["One type-only import (ToolDef) must be replaced"]
+			},
+			"changed": ["mcp/server.test.ts"],
+			"open": [
+				"Whether Claude Code still drops tool lists that carry annotations or outputSchema could not be confirmed"
+			],
+			"decision_needed": {
+				"question": "Move the SDK from 2.4.0 to 2.6.0?",
+				"recommendation": "Yes, at the next monthly review, with conformance and interop runs",
+				"consequence": "Wire-visible error code change; staying falls further behind"
+			}
 		},
 		{
 			"id": "mcp-authorization",
 			"batch": "J",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Which security invariants had no test: JSON refusals, one-transaction revocation, per-user quota, no secret logging?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/better-auth/better-auth/main/packages/better-auth/CHANGELOG.md",
+					"accessed": "2026-12-23",
+					"version": "1.7.31 (installed 1.7.28)",
+					"finding": "1.7.31 changes new RSA signing keys to 3072 bits; installed is 1.7.28"
+				}
+			],
+			"applicability": "The upgrade is a dependency change, so it is reported and not made.",
+			"verification": "mcp-authorization.pglite.test.ts 39/39, account-quota.test.ts 3/3 pass.",
+			"before_after": "Two invariants had no evidence and three were partial; now logging and JSON refusals stay partial and the rest are shown.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The decision record is thorough; needs a jwks table, OAuth tables, a public origin and a limiter.",
+				"gaps": ["Decision record says 29 cases; the file now has 39"]
+			},
+			"changed": [
+				"src/lib/server/auth/mcp-authorization.pglite.test.ts",
+				"src/routes/api/mcp/3d/account-quota.test.ts"
+			],
+			"open": [
+				"PKCE verifier and client secrets are not covered by the logging test",
+				"No real MCP host recorded in the registry; a memory note (unconfirmed) says ChatGPT completed the flow on 2026-11-27"
+			],
+			"decision_needed": {
+				"question": "Upgrade Better Auth 1.7.28 to 1.7.31?",
+				"recommendation": "Yes, as its own change with these auth tests as the check",
+				"consequence": "Staying is safe for what was tested, but misses upstream fixes"
+			}
 		},
 		{
 			"id": "agentic-architecture",
@@ -220,17 +350,78 @@
 		{
 			"id": "docs-nav-hubs",
 			"batch": "B",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Does the hub convention hold, and what keeps it true?",
+			"sources": [
+				{
+					"url": "https://arxiv.org/abs/2602.11988",
+					"accessed": "2026-12-23",
+					"version": "v1",
+					"finding": "Repository context files did not generally improve task success and raised inference cost by over 20% on average; overviews did not help, non-standard practices did."
+				}
+			],
+			"applicability": "Applies to doc trees too large for one README.",
+			"verification": "New gate test, 3 cases, passes; with the patch applied in a scratch copy it passes with no exceptions.",
+			"before_after": "The convention had no check and 0 of 2 invariants had evidence. The gate found four published targets their own hub does not link: blueprint/data, blueprint/db, blueprint/security and architecture/native-client.md. They are pinned by name, so fixing one forces its removal. docs-hubs.patch adds the links.",
+			"adoption": {
+				"method": "self-check",
+				"result": "The gate is one file using only node built-ins; two directory names are v10r-specific.",
+				"gaps": []
+			},
+			"changed": ["src/lib/server/docs/directory-hubs.gate.test.ts"],
+			"open": ["docs/afs has no hub; it is outside the docs manifest and belongs to other live work"]
 		},
 		{
 			"id": "pattern-index",
 			"batch": "B",
-			"state": "active"
+			"state": "verified retained",
+			"question": "Is the generated index still the right shape, and is staleness blocked?",
+			"sources": [
+				{
+					"url": "https://arxiv.org/abs/2602.11988",
+					"accessed": "2026-12-23",
+					"version": "v1",
+					"finding": "Repository context files did not generally improve task success and raised inference cost by over 20% on average; overviews did not help, non-standard practices did."
+				}
+			],
+			"applicability": "Applies where a machine-readable registry exists.",
+			"verification": "Read the generator, renderer and surface-consistency gate; pattern-library and patterns tests pass.",
+			"before_after": "No change. avoid_when, alternatives and invariants match the code. stale-index-blocked still has no test evidence: patterns:check enforces it in the gate, but nothing asserts that it fails on a stale file. row-docs-code-proof is verified for docs only.",
+			"adoption": {
+				"method": "read-through",
+				"result": "render.ts is pure and takes a registry value, so it adapts by replacing the record type.",
+				"gaps": ["build-derived.ts mixes generation and I/O"]
+			},
+			"open": ["Test that patterns:check rejects an edited README region"]
 		},
 		{
 			"id": "agent-experience",
 			"batch": "B",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Are the promises to agents true today and backed by checks?",
+			"sources": [
+				{
+					"url": "https://arxiv.org/abs/2602.11988",
+					"accessed": "2026-12-23",
+					"version": "v1",
+					"finding": "Repository context files did not generally improve task success and raised inference cost by over 20% on average; overviews did not help, non-standard practices did."
+				},
+				{
+					"url": "https://github.com/modelcontextprotocol/typescript-sdk",
+					"accessed": "2026-12-23",
+					"version": "2.6.0",
+					"finding": "Text-only tool results remain valid; structured output is optional."
+				}
+			],
+			"applicability": "Applies to a repository read by agents. The study supports a short AGENTS.md that routes, not an overview.",
+			"verification": "Ran markdown-hook, diag, excerpt, llms-txt and agent-instructions tests: pass.",
+			"before_after": "The doc said six tools; the server lists nine: corrected. The registry invariant \"never echo caller input\" is false, since search, trace and plan answers quote the bounded query: new key proposed. Four existing tests prove invariants that had no evidence: proposed. The llms.txt note \"built per request\" is stale (prerendered).",
+			"adoption": {
+				"method": "read-through",
+				"result": "Each surface can be adopted alone; the doc orders them by value.",
+				"gaps": ["The doc counts four surfaces, the record five"]
+			},
+			"changed": ["docs/blueprint/architecture/agent-experience.md"]
 		},
 		{
 			"id": "resource-anchor-integrity",
@@ -269,7 +460,43 @@
 		{
 			"id": "agent-skills",
 			"batch": "B",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Do the generated skills state maturity honestly, and is there room to grow?",
+			"sources": [
+				{
+					"url": "https://github.com/agentskills/agentskills (docs/specification.mdx)",
+					"accessed": "2026-12-23",
+					"version": "main",
+					"finding": "SKILL.md body: under 5,000 tokens recommended, under 500 lines."
+				},
+				{
+					"url": "https://github.com/modelcontextprotocol/typescript-sdk (server CHANGELOG)",
+					"accessed": "2026-12-23",
+					"version": "2.4.0-2.6.0",
+					"finding": "2.4.0 added the experimental skills extension; 2.6.0 moved its wiring into the McpServer constructor."
+				},
+				{
+					"url": "https://github.com/modelcontextprotocol/ext-skills",
+					"accessed": "2026-12-23",
+					"version": "Beta; SEP-2640 Final",
+					"finding": "Skills can be served over MCP; the pinned SDK 2.4.0 already contains the module."
+				}
+			],
+			"applicability": "Applies where knowledge has a canonical source.",
+			"verification": "New test: every index row prints the derived maturity. skills:validate OK. The renderer patch was applied and measured in a scratch copy.",
+			"before_after": "v10r-foundations is 4,996.75 of 5,000 estimated tokens, so nearly any registry edit in that group breaks the gate. The shipped legend describes the retired hand-set maturity, omits demonstrated, and calls every group \"proven\". The patch fixes both and frees about 85 tokens (4,912). It is not applied: the renderer is outside my write list.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The spec validator is self-contained; the renderer needs a registry with groups and categories.",
+				"gaps": []
+			},
+			"changed": ["docs/blueprint/ai/agent-skills.md", "src/lib/server/patterns/agent-skills.test.ts"],
+			"open": ["Split the foundations index into references/ before the group grows much further"],
+			"decision_needed": {
+				"question": "Serve the skills over MCP too?",
+				"recommendation": "Defer until a client in use needs it",
+				"consequence": "New public surface on an experimental extension"
+			}
 		},
 		{
 			"id": "comment-free-codebase",
@@ -414,82 +641,250 @@
 		{
 			"id": "passwordless-auth",
 			"batch": "J",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Are emailed codes and links single-use, expiring and non-enumerating as configured, and how are they stored?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/better-auth/better-auth/main/docs/content/docs/plugins/magic-link.mdx",
+					"accessed": "2026-12-23",
+					"version": "main docs",
+					"finding": "storeToken defaults to plain; hashed is available"
+				},
+				{
+					"url": "https://raw.githubusercontent.com/better-auth/better-auth/main/docs/content/docs/plugins/email-otp.mdx",
+					"accessed": "2026-12-23",
+					"version": "main docs",
+					"finding": "storeOTP defaults to plain; hashed is available"
+				}
+			],
+			"applicability": "Both options exist in the installed 1.7.28; this app uses the plain default.",
+			"verification": "email-sign-in.pglite.test.ts: 11/11 pass.",
+			"before_after": "No test before; the card and doc said link and code share one email (false).",
+			"adoption": {
+				"method": "read-through",
+				"result": "Usable once the mail sender is named.",
+				"gaps": ["The card did not name BETTER_AUTH_SECRET, BETTER_AUTH_URL, RESEND_API_KEY or the sender to replace"]
+			},
+			"changed": [
+				"src/lib/server/auth/email-sign-in.pglite.test.ts",
+				"docs/blueprint/auth.md",
+				"docs/stack/auth/better-auth.md"
+			],
+			"open": [
+				"Response timing for known and unknown addresses is not compared",
+				"A failed code email is answered as success (library logs it only)"
+			],
+			"decision_needed": {
+				"question": "Hash codes and link tokens at rest, and report a failed code email as an error?",
+				"recommendation": "Yes to both; hashing is two options, the error needs a translated message",
+				"consequence": "Until then live codes are readable in the database for five minutes, and a mail outage looks like a sent code"
+			}
 		},
 		{
 			"id": "oauth-sign-in",
 			"batch": "J",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Can a provider sign-in be replayed, redirected off-site or used to take over an existing address?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/better-auth/better-auth/main/packages/better-auth/CHANGELOG.md",
+					"accessed": "2026-12-23",
+					"version": "1.7.31 (installed 1.7.28)",
+					"finding": "latest is 1.7.31; no entry read there changes the state or linking behaviour tested here"
+				}
+			],
+			"applicability": "Behaviour was established by test against the installed 1.7.28, not from the changelog.",
+			"verification": "oauth-sign-in.pglite.test.ts: 7/7 pass.",
+			"before_after": "No behavioural test before; summary named a plugin that is not used.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Needs client id and secret per provider, plus the callback URL registered there.",
+				"gaps": [
+					"Better Auth skips its origin check under Vitest, so a copied redirect test passes falsely unless skipOriginCheck is set false; now in the stack doc"
+				]
+			},
+			"changed": ["src/lib/server/auth/oauth-sign-in.pglite.test.ts", "docs/stack/auth/better-auth.md"],
+			"open": ["No live provider exercised"]
 		},
 		{
 			"id": "route-guards",
 			"batch": "J",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Which guards are proven, and where can a copied guard fail open?",
+			"applicability": "Repository question: the answer is in the guards, the gates and SvelteKit usage here. No external source was consulted.",
+			"verification": "guards.test.ts 29/29, authz-coverage gate 14/14, guard-contract gate 3/3 pass.",
+			"before_after": "The doc said guardApiAdmin answers 404; it answers 401/403. Its snippet imported a file that does not exist.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Findable and small; error/redirect, localizeHref and ADMIN_USER_ID must be supplied.",
+				"gaps": ["The card did not warn that a layout load guards neither endpoints nor actions"]
+			},
+			"changed": ["docs/blueprint/auth.md"],
+			"open": [
+				"No external research for this record",
+				"The coverage gate proves a guard is mentioned, not reached; form actions are classified per file"
+			]
 		},
 		{
 			"id": "grant-requests",
 			"batch": "J",
-			"state": "active"
+			"state": "verified retained",
+			"question": "Does the request lifecycle hold (one pending, resolved once, expiry)?",
+			"applicability": "Repository question; no external source was consulted.",
+			"verification": "grants.pglite.test.ts passes in the final run; read against grants.ts and grant-requests.ts.",
+			"before_after": "A complete test existed but the card cited only unrelated guard tests.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Needs the grant and grant_request tables, an audit sink and a scheduler.",
+				"gaps": []
+			},
+			"open": [
+				"Approval is two steps, not one transaction: a failure between them leaves an approved request and no grant (safe, but needs a new request)",
+				"A request older than 14 days stays approvable until the next six-hourly sweep",
+				"No external research for this record"
+			]
 		},
 		{
 			"id": "passkeys",
 			"batch": "J",
-			"state": "active"
+			"state": "verified improved",
+			"question": "May a session alone add or remove a passkey, and is a passkey sign-in two factors?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Multifactor_Authentication_Cheat_Sheet.md",
+					"accessed": "2026-12-23",
+					"version": "master",
+					"finding": "factor changes need reauthentication with an enrolled factor, not only the session; user verification must be checked on the server to count as MFA"
+				},
+				{
+					"url": "https://pages.nist.gov/800-63-4/sp800-63b/events",
+					"accessed": "2026-12-23",
+					"version": "SP 800-63B-4",
+					"finding": "binding another authenticator requires authentication at the highest level available, and an independent notice"
+				},
+				{
+					"url": "https://raw.githubusercontent.com/better-auth/better-auth/main/docs/content/docs/plugins/passkey.mdx",
+					"accessed": "2026-12-23",
+					"version": "main docs",
+					"finding": "options read alongside the installed plugin source, which requires the user-verification flag only when userVerification is \"required\""
+				}
+			],
+			"applicability": "Notices match the guidance; the gate for accounts with only a passkey, and deletion, do not.",
+			"verification": "step-up-gate.pglite.test.ts 8/8 and factor-changes.test.ts 5/5 pass.",
+			"before_after": "The doc claimed a passkey is MFA in one gesture; corrected.",
+			"adoption": {
+				"method": "read-through",
+				"result": "rpID and origin must match one stable domain; previews are disabled for that reason.",
+				"gaps": ["Those limits were not on the card"]
+			},
+			"changed": ["src/lib/server/auth/step-up-gate.pglite.test.ts", "docs/blueprint/auth.md"],
+			"open": [
+				"No WebAuthn ceremony is tested",
+				"The security page shows an error instead of the step-up dialog when adding a passkey is refused"
+			],
+			"decision_needed": {
+				"question": "Require a recent sign-in or second factor for every factor change once an account has any factor, deletion and TOTP enrolment included? And require user verification?",
+				"recommendation": "Yes to the first, using isSessionFreshlyAuthenticated; keep verification preferred unless passkeys must count as two factors",
+				"consequence": "Until then an account whose only factor is a passkey is weaker against a stolen session than an account with TOTP"
+			}
 		},
 		{
 			"id": "step-up-verification",
 			"batch": "J",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Can a session without its own proof read or change the factors of an enrolled account?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Multifactor_Authentication_Cheat_Sheet.md",
+					"accessed": "2026-12-23",
+					"version": "master",
+					"finding": "do not rely on the active session alone for factor changes"
+				},
+				{
+					"url": "https://raw.githubusercontent.com/better-auth/better-auth/main/docs/content/docs/plugins/2fa.mdx",
+					"accessed": "2026-12-23",
+					"version": "main docs",
+					"finding": "allowPasswordless drops the password check; the TOTP URI holds the secret"
+				}
+			],
+			"applicability": "Applies directly: this app uses allowPasswordless.",
+			"verification": "step-up-gate.pglite.test.ts: the secret-reading case answered 200 before the fix, 403 after; 8/8 pass, step-up.test.ts 12/12.",
+			"before_after": "The endpoint returning the enrolled TOTP secret is now gated; no client code calls it.",
+			"adoption": {
+				"method": "read-through",
+				"result": "step-up.ts needs a Redis client, a dev flag, a TTL and a failure describer; the list of gated endpoints lives in index.ts, which the card did not cite.",
+				"gaps": ["Accounts without TOTP pass the gate; not on the card"]
+			},
+			"changed": [
+				"src/lib/server/auth/index.ts",
+				"src/lib/server/auth/step-up-gate.pglite.test.ts",
+				"docs/blueprint/auth.md"
+			],
+			"open": ["The \"2FA enabled\" notice is sent when enrolment starts, before the first code is verified"]
 		},
 		{
 			"id": "proof-of-work-captcha",
 			"batch": "K",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "honeypot",
 			"batch": "K",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "rate-limiting",
 			"batch": "K",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "ai-token-budget",
 			"batch": "K",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "bot-decision-audit",
 			"batch": "K",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "admin-area",
 			"batch": "K",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "gdpr-data-rights",
 			"batch": "K",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "consent-cookies",
 			"batch": "K",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "data-retention",
 			"batch": "K",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "debug-pairing",
 			"batch": "J",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Do code claiming, collision retry and revocation behave as documented?",
+			"applicability": "Repository question; no external source was consulted.",
+			"verification": "codes.pglite.test.ts: 3 of 8 failed before the fixes, 8/8 after; cookie.test.ts 8/8.",
+			"before_after": "Fixed: a code collision or repeated tries of a spent code raised an error, and revoking after the phone claimed did nothing.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Needs the pairing and analytics session tables, a signing secret and the qrcode package.",
+				"gaps": ["pairing.md states ~16.7M combinations; 8^6 is 262,144"]
+			},
+			"changed": ["src/lib/server/pairing/codes.ts", "src/lib/server/pairing/codes.pglite.test.ts"],
+			"open": [
+				"Revoking does not end the signed cookie, which lasts up to two hours",
+				"pairing.md is outside my write permission"
+			]
 		},
 		{
 			"id": "visitor-style-resolution",
@@ -499,7 +894,7 @@
 		{
 			"id": "audit-log",
 			"batch": "K",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "ai-tool-harness",
@@ -584,27 +979,27 @@
 		{
 			"id": "pageview-collector",
 			"batch": "K",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "consent-gated-sessions",
 			"batch": "K",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "user-journeys",
 			"batch": "K",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "funnels",
 			"batch": "K",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "analytics-rollups",
 			"batch": "K",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "notification-outbox",
@@ -764,12 +1159,12 @@
 		{
 			"id": "optimistic-mutation",
 			"batch": "R",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "intent-preloading",
 			"batch": "R",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "intent-driven-execution",
@@ -779,12 +1174,12 @@
 		{
 			"id": "virtualized-rendering",
 			"batch": "R",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "idle-work",
 			"batch": "R",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "hierarchical-cache",
@@ -889,42 +1284,42 @@
 		{
 			"id": "no-waterfall-loading",
 			"batch": "R",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "screen-read-model",
 			"batch": "R",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "query-budget",
 			"batch": "R",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "critical-path-deferred-tail",
 			"batch": "R",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "critical-rendering-path",
 			"batch": "R",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "heavy-dependency-quarantine",
 			"batch": "R",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "side-effect-free-components",
 			"batch": "R",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "main-thread-budget",
 			"batch": "R",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "resilience-policy",
@@ -1021,7 +1416,7 @@
 		{
 			"id": "asset-delivery-pipeline",
 			"batch": "R",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "compute-locality",
@@ -1059,17 +1454,17 @@
 		{
 			"id": "latency-tracing",
 			"batch": "R",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "performance-budget-ratchet",
 			"batch": "R",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "scenario-harness",
 			"batch": "R",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "multi-source-aggregation",
@@ -1239,7 +1634,21 @@
 		{
 			"id": "encryption-key-ring",
 			"batch": "J",
-			"state": "active"
+			"state": "verified improved",
+			"question": "What does a full rotation do to both credential tables, and what happens if the old key is dropped too early?",
+			"applicability": "The four-step runbook in docs/blueprint/security/key-ring.md was rehearsed as a test; no external source was consulted.",
+			"verification": "encryption-reseal.pglite.test.ts 2/2, aes-gcm.test.ts 12/12 pass.",
+			"before_after": "Before: unit loop with a stub swap and one table. After: the job over both tables, early-dropped key and recovery.",
+			"adoption": {
+				"method": "self-check",
+				"result": "aes-gcm.ts and envelope-reseal.ts ran in Bun outside the repo: one row moved, plaintext intact under the new key alone, one unreadable row kept.",
+				"gaps": [
+					"aes-gcm.ts pulls in the ServerError module, which imports security/credential-shapes; both must be copied or the base class replaced",
+					"encryption-key.ts needs $app/env"
+				]
+			},
+			"changed": ["src/lib/server/jobs/encryption-reseal.pglite.test.ts"],
+			"open": ["keys-never-persisted still has no evidence", "No external research for this record"]
 		},
 		{
 			"id": "url-search-state",
