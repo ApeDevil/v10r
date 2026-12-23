@@ -449,22 +449,126 @@
 		{
 			"id": "component-system",
 			"batch": "G",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Does a composite control (select, switch, toggle group) inside a FormField get an accessible name and its error, as a native input does?",
+			"sources": [
+				{
+					"url": "https://www.w3.org/WAI/ARIA/apg/practices/names-and-descriptions/",
+					"accessed": "2026-12-23",
+					"version": "APG, live page",
+					"finding": "aria-labelledby concatenates several ids in order and may include the element itself; controls not based on a native input should reference visible content through aria-labelledby."
+				}
+			],
+			"applicability": "The rule applies to every Bits UI control that renders a button. FormField passed ids only through its snippet, which these controls did not take.",
+			"verification": "forms.test.ts renders four form pages on the server and checks every label, labelledby and describedby target. Removing Select's aria-labelledby made it fail. Rechecked in Chromium on the final code.",
+			"before_after": "Before: settings selects had labels pointing at nothing and were announced as 'UTC'. After: 'Timezone * UTC', and the error is their description. FormField ids use $props.id(), so they no longer need a secure origin and agree between server and browser.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Select, Switch, Checkbox and ToggleGroup need primitives/form-field-context.ts, elevation.ts, cn.ts and Paraglide messages.",
+				"gaps": ["Paraglide messages are a hidden dependency of Select and LatentCard; the record does not say so"]
+			},
+			"changed": [
+				"src/lib/components/primitives/form-field-context.ts",
+				"src/lib/components/composites/form-field/FormField.svelte",
+				"src/lib/components/primitives/select/Select.svelte",
+				"src/lib/components/primitives/switch/Switch.svelte",
+				"src/lib/components/primitives/checkbox/Checkbox.svelte",
+				"src/lib/components/primitives/toggle-group/ToggleGroup.svelte",
+				"src/lib/component-first.exceptions.ts"
+			],
+			"open": [
+				"Six files use <Select> with neither FormField nor aria-label in the file (admin feedback DevelopmentSection, admin comments, viz DataControls, storage objects, two component showcases); from a text scan, not checked one by one",
+				"The zero-margin invariant reads as absolute, but several primitives and composites set inner margins; not audited"
+			]
 		},
 		{
 			"id": "design-philosophy",
 			"batch": "G",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Do the shipped themes meet the contrast the principles promise?",
+			"sources": [
+				{
+					"url": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+					"accessed": "2026-12-23",
+					"version": "WCAG 2.2, updated 2026-11-16",
+					"finding": "Text needs 4.5:1, inactive components are exempt, and computed values are not rounded up."
+				}
+			],
+			"applicability": "Applies to every token used as text, in all palettes and both themes.",
+			"verification": "New text-contrast.test.ts measures body, heading, fg and muted on six surfaces for the default look and every palette in both themes, plus field borders and error text.",
+			"before_after": "Before: docs claimed 15.3:1 and 13.5:1 for fg on bg and that all combinations pass. Measured: 7.68 light and 9.93 dark. Login and verify errors were 2.07:1 in light; they now use error-fg, above 4.5:1. Reading text passes everywhere.",
+			"adoption": {
+				"method": "read-through",
+				"result": "A reader can apply the five principles; the three tiers are explained in design/README.md.",
+				"gaps": ["Principles name no measured check until the new evidence is linked"]
+			},
+			"changed": [
+				"src/lib/styles/text-contrast.test.ts",
+				"docs/blueprint/design/tokens.md",
+				"src/routes/[[locale=locale]]/auth/login/+page.svelte",
+				"src/routes/[[locale=locale]]/auth/verify/+page.svelte"
+			],
+			"open": [
+				"app.css is outside my scope: --color-error on bg 4.11 light, 4.36 dark; on input 3.85 light; on subtle 3.75 dark; on-primary on primary 3.96 dark; primary on bg 3.99 dark",
+				"validatePaletteContrast accepts muted at 3:1 and does not check error"
+			],
+			"decision_needed": {
+				"question": "Adjust --color-error and the dark primary pair in app.css to reach 4.5:1?",
+				"recommendation": "Yes: darken light --color-error, and adjust dark error and primary/on-primary, then extend text-contrast.test.ts to them.",
+				"consequence": "Visible colour change across the app. Until then, error-coloured text and dark primary buttons stay slightly under AA."
+			}
 		},
 		{
 			"id": "explosive-discovery",
 			"batch": "G",
-			"state": "active"
+			"state": "verified retained",
+			"question": "Does current usability guidance still support nesting by intent while keeping frequent actions visible?",
+			"sources": [
+				{
+					"url": "https://www.nngroup.com/articles/contextual-menus-guidelines/",
+					"accessed": "2026-12-23",
+					"version": "2025-11-28",
+					"finding": "Do not hide essential, frequent actions behind an extra click; do not use a menu for one or two items that would fit."
+				}
+			],
+			"applicability": "Matches the record's avoid_when (flat for small or repeated sets) and its 'More bucket' warning.",
+			"verification": "Read the record, both docs and compose-menus. An existing explorer menu test shows that an unavailable action leaves with its key, but it was not linked. No behaviour changed.",
+			"before_after": "No code change. Proposed: link the existing explorer test as partial evidence.",
+			"adoption": {
+				"method": "self-check",
+				"result": "compose-menus.ts loaded on its own outside the repo: its two alias imports are types only.",
+				"gaps": ["The two type files (menu-bar/types.ts, layout.types.ts) must be copied for type checking"]
+			},
+			"open": ["No test compares the desktop and mobile renderings; the mobile bar belongs to other work"]
 		},
 		{
 			"id": "latent-cards",
 			"batch": "G",
-			"state": "active"
+			"state": "verified improved",
+			"question": "On touch, which event proves a tap rather than the start of a scroll?",
+			"sources": [
+				{
+					"url": "https://www.w3.org/TR/pointerevents3/",
+					"accessed": "2026-12-23",
+					"version": "Pointer Events Level 3, Recommendation 2026-06-30",
+					"finding": "When the browser takes the pointer for panning or zooming it must fire pointercancel and suppress the rest of the pointer stream."
+				}
+			],
+			"applicability": "Applies directly: the card pinned on pointerdown, which also fires when a scroll begins.",
+			"verification": "Chromium with real touch events: a 202 px swipe pins 0 cards, a tap pins 1, an outside press releases it. New server-render and CSS tests cover enabled named actions, no opacity, emphasis-only engagement and hover under its media query; planting an unguarded hover rule with opacity failed three of them. The page-wide tracker has its own test.",
+			"before_after": "Before: swiping past a card pinned it, and the next tap unpinned it; one action hover style sat outside the hover media query. Both fixed. Four of six promises had no test.",
+			"adoption": {
+				"method": "self-check",
+				"result": "latent-card.ts and center-engagement.ts ran outside the repo with no v10r import. LatentCard.svelte also needs Button, cn and Paraglide messages.",
+				"gaps": ["The component's message keys are not named in the record"]
+			},
+			"changed": [
+				"src/lib/components/composites/latent-card/LatentCard.svelte",
+				"src/lib/components/composites/latent-card/latent-card.render.test.ts",
+				"src/lib/components/composites/latent-card/center-engagement.test.ts",
+				"docs/blueprint/design/latent-cards.md"
+			],
+			"open": ["Not tried on a physical phone"]
 		},
 		{
 			"id": "read-aloud",
@@ -474,37 +578,244 @@
 		{
 			"id": "design-tokens",
 			"batch": "G",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Should tokens.ts move to the now stable Design Tokens format, and is the record's description of where values live correct?",
+			"sources": [
+				{
+					"url": "https://w3c.github.io/cg-reports/design-tokens/CG-FINAL-format-20251028/",
+					"accessed": "2026-12-23",
+					"version": "2025.10, Final Community Group Report",
+					"finding": "Stable. A dimension is a number with px or rem only, so clamp() has no direct form; aliases are supported."
+				}
+			],
+			"applicability": "The format helps exchange with design tools. This project has none, and its fluid clamp() values cannot be expressed as dimensions, so the TypeScript file stays.",
+			"verification": "New tokens.test.ts resolves each fluid size and the stacking ladder against app.css. Naming, colour and architecture gates pass.",
+			"before_after": "Before: the summary said z-index values live in tokens.ts; they live in app.css. The doc's copy of the token file had drifted (shadows, radii, smallest text) and hid that p-4 and var(--spacing-4) differ. Corrected.",
+			"adoption": {
+				"method": "self-check",
+				"result": "tokens.ts and css-tokens.ts loaded outside the repo with no imports.",
+				"gaps": [
+					"tokens.ts is useless without the app.css variables it references; the record should list app.css as code"
+				]
+			},
+			"changed": ["src/lib/styles/tokens.ts", "src/lib/styles/tokens.test.ts", "docs/blueprint/design/tokens.md"],
+			"open": ["Utility and CSS-variable spacing disagree on keys 1-5; documented, not merged (about 240 files)"]
 		},
 		{
 			"id": "tonal-elevation",
 			"batch": "G",
-			"state": "active"
+			"state": "verified improved",
+			"question": "What remains of a tonal elevation cue in forced-colors mode?",
+			"sources": [
+				{
+					"url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/forced-colors",
+					"accessed": "2026-12-23",
+					"version": "MDN, modified 2026-04-20",
+					"finding": "box-shadow is forced to none, and background and border colours are replaced by system colours."
+				},
+				{
+					"url": "https://m3.material.io/blog/tone-based-surface-color-m3",
+					"accessed": "2026-12-23",
+					"version": "unknown",
+					"finding": "Opened, but the article body needs JavaScript and could not be read; not used."
+				}
+			],
+			"applicability": "The engine already draws a real border in forced-colors, which is the right answer.",
+			"verification": "The level algebra was tested, but a comment said context could not be tested without a browser. New surface-nesting.test.ts renders six nested Surface components on the server: 1,2,3,4,4,4; siblings share a rung.",
+			"before_after": "The parent + 1 promise, the core of the record, now has a direct test. No runtime change.",
+			"adoption": {
+				"method": "self-check",
+				"result": "elevation.ts loaded outside the repo and needs only svelte.",
+				"gaps": ["The [data-elevation] rules in app.css must be copied too; the record does not list app.css"]
+			},
+			"changed": ["src/lib/styles/surface-nesting.test.ts", "src/lib/styles/elevation.test.ts"],
+			"open": ["Survival across a Bits UI portal is not covered by a test"]
 		},
 		{
 			"id": "fluid-styling",
 			"batch": "G",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Does the fluid type scale keep text zoomable to 200%?",
+			"sources": [
+				{
+					"url": "https://www.w3.org/WAI/WCAG21/Techniques/failures/F94",
+					"accessed": "2026-12-23",
+					"version": "WCAG 2.1 technique",
+					"finding": "Text sized in viewport units that does not rescale fails 1.4.4."
+				},
+				{
+					"url": "https://smashingmagazine.com/2023/11/addressing-accessibility-concerns-fluid-type",
+					"accessed": "2026-12-23",
+					"version": "2023-11",
+					"finding": "A maximum of at most 2.5 times the minimum passes 1.4.4 on modern browsers. Author's analysis, not a standard."
+				},
+				{
+					"url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Containment/Container_queries",
+					"accessed": "2026-12-23",
+					"version": "MDN, modified 2026-07-08",
+					"finding": "Container size queries need an ancestor with container-type."
+				}
+			],
+			"applicability": "Both rules were written in the docs but nothing enforced them.",
+			"verification": "tokens.test.ts requires a rem term and a ratio of 2.5 or less for every fluid size.",
+			"before_after": "The documented rule is now a failing test when broken. All nine sizes pass. No style changed.",
+			"adoption": {
+				"method": "read-through",
+				"result": "tokens.ts plus uno.config.ts are enough to copy the scale.",
+				"gaps": [
+					"The docs teach @md: container utilities, but the source has none: 3 files use plain @container CSS",
+					"The record lists only uno.config.ts, not tokens.ts, where the scale lives"
+				]
+			},
+			"changed": ["src/lib/styles/tokens.test.ts"],
+			"open": ["Text at 200% zoom was not measured in a browser"]
 		},
 		{
 			"id": "schema-validated-forms",
 			"batch": "G",
-			"state": "active"
+			"state": "verified improved",
+			"question": "What does Superforms do to an edit form after a successful save, and which version does this project use?",
+			"sources": [
+				{
+					"url": "https://github.com/ciscoheat/sveltekit-superforms/releases",
+					"accessed": "2026-12-23",
+					"version": "3.0.0 (listed as 4 Oct, year not shown; 3.1.0 is newest); installed 3.0.0",
+					"finding": "3.0 is a compatibility release (SvelteKit 2.12+/3, Svelte 5.56.4+) with no other breaking change. The page does not state defaults; those were read in the installed package source (resetForm true, autoFocusOnError 'detect')."
+				},
+				{
+					"url": "https://superforms.rocks/api",
+					"accessed": "2026-12-23",
+					"version": "live page",
+					"finding": "Lists resetForm, autoFocusOnError and isTainted as options and methods, without defaults."
+				}
+			],
+			"applicability": "Applies to every edit or settings form in the repo.",
+			"verification": "forms.test.ts covers field wiring, returned values and one error per bad field. Chromium, final code: saved values stay, and undoing a change disables Save again.",
+			"before_after": "Before: settings and edit forms saved, then showed the old values, because resetForm defaults to true. Fixed in two showcases and in account and notification settings. Docs said v2, taught a Save gate that never closes again and a redundant focus handler; corrected.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The doc now gives a working edit form without reading Superforms source.",
+				"gaps": ["Before this change the edit-form snippet reproduced the bug"]
+			},
+			"changed": [
+				"src/routes/[[locale=locale]]/(public)/showcases/forms/basics/settings/+page.svelte",
+				"src/routes/[[locale=locale]]/(public)/showcases/forms/advanced/edit/+page.svelte",
+				"src/routes/[[locale=locale]]/account/settings/+page.svelte",
+				"src/routes/[[locale=locale]]/account/notifications/settings/+page.svelte",
+				"src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts",
+				"docs/blueprint/forms.md",
+				"docs/stack/forms/superforms.md"
+			],
+			"open": ["The account pages were fixed from identical configuration, not reproduced signed in"]
 		},
 		{
 			"id": "validation-timing",
 			"batch": "G",
-			"state": "active"
+			"state": "verified improved",
+			"question": "When should an error appear and disappear, and can an async availability check be trusted?",
+			"sources": [
+				{
+					"url": "https://baymard.com/blog/inline-form-validation",
+					"accessed": "2026-12-23",
+					"version": "2024-01-09",
+					"finding": "Premature validation harms the experience: validate on leaving the field, then clear the error on the keystroke that fixes it."
+				},
+				{
+					"url": "https://github.com/ciscoheat/sveltekit-superforms/releases",
+					"accessed": "2026-12-23",
+					"version": "3.0.0 (listed as 4 Oct, year not shown; 3.1.0 is newest); installed 3.0.0",
+					"finding": "3.0 is a compatibility release (SvelteKit 2.12+/3, Svelte 5.56.4+) with no other breaking change. The page does not state defaults; those were read in the installed package source (resetForm true, autoFocusOnError 'detect')."
+				}
+			],
+			"applicability": "Supports the documented default: blur first, then on input once an error shows.",
+			"verification": "forms.test.ts posts a taken name without the browser check and expects refusal. Chromium: a failed or rate-limited check shows no error and does not break the page.",
+			"before_after": "Before: the server accepted 'admin' whatever the availability badge said, and a 429 threw in the page. Now the action asks the same function as the endpoint, and a stale spinner is gone.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The doc covers all three timings plus the default.",
+				"gaps": ["The summary names three strategies and omits 'auto', the recommended default"]
+			},
+			"changed": [
+				"src/routes/[[locale=locale]]/(public)/showcases/forms/validation/async/+page.server.ts",
+				"src/routes/[[locale=locale]]/(public)/showcases/forms/validation/async/+page.svelte",
+				"src/routes/api/showcases/check-username/+server.ts",
+				"src/lib/server/showcases/username-availability.ts",
+				"src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts",
+				"docs/blueprint/forms.md"
+			],
+			"open": ["A check before insert can still race; a real app needs a unique constraint"]
 		},
 		{
 			"id": "multi-step-forms",
 			"batch": "G",
-			"state": "active"
+			"state": "verified improved",
+			"question": "What must a wizard and a cascading form guarantee beyond the browser's step checks?",
+			"sources": [
+				{
+					"url": "https://www.w3.org/WAI/tutorials/forms/multi-page/",
+					"accessed": "2026-12-23",
+					"version": "WAI tutorial, live page",
+					"finding": "Split into logical steps, tell people how many steps there are and how far they have come."
+				},
+				{
+					"url": "https://github.com/ciscoheat/sveltekit-superforms/releases",
+					"accessed": "2026-12-23",
+					"version": "3.0.0 (listed as 4 Oct, year not shown; 3.1.0 is newest); installed 3.0.0",
+					"finding": "3.0 is a compatibility release (SvelteKit 2.12+/3, Svelte 5.56.4+) with no other breaking change. The page does not state defaults; those were read in the installed package source (resetForm true, autoFocusOnError 'detect')."
+				}
+			],
+			"applicability": "The showcase already shows progress. Error timing, focus and server checks were the gaps.",
+			"verification": "forms.test.ts posts a wizard with a skipped step and mismatched country, state and city. Chromium, final code: no early errors, focus moves to the first field or first error.",
+			"before_after": "Before: step 2 opened with 'required' errors, focus was lost between steps, and the server accepted US / XX / Atlantis. The documented snippet called validate() without a path and did not work. All fixed.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The doc now names the four traps and links the worked example.",
+				"gaps": ["Array fields were read, not changed or tested"]
+			},
+			"changed": [
+				"src/routes/[[locale=locale]]/(public)/showcases/forms/patterns/wizard/+page.svelte",
+				"src/routes/[[locale=locale]]/(public)/showcases/forms/patterns/dependent/+page.server.ts",
+				"src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts",
+				"docs/blueprint/forms.md"
+			],
+			"open": ["A server error returned to its step was read through, not driven in a browser"]
 		},
 		{
 			"id": "auth-forms",
 			"batch": "G",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Do the login and code forms follow current one-time-code practice, and which limits come from Better Auth?",
+			"sources": [
+				{
+					"url": "https://better-auth.com/docs/plugins/email-otp",
+					"accessed": "2026-12-23",
+					"version": "live page; installed 1.7.28",
+					"finding": "Defaults: 6 digits, 300 s, 3 attempts, then the code is invalid. Codes are stored as plain text unless storeOTP is set."
+				}
+			],
+			"applicability": "Rate limits and attempts belong to Better Auth, as the record says.",
+			"verification": "Chromium on the showcase: the code field and email field have names, and one-time-code autofill is on a single input. The real login was read, not signed in to.",
+			"before_after": "Before: the showcase taught six unnamed one-character boxes that differed from the real page; it now uses the same single labelled input. Error text on login and verify reached only 2.07:1 in light and now uses error-fg.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The record pointed only to auth-client.ts; the actual forms were not listed.",
+				"gaps": ["Without the login and verify pages, an adopter has a client and no form"]
+			},
+			"changed": [
+				"src/routes/[[locale=locale]]/(public)/showcases/forms/auth/_sections/CipherSection.svelte",
+				"src/routes/[[locale=locale]]/(public)/showcases/forms/auth/_sections/GatewaySection.svelte",
+				"src/routes/[[locale=locale]]/auth/login/+page.svelte",
+				"src/routes/[[locale=locale]]/auth/verify/+page.svelte"
+			],
+			"open": [
+				"The email part of /auth/login is not a <form>, so Enter does nothing there; wrapping it touches the ALTCHA challenge",
+				"The Cipher showcase looks different: one field instead of six"
+			],
+			"decision_needed": {
+				"question": "Make the login email section a real form so Enter submits?",
+				"recommendation": "Yes, as its own change with a signed-in browser check, because the ALTCHA widget takes part in submission.",
+				"consequence": "Until then keyboard users must tab to the button."
+			}
 		},
 		{
 			"id": "file-uploads",
@@ -3737,7 +4048,38 @@
 		{
 			"id": "form-draft-recovery",
 			"batch": "G",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Can a restored draft overwrite newer server data or destroy an older draft, and does sign-out really erase it?",
+			"sources": [
+				{
+					"url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Clear-Site-Data",
+					"accessed": "2026-12-23",
+					"version": "MDN, modified 2025-11-21",
+					"finding": "'storage' clears localStorage; available across browsers since September 2023, secure contexts only."
+				}
+			],
+			"applicability": "The sign-out promise holds in current browsers over HTTPS. The two overwrite cases were real.",
+			"verification": "form-draft.test.ts has 14 tests, five new: untouched fields are not stored, an offered draft survives typing, changes a draft cannot carry are reported, and raw storage holds no outside field. Chromium: one keystroke no longer destroys an offered draft.",
+			"before_after": "Before: every field was stored, so a restore put old values over newer ones; one keystroke replaced a draft still on offer; a changed nested field was dropped silently and the leave prompt stayed quiet. All fixed. One old expectation changed, because untouched fields are no longer stored.",
+			"adoption": {
+				"method": "self-check",
+				"result": "form-draft.ts ran outside the repo with an injected storage: subject kept, password absent.",
+				"gaps": [
+					"The Superforms binding needs $app/env and leave-guard needs $app/navigation, so both are SvelteKit only"
+				]
+			},
+			"changed": [
+				"src/lib/state/form-draft.ts",
+				"src/lib/state/form-draft.svelte.ts",
+				"src/lib/state/form-draft.test.ts",
+				"docs/blueprint/forms.md"
+			],
+			"open": ["Drafts never expire", "Signed-out people who share a browser share the 'anon' key"],
+			"decision_needed": {
+				"question": "Give drafts a maximum age?",
+				"recommendation": "Yes, drop drafts older than about 30 days on read.",
+				"consequence": "Without it, a forgotten public-form draft stays on a shared browser until it is submitted, discarded or cleared."
+			}
 		},
 		{
 			"id": "untrusted-content-boundary",
