@@ -11,7 +11,7 @@
 		},
 		"health": {
 			"not-run": 7,
-			"stale": 23,
+			"stale": 22,
 			"unscoped": 14,
 			"unverified-showcase": 187
 		},
@@ -8478,11 +8478,6 @@
 			],
 			"health": [
 				{
-					"evidence": "adaptive-feature-supply/adoption-calculator-browser",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
 					"evidence": "adaptive-feature-supply/showcase-supply",
 					"state": "unverified-showcase",
 					"detail": "no executed check of the route"
@@ -8538,12 +8533,15 @@
 				{
 					"evidence": "adaptive-feature-supply/adoption-calculator-browser",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{

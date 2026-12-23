@@ -69,15 +69,15 @@
 					"chromium"
 				]
 			},
-			"executedAt": "2026-12-23T21:30:53.380Z",
-			"contentIdentity": "059964c15c5d121602ff1ed0c1ef0fb0",
+			"executedAt": "2026-12-23T21:57:37.683Z",
+			"contentIdentity": "f1ffcbc384f0b31e3cc4a20c38b8179b",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "13df1843-aca6-4157-bb24-0eadf2bcfbaa"
+			"run": "585c5a81-3e4d-4d6c-93d1-6f690e591da3"
 		},
 		{
 			"evidence": "adaptive-feature-supply/published-findings",
