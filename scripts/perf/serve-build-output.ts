@@ -6,7 +6,10 @@
  * A response says so (`x-answered-by: file | function | route`), and `/__build-output/stats`
  * counts both kinds, the bytes sent and the CPU the functions used.
  *
- *   bun run build && node --experimental-strip-types scripts/perf/serve-build-output.ts [--port 4180]
+ *   bun run build && node --experimental-strip-types scripts/perf/serve-build-output.ts [--port 4180] [--conditional]
+ *
+ * `--conditional` gives every file an ETag and answers a matching `If-None-Match` with 304, as the
+ * platform does for a file; off by default, so the byte counts of the existing probes do not move.
  *
  * It runs under Node, like the functions do on the platform.
  *
@@ -16,6 +19,7 @@
  * description (limits, header precedence, caching) is not shown here.
  * Never point a crawler at production; this is what the crawl probe is pointed at instead.
  */
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join, resolve } from 'node:path';
@@ -113,6 +117,7 @@ export function decide(
 
 if (process.argv[1]?.endsWith('serve-build-output.ts')) {
 	const port = Number(process.argv[process.argv.indexOf('--port') + 1]) || 4180;
+	const conditional = process.argv.includes('--conditional');
 	const config = JSON.parse(readFileSync(join(OUTPUT, 'config.json'), 'utf-8')) as BuildOutputConfig;
 
 	const servedAt = new Map(Object.entries(config.overrides ?? {}).map(([file, { path }]) => [`/${path}`, file]));
@@ -200,9 +205,15 @@ if (process.argv[1]?.endsWith('serve-build-output.ts')) {
 		}
 		if (decision.answeredBy === 'file' && decision.target) {
 			const body = readFileSync(join(STATIC, decision.target));
+			const validator: Record<string, string> = conditional
+				? { etag: `"${createHash('sha1').update(body).digest('hex')}"` }
+				: {};
+			if (conditional && incoming.headers.get('if-none-match') === validator.etag) {
+				return new Response(null, { status: 304, headers: { ...decision.headers, ...answered, ...validator } });
+			}
 			stats.fileBytes += body.byteLength;
 			const type = TYPES[decision.target.split('.').pop() ?? ''] ?? 'application/octet-stream';
-			return new Response(body, { headers: { 'content-type': type, ...decision.headers, ...answered } });
+			return new Response(body, { headers: { 'content-type': type, ...decision.headers, ...answered, ...validator } });
 		}
 		return new Response(null, { status: decision.status, headers: { ...decision.headers, ...answered } });
 	}

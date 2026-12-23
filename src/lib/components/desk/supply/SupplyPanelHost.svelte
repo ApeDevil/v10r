@@ -41,9 +41,11 @@ const requestedAt = performance.now();
 // svelte-ignore state_referenced_locally
 producer.emit(unit, 'requested', request);
 
+const RELOAD_HINT = 'A reload fetches the current build; saved edits stay in this browser.';
+
 let Panel = $state<Component<SupplyPanelProps> | null>(null);
 let failure = $state<SupplyFailure | null>(null);
-let attempt = 1;
+let attempt = $state(1);
 let command = $state<{ id: string; seq: number } | null>(null);
 let host = $state<HTMLElement>();
 let mounted = false;
@@ -117,7 +119,7 @@ let toolName = $state<SupplyToolName | null>(null);
 let Tool = $state<Component<SupplyToolProps> | null>(null);
 let toolFailure = $state<SupplyFailure | null>(null);
 let toolUnit: SupplyUnitRef | null = null;
-let toolAttempt = 1;
+let toolAttempt = $state(1);
 let toolMounted = false;
 
 async function loadTool(name: SupplyToolName) {
@@ -216,8 +218,11 @@ onDestroy(() => {
 		{#if Panel}
 			<Panel {panelId} documentKey={type} {unit} {producer} {sessions} {command} />
 		{:else if failure}
-			<PanelEmptyState icon="i-lucide-triangle-alert" title="Could not load {entry.definition.label}" description={failure.reason}>
+			<PanelEmptyState icon="i-lucide-triangle-alert" title="Could not load {entry.definition.label}" description={attempt > 1 ? `${failure.reason} ${RELOAD_HINT}` : failure.reason}>
 				<Button size="sm" onclick={retry}>Retry</Button>
+				{#if attempt > 1}
+					<Button size="sm" variant="outline" onclick={() => location.reload()}>Reload page</Button>
+				{/if}
 			</PanelEmptyState>
 		{:else}
 			<PanelEmptyState icon={entry.definition.icon} title="Loading {entry.definition.label}…" />
@@ -228,8 +233,11 @@ onDestroy(() => {
 			<Tool sheet={sessions.liveSheets.get(type)} onclose={() => disposeTool('kept')} />
 		{:else if toolFailure}
 			<div class="flex flex-wrap items-center gap-2 p-3 border-t" role="alert">
-				<span>Could not load {SUPPLY_TOOLS[toolName].label}: {toolFailure.reason}</span>
+				<span>Could not load {SUPPLY_TOOLS[toolName].label}: {toolFailure.reason}{toolAttempt > 1 ? ` ${RELOAD_HINT}` : ''}</span>
 				<Button size="sm" onclick={retryTool}>Retry</Button>
+				{#if toolAttempt > 1}
+					<Button size="sm" variant="outline" onclick={() => location.reload()}>Reload page</Button>
+				{/if}
 				<Button size="sm" variant="ghost" onclick={() => disposeTool('discarded')}>Dismiss</Button>
 			</div>
 		{:else}
