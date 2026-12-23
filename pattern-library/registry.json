@@ -1605,16 +1605,16 @@
 						"discovery > challenges an unauthenticated call with 401 and the protected resource metadata URL",
 						"the MCP 3D endpoint > refuses every method without a token before any work — initialize and the app-only render tool included",
 						"authorization code flow with a dynamically registered client > refuses a garbage bearer and a token for another audience",
-						"revocation and suspension > a revoked authorization is refused on the next request, and its refresh token is dead"
+						"revocation and suspension > a revoked authorization is refused on the next request, and its refresh token is dead",
+						"the MCP 3D endpoint > gives a signed-in browser session no authority without a token"
 					],
 					"covers": [
 						{
-							"invariant": "bearer-challenge",
-							"partial": "no token (every method, an unparseable body included), a garbage token and a revoked token get the 401 challenge; a wrong-audience token is refused but its 401 status and challenge are not asserted"
+							"invariant": "bearer-challenge"
 						},
 						{
 							"invariant": "json-refusals",
-							"partial": "the 401 challenge is asserted JSON with WWW-Authenticate; the 403 and other refusal bodies are not checked for content type"
+							"partial": "the 401 for a missing, garbage, revoked or wrong-audience token; the 403 is shown by scope, and 429 or 503 bodies are not checked"
 						}
 					],
 					"environments": ["node", "pglite"],
@@ -1629,6 +1629,10 @@
 					"covers": [
 						{
 							"invariant": "insufficient-scope"
+						},
+						{
+							"invariant": "json-refusals",
+							"partial": "the 403 insufficient_scope is JSON with WWW-Authenticate"
 						}
 					],
 					"environments": ["node", "pglite"],
@@ -1642,8 +1646,7 @@
 					"tests": ["revocation and suspension"],
 					"covers": [
 						{
-							"invariant": "revocation-next-request",
-							"partial": "next-request refusal after revoke, ban and deletion; that revocation deletes in ONE transaction is not asserted"
+							"invariant": "revocation-next-request"
 						}
 					],
 					"environments": ["node", "pglite"],
@@ -1744,6 +1747,42 @@
 					],
 					"environments": ["production"],
 					"note": "A read-only probe of a deployment (procedure: docs/blueprint/architecture/pattern-ontology-engineering/live-checks.md). A production result is about the deployment it names, never about a branch."
+				},
+				{
+					"id": "secret-logging",
+					"kind": "db-test",
+					"path": "src/lib/server/auth/mcp-authorization.pglite.test.ts",
+					"tests": [
+						"the MCP 3D endpoint > logs no token while serving, refusing, refreshing and revoking",
+						"the MCP 3D endpoint > gives a signed-in browser session no authority without a token"
+					],
+					"covers": [
+						{
+							"invariant": "no-secret-logging",
+							"partial": "access token, refresh token and authorization code never reach the console, and a session cookie alone is refused; the PKCE verifier, client secrets and the platform's own request logs are not checked"
+						}
+					],
+					"environments": ["node", "pglite"],
+					"packages": ["better-auth"],
+					"note": "Full flow against the real Better Auth instance and Postgres"
+				},
+				{
+					"id": "account-quota",
+					"kind": "unit-test",
+					"path": "src/routes/api/mcp/3d/account-quota.test.ts",
+					"covers": [
+						{
+							"invariant": "per-user-quotas"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Either allowance, short-window or daily, refuses every client of the user who spent it and no one else, users on one address included."
+						}
+					],
+					"environments": ["node"],
+					"note": "The limiter store and token verification are fakes; the test shows the key, not the counting."
 				}
 			],
 			"emulation_notes": [
@@ -1753,7 +1792,7 @@
 				"Upstream delete-consent leaves refresh tokens alive; revoke tokens yourself.",
 				"The PRM resource must equal the URL the user pastes, exactly (Claude compares them)."
 			],
-			"risk": "high — an authorization server; verified in-process against the real library, not yet against any real MCP host or a deployment"
+			"risk": "high — an authorization server; verified in-process against the real library, and its deployed discovery and challenge by a read-only probe; the full flow with a real MCP host is not recorded as evidence"
 		},
 		{
 			"id": "agentic-architecture",
@@ -7266,10 +7305,18 @@
 			"tier": "light",
 			"title": "Passwordless auth",
 			"category": "identity",
-			"summary": "Session-based authentication through Better Auth using a magic link and OTP code sent together in one email, with no passwords stored.",
+			"summary": "Session-based authentication through Better Auth with a magic link or a six-digit code, each its own single-use email that expires in five minutes, with no passwords stored.",
 			"when_to_use": "Use as the primary sign-in method to avoid password-related breach risk and reset friction.",
-			"avoid_when": [],
-			"alternatives": [],
+			"avoid_when": [
+				"Users cannot count on their mailbox: a failed or delayed email is a failed sign-in, so pair it with passkeys or OAuth"
+			],
+			"alternatives": [
+				{
+					"approach": "Passkeys as the primary credential",
+					"prefer_when": "sign-in must resist phishing; an emailed code can be relayed",
+					"pattern": "passkeys"
+				}
+			],
 			"needs": ["relational-db", "email-delivery"],
 			"capabilities": ["magic link", "otp"],
 			"keywords": ["better-auth", "passwordless", "sessions", "email", "login without password"],
@@ -7291,6 +7338,10 @@
 				},
 				{
 					"path": "src/lib/auth-client.ts"
+				},
+				{
+					"path": "src/lib/server/auth/send-auth-email.ts",
+					"note": "The one function to replace for another mail provider (RESEND_API_KEY, RESEND_FROM_EMAIL)"
 				}
 			],
 			"invariants": [],
@@ -7301,6 +7352,25 @@
 					"path": "/showcases/auth/authn",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "email-sign-in",
+					"kind": "db-test",
+					"path": "src/lib/server/auth/email-sign-in.pglite.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "A code and a link each sign in once and expire; a code dies after three wrong guesses and works only for its own address; known and unknown addresses get the same answer; a banned account gets no session."
+						},
+						{
+							"scope": "integration",
+							"claim": "With the mail provider failing, a link request answers 500 while a code request still answers success."
+						}
+					],
+					"environments": ["node", "pglite"],
+					"packages": ["better-auth"],
+					"note": "Real Better Auth instance and Postgres; the mail sender is a fake. Response time is not compared."
 				}
 			],
 			"emulation_notes": [],
@@ -7312,10 +7382,16 @@
 			"tier": "light",
 			"title": "OAuth sign-in",
 			"category": "identity",
-			"summary": "Sign-in via OAuth 2.0 providers, GitHub and Google, wired through Better Auth's built-in OAuth plugin.",
+			"summary": "Sign-in via OAuth 2.0 providers, GitHub and Google, configured as Better Auth social providers, with provider tokens encrypted at rest.",
 			"when_to_use": "Offer it alongside magic link/OTP as an alternative sign-in path for users who prefer an existing provider account.",
-			"avoid_when": [],
-			"alternatives": [],
+			"avoid_when": ["You need the provider's API on the user's behalf: these grants ask for identity scopes only"],
+			"alternatives": [
+				{
+					"approach": "Email link or code",
+					"prefer_when": "users may lack a provider account, or no third party should learn of the sign-in",
+					"pattern": "passwordless-auth"
+				}
+			],
 			"needs": [
 				"relational-db",
 				"external-api",
@@ -7360,6 +7436,21 @@
 					"path": "/showcases/auth/authn",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "oauth-sign-in",
+					"kind": "db-test",
+					"path": "src/lib/server/auth/oauth-sign-in.pglite.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "The callback refuses a made-up or replayed state and a different browser; a return address on another site is refused; an existing account is linked only when both sides verified the address; the provider token is stored encrypted."
+						}
+					],
+					"environments": ["node", "pglite"],
+					"packages": ["better-auth"],
+					"note": "Real Better Auth instance and Postgres; provider HTTP answers are faked, so no live provider is exercised."
 				}
 			],
 			"emulation_notes": [],
@@ -7372,8 +7463,10 @@
 			"title": "Route guards & per-route authorization",
 			"category": "identity",
 			"summary": "Server-side guard functions that check a user's capability grants or admin status before allowing access to a route or API endpoint.",
-			"when_to_use": "Use on any route or endpoint that must restrict access beyond plain authentication, including the 404-not-403 admin gate.",
-			"avoid_when": [],
+			"when_to_use": "Use on any route or endpoint that must restrict access beyond plain authentication: admin pages answer 404 to non-admins, JSON endpoints answer 401 or 403.",
+			"avoid_when": [
+				"A layout load is the only guard: it runs before neither endpoints nor form actions, so guard each of those itself"
+			],
 			"alternatives": [],
 			"needs": [],
 			"capabilities": ["authorization guards"],
@@ -7400,6 +7493,33 @@
 					"path": "/showcases/auth/authz",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "guards",
+					"kind": "unit-test",
+					"path": "src/lib/server/http/guards.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "Each guard refuses a missing user and a user without the right: pages redirect or answer 404, JSON guards answer 401 or 403; an unset admin list admits no one."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "guard-coverage",
+					"kind": "unit-test",
+					"path": "src/lib/server/security/authz-coverage.gate.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "Every endpoint method and every file with form actions names a guard or is allow-listed with a reason. It proves a guard is mentioned, not that it is reached."
+						}
+					],
+					"environments": ["node"],
+					"note": "Source scan; form actions are classified per file."
 				}
 			],
 			"emulation_notes": [],
@@ -7413,7 +7533,9 @@
 			"category": "identity",
 			"summary": "A request-approve-expire workflow where users request a named capability, an admin approves or denies it, and pending requests auto-expire after 14 days.",
 			"when_to_use": "Use in place of static roles when access to a feature, such as blog authoring, needs an auditable grant/revoke lifecycle.",
-			"avoid_when": [],
+			"avoid_when": [
+				"A fixed operator set is enough: an environment list of admin ids needs no tables or approval queue"
+			],
 			"alternatives": [],
 			"needs": [
 				"relational-db",
@@ -7464,22 +7586,21 @@
 					"note": "Tests the consumer side of grants in src/lib/server/http/guards.ts, not the record's grants.ts / grant-requests.ts. Format-5 note: Covers grant-based capability checks"
 				},
 				{
-					"id": "other-guards",
-					"kind": "unit-test",
-					"path": "src/lib/server/http/guards.test.ts",
-					"tests": [
-						"requireAuth",
-						"guard throw discipline",
-						"requireAdmin",
-						"admin gate — ADMIN_USER_ID comma-separated list",
-						"isAdmin (exported helper)",
-						"guardPostOwnership",
-						"guardAssetOwnership",
-						"guardApiUser"
-					],
+					"id": "grant-lifecycle",
+					"kind": "db-test",
+					"path": "src/lib/server/auth/grants.pglite.test.ts",
 					"covers": [],
-					"environments": ["node"],
-					"note": "unscoped: auth, admin and ownership guards unrelated to grant requests. Format-5 note: Covers grant-based capability checks"
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "One pending request per user and capability; approval creates the grant, denial does not, and a request resolves once; requests older than 14 days expire while resolved ones never do."
+						},
+						{
+							"scope": "security",
+							"claim": "Granting and revoking delete the user's sessions; revoked grants stay as history."
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [],
@@ -7493,7 +7614,10 @@
 			"category": "identity",
 			"summary": "WebAuthn passkeys as a phishing-resistant first-factor sign-in credential on the passwordless session layer, with every passkey change recorded through one factor-change chokepoint that notifies the account owner.",
 			"when_to_use": "Use passkeys to offer phishing-resistant sign-in (platform authenticators or security keys) beside or instead of email links.",
-			"avoid_when": [],
+			"avoid_when": [
+				"A passkey sign-in must count as two factors: user verification is requested, not required",
+				"The app is served from changing domains: a passkey works only for the domain it was registered on"
+			],
 			"alternatives": [],
 			"needs": [
 				"relational-db",
@@ -7537,6 +7661,35 @@
 					"covers": [],
 					"environments": ["browser"],
 					"appRoute": true
+				},
+				{
+					"id": "registration-gate",
+					"kind": "db-test",
+					"path": "src/lib/server/auth/step-up-gate.pglite.test.ts",
+					"tests": ["passkey registration"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "Registering a further passkey without a fresh second-factor proof is refused; the first registration is not gated."
+						}
+					],
+					"environments": ["node", "pglite"],
+					"packages": ["better-auth"],
+					"note": "Reaches the registration endpoint; no authenticator ceremony is performed."
+				},
+				{
+					"id": "factor-change-notice",
+					"kind": "unit-test",
+					"path": "src/lib/server/auth/factor-changes.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "A factor change writes an audit row and emails the owner for notify-worthy actions; a failed email or session revocation does not lose the audit row."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
@@ -7548,9 +7701,11 @@
 			"tier": "light",
 			"title": "Step-up verification",
 			"category": "identity",
-			"summary": "TOTP or a backup code re-verifies the signed-in user right before a sensitive action; a successful verification stamps a short-lived freshness key in a shared key-value store (Redis) and in process memory, and gated actions refuse when the stamp is absent. With the store unavailable the gate reads only this instance's copy: a stamp still requires a real verification, but a request served by another instance is asked to verify again.",
+			"summary": "TOTP or a backup code re-verifies the signed-in user right before a sensitive action; success stamps a short-lived proof for that session only, in a shared key-value store (Redis) and in process memory, and gated actions refuse without it. With the store unavailable the gate reads only this instance's copy, so another instance asks again.",
 			"when_to_use": "Use when sensitive actions (disabling a factor, changing credentials) must require a recent second-factor verification, not just a valid session.",
-			"avoid_when": [],
+			"avoid_when": [
+				"Every user must be challenged: accounts without TOTP enrolled pass the gate, so require enrolment first"
+			],
 			"alternatives": [],
 			"needs": [
 				"relational-db",
@@ -7598,6 +7753,10 @@
 				{
 					"path": "src/lib/components/composites/step-up-dialog",
 					"kind": "dir"
+				},
+				{
+					"path": "src/lib/server/auth/index.ts",
+					"note": "STEP_UP_REQUIRED_PATHS: the library endpoints the gate covers, the one returning the TOTP secret included"
 				}
 			],
 			"invariants": [],
@@ -7630,6 +7789,21 @@
 					"covers": [],
 					"environments": ["browser"],
 					"appRoute": true
+				},
+				{
+					"id": "step-up-gate",
+					"kind": "db-test",
+					"path": "src/lib/server/auth/step-up-gate.pglite.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "For an enrolled account, reading the TOTP secret, disabling TOTP, new backup codes and passkey registration answer 403 STEP_UP_REQUIRED to a session without its own proof; a wrong code gives none, and enrolling again cannot replace the secret."
+						}
+					],
+					"environments": ["node", "pglite"],
+					"packages": ["better-auth"],
+					"note": "Real Better Auth instance and Postgres. Proof expiry is covered by step-up.test.ts."
 				}
 			],
 			"emulation_notes": [],
@@ -8175,7 +8349,7 @@
 			"category": "admin-privacy",
 			"summary": "A short-lived, single-use pairing code and QR flow that attributes a phone's anonymous pageviews to an admin's identity via an HMAC-signed cookie, without logging the phone in.",
 			"when_to_use": "Use when an admin needs to test the live site on a second device and see its activity attributed on the dashboard.",
-			"avoid_when": [],
+			"avoid_when": ["The phone needs the admin's rights: the cookie attributes activity and grants nothing"],
 			"alternatives": [],
 			"needs": ["relational-db"],
 			"capabilities": ["pairing code", "hmac cookie", "qr flow"],
@@ -8225,6 +8399,20 @@
 					"covers": [],
 					"environments": ["browser"],
 					"appRoute": true
+				},
+				{
+					"id": "pairing-codes",
+					"kind": "db-test",
+					"path": "src/lib/server/pairing/codes.pglite.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "One of two simultaneous claims wins; expired, spent, unknown and misshapen codes are refused with a reason however often retried; revoking kills an unclaimed code and untags a phone that already claimed it, for its own admin only."
+						}
+					],
+					"environments": ["node", "pglite"],
+					"note": "The signed cookie is not revoked: it lapses by its own two-hour expiry."
 				}
 			],
 			"emulation_notes": [],
@@ -22688,6 +22876,31 @@
 					],
 					"environments": ["node", "pglite"],
 					"note": "Envelope swap keeps version and updatedAt, and loses to a concurrent write"
+				},
+				{
+					"id": "reseal-job",
+					"kind": "db-test",
+					"path": "src/lib/server/jobs/encryption-reseal.pglite.test.ts",
+					"covers": [
+						{
+							"invariant": "sealed-under-current-key",
+							"partial": "every envelope the sweep moved names the new key id; the admin save paths are not exercised"
+						},
+						{
+							"invariant": "reseal-preserves-secret",
+							"partial": "plaintext, version and updatedAt survive in both tables; the concurrent-write race is shown by source-connections-reseal"
+						},
+						{
+							"invariant": "undecryptable-reported-kept"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "After one sweep the new key alone opens every secret; with a key dropped too early the job fails, still moves the rest, and recovers once the key returns."
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [

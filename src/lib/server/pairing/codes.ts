@@ -2,7 +2,7 @@
  * Code format: 6 digits in alphabet [2-9] (no 0/1 to avoid O/I confusion).
  */
 import crypto from 'node:crypto';
-import { and, eq, gt, isNotNull, isNull, sql } from 'drizzle-orm';
+import { and, eq, gt, isNotNull, isNull, lt, sql } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import { pairingCodes, sessions } from '#lib/server/db/schema/analytics/index.ts';
 
@@ -27,13 +27,12 @@ export async function createPairingCode(adminUserId: string): Promise<CreatedPai
 	for (let attempt = 0; attempt < 5; attempt++) {
 		const code = generateCode();
 		const expiresAt = new Date(Date.now() + PAIRING_CODE_TTL_MS);
-		try {
-			await db.insert(pairingCodes).values({ code, adminUserId, expiresAt });
-			return { code, expiresAt };
-		} catch (err) {
-			// Collision on PK — retry. Anything else, bubble up.
-			if ((err as { code?: string }).code !== '23505') throw err;
-		}
+		const inserted = await db
+			.insert(pairingCodes)
+			.values({ code, adminUserId, expiresAt })
+			.onConflictDoNothing()
+			.returning({ code: pairingCodes.code });
+		if (inserted.length > 0) return { code, expiresAt };
 	}
 	throw new Error('Failed to allocate unique pairing code after retries');
 }
@@ -89,7 +88,7 @@ export async function claimPairingCode(rawCode: string, sessionId: string): Prom
 	await db
 		.update(pairingCodes)
 		.set({ attemptCount: sql`${pairingCodes.attemptCount} + 1` })
-		.where(eq(pairingCodes.code, rawCode));
+		.where(and(eq(pairingCodes.code, rawCode), lt(pairingCodes.attemptCount, MAX_ATTEMPTS)));
 
 	const row = await db.select().from(pairingCodes).where(eq(pairingCodes.code, rawCode)).limit(1);
 	const found = row[0];
@@ -103,8 +102,8 @@ export async function claimPairingCode(rawCode: string, sessionId: string): Prom
 export async function revokePairing(code: string, adminUserId: string): Promise<boolean> {
 	const result = await db
 		.update(pairingCodes)
-		.set({ consumedAt: new Date() })
-		.where(and(eq(pairingCodes.code, code), eq(pairingCodes.adminUserId, adminUserId), isNull(pairingCodes.consumedAt)))
+		.set({ consumedAt: sql`coalesce(${pairingCodes.consumedAt}, now())` })
+		.where(and(eq(pairingCodes.code, code), eq(pairingCodes.adminUserId, adminUserId)))
 		.returning({ code: pairingCodes.code });
 	if (result[0]) {
 		// Untag any sessions paired by this code's admin (best-effort cleanup).

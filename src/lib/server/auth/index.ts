@@ -108,6 +108,7 @@ export const passkeysEnabled = VERCEL_ENV !== 'preview';
  * same as prevention.)
  */
 const STEP_UP_REQUIRED_PATHS = new Set([
+	'/two-factor/get-totp-uri',
 	'/two-factor/disable',
 	'/two-factor/generate-backup-codes',
 	'/passkey/verify-registration',

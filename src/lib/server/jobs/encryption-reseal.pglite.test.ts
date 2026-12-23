@@ -1,0 +1,95 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { providerConnection } from '#lib/server/db/schema/ai/provider-connection.ts';
+import { user } from '#lib/server/db/schema/auth/_better-auth.ts';
+import { sourceConnection } from '#lib/server/db/schema/name-check/source-connection.ts';
+import { encryptAesGcm, keyIdOf, openSecret, parseKeyRing } from '#lib/server/security/aes-gcm.ts';
+import { makeUser } from '#lib/server/test/fixtures.ts';
+
+const OLD_KEY = '3f9c2a1b7e4d5c6f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f';
+const NEW_KEY = 'a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90';
+const LOST_KEY = '9e8d7c6b5a49382716051f2e3d4c5b6a79881726354f4e3d2c1b0a9f8e7d6c5b';
+const UNTOUCHED = new Date('2026-01-01T00:00:00Z');
+const ADMIN = makeUser({ id: 'user-key-admin' });
+
+vi.mock('#lib/server/db/index.ts', async () => {
+	const { createTestDb } = await import('#lib/server/test/db.ts');
+	return { db: (await createTestDb()).db };
+});
+
+const deployWith = (current: string, previous = '') =>
+	Object.assign(process.env, { ENCRYPTION_KEY: current, ENCRYPTION_KEY_PREVIOUS: previous });
+const before = { current: process.env.ENCRYPTION_KEY, previous: process.env.ENCRYPTION_KEY_PREVIOUS };
+deployWith(OLD_KEY);
+
+const { encryptionReseal } = await import('./encryption-reseal');
+const { db } = await import('#lib/server/db/index.ts');
+
+const providerRow = async () => (await db.select().from(providerConnection))[0];
+const sourceRow = async () => (await db.select().from(sourceConnection))[0];
+
+async function storeSecrets(providerKey: string, sourceKey: string) {
+	const owned = { enabled: true, version: 7, updatedAt: UNTOUCHED, updatedBy: ADMIN.id };
+	await db.insert(providerConnection).values({
+		...owned,
+		provider: 'groq',
+		modelId: 'model',
+		apiKeyCiphertext: await encryptAesGcm('provider-secret', parseKeyRing(providerKey)),
+	});
+	await db.insert(sourceConnection).values({
+		...owned,
+		vendor: 'tavily',
+		secretCiphertext: await encryptAesGcm('source-secret', parseKeyRing(sourceKey)),
+	});
+}
+
+beforeEach(async () => {
+	await db.delete(providerConnection);
+	await db.delete(sourceConnection);
+	await db.delete(user);
+	await db.insert(user).values([ADMIN]);
+});
+afterEach(() => {
+	for (const [name, value] of [
+		['ENCRYPTION_KEY', before.current],
+		['ENCRYPTION_KEY_PREVIOUS', before.previous],
+	] as const) {
+		if (value === undefined) delete process.env[name];
+		else process.env[name] = value;
+	}
+});
+
+describe('key rotation over the stored credentials', () => {
+	it('moves every table onto the new key, after which the old key can leave the ring', async () => {
+		await storeSecrets(OLD_KEY, OLD_KEY);
+		deployWith(NEW_KEY, OLD_KEY);
+
+		expect(await encryptionReseal()).toBe(2);
+		expect(await encryptionReseal()).toBe(0);
+
+		const provider = await providerRow();
+		const source = await sourceRow();
+		const newRing = parseKeyRing(NEW_KEY);
+		for (const envelope of [provider.apiKeyCiphertext, source.secretCiphertext]) {
+			expect(envelope?.split(':')[1]).toBe(await keyIdOf(NEW_KEY));
+		}
+		expect((await openSecret(provider.apiKeyCiphertext, newRing)).plaintext).toBe('provider-secret');
+		expect((await openSecret(source.secretCiphertext, newRing)).plaintext).toBe('source-secret');
+		for (const row of [provider, source]) expect(row).toMatchObject({ version: 7, updatedAt: UNTOUCHED });
+	});
+
+	it('fails when a key left the ring too early, still moves the rest and leaves the unreadable envelope as it was', async () => {
+		await storeSecrets(LOST_KEY, OLD_KEY);
+		const unreadable = (await providerRow()).apiKeyCiphertext;
+		deployWith(NEW_KEY, OLD_KEY);
+
+		await expect(encryptionReseal()).rejects.toThrow(/1 stored secret\(s\).*re-sealed 1/);
+		expect((await providerRow()).apiKeyCiphertext).toBe(unreadable);
+		expect((await sourceRow()).secretCiphertext?.split(':')[1]).toBe(await keyIdOf(NEW_KEY));
+
+		deployWith(NEW_KEY, LOST_KEY);
+		expect(await encryptionReseal()).toBe(1);
+		expect((await openSecret((await providerRow()).apiKeyCiphertext, parseKeyRing(NEW_KEY))).plaintext).toBe(
+			'provider-secret',
+		);
+	});
+});
