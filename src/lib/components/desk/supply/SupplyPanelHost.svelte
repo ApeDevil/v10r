@@ -43,7 +43,8 @@ producer.emit(unit, 'requested', request);
 
 const RELOAD_HINT = 'A reload fetches the current build; saved edits stay in this browser.';
 
-let Panel = $state<Component<SupplyPanelProps> | null>(null);
+// svelte-ignore state_referenced_locally
+let Panel = $state<Component<SupplyPanelProps> | null>(producer.reuse(modules.panels[type]));
 let failure = $state<SupplyFailure | null>(null);
 let attempt = $state(1);
 let command = $state<{ id: string; seq: number } | null>(null);
@@ -68,7 +69,7 @@ function retry() {
 	void load();
 }
 
-void load();
+if (!Panel) void load();
 
 $effect(() => {
 	if (!Panel || mounted || !host) return;
@@ -140,7 +141,8 @@ function openTool(name: SupplyToolName, via: string) {
 	toolAttempt = 1;
 	toolMounted = false;
 	producer.emit(toolUnit, 'requested', { trigger: 'user', via });
-	void loadTool(name);
+	Tool = producer.reuse(modules.tools[name]);
+	if (!Tool) void loadTool(name);
 }
 
 function retryTool() {
