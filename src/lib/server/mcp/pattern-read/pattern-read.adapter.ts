@@ -9,7 +9,7 @@ import { respondToMcpPost } from '../http.adapter.ts';
 import { PUBLIC_MCP_INSTRUCTIONS } from '../patterns/tools.ts';
 import { publicBuildInfo } from '../server-info.ts';
 import { noopMcpObserver } from '../types.ts';
-import { PATTERN_READ_ALLOWANCE, type PatternReadAllowance } from './pattern-read-allowance.ts';
+import { accountDayCounter, PATTERN_READ_ALLOWANCE, type PatternReadAllowance } from './pattern-read-allowance.ts';
 
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
@@ -73,7 +73,7 @@ export function allowanceCounters(caller: PatternReadCaller, allowance: PatternR
 			windowMs: DAY,
 		},
 		{ name: 'account-minute', key: `${account}:minute`, limit: allowance.perAccountPerMinute, windowMs: MINUTE },
-		{ name: 'account', key: `${account}:day`, limit: allowance.perAccountPerDay, windowMs: DAY },
+		accountDayCounter(caller.userId, allowance),
 		{ name: 'site', key: 'mcp-patterns:site:day', limit: allowance.sitePerDay, windowMs: DAY },
 	];
 }
