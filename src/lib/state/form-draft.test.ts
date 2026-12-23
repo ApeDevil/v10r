@@ -58,7 +58,58 @@ describe('form drafts', () => {
 		expect(raw).not.toContain('hunter2');
 		expect(raw).not.toContain('tok_123');
 		expect(raw).not.toContain('skip me');
-		expect(s.read()?.data).toEqual({ subject: 'Hi', count: 0, agree: false, tags: [] });
+		expect(s.read()?.data).toEqual({ subject: 'Hi' });
+	});
+
+	it('never writes a field outside the form, and an account key holds nothing of another account', () => {
+		const storage = memoryStorage();
+		const stray = { ...template, subject: 'Hi', invoiceNote: 'not a form field' };
+		store(storage).write(stray);
+		store(storage, { owner: 'usr_2' }).write({ ...template, subject: 'other' });
+		const raw = storage.getItem(formDraftKey('contact', 'usr_1')) ?? '';
+		expect(JSON.parse(raw).data).toEqual({ subject: 'Hi' });
+		expect(raw).not.toContain('invoiceNote');
+	});
+
+	it('restoring an old draft leaves the fields the person never touched at their newer server value', () => {
+		const storage = memoryStorage();
+		const loaded = { ...template, subject: 'Report', message: 'v1' };
+		store(storage, { template: loaded }).write({ ...loaded, subject: 'Report, edited' });
+
+		const reloaded = { ...template, subject: 'Report', message: 'v2 from another device' };
+		const draft = store(storage, { template: reloaded }).read()?.data;
+		expect({ ...reloaded, ...draft }).toEqual({ ...reloaded, subject: 'Report, edited' });
+	});
+
+	it('keeps a field the person emptied', () => {
+		const loaded = { ...template, subject: 'Report' };
+		const s = store(memoryStorage(), { template: loaded });
+		s.write({ ...loaded, subject: '' });
+		expect(s.read()?.data).toEqual({ subject: '' });
+	});
+
+	it('typing while a draft is on offer is written over it, not instead of it', () => {
+		const storage = memoryStorage();
+		const s = store(storage);
+		s.write({ ...template, subject: 'First', message: 'ten minutes of work' });
+		const offered = s.read()?.data;
+		s.write({ ...template, subject: 'z' }, template, offered);
+		expect(s.read()?.data).toEqual({ subject: 'z', message: 'ten minutes of work' });
+	});
+
+	it('reports a change it cannot carry, but not one it leaves out on purpose', () => {
+		const nested = { title: '', lines: [] as { sku: string }[], due: null as string | null, password: '', note: '' };
+		const s = createFormDraftStore({
+			formId: 'order',
+			owner: null,
+			template: nested,
+			exclude: ['note'],
+			storage: () => memoryStorage(),
+		});
+		expect(s.write({ ...nested, title: 'x' })).toBe(true);
+		expect(s.write({ ...nested, password: 'hunter2', note: 'left out' })).toBe(true);
+		expect(s.write({ ...nested, title: 'x', lines: [{ sku: 'A1' }] })).toBe(false);
+		expect(s.write({ ...nested, title: 'x', due: '2026-12-24' })).toBe(false);
 	});
 
 	it('recognises credential fields by word, in camelCase, snake_case and kebab-case', () => {

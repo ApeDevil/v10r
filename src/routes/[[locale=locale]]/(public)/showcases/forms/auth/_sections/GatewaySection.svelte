@@ -93,6 +93,8 @@ function reset() {
 							<Input
 								type="email"
 								placeholder="you@example.com"
+								autocomplete="email"
+								aria-label={m.auth_login_email_aria_label()}
 								bind:value={email}
 								disabled={isBusy}
 							/>

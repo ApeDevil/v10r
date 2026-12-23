@@ -3995,6 +3995,10 @@
 					"path": "src/lib/components/composites/reorderable-panes",
 					"kind": "dir",
 					"note": "Split panes"
+				},
+				{
+					"path": "src/lib/components/primitives/form-field-context.ts",
+					"note": "How FormField names and describes a control that is not a native input"
 				}
 			],
 			"invariants": [
@@ -4080,6 +4084,51 @@
 					"covers": [],
 					"environments": ["browser"],
 					"note": "Split panes"
+				},
+				{
+					"id": "component-first-gate",
+					"kind": "unit-test",
+					"path": "src/lib/component-first.gate.test.ts",
+					"tests": ["component-first gate", "native-controls scanner"],
+					"covers": [
+						{
+							"invariant": "no-raw-elements",
+							"partial": "Every native control outside the primitive layer must be a listed disposition; the list allows named exceptions."
+						}
+					],
+					"claims": [],
+					"environments": ["node"],
+					"note": "Repository gate"
+				},
+				{
+					"id": "color-token-gate",
+					"kind": "unit-test",
+					"path": "src/lib/color-token.gate.test.ts",
+					"tests": ["colour literals in source"],
+					"covers": [
+						{
+							"invariant": "token-styling-pipeline",
+							"partial": "Colour literals only, with listed data sources and exceptions; spacing literals are not checked."
+						}
+					],
+					"claims": [],
+					"environments": ["node"],
+					"note": "Repository gate"
+				},
+				{
+					"id": "form-field-wiring",
+					"kind": "unit-test",
+					"path": "src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts",
+					"tests": ["form fields reach the control they describe"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Inside a FormField, inputs, selects, switches and checkboxes have labels and descriptions that point at real elements; a select is named by its label and value and described by its error."
+						}
+					],
+					"environments": ["node"],
+					"note": "Server render of four form pages"
 				}
 			],
 			"emulation_notes": [
@@ -4096,7 +4145,7 @@
 			"category": "ui",
 			"summary": "Five content-first, accessibility-driven design principles paired with a three-tier token system (primitives → semantic tokens → component usage) flowing from src/app.css through tokens.ts into UnoCSS.",
 			"when_to_use": "Read before making a visual design decision or introducing a new design token, to keep it aligned with the system's principles and token layering.",
-			"avoid_when": [],
+			"avoid_when": ["A project with its own brand system — take the principles, not the palette"],
 			"alternatives": [],
 			"needs": [],
 			"capabilities": ["design principles", "token layering"],
@@ -4133,6 +4182,20 @@
 					"path": "/showcases/shell/style",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "text-contrast",
+					"kind": "unit-test",
+					"path": "src/lib/styles/text-contrast.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "In every shipped palette and both themes, body, heading, foreground and muted text reach 4.5:1 on every surface, and field borders reach 3:1."
+						}
+					],
+					"environments": ["node"],
+					"note": "Error and primary colours used as text are not covered"
 				}
 			],
 			"emulation_notes": [],
@@ -4301,6 +4364,25 @@
 					"covers": [],
 					"environments": ["browser"],
 					"note": "The forms a direction can take: dropdown, context menu, menu bar, overflow, selection bar, command palette"
+				},
+				{
+					"id": "explorer-declared-keys",
+					"kind": "unit-test",
+					"path": "src/lib/components/desk/panels/explorer/context-menu-items.test.ts",
+					"tests": ["explorer context menu — declared tree keys"],
+					"covers": [
+						{
+							"invariant": "expert-path-beside-item",
+							"partial": "F2 and M are declared on the menu items and the tree reads the same declaration; explorer menu only."
+						},
+						{
+							"invariant": "availability-not-visibility",
+							"partial": "An item the node cannot perform is left out together with its key; other menus are not tested."
+						}
+					],
+					"claims": [],
+					"environments": ["node"],
+					"note": "Explorer tree menu"
 				}
 			],
 			"emulation_notes": [
@@ -4439,12 +4521,64 @@
 					"path": "/showcases/ui/cards",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "latent-card-render",
+					"kind": "unit-test",
+					"path": "src/lib/components/composites/latent-card/latent-card.render.test.ts",
+					"tests": ["a latent card at rest", "engaging a latent card"],
+					"covers": [
+						{
+							"invariant": "resting-action-enabled",
+							"partial": "Actions render enabled and no rule uses opacity; muted text contrast is measured in text-contrast.test.ts, not on the rendered card."
+						},
+						{
+							"invariant": "engagement-not-capability",
+							"partial": "All actions render at rest and engaged rules change only colour, background, border and shadow; no browser hover is driven."
+						},
+						{
+							"invariant": "actions-hold-place",
+							"partial": "Engaged rules set no layout property; positions are not measured."
+						},
+						{
+							"invariant": "hover-under-media-query"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The action group is named from the card title, in both placements."
+						}
+					],
+					"environments": ["node"],
+					"note": "Server render plus the component stylesheet"
+				},
+				{
+					"id": "center-engagement",
+					"kind": "unit-test",
+					"path": "src/lib/components/composites/latent-card/center-engagement.test.ts",
+					"tests": ["trackCenterEngagement"],
+					"covers": [
+						{
+							"invariant": "one-centered-card",
+							"partial": "Scrolling moves one spotlight down a list and never engages without a touch pointer; geometry is simulated."
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "One listener serves every card and is removed with the last one."
+						}
+					],
+					"environments": ["node"],
+					"note": "Fake viewport"
 				}
 			],
 			"emulation_notes": [
 				"Keep the engaged look in CSS; the only state is the touch pin, so the card works before hydration",
 				"Give depth a fixed resting footprint (a ScrollArea height, a closed Accordion, a Carousel without autoplay)",
-				"Name the action group from the card title so a screen reader hears which card the actions belong to"
+				"Name the action group from the card title so a screen reader hears which card the actions belong to",
+				"Pin on pointerup, not pointerdown: a scroll that starts on a card ends in pointercancel, so it never pins"
 			],
 			"risk": "low — frontend only"
 		},
@@ -5001,10 +5135,15 @@
 			"tier": "light",
 			"title": "Design tokens",
 			"category": "ui",
-			"summary": "Centralizes breakpoints, fluid typography/spacing clamp() scales, and z-index values in a single tokens.ts file consumed by the UnoCSS theme so no component hardcodes design values.",
+			"summary": "Centralizes breakpoints, fluid typography/spacing clamp() scales and z-index names in one tokens.ts file the UnoCSS theme consumes; per-theme values live in app.css variables.",
 			"when_to_use": "Reach for this when adding or changing a spacing, breakpoint, typography, or stacking-order value that should be shared across the app.",
 			"avoid_when": [],
-			"alternatives": [],
+			"alternatives": [
+				{
+					"approach": "The Design Tokens Community Group JSON format",
+					"prefer_when": "tokens are exchanged with design tools or other platforms; its dimensions take px or rem, not clamp()"
+				}
+			],
 			"needs": [],
 			"capabilities": ["design tokens", "fluid scale", "typography scale"],
 			"keywords": [
@@ -5042,6 +5181,10 @@
 					"path": "src/lib/components/primitives/typography",
 					"kind": "dir",
 					"note": "Typography — Typography primitive components applying the design system's fluid type scale and heading/body/UI/code character rules. Use for any heading, body, or code text that should follow the app's typographic scale instead of raw HTML tags."
+				},
+				{
+					"path": "src/app.css",
+					"note": "Holds the values tokens.ts references; copy both"
 				}
 			],
 			"invariants": [],
@@ -5060,6 +5203,35 @@
 					"covers": [],
 					"environments": ["browser"],
 					"note": "Typography"
+				},
+				{
+					"id": "token-scales",
+					"kind": "unit-test",
+					"path": "src/lib/styles/tokens.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Every fluid size has a rem term and a maximum within 2.5 times its minimum; every named layer resolves to a number, with panel, overlay, modal and tooltip in order."
+						}
+					],
+					"environments": ["node"],
+					"note": "Resolves tokens.ts against app.css"
+				},
+				{
+					"id": "color-token-gate",
+					"kind": "unit-test",
+					"path": "src/lib/color-token.gate.test.ts",
+					"tests": ["colour literals in source"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A colour literal in source fails unless it is a listed data source or exception."
+						}
+					],
+					"environments": ["node"],
+					"note": "Repository gate"
 				}
 			],
 			"emulation_notes": [],
@@ -5094,6 +5266,10 @@
 				{
 					"path": "src/lib/components/layout",
 					"kind": "dir"
+				},
+				{
+					"path": "src/app.css",
+					"note": "The [data-elevation] fill, rim, glow and forced-colors rules"
 				}
 			],
 			"invariants": [],
@@ -5104,6 +5280,48 @@
 					"path": "/showcases/ui/layouts",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "elevation-algebra",
+					"kind": "unit-test",
+					"path": "src/lib/styles/elevation.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Depth is parent + 1 unless a level is given; the attribute is clamped at 4 and omitted at level 0."
+						}
+					],
+					"environments": ["node"],
+					"note": "Pure functions"
+				},
+				{
+					"id": "surface-nesting",
+					"kind": "unit-test",
+					"path": "src/lib/styles/surface-nesting.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Nested Surface components climb one rung each up to 4, and siblings share a rung."
+						}
+					],
+					"environments": ["node"],
+					"note": "Server render; a portal is not covered"
+				},
+				{
+					"id": "elevation-hardcode-guard",
+					"kind": "unit-test",
+					"path": "src/lib/styles/elevation-hardcode-guard.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "No component outside three teaching demos hardcodes a data-elevation value."
+						}
+					],
+					"environments": ["node"],
+					"note": "Repository gate"
 				}
 			],
 			"emulation_notes": [],
@@ -5117,7 +5335,7 @@
 			"category": "ui",
 			"summary": "A UnoCSS-driven mobile-first strategy combining clamp()-based fluid typography/spacing, media-query breakpoints for page layout, and container queries for self-contained component responsiveness.",
 			"when_to_use": "Apply when a component or page needs to scale smoothly across viewport sizes or respond to its own container rather than the viewport.",
-			"avoid_when": [],
+			"avoid_when": ["Dense tools where text must stay one size as panes resize"],
 			"alternatives": [],
 			"needs": [],
 			"capabilities": ["fluid typography", "container queries"],
@@ -5137,6 +5355,10 @@
 			"code": [
 				{
 					"path": "uno.config.ts"
+				},
+				{
+					"path": "src/lib/styles/tokens.ts",
+					"note": "The clamp() scales"
 				}
 			],
 			"invariants": [],
@@ -5148,6 +5370,21 @@
 					"covers": [],
 					"environments": ["browser"],
 					"note": "Fluid type scale demo"
+				},
+				{
+					"id": "fluid-type-scale",
+					"kind": "unit-test",
+					"path": "src/lib/styles/tokens.test.ts",
+					"tests": ["the fluid type scale"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Every fluid type size has a rem term and a maximum within 2.5 times its minimum."
+						}
+					],
+					"environments": ["node"],
+					"note": "Zoom itself is not measured"
 				}
 			],
 			"emulation_notes": [],
@@ -5159,9 +5396,11 @@
 			"tier": "light",
 			"title": "Schema-validated forms",
 			"category": "forms",
-			"summary": "The default form stack: one schema per form (Valibot) validated on the server and enhanced on the client (Superforms v2), type-safe and progressive-enhancement friendly, with the confirm-before-submit, reset-after-submit and edit-existing-data variants layered on the same flow.",
+			"summary": "The default form stack: one schema per form (Valibot) validated on the server and enhanced on the client (Superforms), type-safe and progressive-enhancement friendly, with the confirm-before-submit, reset-after-submit and edit-existing-data variants layered on the same flow.",
 			"when_to_use": "Use as the default for any non-auth form (CRUD, settings, contact) needing server-validated, progressively-enhanced submission, including forms that confirm before submitting, clear after success or pre-populate from existing data.",
-			"avoid_when": [],
+			"avoid_when": [
+				"A command that only names its target (delete, approve) — read it with commandFields instead of a form schema"
+			],
 			"alternatives": [],
 			"needs": [],
 			"capabilities": [
@@ -5260,6 +5499,21 @@
 					"covers": [],
 					"environments": ["browser"],
 					"note": "Advanced form tactics"
+				},
+				{
+					"id": "forms-server-and-fields",
+					"kind": "unit-test",
+					"path": "src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts",
+					"tests": ["form fields reach the control they describe", "the server decides what the browser only suggests"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "An invalid post returns the submitted values with one error per bad field, and labels and errors reach their controls."
+						}
+					],
+					"environments": ["node"],
+					"note": "Server actions and server render"
 				}
 			],
 			"emulation_notes": [],
@@ -5299,6 +5553,10 @@
 				{
 					"path": "src/lib/schemas",
 					"kind": "dir"
+				},
+				{
+					"path": "src/lib/server/showcases/username-availability.ts",
+					"note": "One check shared by the hint endpoint and the action"
 				}
 			],
 			"invariants": [],
@@ -5323,6 +5581,21 @@
 					"path": "/showcases/forms/validation/server",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "async-hint-rechecked",
+					"kind": "unit-test",
+					"path": "src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts",
+					"tests": ["the server decides what the browser only suggests"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A taken username is refused on submit even when the availability hint never ran."
+						}
+					],
+					"environments": ["node"],
+					"note": "Server action"
 				}
 			],
 			"emulation_notes": [],
@@ -5383,10 +5656,25 @@
 					"path": "/showcases/forms/patterns/dependent",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "whole-form-recheck",
+					"kind": "unit-test",
+					"path": "src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts",
+					"tests": ["the server decides what the browser only suggests"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The server validates the whole wizard whatever step was passed, and refuses a dependent value that does not belong to its parent."
+						}
+					],
+					"environments": ["node"],
+					"note": "Server actions"
 				}
 			],
 			"emulation_notes": [],
-			"risk": "low — client-side wizard/form state only"
+			"risk": "low — but the server must check the whole form"
 		},
 		{
 			"id": "auth-forms",
@@ -5418,6 +5706,14 @@
 			"code": [
 				{
 					"path": "src/lib/auth-client.ts"
+				},
+				{
+					"path": "src/routes/[[locale=locale]]/auth/login/+page.svelte",
+					"note": "Email, passkey and OAuth entry"
+				},
+				{
+					"path": "src/routes/[[locale=locale]]/auth/verify/+page.svelte",
+					"note": "One labelled one-time-code input"
 				}
 			],
 			"invariants": [],
@@ -25351,11 +25647,11 @@
 					"covers": [
 						{
 							"invariant": "offered-never-applied",
-							"partial": "Asserts only draftDiffers (a draft equal to the form is not a difference); that a draft is offered and never applied automatically is UI behaviour not asserted."
+							"partial": "Asserts that a draft equal to the form is no offer and that typing over an offered draft keeps its other fields; that restoring needs a click is not asserted."
 						},
 						{
 							"invariant": "no-credentials-stored",
-							"partial": "Asserts raw storage omits password, apiToken and an excluded field; a field outside the template is dropped on read, but no test writes an out-of-shape field and inspects raw storage."
+							"partial": "Raw storage is checked for password, apiToken, an excluded field and a field outside the form; detection is by field name, so an unusual name can pass."
 						},
 						{
 							"invariant": "per-account-keys"
@@ -25406,7 +25702,9 @@
 			"emulation_notes": [
 				"Validate a stored draft against the form's own initial data, not a schema of its own — a form change then drops stale fields without a migration.",
 				"Touch storage only after mount; reading it during initialisation makes the server and client renders disagree.",
-				"Let the router own the unload prompt (cancel on type 'leave') instead of adding a beforeunload listener per form."
+				"Let the router own the unload prompt (cancel on type 'leave') instead of adding a beforeunload listener per form.",
+				"Store only the fields that differ from the loaded data, compared with a snapshot (Superforms mutates its store in place), so a restore never overwrites a newer server value",
+				"Merge new typing over a draft still on offer; writing the form alone destroys the draft the person has not answered yet"
 			],
 			"risk": "low — a failed write degrades to the old behaviour (a leave prompt), and a bad draft is discarded by type checks"
 		},

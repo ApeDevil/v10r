@@ -176,11 +176,6 @@ export const COMPONENT_FIRST_EXCEPTIONS: Record<string, ControlDisposition> = {
 		disposition: 'justified',
 		why: 'Honeypot field: it must be a plain native input that people never see and bots fill.',
 	},
-	'src/routes/[[locale=locale]]/(public)/showcases/forms/auth/_sections/CipherSection.svelte::input[type=text]::7f7710db':
-		{
-			disposition: 'specialized',
-			why: 'One-character code cell of the OTP showcase: focus moves cell to cell, which the showcase demonstrates.',
-		},
 	'src/routes/[[locale=locale]]/(public)/showcases/name-check/+page.svelte::input[type=text]::f83849e2': {
 		disposition: 'justified',
 		why: 'Honeypot field: it must be a plain native input that people never see and bots fill.',

@@ -32,6 +32,7 @@ const {
 	message: formMessage,
 } = superForm(data.form, {
 	validators: valibotClient(userSettingsSchema),
+	resetForm: false,
 });
 
 const sidebar = getSidebar();

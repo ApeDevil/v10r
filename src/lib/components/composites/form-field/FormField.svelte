@@ -1,5 +1,6 @@
 <script lang="ts">
 import type { Snippet } from 'svelte';
+import { provideFormField } from '#lib/components/primitives/form-field-context.ts';
 import { cn } from '#lib/utils/cn.ts';
 
 interface FieldContext {
@@ -21,15 +22,25 @@ interface Props {
 
 let { label, id, error, description, required = false, children, class: className }: Props = $props();
 
+const uid = $props.id();
 // svelte-ignore state_referenced_locally
-const fieldId = id ?? crypto.randomUUID();
+const fieldId = id ?? uid;
+const labelId = `${fieldId}-label`;
 const errorId = `${fieldId}-error`;
 const descId = `${fieldId}-description`;
-const describedBy = $derived(error ? errorId : description ? descId : undefined);
+const describedBy = $derived([description && descId, error && errorId].filter(Boolean).join(' ') || undefined);
+
+provideFormField({
+	fieldId,
+	labelId,
+	get describedBy() {
+		return describedBy;
+	},
+});
 </script>
 
 <div class={cn('space-y-2', className)}>
-	<label for={fieldId} class="text-fluid-sm font-medium text-fg">
+	<label id={labelId} for={fieldId} class="text-fluid-sm font-medium text-fg">
 		{label}
 		{#if required}
 			<span class="text-error">*</span>

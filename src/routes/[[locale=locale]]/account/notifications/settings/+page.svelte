@@ -69,6 +69,7 @@ async function disablePush() {
 // whole form posts as JSON (Superforms `dataType: 'json'`), so every setting reaches the action.
 const { form, enhance, submitting, message } = superForm(data.form, {
 	dataType: 'json',
+	resetForm: false,
 	onUpdated({ form }) {
 		if (form.message) toast.success(form.message);
 	},
