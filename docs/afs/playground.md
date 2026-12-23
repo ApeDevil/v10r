@@ -81,7 +81,9 @@ The producer follows architecture.md §3.5 with these readings, agreed with AFS-
   in E at startup), otherwise `unknown`.
 - Eager loads still emit `code-started` and `code-settled` (`cache: memory`), so both variants
   bound the same windows (measurement §2 item 4).
-- Edits emit `data-settled` with `store` and `edit`, as AFS-05 reads them.
+- Edits are a data unit of their own (`data:<document>-edit`) with `data-started` and
+  `data-settled` carrying `store` and `edit`, as AFS-05 reads them; the page and its startup code
+  settle as `code:page-html` and `code:shell` ([scenarios.md](scenarios.md) §2).
 - A new `session` id per page load; `seq` restarts with it.
 
 ## 4. Deferrable set, first lab reading
@@ -121,5 +123,6 @@ reopen plus `retained` (A), `demo-storage-only`, and `eager-equivalence` of the 
 - `docs/afs/` is not served, so the server docs glob (`src/lib/server/docs/manifest.ts`) leaves it
   out: every file it reads is inlined into each of the five functions and counts against
   `cost:daily`'s function-bundle ceiling (this page alone is ~41 KB there).
-- The supply inspector is not mounted here; AFS-06 connects it. The hub card and pattern record
-  are AFS-08's.
+- The supply inspector is loaded on request below the dock, and the cache scenarios sit next to
+  Reset demo data: [scenarios.md](scenarios.md) (AFS-06). The hub card and pattern record are
+  AFS-08's.

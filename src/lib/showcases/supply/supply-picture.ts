@@ -326,6 +326,10 @@ class PictureFold {
 	private keepEdit(event: SupplyEvent, store: 'memory' | 'local-storage') {
 		const id = event.unit.id;
 		const edit = isEdit(event.detail.edit) ? event.detail.edit : null;
+		if (store === 'local-storage' && event.detail.edit === 'cleared') {
+			this.stored.delete(`local-storage:${id}`);
+			return;
+		}
 		if (store === 'local-storage') {
 			this.stored.set(`local-storage:${id}`, {
 				module: id,
@@ -361,6 +365,9 @@ class PictureFold {
 				bytes: event.detail.bytes,
 				cache: event.detail.cache,
 				revalidated: event.detail.revalidated,
+				files: event.detail.files,
+				fromWire: event.detail.fromWire,
+				headerOnly: event.detail.headerOnly,
 			},
 			event.evidence,
 		);

@@ -119,6 +119,10 @@ export function validateSupplyEvent(event: SupplyEvent): string[] {
 	if (!event.unit?.id) problems.push('unit.id is required');
 	if (!EVIDENCE.includes(event.evidence)) problems.push(`unknown evidence ${event.evidence}`);
 	if (!event.source) problems.push('source is required');
+	if (typeof event.detail !== 'object' || event.detail === null) {
+		problems.push('detail must be an object');
+		return problems;
+	}
 	const required = REQUIRED_DETAIL[event.type];
 	if (!required) {
 		problems.push(`unknown type ${event.type}`);
@@ -143,6 +147,13 @@ export interface SupplyLog {
 	append(input: SupplyEventInput): SupplyEvent;
 	subscribe(listener: SupplyListener): () => void;
 	snapshot(): readonly SupplyEvent[];
+}
+
+/** What a playground page hands the supply inspector: the logs of its earlier loads in this tab, then its live log. */
+export interface SupplyRecording {
+	variant: SupplyVariant;
+	earlier: readonly SupplyEvent[];
+	log: SupplyLog;
 }
 
 export function createSupplyLog(session: string, now: () => number = () => performance.now()): SupplyLog {

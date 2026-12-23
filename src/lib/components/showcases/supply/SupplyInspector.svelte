@@ -21,28 +21,32 @@ import {
 import SupplyCardItem from './SupplyCardItem.svelte';
 
 interface Props {
-	fixtures: Readonly<Record<SupplyVariant, SupplyFixture>>;
+	fixtures: Readonly<Partial<Record<SupplyVariant, SupplyFixture>>>;
+	follow?: boolean;
 }
 
-let { fixtures }: Props = $props();
+let { fixtures, follow = false }: Props = $props();
 
-const framesOf = $derived({ adaptive: pictureFrames(fixtures.adaptive), eager: pictureFrames(fixtures.eager) });
-const violations = $derived({
-	adaptive: checkSupplyLog(fixtures.adaptive.steps.flatMap((s) => s.events)),
-	eager: checkSupplyLog(fixtures.eager.steps.flatMap((s) => s.events)),
-});
-
-let variant = $state<SupplyVariant>('adaptive');
+// svelte-ignore state_referenced_locally
+let variant = $state<SupplyVariant>(fixtures.adaptive ? 'adaptive' : 'eager');
 let index = $state(0);
 let view = $state<'picture' | 'text'>('picture');
 let range = $state<'step' | 'all'>('step');
 let place = $state<SupplyPlace>('network');
 
-const frames = $derived(framesOf[variant]);
+const fixture = $derived(fixtures[variant] ?? fixtures.adaptive ?? fixtures.eager);
+const recorded = $derived(fixture?.provenance === 'recorded');
+const frames = $derived(fixture ? pictureFrames(fixture) : []);
+const violations = $derived(fixture ? checkSupplyLog(fixture.steps.flatMap((s) => s.events)) : []);
+const stepCount = $derived(frames.length);
 const frame = $derived(frames[Math.min(index, frames.length - 1)]);
 const summary = $derived(frameSummary(frame));
 const spots = $derived(blindSpots(frame));
 const rows = $derived((range === 'all' ? frames.flatMap((f) => f.changes) : frame.changes).map(changeRow));
+
+$effect(() => {
+	if (follow) index = stepCount - 1;
+});
 
 const variantItems = [
 	{ value: 'adaptive', label: 'Adaptive' },
@@ -80,11 +84,13 @@ function setVariant(next: string) {
 </script>
 
 <section class="inspector" aria-label="Supply inspector" data-supply-variant={variant} data-supply-step={frame.step}>
-	<p class="fixture" data-evidence="simulated">
-		Fixture: {fixtures[variant].title}, {fixtures[variant].provenance}. Every number is illustrative, not a
-		measurement. Supply log contract:
-		<span data-supply-violations={violations[variant].length}>
-			{violations[variant].length === 0 ? 'no violations' : `${violations[variant].length} violations`}
+	<p class="fixture" data-evidence={recorded ? 'observed' : 'simulated'}>
+		{recorded
+			? 'Recorded from this page and its earlier loads in this tab. Sizes are what the browser reported; anything staged is labelled simulated.'
+			: `Fixture: ${fixture?.title}, ${fixture?.provenance}. Every number is illustrative, not a measurement.`}
+		Supply log contract:
+		<span data-supply-violations={violations.length}>
+			{violations.length === 0 ? 'no violations' : `${violations.length} violations`}
 		</span>.
 	</p>
 
@@ -113,9 +119,11 @@ function setVariant(next: string) {
 				▶
 			</Button>
 		</div>
-		<div class="switch" role="group" aria-label="Variant">
-			<ToggleGroup bind:value={() => variant, setVariant} items={variantItems} size="sm" />
-		</div>
+		{#if fixtures.adaptive && fixtures.eager}
+			<div class="switch" role="group" aria-label="Variant">
+				<ToggleGroup bind:value={() => variant, setVariant} items={variantItems} size="sm" />
+			</div>
+		{/if}
 		<div class="switch" role="group" aria-label="View">
 			<ToggleGroup bind:value={() => view, (v) => (view = v === 'text' ? 'text' : 'picture')} items={viewItems} size="sm" />
 		</div>
