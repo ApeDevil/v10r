@@ -25,7 +25,7 @@ Identify the capabilities your project needs, emulate only the relevant patterns
 
 **The code** — clone or browse: `https://github.com/ApeDevil/v10r` (GitLab `https://gitlab.com/ApeDevil/v10r` is the deploy mirror)
 
-**The Pattern MCP** — curated pattern cards instead of raw files: the invariants that must hold, notes on what to adapt, dependency-ordered emulation plans. Hosted, nothing to clone:
+**The Pattern MCP** — curated pattern cards instead of raw files: the invariants that must hold, notes on what to adapt, dependency-ordered emulation plans. Which way to connect, with the commands: [v10r.dev/showcases/mcp#connect](https://www.v10r.dev/showcases/mcp#connect). Most people need the hosted server, nothing to clone:
 
 ```bash
 claude mcp add --transport http v10r https://www.v10r.dev/api/mcp/public
@@ -39,7 +39,7 @@ claude mcp add --scope user --transport stdio v10r-patterns -- \
   docker.io/oven/bun:1.4.5 bun /v10r/mcp/server.ts
 ```
 
-Eight tools: `search_patterns` (find candidates) → `get_pattern` (full card) → `recommend_emulation_plan` (build order) → `get_file_excerpt` (bounded read); `trace_capability` walks one concept from docs to code to test to proof, `validate_snippet` checks the code you wrote back against v10r conventions, and `explore_architecture` / `check_architecture` run the Architecture Engineering engine (explained recommendation for a workload, static checks of a model). Details: [mcp/README.md](./mcp/README.md).
+Nine tools: `search_patterns` (find candidates) → `get_pattern` (full card) → `recommend_emulation_plan` (build order) → `get_file_excerpt` (bounded read); `explore_patterns` shows how records relate, `trace_capability` walks one concept from docs to code to test to proof, `validate_snippet` checks the code you wrote back against v10r conventions, and `explore_architecture` / `check_architecture` run the Architecture Engineering engine (explained recommendation for a workload, static checks of a model). Details: [mcp/README.md](./mcp/README.md).
 
 
 ## Getting Started
