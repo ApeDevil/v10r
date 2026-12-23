@@ -167,7 +167,7 @@ a case uses the slow phone profile, and code sits in the startup download today.
 | `rebuilt-on-every-switch` | A tool disposed on every switch and rebuilt on every return | code: leave-unchanged; memory: adopt | `memory-rebuild-costs-more` |
 | `heavy-memory-rarely-reopened` | Instances too large to keep and cheap to rebuild | memory: adopt | `memory-over-budget` |
 | `background-stream` | A hidden tool whose work must go on | suspension: leave-unchanged | `suspension-must-work` |
-| `built-at-startup` | Rare tools constructed at startup although their code may stay there | code: leave-unchanged; initialization: adopt | `code-startup-cheaper`, `initialization-wasted-at-startup` |
+| `built-at-startup` | Tools constructed at startup that many sessions never open | code: leave-unchanged; initialization: adopt | `code-startup-cheaper`, `initialization-wasted-at-startup` |
 | `edits-would-be-lost` | Heavy rare tools that keep edits only in the open instance | code: leave-unchanged; memory: leave-unchanged; storage: adopt | `code-gate-unmet`, `memory-edits-at-risk`, `storage-save-edits` |
 | `offline-on-demand` | On-demand tools that must open offline before their first use | code: leave-unchanged; storage: adopt | `code-on-demand-cheaper`, `storage-cache-ahead` |
 | `hidden-until-loaded` | Tools that appear in the menu only after their code arrives | discovery: adopt; code: leave-unchanged | `discovery-hidden`, `code-startup-cheaper` |

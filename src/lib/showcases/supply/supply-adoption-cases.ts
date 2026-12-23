@@ -290,7 +290,7 @@ export const SUPPLY_ADOPTION_CASES: readonly SupplyAdoptionCase[] = [
 	},
 	{
 		id: 'built-at-startup',
-		title: 'Rare tools constructed at startup although their code may stay there',
+		title: 'Tools constructed at startup that many sessions never open',
 		groups: [
 			{
 				...SMALL_FREQUENT,
