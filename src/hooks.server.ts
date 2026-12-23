@@ -1,6 +1,5 @@
 import { error, type RequestEvent } from '@sveltejs/kit';
 import { type Handle, sequence } from '@sveltejs/kit/hooks';
-import { svelteKitHandler } from 'better-auth/svelte-kit';
 import { cookieMaxAge, locales, localizeHref, cookieName as PARAGLIDE_LOCALE_COOKIE } from '#lib/i18n/index.ts';
 import { paraglideMiddleware } from '#lib/paraglide/server.js';
 import { webAppManifestHref } from '#lib/pwa/web-app-manifest.ts';
@@ -32,9 +31,7 @@ import {
 	STEPUP_VERIFY_RATE_LIMIT_WINDOW,
 } from '#lib/server/auth/config.ts';
 import { listActiveGrantKinds } from '#lib/server/auth/grants.ts';
-import { auth } from '#lib/server/auth/index.ts';
 import { isSessionRevoked } from '#lib/server/auth/revocation.ts';
-import { readRequestSession } from '#lib/server/auth/session.adapter.ts';
 import { twoFactorVerifyLimitKey } from '#lib/server/auth/step-up.ts';
 import { REQUEST_QUERY_CEILING } from '#lib/server/db/query-budget.ts';
 import { startQueryCensus } from '#lib/server/db/query-census.ts';
@@ -650,18 +647,26 @@ function authRateLimited(event: RequestEvent, reset: number, message: string): R
 	return authDecisionResponse(denied('rate-limit', message, 429, Math.max(0, reset - Date.now())));
 }
 
-const authHandler: Handle = async ({ event, resolve }) => {
-	// During prerender there is no client. Skip rate-limit. clientIp is null.
-	if (building) {
-		return svelteKitHandler({ event, resolve, auth, building });
-	}
+const AUTH_API_PREFIX = '/api/auth/';
 
+let authentication: Promise<typeof import('./request-authentication.server.ts')> | undefined;
+
+function loadAuthentication() {
+	authentication ??= import('./request-authentication.server.ts').catch((err) => {
+		authentication = undefined;
+		throw err;
+	});
+	return authentication;
+}
+
+const authHandler: Handle = async ({ event, resolve }) => {
 	const path = event.url.pathname;
+	if (building || !path.startsWith(AUTH_API_PREFIX)) return resolve(event);
 
 	// Rate limit all auth endpoints. Credential checks and email sends share the
 	// strict bucket; callbacks, machine endpoints and sign-in ceremony steps get
 	// their own so the steps around a sign-in can't starve the sign-in itself.
-	if (path.startsWith('/api/auth/') && event.locals.clientIp) {
+	if (event.locals.clientIp) {
 		const limiter = authLimiters[authRateLimitBucket(path)];
 		// Bucket on the normalized key, never the raw address: an IPv6 client
 		// rotating inside its own /64 would otherwise get 2^64 free buckets.
@@ -671,6 +676,8 @@ const authHandler: Handle = async ({ event, resolve }) => {
 			return authRateLimited(event, reset, 'Too many requests. Please try again later.');
 		}
 	}
+
+	const { auth, svelteKitHandler } = await loadAuthentication();
 
 	// Second-factor verify endpoints additionally rate-limit per ACCOUNT.
 	// sessionPopulate runs after this handler (auth requests terminate here),
@@ -718,13 +725,15 @@ const sessionPopulate: Handle = async ({ event, resolve }) => {
 	// re-issued the `session_data` cookie into a discarded header bag, so after the first
 	// five minutes every signed-in request paid the Postgres session lookup again.
 	const sessionData = await event.locals.timing.span('auth', () =>
-		readRequestSession(event).catch((err) => {
-			logRepeatedFailure(
-				'auth:session',
-				() => `[auth] getSession failed — degrading request to anonymous: ${describeFailure(err)}`,
-			);
-			return null;
-		}),
+		loadAuthentication()
+			.then(({ readRequestSession }) => readRequestSession(event))
+			.catch((err) => {
+				logRepeatedFailure(
+					'auth:session',
+					() => `[auth] getSession failed — degrading request to anonymous: ${describeFailure(err)}`,
+				);
+				return null;
+			}),
 	);
 
 	event.locals.user = sessionData?.user ?? null;
