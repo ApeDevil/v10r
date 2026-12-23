@@ -6743,7 +6743,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Session-based authentication through Better Auth using a magic link and OTP code sent together in one email, with no passwords stored.",
+					"reason": "The card says both arrive in one email; the code sends one per request."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "identity-passwordless-auth",
@@ -6808,7 +6814,13 @@
 			"kind": "pattern",
 			"reason": "Taxonomy prefix removed; \"oauth\" alone collides with the OAuth 2.1 authorization server of MCP authorization, the record is social sign-in. Title: \"OAuth\" → \"OAuth sign-in\".",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Sign-in via OAuth 2.0 providers, GitHub and Google, wired through Better Auth's built-in OAuth plugin.",
+					"reason": "There is no OAuth plugin in use; it is the socialProviders option."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "identity-oauth",
@@ -6878,7 +6890,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "when_to_use",
+					"value": "Use on any route or endpoint that must restrict access beyond plain authentication, including the 404-not-403 admin gate.",
+					"reason": "The 404 applies to requireAdmin only; guardApiAdmin answers 401/403."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "identity-route-guards",
