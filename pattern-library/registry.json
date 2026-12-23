@@ -14599,7 +14599,6 @@
 					"id": "supply-desk-browser",
 					"kind": "browser-test",
 					"path": "tests/browser/supply-desk.spec.ts",
-					"routes": ["/showcases/supply/desk/eager", "/showcases/supply/desk/adaptive"],
 					"covers": [
 						{
 							"invariant": "declared-before-code",
@@ -14643,7 +14642,6 @@
 					"id": "supply-scenarios-browser",
 					"kind": "browser-test",
 					"path": "tests/browser/supply-scenarios.spec.ts",
-					"routes": ["/showcases/supply/desk/eager", "/showcases/supply/desk/adaptive"],
 					"covers": [
 						{
 							"invariant": "edits-outlive-component",
@@ -14670,20 +14668,6 @@
 					"covers": [],
 					"environments": ["browser"],
 					"note": "The findings page"
-				},
-				{
-					"id": "showcase-supply-eager",
-					"kind": "showcase",
-					"path": "/showcases/supply/desk/eager",
-					"covers": [],
-					"environments": ["browser"]
-				},
-				{
-					"id": "showcase-supply-adaptive",
-					"kind": "showcase",
-					"path": "/showcases/supply/desk/adaptive",
-					"covers": [],
-					"environments": ["browser"]
 				}
 			],
 			"emulation_notes": [

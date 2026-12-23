@@ -93,6 +93,10 @@ const findings = $derived(data.findings);
 		gap: var(--spacing-2) var(--spacing-5);
 	}
 
+	nav a {
+		color: var(--color-primary);
+	}
+
 	p,
 	dl,
 	ul {
