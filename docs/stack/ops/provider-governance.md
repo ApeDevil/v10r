@@ -78,10 +78,16 @@ present state is unknown (§1).
   other deployments, and any deployment holding a production alias.
 - A deleted deployment can be restored for 30 days (Settings → Security → Recently Deleted).
 
-**Assessment.** The account matches the default: nothing older than 2026-11-19 remains. Rollback
-needs are small: `vr dp` builds any `main` commit again, and the last 20 READY production
-deployments stay instantly promotable. Opting out of the 30-day window would only add storage.
-Deleting more is irreversible within 30 days and saves cents. Leave the default.
+**Assessment (2026-12-12).** The account matches the default: nothing older than 2026-11-19
+remains. `vr dp` rebuilds any `main` commit, and the last 20 READY production deployments stay
+instantly promotable. Leave the default.
+
+**Revised 2026-12-20 (#318, #327).** Not "cents" at the program's $0.05-a-day line: ~1.6 uploads a
+day kept ~50 deployments, and storage plus builds ran 1.1–1.4× that line. Cadence, not the
+retention setting, sets the floor (the 20 releases the platform keeps). Owner decision: keep
+retention and rollback as they are, release in two weekly windows with an urgent path and skip
+checks ([shipping.md → Release cadence](./shipping.md#release-cadence)), and defer alternate build
+infrastructure (the Basic machine trial). Modeled: 0.39–0.52× the line a day; not yet measured.
 
 ## 4. Automated traffic
 
@@ -178,7 +184,7 @@ none was done here.
 | 3 | Keep the watchdog as the second line and confirm it runs on maki (cost-safety §11.3) | Spend Management failed once and reacts in minutes | the watchdog only reports (#297) |
 | 4 | Switch the Bot Protection managed ruleset to **Log**; after a week of logs, decide on **Challenge** with bypass rules for agent surfaces | first line against unverified scrapers at no listed price; challenged requests are not billed as CDN traffic | Challenge without bypasses blocks MCP clients and unverified agents |
 | 5 | Leave AI Bots on Allow; keep Attack Mode for incidents | crawlers are wanted; Attack Mode is free | Attack Mode challenges people too |
-| 6 | Leave deployment retention at the 30-day default; do not delete deployments | rollback covered by the last 20 READY production deployments and `vr dp` | none |
+| 6 | Leave retention at the 30-day default, delete nothing, release in the two weekly windows (§3) | rollback covered by 20 READY releases and `vr dp`; cadence sets the storage floor | one Instant Rollback reverts a whole window |
 | 7 | Subscribe to subprocessor notices (Vercel by e-mail, Upstash at trust.upstash.com) and keep dated copies of the three DPAs | the 5-day objection windows run only for subscribers | none |
 | 8 | Check the DPF entries for Vercel Inc. and Upstash, Inc., and whether Neon's terms cover the free plan | D7 cannot be closed from the code | a lapsed entry would leave SCCs as the mechanism |
 | 9 | Decide, within #197, whether Vercel Web Analytics stays on | it is on and billed (tiny), while cost-safety §1 lists it as off | a duplicated analytics lane and a processor disclosure |
