@@ -2671,6 +2671,60 @@
 				"type": "references"
 			},
 			"why": "The reading of when work starts: a guess never runs a function, and work started on intent ends itself. RPA2-10b (#209, 2026-12-13): patterns authored from the evidence of program #195."
+		},
+		{
+			"from": "adaptive-feature-supply",
+			"to": "desk-workspace",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The workspace the comparison is drawn on; the pattern needs panels and tools, not this dock. AFS-08 (#369, 2026-12-23): integrated from the evidence of program #361."
+		},
+		{
+			"from": "adaptive-feature-supply",
+			"to": "cost-efficient-design",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The method the trade is judged by: the whole operation with the same outcome, not the startup file alone. AFS-08 (#369, 2026-12-23): integrated from the evidence of program #361."
+		},
+		{
+			"from": "adaptive-feature-supply",
+			"to": "data-movement-efficiency",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Moved when used is its rule; here the measured price of that rule is a wait at every first use. AFS-08 (#369, 2026-12-23): integrated from the evidence of program #361."
+		},
+		{
+			"from": "adaptive-feature-supply",
+			"to": "heavy-dependency-quarantine",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The narrower tool for one large library; this one decides for a set of features and their lifecycle. AFS-08 (#369, 2026-12-23): integrated from the evidence of program #361."
+		},
+		{
+			"from": "desk-workspace",
+			"to": "adaptive-feature-supply",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "How panel and tool code can arrive on first use, and the measurement that keeps this Desk loading it with the page. AFS-08 (#369, 2026-12-23): integrated from the evidence of program #361."
+		},
+		{
+			"from": "cost-efficient-design",
+			"to": "adaptive-feature-supply",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "A measured trade in client transfer: less startup code against a wait at every opening, decided against an eager twin. AFS-08 (#369, 2026-12-23): integrated from the evidence of program #361."
 		}
 	]
 }

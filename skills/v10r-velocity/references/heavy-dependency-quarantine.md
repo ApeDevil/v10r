@@ -75,6 +75,10 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - [Adaptive spatial rendering](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/adaptive-spatial-rendering.md) (required)
 
+**Referenced by**
+
+- [Adaptive feature supply](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/adaptive-feature-supply.md)
+
 
 ---
 

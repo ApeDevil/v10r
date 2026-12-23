@@ -81,6 +81,10 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - [Adaptive spatial rendering](/docs/pattern-library/adaptive-spatial-rendering) (required)
 
+**Referenced by**
+
+- [Adaptive feature supply](/docs/pattern-library/adaptive-feature-supply)
+
 
 ---
 

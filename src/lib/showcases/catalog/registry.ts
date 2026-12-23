@@ -349,6 +349,14 @@ export const showcases: ShowcaseCard[] = [
 		docs: [{ href: '/docs/blueprint/ai/desk-integration', label: 'Desk Integration' }],
 	},
 	{
+		href: '/showcases/supply',
+		icon: 'i-lucide-layers',
+		title: m.showcase_supply_title,
+		description: m.showcase_supply_description,
+		domain: 'frontend',
+		docs: [{ href: '/docs/blueprint/architecture/adaptive-feature-supply', label: 'Adaptive Feature Supply' }],
+	},
+	{
 		href: '/showcases/i18n',
 		icon: 'i-lucide-languages',
 		title: m.showcase_i18n_title,

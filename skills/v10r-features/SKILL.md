@@ -1,10 +1,10 @@
 ---
 name: v10r-features
-description: "v10r reference patterns for Features in SvelteKit + TypeScript apps (Analytics; Notifications; Jobs & Scheduling; PWA; Data Viz; 3D; Content & Blog; Desk Workspace; External Integrations). Use when designing, building or reviewing: pageview tracking, consent management, user journeys, funnel analysis, scheduled rollup, notification routing, channel providers, sse stream, settings matrix, background jobs, web manifest, service worker, update prompt, web push, bar/line/pie charts, force-directed layout, declarative three.js scenes — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 38 patterns, 11 with full emulation cards."
+description: "v10r reference patterns for Features in SvelteKit + TypeScript apps (Analytics; Notifications; Jobs & Scheduling; PWA; Data Viz; 3D; Content & Blog; Desk Workspace; External Integrations). Use when designing, building or reviewing: pageview tracking, consent management, user journeys, funnel analysis, scheduled rollup, notification routing, channel providers, sse stream, settings matrix, background jobs, web manifest, service worker, update prompt, web push, bar/line/pie charts, force-directed layout, declarative three.js scenes — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 39 patterns, 12 with full emulation cards."
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "dc5f014be26d5918"
+  registry-digest: "f9dec4120762a998"
   generated: "true"
 ---
 
@@ -108,6 +108,9 @@ Maturity is evidence, not opinion: **proven** = a linked test or showcase, verif
 - Composed panel menus (`desk-panel-menus`, **demonstrated**) — A context-scoped registry where each panel instance registers its command menus, composed with a…
 - AI desk effects (`desk-ai-effects`, **demonstrated**) — AI tool results dispatch typed desk effects (open/focus/refresh/highlight/notify/scroll) through…
 - Explorer panel (`desk-explorer`, **implemented**) — One recursive tree over heterogeneous content APIs: adapters normalize every source into an…
+- **[Adaptive feature supply](references/adaptive-feature-supply.md)** (**demonstrated**) — A workspace declares every panel and nested tool up front and supplies each one's code when it is first opened, with one deterministic…
+  - Use when a workspace offers large, rarely opened panels or tools whose code weighs on startup, and an equivalent eager version can be…
+  - Avoid when: The units are small: a few kilobytes cost less to send with the page than the round trips to fetch them on first use
 
 ### External Integrations
 

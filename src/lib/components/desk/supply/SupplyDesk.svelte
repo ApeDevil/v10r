@@ -154,6 +154,7 @@ function resetDemo() {
 		? 'Every panel and tool arrives with the page, as the Desk does today.'
 		: 'The dock and its catalog arrive with the page; each panel and tool arrives on its first use.'}
 	Open Budget sheet or Notes from the activity bar. Edits stay in this browser under the demo's own keys.
+	<a href={localizeHref('/showcases/supply')}>Read what the comparison found</a>.
 </p>
 <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
 	<a href={localizeHref(`/showcases/supply/desk/${variant === 'eager' ? 'adaptive' : 'eager'}`)} data-sveltekit-reload>

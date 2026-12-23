@@ -74,6 +74,10 @@ _What each check covers and its current result (generated ledger; proven = every
 
 ## Relationships
 
+**References (context only, never a step)**
+
+- [Adaptive feature supply](adaptive-feature-supply.md) — How panel and tool code can arrive on first use, and the measurement that keeps this Desk loading it with the page.
+
 **Applies (principles to review the work against)**
 
 - [Design philosophy & three-tier theming](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/design-philosophy.md) — Visual design decisions and new tokens in these records follow its content-first, accessibility-driven principles and the three-tier token layering.
@@ -90,6 +94,10 @@ _What each check covers and its current result (generated ledger; proven = every
 - [Composed panel menus](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/desk-panel-menus.md)
 - [AI desk effects](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/desk-ai-effects.md)
 - [Explorer panel](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/desk-explorer.md)
+
+**Referenced by**
+
+- [Adaptive feature supply](adaptive-feature-supply.md)
 
 
 ---

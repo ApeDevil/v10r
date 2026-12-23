@@ -36,7 +36,7 @@ export const SECTION_PURPOSE: Readonly<Record<string, string>> = {
 	'/assurance': 'Software Assurance: verification, validation, formal verification and risk-proportionate evidence',
 	'/showcases': 'demos of the patterns, one per feature, grouped by domain, linked to docs',
 	'/workflows':
-		'step-by-step tutorials for everyday office work with any AI tool, written for people who do not code: no git, no repository, nothing to install, each with a downloadable example folder',
+		'step-by-step tutorials for everyday office work with any AI tool, written for people who do not code: no git, nothing to install, each with an example folder',
 	'/studio':
 		'interactive tools for engineering a system before building it; each area has an overview and working modes',
 	'/docs': 'the documentation behind every pattern, for developers',

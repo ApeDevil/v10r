@@ -611,6 +611,7 @@ one; new records were added only where a concept had no home and running code ex
 | `data-computation-efficiency` | principle | What is computed per useful operation: expensive output after the limit, the plan before a rewrite, the dominant layer first; added from the same measurements |
 | `resource-adaptive-architecture` | principle | Criticality per operation, budgets in layers, pressure read with hysteresis, optional work prepared, shared bounds refused when unreadable; added from program #195 |
 | `intent-driven-execution` | principle | Work waits for the reader's intent and ends by itself; a guess never runs a function; added from the same program |
+| `adaptive-feature-supply` | pattern | Panels and tools declared up front, their code supplied on first opening; on the measured Desk it saved startup code and lost every opening, so eager stays the choice there |
 
 Existing records cover the rest: request coalescing for cache rebuilds (`singleflight`), cache-aside and stale values
 (`hierarchical-cache`, `stale-while-revalidate`), retry, concurrency and deadline budgets
