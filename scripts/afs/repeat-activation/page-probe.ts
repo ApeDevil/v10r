@@ -15,7 +15,7 @@ export interface SwitchSample {
 	shownMs: number;
 }
 
-export interface Activation {
+export interface ActivationMoments {
 	requestedAt: number;
 	pressedAt: number;
 	settledAt: number;
@@ -73,9 +73,9 @@ function installProbe() {
 			});
 		});
 
-	let pending: Promise<Activation> | null = null;
+	let pending: Promise<ActivationMoments> | null = null;
 
-	async function watch(prefix: string): Promise<Activation> {
+	async function watch(prefix: string): Promise<ActivationMoments> {
 		scanMs = 0;
 		let framesBeforeMount = 0;
 		const at: Record<string, number> = {};

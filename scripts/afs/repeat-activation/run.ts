@@ -4,7 +4,7 @@ import { dirname } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { type Browser, chromium, type Page } from 'playwright';
 import { localOrigin } from '../playground-benchmark/trial-line.ts';
-import { type Activation, type ActivationSample, PAGE_PROBE, type SwitchSample } from './page-probe.ts';
+import { type ActivationMoments, type ActivationSample, PAGE_PROBE, type SwitchSample } from './page-probe.ts';
 import { summarize } from './summary.ts';
 
 function argument(name: string): string | undefined {
@@ -93,7 +93,7 @@ async function visit(browser: Browser, build: (typeof builds)[number], variant: 
 		await page.waitForTimeout(REST_MS);
 		await probe(page, 'watch', prefix);
 		await act();
-		return probe<Activation>(page, 'result');
+		return probe<ActivationMoments>(page, 'result');
 	};
 	const samples: ActivationSample[] = [];
 	const switches: SwitchSample[] = [];
