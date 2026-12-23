@@ -69,6 +69,8 @@
 		"perf:scenarios": "bun run scripts/perf/scenarios.ts",
 		"afs:break-even": "bun scripts/afs/break-even/run.ts",
 		"afs:break-even:report": "bun scripts/afs/break-even/report.ts",
+		"afs:playground": "bun scripts/afs/playground-benchmark/run.ts",
+		"afs:playground:report": "bun scripts/afs/playground-benchmark/report.ts",
 		"perf:locality": "bun run scripts/perf/locality.ts",
 		"ai:record-turn": "bun run scripts/ai/record-turn-fixture.ts",
 		"ai:eval": "bun run scripts/ai/eval.ts",
