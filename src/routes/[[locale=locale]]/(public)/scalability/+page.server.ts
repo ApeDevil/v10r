@@ -21,14 +21,14 @@ import {
 	REFERENCE_ARCHITECTURE_IDS,
 	referenceArchitectures,
 } from '#patterns/architecture-engineering/index.ts';
+import { disciplineSlots, withoutHydrationMarks } from '../_sections/discipline-slots.ts';
 import Doctrine from './_components/Doctrine.svelte';
 import Evidence from './_components/Evidence.svelte';
 import Pressure from './_components/Pressure.svelte';
+import Skyline from './_components/Skyline.svelte';
 import Spectrum from './_components/Spectrum.svelte';
 import { type ArchitectureFacts, type ScaleEvidence, type SpectrumColumn, scaleCopy } from './page-copy.ts';
 import { pressureView } from './pressure.ts';
-
-const HYDRATION_MARKS = /<!--(?:\[-?\d*|\]|)-->/g;
 
 /** The six perspectives, in display order; the first is the default. A perspective is a fragment, never a query. */
 const PERSPECTIVES = [
@@ -94,11 +94,10 @@ function spectrumColumns(): SpectrumColumn[] {
 // by the same call the browser makes on each change, so a reader without script still sees it.
 export const load = ({ locals }) => {
 	const locale = locals.locale;
-	const narrated = (html: string) =>
-		narrateHtml(html.replace(HYDRATION_MARKS, ''), { lang: locale, template: false }).html;
+	const narrated = (html: string) => narrateHtml(withoutHydrationMarks(html), { lang: locale, template: false }).html;
 	const copy = scaleCopy(locale);
-	const quoted = scaleDoctrine();
-	const doctrine = { ...quoted, credo: locale === baseLocale ? quoted.credo : m.scale_credo({}, { locale }) };
+	const doctrine = scaleDoctrine();
+	const columns = spectrumColumns();
 	const published = new Set(
 		Object.values(getManifest()).flatMap((entries: DocEntry[]) => entries.map((entry) => entry.sourcePath)),
 	);
@@ -158,7 +157,28 @@ export const load = ({ locals }) => {
 	return {
 		title: copy.title,
 		copy,
-		spectrum: render(Spectrum, { props: { columns: spectrumColumns(), copy } }).body,
+		slots: disciplineSlots('/scalability', locale, {
+			Picture: Skyline,
+			drawing: {
+				profiles: columns.map((column) => ({
+					id: column.id,
+					name: copy.architectures[column.id],
+					current: column.current,
+					parts: column.nodes.length,
+					standing: column.standingUnits,
+				})),
+				words: {
+					aria: m.scale_lead_aria({}, { locale }),
+					parts: m.scale_lead_parts({}, { locale }),
+					standing: m.scale_lead_standing({}, { locale }),
+					here: m.scale_lead_here({}, { locale }),
+				},
+			},
+			credoLabel: m.scale_credo_label({}, { locale }),
+			credo: locale === baseLocale ? doctrine.credo : m.scale_credo({}, { locale }),
+			background: m.scale_description({}, { locale }),
+		}),
+		spectrum: withoutHydrationMarks(render(Spectrum, { props: { columns, copy } }).body),
 		perspectives: PERSPECTIVES.map((perspective) => ({
 			id: perspective.id,
 			title: perspective.title({}, { locale }),
@@ -193,7 +213,11 @@ export const load = ({ locals }) => {
 				}).body,
 		),
 		narrationTemplate: narrationTemplateHtml(locale, 'document'),
-		wholeReading: wholeReadingHtml({ targets: ['scale-reading'], mode: 'document', label: copy.title }),
+		wholeReading: wholeReadingHtml({
+			targets: ['discipline-lead', 'scale-reading'],
+			mode: 'document',
+			label: copy.title,
+		}),
 		pricesChecked: prices.checked,
 	};
 };

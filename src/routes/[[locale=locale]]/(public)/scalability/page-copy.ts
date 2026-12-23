@@ -23,8 +23,6 @@ import {
 /** One page-level message per key: `demandLead` reads `scale_demand_lead`. */
 const FLAT = [
 	'title',
-	'description',
-	'credo_label',
 	'english_note',
 	'rules_heading',
 	'spectrum_heading',
@@ -239,7 +237,7 @@ export interface ScaleEvidence {
 
 /** One card of the architecture spectrum, as the build draws it. */
 export interface SpectrumColumn {
-	id: string;
+	id: (typeof REFERENCE_ARCHITECTURE_IDS)[number];
 	title: string;
 	current: boolean;
 	nodes: { id: string; kind: string; label: string; fresh: boolean; hypothetical: boolean }[];

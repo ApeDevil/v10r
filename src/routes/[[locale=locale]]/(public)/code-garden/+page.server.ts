@@ -13,6 +13,8 @@ import { SELF_EXPRESSIVE_SOURCE, selfExpressiveDoctrine } from '#lib/server/docs
 import { readingControlsHtml } from '#lib/server/narration/index.ts';
 import { docsUrlFor } from '#lib/server/patterns/index.ts';
 import { retentionSchedule } from '#lib/server/retention/index.ts';
+import { disciplineSlots } from '../_sections/discipline-slots.ts';
+import GrowthLoop from './_components/GrowthLoop.svelte';
 import Cultivation from './_perspectives/Cultivation.svelte';
 import Expression from './_perspectives/Expression.svelte';
 import Health from './_perspectives/Health.svelte';
@@ -92,13 +94,17 @@ export const load = ({ locals }) => {
 		/** The page's own words; the perspectives carry theirs as drawn. */
 		copy: {
 			title: copy.title,
-			description: copy.description,
-			credoLabel: copy.credoLabel,
 			tabsAria: copy.tabsAria,
 			tabsNote: copy.tabsNote,
 			furtherHeading: copy.furtherHeading,
 		},
-		credo: locale === baseLocale ? doctrine.gardenCredo : m.garden_credo({}, { locale }),
+		slots: disciplineSlots('/code-garden', locale, {
+			Picture: GrowthLoop,
+			drawing: { copy },
+			credoLabel: copy.credoLabel,
+			credo: locale === baseLocale ? doctrine.gardenCredo : m.garden_credo({}, { locale }),
+			credoId: 'garden-credo',
+		}),
 		/** The introduction's Read aloud control; the sections carry theirs as drawn. */
 		readAloudIntro: readAloudLabels(copy.title, locale),
 		perspectives: GARDEN_PERSPECTIVES.map((perspective, index) => ({

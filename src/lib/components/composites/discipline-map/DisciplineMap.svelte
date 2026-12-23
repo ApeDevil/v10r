@@ -97,6 +97,13 @@ const stations = DISCIPLINE_HREFS.map((href, index) => {
 		.numeral {
 			display: none;
 		}
+		.name {
+			white-space: nowrap;
+		}
+		li:not(.here) .name {
+			position: absolute;
+			clip-path: inset(50%);
+		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {

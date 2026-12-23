@@ -48,9 +48,9 @@ describe('the /scalability page', () => {
 	});
 
 	it('quotes the doctrine from its canonical page, the credo in the language of the page', () => {
-		expect(page('en').doctrineHtml).toContain('Name the demand.');
-		const { doctrineHtml } = page('de');
-		expect(doctrineHtml).toContain('Benenne die Nachfrage.');
+		expect(page('en').slots.lead).toContain('Name the demand.');
+		const { doctrineHtml, slots } = page('de');
+		expect(slots.lead).toContain('Benenne die Nachfrage.');
 		expect(doctrineHtml).toContain('<strong>Name the workload before the architecture.</strong>');
 	});
 
