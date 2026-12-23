@@ -26,6 +26,7 @@ export function createSupplySessions(variant: SupplyVariant) {
 	const sheets = new Map<string, SpreadsheetCells>();
 	const documents = new Map<string, DocumentSession>();
 	const liveSheets = new Map<string, SpreadsheetState>();
+	const edited = new Set<string>();
 
 	function readStored(): StoredSessions {
 		try {
@@ -53,13 +54,17 @@ export function createSupplySessions(variant: SupplyVariant) {
 		prefix,
 		storageKey: sessionsKey,
 
-		sheet(panelId: string, fixture: SpreadsheetCells): { cells: SpreadsheetCells; origin: SessionOrigin } {
+		sheet(
+			panelId: string,
+			fixture: SpreadsheetCells,
+		): { cells: SpreadsheetCells; origin: SessionOrigin; edited: boolean } {
 			const held = sheets.get(panelId);
-			if (held) return { cells: held, origin: 'memory' };
+			if (held) return { cells: held, origin: 'memory', edited: edited.has(panelId) };
 			const stored = readStored().sheets[panelId];
 			const cells = stored ?? fixture;
 			sheets.set(panelId, cells);
-			return { cells, origin: stored ? 'local-storage' : 'fixture' };
+			if (stored) edited.add(panelId);
+			return { cells, origin: stored ? 'local-storage' : 'fixture', edited: !!stored };
 		},
 
 		liveSheets,
@@ -70,19 +75,22 @@ export function createSupplySessions(variant: SupplyVariant) {
 
 		saveSheet(panelId: string, cells: SpreadsheetCells): void {
 			sheets.set(panelId, cells);
+			edited.add(panelId);
 			writeStored();
 		},
 
-		document(panelId: string, fixture: string): { doc: DocumentSession; origin: SessionOrigin } {
+		document(panelId: string, fixture: string): { doc: DocumentSession; origin: SessionOrigin; edited: boolean } {
 			const held = documents.get(panelId);
-			if (held) return { doc: held, origin: 'memory' };
+			if (held) return { doc: held, origin: 'memory', edited: edited.has(panelId) };
 			const stored = readStored().documents[panelId];
 			const doc = $state<DocumentSession>({ text: stored?.text ?? fixture, preview: true });
 			documents.set(panelId, doc);
-			return { doc, origin: stored ? 'local-storage' : 'fixture' };
+			if (stored) edited.add(panelId);
+			return { doc, origin: stored ? 'local-storage' : 'fixture', edited: !!stored };
 		},
 
-		saveDocuments(): void {
+		saveDocument(panelId: string): void {
+			edited.add(panelId);
 			writeStored();
 		},
 
@@ -90,6 +98,7 @@ export function createSupplySessions(variant: SupplyVariant) {
 			sheets.clear();
 			liveSheets.clear();
 			documents.clear();
+			edited.clear();
 			const own: string[] = [];
 			for (let i = 0; i < localStorage.length; i++) {
 				const key = localStorage.key(i);

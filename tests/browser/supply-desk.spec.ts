@@ -71,7 +71,7 @@ test.describe('Desk supply playground', () => {
 		await page.waitForTimeout(500);
 		const startup = new Set(scripts);
 		let log = await supplyLog(page);
-		expect(eventsOf(log, 'code:', 'code-settled')).toEqual([]);
+		expect(eventsOf(log, 'code:', 'code-settled').map((e) => e.unit.id)).toEqual(['code:page-html', 'code:shell']);
 
 		await openPanel(page, 'Budget sheet');
 		await expect(page.getByTestId('supply-sheet')).toBeVisible();
