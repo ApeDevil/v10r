@@ -110,7 +110,7 @@ const operator = $derived(data.operator);
 
 	h2 {
 		margin: 0 0 var(--spacing-2);
-		font-size: var(--text-fluid-sm);
+		font-size: var(--text-h2);
 		font-weight: 600;
 		letter-spacing: 0.02em;
 		text-transform: uppercase;

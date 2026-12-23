@@ -39,7 +39,7 @@ let { value = $bindable(''), error = false, class: className, ...restProps }: Pr
 		border-bottom: 2px solid var(--color-primary);
 		outline: 2px solid var(--color-primary);
 		outline-offset: -2px;
-		border-radius: 6px;
+		border-radius: var(--radius-control);
 	}
 
 	input.input-error {

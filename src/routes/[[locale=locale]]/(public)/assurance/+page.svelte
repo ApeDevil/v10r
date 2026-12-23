@@ -195,7 +195,7 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V'];
 	}
 	.assurance :global(h2) {
 		margin: var(--spacing-5) 0 var(--spacing-2);
-		font-size: var(--text-lg);
+		font-size: var(--text-h2);
 	}
 	.assurance :global(.read-aloud-head) {
 		margin: var(--spacing-5) 0 var(--spacing-2);
@@ -205,7 +205,7 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V'];
 	}
 	.assurance :global(h3) {
 		margin: var(--spacing-4) 0 var(--spacing-2);
-		font-size: var(--text-base);
+		font-size: var(--text-h3);
 	}
 	.assurance :global(p) {
 		margin: 0 0 var(--spacing-3);

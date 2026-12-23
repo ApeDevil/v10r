@@ -190,7 +190,7 @@ const MENU_ITEM_CLASS =
 		min-width: 16px;
 		height: 16px;
 		padding: 0 4px;
-		border-radius: 8px;
+		border-radius: var(--radius-lg);
 		background: var(--color-primary);
 		color: var(--color-bg);
 		font-size: 10px;

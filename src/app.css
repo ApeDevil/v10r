@@ -205,6 +205,10 @@
 	--radius-lg: 0.5rem;
 	--radius-xl: 0.75rem;
 	--radius-full: 9999px;
+	--radius-control: var(--radius-md);
+	--radius-card: var(--radius-md);
+	--radius-chip: var(--radius-full);
+	--page-gutter: clamp(1rem, 3vw, 2rem);
 
 	/* Chart series colors (light mode) */
 	--chart-1: oklch(0.52 0.18 260);
@@ -300,6 +304,10 @@
 	--text-fluid-2xl: clamp(1.5rem, 1.2rem + 1.5vw, 2rem);
 	--text-fluid-3xl: clamp(1.875rem, 1.5rem + 2vw, 2.5rem);
 	--text-fluid-4xl: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
+	--text-h1: clamp(1.75rem, 1.4rem + 1.5vw, 2.25rem);
+	--text-h2: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+	--text-h3: 1.1875rem;
+	--text-h4: 1rem;
 }
 
 /* Floating controls sit over the page in the bottom-right corner at every width (the menu FAB
@@ -1023,6 +1031,28 @@ h4,
 h5,
 h6 {
 	font-family: var(--font-heading, system-ui, sans-serif);
+}
+
+main h1 {
+	font-size: var(--text-h1);
+}
+main h2 {
+	font-size: var(--text-h2);
+}
+main h3 {
+	font-size: var(--text-h3);
+}
+main h4 {
+	font-size: var(--text-h4);
+}
+
+.eyebrow {
+	margin: 0;
+	font-family: var(--font-mono, ui-monospace, monospace);
+	font-size: var(--text-xs);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--color-muted);
 }
 
 body {

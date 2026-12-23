@@ -182,6 +182,9 @@ export const borderRadius = {
 	lg: 'var(--radius-lg)',
 	xl: 'var(--radius-xl)',
 	full: 'var(--radius-full)',
+	control: 'var(--radius-control)',
+	card: 'var(--radius-card)',
+	chip: 'var(--radius-chip)',
 } as const;
 
 /** Shadow tokens (CSS variable references — values live in app.css, theme-aware in dark mode).

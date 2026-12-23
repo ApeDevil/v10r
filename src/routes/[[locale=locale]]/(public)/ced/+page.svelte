@@ -276,7 +276,7 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 	}
 	.ced :global(h2) {
 		margin: var(--spacing-5) 0 var(--spacing-2);
-		font-size: var(--text-lg);
+		font-size: var(--text-h2);
 	}
 	.ced :global(h3) {
 		margin: var(--spacing-4) 0 var(--spacing-2);

@@ -330,13 +330,13 @@ function turnErrorCopy(error: TurnError): string {
 		font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, monospace;
 		font-size: 0.875em;
 		background-color: color-mix(in srgb, var(--color-muted) 15%, transparent);
-		border-radius: 4px;
+		border-radius: var(--radius-sm);
 		padding: 0.15em 0.35em;
 	}
 
 	.chat-prose :global(pre) {
 		margin: 0.5em 0;
-		border-radius: 6px;
+		border-radius: var(--radius-md);
 		background-color: color-mix(in srgb, var(--color-muted) 12%, transparent);
 		overflow-x: auto;
 	}

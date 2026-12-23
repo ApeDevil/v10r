@@ -919,7 +919,7 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 		margin-bottom: var(--spacing-7);
 	}
 	.reading > h2 {
-		font-size: var(--text-lg);
+		font-size: var(--text-h2);
 		margin: 0;
 	}
 	.readings {

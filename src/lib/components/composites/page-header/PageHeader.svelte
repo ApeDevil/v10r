@@ -82,14 +82,14 @@ const processedBreadcrumbs = $derived(
 	.page-header {
 		background: var(--color-bg);
 		border-bottom: 1px solid var(--color-border);
-		padding: var(--spacing-7) var(--spacing-7) var(--spacing-6);
-		margin: calc(-1 * var(--spacing-7)) calc(-1 * var(--spacing-7)) var(--spacing-7) calc(-1 * var(--spacing-7));
-		width: calc(100% + var(--spacing-7) * 2);
+		padding: var(--spacing-7) var(--page-gutter) var(--spacing-6);
+		margin: calc(-1 * var(--spacing-7)) calc(-1 * var(--page-gutter)) var(--spacing-7);
+		width: calc(100% + var(--page-gutter) * 2);
 		box-sizing: border-box;
 	}
 
 	.page-header.compact {
-		padding: var(--spacing-5) var(--spacing-7) var(--spacing-4);
+		padding-block: var(--spacing-5) var(--spacing-4);
 		margin-bottom: var(--spacing-4);
 	}
 
@@ -161,7 +161,7 @@ const processedBreadcrumbs = $derived(
 	}
 
 	h1 {
-		font-size: var(--text-fluid-3xl);
+		font-size: var(--text-h1);
 		font-weight: 700;
 		margin: 0;
 		color: var(--color-fg);
@@ -183,10 +183,10 @@ const processedBreadcrumbs = $derived(
 	}
 
 	@media (max-width: 640px) {
-		.page-header {
-			padding: var(--spacing-4) var(--spacing-4) var(--spacing-4);
-			margin: calc(-1 * var(--spacing-4)) calc(-1 * var(--spacing-4)) var(--spacing-4) calc(-1 * var(--spacing-4));
-			width: calc(100% + var(--spacing-4) * 2);
+		.page-header,
+		.page-header.compact {
+			padding-block: var(--spacing-4);
+			margin-block: calc(-1 * var(--spacing-4)) var(--spacing-4);
 		}
 
 		.header-content {

@@ -28,7 +28,7 @@ let { href, title, description, icon, sublinks, children, class: className, ...r
 		'relative',
 		'flex flex-col gap-3',
 		'px-fluid-4 py-fluid-5',
-		'bg-surface-1 border border-border rounded-lg',
+		'bg-surface-1 border border-border rounded-card',
 		'transition-all duration-fast',
 		className
 	)}
@@ -69,7 +69,7 @@ let { href, title, description, icon, sublinks, children, class: className, ...r
 		content: '';
 		position: absolute;
 		inset: 0;
-		border-radius: 0.5rem;
+		border-radius: var(--radius-card);
 	}
 
 	.card-link:focus-visible {
@@ -96,7 +96,7 @@ let { href, title, description, icon, sublinks, children, class: className, ...r
 	.sublink {
 		position: relative;
 		z-index: 1;
-		border-radius: 0.25rem;
+		border-radius: var(--radius-sm);
 		padding: 0.25rem 0.5rem;
 		text-decoration: none;
 		color: var(--color-accent);

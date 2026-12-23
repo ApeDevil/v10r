@@ -211,13 +211,13 @@ async function transfer() {
 	}
 
 	h2 {
-		font-size: var(--text-fluid-lg);
+		font-size: var(--text-h2);
 		font-weight: 600;
 		margin: 0;
 	}
 
 	h3 {
-		font-size: var(--text-fluid-base);
+		font-size: var(--text-h3);
 		margin: 0;
 	}
 

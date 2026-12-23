@@ -214,14 +214,14 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 	}
 	.garden :global(h2) {
 		margin: var(--spacing-5) 0 var(--spacing-2);
-		font-size: var(--text-lg);
+		font-size: var(--text-h2);
 	}
 	.garden :global(.read-aloud-head) {
 		margin: var(--spacing-5) 0 var(--spacing-2);
 	}
 	.garden :global(h3) {
 		margin: 0;
-		font-size: var(--text-base);
+		font-size: var(--text-h3);
 	}
 	.garden :global(p) {
 		margin: 0 0 var(--spacing-3);

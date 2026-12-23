@@ -580,17 +580,9 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 		position: relative;
 		padding-right: var(--spacing-6);
 	}
-	.eyebrow {
-		margin: 0;
-		font-family: var(--font-mono, ui-monospace, monospace);
-		font-size: var(--text-xs);
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--color-muted);
-	}
 	.card h2 {
 		margin: var(--spacing-1) 0 var(--spacing-2);
-		font-size: var(--text-lg);
+		font-size: var(--text-h2);
 		line-height: 1.2;
 	}
 	.card h3 {
@@ -655,7 +647,7 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 	}
 	.filed h2,
 	.choose h2 {
-		font-size: var(--text-lg);
+		font-size: var(--text-h2);
 		margin: 0 0 var(--spacing-1);
 	}
 	.filed .muted,

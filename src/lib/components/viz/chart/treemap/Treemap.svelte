@@ -344,7 +344,7 @@ function canShowValue(node: HierarchyRectangularNode<TreemapNode>): boolean {
 		position: absolute;
 		background: var(--chart-tooltip-bg);
 		border: 1px solid var(--chart-grid);
-		border-radius: 4px;
+		border-radius: var(--radius-sm);
 		padding: 4px 8px;
 		font-size: 12px;
 		color: var(--chart-label);

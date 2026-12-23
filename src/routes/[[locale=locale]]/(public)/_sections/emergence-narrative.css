@@ -46,7 +46,7 @@
 .em-chapter h3 {
 	margin: 0 0 var(--spacing-2);
 	font-family: var(--font-heading, system-ui, sans-serif);
-	font-size: var(--text-fluid-lg);
+	font-size: var(--text-h3);
 }
 
 .em-chapter p {

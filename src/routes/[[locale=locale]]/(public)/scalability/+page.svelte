@@ -364,11 +364,11 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 	}
 	.scale :global(h2) {
 		margin: var(--spacing-5) 0 var(--spacing-2);
-		font-size: var(--text-lg);
+		font-size: var(--text-h2);
 	}
 	.scale :global(h3) {
 		margin: var(--spacing-4) 0 var(--spacing-2);
-		font-size: var(--text-base);
+		font-size: var(--text-h3);
 	}
 	.scale :global(p) {
 		margin: 0 0 var(--spacing-3);

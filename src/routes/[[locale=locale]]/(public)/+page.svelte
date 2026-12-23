@@ -393,7 +393,7 @@ v          10            r</pre>
 	.summary {
 		max-width: 34rem;
 		margin: 0 0 var(--spacing-6);
-		font-size: var(--text-fluid-lg);
+		font-size: var(--text-fluid-base);
 		line-height: 1.5;
 		color: var(--color-fg);
 	}

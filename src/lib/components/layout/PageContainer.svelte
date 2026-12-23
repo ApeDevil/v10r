@@ -30,7 +30,7 @@ const widthStyles: Record<Width, string> = {
 <div
 	class={cn('mx-auto w-full', className)}
 	style:max-width={widthStyles[width]}
-	style:padding-inline="clamp(1rem, 3vw, 2rem)"
+	style:padding-inline="var(--page-gutter)"
 	{...rest}
 >
 	{@render children()}
