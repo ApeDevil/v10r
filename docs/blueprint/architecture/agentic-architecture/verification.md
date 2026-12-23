@@ -172,7 +172,7 @@ Each step lists what to do and what you must see; attest each id in your copy of
    client gets the same answer as text.
 8. **`mcp-apps-hosts`** (optional). Claude, ChatGPT and VS Code are **untested hosts**: record a
    host only after a run there.
-9. **`webmcp`** (optional, experimental). Needs a browser that ships `navigator.modelContext`. On
+9. **`webmcp`** (optional, experimental). Needs a browser that ships `document.modelContext`. On
    `/showcases/interop`, switch on consent. *Expect* only `read`/`view` actions registered,
    unregistered on switching off; elsewhere the Lab shows "Not available here". The Desk
    refactor will move the action registration; nothing here depends on the current Desk.

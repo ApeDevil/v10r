@@ -110,6 +110,20 @@ export function createAgUiProjector(
 		return [];
 	};
 
+	const startToolCall = (toolCallId: string, toolName: string): AgUiEvent[] => {
+		if (toolNames.has(toolCallId)) return [];
+		toolNames.set(toolCallId, toolName);
+		return [{ type: 'TOOL_CALL_START', toolCallId, toolCallName: toolName, parentMessageId: messageId }];
+	};
+
+	const failedToolCall = (toolCallId: string, errorText: string): AgUiEvent => ({
+		type: 'TOOL_CALL_RESULT',
+		messageId: `${toolCallId}:result`,
+		toolCallId,
+		content: toolResultContent({ error: policy.errorDetail ? errorText : 'The tool call failed.' }),
+		role: 'tool',
+	});
+
 	function push(chunk: UIMessageChunk): AgUiEvent[] {
 		if (finished) return drop(`after_finish:${chunk.type}`);
 		switch (chunk.type) {
@@ -143,30 +157,13 @@ export function createAgUiProjector(
 					{ type: 'REASONING_END', messageId: chunk.id },
 				];
 			case 'tool-input-start':
-				toolNames.set(chunk.toolCallId, chunk.toolName);
-				return [
-					{
-						type: 'TOOL_CALL_START',
-						toolCallId: chunk.toolCallId,
-						toolCallName: chunk.toolName,
-						parentMessageId: messageId,
-					},
-				];
+				return startToolCall(chunk.toolCallId, chunk.toolName);
 			case 'tool-input-delta':
 				argsStreamed.add(chunk.toolCallId);
 				if (!exportsInput(chunk.toolCallId)) return [];
 				return [{ type: 'TOOL_CALL_ARGS', toolCallId: chunk.toolCallId, delta: chunk.inputTextDelta }];
 			case 'tool-input-available': {
-				const events: AgUiEvent[] = [];
-				if (!toolNames.has(chunk.toolCallId)) {
-					toolNames.set(chunk.toolCallId, chunk.toolName);
-					events.push({
-						type: 'TOOL_CALL_START',
-						toolCallId: chunk.toolCallId,
-						toolCallName: chunk.toolName,
-						parentMessageId: messageId,
-					});
-				}
+				const events = startToolCall(chunk.toolCallId, chunk.toolName);
 				if (!exportsInput(chunk.toolCallId)) withhold(`tool_input:${chunk.toolName}`);
 				else if (!argsStreamed.has(chunk.toolCallId)) {
 					events.push({ type: 'TOOL_CALL_ARGS', toolCallId: chunk.toolCallId, delta: JSON.stringify(chunk.input) });
@@ -188,17 +185,12 @@ export function createAgUiProjector(
 				];
 			}
 			case 'tool-output-error':
+				return [failedToolCall(chunk.toolCallId, chunk.errorText)];
 			case 'tool-input-error':
 				return [
-					{
-						type: 'TOOL_CALL_RESULT',
-						messageId: `${chunk.toolCallId}:result`,
-						toolCallId: chunk.toolCallId,
-						content: toolResultContent(
-							policy.errorDetail ? { error: chunk.errorText } : { error: 'The tool call failed.' },
-						),
-						role: 'tool',
-					},
+					...startToolCall(chunk.toolCallId, chunk.toolName),
+					{ type: 'TOOL_CALL_END', toolCallId: chunk.toolCallId },
+					failedToolCall(chunk.toolCallId, chunk.errorText),
 				];
 			case 'message-metadata': {
 				const metadata = (chunk.messageMetadata ?? {}) as Record<string, unknown>;

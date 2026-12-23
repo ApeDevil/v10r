@@ -76,8 +76,9 @@ function put(attributes: Record<string, GenAiAttributeValue>, key: string, value
 	attributes[key] = value;
 }
 
-function chatSpan(call: ModelCallRecord, parentId: string): GenAiSpan {
+function chatSpan(call: ModelCallRecord, parentId: string, conversationId: string | undefined): GenAiSpan {
 	const attributes: Record<string, GenAiAttributeValue> = { 'gen_ai.operation.name': 'chat' };
+	put(attributes, 'gen_ai.conversation.id', conversationId);
 	put(attributes, 'gen_ai.provider.name', providerName(call.providerId));
 	put(attributes, 'gen_ai.request.model', call.modelId ?? undefined);
 	put(attributes, 'gen_ai.response.model', call.response?.responseModel);
@@ -105,14 +106,21 @@ function chatSpan(call: ModelCallRecord, parentId: string): GenAiSpan {
 	};
 }
 
-function toolSpan(execution: ToolExecutionRecord, parentId: string): GenAiSpan {
+function toolSpan(
+	execution: ToolExecutionRecord,
+	parentId: string,
+	conversationId: string | undefined,
+	agentName: string,
+): GenAiSpan {
 	const descriptor = TOOL_MANIFEST.find((d) => d.name === execution.toolName);
 	const attributes: Record<string, GenAiAttributeValue> = {
 		'gen_ai.operation.name': 'execute_tool',
 		'gen_ai.tool.name': execution.toolName,
 		'gen_ai.tool.call.id': execution.toolCallId,
 		'gen_ai.tool.type': 'function',
+		'gen_ai.agent.name': agentName,
 	};
+	put(attributes, 'gen_ai.conversation.id', conversationId);
 	put(attributes, 'v10r.tool.risk', descriptor?.risk);
 	put(attributes, 'v10r.tool.executor', descriptor?.executor);
 	put(attributes, 'v10r.tool.status', execution.status);
@@ -148,20 +156,22 @@ function toolSpan(execution: ToolExecutionRecord, parentId: string): GenAiSpan {
  */
 export function projectTurnTraceToGenAiSpans(trace: TurnTrace): GenAiSpan[] {
 	const rootId = 'turn';
+	const agentName = AGENT_NAMES[trace.surface];
+	const conversationId = trace.conversationId ?? undefined;
 	const inputTokens = trace.modelCalls.reduce((sum, call) => sum + call.inputTokens, 0);
 	const outputTokens = trace.modelCalls.reduce((sum, call) => sum + call.outputTokens, 0);
 	const attributes: Record<string, GenAiAttributeValue> = {
 		'gen_ai.operation.name': 'invoke_agent',
-		'gen_ai.agent.name': AGENT_NAMES[trace.surface],
-		'gen_ai.agent.id': trace.surface,
+		'gen_ai.agent.name': agentName,
 		'gen_ai.usage.input_tokens': inputTokens,
 		'gen_ai.usage.output_tokens': outputTokens,
+		'v10r.surface': trace.surface,
 		'v10r.turn.outcome': trace.outcome,
 		'v10r.profile.version': trace.profileVersion,
 		'v10r.attempts': trace.attempts.length,
 		'v10r.citations': trace.citations.length,
 	};
-	put(attributes, 'gen_ai.conversation.id', trace.conversationId ?? undefined);
+	put(attributes, 'gen_ai.conversation.id', conversationId);
 	put(attributes, 'v10r.request.id', trace.requestId);
 	put(attributes, 'v10r.proposal.id', trace.proposalId ?? undefined);
 	if (trace.errorKind) attributes['error.type'] = trace.errorKind;
@@ -169,7 +179,7 @@ export function projectTurnTraceToGenAiSpans(trace: TurnTrace): GenAiSpan[] {
 	const root: GenAiSpan = {
 		id: rootId,
 		parentId: null,
-		name: `invoke_agent ${AGENT_NAMES[trace.surface]}`,
+		name: `invoke_agent ${agentName}`,
 		operation: 'invoke_agent',
 		kind: 'internal',
 		startOffsetMs: 0,
@@ -179,7 +189,9 @@ export function projectTurnTraceToGenAiSpans(trace: TurnTrace): GenAiSpan[] {
 	};
 	return [
 		root,
-		...trace.modelCalls.map((call) => chatSpan(call, rootId)),
-		...[...trace.toolExecutions].sort((a, b) => a.ordinal - b.ordinal).map((ex) => toolSpan(ex, rootId)),
+		...trace.modelCalls.map((call) => chatSpan(call, rootId, conversationId)),
+		...[...trace.toolExecutions]
+			.sort((a, b) => a.ordinal - b.ordinal)
+			.map((ex) => toolSpan(ex, rootId, conversationId, agentName)),
 	];
 }

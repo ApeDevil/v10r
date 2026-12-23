@@ -14923,11 +14923,11 @@
 					"covers": [
 						{
 							"invariant": "definition-not-code",
-							"partial": "an unknown operation and an unknown key are refused; a URL or file-naming field is not in the cases"
+							"partial": "an unknown operation, an unknown key and a field naming a URL or a file are refused"
 						},
 						{
 							"invariant": "refused-before-kernel",
-							"partial": "refusal before the generate stage is asserted; the field path in the diagnostic is not, and the real triangle count between operations is not exercised (only the estimate and the deadline)"
+							"partial": "refusal before the generate stage, the field path for a bad size, and a stop on the real triangle count of an operation the estimate let through; only one oversized shape"
 						},
 						{
 							"invariant": "asset-production-engine#strict-request",
@@ -14935,13 +14935,19 @@
 						},
 						{
 							"invariant": "asset-production-engine#budget-before-build",
-							"partial": "an estimate over budget is refused at check; the real mesh after building is not asserted here"
+							"partial": "an estimate over budget is refused at check, and a built mesh over budget fails without bytes"
 						}
 					],
 					"environments": ["node"],
 					"dependsOn": ["src/lib/asset-production"],
 					"packages": ["manifold-3d"],
-					"note": "Expressions and refusals, analytic volume and genus, all examples closed, determinism, GLB/STL, preview, budget, deadline, patches, links and the compression bomb"
+					"note": "Expressions and refusals, analytic volume and genus, all examples closed, determinism, GLB/STL, preview, budget, deadline, patches, links and the compression bomb",
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Edge operations (tapers to and through a point, bends past a turn, self-crossing outlines, a surface below its base, zero scale) end as a closed solid or a finding, never a throw."
+						}
+					]
 				},
 				{
 					"id": "tool-refusals",
@@ -15157,6 +15163,25 @@
 					],
 					"environments": ["production"],
 					"note": "A read-only probe of a deployment (procedure: docs/blueprint/architecture/pattern-ontology-engineering/live-checks.md). A production result is about the deployment it names, never about a branch."
+				},
+				{
+					"id": "definitions-not-recorded",
+					"kind": "unit-test",
+					"path": "src/lib/server/mcp/modeling/tools.test.ts",
+					"tests": ["a model definition leaves only in the answer"],
+					"covers": [
+						{
+							"invariant": "never-logged",
+							"partial": "a marker in the model never reaches console, stdout or stderr when built, patched, exported or refused; the route and the platform's own request logs are not covered"
+						},
+						{
+							"invariant": "nothing-stored",
+							"partial": "the tools' run-time import graph reaches no database, cache, telemetry or file-system module; the route is not scanned"
+						}
+					],
+					"environments": ["node"],
+					"dependsOn": ["src/lib/asset-production"],
+					"packages": ["manifold-3d"]
 				}
 			],
 			"emulation_notes": [
@@ -26139,7 +26164,7 @@
 					"covers": [
 						{
 							"invariant": "external-user-origin-write",
-							"partial": "asserts reach external, resultOrigin user and executor server on three synthetic projections, never view/create, and read only when listed and pinned; it does not assert that a non-read risk is exactly write (a destructive result would also pass) and runs on synthetic listings, not a live peer"
+							"partial": "asserts reach external, resultOrigin user and executor server on three synthetic projections, and over every policy and hint combination that the risk is exactly destructive for a destructiveHint, read when listed and pinned, write otherwise; synthetic listings, not a live peer"
 						},
 						{
 							"invariant": "annotations-only-raise"
@@ -26194,7 +26219,7 @@
 					"covers": [
 						{
 							"invariant": "external-user-origin-write",
-							"partial": "against a live loopback SDK peer: unpinned tools project as write, a listed+pinned tool as read with reach external; resultOrigin is not asserted here and only a handful of tools are checked"
+							"partial": "against a live loopback SDK peer: unpinned tools project as write, a listed and pinned tool as read, reach external, resultOrigin user; a handful of tools"
 						},
 						{
 							"invariant": "annotations-only-raise",
@@ -26202,11 +26227,7 @@
 						},
 						{
 							"invariant": "drift-withheld-until-review",
-							"partial": "a tool whose definition changed between reads is withheld as changed_since_approval; a newly added tool is not exercised (added is empty)"
-						},
-						{
-							"invariant": "write-only-proposes",
-							"partial": "one write tool's AI SDK execute returns the requiresApproval sentinel; the test does not assert the peer received no tools/call"
+							"partial": "a tool whose definition changed between reads is withheld as changed_since_approval, and one added since the review as not_yet_approved though the operator allows its name; the admin review itself is not exercised"
 						}
 					],
 					"claims": [
@@ -26262,7 +26283,8 @@
 						"createMcpPeerFetch on the wire > loopback without a listed destination is refused, and a listed one on another port is too",
 						"createMcpPeerFetch on the wire > a redirect is an error, never followed",
 						"createMcpPeerFetch on the wire > a body past the byte cap fails while being read",
-						"createMcpPeerFetch over TLS, pinned > reaches https://peer.test by its pinned address with SNI, certificate and Host for the name"
+						"createMcpPeerFetch over TLS, pinned > reaches https://peer.test by its pinned address with SNI, certificate and Host for the name",
+						"isNonPublicAddress"
 					],
 					"covers": [],
 					"claims": [
@@ -26277,6 +26299,10 @@
 						{
 							"scope": "security",
 							"claim": "Redirects are errors, bodies past the byte cap fail while read, and a pinned-address TLS request uses the peer name for SNI and Host."
+						},
+						{
+							"scope": "security",
+							"claim": "Loopback, private, link-local, shared, documentation, benchmarking, reserved, tunnelled (6to4, Teredo) and IPv4-embedding IPv6 addresses are classed non-public; ordinary public addresses are not."
 						}
 					],
 					"environments": ["node"],
@@ -26432,7 +26458,8 @@
 			],
 			"emulation_notes": [
 				"Validate structuredContent yourself with the SDK's validator: the SDK's callTool throws on a mismatch, which would turn a bad peer into a failed turn.",
-				"Give write-risk tools an execute that returns the approval sentinel; a tool with no execute is a client action in the AI SDK."
+				"Give write-risk tools an execute that returns the approval sentinel; a tool with no execute is a client action in the AI SDK.",
+				"Start from peer-tools.ts, projection.ts and peer-call.ts, not the module's index: with the shared egress files that is 14 files and the official client, while the index also loads the operator directory and its database."
 			],
 			"risk": "high if wired without review — contained by default-write risk, fingerprint pins and the egress guard"
 		},
@@ -26522,11 +26549,15 @@
 					"id": "explorer-view-document",
 					"kind": "unit-test",
 					"path": "src/lib/server/mcp/apps/pattern-explorer.test.ts",
-					"tests": ["the pattern explorer View document", "the View resource metadata"],
+					"tests": [
+						"the pattern explorer View document",
+						"the View resource metadata",
+						"what the View may ask the host for"
+					],
 					"covers": [
 						{
 							"invariant": "view-read-only-networkless",
-							"partial": "asserts the four _meta.ui CSP lists are empty, the document's own CSP refuses every origin and the document contains no fetch/XHR/WebSocket/EventSource/beacon/storage call; nothing asserts the View calls only explore_patterns through the host bridge (no assertion on which tools it calls)"
+							"partial": "the four _meta.ui CSP lists are empty, the document's own CSP refuses every origin, the document contains no fetch, XHR, WebSocket, EventSource, beacon or storage call, and the View source calls one server tool, its own; the built bundle's bridge calls are not scanned"
 						},
 						{
 							"invariant": "view-only-ui-resource",
@@ -26558,7 +26589,12 @@
 					"kind": "unit-test",
 					"path": "src/lib/server/mcp/apps/pattern-explorer.test.ts",
 					"tests": ["patternRegistryWithExplorer"],
-					"covers": [],
+					"covers": [
+						{
+							"invariant": "text-answer-complete",
+							"partial": "for one focus record the result carries both text and structuredContent, and the text names every dependent id of the structured answer; the other fields are not compared"
+						}
+					],
 					"claims": [
 						{
 							"scope": "integration",
@@ -26794,7 +26830,7 @@
 					"covers": [
 						{
 							"invariant": "untrusted-input-controlled",
-							"partial": "nine malformed act_on_experience calls, state plus address, a mismatched experience and classId plus address are refused with isError; not fuzzed"
+							"partial": "nine malformed act_on_experience calls, an address that is not text on all three state-taking tools, state plus address, a mismatched experience and classId plus address are refused with isError; not fuzzed"
 						},
 						{
 							"invariant": "stateless-exposures",
@@ -26847,6 +26883,24 @@
 						}
 					],
 					"environments": ["browser"]
+				},
+				{
+					"id": "site-tools",
+					"kind": "unit-test",
+					"path": "src/lib/experiences/experience-site-tools.test.ts",
+					"covers": [
+						{
+							"invariant": "one-contract-validation",
+							"partial": "a site tool moves the page through the contract and a contract refusal leaves the page unmoved; one experience, fake model context"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Every contract action plus a handoff is registered with read-only ones marked, all are withdrawn through one signal, a looping agent is stopped by the budget, and a tool the browser refuses is not reported as published."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [
@@ -26975,7 +27029,7 @@
 					"covers": [
 						{
 							"invariant": "no-shared-task-store",
-							"partial": "After a finished SendMessage, GetTask and CancelTask answer TaskNotFound and ListTasks is empty; two concurrent requests are not exercised."
+							"partial": "After a finished SendMessage, GetTask and CancelTask answer TaskNotFound and ListTasks is empty; two in-flight requests with the same message and context ids get their own tasks and a concurrent ListTasks sees none. One process."
 						}
 					],
 					"environments": ["node"]
@@ -27076,7 +27130,7 @@
 					"covers": [
 						{
 							"invariant": "approved-listed-delegation",
-							"partial": "Only an operator-listed peer is proposed, execution before approval is refused, one approval runs once (a repeat returns the same receipt with no new request), only the approving user executes, and changed cards/policy/arguments or expiry refuse at verify; the approval is a fake domain, not the real approval door."
+							"partial": "Only an operator-listed peer is proposed, execution before approval is refused, one approval runs once (a repeat returns the same receipt with no new request), only the approving user executes, and a changed card, policy, audience or arguments refuse before sending; the approval is a fake domain, not the real approval door, and expiry belongs to the proposal, not this adapter."
 						},
 						{
 							"invariant": "remote-answer-is-claim",
@@ -27166,6 +27220,19 @@
 					],
 					"environments": ["production"],
 					"note": "A read-only probe of a deployment (procedure: docs/blueprint/architecture/pattern-ontology-engineering/live-checks.md). A production result is about the deployment it names, never about a branch."
+				},
+				{
+					"id": "served-skill-reach",
+					"kind": "unit-test",
+					"path": "src/lib/server/a2a/http.adapter.test.ts",
+					"tests": ["the served skill cannot delegate"],
+					"covers": [
+						{
+							"invariant": "served-skill-no-delegation",
+							"partial": "the served adapter's run-time import graph reaches no delegate, peer egress, HTTP client, model, assistant or database module; a global fetch call is not scanned for"
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [
@@ -27173,7 +27240,7 @@
 				"Pull the first stream frame before committing to SSE, as the SDK's own Express handler does, so an immediate error becomes a JSON-RPC error response.",
 				"Stream when the card offers it: the first event names the remote task, which is what makes CancelTask possible after a timeout."
 			],
-			"risk": "medium — public endpoint, deterministic and stateless; delegation approval-gated and not yet wired to a route"
+			"risk": "medium — public endpoint, deterministic and stateless; delegation is approval-gated and stays off until an operator lists a peer"
 		},
 		{
 			"id": "generative-ui",
@@ -27404,7 +27471,7 @@
 					"covers": [
 						{
 							"invariant": "policy-before-core",
-							"partial": "A refused batch leaves the rendered tree, data model and user edits as before even where web_core alone would half-apply it; web_core is not instrumented to show it never received the batch."
+							"partial": "web_core's message processor is never called for any adversarial batch the policy refuses, and is called once for a valid one; a refused batch leaves the rendered tree, data model and user edits as before"
 						}
 					],
 					"claims": [
@@ -27543,7 +27610,8 @@
 			"emulation_notes": [
 				"Build your own catalog over your components; the protocol's basic catalog module pulls in a web-component framework at import time.",
 				"Measure the catalog prompt, not only the payload: it is the larger token cost.",
-				"Keep the general section and replace the domain section with your product's own components; give every chart a text alternative by drawing it as data."
+				"Keep the general section and replace the domain section with your product's own components; give every chart a text alternative by drawing it as data.",
+				"The policy, limits and action contract are six files that need only a schema library; port those first, then your own catalog and renderer."
 			],
 			"risk": "medium — fresh 0.x core that breaks often; pinned exactly and gated"
 		},
@@ -27555,8 +27623,22 @@
 			"title": "WebMCP publication of client actions",
 			"summary": "Publishes existing client-action contracts to the browser's own agent through document.modelContext when it exists: same schema, runner, timeouts and bounded results; only read and view actions; a per-minute budget; withdrawn on dispose. Progressive enhancement only.",
 			"when_to_use": "Use when bounded client actions exist and external browser agents should operate the view without screen-scraping.",
-			"avoid_when": ["The action changes stored data", "A page would depend on it — the API is in an origin trial"],
-			"alternatives": [],
+			"avoid_when": [
+				"The action changes stored data",
+				"A page would depend on it — the API is in an origin trial",
+				"You need the agent to work outside this open tab — site tools vanish when the page closes; publish an MCP server instead"
+			],
+			"alternatives": [
+				{
+					"approach": "The declarative form attributes (toolname, tooldescription)",
+					"prefer_when": "the action is one plain form and its submit handler already answers the result"
+				},
+				{
+					"approach": "Site tools over an experience contract",
+					"prefer_when": "the page is public and the tools only read or move between addresses, so no consent switch is needed",
+					"pattern": "portable-experience"
+				}
+			],
 			"needs": [],
 			"capabilities": ["webmcp", "browser agent tools"],
 			"keywords": ["document.modelContext", "registerTool", "origin trial"],
@@ -27578,7 +27660,8 @@
 			"code": [
 				{
 					"path": "src/lib/client-actions/webmcp.ts"
-				}
+				},
+				"src/lib/client-actions/model-context.ts"
 			],
 			"invariants": [],
 			"evidence": [
@@ -27607,6 +27690,10 @@
 						{
 							"scope": "security",
 							"claim": "The per-minute budget refuses the call after WEBMCP_CALLS_PER_MINUTE completed calls, a pre-cancelled call is refused without running the handler, and observed facts are withheld unless the page shares them."
+						},
+						{
+							"scope": "capability",
+							"claim": "A name whose registration the browser rejects or throws on leaves published and can be published again; a registration aborted by dispose does not release a name a later exposure holds."
 						}
 					],
 					"environments": ["node"],
@@ -27642,8 +27729,16 @@
 			"title": "AG-UI endpoint over the turn stream",
 			"summary": "Serves an existing AI SDK agent to AG-UI clients without a second runtime: RunAgentInput is validated by the official schemas and mapped onto the surface's own request, the same orchestrator turn runs, and its stream is projected to AG-UI events under a deny-by-default export policy. Client actions are AG-UI frontend tools; server tool results replay only under a server-issued ticket; state and resume are refused, approvals stay on the approve route.",
 			"when_to_use": "Use when an AG-UI frontend must talk to an existing AI SDK agent.",
-			"avoid_when": ["Your only client is your own — keep the AI SDK stream"],
-			"alternatives": [],
+			"avoid_when": [
+				"Your only client is your own — keep the AI SDK stream",
+				"The frontend must decide approvals, resume interrupts or own agent state over AG-UI — this endpoint refuses all three"
+			],
+			"alternatives": [
+				{
+					"approach": "An AG-UI-native agent framework or @ag-ui middleware",
+					"prefer_when": "no agent exists yet, or its runtime already emits AG-UI events"
+				}
+			],
 			"needs": ["llm-provider"],
 			"capabilities": ["ag-ui", "agent frontend events"],
 			"keywords": ["ag-ui", "copilotkit", "RUN_STARTED", "RunAgentInput", "HttpAgent", "frontend tools"],
@@ -27698,6 +27793,10 @@
 						{
 							"scope": "security",
 							"claim": "The default policy omits reasoning, tool arguments and results, the turn trace and unlisted data parts, and reports errors as a generic run_failed with no internal error text."
+						},
+						{
+							"scope": "integration",
+							"claim": "The projected order passes @ag-ui/client verifyEvents for a whole turn and for a tool call whose input the SDK refused, streamed or whole; the refusal text is withheld."
 						}
 					],
 					"environments": ["node"]
@@ -27779,8 +27878,16 @@
 			"title": "Turn trace as OpenTelemetry GenAI spans",
 			"summary": "Projects a recorded turn trace onto invoke_agent, chat and execute_tool spans with GenAI semantic-convention names, v10r facts under v10r.*, and no content by construction — a lossy, exporter-neutral export beside the audit-grade trace.",
 			"when_to_use": "Use when an OpenTelemetry backend should read agent turns without a second tracer.",
-			"avoid_when": ["No telemetry backend exists — the trace and admin pages already answer the questions"],
-			"alternatives": [],
+			"avoid_when": [
+				"No telemetry backend exists — the trace and admin pages already answer the questions",
+				"You need live, nested spans that join the HTTP or database trace — this projects a finished turn from its record"
+			],
+			"alternatives": [
+				{
+					"approach": "The AI SDK's OpenTelemetry integration (@ai-sdk/otel) with an exporter",
+					"prefer_when": "no turn record exists, or spans must be emitted while the turn runs; check its content-capture settings first"
+				}
+			],
 			"needs": [],
 			"capabilities": ["opentelemetry genai", "agent telemetry"],
 			"keywords": ["gen_ai", "semantic conventions", "invoke_agent", "execute_tool"],
@@ -27823,6 +27930,10 @@
 						{
 							"scope": "capability",
 							"claim": "Non-convention facts are namespaced v10r., an awaiting-decision turn is status unset, and an external call carries its correlation ids but not a null contextId."
+						},
+						{
+							"scope": "capability",
+							"claim": "Every span carries the conversation id when there is one, tool spans carry the agent name, and no span claims gen_ai.agent.id."
 						}
 					],
 					"environments": ["node"]

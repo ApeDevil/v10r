@@ -1,7 +1,7 @@
 # WebMCP — client actions for the browser's own agent
 
-**Maturity: experiment** (built on `claude/cloud/agentic-architecture`; no browser with WebMCP
-was available to the session — the adapter is proven against a fake `modelContext` only).
+**Maturity: experiment.** This adapter is proven against a fake `modelContext`; Chromium's own
+implementation is exercised through the portable experiences' site tools, which share `model-context.ts`.
 
 ## Problem
 
@@ -31,6 +31,7 @@ or `view`, with its valibot schema converted to JSON Schema, and `execute` = `ru
 | Lifetime | One `AbortSignal` per exposure; `dispose()` (idempotent) withdraws every tool, and a call that arrives afterwards is `unavailable / unpublished`. A second exposure of a name already published on the same `modelContext` is refused (`already_published`) until the first disposes |
 | Cancellation | A call whose caller's signal is already aborted is `refused / cancelled` without running the handler; once running, the runner's timeout bounds it |
 | Isolation | Call ids are `webmcp_<exposure>_<n>`, so two exposures (or two tabs' agents) never share a runner dedup entry |
+| Refused registration | `registerTool` returns a promise since Chrome 151 (older builds throw): a name the browser refuses leaves `published` and can be published again |
 | Availability | `'modelContext' in document` feature detection; no polyfill is shipped |
 
 ## When to use / when not
@@ -38,7 +39,7 @@ or `view`, with its valibot schema converted to JSON Schema, and `execute` = `ru
 Use when an application already has bounded client actions and wants external browser
 agents to operate the view without screen-scraping. Do not use it for anything that changes
 stored data (that stays a server tool behind approval, whoever asks), and do not make a page
-depend on it — the API is in a Chrome origin trial (149–156, shipping planned for 157).
+depend on it — the API is in a Chrome origin trial (149–162, extended 2026-10-28).
 
 ## Alternatives
 
@@ -53,18 +54,18 @@ A looping agent → `budget_exhausted`. A caller sending junk → `refused / inv
 
 ## Validation
 
-`src/lib/client-actions/webmcp.test.ts` (13): schema conversion, invalid input, destructive
+`src/lib/client-actions/webmcp.test.ts`: schema conversion, invalid input, destructive
 action refused whatever its description says, missing risk/description, no WebMCP, dispose,
 budget, a page lowering a catalogued risk, scope not granted, no consent, observed facts
-withheld, double registration and late calls, pre-aborted calls, exposure isolation.
+withheld, double registration and late calls, pre-aborted calls, exposure isolation, a refused registration.
 
-**Not verified:** a real browser agent through Chrome's origin trial. Headless Chromium has
-no `document.modelContext`, and a mocked one is not evidence of interoperability. Wiring
-onto the Desk waits for the Desk refactor.
+**Not verified:** a real browser agent through Chrome's origin trial. Wiring onto the Desk waits
+for the Desk refactor.
 
 ## Upstream
 
 `document.modelContext.registerTool({ name, description, inputSchema, annotations, execute },
-{ signal })` as documented at developer.chrome.com (2026-11). The earlier
-`navigator.modelContext` / `provideContext` shape is gone. Reassess when Chrome ships it,
+{ signal })` as documented at developer.chrome.com (2026-12). The community group's explainer now
+proposes `window.toolManager` instead; Chrome does not document it yet, and `model-context.ts` is
+the one file that would change. Reassess when Chrome ships either,
 TAG review concludes, or a second engine implements it — then the refactored Desk mounts it.

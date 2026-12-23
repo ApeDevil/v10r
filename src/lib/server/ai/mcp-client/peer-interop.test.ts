@@ -332,6 +332,17 @@ describe('adversarial peer', () => {
 		});
 	});
 
+	it('a tool the peer added since the review is withheld, though the operator allows its name', async () => {
+		await withConnection(peer(), async (connection) => {
+			const live = await listPeerTools(connection);
+			const { delete_everything: _added, ...reviewed } = fingerprintsOf(live);
+			expect(detectToolDrift(reviewed, fingerprintsOf(live)).added).toEqual(['delete_everything']);
+			const projection = projectPeerTools(peer(), live, reviewed);
+			expect(projection.withheld).toEqual([{ remoteName: 'delete_everything', reason: 'not_yet_approved' }]);
+			for (const { descriptor } of projection.tools) expect(descriptor.resultOrigin).toBe('user');
+		});
+	});
+
 	it('a 10 000-tool listing is cut to the bound and flagged', async () => {
 		tenThousand = true;
 		try {

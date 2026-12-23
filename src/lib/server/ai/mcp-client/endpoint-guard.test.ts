@@ -48,6 +48,19 @@ describe('isNonPublicAddress', () => {
 		'::ffff:169.254.169.254',
 		'::ffff:a9fe:a9fe',
 		'64:ff9b::a9fe:a9fe',
+		'192.88.99.1',
+		'64:ff9b:1::808:808',
+		'::ffff:0:10.0.0.1',
+		'2002:a00:1::1',
+		'2002:7f00:1::1',
+		'2001:0:4136:e378:8000:63bf:3fff:fdd2',
+		'2001:2::1',
+		'2001:20::1',
+		'2001:db8::1',
+		'3fff::1',
+		'5f00::1',
+		'100::1',
+		'100:0:0:1::1',
 		'not-an-ip',
 	])('blocks %s', (address) => {
 		expect(isNonPublicAddress(address)).toBe(true);
@@ -60,6 +73,10 @@ describe('isNonPublicAddress', () => {
 		'192.169.0.1',
 		'2606:4700::1111',
 		'::ffff:8.8.8.8',
+		'64:ff9b::808:808',
+		'2001:4860:4860::8888',
+		'2001:200::1',
+		'3fff:1000::1',
 	])('allows %s', (address) => {
 		expect(isNonPublicAddress(address)).toBe(false);
 	});

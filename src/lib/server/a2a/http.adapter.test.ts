@@ -3,6 +3,7 @@
  * the route and the interop harness call. Wire shapes are A2A 1.0 proto-JSON, as a peer sends them.
  */
 import { describe, expect, it } from 'vitest';
+import { moduleReach } from '#lib/server/module-reach.ts';
 import { checkArchitecture, checkSecurity } from '#patterns/architecture-engineering/index.ts';
 import { buildArchitectureReviewCard, REVIEW_SKILL_IDS } from './agent-card.ts';
 import { A2A_PROTOCOL_VERSION, A2A_SERVER_LIMITS, ARCHITECTURE_REVIEW_AGENT_VERSION } from './config.ts';
@@ -189,5 +190,42 @@ describe('no task outlives its request', () => {
 		expect((await json(await respondToA2aPost(rpc('GetTask', { id }), ORIGIN))).error?.code).toBe(-32001);
 		expect((await json(await respondToA2aPost(rpc('CancelTask', { id }), ORIGIN))).error?.code).toBe(-32001);
 		expect((await json(await respondToA2aPost(rpc('ListTasks', {}), ORIGIN))).result?.tasks).toEqual([]);
+	});
+
+	it('two requests in flight at once answer with their own task and see no other', async () => {
+		const contextId = 'one-context-both-callers-name';
+		const named = (index: number) => {
+			const params = send({ ...sampleReviewModel(), title: `Caller ${index}` });
+			return { message: { ...params.message, messageId: 'the-same-message-id', contextId } };
+		};
+		const [first, second, list] = await Promise.all([
+			respondToA2aPost(rpc('SendMessage', named(1)), ORIGIN).then(json),
+			respondToA2aPost(rpc('SendMessage', named(2)), ORIGIN).then(json),
+			respondToA2aPost(rpc('ListTasks', { contextId }), ORIGIN).then(json),
+		]);
+		expect(first.result?.task?.id).not.toBe(second.result?.task?.id);
+		expect(JSON.stringify(first)).toContain('Caller 1');
+		expect(JSON.stringify(first)).not.toContain('Caller 2');
+		expect(JSON.stringify(second)).not.toContain('Caller 1');
+		expect(list.result?.tasks).toEqual([]);
+	});
+});
+
+describe('the served skill cannot delegate', () => {
+	it('loads no outbound client, model, database or assistant tool', () => {
+		const served = moduleReach(['src/lib/server/a2a/http.adapter.ts']);
+		expect(served.unresolved).toEqual([]);
+		expect(served.modules).toContain('src/lib/server/a2a/review-executor.ts');
+		expect(served.modules.filter((path) => /delegat|external|egress|pinned|guarded|\/ai\/|\/db\//.test(path))).toEqual(
+			[],
+		);
+		expect(served.packages.filter((name) => /client|^ai$|@ai-sdk|undici|node:(https?|net|tls)$/.test(name))).toEqual(
+			[],
+		);
+	});
+
+	it('the same scan does find the outbound client from the delegating side', () => {
+		const delegating = moduleReach(['src/lib/server/a2a/external-adapter.ts']);
+		expect(delegating.modules).toContain('src/lib/server/http/peer-egress.ts');
 	});
 });

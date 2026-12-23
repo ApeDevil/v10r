@@ -111,4 +111,16 @@ describe('WebMCP site tools', () => {
 		expect([...signals][0]?.aborted).toBe(true);
 		expect(await tools.get('product_browser_view')?.execute({})).toMatchObject({ ok: false, refusal: 'unpublished' });
 	});
+
+	it('a tool the browser refuses is not claimed as published', async () => {
+		const { context } = fakeContext();
+		const register = context.registerTool;
+		context.registerTool = async (tool, options) => {
+			if (tool.name === 'product_browser_up') throw new DOMException('duplicate', 'InvalidStateError');
+			return register(tool, options);
+		};
+		const publication = publishSiteTools(PRODUCT_BROWSER_EXPERIENCE, page().host, { modelContext: context });
+		await vi.waitFor(() => expect(publication.published).not.toContain('product_browser_up'));
+		expect(publication.published).toHaveLength(4);
+	});
 });

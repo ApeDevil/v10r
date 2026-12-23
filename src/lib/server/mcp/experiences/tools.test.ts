@@ -220,6 +220,14 @@ describe('list_experiences, open_experience, act_on_experience', () => {
 		}
 	});
 
+	it.each([
+		['open_experience', { experience: 'lit-cube', address: 5 }],
+		['act_on_experience', { experience: 'lit-cube', action: 'view', address: ['/x'] }],
+		[OPEN_PRODUCT_BROWSER, { address: { url: '/x' } }],
+	])('%s refuses an address that is not text instead of answering with the initial state', async (name, args) => {
+		expect(await call(name, args)).toMatchObject({ isError: true, diag: 'invalid_args' });
+	});
+
 	it('a lenient address with a wrong value is refused through the tools, naming it', async () => {
 		const result = await call('open_experience', {
 			address: `${ORIGIN}/showcases/experiences/heat-flow-calculator?flow=hot`,

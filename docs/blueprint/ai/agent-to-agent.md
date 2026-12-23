@@ -24,7 +24,7 @@ adopting the other's runtime.
 ## Decision
 
 - **Server.** `/.well-known/agent-card.json` and `POST /api/a2a` (JSON-RPC 1.0 binding, SSE
-  streaming) over the official `@a2a-js/sdk` 1.3.0 — no Express: `http.adapter.ts` maps a web
+  streaming) over the official `@a2a-js/sdk` 1.3.0 — the SDK ships an Express handler only, so `http.adapter.ts` maps a web
   `Request` to the SDK's `JsonRpcTransportHandler`. Two skills: `architecture-security-review`
   and `architecture-review`, which run Architecture Studio's deterministic checks
   (`checkSecurity`, `checkArchitecture`) on a submitted model. **No model call, no quota, no
@@ -50,7 +50,7 @@ adopting the other's runtime.
   that point sends `CancelTask` on its own 3 s budget and records `cancellation`
   (`confirmed` · `not_confirmed` · `no_task`). A blocking peer returns no task id before its
   answer and cannot be cancelled. ≤ 64 stream events.
-- **Claims, not evidence.** Every outcome is `claimed` · `declined` · `refused` and carries
+- **Claims, not evidence.** Every outcome is `reported` · `declined` · `refused` and carries
   the literal `verified: false`, the remote `correlation` (task id, context id) and, for a
   refusal, `delivery` (`not_sent` · `sent` · `possibly_sent`). Findings are rebuilt from known
   fields; malformed entries are dropped and counted; a wrong envelope or > 200 findings
@@ -95,12 +95,11 @@ review an architecture model, through the external-operations contract
 3. **`prepare`** (adapter, `a2a/external-adapter.ts`): agent discovery — the card is read
    through the secured transport, no task sent — then the **disclosure** (destination origin,
    skill, the fields sent, a preview of the model, its size, the credential reference, `mutates:
-   false`, the operator's reversibility, `grant: 'once'`) and the **binding** (card digest over
+   false`, the operator's reversibility, `approvalSpan: 'once'`) and the **binding** (card digest over
    name, version, interfaces, streaming and the chosen skill; operator policy digest;
-   arguments digest; user; 10-minute expiry). The tool hands both to `propose` (the
+   arguments digest; user); the approval window belongs to the proposal, on the database clock. The tool hands both to `propose` (the
    external-operations door) and answers the approval sentinel with the disclosure.
-4. **`verify`** after approval: not expired, peer still listed with the same policy, card
-   still digests the same.
+4. **`verify`** after approval: peer still listed with the same policy, card still digests the same.
 5. **`execute`** once per approval, never retried: arguments must digest as approved; the
    delegation runs with the card digest bound, so a card swapped after `verify` refuses
    (`card_changed`) before the send. Outcome mapping: claim → `succeeded`/`sent`; declined →
@@ -135,7 +134,7 @@ Delegation is one more external operation, on the same path as an MCP peer tool
    its operation row in one transaction (`EXTERNAL_PROPOSAL_ALONE`: alone in its step); the
    `ExternalOperationCard` shows the disclosure.
 4. **Execute.** The approve door's executor holds the `a2a` adapter
-   (`externalOperationAdapters`): claim, `verify` (expiry, policy and card digest), dispatch
+   (`externalOperationAdapters`): claim, `verify` (policy and card digest), dispatch
    marker, `execute` once, settle. The receipt records the remote task id (id-shaped values
    only; anything else is dropped, because the id is shown outside the untrusted wrapper) in
    the row's `result`, and the receipt message names it — the correlation key into the peer's
@@ -171,13 +170,13 @@ approval-gated (`untrusted-content.gate.test.ts`).
 
 ## Validation
 
-`src/lib/server/a2a/*.test.ts` (65) and `src/lib/server/http/peer-egress.test.ts` (13), on real
+`src/lib/server/a2a/*.test.ts` and `src/lib/server/http/peer-egress.test.ts`, on real
 loopback sockets through the pinned egress: card shape, send/stream, invalid model, oversized
 body, unknown method, allowlist, SSRF (169.254.169.254, RFC 1918, unlisted loopback, the
 metadata range even when listed), DNS rebinding between the card and the send, TLS name check
 on a pinned address, redirect refusal, size cap (declared and streamed), abort, timeout with
 and without a task to cancel, cancel confirmed and refused, malformed findings dropped and
-counted, card drift, operator policy drift, expiry, tampered arguments, one execution per
+counted, card drift, operator policy drift, tampered arguments, one execution per
 approval, claims never verified. `src/lib/server/ai/tools/delegate-review.test.ts` (8): the
 tool never executes, budget and depth, inactive without a context. **Not run:** `a2a-tck` (no
 PyPI package; the GitHub download was blocked in the session) — run locally:
