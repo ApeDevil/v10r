@@ -36,6 +36,11 @@
 					"field": "summary",
 					"value": "One report from several unreliable upstreams: concurrent per-source deadlines, a breaker, bulkhead and daily quota per source, per-source coverage instead of failure, dependency-free name similarity, and a descriptive conflict signal that never claims legal availability.",
 					"reason": "split: the mechanism half is the summary of multi-source-aggregation, the similarity and conflict-signal half is the summary of name-check (which adds the protected endpoint)"
+				},
+				{
+					"field": "code",
+					"value": "src/lib/server/name-check/check.ts",
+					"reason": "Corrected against the code in the December 2026 review."
 				}
 			],
 			"relationships": [

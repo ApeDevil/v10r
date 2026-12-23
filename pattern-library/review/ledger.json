@@ -379,12 +379,12 @@
 		{
 			"id": "wasm-compute-kernel",
 			"batch": "P",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "external-service-runtime",
 			"batch": "P",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "architecture-engineering",
@@ -2524,37 +2524,37 @@
 		{
 			"id": "data-visualization",
 			"batch": "P",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "node-graph-layout",
 			"batch": "P",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "threlte-integration",
 			"batch": "P",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "model-viewer-customizer",
 			"batch": "P",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "product-connection-engine",
 			"batch": "P",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "asset-production-engine",
 			"batch": "P",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "asset-production-pipeline",
 			"batch": "P",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "agentic-parametric-modeling",
@@ -2564,12 +2564,12 @@
 		{
 			"id": "adaptive-spatial-rendering",
 			"batch": "P",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "scroll-driven-spatial-transformation",
 			"batch": "P",
-			"state": "pending"
+			"state": "active"
 		},
 		{
 			"id": "blog-engine",
