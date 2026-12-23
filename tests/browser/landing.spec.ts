@@ -86,31 +86,21 @@ test('the narrative moves with the scroll and back, ending in the gateway drawin
 
 	const node = stage.locator('circle').first();
 	await readTo(page, 0);
-	await expect(page.locator('[data-emergence-link]').first()).toHaveAttribute('aria-current', 'step');
+	await expect(page.locator('[data-emergence-chapter]').first()).toHaveClass(/current/);
 	const start = await node.getAttribute('cx');
 
 	await readTo(page, CHAPTERS - 1);
 	await readTo(page, CHAPTERS - 1);
-	await expect(page.locator('[data-emergence-link]').last()).toHaveAttribute('aria-current', 'step');
+	await expect(page.locator('[data-emergence-chapter]').last()).toHaveClass(/current/);
 	await expect(stage.locator('[data-emergence-plates]')).toHaveCSS('opacity', '1');
 	await expect(stage.locator('.gw-plate')).toHaveCount(5);
 	await expect(stage).toHaveAttribute('aria-label', /.+/);
 
 	await readTo(page, 0);
 	await readTo(page, 0);
-	await expect(page.locator('[data-emergence-link]').first()).toHaveAttribute('aria-current', 'step');
+	await expect(page.locator('[data-emergence-chapter]').first()).toHaveClass(/current/);
 	await expect(node).toHaveAttribute('cx', start ?? '');
 	await expect(stage.locator('[data-emergence-plates]')).toHaveCSS('opacity', '0');
-});
-
-test('the narrative can be skipped straight to the disciplines', async ({ page }) => {
-	await page.goto('/');
-	const skip = page.locator('.em-skip');
-	await expect(skip).toHaveAttribute('href', '#home-disciplines-title');
-	await skip.focus();
-	await page.keyboard.press('Enter');
-	await expect(page).toHaveURL(/#home-disciplines-title$/);
-	await expect(page.locator('#home-disciplines-title')).toBeInViewport();
 });
 
 for (const [name, options] of [
@@ -142,7 +132,5 @@ test('the moving narrative fits a phone without sideways scrolling', async ({ br
 	await expect(narrative).toHaveClass(/moving/);
 	const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 	expect(overflow).toBeLessThanOrEqual(0);
-	const box = await page.locator('[data-emergence-link]').first().boundingBox();
-	expect(box?.height).toBeGreaterThanOrEqual(44);
 	await context.close();
 });

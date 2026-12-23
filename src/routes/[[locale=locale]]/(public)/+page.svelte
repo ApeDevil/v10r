@@ -109,64 +109,23 @@ $effect(() => {
 			</h1>
 
 			<p class="tagline">{m.home_hero_tagline()}</p>
+			<p class="summary">{m.home_hero_summary()}</p>
 
-			<div class="etymology-card">
-				<span class="etymology-label">{m.home_hero_etymology_label()}</span>
-				<div class="etymology-content">
-					<pre class="etymology-diagram" aria-hidden="true">v  e l o c i r a p t o   r
-| +---- 10 letters ----+ |
-v          10            r</pre>
-					<span class="sr-only">{m.home_hero_etymology_sr()}</span>
-					<p class="etymology-descriptor">{m.home_hero_etymology_descriptor()}</p>
-				</div>
+			<div class="entry-paths">
+				<a class="entry-path entry-path-primary focus-ring" href={localizeHref('/showcases')}>
+					<span class="entry-icon i-lucide-play" aria-hidden="true"></span>
+					<span>{m.home_hero_path_showcases()}</span>
+				</a>
+				<a class="entry-path focus-ring" href="#home-disciplines-title">
+					<span class="entry-icon i-lucide-compass" aria-hidden="true"></span>
+					<span>{m.home_hero_path_method()}</span>
+				</a>
 			</div>
-
-			<a
-				class="license-card focus-ring"
-				href="https://gitlab.com/ApeDevil/v10r/-/blob/main/LICENSE"
-				target="_blank"
-				rel="noopener"
-				aria-label={m.home_hero_license_aria()}
-			>
-				<span class="license-label">{m.home_hero_license_label()}</span>
-				<p class="license-descriptor">{m.home_hero_license_descriptor()}</p>
-			</a>
 		</div>
 
 		<div class="hero-experience">
 			<div class="hero-raptor">
 				<LogoHero />
-			</div>
-
-			<div class="roll-block">
-				<p class="roll-label">{style.paletteName} · {style.typographyName}</p>
-				<SplitButton
-					class="hero-split"
-					onclick={() => style.roll()}
-					disabled={style.rolling}
-					aria-label={m.home_hero_roll_aria()}
-					companion={{
-						icon: themeIcons[displayMode],
-						label: m.home_hero_theme_aria({ label: themeLabels[displayMode]() }),
-						onclick: cycleTheme,
-					}}
-				>
-					<span class="roll-icon i-lucide-dices" aria-hidden="true"></span>
-					<span>{style.rollCount === 0 ? m.home_hero_roll_first() : m.home_hero_roll_again()}</span>
-				</SplitButton>
-				<DropdownMenu items={localeItems} align="center">
-					{#snippet trigger({ props })}
-						<button
-							{...props}
-							class="lang-btn focus-ring"
-							aria-label={m.shell_language_choose()}
-						>
-							<span class="roll-icon i-lucide-globe"></span>
-							<span>{localeLabel(currentLocale)}</span>
-							<span class="chevron-icon i-lucide-chevron-down"></span>
-						</button>
-					{/snippet}
-				</DropdownMenu>
 			</div>
 		</div>
 	</div>
@@ -201,6 +160,67 @@ v          10            r</pre>
 </div>
 
 {@html data.taxonomy}
+
+
+<div class="divider-wrap">
+	<Divider motif="crosshair" width="content" />
+</div>
+
+<section class="identity-band">
+	<div class="identity-cards">
+		<div class="etymology-card">
+			<span class="etymology-label">{m.home_hero_etymology_label()}</span>
+			<div class="etymology-content">
+				<pre class="etymology-diagram" aria-hidden="true">v  e l o c i r a p t o   r
+| +--------------------+ |
+v          10            r</pre>
+				<span class="sr-only">{m.home_hero_etymology_sr()}</span>
+				<p class="etymology-descriptor">{m.home_hero_etymology_descriptor()}</p>
+			</div>
+		</div>
+
+		<a
+			class="license-card focus-ring"
+			href="https://gitlab.com/ApeDevil/v10r/-/blob/main/LICENSE"
+			target="_blank"
+			rel="noopener"
+			aria-label={m.home_hero_license_aria()}
+		>
+			<span class="license-label">{m.home_hero_license_label()}</span>
+			<p class="license-descriptor">{m.home_hero_license_descriptor()}</p>
+		</a>
+	</div>
+	<div class="roll-block">
+		<p class="roll-label">{style.paletteName} · {style.typographyName}</p>
+		<SplitButton
+			class="hero-split"
+			onclick={() => style.roll()}
+			disabled={style.rolling}
+			aria-label={m.home_hero_roll_aria()}
+			companion={{
+				icon: themeIcons[displayMode],
+				label: m.home_hero_theme_aria({ label: themeLabels[displayMode]() }),
+				onclick: cycleTheme,
+			}}
+		>
+			<span class="roll-icon i-lucide-dices" aria-hidden="true"></span>
+			<span>{style.rollCount === 0 ? m.home_hero_roll_first() : m.home_hero_roll_again()}</span>
+		</SplitButton>
+		<DropdownMenu items={localeItems} align="center">
+			{#snippet trigger({ props })}
+				<button
+					{...props}
+					class="lang-btn focus-ring"
+					aria-label={m.shell_language_choose()}
+				>
+					<span class="roll-icon i-lucide-globe"></span>
+					<span>{localeLabel(currentLocale)}</span>
+					<span class="chevron-icon i-lucide-chevron-down"></span>
+				</button>
+			{/snippet}
+		</DropdownMenu>
+	</div>
+</section>
 
 <style>
 	.classification {
@@ -328,15 +348,12 @@ v          10            r</pre>
 	.hero .tagline {
 		animation: hero-enter-from-bottom 240ms cubic-bezier(0.16, 1, 0.3, 1) 240ms both;
 	}
-	.hero .hero-raptor,
-	.hero .roll-block {
+	.hero .hero-raptor {
 		animation: hero-enter-from-left 280ms cubic-bezier(0.16, 1, 0.3, 1) 260ms both;
 	}
-	.hero .etymology-card {
-		animation: hero-enter-from-right 280ms cubic-bezier(0.16, 1, 0.3, 1) 280ms both;
-	}
-	.hero .license-card {
-		animation: hero-enter-from-right 280ms cubic-bezier(0.16, 1, 0.3, 1) 340ms both;
+	.hero .summary,
+	.hero .entry-paths {
+		animation: hero-enter-from-bottom 280ms cubic-bezier(0.16, 1, 0.3, 1) 300ms both;
 	}
 
 	@media (max-width: 1023px) {
@@ -346,15 +363,12 @@ v          10            r</pre>
 		.hero .tagline {
 			animation: hero-enter-vertical 240ms cubic-bezier(0.16, 1, 0.3, 1) 280ms both;
 		}
-		.hero .hero-raptor,
-		.hero .roll-block {
+		.hero .hero-raptor {
+			animation: hero-enter-vertical 280ms cubic-bezier(0.16, 1, 0.3, 1) 60ms both;
+		}
+		.hero .summary,
+		.hero .entry-paths {
 			animation: hero-enter-vertical 280ms cubic-bezier(0.16, 1, 0.3, 1) 360ms both;
-		}
-		.hero .etymology-card {
-			animation: hero-enter-vertical 280ms cubic-bezier(0.16, 1, 0.3, 1) 440ms both;
-		}
-		.hero .license-card {
-			animation: hero-enter-vertical 280ms cubic-bezier(0.16, 1, 0.3, 1) 520ms both;
 		}
 	}
 
@@ -363,9 +377,8 @@ v          10            r</pre>
 		.hero .classification,
 		.hero .tagline,
 		.hero .hero-raptor,
-		.hero .roll-block,
-		.hero .etymology-card,
-		.hero .license-card {
+		.hero .summary,
+		.hero .entry-paths {
 			animation: none;
 		}
 	}
@@ -373,8 +386,75 @@ v          10            r</pre>
 	.tagline {
 		font-size: var(--text-fluid-xl);
 		color: var(--color-muted);
-		margin: var(--spacing-4) 0 var(--spacing-7);
+		margin: var(--spacing-4) 0 var(--spacing-5);
 		font-weight: 400;
+	}
+
+	.summary {
+		max-width: 34rem;
+		margin: 0 0 var(--spacing-6);
+		font-size: var(--text-fluid-lg);
+		line-height: 1.5;
+		color: var(--color-fg);
+	}
+
+	.entry-paths {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-3);
+	}
+
+	.entry-path {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--spacing-3);
+		min-height: 44px;
+		padding: var(--spacing-3) var(--spacing-5);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		color: var(--color-fg);
+		text-decoration: none;
+		transition: border-color var(--duration-fast) ease-out, background-color var(--duration-fast) ease-out;
+	}
+
+	.entry-path:hover {
+		border-color: var(--color-fg);
+		background: var(--color-fg-alpha);
+	}
+
+	.entry-path-primary {
+		border-color: var(--color-primary);
+		background: var(--color-primary);
+		color: var(--color-on-primary);
+	}
+
+	.entry-path-primary:hover {
+		border-color: var(--color-primary-hover);
+		background: var(--color-primary-hover);
+	}
+
+	.entry-icon {
+		width: 1.25rem;
+		height: 1.25rem;
+		flex-shrink: 0;
+	}
+
+	.identity-band {
+		max-width: 80rem;
+		margin: 0 auto;
+		padding: 0 var(--spacing-fluid-3) var(--spacing-8);
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: var(--spacing-7);
+	}
+
+	.identity-cards {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-6);
+		align-items: stretch;
 	}
 
 	.roll-block {
@@ -534,7 +614,6 @@ v          10            r</pre>
 
 	.license-card {
 		display: block;
-		margin-top: var(--spacing-6);
 		text-decoration: none;
 		color: inherit;
 	}
@@ -552,6 +631,24 @@ v          10            r</pre>
 	.hero-raptor {
 		width: 100%;
 		max-width: 280px;
+	}
+
+	@media (max-width: 1023px) {
+		.hero {
+			min-height: auto;
+		}
+
+		.hero-grid {
+			gap: var(--spacing-5);
+		}
+
+		.hero-experience {
+			order: -1;
+		}
+
+		.hero-raptor {
+			max-width: min(200px, 28svh);
+		}
 	}
 
 	.divider-wrap {

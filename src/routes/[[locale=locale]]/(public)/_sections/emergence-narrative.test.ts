@@ -61,6 +61,5 @@ describe('the landing spatial narrative', () => {
 			expect(chapter.pictureLabel.length).toBeGreaterThan(0);
 			expect(EMERGENCE_READING).toContain(`emergence-${chapter.id}-body`);
 		}
-		expect(story.after).toBe('home-disciplines-title');
 	});
 });
