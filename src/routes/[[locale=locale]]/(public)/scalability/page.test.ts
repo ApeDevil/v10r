@@ -47,9 +47,10 @@ describe('the /scalability page', () => {
 		expect(reading.alternatives).toHaveLength(6);
 	});
 
-	it('quotes the doctrine from its canonical page', () => {
+	it('quotes the doctrine from its canonical page, the credo in the language of the page', () => {
+		expect(page('en').doctrineHtml).toContain('Name the demand.');
 		const { doctrineHtml } = page('de');
-		expect(doctrineHtml).toContain('Name the demand.');
+		expect(doctrineHtml).toContain('Benenne die Nachfrage.');
 		expect(doctrineHtml).toContain('<strong>Name the workload before the architecture.</strong>');
 	});
 

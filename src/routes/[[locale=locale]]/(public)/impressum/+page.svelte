@@ -27,9 +27,10 @@
  * NOTE: no schema.org/PostalAddress JSON-LD. Structured data would hand a
  * harvester a typed, parsed record instead of prose. Do not add it.
  */
-import { Card, PageHeader } from '#lib/components/composites/index.ts';
+import { BackLink, Card, PageHeader } from '#lib/components/composites/index.ts';
 import { Stack } from '#lib/components/layout/index.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
+import * as m from '#lib/paraglide/messages.js';
 
 let { data } = $props();
 const operator = $derived(data.operator);
@@ -101,6 +102,8 @@ const operator = $derived(data.operator);
 	</Card>
 </div>
 
+<BackLink href="/" label={m.nav_home()} />
+
 <style>
 	.impressum {
 		max-width: 44rem;
@@ -110,7 +113,7 @@ const operator = $derived(data.operator);
 
 	h2 {
 		margin: 0 0 var(--spacing-2);
-		font-size: var(--text-fluid-sm);
+		font-size: var(--text-h2);
 		font-weight: 600;
 		letter-spacing: 0.02em;
 		text-transform: uppercase;

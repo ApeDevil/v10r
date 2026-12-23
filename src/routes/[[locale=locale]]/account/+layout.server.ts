@@ -1,11 +1,13 @@
 import { redirect } from '@sveltejs/kit';
 import { localizeHref } from '#lib/i18n/index.ts';
+import { getUnreadCount } from '#lib/server/db/notifications/queries.ts';
 import { consumeTransparencyMarker, hasSeenTransparency } from '#lib/server/db/preferences/index.ts';
 import { renderedAccount } from '#lib/server/http/account-shell.ts';
 import { requireAuth } from '#lib/server/http/guards.ts';
 import type { LayoutServerLoad } from './$types';
 
-export const load: LayoutServerLoad = async ({ locals, url }) => {
+export const load: LayoutServerLoad = async ({ locals, url, depends }) => {
+	depends('app:notifications');
 	const { user } = requireAuth(locals, url.pathname + url.search);
 	const onDataPage = url.pathname.includes('/account/data');
 
@@ -21,5 +23,7 @@ export const load: LayoutServerLoad = async ({ locals, url }) => {
 		}
 	}
 
-	return { user, ...renderedAccount(locals) };
+	const unreadCount = await getUnreadCount(user.id);
+
+	return { user, unreadCount, ...renderedAccount(locals) };
 };

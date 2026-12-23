@@ -30,6 +30,7 @@ function adminChild(href: string, label: LabelFn): NavChild {
 export const adminNavItem: NavItem = {
 	href: '/admin',
 	label: m.nav_admin,
+	group: m.nav_admin,
 	icon: 'i-lucide-shield',
 	// A curated hub-level subset (admin.ts is the full registry) — the group
 	// labels are the sidebar's, so the dropdown reads as the same six directions.
@@ -50,45 +51,14 @@ export const navItems: NavItem[] = [
 	{
 		href: '/',
 		label: m.nav_home,
+		group: m.nav_group_start,
 		icon: 'i-lucide-home',
 		keywords: ['Velociraptor', 'v10r'],
 	},
 	{
-		href: '/ontology',
-		label: m.nav_ontology,
-		icon: 'i-lucide-layers',
-		keywords: ['Atlas', 'Pattern Explorer', 'graph'],
-	},
-	{
-		href: '/code-garden',
-		label: m.nav_code_garden,
-		icon: 'i-lucide-sprout',
-		// One page, like the Ontology and Cost Efficiency: its perspectives are the page's own tabs,
-		// and no keywords, since every byte of this list loads on every page.
-	},
-	{
-		href: '/ced',
-		label: m.nav_ced,
-		icon: 'i-lucide-coins',
-		// One page, like the Ontology: its sections are the page's own contents list, not nav rows,
-		// which keeps their labels out of the shell every page loads.
-		keywords: ['CED', 'FinOps'],
-	},
-	{
-		href: '/scalability',
-		label: m.nav_scalability,
-		icon: 'i-lucide-expand',
-		// One page with its own perspective tabs, like Cost Efficiency: no keywords, since every byte
-		// of this list loads on every page.
-	},
-	{
-		href: '/assurance',
-		label: m.nav_assurance,
-		icon: 'i-lucide-shield-check',
-	},
-	{
 		href: '/showcases',
 		label: m.nav_showcases,
+		group: m.nav_group_start,
 		icon: 'i-lucide-view',
 		// Derived from the showcase registry, in the hub's domain order, so the
 		// dropdown can never drift from the hub.
@@ -97,8 +67,47 @@ export const navItems: NavItem[] = [
 		),
 	},
 	{
+		href: '/ontology',
+		label: m.nav_ontology,
+		group: m.nav_group_method,
+		icon: 'i-lucide-layers',
+		keywords: ['Atlas', 'Pattern Explorer', 'graph'],
+	},
+	{
+		href: '/code-garden',
+		label: m.nav_code_garden,
+		group: m.nav_group_method,
+		icon: 'i-lucide-sprout',
+		// One page, like the Ontology and Cost Efficiency: its perspectives are the page's own tabs,
+		// and no keywords, since every byte of this list loads on every page.
+	},
+	{
+		href: '/ced',
+		label: m.nav_ced,
+		group: m.nav_group_method,
+		icon: 'i-lucide-coins',
+		// One page, like the Ontology: its sections are the page's own contents list, not nav rows,
+		// which keeps their labels out of the shell every page loads.
+		keywords: ['CED', 'FinOps'],
+	},
+	{
+		href: '/scalability',
+		label: m.nav_scalability,
+		group: m.nav_group_method,
+		icon: 'i-lucide-expand',
+		// One page with its own perspective tabs, like Cost Efficiency: no keywords, since every byte
+		// of this list loads on every page.
+	},
+	{
+		href: '/assurance',
+		label: m.nav_assurance,
+		group: m.nav_group_method,
+		icon: 'i-lucide-shield-check',
+	},
+	{
 		href: '/workflows',
 		label: m.nav_workflows,
+		group: m.nav_group_build,
 		icon: 'i-lucide-workflow',
 		children: groupWorkflowsByCategory().flatMap(({ category, cards }) =>
 			cards.map((card) => ({
@@ -112,6 +121,7 @@ export const navItems: NavItem[] = [
 	{
 		href: '/studio',
 		label: m.nav_studio,
+		group: m.nav_group_build,
 		icon: 'i-lucide-shapes',
 		children: studioAreas.flatMap((area) => [
 			{ href: studioAreaHref(area), label: m.studio_area_overview, group: area.title },
@@ -121,12 +131,14 @@ export const navItems: NavItem[] = [
 	{
 		href: '/docs',
 		label: m.nav_docs,
+		group: m.nav_group_build,
 		icon: 'i-lucide-book-open',
 		children: DOCS_SECTIONS.map((section) => ({ href: section.href, label: section.title })),
 	},
 	{
 		href: '/blog',
 		label: m.nav_blog,
+		group: m.nav_group_news,
 		icon: 'i-lucide-newspaper',
 	},
 ];

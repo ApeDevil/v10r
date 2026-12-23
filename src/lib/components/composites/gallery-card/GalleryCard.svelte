@@ -168,7 +168,7 @@ $effect(() => {
 		overflow: hidden;
 		background-color: var(--surface-1);
 		border: 1px solid var(--color-border);
-		border-radius: var(--radius-lg);
+		border-radius: var(--radius-card);
 	}
 
 	@media (min-width: 768px) {

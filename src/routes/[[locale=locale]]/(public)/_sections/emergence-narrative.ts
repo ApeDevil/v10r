@@ -7,7 +7,7 @@
  * pictures by narrative progress. The build draws the stills from it; the moving picture's lazy chunk
  * computes the same model in the browser, so the document carries no copy of it.
  */
-import { DISCIPLINE_HREFS, type DisciplineHref } from './discipline-hrefs.ts';
+import { DISCIPLINE_HREFS, type DisciplineHref } from '#lib/nav/disciplines.ts';
 
 export const EMERGENCE_CHAPTERS = ['complexity', 'understanding', 'refinement', 'emulation', 'foundations'] as const;
 export type EmergenceChapter = (typeof EMERGENCE_CHAPTERS)[number];

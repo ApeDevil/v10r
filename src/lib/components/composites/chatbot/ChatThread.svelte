@@ -236,7 +236,7 @@ $effect(() => {
 
 	.chatbot-typing {
 		padding: 8px 12px;
-		border-radius: 8px;
+		border-radius: var(--radius-lg);
 		background-color: color-mix(in srgb, var(--color-muted) 12%, transparent);
 	}
 

@@ -2,6 +2,8 @@ import { redirect } from '@sveltejs/kit';
 import { fail, message, superValidate } from 'sveltekit-superforms';
 import { valibot } from 'sveltekit-superforms/adapters';
 import { localizeHref } from '#lib/i18n/index.ts';
+import * as m from '#lib/paraglide/messages.js';
+import { baseLocale, isLocale } from '#lib/paraglide/runtime.js';
 import { userSettingsSchema } from '#lib/schemas/app/settings.ts';
 import { requireStepUp } from '#lib/server/auth/step-up.ts';
 import { getOrCreatePreferences, updatePreferences } from '#lib/server/db/preferences/mutations.ts';
@@ -22,7 +24,7 @@ export const load: PageServerLoad = async ({ locals, cookies }) => {
 			displayName: locals.user.name,
 			theme: prefs.theme as Theme,
 			displayDensity: prefs.displayDensity as 'compact' | 'comfortable' | 'spacious',
-			locale: prefs.locale as 'en' | 'es' | 'fr' | 'de' | 'ja',
+			locale: isLocale(prefs.locale) ? prefs.locale : baseLocale,
 			timezone: prefs.timezone,
 			dateFormat: prefs.dateFormat as 'relative' | 'absolute' | 'iso',
 			// What this device shows (the cookie owns the width); the account's copy only when unset.
@@ -30,9 +32,10 @@ export const load: PageServerLoad = async ({ locals, cookies }) => {
 			reduceMotion: prefs.reduceMotion,
 		},
 		valibot(userSettingsSchema),
+		{ errors: false },
 	);
 
-	return { title: 'Settings', form, avatarUrl: locals.user.image };
+	return { title: m.nav_settings(), form, avatarUrl: locals.user.image };
 };
 
 export const actions: Actions = {

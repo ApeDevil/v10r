@@ -23,6 +23,8 @@ export interface NavItem {
 	/** Search terms a reader uses that the label does not carry. */
 	keywords?: readonly string[];
 	children?: NavChild[];
+	/** The menu group the entry opens or continues: consecutive entries sharing it read as one group. */
+	group: LabelFn;
 }
 
 /**

@@ -15,6 +15,7 @@ import {
 	patternReadSurfaceEnabled,
 	serviceForResource,
 } from '#lib/server/auth/protected-mcp-services.ts';
+import { getMessagingLinks } from '#lib/server/db/notifications/queries.ts';
 import { describeFailure, logRepeatedFailure } from '#lib/server/errors/index.ts';
 import { defaultAllowanceLedger } from '#lib/server/http/allowance-ledger.ts';
 import { readCommandFields } from '#lib/server/http/command-form.ts';
@@ -47,7 +48,11 @@ export const load: PageServerLoad = async ({ locals, setHeaders }) => {
 	const locale = locals.locale;
 	const day = (date: Date) => formatDate(date, locale);
 
-	const authorizations = (await listApplicationAuthorizations(locals.user.id)).map((authorization) => {
+	const [applicationAuthorizations, messaging] = await Promise.all([
+		listApplicationAuthorizations(locals.user.id),
+		getMessagingLinks(locals.user.id),
+	]);
+	const authorizations = applicationAuthorizations.map((authorization) => {
 		const fromResources = (authorization.resources ?? [])
 			.map((resource) => serviceForResource(resource, siteUrl.origin))
 			.filter((service) => service !== undefined);
@@ -78,6 +83,21 @@ export const load: PageServerLoad = async ({ locals, setHeaders }) => {
 	return {
 		title: m.account_connections_heading({}, { locale }),
 		authorizations,
+		messaging: {
+			heading: m.account_connections_messaging_heading({}, { locale }),
+			body: m.account_connections_messaging_body({}, { locale }),
+			manage: m.account_connections_messaging_manage({}, { locale }),
+			manageHref: localizeHref('/account/notifications/settings', { locale }),
+			channels: [
+				{ name: 'Telegram', linked: messaging.telegram },
+				{ name: 'Discord', linked: messaging.discord },
+			].map((channel) => ({
+				...channel,
+				status: channel.linked
+					? m.account_connections_messaging_linked({}, { locale })
+					: m.account_connections_messaging_unlinked({}, { locale }),
+			})),
+		},
 		allowance: metered
 			? {
 					shared: m.account_connections_allowance(

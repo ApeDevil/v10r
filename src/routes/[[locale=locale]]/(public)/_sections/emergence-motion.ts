@@ -21,7 +21,6 @@ export function driveEmergence(root: HTMLElement): () => void {
 	const stageBox = root.querySelector<HTMLElement>('[data-emergence-stage]');
 	const chapters = [...root.querySelectorAll<HTMLElement>('[data-emergence-chapter]')];
 	const stills = chapters.map((chapter) => chapter.querySelector('[data-emergence-picture]'));
-	const links = [...root.querySelectorAll<HTMLElement>('[data-emergence-link]')];
 	const net = stills[0]?.querySelector('svg')?.cloneNode(false) as SVGSVGElement | undefined;
 	if (!stageBox || !net || stills.some((still) => !still)) return () => {};
 	const model = emergenceModel(emergencePictures());
@@ -104,10 +103,6 @@ export function driveEmergence(root: HTMLElement): () => void {
 			shownChapter = chapter;
 			stageBox.setAttribute('aria-label', labels[chapter]);
 			for (const [index, item] of chapters.entries()) item.classList.toggle('current', index === chapter);
-			for (const [index, link] of links.entries()) {
-				if (index === chapter) link.setAttribute('aria-current', 'step');
-				else link.removeAttribute('aria-current');
-			}
 		}
 	};
 
@@ -150,6 +145,5 @@ export function driveEmergence(root: HTMLElement): () => void {
 		stageBox.removeAttribute('aria-label');
 		stageBox.replaceChildren();
 		for (const chapter of chapters) chapter.classList.remove('current');
-		for (const link of links) link.removeAttribute('aria-current');
 	};
 }

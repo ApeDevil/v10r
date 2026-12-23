@@ -20,7 +20,7 @@ let { disciplines }: { disciplines: HomeGateways['disciplines'] } = $props();
 						<span class="gw-label">{gateway.label}</span>
 					</span>
 					<span class="gw-why">{gateway.why}</span>
-					<span class="gw-open" aria-hidden="true">{disciplines.open} <span class="gw-arrow">→</span></span>
+					<span class="gw-open" aria-hidden="true">{disciplines.open} <span class="gw-arrow i-lucide-arrow-right"></span></span>
 				</a>
 			</li>
 		{/each}

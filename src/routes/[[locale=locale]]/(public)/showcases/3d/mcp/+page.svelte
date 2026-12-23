@@ -60,7 +60,7 @@ function applyPatch() {
 		title={copy.title}
 		description={copy.description}
 		breadcrumbs={[
-			{ label: m.showcase_breadcrumb_home(), href: '/' },
+			{ label: m.nav_home(), href: '/' },
 			{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
 			{ label: m.showcase_3d_breadcrumb(), href: '/showcases/3d' },
 			{ label: copy.breadcrumb },

@@ -11,6 +11,8 @@ type DropdownItem =
 			label: string;
 			/** CSS icon class (e.g., 'i-lucide-home') */
 			icon?: string;
+			/** The chosen option of a choice menu: marked by a trailing tick, so labels stay aligned. */
+			checked?: boolean;
 			href?: string;
 			onclick?: () => void;
 			separator?: false;
@@ -20,6 +22,7 @@ type DropdownItem =
 			separator: true;
 			label?: never;
 			icon?: never;
+			checked?: never;
 			href?: never;
 			onclick?: never;
 			disabled?: never;
@@ -72,9 +75,12 @@ const s = useSurface();
 						}}
 					>
 						{#if item.icon}
-							<span class={cn(item.icon, 'h-4 w-4')} ></span>
+							<span class={cn(item.icon, 'h-4 w-4')} aria-hidden="true"></span>
 						{/if}
-						<span>{item.label}</span>
+						<span class="flex-1">{item.label}</span>
+						{#if item.checked}
+							<span class="i-lucide-check h-4 w-4 text-primary" aria-hidden="true"></span>
+						{/if}
 					</DropdownMenuPrimitive.Item>
 				{/if}
 			{/each}

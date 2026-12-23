@@ -49,7 +49,7 @@ $effect(() => {
 	bind:value
 	class={cn(
 		'flex w-full',
-		look === 'field' ? 'min-h-[5.5rem] rounded-t-md px-4 py-2' : 'textarea-composer rounded-md px-3 py-2',
+		look === 'field' ? 'min-h-[5.5rem] rounded-t-md px-4 py-2' : 'textarea-composer rounded-control px-3 py-2',
 		'text-fluid-base text-fg placeholder:text-muted',
 		'focus-visible:outline-none',
 		'disabled:cursor-not-allowed disabled:opacity-50',

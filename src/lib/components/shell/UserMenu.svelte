@@ -435,6 +435,9 @@ const subTriggerHoverGuard = variant === 'drawer' ? (e: PointerEvent) => e.preve
 	{:else}
 		<a
 			href={localizeHref('/auth/login')}
+			onclick={(event) => {
+				event.currentTarget.search = `?returnTo=${encodeURIComponent(page.url.pathname + page.url.search)}`;
+			}}
 			class={cn(
 				'flex items-center gap-3 p-3 w-full bg-primary rounded-md text-on-primary font-semibold no-underline',
 				'transition-colors duration-fast hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2',

@@ -63,16 +63,7 @@ export function feedbackFormHref(pathname: string, routeId: string | null | unde
 	return `/feedback?${params.toString()}`;
 }
 
-/** Route predicate for the pre-footer feedback band: showcases, workflows, Studio and docs only. */
+/** Route predicate for the pre-footer feedback band: every inner public page, not home or the form itself. */
 export function isFeedbackBandPath(pathname: string): boolean {
-	return (
-		pathname === '/showcases' ||
-		pathname.startsWith('/showcases/') ||
-		pathname === '/workflows' ||
-		pathname.startsWith('/workflows/') ||
-		pathname === '/studio' ||
-		pathname.startsWith('/studio/') ||
-		pathname === '/docs' ||
-		pathname.startsWith('/docs/')
-	);
+	return pathname !== '/' && pathname !== '' && pathname !== '/feedback' && !pathname.startsWith('/feedback/');
 }

@@ -72,7 +72,7 @@ onMount(() => {
 		title={m.showcase_3d_viewer_title()}
 		description={m.showcase_3d_viewer_description()}
 		breadcrumbs={[
-			{ label: m.showcase_breadcrumb_home(), href: '/' },
+			{ label: m.nav_home(), href: '/' },
 			{ label: m.showcase_3d_mcp_breadcrumb(), href: '/showcases/3d/mcp' },
 			{ label: m.showcase_3d_viewer_breadcrumb() },
 		]}

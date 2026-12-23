@@ -5,10 +5,10 @@
  * in all three. Components import only its types.
  */
 import { type Locale, localizeHref } from '#lib/i18n/index.ts';
+import { DISCIPLINE_HREFS, type DisciplineHref } from '#lib/nav/disciplines.ts';
 import { navItems } from '#lib/nav/nav.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { groupByDomain, showcases } from '#lib/showcases/catalog/registry.ts';
-import { DISCIPLINE_HREFS, type DisciplineHref } from './discipline-hrefs.ts';
 
 type Words = (inputs: Record<string, never>, options: { locale: Locale }) => string;
 

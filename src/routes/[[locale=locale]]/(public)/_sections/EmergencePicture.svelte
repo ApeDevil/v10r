@@ -1,6 +1,6 @@
 <script lang="ts">
+import { DISCIPLINE_HREFS } from '#lib/nav/disciplines.ts';
 import DisciplinePreview from './DisciplinePreview.svelte';
-import { DISCIPLINE_HREFS } from './discipline-hrefs.ts';
 import {
 	EMERGENCE_LIMIT_Y,
 	EMERGENCE_VIEW,

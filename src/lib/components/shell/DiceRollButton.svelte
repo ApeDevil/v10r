@@ -1,4 +1,5 @@
 <script lang="ts">
+import * as m from '#lib/paraglide/messages.js';
 /**
  * Dice roll button for shuffling the site's style.
  * Dual-mode: icon-only in rail, labeled when expanded.
@@ -28,9 +29,9 @@ const isExpanded = $derived(forceExpanded || sidebar.expanded);
 <div class={cn('flex flex-col gap-1 px-2', className)}>
 	<SidebarAction
 		expanded={isExpanded}
-		label="Shuffle Style (Ctrl+Shift+R)"
-		text="Shuffle"
-		tooltip="Shuffle Style"
+		label="{m.shell_shuffle_style()} (Ctrl+Shift+R)"
+		text={m.shell_shuffle_style()}
+		tooltip={m.shell_shuffle_style()}
 		icon={cn('i-lucide-dices', style.rolling && 'animate-spin')}
 		disabled={style.rolling}
 		onclick={() => style.roll(toast)}

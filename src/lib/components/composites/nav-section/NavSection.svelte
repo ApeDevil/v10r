@@ -1,10 +1,12 @@
 <script lang="ts">
+import * as m from '#lib/paraglide/messages.js';
 import { browser } from '$app/env';
 import { createScrollSpy } from './scrollspy.state.svelte';
 
 interface Section {
 	id: string;
 	label: string;
+	icon?: string;
 }
 
 interface Props {
@@ -85,12 +87,7 @@ $effect(() => {
 	};
 });
 
-let scrollState = $derived.by(() => {
-	if (!canScrollLeft && !canScrollRight) return '';
-	if (!canScrollLeft) return 'Viewing first sections, scroll right for more';
-	if (!canScrollRight) return 'Viewing last sections';
-	return 'More sections available in both directions';
-});
+let scrollState = $derived(canScrollLeft || canScrollRight ? m.nav_section_scroll_more() : '');
 
 function scrollToSection(id: string) {
 	isUserClick = true;
@@ -124,6 +121,7 @@ function scrollToSection(id: string) {
 				onfocus={(e) => e.currentTarget.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'nearest', inline: 'center' })}
 				aria-current={activeSection === section.id ? 'true' : undefined}
 			>
+				{#if section.icon}<span class="{section.icon} chip-icon" aria-hidden="true"></span>{/if}
 				{section.label}
 			</button>
 		{/each}
@@ -240,6 +238,7 @@ function scrollToSection(id: string) {
 		flex-shrink: 0;
 		display: inline-flex;
 		align-items: center;
+		gap: var(--spacing-1);
 		/* WCAG 2.5.8 (AA) target floor — non-binding at the current ~25–28px rendered
 		   height, engages only if line-height ever regresses. spacing-6 = 24px. */
 		min-height: var(--spacing-6);
@@ -309,6 +308,12 @@ function scrollToSection(id: string) {
 
 		.nav-chips::-webkit-scrollbar {
 			display: none;
+		}
+	}
+
+	@media (pointer: coarse), (max-width: 640px) {
+		.nav-chip {
+			min-height: 2.75rem;
 		}
 	}
 </style>

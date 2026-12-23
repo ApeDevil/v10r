@@ -17,19 +17,8 @@ let { story, readAloud }: { story: EmergenceStory; readAloud: string } = $props(
 	</svg>
 	<header class="home-band-header">
 		<h2 class="home-band-title" id="emergence-title">{story.title}</h2>
-		<p class="home-band-subtitle" id="emergence-lede">{story.lede}</p>
 	</header>
-	<div class="em-tools">
-		<a class="em-skip focus-ring" href="#{story.after}">{story.skip} <span aria-hidden="true">↓</span></a>
-		{@html readAloud}
-	</div>
-	<nav class="em-nav" aria-label={story.chaptersLabel}>
-		<ol>
-			{#each story.chapters as chapter, index (chapter.id)}
-				<li><a href="#emergence-{chapter.id}" data-emergence-link><span class="em-number">{index + 1}</span> {chapter.title}</a></li>
-			{/each}
-		</ol>
-	</nav>
+	<div class="em-tools">{@html readAloud}</div>
 	<div class="em-body">
 		<div class="em-stage" data-emergence-stage hidden></div>
 		<ol class="em-chapters">

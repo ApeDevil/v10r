@@ -263,6 +263,8 @@ export const zIndex = {
 } as const;
 ```
 
+**Cyrillic.** Space Grotesk and Fraunces have no Cyrillic glyphs. `src/app.css` gives Russian pages (`:lang(ru)`) Inter in the roles those faces fill (T2 body, T3 and T4 headings), so Russian never falls back to a system font. A new typography set with a Latin-only face needs the same override.
+
 ## Surface (Tonal) Elevation
 
 Depth cue for stacked surfaces (sidebar → menu → panel → dialog): three independent CSS

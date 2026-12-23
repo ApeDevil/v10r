@@ -9,7 +9,7 @@ import * as m from '#lib/paraglide/messages.js';
 		title={m.showcase_viz_title()}
 		description={m.showcase_viz_description()}
 		breadcrumbs={[
-			{ label: m.showcase_breadcrumb_home(), href: '/' },
+			{ label: m.nav_home(), href: '/' },
 			{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
 			{ label: m.showcase_viz_breadcrumb() }
 		]}

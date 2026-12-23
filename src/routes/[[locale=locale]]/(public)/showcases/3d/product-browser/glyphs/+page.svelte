@@ -205,7 +205,7 @@ const LADDER_ROWS: { stage: Stage; grayscale: boolean; label: () => string }[] =
 		title={m.showcase_3d_product_browser_lab_title()}
 		description={m.showcase_3d_product_browser_lab_description()}
 		breadcrumbs={[
-			{ label: m.showcase_breadcrumb_home(), href: '/' },
+			{ label: m.nav_home(), href: '/' },
 			{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
 			{ label: m.showcase_3d_breadcrumb(), href: '/showcases/3d' },
 			{ label: m.showcase_3d_product_browser_breadcrumb(), href: '/showcases/3d/product-browser' },

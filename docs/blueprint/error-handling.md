@@ -101,7 +101,7 @@ export async function load({ params, locals }) {
 <div class="app-error">
   <h2>Something went wrong</h2>
   <p>{page.error?.message}</p>
-  <a href="/account/dashboard">Back to dashboard</a>
+  <a href="/account/overview">Back to dashboard</a>
 </div>
 ```
 

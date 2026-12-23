@@ -32,8 +32,8 @@ let { showcases }: { showcases: HomeGateways['showcases'] } = $props();
 		{/each}
 	</div>
 	<div class="sc-ctas">
-		<a class="home-cta focus-ring" href={showcases.link}><span class="home-cta-arrow">→</span> {showcases.cta}</a>
-		<a class="home-cta home-cta--quiet focus-ring" href={showcases.patternsLink}><span class="home-cta-arrow">→</span> {showcases.patternsCta}</a>
+		<a class="home-cta focus-ring" href={showcases.link}><span class="home-cta-arrow i-lucide-arrow-right" aria-hidden="true"></span> {showcases.cta}</a>
+		<a class="home-cta home-cta--quiet focus-ring" href={showcases.patternsLink}><span class="home-cta-arrow i-lucide-arrow-right" aria-hidden="true"></span> {showcases.patternsCta}</a>
 		<p class="sc-patterns-desc">{showcases.patternsDesc}</p>
 	</div>
 </section>

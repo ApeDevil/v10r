@@ -1,8 +1,8 @@
 <script lang="ts">
 /**
  * FeedbackBand — self-gating pre-footer band that prompts for feedback.
- * Mounted once in the (public) layout; renders nothing unless the current
- * route is a showcase or docs page (see `isFeedbackBandPath`). The CTA links
+ * Mounted once in the (public) layout; renders on every inner page, not on
+ * home or the form itself (see `isFeedbackBandPath`). The CTA links
  * to /feedback with the current path (`?from=`) and route pattern (`?route=`)
  * once the page runs in a browser. The page's file links to the plain form: a
  * crawler then finds one feedback address for the whole site instead of one per
@@ -29,8 +29,7 @@ const feedbackHref = $derived(localizeHref(inBrowser ? feedbackFormHref(pathname
 	<div class="border-t border-border bg-subtle">
 		<PageContainer width="content" class="py-7 flex flex-col items-center text-center gap-3">
 			<p class="m-0 text-fluid-sm text-muted">{m.feedback_band_prompt()}</p>
-			<Button href={feedbackHref} variant="outline" size="sm">
-				<span class="i-lucide-message-square mr-2 text-icon-sm" aria-hidden="true"></span>
+			<Button href={feedbackHref} variant="outline" size="sm" icon="i-lucide-message-square">
 				{m.feedback_band_cta()}
 			</Button>
 		</PageContainer>

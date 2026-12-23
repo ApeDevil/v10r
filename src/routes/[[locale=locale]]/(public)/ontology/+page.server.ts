@@ -1,6 +1,7 @@
 import { error, redirect } from '@sveltejs/kit';
 import { ATLAS_ANSWERED, ATLAS_SERVER_QUERY } from '#lib/ontology/atlas-address.ts';
 import { ATLAS_PERSPECTIVE_COOKIE, ATLAS_PERSPECTIVES, isStagePerspective } from '#lib/ontology/atlas-layout.ts';
+import { readAloudLabels } from '#lib/read-aloud/labels.ts';
 import { admitRender, RENDER_REFUSED } from '#lib/server/http/render-budget.ts';
 import { requestQuery } from '#lib/server/http/request-query.ts';
 import { atlasView } from '#lib/server/patterns/atlas/atlas-view.ts';
@@ -44,6 +45,7 @@ export const load = async ({ url, cookies, request, locals, depends }) => {
 
 	const label = view.perspectives.find((perspective) => perspective.id === view.perspective)?.label;
 	return {
+		readAloudIntro: readAloudLabels('Ontology Atlas', locals.locale),
 		title: `Ontology Atlas — ${label}`,
 		description:
 			'Every pattern, principle and workflow of Velociraptor, and how they build on, contain, specialise and reference one another. One ontology, five perspectives: choose the drawing that answers your question, then open any record.',

@@ -285,7 +285,7 @@ async function connectTelegram() {
 		</Stack>
 	</form>
 
-	<BackLink href="/account/notifications" label="notifications" />
+	<BackLink href="/account/notifications" label={m.nav_notifications()} />
 </Stack>
 
 <style>

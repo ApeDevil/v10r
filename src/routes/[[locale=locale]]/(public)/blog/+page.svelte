@@ -1,6 +1,6 @@
 <script lang="ts">
 import { PostList } from '#lib/components/blog/index.ts';
-import { EmptyState, LocaleFallbackBanner, PageHeader } from '#lib/components/composites/index.ts';
+import { BackLink, EmptyState, LocaleFallbackBanner, PageHeader } from '#lib/components/composites/index.ts';
 import { PageContainer, Stack } from '#lib/components/layout/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 
@@ -12,7 +12,7 @@ let { data } = $props();
 			title={m.blog_title()}
 			description={m.blog_description()}
 			breadcrumbs={[
-				{ label: m.showcase_breadcrumb_home(), href: '/' },
+				{ label: m.nav_home(), href: '/' },
 				{ label: m.blog_breadcrumb_blog() },
 			]}
 		/>
@@ -35,4 +35,5 @@ let { data } = $props();
 			/>
 		{/if}
 	</Stack>
+	<BackLink href="/" label={m.nav_home()} />
 </PageContainer>

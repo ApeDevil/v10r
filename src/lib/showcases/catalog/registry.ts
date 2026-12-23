@@ -39,15 +39,16 @@ export type ShowcaseDomainId = 'frontend' | 'backend' | 'data' | 'ai' | 'securit
 export interface ShowcaseDomainMeta {
 	id: ShowcaseDomainId;
 	label: LabelFn;
+	icon: string;
 }
 
 /** Ordered domain list — hub section order and home-grid grouping follow this. */
 export const showcaseDomains: ShowcaseDomainMeta[] = [
-	{ id: 'frontend', label: m.showcase_domain_frontend },
-	{ id: 'backend', label: m.showcase_domain_backend },
-	{ id: 'data', label: m.showcase_domain_data },
-	{ id: 'ai', label: m.showcase_domain_ai },
-	{ id: 'security', label: m.showcase_domain_security },
+	{ id: 'frontend', label: m.showcase_domain_frontend, icon: 'i-lucide-layout' },
+	{ id: 'backend', label: m.showcase_domain_backend, icon: 'i-lucide-server' },
+	{ id: 'data', label: m.showcase_domain_data, icon: 'i-lucide-database' },
+	{ id: 'ai', label: m.showcase_domain_ai, icon: 'i-lucide-sparkles' },
+	{ id: 'security', label: m.showcase_domain_security, icon: 'i-lucide-shield' },
 ];
 
 export interface ShowcaseCard {

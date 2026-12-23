@@ -3,6 +3,8 @@ import { render } from 'svelte/server';
 import type { DocEntry } from '#lib/docs/types.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import { anatomyHref } from '#lib/ontology/atlas-address.ts';
+import * as m from '#lib/paraglide/messages.js';
+import { baseLocale } from '#lib/paraglide/runtime.js';
 import {
 	ASSURANCE_SOURCE,
 	assuranceDoctrine,
@@ -124,7 +126,7 @@ export const load = ({ locals }) => {
 			tabsNote: copy.tabsNote,
 			furtherHeading: copy.furtherHeading,
 		},
-		credo: view.doctrine.credo,
+		credo: locale === baseLocale ? view.doctrine.credo : m.assurance_credo({}, { locale }),
 		perspectives: ASSURANCE_PERSPECTIVES.map((perspective) => {
 			const title = perspective.title({}, { locale });
 			return {

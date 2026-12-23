@@ -1,7 +1,9 @@
 import { and, count, desc, eq, sql } from 'drizzle-orm';
 import { db } from '../index';
+import { userDiscordAccounts } from '../schema/notifications/discord';
 import { notifications } from '../schema/notifications/notifications';
 import { pushSubscriptions } from '../schema/notifications/push-subscriptions';
+import { userTelegramAccounts } from '../schema/notifications/telegram';
 
 /** List notifications for a user, most recent first */
 export async function getNotifications(userId: string, limit: number, offset: number) {
@@ -55,4 +57,12 @@ export async function getNotificationsSince(userId: string, since: Date, limit: 
 
 export async function getPushSubscriptions(userId: string) {
 	return db.select().from(pushSubscriptions).where(eq(pushSubscriptions.userId, userId));
+}
+
+export async function getMessagingLinks(userId: string): Promise<{ telegram: boolean; discord: boolean }> {
+	const [[telegram], [discord]] = await Promise.all([
+		db.select({ value: count() }).from(userTelegramAccounts).where(eq(userTelegramAccounts.userId, userId)),
+		db.select({ value: count() }).from(userDiscordAccounts).where(eq(userDiscordAccounts.userId, userId)),
+	]);
+	return { telegram: (telegram?.value ?? 0) > 0, discord: (discord?.value ?? 0) > 0 };
 }
