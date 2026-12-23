@@ -61,11 +61,11 @@ test.describe('Read aloud on /code-garden', () => {
 		expect(spoken.map((utterance) => [utterance.lang, utterance.voice])).toEqual([
 			['de', 'Device German'],
 			['de', 'Device German'],
-			['en', 'Device English'],
+			['de', 'Device German'],
 		]);
 		const title = (await page.locator('#garden-intro h1').textContent())?.trim();
 		expect(spoken[0].text).toBe(`${title}.`);
-		expect(spoken[2].text).toMatch(/^Human intention guides growth/);
+		expect(spoken[2].text).toMatch(/^Menschliche Absicht lenkt das Wachstum/);
 		// Not read: the breadcrumbs, the control itself, the "Credo" label.
 		expect(spoken.map((utterance) => utterance.text).join(' ')).not.toMatch(/Startseite|Vorlesen|Credo /);
 		await expect(control(page, INTRO)).toHaveAttribute('data-read-aloud-state', 'idle');
@@ -1094,7 +1094,7 @@ test.describe('Voice Assistance', () => {
 	test('names each missing language of a mixed-language text in the page’s language', async ({ page }) => {
 		await speech(page, { voices: [ON_DEVICE[0]] });
 		await open(page, '/de/code-garden');
-		await control(page, INTRO).click();
+		await control(page, 'garden-lead').click();
 		await expect(condition(page, 'missing')).toBeVisible();
 		await expect(condition(page, 'missing')).toContainText('Deutsch');
 		await expect(condition(page, 'missing')).not.toContainText('Englisch');

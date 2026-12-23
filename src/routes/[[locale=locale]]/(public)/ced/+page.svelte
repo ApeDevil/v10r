@@ -69,7 +69,7 @@ $effect(() => {
 	</PageHeader>
 
 	<div class="ced">
-		<blockquote class="credo" lang="en">
+		<blockquote class="credo">
 			<span class="label">{copy.credoLabel}</span>
 			{data.credo}
 		</blockquote>

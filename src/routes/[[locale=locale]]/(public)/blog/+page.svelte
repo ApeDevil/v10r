@@ -1,6 +1,6 @@
 <script lang="ts">
 import { PostList } from '#lib/components/blog/index.ts';
-import { EmptyState, LocaleFallbackBanner, PageHeader } from '#lib/components/composites/index.ts';
+import { BackLink, EmptyState, LocaleFallbackBanner, PageHeader } from '#lib/components/composites/index.ts';
 import { PageContainer, Stack } from '#lib/components/layout/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 
@@ -35,4 +35,5 @@ let { data } = $props();
 			/>
 		{/if}
 	</Stack>
+	<BackLink href="/" label={m.nav_home()} />
 </PageContainer>

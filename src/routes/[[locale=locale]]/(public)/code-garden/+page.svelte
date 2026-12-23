@@ -62,7 +62,7 @@ $effect(() => (reading ? attachReadAloud(reading) : undefined));
 	</div>
 
 	<div class="garden">
-		<blockquote id="garden-credo" class="credo" lang="en">
+		<blockquote id="garden-credo" class="credo">
 			<span class="label" data-read-aloud-skip>{copy.credoLabel}</span>
 			{data.credo}
 		</blockquote>

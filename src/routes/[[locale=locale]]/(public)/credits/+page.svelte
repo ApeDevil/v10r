@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Card, PageHeader } from '#lib/components/composites/index.ts';
+import { BackLink, Card, PageHeader } from '#lib/components/composites/index.ts';
 import { PageContainer, Stack } from '#lib/components/layout/index.ts';
 import { creditLine } from '#lib/credits/asset-rights.ts';
 import { assetCredits, creditGroups, credits } from '#lib/credits/registry.ts';
@@ -101,6 +101,7 @@ const groupedCredits = creditGroups.map((group) => ({
 			</Stack>
 		</Card>
 	</Stack>
+	<BackLink href="/" label={m.nav_home()} />
 </PageContainer>
 
 <style>

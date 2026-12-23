@@ -1,17 +1,13 @@
 <script lang="ts">
-/** The doctrine as the page quotes it: the credo and the decision rules, English as written. Drawn in the build. */
+/** The doctrine as the page quotes it: the credo in the reader's language and the decision rules, English as written. Drawn in the build. */
 import type { ScaleCopy } from '../page-copy.ts';
 
-let {
-	doctrine,
-	copy,
-	locale,
-}: { doctrine: { credo: string; rules: { rule: string; because: string }[] }; copy: ScaleCopy; locale: string } =
+let { doctrine, copy }: { doctrine: { credo: string; rules: { rule: string; because: string }[] }; copy: ScaleCopy } =
 	$props();
 </script>
 
-<blockquote class="credo" lang="en">
-	<span class="cell-label" lang={locale}>{copy.credoLabel}</span>
+<blockquote class="credo">
+	<span class="cell-label">{copy.credoLabel}</span>
 	{doctrine.credo}
 </blockquote>
 

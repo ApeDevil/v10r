@@ -1,5 +1,6 @@
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
+import * as m from '#lib/paraglide/messages.js';
 import { assuranceDoctrine } from '#lib/server/docs/assurance-doctrine.ts';
 import { REGISTRY } from '#lib/server/patterns/index.ts';
 import { verificationOf } from '#patterns/schema.ts';
@@ -23,7 +24,8 @@ describe('the /assurance page', () => {
 				expect(html).toContain(`id="${entry.id}"`);
 				expect(entry.html.length, entry.id).toBeGreaterThan(800);
 			}
-			expect(data.credo).toMatch(/^Say what is claimed\./);
+			if (locale === 'en') expect(data.credo).toMatch(/^Say what is claimed\./);
+			else expect(data.credo).toBe(m.assurance_credo({}, { locale }));
 			expect(data.further.length).toBeGreaterThanOrEqual(3);
 		}
 	});

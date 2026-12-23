@@ -48,7 +48,7 @@ $effect(() => {
 	</PageHeader>
 
 	<div class="assurance">
-		<blockquote class="credo" lang="en">
+		<blockquote class="credo">
 			<span class="label" data-read-aloud-skip>{copy.credoLabel}</span>
 			{data.credo}
 		</blockquote>

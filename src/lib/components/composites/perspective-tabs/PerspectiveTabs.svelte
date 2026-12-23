@@ -12,6 +12,7 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 		<a
 			href="#{perspective.id}"
 			title={perspective.question}
+			data-for={perspective.id}
 			aria-current={perspective.id === current ? 'true' : undefined}
 		>
 			<span class="numeral" aria-hidden="true">{NUMERALS[index]}</span>

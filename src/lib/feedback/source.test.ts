@@ -56,22 +56,21 @@ describe('sanitizeFeedbackSource', () => {
 });
 
 describe('isFeedbackBandPath', () => {
-	it('matches the showcases, workflows and docs hubs and their leaves', () => {
+	it('matches every inner page', () => {
 		expect(isFeedbackBandPath('/showcases')).toBe(true);
 		expect(isFeedbackBandPath('/showcases/ui/tokens')).toBe(true);
 		expect(isFeedbackBandPath('/workflows')).toBe(true);
 		expect(isFeedbackBandPath('/workflows/excel-with-ai')).toBe(true);
 		expect(isFeedbackBandPath('/docs')).toBe(true);
 		expect(isFeedbackBandPath('/docs/stack/viz')).toBe(true);
+		expect(isFeedbackBandPath('/blog')).toBe(true);
+		expect(isFeedbackBandPath('/ontology')).toBe(true);
+		expect(isFeedbackBandPath('/code-garden')).toBe(true);
 	});
 
-	it('rejects everything else, including prefix look-alikes', () => {
+	it('leaves out the home page and the feedback form', () => {
 		expect(isFeedbackBandPath('/')).toBe(false);
 		expect(isFeedbackBandPath('/feedback')).toBe(false);
-		expect(isFeedbackBandPath('/blog')).toBe(false);
-		expect(isFeedbackBandPath('/showcasesfoo')).toBe(false);
-		expect(isFeedbackBandPath('/docsish')).toBe(false);
-		expect(isFeedbackBandPath('/workflowsish')).toBe(false);
 	});
 });
 

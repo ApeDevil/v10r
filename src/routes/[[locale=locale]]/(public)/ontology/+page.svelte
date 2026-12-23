@@ -8,7 +8,8 @@
  * selected record, the search, the filters and the relationship types drawn each change alone and
  * every picture is a shareable link.
  */
-import { PageHeader } from '#lib/components/composites/index.ts';
+import { BackLink, PageHeader } from '#lib/components/composites/index.ts';
+import { ReadAloud } from '#lib/components/composites/read-aloud/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import { Badge, Button, Input } from '#lib/components/primitives/index.ts';
 import AtlasIndex from '#lib/components/viz/atlas/AtlasIndex.svelte';
@@ -21,11 +22,16 @@ import { ATLAS_PERSPECTIVE_COOKIE } from '#lib/ontology/atlas-layout.ts';
 import { ATLAS_PACE_KEY, type AtlasPace, focusTiers, isAtlasPace, PACE_REACH } from '#lib/ontology/atlas-pace.ts';
 import { atlasMatches, atlasReaderState } from '#lib/ontology/atlas-reader-state.ts';
 import { type AtlasRecordDetails, recordDetailsOf } from '#lib/ontology/atlas-record-details.ts';
+import * as m from '#lib/paraglide/messages.js';
+import { attachReadAloud } from '#lib/read-aloud/attach.ts';
 import { setCookie } from '#lib/utils/cookies.ts';
 import { goto, invalidate, preloadData } from '$app/navigation';
 import { page } from '$app/state';
 
 let { data } = $props();
+
+let intro: HTMLElement | undefined = $state();
+$effect(() => (intro ? attachReadAloud(intro) : undefined));
 /**
  * The page's data draws a perspective, and a search when the address asks for one. What else the
  * address names (the selection, the filters, the relationship types drawn) is read from it once
@@ -197,12 +203,16 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 </script>
 
 <PageContainer width="wide" class="pt-7">
-	<PageHeader
-		title="Ontology Atlas"
-		description={data.description}
-		breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Ontology' }]}
-		compact
-	/>
+	<div id="atlas-intro" lang="en" bind:this={intro}>
+		<PageHeader
+			title="Ontology Atlas"
+			description={data.description}
+			breadcrumbs={[{ label: m.nav_home(), href: '/' }, { label: m.nav_ontology() }]}
+			compact
+		>
+			<ReadAloud target={['atlas-intro']} labels={data.readAloudIntro} />
+		</PageHeader>
+	</div>
 
 	{#if view.projectionRefused}
 		<p class="notice" role="alert">
@@ -429,6 +439,7 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 		<span>{view.counts.freeStanding} free-standing</span>
 		<span title="Content identity of the registry drawn: the same registry the MCP tools read">registry <code>{view.registryDigest}</code></span>
 	</footer>
+	<BackLink href="/" label={m.nav_home()} />
 </PageContainer>
 
 <style>

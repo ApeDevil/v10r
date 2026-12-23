@@ -1,7 +1,8 @@
 <script lang="ts">
 import { PostList } from '#lib/components/blog/index.ts';
-import { EmptyState, PageHeader } from '#lib/components/composites/index.ts';
+import { BackLink, EmptyState, PageHeader } from '#lib/components/composites/index.ts';
 import { PageContainer, Stack } from '#lib/components/layout/index.ts';
+import * as m from '#lib/paraglide/messages.js';
 
 let { data } = $props();
 </script>
@@ -32,4 +33,5 @@ let { data } = $props();
 			/>
 		{/if}
 	</Stack>
+	<BackLink href="/blog" label={m.nav_blog()} />
 </PageContainer>

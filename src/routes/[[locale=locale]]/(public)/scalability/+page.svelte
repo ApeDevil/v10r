@@ -16,10 +16,12 @@
  * asked for reduced motion; nothing moves on its own.
  */
 
+import '#lib/components/composites/read-aloud/read-aloud.css';
 import { BackLink, PageHeader, PerspectiveTabs } from '#lib/components/composites/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import { Button, Input } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
+import { attachReadAloud, stopReadAloud } from '#lib/read-aloud/attach.ts';
 import type { LaboratoryReading, LaboratorySetting } from '#lib/scalability/bottleneck-laboratory.ts';
 import Comparison from './_components/Comparison.svelte';
 import Capacity from './_perspectives/Capacity.svelte';
@@ -143,11 +145,15 @@ function follow() {
 	const id = decodeURIComponent(location.hash.slice(1));
 	const target = id ? document.getElementById(id) : null;
 	current = target?.closest('[data-perspective]')?.id ?? first;
+	stopReadAloud();
 }
 $effect(() => {
 	follow();
 	scripted = true;
 });
+
+let narrated: HTMLElement | undefined = $state();
+$effect(() => (narrated ? attachReadAloud(narrated) : undefined));
 </script>
 
 <svelte:window onhashchange={follow} />
@@ -158,9 +164,11 @@ $effect(() => {
 		description={copy.description}
 		breadcrumbs={[{ label: m.nav_home(), href: '/' }, { label: copy.title }]}
 		compact
-	/>
+	>
+		<div class="read-aloud-whole">{@html data.wholeReading}</div>
+	</PageHeader>
 
-	<div class="scale">
+	<div class="scale" id="scale-reading" bind:this={narrated}>
 		{@html data.doctrineHtml}
 
 		<section id="spectrum" aria-labelledby="spectrum-heading">
@@ -301,6 +309,7 @@ $effect(() => {
 		</div>
 
 		{@html data.evidenceHtml}
+		{@html data.narrationTemplate}
 	</div>
 
 	<BackLink href="/" label={m.nav_home()} />
@@ -351,6 +360,12 @@ $effect(() => {
 	.scale :global(h2) {
 		margin: var(--spacing-5) 0 var(--spacing-2);
 		font-size: var(--text-h2);
+	}
+	.scale :global(.read-aloud-head) {
+		margin: var(--spacing-5) 0 var(--spacing-2);
+	}
+	.scale :global(.read-aloud-head h2) {
+		margin: 0;
 	}
 	.scale :global(h3) {
 		margin: var(--spacing-4) 0 var(--spacing-2);
