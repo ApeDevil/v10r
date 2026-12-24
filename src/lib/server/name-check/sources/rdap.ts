@@ -16,6 +16,7 @@
 import { resolveNs } from 'node:dns/promises';
 import { NAME_CHECK_TERRITORIES } from '#lib/schemas/name-check.ts';
 import { definePolicy, readThrough } from '#lib/server/cache/index.ts';
+import { startDeadline } from '#lib/server/http/deadline.ts';
 import { DOMAIN_TLDS, RDAP_BOOTSTRAP_TTL_SECONDS, RDAP_LOOKUP_MS } from '../config';
 import { fetchJson } from '../fetch-json';
 import type { DomainDraft, LiveNameSource, NameSourceContext } from '../name-source';
@@ -130,13 +131,18 @@ export function domainDraft(label: string, tld: string, fields: Partial<DomainDr
 
 async function loadBootstrap(ctx: NameSourceContext): Promise<Readonly<Record<string, string>>> {
 	try {
-		const read = await readThrough(BOOTSTRAP_POLICY, { id: 'iana-dns' }, () =>
-			ctx.deadline.child(RDAP_LOOKUP_MS).run(async (signal) => {
-				const response = await fetchJson<unknown>({ url: RDAP_BOOTSTRAP_URL, signal, fetch: ctx.fetch });
-				const parsed = parseRdapBootstrap(response.body);
-				if (Object.keys(parsed).length === 0) throw new Error('empty bootstrap');
-				return parsed;
-			}),
+		const read = await readThrough(
+			BOOTSTRAP_POLICY,
+			{ id: 'iana-dns' },
+			(abandoned) =>
+				startDeadline(RDAP_LOOKUP_MS).run(async (expired) => {
+					const signal = AbortSignal.any([expired, abandoned]);
+					const response = await fetchJson<unknown>({ url: RDAP_BOOTSTRAP_URL, signal, fetch: ctx.fetch });
+					const parsed = parseRdapBootstrap(response.body);
+					if (Object.keys(parsed).length === 0) throw new Error('empty bootstrap');
+					return parsed;
+				}),
+			ctx.signal,
 		);
 		return read.value;
 	} catch {
@@ -154,11 +160,11 @@ async function lookupOne(
 	const base = rdapBaseFor(tld, bootstrap);
 
 	if (base) {
-		const response = await ctx.deadline.child(RDAP_LOOKUP_MS).run((signal) =>
+		const response = await ctx.deadline.child(RDAP_LOOKUP_MS).run((expired) =>
 			fetchJson<RdapDomain>({
 				url: `${base}domain/${domain}`,
 				headers: { accept: 'application/rdap+json, application/json' },
-				signal,
+				signal: AbortSignal.any([expired, ctx.signal]),
 				fetch: ctx.fetch,
 				pass: [404],
 			}),

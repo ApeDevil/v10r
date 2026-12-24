@@ -157,6 +157,63 @@ describe('checkName', () => {
 		expect(report.coverage.map((c) => c.status)).toEqual(['timed_out', 'complete']);
 	});
 
+	it('does not end a check with the budget of an identical one that asked first', async () => {
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		const search = vi.fn(async (_query: NameCheckQuery, ctx: NameSourceContext) => {
+			await new Promise((resolve) => setTimeout(resolve, 60));
+			ctx.signal.throwIfAborted();
+			return [trademarkDraft('VELORA')];
+		});
+		const run = (budgetMs: number) =>
+			checkName(query, {
+				...options(),
+				deadline: startDeadline(budgetMs),
+				sources: [source('euipo', 'trademark', search)],
+			});
+
+		const [hurried, patient] = await Promise.all([run(20), run(2_000)]);
+
+		expect(hurried.coverage[0]?.status).toBe('timed_out');
+		expect(patient.coverage[0]?.status).toBe('complete');
+		expect(search).toHaveBeenCalledTimes(1);
+	});
+
+	it('does not cache the domain rows of a search everyone stopped waiting for', async () => {
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		const answering = async () => Response.json({ status: ['active'] });
+		const hanging = ((_url: string, init: RequestInit) =>
+			new Promise((_, reject) => {
+				if (init.signal?.aborted) reject(init.signal.reason);
+				init.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+			})) as unknown as typeof fetch;
+		const run = (budgetMs: number, fetch: typeof globalThis.fetch) =>
+			checkName(query, { ...options(), fetch, deadline: startDeadline(budgetMs), sources: [rdapSource] });
+
+		expect((await run(20, hanging)).coverage[0]?.status).toBe('timed_out');
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		const later = await run(2_000, answering as unknown as typeof fetch);
+
+		expect(later.coverage[0]).toMatchObject({ status: 'complete', cached: false });
+		expect(later.matches.find((match) => match.label === 'velora.com')).toMatchObject({ registration: 'registered' });
+	});
+
+	it('counts one failed upstream call once, however many identical checks waited for it', async () => {
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		let calls = 0;
+		const search = async () => {
+			calls++;
+			await new Promise((resolve) => setTimeout(resolve, 5));
+			if (calls === 1) throw new Error('one bad answer');
+			return [trademarkDraft('VELORA')];
+		};
+		const run = () => checkName(query, { ...options(), sources: [source('euipo', 'trademark', search)] });
+
+		const burst = await Promise.all(Array.from({ length: BREAKER.failureThreshold }, run));
+		expect(burst.map((report) => report.coverage[0]?.status)).toEqual(burst.map(() => 'unavailable'));
+		expect((await run()).coverage[0]?.status).toBe('complete');
+		expect(calls).toBe(2);
+	});
+
 	it('serves the second identical check from cache, keeping the upstream retrievedAt', async () => {
 		const search = vi.fn(async () => [trademarkDraft('VELORA')]);
 		const clock = { now: new Date('2026-09-16T10:00:00Z') };

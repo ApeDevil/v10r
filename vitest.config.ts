@@ -20,6 +20,7 @@ const PGLITE = 'src/**/*.pglite.test.ts';
  * any non-local one.
  */
 const NEO4J = 'src/**/*.neo4j.test.ts';
+const REDIS = 'src/**/*.redis.test.ts';
 
 const shared = {
 	environment: 'node' as const,
@@ -55,9 +56,10 @@ export default defineConfig({
 						'scripts/db/**/*.test.ts',
 						'scripts/cost/**/*.test.ts',
 						'scripts/afs/**/*.test.ts',
+						'scripts/perf/**/*.test.ts',
 					],
 					// `exclude` REPLACES vitest's defaults — spread them back or node_modules is scanned.
-					exclude: [...configDefaults.exclude, PGLITE, NEO4J],
+					exclude: [...configDefaults.exclude, PGLITE, NEO4J, REDIS],
 				},
 			},
 			{
@@ -80,6 +82,14 @@ export default defineConfig({
 						{
 							plugins: [sveltekit()],
 							test: { ...shared, name: 'neo4j', include: [NEO4J], testTimeout: 30_000, fileParallelism: false },
+						},
+					]
+				: []),
+			...(process.env.V10R_REDIS_LANE
+				? [
+						{
+							plugins: [sveltekit()],
+							test: { ...shared, name: 'redis', include: [REDIS], testTimeout: 30_000, hookTimeout: 60_000 },
 						},
 					]
 				: []),

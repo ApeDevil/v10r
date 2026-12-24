@@ -42,9 +42,10 @@ Consequences of the design worth knowing:
   an unrelated refresh mid-flight does not make an in-flight rename flicker away.
 - `commit` may resolve with the server's value, which replaces the confirmed one (a server id
   for a `temporaryId()` placeholder), or with nothing, which accepts the intent in issue
-  order. Where two writes to one row can overlap, give them the same
-  `target`: they are sent one at a time, so the server ends on the last one. Resolving with
-  nothing orders the screen, not the server.
+  order. An answer overtaken by another confirmed change is not adopted, since it may predate
+  that change: the intent is accepted instead and the outcome says `stale`. Where
+  two writes to one row can overlap, give them the same `target`: they are sent one at a time,
+  so the server ends on the last one. Resolving with nothing orders the screen, not the server.
 
 **Duplicate protection.** Every mutation carries a `key`, the client-side idempotency key.
 Two mutations with the same key are the same intent: the second joins the first instead of
@@ -57,8 +58,8 @@ write can be joined, so on → off → on keeps the third click.
 **Failure behaviour.** `mutate` never throws and never rejects. It resolves with
 `{ ok: false, error }` and records the failure on `.error`, because a fire-and-forget caller
 that ignores the promise must not produce an unhandled rejection. A failure can also mean that
-the write landed and its answer was lost: re-read after a timeout or a dropped connection, and
-`reconcile` with what the server holds.
+the write landed and its answer was lost: after a timeout, a dropped connection or a `stale`
+outcome, `refresh(load)`, which drops a read that a confirmed change has overtaken.
 
 **Invariants.**
 
@@ -129,11 +130,14 @@ addresses; `preload-policy.gate.test.ts` holds it equal to `DYNAMIC_PUBLIC_ROUTE
 pages are rendered too; the policy does not narrow their preloading, and their account pages keep
 the hover default.
 
-Measured on a local production build (`scripts/perf/serve-build-output.ts`, #201): resting the
-pointer on all 13 shell links of `/` went from 2 function runs (landing ping, `/blog`) to 1; resting
-on the five Atlas perspective switches went from 5 renders (505 KB, about 0.5 s CPU) to 0, and the
-eight file pages still preloaded. A click into a rendered page waits for that one render instead
-of overlapping it with the hover: locally about 10 ms, in production one function response time.
+Resting the pointer on the shell links of `/` runs one function instead of two; a click into a
+rendered page waits for that one render (#201). On a connection the browser reports as 2g or
+slower, a link to a file waits for the press too: a guess takes bandwidth from the page asked for.
+
+**Returning to a page.** The router keeps no page data, so Back, Forward and a repeated visit each
+asked the network again. `#lib/nav/page-data-reuse.ts` lets the browser's HTTP cache answer once this
+tab has the file; rendered pages are still asked for every time. Numbers against the 50 ms goal:
+`scripts/perf/warm-navigation.md`.
 
 **Invariants.**
 
@@ -147,7 +151,8 @@ and against one already preloaded — which is exactly the work a navigation doe
 can render. The cold arm uses a fresh query string each run, because the router caches by
 URL and re-measuring a resolved one would report a difference of zero.
 
-**Implementation.** `src/lib/nav/preload.ts`, `src/lib/nav/preload-policy.ts`, `src/app.html`
+**Implementation.** `src/lib/nav/preload.ts`, `src/lib/nav/preload-policy.ts`,
+`src/lib/nav/page-data-reuse.ts`, `src/app.html`
 (the app-wide default), tests in `src/lib/nav/preload.test.ts`, `preload-policy.test.ts`,
 `preload-policy.gate.test.ts` and `tests/browser/intent-preload.spec.ts`.
 

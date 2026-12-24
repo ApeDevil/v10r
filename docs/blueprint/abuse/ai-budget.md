@@ -38,11 +38,11 @@ The `{YYYY-MM-DD}` segment is derived from `new Date().toISOString().slice(0, 10
 
 ### `reserveTokens(budgetId, estimate, { optional })`
 
-The one way a metered call is admitted: reserve, then settle. One pipelined round trip charges
-the estimate to the account and the site; if either total is now past its cap the charge is
-taken back and the call is refused. Parallel reservations see each other's charges, so they
-cannot overshoot. The returned reservation's `settle(actual)` moves the charge to the provider's
-reported usage; unknown usage keeps the estimate, and so does a call that failed (conservative:
+The one way a metered call is admitted: reserve, then settle. One script checks the estimate
+against the account's and the site's cap and charges both or neither, so parallel reservations
+cannot overshoot and a refused one never makes others look over the cap. The returned
+reservation's `settle(actual)` moves the charge to the provider's reported usage, once, also when
+the client resends it; unknown usage keeps the estimate, and so does a call that failed (conservative:
 a failed call may still have been billed).
 
 Estimates: an embedding is its text; a capped generation is its prompt plus `maxOutputTokens`
@@ -83,8 +83,8 @@ Every charge is also counted in process memory.
 
 What an instance charged while Redis failed (outage reservations, their settlements, and
 settlements Redis refused) is held as **unsynced**. The first reservation that reaches Redis
-again adds every unsynced amount of today to the shared account and site counts, in the same
-pipeline and ahead of its own charge, so shared admission resumes on the combined totals.
+again adds every unsynced amount of today to the shared account and site counts, in one round
+trip ahead of its own charge, so shared admission resumes on the combined totals.
 Amounts are taken out of the tally before the round trip (no race adds one twice) and put back
 if it fails; a lost reply makes the totals count an amount twice, never zero times. Net refunds
 and earlier days are dropped. At most 1,000 budgets wait; past that, new outage work is refused.

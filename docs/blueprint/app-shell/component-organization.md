@@ -130,7 +130,8 @@ src/lib/components/shell/
 ├── NavLink.svelte            # Single nav link
 ├── NavFlyout.svelte          # Desktop hover flyout submenu
 ├── NavAccordion.svelte       # Expand/collapse submenu
-├── UserMenu.svelte           # User avatar + dropdown
+├── UserMenu.svelte           # Login link, or the avatar button until AccountMenu arrives
+├── AccountMenu.svelte        # Avatar + dropdown, loaded once somebody is signed in
 ├── Footer.svelte             # App footer
 ├── NavigationProgress.svelte # Page load progress bar
 ├── ShortcutsModal.svelte     # Keyboard shortcuts help

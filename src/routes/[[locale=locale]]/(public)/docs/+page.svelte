@@ -2,6 +2,7 @@
 import { BackLink, PageHeader } from '#lib/components/composites/index.ts';
 import { LinkCard } from '#lib/components/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
+import { DOCS_SECTION_DESCRIPTIONS } from '#lib/docs/section-descriptions.ts';
 import { DOCS_SECTIONS } from '#lib/docs/sections.ts';
 import * as m from '#lib/paraglide/messages.js';
 import plates from './docs-plates.svg?no-inline';
@@ -26,7 +27,7 @@ const areas = DOCS_SECTIONS.map((section) => ({ ...section, id: section.href.sli
 						href={area.href}
 						plate={`${plates}#${area.id}`}
 						title={area.title()}
-						description={area.description()}
+						description={DOCS_SECTION_DESCRIPTIONS[area.href]()}
 						class="docs-card"
 					/>
 				</div>
