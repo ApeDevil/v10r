@@ -26,20 +26,19 @@ protection of `id` attributes off, because its authors are trusted.
 **Saving**, the part that is easy to get wrong:
 
 ```ts
-let state = $state<'Saved' | 'Unsaved' | 'Saving'>('Saved');
+let saveState = $state<'Saved' | 'Unsaved' | 'Saving'>('Saved');
 async function save() {
 	if (running) return running;
 	const sent = text;
-	state = 'Saving';
+	saveState = 'Saving';
 	running = send(sent)
-		.then(() => { problem = ''; state = text === sent ? 'Saved' : 'Unsaved'; })
-		.catch(() => { problem = 'Not saved. Your text is still here.'; state = 'Unsaved'; })
+		.then(() => { problem = ''; saveState = text === sent ? 'Saved' : 'Unsaved'; })
+		.catch(() => { problem = 'Not saved. Your text is still here.'; saveState = 'Unsaved'; })
 		.finally(() => { running = null; });
 	return running;
 }
 ```
 
-(`state` is only a name here; do not use it for a prop.)
 
 **Must hold**
 
