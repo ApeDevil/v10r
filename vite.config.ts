@@ -48,21 +48,10 @@ const PARAGLIDE = {
 
 const provisioningStage = provisioningStageFor(process.env.NODE_ENV);
 
-// `fra1`: the functions sit next to the database. Neon runs in eu-central-1, and until
-// 2026-09-13 every function ran in Vercel's default `iad1` (measured: `x-vercel-id:
-// fra1::iad1::…`), so each query crossed the Atlantic. Route-level `config` exports
-// merge over these defaults, so the region holds for the AI routes too.
-//
-// `maxDuration: 30`: a function that hangs is stopped and stops billing. Without it a
-// route runs to the platform default (minutes), and most routes export no `config` of
-// their own. The longest work behind a route without one is the name check's 8 s
-// fan-out; routes that need longer say so (AI and streams 60, the external service 90).
-const deploymentAdapter = adapter({ runtime: 'nodejs22.x', regions: ['fra1'], maxDuration: 30 });
-
 export default defineConfig({
 	define: {
 		PROVISIONING_STAGE: JSON.stringify(provisioningStage),
-		PERSISTENT_HOST_BUILD: JSON.stringify(buildsForPersistentHost(deploymentAdapter)),
+		PERSISTENT_HOST_BUILD: JSON.stringify(buildsForPersistentHost(adapter())),
 	},
 	plugins: [
 		a2uiZodDedupe(),
@@ -72,7 +61,16 @@ export default defineConfig({
 		...compileOncePerBuild(paraglideVitePlugin(PARAGLIDE), JSON.stringify(PARAGLIDE)),
 		sveltekit({
 			preprocess: vitePreprocess(),
-			adapter: deploymentAdapter,
+			// `fra1`: the functions sit next to the database. Neon runs in eu-central-1, and until
+			// 2026-09-13 every function ran in Vercel's default `iad1` (measured: `x-vercel-id:
+			// fra1::iad1::…`), so each query crossed the Atlantic. Route-level `config` exports
+			// merge over these defaults, so the region holds for the AI routes too.
+			//
+			// `maxDuration: 30`: a function that hangs is stopped and stops billing. Without it a
+			// route runs to the platform default (minutes), and most routes export no `config` of
+			// their own. The longest work behind a route without one is the name check's 8 s
+			// fan-out; routes that need longer say so (AI and streams 60, the external service 90).
+			adapter: adapter({ runtime: 'nodejs22.x', regions: ['fra1'], maxDuration: 30 }),
 
 			// SvelteKit's cross-site form check is owned by the app (`crossSiteFormCheck` in
 			// hooks.server.ts, rule in #lib/server/security/csrf.ts): the framework's has no
