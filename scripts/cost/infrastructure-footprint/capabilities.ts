@@ -191,7 +191,6 @@ export const CAPABILITIES: readonly FootprintCapability[] = [
 		smallest: 'without-redis',
 		async use(visitor) {
 			const signedIn = withHeaders(SCRIPT, { cookie: visitor.session ?? '' });
-			await visitor.ask('/account/settings', signedIn);
 			const saved = await visitor.ask('/api/preferences', signedIn, json({ sidebarWidth: KEPT_WIDTH }));
 			if (saved.status !== 204) return refused(`status ${saved.status}`);
 			const settings = await visitor.ask('/account/settings', signedIn);
