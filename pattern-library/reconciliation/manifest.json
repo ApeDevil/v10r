@@ -2478,7 +2478,18 @@
 				"capabilities": ["timeline rendering"],
 				"keywords": ["timeline", "chronology", "events", "timelines"]
 			},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Timeline visualization components for displaying a sequence of dated events.",
+					"reason": "'timelines of dated events' is false: the only timeline component is Waterfall, spans at millisecond offsets."
+				},
+				{
+					"field": "when_to_use",
+					"value": "Use when presenting chronological events or milestones rather than numeric data.",
+					"reason": "Corrected against the code in the December 2026 review."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "viz-timelines",
@@ -10798,7 +10809,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Threlte 8 is wired into SvelteKit with SSR and prerendering disabled for the 3D route subtree, plus a static model config registry driving camera, lights, and controls.",
+					"reason": "'prerendering disabled' is false: (public)/+layout.server.ts sets prerender='auto' and 3d/+layout.ts sets only ssr=false."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "3d-threlte-integration",

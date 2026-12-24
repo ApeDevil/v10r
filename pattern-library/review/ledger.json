@@ -422,12 +422,61 @@
 		{
 			"id": "wasm-compute-kernel",
 			"batch": "P",
-			"state": "active"
+			"state": "verified improved",
+			"question": "What happens to views when memory grows, and to sizes the kernel cannot hold?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/webassembly/reference/javascript_interface/memory/grow/index.md",
+					"accessed": "2026-12-24",
+					"version": "main",
+					"finding": "Every grow detaches earlier references to the buffer, even grow(0)."
+				},
+				{
+					"url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/webassembly/api/Memory.json",
+					"accessed": "2026-12-24",
+					"version": "main",
+					"finding": "toResizableBuffer: Chrome 144, Firefox 145, Safari 26.2."
+				}
+			],
+			"applicability": "Resizable buffers are too new to replace taking a fresh view.",
+			"verification": "Three new tests against the committed binary.",
+			"before_after": "The docs said no compute call can grow memory; scale_copied can → corrected. Measured: 65,536² gives an empty buffer without an error, a refused allocation traps, later kernels still work.",
+			"adoption": {
+				"method": "self-check",
+				"result": "Runs under Bun and Node from three files.",
+				"gaps": ["the loader's ?url import needs Vite"]
+			},
+			"changed": ["src/lib/wasm/kernel-parity.test.ts", "docs/blueprint/architecture/wasm.md"],
+			"open": [
+				"The comment on pixels_ptr in lib.rs ('only the constructor' allocates) is wrong for scale_copied; editing it needs a container rebuild."
+			]
 		},
 		{
 			"id": "external-service-runtime",
 			"batch": "P",
-			"state": "active"
+			"state": "verified retained",
+			"question": "Is a retry bounded by one deadline, and what does a caller know after a lost answer?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/httpwg/httpwg.github.io/main/specs/rfc9110.html",
+					"accessed": "2026-12-24",
+					"version": "RFC 9110, section 9.2.2",
+					"finding": "A client should not automatically retry a non-idempotent request unless it knows the request is idempotent or was never applied."
+				}
+			],
+			"applicability": "The client already follows it; the unknown outcome was not written down.",
+			"verification": "Three new tests over a real socket.",
+			"before_after": "Now asserted: the retry shares the deadline, a non-idempotent request reset after arrival is sent once, an unknown request key is refused. Client code unchanged; docs name the unknown outcome.",
+			"adoption": {
+				"method": "self-check",
+				"result": "As copied it fails on @upstash/redis; with retryWithin imported from retry.ts it runs with valibot and @valibot/to-json-schema.",
+				"gaps": ["the resilience barrel pulls Redis and $app/env"]
+			},
+			"changed": [
+				"src/lib/server/showcases/external-service/client.test.ts",
+				"docs/blueprint/architecture/external-service.md"
+			],
+			"open": ["Rust tests not run (crates not available offline)."]
 		},
 		{
 			"id": "architecture-engineering",
@@ -3086,37 +3135,216 @@
 		{
 			"id": "data-visualization",
 			"batch": "P",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Do the charts survive navigation, expose a name, and avoid misleading axes or missing values?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/chartjs/Chart.js/master/docs/general/accessibility.md",
+					"accessed": "2026-12-24",
+					"version": "docs main (4.6.3 latest; 4.5.1 installed)",
+					"finding": "A canvas needs role and aria-label to have an accessible name."
+				},
+				{
+					"url": "https://registry.npmjs.org/chart.js",
+					"accessed": "2026-12-24",
+					"version": "4.6.3",
+					"finding": "One minor newer than installed."
+				}
+			],
+			"applicability": "Applies directly: eight canvases had a label and no role.",
+			"verification": "Chromium harness before and after; unit and gate tests.",
+			"before_after": "Bar chart ink after a same-page navigation 70,081 → 0 before, 70,081 after. Label not exposed → exposed. Missing heat map cell drawn as 0 → left empty. Axis 0..1 labelled 1,1,1,0,0,0 → exact.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Read the import closure: a bar chart is 6 files plus chart.js, class-variance-authority, clsx.",
+				"gaps": ["theme colours must exist as CSS tokens"]
+			},
+			"changed": ["src/lib/components/viz/"],
+			"open": ["Canvas charts still have no data table."]
 		},
 		{
 			"id": "node-graph-layout",
 			"batch": "P",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Does the layout end, keep every node, and repeat, on cyclic, dangling and larger graphs?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/erikbrinkman/d3-dag/main/CHANGELOG.md",
+					"accessed": "2026-12-24",
+					"version": "2.0.0, 2026-11-23",
+					"finding": "2.0 lays out self-loops; 1.1.0 is installed and does not."
+				},
+				{
+					"url": "https://raw.githubusercontent.com/erikbrinkman/d3-dag/main/README.md",
+					"accessed": "2026-12-24",
+					"version": "main",
+					"finding": "Recommends fast settings (DFS decrossing, greedy coordinates) when speed matters."
+				},
+				{
+					"url": "https://raw.githubusercontent.com/d3/d3-sankey/master/README.md",
+					"accessed": "2026-12-24",
+					"version": "0.12.3",
+					"finding": "Defined for acyclic networks only."
+				}
+			],
+			"applicability": "The fast settings match the change made above 150 edges.",
+			"verification": "Timing probe, Chromium harness, 7 unit tests.",
+			"before_after": "120 nodes and 238 edges: 2.0–2.4 s → under 0.2 s. Isolated nodes were dropped, a self-loop removed every edge, a two-way pair hid one edge, a dangling network edge threw on every tick, a cyclic Sankey was blank; all fixed. Network layout no longer uses Math.random.",
+			"adoption": {
+				"method": "self-check",
+				"result": "dag-layout runs alone under Bun and Node.",
+				"gaps": ["d3-dag is passed in by the caller"]
+			},
+			"changed": [
+				"src/lib/components/viz/graph",
+				"src/lib/showcases/mcp/registry-viz.ts",
+				"docs/stack/capabilities/viz.md"
+			],
+			"open": ["d3-dag 2.0 would remove the self-loop filter; it is a major upgrade."]
 		},
 		{
 			"id": "threlte-integration",
 			"batch": "P",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Does a sleeping on-demand canvas recover from a lost GPU context, and are the SSR statements true?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/mrdoob/three.js/r183/src/renderers/WebGLRenderer.js",
+					"accessed": "2026-12-24",
+					"version": "r183 (0.183.2 installed)",
+					"finding": "On restore three rebuilds its state and draws nothing itself."
+				},
+				{
+					"url": "https://registry.npmjs.org/@threlte/core",
+					"accessed": "2026-12-24",
+					"version": "8.7.0",
+					"finding": "Installed 8.3.1 has no webglcontext handling."
+				}
+			],
+			"applicability": "The app's loop sleeps, so nothing asked for a frame after restore.",
+			"verification": "Forced context loss in Chromium (software GL).",
+			"before_after": "After restore: blank, 0 frames → identical to the first image, 1 frame. The docs said prerendering was off; it is on (page shells). Animations no longer autoplay under reduced motion (compile-checked, not run in a browser).",
+			"adoption": {
+				"method": "read-through",
+				"result": "Closure read: 4 files.",
+				"gaps": ["DemandCanvas imports frame-loop-sleep.ts from a showcase folder"]
+			},
+			"changed": [
+				"src/lib/components/composites/demand-canvas/FrameLoopWake.svelte",
+				"src/lib/components/3d/ViewerDialog.svelte",
+				"src/routes/[[locale=locale]]/(public)/showcases/3d/animated-scene",
+				"docs/blueprint/3d/3d-integration.md",
+				"docs/blueprint/3d/3d-quick-reference.md",
+				"docs/stack/capabilities/3d-web.md"
+			],
+			"open": ["No automated test for the context-restore wake."]
 		},
 		{
 			"id": "model-viewer-customizer",
 			"batch": "P",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Does the last choice win, and does leaving it restore the authored material?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/KhronosGroup/glTF/main/extensions/2.0/Khronos/KHR_materials_variants/README.md",
+					"accessed": "2026-12-24",
+					"version": "ratified, main",
+					"finding": "Mappings are per primitive; each variant index is used at most once."
+				}
+			],
+			"applicability": "Confirms restoring per primitive, by identity rather than by material name.",
+			"verification": "5 unit tests; Chromium image hashes for sofa and fox.",
+			"before_after": "Variants loading out of order could show the earlier choice, a colour stuck when the next choice targeted another part, unnamed materials were mixed up, and each variant leaked a clone. All fixed; choosing back gives identical image hashes.",
+			"adoption": {
+				"method": "self-check",
+				"result": "material-customizer runs alone with three.",
+				"gaps": ["the caller supplies the glTF parser"]
+			},
+			"changed": [
+				"src/lib/3d/material-customizer.ts",
+				"src/lib/3d/customization.ts",
+				"src/lib/components/3d/customizer/CustomizerLayer.svelte",
+				"src/routes/[[locale=locale]]/(public)/showcases/3d/customize/[model]/+page@.svelte"
+			]
 		},
 		{
 			"id": "product-connection-engine",
 			"batch": "P",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Can any sequence of edits produce an assembly the rules forbid or a file that will not reopen?",
+			"sources": [
+				{
+					"url": "https://registry.npmjs.org/valibot",
+					"accessed": "2026-12-24",
+					"version": "1.6.0",
+					"finding": "Newer than needed; no change required."
+				}
+			],
+			"applicability": "Answered by experiment, not by a source.",
+			"verification": "Two seeds of 120 random edits on two fixtures; invalid-input table.",
+			"before_after": "NaN or infinite positions and malformed ids were accepted and the export failed to reopen → refused as input.invalid. Random edits broke no rule. Mate exclusivity is now asserted in both orders.",
+			"adoption": {
+				"method": "self-check",
+				"result": "The core loads under Bun with three and valibot; plain Node fails on an import without a file extension.",
+				"gaps": ["extensionless import of schemas/product-composition"]
+			},
+			"changed": [
+				"src/lib/product-composition",
+				"src/routes/[[locale=locale]]/(public)/showcases/3d/compose/_components/diagnostic-copy.ts",
+				"docs/blueprint/3d/product-composition.md"
+			],
+			"open": ["The input.invalid text is English only; it needs keys in messages/*.json."]
 		},
 		{
 			"id": "asset-production-engine",
 			"batch": "P",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Are the bytes really the same on V8 and JavaScriptCore, and is 'closed and outward' proven?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/tc39/ecma262/main/spec.html",
+					"accessed": "2026-12-24",
+					"version": "main",
+					"finding": "Math.sin returns an implementation-approximated value; fdlibm is recommended, not required."
+				},
+				{
+					"url": "https://raw.githubusercontent.com/KhronosGroup/glTF/main/specification/2.0/Specification.adoc",
+					"accessed": "2026-12-24",
+					"version": "2.0",
+					"finding": "Triangle winding decides which face is front."
+				}
+			],
+			"applicability": "The byte promise rests on rounding to float32.",
+			"verification": "400,000-argument probe; 150 random ring requests on Node 22.24 and Bun 1.4.5; tests.",
+			"before_after": "sin differs for 13,289 of 400,000 doubles, 0 after float32 rounding; 59 built rings byte-equal. The inspector passed a mesh with one flipped triangle and a mesh with undeclared triangles → both mesh.open-shell. Withholding and severity are now asserted.",
+			"adoption": {
+				"method": "self-check",
+				"result": "Runs under Bun and Node with three, valibot, manifold-3d.",
+				"gaps": []
+			},
+			"changed": ["src/lib/asset-production", "docs/blueprint/3d/asset-production.md"],
+			"open": ["Not compared across engines: parametric models; no run in a browser."],
+			"decision_needed": {
+				"question": "Should the engine compute its own sine and cosine, making equal bytes certain?",
+				"recommendation": "Not now; the store refuses a mismatch.",
+				"consequence": "If done, output bytes may change and the engine version must be raised."
+			}
 		},
 		{
 			"id": "asset-production-pipeline",
 			"batch": "P",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Does the isolated worker handle every allowed request, and does the disk store hold when runs race?",
+			"applicability": "Internal behaviour; no source decides it.",
+			"verification": "Worker output measured; race reproduced; tests on two engines.",
+			"before_after": "The worker sent the raw mesh as JSON: 17.4 MB for the largest ring, so it was killed at its output cap → 3.4 MB and succeeds. Two writes in the same millisecond threw EEXIST → one created, others reuse, different bytes conflict.",
+			"adoption": {
+				"method": "self-check",
+				"result": "In-process job with the memory store runs under Bun and Node.",
+				"gaps": ["the server barrel also loads tools.ts and @valibot/to-json-schema"]
+			},
+			"changed": ["scripts/asset-production/worker.ts", "src/lib/server/asset-production"],
+			"open": ["'A job never publishes' has no assertion."]
 		},
 		{
 			"id": "agentic-parametric-modeling",
@@ -3153,12 +3381,59 @@
 		{
 			"id": "adaptive-spatial-rendering",
 			"batch": "P",
-			"state": "active"
+			"state": "verified retained",
+			"question": "Do SVG and WebGL colour the same face the same?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/api/htmlcanvaselement/webglcontextrestored_event/index.md",
+					"accessed": "2026-12-24",
+					"version": "main",
+					"finding": "Describes the restore event the canvas listens for."
+				}
+			],
+			"applicability": "The canvas already handles loss, restore and disposal.",
+			"verification": "New test along one family's whole path.",
+			"before_after": "Before, equality was by construction. Now each SVG fill matches a vertex colour within one percent. Product code unchanged.",
+			"adoption": {
+				"method": "self-check",
+				"result": "The glyph kernel (11 files, no packages) runs under Bun and Node.",
+				"gaps": ["the canvas needs three and the glyph colour tokens"]
+			},
+			"changed": ["src/lib/showcases/3d/adaptive-spatial-rendering/intention-to-architecture-glyphs.test.ts"],
+			"open": ["Browser suite not run."]
 		},
 		{
 			"id": "scroll-driven-spatial-transformation",
 			"batch": "P",
-			"state": "active"
+			"state": "verified retained",
+			"question": "Is it shown anywhere that the page never takes the scroll?",
+			"sources": [
+				{
+					"url": "https://gihyo.jp/article/2026/10/css-scroll-driven-animations",
+					"accessed": "2026-12-24",
+					"version": "search result title only",
+					"finding": "CSS scroll-driven animations reached all major browsers with Firefox 159."
+				},
+				{
+					"url": "https://www.w3.org/WAI/WCAG22/Techniques/css/C39.html",
+					"accessed": "2026-12-24",
+					"version": "search result only",
+					"finding": "The technique uses prefers-reduced-motion to prevent motion."
+				}
+			],
+			"applicability": "CSS stays an alternative: it cannot compute a shared pose or paint order.",
+			"verification": "New static gate; identity test between neighbouring stations.",
+			"before_after": "scroll-never-taken had no evidence → a gate over the component and stylesheet. Product code unchanged.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Closure read: GlyphNarrative reaches the whole app through the primitives barrel for one toggle.",
+				"gaps": ["replace ToggleGroup when copying"]
+			},
+			"changed": [
+				"src/lib/components/3d/glyphs/glyph-narrative-scroll.gate.test.ts",
+				"src/lib/showcases/3d/adaptive-spatial-rendering/intention-to-architecture-glyphs.test.ts"
+			],
+			"open": ["Browser suite not run."]
 		},
 		{
 			"id": "blog-engine",
