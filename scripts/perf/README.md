@@ -55,6 +55,11 @@ podman exec -e NODE_ENV=production -e GIT_SHA="$(git rev-parse --short HEAD)" v1
   bun run scripts/perf/snapshot.ts
 ```
 
+## Against an external library
+
+[`external-comparison/`](external-comparison/README.md) compares the resilience policy with Cockatiel on
+shared contracts and cost per call. Its library is installed separately, never with the application.
+
 ## Not yet automated
 
 - **Core Web Vitals in the lab** — real-user CWV is collected continuously and shown at

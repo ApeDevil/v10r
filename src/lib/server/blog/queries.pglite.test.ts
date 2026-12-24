@@ -137,14 +137,17 @@ function anyBelowComputes(node: PlanNode, call: string): boolean {
 describe('data movement: the latest-revision read of listPosts', () => {
 	it('selects the columns the list shows at the source, so the bodies stay in the database', async () => {
 		const statements = await statementsOf(() => listPosts({ pageSize: 20 }));
-		const latest = statements.find((statement) => /select distinct on/i.test(statement.query));
-		expect(latest, 'listPosts reads the latest revision with DISTINCT ON').toBeDefined();
+		const latest = statements.find((statement) => /join lateral/i.test(statement.query));
+		expect(latest, 'listPosts reads the latest revision through a lateral join').toBeDefined();
 		if (!latest) return;
 		expect(latest.query).not.toMatch(/"markdown"|"rendered_html"|"search_vector"/);
 
 		const projected = await bytesReturned(latest.query, latest.params);
 		// The same rows with every column: what an unprojected read would carry to the function.
-		const whole = latest.query.replace(/^select distinct on \(([^)]+)\) .*? from/is, 'select distinct on ($1) * from');
+		const whole = latest.query
+			.replace(/^select .*? from/is, 'select "latest".* from')
+			.replace(/lateral \(select .*? from/is, 'lateral (select * from');
+		expect(whole).toContain('lateral (select * from');
 		const unprojected = await bytesReturned(whole, latest.params);
 		expect(projected).toBeGreaterThan(0);
 		// About 600 words per body in markdown and again in HTML: an order of magnitude more.

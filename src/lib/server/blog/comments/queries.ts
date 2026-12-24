@@ -110,7 +110,7 @@ export async function listComments(params: ListParams): Promise<ListResult> {
 		.innerJoin(user, eq(comment.authorId, user.id))
 		.innerJoin(post, onlinePost)
 		.where(and(...conds))
-		.orderBy(desc(comment.createdAt), desc(comment.id))
+		.orderBy(sql`${desc(comment.createdAt)} nulls last`, sql`${desc(comment.id)} nulls last`)
 		.limit(limit + 1);
 
 	const hasMore = rows.length > limit;
