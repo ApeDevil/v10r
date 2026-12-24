@@ -1,0 +1,1962 @@
+{
+	"multi-client-core": [
+		"the same pricing rule is copy-pasted into the controller and the nightly script",
+		"changed a validation in the web page but the public endpoint ignores it",
+		"our controllers are fat and we cannot reuse their logic from a scheduled task",
+		"want the assistant and the website to call the same function underneath",
+		"Whatever users do on screen should also be possible via our developer endpoints",
+		"Let us add a command-line or bot channel without rewriting the rules again",
+		"clean architecture, onion architecture, use cases, interactors, application services, DDD",
+		"thin controllers, fat domain, shared backend library, NestJS providers, Rails service objects, headless core"
+	],
+	"middleware-hook-chain": [
+		"run a login check before every page without repeating it everywhere",
+		"some error responses are missing our clickjacking and CSP protections",
+		"where do I put code that must run on every incoming request",
+		"the order of our server interceptors matters and keeps breaking things",
+		"Every request should pass the same security checks before reaching a page",
+		"Unwanted requests should be rejected early, before we do costly work",
+		"express middleware pipeline, request filter, interceptor, onion model for sveltekit",
+		"HSTS, X-Frame-Options, cross-site request forgery token check, sequence() handle, before filter"
+	],
+	"rest-api-conventions": [
+		"every backend route reports errors in a different json shape",
+		"clients can request a million records because the list call has no cap",
+		"where do I put a new http handler and how should it answer",
+		"huge request body gets accepted without anyone checking the input",
+		"let partners fetch our records over http, one page at a time",
+		"give the mobile app a consistent json interface with predictable error messages",
+		"GET POST PATCH DELETE json endpoint, status codes, problem details, cursor or offset paging",
+		"express or fastify style route handler, zod-like input parsing, api design guidelines"
+	],
+	"error-handling": [
+		"users see a raw stack trace when something breaks on the server",
+		"every route reports problems differently, some throw and some return null",
+		"I don't know whether to throw or return when input is invalid",
+		"a missing record should show 404 while a crash shows 500",
+		"Show a friendly message when something goes wrong instead of a white page",
+		"Give bad submissions a helpful reply and log only the real bugs",
+		"exception handling strategy, HTTP 4xx vs 5xx, operational vs programmer mistakes",
+		"error boundary, problem details RFC 7807, global exception handler like Express middleware"
+	],
+	"state-management": [
+		"one visitor sees another visitor's data because a global variable lives on the server",
+		"two sibling components need one value, passing props through five levels hurts",
+		"where should I put a store that several components read and write",
+		"the counter updates in one widget but the other widget shows the old number",
+		"Selected filters should stay in step across every widget on the screen",
+		"The cart badge must change everywhere the moment an item is added",
+		"Redux, Zustand, Pinia, MobX, Jotai, signals, global store alternative for Svelte",
+		"prop drilling, provide/inject, cross-request state pollution, singleton store, writable stores, observables"
+	],
+	"deployment-target": [
+		"how do I get this sveltekit app onto a live host",
+		"want to move off our current hosting provider without rewriting the app",
+		"the build output does not match the platform we publish to",
+		"which runtime does the production server actually use, node or bun",
+		"Publish the application to a managed cloud platform",
+		"We want the option of switching hosts to a container later",
+		"PaaS hosting, lambda functions, netlify, fly.io, railway alternative, adapter-node, adapter-auto",
+		"FaaS versus docker image, release platform config, svelte.config.js host setup"
+	],
+	"testing-infrastructure": [
+		"specs pass alone but fail together because they share leftover rows",
+		"our suite takes forever since each file recreates all the tables",
+		"I want to run sql in specs without starting docker",
+		"someone keeps breaking our folder rules and nobody notices in review",
+		"developers should run quick checks separately from the ones that need tables",
+		"fail the run automatically when code violates our agreed structure",
+		"jest or testcontainers alternative, embedded wasm postgres, fixtures, flaky specs, integration vs unit",
+		"archunit or dependency-cruiser style architecture tests, lint the codebase with assertions"
+	],
+	"pattern-mcp": [
+		"Claude Code keeps grepping our repo and never finds the right example",
+		"let Cursor look up our house conventions from another project",
+		"the AI assistant invents its own style instead of copying our proven solutions",
+		"give an LLM read-only access to selected files without exposing everything",
+		"Let our AI developers' tools search the company's best-practice library",
+		"Coding assistants should fetch approved reference code in small pieces on request",
+		"Model Context Protocol server for docs like Context7, resources and tools for Copilot",
+		"knowledge server for AI IDEs: golden examples, cookbook lookup, snippet search, whitelisted paths"
+	],
+	"hosted-mcp": [
+		"want Claude or Cursor to reach our tools by URL, not a local process",
+		"let anyone read the tool catalogue but keep the operator tools locked",
+		"our stdio tool server only works on my laptop, teammates cannot use it",
+		"an outside AI client reaches admin tools it should never see",
+		"Offer a remote connector address that customers can paste into ChatGPT or Claude",
+		"Give partners a private tool endpoint with its own access key",
+		"remote Model Context Protocol server, streamable HTTP transport, SSE, custom connector, API key",
+		"expose tools to LLM clients over the web, FastMCP, Smithery, mcp-remote, tool gateway"
+	],
+	"mcp-protocol-evolution": [
+		"older clients stop connecting after we upgrade our tool server spec version",
+		"support the new model context protocol release without dropping existing assistants",
+		"our server still needs a session handshake but the new spec is stateless",
+		"is this new protocol extension worth it or just hype, measure first",
+		"Assistants on the old and the new spec should both keep working",
+		"Prove our tool server follows the official specification before each release",
+		"model context protocol spec upgrade, version negotiation, sessionless transport, backwards compatible server",
+		"JSON-RPC initialize versus per-request metadata, inspector, compliance test suite, SDK v1 to v2"
+	],
+	"mcp-authorization": [
+		"claude cannot log in to my tool server as the actual customer",
+		"everyone's ai assistant shares the same hardcoded api key to our server",
+		"after disconnecting an assistant its old token still works",
+		"chatgpt connector says unauthorized and never opens a sign-in screen",
+		"let customers link their ai assistant to their account and disconnect it anytime",
+		"show a consent screen naming which assistant wants access to my data",
+		"model context protocol server login, oidc, idp, bearer jwt, scopes, 401 discovery",
+		"auth0, workos, keycloak or stytch alternative for remote mcp connector sign-in"
+	],
+	"agentic-architecture": [
+		"every month a new AI agent standard appears and we can't follow them all",
+		"which of the agent protocols are worth supporting in our product",
+		"we ended up with three agent frameworks running side by side",
+		"make our existing app usable by outside AI agents without rewriting it",
+		"Prepare our product so any assistant can operate it safely",
+		"Produce a tech radar of agent standards with adopt, trial or wait verdicts",
+		"LangGraph vs CrewAI vs AutoGen vs OpenAI Agents SDK, vendor lock-in, ports and adapters",
+		"Model Context Protocol, hexagonal design for LLM apps"
+	],
+	"wasm-compute-kernel": [
+		"image filter in the browser takes seconds because the number crunching is too slow",
+		"want to run native-speed code inside a web page for a particle simulation",
+		"is it worth porting this hot loop from JavaScript to a systems language",
+		"my ported module is slower than plain JS because strings get copied every call",
+		"Apply blur and sharpen to large photos locally without uploading them",
+		"Show side by side whether the compiled version really beats the script version",
+		"wasm, wasm-pack, Emscripten, AssemblyScript, C++ to browser, SIMD, near-native performance",
+		"linear memory, typed arrays, FFI overhead, number crunching, Float32Array, microbenchmark JS versus compiled"
+	],
+	"external-service-runtime": [
+		"one CPU-hungry calculation should live outside our node app",
+		"the web app falls over whenever our other backend is down",
+		"types on our side no longer match what the other team's API returns",
+		"call a Go or Python program over HTTP from our server safely",
+		"Move the rules engine into its own process with its own releases",
+		"The site must stay usable while the calculation backend is offline",
+		"polyglot SOA, sidecar, swagger codegen, typed REST client, docker image, gRPC alternative",
+		"S2S auth, shared secret rollover, orval, openapi-generator, client timeout, internal API"
+	],
+	"architecture-engineering": [
+		"team keeps arguing whether to split the backend into separate services",
+		"nobody remembers why we picked this technology over the other options",
+		"each time I ask the ai about system design it answers differently",
+		"should this heavy calculation happen on the client or on the backend",
+		"show which option fits our workload and why the rejected ones lost",
+		"let us draw our system's boxes and links and flag risky ones",
+		"design rationale, rfc, madr, log4brains, tech selection matrix, solution architecture advisor",
+		"system design diagram linter, threat modeling, icepanel or archimate alternative, edge vs origin"
+	],
+	"app-shell-layout": [
+		"the left menu overlaps the page body on tablets",
+		"main page frame jumps around when the side menu folds",
+		"where should the navigation go if we want no top bar",
+		"content scrolls under the bottom bar and the side panel covers it",
+		"Give every page the same frame with a foldable left menu",
+		"Let people shrink the side navigation to icons for more room",
+		"dashboard skeleton, side rail, nav drawer, sticky bottom bar, master page template",
+		"shadcn sidebar, Material navigation rail, AppShell from Mantine, holy grail page structure"
+	],
+	"responsive-sidebar": [
+		"the left navigation eats half the screen on a phone",
+		"main menu links are out of reach of my thumb on large phones",
+		"want only icons at the left edge that widen when I point at them",
+		"nav column does not adapt when the window becomes narrow",
+		"On phones, open the main navigation with a floating button at the bottom",
+		"On desktop, keep the navigation always visible but slim until the mouse enters",
+		"hamburger menu, offcanvas, sidenav, navigation drawer, burger, mini variant, slide-out nav",
+		"shadcn sidebar, Material navigation rail, floating action button, app shell nav, left nav, breakpoint"
+	],
+	"navigation-structure": [
+		"the menu parent only opens a submenu and never takes me anywhere",
+		"sidebar has too many links, hide the children until needed",
+		"on phones I cannot reach the subpages because there is no hover",
+		"where should child pages go when we add another main menu entry",
+		"Clicking a menu entry should open its page and hovering shows its subpages",
+		"Let mobile visitors expand a section with a small arrow",
+		"mega menu, flyout submenu, collapsible sidebar tree, hamburger drawer, split-button menu link",
+		"IA, information architecture, nested menu, expandable nav, radix navigation-menu, disclosure arrow"
+	],
+	"keyboard-shortcuts": [
+		"pressing a letter in the search box accidentally triggers an action",
+		"two features grabbed the same key combination and one stopped working",
+		"ctrl combos do nothing for users with a cyrillic or greek keyboard",
+		"people do not know which keys they can press in our app",
+		"press question mark to see a cheat sheet of all keys",
+		"power users want to jump around like in gmail, g then i",
+		"key bindings, accelerators, keymap, mousetrap, tinykeys, hotkeys-js, react-hotkeys-hook",
+		"vim style key combos, cmd+k, ctrl+s, keydown listener, qwerty azerty dvorak"
+	],
+	"modal-layer-stack": [
+		"pressing Esc closes both popups instead of just the front one",
+		"opening a confirmation from inside a popup breaks the one behind it",
+		"keyboard cursor gets lost after I dismiss a popup window",
+		"dropdown inside a dialog shuts the whole dialog when dismissed",
+		"Let users open a second window over the first and step back",
+		"The session timeout warning must appear above whatever popup is open",
+		"popover, lightbox, drawer, sheet manager, focus trap, focus restore, dismissable layer",
+		"Radix Dialog, Headless UI, Bits UI, react-modal nesting, z-index wars between popups"
+	],
+	"toasts": [
+		"user clicks save and nothing tells them whether it worked",
+		"need a small popup in the corner that disappears after a few seconds",
+		"several confirmation popups cover each other when they come at once",
+		"alert() boxes after every copy or delete are annoying",
+		"After deleting an item, briefly offer a way to take it back",
+		"Show a short \"copied to clipboard\" confirmation that goes away by itself",
+		"snackbar, flash message, growl, sonner, react-hot-toast, toastr, notistack",
+		"transient alert, status popup, auto-dismiss banner, aria-live message, corner notification, success message"
+	],
+	"session-lifecycle-ui": [
+		"users get logged out in the middle of work without any notice",
+		"after someone else logs in, the previous person's data still shows",
+		"page keeps failing with 401 after the login has timed out",
+		"show a countdown before the user is signed out",
+		"Warn people a few minutes before their login runs out",
+		"Let users log back in from a popup without leaving the page",
+		"idle timeout modal, auto logout warning, token expired prompt, stay signed in dialog",
+		"JWT expiration popup, relogin overlay, clear client store on user switch, inactivity logout"
+	],
+	"loading-states": [
+		"blank white screen while waiting for the server to answer",
+		"users click a link and think nothing happened, so they click again",
+		"content jumps around once the data finally arrives",
+		"button gives no sign that the save is still running",
+		"show grey placeholder boxes until the list has arrived",
+		"thin line across the top of the window when switching pages",
+		"spinner, shimmer, placeholder ui, nprogress, topbar, busy indicator, suspense fallback",
+		"pending state, cls, react-loading-skeleton, content loader, ghost elements"
+	],
+	"empty-states": [
+		"new customers land on a blank page and think it is broken",
+		"the table shows nothing at all when no rows match the filter",
+		"what should we display before the user has created anything",
+		"a removed item leaves a confusing white area on the page",
+		"Show a helpful picture and a create button when the list is blank",
+		"Tell people what to do next when their search finds nothing",
+		"blank slate, zero state, no data screen, nothing here yet illustration",
+		"Ant Design Empty, Polaris EmptyState, no records found message, onboarding call to action"
+	],
+	"page-header": [
+		"users get lost deep in the site, unsure which section they are in",
+		"every screen puts its heading and main buttons in a different spot",
+		"want a trail of links back to the parent sections above the content",
+		"the global top bar is stuffed with buttons that belong to one screen only",
+		"Show Home > Orders > Invoice at the top so people can climb back",
+		"Place the heading and its Edit and Export buttons consistently on each screen",
+		"breadcrumb trail, title bar, heading with toolbar, PageHeader Ant Design, crumbs, hierarchical path",
+		"section heading, sub-header, action bar beside h1, escaped user-supplied titles, secondary nav trail"
+	],
+	"command-palette": [
+		"let people jump to any page by typing its name",
+		"the site search feels slow because every keystroke waits for the server",
+		"visitors cannot find documentation without clicking through menus",
+		"keyboard shortcut that opens a box to look up anything",
+		"One search box that covers pages, docs and demos together",
+		"Show quick matches immediately and deeper content results a moment later",
+		"spotlight, omnibox, ctrl+k launcher, cmdk, algolia docsearch, kbar, raycast style",
+		"global finder, typeahead, tsvector lookup, sitewide search modal, quick open like vscode"
+	],
+	"component-system": [
+		"every page has slightly different buttons and paddings",
+		"changing one brand color means editing dozens of files",
+		"developers keep copy pasting raw markup with random utility classes",
+		"where should a reusable card or dialog live in the frontend",
+		"a shared set of buttons, inputs and dialogs used on every screen",
+		"let people drag the divider between two columns to change widths",
+		"shadcn, radix, headless ui, mui, chakra, storybook, ui kit, widget toolkit",
+		"atomic design, atoms organisms, tailwind variants, theming variables, style guide, grid, popover menu"
+	],
+	"design-philosophy": [
+		"every screen looks like a different person made it",
+		"renaming a color means hunting through hundreds of components",
+		"we need agreed rules for how the interface should look and why",
+		"switching to a night palette breaks half of the components",
+		"Make the whole product look consistent, readable and accessible",
+		"Allow a rebrand by changing colors in one place",
+		"visual language, style guide, brand guidelines, primitive and semantic variables, skinning",
+		"Material Design, Radix Colors, Tailwind theme, CSS custom properties, light and night mode"
+	],
+	"explosive-discovery": [
+		"our toolbar has twenty buttons and nobody can find anything",
+		"the dropdown has become an endless list of unrelated commands",
+		"users do not know the feature exists because it is buried among others",
+		"should I split this long menu into groups or leave it as it is",
+		"Newcomers should be guided step by step while power users keep fast key access",
+		"Show only the options that matter for what the person has selected",
+		"Hick's law, Miller's law, cognitive overload, choice paralysis, information architecture, menu depth versus breadth",
+		"cluttered interface audit, submenus, ribbon, feature discoverability, decluttering, too many options, mega menu"
+	],
+	"latent-cards": [
+		"every tile has four loud buttons and the grid looks cluttered",
+		"buttons that only appear on mouseover are unreachable on a phone",
+		"layout jumps when the tile buttons show up on mouseover",
+		"keyboard users never see the tile's hidden buttons",
+		"Keep the tile buttons quiet until someone points at that tile",
+		"On phones, highlight the buttons of the tile currently in the middle",
+		"mouseover overlay buttons, hover state CTA, ghost buttons, muted controls, tile grid like netflix",
+		"quick actions on product tiles, tap to reveal, dimmed icons, bento grid"
+	],
+	"read-aloud": [
+		"long articles are tiring, I would rather hear them than look",
+		"text must be spoken without sending it to a cloud provider",
+		"visitor presses play but their computer has no german speaker installed",
+		"adding a play button by hand to each article section is tedious",
+		"let visitors hear a whole tutorial and slow it down or halt it",
+		"play button next to each heading that speaks that section",
+		"tts, screen reader companion, audio article, elevenlabs, amazon polly, readspeaker, speechify alternative",
+		"SpeechSynthesisUtterance, getVoices, offline wasm voice model, spoken text, audio version, a11y"
+	],
+	"design-tokens": [
+		"margins and gaps are slightly different on every page",
+		"headings are too big on phones and too small on monitors",
+		"hard-coded pixel values are scattered all over the stylesheets",
+		"nobody remembers which screen width counts as tablet",
+		"Text should grow smoothly with screen size without sudden jumps",
+		"Define our standard gaps, font sizes and screen widths once",
+		"Style Dictionary, theme variables, modular scale, Utopia fluid sizes, CSS clamp, 8pt grid",
+		"Tailwind config theme values, media query widths, rem sizes, stacking order names"
+	],
+	"tonal-elevation": [
+		"in dark mode a popup blends into the panel behind it",
+		"cannot tell which card sits on top because shadows vanish on black",
+		"a dropdown opened inside a modal has the same background as the modal",
+		"I am hand-picking background shades for every nested box",
+		"Each layer opened on top should look slightly lighter than the one below",
+		"Nested cards should pick the right shade by themselves",
+		"Material 3 surface tint, surface container levels, dp shadow, layering, dark theme overlays",
+		"background shade by nesting level, stacked layers, Fluent layering, Paper component, depth cue"
+	],
+	"fluid-styling": [
+		"headings look huge on phones and tiny on wide monitors",
+		"a widget breaks when placed in a narrow sidebar on a large monitor",
+		"too many hard-coded pixel sizes for every device width",
+		"text size should grow gradually with the window instead of jumping",
+		"The layout should look right on phones, tablets and desktops",
+		"A card should rearrange itself based on the space it gets",
+		"RWD, adaptive layout, @container, vw units, utopia type scale, tailwind breakpoints",
+		"cqi units, min() max() css, atomic css, media query md: lg:, scalable font size"
+	],
+	"schema-validated-forms": [
+		"user submits wrong email format and the page just crashes",
+		"the same field rules are written twice, in browser and backend",
+		"input page should still work when javascript fails to load",
+		"fields keep old values after I press send",
+		"show error messages under each field when the input is invalid",
+		"ask are you sure before sending, then empty the fields",
+		"react-hook-form, formik, zod, yup, sveltekit form actions, use:enhance, felte",
+		"input checking, required fields, field errors, server-side check, submit handler, crud screen"
+	],
+	"validation-timing": [
+		"the form complains before I have finished typing my email",
+		"checking if the username is taken fires a request on every keystroke",
+		"users only learn about mistakes after pressing the submit button",
+		"should a field be checked while typing or when leaving it",
+		"Tell people immediately if the chosen username is already taken",
+		"Show field mistakes at the right moment without nagging",
+		"validate on blur vs on change vs on submit, inline field errors",
+		"react-hook-form mode, Formik validateOnBlur, Zod, throttled uniqueness lookup, sveltekit-superforms"
+	],
+	"multi-step-forms": [
+		"the signup form is too long and people abandon it",
+		"need to check the first screen's answers before letting the user go on",
+		"choosing a country should change the list of available cities",
+		"users need to add as many phone numbers as they like to one form",
+		"Split the application into short pages with next and back buttons",
+		"Let customers add and remove line items before submitting the order",
+		"stepper, onboarding flow, paginated form, react-hook-form useFieldArray, Formik FieldArray, step-by-step form",
+		"repeater rows, conditional inputs, chained selects, linked dropdowns, form progress steps, questionnaire flow"
+	],
+	"auth-forms": [
+		"let people sign in without having to remember a password",
+		"email a one-time code so the user can log in",
+		"add a continue with Google or GitHub button",
+		"which form library should the login screen use with our auth provider",
+		"Customers should be able to log in through a link in their inbox",
+		"Offer social sign-in next to the email option",
+		"SSO buttons, 6-digit code, social login, signup screen, auth.js, clerk, lucia, supabase auth",
+		"one-time password entry, email link sign-in, passcode verification page, nextauth login page"
+	],
+	"file-uploads": [
+		"sending big pictures through our server hits the body size limit",
+		"someone uploaded an exe renamed to jpg and we stored it",
+		"database lists attachments that never actually arrived in the bucket",
+		"pushing photos through the backend eats memory and function time",
+		"let members attach a picture or 3d model to their entry",
+		"users should be able to choose a profile photo from their phone",
+		"s3 signed put url, multipart, dropzone, uploadthing, filepond, uppy, multer",
+		"blob storage, bucket, mime type check, max megabytes, avatar and attachment upload, cloudinary"
+	],
+	"locale-routing": [
+		"Google indexes the same English page under two addresses",
+		"German visitors need /de in the address but English should have none",
+		"the language choice disappears when I share a link",
+		"adding a language should not mean duplicating the whole routes folder",
+		"Give each translation of a page its own shareable address",
+		"Send old /en links permanently to the plain address",
+		"language prefix URLs, hreflang, i18n path, subdirectory translations, multilingual SEO",
+		"next-intl middleware, i18next, language slug, permanent redirect of default language prefix"
+	],
+	"translated-messages": [
+		"button labels are hardcoded in English all over the code",
+		"\"1 items found\" looks wrong, need singular and plural wording",
+		"a missing or misspelled text key only shows up once the page is live",
+		"where do I add the German version of this label",
+		"Offer the whole interface in French and German as well",
+		"Let wording be edited per language in one file without touching components",
+		"i18next, react-intl, FormatJS, LinguiJS, vue-i18n, gettext, ICU MessageFormat, localisation, l10n",
+		"multilingual UI strings, locale files, language packs, typesafe text keys, string catalog, internationalization"
+	],
+	"locale-formatting": [
+		"german visitors see 1,234.56 instead of 1.234,56",
+		"the site says 1 items or 2 item in some languages",
+		"server and browser render the same timestamp differently and hydration complains",
+		"show 3 hours ago in the reader's own language",
+		"Prices should appear the way each country writes them",
+		"Dates should follow the visitor's regional habits, not the American order",
+		"l10n, toLocaleString, moment, date-fns, dayjs, numeral.js, ICU plural rules, NumberFormat",
+		"timeago, RelativeTimeFormat, thousands separator, decimal comma, DateTimeFormat, pluralization"
+	],
+	"translated-database-content": [
+		"menu is in german but product names from the table stay english",
+		"do I need a separate table for each language of a title",
+		"adding another language should not require a new column each time",
+		"fall back to the english name when no localized one is stored",
+		"editors want to enter the category name in several languages",
+		"show each visitor the article title in their own tongue",
+		"multilingual columns, l10n of stored records, translation table alternative, spatie translatable",
+		"localized fields, i18n json column, strapi or contentful localization, translatable model attributes"
+	],
+	"docs-nav-hubs": [
+		"our AI assistant reads the entire docs folder and burns its context",
+		"nobody can find anything in our hundreds of markdown files",
+		"Claude opens the wrong guide because file names tell it nothing",
+		"each folder needs a table of contents pointing at the right file",
+		"Organize our written guides so both people and bots land quickly",
+		"Add an overview page to every documentation folder",
+		"AGENTS.md, CLAUDE.md routing, sitemap for markdown, information architecture",
+		"landing pages per folder, map of content, Diátaxis, table of contents for LLM context"
+	],
+	"pattern-index": [
+		"newcomers ask what this repository already contains and where to look",
+		"the hand-written feature list is always out of date",
+		"I cannot tell which code and which demo belong to a documented solution",
+		"someone rebuilt a thing we already had because nobody knew about it",
+		"Give visitors one table listing everything the repo demonstrates, with links",
+		"Link each capability to its explanation, its source and its live demo",
+		"feature inventory, awesome list, table of contents, repo overview, autogenerated README table, directory",
+		"engineering handbook index, solution catalogue, Backstage catalog, traceability table, docs code demo matrix"
+	],
+	"agent-experience": [
+		"AI coding tools misread our repo and use outdated conventions",
+		"the assistant fetches our HTML docs and wastes tokens on markup",
+		"claude code or cursor does not know where to start in this project",
+		"when a tool call fails the bot has no idea what to try next",
+		"Make our documentation easy for AI assistants to read and follow",
+		"Give every docs page a plain text version for bots",
+		"CLAUDE.md, cursorrules, copilot instructions, LLM-friendly documentation, repo guide for bots",
+		"GEO, .md suffix pages, developer docs for LLMs, context7, mintlify"
+	],
+	"resource-anchor-integrity": [
+		"link jumps to the top because the section title was renamed",
+		"after moving files our ai instructions still point at old locations",
+		"documentation table of contents entries lead nowhere after a rewrite",
+		"invisible unicode characters might be hiding in our agent instructions",
+		"fail the build when a docs link targets a missing section",
+		"warn us when the agent guide mentions a folder that no longer exists",
+		"link checker, lychee, markdown-link-check, linkinator, linkrot, hash links, permalinks, 404 section",
+		"github-slugger heading ids, cursor rules, copilot instructions path check, zero-width characters"
+	],
+	"agent-skills": [
+		"I keep copying the same how-to into Claude, Codex and Cursor by hand",
+		"our skill files are out of date compared with the original source",
+		"load only the relevant know-how into the assistant when needed",
+		"teach every AI coding tool our conventions from one source file",
+		"Ship our best practices as installable packs for AI assistants",
+		"Rebuild the assistant's instruction packs automatically whenever the source record changes",
+		"Claude Code skills, Cursor rules, Copilot instructions, Codex skills codegen from JSON",
+		"SKILL markdown generator, plugin marketplace knowledge packs, compile prompts from single source"
+	],
+	"comment-free-codebase": [
+		"half the lines in this file just restate what the code does",
+		"old explanations above functions no longer match what they do",
+		"the coding assistant sprinkles remarks on every line it writes",
+		"when is a remark in the source still justified",
+		"Clean out useless inline notes from the old project without changing behaviour",
+		"Set a team guideline on which inline explanations may stay in source files",
+		"self-explanatory code, Uncle Bob, inline annotations, JSDoc noise, docstrings, commented-out code cleanup",
+		"strip redundant remarks, stale notes, TODO clutter, code readability guideline, intention-revealing names, linter directives"
+	],
+	"self-expressive-refactoring": [
+		"nobody understands this old code and only comments explain it",
+		"clean up a messy inherited project without breaking what it does",
+		"the same thing has three different names across our source",
+		"we want to modernise the monolith bit by bit, not rewrite it",
+		"Make the old system readable to new team members, one area at a time",
+		"Tidy the source while guaranteeing customers notice no difference",
+		"strangler fig, golden master tests, brownfield cleanup, clean code, DDD vocabulary, tech debt paydown",
+		"legacy modernization, approval tests, boy scout rule, spaghetti code, code smells, Michael Feathers"
+	],
+	"postgres-connection": [
+		"where do I open the database connection in my sveltekit backend",
+		"too many clients already error from short-lived cloud functions",
+		"every file creates its own sql client and it is a mess",
+		"how do I talk to the database from a lambda without tcp pools",
+		"one shared place our backend uses to reach the database",
+		"hook the app up to a hosted sql database in the cloud",
+		"pg, node-postgres, postgres.js, prisma client, supabase, connection string, DATABASE_URL, orm setup",
+		"db handle, http or websocket sql driver, pgbouncer, pooling, connect to postgresql, planetscale"
+	],
+	"schema-type-inference": [
+		"I renamed a column and the compiler did not notice broken queries",
+		"writing TypeScript interfaces by hand for every table gets out of sync",
+		"a hundred tables in one public namespace is a mess",
+		"query rows come back as any in my editor",
+		"Group our tables by business area inside the same database",
+		"Have the editor autocomplete column names from the table definitions",
+		"ORM models, Prisma, Kysely, TypeORM entities, typed SQL, InferSelectModel",
+		"table declarations in TypeScript, pg-core, multi-schema Postgres, $inferSelect, strongly typed rows"
+	],
+	"queries-mutations-split": [
+		"one giant repository file mixes selects with inserts and is hard to navigate",
+		"want to be sure a function that fetches data never changes anything",
+		"where should I put the select functions and where the inserts and updates",
+		"the job and the page each have their own copy of the same SQL",
+		"Make it obvious in the code which database functions change records",
+		"Organise data access per feature so any part of the app can reuse it",
+		"CQRS light, command query separation, CQS, repository pattern, DAO, data access layer",
+		"getters versus writers, Drizzle select insert files, persistence module layout"
+	],
+	"neo4j-connection": [
+		"serverless functions run out of bolt connections to the graph database",
+		"query nodes and relationships from our backend without installing a driver",
+		"how do I run a MATCH statement from server code",
+		"the official graph driver is too heavy for our lambda",
+		"Let the backend read from our hosted graph database",
+		"Look up how entities are linked in the graph store from the server",
+		"neo4j-driver replacement, bolt protocol alternative, graph DB client",
+		"property graph access, memgraph, driverless cypher over HTTPS, graph database credentials setup"
+	],
+	"graph-modeling": [
+		"endless joins to find friends of friends of friends",
+		"recursive cte for linked items is unreadable and slow",
+		"how should I store who is connected to whom and why",
+		"should this thing be its own entity or just a link between two",
+		"suggest similar items based on what connected people liked",
+		"let users explore how topics, authors and articles are linked",
+		"graph database, cypher, vertices, property graph, labels, triples, rdf, memgraph, neptune, arangodb",
+		"social network schema, ontology, many-to-many hops, traversal, entity-relation design"
+	],
+	"graph-traversal": [
+		"find how two people are connected through mutual friends",
+		"recursive SQL joins get too slow when following links several levels deep",
+		"show everything linked to this item within three steps",
+		"what is the quickest route between two concepts in our network",
+		"Suggest related items by following their connections",
+		"Let users explore degrees of separation between entities",
+		"graph database, Memgraph, Gremlin, breadth-first search, variable-length MATCH, hops, neighbors",
+		"knowledge graph queries, recursive CTE alternative, Dijkstra, friend of a friend, pathfinding"
+	],
+	"polyglot-freshness": [
+		"deleted a user in SQL but their node is still in the graph",
+		"two databases disagree about which items exist",
+		"recommendations still point to products that were removed from the main tables",
+		"the second delete failed and now there are orphaned nodes",
+		"When an account is erased, make sure the graph copy disappears too",
+		"Regularly find and fix leftovers that exist in only one of the databases",
+		"dual writes, eventual consistency, saga, cross-database referential integrity, dangling references, tombstones",
+		"Neo4j Postgres sync, change data capture, Debezium, orphan cleanup, multi-database deletes, stale graph nodes"
+	],
+	"object-storage-adapter": [
+		"uploading big videos through our API times out or hits the body limit",
+		"where should we keep avatars and attachments people send us",
+		"let the browser send files straight to the bucket",
+		"give someone a temporary link to download a private file",
+		"Users should be able to attach photos and documents",
+		"Private files must be downloadable only through a link that expires",
+		"blob store, minio, GCS, azure blob, signed link, direct-to-bucket upload, putObject",
+		"file hosting, uploadthing, vercel blob, S3 bucket client, getSignedUrl, multipart form bypass"
+	],
+	"temporal-data-modeling": [
+		"we overwrote the old tariff and cannot tell what a customer paid",
+		"two contracts for the same room cover the same dates",
+		"accounting corrected last month's figure and the audit needs both versions",
+		"does this table need old versions or only the current one",
+		"schedule a salary change today that begins next month",
+		"let auditors see the record exactly as it looked in march",
+		"slowly changing dimension, scd type 2, system-versioned tables, audit table, point-in-time query, sql:2011",
+		"validity period, daterange, gist, no overlapping intervals, btree_gist, datomic, xtdb, time travel"
+	],
+	"dev-to-prod-schema-workflow": [
+		"renaming a column wiped the live values after I synced the tables",
+		"how do I alter live tables without breaking customer records",
+		"adding a required column fails because existing rows are blank",
+		"my local tables and the live ones have drifted apart",
+		"Test a table change on a copy before touching the live system",
+		"Someone must read each ALTER statement before it runs on live",
+		"Flyway, Liquibase, Prisma Migrate, Atlas, Alembic, DDL review, schema drift",
+		"db push vs generate and migrate, Neon branch rehearsal, ALTER TABLE rollout, prototyping"
+	],
+	"database-branch-refresh": [
+		"the development database is months behind what live looks like",
+		"I cannot reproduce a bug because test records do not resemble the real ones",
+		"tired of running pg_dump and pg_restore by hand to get fresh data",
+		"who last reset the dev copy and did it succeed",
+		"Give administrators a button that brings dev data up to date with live",
+		"Every night, reset the development database to match production",
+		"copy prod to staging, clone database, database cloning, reset from parent, copy-on-write branch",
+		"Neon branching, PlanetScale branches, Supabase branching, seed from production, sync environments, refresh staging data"
+	],
+	"database-bootstrap-seed": [
+		"a fresh dev environment starts with empty tables and nothing to click",
+		"running the sample content script twice creates everything double",
+		"re-importing the starter records overwrites what I changed by hand",
+		"new teammates need realistic example content after setup",
+		"Every new environment should start with sensible sample content",
+		"Lookup lists should match the release whenever we install it",
+		"fixtures, db:seed, prisma seed, faker data, upsert reference tables, on conflict do nothing",
+		"initial data load, master data, test data population, lookup tables, idempotent insert script"
+	],
+	"passwordless-auth": [
+		"users forget their credentials and flood support with reset requests",
+		"I am scared of storing hashed secrets that could leak",
+		"the login link in the inbox should stop working after one use",
+		"people on another device cannot click the link and need a code",
+		"let people sign in by clicking a link we mail them",
+		"sign up with just an email address, nothing to remember",
+		"one-time code, verification pin, slack style login, auth.js, lucia, clerk, supabase auth",
+		"magic login url, otp mail, signin without credentials, session cookie, nextauth email provider"
+	],
+	"oauth-sign-in": [
+		"people abandon registration because they must invent another password",
+		"let visitors log in with their Gmail account",
+		"add a continue with GitHub button on the login page",
+		"the access tokens from Google sit in our database as plain text",
+		"Offer one-click login through accounts people already have",
+		"Developers should enter using their GitHub identity instead of an emailed code",
+		"social login, SSO, OpenID Connect, OIDC, third-party identity provider, federated login",
+		"Auth.js, NextAuth, Passport, Clerk, Auth0, Firebase social providers, authorization code flow"
+	],
+	"route-guards": [
+		"any logged-in user can open the back office by typing the address",
+		"hiding the button is not enough, the endpoint itself still answers everyone",
+		"want strangers not even to learn that the internal page exists",
+		"I keep forgetting the permission check on new endpoints",
+		"Only staff with the right permission may open the billing screens",
+		"API callers without rights should get a proper refusal instead of data",
+		"RBAC, access control, permission check, role check, protected routes, requireAdmin, authz middleware",
+		"CASL, Casbin, Spring Security PreAuthorize, broken access control, IDOR, privileges, unauthorized versus forbidden"
+	],
+	"grant-requests": [
+		"a user wants permission to write posts and has to email us",
+		"no record of who gave someone extra rights and when",
+		"unanswered permission applications pile up forever",
+		"making someone an editor means changing their role by hand",
+		"Members can apply for a feature and an administrator decides",
+		"Show who was given access, by whom, and let us withdraw it",
+		"access request workflow, entitlement approval, JIT access, RBAC alternative, permission elevation",
+		"self-service access, approval queue, privilege request, ABAC, revoke rights"
+	],
+	"passkeys": [
+		"staff got tricked by a fake login page and gave away access",
+		"I want to log in with my fingerprint or face",
+		"someone added a new login device and the owner never heard about it",
+		"email codes are slow, returning users want one-tap sign-in",
+		"let customers unlock their account with face id or touch id",
+		"support usb keys like yubikey for admins signing in",
+		"windows hello, icloud keychain, simplewebauthn, ctap2, resident credential, authenticator, passwordless biometrics",
+		"hardware token, public key credential, navigator.credentials, discoverable credentials, anti-phishing login, hanko, corbado"
+	],
+	"step-up-verification": [
+		"someone with an unlocked laptop could turn off two-factor protection",
+		"ask for the authenticator code again before deleting the account",
+		"being logged in should not be enough to alter security settings",
+		"a hijacked cookie lets an attacker replace the login credentials",
+		"Require a fresh six-digit code before risky account changes",
+		"After confirming, let the person continue for a few minutes without asking again",
+		"sudo mode, reauth, elevated session, Google Authenticator prompt",
+		"GitHub sudo mode, one-time password, recovery codes, acr_values, recent authentication check"
+	],
+	"proof-of-work-captcha": [
+		"spam scripts keep submitting our contact form",
+		"do not want visitors clicking traffic lights to prove they are human",
+		"privacy officer forbids sending visitors to Google for the robot check",
+		"the same solved challenge is being submitted again and again",
+		"Protect registration from automated signups without bothering real people",
+		"Run the robot check on our own server with no outside provider",
+		"reCAPTCHA alternative, hCaptcha, Cloudflare Turnstile, Friendly Captcha, mCaptcha, hashcash, GDPR-friendly",
+		"invisible challenge, anti-spam form protection, computational puzzle, SHA-256 nonce, spambot, signup abuse"
+	],
+	"honeypot": [
+		"our contact page gets flooded with junk submissions",
+		"block automated signups without making people solve puzzles",
+		"scripts submit our newsletter box within milliseconds of loading",
+		"visitors abandon the page because of the picture puzzle",
+		"Stop robots from sending messages without bothering real people",
+		"Reject submissions that were completed impossibly fast",
+		"recaptcha alternative, hcaptcha, turnstile, invisible bot trap, decoy input, akismet",
+		"antispam, time trap, CSS-hidden bait input, spambot filter, submission timing heuristic"
+	],
+	"rate-limiting": [
+		"a bot is hammering our signup form hundreds of times a minute",
+		"someone keeps guessing codes and we never stop them",
+		"the counter only works per server so attackers get extra tries",
+		"when redis goes down either everybody is blocked or nobody is",
+		"allow each person only five comments per ten minutes",
+		"block too many requests from one address and ask them to wait",
+		"429 too many requests, retry-after, express-rate-limit, token bucket, leaky bucket, ddos, flood control",
+		"quota per ip, request cap, api throttle, credential stuffing defence, @upstash/ratelimit"
+	],
+	"ai-token-budget": [
+		"one customer burned our whole OpenAI allowance in an afternoon",
+		"someone scripts the chatbot and we pay the bill",
+		"how do I limit how much each account can use the model per day",
+		"the LLM invoice exploded because of a few heavy users",
+		"Give every member a daily allowance for the assistant",
+		"Stop the chatbot for everyone once the site's daily maximum is reached",
+		"LLM usage metering, per-user quota, spend limit, denial of wallet, credits",
+		"LiteLLM budgets, OpenAI usage limits, prompt and completion token accounting, tokens per day"
+	],
+	"bot-decision-audit": [
+		"a real customer was blocked and we cannot say which check did it",
+		"honeypot, throttle and captcha each send their own kind of refusal",
+		"want to see how many requests were turned away and for what reason",
+		"adding another spam signal means touching every form handler",
+		"Give support a record of why a submission was refused",
+		"All anti-spam checks should produce one common verdict and answer",
+		"block reason logging, allow/deny verdict, Arcjet decision, WAF log, false positive investigation, security events",
+		"structured denial log, abuse signals, spam filter outcome, unified verdict type, fraud checks"
+	],
+	"admin-area": [
+		"every back-office screen looks and filters differently",
+		"someone without staff rights opened an internal management page",
+		"add another management screen that lists users with sorting and paging",
+		"internal tooling pages repeat the same list and access check code",
+		"Staff need a private section to manage users and content",
+		"All management lists should sort, filter and page the same way",
+		"backoffice, control panel, CMS dashboard shell, tanstack table, retool, django admin",
+		"CRUD grid, datagrid, staff only section, superuser panel, route protection, react-admin"
+	],
+	"gdpr-data-rights": [
+		"customer asks what we know about them and we search tables manually",
+		"account was removed but their pictures are still in the bucket",
+		"a new table with user info was forgotten in the deletion script",
+		"deletion failed halfway and left leftovers in another store",
+		"close my account and wipe everything you hold on me",
+		"let people get a copy of all their information as a file",
+		"dsgvo, ccpa, dsar, subject access request, right to be forgotten, article 17, data portability",
+		"personal information, pii inventory, onetrust or transcend alternative, account removal, offboarding, purge user"
+	],
+	"consent-cookies": [
+		"analytics starts tracking before the visitor has agreed",
+		"are we allowed to store this in localStorage without asking first",
+		"visitors who click reject still get tracking identifiers",
+		"our lawyer says we need opt-in before setting marketing trackers",
+		"Ask European visitors for permission before any tracking begins",
+		"Let people accept or refuse optional tracking on first visit",
+		"CMP, cookie popup, opt-in, ePrivacy directive, TTDSG, Cookiebot, OneTrust, Usercentrics",
+		"Klaro, cookie wall, tracking permission, reject all button, strictly necessary storage"
+	],
+	"data-retention": [
+		"our tables only ever grow and nobody removes anything",
+		"legal asks how long we store personal information and we have no answer",
+		"the privacy statement promises 90 days but the code keeps it forever",
+		"someone added a table and forgot to plan when its records go away",
+		"Automatically erase inactive records after a period we can state publicly",
+		"Publish the storage periods on the privacy page straight from the real settings",
+		"storage limitation, DSGVO Löschkonzept, record lifecycle, housekeeping cron, pruning, automatic deletion, data minimisation",
+		"log expiry, time to live, archiving and disposal schedule, deletion policy, pg_cron cleanup, CCPA"
+	],
+	"debug-pairing": [
+		"testing the live website on my phone I cannot tell which visits are mine",
+		"link my mobile to my staff account without signing in on it",
+		"scan something on my laptop so my phone's traffic is recognised",
+		"typing a password on a test handset is risky and annoying",
+		"Let staff connect a test phone by scanning a code on screen",
+		"Show the visits from my own handset separately in the analytics dashboard",
+		"device linking, signed cookie, one-time code, like whatsapp web link, chromecast style code",
+		"mobile QA on production, second screen handoff, scan to connect, tester device attribution"
+	],
+	"visitor-style-resolution": [
+		"random color combinations come out unreadable with poor contrast",
+		"everyone wants different colors but we only offer light and dark",
+		"chosen fonts and corners are forgotten on the next visit",
+		"switching to night mode destroys the colors the person picked",
+		"let each guest choose their own colors, fonts and corner roundness",
+		"surprise me button that gives the site a fresh look",
+		"skin switcher, color scheme, appearance customization, daisyui themes, accent color, look and feel",
+		"personalized ui, css variables per user, shuffle theme, wcag contrast safe colors, corner radius"
+	],
+	"audit-log": [
+		"an administrator deleted a customer account and nobody knows which one",
+		"support says they never touched that account, how do we prove it",
+		"someone could edit the history table to hide their action",
+		"compliance asks for records of every privileged operation",
+		"Show a history of what our support team did to each customer",
+		"Record staff interventions permanently, then purge them after the agreed period",
+		"activity log, append-only history, immutable event record, SOC 2 evidence, accountability",
+		"who did what when, admin activity journal, CloudTrail for our back office, compliance logging"
+	],
+	"ai-tool-harness": [
+		"the model can call a delete function and nobody reviewed that it may",
+		"the assistant keeps calling functions forever and never finishes",
+		"I cannot list which functions the bot may use in which place",
+		"the conversation gets too long after many function calls",
+		"Mark which assistant abilities only read and which ones change data",
+		"Stop the assistant after a fixed number of steps in one answer",
+		"agent framework, LangChain tools, LangGraph, OpenAI functions, ReAct loop, maxSteps, tool permissions",
+		"agent guardrails, tool allowlist, context compression, agent runtime, orchestration loop, Vercel AI SDK tools"
+	],
+	"ai-surfaces": [
+		"the question-answering bot should never be able to change anything",
+		"one prompt for help questions and for editing data gets confused",
+		"users trick the support bot into performing actions",
+		"where do I put the shared checks when we have two bots",
+		"Visitors get an answer bot, while signed-in users get one that acts",
+		"The acting assistant must ask before it edits anything",
+		"RAG chat versus copilot agent, read-only bot, HITL, useChat",
+		"langchain, vercel ai, least privilege assistant, source references"
+	],
+	"deskbot-approval-gate": [
+		"the assistant deleted my documents without asking me first",
+		"who allowed this change the bot made, there is no record",
+		"I need to take back everything the ai just did",
+		"model should only suggest edits until someone clicks yes",
+		"show me what the assistant plans to change and let me confirm",
+		"one click to reverse an ai batch of edits afterwards",
+		"hitl, human confirmation, tool permission prompt, langgraph interrupt, needsApproval, guardrails, sign-off",
+		"dry run, saga compensation, accept or reject diff"
+	],
+	"layered-rag": [
+		"the chatbot makes things up instead of using our handbook",
+		"the assistant links to pages that do not exist",
+		"answers should quote the paragraph they came from",
+		"one customer's private files must never show up in another's answers",
+		"Let people ask questions about our manuals and see references",
+		"The help bot should know what material exists before answering",
+		"retrieval-augmented generation, vector search, pgvector, hybrid search, reciprocal rank fusion, hallucination",
+		"LangChain, LlamaIndex, Pinecone, chat with your PDFs, semantic lookup, multi-tenant embeddings"
+	],
+	"retrieval-endpoints": [
+		"documents added in the app are split differently from those loaded by the script",
+		"the import died halfway and I had to start from zero",
+		"want to push new articles into the knowledge base from a command-line script",
+		"running the import twice created duplicate passages",
+		"Let editors add documents that the assistant can then find",
+		"Provide an address other programs can call to look up passages by meaning",
+		"indexing pipeline, embeddings, pgvector, LlamaIndex, LangChain loaders, text splitter",
+		"semantic search API, vector store loading, document loader, upsert passages, retrieval-augmented generation backend, reindex"
+	],
+	"domain-lexicon": [
+		"people search with their own slang and our catalogue finds nothing",
+		"a German word should lead to the same entry as the English one",
+		"one abbreviation means two things and the system silently picks one",
+		"explain why this entry came up for the words I typed",
+		"Customers should find a category even when they use a nickname for it",
+		"When a term has several meanings, show all of them instead of guessing",
+		"thesaurus, controlled vocabulary, taxonomy aliases, glossary, entity linking, WSD, alias table",
+		"skos:prefLabel, acronym expansion, term matching, gazetteer, elasticsearch synonym filter, concept mapping"
+	],
+	"chatbot-session": [
+		"chat window closes and forgets everything when I click a link",
+		"the support widget starts over on each page",
+		"answer stops arriving when the visitor goes to another page",
+		"reloading wipes the conversation I had with the assistant",
+		"shrink the chat to a small bubble instead of ending it",
+		"keep talking to the helper while browsing around the site",
+		"intercom, crisp, drift, zendesk messenger, floating bubble, live chat widget, collapse and restore",
+		"sticky chat overlay, conversation across navigations, layout-level store, picture-in-picture assistant, rehydrate thread"
+	],
+	"provider-routing": [
+		"Groq returns 429 and the whole chat stops working",
+		"when OpenAI is down our assistant should use Gemini instead",
+		"the reply starts over halfway after switching models",
+		"we juggle several free LLM accounts and hit their caps",
+		"Keep the assistant answering even when one model vendor is unavailable",
+		"Send picture questions to a model that can see images",
+		"LLM gateway, OpenRouter, LiteLLM, Portkey, model fallback chain, multi-vendor",
+		"model router, 429 backoff, mid-stream failure, half-open breaker, Anthropic to Mistral switchover"
+	],
+	"chatbot-site-awareness": [
+		"user asks \"what is this?\" and the assistant cannot tell what they see",
+		"the help bubble gives generic answers instead of talking about the open article",
+		"people must paste the URL before the assistant understands them",
+		"the browser could lie about which page is open when it tells the model",
+		"The support bubble should know which article the reader currently has open",
+		"Let visitors ask \"explain this section\" without copying any text",
+		"context-aware assistant, page-aware copilot, embedded help widget, current URL in system prompt, contextual chat",
+		"Intercom Fin, Copilot in Edge, ambient context injection, \"this page\" questions, on-page assistant"
+	],
+	"graph-rag": [
+		"the bot cannot answer questions that connect facts from several documents",
+		"similarity lookup finds passages but misses how things are linked",
+		"answers do not show which connections led to them",
+		"merge results from several retrievers into one ranking",
+		"The assistant should answer questions about how our topics depend on each other",
+		"Combine passage lookup with a map of linked entities for better answers",
+		"KG-RAG, hybrid retrieval, microsoft graphrag, lightrag, entity traversal, RRF, cypher",
+		"retrieval augmented generation with ontology, multi-hop QA, embeddings plus graph, llamaindex property graph"
+	],
+	"turn-trace": [
+		"the bot gave a weird answer and I cannot tell why",
+		"which documents did the assistant really use for this reply",
+		"no idea what text was actually sent to the llm",
+		"fallback jumped between vendors and I cannot see which one responded",
+		"let me click an answer and see how it came about",
+		"show the steps, tools and sources behind each chatbot reply",
+		"langsmith, langfuse, helicone, arize phoenix, llm tracing, prompt logging",
+		"llm debugging, explainability, rag provenance, agent run visualization, waterfall of tool invocations, audit answer"
+	],
+	"image-metadata-reader": [
+		"writing alt descriptions for hundreds of photos takes forever",
+		"our photo library has no titles or tags so nobody finds anything",
+		"the AI described a picture wrongly and it was saved anyway",
+		"suggest a caption from the picture but let me edit it first",
+		"Fill in photo details automatically, then let an editor confirm them",
+		"Propose tags and a category when someone adds a picture",
+		"auto-tagging, image captioning, GPT-4o vision, DAM tagging",
+		"photo description generator, accessibility text for pictures, Cloudinary AI tagging, multimodal model"
+	],
+	"ai-cost-monitoring": [
+		"no idea how much our model calls would cost this month",
+		"chat numbers and picture generation numbers live in separate places",
+		"which users or models burn the most tokens",
+		"prices changed and all stored cost figures are now wrong",
+		"Show administrators the estimated spend for chat and images together",
+		"Break down model consumption per feature on one dashboard",
+		"LLM spend dashboard, Langfuse, Helicone, OpenAI usage page, token accounting, FinOps for AI",
+		"price per million tokens, input output tokens, estimated expense, model consumption report, cost attribution"
+	],
+	"toon-context-format": [
+		"sending a big list of records to the model burns our token budget",
+		"JSON repeats every key name for each row in the prompt",
+		"is there a smaller notation than JSON for tables given to an LLM",
+		"CSV cannot express our nested rows but JSON is too long",
+		"Send long product lists to the model for less money",
+		"Compare compact notations before changing how we feed tables to the model",
+		"Token-Oriented Object Notation, JSON alternative for LLM input, YAML vs CSV vs JSON tokens",
+		"LLM input cost, tabular prompt encoding, minified JSON, context window savings, header-once rows"
+	],
+	"ai-deskbot": [
+		"the assistant only talks, I want it to do things for me",
+		"copying ai answers into my documents by hand is annoying",
+		"bot should be able to open panels and edit my open file",
+		"chat helper has no idea what is in my workspace",
+		"ask the assistant to create a sheet and fill it in",
+		"a helper inside the editor that can rename and update documents",
+		"copilot, notion ai, cursor-like agent, function calling, ai sidekick, workspace automation, agent mode",
+		"llm tools with side effects, agentic workspace helper, office copilot, tool use loop"
+	],
+	"agent-harness-lens": [
+		"our AI agent loops forever and we can't say which part should stop it",
+		"which file is responsible for trimming the conversation history",
+		"we don't know what our LLM agent is missing before launch",
+		"two modules both decide whether a tool call is permitted",
+		"Review our assistant for missing guardrails and who owns each",
+		"Give us a checklist of the parts every agent runtime needs",
+		"agent scaffolding review, max iterations, context window management, guardrails",
+		"Claude Code style agent runtime anatomy, LangGraph checklist, context engineering, ReAct loop review"
+	],
+	"pageview-collector": [
+		"ad blockers hide a third of our visitors from Google Analytics",
+		"want to count visits on our own server without an external script",
+		"crawlers inflate our traffic numbers",
+		"we record visits before the person has agreed to tracking",
+		"See which articles are read most without sending data to third parties",
+		"Separate signed-in readers from unknown visitors in the traffic numbers",
+		"Plausible, Matomo, Umami, Fathom, GA4 alternative, server-side tracking, self-hosted web analytics",
+		"hit counter, visitor statistics, middleware tracking, traffic logging, cookie consent, bot traffic filtering"
+	],
+	"consent-gated-sessions": [
+		"we set a tracking cookie before the visitor said yes",
+		"still count visits from people who reject the cookie banner",
+		"someone withdrew permission but their old tracking cookie remains",
+		"lawyers say we may not recognise visitors who declined tracking",
+		"Only follow a visitor's journey after they agree to statistics",
+		"Show total views even for visitors who opted out",
+		"GDPR, cookie banner opt-in, plausible, fathom, matomo, google consent mode, TTDSG",
+		"privacy-friendly analytics, visitor tracking opt-out, CMP, anonymous hit counter, PECR"
+	],
+	"user-journeys": [
+		"I cannot tell where people go after the pricing page",
+		"the sankey chart mixes everyone's routes into nonsense",
+		"which step usually comes right after the landing page",
+		"where do visitors leave and what did they look at before",
+		"show the most common next page for each page of our site",
+		"list how readers move from article to article within one visit",
+		"clickstream, path analysis, funnel, google analytics path exploration, behavior flow, posthog paths, matomo transitions",
+		"paths, next page report, sql lead lag over sessions, visitor flow, plausible, mixpanel flows"
+	],
+	"funnels": [
+		"how many visitors who saw pricing actually finished registering",
+		"refreshing the checkout page counts the same visitor twice",
+		"at which stage of the signup do we lose people",
+		"someone who jumps straight to payment is counted as having seen the cart",
+		"Show the percentage of people continuing from each stage to the next",
+		"Report where shoppers abandon the purchase journey",
+		"Mixpanel, Amplitude, PostHog, GA4 step report, abandonment rate",
+		"signup completion rate, checkout abandonment, ordered event sequence SQL, unique sessions per stage"
+	],
+	"analytics-rollups": [
+		"the traffic chart is slow because it scans millions of raw events",
+		"the events table is filling up our database storage",
+		"want to keep long-term trends but throw away the individual hits",
+		"counting visits per day on the fly takes ages",
+		"Show visits per day over the past year without delays",
+		"Summarise each finished day at night and drop outdated details",
+		"pre-aggregation, summary table, materialized view, continuous aggregates, TimescaleDB, downsampling, nightly batch",
+		"OLAP summary, daily totals cron, aggregate table, event compaction, ETL job, data mart"
+	],
+	"notification-outbox": [
+		"emails get lost when the mail provider is briefly down",
+		"users receive telegram messages they switched off in their settings",
+		"every feature calls the mail and chat providers in its own way",
+		"we cannot tell whether an alert was actually sent",
+		"People choose per topic whether to get mail, chat or in-app alerts",
+		"Failed messages should be sent again automatically",
+		"transactional outbox, message queue, retry with backoff, novu, knock, courier, onesignal",
+		"bell icon inbox, preference matrix, discord telegram email fanout, dispatch log"
+	],
+	"notification-channels": [
+		"a slow mail service holds up all our outgoing alerts",
+		"adding another messenger means touching code everywhere",
+		"bot message failed, should we try again or give up",
+		"how do I connect someone's discord account so we can message them",
+		"let members get alerts on telegram instead of by mail",
+		"send a push message to the browser when something happens",
+		"sendgrid, postmark, twilio, novu, knock, courier, slack webhook, delivery adapter",
+		"dm bot, transactional mail sender, provider plugin, transport, messaging integration"
+	],
+	"notification-stream": [
+		"users must refresh to see that someone replied to them",
+		"the unread badge should update by itself without polling",
+		"push messages to open tabs when we run on serverless functions",
+		"alerts reach only the visitors connected to the same server",
+		"Add a bell icon that shows new alerts the moment they happen",
+		"Give members an inbox page listing their latest alerts",
+		"server-sent events, EventSource, websocket alternative, Pusher, Ably, Socket.IO, push updates",
+		"realtime alerts, notification bell, long polling replacement, Knock, Novu, Upstash channel messages"
+	],
+	"notification-settings-matrix": [
+		"users unsubscribe from everything because they cannot switch off just one kind",
+		"people complain we email them about things they only want in the app",
+		"one global on/off switch for alerts is too coarse",
+		"need a grid of checkboxes with email and push as columns",
+		"Let me get security alerts by email but comments only in-app",
+		"Give members control over what reaches them on Telegram versus email",
+		"subscription centre, opt-in opt-out per event, communication preferences, Knock, Novu, Courier preference center",
+		"alert preferences grid, checkbox table, mute by category, email push SMS toggles, unsubscribe options"
+	],
+	"job-scheduling": [
+		"old records should be deleted automatically every night",
+		"our timers stop working when we move from a server to serverless",
+		"a periodic task ran two times and did the work double",
+		"where do I register something that must run once a week",
+		"Send the weekly summary without anyone pressing a button",
+		"Purge expired data each day without manual work",
+		"crontab, bullmq, agenda, node-cron, quartz, celery beat, inngest, periodic task runner",
+		"batch processing, timer trigger, recurring maintenance, systemd timer, hangfire, daily sweep"
+	],
+	"web-app-manifest": [
+		"german visitors install the app but its name shows in english",
+		"the home screen icon is cropped badly on android",
+		"chrome never offers to install our site as an app",
+		"changing the language does not change the installed title",
+		"let people put our site on their phone like a real app",
+		"install prompt should show the name in the visitor's language",
+		"pwa, add to home screen, a2hs, manifest.json, vite-plugin-pwa, standalone display, app icon",
+		"multilingual progressive web app, webmanifest per locale, theme_color, start_url, adaptive icon"
+	],
+	"service-worker-caching": [
+		"visitors still get last week's version after we deploy",
+		"the site shows a browser dinosaur when the train enters a tunnel",
+		"one user's logged-in page was stored and shown to somebody else",
+		"a broken worker script is stuck in people's browsers",
+		"Let people install the site and see a proper page without internet",
+		"We need an emergency way to clear everyone's stored copies",
+		"progressive web app, Workbox, sw.js, cache-first assets, network-only documents",
+		"PWA offline page, vite-plugin-pwa, unregister stale worker, skipWaiting, add to home screen"
+	],
+	"pwa-update-flow": [
+		"users keep running last week's version after we deploy",
+		"the installed app reloads itself while someone is typing",
+		"people have to close every tab before they get the new release",
+		"a dashboard left open all day never picks up our deployment",
+		"Tell people a new version is ready and let them refresh when convenient",
+		"Switch to the new release quietly when the user moves to another page",
+		"Workbox, vite-plugin-pwa registerSW, waiting worker, stale app shell, new version available banner",
+		"installed web app upgrade, SW lifecycle, cached old bundle, refresh prompt, clients.claim"
+	],
+	"web-push": [
+		"alert users on their phone even when our site is closed",
+		"iphone users never get browser alerts from our installed site",
+		"the lock screen shows private message content to bystanders",
+		"the service worker is needed just to display an alert",
+		"Reach people with an alert after they close the tab",
+		"Alerts on the lock screen must not reveal personal details",
+		"FCM, onesignal, Push API, safari home screen app, APNs",
+		"browser push subscription, PushManager, RFC 8030, mobile alerts, web notifications permission"
+	],
+	"data-visualization": [
+		"window is not defined when the graph library renders on the server",
+		"charts leak memory after switching between pages",
+		"I have columns of numbers and nobody can see the trend",
+		"color countries on a world picture by their values",
+		"show monthly sales as bars and share per region as a pie",
+		"draw boxes with arrows that explain our process",
+		"d3, echarts, recharts, plotly, highcharts, apexcharts, leaflet, mapbox, react flow, mermaid",
+		"graphs, line graph, donut, dashboard widgets, trace span view, geo map, node editor, histogram"
+	],
+	"node-graph-layout": [
+		"draw boxes and lines showing how our services depend on each other",
+		"the relationship diagram is an unreadable hairball of circles",
+		"show where the money goes with bands of different thickness",
+		"display our org chart as branches from the top down",
+		"Let people see how topics connect in an interactive web of dots",
+		"Visualize how visitors move between sections as flowing ribbons",
+		"Cytoscape, vis.js, React Flow, dagre, ELK, Graphviz, force simulation",
+		"dependency diagram, mind map, alluvial chart, hierarchy chart, nodes and edges drawing"
+	],
+	"threlte-integration": [
+		"want to show a rotating product model on one of our pages",
+		"the build crashes because window is undefined when the canvas renders on the server",
+		"the laptop fan spins although nothing moves in the viewer",
+		"setting up camera and lights by hand for each model is repetitive",
+		"Visitors should be able to turn and zoom the object with the mouse",
+		"Play the walking movement stored in the character file on our page",
+		"react-three-fiber for Svelte, Babylon.js, model-viewer, Three scene component, GLB viewer",
+		"interactive product viewer, render loop on demand, mesh viewer, OrbitControls, skeletal clips, drei, canvas"
+	],
+	"model-viewer-customizer": [
+		"let shoppers recolour a product and swap its parts in 3D",
+		"the site header and sidebar get in the way of the 3D object",
+		"switch a character's shape with sliders in the browser",
+		"toggle single pieces of an imported GLB on and off",
+		"Customers can try colours and variants on a 3D product",
+		"Open the object edge to edge so nothing distracts from it",
+		"three.js, model-viewer, sketchfab, blend shapes, texture swap, orbit controls",
+		"3D configurator, shape keys, GLB inspector, material editor, immersive canvas, react-three-fiber"
+	],
+	"product-connection-engine": [
+		"customers combine fittings that do not physically match",
+		"how do I snap two 3d parts together at the right spot",
+		"moving one piece should keep the attached hoses connected",
+		"saved builds must reopen exactly and reject impossible joins",
+		"let buyers build their own shelf from modules in the browser",
+		"plan a tube run between two devices and place the bends",
+		"cpq, 3d configurator, three.js snapping, sockets, roomle, threekit, lego-like builder, ikea planner",
+		"cad assembly in browser, connector compatibility, piping layout, wiring harness, modular kit builder, r3f"
+	],
+	"asset-production-engine": [
+		"generated models have holes and flipped faces when opened in Blender",
+		"a customer enters huge dimensions and the model builder eats all memory",
+		"the same measurements produce a different file every time",
+		"create a printable-looking part from width, height and depth numbers",
+		"Customers type measurements and download a finished 3D model",
+		"Reject impossible shapes with clear reasons before producing a file",
+		"OpenSCAD, CadQuery, JSCAD, watertight geometry, manifold check, triangle limit, CAD generator",
+		"three.js GLTFExporter alternative, headless model builder, reproducible binary, configurator, normals"
+	],
+	"asset-production-pipeline": [
+		"generated models sometimes load broken in the viewer and we notice too late",
+		"nobody can say which inputs produced this model file",
+		"a heavy geometry job hangs and takes the web server with it",
+		"generating the same shape twice gives two different files",
+		"Let customers set dimensions and download a finished model file",
+		"Let the assistant create variations of a part from typed measurements",
+		"CAD automation, CadQuery, configurator export, 3D model generation service, glTF validation, build123d",
+		"content-addressed models, lineage, reproducible geometry build, sandboxed subprocess, mass customisation, Houdini"
+	],
+	"agentic-parametric-modeling": [
+		"ask the chatbot to design a box with holes and 3D print it",
+		"letting a language model run CAD scripts on our server is dangerous",
+		"the generated part has holes in its surface and will not print",
+		"share a generated part by link without saving it anywhere",
+		"Describe a bracket in chat and get a file for my printer",
+		"Change one dimension of a generated part and rebuild it identically",
+		"text-to-CAD, openscad, cadquery, onshape, zoo.dev, solid modelling, constructive solid geometry",
+		"LLM CAD, OpenJSCAD, build123d, watertight mesh, dimension-driven design, printable part generator"
+	],
+	"adaptive-spatial-rendering": [
+		"3d picture is empty on machines without a graphics card",
+		"canvas goes black after the tab was asleep for a while",
+		"small 3d illustration should show even when scripts are disabled",
+		"the embedded view forbids gpu drawing so our cube never shows",
+		"morph the little block drawing as the reader switches steps",
+		"display a tiny three dimensional icon that works everywhere",
+		"three.js fallback, vector 3d, 2.5d, axonometric drawing, zdog, headless rendering",
+		"no webgl support, webgpu, software renderer, swiftshader, isomorphic 3d, painter's algorithm, ssr 3d"
+	],
+	"scroll-driven-spatial-transformation": [
+		"make the product take itself apart as people move down the page",
+		"the 3D animation plays too fast for readers to follow",
+		"moving back up should put the exploded parts together again",
+		"our animated explainer is useless for people who disable motion",
+		"Walk readers through how the machine is built as they read",
+		"Tell the story in chapters where each shape grows into the next",
+		"scrollytelling, Apple style product page, GSAP ScrollTrigger, exploded view, scrubbing",
+		"Lenis, Theatre.js, Scrollama, parallax 3D story, scroll-linked animation timeline, sticky canvas"
+	],
+	"blog-engine": [
+		"an author overwrote an article and the previous text is gone",
+		"half-finished articles are visible to everyone",
+		"the German article goes live before its translation is ready",
+		"marketing has to ask a developer for every new article",
+		"Let several writers prepare articles and release them when ready",
+		"Keep every earlier version of an article so we can look back",
+		"CMS, WordPress alternative, Ghost, Sanity, Strapi, Contentful, editorial workflow, newsroom",
+		"article management, version history, draft state, multilingual news section, authors, content management, Payload"
+	],
+	"comments": [
+		"readers want to respond under an article",
+		"somebody posted something nasty below our post and I must hide it",
+		"let people fix a typo shortly after posting their reply",
+		"replies in other languages are mixed together under one post",
+		"Readers can leave remarks below each article",
+		"Staff can hide or delete abusive remarks",
+		"disqus, giscus, utterances, discussion section, user generated content, UGC, remark42",
+		"blog replies, content review queue, guestbook, non-threaded discussion, delete abusive post"
+	],
+	"markdown-pipeline": [
+		"authors want to embed a video inside a post with short notation",
+		"pasted script tags in an article could run in readers' browsers",
+		"plain md text shows as raw hashes and asterisks",
+		"I need my own shortcodes in blog articles",
+		"let writers add callout boxes in posts without writing html",
+		"turn text files written by editors into nicely formatted pages",
+		"mdx, mdsvex, markdown-it, marked, unified, shortcode, admonition, gfm, dompurify",
+		"md to html, hast, mdast, xss-safe rich text, container blocks, docusaurus callouts, parser plugin"
+	],
+	"markdown-editor": [
+		"I can't see how my post will look until it is live",
+		"writers publish half-finished articles by accident",
+		"the formatted view next to the text differs from the real page",
+		"overwriting an article loses the earlier version",
+		"Let authors write posts in plain text beside the finished look",
+		"Ask for confirmation before an article goes public",
+		"MDX, CodeMirror, StackEdit, split pane writing, blog post composer, md syntax",
+		"CMS writing screen, SimpleMDE, Obsidian style side-by-side, draft and publish, revision per save"
+	],
+	"prerendered-docs-site": [
+		"our manual lives in Markdown files on GitHub and nobody reads it there",
+		"want to turn the docs folder into a website with proper links",
+		"internal notes accidentally appeared on the public manual",
+		"a broken page in the manual went live without anyone noticing",
+		"Publish our handbook on the web straight from the repository files",
+		"Customers should be able to link to a specific guide on our site",
+		"Docusaurus, VitePress, MkDocs, Starlight, Nextra, GitBook, Read the Docs, mdsvex",
+		"static site generator, SSG documentation, Markdown to HTML, developer portal, help pages"
+	],
+	"desk-workspace": [
+		"I need several files and tools open side by side in the browser",
+		"my arrangement of windows is gone after a reload",
+		"the split view is unusable on a small phone",
+		"one pane should react when I select something in another pane",
+		"Users can split, resize and rearrange their working area",
+		"Remember how each person arranged their screen",
+		"VS Code style layout, golden-layout, dockview, react-mosaic, flexlayout, tiling window manager",
+		"split view, draggable tabs, multi-pane editor, event bus between windows, IDE shell, rc-dock"
+	],
+	"desk-spreadsheet-panel": [
+		"I keep small tables outside the app because it only has text documents",
+		"sum in the cell differs from what the assistant saved",
+		"totals do not update when another cell changes",
+		"need rows and columns next to my notes in the same window",
+		"let people make a budget table with calculated cells in their workspace",
+		"open a sheet beside a document and type into its cells",
+		"excel in browser, google sheets clone, handsontable, ag grid, luckysheet, univer, hyperformula",
+		"cell formulas, SUM, data grid editor, airtable-like sheet, workbook, tabular document type"
+	],
+	"desk-mobile-chrome": [
+		"our split-window dashboard is unusable on a small touchscreen",
+		"floating buttons cover the text box when typing on Android",
+		"opening the app on my phone messes up my computer arrangement",
+		"on iPhone I can't switch between the open tools",
+		"Let people use the multi-window workspace with one thumb",
+		"Show open tools as swipeable tabs across the top on phones",
+		"on-screen keyboard overlap, action sheet, thumb zone, floating button, responsive docking",
+		"VS Code on a phone, Golden Layout touch, virtual keyboard resize, small-screen window switcher"
+	],
+	"desk-panel-menus": [
+		"an action exists in the desktop menu but is missing on the phone",
+		"every window defines its commands twice, once for the dropdown and once for touch",
+		"the wrong window reacts when two of the same kind are open",
+		"renamed a command and the key combination list still shows the old name",
+		"Each window should bring its own commands and still share the standard ones",
+		"Phone users should get exactly the same window commands as desktop users",
+		"command registry, VS Code menu contributions, three-dot menu, action sheet, bottom sheet, menubar",
+		"per-window actions, ellipsis menu, overflow options, dockable workspace commands, IDE-style pane menu"
+	],
+	"desk-ai-effects": [
+		"the assistant edited a file but the open editor still shows old content",
+		"the bot creates a document and the user cannot find it",
+		"the assistant says it opened something but nothing happened on screen",
+		"AI changes to the screen bypass the normal state updates",
+		"When the assistant changes a sheet, bring that sheet to the front",
+		"Show a visible error when the assistant could not update the screen",
+		"copilot UI actions, agent driven interface, frontend tools, copilotkit",
+		"command dispatcher, open tab from tool output, AI controls the editor, reducer actions"
+	],
+	"desk-explorer": [
+		"posts, images and files each have their own separate browser",
+		"delete appears for things that cannot be deleted",
+		"right click does not exist on phones so row actions are unreachable",
+		"the list code is full of if type equals branches",
+		"show all my documents, pictures and articles in one sidebar with folders",
+		"let me move things into another folder by pulling them over",
+		"file manager, finder, vs code sidebar, treeview, folder hierarchy, react-arborist, jstree",
+		"nested list, rename inline, dnd, dropbox-like browser, virtual filesystem, permissions per row, node provider"
+	],
+	"adaptive-feature-supply": [
+		"the workspace downloads tools that most people never open",
+		"opening a rarely used panel for the first time takes too long",
+		"a closed panel keeps running timers and using the processor",
+		"unsaved edits vanish when a tool is unloaded",
+		"List all tools in the menu but download each only when clicked",
+		"Compare loading everything at once against loading tools when needed",
+		"React.lazy, plugin activation, VS Code activation events",
+		"on-demand modules, module federation, micro frontends, unload inactive tools"
+	],
+	"optimistic-mutation": [
+		"the like button takes a second to react because it waits for the server",
+		"the checkbox flickers back when two clicks overlap",
+		"the save failed but the screen still shows the new name",
+		"dragging a card to another column feels laggy",
+		"Renaming a file should show immediately and revert if it could not be saved",
+		"Starring an item should respond at once even on a slow connection",
+		"React useOptimistic, TanStack Query onMutate, SWR mutate, Apollo optimisticResponse, latency compensation, zero-latency",
+		"local-first feel, undo on error, revert failed update, pending changes overlay, snappy toggles"
+	],
+	"intent-preloading": [
+		"pages load only after the click and it feels sluggish",
+		"moving the mouse across the menu triggers heavy database queries",
+		"we know what users open next, so get it ready beforehand",
+		"stop fetching the big report just because the cursor passed its link",
+		"Opening the likely next page should feel immediate",
+		"Do not load costly pages until someone really clicks",
+		"speculation rules, quicklink, instant.page, link rel prefetch, warm next route, next/link",
+		"preloadCode, preloadData, guess.js, mouseover fetch, requestIdleCallback, predictive loading"
+	],
+	"intent-driven-execution": [
+		"just moving the mouse over links wakes up our backend",
+		"static page still calls the server for each anonymous visitor",
+		"background polling keeps running after the person has left",
+		"we fetch things at startup that most people never open",
+		"start the expensive part only once someone actually clicks for it",
+		"do not contact the server about accounts for logged-out guests",
+		"speculation rules, quicklink, instant.page, link rel prefetch, sveltekit data-sveltekit-preload-data, eager vs deferred",
+		"speculative loading waste, serverless invocations on mouseover, idle timeout for sse, interaction-triggered loading, islands"
+	],
+	"virtualized-rendering": [
+		"the browser hangs when a table shows fifty thousand records",
+		"moving through a huge log makes the page stutter",
+		"memory grows because every entry in the feed is in the DOM",
+		"the file tree takes seconds to appear with thousands of entries",
+		"Show the full customer table on one page without sluggishness",
+		"Let people fly through a huge activity history smoothly",
+		"react-window, react-virtualized, TanStack Virtual, AG Grid, recycler view, infinite scroll",
+		"only render visible items, DOM recycling, viewport rows, big data grid, UITableView cell reuse"
+	],
+	"idle-work": [
+		"the browser does nothing while the user reads, could we use that time",
+		"the first click on the editor is slow because its code loads only then",
+		"embedded widgets far down the page slow the start although nobody sees them",
+		"background preparation competes with the user's first click",
+		"Get the next likely screen ready while the visitor is still reading",
+		"Start the video embed only once someone scrolls near it",
+		"prefetch, preloading, scheduler.postTask, quicklink, instant.page, warm up cache, import on hover",
+		"islands, client:visible, client:idle, deferred scripts, speculation rules, load when in view, background warm-up"
+	],
+	"hierarchical-cache": [
+		"the same expensive query runs again for every visitor",
+		"one customer briefly saw another customer's stored data",
+		"after an edit the page keeps showing the old value for minutes",
+		"repeated lookups hammer our database although the data hardly changes",
+		"Popular pages should not hit the database every time",
+		"Accept data that is a minute old if it loads faster",
+		"L1 L2, memcached, LRU, SWR, read-through, cache-aside, valkey",
+		"memoize results, in-memory store plus KV, expiry time, unstable_cache, multi-level store"
+	],
+	"stale-while-revalidate": [
+		"home page breaks whenever the upstream service has a hiccup",
+		"every few minutes one unlucky visitor waits for the cache to refill",
+		"numbers may be a minute old, but they must appear instantly",
+		"expired cache entry makes the request block on a slow recompute",
+		"serve the last known figures while new ones are being fetched",
+		"keep showing older news when the news provider is offline",
+		"tanstack query, react-query, isr, cache-control directive, http caching, rfc 5861, vercel swr, varnish grace",
+		"soft ttl hard ttl, refresh-ahead, serve old on failure, eventual freshness, memcached"
+	],
+	"singleflight": [
+		"when the cached value runs out the database gets hammered",
+		"a hundred people open the report and it is calculated a hundred times",
+		"two servers rebuild the same stale entry at once",
+		"the same outside API is called many times in parallel for one answer",
+		"Compute the popular dashboard once and hand it to everybody waiting",
+		"Everyone asking the same question at once should trigger one AI call",
+		"request deduplication, Go sync singleflight, DataLoader, in-flight promise sharing, cache avalanche",
+		"memoized promise, refresh lease, cache rebuild lock, collapsed forwarding"
+	],
+	"no-waterfall-loading": [
+		"the dashboard loads its boxes one after another although they are unrelated",
+		"three 200 ms calls add up to 600 ms before anything returns",
+		"the network tab looks like a staircase",
+		"a loop fetches each author separately and it takes forever",
+		"Load the profile, orders and messages of an account at the same time",
+		"Cut the opening time of the overview that gathers from many sources",
+		"Promise.allSettled, asyncio.gather, Task.WhenAll, scatter-gather, simultaneous fetches, request chaining, async let",
+		"serial round trips, DataLoader, blocking load functions, staircase requests, fork-join, independent calls together"
+	],
+	"screen-read-model": [
+		"the overview page joins eight tables on each load and crawls",
+		"statistics are recalculated from raw events every time someone looks",
+		"one page needs counts, permissions and totals from everywhere",
+		"our report screen gets slower as the events table grows",
+		"The overview should open quickly even with millions of events",
+		"Prepare daily totals ahead of time for the statistics screen",
+		"materialized view, pre-aggregated table, summary table, OLAP cube, denormalized view, query side",
+		"precomputed totals, flattened table, event sourcing view, backend for frontend, reporting table"
+	],
+	"query-budget": [
+		"list page got slow once we had a thousand rows",
+		"one screen fires hundreds of selects, one per item",
+		"works in development but crawls with real amounts of data",
+		"is my new key on that column even being used",
+		"warn us when a page starts hitting the database too often",
+		"prove that opening the overview costs the same for ten or thousand orders",
+		"bullet gem, django-debug-toolbar, select in a loop, dataloader, eager loading, lazy loading problem",
+		"sequential scan, explain analyze, pg_stat_statements, sql statement counter, batching, join instead of loop"
+	],
+	"critical-path-deferred-tail": [
+		"saving takes ages because we also send analytics before answering",
+		"serverless function is killed before the tracking call finishes",
+		"an indexing failure makes the whole checkout return an error",
+		"the user waits for things they do not care about",
+		"Confirm the order right away and do the bookkeeping afterwards",
+		"Search indexing should not delay the person pressing save",
+		"next/after, ctx.waitUntil, FastAPI BackgroundTasks, post-response hook, unhandled rejection",
+		"run side effects later, non-blocking telemetry, setImmediate after res.end, async follow-up work"
+	],
+	"critical-rendering-path": [
+		"the page stays white until all scripts have finished",
+		"the big banner picture appears long after the text",
+		"Lighthouse says our main content shows up too late",
+		"headline is in the HTML but stays invisible until the framework starts",
+		"Visitors on slow phones should see the top of the page right away",
+		"The front page must show its main graphic even before scripts load",
+		"above the fold, FCP, Core Web Vitals, PageSpeed Insights, SSR paint, fetchpriority, critical CSS",
+		"render delay, blank screen on load, time to first render, opacity zero until mount"
+	],
+	"heavy-dependency-quarantine": [
+		"adding a map made every page of the site load slower",
+		"visitors download the chart package even if they never open a chart",
+		"one feature's huge npm package ended up in the main javascript",
+		"keep the total script size from creeping up with each release",
+		"The editor should download only when somebody opens it",
+		"Pages without 3D must not pay for the 3D code",
+		"lazy loading, React.lazy, webpack splitChunks, vite manualChunks, vendor bundle, size-limit",
+		"bundlephobia, code-split route, monaco, mapbox, d3, import(), JS payload"
+	],
+	"side-effect-free-components": [
+		"importing one button pulls the whole ui kit into the browser",
+		"javascript download contains widgets that the page does not show",
+		"exporting everything from index files made our chunks huge",
+		"a css import disappeared after we marked the package as pure",
+		"visitors should download only the ui parts their page uses",
+		"make our shared widget library cheaper to import from",
+		"webpack sideEffects flag, treeshake, esbuild, unused exports, re-exports, chunk splitting, bundle analyzer",
+		"package.json pure annotation, js payload bloat, dead component removal, import cost, source-map-explorer"
+	],
+	"main-thread-budget": [
+		"the page freezes while a big CSV is being parsed",
+		"typing lags when the diagram recalculates",
+		"buttons stop responding during image filtering in the browser",
+		"we rewrote it in Rust and it was not any faster",
+		"Keep the editor usable while heavy calculations run",
+		"Process large pictures in the browser without locking up the tab",
+		"Comlink, OffscreenCanvas, background thread, postMessage, transferable objects, long tasks",
+		"UI thread, multithreading in JavaScript, AssemblyScript, wasm-bindgen, Interaction to Next Paint"
+	],
+	"resilience-policy": [
+		"when the payment provider is slow our whole site hangs",
+		"repeated attempts made the outage at the upstream service even worse",
+		"one slow integration uses up all connections and everything else stops",
+		"we keep calling a service that has been dead for minutes",
+		"Keep the site usable when an outside service is unavailable",
+		"Drop unimportant work first when the system is overloaded",
+		"Polly, Hystrix, resilience4j, Cockatiel, opossum, Istio outlier detection, fault tolerance, exponential delay",
+		"cascading failure, fallback response, backpressure, upstream 503, 429 throttling, concurrency limiter, deadline, half-open state"
+	],
+	"bounded-work-coalescing": [
+		"ten users press export at once and the server runs out of memory",
+		"double clicking generate starts the same slow render two times",
+		"too many simultaneous PDF builds take the machine down",
+		"two people asking for the same image should wait on one run",
+		"Run only a few heavy exports at a time and turn away the rest",
+		"Identical report requests should share one calculation",
+		"singleflight, request deduplication, semaphore, bulkhead, p-limit, promise sharing, 429 busy",
+		"backpressure, dogpile prevention, max concurrent workers, inflight map, dedupe"
+	],
+	"data-movement-efficiency": [
+		"api returns fifty fields although the screen shows three",
+		"our hosting bill grew because pages ship megabytes nobody looks at",
+		"query fetches the full embedding column only to throw it away",
+		"filtering happens in the app after loading the entire table",
+		"set a maximum weight for images, fonts and scripts we deliver",
+		"visitors on slow mobile data should download less per visit",
+		"select star, graphql sparse fieldsets, page weight, lighthouse budget, gzip, brotli, size-limit, bundlesize",
+		"cdn traffic cost, predicate pushdown, wire size, kb per request, column pruning, chatty interfaces"
+	],
+	"data-computation-efficiency": [
+		"the query formats every record although we only show ten",
+		"somebody optimized the SQL without checking where the time goes",
+		"the server sorts and aggregates the same numbers for each visit",
+		"should we calculate this in Postgres, in Node or at compile time",
+		"Make the report cheaper to calculate without altering its results",
+		"Work on the slowest layer first and prove the gain",
+		"EXPLAIN ANALYZE, flame graph, late materialization, projection pushdown, CPU per request",
+		"premature optimization, hot path, big O, sequential scan, compute after LIMIT, reflow cost"
+	],
+	"resource-entitlement": [
+		"anonymous scrapers are using up our model credits",
+		"unsure whether to put the expensive feature behind a sign-in",
+		"one registered user can spend the entire monthly free tier",
+		"we treated signing up as permission to track people",
+		"Guests get a few generated answers, members get more, everybody has a cap",
+		"Reject over-limit requests before the costly call is made",
+		"usage limits per plan, metering, tiered access, credits, fair use policy",
+		"per-role caps, anonymous versus member limits, denial of wallet, Stripe entitlements, Unkey, gating"
+	],
+	"resource-adaptive-architecture": [
+		"we hit the monthly allowance and the whole site stopped working",
+		"keep essential features alive when the AI credits run low",
+		"a per-server counter lets each instance spend the full limit",
+		"the system flips between normal and restricted mode every few seconds",
+		"Switch off nice-to-have features first when we approach our plan's limit",
+		"Reading content must keep working even when the budget is used up",
+		"brownout, degraded mode, spend cap, priority tiers, usage ceiling, SRE",
+		"adaptive throttling, quota exhaustion, feature shedding, overage protection"
+	],
+	"data-meaning-efficiency": [
+		"two tools report different visitor numbers and we argue which is right",
+		"dashboard shows 0 although the import never ran",
+		"we log every click with a user id and never use it",
+		"nobody knows what this figure counts or over which period",
+		"show how many people read a page without tracking individuals",
+		"tell me on the report when figures are incomplete or old",
+		"kpi definition, metric catalog, semantic layer, metrics glossary, privacy-friendly statistics, cookieless counting, dbt metrics",
+		"vanity metrics, anonymized tallies, apples to oranges, null versus zero, event log bloat"
+	],
+	"scale-appropriate-architecture": [
+		"do we really need Kubernetes for two hundred users",
+		"we pay for an always-on server that hardly anybody uses",
+		"what will break first if traffic grows ten times",
+		"which parts can we remove now that usage has dropped",
+		"Plan growth in steps we can undo later",
+		"Tell us when it is time to move off the hobby setup",
+		"right-sizing, overengineering, YAGNI, monolith vs microservices, load forecast, autoscaling",
+		"capacity planning, serverless vs dedicated, read replicas, multi-region, theory of constraints, downsizing"
+	],
+	"asset-delivery-pipeline": [
+		"text jumps when the custom typeface finishes loading",
+		"pictures are fetched from the bucket again on every visit",
+		"our page is heavy because of photos, not scripts",
+		"signed storage links change each time so nothing gets cached",
+		"Text must not shift around while our brand typeface loads",
+		"Product photos should come quickly from a location near the visitor",
+		"FOUT, FOIT, font-display swap, next/font, Fontaine, Capsize, woff2 subsetting, webfont",
+		"S3 signed links behind edge cache, Cloudinary, imgix, srcset, Cloudflare Images, cumulative layout shift"
+	],
+	"compute-locality": [
+		"our functions run in the US but the database is in Frankfurt",
+		"each query takes 100 ms although the SQL itself is quick",
+		"which data center does each of our providers actually run in",
+		"a page making ten queries is slow only in production",
+		"Put the server close to the data so pages answer faster",
+		"Show us how far each request travels between data centers",
+		"RTT, colocation, geo placement, us-east-1, AZ, multi-region, iad1 fra1, network hop",
+		"edge functions far from database, data gravity, ping between regions, smart placement, geography lag"
+	],
+	"deadline-propagation": [
+		"each step waits thirty seconds so the whole call takes two minutes",
+		"retries go on long after the client has given up",
+		"the platform kills our function before the third service responds",
+		"user closed the page but the ai call keeps running",
+		"answer or give up within ten seconds, whatever happens behind it",
+		"stop waiting when remaining time is too short for another try",
+		"grpc deadline, go context.WithTimeout, AbortController, request timeout chain, time limit, gateway timeout, axios timeout",
+		"remaining time header, end-to-end latency cap, p99, cascading timeouts, resilience4j timelimiter, cancel downstream work"
+	],
+	"latency-tracing": [
+		"the endpoint takes two seconds and we have no idea where",
+		"is it the database or the outside API that holds us up",
+		"our timings add up to less than the total wait",
+		"see how long each step of one request took in the browser devtools",
+		"Break down page load delay by layer for the developers",
+		"Show administrators which part of a request was slowest",
+		"APM, Jaeger, Zipkin, Datadog, Honeycomb, waterfall, request timing breakdown",
+		"New Relic, performance.now instrumentation, distributed traces, TTFB breakdown, AsyncLocalStorage timer"
+	],
+	"performance-budget-ratchet": [
+		"the site gets a little slower every month and nobody notices",
+		"someone added a heavy library and JavaScript doubled overnight",
+		"our speed check was too strict so everybody ignores it now",
+		"how do I stop page weight creeping back up after an optimisation",
+		"Refuse a release when the download size grows without someone approving it",
+		"Track how far we are from our speed goals without blocking work",
+		"size-limit, bundlesize, bundlewatch, Lighthouse CI, webpack performance hints, page weight cap, KB limit",
+		"CI size check, baseline snapshot, bloat prevention, one-way threshold"
+	],
+	"scenario-harness": [
+		"fast on my laptop but how does it act when redis is down",
+		"we never tested what happens when a provider hangs",
+		"all entries expired together and the backend was overwhelmed",
+		"check how the app copes with many simultaneous users",
+		"Prove the site stays usable when a supplier breaks",
+		"Rehearse outages and busy moments before each release",
+		"chaos engineering, k6, artillery, gatling, fault injection, toxiproxy, soak test",
+		"stress test, jmeter, simulated outage, locust, failure drill, wrk"
+	],
+	"multi-source-aggregation": [
+		"one broken provider makes the whole search return nothing",
+		"we show no results but really half the providers did not respond",
+		"free plan of an outside service runs out before noon",
+		"one sluggish vendor ties up everything while others already answered",
+		"search ten shops at once and say which could not be checked",
+		"give me a link to look myself where the automatic lookup failed",
+		"metasearch, federated search, scatter-gather, price comparison, promise.allSettled, hystrix, opossum",
+		"api mashup, partial failure, third-party connectors, skyscanner-like lookup, meta crawler, degraded results notice"
+	],
+	"name-check": [
+		"is somebody already using the title we picked for our startup",
+		"find out if the .com is free and the mark is registered",
+		"our lookup form lets bots use up the registry API allowance",
+		"similar sounding company titles are missed by exact matching",
+		"Let founders test a business title against official registers",
+		"Warn about close matches but do not promise legal clearance",
+		"Namechk, USPTO search, WIPO, TMview, WHOIS lookup, brand clearance, company house",
+		"trademark screening tool, domain availability, fuzzy string matching, Soundex, startup naming, LEI lookup"
+	],
+	"source-of-truth-gate": [
+		"the frontend list of statuses no longer matches the backend list",
+		"the price is written in three files and one was forgotten",
+		"the website claims 30 days while the job actually uses 60",
+		"the config was missing and the app silently used an old default",
+		"Changing a limit once should update or flag every place that mentions it",
+		"Warn us when public statements no longer match what the system does",
+		"DRY, duplicated constants, out-of-sync copies, codegen with check in CI, shared enum, contract test",
+		"single authoritative definition, consistency check, config drift, schema codegen, snapshot comparison, conflicting values"
+	],
+	"evidence-status-dimensions": [
+		"a single 87% trust number hides why we should doubt the result",
+		"the tool says nothing found but it only looked in one place",
+		"the AI suggested a value and nobody can tell if a human accepted it",
+		"old findings are shown as if they were checked today",
+		"Show reviewers how thoroughly each finding was checked and by whom",
+		"Mark results that are out of date or whose source link is dead",
+		"epistemic status, data quality flags, trust score alternative, certainty rating, GRADE, audit metadata",
+		"confidence threshold, human verified flag, source link rot, lineage, assurance level, last checked date"
+	],
+	"software-assurance": [
+		"all checks are green yet the feature does not help anyone",
+		"someone says it works but cannot say how they know",
+		"last month's check is still quoted although the code has changed",
+		"how much checking does this small change really deserve",
+		"state clearly what was checked and what remains unproven before release",
+		"decide when a critical algorithm deserves mathematical proof",
+		"v&v, tla+, alloy, dafny, fast-check, quickcheck, model checker, safety case, iso 25010",
+		"definition of done, qa strategy, confidence level, building the right thing, uat, sign-off criteria"
+	],
+	"risk-proportionate-assurance": [
+		"we write the same amount of tests for a button color and payments",
+		"is a code review enough or do we need formal methods here",
+		"a small permission change slipped through with hardly any checks",
+		"how careful should we be with a change we cannot undo",
+		"Spend checking effort where a mistake would hurt most",
+		"Record what could still fail after we have checked a release",
+		"test pyramid, FMEA, criticality levels, DO-178C, safety integrity level, QA strategy",
+		"TLA+, fuzzing, fast-check, Hypothesis, risk matrix, change risk assessment, verification cost"
+	],
+	"formal-verification": [
+		"tests pass but we must be certain no input can ever break this",
+		"a rare interleaving could lose money and we would never see it",
+		"random testing is not enough for our permission boundary",
+		"the design was proven but does the running program match it",
+		"Demonstrate mathematically that balances can never go negative",
+		"Give auditors a machine-verified guarantee for our most critical protocol",
+		"Z3, Alloy, F*, Agda, Why3, Frama-C, SPARK Ada, seL4, CompCert, theorem proving",
+		"mathematical correctness, invariants, exhaustive state exploration, TLC, refinement, deductive verification, provably correct code"
+	],
+	"derivation-key": [
+		"embeddings are out of date after we changed how text is split",
+		"reprocessing all documents takes hours although only two were edited",
+		"thumbnails still show the old look after the generator changed",
+		"a bulk regeneration crashed halfway and starts from zero again",
+		"Only regenerate what really changed since last time",
+		"Tell us which generated results were made by an old algorithm",
+		"make, bazel, turborepo, nix, build hash, input digest, memoized pipeline, dvc",
+		"incremental build, checksum plus code version, stale embeddings, ETL reprocessing, sha256, dbt state"
+	],
+	"reproducible-artifact-build": [
+		"someone edited the autogenerated file and the next run overwrote it",
+		"checked-in output no longer matches its source and nobody noticed",
+		"the same build gives different bytes on my colleague's laptop",
+		"old output files stay around after their source was removed",
+		"fail the check when the committed api docs are out of date",
+		"prove the binary in the repo came from this source code",
+		"codegen drift, git diff --exit-code, hermetic build, nix, bazel, deterministic compilation, checksum lockfile",
+		"checked-in codegen, supply chain attestation, sigstore, golden files, up-to-date check, hash comparison"
+	],
+	"provenance-record": [
+		"nobody can tell whether this text was written by a person or ChatGPT",
+		"which version of the source was this summary generated from",
+		"a deleted user's name still sits in the history of a document",
+		"we can't trace a published figure back to its input",
+		"Label each field as machine-generated or changed by an editor",
+		"Show readers where a piece of information originally came from",
+		"data lineage, OpenLineage, C2PA, SLSA attestation, chain of custody, content hash",
+		"AI-generated label, source tracking, W3C PROV ontology, traceability, build attestation, pseudonymize author"
+	],
+	"durable-step-execution": [
+		"the server restarted in the middle of a job, half of it is missing",
+		"two workers picked up the same job and the customer got two emails",
+		"a job stays \"running\" forever after its process crashed",
+		"a timeout killed the function after step two of five",
+		"Continue an interrupted import from where it stopped",
+		"An approved plan must finish even if the server goes down midway",
+		"Temporal, Inngest, Trigger.dev, AWS Step Functions, DBOS, Restate, Azure Durable Functions, resumable jobs",
+		"job queue, stuck job recovery, visibility timeout, heartbeat, distributed lock, BullMQ, pg-boss, saga steps"
+	],
+	"versioned-document-session": [
+		"my colleague's edits vanished because I saved after them",
+		"typed text was lost when the browser crashed",
+		"the same note open twice overwrites itself",
+		"the assistant changed the sheet while I was typing in it",
+		"Save my writing continuously without a save button",
+		"Tell me when someone else changed the page instead of overwriting it",
+		"optimistic locking, etag if-match, lost update problem, last write wins, google docs style saving",
+		"OCC, row revision number, debounce save, beforeunload, unsaved changes, yjs alternative, merge prompt"
+	],
+	"dynamic-attributes": [
+		"every asset needs different facts and I keep adding table columns",
+		"renaming a property loses the values people already entered",
+		"switching a property from text to number wiped my data",
+		"two people changed the same item and one edit vanished",
+		"let users add their own properties to an item, like in notion",
+		"export the same product with other property names for each shop",
+		"airtable, custom metadata, salesforce custom objects, metafields, extensible records, key-value pairs, json document",
+		"entity attribute value, runtime schema, tagging properties, wordpress acf, user-extensible model"
+	],
+	"asset-rights-manifest": [
+		"we have no idea where half of the pictures on our site came from",
+		"a photographer complains that we did not name them",
+		"someone added a typeface without checking whether we may use it",
+		"the acknowledgements page is missing several sounds and models",
+		"List the creators of all borrowed media automatically on one page",
+		"Block a release when a picture has no recorded owner or terms",
+		"REUSE specification, NOTICE file, SBOM for media, CC0, stock imagery terms, OFL",
+		"third-party notices, image credit line, Unsplash, Sketchfab, Google Fonts terms, open source compliance"
+	],
+	"encryption-key-ring": [
+		"the master secret leaked and changing it would make all stored tokens unreadable",
+		"customers would have to reconnect every integration if we swap the secret",
+		"customer API tokens sit in plain text in the database",
+		"cannot tell which secret was used to protect which record",
+		"Replace our master secret every year without users noticing",
+		"Store customers' third-party API tokens so a database leak reveals nothing",
+		"KMS, HashiCorp Vault, AWS Secrets Manager, Google Tink, Fernet MultiFernet, DEK KEK, JWE",
+		"key rollover, crypto agility, rewrap, field-level encryption, token storage, decrypt with previous key"
+	],
+	"url-search-state": [
+		"refreshing the page resets my filters",
+		"colleague opens my link and sees a different list than I do",
+		"the back button does not undo the last filter I picked",
+		"garbage in the address bar crashes the list page",
+		"Users can send a link to exactly the filtered list they see",
+		"Remember the chosen order and page number after a refresh",
+		"nuqs, useSearchParams, deep linking, URLSearchParams, zod parsed query, sveltekit-search-params",
+		"permalink, filter persistence, history.pushState, address bar state, table filters in link, tanstack router"
+	],
+	"form-draft-recovery": [
+		"browser crashed and my half-written application was gone",
+		"I accidentally shut the tab and must type everything again",
+		"login ran out while filling a long questionnaire and the text vanished",
+		"annoying are you sure you want to leave popup appears every time",
+		"offer to bring back what I had typed when I return",
+		"remember unfinished entries on this device until they are sent",
+		"formik persist, redux-persist, sessionstorage, garlic.js, sisyphus.js, autosave input, resume later",
+		"unsent text rescue, dirty form warning, wordpress autosave, restore typed content, persisted fields"
+	],
+	"untrusted-content-boundary": [
+		"a hidden sentence in an uploaded PDF told our assistant what to do",
+		"the bot could leak private information through a picture address",
+		"a web page tricks the AI into emailing customer records",
+		"how do I stop instructions inside retrieved text from being obeyed",
+		"The assistant must ask before sending anything outside the company",
+		"Summarize strangers' emails without following orders hidden in them",
+		"OWASP LLM01, spotlighting, dual LLM, data leakage via markdown pictures, guardrails",
+		"prompt hijacking, malicious instructions, Rebuff, Lakera, tool permission scopes, agent security"
+	],
+	"agent-actions": [
+		"the assistant says it opened the file but nothing changed on screen",
+		"want to tell the bot to put two windows side by side",
+		"the model can fetch data on the server but cannot touch the interface",
+		"the reply stops after the browser did its part instead of going on",
+		"Let users ask the assistant to find a document and open it for them",
+		"The assistant should confirm truthfully whether the screen really changed",
+		"CopilotKit useCopilotAction, browser-side function calling, assistant-ui, in-app copilot",
+		"natural language control of the app, copilot drives the interface, client-executed functions, chat commands"
+	],
+	"mcp-client": [
+		"let our assistant use tools that another company hosts",
+		"a remote tool changed its description after we approved it",
+		"the outside server could make us fetch our private network",
+		"the bot repeats a remote action after the connection dropped",
+		"Connect third-party tool servers to our assistant, with a person confirming each call",
+		"Administrators choose which outside tool providers the assistant may use",
+		"model context protocol consumer, MCP host, rug pull attack, remote connectors, zapier, composio",
+		"tool allowlist, 169.254.169.254 blocking, third-party plugins, prompt injection defence, HITL approval, tool pinning"
+	],
+	"mcp-app-provider": [
+		"chatgpt shows my tool result as a wall of json",
+		"a graph described in text by the assistant is impossible to follow",
+		"my widget stays blank because the host blocks network requests",
+		"some assistants cannot show widgets and then display nothing at all",
+		"let people click around our data right inside the claude conversation",
+		"show a filterable list inside the chat instead of plain sentences",
+		"openai apps sdk, chatgpt widget, mcp-ui, embedded iframe component, inline app",
+		"model context protocol ui extension, claude connector interface, postmessage bridge, rich tool response"
+	],
+	"portable-experience": [
+		"I set up the calculator and want ChatGPT to continue from there",
+		"the AI host can't see what I have configured on the page",
+		"share the exact configuration with a colleague through a link",
+		"we built the widget twice, once for the site and once for Claude",
+		"Let people and assistants adjust the same configurator without logging in",
+		"Send a link that reopens the tool exactly as I left it",
+		"ChatGPT apps, OpenAI Apps SDK, widget in Claude, deep link, URL-encoded parameters",
+		"navigator.modelContext, permalinks, serializable UI, shareable query string, embed interactive tool in chat"
+	],
+	"agent-to-agent": [
+		"want our assistant to hand a question to another team's bot",
+		"their bot is written in Python and ours in TypeScript, how do they talk",
+		"the other bot's answer was treated as fact without any check",
+		"the remote job keeps running after we gave up waiting",
+		"Ask the user before sending their data to an outside agent",
+		"Let other companies' bots call our architecture reviewer",
+		"Google A2A protocol, multi-agent system, inter-agent communication, agent interoperability, AutoGen, CrewAI, ACP",
+		"federated agents, subcontracting to a remote bot, agent discovery document, handoff, peer agents"
+	],
+	"generative-ui": [
+		"the chatbot replies with walls of text where a form would help",
+		"letting the model write raw HTML into our page is unsafe",
+		"pressing a button in a chat answer twice starts two replies",
+		"the answer should come as a chart or choice list I can click",
+		"The assistant shows a small form when it lacks information",
+		"AI answers should look like the rest of our product",
+		"GenUI, server-driven UI, thesys, v0, artifacts, dynamic widgets in chat, RSC streamUI",
+		"adaptive cards, LLM rendered components, chat widgets, JSON to UI, google A2UI, interactive replies"
+	],
+	"webmcp": [
+		"browser assistants click blindly through my page and miss",
+		"an ai agent in the browser scrapes our html to use the filters",
+		"our in-page commands exist but outside agents cannot discover them",
+		"agent called the page function in an endless loop",
+		"let the browser's built-in ai change the view on our page",
+		"offer our page's commands to visiting ai agents, read-only",
+		"navigator.modelContext, chrome gemini agent, w3c web machine learning, page-side tools, agentic browser, browser-use",
+		"playwright scraping alternative, operator, comet, atlas browser, frontend tools for llm, agent-ready website"
+	],
+	"ag-ui-endpoint": [
+		"our CopilotKit frontend can't talk to the agent we built with Vercel AI SDK",
+		"a different chat frontend needs to consume our agent's events",
+		"connecting an external agent UI leaks internal tool results",
+		"I don't want a second agent backend just for another client",
+		"Let partners plug their own chat screen into our agent",
+		"Expose the assistant to standard agent frontends without exposing internals",
+		"Agent User Interaction Protocol, SSE agent events, TEXT_MESSAGE_CONTENT, useCopilotAction, streamText bridge",
+		"protocol adapter for LangGraph style frontends, UIMessage stream conversion, event encoder"
+	],
+	"agent-observability": [
+		"cannot see in Grafana which steps the assistant took for an answer",
+		"want to know which function call made the reply slow",
+		"our tracing must not leak what users typed to the model",
+		"running a second tracing library only for the assistant feels wasteful",
+		"Show each assistant answer as a timeline in our existing monitoring",
+		"Forward assistant run data to Datadog without the conversation text",
+		"OTel, OTLP, Langfuse, LangSmith, Arize Phoenix, OpenLLMetry, Jaeger, Honeycomb, LLM tracing",
+		"distributed tracing for LLM calls, spans, instrumentation, model latency monitoring, redacted prompts, Tempo"
+	],
+	"ai-eval-regression-suite": [
+		"after editing the system prompt the bot quietly got worse",
+		"swapping the model broke tool calling and no test caught it",
+		"the assistant cites sources it never actually looked up",
+		"how do we know the new retrieval setup did not hurt answers",
+		"Check the assistant against known questions before we release a change",
+		"The share of correct replies must never drop below last time",
+		"promptfoo, braintrust, langsmith, ragas, deepeval, openai evals, benchmark dataset, LLMOps",
+		"ground truth questions, trajectory checks, prompt testing, LLM QA, offline scoring"
+	],
+	"pim-sheet-transform": [
+		"vendor sends a new price list in his own layout every month",
+		"chatgpt invents values when I paste a thousand product lines",
+		"column names from the manufacturer never match our shop import template",
+		"weights in grams and kilos are mixed in the article list",
+		"turn the manufacturer's article list into our shop upload file",
+		"tell me which lines could not be read instead of guessing",
+		"akeneo, pimcore, shopify import, amazon flat file, openrefine, power query, vlookup, column matching",
+		"article master data, sku list, erp export conversion, llm generated mapping, tableconvert, bmecat"
+	],
+	"cost-efficient-design": [
+		"the hosting bill jumped although we have hardly any customers",
+		"crawlers hitting one page with parameters cost us real money",
+		"one click sets off dozens of paid calls behind the scenes",
+		"will this new endpoint make our Vercel invoice explode",
+		"Estimate what a feature will cost to run before building it",
+		"Keep running expenses low while the product is still small",
+		"cloud spend, Vercel pricing, AWS bill, cost per request, fan-out, cost optimization",
+		"billing surprise, bill shock, pay per use, cost-aware engineering, egress charges, FinOps review"
+	],
+	"static-delivery": [
+		"the hosting bill exploded because robots hit pages computed on the server",
+		"every visit to our about page starts a serverless function for nothing",
+		"adding random query strings makes the server build the same page again",
+		"nobody knows why this page is generated per visit at all",
+		"Serve everything that looks the same for all guests without server work",
+		"New public pages should be cheap by default unless someone justifies otherwise",
+		"SSG, Jamstack, Astro, Next.js static export, ISR, edge caching, serverless bill",
+		"pre-built HTML, Vercel function charges, bot traffic costs, generate at build time"
+	],
+	"bounded-address-space": [
+		"googlebot visits millions of filter combinations and our hosting bill explodes",
+		"bots request endless sort and page variations of the same list",
+		"search engines index thousands of near-identical listing links",
+		"scrapers force our server to build pages nobody ever reads",
+		"Bots should only reach a handful of versions of each list",
+		"Real visitors keep their filters while robots get the plain page",
+		"crawl budget, spider trap, canonical link, SEO duplicate content, GPTBot, infinite URL combinations",
+		"bot traffic cost, facet explosion, 301 to canonical, crawl trap, parameter whitelist, ahrefsbot"
+	],
+	"resource-consumption-contract": [
+		"someone made the static page dynamic and we only saw it on the invoice",
+		"our disk filled up with leftover files and nobody owns them",
+		"comment says this route is cheap but nothing checks it",
+		"monitoring shows nothing used when really we never measured it",
+		"stop a release when a page begins to run more server work than promised",
+		"list what uses storage, who is responsible and what may be cleared",
+		"finops guardrail, infracost, spending limit, usage ownership",
+		"cloud bill surprise, unit economics, quota registry, serverless invocation cap, capacity inventory, chargeback, showback"
+	],
+	"bounded-observability": [
+		"Redis went down and we got a million identical error lines",
+		"the monitoring bill grew faster than our visitors",
+		"the same warning repeats on every request and hides the others",
+		"writing a statistics row per page hit overloads the database",
+		"Report a repeating outage once a minute with how often it happened",
+		"Collect bot visit counts and store them in groups",
+		"log sampling, Datadog ingestion charges, deduplicate messages, noisy logs",
+		"Pino, Winston, Loki, log spam, suppressed message counter, buffered inserts, flush interval"
+	]
+}

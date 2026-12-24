@@ -1,0 +1,15 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+
+const FROZEN_SHA256 = {
+	'intent-holdout.json': 'b056aa000c3be1e5d6fd95a93fd7e54c8c8f3e7795c801d110ca080f23d461ae',
+	'intent-holdout2.json': '5f866f7fb12913177daa3545a217e29eb6b83224ddaf0ebb2cda064558994c3b',
+};
+
+describe('blind sets for discovery by intent', () => {
+	it.each(Object.entries(FROZEN_SHA256))('%s is byte-identical to the frozen set', (file, digest) => {
+		const bytes = readFileSync(new URL(file, import.meta.url));
+		expect(createHash('sha256').update(bytes).digest('hex')).toBe(digest);
+	});
+});

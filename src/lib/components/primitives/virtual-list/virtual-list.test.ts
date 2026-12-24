@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeWindow, DEFAULT_OVERSCAN, offsetForIndex, type WindowInput } from './virtual-list';
+import { activeIndexOf, computeWindow, DEFAULT_OVERSCAN, offsetForIndex, type WindowInput } from './virtual-list';
 
 const base: WindowInput = {
 	scrollTop: 0,
@@ -95,5 +95,27 @@ describe('offsetForIndex', () => {
 
 	it('stays at zero for an empty list', () => {
 		expect(offsetForIndex(3, 40, 0)).toBe(0);
+	});
+});
+
+describe('activeIndexOf', () => {
+	const key = (id: string) => id;
+	const chosen = { requestedIndex: 1, requestedKey: 'b', key };
+
+	it('follows the active item when rows are inserted, removed or reordered around it', () => {
+		expect(activeIndexOf({ ...chosen, items: ['a', 'b', 'c'] })).toBe(1);
+		expect(activeIndexOf({ ...chosen, items: ['new', 'a', 'b', 'c'] })).toBe(2);
+		expect(activeIndexOf({ ...chosen, items: ['b', 'c'] })).toBe(0);
+	});
+
+	it('keeps the nearest row when the active item is gone', () => {
+		expect(activeIndexOf({ ...chosen, items: ['a', 'c'] })).toBe(1);
+		expect(activeIndexOf({ ...chosen, items: ['a'] })).toBe(0);
+		expect(activeIndexOf({ ...chosen, items: [] })).toBe(-1);
+	});
+
+	it('keeps the position when the list has no identity to follow', () => {
+		expect(activeIndexOf({ items: ['new', 'a', 'b'], requestedIndex: 1 })).toBe(1);
+		expect(activeIndexOf({ items: ['new', 'a', 'b'], requestedIndex: 0, key })).toBe(0);
 	});
 });
