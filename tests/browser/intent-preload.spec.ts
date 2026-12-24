@@ -106,3 +106,90 @@ test('without JavaScript a rendered link is a plain link', async ({ browser }) =
 	await expect(page.locator('main form')).toBeVisible();
 	await context.close();
 });
+
+async function follow(page: Page, href: string) {
+	await probe(page, href).evaluate((link: HTMLAnchorElement) => {
+		document.body.append(link.closest('#preload-probe') as Node);
+		link.click();
+	});
+	await expect(page).toHaveURL(new RegExp(`${href}$`));
+	await page.waitForLoadState('networkidle');
+}
+
+const fromNetwork = (page: Page, href: string) =>
+	page.evaluate((path) => {
+		const entries = performance.getEntriesByType('resource') as PerformanceResourceTiming[];
+		return entries.filter(
+			({ name, transferSize }) => new URL(name).pathname === `${path}/__data.json` && transferSize > 0,
+		).length;
+	}, href);
+
+test.describe('returning to a page', () => {
+	test('back, forward and the keyboard download a file page once', async ({ page }) => {
+		await openWithLinks(page);
+		await follow(page, FILE);
+		const heading = page.locator('#main-content h1');
+		const title = await heading.first().textContent();
+		await page.goBack();
+		await expect(page).toHaveURL(/\/workflows$/);
+		await expect(heading.first()).not.toHaveText(title ?? '');
+		await page.goForward();
+		await expect(heading.first()).toHaveText(title ?? '');
+		await page.goBack();
+		await expect(heading.first()).not.toHaveText(title ?? '');
+		await probe(page, FILE).focus();
+		await page.keyboard.press('Enter');
+		await expect(heading.first()).toHaveText(title ?? '');
+		expect(await fromNetwork(page, FILE)).toBe(1);
+	});
+
+	test('a rendered page is asked for again on every return', async ({ page }) => {
+		await openWithLinks(page);
+		await follow(page, RENDERED);
+		await page.goBack();
+		await expect(page).toHaveURL(/\/workflows$/);
+		await page.goForward();
+		await expect(page.locator('main form')).toBeVisible();
+		expect(await fromNetwork(page, RENDERED)).toBe(2);
+	});
+
+	test('back restores the scroll position without a request', async ({ page }) => {
+		await openWithLinks(page);
+		await follow(page, FILE);
+		await page.evaluate(() => scrollTo(0, 600));
+		await probe(page, RENDERED).evaluate((link: HTMLAnchorElement) => link.click());
+		await expect(page.locator('main form')).toBeVisible();
+		await page.goBack();
+		await expect.poll(() => page.evaluate(() => scrollY)).toBe(600);
+		expect(await fromNetwork(page, FILE)).toBe(1);
+	});
+});
+
+test('a second choice made while the first still loads wins', async ({ page }) => {
+	await openWithLinks(page);
+	await page.route(/\/ced\/__data\.json/, async (route) => {
+		await new Promise((done) => setTimeout(done, 800));
+		await route.continue();
+	});
+	await probe(page, FILE).evaluate((link: HTMLAnchorElement) => link.click());
+	await probe(page, RENDERED).evaluate((link: HTMLAnchorElement) => link.click());
+	await expect(page.locator('main form')).toBeVisible();
+	await page.waitForTimeout(1200);
+	await expect(page).toHaveURL(new RegExp(`${RENDERED}$`));
+	await expect(page.locator('main form')).toBeVisible();
+});
+
+test('on a slow connection a pointer resting on a link fetches nothing; the press does', async ({ page }) => {
+	await page.addInitScript(() => {
+		Object.defineProperty(navigator, 'connection', { value: { effectiveType: '2g', saveData: false } });
+	});
+	const dataRequests = await openWithLinks(page);
+	await rest(page, FILE);
+	expect(dataRequests).toEqual([]);
+	await expect(probe(page, FILE)).toHaveAttribute('data-sveltekit-preload-code', 'tap');
+	await page.mouse.down();
+	await expect.poll(() => dataRequests).toEqual([FILE]);
+	await page.mouse.up();
+	await expect(page).toHaveURL(new RegExp(`${FILE}$`));
+	expect(dataRequests).toEqual([FILE]);
+});
