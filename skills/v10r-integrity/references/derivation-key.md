@@ -65,6 +65,8 @@ _What each check covers and its current result (generated ledger; proven = every
 - Make the bulk re-derive resumable by construction: process per item and write each key with its output, so a run cut short leaves the rest keyed stale and the next run continues.
 - When a skip leaves an output untouched, re-stamp its index time if readers compare it with the source's edit time — otherwise the verified-current copy reports itself stale.
 - The same key decides reuse in builds and tests: a derivation computed once per run, a test group selected by the inputs it depends on. Count the saving only after showing the outcome equal: the same tests discovered, the same outputs written.
+- Turn a settings object into text with sorted keys (src/lib/utils/canonical-json.ts) before it becomes an input: plain JSON.stringify makes a reordered object look changed.
+- Compute the key from the inputs you read for this run, not from a second read before the write: a source edited meanwhile must leave the output stale. Two readers that find it stale together both pay unless the work is joined (bounded-work-coalescing).
 
 ## Relationships
 

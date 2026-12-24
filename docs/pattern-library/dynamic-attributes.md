@@ -28,6 +28,7 @@ A record that starts almost empty and grows labelled, typed attributes its user 
 - An attribute must be a foreign key, unique across records or indexed for search — promote it to a real column
 - Two people type into the same value at once — that is the CRDT case
 - The attributes carry behaviour (formulas, conditions, validation scripts) — that is a rule engine, and this pattern refuses code as data
+- Administrators define fields shared by all records and people filter by them — keep a definitions table and one jsonb object keyed by field id with a GIN index; the shared dictionary here lives in browser storage in the showcase only
 
 ## Alternatives
 

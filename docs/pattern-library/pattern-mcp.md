@@ -14,9 +14,9 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Category:** Architecture & Request Pipeline · **Tier:** light · **Maturity (derived):** implemented (health: 1 not-run · 1 unverified-showcase) · **Risk:** low — read-only, network-isolated container
 
-A read-only local stdio MCP server that exposes v10r's curated pattern registry (docs, code, tests, invariants) to coding agents so they can emulate patterns instead of grepping.
+A read-only local stdio MCP server that exposes v10r's curated pattern registry (docs, code, tests, invariants) to coding agents so they can emulate patterns instead of grepping. It serves only listed files, in bounded slices, and a refusal names what can be asked instead.
 
-**When to use:** Reach for it when an agent needs to query or emulate an existing v10r pattern from outside the repo, or when adding a new pattern record.
+**When to use:** Reach for it when coding agents outside a repository should search and read a curated body of text, such as guidelines or patterns; also when adding a pattern record.
 
 **Capabilities:** pattern registry · agent tooling · pattern registry mcp server
 

@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 stale · 3 not-run) · 0/3 invariants verified · **Risk:** high — governs what an LLM is allowed to execute
+**Category:** AI · **Tier:** deep · **Maturity (derived):** implemented (health: 4 stale · 4 not-run) · 0/4 invariants verified · **Risk:** high — governs what an LLM is allowed to execute
 
 Tool definitions are thin wrappers whose risk-tier metadata and per-surface membership live in a registry, with harness concerns (agent loop, compaction, policy) factored out separately.
 
@@ -38,29 +38,35 @@ Tool definitions are thin wrappers whose risk-tier metadata and per-surface memb
 - `src/lib/server/ai/policy/governor.ts` — requiresApproval(risk) — the stated rule; shouldRequirePlan lives in capabilities/desk-plan.ts ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/policy/governor.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/policy/governor.ts))
 - `src/lib/server/ai/tool-leak-guard.ts` — Guard against tool/surface leakage ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tool-leak-guard.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tool-leak-guard.ts))
 - `src/lib/server/ai/loop/compact.ts` — Loop compaction (harness side) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/loop/compact.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/loop/compact.ts))
+- `src/lib/server/ai/policy/step-budget.ts` — answerOnLastStep(): the last allowed step runs without tools ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/policy/step-budget.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/policy/step-budget.ts))
 
 ## Evidence
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/server/ai/tools/index.test.ts` — supports claims only (passed, current; covers no invariant) · claims: chatbotToolMeta and deskbotToolMeta hold exactly their surface's manifest tools; every deskbot entry carries a scope and no chatbot entry has one. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tools/index.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tools/index.test.ts))
+- unit-test `src/lib/server/ai/tools/index.test.ts` — stale · claims: chatbotToolMeta and deskbotToolMeta hold exactly their surface's manifest tools; every deskbot entry carries a scope and no chatbot entry has one. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tools/index.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tools/index.test.ts))
 - unit-test `src/lib/server/ai/policy/governor.test.ts` — stale · covers risk-tier-approval (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/policy/governor.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/policy/governor.test.ts))
-- unit-test `src/lib/server/ai/tool-leak-guard.test.ts` — supports claims only (passed, current; covers no invariant) · claims: stripTextualToolCall and the stream guard remove textual tool-call leaks while leaving legitimate prose and non-text parts untouched. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tool-leak-guard.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tool-leak-guard.test.ts))
-- unit-test `src/lib/server/ai/loop/compact.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Oversized tool results become ref projections within a compaction context, resolvable by resolveRef, scoped to the top-level run. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/loop/compact.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/loop/compact.test.ts))
+- unit-test `src/lib/server/ai/tool-leak-guard.test.ts` — stale · claims: stripTextualToolCall and the stream guard remove textual tool-call leaks while leaving legitimate prose and non-text parts untouched. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tool-leak-guard.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tool-leak-guard.test.ts))
+- unit-test `src/lib/server/ai/loop/compact.test.ts` — stale · claims: Oversized tool results become ref projections within a compaction context, resolvable by resolveRef, scoped to the top-level run. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/loop/compact.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/loop/compact.test.ts))
 - unit-test `src/lib/server/ai/tool-approval.gate.test.ts` (1 selected test group) — not executed · covers risk-tier-approval (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tool-approval.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tool-approval.gate.test.ts))
 - unit-test `src/lib/server/ai/tool-approval.gate.test.ts` (1 selected test group) — not executed · covers single-mutation-door (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tool-approval.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tool-approval.gate.test.ts))
 - unit-test `src/lib/server/ai/profile/profile.test.ts` (1 selected test group) — not executed · covers profile-step-budget ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/profile/profile.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/profile/profile.test.ts))
+- unit-test `src/lib/server/ai/policy/step-budget.test.ts` — not executed · covers last-step-answers ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/policy/step-budget.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/policy/step-budget.test.ts))
 
 ## Invariants
 
 - `risk-tier-approval` [not verified] Risk-tiered approval gates, not per-tool needsApproval flags — approval fatigue is reproducible; the tier rule is the working pattern.
-- `single-mutation-door` [not verified] executeDeskToolCall is the single door for mutating tool execution (one SSOT).
-- `profile-step-budget` [not verified] The profile's stepBudget caps agent steps per scope (read-only including desk:ask = 3, mutation = 5).
+- `single-mutation-door` [not verified] Every tool call that changes data runs through one function, which checks scope and approval (executeDeskToolCall in v10r).
+- `profile-step-budget` [not verified] Every profile states a step budget per scope and the loop stops at it (v10r: 3 for reading, 5 for changes).
+- `last-step-answers` [not verified] The last step the budget allows gets no tools, so a turn ends in an answer and not in an unanswered call.
 
 ## Emulation notes
 
 - The manifest is not a single file: meta maps in tools/index.ts + risk vocab in tools/_types.ts + the approval rule in policy/governor.ts together form it.
 - Write the drift-guard test early — it is what keeps the manifest honest as tools accumulate.
+- Withhold tools on the last step by listing none as active; forbidding them through toolChoice makes ai 7 throw when a model calls one anyway.
+- Steps are only one budget: bound time too, as v10r does per model call with a deadline. Return a failed or timed-out tool to the model as a short result without the raw error, or one bad tool ends the turn.
+- Compaction here shortens single tool results, and its refs live for one request. It does not keep what was agreed early in a long conversation; v10r only sends the last turns.
 
 ## Relationships
 

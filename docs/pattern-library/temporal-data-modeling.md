@@ -27,6 +27,7 @@ A four-rung ladder — last write, transaction time (revision rows), valid time 
 ## Avoid when
 
 - Nobody asks what was true at a past date — updated_at plus a revision table answers every edit-history question
+- You need the bitemporal rung ready to copy — v10r names it and shows the rungs below it, but has no table that keeps superseded beliefs; a correction there closes the old row's recorded period and inserts new rows, in one transaction
 
 ## Alternatives
 

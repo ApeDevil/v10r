@@ -1,6 +1,6 @@
 ---
 title: "GDPR data rights"
-description: "A privacy aggregator that collects the personal data the app holds about a user into one report, with a register of the user-owned tables it does not read…"
+description: "One report of the personal data the app holds about a user, and erasure of the account across Postgres, the graph and object storage. A gate fails when a…"
 category: "Admin & Privacy"
 ---
 
@@ -14,7 +14,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Category:** Admin & Privacy · **Tier:** light · **Maturity (derived):** implemented (health: 5 not-run · 4 unverified-showcase) · **Risk:** medium — legal-compliance surface; incomplete data collection breaches GDPR obligations
 
-A privacy aggregator that collects the personal data the app holds about a user into one report, with a register of the user-owned tables it does not read yet, backing the view, export and erasure surfaces GDPR requires, and a visitor "your data" page that streams cookie state, live request metadata and the same report.
+One report of the personal data the app holds about a user, and erasure of the account across Postgres, the graph and object storage. A gate fails when a table with a user_id column, or an owning foreign key to the user, is neither read by the report nor registered with the reason; the register also names the known gaps. Erasure removes outside copies first and the account row last, so a store that cannot confirm deletion stops it and it can run again. A visitor page shows cookie state, live request metadata and the same report.
 
 **When to use:** Use whenever a new domain stores personal data and must be reflected in access, portability or erasure requests, and when visitors should see what analytics has captured about them.
 
@@ -23,6 +23,10 @@ A privacy aggregator that collects the personal data the app holds about a user 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/gdpr-data-rights)
 
 **Needs:** required relational-db · conditional graph-db (when user content is also projected into a graph store that erasure must reach), object-storage (when users own stored files (avatars, uploads) that export and erasure must reach) · v10r's implementation uses key-value-store
+
+## Avoid when
+
+- Personal data sits in tables keyed only by an email or a session — the coverage gate recognises user_id columns and foreign keys to the user, so classify those tables by hand
 
 ## Docs
 

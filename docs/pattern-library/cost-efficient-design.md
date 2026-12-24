@@ -22,6 +22,15 @@ Cost is a quality of software: the cost of an operation is demand × amplificati
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/cost-efficient-design)
 
+## Avoid when
+
+- The work runs rarely, by hand, on a machine already paid for: correctness and clarity decide, and a cost review adds only ceremony
+- The bill must be capped now: set the provider's spend limit first, since no design inside the application bounds an invoice
+
+## Alternatives
+
+- **Provider budgets, alerts and a pause** — prefer when the question is the most that can be billed, not how the work grows with demand
+
 ## Docs
 
 - [docs/foundation/cost-efficient-design.md](/docs/foundation/cost-efficient-design) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/foundation/cost-efficient-design.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/foundation/cost-efficient-design.md))

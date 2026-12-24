@@ -1,6 +1,6 @@
 ---
 title: "Provider registry & routing"
-description: "Resolver functions pick an active chat, tool-calling, or vision LLM provider per turn and trip a Redis-backed circuit breaker on rate-limited providers."
+description: "Picks a chat, tool-calling or vision provider per turn, pauses a rate-limited one through a breaker shared over Redis, and moves to the next provider only…"
 category: "AI"
 ---
 
@@ -14,9 +14,9 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Category:** AI · **Tier:** light · **Maturity (derived):** implemented (health: 2 stale · 4 not-run) · **Risk:** medium — external LLM providers with quota limits
 
-Resolver functions pick an active chat, tool-calling, or vision LLM provider per turn and trip a Redis-backed circuit breaker on rate-limited providers.
+Picks a chat, tool-calling or vision provider per turn, pauses a rate-limited one through a breaker shared over Redis, and moves to the next provider only while nothing of the answer has reached the reader. After that a failure closes the message with a note, so no text is repeated.
 
-**When to use:** Use when an app must route between multiple LLM providers by capability and needs cross-instance cooldown on failures.
+**When to use:** Use when an app has several LLM providers, for example on free quotas, and must fall over from one to the next without repeating text.
 
 **Capabilities:** provider routing · circuit breaker
 
@@ -27,6 +27,8 @@ Resolver functions pick an active chat, tool-calling, or vision LLM provider per
 ## Avoid when
 
 - There is one provider: a retry with back-off and a clear error is enough
+- The SDK's own retries stay on — set them to 0, or each pause is preceded by several calls to the limited provider
+- A daily quota is the usual limit — without a Retry-After header the pause is one minute, so a spent provider is asked again all day; store the reset time instead
 
 ## Alternatives
 

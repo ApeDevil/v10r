@@ -1,6 +1,6 @@
 ---
 title: "Data retention policy & purge jobs"
-description: "Scheduled jobs that enforce data-retention policy by purging stale records on a fixed cadence, using the shared backend jobs framework."
+description: "One schedule states how long each kind of record is kept; the jobs that delete, the privacy page and the gates all read it. A coverage gate fails when a table…"
 category: "Admin & Privacy"
 ---
 
@@ -14,7 +14,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Category:** Admin & Privacy · **Tier:** light · **Maturity (derived):** implemented (health: 4 not-run · 1 unverified-showcase) · **Risk:** medium — retention gaps or over-eager purges both carry compliance/data-loss risk
 
-Scheduled jobs that enforce data-retention policy by purging stale records on a fixed cadence, using the shared backend jobs framework.
+One schedule states how long each kind of record is kept; the jobs that delete, the privacy page and the gates all read it. A coverage gate fails when a table neither ages out, nor ends with a parent row, nor has a declared ending, so a new table cannot grow forever unnoticed.
 
 **When to use:** Use when a new data domain needs an automatic expiry/purge cycle rather than indefinite retention.
 
@@ -23,6 +23,10 @@ Scheduled jobs that enforce data-retention policy by purging stale records on a 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/data-retention)
 
 **Needs:** required relational-db, scheduler · conditional object-storage (when retained data includes stored files)
+
+## Avoid when
+
+- A table holds millions of expired rows — each run here is one DELETE; delete in batches by primary key, with an index on the age column, so locks stay short
 
 ## Docs
 

@@ -78,6 +78,8 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - 'nRAG' in docs is a concept name only — the code identifier is retrieval/retrieve(); do not search for an nRAG module.
 - Build the chunk layer and the ingest-built map first; an LLM-compiled summary layer was tried here and retired — it had no writer and every fresh user started empty.
+- Vector search nearly always returns something, and fused rank scores say nothing about relevance. To say that nothing fits, set a distance limit measured on your own questions; v10r relies on the model and the verifier here.
+- The verifier checks the paths an answer names, not its sentences: a claim without a citation passes.
 
 ## Relationships
 

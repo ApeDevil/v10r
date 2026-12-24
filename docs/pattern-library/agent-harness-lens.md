@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** principle — apply it to the work; it builds nothing and is never a step to build first
 
-**Category:** AI · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 stale · 1 not-run) · **Risk:** medium — governs the agent loop that drives external LLM providers
+**Category:** AI · **Tier:** light · **Maturity (derived):** planned (health: 2 stale · 1 not-run) · **Risk:** medium — governs the agent loop that drives external LLM providers
 
 A conceptual audit lens (not a module): for each agent-harness primitive (step cap, compaction, approval gate) name the one slice that owns it, among profile, capabilities, loop, policy and tools.
 
@@ -43,7 +43,7 @@ A conceptual audit lens (not a module): for each agent-harness primitive (step c
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/server/ai/loop/compact.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Oversized tool results are replaced inside a compaction context by a ref projection with a bounded summary, and resolveRef returns the stored full value. Compaction is a no-op outside a context and under budget, refs are scoped to their top-level run (nested runs reuse the outer one), and the message walker compacts only oversized tool-result parts. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/loop/compact.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/loop/compact.test.ts))
+- unit-test `src/lib/server/ai/loop/compact.test.ts` — stale · claims: Oversized tool results are replaced inside a compaction context by a ref projection with a bounded summary, and resolveRef returns the stored full value. Compaction is a no-op outside a context and under budget, refs are scoped to their top-level run (nested runs reuse the outer one), and the message walker compacts only oversized tool-result parts. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/loop/compact.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/loop/compact.test.ts))
 - unit-test `src/lib/server/ai/policy/governor.test.ts` — stale · claims: requiresApproval is true for write and destructive and false for read and create. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/policy/governor.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/policy/governor.test.ts))
 - unit-test `src/lib/server/ai/tool-approval.gate.test.ts` (1 selected test group) — not executed · claims: A representative decision: the approval primitive has one owner, and a second module importing the desk mutations fails the gate. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tool-approval.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tool-approval.gate.test.ts))
 

@@ -1,6 +1,6 @@
 ---
 title: "Audit log"
-description: "An audit trail of privileged admin actions that the database refuses to edit, kept for a set period — who did what to which record, when — under the admin…"
+description: "An audit trail of privileged admin actions: who did what to which record, when. A change and its trail row can commit in one transaction, a database trigger…"
 category: "Admin & Privacy"
 ---
 
@@ -14,15 +14,20 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Category:** Admin & Privacy · **Tier:** light · **Maturity (derived):** implemented (health: 2 not-run · 1 unverified-showcase) · **Risk:** medium — audit integrity and flag correctness affect privileged operations
 
-An audit trail of privileged admin actions that the database refuses to edit, kept for a set period — who did what to which record, when — under the admin server module (which also hosts the site-announcements feature).
+An audit trail of privileged admin actions: who did what to which record, when. A change and its trail row can commit in one transaction, a database trigger (src/lib/server/db/supplements.sql) refuses edits to a written row, and a retention job removes rows after a set period.
 
-**When to use:** Use when an admin action needs to be logged.
+**When to use:** Use when staff act on other people's accounts or data and someone must later be able to show who did it.
 
 **Capabilities:** audit log
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/audit-log)
 
 **Needs:** required relational-db
+
+## Avoid when
+
+- The trail must withstand the database owner — the trigger refuses edits, not deletes, and an owner can disable it; send the rows to a separate write-once store
+- Only an edit history of a document is wanted — keep revisions of the document instead
 
 ## Docs
 
@@ -31,6 +36,7 @@ An audit trail of privileged admin actions that the database refuses to edit, ke
 ## Code
 
 - `src/lib/server/admin/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/admin) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/admin))
+- `src/lib/server/db/supplements.sql` — The trigger that refuses UPDATE; the Drizzle schema alone does not ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/supplements.sql) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/supplements.sql))
 
 ## Evidence
 
