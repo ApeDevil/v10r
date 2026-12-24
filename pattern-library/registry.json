@@ -6003,14 +6003,6 @@
 			"invariants": [],
 			"evidence": [
 				{
-					"id": "plural-completeness",
-					"kind": "unit-test",
-					"path": "src/lib/i18n/plurals.test.ts",
-					"covers": [],
-					"environments": ["node"],
-					"note": "unscoped: the test checks that ICU plural blocks in messages/{en,de,ru}.json carry the CLDR categories; it does not exercise the Intl date, number, currency, percent or relative-time helpers this record describes. Test titles are built at runtime, so the whole file is selected. Format-5 note: CLDR plural-category correctness across locales"
-				},
-				{
 					"id": "showcase-showcases-i18n",
 					"kind": "showcase",
 					"path": "/showcases/i18n",
@@ -16262,7 +16254,7 @@
 				},
 				{
 					"id": "publication",
-					"kind": "unit-test",
+					"kind": "db-test",
 					"path": "src/lib/server/blog/publication.pglite.test.ts",
 					"covers": [],
 					"claims": [
@@ -16275,7 +16267,7 @@
 							"claim": "A revision that could not be rendered is refused, publishing makes the post's own images public and no other author's, and a commented post can be unpublished."
 						}
 					],
-					"environments": ["node"],
+					"environments": ["node", "pglite"],
 					"tests": ["publishing a revision", "the images of a published post", "unpublishing a post"],
 					"note": "Runs on PGlite."
 				}
@@ -16333,7 +16325,7 @@
 				},
 				{
 					"id": "moderation",
-					"kind": "unit-test",
+					"kind": "db-test",
 					"path": "src/lib/server/blog/comments/moderation.pglite.test.ts",
 					"covers": [],
 					"claims": [
@@ -16346,7 +16338,7 @@
 							"claim": "A hidden comment is seen by its author only, and an unpublished post shows and accepts no comments."
 						}
 					],
-					"environments": ["node"],
+					"environments": ["node", "pglite"],
 					"tests": ["writing a comment", "the author", "moderation"],
 					"note": "Runs on PGlite."
 				}

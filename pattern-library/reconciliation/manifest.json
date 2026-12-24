@@ -5616,7 +5616,33 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "code",
+					"value": "src/lib/server/store",
+					"reason": "Points at the upload path itself."
+				},
+				{
+					"field": "capabilities",
+					"value": "image processing",
+					"reason": "Sharp is used by the image showcases, not by this path."
+				},
+				{
+					"field": "keywords",
+					"value": "sharp",
+					"reason": "Corrected against the code in the December 2026 review."
+				},
+				{
+					"field": "summary",
+					"value": "Server-side file upload handling that processes images with Sharp and persists them to Cloudflare R2, validating file metadata via Valibot rather than the file bytes themselves in-schema.",
+					"reason": "The old text (Sharp, server-side processing) is true of one showcase only."
+				},
+				{
+					"field": "when_to_use",
+					"value": "Use when a form needs to accept file uploads (e.g. images) that are processed and stored server-side.",
+					"reason": "Corrected against the code in the December 2026 review."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "forms-file-uploads",
@@ -5758,7 +5784,23 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "capabilities",
+					"value": "icu messageformat",
+					"reason": "The plugin prints ICU syntax as broken text."
+				},
+				{
+					"field": "keywords",
+					"value": "icu",
+					"reason": "Corrected against the code in the December 2026 review."
+				},
+				{
+					"field": "summary",
+					"value": "Compile-time translated messages via Paraglide JS v2 using ICU MessageFormat, authored as per-language JSON files that compile to typed functions.",
+					"reason": "ICU syntax is not parsed by the installed plugin."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "i18n-messages",
@@ -5820,7 +5862,18 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Locale-explicit date, number, currency, percent, and relative-time formatting helpers built on the native Intl API, decoupled from the translation locale to avoid SSR/CSR hydration mismatches.",
+					"reason": "The hydration-parity claim was false for a regional reader."
+				},
+				{
+					"field": "tests",
+					"value": "src/lib/i18n/plurals.test.ts",
+					"reason": "Corrected against the code in the December 2026 review."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "i18n-formatting",
@@ -10948,6 +11001,11 @@
 					"field": "showcases",
 					"value": "blog",
 					"reason": "Format-6 migration (POE Slice 5): the app route lacked its leading slash, which the evidence schema rejects; it survives otherwise unchanged as the showcase evidence /blog on comments."
+				},
+				{
+					"field": "code",
+					"value": "src/lib/server/blog",
+					"reason": "The whole blog folder hid the pattern."
 				}
 			],
 			"relationships": [],
@@ -11008,7 +11066,18 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "keywords",
+					"value": "wikilinks",
+					"reason": "Corrected against the code in the December 2026 review."
+				},
+				{
+					"field": "summary",
+					"value": "A remark/rehype-based markdown rendering pipeline extended with custom directive syntax for embeds; wikilink cross-references are designed for but not yet implemented.",
+					"reason": "Drops the wikilink plan, which is not in the code, and names the sanitizing step."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "content-markdown-pipeline",
@@ -11080,7 +11149,38 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "capabilities",
+					"value": "codemirror editing",
+					"reason": "Corrected against the code in the December 2026 review."
+				},
+				{
+					"field": "capabilities",
+					"value": "slash commands",
+					"reason": "Corrected against the code in the December 2026 review."
+				},
+				{
+					"field": "keywords",
+					"value": "codemirror",
+					"reason": "Corrected against the code in the December 2026 review."
+				},
+				{
+					"field": "keywords",
+					"value": "slash command",
+					"reason": "Corrected against the code in the December 2026 review."
+				},
+				{
+					"field": "summary",
+					"value": "A CodeMirror-based source markdown editor with a slash-command palette that auto-inserts custom syntax.",
+					"reason": "The editor is a textarea: no CodeMirror, no slash commands."
+				},
+				{
+					"field": "when_to_use",
+					"value": "Use when authoring or editing markdown content that relies on the project's custom directive syntax.",
+					"reason": "Corrected against the code in the December 2026 review."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "content-markdown-editor",
@@ -11139,7 +11239,23 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "capabilities",
+					"value": "self-documenting pages",
+					"reason": "Corrected against the code in the December 2026 review."
+				},
+				{
+					"field": "summary",
+					"value": "A prerendered documentation site where each page both explains and demonstrates the feature it documents.",
+					"reason": "The old text described the showcases."
+				},
+				{
+					"field": "when_to_use",
+					"value": "Use when publishing static, self-verifying documentation pages alongside the live app.",
+					"reason": "Corrected against the code in the December 2026 review."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "content-docs-site",

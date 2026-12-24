@@ -2734,6 +2734,15 @@
 				"type": "builds_on"
 			},
 			"why": "The summary already says so; the relation was missing. December 2026 review."
+		},
+		{
+			"from": "prerendered-docs-site",
+			"to": "markdown-pipeline",
+			"before": "none",
+			"after": {
+				"type": "builds_on"
+			},
+			"why": "loader.ts imports it. Skip if it makes a cycle.. December 2026 review."
 		}
 	]
 }

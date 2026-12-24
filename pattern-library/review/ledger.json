@@ -573,7 +573,25 @@
 		{
 			"id": "read-aloud",
 			"batch": "H",
-			"state": "active"
+			"state": "verified retained",
+			"question": "Does the on-device promise rest on the right browser signal?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/api/speechsynthesisvoice/localservice/index.md",
+					"accessed": "2026-12-23",
+					"version": "main",
+					"finding": "localService is true for a voice supplied by a local synthesizer, false for a remote one."
+				}
+			],
+			"applicability": "Yes: the voice choice depends on localService.",
+			"verification": "Its unit tests (src/lib/read-aloud) and the narration tests in the blog folder pass unchanged.",
+			"before_after": "No change: twelve invariants, each with evidence, and I found no defect by reading.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The card says what it needs and where it stops.",
+				"gaps": []
+			},
+			"open": ["Not tried with a real voice or browser. The localService signal is the browser's own report."]
 		},
 		{
 			"id": "design-tokens",
@@ -820,27 +838,156 @@
 		{
 			"id": "file-uploads",
 			"batch": "H",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Which upload facts can a client still choose?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/File_Upload_Cheat_Sheet.md",
+					"accessed": "2026-12-23",
+					"version": "master",
+					"finding": "Do not trust the client's Content-Type; generate the file name; check the signature as an extra layer."
+				},
+				{
+					"url": "https://raw.githubusercontent.com/cloudflare/cloudflare-docs/production/src/content/docs/r2/api/s3/presigned-urls.mdx",
+					"accessed": "2026-12-23",
+					"version": "production branch",
+					"finding": "With Content-Type in the signature, an upload of another type fails with 403 SignatureDoesNotMatch."
+				},
+				{
+					"url": "node_modules/@aws-sdk/s3-request-presigner (installed package source, presigner.js)",
+					"accessed": "2026-12-23",
+					"version": "3.995.0",
+					"finding": "The presigner adds content-type to unsignableHeaders, so the type is not signed unless signableHeaders names it."
+				}
+			],
+			"applicability": "Direct: blog authors upload straight to the store.",
+			"verification": "upload-issuance.test.ts (7), asset-lifecycle.test.ts (7) and avatar.pglite.test.ts (2) pass, all with fakes; signing runs offline with the real SDK.",
+			"before_after": "Before: the blog's signed address did not cover the type; the extension came from the file name; a stored type other than the declared one was accepted; deleting an asset still in use removed its object first; a new avatar type left the old object behind. After: all five are closed.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Ticket, issuance and confirm are three small files plus an HMAC key.",
+				"gaps": ["The card's code link is the whole store folder; the routes that confirm and delete are not linked."]
+			},
+			"changed": [
+				"src/lib/server/store/blog/mutations.ts",
+				"src/lib/server/store/blog/upload-ticket.test.ts",
+				"src/lib/server/store/blog/upload-issuance.test.ts",
+				"src/lib/server/store/avatar.ts",
+				"src/lib/server/store/avatar.pglite.test.ts",
+				"src/routes/api/blog/assets/[id]/+server.ts",
+				"src/routes/api/blog/assets/confirm/+server.ts",
+				"src/routes/api/blog/assets/asset-lifecycle.test.ts"
+			],
+			"open": [
+				"File signatures (magic bytes) are not checked; the type is the client's signed claim.",
+				"SVG is accepted for blog images: inert in <img>, but it can run script on the bucket's own host when opened directly."
+			],
+			"decision_needed": {
+				"question": "Avatars are uploaded, but no route serves /avatars/*, and their EXIF data is not removed. Serve them or remove the feature?",
+				"recommendation": "Remove the upload until there is a route that serves re-encoded pictures.",
+				"consequence": "Today a user can upload a picture nobody can see, with its metadata kept."
+			}
 		},
 		{
 			"id": "locale-routing",
 			"batch": "H",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Which addresses may a sitemap name for a page translated in part?",
+			"sources": [
+				{
+					"url": "https://developers.google.com/search/docs/specialty/international/localized-versions",
+					"accessed": "2026-12-23",
+					"version": "not opened",
+					"finding": "Seen only as a search result: the host is blocked here, so nothing is claimed from its text."
+				}
+			],
+			"applicability": "Small. The routing itself is right; the blog sitemap built on it named every locale for every post.",
+			"verification": "sitemap-blog.test.ts and sitemap-index.test.ts pass; src/params.test.ts and the handle-chain gate were read and pass.",
+			"before_after": "Before: a post published only in English was listed in de and ru, addresses that answer 404. After: only the published locales, in <loc> and hreflang.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The matcher copies as it is; the 308 hook does not come with the card.",
+				"gaps": [
+					"The card links only src/params.ts; the redirect is in src/hooks.server.ts (stripBaseLocalePrefix) and has no unit test of its own."
+				]
+			},
+			"changed": [
+				"src/lib/utils/sitemap-xml.ts",
+				"src/routes/sitemap-blog.xml/+server.ts",
+				"src/routes/sitemap-blog.xml/sitemap-blog.test.ts",
+				"src/routes/sitemap.xml/sitemap-index.test.ts"
+			],
+			"open": [
+				"The layout's hreflang tags still list locales in which a post answers 404 (.svelte, other thread).",
+				"`/en` without a trailing slash is deliberately not redirected."
+			]
 		},
 		{
 			"id": "translated-messages",
 			"batch": "H",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Does the installed plugin parse ICU plurals, as the record and docs say?",
+			"sources": [
+				{
+					"url": "node_modules/@inlang/plugin-message-format/README.md (installed)",
+					"accessed": "2026-12-23",
+					"version": "4.5.5",
+					"finding": "Plurals are variant messages (declarations, selectors, match) resolved by Intl.PluralRules; ICU needs another plugin."
+				}
+			],
+			"applicability": "Direct: an adopter following the docs would ship broken text.",
+			"verification": "Compiled one ICU message and one variant message with the installed plugin in a scratch folder: ICU printed `undefined other }`; the variant gave the right en and ru forms for 1, 2, 5 and 21. The rewritten test passes.",
+			"before_after": "Before: plurals.test.ts ran 0 tests and docs taught ICU syntax. After: it checks all three files, refuses ICU syntax, requires each CLDR category, and proves its checker on fixtures.",
+			"adoption": {
+				"method": "self-check",
+				"result": "The variant form in docs/blueprint/i18n.md compiles with the plugin alone.",
+				"gaps": []
+			},
+			"changed": ["src/lib/i18n/plurals.test.ts", "docs/blueprint/i18n.md", "docs/stack/i18n/paraglide.md"],
+			"open": [
+				"Russian composites_dock_unsaved_close_desc_many (\"{count} панелей\") is wrong for 2-4 and 21; it needs a variant message (messages are off limits here)."
+			]
 		},
 		{
 			"id": "locale-formatting",
 			"batch": "H",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Is the server's formatting locale independent of the host?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/nodejs/node/main/doc/api/globals.md",
+					"accessed": "2026-12-23",
+					"version": "main (added v21.2.0)",
+					"finding": "Node defines navigator.languages from the host's default locale."
+				}
+			],
+			"applicability": "Direct: production and CI run on Node or Bun hosts whose locale is not the reader's.",
+			"verification": "New formatting.test.ts: a stubbed host locale is ignored on a server; the reader's region is used in a browser; number, currency, time-zone and relative-time boundaries; Russian day forms.",
+			"before_after": "Before: a host set to de-CH formatted server pages as de-CH, and comments promised a first browser paint equal to the server's, which was never true. After: the server uses the default region and the texts say a value can change once at hydration.",
+			"adoption": {
+				"method": "self-check",
+				"result": "formatting.ts copied alone ran without a v10r import.",
+				"gaps": []
+			},
+			"changed": ["src/lib/i18n/formatting.ts", "src/lib/i18n/formatting.test.ts", "docs/blueprint/i18n.md"],
+			"open": [
+				"Hydration can still change a value for a regional reader (de-CH). That is existing behaviour, now stated instead of denied."
+			]
 		},
 		{
 			"id": "translated-database-content",
 			"batch": "H",
-			"state": "active"
+			"state": "verified improved",
+			"question": "What does the resolver return when a translation is empty or the source is missing?",
+			"applicability": "No outside source was needed: this is a project convention, and nothing was looked up.",
+			"verification": "New translate.test.ts covers translation, fallback to source, empty strings, null map and a missing source.",
+			"before_after": "Before: the record had no evidence. After: seven cases hold the documented order. The code did not change.",
+			"adoption": {
+				"method": "self-check",
+				"result": "translate.ts copied alone ran; its only import is a type.",
+				"gaps": ["The target supplies its own Locale type."]
+			},
+			"changed": ["src/lib/i18n/translate.test.ts"]
 		},
 		{
 			"id": "docs-nav-hubs",
@@ -1257,7 +1404,32 @@
 		{
 			"id": "object-storage-adapter",
 			"batch": "H",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Does the documented signature match the code?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/cloudflare/cloudflare-docs/production/src/content/docs/r2/api/s3/presigned-urls.mdx",
+					"accessed": "2026-12-23",
+					"version": "production branch",
+					"finding": "With Content-Type in the signature, an upload of another type fails with 403 SignatureDoesNotMatch."
+				},
+				{
+					"url": "node_modules/@aws-sdk/s3-request-presigner (installed package source, presigner.js)",
+					"accessed": "2026-12-23",
+					"version": "3.995.0",
+					"finding": "The presigner adds content-type to unsignableHeaders, so the type is not signed unless signableHeaders names it."
+				}
+			],
+			"applicability": "Direct: the doc said the type was locked, and for blog uploads it was not.",
+			"verification": "upload-issuance.test.ts reads X-Amz-SignedHeaders of a really signed address: content-length;content-type;host.",
+			"before_after": "Before: r2.md described a folder that had moved and a guarantee only the showcase had. After: both stores sign type and size, and the doc shows the present layout.",
+			"adoption": {
+				"method": "read-through",
+				"result": "index.ts, errors.ts and one store file are enough to start.",
+				"gaps": ["The client is created from v10r's environment module."]
+			},
+			"changed": ["src/lib/server/store/blog/mutations.ts", "docs/stack/data/r2.md"],
+			"open": ["The refusal of a wrong size or type was not tried against real R2 (no storage calls allowed)."]
 		},
 		{
 			"id": "temporal-data-modeling",
@@ -1600,7 +1772,8 @@
 				"src/lib/server/auth/step-up-gate.pglite.test.ts",
 				"docs/blueprint/auth.md"
 			],
-			"open": ["The \"2FA enabled\" notice is sent when enrolment starts, before the first code is verified"]
+			"open": ["The \"2FA enabled\" notice is sent when enrolment starts, before the first code is verified"],
+			"independent_trial": "Trial 2: adopted from the public guide by a fresh worker with a success and a failure check (mechanism replaced by a proof per action); gaps found were fixed."
 		},
 		{
 			"id": "proof-of-work-captcha",
@@ -1640,7 +1813,8 @@
 				"question": "Upgrade altcha-lib 2.0.3 to 2.10.0?",
 				"recommendation": "Yes, separately: its docs describe an atomic setIfAbsent that could replace claimChallenge.",
 				"consequence": "Less own code; the replay test decides whether it is safe."
-			}
+			},
+			"independent_trial": "Trial 2: adopted from the public guide by a fresh worker with a success and a failure check (server side only); gaps found were fixed."
 		},
 		{
 			"id": "honeypot",
@@ -1656,7 +1830,8 @@
 				"gaps": ["The hidden field and the renderedAt field must be built in the form; the card does not show how"]
 			},
 			"changed": ["src/lib/server/abuse/honeypot.test.ts", "docs/blueprint/abuse/honeypot.md"],
-			"open": ["renderedAt is client-sent and forgeable; now stated as a limit.", "No outside source was used."]
+			"open": ["renderedAt is client-sent and forgeable; now stated as a limit.", "No outside source was used."],
+			"independent_trial": "Trial 2: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed."
 		},
 		{
 			"id": "rate-limiting",
@@ -1680,7 +1855,8 @@
 				"gaps": ["Imports $app/env for the dev flag; in dev without Redis it does not limit at all"]
 			},
 			"changed": ["docs/blueprint/abuse/rate-limits.md"],
-			"open": ["Upstash's own sliding window is mocked in every test."]
+			"open": ["Upstash's own sliding window is mocked in every test."],
+			"independent_trial": "Trial 2: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed."
 		},
 		{
 			"id": "ai-token-budget",
@@ -2004,7 +2180,8 @@
 				"question": "For desk_propose_plan the card shows an action line written by the model, and does not show the arguments (new content, new name). Should the server write that line from tool and arguments?",
 				"recommendation": "Yes, as part of the planned Desk refactor: server-written action line with the material arguments; model text only as a labelled reason.",
 				"consequence": "Until then a misled model can describe a step in harmless words. Target name, version, risk and undo wording are already server-derived, and undo exists."
-			}
+			},
+			"independent_trial": "Trial 2: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed."
 		},
 		{
 			"id": "layered-rag",
@@ -2554,7 +2731,8 @@
 				"question": "Security emails wait up to 24 hours on Vercel, because they leave with the daily sweep. Send security messages right after the response, with the outbox as fallback?",
 				"recommendation": "Yes: attempt the claim and send once inside the deferred work for type security.",
 				"consequence": "One extra provider call per security event; without it an alert can arrive a day late."
-			}
+			},
+			"independent_trial": "Trial 1: adopted from the public guide by a fresh worker with a success and a failure check (delivery half; the queueing half was rejected as documented); gaps found were fixed."
 		},
 		{
 			"id": "notification-channels",
@@ -2693,7 +2871,8 @@
 			"open": [
 				"A run killed by the platform writes no row, so only missing rows reveal it.",
 				"The cron route’s own loop is untested."
-			]
+			],
+			"independent_trial": "Trial 1: adopted from the public guide by a fresh worker with a success and a failure check; partial adoption; gaps found were fixed."
 		},
 		{
 			"id": "web-app-manifest",
@@ -2912,27 +3091,149 @@
 		{
 			"id": "blog-engine",
 			"batch": "H",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Which reads and writes break the draft/publish promise?",
+			"applicability": "Checked against the record's own promise and OWASP upload advice (see file-uploads); no blog-specific source was used.",
+			"verification": "publication.pglite.test.ts (8) and the sitemap, schema and asset tests pass; 12 of the first 19 publication and moderation tests failed before the fixes.",
+			"before_after": "Fixed: a failed render could be published as an error notice; images inserted in the editor were never linked, so they answered 404 publicly; a commented post could not be unpublished; an invalid locale published English; search filtered only the current page; a slug conflict answered 500. listPosts with both filters: 8 statements to 5.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The domain copies with its schema and pipeline; the publish rules are now in tests.",
+				"gaps": [
+					"docs/blueprint/blog.md is a plan and is not published at /docs, so the card's docs link opens nothing there."
+				]
+			},
+			"changed": [
+				"src/lib/server/blog/queries.ts",
+				"src/lib/server/blog/mutations.ts",
+				"src/lib/server/blog/pipeline.ts",
+				"src/lib/server/blog/schemas.ts",
+				"src/lib/server/blog/publication.pglite.test.ts",
+				"src/lib/server/content/push.ts",
+				"src/lib/server/schemas/fragments.ts",
+				"src/lib/server/db/shared/folder-tree.ts",
+				"src/routes/api/blog/posts/import/+server.ts",
+				"src/routes/api/blog/posts/[id]/+server.ts",
+				"src/routes/api/blog/posts/[id]/publish/+server.ts",
+				"docs/blueprint/blog.md"
+			],
+			"open": [
+				"Draft headlines leak into public lists and RSS: already fixed on origin/claude/project-thread-xqkxo5 (cd17f0fc), so not repeated; expect a small conflict in listPosts.",
+				"The /blog/[slug] load has a dead fallback branch.",
+				"An author cannot preview an unpublished image: only the public proxy exists."
+			],
+			"decision_needed": {
+				"question": "Should a comment reference its post instead of the published revision pointer?",
+				"recommendation": "Yes, in the next schema change.",
+				"consequence": "Until then, unpublishing keeps the pointer of a commented locale, and publishing the post again brings that locale's old text back."
+			}
 		},
 		{
 			"id": "comments",
 			"batch": "H",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Can moderation be bypassed?",
+			"applicability": "Judged against the record's own promise; no outside source was used.",
+			"verification": "moderation.pglite.test.ts (11) and the cursor test (8) pass.",
+			"before_after": "Fixed: a removed comment could be brought back by hiding then unhiding; an edit in flight could overwrite a removed comment; threads and posting stayed open on unpublished posts; % and _ acted as wildcards in the moderation search.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The domain copies with the blog schema and a limiter.",
+				"gaps": ["The card's code link is the whole blog folder; proposed to narrow it."]
+			},
+			"changed": [
+				"src/lib/server/blog/comments/queries.ts",
+				"src/lib/server/blog/comments/mutations.ts",
+				"src/lib/server/blog/comments/moderation.pglite.test.ts",
+				"src/lib/server/blog/comments/comments-cursor.pglite.test.ts"
+			],
+			"open": ["CommentsIsland has hardcoded English text and local-time dates (.svelte, other thread)."]
 		},
 		{
 			"id": "markdown-pipeline",
 			"batch": "H",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Does any author markdown reach the page as something that runs?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/rehypejs/rehype-sanitize/main/readme.md",
+					"accessed": "2026-12-23",
+					"version": "main",
+					"finding": "The default schema prefixes ids against DOM clobbering; this project turns that off, so the output suits trusted authors only (my conclusion)."
+				}
+			],
+			"applicability": "Authors are trusted, but a content push or import can carry foreign text.",
+			"verification": "New hostile-markdown.test.ts: 17 inputs (script, handlers, svg, encoded and reference links, code language, directives, footnotes) leave nothing that runs; the check itself is tested; a failed highlighter start is retried.",
+			"before_after": "No XSS found. Fixed: one failed start of the highlighter was cached and broke every later render in that process; a failed render is now marked.",
+			"adoption": {
+				"method": "self-check",
+				"result": "sanitize-schema.ts copied alone, in a minimal unified chain, removed the script and the javascript: link. renderMarkdown (chat and desk) copied alone did the same.",
+				"gaps": ["The pipeline itself imports Shiki, narration and image rewriting from v10r."]
+			},
+			"changed": ["src/lib/server/blog/pipeline.ts", "src/lib/server/blog/hostile-markdown.test.ts"],
+			"open": [
+				"Ids are not prefixed (clobber: []). Keep it so only while no reader-written markdown uses this pipeline."
+			]
 		},
 		{
 			"id": "markdown-editor",
 			"batch": "H",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Is the editor what the record says it is?",
+			"sources": [
+				{
+					"url": "https://registry.npmjs.org/@codemirror/view",
+					"accessed": "2026-12-23",
+					"version": "6.44.4",
+					"finding": "1.29 MB unpacked, and not a dependency of v10r."
+				}
+			],
+			"applicability": "Direct: the record sells an editor that does not exist.",
+			"verification": "Searched the desk code: MarkdownSource.svelte is a textarea; no CodeMirror and no slash commands. read-api-data.test.ts (5) checks the fix against the server's real response helpers.",
+			"before_after": "Before: opening, saving and previewing a post, creating or importing one, and uploading an image read the API answer without its `data` envelope, so each failed. After: one helper unwraps it and shows the server's own message.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The editor depends on the desk (dock, bus, menus).",
+				"gaps": ["Not usable without the desk; stated in the proposed avoid_when."]
+			},
+			"changed": [
+				"src/lib/components/desk/read-api-data.ts",
+				"src/lib/components/desk/read-api-data.test.ts",
+				"src/lib/components/desk/panels/editor/EditorPanel.svelte",
+				"src/lib/components/desk/panels/preview/PreviewPanel.svelte",
+				"src/lib/components/desk/panels/explorer/ExplorerPanel.svelte",
+				"src/lib/components/desk/panels/explorer/explorer-actions.ts",
+				"src/lib/components/desk/panels/explorer/explorer-uploads.state.svelte.ts",
+				"docs/blueprint/blog.md"
+			],
+			"open": [
+				"Not seen in a browser, and these .svelte changes are not type-checked (`bun run check` was off limits).",
+				"AuthorGate.svelte reads a form action's answer as plain JSON; SvelteKit reports a failure with HTTP 200, so a refused request can show as sent."
+			]
 		},
 		{
 			"id": "prerendered-docs-site",
 			"batch": "H",
-			"state": "active"
+			"state": "verified improved",
+			"question": "What happens when one page fails to render during the build?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/sveltejs/kit/main/documentation/docs/20-core-concepts/40-page-options.md",
+					"accessed": "2026-12-23",
+					"version": "main",
+					"finding": "Prerendering follows links from entries; dynamic routes the crawl cannot reach need entries. What a render error does to a build was not looked up."
+				}
+			],
+			"applicability": "Direct: these pages are prerendered, so a bad render is frozen.",
+			"verification": "New published-docs.test.ts (4): no hub or blocked file is listed, unlisted pages answer nothing, and a failed render throws.",
+			"before_after": "Before: a failed render would have been prerendered as \"Failed to render content\". After: it stops the build and names the file.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The loader needs the markdown pipeline and a docs folder.",
+				"gaps": ["The record's summary describes the showcases, not these docs; corrected in the proposals."]
+			},
+			"changed": ["src/lib/server/docs/loader.ts", "src/lib/server/docs/published-docs.test.ts"],
+			"open": ["No build was run, so the throw is shown by the unit test only."]
 		},
 		{
 			"id": "desk-workspace",
@@ -3119,7 +3420,8 @@
 			"open": [
 				"No per-user cached value exists in v10r today, so the collision never reached production.",
 				"The id naming every input stays the caller's job."
-			]
+			],
+			"independent_trial": "Trial 1: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed."
 		},
 		{
 			"id": "stale-while-revalidate",
@@ -3152,7 +3454,8 @@
 			"open": [
 				"While an origin keeps failing, a lone stale read costs 2 Redis commands (GET + claim) instead of 1.",
 				"Production effect small today: only the RDAP bootstrap list and the showcase declare a stale window."
-			]
+			],
+			"independent_trial": "Trial 1: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed."
 		},
 		{
 			"id": "singleflight",
@@ -3187,7 +3490,8 @@
 				"src/lib/server/cache/shared-redis.fixture.ts",
 				"docs/blueprint/velocity/data.md"
 			],
-			"open": ["A follower waits as long as the leader work (note proposed).", "No real Redis run."]
+			"open": ["A follower waits as long as the leader work (note proposed).", "No real Redis run."],
+			"independent_trial": "Trial 1: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed."
 		},
 		{
 			"id": "no-waterfall-loading",
@@ -3410,7 +3714,8 @@
 				"fallback-drops-privileges still has no test: sessionPopulate in hooks.server.ts is not exported.",
 				"name-check/check.ts:205 calls breaker.recordSuccess on cache hits too: one Redis DEL per source per cached request, and it clears failures the dependency did not recover from. Outside my write scope; fix is `if (read.tier === 'origin')`.",
 				"Azure circuit-breaker page could not be opened (404 on the raw path), so not cited."
-			]
+			],
+			"independent_trial": "Trial 1: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed."
 		},
 		{
 			"id": "bounded-work-coalescing",
@@ -3547,7 +3852,8 @@
 				"src/lib/server/jobs/bot-ranges-refresh.pglite.test.ts",
 				"docs/blueprint/velocity/runtime.md"
 			],
-			"open": ["No check that every operation in the codebase is bounded."]
+			"open": ["No check that every operation in the codebase is bounded."],
+			"independent_trial": "Trial 1: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed."
 		},
 		{
 			"id": "latency-tracing",
@@ -3907,7 +4213,8 @@
 			],
 			"open": [
 				"Two simultaneous dbops starts with one idempotency key: from reading, the loser gets a conflict error, not the replay; not tested"
-			]
+			],
+			"independent_trial": "Trial 1: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed."
 		},
 		{
 			"id": "versioned-document-session",
@@ -3929,7 +4236,8 @@
 			],
 			"open": [
 				"If a save lands but its answer is lost, the retry shows a false conflict; nothing is lost and the user resolves it."
-			]
+			],
+			"independent_trial": "Trial 1: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed."
 		},
 		{
 			"id": "dynamic-attributes",
@@ -4106,7 +4414,8 @@
 			"open": [
 				"Apply results/L/markdown-links.patch before citing no-image-unlisted-link as covered.",
 				"Receipt messages replay file names as assistant text outside the boundary; now stated in the doc."
-			]
+			],
+			"independent_trial": "Trial 2: adopted from the public guide by a fresh worker with a success and a failure check (rendering part only); gaps found were fixed."
 		},
 		{
 			"id": "agent-actions",
@@ -4177,7 +4486,8 @@
 				"question": "Upgrade @modelcontextprotocol/client and server 2.4.0 to 2.6.0 and ext-apps 2.1.0 to 2.2.0?",
 				"recommendation": "Yes, as one dependency change with the interop suites.",
 				"consequence": "Without it v10r misses a dependency patch; the ext-apps changelog could not be read, so read it first."
-			}
+			},
+			"independent_trial": "Trial 2: adopted from the public guide by a fresh worker with a success and a failure check (egress part only); gaps found were fixed."
 		},
 		{
 			"id": "mcp-app-provider",
