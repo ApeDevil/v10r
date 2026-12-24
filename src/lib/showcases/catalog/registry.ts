@@ -728,7 +728,6 @@ const showcaseDetails: Record<ShowcaseHref, ShowcaseDetails> = {
 	},
 };
 
-/** Every card: its entry in the directory the menu reads, with the rest of its copy and links. */
 export const showcases: ShowcaseCard[] = showcaseDirectory.map((entry) => ({
 	...entry,
 	...showcaseDetails[entry.href],

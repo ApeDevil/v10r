@@ -1,11 +1,5 @@
 <script lang="ts">
-/**
- * The sidebar's account control: a log-in link for a visitor, the account menu for a signed-in
- * reader. Shows an icon in rail mode, name and address when expanded.
- *
- * Both instances ('rail', 'drawer') are always mounted; CSS decides which shell is visible, so the
- * prop, not a MediaQuery, discriminates.
- */
+/** Both instances ('rail', 'drawer') stay mounted and CSS shows one, so the prop tells them apart, not a MediaQuery. */
 
 import { localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';

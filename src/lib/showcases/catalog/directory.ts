@@ -27,7 +27,6 @@ interface ShowcaseEntry {
 	domain: ShowcaseDomainId;
 }
 
-/** In display order. Every page loads this with the menu; the rest of a card is in `registry.ts`. */
 export const showcaseDirectory = [
 	{ href: '/showcases/shell', title: m.showcase_shell_title, domain: 'frontend' },
 	{ href: '/showcases/ui', title: m.showcase_ui_title, domain: 'frontend' },
@@ -67,7 +66,6 @@ export const showcaseDirectory = [
 
 export type ShowcaseHref = (typeof showcaseDirectory)[number]['href'];
 
-/** Showcases grouped by domain, in `showcaseDomains` order (their own order within). */
 export function groupByDomain<Entry extends { domain: ShowcaseDomainId }>(
 	entries: readonly Entry[],
 ): { domain: ShowcaseDomainMeta; cards: Entry[] }[] {

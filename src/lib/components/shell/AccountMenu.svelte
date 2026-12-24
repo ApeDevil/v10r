@@ -1,7 +1,5 @@
 <script lang="ts">
 /**
- * The signed-in half of `UserMenu`: account, theme picker, language picker and sign out. Its menu
- * machinery is downloaded only once an account is known.
  * Account is the single door to the personal area (/account: dashboard,
  * settings, notifications, security) — no sidebar nav entry duplicates it.
  *

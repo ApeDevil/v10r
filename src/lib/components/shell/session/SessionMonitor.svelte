@@ -23,8 +23,6 @@ let SessionExpiryDialog: typeof import('./SessionExpiryDialog.svelte').default |
 const signedIn = $derived(session.user !== null);
 const expired = $derived(session.status === 'expired');
 
-// Fetched while the session is still good, so it is there when the session is not; asked for again
-// at the expiry if that failed.
 $effect(() => {
 	const neededNow = expired;
 	if (!signedIn || SessionExpiryDialog) return;
