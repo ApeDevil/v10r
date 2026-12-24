@@ -48,7 +48,7 @@ A relationship takes the fainter tier of its two ends. Hovering or focusing any 
 its neighbourhood above the tiers.
 
 **The pace** (`AtlasPace`) has three states, chosen with a three-button control above the stage. The
-line next to it says how many records are in focus and links the three landmarks.
+line next to it says how many records are in focus.
 
 - `landmarks`: the 3 landmarks are sharp and their neighbours are previewed.
 - `neighbourhood`: the neighbours become sharp and the next ring is previewed.
@@ -63,8 +63,17 @@ pace control steps aside.
 **Refine**, which opens by itself when one of them is in use. The key and the hint are folded under
 **Key and controls**. Both use native `<details>` and need no JavaScript.
 
+**The tour** (`atlasTour` in `src/lib/ontology/atlas-tour.ts`). "New here? Start with the 1-minute
+tour", on this page and on Home, walks a newcomer through five stops: the whole map, the three
+landmarks, and the reader's turn. The stage moves to each landmark and lights its connections. The
+landmarks stay derived: one that nobody has written words for is introduced by its connections.
+On a phone the drawing comes before the controls that change it.
+
 ## 4. Constraints
 
+- The tour is the address's fragment (`/ontology#tour`), so any page can link it, Back leaves it, and
+  choosing a record or searching ends it. A fragment never reaches a server or a crawler, so the tour
+  is answered by the page's file. Its card and words load only when a reader starts it.
 - The pace is never in the URL, so `/ontology` stays one file and gains no crawlable or rendered
   address. It is kept per device in `localStorage` (`atlas-pace`), so a returning reader continues
   where they left off. The file shows the landmarks pace.

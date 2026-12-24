@@ -48,7 +48,7 @@ let expanded = $state(false);
 		/>
 		<DialogPrimitive.Content class="viz-dialog-content">
 			<header class="viz-dialog-header">
-				<DialogPrimitive.Title class="text-fluid-md font-semibold">
+				<DialogPrimitive.Title class="text-fluid-base font-semibold">
 					{title}
 				</DialogPrimitive.Title>
 				{#if subtitle}

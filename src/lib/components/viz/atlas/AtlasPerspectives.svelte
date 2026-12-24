@@ -27,8 +27,7 @@ let { perspectives, current, hrefOf }: Props = $props();
 			title={perspective.question}
 			aria-current={perspective.id === current ? 'page' : undefined}
 			data-perspective={perspective.id}
-			data-sveltekit-noscroll
-			data-sveltekit-keepfocus
+			data-sveltekit-reset="false"
 		>
 			<span class="plate-number" aria-hidden="true">{['I', 'II', 'III', 'IV', 'V'][index]}</span>
 			<span class="{perspective.icon} icon" aria-hidden="true"></span>

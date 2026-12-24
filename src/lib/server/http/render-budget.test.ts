@@ -14,7 +14,7 @@ describe('admitRender', () => {
 		const budget = budgets(2, 2);
 		expect(await admitRender({ search: '?perspective=wheel' }, null, budget)).toBe('render');
 		expect(await admitRender({ search: '?perspective=plate' }, null, budget)).toBe('render');
-		expect(await admitRender({ search: '?perspective=strata' }, null, budget)).toBe('file');
+		expect(await admitRender({ search: '?perspective=constellation' }, null, budget)).toBe('file');
 	});
 
 	it('refuses a request the file would have answered, instead of redirecting it to itself', async () => {

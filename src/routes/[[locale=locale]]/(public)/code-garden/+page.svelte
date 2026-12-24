@@ -15,13 +15,10 @@
  * perspective or leaving the page stops it.
  */
 
-import '../_sections/discipline-plate.css';
-import { BackLink, DisciplineMap, PageHeader, PerspectiveTabs } from '#lib/components/composites/index.ts';
+import { PerspectiveTabs } from '#lib/components/composites/index.ts';
 import { ReadAloud } from '#lib/components/composites/read-aloud/index.ts';
-import { PageContainer } from '#lib/components/layout/index.ts';
-import * as m from '#lib/paraglide/messages.js';
-import { attachReadAloud, stopReadAloud } from '#lib/read-aloud/attach.ts';
-import DisciplinePreview from '../_sections/DisciplinePreview.svelte';
+import { stopReadAloud } from '#lib/read-aloud/attach.ts';
+import DisciplinePage from '../_sections/DisciplinePage.svelte';
 import { GARDEN_INTRO_TARGETS } from './reading-targets.ts';
 
 let { data } = $props();
@@ -31,7 +28,6 @@ const first = $derived(data.perspectives[0].id);
 /** The perspective the address names: its own fragment, or one of the sections it holds. */
 let current = $state('');
 let scripted = $state(false);
-let reading: HTMLElement | undefined = $state();
 
 function follow() {
 	const id = decodeURIComponent(location.hash.slice(1));
@@ -44,35 +40,16 @@ $effect(() => {
 	follow();
 	scripted = true;
 });
-
-$effect(() => (reading ? attachReadAloud(reading) : undefined));
 </script>
 
 <svelte:window onhashchange={follow} />
 
-<PageContainer width="wide" class="pt-7">
-	<div bind:this={reading}>
-	<div id="garden-intro">
-		<PageHeader
-			title={copy.title}
-			description={copy.description}
-			breadcrumbs={[{ label: m.nav_home(), href: '/' }, { label: copy.title }]}
-			compact
-		>
-			<ReadAloud target={GARDEN_INTRO_TARGETS} labels={data.readAloudIntro} />
-		</PageHeader>
-	</div>
-	<DisciplineMap current="/code-garden" />
+<DisciplinePage current="/code-garden" title={copy.title} slots={data.slots} introId="garden-intro">
+	{#snippet listen()}
+		<ReadAloud target={GARDEN_INTRO_TARGETS} labels={data.readAloudIntro} />
+	{/snippet}
 
 	<div class="garden">
-		<div class="credo-lead">
-			<DisciplinePreview href="/code-garden" />
-			<blockquote id="garden-credo" class="credo">
-				<span class="label" data-read-aloud-skip>{copy.credoLabel}</span>
-				{data.credo}
-			</blockquote>
-		</div>
-
 		<PerspectiveTabs perspectives={data.perspectives} current={current || first} label={copy.tabsAria} />
 		<noscript><p class="muted">{copy.tabsNote}</p></noscript>
 
@@ -102,42 +79,12 @@ $effect(() => (reading ? attachReadAloud(reading) : undefined));
 			</section>
 		{/if}
 	</div>
-	</div>
-
-	<BackLink href="/" label={m.nav_home()} />
-</PageContainer>
+</DisciplinePage>
 
 <style>
-	.credo-lead {
-		display: grid;
-		gap: var(--spacing-4);
-		align-items: center;
-	}
-
-	.credo-lead :global(.gw-plate) {
-		max-width: 18rem;
-	}
-
-	@media (min-width: 768px) {
-		.credo-lead {
-			grid-template-columns: minmax(10rem, 16rem) 1fr;
-		}
-	}
-
 	/* The perspectives are drawn in the build and placed as HTML, so their styles reach them as
 	   :global under .garden. The vocabulary follows /ced: a plate is a drawing in a ruled frame, a
 	   tag says what kind of claim stands beside it. */
-	.credo {
-		max-width: 72ch;
-		margin: var(--spacing-4) 0;
-		padding: var(--spacing-3) var(--spacing-4);
-		border-left: 3px solid var(--color-success);
-		font-size: var(--text-lg);
-		font-weight: 600;
-		color: var(--color-heading);
-	}
-
-	.label,
 	.garden :global(.cell-label) {
 		display: block;
 		font-family: var(--font-mono, ui-monospace, monospace);

@@ -63,7 +63,7 @@ const sibling = localizeHref('/showcases/ai/chatbot');
 			<SurfaceFlow surface="deskbot" statuses={spine} halted={proposal?.status === 'pending'} />
 			<div class="door">
 				<Button variant="primary" href={localizeHref('/showcases/desk')}>
-					<span class="i-lucide-panels-top-left h-4 w-4" aria-hidden="true"></span>
+					<span class="i-lucide-panels-top-left h-4 w-4 mr-2" aria-hidden="true"></span>
 					{m.showcase_ai_door_desk()}
 				</Button>
 				<p class="door-note">{m.showcase_ai_door_note_quota()}</p>

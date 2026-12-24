@@ -68,7 +68,7 @@ const ratioLabel = $derived(ratio !== null ? `${ratio.toFixed(1)}:1` : '--');
 	}
 
 	.badge[data-status='large'] {
-		color: var(--color-warning);
+		color: var(--color-warning-fg);
 	}
 
 	.badge[data-status='fail'] {

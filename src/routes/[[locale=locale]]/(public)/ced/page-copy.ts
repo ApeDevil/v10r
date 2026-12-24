@@ -24,9 +24,7 @@ function resolve<T extends Messages>(messages: T, locale: Locale): Resolved<T> {
 
 const PAGE = {
 	title: m.ced_title,
-	description: m.ced_description,
 	contentsAria: m.ced_contents_aria,
-	credoLabel: m.ced_credo_label,
 	purposeAtlas: m.ced_purpose_atlas,
 	purposeOneOntology: m.ced_purpose_one_ontology,
 	purposeAlwaysOn: m.ced_purpose_always_on,
@@ -59,8 +57,6 @@ const PERSPECTIVES = {
 	loopAria: m.ced_ov_loop_aria,
 	feedback: m.ced_ov_feedback,
 	answer: m.ced_ov_answer,
-	model: m.ced_ov_model,
-	modelNote: m.ced_ov_model_note,
 	flowIntro: m.ced_flow_intro,
 	flowAria: m.ced_flow_aria,
 	demand: m.ced_flow_demand,

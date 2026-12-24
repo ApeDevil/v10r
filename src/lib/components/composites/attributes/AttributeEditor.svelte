@@ -178,7 +178,7 @@ async function restore(id: string) {
 		<div class="add-bar">
 			<Select class="add-kind" aria-label={m.attributes_add_kind()} options={addOptions} bind:value={addKind} />
 			<Button variant="outline" onclick={add} disabled={editor.atLimit}>
-				<span class="i-lucide-plus h-4 w-4" aria-hidden="true"></span>
+				<span class="i-lucide-plus h-4 w-4 mr-2" aria-hidden="true"></span>
 				{m.attributes_add()}
 			</Button>
 		</div>

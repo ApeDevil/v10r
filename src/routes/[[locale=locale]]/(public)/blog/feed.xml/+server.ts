@@ -1,4 +1,5 @@
 import { BRAND_NAME } from '#lib/branding.ts';
+import { baseLocale, isLocale, localizeHref } from '#lib/i18n/index.ts';
 import { listPublishedPostsForFeed } from '#lib/server/blog/index.ts';
 import type { RequestHandler } from './$types';
 
@@ -11,17 +12,19 @@ export const GET: RequestHandler = async ({ url }) => {
 	const posts = await listPublishedPostsForFeed(20);
 
 	const items = posts
-		.map(
-			(p) => `
+		.map((p) => {
+			const locale = p.locale && isLocale(p.locale) ? p.locale : baseLocale;
+			const address = `${siteUrl}${localizeHref(`/blog/${encodeURIComponent(p.slug)}`, { locale })}`;
+			return `
 		<item>
 			<title><![CDATA[${escapeCdata(p.title)}]]></title>
-			<link>${siteUrl}/blog/${encodeURIComponent(p.slug)}</link>
-			<guid isPermaLink="true">${siteUrl}/blog/${encodeURIComponent(p.slug)}</guid>
+			<link>${address}</link>
+			<guid isPermaLink="true">${address}</guid>
 			<description><![CDATA[${escapeCdata(p.summary ?? '')}]]></description>
 			<pubDate>${p.publishedAt.toUTCString()}</pubDate>
 			${p.authorName ? `<dc:creator><![CDATA[${escapeCdata(p.authorName)}]]></dc:creator>` : ''}
-		</item>`,
-		)
+		</item>`;
+		})
 		.join('');
 
 	const xml = `<?xml version="1.0" encoding="UTF-8"?>

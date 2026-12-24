@@ -17071,7 +17071,7 @@
 				},
 				{
 					"path": "src/lib/server/blog/queries.ts",
-					"note": "listPosts reads the latest revision's three listed columns, at the source"
+					"note": "listPosts reads only the listed columns of one revision per post, at the source"
 				},
 				{
 					"path": "src/lib/state/search.svelte.ts",

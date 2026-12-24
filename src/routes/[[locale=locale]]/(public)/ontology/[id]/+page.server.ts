@@ -19,12 +19,10 @@ export const load = async ({ params, url, cookies, request, locals }) => {
 	if (admission === 'file') redirect(307, url.pathname);
 	if (admission === 'refuse') error(503, RENDER_REFUSED);
 
-	const compact =
-		request.headers.get('sec-ch-ua-mobile') === '?1' || /Mobi|Android/i.test(request.headers.get('user-agent') ?? '');
 	const page = anatomyPage(
 		params.id,
 		settledQuery(requestQuery({ url, request })),
-		{ remembered: cookies.get(ATLAS_PERSPECTIVE_COOKIE) ?? null, compact },
+		{ remembered: cookies.get(ATLAS_PERSPECTIVE_COOKIE) ?? null },
 		pageApplications,
 	);
 	if (!page)

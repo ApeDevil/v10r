@@ -118,7 +118,7 @@ const sections = $derived([
 						<header class="payload-head">
 							<Badge variant="success">Verified</Badge>
 							<Button type="button" variant="outline" size="sm" class="payload-reset" onclick={reset}>
-								<span class="i-lucide-rotate-cw" aria-hidden="true"></span>
+								<span class="i-lucide-rotate-cw mr-2" aria-hidden="true"></span>
 								Reset
 							</Button>
 						</header>

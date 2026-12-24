@@ -172,7 +172,7 @@ const LANE_LABEL: Record<string, () => string> = {
 		height: var(--spacing-2);
 		border-radius: var(--radius-sm);
 		overflow: hidden;
-		background: var(--color-surface-2);
+		background: var(--surface-2);
 	}
 
 	.origin-seg {

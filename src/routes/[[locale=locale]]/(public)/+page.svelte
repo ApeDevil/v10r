@@ -121,6 +121,7 @@ $effect(() => {
 					<span class="entry-icon i-lucide-compass" aria-hidden="true"></span>
 					<span>{m.home_hero_path_method()}</span>
 				</a>
+				<a class="entry-tour focus-ring" href={localizeHref('/ontology#tour')}>{m.home_hero_path_tour()}</a>
 			</div>
 		</div>
 
@@ -432,6 +433,14 @@ v          10            r</pre>
 	.entry-path-primary:hover {
 		border-color: var(--color-primary-hover);
 		background: var(--color-primary-hover);
+	}
+
+	.entry-tour {
+		flex-basis: 100%;
+		width: fit-content;
+		padding-block: var(--spacing-3);
+		color: var(--color-primary);
+		text-underline-offset: 0.2em;
 	}
 
 	.entry-icon {

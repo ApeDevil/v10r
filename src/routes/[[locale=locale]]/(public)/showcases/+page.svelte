@@ -3,7 +3,10 @@ import { BackLink, NavGrid, NavSection, PageHeader } from '#lib/components/compo
 import { LinkCard } from '#lib/components/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import * as m from '#lib/paraglide/messages.js';
+import plates from './showcase-plates.svg?no-inline';
 import { getShowcaseCard, groupByDomain } from './showcases';
+
+const plateOf = (href: string) => `${plates}#${href.slice('/showcases/'.length)}`;
 
 const domainGroups = groupByDomain();
 
@@ -25,7 +28,7 @@ const sections = $derived(domainGroups.map((g) => ({ id: g.domain.id, label: g.d
 		<h2 id="starters-title" class="domain-title">{m.showcase_index_start_title()}</h2>
 		<NavGrid>
 			{#each starters as card (card.href)}
-				<LinkCard href={card.href} icon={card.icon} title={card.title()} description={card.description()} />
+				<LinkCard href={card.href} plate={plateOf(card.href)} title={card.title()} description={card.description()} />
 			{/each}
 		</NavGrid>
 	</section>
@@ -41,7 +44,7 @@ const sections = $derived(domainGroups.map((g) => ({ id: g.domain.id, label: g.d
 						{#each group.cards as card}
 							<LinkCard
 								href={card.href}
-								icon={card.icon}
+								plate={plateOf(card.href)}
 								title={card.title()}
 								description={card.description()}
 								sublinks={card.sublinks?.map((s) => ({ label: s.label(), href: s.href }))}

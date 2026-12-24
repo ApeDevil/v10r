@@ -19,6 +19,8 @@ import { DYNAMIC_RENDER_BUDGET, RENDER_BUDGET } from '#lib/server/http/render-bu
 import { narrateHtml, narrationTemplateHtml, wholeReadingHtml } from '#lib/server/narration/index.ts';
 import { principleView } from '#lib/server/patterns/index.ts';
 import budgets from '#lib/server/perf/budgets.json' with { type: 'json' };
+import { disciplineSlots } from '../_sections/discipline-slots.ts';
+import CostEquation from './_components/CostEquation.svelte';
 import Contracts from './_perspectives/Contracts.svelte';
 import Evidence from './_perspectives/Evidence.svelte';
 import Exposure from './_perspectives/Exposure.svelte';
@@ -28,6 +30,7 @@ import Overview from './_perspectives/Overview.svelte';
 import References from './_perspectives/References.svelte';
 import Tradeoffs from './_perspectives/Tradeoffs.svelte';
 import { type CedView, cedView } from './_perspectives/view.ts';
+import { costEquation } from './cost-equation.ts';
 import { cedCopy } from './page-copy.ts';
 
 /**
@@ -147,7 +150,13 @@ export const load = ({ locals }) => {
 		title: 'Cost-Efficient Design',
 		/** The page's own words, the lab's and the examples' (`page-copy.ts`); the perspectives carry theirs as drawn. */
 		copy: { page: copy.page, lab: copy.lab, amplification: copy.amplification, examples: copy.examples },
-		credo: locale === baseLocale ? discipline.credo : m.ced_credo({}, { locale }),
+		slots: disciplineSlots('/ced', locale, {
+			Picture: CostEquation,
+			drawing: { equation: costEquation(discipline, locale) },
+			credoLabel: m.ced_credo_label({}, { locale }),
+			credo: locale === baseLocale ? discipline.credo : m.ced_credo({}, { locale }),
+			background: m.ced_description({}, { locale }),
+		}),
 		growth: discipline.growth.map((row) => ({ growth: row.growth, defect: row.defect })),
 		perspectives: CED_PERSPECTIVES.map((perspective) => ({
 			id: perspective.id,

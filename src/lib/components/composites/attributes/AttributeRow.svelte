@@ -376,16 +376,17 @@ function onkeydown(event: KeyboardEvent) {
 	/* Phones: label above value, actions on their own line — every target stays ≥ 40 px. */
 	@media (max-width: 640px) {
 		.attribute-row {
-			grid-template-columns: 1fr;
+			grid-template-columns: minmax(0, 1fr);
 			grid-template-areas: 'label' 'value' 'actions' 'binding' 'notice' 'findings';
 		}
 
 		.attribute-row.has-grip {
-			grid-template-columns: auto 1fr;
+			grid-template-columns: auto minmax(0, 1fr);
 			grid-template-areas: 'grip label' '. value' '. actions' '. binding' 'notice notice' 'findings findings';
 		}
 
 		.row-actions {
+			flex-wrap: wrap;
 			justify-content: flex-end;
 		}
 	}

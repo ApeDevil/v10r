@@ -227,7 +227,7 @@ function daysOld(ts: string | null): number {
 
 	@media (max-width: 768px) {
 		.compliance-grid {
-			grid-template-columns: repeat(2, 1fr);
+			grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
 		}
 	}
 

@@ -38,7 +38,7 @@ describe('returnStage', () => {
 		const stage = (search: string, device = {}) => returnStage(new URLSearchParams(search), device);
 		expect(stage('from=wheel', { remembered: 'plate' })).toBe('wheel');
 		expect(stage('from=anatomy', { remembered: 'plate' })).toBe('plate');
-		expect(stage('', { remembered: 'nonsense', compact: true })).toBe('plate');
-		expect(stage('')).toBe('strata');
+		expect(stage('', { remembered: 'nonsense' })).toBe('constellation');
+		expect(stage('')).toBe('constellation');
 	});
 });
