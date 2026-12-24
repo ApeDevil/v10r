@@ -64,7 +64,7 @@ Not changed here: they lie outside this directory, and `src/lib/server/db/` is a
 |---|---|---|
 | `src/lib/server/db/errors.ts`, `classifyDbError` | Reads the SQLSTATE from the error itself, but Drizzle 0.45 puts it on `cause`. A duplicate key becomes `unknown` and 500 instead of `constraint` and 409. It also reads the message, which holds the query: a wrong query on a column named `timeout` counts as `timeout` | Run on PGlite |
 | `src/lib/server/graph/index.ts` | `fetch` follows redirects, so a 307 can send a statement twice; the server's text, which can quote the statement, goes into the message; an unreadable success counts as ended; `btoa` throws on a password beyond Latin-1 | Read |
-| `src/lib/server/store/errors.ts`, `classifyS3Error` | A lost connection and most 5xx answers become `unknown`, not `unavailable`. No call has a time limit | Read |
+| `src/lib/server/store/errors.ts`, `classifyS3Error` | A lost connection and most 5xx answers become `unknown`, not `unavailable`. No call has a time limit | Read. Fixed since on `main` by #405 (`a6f56090`) |
 | `docs/blueprint/db/graph.md` | The client snippet sends no `maxExecutionTime`; most examples use a driver session this pattern does not have | Read |
 | `docs/blueprint/db/polyglot-freshness.md` | Outbox closes without a read-back and gives up after three tries; scenario 3 promises a retry the snippet does not do; reconcile trusts an empty inventory | Read |
 | `docs/blueprint/db/relational.md` | `mapDbError` has the fault of `classifyDbError`; standalone `index()` and `db.query` examples contradict the same page | Read |

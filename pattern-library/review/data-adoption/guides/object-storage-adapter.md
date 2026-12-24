@@ -24,7 +24,6 @@ getSignedUrl(client, new PutObjectCommand({ Bucket, Key, ContentType, ContentLen
 4. List with `paginateListObjectsV2`. One answer holds at most 1,000 keys.
 5. Errors by `$metadata.httpStatusCode`: 401 and 403 `credentials`, 404 `not_found` (but `NoSuchBucket` is `credentials`), 429 and from 500 `unavailable`.
    No status at all means nobody answered: also `unavailable`. `HEAD` has no body, so names such as `AccessDenied` are missing there.
-   v10r's `classifyS3Error` calls lost connections `unknown`.
 6. Without settings build no client; each call rejects. Never throw while the module loads.
 7. A test store must verify signatures, or it accepts what a real one refuses. The npm package `s3rver` does not check the signed type.
 
@@ -36,3 +35,5 @@ A browser upload also needs a CORS rule on the bucket.
 - `HEAD` in a missing bucket cannot be told from a missing file.
 - Decide which error a refused key gives.
 - `../checks/s3-stub.mjs` is a test store that verifies signatures.
+- The tried guide also said that v10r's `classifyS3Error` calls lost connections `unknown`. #405 has fixed that; `createStorageClient` in `index.ts` now
+  sets time limits too.
