@@ -45,9 +45,9 @@ Each pair is card only → card and guide, one worker each. All values are lab m
 | `middleware-hook-chain` | 2 of 10 | 10 → 10 | 2 → 1 | 16 → 12 | 151 → 158 | 293 → 214 | 176 → 182 |
 | `component-system` | 1 of 8 | 8 → 8 | 1 → 2 | 32 → 21 | 260 → 129 | 268 → 293 | 215 → 158 |
 | `file-uploads` | 0 of 7 | 7 → 7 | 1 → 2 | 20 → 9 | 94 → 49 | 182 → 190 | 158 → 144 |
-| `locale-routing` | 4 of 10 | 10 → 10 | 2 → 1 | 16 → 9 | 189 → 94 | 222 → 125 | 153 → 127 |
+| `locale-routing` | 4 of 11 | 11 → 11 | 2 → 1 | 16 → 9 | 189 → 94 | 222 → 125 | 153 → 127 |
 | `visitor-style-resolution` | 0 of 9 | 9 → 9 | 2 → 1 | 17 → 9 | 191 → 94 | 161 → 199 | 147 → 141 |
-| **Sum** | 7 of 54 | 54 → 54 | 9 → 9 | 127 → 69 | 1,048 → 597 | 1,399 → 1,264 | 1,016 → 895 |
+| **Sum** | 7 of 55 | 55 → 55 | 9 → 9 | 127 → 69 | 1,048 → 597 | 1,399 → 1,264 | 1,016 → 895 |
 
 "KB read" leaves out the guide itself, 2 to 4 KB. "Worked on try" is the worker's own statement.
 With one worker per cell, differences in seconds and tokens are within what two workers may differ by. The drop in files opened
@@ -78,6 +78,8 @@ The checks were wrong more often than the apps. Changed after the first trials, 
 
 Three checks were added from what the first workers found: an encoded language prefix, no home link that points at a redirect, and
 encoded addresses in the hook chain. Because these came from the first round, the second round's guides already named them.
+After the review of the pull request the checks became stricter: canonical and hreflang addresses, the language shown to a reader
+with a cookie for another one, colors inside `<style>`, and transparent colors. All apps passed those too.
 The guides were edited again after the retest. Each has a last section for that, and a few sentences above it were reworded; neither was tested.
 
 ## Limits

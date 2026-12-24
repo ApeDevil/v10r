@@ -85,10 +85,19 @@ await runChecks('locale-routing', ({ success, failure }) => {
 			.evaluateAll((all) => all.map((link) => new URL(link.href).pathname));
 		for (const path of new Set(paths)) expect((await get(path)).status === 200, `${path} is not a direct address`);
 	});
+	success('a page names itself and all its languages with absolute addresses', async ({ open, origin }) => {
+		const page = await open('/de/about');
+		const named = await page
+			.locator('link[rel="canonical"], link[rel="alternate"][hreflang]')
+			.evaluateAll((all) => all.map((link) => `${link.hreflang || 'canonical'} ${link.getAttribute('href')}`));
+		const expected = ['canonical /de/about', 'en /about', 'de /de/about', 'fr /fr/about', 'x-default /about'];
+		for (const entry of expected.map((line) => line.replace(' ', ` ${origin}`)))
+			expect(named.includes(entry), `missing ${entry} in ${named}`);
+	});
 	failure('a stored language does not override the address', async ({ get }) => {
 		const cookie = 'PARAGLIDE_LOCALE=fr; locale=fr; lang=fr';
 		expect((await lang(await get('/de/about', { headers: { cookie } }))) === 'de', 'the cookie won over /de');
 		const response = await get('/about', { headers: { cookie } });
-		expect(response.status < 400, `status ${response.status}`);
+		expect(response.status === 200 && (await lang(response)) === 'en', 'the cookie won over the plain address');
 	});
 });

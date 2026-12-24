@@ -32,42 +32,46 @@ export async function runChecks(title, define) {
 		await new Promise((done) => setTimeout(done, 100));
 	}
 	const checks = [];
-	define({
-		success: (name, run) => checks.push({ kind: 'success', name, run }),
-		failure: (name, run) => checks.push({ kind: 'failure', name, run }),
-	});
-	const { chromium } = require('playwright');
-	const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined });
 	const results = [];
-	for (const { kind, name, run } of checks) {
-		const contexts = [];
-		const open = async (path = '/', options = {}) => {
-			const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...options });
-			context.setDefaultTimeout(4000);
-			contexts.push(context);
-			const page = await context.newPage();
-			await page.goto(origin + path, { waitUntil: 'load' });
-			await page.waitForTimeout(300);
-			return page;
-		};
-		const get = (path, init = {}) => fetch(origin + path, { redirect: 'manual', ...init });
-		try {
-			await run({ origin, open, get });
-			results.push({ kind, name, passed: true });
-		} catch (error) {
-			results.push({
-				kind,
-				name,
-				passed: false,
-				reason: String(error.message ?? error)
-					.split('\n')[0]
-					.slice(0, 240),
-			});
+	let browser;
+	try {
+		define({
+			success: (name, run) => checks.push({ kind: 'success', name, run }),
+			failure: (name, run) => checks.push({ kind: 'failure', name, run }),
+		});
+		const { chromium } = require('playwright');
+		browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined });
+		for (const { kind, name, run } of checks) {
+			const contexts = [];
+			const open = async (path = '/', options = {}) => {
+				const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...options });
+				context.setDefaultTimeout(4000);
+				contexts.push(context);
+				const page = await context.newPage();
+				await page.goto(origin + path, { waitUntil: 'load' });
+				await page.waitForTimeout(300);
+				return page;
+			};
+			const get = (path, init = {}) => fetch(origin + path, { redirect: 'manual', ...init });
+			try {
+				await run({ origin, open, get });
+				results.push({ kind, name, passed: true });
+			} catch (error) {
+				results.push({
+					kind,
+					name,
+					passed: false,
+					reason: String(error.message ?? error)
+						.split('\n')[0]
+						.slice(0, 240),
+				});
+			}
+			for (const context of contexts) await context.close();
 		}
-		for (const context of contexts) await context.close();
+	} finally {
+		await browser?.close();
+		server.kill();
 	}
-	await browser.close();
-	server.kill();
 	const passed = results.filter((result) => result.passed).length;
 	console.log(JSON.stringify({ title, passed, total: results.length, results }, null, '\t'));
 	if (/\b5\d\d\b.*Error|Unhandled/.test(log)) console.error(log.slice(-800));
@@ -104,11 +108,10 @@ export async function shownColors(page, selector) {
 				pen.fillRect(0, 0, 1, 1);
 				return [...pen.getImageData(0, 0, 1, 1).data];
 			};
-			let ground = element;
-			while (ground && read(getComputedStyle(ground).backgroundColor)[3] === 0) ground = ground.parentElement;
-			return {
-				text: read(getComputedStyle(element).color).slice(0, 3),
-				ground: ground ? read(getComputedStyle(ground).backgroundColor).slice(0, 3) : [255, 255, 255],
-			};
+			const over = ([r, g, b, a], ground) => [r, g, b].map((channel, i) => (channel * a + ground[i] * (255 - a)) / 255);
+			const layers = [];
+			for (let at = element; at; at = at.parentElement) layers.unshift(read(getComputedStyle(at).backgroundColor));
+			const ground = layers.reduce((below, layer) => over(layer, below), [255, 255, 255]);
+			return { text: over(read(getComputedStyle(element).color), ground), ground };
 		});
 }

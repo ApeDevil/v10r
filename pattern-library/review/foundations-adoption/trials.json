@@ -213,11 +213,11 @@
 			"id": "locale-routing",
 			"blank_app": {
 				"passed": 4,
-				"total": 10
+				"total": 11
 			},
 			"card_only": {
-				"passed": [10, 10, 10],
-				"total": 10,
+				"passed": [11, 11, 11],
+				"total": 11,
 				"first_working_try": 2,
 				"seconds": 222,
 				"tokens": 152995,
@@ -239,8 +239,8 @@
 				]
 			},
 			"card_and_guide": {
-				"passed": [10, 10, 10],
-				"total": 10,
+				"passed": [11, 11, 11],
+				"total": 11,
 				"first_working_try": 1,
 				"seconds": 125,
 				"tokens": 126700,

@@ -76,7 +76,7 @@ await runChecks('component-system', ({ success, failure }) => {
 		for (const file of sources('src')) {
 			const text = readFileSync(file, 'utf8');
 			expect(
-				!/#[0-9a-f]{3,8}\b(?![^<]*\})|\b(?:rgb|hsl|oklch)a?\(\s*[\d.]/i.test(text.replace(/href="#[^"]*"|\{#\w+/g, '')),
+				!/#[0-9a-f]{3,8}\b|\b(?:rgb|hsl|oklch)a?\(\s*[\d.]/i.test(text.replace(/href="#[^"]*"|\{#\w+/g, '')),
 				`${file.slice(app.length + 1)} hardcodes a color`,
 			);
 			if (file.includes('/routes/'))
