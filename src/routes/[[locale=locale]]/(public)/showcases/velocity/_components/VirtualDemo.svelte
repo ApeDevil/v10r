@@ -38,6 +38,7 @@ const rendered = $derived(Math.min(rows.length, Math.ceil(320 / ROW_HEIGHT) + 9)
 	<VirtualList
 		items={rows}
 		itemHeight={ROW_HEIGHT}
+		key={(item: Row) => item.id}
 		height="20rem"
 		label={m.showcase_velocity_virtual_aria()}
 		class="demo-list"

@@ -1,5 +1,7 @@
 export { default as VirtualList } from './VirtualList.svelte';
 export {
+	type ActiveRow,
+	activeIndexOf,
 	computeWindow,
 	DEFAULT_OVERSCAN,
 	offsetForIndex,
