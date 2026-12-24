@@ -226,7 +226,7 @@ describe('user content reaches the model of a real turn only inside the untruste
 			desk_read_file: tool({
 				description: 'Fails with user content in its message.',
 				inputSchema: jsonSchema<Record<string, never>>({ type: 'object' }),
-				execute: async () => {
+				execute: async (): Promise<string> => {
 					throw new Error(HOSTILE);
 				},
 			}),
