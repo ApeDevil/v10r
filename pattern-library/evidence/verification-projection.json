@@ -5,13 +5,13 @@
 	"summary": {
 		"maturity": {
 			"planned": 5,
-			"implemented": 8,
-			"demonstrated": 182,
+			"implemented": 7,
+			"demonstrated": 183,
 			"proven": 1
 		},
 		"health": {
 			"not-run": 10,
-			"stale": 29,
+			"stale": 28,
 			"unscoped": 12,
 			"unverified-showcase": 188
 		},
@@ -463,15 +463,10 @@
 			]
 		},
 		"pattern-mcp": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
 			"invariants": [],
 			"health": [
-				{
-					"evidence": "pattern-mcp/stdio-tools-and-security",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "pattern-mcp/showcase-showcases-mcp",
 					"state": "unverified-showcase",
@@ -493,12 +488,14 @@
 				{
 					"evidence": "pattern-mcp/stdio-tools-and-security",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"bun"
+					],
 					"unobserved": []
 				}
 			]
