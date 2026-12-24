@@ -28,19 +28,13 @@ let running = $state(false);
 async function measure(): Promise<void> {
 	running = true;
 	try {
-		const cold = `${TARGET}?probe=${crypto.randomUUID()}`;
-		const t0 = performance.now();
-		await preloadNow(cold, 'code-data');
-		const coldMs = performance.now() - t0;
-
-		// Warm the second URL, then time a repeat of it — the preloaded case.
-		const warm = `${TARGET}?probe=${crypto.randomUUID()}`;
-		await preloadNow(warm, 'code-data');
-		const t1 = performance.now();
-		await preloadNow(warm, 'code-data');
-		const warmMs = performance.now() - t1;
-
-		reading = { coldMs: Math.round(coldMs), warmMs: Math.round(warmMs) };
+		const address = `${TARGET}?probe=${crypto.randomUUID()}`;
+		const load = async () => {
+			const started = performance.now();
+			await preloadNow(address, 'code-data');
+			return Math.round(performance.now() - started);
+		};
+		reading = { coldMs: await load(), warmMs: await load() };
 	} finally {
 		running = false;
 	}

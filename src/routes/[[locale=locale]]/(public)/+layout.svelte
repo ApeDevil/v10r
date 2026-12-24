@@ -1,6 +1,7 @@
 <script lang="ts">
 import { FeedbackBand } from '#lib/components/composites/feedback-band/index.ts';
 import AppShell from '#lib/components/shell/AppShell.svelte';
+import { reusePageData } from '#lib/nav/page-data-reuse.ts';
 import { governPreloads } from '#lib/nav/preload-policy.ts';
 import { accountShellOf } from '#lib/state/account-shell.svelte.ts';
 import { getConsent } from '#lib/state/consent.svelte.ts';
@@ -25,6 +26,7 @@ $effect(() => {
 });
 
 $effect(() => governPreloads());
+$effect(() => reusePageData());
 </script>
 
 <AppShell session={account.session} isAdmin={account.isAdmin} announcements={account.announcements}>
