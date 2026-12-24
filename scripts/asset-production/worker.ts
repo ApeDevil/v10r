@@ -16,7 +16,7 @@ const { input, budget, runMs } = JSON.parse(await new Response(Bun.stdin.stream(
 	runMs: number;
 };
 const { run, measurements, runtime } = await inProcessEnvironment.execute(input, { budget, runMs });
-const { glb, ...rest } = run;
+const { glb, mesh: _mesh, ...rest } = run;
 const answer: IsolatedWorkerAnswer = {
 	run: rest,
 	runtime,

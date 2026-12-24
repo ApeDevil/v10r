@@ -1,8 +1,8 @@
 /**
  * Excel (.xlsx) in and out, as tables of text.
  *
- * Reading keeps numbers as the digits stored in the file (`parseNumber` returns the string),
- * so a GTIN or article number is never routed through a float. Excel may already have damaged
+ * Reading keeps numbers as the digits stored in the file (`plainDigits`), so a GTIN or article
+ * number is never routed through a float. Excel may already have damaged
  * a value before the file reached us — leading zeros typed into a number cell are not in the
  * file at all — and that is a recipe's job to repair, visibly (`normalize_gtin`).
  *
@@ -18,6 +18,21 @@ export interface WorkbookSheet {
 	table: string[][];
 }
 
+/**
+ * A numeric cell's stored text as plain digits. Java exporters (Apache POI) store every number as
+ * a double's text, `4.006381333931E12` or `1001.0`; written out it is the number Excel shows.
+ */
+export function plainDigits(stored: string): string {
+	const match = /^(-?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d{1,3}))?$/.exec(stored);
+	if (!match) return stored;
+	const [, sign, whole, fraction = '', exponent = '0'] = match;
+	const digits = whole + fraction;
+	const point = whole.length + Number(exponent);
+	const integer = (point > 0 ? digits.slice(0, point).padEnd(point, '0') : '').replace(/^0+(?=\d)/, '') || '0';
+	const decimals = (point < 0 ? '0'.repeat(-point) + digits : digits.slice(point)).replace(/0+$/, '');
+	return `${sign}${integer}${decimals ? `.${decimals}` : ''}`;
+}
+
 function cellText(value: unknown): string {
 	if (value === null || value === undefined) return '';
 	if (value instanceof Date) {
@@ -30,7 +45,7 @@ function cellText(value: unknown): string {
 
 /** The worksheet `sheet` (1-based index or tab name; default the first) as a table of text. */
 export async function readWorkbookTable(bytes: ArrayBuffer, sheet: number | string = 1): Promise<string[][]> {
-	const data = await readSheet<string>(bytes, sheet, { trim: false, parseNumber: (digits) => digits });
+	const data = await readSheet<string>(bytes, sheet, { trim: false, parseNumber: plainDigits });
 	return data.map((row) => row.map(cellText));
 }
 

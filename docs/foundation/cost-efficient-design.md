@@ -451,9 +451,8 @@ derivation in the source) or unknown.
 | Signed-in readers served files (census C5, #203) | Every public page and client navigation renders per request for a signed-in reader: 12 function runs, 586 KB of function output for 2 document loads and 5 client navigations | The same files as anyone; the account is one private, never-stored request per document (`GET /api/account/shell`): 2–4 runs (2 of them the landing pings every reader sends), 138 B, on the same journey | measured | tested |
 
 Program #163 and the first pieces of #195 run on the production domain since 13 December 12:46
-UTC (`2b76988`). Signed-in files (#203), identifier minimization (#198, after its schema change),
-the bounded buffers (#204), shared budgets (#205) and resource pressure (#206) are tested on
-`main` and wait for the owner's deploy. No saving is claimed yet: the traffic each change targets
+UTC (`2b76988`); signed-in files (#203), the bounded buffers (#204), shared budgets (#205) and
+resource pressure (#206) are in the release production served on 23 December (`7ffb5b8`). No saving is claimed yet: the traffic each change targets
 had stopped before it shipped, and no billed day runs on one deployment alone (see the unit table
 below).
 
@@ -465,7 +464,7 @@ below).
 | The phone's layout chosen in the browser | A function run per phone view of the Atlas | Tablets wider than 720 px get the desktop default; a script-less phone gets the CSS fallback | The file is the same for every visitor; screenshots on two widths |
 | Crawlers refused paid inference | The shared anonymous pool and every crawler limiter call | A crawler sees no live run; one that hides its user agent counts as public and is bounded by the public limits | The public limits still apply to it |
 | An account gets its own pool, not a bigger one | A crawl cannot exhaust what account holders spend | Signed-in renders are not counted by the render budget today (`open` in the table) | The account is attributable and can be banned |
-| Redis unavailable | Every limiter keeps counting in each instance's memory | Per-address and shared bounds multiply by the number of instances | Optional model work is refused while the token budget cannot be read: zero tokens during an outage |
+| Redis unavailable | Every per-address and per-route limiter keeps counting in each instance's memory | Those bounds multiply by the number of instances: a declared exception to refusing when a shared count cannot be read | Optional model work is refused while the token budget cannot be read: zero tokens during an outage |
 | Consent kept apart from entitlement | No allowance or right depends on optional analytics | Fewer consented sessions to analyse | A test fails if the entitlement domain reads consent |
 
 ## Resource-adaptive operation
@@ -507,9 +506,9 @@ back to one per instance only where the table of dependencies below says so.
 | Address | 5 showcase runs a minute per address | shared | `rate-limiting` (`createLimiter`) | deployed |
 | Route renders | The dynamic render budget: 60 renders a minute per route | per instance | `render-budget.ts` | deployed |
 | Caller class | 60 showcase runs an hour for all public callers together; crawlers refused paid inference; an account's own daily pool | shared | `admitOperation` (`entitlement/admission.ts`) | deployed |
-| Account renders | The same render budget again for each signed-in account | per instance | `render-budget.ts` (#205) | tested |
-| Work in flight | 12 External Service wake checks at once across every instance; refused while Redis cannot be read | shared | `createSharedInFlightLimit` (#205) | tested |
-| Resource pressure | Optional work prepared from 70 % of the site's daily token cap (accounts keep it until 90 %); each instance reads the shared count at most every 30 s | shared | `resource-pressure.ts` (#206) | tested |
+| Account renders | The same render budget again for each signed-in account | per instance | `render-budget.ts` (#205) | deployed |
+| Work in flight | 12 External Service wake checks at once across every instance; refused while Redis cannot be read | shared | `createSharedInFlightLimit` (#205) | deployed |
+| Resource pressure | Optional work prepared from 70 % of the site's daily token cap (accounts keep it until 90 %); each instance reads the shared count at most every 30 s | shared | `resource-pressure.ts` (#206) | deployed |
 | Daily caps | `DAILY_TOKEN_CAP` per account, `SITE_DAILY_TOKEN_CAP` for the site; optional work refused while the count cannot be read | shared | `reserveTokens` (`ai/budget.ts`) | deployed |
 | Provider | On-demand budget with alerts and a pause at the hosting provider: the final safety, never replaced by application logic | at the provider | the owner's configuration (`docs/stack/ops/provider-governance.md`, #207) | proposed |
 
@@ -521,8 +520,8 @@ quietly unbounded path.
 | Dependency | Reading and rendering | Optional work | Bound kept | Held by | Status |
 |---|---|---|---|---|---|
 | Redis unreadable or over quota | Files and renders served; page-request counts dropped and reported as a coverage gap | Resource pressure `unknown`: the model showcase answers prepared; wake checks refused | The client suspends itself (#282); limiters count per instance (at most N times their value); required model work within `OUTAGE_INSTANCE_TOKEN_CAP` per instance | `client.test.ts`, `resource-pressure.test.ts`, `shared-in-flight-limit.test.ts`, `budget.test.ts` | deployed |
-| Neon suspended or unreachable | Files served; counts wait in their Redis list | — | One command per batch while draining; backlog capped, the oldest dropped and counted | `list-buffer.test.ts` (#204) | tested |
-| Site token cap near | Unchanged | Prepared for visitors without an account from 70 %, for everyone from 90 % | The hard caps; pressure withholds work before them and pauses nothing at the provider | `resource-pressure.test.ts`, `ai-handlers.test.ts` | tested |
+| Neon suspended or unreachable | Files served; counts wait in their Redis list | — | One command per batch while draining; backlog capped, the oldest dropped and counted | `list-buffer.test.ts` (#204) | deployed |
+| Site token cap near | Unchanged | Prepared for visitors without an account from 70 %, for everyone from 90 % | The hard caps; pressure withholds work before them and pauses nothing at the provider | `resource-pressure.test.ts`, `ai-handlers.test.ts` | deployed |
 | Hosting spend past the owner's budget | The whole site stops when the provider pauses it | — | The pause: the provider's, not the application's | provider configuration (#207) | proposed |
 
 ### What each claim rests on
@@ -533,16 +532,16 @@ by production evidence, proposed where only the owner can act, unknown where not
 
 | Claim | Kind | Criticality | Held by | Status |
 |---|---|---|---|---|
-| Reading never depends on pressure, an account or consent | availability | essential | `serviceModeFor` (`resource-pressure.test.ts`), `RESOURCE_ALLOWANCES` (`resource-allowances.test.ts`) | tested |
-| Auth, security, abuse, privacy and audit never read resource pressure | security | essential | a source scan in `resource-pressure.test.ts` | tested |
+| Reading never depends on pressure, an account or consent | availability | essential | `serviceModeFor` (`resource-pressure.test.ts`), `RESOURCE_ALLOWANCES` (`resource-allowances.test.ts`) | deployed |
+| Auth, security, abuse, privacy and audit never read resource pressure | security | essential | a source scan in `resource-pressure.test.ts` | deployed |
 | An allowance never depends on analytics consent | privacy | essential | `resource-allowances.test.ts` | deployed |
 | Optional analytics waits for consent; declining sends no analytics request (#197) | privacy | optional | `analytics.pglite.test.ts` | deployed |
 | A visitor key lasts one UTC day and visitors without an account can export and erase their data (#198) | privacy | essential | `analytics-session.pglite.test.ts` | tested |
 | Optional model work spends no token while the shared budget cannot be read | financial | optional | `budget.test.ts` | deployed |
-| A bound called shared refuses rather than counting per instance | financial | required | `shared-in-flight-limit.test.ts` | tested |
-| Pressure withholds optional work before the hard cap is reached | financial | optional | `resource-pressure.test.ts`, `ai-handlers.test.ts` | tested |
+| A bound called shared refuses rather than counting per instance | financial | required | `shared-in-flight-limit.test.ts` | deployed |
+| Pressure withholds optional work before the hard cap is reached | financial | optional | `resource-pressure.test.ts`, `ai-handlers.test.ts` | deployed |
 | Atlas reader state is answered from files (#278) | financial | essential | `cost:crawl`; billing 16 Dec | verified |
-| A crawl finds no condition address on a record page (#296) | financial | essential | `cost:crawl` | tested |
+| A crawl finds no condition address on a record page (#296) | financial | essential | `cost:crawl` | deployed |
 | A Redis refusal suspends the client until a probe (#282) | financial | required | `client.test.ts`; runtime logs 17–18 Dec | verified |
 | Analytics writes keep a Redis reserve (#286; off, #298) | financial | optional | `redis-reserve-operation.test.ts` | deployed |
 | The spend watchdog reports one project, never pauses (#297) | financial | required | `spend-watchdog.test.ts` | tested |
@@ -575,7 +574,7 @@ traffic, not of a change: no saving is attributed to any piece.
 The quiet floor (9 December) costs most per invocation: a few runs carry the fixed work. The crawl
 days cost least per invocation and most in total. 16 December, the first whole day with Atlas reader
 state in files (#278), ran 8 % of 15 December's invocations; 17 December rose again on the Anatomy
-condition crawl that #296 removes once deployed.
+condition crawl that #296 (since deployed) removes.
 
 ### Intent-driven execution
 
@@ -588,7 +587,7 @@ guess may cost transfer from a file; it never costs a function run. The record i
 | Work | Waits for | Measured | Status |
 |---|---|---|---|
 | Data of a page a function renders (#201) | The committed navigation, never a hover or a press dragged away | Resting on the five Atlas perspective switches: 5 renders (505 KB, about 0.5 s CPU) before, 0 after | deployed |
-| The account shell (#203) | A sign-in remembered in this browser, or one under way | A signed-in journey: 12 function runs and 586 KB before, 2–4 runs and 138 B after | tested |
+| The account shell (#203) | A sign-in remembered in this browser, or one under way | A signed-in journey: 12 function runs and 586 KB before, 2–4 runs and 138 B after | deployed |
 | The live analytics stream (#202) | An explicit start; it ends itself at 55 s and closes when the tab is hidden | At most 3 streams per instance; a restart is the reader's | deployed |
 | The landing narrative's motion (#156) | The first scroll | Stills in the file; the motion chunk loads only after it | deployed |
 

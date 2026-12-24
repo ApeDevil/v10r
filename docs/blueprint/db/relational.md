@@ -843,7 +843,7 @@ Not every table should allow the same write operations. Five patterns, demoed li
 | **Versioned** | Every update also inserts a snapshot into a `_history` table (`version`, `change_type`, `changed_by`, `changed_at`). | You need to see what a row looked like at each edit — profiles, config, anything with review/rollback value. |
 | **Soft delete** | `deleted_at IS NULL` = active; delete sets the timestamp instead of removing the row. Restore = `deleted_at = NULL`. | The row must be recoverable, or must keep satisfying foreign keys after "deletion". |
 | **Append-only** | Insert only — no update or delete code path at all. | Audit logs, event streams: the trail must outlive edits, by design (see [auth.md](../auth.md#audit-log-no-foreign-key-by-design)). |
-| **Temporal (bitemporal)** | `valid_from` / `valid_to` track when a fact was true in the real world, separate from `recorded_at` (when it was written). Query "what was valid on date X?" with a range containment check. | The history of *real-world* truth matters, not just the history of edits — pricing tiers, org membership, addresses. |
+| **Temporal (valid time)** | `valid_from` / `valid_to` track when a fact was true in the real world, separate from `recorded_at` (when it was written). Query "what was valid on date X?" with a range containment check. | The history of *real-world* truth matters, not just the history of edits — pricing tiers, org membership, addresses. |
 
 ### How much time to model
 
@@ -861,9 +861,9 @@ question someone actually asks.
   restatements, payroll, insurance, regulatory reporting. Otherwise rung 3 plus the revision
   table of rung 2 answer every question it would.
 - PostgreSQL 18 added `WITHOUT OVERLAPS` primary/unique keys and `PERIOD` foreign keys, but no
-  system versioning (`FOR PORTION OF` is slated for 19). Neon serves 18 to new projects since
-  2026-05-01. Drizzle-kit support for `WITHOUT OVERLAPS` is unverified, and this repo is
-  push-only, so the exclusion constraint above remains the portable form.
+  system versioning; `FOR PORTION OF` was reverted before 19 shipped. Drizzle can declare neither
+  those keys nor `EXCLUDE`, so the constraint goes into `supplements.sql`. Both need `btree_gist`
+  for `entity_id WITH =`, and `EXCLUDE` also `CHECK (NOT isempty(valid_during))`: an empty range overlaps nothing.
 - Pick one bound convention (`[)`, half-open) and keep it everywhere. Mixing it with `[]` is
   how two "adjacent" periods quietly overlap by one instant.
 

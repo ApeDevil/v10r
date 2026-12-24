@@ -1,0 +1,14 @@
+# Pattern excellence review
+
+Development record of the review of every pattern, principle and workflow (started 23 December 2026 from
+`dcbe7d88`). `ledger.json` holds one row per record: batch, state (pending, active, blocked, verified
+improved, verified retained), research with sources, verification, adoption result, open gaps. No product
+surface reads this directory.
+
+## Resume
+
+1. Read this file and the pending rows of `ledger.json`; compare with the branch history.
+2. Take the next pending batch (rows share a `batch` letter: records with common code).
+3. Per record: check the published promise against the code, answer one research question from a primary
+   source, make the smallest justified change with a test, judge adoption from the public card alone.
+4. Registry edits go through one writer, then the refresh order in `../README.md` § Authoring.

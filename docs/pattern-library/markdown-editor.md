@@ -1,6 +1,6 @@
 ---
 title: "Markdown editor"
-description: "A CodeMirror-based source markdown editor with a slash-command palette that auto-inserts custom syntax."
+description: "A plain-text markdown editor panel with immutable saves, a publish confirmation and a live server-rendered preview."
 category: "Content & Blog"
 ---
 
@@ -12,15 +12,19 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Content & Blog · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** low — frontend only
+**Category:** Content & Blog · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — frontend only
 
-A CodeMirror-based source markdown editor with a slash-command palette that auto-inserts custom syntax.
+A plain-text markdown editor panel with immutable saves, a publish confirmation and a live server-rendered preview.
 
-**When to use:** Use when authoring or editing markdown content that relies on the project's custom directive syntax.
+**When to use:** Use when authors edit markdown posts inside the desk and need to see the published rendering.
 
-**Capabilities:** codemirror editing · slash commands
+**Capabilities:** source editing · live preview
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/markdown-editor)
+
+## Avoid when
+
+- You need syntax highlighting, completion or an editor outside the desk workspace.
 
 ## Docs
 
@@ -30,6 +34,12 @@ A CodeMirror-based source markdown editor with a slash-command palette that auto
 
 - `src/lib/components/desk/panels/editor/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/components/desk/panels/editor) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/components/desk/panels/editor))
 
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/components/desk/read-api-data.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: The panels' reader unwraps the API's data envelope and shows the server's message for a refusal. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/read-api-data.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/read-api-data.test.ts))
+
 ## Proof
 
 - [`/showcases/desk`](/showcases/desk) — EditorPanel in the desk workspace
@@ -38,7 +48,7 @@ A CodeMirror-based source markdown editor with a slash-command palette that auto
 
 **Builds on (must be available; the target’s own equivalent satisfies it)**
 
-- [Markdown pipeline and custom syntax](/docs/pattern-library/markdown-pipeline) — The slash commands insert the custom syntax the pipeline renders.
+- [Markdown pipeline and custom syntax](/docs/pattern-library/markdown-pipeline) — The preview renders through the same pipeline as the published post.
 
 **Applies (principles to review the work against)**
 

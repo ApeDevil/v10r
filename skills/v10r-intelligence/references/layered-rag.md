@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 0/4 invariants verified, 3 partial · **Risk:** medium — external embedding/LLM providers with quota limits
+**Category:** AI · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 0/4 invariants verified, 4 partial · **Risk:** medium — external embedding/LLM providers with quota limits
 
 One shared retrieve() kernel (embed → tiers → RRF fusion) under a single user_id tenant filter, composed per turn by the chatbot profile: a deterministic corpus map anchors every turn, a relevance-gated docs lane and the catalog lane ground the prompt, and a post-stream verifier ties each path the answer names to what the turn surfaced.
 
@@ -53,6 +53,9 @@ _What each check covers and its current result (generated ledger; proven = every
 - unit-test `src/lib/server/ai/capabilities/project-map.test.ts` — partially verifies (passed, current) · covers corpus-map-from-ingest (partly) · claims: loadProjectMap returns null without a map, the body whole under budget, and a cut with an ellipsis and truncatedAt over budget. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/capabilities/project-map.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/capabilities/project-map.test.ts))
 - unit-test `src/lib/server/ai/profile/chatbot.test.ts` (3 selected test groups) — partially verifies (passed, current) · covers included-not-cited (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/profile/chatbot.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/profile/chatbot.test.ts))
 - unit-test `src/lib/server/ai/profile/chatbot.test.ts` (3 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: The chatbot embeds the user message once per turn (nothing on a trivial turn), shares the vector with the docs lane and reuses the request connection. Lane timings are recorded without query text, and the docs retrieval is handed to search_project_docs as its seed, empty results included. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/profile/chatbot.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/profile/chatbot.test.ts))
+- db-test `src/lib/server/retrieval/tiers/contextual.pglite.test.ts` (1 selected test group) — partially verifies (passed, current) · covers single-tenant-filter (partly) · claims: Tier 1 returns only the asking owner’s chunks ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/tiers/contextual.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/tiers/contextual.pglite.test.ts))
+- db-test `src/lib/server/retrieval/tiers/source-scope.pglite.test.ts` (1 selected test group) — partially verifies (passed, current) · covers single-tenant-filter (partly) · claims: The corpus boundary holds in the tier 1 and 2 SQL ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/tiers/source-scope.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/tiers/source-scope.pglite.test.ts))
+- unit-test `src/lib/server/ai/profile/profile.test.ts` (1 selected test group) — partially verifies (passed, current) · covers tools-bind-user (partly) · claims: The model cannot name whose data a tool reads ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/profile/profile.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/profile/profile.test.ts))
 
 ## Proof
 
@@ -61,14 +64,16 @@ _What each check covers and its current result (generated ledger; proven = every
 ## Invariants
 
 - `single-tenant-filter` [partially verified] The kernel is never forked — a single user_id tenant filter at the chunk level is the corpus boundary; a duplicated filter would be a cross-tenant leak.
-- `tools-bind-user` [not verified] Retrieval tools close over the turn's userId when their capability mounts them — the model cannot forge identity.
+- `tools-bind-user` [partially verified] Retrieval tools close over the turn's userId when their capability mounts them — the model cannot forge identity.
 - `corpus-map-from-ingest` [partially verified] The corpus map is built from the documents at ingest, never compiled by a model: the prompt anchor cannot drift from the corpus it describes.
 - `included-not-cited` [partially verified] Inclusion never claims influence — a chunk in the prompt is `included`; only a path the answer names against a surfaced row is `cited`.
 
 ## Emulation notes
 
-- 'nRAG' in docs is a concept name only — the code identifier is retrieval/retrieve(); do not search for an retrieval module.
+- 'nRAG' in docs is a concept name only — the code identifier is retrieval/retrieve(); do not search for an nRAG module.
 - Build the chunk layer and the ingest-built map first; an LLM-compiled summary layer was tried here and retired — it had no writer and every fresh user started empty.
+- Vector search nearly always returns something, and fused rank scores say nothing about relevance. To say that nothing fits, set a distance limit measured on your own questions; v10r relies on the model and the verifier here.
+- The verifier checks the paths an answer names, not its sentences: a claim without a citation passes.
 
 ## Relationships
 

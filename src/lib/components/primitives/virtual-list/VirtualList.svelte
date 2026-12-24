@@ -28,13 +28,17 @@ let {
 	row,
 }: Props = $props();
 
+const listId = $props.id();
+
 let viewport = $state<HTMLDivElement | null>(null);
 let scrollTop = $state(0);
 let viewportHeight = $state(0);
-let activeIndex = $state(0);
+let requestedIndex = $state(0);
 
 const window_ = $derived(computeWindow({ scrollTop, viewportHeight, itemHeight, count: items.length, overscan }));
 const visible = $derived(items.slice(window_.start, window_.end));
+const activeIndex = $derived(Math.min(requestedIndex, items.length - 1));
+const activeRendered = $derived(activeIndex >= window_.start && activeIndex < window_.end);
 
 function onscroll(event: Event): void {
 	scrollTop = (event.currentTarget as HTMLDivElement).scrollTop;
@@ -61,8 +65,8 @@ function onkeydown(event: KeyboardEvent): void {
 	else return;
 
 	event.preventDefault();
-	activeIndex = Math.min(Math.max(0, next), Math.max(0, items.length - 1));
-	scrollIntoWindow(activeIndex);
+	requestedIndex = Math.max(0, Math.min(next, items.length - 1));
+	scrollIntoWindow(requestedIndex);
 }
 
 function scrollIntoWindow(index: number): void {
@@ -82,7 +86,7 @@ function scrollIntoWindow(index: number): void {
 	role="listbox"
 	tabindex="0"
 	aria-label={label}
-	aria-activedescendant={items.length > 0 ? `virtual-row-${activeIndex}` : undefined}
+	aria-activedescendant={activeRendered ? `${listId}-${activeIndex}` : undefined}
 	{onscroll}
 	{onkeydown}
 >
@@ -94,7 +98,7 @@ function scrollIntoWindow(index: number): void {
 			{#each visible as item, offset (window_.start + offset)}
 				{@const index = window_.start + offset}
 				<div
-					id="virtual-row-{index}"
+					id="{listId}-{index}"
 					class="v10r-virtual-row"
 					class:is-active={index === activeIndex}
 					style:height="{itemHeight}px"

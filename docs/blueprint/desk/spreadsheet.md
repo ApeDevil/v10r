@@ -160,8 +160,9 @@ Two consequences follow, and both were live defects before the resolver existed:
   conditions rather than being filtered out — summing around a broken input would answer a
   sheet that has no answer, and the reader would have no reason to distrust the number.
 
-Results are memoized per pass, so a shared dependency is evaluated once however many cells
-read it. Error sentinels are matched by membership (`isFormulaError`), not by a leading
+Addresses run from `A1` to `Z1000` (`MAX_SHEET_ROWS`): a range past them, or text the grammar does
+not cover (an unclosed call, a second call after `IF`), is `#ERROR`, never a partial answer.
+Results are memoized per pass. Error sentinels are matched by membership (`isFormulaError`), not by a leading
 `#`, so a cell holding `#1 pick` stays data.
 
 `fromJSON` restores only each cell's raw text and re-derives every value, because a stored
@@ -180,15 +181,14 @@ hand the database a merged map with no grid in the loop, and before 2026-09-11 t
 stored as given: writing an input of an existing formula left the formula's stored `v` at its
 old value, and a formula the AI wrote was stored as text with no `f`. `desk_read_file` and the
 retrieval copy (`spreadsheetToText`) both read stored `v`, so the assistant's next turn
-reported the stale total as fact. Item 2's fix never reached this path — the browser is not
-in it.
+reported the stale total as fact.
 
 The rule therefore sits where every writer passes: `createSpreadsheetFile` and
 `updateSpreadsheetByFileId` run `recalculateCells` (`#lib/desk/spreadsheet-cells.ts`) before
 the row is written. It canonicalises labels (`b2` → `B2`), drops empty cells, marks a `=`
 string as a formula, and re-derives every `v` through the same `createGridResolver` the grid
 uses — so a stored sheet is internally consistent whoever wrote it, and the grid's own save is
-a no-op through it (idempotence is tested). A label the sheet cannot address (`AA1`, `total`)
+a no-op through it (idempotence is tested). A label the sheet cannot address (`AA1`, `A1001`)
 is refused rather than dropped, before any lock is taken: the AI tools validate addresses first
 through `applyCellUpdates` and report the offending one; the REST body's `cells` keys are
 validated by valibot. The evaluator lives in `#lib/desk/` for this reason — a value one writer

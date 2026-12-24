@@ -234,6 +234,19 @@ export function lexicalExpansion(request: string, patterns: readonly PatternReco
 	return { byTerm, concepts, literal };
 }
 
+/** A shorter word in another script is taken for a function word ("für", "без"), like an English stopword. */
+const MIN_UNREAD_LENGTH = 4;
+
+/**
+ * The words of `request` neither the scorer nor the lexicon can read: no score or strength counts them, so
+ * "вход без пароля" ranks as "вход" alone. A reader is told, because the registry is indexed in English.
+ */
+export function unreadWords(request: string, patterns: readonly PatternRecord[]): string[] {
+	if (SCORER_SCRIPT.test(request)) return [];
+	const words = lexicalExpansion(request, patterns).literal.match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
+	return [...new Set(words.filter((word) => word.length >= MIN_UNREAD_LENGTH && !SCORER_SCRIPT.test(word)))];
+}
+
 /** Below this share of the query matched, a hit is an incidental overlap, not an answer. */
 const STRONG_COVERAGE = 0.6;
 const PARTIAL_COVERAGE = 0.35;

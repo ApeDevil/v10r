@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Internationalization (i18n) · **Tier:** light · **Maturity (derived):** implemented · **Risk:** low — schema convention, no external services
+**Category:** Internationalization (i18n) · **Tier:** light · **Maturity (derived):** demonstrated · **Risk:** low — schema convention, no external services
 
 A source-column plus JSONB-sidecar convention (e.g. name / name_i18n) for translating short database fields, resolved at read time by the tc() helper with an explicit locale argument.
 
@@ -31,6 +31,12 @@ A source-column plus JSONB-sidecar convention (e.g. name / name_i18n) for transl
 ## Code
 
 - `src/lib/i18n/translate.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/i18n/translate.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/i18n/translate.ts))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/i18n/translate.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: tc() returns the requested translation, else the source, else the first non-empty translation, else an empty string; an empty translation counts as missing. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/i18n/translate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/i18n/translate.test.ts))
 
 ---
 

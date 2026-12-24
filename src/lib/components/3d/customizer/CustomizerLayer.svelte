@@ -4,7 +4,6 @@ import { onDestroy } from 'svelte';
 import {
 	type Bone,
 	BoxGeometry,
-	Color,
 	ConeGeometry,
 	CylinderGeometry,
 	DoubleSide,
@@ -15,16 +14,11 @@ import {
 	Vector3,
 } from 'three';
 import type { Accessory, CustomizationConfig, CustomizationState } from '#lib/3d/customization.ts';
-
-/** Subset of THREE.GLTFParser used for variant material resolution */
-interface GltfParser {
-	getDependency(type: string, index: number): Promise<MeshStandardMaterial>;
-	assignFinalMaterial(mesh: Object3D): void;
-}
+import { createMaterialCustomizer, type VariantParser } from '#lib/3d/material-customizer.ts';
 
 interface Props {
 	scene: Object3D;
-	parser: GltfParser;
+	parser: VariantParser;
 	config: CustomizationConfig;
 	currentState: CustomizationState;
 }
@@ -33,128 +27,8 @@ let { scene, parser, config, currentState }: Props = $props();
 
 const { invalidate } = useThrelte();
 
-// Material cloning — prevent shared-reference mutation
-
-function ensureMaterialsCloned(root: Object3D) {
-	root.traverse((child) => {
-		if (!('isMesh' in child && child.isMesh)) return;
-		const mesh = child as Mesh;
-		if (mesh.userData._materialsCloned) return;
-		if (Array.isArray(mesh.material)) {
-			mesh.material = mesh.material.map((m) => m.clone());
-		} else {
-			mesh.material = mesh.material.clone();
-		}
-		mesh.userData._materialsCloned = true;
-	});
-}
-
-const originalColors = new Map<string, Color>();
-
-function captureOriginalColors(root: Object3D) {
-	root.traverse((child) => {
-		if (!('isMesh' in child && child.isMesh)) return;
-		const mesh = child as Mesh;
-		const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-		for (const mat of mats) {
-			if (mat instanceof MeshStandardMaterial && !originalColors.has(mat.name)) {
-				originalColors.set(mat.name, mat.color.clone());
-			}
-		}
-	});
-}
-
-// KHR_materials_variants — uses parser.getDependency() (Three.js r170+)
-
-const originalMaterials = new Map<Mesh, MeshStandardMaterial | MeshStandardMaterial[]>();
-
-function captureOriginalMaterials(root: Object3D) {
-	root.traverse((child) => {
-		if (!('isMesh' in child && child.isMesh)) return;
-		const mesh = child as Mesh;
-		const ext = mesh.userData?.gltfExtensions?.KHR_materials_variants;
-		if (!ext?.mappings) return;
-		if (!originalMaterials.has(mesh)) {
-			if (Array.isArray(mesh.material)) {
-				originalMaterials.set(mesh, mesh.material.map((m) => m.clone()) as MeshStandardMaterial[]);
-			} else {
-				originalMaterials.set(mesh, mesh.material.clone() as MeshStandardMaterial);
-			}
-		}
-	});
-}
-
-async function applyKHRVariant(root: Object3D, variantIndex: number) {
-	const promises: Promise<void>[] = [];
-
-	root.traverse((child) => {
-		if (!('isMesh' in child && child.isMesh)) return;
-		const mesh = child as Mesh;
-		const ext = mesh.userData?.gltfExtensions?.KHR_materials_variants;
-		if (!ext?.mappings) return;
-
-		const mapping = (ext.mappings as Array<{ material: number; variants: number[] }>).find((m) =>
-			m.variants.includes(variantIndex),
-		);
-
-		if (mapping) {
-			const promise = parser.getDependency('material', mapping.material).then((mat: MeshStandardMaterial) => {
-				// Clone to prevent shared-reference mutation
-				mesh.material = mat.clone();
-				mesh.userData._materialsCloned = true;
-				// Apply proper rendering flags (skinning, morph targets, tone mapping)
-				parser.assignFinalMaterial(mesh);
-			});
-			promises.push(promise);
-		} else {
-			const orig = originalMaterials.get(mesh);
-			if (orig) {
-				if (Array.isArray(orig)) {
-					mesh.material = orig.map((m) => m.clone());
-				} else {
-					mesh.material = orig.clone();
-				}
-				mesh.userData._materialsCloned = true;
-			}
-		}
-	});
-
-	await Promise.all(promises);
-	invalidate();
-}
-
-function applyColorOverride(root: Object3D, targetMaterials: string[], hex: string) {
-	const color = new Color(hex);
-	root.traverse((child) => {
-		if (!('isMesh' in child && child.isMesh)) return;
-		const mesh = child as Mesh;
-		const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-		for (const mat of mats) {
-			if (mat instanceof MeshStandardMaterial && targetMaterials.includes(mat.name)) {
-				mat.color.copy(color);
-				mat.needsUpdate = true;
-			}
-		}
-	});
-	invalidate();
-}
-
-function resetColors(root: Object3D) {
-	root.traverse((child) => {
-		if (!('isMesh' in child && child.isMesh)) return;
-		const mesh = child as Mesh;
-		const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-		for (const mat of mats) {
-			if (mat instanceof MeshStandardMaterial && originalColors.has(mat.name)) {
-				const orig = originalColors.get(mat.name);
-				if (!orig) continue;
-				mat.color.copy(orig);
-				mat.needsUpdate = true;
-			}
-		}
-	});
-	invalidate();
-}
+// svelte-ignore state_referenced_locally
+const materials = createMaterialCustomizer(scene, parser);
 
 function applyPartVisibility(root: Object3D, objectNames: string[], visible: boolean) {
 	for (const name of objectNames) {
@@ -266,49 +140,22 @@ function detachAccessory(id: string) {
 	invalidate();
 }
 
-let initialized = $state(false);
-
 $effect(() => {
-	if (!scene || initialized) return;
-
-	// Diagnostic: dump scene names so config mesh/bone names can be verified
-	if (import.meta.env.DEV) {
-		const meshNames: string[] = [];
-		const boneNames: string[] = [];
-		scene.traverse((child) => {
-			if ('isMesh' in child && child.isMesh) meshNames.push(child.name);
-			if ('isBone' in child && child.isBone) boneNames.push(child.name);
-		});
-		console.debug('[CustomizerLayer] meshes:', meshNames, 'bones:', boneNames);
-	}
-
-	ensureMaterialsCloned(scene);
-	captureOriginalColors(scene);
-	captureOriginalMaterials(scene);
-	initialized = true;
+	const chosen = (config.materialGroups ?? []).flatMap(
+		(group) => group.options.find((o) => o.id === currentState.materials[group.id]) ?? [],
+	);
+	const variant = chosen.findLast((o) => o.method === 'khr-variant')?.variantIndex;
+	if (variant !== undefined) void materials.applyVariant(variant).then(invalidate);
+	materials.applyColors(
+		chosen.flatMap(({ method, color, targetMaterials }) =>
+			method === 'color-override' && targetMaterials ? { color, targetMaterials } : [],
+		),
+	);
+	invalidate();
 });
 
 $effect(() => {
-	if (!initialized || !config.materialGroups) return;
-	for (const group of config.materialGroups) {
-		const selectedId = currentState.materials[group.id];
-		const option = group.options.find((o) => o.id === selectedId);
-		if (!option) continue;
-
-		if (option.method === 'khr-variant' && option.variantIndex !== undefined) {
-			applyKHRVariant(scene, option.variantIndex);
-		} else if (option.method === 'color-override') {
-			if (!option.targetMaterials?.length) {
-				resetColors(scene);
-			} else {
-				applyColorOverride(scene, option.targetMaterials, option.color);
-			}
-		}
-	}
-});
-
-$effect(() => {
-	if (!initialized || !config.toggleableParts) return;
+	if (!config.toggleableParts) return;
 	for (const part of config.toggleableParts) {
 		const visible = currentState.partVisibility[part.id] ?? part.defaultVisible;
 		applyPartVisibility(scene, part.objectNames, visible);
@@ -316,7 +163,7 @@ $effect(() => {
 });
 
 $effect(() => {
-	if (!initialized || !scene || !config.morphTargetGroups) return;
+	if (!config.morphTargetGroups) return;
 	for (const group of config.morphTargetGroups) {
 		for (const target of group.targets) {
 			const key = `${group.meshName}.${target.name}`;
@@ -327,7 +174,7 @@ $effect(() => {
 });
 
 $effect(() => {
-	if (!initialized || !scene || !config.attachmentPoints) return;
+	if (!config.attachmentPoints) return;
 	for (const point of config.attachmentPoints) {
 		for (const acc of point.accessories) {
 			const shouldAttach = currentState.accessories[acc.id] ?? false;

@@ -83,4 +83,30 @@ describe('lab snapshot ratchet', () => {
 		const over = checkRatchets(grown).filter((check) => check.exceeds);
 		expect(over.map((check) => check.metric)).toEqual([metric]);
 	});
+
+	it('stays green over a red target, because only a ceiling fails the build', () => {
+		const target = budgets.route_js_kb.fail;
+		expect(ceilings.route_js_kb).toBeGreaterThan(target);
+		const red = { ...snapshot, metrics: { ...snapshot.metrics, route_js_kb: target + 1 } } as LabSnapshot;
+		expect(scoreSnapshot(red).find((scored) => scored.metric === 'route_js_kb')?.verdict).toBe('fail');
+		expect(checkRatchets(red).find((check) => check.metric === 'route_js_kb')?.exceeds).toBe(false);
+	});
+
+	it.each([
+		'route_js_kb',
+		'baseline_js_kb',
+		'median_route_js_kb',
+		'total_client_js_kb',
+	])('accepts %s at its ceiling and refuses it just above', (metric) => {
+		const at = (value: number) =>
+			checkRatchets({ ...snapshot, metrics: { ...snapshot.metrics, [metric]: value } } as LabSnapshot).find(
+				(check) => check.metric === metric,
+			)?.exceeds;
+		expect(at(ceilings[metric])).toBe(false);
+		expect(at(ceilings[metric] + 0.1)).toBe(true);
+	});
+
+	it('does not score a snapshot of a development build', () => {
+		expect(isScoreable({ ...snapshot, nodeEnv: 'development' })).toBe(false);
+	});
 });

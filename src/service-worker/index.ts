@@ -221,8 +221,8 @@ sw.addEventListener('notificationclick', (event) => {
 	if (!navigate.startsWith('/')) return;
 	event.waitUntil(
 		(async () => {
-			const clients = await sw.clients.matchAll({ type: 'window', includeUncontrolled: true });
-			const existing = clients.find((client) => new URL(client.url).origin === sw.location.origin);
+			// Only the tabs this worker controls: it may not navigate any other.
+			const [existing] = await sw.clients.matchAll({ type: 'window' });
 			if (existing) {
 				await existing.focus();
 				await existing.navigate(navigate);

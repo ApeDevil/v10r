@@ -112,6 +112,8 @@ _What each check covers and its current result (generated ledger; proven = every
 - Additive is directional: with responses read open, deploy the service before the app that relies on what it adds; expand, migrate, contract for anything that removes. Response enum values are the exception: a reader that validates them strictly turns a new value into a breaking change.
 - Hash the contract, not the document: drop prose and sort keys before digesting, or every doc-comment edit and generator upgrade reads as a contract change.
 - Give the costliest public action its own, smaller rate-limit buckets: here a wake check holds a function and the free host for up to 75 s.
+- timed_out, unreachable (a reset after the request left) and a cut-off answer leave the outcome unknown: a non-idempotent operation needs a key the service deduplicates on, or a read that settles it, before anyone retries.
+- When you copy the client, import retryWithin from resilience/retry.ts: the resilience barrel also loads the breaker, and with it Redis and SvelteKit's environment module.
 
 ## Relationships
 

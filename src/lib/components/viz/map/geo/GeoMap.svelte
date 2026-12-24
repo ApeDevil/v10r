@@ -4,7 +4,6 @@ import { onMount } from 'svelte';
 import * as m from '#lib/paraglide/messages.js';
 import { getTheme } from '#lib/state/theme.svelte.ts';
 import { cn } from '#lib/utils/cn.ts';
-import { beforeNavigate } from '$app/navigation';
 import { type ChartContainerVariants, chartContainerVariants } from '../../_shared/chart-container';
 import { CARTO_DARK_MATTER, CARTO_VOYAGER, fetchRewrittenStyle } from './map-theme';
 
@@ -47,10 +46,6 @@ let resolvedStyle: object | string | undefined = $state();
 
 const theme = getTheme();
 const currentStyleUrl = $derived(styleProp ?? (theme.isDark ? darkStyle : lightStyle));
-
-beforeNavigate(({ shallow }) => {
-	if (!shallow) ready = false;
-});
 
 // Re-resolve style when theme changes (fall back to raw URL if rewrite fails)
 $effect(() => {

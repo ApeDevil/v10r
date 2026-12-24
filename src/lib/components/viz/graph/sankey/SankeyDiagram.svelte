@@ -1,7 +1,6 @@
 <script lang="ts">
 import { onDestroy, onMount } from 'svelte';
 import { cn } from '#lib/utils/cn.ts';
-import { beforeNavigate } from '$app/navigation';
 import type { ChartContainerVariants } from '../../_shared/chart-container';
 import { getVizPalette, vizColor } from '../../_shared/theme-bridge';
 import SvgGraphContainer from '../_shared/SvgGraphContainer.svelte';
@@ -40,6 +39,8 @@ interface LayoutLink {
 
 let layoutNodes = $state<LayoutNode[]>([]);
 let layoutLinks = $state<LayoutLink[]>([]);
+let undrawable = $state(false);
+const uid = $props.id();
 let selectedNodeId = $state<string | null>(null);
 let hoveredNodeId = $state<string | null>(null);
 let focusedNodeIdx = $state(-1);
@@ -54,9 +55,6 @@ function cleanup() {
 	linkPathGenerator = undefined;
 }
 
-beforeNavigate(({ shallow }) => {
-	if (!shallow) cleanup();
-});
 onDestroy(cleanup);
 
 function handleResize(w: number, h: number) {
@@ -80,11 +78,10 @@ function computeLayout(w = containerWidth, h = containerHeight) {
 	try {
 		// Clone data — d3-sankey mutates input
 		const sankeyNodes = data.nodes.map((n) => ({ ...n }));
-		const sankeyLinks = data.edges.map((e) => ({
-			source: e.source,
-			target: e.target,
-			value: e.value,
-		}));
+		const ids = new Set(data.nodes.map((n) => n.id));
+		const sankeyLinks = data.edges
+			.filter((e) => ids.has(e.source) && ids.has(e.target))
+			.map(({ source, target, value }) => ({ source, target, value }));
 
 		const sankeyGenerator = d3SankeyModule
 			.sankey<SankeyNodeData, SankeyLinkData>()
@@ -103,9 +100,11 @@ function computeLayout(w = containerWidth, h = containerHeight) {
 
 		layoutNodes = graph.nodes as LayoutNode[];
 		layoutLinks = graph.links as LayoutLink[];
+		undrawable = false;
 	} catch {
 		layoutNodes = [];
 		layoutLinks = [];
+		undrawable = true;
 	}
 }
 
@@ -220,13 +219,16 @@ let announcement = $derived.by(() => {
 	{/snippet}
 
 	{#snippet children({ width: w, height: h })}
+		{#if undrawable}
+			<text x={w / 2} y={h / 2} class="node-label" text-anchor="middle">These flows form a cycle and cannot be drawn</text>
+		{/if}
 		<defs>
 			{#each layoutLinks as link, idx}
 				{@const srcId = typeof link.source === 'object' ? link.source.id : link.source}
 				{@const tgtId = typeof link.target === 'object' ? link.target.id : link.target}
 				{@const srcIdx = layoutNodes.findIndex((n) => n.id === srcId)}
 				{@const tgtIdx = layoutNodes.findIndex((n) => n.id === tgtId)}
-				<linearGradient id="flow-gradient-{idx}" x1="0%" y1="0%" x2="100%" y2="0%">
+				<linearGradient id="{uid}-{idx}" x1="0%" y1="0%" x2="100%" y2="0%">
 					<stop offset="0%" stop-color={getNodeColor(layoutNodes[srcIdx], srcIdx)} />
 					<stop offset="100%" stop-color={getNodeColor(layoutNodes[tgtIdx], tgtIdx)} />
 				</linearGradient>
@@ -238,7 +240,7 @@ let announcement = $derived.by(() => {
 				d={getLinkPath(link)}
 				class="sankey-link"
 				style:opacity={getLinkOpacity(link)}
-				stroke="url(#flow-gradient-{idx})"
+				stroke="url(#{uid}-{idx})"
 				stroke-width={Math.max(link.width, 1)}
 				fill="none"
 			/>

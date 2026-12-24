@@ -50,6 +50,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - unit-test `src/lib/server/asset-production/isolated-process.test.ts` — supports claims only (passed, current; covers no invariant) · claims: The default isolated worker reports a bun runtime and produces the same output sha256 as the in-process Node run. A hung worker is killed at its deadline (run.deadline, under 3 s) and on abort (run.cancelled). A worker writing past maxOutputBytes fails the run, and a worker that cannot start is a failed run (run.failed), not a thrown error. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/asset-production/isolated-process.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/asset-production/isolated-process.test.ts))
 - unit-test `src/lib/server/asset-production/tools.test.ts` — partially verifies (passed, current) · covers write-once-owner-scoped-store (partly) · claims: The registry lists exactly describe_asset_generators and produce_asset, with an input schema closed to unknown keys. A request carrying a script, an unsupported generator, or an over-budget parameter set is refused as invalid_args, and an unknown tool name as unknown_tool. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/asset-production/tools.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/asset-production/tools.test.ts))
 - browser-test `tests/browser/produce.spec.ts` — stale · claims: /showcases/3d/produce generates the default ring on load, shows the canvas and report (hash, transform), and downloads a GLB whose bytes start with glTF and exceed 100 KB. Choosing the Station preset and regenerating changes the asset. One spoke is flagged before sending, and after sending the page reports parameter.conflict and "No asset was produced", with no console errors other than the expected 422. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/produce.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/produce.spec.ts))
+- unit-test `src/lib/server/asset-production/run-job.test.ts` (1 selected test group) — partially verifies (passed, current) · covers write-once-owner-scoped-store (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/asset-production/run-job.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/asset-production/run-job.test.ts))
 
 ## Proof
 
@@ -63,6 +64,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - Start in-process; add the isolated worker (SIGKILL deadline, stripped env, capped output) before any untrusted or heavy engine, and only then a container.
 - Expose AI access as typed operations through the same schema; mount the tool where calls are authenticated and metered, never on an anonymous endpoint.
+- Send only the finished file and the report back from a worker: the raw mesh as JSON was five times the file and tripped the output cap on large requests.
 
 ## Relationships
 

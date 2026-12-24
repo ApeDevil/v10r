@@ -24,6 +24,14 @@ A context-scoped registry where each panel instance registers its command menus,
 
 **Needs:** required relational-db (via desk-workspace)
 
+## Avoid when
+
+- Commands appear on one surface only: pass the array to that component
+
+## Alternatives
+
+- **Each panel renders its own toolbar** — prefer when commands are few and need no keyboard or phone projection
+
 ## Docs
 
 - `docs/blueprint/desk/README.md` — § Focus Architecture (registries are followers) + § Mobile Chrome (menu parity rule) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/desk/README.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/desk/README.md))
@@ -39,6 +47,7 @@ A context-scoped registry where each panel instance registers its command menus,
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
 - unit-test `src/lib/components/desk/compose-menus.test.ts` — supports claims only (passed, current; covers no invariant) · claims: buildViewMenu derives toggle rows only from bar items declaring a chord, adds splits and preferences, and carries no Close row. composePanelMenus appends View only when a view menu is passed (the mobile sheet passes null), always gives a closable panel a Panel floor with Close Panel (Ctrl+W), wires Switch-to rows to focusPanel and closes siblings in one closePanels batch. composePanelMenus normalises separators, drops empty registered menus, omits Close for closable:false panels, and puts About <title> last on the floor only when help is given. shortcutTableMarkdown lists every declared chord as Menu › Item; collectTypeInstances returns tree-ordered instances of a type. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/compose-menus.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/compose-menus.test.ts))
+- unit-test `src/lib/components/desk/panel-menus.state.svelte.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Menus are kept per panel instance, leave with the panel, and are not shared between two registries. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/panel-menus.state.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/panel-menus.state.svelte.test.ts))
 
 ## Proof
 

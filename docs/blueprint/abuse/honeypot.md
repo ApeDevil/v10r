@@ -34,7 +34,7 @@ Two denial conditions:
 1. `honeypot` is non-empty — the hidden field was filled
 2. `Date.now() - renderedAt < 2000` — submitted faster than a human can
 
-Both are silent to the submitter: they receive a generic 400, not a "bot detected" message.
+Return the same generic 400 for both, never `reason`. `renderedAt` comes back from the client unsigned: a script that forges an old one passes, so pair it with a rate limit.
 
 ---
 
@@ -42,7 +42,7 @@ Both are silent to the submitter: they receive a generic 400, not a "bot detecte
 
 The hidden `bookmark` field must be present in the form markup and excluded from the Valibot schema's visible fields. The `renderedAt` timestamp is stamped server-side in the `load` function and injected as a hidden input.
 
-Currently wired on: **feedback form** (`/feedback`).
+Wired on: `/feedback`, the name-check and external-service showcases.
 
 ---
 

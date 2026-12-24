@@ -33,13 +33,10 @@ const sections = $derived([
 ]);
 
 const stats = $derived(data.stats);
-const dagData = $derived(data.dag);
-
-// DagGraph draws only nodes reachable through edges — surface the rest honestly.
-const undrawn = $derived.by(() => {
-	const connectedIds = new Set(dagData.edges.flatMap((e) => [e.source, e.target]));
-	return dagData.nodes.filter((n) => !connectedIds.has(n.id));
-});
+// Records without an edge are named under the graph instead of crowding it.
+const connectedIds = $derived(new Set(data.dag.edges.flatMap((e) => [e.source, e.target])));
+const dagData = $derived({ ...data.dag, nodes: data.dag.nodes.filter((n) => connectedIds.has(n.id)) });
+const undrawn = $derived(data.dag.nodes.filter((n) => !connectedIds.has(n.id)));
 
 function adoptedBy(id: string): string {
 	return (

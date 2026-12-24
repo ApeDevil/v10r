@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Databases & Storage · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** low — code organization pattern, no external dependency
+**Category:** Databases & Storage · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — code organization pattern, no external dependency
 
 Splits each domain's database access into separate queries.ts (reads) and mutations.ts (writes) modules.
 
@@ -24,6 +24,10 @@ Splits each domain's database access into separate queries.ts (reads) and mutati
 
 **Needs:** required relational-db · v10r's implementation uses vector-search
 
+## Avoid when
+
+- A read and a write must be one atomic statement (a queue claim, a compare-and-swap) — that belongs in mutations.ts whole
+
 ## Docs
 
 - [docs/codebase-organization.md](/docs/codebase-organization) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/codebase-organization.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/codebase-organization.md))
@@ -31,6 +35,12 @@ Splits each domain's database access into separate queries.ts (reads) and mutati
 ## Code
 
 - `src/lib/server/db/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/db) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/db))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/db/reads-writes.gate.test.ts` — supports claims only (passed, current; covers no invariant) · claims: No queries module under src/lib/server contains a write (insert, update or delete); the scan is checked to find the modules and to recognise a write. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/reads-writes.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/reads-writes.gate.test.ts))
 
 ## Proof
 

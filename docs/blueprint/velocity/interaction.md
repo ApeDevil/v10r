@@ -40,25 +40,31 @@ Consequences of the design worth knowing:
 - `apply` is re-run on every read and **must be pure**.
 - `reconcile(next)` replaces the confirmed value and keeps pending intents folded on top, so
   an unrelated refresh mid-flight does not make an in-flight rename flicker away.
-- `commit` may resolve with the server's value — that is how a server-assigned id replaces a
-  `temporaryId()` placeholder — or with nothing, which accepts the optimistic value.
+- `commit` may resolve with the server's value, which replaces the confirmed one (a server id
+  for a `temporaryId()` placeholder), or with nothing, which accepts the intent in issue
+  order. Where two writes to one row can overlap, give them the same
+  `target`: they are sent one at a time, so the server ends on the last one. Resolving with
+  nothing orders the screen, not the server.
 
 **Duplicate protection.** Every mutation carries a `key`, the client-side idempotency key.
 Two mutations with the same key are the same intent: the second joins the first instead of
 running again, so a double-clicked button executes once. Derive it from what the mutation
-*means* (`rename:file-7`), never from when it was issued — a timestamp makes every
-double-click a distinct intent, which is the thing this prevents. Pass the same value as the
-request's idempotency header and the protection extends across the network.
+*means*, target value included (`rename:file-7:notes.md`): without the value a second, different
+rename is dropped, and a timestamp makes every double-click distinct. It is not an idempotency
+header: that one must be unique per request, so send a UUID. With a `target` only its newest
+write can be joined, so on → off → on keeps the third click.
 
 **Failure behaviour.** `mutate` never throws and never rejects. It resolves with
 `{ ok: false, error }` and records the failure on `.error`, because a fire-and-forget caller
-that ignores the promise must not produce an unhandled rejection.
+that ignores the promise must not produce an unhandled rejection. A failure can also mean that
+the write landed and its answer was lost: re-read after a timeout or a dropped connection, and
+`reconcile` with what the server holds.
 
 **Invariants.**
 
 - Optimistic UI never silently diverges permanently from canonical state.
 - Failed mutations have deterministic recovery.
-- A retried mutation does not execute twice.
+- A mutation repeated while the first is in flight does not execute twice.
 - Server state remains authoritative.
 - Security and authorization are never optimistic.
 
@@ -68,12 +74,11 @@ artificial 500 ms server delay, both ways, and shows the failure and duplicate-s
 **When one value is not enough: the desk explorer.** Tree moves and AI pins fold the same way,
 but over a map of nodes, so `explorer-intents.ts` implements the fold locally rather than
 wrapping `OptimisticValue`. Three things in `OptimisticValue` do not fit a tree:
-- **Completion order.** It applies successes in the order responses arrive, so a late
-  response can overwrite a newer move. The explorer applies intents in the order they were
-  issued; when an older move succeeds after a newer one has already been confirmed, it
-  re-reads the server.
-- **Duplicate detection.** It joins intents by key, which would merge X → Y → X into X → Y.
-  The explorer skips an intent only when the tree already shows its result.
+- **Late answers.** It keeps issue order, but cannot know which write the server applied
+  last unless the writes share a `target`. When an older move succeeds after a newer one is confirmed, the explorer re-reads
+  the server.
+- **Duplicate detection.** It joins intents by key, which would merge X → Y → X into X → Y
+  unless both name one `target`. The explorer skips an intent only when the tree already shows its result.
 - **Read cost.** Every tree row reads the folded map, so the fold must be memoised.
 
 It replaced a capture-and-restore rollback: a failed move put back the parent it had saved,
@@ -156,8 +161,8 @@ appear.
 **Use when** rendering long tables, trees, explorer lists, timelines, feeds, logs, or
 thousands of cards. `VIRTUALIZE_ABOVE` (200) is the number to argue against, not a hard gate.
 
-**Do not use when** the collection is small enough that windowing adds more complexity than
-it removes.
+**Do not use when** the collection is small, or its full height passes the browser's element
+limit: Chromium and Safari stop at ~33.5 million px (838,000 rows of 40 px), Firefox sooner.
 
 **Architecture.** The arithmetic (`virtual-list.ts`) is separate from the component
 (`VirtualList.svelte`): the maths has the edge cases worth pinning and can be tested without
@@ -179,7 +184,7 @@ needs them is a different pattern, not an option on this one.
   restored a stale position) clamps instead of stranding the user on a blank screen.
 
 **Implementation.** `src/lib/components/primitives/virtual-list/`, tests in
-`virtual-list.test.ts`.
+`virtual-list.test.ts` and `virtual-list.render.test.ts`.
 
 ## Idle and speculative work
 

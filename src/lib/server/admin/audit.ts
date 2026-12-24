@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gte, ilike, lt, lte, or } from 'drizzle-orm';
+import { and, count, desc, eq, gte, ilike, lt, or } from 'drizzle-orm';
 import { type DbHandle, db } from '#lib/server/db/index.ts';
 import { adminAuditLog } from '#lib/server/db/schema/admin/index.ts';
 import { AUDIT_PAGE_SIZE } from './config';
@@ -17,7 +17,9 @@ export interface AuditLogFilters {
 	action?: string;
 	actorId?: string;
 	targetType?: string;
+	/** First UTC day included, `YYYY-MM-DD`; a value that is no date is ignored. */
 	dateFrom?: string;
+	/** Last UTC day included, the whole of it. */
 	dateTo?: string;
 	page?: number;
 	pageSize?: number;
@@ -39,6 +41,14 @@ export async function recordAuditEvent(input: AuditEventInput, handle: DbHandle 
 	});
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function startOfUtcDay(day: string | undefined): Date | null {
+	if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+	const start = new Date(`${day}T00:00:00Z`);
+	return Number.isNaN(start.getTime()) ? null : start;
+}
+
 function buildWhereClause(filters: AuditLogFilters) {
 	const conditions = [];
 
@@ -51,12 +61,10 @@ function buildWhereClause(filters: AuditLogFilters) {
 	if (filters.targetType) {
 		conditions.push(eq(adminAuditLog.targetType, filters.targetType));
 	}
-	if (filters.dateFrom) {
-		conditions.push(gte(adminAuditLog.occurredAt, new Date(filters.dateFrom)));
-	}
-	if (filters.dateTo) {
-		conditions.push(lte(adminAuditLog.occurredAt, new Date(filters.dateTo)));
-	}
+	const from = startOfUtcDay(filters.dateFrom);
+	if (from) conditions.push(gte(adminAuditLog.occurredAt, from));
+	const to = startOfUtcDay(filters.dateTo);
+	if (to) conditions.push(lt(adminAuditLog.occurredAt, new Date(to.getTime() + DAY_MS)));
 
 	return conditions.length > 0 ? and(...conditions) : undefined;
 }
@@ -68,7 +76,13 @@ export async function queryAuditLog(filters: AuditLogFilters = {}) {
 	const where = buildWhereClause(filters);
 
 	const [entries, totalResult] = await Promise.all([
-		db.select().from(adminAuditLog).where(where).orderBy(desc(adminAuditLog.occurredAt)).limit(pageSize).offset(offset),
+		db
+			.select()
+			.from(adminAuditLog)
+			.where(where)
+			.orderBy(desc(adminAuditLog.occurredAt), desc(adminAuditLog.id))
+			.limit(pageSize)
+			.offset(offset),
 		db.select({ total: count() }).from(adminAuditLog).where(where),
 	]);
 
@@ -97,11 +111,11 @@ const CSV_HEADERS = ['Timestamp', 'Action', 'Actor Email', 'Target Type', 'Targe
 const CSV_EXPORT_BATCH_SIZE = 1000;
 
 function escapeCsv(val: string): string {
-	// Formula injection: a leading =, +, - or @ executes when the CSV is opened in a
-	// spreadsheet. Detail fields can carry user-controlled strings (e.g. passkey
+	// Formula injection: a leading =, +, -, @, tab or line break can execute when the CSV is
+	// opened in a spreadsheet. Detail fields can carry user-controlled strings (e.g. passkey
 	// names), so neutralize with a leading quote.
-	const neutralized = /^[=+\-@]/.test(val) ? `'${val}` : val;
-	if (neutralized.includes(',') || neutralized.includes('"') || neutralized.includes('\n')) {
+	const neutralized = /^[=+\-@＝＋－＠\t\r\n]/.test(val) ? `'${val}` : val;
+	if (/[,"\r\n]/.test(neutralized)) {
 		return `"${neutralized.replace(/"/g, '""')}"`;
 	}
 	return neutralized;

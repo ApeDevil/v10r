@@ -54,7 +54,7 @@ specializes) deterministically, and
 
 - Every input that changes the output is either listed in `inputs` or covered by the
   transform version. An undeclared input is the one way the key lies.
-- The key is written in the same insert as the output it describes.
+- The key sits on the output's own row and is readable as current only once the output committed.
 - A missing key means stale, never fresh.
 - Exactly one place builds each shared input (`chunkingInput()`, `EMBEDDING_INPUT`), so two
   producers of the same derivation cannot key it differently.
@@ -138,7 +138,7 @@ one instance of the same concept: where a shown turn came from. It is not a seco
   `desk.file_revision` cascades with its user, `blog.revision.author_id` is set to null (the
   revision outlives its author), and `admin.audit_log.actor_id` deliberately has no foreign
   key, so the record of a privileged action survives the account that took it.
-- Provenance is append-only. A correction is a new record, not an edit of the old one.
+- Evidence records are append-only: a correction is a new record. An attribution on a row may be replaced.
 
 **Do not use** for data with one author and no derivation, such as a user's own settings row,
 where the row is its own provenance.

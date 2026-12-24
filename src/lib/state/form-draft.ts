@@ -66,8 +66,13 @@ export interface FormDraft<T> {
 export interface FormDraftStore<T> {
 	/** The stored draft, sanitised against the form's shape — or null when there is none. */
 	read(): FormDraft<T> | null;
-	/** Store the form's current data; false when the browser refused (quota, private mode). */
-	write(data: T): boolean;
+	/**
+	 * Store what the person changed: the fields of `data` that differ from `base` (the data the form
+	 * was loaded with), over a draft still on offer. A field left alone is not stored, so a restore
+	 * never puts its old value back over a newer one. False when any change could not be kept: the
+	 * browser refused, or a changed field holds a value a draft cannot carry.
+	 */
+	write(data: T, base?: T, offered?: Partial<T>): boolean;
 	clear(): void;
 }
 
@@ -120,17 +125,20 @@ function sanitize<T extends object>(data: unknown, template: T, fields: readonly
 	return clean as Partial<T>;
 }
 
+function changed(a: unknown, b: unknown): boolean {
+	return JSON.stringify(a) !== JSON.stringify(b);
+}
+
 /** True when restoring `draft` would change `current` — a draft equal to the form is no offer. */
 export function draftDiffers<T extends object>(draft: Partial<T>, current: T): boolean {
-	return Object.entries(draft).some(
-		([name, value]) => JSON.stringify(value) !== JSON.stringify((current as Record<string, unknown>)[name]),
-	);
+	return Object.entries(draft).some(([name, value]) => changed(value, (current as Record<string, unknown>)[name]));
 }
 
 export function createFormDraftStore<T extends object>(options: FormDraftStoreOptions<T>): FormDraftStore<T> {
 	const key = formDraftKey(options.formId, options.owner);
 	const version = options.version ?? 1;
-	const fields = draftableFields(options.template, options.exclude ?? []);
+	const exclude: readonly string[] = options.exclude ?? [];
+	const fields = draftableFields(options.template, exclude);
 	const now = options.now ?? Date.now;
 
 	function storage(): Storage | null {
@@ -162,15 +170,16 @@ export function createFormDraftStore<T extends object>(options: FormDraftStoreOp
 			return Object.keys(clean).length > 0 ? { savedAt, data: clean } : null;
 		},
 
-		write(data) {
+		write(data, base = options.template, offered) {
 			const target = storage();
 			if (!target) return false;
+			const edits = Object.entries(data).filter(([name, value]) =>
+				changed(value, (base as Record<string, unknown>)[name]),
+			);
+			const kept = sanitize(Object.fromEntries(edits), options.template, fields);
 			try {
-				target.setItem(
-					key,
-					JSON.stringify({ v: version, savedAt: now(), data: sanitize(data, options.template, fields) }),
-				);
-				return true;
+				target.setItem(key, JSON.stringify({ v: version, savedAt: now(), data: { ...offered, ...kept } }));
+				return edits.every(([name]) => name in kept || exclude.includes(name) || isSensitiveField(name));
 			} catch {
 				return false;
 			}

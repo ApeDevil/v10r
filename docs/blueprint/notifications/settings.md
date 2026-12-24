@@ -15,7 +15,7 @@ Frontend architecture for channel connections and notification settings manageme
 └── discord/
     └── callback/
         ├── +page.svelte          # "Connecting..." loading state
-        └── +page.server.ts       # Exchange code, store tokens, redirect
+        └── +page.server.ts       # Exchange code, store identity, redirect
 ```
 
 There is no `telegram/callback` route — Telegram links via `/api/notifications/telegram/connect` plus the bot webhook (`/api/webhooks/telegram`).
@@ -187,18 +187,7 @@ notification_settings:
 5. User sends `/start` to bot in Telegram
 6. Bot webhook validates token, links account
 7. User returns to settings page
-8. Page shows polling indicator, then updates to "Connected"
-
-**Polling after click:**
-```
-┌─────────────────────────────────────────────────────────────────┐
-│ 📱 Telegram                                                      │
-│ Waiting for Telegram...                              [Cancel]   │
-│ Open Telegram and send /start to @YourBot                       │
-└─────────────────────────────────────────────────────────────────┘
-```
-
-Poll `/api/notifications/telegram/status` every 3 seconds until connected or cancelled.
+8. A reload shows the channel as connected; the page does not poll
 
 ### Discord Connection
 
@@ -206,7 +195,7 @@ Poll `/api/notifications/telegram/status` every 3 seconds until connected or can
 2. Navigate to Discord OAuth URL (same window on mobile, new tab on desktop)
 3. User approves on Discord
 4. Discord redirects to `/discord/callback`
-5. Callback exchanges code, stores tokens, redirects to settings with success param
+5. Callback exchanges code, stores the Discord identity, redirects to settings with success param
 6. Settings page shows toast: "Discord connected!"
 
 ---
@@ -319,11 +308,9 @@ Use `window.location.href` instead of `window.open()` for Discord OAuth:
 | `discordClientId` | Environment variable |
 | `discordRedirectUri` | Environment variable |
 
-### Optimistic Updates
+### Saving
 
-- Preference toggles: Update UI immediately, revert on error
-- Connection status: Poll or use SSE for real-time updates
-- Disconnect: Confirm first, then update
+The whole matrix is saved with one button; a toggle changes nothing until then.
 
 ---
 

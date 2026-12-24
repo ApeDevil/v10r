@@ -1,4 +1,5 @@
 import * as v from 'valibot';
+import { locales } from '#lib/i18n/runtime.ts';
 
 /**
  * Slug shape: lowercase alphanumerics and inner hyphens, never leading or trailing.
@@ -15,4 +16,4 @@ export const SlugParam = v.pipe(v.string(), v.minLength(1), v.maxLength(200), v.
 
 export const Markdown = v.pipe(v.string(), v.minLength(1));
 
-export const LocaleParam = v.optional(v.pipe(v.string(), v.minLength(2), v.maxLength(10)), 'en');
+export const LocaleParam = v.optional(v.picklist(locales), 'en');

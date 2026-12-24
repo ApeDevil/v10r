@@ -28,10 +28,10 @@ material whose purpose is narration (a tutorial listing, a kata), or to a throwa
 2. **Somewhere for each kind of knowledge to live.** A vocabulary for names, typed declarations or
    a schema for domain facts, tests or gates for rules, documents with a hub for decisions and their
    why ([Where knowledge lives](./self-expressive-project.md#where-knowledge-lives)).
-3. **A behaviour check for comment-only changes.** Compile each changed file with comments stripped
-   before and after and compare the output. Here: `ts.transpileModule` with `removeComments` for
-   TypeScript and JavaScript, the Svelte compiler for components. Any language with a parser has an
-   equivalent.
+3. **A behaviour check for comment-only changes.** Parse each changed file before and after and compare
+   the tree printed with comments stripped, types included (here: `ts.createPrinter({ removeComments: true })`,
+   the Svelte compiler for components); compiled output hides type edits. Run the type check and linter
+   too: a removed directive shows only there.
 4. **A baseline by parser, not by regex.** Count comment ranges from the language's own parser.
    A regex counts `//` inside strings and regular expressions; the scanner here misread a regex
    such as `/\/desk\//` until it used parser context.

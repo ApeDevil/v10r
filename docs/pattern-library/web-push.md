@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** PWA · **Tier:** light · **Maturity (derived):** implemented · **Risk:** low — no PII in payload, subscriptions capped and pruned per user
+**Category:** PWA · **Tier:** light · **Maturity (derived):** demonstrated · **Risk:** medium — no PII in the payload and subscriptions are capped and pruned, but the server posts to an endpoint the browser supplied, so check its host before storing it
 
 Web push uses one Declarative Web Push JSON payload carrying no PII (brand title, generic body, same-origin navigate path) so real content only loads after tap-through session auth, delivered synchronously and bypassing the outbox.
 
@@ -22,7 +22,11 @@ Web push uses one Declarative Web Push JSON payload carrying no PII (brand title
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/web-push)
 
-**Needs:** required relational-db, service-worker · v10r's implementation uses email-delivery
+**Needs:** required relational-db, service-worker
+
+## Avoid when
+
+- The message must arrive — a push is sent once, without retry, and the browser may drop the subscription
 
 ## Docs
 
@@ -30,7 +34,15 @@ Web push uses one Declarative Web Push JSON payload carrying no PII (brand title
 
 ## Code
 
-- `src/lib/server/notifications/channels/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/notifications/channels) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/notifications/channels))
+- `src/lib/server/notifications/channels/web-push.ts` — Fan-out per device; 404/410 removes the subscription ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/channels/web-push.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/channels/web-push.ts))
+- `src/lib/pwa/push.ts` — Subscribe and unsubscribe this device ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/pwa/push.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/pwa/push.ts))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/notifications/channels/web-push.test.ts` — supports claims only (passed, current; covers no invariant) · claims: The payload is the declarative shape with nothing beyond the generic line. A send reaches every device of the user; 404 and 410 remove the subscription before the send answers, and a passing failure keeps it. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/channels/web-push.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/channels/web-push.test.ts))
+- unit-test `src/lib/pwa/service-worker.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: The worker always shows a notification, even for a payload it cannot read; a tap reuses a tab it controls and otherwise opens a window. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/pwa/service-worker.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/pwa/service-worker.test.ts))
 
 ## Relationships
 

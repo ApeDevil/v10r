@@ -43,6 +43,13 @@ import { resourceKey } from '../../src/lib/search/resource-key';
 import { EMBEDDING_UNAVAILABLE_MESSAGES, resolveEmbeddingConnection } from '../../src/lib/server/ai/connections';
 import { listProviderConnections } from '../../src/lib/server/db/ai/provider-connections';
 import { contentHash, derivationKey } from '../../src/lib/server/db/content-hash';
+import {
+	type DocsCorpusChunk,
+	type DocsCorpusCopy,
+	listDocsCorpusCopies,
+	publishDocsDocument,
+	retireDocsDocuments,
+} from '../../src/lib/server/db/retrieval/docs-corpus';
 import * as schema from '../../src/lib/server/db/schema';
 import {
 	deriveTitle,
@@ -115,7 +122,6 @@ const EMBED_OPTS = { google: { outputDimensionality: EMBEDDING_DIMENSIONS, taskT
 
 const shortId = (prefix: string) =>
 	`${prefix}_${createHash('sha256').update(`${prefix}${Math.random()}${performance.now()}`).digest('hex').slice(0, 16)}`;
-const vecLiteral = (v: number[]) => `[${v.join(',')}]`;
 
 const DOCS_ROOT = fileURLToPath(new URL('../../docs', import.meta.url));
 const WORKFLOWS_ROOT = fileURLToPath(new URL('../../content/workflows', import.meta.url));
@@ -356,16 +362,8 @@ function deepestHeading(text: string): string {
 	return last;
 }
 
-/** Tombstone a docs-corpus document and hard-delete its chunks, in one transaction. */
-async function retireDocument(id: string): Promise<void> {
-	await db.transaction(async (tx) => {
-		await tx.execute(sql`UPDATE retrieval.document SET deleted_at = now(), updated_at = now() WHERE id = ${id}`);
-		await tx.execute(sql`DELETE FROM retrieval.chunk WHERE document_id = ${id}`);
-	});
-}
-
-/** Insert one document as hierarchical parent(section)+child(paragraph) chunks. Returns total count. */
-async function insertDoc(doc: KeyedDoc): Promise<number> {
+/** Publish one document as hierarchical parent(section)+child(paragraph) chunks. Returns total count. */
+async function insertDoc(doc: KeyedDoc, replacedIds: string[]): Promise<number> {
 	const { parents, children } = await planChunks(doc.body, {
 		sectionTarget: SECTION_CHUNK_TARGET,
 		paragraphTarget: PARAGRAPH_CHUNK_TARGET,
@@ -386,52 +384,35 @@ async function insertDoc(doc: KeyedDoc): Promise<number> {
 	// never surfaces a whole section (mirrors the app ingest()).
 	const embeddings = await embedAll(children.map((c, i) => `${childPrefix[i]}\n${c.content}`));
 
-	const docId = shortId('doc_docs');
-	const totalChunks = parents.length + children.length;
-	const totalTokens = parents.reduce((s, p) => s + p.tokenCount, 0) + children.reduce((s, c) => s + c.tokenCount, 0);
-	await db.execute(sql`
-		INSERT INTO retrieval.document (
-			id, user_id, title, source, source_uri, resource_key, locale, status, total_chunks, total_tokens,
-			content_hash, derivation_key, derivation_outcome, graph_mirror
-		)
-		VALUES (${docId}, ${SYSTEM_DOCS_USER_ID}, ${doc.title}, 'docs', ${doc.docsPath}, ${doc.resourceKey},
-			${CORPUS_LOCALE}, 'ready', ${totalChunks}, ${totalTokens}, ${doc.rawHash}, ${doc.derivationKey},
-			'complete', 'skipped')
-	`);
-
-	// Parents: section-level context containers — no embedding, no prefix. They surface
-	// only via a child's tier-2 parent-fetch, never directly in tier-1.
-	for (const p of parents) {
-		await db.execute(sql`
-			INSERT INTO retrieval.chunk (
-				id, document_id, user_id, parent_id, level, position, content, context_prefix, token_count, content_hash,
-				embedding_model_id, embedding
-			)
-			VALUES (
-				${p.id}, ${docId}, ${SYSTEM_DOCS_USER_ID}, NULL, 'section', ${p.position}, ${p.content}, NULL,
-				${p.tokenCount}, ${p.contentHash}, NULL, NULL
-			)
-			ON CONFLICT DO NOTHING
-		`);
-	}
-
-	// Children: paragraph-level, embedded, linked to their section parent.
-	for (let i = 0; i < children.length; i++) {
-		const c = children[i];
-		await db.execute(sql`
-			INSERT INTO retrieval.chunk (
-				id, document_id, user_id, parent_id, level, position, content, context_prefix, token_count, content_hash,
-				embedding_model_id, embedding
-			)
-			VALUES (
-				${c.id}, ${docId}, ${SYSTEM_DOCS_USER_ID}, ${c.parentId ?? null}, 'paragraph', ${c.position}, ${c.content}, ${childPrefix[i]},
-				${c.tokenCount}, ${c.contentHash}, ${EMBEDDING_MODEL_ID}, ${vecLiteral(embeddings[i])}::vector
-			)
-			ON CONFLICT DO NOTHING
-		`);
-	}
-
-	return totalChunks;
+	// Parents carry no embedding and no prefix: they surface only via a child's tier-2
+	// parent-fetch, never directly in tier-1.
+	const chunks: DocsCorpusChunk[] = [
+		...parents.map((p) => ({ ...p, level: 'section' as const })),
+		...children.map((c, i) => ({
+			...c,
+			level: 'paragraph' as const,
+			contextPrefix: childPrefix[i],
+			embeddingModelId: EMBEDDING_MODEL_ID,
+			embedding: embeddings[i],
+		})),
+	];
+	await publishDocsDocument(
+		db,
+		{
+			id: shortId('doc_docs'),
+			userId: SYSTEM_DOCS_USER_ID,
+			title: doc.title,
+			sourceUri: doc.docsPath,
+			resourceKey: doc.resourceKey,
+			locale: CORPUS_LOCALE,
+			totalTokens: chunks.reduce((sum, c) => sum + c.tokenCount, 0),
+			contentHash: doc.rawHash,
+			derivationKey: doc.derivationKey,
+		},
+		chunks,
+		replacedIds,
+	);
+	return chunks.length;
 }
 
 const PROJECT_MAP_ID = 'map_project_docs';
@@ -483,11 +464,9 @@ async function main() {
 	);
 	console.log(`[ingest-docs] ${files.length} public docs found.`);
 
-	const existing = await db.execute<{ id: string; sourceUri: string; derivationKey: string | null }>(sql`
-		SELECT id, source_uri AS "sourceUri", derivation_key AS "derivationKey"
-		FROM retrieval.document WHERE source = 'docs' AND deleted_at IS NULL
-	`);
-	const activeByPath = new Map(existing.rows.map((r) => [r.sourceUri, r]));
+	const existing = await listDocsCorpusCopies(db);
+	const copiesByPath = new Map<string | null, DocsCorpusCopy[]>();
+	for (const copy of existing) copiesByPath.set(copy.sourceUri, [...(copiesByPath.get(copy.sourceUri) ?? []), copy]);
 
 	let inserted = 0;
 	let updated = 0;
@@ -497,18 +476,25 @@ async function main() {
 
 	for (const doc of files) {
 		seen.push(doc.docsPath);
-		const prior = activeByPath.get(doc.docsPath);
+		const copies = copiesByPath.get(doc.docsPath) ?? [];
 		// Null (derived before keys existed) never matches, so such a doc is re-derived once.
-		if (prior && prior.derivationKey === doc.derivationKey) {
+		const current = copies.find((copy) => copy.derivationKey === doc.derivationKey);
+		if (current) {
+			await retireDocsDocuments(
+				db,
+				copies.filter((copy) => copy !== current).map((copy) => copy.id),
+			);
 			skipped++;
 			continue;
 		}
-		// The fresh copy first, the prior one retired only once it landed: a run cut short by
-		// the embed quota (insertDoc embeds before it writes) then leaves the old copy
-		// searchable instead of a hole — the same order `syncDeskFileToRetrieval` keeps.
+		// The prior copy is retired in the transaction that publishes the fresh one, and insertDoc
+		// embeds before it writes: a run cut short leaves the old copy searchable, not a hole.
 		let n: number;
 		try {
-			n = await insertDoc(doc);
+			n = await insertDoc(
+				doc,
+				copies.map((copy) => copy.id),
+			);
 		} catch (err) {
 			// The reconcile below must not run on a partial `seen`; report how far this run got.
 			if (err instanceof EmbedQuotaExhausted) {
@@ -520,27 +506,18 @@ async function main() {
 			throw err;
 		}
 		chunks += n;
-		if (prior) {
-			// Retire the prior version the way the app's `retireDocuments` does: tombstone the
-			// document, drop its chunks now (they are the bulk of the bytes and leave the HNSW
-			// index with them). The `retrieval-trash` sweep removes the tombstone later.
-			await retireDocument(prior.id);
-			updated++;
-		} else {
-			inserted++;
-		}
-		console.log(`[ingest-docs] ${prior ? 'upd' : 'new'} ${doc.docsPath} (+${n} chunks)`);
+		if (copies.length > 0) updated++;
+		else inserted++;
+		console.log(`[ingest-docs] ${copies.length > 0 ? 'upd' : 'new'} ${doc.docsPath} (+${n} chunks)`);
 	}
 
-	// Delete-not-seen reconcile: soft-delete active docs whose file is gone.
-	// Diffed in JS against the already-loaded active set, then soft-deleted by id
-	// (single-value params — a JS array interpolated into a `sql` template spreads
-	// into `($1,…,$n)`, a row expr that breaks `<> ALL(...)`, which needs a real array).
-	const seenSet = new Set(seen);
-	const stale = existing.rows.filter((r) => !seenSet.has(r.sourceUri));
-	for (const r of stale) {
-		await retireDocument(r.id);
-	}
+	// Delete-not-seen reconcile: retire the live copies whose file is gone.
+	const seenPaths = new Set<string | null>(seen);
+	const stale = existing.filter((copy) => !seenPaths.has(copy.sourceUri));
+	await retireDocsDocuments(
+		db,
+		stale.map((copy) => copy.id),
+	);
 
 	await writeProjectMap(files);
 

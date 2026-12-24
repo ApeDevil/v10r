@@ -67,8 +67,8 @@ whether a human checked, whether all sources responded, or whether the answer is
 | **Method and confidence** | Who or what produced it, and how confident was the producer? | `ai_proposal.confidence` (the model's own tier per field), kept apart from `fieldProvenance` (`empty` / `ai-draft` / `human`), the record of who wrote the value (`src/lib/schemas/image-metadata.ts`) |
 | **Use** | How far did a source get into an output? | `TurnItemState`: `available` → `considered` → `included` → `executed` → `cited`. Inclusion never claims influence (`src/lib/types/turn-trace.ts`) |
 | **Grounding** | Does the claimed reference still resolve? | `CatalogCitationStatus`: `exists` / `drifted` / `none` (`src/lib/server/ai/catalog-citations.ts`) |
-| **Proof grade** | What machine-checkable evidence backs it? | `PatternMaturity`: `proven` holds only with a linked test or showcase plus `verifiedAt` (`pattern-library/schema.ts`) |
-| **Freshness** | When was it checked, and when does it go stale? | `retrievedAt` on name-check matches, `verifiedAt` plus the 180-day staleness warning in `patterns:validate` |
+| **Proof grade** | What machine-checkable evidence backs it? | `PatternMaturity`: derived from recorded runs; `proven` needs every invariant verified (`pattern-library/evidence/`) |
+| **Freshness** | When was it checked, and when does it go stale? | `retrievedAt` on name-check matches, evidence that goes stale when a file or claim it verified changes |
 | **Aspiration vs floor** | Is this where we want to be, or a line we must not cross? | Perf targets (reported, never fail a build) vs ratchets (fail the gate) in `src/lib/server/perf/budgets.ts` |
 
 **Invariants.**
@@ -76,7 +76,7 @@ whether a human checked, whether all sources responded, or whether the answer is
 - Distinct dimensions get distinct fields. A single score that merges confidence, coverage,
   provenance and freshness is never stored.
 - A grade is only as fine as a machine can verify. Rungs that rest on self-declaration rot,
-  which is why `PatternMaturity` has three values and not six.
+  which is why no record states its own `PatternMaturity`.
 - Field and type names describe the evidence, not a conclusion (`signal`, `coverage`,
   `drifted`, not `safe`, `verified`, `valid`).
 - Self-reported confidence never stands in for acceptance. A model's `high` and a human's
@@ -108,7 +108,8 @@ interface AssetRights { author: string; license: string /* SPDX id */; source: s
 - Every surface that shows an asset renders `creditLine(rights)`: the part-photo lightbox, and
   `/credits` for everything.
 - `credits/registry.gate.test.ts` lists every file under `static/models/` and
-  `static/images/parts/` and fails unless each is credited exactly once. It also checks every
+  `static/images/parts/` and fails unless each is credited exactly once; media anywhere else in
+  `static/` or `src/` must sit in a declared first-party directory. It also checks every
   license is a well-formed SPDX id (`LicenseRef-PublicDomain` where a source dedicates no
   license) and every attribution-requiring license carries an author and an https source.
 - The license identifiers come from the [SPDX License List](https://spdx.org/licenses/). For

@@ -98,8 +98,8 @@ declaration the deployment ran on Vercel's default `iad1` (measured 2026-09-13 f
 
 ### vercel.json
 
-[`vercel.json`](../../vercel.json) holds three things: the `git.deploymentEnabled` guard
-(`"**": false, "main": true` — only `main` builds), the `no-cache` header for
+[`vercel.json`](../../vercel.json) holds the `git.deploymentEnabled` guard
+(`"**": false, "main": true` — only `main` builds, and only on the `ignoreCommand` marker), the `no-cache` header for
 `/service-worker.js`, and the cron schedules. Read the file; it is short and is the only copy.
 
 Vercel cron calls are authenticated with `CRON_SECRET`. See [Scheduled Jobs](#scheduled-jobs) below.
@@ -126,7 +126,7 @@ Set by hand in Vercel → Settings → Environment Variables:
 | `ENCRYPTION_KEY` | 64-char hex (`openssl rand -hex 32`). Seals every stored credential — the AI provider keys (Admin → AI → Models) and name-check vendor secrets (Admin → Name check). Placeholders are rejected at boot; losing it invalidates all of them. Those credentials themselves are **not** environment variables |
 | `ADMIN_USER_ID` | Comma-separated admin user ids |
 | `ALTCHA_HMAC_KEY` | ≥32 chars; the build fails without it |
-| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Rate limiting and the captcha replay store. Without them the limiter fails closed in production |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Rate limiting and the captcha replay store. Without them each limiter counts in process memory |
 | `CRON_SECRET` | Vercel sends it as the bearer token on every cron call ([Scheduled Jobs](#scheduled-jobs)) |
 | Feature blocks of `.env.example` §2 | Neo4j, R2, Resend, Telegram, Discord (client id/secret, bot token), VAPID keypair, MCP tokens and salt, Neon Management API, DB monitoring, External Service Lab. Each block is all-or-nothing; unset, that feature is off |
 
@@ -372,7 +372,7 @@ Set in Koyeb dashboard → Service → Settings → Environment:
 | Variable | Required | Notes |
 |----------|----------|-------|
 | `NEON_DATABASE_URL_PROD` | Yes | Neon connection string |
-| `UPSTASH_REDIS_REST_URL` | Yes | Upstash Redis REST URL — enables rate limiting. Without it the limiter passes through in dev and fails closed in prod |
+| `UPSTASH_REDIS_REST_URL` | Yes | Upstash Redis REST URL — enables rate limiting. Without it the limiter passes through in dev and counts per instance in prod |
 | `UPSTASH_REDIS_REST_TOKEN` | Yes | Upstash Redis REST token (paired with the URL above) |
 | `ORIGIN` | Yes | `https://your-app.koyeb.app` |
 | `R2_ACCOUNT_ID` / `R2_BUCKET_NAME` | If using R2 | R2 account and bucket (the endpoint is derived from the account id) |

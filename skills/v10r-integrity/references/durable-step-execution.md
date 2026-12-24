@@ -59,8 +59,9 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - Take lease time from the database clock (`now()`), the same clock the claim predicate reads; an instance's Date.now() is a second, skewable opinion.
 - Put the fence in the data, not in the platform: Vercel's maxDuration happens to kill a stalled run, a persistent host does not — lock the run row inside each step's transaction and refuse unless it is still yours.
-- Never re-issue an external call you cannot key idempotently; poll the operation you started instead (dbops), or accept duplicates explicitly (notifications).
+- Never re-issue an external call you cannot key idempotently; poll the operation you started instead (dbops), or accept duplicates explicitly (notifications). If the starting call itself times out there is nothing to poll: mark it as sent before the call, then treat the outcome as unknown, look it up by your own reference, repeat under the same key while the service still honours it, or stop for a person.
 - Heal lazily on read where nothing else needs the slot — a dead run discovered on the next status request needs no extra cron.
+- Give every external call its own time limit, shorter than the lease: one hanging send otherwise stops the worker, and its late report meets the fence.
 
 ## Relationships
 

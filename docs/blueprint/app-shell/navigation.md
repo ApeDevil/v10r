@@ -6,20 +6,14 @@
 
 ## Compound Nav Button
 
-Each nav item is a split button with two click zones:
+The main click zone always navigates. How the children open depends on the sidebar:
 
-```
-┌───────────────────────┬─────┐
-│   📊 Dashboard        │  ▼  │
-└───────────────────────┴─────┘
-     ↑ Main action        ↑ Dropdown trigger
-     (navigates)          (shows children)
-```
+| Where | Component | Children open by |
+|-------|-----------|------------------|
+| **Desktop rail** | `NavFlyout` | Hover, or `→` from the focused link; `Enter` navigates |
+| **Mobile drawer** | `NavAccordion` | A separate chevron button (`aria-expanded`); Escape closes it and returns to the chevron |
 
-| Zone | Action |
-|------|--------|
-| **Main button** | Navigate to page (single click) |
-| **Dropdown trigger** | Reveal subpages or page sections |
+These are links in a navigation landmark, so neither uses `role="menu"`.
 
 ---
 

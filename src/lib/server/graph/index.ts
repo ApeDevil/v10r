@@ -92,12 +92,7 @@ export async function cypher<T = Record<string, unknown>>(
 			signal: AbortSignal.timeout(timeoutMs),
 		});
 	} catch (err) {
-		if (err instanceof DOMException && err.name === 'TimeoutError') {
-			throw new Neo4jError('timeout', `Query timed out after ${timeoutMs}ms`);
-		}
-		// The driver's text is not kept: it can name the endpoint and its parameters. The request
-		// may have reached the server before the connection failed: the outcome is unknown.
-		throw new Neo4jError('unavailable', 'Failed to reach Neo4j');
+		throw lostAnswer(err, timeoutMs);
 	}
 
 	if (response.status === 401 || response.status === 403) {
@@ -115,9 +110,16 @@ export async function cypher<T = Record<string, unknown>>(
 		throw new Neo4jError('http', `HTTP ${response.status}: ${text}`, undefined, answered);
 	}
 
-	const result: Neo4jHttpResponse = await response.json().catch(() => {
-		throw new Neo4jError('malformed', 'Neo4j returned a response that is not JSON', undefined, true);
+	// The headers arrive before the result does: a body that stops half-way is a lost answer too.
+	const text = await response.text().catch((err) => {
+		throw lostAnswer(err, timeoutMs);
 	});
+	let result: Neo4jHttpResponse;
+	try {
+		result = JSON.parse(text);
+	} catch {
+		throw new Neo4jError('malformed', 'Neo4j returned a response that is not JSON', undefined, true);
+	}
 
 	if (result.errors && result.errors.length > 0) {
 		const err = result.errors[0];
@@ -135,6 +137,16 @@ export async function cypher<T = Record<string, unknown>>(
 		}
 		return record as T;
 	}) as T[];
+}
+
+/**
+ * The request may have reached the server before the connection failed: the outcome is unknown.
+ * The driver's text is not kept: it can name the endpoint and its parameters.
+ */
+function lostAnswer(err: unknown, timeoutMs: number): Neo4jError {
+	return err instanceof DOMException && err.name === 'TimeoutError'
+		? new Neo4jError('timeout', `Query timed out after ${timeoutMs}ms`)
+		: new Neo4jError('unavailable', 'Failed to reach Neo4j');
 }
 
 /** The first Neo4j error code in a JSON error body, if there is one. */

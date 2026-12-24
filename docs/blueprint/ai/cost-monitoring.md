@@ -8,13 +8,13 @@ Cross-surface AI-spend monitoring, served on the admin **Cost** tab (`/admin/ai/
 
 ## What it is
 
-`/admin/ai/cost` is the 6th AI admin sub-tab: **Overview · Models · Usage · Cost · Retrieval · Tools**. It answers one question — "how many tokens did each model burn across the whole app, and roughly what would that cost?" — without ever implying a real bill.
+`/admin/ai/cost` is an AI admin sub-tab (Overview · Models · Usage · Cost · Retrieval · Tools · Peers). It answers one question — "how many tokens did each model burn across the whole app, and roughly what would that cost?" — without ever implying a real bill.
 
 The tab holds three things:
 
 | Block | Source | Shows |
 |-------|--------|-------|
-| **Usage by Model (30 days)** | chat + image telemetry, merged | per-`(surface, model)` token counts + reference cost |
+| **Usage by Model (30 days)** | chat + image telemetry, merged | per-`(workload, model)` token counts + reference cost |
 | **Image Metadata Reader health** | image telemetry | analysis KPIs + a binary save/abandon funnel |
 | **Image Analyses per Day** | image telemetry | 30-day volume bar chart (`VolumeBarChart.svelte`, shared with the Usage tab) |
 
@@ -33,7 +33,7 @@ Two telemetry tables feed the usage table, and they stay independent:
 
 The merge is **app-layer, never SQL**. `buildUnifiedModelUsage(chatRows, imageRows)` in `src/lib/server/ai/usage-summary.ts` is the only place that knows both tables exist — no `UNION`, no DB view, no shared schema. Each surface keeps its own query module; the seam is one pure function.
 
-Rows are keyed on `(surface, modelId)`. The same model can appear twice — once per surface — with different token profiles (a chat step and a vision analysis spend very differently). Busiest rows sort first; rows with no reported tokens sort last.
+Rows are keyed on `(workload, modelId)`. The same model can appear twice — once per workload — with different token profiles (a chat step and a vision analysis spend very differently). Busiest rows sort first; rows with no reported tokens sort last.
 
 Columns: **Surface · Model · Provider · Input · Output · Thinking · Total · Calls · Ref. cost**, plus a `<tfoot>` totals row. `Calls` carries its unit (`steps` vs `analyses`) and is therefore **not summed** in the footer — the two units don't add up.
 
@@ -90,7 +90,7 @@ The **Overview** tab gains a small Image Metadata Reader card (analysis counts) 
 | Price table | `src/lib/server/ai/pricing.ts` | `MODEL_PRICES` + `estimateCost()`; reference, server-only |
 | Chat usage query | `src/lib/server/db/ai/admin-queries.ts` | `getModelUsage()` — adds `providerId`, nullable token sums |
 | Image usage queries | `src/lib/server/db/ai/image-metadata-queries.ts` | `getImageModelUsage` / `getImageVolumeByDay` / `getImageConversionFunnel` / `getImageUsageKpis` |
-| Client DTOs | `src/lib/schemas/admin/model-usage.ts` | `UnifiedModelUsageRow`, `ModelUsageSummary`, `AiSurface` |
+| Client DTOs | `src/lib/schemas/admin/model-usage.ts` | `UnifiedModelUsageRow`, `ModelUsageSummary`, `AiWorkload` |
 | Volume chart | `src/lib/components/admin/ai/VolumeBarChart.svelte` | Shared by Usage + Cost tabs |
 | Page | `src/routes/[[locale=locale]]/admin/ai/cost/+page.svelte` | The tab |
 

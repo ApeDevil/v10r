@@ -52,5 +52,6 @@ describe('recalculateCells', () => {
 	it('refuses a label the grid cannot address instead of dropping it', () => {
 		expect(() => recalculateCells({ AA1: { v: 1 } })).toThrow('"AA1" is not a cell address');
 		expect(() => recalculateCells({ total: { v: 1 } })).toThrow(RangeError);
+		expect(() => recalculateCells({ A1001: { v: 1 } })).toThrow(RangeError);
 	});
 });

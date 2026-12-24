@@ -6,7 +6,12 @@ import { Alert, Card, FormField } from '#lib/components/composites/index.ts';
 import { Cluster, Stack } from '#lib/components/layout/index.ts';
 import { Badge, Button, Checkbox, Input, Progress, Select, Spinner } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
-import { wizardSchema } from '#lib/schemas/showcase/patterns.ts';
+import {
+	wizardSchema,
+	wizardStep1Schema,
+	wizardStep2Schema,
+	wizardStep3Schema,
+} from '#lib/schemas/showcase/patterns.ts';
 import type { PageProps } from './$types';
 
 let { data }: PageProps = $props();
@@ -22,10 +27,23 @@ const {
 	message: formMessage,
 } = superForm(data.form, {
 	validators: valibotClient(wizardSchema),
+	onUpdated({ form: submitted }) {
+		step =
+			1 +
+			Math.max(
+				0,
+				stepFields.findIndex((fields) => fields.some((field) => submitted.errors[field])),
+			);
+	},
 });
 
+type Field = keyof typeof data.form.data;
+const stepFields = [wizardStep1Schema, wizardStep2Schema, wizardStep3Schema].map(
+	(schema) => Object.keys(schema.entries) as Field[],
+);
+const totalSteps = stepFields.length;
 let step = $state(1);
-const totalSteps = 3;
+let formEl: HTMLFormElement;
 
 const planOptions = [
 	{ value: 'free', label: 'Free' },
@@ -41,27 +59,25 @@ const stateOptions = [
 	{ value: 'IL', label: 'Illinois' },
 ];
 
-const stepFields: Record<number, string[]> = {
-	1: ['firstName', 'lastName', 'email'],
-	2: ['street', 'city', 'state', 'zip'],
-	3: ['plan', 'terms'],
-};
-
 async function nextStep() {
-	const result = await validateForm({ update: true });
-	const currentFields = stepFields[step];
-	const hasErrors = currentFields.some((field) => result.errors[field as keyof typeof result.errors]);
-
-	if (!hasErrors) {
-		step++;
-		await tick();
-		const firstInput = document.querySelector<HTMLInputElement>(`.step-${step} input, .step-${step} select`);
-		firstInput?.focus();
-	}
+	const { errors: found } = await validateForm();
+	const stepErrors = Object.fromEntries(
+		stepFields[step - 1].flatMap((field) => (found[field] ? [[field, found[field]]] : [])),
+	);
+	errors.set(stepErrors);
+	const blocked = Object.keys(stepErrors).length > 0;
+	if (!blocked) step++;
+	await focusField(blocked ? '[aria-invalid="true"]' : 'input:not([type=hidden]), button');
 }
 
 function prevStep() {
 	step--;
+	return focusField('input:not([type=hidden]), button');
+}
+
+async function focusField(selector: string) {
+	await tick();
+	formEl.querySelector<HTMLElement>(selector)?.focus();
 }
 </script>
 <Stack gap="6">
@@ -86,9 +102,9 @@ function prevStep() {
 			</Alert>
 		{/if}
 
-		<form method="POST" use:enhance class="form-grid">
+		<form method="POST" use:enhance bind:this={formEl} class="form-grid">
 			{#if step === 1}
-				<div class="step-1">
+				<div>
 					<h3 class="step-title">{m.showcase_forms_wizard_step_personal()}</h3>
 					<div class="step-fields">
 						<FormField label={m.showcase_forms_field_first_name()} error={$errors.firstName?.[0]} required>
@@ -133,7 +149,7 @@ function prevStep() {
 					</div>
 				</div>
 			{:else if step === 2}
-				<div class="step-2">
+				<div>
 					<h3 class="step-title">{m.showcase_forms_wizard_step_address()}</h3>
 					<div class="step-fields">
 						<FormField label={m.showcase_forms_field_street()} error={$errors.street?.[0]} required>
@@ -185,7 +201,7 @@ function prevStep() {
 					</div>
 				</div>
 			{:else}
-				<div class="step-3">
+				<div>
 					<h3 class="step-title">{m.showcase_forms_wizard_step_plan()}</h3>
 					<div class="step-fields">
 						<FormField label={m.showcase_forms_field_plan()} error={$errors.plan?.[0]} required>
@@ -197,10 +213,11 @@ function prevStep() {
 
 						<FormField label={m.showcase_forms_field_terms()} error={$errors.terms?.[0]} required>
 							{#snippet children(_)}
-								<input type="hidden" name="terms" value={$form.terms ? 'on' : ''} />
+								<input type="hidden" name="terms" value={$form.terms} />
 								<Checkbox
 									bind:checked={$form.terms}
 									label={m.showcase_forms_wizard_terms_accept()}
+									aria-invalid={$errors.terms ? 'true' : undefined}
 								/>
 							{/snippet}
 						</FormField>
@@ -208,22 +225,9 @@ function prevStep() {
 				</div>
 			{/if}
 
-			<!-- Hidden fields for non-visible steps (for form submission) -->
-			{#if step !== 1}
-				<input type="hidden" name="firstName" value={$form.firstName} />
-				<input type="hidden" name="lastName" value={$form.lastName} />
-				<input type="hidden" name="email" value={$form.email} />
-			{/if}
-			{#if step !== 2}
-				<input type="hidden" name="street" value={$form.street} />
-				<input type="hidden" name="city" value={$form.city} />
-				<input type="hidden" name="state" value={$form.state} />
-				<input type="hidden" name="zip" value={$form.zip} />
-			{/if}
-			{#if step !== 3}
-				<input type="hidden" name="plan" value={$form.plan} />
-				<input type="hidden" name="terms" value={$form.terms ? 'on' : ''} />
-			{/if}
+			{#each stepFields.filter((_, i) => i !== step - 1).flat() as field (field)}
+				<input type="hidden" name={field} value={$form[field]} />
+			{/each}
 
 			<Cluster justify="between" class="pt-2">
 				{#if step > 1}

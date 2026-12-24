@@ -14,7 +14,8 @@ import { describe, expect, it, vi } from 'vitest';
  */
 vi.mock('./index', () => ({ s3: null, BUCKET: 'test-bucket' }));
 
-const { assertShowcaseKey, isPublicShowcaseKey, SHOWCASE_PREFIX, SHOWCASE_PRIVATE_PREFIXES } = await import('./guards');
+const { assertShowcaseKey, isPublicShowcaseKey, ownAvatarKey, SHOWCASE_PREFIX, SHOWCASE_PRIVATE_PREFIXES } =
+	await import('./guards');
 const { StoreError } = await import('./errors');
 
 describe('isPublicShowcaseKey', () => {
@@ -93,5 +94,13 @@ describe('assertShowcaseKey', () => {
 			})();
 			expect(threw, key).toBe(!isPublicShowcaseKey(key));
 		}
+	});
+});
+
+describe('ownAvatarKey', () => {
+	it('names only the picture the user uploaded', () => {
+		expect(ownAvatarKey('usr_1', '/avatars/usr_1.jpg')).toBe('avatars/usr_1.jpg');
+		for (const image of ['/avatars/usr_2.jpg', '/avatars/usr_1.svg', '/avatars/usr_1.png/../usr_2.png', 'x', null])
+			expect(ownAvatarKey('usr_1', image), String(image)).toBeNull();
 	});
 });

@@ -24,14 +24,20 @@ const iconClasses: Record<string, string> = {
 };
 </script>
 
-{#if visibleToasts.length > 0}
-	<div class={cn('toast-region', className)} role="region" aria-live="polite" aria-label={m.composites_toast_region_label()}>
+<div class={cn('toast-region', className)} role="region" aria-live="polite" aria-label={m.composites_toast_region_label()}>
 		{#each visibleToasts as t (t.id)}
 			<div
 				class={cn('toast', `toast-${t.type}`)}
 				transition:fly={{ x: 300, duration: 250 }}
-				role="status"
 				aria-atomic="true"
+				{@attach () => {
+					toast.countDown(t.id);
+					return () => toast.hold(t.id);
+				}}
+				onpointerenter={() => toast.hold(t.id)}
+				onpointerleave={() => toast.countDown(t.id)}
+				onfocusin={() => toast.hold(t.id)}
+				onfocusout={() => toast.countDown(t.id)}
 			>
 				<span class={cn(iconClasses[t.type], 'toast-icon')}></span>
 				<div class="toast-message">{t.message}</div>
@@ -56,8 +62,7 @@ const iconClasses: Record<string, string> = {
 				/>
 			</div>
 		{/each}
-	</div>
-{/if}
+</div>
 
 <style>
 	.toast-region {

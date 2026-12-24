@@ -95,11 +95,11 @@ describe('/api/experiences/round/<round>', () => {
 			`https://www.v10r.dev/api/experiences/round/${value}${back === null ? '' : `?return=${encodeURIComponent(back)}`}`,
 		);
 		try {
-			round({ params: { round: value }, url, cookies } as unknown as RoundEvent);
+			const answer = round({ params: { round: value }, url, cookies } as unknown as RoundEvent) as Response;
+			return { answer, thrown: undefined, cookies };
 		} catch (thrown) {
-			return { thrown: thrown as { status: number; location?: string }, cookies };
+			return { answer: undefined, thrown: thrown as { status: number; location?: string }, cookies };
 		}
-		throw new Error('expected a redirect or an error');
 	};
 
 	it('pins a round as a session cookie and returns to a site path', () => {
@@ -121,11 +121,14 @@ describe('/api/experiences/round/<round>', () => {
 
 	it('never redirects off the site', () => {
 		for (const back of ['//evil.example/x', 'https://evil.example', '/\\evil.example', 'javascript:alert(1)']) {
-			expect(pin('r1', back).thrown.location, back).toBe('/showcases/experiences');
+			expect(pin('r1', back).thrown?.location, back).toBe('/showcases/experiences');
 		}
 	});
 
-	it('refuses an unknown round', () => {
-		expect(pin('r9', '/').thrown.status).toBe(400);
+	it('refuses an unknown round with the API error envelope and pins nothing', async () => {
+		const { answer, cookies } = pin('r9', '/');
+		expect(answer?.status).toBe(400);
+		expect(await answer?.json()).toMatchObject({ error: { code: 'unknown_round' } });
+		expect(cookies.set).not.toHaveBeenCalled();
 	});
 });

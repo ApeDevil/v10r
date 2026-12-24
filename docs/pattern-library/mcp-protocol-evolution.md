@@ -10,7 +10,7 @@ category: "Architecture & Request Pipeline"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** demonstrated · 0/7 invariants verified, 3 partial · **Risk:** low — protocol layer owned by the official SDK, pinned exactly; both eras pinned by the SDK clients and the conformance suite
+**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** demonstrated · 0/7 invariants verified, 4 partial · **Risk:** low — protocol layer owned by the official SDK, pinned exactly; both eras pinned by the SDK clients and the conformance suite
 
 One endpoint serves both MCP generations — the 2025 initialize handshake and the stateless 2026-07-28 per-request _meta protocol — through the official TypeScript SDK v2, composed over the existing tool registries by one bridge module, with the official conformance suite and SDK clients as the regression authority and a benchmark that prices alternatives before anything is adopted.
 
@@ -61,6 +61,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - unit-test `src/lib/server/mcp/http.test.ts` (1 selected test group) — partially verifies (passed, current) · covers one-factory-both-eras (partly) · claims: server/discover advertises the modern revision with the same capabilities as initialize and caching hints, the cache scope comes from the surface identity, and tools/call results are marked complete. Removed and unknown methods answer 404 / -32601 echoing the id, subscriptions/listen opens no stream, an unsupported modern revision answers -32022 listing modern revisions only, an invalid envelope 400 / -32602, and missing or disagreeing Mcp-* headers 400 / -32020. The legacy tools/list response stays byte-identical: no resultType, caching hints or header rules. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/mcp/http.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/mcp/http.test.ts))
 - unit-test `mcp/server.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers registry-sole-validator (partly), throw-generic-error (partly), one-factory-both-eras (partly) · claims: Legacy initialize negotiates 2025-11-25 with tools-only capabilities and instructions, tools/list is byte-identical to TOOLS, an unknown tool is -32602 and never dispatched, ping answers and unknown methods are -32601. Modern server/discover advertises only 2026-07-28 with public caching hints, tools/list and tools/call are marked complete, ping is -32601, an unsupported revision is -32022 and an invalid envelope -32602. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/mcp/server.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/mcp/server.test.ts))
 - unit-test `mcp/server.test.ts` (4 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: The registry loads over 100 unique records with tier-consistent invariants and emulation notes, and the graph orders foundations first deterministically. File excerpts refuse absolute, traversal and denylisted paths, accept real repo files with bounded excerpts, and report a start beyond EOF as an actionable error. Tool definitions omit title/annotations/outputSchema, results are text-only, get_pattern returns the full card or lists valid ids, and a registry load failure degrades to isError. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/mcp/server.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/mcp/server.test.ts))
+- unit-test `mcp/server.test.ts` (1 selected test group) — partially verifies (passed, current) · covers bundle-digest-gated (partly) · claims: bundleWithProvenance gives the same digest for the same sources and another one after an imported file changes. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/mcp/server.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/mcp/server.test.ts))
 
 ## Invariants
 
@@ -68,7 +69,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - `one-factory-both-eras` [partially verified] Both eras and both transports build their server from one factory over the same registry, so a tool cannot exist in one era or transport and not the other.
 - `registry-sole-validator` [partially verified] The registry stays the single argument validator: tools are advertised with their JSON Schema but registered with a pass-through validator, so recovery hints and telemetry diagnostics survive.
 - `throw-generic-error` [partially verified] A tool that throws answers a bounded generic error; the exception reaches only the server-side log, never the wire.
-- `bundle-digest-gated` [not verified] The dependency-free container runs a committed bundle whose input digest the gate checks — a source or SDK change cannot ship without rebuilding it.
+- `bundle-digest-gated` [partially verified] The dependency-free container runs a committed bundle whose input digest the gate checks — a source or SDK change cannot ship without rebuilding it.
 - `baselines-not-failures` [not verified] Conformance baselines list only capabilities the server does not advertise or fixture tools it has no reason to expose, per check; a genuine failure is fixed, never baselined.
 - `adoption-needs-reason` [not verified] A capability is adopted only on a stable standard the conformance suite checks, a security gap, a measured gain in mcp:bench, or a client that requires it.
 
@@ -77,7 +78,8 @@ _What each check covers and its current result (generated ledger; proven = every
 - Start from mcp/tool-server.ts: it is the whole adaptation layer between a registry and the SDK; pick serveStdio or createMcpHandler per transport.
 - On serverless, refuse subscriptions/listen (maxSubscriptions: 0) and serve legacy requests on a stateless transport with JSON responses so no answer streams.
 - Pin the SDK exactly and bump it only after the conformance lane and the interop tests hold; keep the conformance lane out of the always-on gate (it needs a running server and the network).
-- Before adding Code Mode or tool discovery, extend the benchmark with your own workflows: at v10r's eight tools, discovery only beats direct calls with cached definitions past ~47 tools.
+- Before adding Code Mode or tool discovery, extend the benchmark with your own workflows: at v10r's nine tools, discovery beats direct calls with cached definitions only past the crossover `mcp:bench` prints (44 tools in December 2026).
+- mcp/tool-server.ts copies alone: outside the SDK its only import is the ToolDef type from pattern-library/query.ts.
 
 ## Relationships
 

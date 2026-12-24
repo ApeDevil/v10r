@@ -2,6 +2,7 @@ import { count, desc } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import { dbopsOperation } from '#lib/server/db/schema/dbops/operation.ts';
 import { requireAdmin } from '#lib/server/http/guards.ts';
+import { readPage } from '#lib/server/http/pagination.ts';
 import type { PageServerLoad } from './$types';
 
 const PAGE_SIZE = 25;
@@ -10,7 +11,7 @@ export const load: PageServerLoad = async ({ url, depends, locals }) => {
 	requireAdmin(locals);
 	depends('admin:dbops');
 
-	const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
+	const page = readPage(url);
 	const offset = (page - 1) * PAGE_SIZE;
 
 	const [history, totalResult] = await Promise.all([

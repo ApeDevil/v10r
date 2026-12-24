@@ -83,8 +83,19 @@ export function createSpreadsheetState(rowCount = 50, colCount = 26) {
 		return cells.get(key(col, row))?.raw;
 	}
 
+	/** The grid's height: `rowCount`, or down to the last filled cell a writer without a grid stored. */
+	function rows(): number {
+		let count = rowCount;
+		for (const k of cells.keys()) count = Math.max(count, Number(k.split(',')[1]) + 1);
+		return count;
+	}
+
 	function setCellRaw(col: number, row: number, raw: string): void {
 		const trimmed = raw.trim();
+		if (trimmed === (rawAt(col, row) ?? '')) {
+			staged?.(null);
+			return;
+		}
 		if (trimmed === '') {
 			cells.delete(key(col, row));
 		} else {
@@ -150,7 +161,7 @@ export function createSpreadsheetState(rowCount = 50, colCount = 26) {
 			return;
 		}
 		const newCol = Math.max(0, Math.min(colCount - 1, activeCell.col + dCol));
-		const newRow = Math.max(0, Math.min(rowCount - 1, activeCell.row + dRow));
+		const newRow = Math.max(0, Math.min(rows() - 1, activeCell.row + dRow));
 		activeCell = { col: newCol, row: newRow };
 		selectionRange = null;
 		editing = false;
@@ -270,7 +281,7 @@ export function createSpreadsheetState(rowCount = 50, colCount = 26) {
 			minCol = Math.max(0, ac - 2);
 			maxCol = Math.min(colCount - 1, ac + 2);
 			minRow = Math.max(0, ar - 2);
-			maxRow = Math.min(rowCount - 1, ar + 2);
+			maxRow = Math.min(rows() - 1, ar + 2);
 		}
 
 		const selLabel = range
@@ -321,7 +332,7 @@ export function createSpreadsheetState(rowCount = 50, colCount = 26) {
 
 	return {
 		get rows() {
-			return rowCount;
+			return rows();
 		},
 		get cols() {
 			return colCount;

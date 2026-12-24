@@ -144,7 +144,7 @@ const yesNo = (value: boolean) => (value ? m.showcase_experiences_yes() : m.show
 				<p class="lede">{m.showcase_experiences_runtime_body()}</p>
 				{#if runtime}
 					<dl class="facts">
-						<div><dt>WebMCP (<code>navigator.modelContext</code>)</dt><dd data-testid="runtime-webmcp">{yesNo(runtime.webMcp)}</dd></div>
+						<div><dt>WebMCP (<code>document.modelContext</code>)</dt><dd data-testid="runtime-webmcp">{yesNo(runtime.webMcp)}</dd></div>
 						<div><dt>WebGL 2</dt><dd data-testid="runtime-webgl2">{yesNo(runtime.webgl2)}</dd></div>
 						<div><dt>WebGL</dt><dd data-testid="runtime-webgl">{yesNo(runtime.webgl)}</dd></div>
 						<div><dt>{m.showcase_experiences_runtime_motion()}</dt><dd>{yesNo(runtime.reducedMotion)}</dd></div>

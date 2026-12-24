@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** principle — apply it to the work; it builds nothing and is never a step to build first
 
-**Category:** UI Components & Design System · **Tier:** light · **Maturity (derived):** planned (health: 2 unverified-showcase) · **Risk:** low — documentation/convention only
+**Category:** UI Components & Design System · **Tier:** light · **Maturity (derived):** demonstrated (health: 2 unverified-showcase) · **Risk:** low — documentation/convention only
 
 Five content-first, accessibility-driven design principles paired with a three-tier token system (primitives → semantic tokens → component usage) flowing from src/app.css through tokens.ts into UnoCSS.
 
@@ -22,6 +22,10 @@ Five content-first, accessibility-driven design principles paired with a three-t
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/design-philosophy)
 
+## Avoid when
+
+- A project with its own brand system — take the principles, not the palette
+
 ## Docs
 
 - `docs/blueprint/design/README.md` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/design/README.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/design/README.md))
@@ -30,6 +34,12 @@ Five content-first, accessibility-driven design principles paired with a three-t
 
 - `src/app.css` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/app.css) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/app.css))
 - `src/lib/styles/tokens.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/styles/tokens.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/styles/tokens.ts))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/styles/text-contrast.test.ts` — supports claims only (passed, current; covers no invariant) · claims: In every shipped palette and both themes, body, heading, foreground and muted text reach 4.5:1 on every surface, and field borders reach 3:1. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/styles/text-contrast.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/styles/text-contrast.test.ts))
 
 ## Proof
 

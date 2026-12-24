@@ -3,7 +3,7 @@
  *
  * The in-app assistant reaches a client action through its turn's response stream
  * (`docs/blueprint/ai/agent-actions.md`). A browser that implements WebMCP
- * (`document.modelContext`, Chrome origin trial 149–156 in 2026-11, W3C Web Machine Learning
+ * (`document.modelContext`, Chrome origin trial 149–162, W3C Web Machine Learning
  * CG incubation) lets an agent that is NOT ours — the browser's assistant, an extension —
  * call registered page tools instead of reading pixels and simulating clicks. This module
  * publishes contracts that already exist to that API; it adds no action, no schema and no
@@ -31,7 +31,7 @@
 import { toJsonSchema } from '@valibot/to-json-schema';
 import { TOOL_MANIFEST, type ToolRisk } from '#lib/types/ai-tools.ts';
 import type { ClientActionContract, ClientActionResult } from './contract';
-import { detectModelContext, type WebMcpModelContext } from './model-context.ts';
+import { detectModelContext, registerModelContextTool, type WebMcpModelContext } from './model-context.ts';
 import type { ClientActionRunner } from './runner';
 
 export { detectModelContext, type WebMcpModelContext };
@@ -82,7 +82,7 @@ export type WebMcpRefusalReason =
 	| 'already_published';
 
 export interface WebMcpExposure {
-	/** The action names actually published — empty when the browser has no WebMCP. */
+	/** The action names published — empty without WebMCP; one the browser then refuses is taken out. */
 	published: string[];
 	/** Action names refused, with the reason. */
 	refused: { name: string; reason: WebMcpRefusalReason }[];
@@ -153,38 +153,40 @@ export function exposeClientActionsToWebMcp(
 	if (context) publishedByContext.set(context, registered);
 
 	for (const contract of contracts) {
+		const { name } = contract;
+		const refuse = (reason: WebMcpRefusalReason) => refused.push({ name, reason });
 		if (!publication.consent) {
-			refused.push({ name: contract.name, reason: 'no_consent' });
+			refuse('no_consent');
 			continue;
 		}
-		const decision = webMcpRiskOf(contract.name, publication.risks);
+		const decision = webMcpRiskOf(name, publication.risks);
 		if (!decision.ok) {
-			refused.push({ name: contract.name, reason: decision.reason });
+			refuse(decision.reason);
 			continue;
 		}
 		const risk = decision.risk;
 		if (!PUBLISHABLE_RISKS.includes(risk)) {
-			refused.push({ name: contract.name, reason: 'risk_not_publishable' });
+			refuse('risk_not_publishable');
 			continue;
 		}
-		const scope = scopeOf(contract.name);
+		const scope = scopeOf(name);
 		if (scope && !granted.has(scope)) {
-			refused.push({ name: contract.name, reason: 'scope_not_granted' });
+			refuse('scope_not_granted');
 			continue;
 		}
-		const description = publication.descriptions[contract.name];
+		const description = publication.descriptions[name];
 		if (!description) {
-			refused.push({ name: contract.name, reason: 'no_description' });
+			refuse('no_description');
 			continue;
 		}
 		if (!context) continue;
-		if (registered.has(contract.name)) {
-			refused.push({ name: contract.name, reason: 'already_published' });
+		if (registered.has(name)) {
+			refuse('already_published');
 			continue;
 		}
-		registered.add(contract.name);
-		const name = contract.name;
-		context.registerTool(
+		registered.add(name);
+		registerModelContextTool(
+			context,
 			{
 				name,
 				description,
@@ -211,7 +213,12 @@ export function exposeClientActionsToWebMcp(
 					return withoutObserved;
 				},
 			},
-			{ signal: lifetime.signal },
+			lifetime.signal,
+			() => {
+				if (lifetime.signal.aborted) return;
+				published.splice(published.indexOf(name), 1);
+				registered.delete(name);
+			},
 		);
 		published.push(name);
 	}

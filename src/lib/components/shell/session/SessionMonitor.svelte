@@ -1,125 +1,53 @@
 <script lang="ts">
 /**
- * Session lifecycle monitor
- * Orchestrates session expiry warnings and re-authentication flow.
- * Sessions auto-renew via Better Auth's updateAge — no manual extend needed.
+ * The visible half of the session lifecycle: the expiry warning and the sign-in-again dialog,
+ * drawn from the session state AppShell owns. Losing the account needs no redirect here: a
+ * protected page's own guard sends the reader to the login page, a public page stays readable.
  */
 
-import { onMount } from 'svelte';
 import { localizeHref } from '#lib/i18n/index.ts';
-import { chatbotConversation } from '#lib/state/chatbot-conversation.svelte.ts';
-import { resetDeskBotSessions } from '#lib/state/desk-bot-session-registry.ts';
-import { getModals } from '#lib/state/index.ts';
-import type { Session } from '#lib/state/session.svelte.ts';
-import { setSessionContext } from '#lib/state/session.svelte.ts';
+import { getModals } from '#lib/state/modals.svelte.ts';
+import { getSession } from '#lib/state/session.svelte.ts';
 import { goto } from '$app/navigation';
+import { page } from '$app/state';
 import SessionExpiryDialog from './SessionExpiryDialog.svelte';
 import SessionWarningBanner from './SessionWarningBanner.svelte';
 
-type Props = {
-	session: Session;
-};
-
-let { session }: Props = $props();
-
-// svelte-ignore state_referenced_locally
-const sessionState = setSessionContext(session);
+const session = getSession();
 const modals = getModals();
 
-// Track initial session to detect actual changes (not just initial hydration)
-// svelte-ignore state_referenced_locally
-let lastExpiresAt = session?.expiresAt?.toString() ?? null;
-
-// Update session state when prop changes (skip initial render - already set by setSessionContext)
 $effect(() => {
-	const currentExpiresAt = session?.expiresAt?.toString() ?? null;
-	if (currentExpiresAt !== lastExpiresAt) {
-		lastExpiresAt = currentExpiresAt;
-		sessionState.updateSession(session);
-	}
-});
-
-let extending = $state(false);
-
-const showWarning = $derived(sessionState.status === 'warning' && !sessionState.warningDismissed);
-const showExpiryModal = $derived(sessionState.status === 'expired');
-
-$effect(() => {
-	if (showExpiryModal && !modals.isOpen('sessionExpiry')) {
-		modals.open('sessionExpiry');
-	}
-});
-
-// Redirect on revoked session. Also the teardown owner for the chatbot singleton:
-// drop the live Vely thread + resume pointer so a same-tab user switch can't expose
-// the previous user's in-memory conversation.
-$effect(() => {
-	if (sessionState.status === 'revoked') {
-		// A live panel torn down by forced logout should come back after re-login —
-		// same one-shot intent flag the gate's own sign-in CTA writes.
-		if (chatbotConversation.phase !== 'closed') chatbotConversation.markReopenIntent();
-		chatbotConversation.reset();
-		resetDeskBotSessions();
-		goto(`${localizeHref('/auth/login')}?reason=revoked`);
-	}
+	if (session.status !== 'expired') return;
+	modals.open('sessionExpiry');
+	return () => {
+		if (modals.isOpen('sessionExpiry')) modals.close();
+	};
 });
 
 async function extendSession() {
-	extending = true;
-
-	try {
-		// Trigger session refresh via Better Auth client. Imported here, not at module
-		// scope: this monitor is part of every page's shell, and the client (better-auth,
-		// @simplewebauthn/browser, nanostores) is only needed once someone clicks extend.
-		const { authClient } = await import('#lib/auth-client.ts');
-		const result = await authClient.getSession();
-
-		if (result.data?.session) {
-			sessionState.updateSession({
-				expiresAt: result.data.session.expiresAt,
-				user: session?.user || { id: '', email: '' },
-			});
-		}
-	} catch (error) {
-		console.error('Session refresh failed:', error);
-	} finally {
-		extending = false;
-	}
+	// Imported here, not at module scope: every page's shell carries this monitor, and the auth
+	// client is only needed once someone asks to stay signed in.
+	const { authClient } = await import('#lib/auth-client.ts');
+	// The cookie cache answers with the old expiry and never reaches the renewal.
+	const { data, error } = await authClient.getSession({ query: { disableCookieCache: true } });
+	if (error) throw error;
+	if (data) session.updateSession({ expiresAt: data.session.expiresAt, user: data.user });
+	else session.markExpired();
 }
 
-function signOut() {
-	goto(localizeHref('/auth/login'));
+function signIn() {
+	goto(`${localizeHref('/auth/login')}?returnTo=${encodeURIComponent(page.url.pathname + page.url.search)}`);
 }
-
-function dismissWarning() {
-	sessionState.dismissWarning();
-}
-
-function switchUser() {
-	goto(localizeHref('/auth/login'));
-}
-
-onMount(() => {
-	return () => {
-		sessionState.destroy();
-	};
-});
 </script>
 
-<!-- Warning banner (shown when 1-5 minutes remain) -->
-{#if showWarning}
+{#if session.status === 'warning' && !session.warningDismissed}
 	<SessionWarningBanner
-		timeRemaining={sessionState.timeRemaining}
+		timeRemaining={session.timeRemaining}
 		onExtend={extendSession}
-		onSignOut={signOut}
-		onDismiss={dismissWarning}
+		onDismiss={() => session.dismissWarning()}
 	/>
 {/if}
 
-{#if session?.user}
-	<SessionExpiryDialog
-		email={session.user.email}
-		onSignIn={() => goto(localizeHref('/auth/login'))}
-		onSwitchUser={switchUser}
-	/>
+{#if session.user}
+	<SessionExpiryDialog email={session.user.email} onSignIn={signIn} />
 {/if}

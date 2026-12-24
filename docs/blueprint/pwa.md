@@ -1,6 +1,6 @@
 # PWA — Installable App Shell
 
-> **Status: BUILT, 2026-07-03 (dev, uncommitted).** Phases 0–2 of the mobile-app plan: manifest + icons (installable), service worker + offline fallback + update flow (closes the PRD "PWA" requirement), and web push as a fourth notification channel. Design settled by a 6-agent, 2-round cross-pollinated task force; delivery-mode verdicts below are its output.
+> **Status: BUILT, 2026-07-03.** Phases 0–2 of the mobile-app plan: manifest + icons (installable), service worker + offline fallback + update flow (closes the PRD "PWA" requirement), and web push as a fourth notification channel. Design settled by a 6-agent, 2-round cross-pollinated task force; delivery-mode verdicts below are its output.
 
 > **Terminology.** "PWA" here means the installable web app itself — v10r ships **no store wrapper**. The showcase at `/showcases/pwa` is the living demo of everything in this doc.
 
@@ -27,7 +27,7 @@ On iOS there is no sound wrapper at all: **the installed PWA is the iOS app.**
 | Update UX | `#lib/components/shell/UpdatePrompt.svelte` + Toast action slot (`#lib/state/toast.svelte.ts` `show()`) |
 | Sign-out hygiene | `#lib/pwa/sign-out.ts` `signOutAndFlush()` (unsubscribes this device's push, flushes SW caches, then erases the confirmed-lost unsaved work; the `Clear-Site-Data` header stays as best-effort) |
 | Unsaved work at sign-out | `#lib/state/unsaved-work.ts` — the user menu drains pending spreadsheet saves (bounded), names what is still unsaved in the sign-out confirm, and discards the drafts only after a successful sign-out. Forced exits (revoked/expired session) send no sign-out request, so drafts survive for recovery on the next sign-in |
-| Web push | `providers/web-push.ts` + `push_subscriptions` table + `POST/DELETE /api/notifications/push` + `#lib/pwa/push.ts` + settings card |
+| Web push | `channels/web-push.ts` + `push_subscriptions` table + `POST/DELETE /api/notifications/push` + `#lib/pwa/push.ts` + settings card |
 | Standalone login ladder | `auth/login/+page.svelte` reorders under `display-mode: standalone` |
 
 ## Service-worker caching contract (locked)
@@ -38,7 +38,7 @@ On iOS there is no sound wrapper at all: **the installed PWA is the iOS app.**
 2. **HTML + `__data.json`: network-only, all routes, no exceptions.** Every HTML response is personalized (palette `transformPageChunk`); `__data.json` carries root-layout session data. Offline navigation ⇒ precached `/offline`.
 3. **Never intercepted at all:** non-GET, `/api/*` (SSE lives there), `accept: text/event-stream`, cross-origin. Not proxying is strictly safer than proxying.
 4. **Runtime cache admission** (positive allowlist, all must hold): same-origin GET, `response.ok`, `type === 'basic'`, no `Set-Cookie`, no `no-store`/`private`, **no query strings — refuse, never normalize** (cache-key normalization is how SvelteSpill-class cache deception is born).
-5. **No automatic `skipWaiting()`** — deploy-skew protection: the old worker keeps serving its own consistent cache until user-consented activation or all-tabs-closed. `controllerchange` reloads all tabs together.
+5. **No automatic `skipWaiting()`** — deploy-skew protection: the old worker keeps serving its own consistent cache until user-consented activation or all-tabs-closed. `controllerchange` reloads every open tab together, the ones the user is not looking at included, so unsaved input must survive a reload.
 6. **Kill switch:** `KILL_SWITCH = true` in `src/service-worker/index.ts` + deploy ⇒ every installed client wipes caches, unregisters, and reloads as a plain browser tab on its next navigation (`/service-worker.js` is served `Cache-Control: no-cache` via `vercel.json`, so propagation is one navigation, not 24h). This is the recovery lever for a shipped-broken worker.
 
 **Deploy skew without a full precache.** SvelteKit's `version` is app-global, so every deploy replaces the cache (names key on `VERCEL_GIT_COMMIT_SHA`, `version.name` in the `sveltekit()` options in `vite.config.ts`). An old tab that needs a chunk the new deploy removed does not break: Kit's client catches the failed import, checks `version.json`, updates the worker and reloads natively (`client.js`, `updated.check()` → `native_navigation`).

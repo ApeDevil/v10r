@@ -94,9 +94,9 @@ in `#lib/server/http/static-delivery.ts`:
   only in a browser that remembers a sign-in (`#lib/state/account-shell.svelte.ts`, #203). A page
   served as a file never reads the account in its load (`static-delivery.gate.test.ts`).
 
-A page declared dynamic has no file, so each request is a render. For visitors who are not signed in
-each such page renders at most 60 times per minute per instance (`DYNAMIC_RENDER_BUDGET`, hook
-`dynamicRenderBudget`); past that the request gets a 503 before its load reads anything.
+A page declared dynamic has no file, so each request is a render.
+Each such page renders at most 60 times per minute per instance for all visitors without an account
+together, and as often for each account (`DYNAMIC_RENDER_BUDGET`, hook `dynamicRenderBudget`); past that the request gets a 503 before its load reads anything.
 
 `scripts/build/static-delivery-routes.ts` writes the last two into the deployment's routing table
 after the build, with the security headers and the Markdown negotiation a file would otherwise
@@ -233,7 +233,7 @@ Read 18 December 2026 on production `fabeb02` (#299). Each status includes the o
 |---|---|---|---|
 | Prevention | Public pages and Atlas reader state are files (#278) | `static-delivery.gate.test.ts`, `cost:crawl` | verified: 16 Dec billed 8 % of 15 Dec's invocations |
 | Prevention | Crawlable address only; reader state `nofollow` | `crawlable-address.gate.test.ts` | deployed |
-| Prevention | Conditions settled by GET forms (#296) | `cost:crawl` | tested; `98a10e6` not deployed |
+| Prevention | Conditions settled by GET forms (#296) | `cost:crawl` | deployed |
 | Prevention | Bot Protection, on Log first | provider | proposed (D5) |
 | Containment | Render budgets, limiters, token caps (§4, §5) | their tests | deployed |
 | Containment | Reserve levels (#286) | `redis-reserve-operation.test.ts` | deployed, not enabled: no-go (#298) |

@@ -3,6 +3,7 @@ import { MODELING_LIMITS, type ParametricModel } from '#lib/schemas/parametric-m
 import { EXAMPLE_MODELS, exampleModel } from '#lib/showcases/3d/mcp/example-models.ts';
 import { DEFAULT_ASSET_BUDGET, readGlb } from '../index.ts';
 import { encodeStl } from '../stl.ts';
+import { evaluateModel } from './evaluate.ts';
 import {
 	applyModelPatch,
 	compileExpression,
@@ -13,6 +14,8 @@ import {
 	MAX_MODEL_LINK_CHARS,
 	runParametricModel,
 } from './index.ts';
+import { loadModelingKernel } from './kernel.ts';
+import { resolveModel } from './resolve.ts';
 
 const run = (model: unknown, budget = DEFAULT_ASSET_BUDGET) => runParametricModel(model, { budget });
 const codes = (result: { diagnostics: { code: string }[] }) => result.diagnostics.map((d) => d.code);
@@ -175,6 +178,89 @@ describe('an invalid or oversized model is refused before the kernel runs', () =
 		expect(result.outcome).toBe('refused');
 		expect(codes(result)).toContain('budget.triangles');
 		expect(result.run?.stageMs.generate).toBeUndefined();
+	});
+
+	test('the real triangle count stops a build its estimate let through', async () => {
+		const bars = (id: string, along: 'x' | 'y') => [
+			{ id, op: 'box' as const, size: (along === 'x' ? [100, 1, 1] : [1, 100, 1]) as [number, number, number] },
+			{
+				id: `${id}s`,
+				op: 'pattern.linear' as const,
+				of: id,
+				count: 20,
+				step: (along === 'x' ? [0, 4, 0] : [4, 0, 0]) as [number, number, number],
+			},
+		];
+		const grid: ParametricModel = {
+			version: 1,
+			units: 'mm',
+			operations: [...bars('row', 'x'), ...bars('column', 'y'), { id: 'grid', op: 'union', of: ['rows', 'columns'] }],
+			output: 'grid',
+		};
+		const result = await run(grid, { ...DEFAULT_ASSET_BUDGET, maxTriangles: 3_000 });
+		expect(result.outcome).toBe('failed');
+		expect(result.diagnostics).toMatchObject([{ code: 'budget.triangles', subject: 'mesh' }]);
+		expect(result.run?.stageMs.generate).toBeDefined();
+		expect(result.run?.glb).toBeUndefined();
+
+		const { resolved } = resolveModel(grid);
+		if (!resolved) throw new Error('the grid does not resolve');
+		const kernel = await loadModelingKernel();
+		const evaluate = (maxTriangles: number) => evaluateModel(kernel, resolved, { checkpoint: () => {}, maxTriangles });
+		expect(() => evaluate(3_000)).toThrow(/"grid" produced \d+ triangles; this environment allows 3000/);
+		expect(evaluate(100_000).primitives).toHaveLength(1);
+	});
+
+	test('a refusal names the field it is about', async () => {
+		const at = async (operation: Record<string, unknown>) =>
+			(await run({ version: 1, units: 'mm', operations: [{ id: 'a', ...operation }], output: 'a' })).diagnostics
+				.map((d) => `${d.subject} ${d.message}`)
+				.join('\n');
+		expect(await at({ op: 'box', size: [1, -1, 1] })).toContain('operations[0].size');
+		expect(await at({ op: 'box', size: [1, 1, 1], url: 'https://example.com/x.stl' })).toContain('url');
+		expect(await at({ op: 'box', size: [1, 1, 1], file: '/etc/passwd' })).toContain('file');
+	});
+
+	test.each([
+		['a taper to a point', { op: 'deform', of: 'b', kind: 'taper', amount: 0 }],
+		['a taper through itself', { op: 'deform', of: 'b', kind: 'taper', amount: -1 }],
+		['a bend past a full turn', { op: 'deform', of: 'b', kind: 'bend', amount: 720, refine: 4 }],
+		['an extrusion to a point', { op: 'extrude', h: 5, scaleTop: 0, profile: { shape: 'circle', r: 2 } }],
+		['a rounding wider than the profile', { op: 'extrude', h: 5, profile: { shape: 'rect', size: [2, 2], round: 4 } }],
+		[
+			'a self-crossing outline',
+			{
+				op: 'extrude',
+				h: 5,
+				profile: {
+					shape: 'polygon',
+					points: [
+						[0, 0],
+						[2, 2],
+						[2, 0],
+						[0, 2],
+					],
+				},
+			},
+		],
+		['a surface below its base', { op: 'heightfield', size: [10, 10], base: 1, z: '-5' }],
+		['a mirror plane without a direction', { op: 'mirror', of: 'b', normal: [0, 0, 0] }],
+		['a zero scale', { op: 'transform', of: 'b', scale: 0 }],
+	])('%s ends as a sound solid or a finding, never a throw', async (_label, operation) => {
+		const result = await run({
+			version: 1,
+			units: 'mm',
+			operations: [
+				{ id: 'b', op: 'box', size: [2, 2, 2] },
+				{ id: 'a', ...operation },
+			],
+			output: 'a',
+		});
+		if (result.outcome === 'succeeded') expect(result.summary?.closedManifold).toBe(true);
+		else {
+			expect(result.diagnostics.length).toBeGreaterThan(0);
+			expect(result.run?.glb).toBeUndefined();
+		}
 	});
 
 	test('a model over the byte limit is refused', async () => {

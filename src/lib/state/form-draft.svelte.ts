@@ -40,7 +40,7 @@ export interface FormDraftOptions<T> {
 export interface FormDraftBinding {
 	/** A stored draft that differs from the form, waiting for the person to decide. */
 	readonly offer: { savedAt: number } | null;
-	/** True when the last write was refused — the only case where leaving loses work. */
+	/** True when the last write could not keep every change — the only case where leaving loses work. */
 	readonly saveFailed: boolean;
 	restore(): void;
 	discard(): void;
@@ -55,12 +55,14 @@ export function createFormDraft<T extends Record<string, unknown>>(
 	options: FormDraftOptions<T>,
 ): FormDraftBinding {
 	let current = readCurrent(sf.form);
+	// `$form.field = …` edits the store's object in place, so the baseline has to be a copy.
+	let base = $state.snapshot(current) as T;
 	const store = createFormDraftStore<T>({
 		formId: options.formId,
 		owner: options.owner,
 		version: options.version,
 		exclude: options.exclude,
-		template: current,
+		template: base,
 		storage: options.storage ?? (() => (browser ? window.localStorage : null)),
 	});
 
@@ -73,7 +75,7 @@ export function createFormDraft<T extends Record<string, unknown>>(
 	function persist(): void {
 		clearTimeout(timer);
 		timer = undefined;
-		if (sf.isTainted()) saveFailed = !store.write(current);
+		if (sf.isTainted()) saveFailed = !store.write(current, base, pendingDraft?.data);
 		else if (!offer) store.clear();
 	}
 
@@ -96,8 +98,7 @@ export function createFormDraft<T extends Record<string, unknown>>(
 
 		// The store calls back synchronously once on subscribe; untracked, so the effect does not
 		// re-run (and re-read storage) every time the offer changes. Typing while an offer is open
-		// replaces the stored draft with the newer work — the offered one stays restorable from
-		// memory until the person decides.
+		// is written over the offered draft field by field, so neither is lost to a closed tab.
 		const unsubscribe = sf.form.subscribe((data) =>
 			untrack(() => {
 				current = data;
@@ -140,6 +141,7 @@ export function createFormDraft<T extends Record<string, unknown>>(
 			timer = undefined;
 			store.clear();
 			closeOffer();
+			base = $state.snapshot(current) as T;
 			saveFailed = false;
 		},
 	};

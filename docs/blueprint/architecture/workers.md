@@ -79,7 +79,7 @@ Without the second argument the `ArrayBuffer` is **structured-cloned** — a ful
 
 ### Service worker interaction
 
-None to worry about. `src/service-worker/index.ts` treats `/_app/immutable/` as cache-first, so a `?worker` chunk is precached on install and boots from cache on repeat visits. An inline (`blob:`) worker is never intercepted at all — the SW early-outs on cross-origin. The `message` handler only understands `SKIP_WAITING` and `FLUSH`, so there is no protocol collision.
+None to worry about. `src/service-worker/index.ts` treats `/_app/immutable/` as cache-first, so a `?worker` chunk enters the cache on first use and boots from it on repeat visits. An inline (`blob:`) worker is never intercepted at all — the SW early-outs on cross-origin. The `message` handler only understands `SKIP_WAITING` and `FLUSH`, so there is no protocol collision.
 
 ---
 
@@ -139,11 +139,15 @@ The `failed`/`dead` split is what makes the admin panel useful rather than merel
 
 A row sits in `'processing'` only between the claim and the terminal write. If the process dies in between — SIGKILL, Vercel `maxDuration`, an unhandled throw — nothing else will ever move it.
 
-`reclaimStaleDeliveries()` requeues rows whose `coalesce(attempted_at, created_at)` is older than `DELIVERY_CLAIM_LEASE_MS`, or dead-letters them if the budget is spent. It does **not** bump `attempts` — the claim already counted that attempt.
+`reclaimStaleDeliveries()` requeues rows whose `attempted_at` is older than `DELIVERY_CLAIM_LEASE_MS`, or dead-letters them if the budget is spent. It does **not** bump `attempts` — the claim already counted that attempt.
 
 It runs at the top of `notificationDelivery()`, not as its own registered job, for two reasons: a standalone job would get one **daily** cron slot on Vercel Hobby (sub-daily crons fail the whole deploy), making reclaim latency 24h on the platform where stranding is most likely; and running it inside the drain guard means a process can never reap the batch it is itself working on.
 
-> **Lease invariant:** `DELIVERY_CLAIM_LEASE_MS` must exceed the worst-case time to drain a full batch, because `attempted_at` is stamped once for the whole batch — the last row's lease clock has been running since the claim. The providers have no timeout yet, so this invariant is currently aspirational rather than enforced.
+> **Lease invariant:** `DELIVERY_CLAIM_LEASE_MS` must exceed the worst-case time to send a full batch, because `attempted_at` is stamped once for the whole batch. Every send is cut off after `DELIVERY_SEND_TIMEOUT_MS`, so a batch of 5 ends within 25 s; `outbound-channels.test.ts` holds the numbers to it.
+
+### The drain
+
+One run claims batch after batch until the queue is empty or `DELIVERY_DRAIN_BUDGET_MS` (20 s) is spent. The daily sweep shares one 60 s function with every other job, and whatever is left stays due.
 
 ### Platform behaviour
 
@@ -184,8 +188,7 @@ Verify real `SKIP LOCKED` behaviour manually with two `psql` sessions against Ne
 
 ## Follow-ups
 
-- **Provider timeouts.** None of the fetch-based providers sets `AbortSignal.timeout()`. This is what would make the lease invariant real rather than aspirational.
-- **Idempotency key.** No unique constraint on `(notification_id, channel)`, so a retried `sendNotification()` can duplicate outbox rows.
+- **Duplicate enqueue.** No unique constraint on `(notification_id, channel)`, so a retried `sendNotification()` can duplicate outbox rows. A retried *send* is covered where the provider allows it: the delivery id goes out as Resend's `Idempotency-Key` and Discord's enforced `nonce`. Telegram offers neither, so a send that timed out after it was accepted arrives twice.
 - **Derived "retrying" label** for the admin log: `status = 'pending' && attempts > 0 && nextAttemptAt > now()`. Zero DDL.
 
 ---

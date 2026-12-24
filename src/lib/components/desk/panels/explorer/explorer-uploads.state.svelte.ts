@@ -6,6 +6,7 @@
  * for refresh + error reporting (same pattern as `dispatchMove`).
  */
 import { apiFetch } from '#lib/api.ts';
+import { readApiData } from '#lib/components/desk/read-api-data.ts';
 import type { ActionContext } from './explorer-actions';
 import type { UploadingItem } from './types';
 
@@ -29,13 +30,10 @@ export class ExplorerUploads {
 					headers: { 'Content-Type': 'application/json' },
 					body: JSON.stringify({ fileName: file.name, mimeType: file.type, fileSize: file.size }),
 				});
-				if (!urlRes.ok) {
-					const data = await urlRes.json().catch(() => ({}));
-					throw new Error((data as { message?: string }).message || 'Failed to get upload URL');
-				}
-				const { upload } = (await urlRes.json()) as {
-					upload: { url: string; key: string; ticket: string };
-				};
+				const { upload } = await readApiData<{ upload: { url: string; key: string; ticket: string } }>(
+					urlRes,
+					'Failed to get upload URL',
+				);
 
 				const putRes = await fetch(upload.url, {
 					method: 'PUT',
@@ -68,7 +66,7 @@ export class ExplorerUploads {
 						height,
 					}),
 				});
-				if (!confirmRes.ok) throw new Error('Failed to confirm upload');
+				await readApiData(confirmRes, 'Failed to confirm upload');
 
 				this.uploading = this.uploading.filter((u) => u.id !== uploadId);
 				await ctx.refresh();

@@ -1,8 +1,9 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq, gte, isNull, ne } from 'drizzle-orm';
 import { recordAuditEvent } from '#lib/server/admin/audit.ts';
 import { createId } from '#lib/server/db/id.ts';
 import { db } from '#lib/server/db/index.ts';
 import { comment } from '#lib/server/db/schema/blog/comment.ts';
+import { post } from '#lib/server/db/schema/blog/post.ts';
 import { publishedRevision } from '#lib/server/db/schema/blog/published-revision.ts';
 import type { CreateCommentInput, EditCommentInput } from './schemas';
 
@@ -65,6 +66,7 @@ export async function createComment(params: CreateParams): Promise<CreateResult>
 	const published = await db
 		.select({ postId: publishedRevision.postId })
 		.from(publishedRevision)
+		.innerJoin(post, and(eq(post.id, publishedRevision.postId), eq(post.status, 'published'), isNull(post.deletedAt)))
 		.where(and(eq(publishedRevision.postId, postId), eq(publishedRevision.locale, locale)))
 		.limit(1);
 
@@ -107,12 +109,27 @@ interface EditOwnParams extends EditCommentInput {
 export async function editOwnComment(params: EditOwnParams): Promise<void> {
 	const { commentId, authorId, body } = params;
 
+	// The rules stand in the write itself: a moderator may act between a check and an update.
+	const edited = await db
+		.update(comment)
+		.set({ body, editedAt: new Date() })
+		.where(
+			and(
+				eq(comment.id, commentId),
+				eq(comment.authorId, authorId),
+				eq(comment.status, 'visible'),
+				isNull(comment.deletedAt),
+				gte(comment.createdAt, new Date(Date.now() - EDIT_WINDOW_MS)),
+			),
+		)
+		.returning({ id: comment.id });
+	if (edited.length > 0) return;
+
 	const rows = await db
 		.select({
 			authorId: comment.authorId,
 			status: comment.status,
 			deletedAt: comment.deletedAt,
-			createdAt: comment.createdAt,
 		})
 		.from(comment)
 		.where(eq(comment.id, commentId))
@@ -122,11 +139,7 @@ export async function editOwnComment(params: EditOwnParams): Promise<void> {
 	if (!row || row.deletedAt) throw new CommentNotFoundError();
 	if (row.authorId !== authorId) throw new CommentNotOwnedError();
 	if (row.status !== 'visible') throw new CommentHiddenError();
-	if (Date.now() - row.createdAt.getTime() > EDIT_WINDOW_MS) {
-		throw new CommentEditWindowExpiredError();
-	}
-
-	await db.update(comment).set({ body, editedAt: new Date() }).where(eq(comment.id, commentId));
+	throw new CommentEditWindowExpiredError();
 }
 
 interface SoftDeleteOwnParams {
@@ -157,13 +170,14 @@ interface ModerateParams {
 	ipAddress?: string | null;
 }
 
+/** Hide a comment. `removed` is final: its text is gone, so hiding or unhiding finds no comment. */
 export async function hideComment(params: ModerateParams): Promise<void> {
 	const { commentId, actor, reason, ipAddress } = params;
 
 	const updated = await db
 		.update(comment)
 		.set({ status: 'hidden', hiddenBy: actor.id, hiddenAt: new Date(), hiddenReason: reason ?? null })
-		.where(eq(comment.id, commentId))
+		.where(and(eq(comment.id, commentId), ne(comment.status, 'removed')))
 		.returning({ id: comment.id });
 
 	if (updated.length === 0) throw new CommentNotFoundError();
@@ -185,7 +199,7 @@ export async function unhideComment(params: ModerateParams): Promise<void> {
 	const updated = await db
 		.update(comment)
 		.set({ status: 'visible', hiddenBy: null, hiddenAt: null, hiddenReason: null })
-		.where(eq(comment.id, commentId))
+		.where(and(eq(comment.id, commentId), ne(comment.status, 'removed')))
 		.returning({ id: comment.id });
 
 	if (updated.length === 0) throw new CommentNotFoundError();

@@ -49,6 +49,12 @@
 					"lang": "ru",
 					"kind": "equivalent",
 					"provenance": "le-1"
+				},
+				{
+					"text": "ограничение частоты",
+					"lang": "ru",
+					"kind": "equivalent",
+					"provenance": "intent-trials"
 				}
 			]
 		},
@@ -160,6 +166,18 @@
 						"id": "passwordless login"
 					},
 					"note": "passwordless sign-in also covers OTP and passkeys"
+				},
+				{
+					"text": "Anmeldung ohne Passwort",
+					"lang": "de",
+					"kind": "equivalent",
+					"provenance": "intent-trials"
+				},
+				{
+					"text": "вход без пароля",
+					"lang": "ru",
+					"kind": "equivalent",
+					"provenance": "intent-trials"
 				}
 			]
 		},
@@ -637,6 +655,30 @@
 					"text": "periodic job",
 					"lang": "en",
 					"kind": "equivalent"
+				},
+				{
+					"text": "geplante Aufgabe",
+					"lang": "de",
+					"kind": "equivalent",
+					"provenance": "intent-trials"
+				},
+				{
+					"text": "Hintergrundaufgaben",
+					"lang": "de",
+					"kind": "equivalent",
+					"provenance": "intent-trials"
+				},
+				{
+					"text": "фоновые задачи",
+					"lang": "ru",
+					"kind": "equivalent",
+					"provenance": "intent-trials"
+				},
+				{
+					"text": "задачи по расписанию",
+					"lang": "ru",
+					"kind": "equivalent",
+					"provenance": "intent-trials"
 				}
 			]
 		},
@@ -1007,6 +1049,18 @@
 					"text": "chat with my docs",
 					"lang": "en",
 					"kind": "equivalent"
+				},
+				{
+					"text": "Antworten aus eigenen Dokumenten",
+					"lang": "de",
+					"kind": "equivalent",
+					"provenance": "intent-trials"
+				},
+				{
+					"text": "поиск по документам",
+					"lang": "ru",
+					"kind": "equivalent",
+					"provenance": "intent-trials"
 				}
 			],
 			"note": "graph-rag is a further retrieval record; the grounded-answer layer is the anchor."
@@ -1449,6 +1503,18 @@
 					"lang": "en",
 					"kind": "related",
 					"note": "the progress component of a wizard"
+				},
+				{
+					"text": "mehrstufiges Formular",
+					"lang": "de",
+					"kind": "equivalent",
+					"provenance": "intent-trials"
+				},
+				{
+					"text": "многошаговая форма",
+					"lang": "ru",
+					"kind": "equivalent",
+					"provenance": "intent-trials"
 				}
 			]
 		},
@@ -1970,6 +2036,32 @@
 				}
 			],
 			"note": "No record is the protocol itself; the protocol-evolution record is its nearest anchor."
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "locale-routing"
+			},
+			"context": "i18n",
+			"status": "reviewed",
+			"provenance": "intent-trials",
+			"labels": [
+				{
+					"text": "multilingual website",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "mehrsprachige Website",
+					"lang": "de",
+					"kind": "equivalent"
+				},
+				{
+					"text": "многоязычный сайт",
+					"lang": "ru",
+					"kind": "equivalent"
+				}
+			]
 		}
 	],
 	"ambiguities": [

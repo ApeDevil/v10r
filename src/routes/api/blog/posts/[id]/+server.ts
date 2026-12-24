@@ -4,6 +4,7 @@ import { getLatestRevision, getPostById, getTagsForPost, updatePostMetadata } fr
 import { getPostFolder } from '#lib/server/blog/post-folders.ts';
 import { db } from '#lib/server/db/index.ts';
 import { domain } from '#lib/server/db/schema/blog/index.ts';
+import { isUniqueViolation } from '#lib/server/db/shared/folder-tree.ts';
 import { guardApiBlogAuthor, guardPostOwnership } from '#lib/server/http/guards.ts';
 import { createLimiter, rateLimitResponse } from '#lib/server/http/rate-limit.ts';
 import { apiError, apiOk, apiValidationError } from '#lib/server/http/response.ts';
@@ -73,7 +74,7 @@ export const PATCH: RequestHandler = async ({ params, request, locals }) => {
 		if (!updated) return apiError(404, 'not_found', 'Post not found.');
 		return apiOk({ post: updated });
 	} catch (e: unknown) {
-		if (e instanceof Error && 'code' in e && (e as { code: string }).code === '23505') {
+		if (isUniqueViolation(e)) {
 			return apiError(409, 'slug_taken', 'A post with this slug already exists.');
 		}
 		throw e;

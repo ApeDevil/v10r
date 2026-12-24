@@ -7,21 +7,21 @@
 
 import { Button } from '#lib/components/primitives/button/index.ts';
 import { Dialog } from '#lib/components/primitives/dialog/index.ts';
-import { getModals } from '#lib/state/index.ts';
+import { getModals } from '#lib/state/modals.svelte.ts';
 
 type Props = {
 	email: string;
 	onSignIn: () => void;
-	onSwitchUser: () => void;
 };
 
-let { email, onSignIn, onSwitchUser }: Props = $props();
+let { email, onSignIn }: Props = $props();
 
 const modals = getModals();
-let open = $derived(modals.isOpen('sessionExpiry'));
 </script>
 
-<Dialog {open} title="Session Expired" class="max-w-md">
+<Dialog
+	bind:open={() => modals.isOpen('sessionExpiry'), (open) => !open && modals.close()}
+	title="Session Expired">
 	<div class="flex flex-col gap-6">
 		<div class="flex flex-col items-center gap-3 border-b border-border pb-4">
 			<span class="i-lucide-lock text-5xl leading-none text-muted" aria-hidden="true"></span>
@@ -38,15 +38,9 @@ let open = $derived(modals.isOpen('sessionExpiry'));
 			<div class="font-medium text-fg">{email}</div>
 		</div>
 
-		<div class="flex flex-col gap-3">
-			<Button variant="primary" onclick={onSignIn}>
-				Log In Again
-			</Button>
-
-			<Button variant="secondary" onclick={onSwitchUser}>
-				Log In as Different User
-			</Button>
-		</div>
+		<Button variant="primary" onclick={onSignIn}>
+			Log In Again
+		</Button>
 	</div>
 </Dialog>
 

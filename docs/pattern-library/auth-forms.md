@@ -31,6 +31,8 @@ Passwordless login (magic link + OTP) and OAuth forms built directly on the Bett
 ## Code
 
 - `src/lib/auth-client.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/auth-client.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/auth-client.ts))
+- `src/routes/[[locale=locale]]/auth/login/+page.svelte` — Email, passkey and OAuth entry ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/[[locale=locale]]/auth/login/+page.svelte) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/[[locale=locale]]/auth/login/+page.svelte))
+- `src/routes/[[locale=locale]]/auth/verify/+page.svelte` — One labelled one-time-code input ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/[[locale=locale]]/auth/verify/+page.svelte) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/[[locale=locale]]/auth/verify/+page.svelte))
 
 ## Proof
 

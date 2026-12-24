@@ -23,35 +23,32 @@ export function fadeIn(node: HTMLElement, options: FadeInOptions = {}) {
 
 	let measured = false;
 
-	const observer = new IntersectionObserver(
-		([entry]) => {
-			if (!measured) {
-				measured = true;
-				if (entry.isIntersecting) {
-					observer.disconnect();
-					return;
-				}
-				node.style.opacity = '0';
-				if (translate) {
-					node.style.transform = `translateY(${translate}px)`;
-				}
+	const observer = new IntersectionObserver(([entry]) => {
+		if (!measured) {
+			measured = true;
+			if (entry.isIntersecting) {
+				observer.disconnect();
 				return;
 			}
-			if (entry.isIntersecting) {
-				// Apply transition only on reveal so the initial state isn't animated
-				const props = translate ? 'opacity, transform' : 'opacity';
-				const easing = translate ? 'cubic-bezier(0.16, 1, 0.3, 1)' : 'ease-out';
-				node.style.transition = `${props} var(--duration-slow) ${easing}`;
-				node.style.transitionDelay = `${delay}ms`;
-				node.style.opacity = '1';
-				if (translate) {
-					node.style.transform = 'translateY(0)';
-				}
-				observer.disconnect();
+			node.style.opacity = '0';
+			if (translate) {
+				node.style.transform = `translateY(${translate}px)`;
 			}
-		},
-		{ threshold: 0.1 },
-	);
+			return;
+		}
+		if (entry.isIntersecting) {
+			// Apply transition only on reveal so the initial state isn't animated
+			const props = translate ? 'opacity, transform' : 'opacity';
+			const easing = translate ? 'cubic-bezier(0.16, 1, 0.3, 1)' : 'ease-out';
+			node.style.transition = `${props} var(--duration-slow) ${easing}`;
+			node.style.transitionDelay = `${delay}ms`;
+			node.style.opacity = '1';
+			if (translate) {
+				node.style.transform = 'translateY(0)';
+			}
+			observer.disconnect();
+		}
+	});
 
 	observer.observe(node);
 

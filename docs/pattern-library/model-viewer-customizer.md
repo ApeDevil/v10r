@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** 3D · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** low — frontend only
+**Category:** 3D · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — frontend only
 
 A full-screen model viewer and GLTF customizer (materials, parts, morph targets, presets) that resets the app layout while open.
 
@@ -22,6 +22,14 @@ A full-screen model viewer and GLTF customizer (materials, parts, morph targets,
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/model-viewer-customizer)
 
+## Avoid when
+
+- Parts are added, removed or connected by the user: use product-connection-engine
+
+## Alternatives
+
+- **The model-viewer web component** — prefer when switching the material variants a glTF already declares is all that is needed
+
 ## Docs
 
 - [docs/blueprint/3d/3d-integration.md](/docs/blueprint/3d/3d-integration) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/3d/3d-integration.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/3d/3d-integration.md))
@@ -30,6 +38,14 @@ A full-screen model viewer and GLTF customizer (materials, parts, morph targets,
 
 - `src/lib/components/3d/customizer/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/components/3d/customizer) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/components/3d/customizer))
 - `src/lib/components/3d/ViewerScene.svelte` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/3d/ViewerScene.svelte) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/3d/ViewerScene.svelte))
+- `src/lib/3d/material-customizer.ts` — Material variants and part colours over cached glTF materials, independent of Svelte. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/3d/material-customizer.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/3d/material-customizer.ts))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/3d/material-customizer.test.ts` — supports claims only (passed, current; covers no invariant) · claims: The variant chosen last wins whatever order materials load in, colours change only the viewer's own copies, and leaving a choice restores each authored material, unnamed ones included. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/3d/material-customizer.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/3d/material-customizer.test.ts))
+- unit-test `src/lib/3d/parts.test.ts` (3 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: glTF mesh names, split primitives included, map to logical parts, and a part that matches no mesh is reported once. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/3d/parts.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/3d/parts.test.ts))
 
 ## Proof
 

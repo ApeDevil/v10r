@@ -91,8 +91,9 @@ describe('validateProposedPlan', () => {
 		expect(result.issues[3]).toContain('"fil_gone" was not found');
 	});
 
-	it('refuses a cell update aimed at a document and a markdown overwrite aimed at a sheet', async () => {
+	it('refuses a cell update aimed at a document, and a markdown overwrite or edit aimed at a sheet', async () => {
 		doc('fil_d', 'Notes');
+		sheet('fil_s', 'Budget');
 		sheet('fil_s', 'Budget');
 		const result = await validateProposedPlan(
 			{
@@ -100,6 +101,11 @@ describe('validateProposedPlan', () => {
 				steps: [
 					{ action: 'a', tool: 'desk_update_cells', args: { file_id: 'fil_d', updates: [{ cell: 'A1', value: 1 }] } },
 					{ action: 'b', tool: 'desk_update_markdown', args: { file_id: 'fil_s', content: 'x' } },
+					{
+						action: 'c',
+						tool: 'desk_edit_markdown',
+						args: { file_id: 'fil_s', edits: [{ find: 'a', replace: 'b' }] },
+					},
 				],
 			},
 			USER,
@@ -108,6 +114,7 @@ describe('validateProposedPlan', () => {
 		if (result.ok) return;
 		expect(result.issues[0]).toContain('is a markdown, not a spreadsheet');
 		expect(result.issues[1]).toContain('is a spreadsheet, not a markdown');
+		expect(result.issues[2]).toContain('step 3 (desk_edit_markdown): "Budget" is a spreadsheet, not a markdown');
 	});
 
 	it('bounds the plan: no steps, or more than one approval should cover', async () => {

@@ -23,8 +23,16 @@
  * forever while the logs stay clean.
  */
 import { deferAfterResponse } from '#lib/server/platform/index.ts';
-import { claimRefresh, coalesce } from './singleflight';
-import { type CacheKeyParts, type CachePolicy, type CacheTier, cacheKey, readTiered, writeTiered } from './tiered';
+import { claimRefresh, coalesce, RECLAIMABLE_AFTER_SECONDS } from './singleflight';
+import {
+	type CacheKeyParts,
+	type CachePolicy,
+	type CacheTier,
+	cacheKey,
+	readShared,
+	readTiered,
+	writeTiered,
+} from './tiered';
 
 export interface CacheRead<T> {
 	value: T;
@@ -34,6 +42,11 @@ export interface CacheRead<T> {
 	stale: boolean;
 	/** Age in seconds; 0 for a freshly computed value. */
 	ageSeconds: number;
+}
+
+/** A claim held past the TTL would forbid the next refresh the policy asks for. */
+function refreshHoldSeconds(policy: CachePolicy): number {
+	return Math.max(1, Math.min(RECLAIMABLE_AFTER_SECONDS, Math.floor(policy.ttl)));
 }
 
 export async function readThrough<T>(
@@ -49,17 +62,20 @@ export async function readThrough<T>(
 	}
 
 	if (hit) {
-		// Stale but servable. Refresh behind the response — and only if this instance
-		// wins the claim, so N instances holding the same stale value produce one
-		// refresh between them rather than N.
-		deferAfterResponse(`cache:revalidate:${policy.namespace}`, async () => {
-			if (!(await claimRefresh(key))) return;
-			await coalesce(key, async () => {
-				const value = await compute();
-				await writeTiered(policy, key, value);
-				return value;
-			});
-		});
+		// Stale but servable. Refresh behind the response, once per instance and only if this
+		// instance wins the claim. A stale local copy first looks at the shared tier: when
+		// another instance already refreshed it, adopting that value is the whole refresh.
+		deferAfterResponse(`cache:revalidate:${policy.namespace}`, () =>
+			coalesce(`revalidate:${key}`, async () => {
+				if (hit.tier === 'local' && (await readShared<T>(policy, key))?.fresh) return;
+				if (!(await claimRefresh(key, refreshHoldSeconds(policy)))) return;
+				await coalesce(key, async () => {
+					const value = await compute();
+					await writeTiered(policy, key, value);
+					return value;
+				});
+			}),
+		);
 		return { value: hit.value, tier: hit.tier, stale: true, ageSeconds: hit.ageSeconds };
 	}
 

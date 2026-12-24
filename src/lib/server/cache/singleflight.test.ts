@@ -35,7 +35,9 @@ describe('coalesce', () => {
 		const settled = await Promise.allSettled([coalesce('k', failing), coalesce('k', failing)]);
 
 		expect(attempts).toBe(1);
-		expect(settled.every((s) => s.status === 'rejected')).toBe(true);
+		const [leader, follower] = settled.map((s) => (s.status === 'rejected' ? s.reason : null));
+		expect(leader).toBeInstanceOf(Error);
+		expect(follower).toBe(leader);
 	});
 
 	it('deduplicates rather than memoizes — a later call runs again', async () => {

@@ -45,6 +45,51 @@ describe('readUrlState', () => {
 	});
 });
 
+const HOSTILE = [
+	'',
+	' ',
+	'\0',
+	'a\0b',
+	'\u202Eevil',
+	'\uD800',
+	'%',
+	'1e21',
+	'-0',
+	'0x10',
+	'9'.repeat(400),
+	'NaN',
+	'Infinity',
+	"' OR 1=1 --",
+	'__proto__',
+	'constructor',
+	'//evil.test',
+	'x'.repeat(100_000),
+];
+
+const hostileSearches = [
+	...Object.keys(spec).flatMap((name) => HOSTILE.map((value) => `?${new URLSearchParams([[name, value]])}`)),
+	...Object.keys(spec).flatMap((name) => [`?${name}`, `?${name}=%E0%A4%A`, `?${name}=1&${name}=2`, `?${name}[]=1`]),
+	'?__proto__=1&constructor=2',
+];
+
+describe('a hostile URL', () => {
+	it.each(
+		hostileSearches.map((search) => [search.slice(0, 60), search]),
+	)('%s reads as valid state', (_name, search) => {
+		const url = new URL(`https://v10r.dev/x${search}`);
+		const values = readUrlState(url.searchParams, spec);
+		expect(Object.keys(values).sort()).toEqual(Object.keys(spec).sort());
+		expect(values.q.length).toBeLessThanOrEqual(200);
+		expect(values.q).not.toContain('\0');
+		expect(Number.isInteger(values.page) && values.page >= 1 && values.page <= 500).toBe(true);
+		expect(['name', 'createdAt']).toContain(values.sort);
+
+		const written = writeUrlState(url, spec, {});
+		expect(readUrlState(written.searchParams, spec)).toEqual(values);
+		expect(writeUrlState(written, spec, {}).href).toBe(written.href);
+	});
+});
+
 describe('writeUrlState', () => {
 	const base = new URL('https://v10r.dev/admin/users?q=ada&page=4&utm_source=mail');
 
@@ -67,6 +112,11 @@ describe('writeUrlState', () => {
 	it('canonicalises invalid values already in the URL', () => {
 		const dirty = new URL('https://v10r.dev/x?page=nope&sort=bogus');
 		expect(writeUrlState(dirty, spec, {}).search).toBe('');
+	});
+
+	it('writes only what it would read back, so an invalid patch adds no second URL for one state', () => {
+		expect(writeUrlState(base, spec, { q: '  ', page: 0 }).search).toBe('?utm_source=mail');
+		expect(writeUrlState(base, spec, { q: ' ada ', page: 999 }).searchParams.get('page')).toBe('500');
 	});
 
 	it('round-trips', () => {

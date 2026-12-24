@@ -22,6 +22,7 @@ const REASONS: Record<Exclude<DiagnosticCode, 'port.incompatible'>, () => string
 	'exposed-port.unresolved': m.showcase_3d_compose_diagnostic_exposed_port_unresolved,
 	'exposed-port.shared': m.showcase_3d_compose_diagnostic_exposed_port_shared,
 	'id.duplicate': m.showcase_3d_compose_diagnostic_id_duplicate,
+	'input.invalid': m.showcase_3d_compose_diagnostic_input_invalid,
 	'occurrence.unresolved': m.showcase_3d_compose_diagnostic_occurrence_unresolved,
 	'waypoint.unresolved': m.showcase_3d_compose_diagnostic_waypoint_unresolved,
 };

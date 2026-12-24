@@ -53,9 +53,9 @@ The collector reads the tier from `CONSENT_COOKIE` (`v10r_consent`). There are *
 **The `_v10r_sid` session cookie** writes to terminal equipment and is not strictly necessary, so under TDDDG §25 / ePrivacy Art 5(3) it needs `analytics` consent:
 
 - `analytics` tier → set/read `_v10r_sid` (httpOnly, secure, 30-min sliding window).
-- `necessary` tier → touch no cookie, actively delete a stale one from a prior grant, and derive the session id as `hash(visitorId + UTC day)` (Plausible/Fathom pattern, rotates at UTC midnight).
+- `necessary` tier → set no cookie, delete a stale one from a prior grant, write no session: the render is only counted.
 
-Session counting therefore works at both tiers without writing to the device.
+Sessions are therefore counted for consented visitors only.
 
 **Referrer** is recorded only at the `analytics` tier.
 

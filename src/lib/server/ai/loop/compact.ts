@@ -123,10 +123,12 @@ export function compactToolResults(messages: ModelMessage[]): ModelMessage[] {
 			if (!part || typeof part !== 'object') return part;
 			const p = part as Record<string, unknown>;
 			if (p.type !== 'tool-result') return part;
-			const output = p.output;
-			const compacted = compactToolResult((p.toolName as string) ?? 'unknown', output);
-			if (compacted === output) return part;
-			return { ...p, output: compacted };
+			const output = p.output as { type?: string; value?: unknown } | undefined;
+			if (!output?.type || !('value' in output) || output.type === 'content') return part;
+			const compacted = compactToolResult((p.toolName as string) ?? 'unknown', output.value);
+			if (compacted === output.value) return part;
+			// Providers send an output without a known `type` as an empty result, silently.
+			return { ...p, output: { type: output.type.startsWith('error') ? 'error-json' : 'json', value: compacted } };
 		});
 		return { ...msg, content: nextContent } as ModelMessage;
 	});

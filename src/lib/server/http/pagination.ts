@@ -40,7 +40,8 @@ export function readPage(url: URL): number {
 /** Parse page/pageSize query params with bounds enforcement. */
 export function parsePagination(url: URL, defaultPageSize = DEFAULT_PAGE_SIZE): PaginationParams {
 	const page = readPage(url);
-	const pageSize = Math.min(MAX_PAGE_SIZE, Math.max(1, Number(url.searchParams.get('pageSize')) || defaultPageSize));
+	const requested = Math.floor(Number(url.searchParams.get('pageSize')));
+	const pageSize = Math.min(MAX_PAGE_SIZE, Math.max(1, requested || defaultPageSize));
 	return { page, pageSize, offset: (page - 1) * pageSize };
 }
 
@@ -66,10 +67,15 @@ export function encodeCursor(values: Record<string, string | number | null>): st
 	return btoa(JSON.stringify(values));
 }
 
-/** Decode an opaque cursor back to its values. Returns null on invalid input. */
+/** Decode a cursor back to its values. The caller can forge one, so any other shape reads as null. */
 export function decodeCursor(cursor: string): Record<string, string | number | null> | null {
 	try {
-		return JSON.parse(atob(cursor));
+		const values: unknown = JSON.parse(atob(cursor));
+		if (typeof values !== 'object' || values === null || Array.isArray(values)) return null;
+		const readable = Object.values(values).every(
+			(value) => value === null || typeof value === 'number' || (typeof value === 'string' && !value.includes('\0')),
+		);
+		return readable ? (values as Record<string, string | number | null>) : null;
 	} catch {
 		return null;
 	}
@@ -77,7 +83,7 @@ export function decodeCursor(cursor: string): Record<string, string | number | n
 
 /** Parse limit from query params with bounds enforcement. */
 export function parseLimit(url: URL, defaultLimit = DEFAULT_LIMIT): number {
-	const raw = Number(url.searchParams.get('limit'));
+	const raw = Math.floor(Number(url.searchParams.get('limit')));
 	if (!raw || raw < 1) return defaultLimit;
 	return Math.min(raw, MAX_LIMIT);
 }

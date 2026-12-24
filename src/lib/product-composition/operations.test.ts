@@ -239,6 +239,46 @@ describe('moving a mated cluster', () => {
 	});
 });
 
+test('a mate holds its ports exclusively, in either order', () => {
+	const roomy: ProductDefinition = structuredClone(BLOCK);
+	if (roomy.body.kind === 'geometry') for (const port of roomy.body.ports) port.capacity = 3;
+	const start = { ...blocks([0, 0, 0], [3, 0, 0], [6, 0, 0]), definitions: [roomy] };
+	const link = (from: ProductComposition, other: string, mode: 'mated' | 'conduit') =>
+		connect(from, registry, { a: ref('block-1', 'east'), b: ref(other, 'west'), mode });
+
+	const mated = link(start, 'block-2', 'mated').composition;
+	expect(codes(link(mated, 'block-3', 'conduit'))).toEqual(['port.capacity']);
+	const piped = link(start, 'block-2', 'conduit').composition;
+	expect(codes(link(piped, 'block-3', 'mated'))).toEqual(['port.capacity']);
+	expect(codes(link(piped, 'block-3', 'conduit'))).toEqual([]);
+});
+
+describe('input the document format cannot hold', () => {
+	const start = connect(blocks([0, 0, 0], [3, 0, 0]), registry, {
+		a: ref('block-1', 'east'),
+		b: ref('block-2', 'west'),
+		mode: 'conduit',
+	}).composition;
+	const identity = frameFromAxisAngle([0, 0, 0], Y, 0);
+
+	test.each([
+		[
+			'a position that is not a number',
+			() => moveOccurrence(start, registry, 'block-1', { ...identity, position: [Number.NaN, 0, 0] }),
+		],
+		['an endless turn', () => rotateOccurrence(start, registry, 'block-1', Y, Number.POSITIVE_INFINITY)],
+		['a waypoint at infinity', () => setConduitWaypoints(start, 'coupling-1', [[0, Number.POSITIVE_INFINITY, 0]])],
+		[
+			'an id that is not kebab-case',
+			() => addOccurrence(start, { id: 'Block Three', definition: 'block', placement: identity }),
+		],
+	])('%s is refused', (_, operation) => {
+		const result = operation();
+		expect(codes(result)).toEqual(['input.invalid']);
+		expect(result.composition).toBe(start);
+	});
+});
+
 test('removing an occurrence removes its couplings and their conduits', () => {
 	const start = blocks([0, 0, 0], [3, 0, 0], [6, 0, 0]);
 	const first = connect(start, registry, { a: ref('block-1', 'east'), b: ref('block-2', 'west'), mode: 'conduit' });

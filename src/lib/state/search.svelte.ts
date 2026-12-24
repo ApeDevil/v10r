@@ -54,7 +54,6 @@ export function createSearchEngine() {
 	function runAsync(q: string) {
 		controller?.abort();
 		controller = new AbortController();
-		status = 'loading';
 		fetch(`/api/search?q=${encodeURIComponent(q)}&locale=${locale}`, { signal: controller.signal })
 			.then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
 			.then((body) => {
@@ -95,6 +94,7 @@ export function createSearchEngine() {
 				status = 'idle';
 				return;
 			}
+			status = 'loading';
 			timer = setTimeout(() => runAsync(q), 300);
 		},
 		reset() {

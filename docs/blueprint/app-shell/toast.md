@@ -20,12 +20,16 @@ Ephemeral feedback messages that appear in response to user actions. Distinct fr
 
 ## Toast Types
 
-| Type | Icon | Use Case | Auto-dismiss |
-|------|------|----------|--------------|
-| `success` | `i-lucide-check-circle` | Action completed | 4s |
-| `error` | `i-lucide-x-circle` | Action failed | Manual |
-| `warning` | `i-lucide-alert-triangle` | Action succeeded with caveats | 6s |
-| `info` | `i-lucide-info` | Neutral information | 4s |
+| Type | Icon | Use Case |
+|------|------|----------|
+| `success` | `i-lucide-check-circle` | Action completed |
+| `error` | `i-lucide-x-circle` | Action failed |
+| `warning` | `i-lucide-alert-triangle` | Action succeeded with caveats |
+| `info` | `i-lucide-info` | Neutral information |
+
+Every type stays 5 seconds unless the caller passes a duration; `0` keeps it until it is dismissed.
+Pass `0` when the message is the only place the reader can learn the fact or take the action (WCAG
+2.2.1).
 
 ---
 
@@ -52,7 +56,7 @@ Ephemeral feedback messages that appear in response to user actions. Distinct fr
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
-**Position:** Top-right corner, below any sticky headers. Stacks vertically with newest on top.
+**Position:** Top-right corner, below any sticky headers. Stacks vertically, oldest on top.
 
 ---
 
@@ -60,152 +64,16 @@ Ephemeral feedback messages that appear in response to user actions. Distinct fr
 
 ### Toast Store
 
-SSR-safe context factory. The root layout creates the instance once with `setToastContext()`; child components read it with `getToast()`.
+SSR-safe context factory, `src/lib/state/toast.svelte.ts`. The root layout creates the instance once with `setToastContext()`; child components read it with `getToast()`.
 
-```typescript
-// src/lib/state/toast.svelte.ts
-import { getContext, setContext } from 'svelte';
-
-type ToastType = 'success' | 'error' | 'warning' | 'info';
-
-interface ToastAction {
-  label: string;
-  onclick: () => void;
-}
-
-interface Toast {
-  id: string;
-  type: ToastType;
-  message: string;
-  duration: number; // 0 = persistent until dismissed
-  action?: ToastAction;
-}
-
-const TOAST_CTX = Symbol('toast');
-
-export function createToastState() {
-  let toasts = $state<Toast[]>([]);
-
-  function add(type: ToastType, message: string, duration = 5000, action?: ToastAction) {
-    const id = crypto.randomUUID();
-    toasts.push({ id, type, message, duration, action });
-
-    if (duration > 0) {
-      setTimeout(() => remove(id), duration);
-    }
-  }
-
-  function remove(id: string) {
-    toasts = toasts.filter((t) => t.id !== id);
-  }
-
-  return {
-    get items() {
-      return toasts;
-    },
-    success: (msg: string, duration?: number) => add('success', msg, duration),
-    error: (msg: string, duration?: number) => add('error', msg, duration),
-    warning: (msg: string, duration?: number) => add('warning', msg, duration),
-    info: (msg: string, duration?: number) => add('info', msg, duration),
-    // Full-control entry point — the only way to attach an action button.
-    show: ({ type = 'info', message, duration = 5000, action }: { type?: ToastType; message: string; duration?: number; action?: ToastAction }) =>
-      add(type, message, duration, action),
-    remove,
-  };
-}
-
-// Call in root layout.
-export function setToastContext() {
-  const toast = createToastState();
-  setContext(TOAST_CTX, toast);
-  return toast;
-}
-
-// Call in child components.
-export function getToast() {
-  return getContext<ReturnType<typeof createToastState>>(TOAST_CTX);
-}
-```
-
-The API is `{ items, success, error, warning, info, show, remove }`. Each toast carries a `message` string and an optional `action` (`{ label, onclick }`, rendered as a project Button). `success`/`error`/`warning`/`info` are convenience wrappers with no action support; `show({ type?, message, duration?, action? })` is the general entry point — pass `duration: 0` to keep the toast until the user dismisses it or the action fires.
+The API is `{ items, success, error, warning, info, show, remove, countDown, hold }`. Each toast carries a `message` string and an optional `action` (`{ label, onclick }`, rendered as a project Button). `success`/`error`/`warning`/`info` are convenience wrappers with no action support; `show({ type?, message, duration?, action? })` is the general entry point — pass `duration: 0` to keep the toast until the user dismisses it or the action fires.
 
 ### Toast Container
 
-```svelte
-<!-- src/lib/components/composites/toast/ToastContainer.svelte -->
-<script lang="ts">
-  import { Button } from '#lib/components/primitives/index.ts';
-  import { getToast } from '#lib/state/toast.svelte.ts';
-  import { fly } from 'svelte/transition';
-
-  const toast = getToast();
-
-  // Limit visible toasts to 5
-  const visibleToasts = $derived(toast.items.slice(0, 5));
-
-  const icons: Record<string, string> = {
-    success: 'i-lucide-check-circle',
-    error: 'i-lucide-x-circle',
-    warning: 'i-lucide-alert-triangle',
-    info: 'i-lucide-info',
-  };
-</script>
-
-<div
-  class="toast-region"
-  role="region"
-  aria-live="polite"
-  aria-label="Notifications"
->
-  {#each visibleToasts as t (t.id)}
-    <div
-      class="toast toast-{t.type}"
-      role="status"
-      aria-atomic="true"
-      transition:fly={{ x: 300, duration: 250 }}
-    >
-      <span class={icons[t.type]} aria-hidden="true" />
-      <div class="toast-message">{t.message}</div>
-      {#if t.action}
-        <Button size="sm" variant="outline" onclick={() => { t.action?.onclick(); toast.remove(t.id); }}>
-          {t.action.label}
-        </Button>
-      {/if}
-      <button
-        class="toast-close"
-        onclick={() => toast.remove(t.id)}
-        aria-label="Dismiss"
-      >
-        <span class="i-lucide-x" />
-      </button>
-    </div>
-  {/each}
-</div>
-```
-
-### Shell Integration
-
-Create the context once in the root layout and render the container. `ToastContainer` is re-exported through `shell/index.ts`.
-
-```svelte
-<!-- src/routes/[[locale=locale]]/+layout.svelte -->
-<script lang="ts">
-  import { setToastContext } from '#lib/state/toast.svelte.ts';
-  import { ToastContainer } from '#lib/components/shell/index.ts';
-
-  let { children } = $props();
-
-  setToastContext();
-</script>
-
-<div class="app-shell">
-  <Sidebar />
-  <main>
-    {@render children()}
-  </main>
-  <ToastContainer />
-</div>
-```
+`src/lib/components/composites/toast/ToastContainer.svelte` shows the five oldest toasts and is
+rendered once by the shell. It owns the clock: a toast's time starts when it is on screen
+(`countDown(id)`), so a sixth toast waits its turn and is not lost unseen, and it stops while the
+pointer or the focus is on the toast (`hold(id)`), so an Undo can be reached.
 
 ---
 
@@ -297,49 +165,9 @@ Consumer: `#lib/components/shell/UpdatePrompt.svelte` shows exactly this toast �
 
 | Scenario | Behavior |
 |----------|----------|
-| Multiple toasts | Stack vertically, newest at the bottom of the array |
-| Max visible | 5 (`ToastContainer` slices `toast.items` to the first 5) |
-| Auto-dismiss | Each toast removes itself after its `duration` (default 5000ms; 0 = manual only) |
-| Page navigation | Persist toasts (the context lives in the root layout) |
-
----
-
-## Styling
-
-```css
-/* UnoCSS utilities + custom properties */
-.toast {
-  --toast-bg: var(--color-surface);
-  --toast-border: var(--color-border);
-  --toast-icon: var(--color-text-muted);
-
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-  padding: 1rem;
-  background: var(--toast-bg);
-  border: 1px solid var(--toast-border);
-  border-radius: 0.5rem;
-  box-shadow: var(--shadow-lg);
-  min-width: 300px;
-  max-width: 400px;
-}
-
-.toast-success {
-  --toast-icon: var(--color-success);
-  --toast-border: var(--color-success-border);
-}
-
-.toast-error {
-  --toast-icon: var(--color-error);
-  --toast-border: var(--color-error-border);
-}
-
-.toast-warning {
-  --toast-icon: var(--color-warning);
-  --toast-border: var(--color-warning-border);
-}
-```
+| Multiple toasts | Stack vertically, newest at the bottom |
+| More than 5 | The rest wait; their time starts when they appear |
+| Page navigation | Toasts persist (the context lives in the root layout) |
 
 ---
 
@@ -347,61 +175,12 @@ Consumer: `#lib/components/shell/UpdatePrompt.svelte` shows exactly this toast �
 
 | Requirement | Implementation |
 |-------------|----------------|
-| Screen reader | `aria-live="polite"` on container |
-| Role | `role="alert"` on each toast |
-| Focus | Don't steal focus, toasts are informational |
-| Dismiss | Button with `aria-label="Dismiss"` |
-| Reduced motion | Respect `prefers-reduced-motion` for animations |
+| Screen reader | One `aria-live="polite"` region, in the page before its first message |
+| Role | None on a toast: a live region inside a live region is read twice |
+| Focus | Never taken; a toast that has focus stays |
+| Dismiss | A labelled 44px close button |
 
-```css
-@media (prefers-reduced-motion: reduce) {
-  .toast {
-    transition: none;
-  }
-}
-```
-
----
-
-## Mobile Behavior
-
-| Pattern | Desktop | Mobile |
-|---------|---------|--------|
-| Position | Top-right | Top-center, full width with padding |
-| Max width | 400px | 100% - 2rem |
-| Dismiss | Click X or action | Swipe right or tap X |
-| Stacking | 5 visible | 3 visible |
-
-```css
-@media (max-width: 640px) {
-  .toast-container {
-    left: 1rem;
-    right: 1rem;
-    max-width: none;
-  }
-
-  .toast {
-    width: 100%;
-    max-width: none;
-  }
-}
-```
-
----
-
-## Component Location
-
-```
-src/lib/
-├── state/
-│   └── toast.svelte.ts                       # Toast context factory
-└── components/
-    └── composites/
-        └── toast/
-            ├── ToastContainer.svelte         # Toast renderer (re-exported via shell/index.ts)
-            ├── Toaster.svelte                # Alternate display variant
-            └── index.ts
-```
+On a phone the region spans the width; from 768px it sits top right, 420px at most.
 
 ---
 

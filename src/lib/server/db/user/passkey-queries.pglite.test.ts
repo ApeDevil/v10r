@@ -20,7 +20,8 @@ vi.mock('#lib/server/db/index.ts', async () => {
 });
 
 const { db } = await import('#lib/server/db/index.ts');
-const { listPasskeyDtos, countPasskeys, touchPasskeyLastUsed } = await import('./queries');
+const { listPasskeyDtos, countPasskeys } = await import('./queries');
+const { touchPasskeyLastUsed } = await import('./mutations');
 
 afterAll(async () => {
 	await testClient?.close();

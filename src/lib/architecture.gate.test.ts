@@ -185,6 +185,33 @@ function cyclicDomains(edges: readonly Edge[]): string[] {
 	return components.flat().sort();
 }
 
+const FRAMEWORK_MODULE = /^(@sveltejs\/kit(\/|$)|\$app\/)/;
+
+/** Framework imports outside the three adapter shapes, as `file -> specifier`. */
+function frameworkImports(edges: readonly Edge[]): string[] {
+	const violations: string[] = [];
+	for (const edge of edges) {
+		if (!FRAMEWORK_MODULE.test(edge.specifier)) continue;
+		if (ENV_MODULE.test(edge.specifier)) continue;
+		if (edge.from.startsWith('src/lib/server/http/')) continue;
+		if (/\.(hook|adapter)\.ts$/.test(edge.from)) continue;
+		if (edge.specifier === '$app/env') {
+			const named = (edge.statement.match(/import\s+(?:type\s+)?\{([^}]*)\}/)?.[1] ?? '')
+				.split(',')
+				.map((n) =>
+					n
+						.trim()
+						.split(/\s+as\s+/)[0]
+						.trim(),
+				)
+				.filter(Boolean);
+			if (named.length > 0 && named.every((n) => n === 'dev' || n === 'building')) continue;
+		}
+		violations.push(`${edge.from} -> ${edge.specifier}`);
+	}
+	return violations;
+}
+
 const serverEdges = edgesIn(SERVER_ROOT, /\.ts$/);
 
 describe('server domain boundaries', () => {
@@ -204,27 +231,8 @@ describe('server domain boundaries', () => {
 	 * `$app/env/public`) are a separate axis, ratcheted below.
 	 */
 	it('domain modules import no SvelteKit or $app surface', () => {
-		const violations: string[] = [];
-		for (const edge of serverEdges) {
-			if (edge.specifier !== '@sveltejs/kit' && !edge.specifier.startsWith('$app/')) continue;
-			if (ENV_MODULE.test(edge.specifier)) continue;
-			if (edge.from.startsWith('src/lib/server/http/')) continue;
-			if (/\.(hook|adapter)\.ts$/.test(edge.from)) continue;
-			if (edge.specifier === '$app/env') {
-				const named = (edge.statement.match(/import\s+(?:type\s+)?\{([^}]*)\}/)?.[1] ?? '')
-					.split(',')
-					.map((n) =>
-						n
-							.trim()
-							.split(/\s+as\s+/)[0]
-							.trim(),
-					)
-					.filter(Boolean);
-				if (named.length > 0 && named.every((n) => n === 'dev' || n === 'building')) continue;
-			}
-			violations.push(`${edge.from} -> ${edge.specifier}`);
-		}
-		expectRatchet(violations, KNOWN_FRAMEWORK_IMPORTS, 'invariant 1 (framework-free domains)');
+		expect(serverEdges.length).toBeGreaterThan(1000);
+		expectRatchet(frameworkImports(serverEdges), KNOWN_FRAMEWORK_IMPORTS, 'invariant 1 (framework-free domains)');
 	});
 
 	/**
@@ -394,6 +402,26 @@ describe('planted violations', () => {
 			'src/lib/server/ai/planted.ts -> store/image',
 			'src/lib/server/ai/planted.ts -> retrieval/ingest',
 		]);
+	});
+
+	it('reports a framework import from any SvelteKit entry point, and spares adapters and build flags', () => {
+		const imports = [
+			"import { redirect } from '@sveltejs/kit';",
+			"import { sequence } from '@sveltejs/kit/hooks';",
+			"import { getRequestEvent } from '$app/server';",
+			"import { dev, building } from '$app/env';",
+			"import { browser } from '$app/env';",
+			"import kitten from '@sveltejs/kitten';",
+		];
+		expect(frameworkImports(planted('ai/planted.ts', imports))).toEqual([
+			'src/lib/server/ai/planted.ts -> @sveltejs/kit',
+			'src/lib/server/ai/planted.ts -> @sveltejs/kit/hooks',
+			'src/lib/server/ai/planted.ts -> $app/server',
+			'src/lib/server/ai/planted.ts -> $app/env',
+		]);
+		for (const adapter of ['http/planted.ts', 'ai/planted.hook.ts', 'ai/planted.adapter.ts']) {
+			expect(frameworkImports(planted(adapter, imports))).toEqual([]);
+		}
 	});
 
 	it('finds a cycle closed by a dynamic import', () => {

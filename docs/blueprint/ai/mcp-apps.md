@@ -1,6 +1,6 @@
 # MCP Apps — the pattern explorer View
 
-**State:** built, merged into `claude/cloud/agentic-architecture` — an experiment, not shipped.
+**State:** built — an experiment on the public and private Pattern MCP.
 **Spec:** MCP Apps, SEP-1865 (`io.modelcontextprotocol/ui`, stable 2026-01-26).
 **SDK:** `@modelcontextprotocol/ext-apps` 2.1.0 (official; server helpers and the app-side `App` bridge).
 

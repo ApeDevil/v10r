@@ -1,4 +1,5 @@
 import { browser } from '$app/env';
+import { isLayoutNode } from './dock.persistence';
 import type { Workspace } from './workspace.types';
 
 const DEFAULT_KEY = 'desk-workspaces';
@@ -30,10 +31,16 @@ export function loadWorkspaceStore(storageKey = DEFAULT_KEY): WorkspacesPersiste
 		if (!state || state.version !== CURRENT_VERSION) return null;
 		if (!Array.isArray(state.workspaces)) return null;
 
-		return state;
+		return { ...state, workspaces: state.workspaces.filter(isRestorable) };
 	} catch {
 		return null;
 	}
+}
+
+/** A workspace whose stored layout the dock cannot render is left out: switching to it would take the Desk down. */
+function isRestorable(workspace: { layout?: unknown } | null): boolean {
+	const layout = workspace?.layout as Partial<Workspace['layout']> | undefined;
+	return !!layout?.panels && isLayoutNode(layout.root);
 }
 
 export function buildWorkspacesFromServer(
@@ -46,7 +53,7 @@ export function buildWorkspacesFromServer(
 		updatedAt: string;
 	}>,
 ): Workspace[] {
-	return serverWorkspaces.map((w) => ({
+	return serverWorkspaces.filter(isRestorable).map((w) => ({
 		id: w.id,
 		name: w.name,
 		layout: w.layout as Workspace['layout'],

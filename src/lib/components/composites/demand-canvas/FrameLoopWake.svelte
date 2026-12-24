@@ -5,7 +5,7 @@ import type { FrameLoopSleep } from '#lib/showcases/3d/static-scene/frame-loop-s
 let { made }: { made: { frameLoop?: FrameLoopSleep } } = $props();
 
 const scheduler = useScheduler();
-const { dom, size } = useThrelte();
+const { dom, size, renderer, invalidate } = useThrelte();
 const wake = () => made.frameLoop?.wake();
 
 let invalidated = scheduler.frameInvalidated;
@@ -26,11 +26,14 @@ autoInvalidations.add = (task) => {
 $effect(() => {
 	const inputs = ['pointerdown', 'pointermove', 'wheel'] as const;
 	for (const input of inputs) dom.addEventListener(input, wake, { passive: true });
+	const redraw = () => invalidate();
+	renderer.domElement.addEventListener('webglcontextrestored', redraw);
 	const unsubscribe = size.subscribe(wake);
 	const visibility = new IntersectionObserver(([entry]) => made.frameLoop?.hold(!entry.isIntersecting));
 	visibility.observe(dom);
 	return () => {
 		for (const input of inputs) dom.removeEventListener(input, wake);
+		renderer.domElement.removeEventListener('webglcontextrestored', redraw);
 		unsubscribe();
 		visibility.disconnect();
 	};

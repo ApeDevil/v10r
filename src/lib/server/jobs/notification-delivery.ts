@@ -14,7 +14,7 @@ import { userPreferences } from '#lib/server/db/schema/personalization/user-pref
 import { describeFailure } from '#lib/server/errors/index.ts';
 import { getChannel } from '#lib/server/notifications/channels/index.ts';
 import type { DeliveryPayload } from '#lib/server/notifications/channels/types.ts';
-import { DELIVERY_BATCH_SIZE } from '#lib/server/notifications/config.ts';
+import { DELIVERY_BATCH_SIZE, DELIVERY_DRAIN_BUDGET_MS } from '#lib/server/notifications/config.ts';
 import {
 	type ClaimedDelivery,
 	claimDeliveries,
@@ -111,7 +111,7 @@ export async function notificationDelivery(): Promise<number> {
 		if (reclaimed > 0) {
 			console.warn(`[notification-delivery] reclaimed ${reclaimed} stale claim(s)`);
 		}
-		return await processDeliveryBatch();
+		return await drainQueue();
 	} finally {
 		draining = false;
 	}
@@ -134,7 +134,12 @@ async function deliverOne(claim: ClaimedDelivery, locale: string): Promise<void>
 	const rendered = renderNotification(claim.messageKey, claim.messageParams, locale);
 	// A digest carries its body pre-rendered (N notifications, per-channel length
 	// budget). The subject still renders from the message key either way.
-	const payload: DeliveryPayload = { to: recipient, subject: rendered, body: claim.bodyOverride ?? rendered };
+	const payload: DeliveryPayload = {
+		to: recipient,
+		subject: rendered,
+		body: claim.bodyOverride ?? rendered,
+		idempotencyKey: claim.id,
+	};
 
 	const result = await channel.send(payload);
 
@@ -153,6 +158,17 @@ async function deliverOne(claim: ClaimedDelivery, locale: string): Promise<void>
 	// 403 means the user blocked the bot / closed DMs — the address is dead, not the send.
 	if (result.errorCode === '403') {
 		await deactivateAccount(claim.channel, claim.userId);
+	}
+}
+
+/** Claims batch after batch until the queue is empty or the drain budget is spent. */
+async function drainQueue(): Promise<number> {
+	const startedAt = Date.now();
+	let processed = 0;
+	for (;;) {
+		const batch = await processDeliveryBatch();
+		processed += batch;
+		if (batch < DELIVERY_BATCH_SIZE || Date.now() - startedAt >= DELIVERY_DRAIN_BUDGET_MS) return processed;
 	}
 }
 

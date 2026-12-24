@@ -145,6 +145,25 @@ describe('capabilities ≡ TOOL_MANIFEST', () => {
 		}
 	});
 
+	it('offers no tool an argument that names an owner, and runs one as the turn’s user', async () => {
+		const { listFiles } = await import('#lib/server/db/desk/queries.ts');
+		vi.mocked(listFiles).mockResolvedValue({ items: [], total: 0 });
+		for (const profile of [CHATBOT_PROFILE, DESKBOT_PROFILE]) {
+			const { tools } = await composeTurn(profile, turn({ scopes: [...DESK_TOOL_SCOPES] }));
+			expect(Object.keys(tools).length).toBeGreaterThan(2);
+			for (const [name, tool] of Object.entries(tools)) {
+				const { jsonSchema } = tool.inputSchema as { jsonSchema: unknown };
+				expect(JSON.stringify(await jsonSchema), name).not.toMatch(/"(user|owner|actor|tenant)_?id"/i);
+			}
+		}
+		const { tools } = await composeTurn(DESKBOT_PROFILE, turn({ userId: 'user-7', scopes: ['desk:read'] }));
+		await tools.desk_list_files?.execute?.({ file_type: 'all', offset: 0, limit: 5, userId: 'user-1' }, {
+			toolCallId: 'call',
+			messages: [],
+		} as never);
+		expect(listFiles).toHaveBeenCalledWith('user-7', undefined, 0, 5);
+	});
+
 	it('every capability with tools owns exactly its manifest entries', async () => {
 		const viewer = { userId: 'user-1', locale: 'en' as const, authCeiling: null };
 		for (const profile of Object.values(PROFILES)) {

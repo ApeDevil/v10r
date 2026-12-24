@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { headingAnchors } from '#lib/docs/heading-anchors.server.ts';
 import { renderBlogPost } from './pipeline';
 
 const MARKDOWN = [
@@ -37,5 +38,21 @@ describe('renderBlogPost heading anchors', () => {
 			'transactions-under-bun-verified',
 			'known-limitations',
 		]);
+	});
+
+	it('gives headings the ids the link gate computes', async () => {
+		const markdown = [
+			'## The `derivation_key` column',
+			'## Données & café',
+			'## Pro/con: a [link](/x) and *stress*',
+			'## Overview',
+			'## Overview',
+			'```md',
+			'## not a heading',
+			'```',
+		].join('\n\n');
+		const { toc } = await renderBlogPost(markdown);
+		expect(toc).toHaveLength(5);
+		expect(toc.map((entry) => entry.id)).toEqual([...headingAnchors(markdown)]);
 	});
 });

@@ -6,7 +6,8 @@
  * Where both changed the same part differently, the local edit wins in the merged record and
  * the clash is reported, so the editor can show it before anything is saved. Nothing is
  * dropped by a merge: an attribute one side removed and the other edited is kept (the edit is
- * the newer intent), and a removal the merge does keep stays restorable in `removed`.
+ * the newer intent), and a removal the merge does keep stays restorable in `removed`. The one
+ * change it makes itself is an unbinding: a definition both sides bound can stay on one attribute.
  */
 import { type JsonValue, jsonEqual } from './json.ts';
 import { DEFAULT_ATTRIBUTE_LIMITS } from './limits.ts';
@@ -82,8 +83,8 @@ export function mergeAttributeRecords(
 		merged.set(id, attributeEqual(next, mine) ? mine : attributeEqual(next, theirs) ? theirs : next);
 	}
 
-	const attributes = mergeOrder(base, local, remote, merged);
-	const removed = mergeRemoved(local.removed, remote.removed, merged).slice(-removedLimit);
+	const attributes = bindOnce(mergeOrder(base, local, remote, merged), r, conflicts);
+	const removed = mergeRemoved(local.removed, remote.removed, merged, b, conflicts).slice(-removedLimit);
 	return { record: { format: local.format, attributes, removed }, conflicts };
 }
 
@@ -130,18 +131,47 @@ function mergeOrder(
 	return order.map((id) => merged.get(id) as Attribute);
 }
 
+/** A record binds a definition once: the stored attribute keeps it, the other becomes local with its value. */
+function bindOnce(
+	attributes: Attribute[],
+	remote: Map<string, Attribute>,
+	conflicts: AttributeMergeConflict[],
+): Attribute[] {
+	const holder = new Map<string, string>();
+	for (const { id, binding } of attributes) {
+		if (!binding) continue;
+		const stored = remote.get(id)?.binding?.definition === binding.definition;
+		if (stored || !holder.has(binding.definition)) holder.set(binding.definition, id);
+	}
+	return attributes.map((attribute) => {
+		const { binding, ...unbound } = attribute;
+		if (!binding || holder.get(binding.definition) === attribute.id) return attribute;
+		conflicts.push({ attributeId: attribute.id, part: 'value' });
+		return unbound;
+	});
+}
+
+/** Where both sides removed an attribute, the copy edited before its removal is the one to restore. */
 function mergeRemoved(
 	local: RemovedAttribute[],
 	remote: RemovedAttribute[],
 	live: Map<string, Attribute>,
+	base: Map<string, Attribute>,
+	conflicts: AttributeMergeConflict[],
 ): RemovedAttribute[] {
-	const out: RemovedAttribute[] = [];
-	const seen = new Set<string>();
+	const out = new Map<string, RemovedAttribute>();
+	const edited = ({ attribute }: RemovedAttribute) => {
+		const was = base.get(attribute.id);
+		return !!was && !attributeEqual(attribute, was);
+	};
 	for (const entry of [...remote, ...local]) {
 		const id = entry.attribute.id;
-		if (seen.has(id) || live.has(id)) continue;
-		seen.add(id);
-		out.push(entry);
+		if (live.has(id)) continue;
+		const kept = out.get(id);
+		if (kept && !edited(entry)) continue;
+		if (kept && edited(kept) && !attributeEqual(kept.attribute, entry.attribute))
+			conflicts.push({ attributeId: id, part: 'removal' });
+		out.set(id, entry);
 	}
-	return out;
+	return [...out.values()];
 }

@@ -54,3 +54,11 @@ export async function checkObjectLimit(limit = MAX_SHOWCASE_OBJECTS): Promise<st
 	}
 	return null;
 }
+
+export const AVATAR_PREFIX = 'avatars/';
+
+/** The key of the picture this user uploaded, or null: `user.image` is a column its owner can write freely. */
+export function ownAvatarKey(userId: string, image: string | null | undefined): string | null {
+	const extension = ['png', 'jpg', 'gif', 'webp'].find((ext) => image === `/${AVATAR_PREFIX}${userId}.${ext}`);
+	return extension ? `${AVATAR_PREFIX}${userId}.${extension}` : null;
+}

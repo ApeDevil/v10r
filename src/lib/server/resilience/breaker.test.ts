@@ -97,6 +97,15 @@ describe('recordFailure', () => {
 		expect(await breaker.isOpen('neo4j')).toBe(false);
 	});
 
+	it('reopens on the first failure after the pause, even when the pause outlasts the window', async () => {
+		vi.useFakeTimers();
+		const breaker = defineBreaker({ ...policy, openForSeconds: 120, failureWindowSeconds: 60 });
+		for (let i = 0; i < policy.failureThreshold; i++) await breaker.recordFailure('neo4j');
+		vi.setSystemTime(Date.now() + 121_000);
+		expect(await breaker.isOpen('neo4j')).toBe(false);
+		expect(await breaker.recordFailure('neo4j')).toBe(true);
+	});
+
 	it('counts a success as clearing the run of failures', async () => {
 		const breaker = defineBreaker(policy);
 		await breaker.recordFailure('neo4j');

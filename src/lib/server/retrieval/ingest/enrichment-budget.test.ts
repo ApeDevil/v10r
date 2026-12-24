@@ -51,6 +51,16 @@ describe('context sentences', () => {
 		expect(out.fellBack).toBe(0);
 	});
 
+	it('put the title and the chunk into the prompt verbatim', async () => {
+		fake.generateText.mockResolvedValueOnce({ text: 'About prices.', usage: undefined });
+		const title = 'Fill {chunk} in';
+		const content = "costs $& and $' and {title}";
+		await addContextPrefixes(model, title, [{ content } as never], 'owner-1');
+		const { prompt } = fake.generateText.mock.calls[0][0];
+		expect(prompt).toContain(`Document: "${title}"`);
+		expect(prompt).toContain(`<chunk>\n${content}\n</chunk>`);
+	});
+
 	it('fall back without a model call when the budget refuses', async () => {
 		fake.reserveGeneration.mockResolvedValueOnce(refused as never);
 		const out = await addContextPrefixes(model, 'Doc', [{ content: 'chunk text' } as never], 'owner-1');

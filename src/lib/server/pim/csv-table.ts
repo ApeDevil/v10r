@@ -13,6 +13,19 @@ export function detectCsvSeparator(text: string): string {
 	return best.n > 0 ? best.sep : ',';
 }
 
+/**
+ * The text of a CSV file. Excel on a Western European Windows saves "CSV" as Windows-1252 and
+ * "CSV UTF-8" as UTF-8; bytes that are not valid UTF-8 are read as the former.
+ */
+export function decodeCsv(bytes: Uint8Array): string {
+	if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder('utf-16le').decode(bytes);
+	try {
+		return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+	} catch {
+		return new TextDecoder('windows-1252').decode(bytes);
+	}
+}
+
 export function parseCsv(text: string, separator = detectCsvSeparator(text)): string[][] {
 	const source = text.startsWith('﻿') ? text.slice(1) : text;
 	const rows: string[][] = [];

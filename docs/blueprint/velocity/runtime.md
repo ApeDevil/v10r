@@ -44,8 +44,8 @@ two files.
 - Deferred work is never necessary for the correctness of the returned result.
 - Deferred failures are logged, never rethrown — the response is gone and there is nobody to
   tell.
-- Deferred work is idempotent: delivery is at-least-once and the platform may retry the
-  request that spawned it.
+- Deferred work may be lost: it shares the function's timeout and is never retried. It is also
+  idempotent, because a client may repeat the request.
 - A durable write that must be acknowledged is critical, not deferred.
 
 **Implementation.** `src/lib/server/platform/after-response.ts`, tests in `after-response.test.ts`.
@@ -81,8 +81,8 @@ there by design (`hydration_html_changed`, suppressed in place). The client valu
 navigation the placeholder draws the same picture as a CSS mask from a hashed, immutably
 cached file.
 
-**The price.** +42 KB gz on every document of that page, because HTML is not cached.
-`doc_html_kb` measures prerendered documents only, so no gate sees it.
+**The price.** +42 KB gz on every document of that page. `doc_html_kb` holds only the largest
+prerendered document, so the home page can grow to that size unseen.
 
 **Use when** the LCP element is a graphic discovered late (a CSS background or mask, or
 inserted by JavaScript) and small enough — roughly 50 KB gz or less — to ride every document
@@ -133,10 +133,9 @@ to initialize.
 > Did this capability make every other route heavier?
 
 `baseline_js_kb` in `budgets.json` answers exactly that — the client JS every route loads
-regardless of page. Its ratchet is 85 KB against a measured 82.7 KB, so under 3 KB of
-headroom stands between an ordinary import and a gate failure. That is deliberate: the
-ceiling carries ~3% headroom to absorb a feature, and explicitly not enough to absorb a heavy
-dependency, which is what it exists for. `median_route_js_kb` asks the same question one
+regardless of page. Its ceiling in `budgets.json` sits just above the measured value, so little
+stands between an ordinary import and a gate failure. That is deliberate: the headroom may
+absorb a feature, and explicitly not a heavy dependency, which is what it exists for. `median_route_js_kb` asks the same question one
 level up — a layout every public page shares is a baseline too, just not the root one.
 
 **Closed surfaces load on intent.** A dialog or palette that is closed on every page load is
@@ -261,10 +260,8 @@ ignores `max-age` alone) answers repeat views without invoking the function, and
 `no-store, private`. The presigned URL is signed against a 15-minute window, so it is
 byte-identical across requests in that window and the image stays browser-cached, and it is
 valid for longer than the sum of those three cache lifetimes. The image toolkit handles resize
-and format conversion. `@sveltejs/enhanced-img` is not in use. `doc_html_kb` (ceiling 5 KB)
-measures prerendered documents only — SSR documents are invisible to it, including the home
-page, which inlines its LCP graphic on purpose (see
-[Critical rendering path](#critical-rendering-path)).
+and format conversion. `@sveltejs/enhanced-img` is not in use. `doc_html_kb` holds the largest
+prerendered document; server-rendered ones are invisible to it.
 
 **Invariants.**
 
@@ -275,7 +272,7 @@ page, which inlines its LCP graphic on purpose (see
   the same as marking nothing.
 - A web font gets a fallback face only where measurement shows it reduces the shift at swap.
 
-**Known gaps.** `/logo/*`, `/favicon.svg` (121 KB gz), `/models/*.glb` and `/images/parts/*`
+**Known gaps.** `/logo/*`, `/models/*.glb` and `/images/parts/*`
 are unhashed and get Vercel's default `max-age=0, must-revalidate`, so every visit
 revalidates them. 255 Lucide icons ride the render-blocking root CSS (~13 KB gz).
 
@@ -318,16 +315,19 @@ Two ways to open, and the difference matters. `trip()` is for a dependency that 
 to back off — a 429 with `Retry-After` is an instruction, not a signal to be inferred by
 counting to five first. `recordFailure()` is for the inferred case: failures counted inside a
 window, opening at the threshold. The window is what stops a slow drip of unrelated errors
-over an hour from ever adding up to an outage.
+over an hour from ever adding up to an outage. Count only failures of the dependency: a 4xx
+caused by the request, a caller's own abort, or a timeout after a leftover sliver of budget
+would open the breaker for everyone.
 
 State lives in Redis with an in-process mirror, because on serverless there is no single
 process to hold it: every cold instance would independently rediscover that a provider is
 down, which is exactly the hammering the breaker exists to prevent. The mirror is written
-**first** — a Redis write that fails after the dependency refused us would otherwise leave
-the breaker closed and the retry storm intact.
+**first** and outranks a readable Redis that never stored the opening: a store that refuses
+writes but answers reads would otherwise report the breaker closed.
 
 There is deliberately **no half-open state**. The first caller after the window is the probe;
-the breaker simply closes, and one more failure reopens it. A true half-open — admit exactly
+the breaker simply closes, and one more failure reopens it (opening keeps the failure count
+alive for one window past the pause; a success clears it). A true half-open — admit exactly
 one request, hold the rest — needs a second lock and another round trip, and a handful of
 simultaneous probes is cheaper than that coordination. Same trade
 [`singleflight`](./data.md#singleflight--stampede-protection) makes when it refuses to let a
@@ -446,8 +446,9 @@ caller someone else's answer. A key that leaves the scope out leaks results acro
 **Failure and cancellation.** Every participant receives the run's own result or rejection;
 nothing is kept after it settles, so the next request after a failure starts fresh. A
 participant that leaves does not cancel the others; when the last one leaves, the work is
-signalled to stop. The slot is released when the work settles, not when its participants leave,
-so abandoned work cannot be overtaken by more work than the budget allows.
+signalled to stop and can no longer be joined. The slot is released when the work settles, not
+when its participants leave, so abandoned work cannot be overtaken by more work than the budget
+allows.
 
 It is not [durable step execution](../integrity/execution.md#durable-step-execution): a join ends with its participants.
 Work that must survive the request, or retry after a crash, belongs in a job.
@@ -496,14 +497,12 @@ second in the chain — a budget that starts partway down bounds a subset of the
 their sum, so a slow morning did not produce a timeout but a **kill** — the platform ended the
 function at `maxDuration`, the sources fetched so far were already committed, and the rest
 appeared nowhere. One 50s budget turns that into the outcome the job already knew how to
-report. The External Service Lab's actions are the second: each call to the separately deployed
-service runs under `locals.deadline.child(8 s, reserve 0.5 s)`, with retries inside the same
-budget (`docs/blueprint/architecture/external-service.md`).
-
-**Not yet adopted:** the AI chat orchestrator, where three providers × `AbortSignal.timeout(30_000)`
-per attempt is the largest unbounded sum in the codebase. Stamping the budget is cheap;
-nothing is bounded until a leaf takes a child and honours it, and this file names the leaves
-that have rather than implying coverage.
+report. The External Service Lab's actions run each call under `locals.deadline.child(8 s,
+reserve 0.5 s)`, with retries inside the same budget
+(`docs/blueprint/architecture/external-service.md`). The name check gives each source a child of
+one fan-out budget, and every model call of an AI chat turn takes a child of the turn's 55 s with
+a reserve for persisting the answer. Stamping the budget is cheap; nothing is bounded until a leaf
+takes a child and honours it.
 
 **Invariants.**
 

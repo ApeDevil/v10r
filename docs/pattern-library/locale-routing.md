@@ -35,6 +35,7 @@ URL-based locale routing using an optional [[locale=locale]] catch-all segment a
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
 - unit-test `src/params.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: The locale param matcher returns { value } for en, de and ru and returns issues for blog, admin, api, EN, de-DE and the empty segment. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/params.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/params.test.ts))
+- unit-test `src/routes/sitemap-blog.xml/sitemap-blog.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: The blog sitemap names a post only in the locales it is published in. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/sitemap-blog.xml/sitemap-blog.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/sitemap-blog.xml/sitemap-blog.test.ts))
 
 ## Proof
 

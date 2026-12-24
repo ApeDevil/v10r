@@ -12,7 +12,7 @@ Type-safe forms with real-time validation using Superforms and Valibot.
 
 | Component | Choice | Why |
 |-----------|--------|-----|
-| Form library | Superforms v2 | SvelteKit-native, progressive enhancement |
+| Form library | Superforms 3 | SvelteKit-native, progressive enhancement |
 | Validation | Valibot | Smaller than Zod, tree-shakeable, fast |
 | Enhancement | `use:enhance` | No full-page reloads |
 | Feedback | Inline + Toast | Context-dependent error display |
@@ -121,32 +121,12 @@ When multiple error types occur simultaneously, follow this priority to avoid ov
 | 5 | Multiple field errors | Inline + focus first | No toast |
 | 6 (Lowest) | Single field error | Inline only | No |
 
-**Implementation** — branch in `onError`/`onResult`, focusing the first invalid field on multi-error failures:
+**Implementation** — a network failure goes to a toast in `onError`; everything the action returns is already in `$errors` and `$message`. Superforms moves the focus to the first invalid field by itself (`autoFocusOnError`, matched by `aria-invalid="true"`); add no handler for it: `onResult` runs before the errors render.
 
 ```typescript
-const { form, errors, enhance, message } = superForm(data.form, {
-  validators: valibotClient(schema),
-
-  onError({ result }) {
-    // Priority 1: network/connection errors — suppress field errors
-    if (result.error?.message?.includes('fetch')) {
-      toast.error('Connection lost. Please check your network.');
-      return;
-    }
-    // Priority 2-3: server errors flow through form-level $message
-  },
-
-  onResult({ result }) {
-    if (result.type === 'failure') {
-      // Priority 5: focus first invalid field
-      const firstError = document.querySelector('[aria-invalid="true"]');
-      if (firstError instanceof HTMLElement) firstError.focus();
-    }
-    if (result.type === 'success') {
-      toast.success('Changes saved!');
-    }
-  },
-});
+onError({ result }) {
+  if (result.error?.message?.includes('fetch')) toast.error('Connection lost. Please check your network.');
+}
 ```
 
 ---
@@ -204,32 +184,26 @@ Pass existing data as the **first** parameter to `superValidate()` to pre-popula
 const form = await superValidate(existingUser, valibot(userSchema));
 ```
 
-Gate the save button on `$tainted` so it stays disabled until a field actually changes from its pre-populated value:
+Superforms resets a form after success **by default**, to the values the page was loaded with: an edit form that keeps the default shows the old values right after saving the new ones. Set `resetForm: false`, and gate the save button on `isTainted($tainted)` — `$tainted` alone stays truthy after a change is undone:
 
 ```typescript
-const { form, tainted } = superForm(data.form, { validators: valibotClient(userSchema) });
+const { form, tainted, isTainted } = superForm(data.form, {
+  validators: valibotClient(userSchema),
+  resetForm: false,
+});
 ```
 
 ```svelte
-<Button type="submit" disabled={!$tainted}>Save</Button>
+<Button type="submit" disabled={!isTainted($tainted)}>Save</Button>
 ```
 
 ### Reset After Submit
 
-Set `resetForm: true` to clear the form back to its initial values after a successful response — the right default for feedback forms, surveys, or anything the user might submit again:
-
-```typescript
-const { form, enhance, message } = superForm(data.form, {
-  validators: valibotClient(schema),
-  resetForm: true,
-});
-```
-
-A success message set via `message()` still persists through the reset, so a confirmation can stay visible after the fields clear.
+The default (`resetForm: true`) clears the form after a successful response: right for feedback forms, surveys, or anything the user might submit again. A success message set via `message()` persists through the reset.
 
 ### Multi-Step Wizard
 
-Validate the current step before advancing. Compose per-step schemas, then merge for the final submit via `entries` spread:
+Compose per-step schemas and merge them for the submit. The browser's step checks are a courtesy: the action validates `wizardSchema` as a whole, because a post can skip every step.
 
 ```typescript
 export const wizardSchema = v.object({
@@ -239,20 +213,11 @@ export const wizardSchema = v.object({
 });
 ```
 
-```typescript
-const { validate } = superForm(data.form, {
-  validators: valibotClient(schemas[currentStep - 1]),
-});
-
-async function nextStep() {
-  const result = await validate();
-  if (result.valid) currentStep++;
-}
-```
+`validateForm({ update: true })` writes errors for **every** field, so a naive wizard greets step 2 with "required" on fields nobody has seen. Show only the current step's errors, derive its fields from its schema, move the focus to the first error or the new step's first control, and send a server error back to the step that owns the field. Worked example: `/showcases/forms/patterns/wizard`.
 
 ### Dependent Fields (Cascade)
 
-Derive child options from the parent value and reset children when the parent changes:
+Derive child options from the parent value and reset children when the parent changes. The action checks that the child belongs to the parent: a schema of three strings accepts any combination.
 
 ```svelte
 <script>
@@ -331,14 +296,14 @@ The `/showcases/forms/validation/async` example wires it this way:
 
 1. The form validates against a plain sync `v.object` (`asyncSchema` in `#lib/schemas/showcase/validation.ts`) via `superValidate(request, valibot(asyncSchema))`.
 2. An `oninput` handler debounces (~400ms), then `fetch`es `/api/showcases/check-username?u=…`, which returns `{ available }`.
-3. The endpoint (`src/routes/api/showcases/check-username/+server.ts`) is a rate-limited `GET` — the gate lives server-side, not in the form schema.
+3. The endpoint (`src/routes/api/showcases/check-username/+server.ts`) is a rate-limited `GET`. Its answer is a hint: it can be stale, refused (429) or skipped, so the action asks the same function again and answers with `setError`.
 
 ```typescript
 // client — debounced check, independent of Superforms
 debounceTimer = setTimeout(async () => {
   const res = await fetch(`/api/showcases/check-username?u=${encodeURIComponent(username)}`);
-  const { data: { available } } = await res.json();
-  if ($form.username === username) usernameAvailable = available;
+  if ($form.username !== username) return;
+  usernameAvailable = res.ok ? (await res.json()).data.available : null;
 }, 400);
 ```
 
@@ -358,20 +323,26 @@ browser where the next account reads it.
 
 | Piece | Where | Rule |
 |---|---|---|
-| Draft store | `src/lib/state/form-draft.ts` | `localStorage` key `v10r:form-draft:<userId or anon>:<formId>`, envelope `{ v, savedAt, data }`. A read keeps only the form's own fields with the form's types; a write drops credential-like names (password, token, card, …) and `exclude`d fields. Storage is injected and every failure is "no draft" |
+| Draft store | `src/lib/state/form-draft.ts` | `localStorage` key `v10r:form-draft:<userId or anon>:<formId>`, envelope `{ v, savedAt, data }`. A read keeps only the form's own fields with the form's types; a write keeps only the fields that differ from the loaded data, laid over a draft still on offer, and drops credential-like names (password, token, card, …) and `exclude`d fields. Storage is injected and every failure is "no draft" |
 | Superforms binding | `src/lib/state/form-draft.svelte.ts` | `createFormDraft(sf, { formId, owner })`: debounced writes while tainted, a stored draft that differs from the form becomes an **offer**, `clear()` in `onUpdated` on a valid submit. Storage is touched only in `$effect`, so SSR and hydration agree |
 | Offer UI | `DraftRecoveryNotice` (composite) | Restore or discard. A draft is never applied without a click |
 | Leave guard | `src/lib/state/leave-guard.svelte.ts` | `guardUnsavedChanges(isDirty, message)`: one `beforeNavigate` — a `confirm` for in-app navigation, `cancel()` for `type === 'leave'` so the browser shows its own unload prompt. No own `beforeunload` listener |
 
 **Guard only what is lost.** A form whose draft was written loses nothing on leave, so its guard
 predicate is `isTainted() && draft.saveFailed` — the prompt appears only when the browser refused
-the write (quota, private mode). A component with no draft (the palette workshop) guards plain
+the write (quota, private mode) or a changed field holds what a draft cannot carry (a nested object). A component with no draft (the palette workshop) guards plain
 `dirty`.
 
 **Sign-out erases drafts on purpose.** Sign-out sends `Clear-Site-Data: "storage"`; a draft is a
 convenience for the person at this browser, not a record, and it must not outlive their session
 on a shared machine. Work that has to survive sign-out is a server-side draft
 (`versioned-document-session`), not this.
+
+**Limits.** A restore puts back the fields the person changed, also over a newer value saved from
+another device in the meantime; a form edited in two places needs a version check on save.
+Everyone signed out in one browser shares the `anon` draft, so pass no draft to a public form that
+asks for personal data. A form that edits many records names the record in `formId`
+(`product:42`). Drafts do not expire.
 
 **Invariants.**
 - A draft is offered, never applied on its own, and never offered when it equals the form.
@@ -429,7 +400,7 @@ These patterns are **mandated** for v10r forms.
 | **Error announcements** | `role="alert"` on error messages |
 | **Invalid state** | `aria-invalid="true"` on invalid inputs |
 | **Error description** | `aria-describedby` linking to the error |
-| **Focus management** | Focus the first error on submit failure |
+| **Focus management** | First error on submit failure (Superforms does it); new step in a wizard |
 | **Loading state** | `aria-busy="true"` during submission |
 
 ### aria-live for Real-Time Validation
@@ -470,18 +441,9 @@ Show a checkmark on valid fields to reassure users:
 {/if}
 ```
 
-### Focus First Error
+### Labels Inside `FormField`
 
-```typescript
-const { enhance } = superForm(data.form, {
-  onResult({ result }) {
-    if (result.type === 'failure') {
-      const firstError = document.querySelector('[aria-invalid="true"]');
-      if (firstError instanceof HTMLElement) firstError.focus();
-    }
-  },
-});
-```
+`FormField` wires its label, description and error to a plain input through the ids its snippet passes. `Select`, `Switch`, `Checkbox` and `ToggleGroup` render a button or a group, so they read the same ids from the field's context (`form-field-context.ts`): a select is named by its label **and** its current value. Outside a `FormField`, pass `aria-label`.
 
 ---
 
@@ -526,7 +488,7 @@ Route-specific schemas stay at the top of their `+page.server.ts`.
 
 | What | How |
 |------|-----|
-| Form library | Superforms v2 |
+| Form library | Superforms 3 |
 | Validation | Valibot schemas (sync + async) |
 | Auth forms | Better Auth client, NOT Superforms |
 | Timing | Default `'auto'` (reward early, validate late) + context-aware debounce |

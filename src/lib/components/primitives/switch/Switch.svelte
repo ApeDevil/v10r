@@ -1,5 +1,6 @@
 <script lang="ts">
 import { Switch as SwitchPrimitive } from 'bits-ui';
+import { enclosingFormField } from '#lib/components/primitives/form-field-context.ts';
 import { cn } from '#lib/utils/cn.ts';
 import { type SwitchVariants, switchRootVariants, switchThumbVariants } from './switch';
 
@@ -23,8 +24,10 @@ let {
 	onCheckedChange,
 }: Props = $props();
 
+const field = enclosingFormField();
+const uid = $props.id();
 // svelte-ignore state_referenced_locally
-const id = propId ?? `switch-${Math.random().toString(36).slice(2, 9)}`;
+const id = propId ?? field?.fieldId ?? uid;
 </script>
 
 {#if label}
@@ -33,6 +36,8 @@ const id = propId ?? `switch-${Math.random().toString(36).slice(2, 9)}`;
 			bind:checked
 			{disabled}
 			{id}
+			aria-labelledby={field?.labelId}
+			aria-describedby={field?.describedBy}
 			{onCheckedChange}
 			class={cn(switchRootVariants({ size }))}
 		>

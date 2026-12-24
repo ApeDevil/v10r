@@ -47,6 +47,42 @@ function runWasmFilter(width: number, height: number, run: (k: PixelKernel) => v
 	}
 }
 
+describe('the memory boundary', () => {
+	const viewOf = (kernel: PixelKernel) => new Uint8Array(memory.buffer, kernel.pixels_ptr(), kernel.byte_len());
+
+	it('growing memory detaches an old view, and a fresh one still holds the data', () => {
+		const kernel = new PixelKernel(16, 16);
+		const stale = viewOf(kernel);
+		stale.fill(7);
+		const large = new PixelKernel(1024, 1024);
+		expect(stale.length).toBe(0);
+		expect(viewOf(kernel).every((byte) => byte === 7)).toBe(true);
+		large.free();
+		const held = viewOf(kernel);
+		scale_copied(new Float32Array(4_000_000), 2);
+		expect(held.length).toBe(0);
+		kernel.free();
+	});
+
+	it('reuses freed memory: a hundred more kernels do not grow it', () => {
+		new PixelKernel(512, 512).free();
+		const before = memory.buffer.byteLength;
+		for (let i = 0; i < 100; i++) new PixelKernel(512, 512).free();
+		expect(memory.buffer.byteLength).toBe(before);
+	});
+
+	it('checks no size: the caller bounds it, because an overflowing one is silently empty', () => {
+		const wrapped = new PixelKernel(65_536, 65_536);
+		expect(wrapped.byte_len()).toBe(0);
+		wrapped.free();
+		expect(() => new PixelKernel(32_768, 20_000)).toThrow(WebAssembly.RuntimeError);
+		const after = new PixelKernel(8, 8);
+		expect(after.byte_len()).toBe(256);
+		expect(() => viewOf(after).set(new Uint8Array(257))).toThrow(RangeError);
+		after.free();
+	});
+});
+
 describe('wasm ↔ JS parity', () => {
 	const width = 96;
 	const height = 64;

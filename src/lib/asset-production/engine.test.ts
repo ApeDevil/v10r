@@ -1,12 +1,20 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import {
 	STRUCTURAL_RING_BOUNDS,
 	STRUCTURAL_RING_DEFAULTS,
 	type StructuralRingParameters,
 } from '#lib/schemas/asset-production.ts';
-import { type AssetBudget, DEFAULT_ASSET_BUDGET, proceduralEngine, readGlb, structuralRingGenerator } from './index.ts';
+import { ASSET_DIAGNOSTIC_SEVERITY, type AssetDiagnosticCode, assetDiagnostic } from './diagnostics.ts';
+import {
+	type AssetBudget,
+	DEFAULT_ASSET_BUDGET,
+	type GeneratedMesh,
+	proceduralEngine,
+	readGlb,
+	structuralRingGenerator,
+} from './index.ts';
 
 const request = (parameters: Partial<StructuralRingParameters> = {}) => ({
 	format: 1,
@@ -125,6 +133,41 @@ describe('untrusted input is refused before any geometry is built', () => {
 });
 
 describe('failures keep nothing', () => {
+	test.each([
+		[
+			'an open shell',
+			(mesh: GeneratedMesh) => ({ ...mesh, primitives: [{ ...mesh.primitives[0], shells: [] }] }),
+			'mesh.open-shell',
+		],
+		[
+			'geometry past its envelope',
+			(mesh: GeneratedMesh) => ({ ...mesh, envelope: { min: [0, 0, 0], max: [0, 0, 0] } }) as GeneratedMesh,
+			'mesh.outside-envelope',
+		],
+	])('a mesh that fails inspection is never encoded: %s', async (_, spoil, code) => {
+		const { generate } = structuralRingGenerator;
+		const spy = vi
+			.spyOn(structuralRingGenerator, 'generate')
+			.mockImplementation((parameters, checkpoint) => spoil(generate(parameters, checkpoint)));
+		const run = await produce(request());
+		spy.mockRestore();
+		expect(run.outcome).toBe('failed');
+		expect(codes(run)).toContain(code);
+		expect(run.stageMs.encode).toBeUndefined();
+		expect(run.glb).toBeUndefined();
+	});
+
+	test('a finding takes its severity from its code', () => {
+		for (const code of Object.keys(ASSET_DIAGNOSTIC_SEVERITY) as AssetDiagnosticCode[]) {
+			expect(assetDiagnostic(code, 's', 'm').severity).toBe(ASSET_DIAGNOSTIC_SEVERITY[code]);
+		}
+		expect(Object.entries(ASSET_DIAGNOSTIC_SEVERITY).filter(([, severity]) => severity !== 'error')).toEqual([
+			['mesh.sliver-triangle', 'warning'],
+			['mesh.normal-not-unit', 'warning'],
+			['mesh.estimate-mismatch', 'warning'],
+		]);
+	});
+
 	test('a GLB over the byte budget is not returned', async () => {
 		const run = await produce(request(), { ...DEFAULT_ASSET_BUDGET, maxGlbBytes: 10_000 });
 		expect(run.outcome).toBe('failed');

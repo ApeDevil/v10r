@@ -3,7 +3,7 @@
  * These power the dashboard overview and breakdown views.
  */
 
-import { and, desc, eq, gte, inArray, isNotNull, isNull, lte, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, isNotNull, isNull, lte, sql } from 'drizzle-orm';
 import { getBotCategories } from '#lib/server/db/analytics/bot-queries.ts';
 import { UNKNOWN_CLIENT, UNKNOWN_COUNTRY } from '#lib/server/db/analytics/sentinels.ts';
 import type {
@@ -380,37 +380,45 @@ export async function getTrafficComposition(days: number): Promise<TrafficCompos
 	};
 }
 
+/**
+ * Ordered funnel: a session counts at a step only when it viewed that step's page after
+ * reaching every step before it, so no step can exceed the one it follows.
+ */
 export async function getFunnelSteps(days: number, steps: { label: string; path: string }[]): Promise<FunnelStep[]> {
+	if (steps.length === 0) return [];
 	const cutoff = new Date(Date.now() - days * 86400000);
+	const stepRows = steps.map((step, i) => sql`(${i}::int, ${step.path}::text)`);
 
-	const paths = steps.map((s) => s.path);
-
-	// Single query: count distinct CONFIRMED sessions per path. A funnel over
-	// crawler sessions measures crawl order, not conversion.
-	const rows = await db
-		.select({
-			path: events.path,
-			count: sql<number>`count(distinct ${events.sessionId})`,
-		})
-		.from(events)
-		.innerJoin(sessions, eq(events.sessionId, sessions.id))
-		.where(
-			and(
-				inArray(events.path, paths),
-				eq(events.eventType, 'pageview'),
-				gte(events.timestamp, cutoff),
-				isNotNull(sessions.humanConfirmedAt),
-				isNull(events.debugOwnerId),
-				isNull(sessions.debugOwnerId),
+	// Confirmed sessions only: a funnel over crawler sessions measures crawl order, not conversion.
+	const rows = rowsOf<{ step: number; count: number }>(
+		await db.execute(sql`
+			WITH RECURSIVE steps (step, path) AS (VALUES ${sql.join(stepRows, sql`, `)}),
+			visits AS (
+				SELECT array_agg(e.path::text ORDER BY e.timestamp, e.id) AS paths
+				FROM analytics.events e
+				JOIN analytics.sessions s ON s.id = e.session_id
+				WHERE e.path IN (SELECT path FROM steps)
+				  AND e.event_type = 'pageview' AND e.timestamp >= ${cutoff} AND e.debug_owner_id IS NULL
+				  AND s.human_confirmed_at IS NOT NULL AND s.debug_owner_id IS NULL
+				GROUP BY e.session_id
 			),
-		)
-		.groupBy(events.path);
+			reached (step, paths, position) AS (
+				SELECT steps.step, visits.paths, array_position(visits.paths, steps.path)
+				FROM visits JOIN steps ON steps.step = 0
+				UNION ALL
+				SELECT steps.step, reached.paths, array_position(reached.paths, steps.path, reached.position + 1)
+				FROM reached JOIN steps ON steps.step = reached.step + 1
+				WHERE reached.position IS NOT NULL
+			)
+			SELECT step, count(position)::int AS count FROM reached GROUP BY step
+		`),
+	);
 
-	const countByPath = new Map(rows.map((r) => [r.path, Number(r.count)]));
-	const results: FunnelStep[] = steps.map((step) => ({
+	const countByStep = new Map(rows.map((row) => [Number(row.step), Number(row.count)]));
+	const results: FunnelStep[] = steps.map((step, i) => ({
 		label: step.label,
 		path: step.path,
-		count: countByPath.get(step.path) ?? 0,
+		count: countByStep.get(i) ?? 0,
 		rate: 0,
 	}));
 
@@ -456,7 +464,7 @@ export async function getTopTransitions(days: number, limit = 20): Promise<Trans
 		LIMIT ${limit}
 	`);
 
-	return (rows as unknown as TransitionRow[]).map((r) => ({
+	return rowsOf<TransitionRow>(rows).map((r) => ({
 		source: r.source,
 		target: r.target,
 		count: Number(r.count),

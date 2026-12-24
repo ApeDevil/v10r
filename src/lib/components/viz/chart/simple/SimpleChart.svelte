@@ -1,6 +1,13 @@
 <script lang="ts">
 import { cn } from '#lib/utils/cn.ts';
-import { chartAxisVariants, chartGridVariants, chartRootVariants, chartTooltipVariants } from './simple-chart';
+import {
+	chartAxisVariants,
+	chartGridVariants,
+	chartRootVariants,
+	chartTooltipVariants,
+	tickValues,
+	zeroBasedDomain,
+} from './simple-chart';
 
 interface ChartDataPoint {
 	label: string;
@@ -23,6 +30,8 @@ interface Props {
 }
 
 let { type = 'bar', data, width = 600, height = 400, class: className }: Props = $props();
+
+const uid = $props.id();
 
 let tooltipVisible = $state(false);
 let tooltipContent = $state('');
@@ -73,35 +82,16 @@ const allLabels = $derived.by(() => {
 	return Array.from({ length: firstSeries.data.length }, (_, i) => String(i + 1));
 });
 
-const maxValue = $derived.by(() => {
-	let max = 0;
-	for (const s of series) {
-		for (const point of s.data) {
-			const value = typeof point === 'number' ? point : point.value;
-			if (value > max) max = value;
-		}
-	}
-	return max || 1;
-});
+const pointValue = (point: number | ChartDataPoint) => (typeof point === 'number' ? point : point.value);
 
-const scaleY = (value: number) => {
-	return chartHeight - (value / maxValue) * chartHeight;
-};
+const domain = $derived(zeroBasedDomain(series.flatMap((s) => s.data.map(pointValue))));
 
-const scaleX = (index: number) => {
-	return (index / (allLabels.length - 1 || 1)) * chartWidth;
-};
+const scaleY = (value: number) => ((domain[1] - value) / (domain[1] - domain[0])) * chartHeight;
 
-const gridLines = $derived.by(() => {
-	const lines = [];
-	const steps = 5;
-	for (let i = 0; i <= steps; i++) {
-		const y = (chartHeight / steps) * i;
-		const value = maxValue * (1 - i / steps);
-		lines.push({ y, value });
-	}
-	return lines;
-});
+const scaleX = (index: number) =>
+	type === 'bar' ? ((index + 0.5) / allLabels.length) * chartWidth : (index / (allLabels.length - 1 || 1)) * chartWidth;
+
+const gridLines = $derived(tickValues(domain, 5).map((value, i) => ({ y: (chartHeight / 5) * i, value })));
 
 function handleMouseMove(event: MouseEvent, seriesIndex: number, _dataIndex: number, value: number) {
 	const target = event.currentTarget as SVGElement;
@@ -133,8 +123,8 @@ function handleFocus(event: FocusEvent, seriesIndex: number, _dataIndex: number,
 function renderBar(seriesIndex: number, dataIndex: number, value: number) {
 	const barWidth = chartWidth / allLabels.length / (series.length + 1);
 	const x = scaleX(dataIndex) - (barWidth * series.length) / 2 + barWidth * seriesIndex;
-	const y = scaleY(value);
-	const h = chartHeight - y;
+	const y = scaleY(Math.max(value, 0));
+	const h = scaleY(Math.min(value, 0)) - y;
 	const color = series[seriesIndex].color || defaultColors[seriesIndex % defaultColors.length];
 
 	return {
@@ -153,7 +143,7 @@ function renderPath(seriesIndex: number) {
 	let points = '';
 
 	s.data.forEach((point, i) => {
-		const value = typeof point === 'number' ? point : point.value;
+		const value = pointValue(point);
 		const x = scaleX(i);
 		const y = scaleY(value);
 		points += `${i === 0 ? 'M' : 'L'} ${x},${y} `;
@@ -163,11 +153,11 @@ function renderPath(seriesIndex: number) {
 
 	if (type === 'area') {
 		const lastX = scaleX(s.data.length - 1);
-		points += `L ${lastX},${chartHeight} L 0,${chartHeight} Z`;
+		points += `L ${lastX},${scaleY(0)} L 0,${scaleY(0)} Z`;
 
 		return {
 			d: points,
-			fill: `url(#gradient-${seriesIndex})`,
+			fill: `url(#${uid}-${seriesIndex})`,
 			stroke: color,
 			strokeWidth: 2,
 		};
@@ -187,7 +177,7 @@ function renderPath(seriesIndex: number) {
 function getDataPoints(seriesIndex: number) {
 	const s = series[seriesIndex];
 	return s.data.map((point, i) => {
-		const value = typeof point === 'number' ? point : point.value;
+		const value = pointValue(point);
 		return {
 			x: scaleX(i),
 			y: scaleY(value),
@@ -224,9 +214,9 @@ function getDataPoints(seriesIndex: number) {
 
 			<line
 				x1="0"
-				y1={chartHeight}
+				y1={scaleY(0)}
 				x2={chartWidth}
-				y2={chartHeight}
+				y2={scaleY(0)}
 				class="stroke-border"
 				stroke-width="2"
 			/>
@@ -235,7 +225,7 @@ function getDataPoints(seriesIndex: number) {
 			<g class={chartAxisVariants()}>
 				{#each gridLines as line}
 					<text x="-10" y={line.y} text-anchor="end" dominant-baseline="middle">
-						{Math.round(line.value)}
+						{line.value}
 					</text>
 				{/each}
 			</g>
@@ -243,7 +233,7 @@ function getDataPoints(seriesIndex: number) {
 			{#if type === 'area'}
 				<defs>
 					{#each series as s, i}
-						<linearGradient id="gradient-{i}" x1="0%" y1="0%" x2="0%" y2="100%">
+						<linearGradient id="{uid}-{i}" x1="0%" y1="0%" x2="0%" y2="100%">
 							<stop
 								offset="0%"
 								stop-color={s.color || defaultColors[i % defaultColors.length]}
@@ -262,7 +252,7 @@ function getDataPoints(seriesIndex: number) {
 			{#if type === 'bar'}
 				{#each series as s, seriesIndex}
 					{#each s.data as point, dataIndex}
-						{@const value = typeof point === 'number' ? point : point.value}
+						{@const value = pointValue(point)}
 						{@const barProps = renderBar(seriesIndex, dataIndex, value)}
 						<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 						<rect
@@ -327,7 +317,7 @@ function getDataPoints(seriesIndex: number) {
 					<th scope="row">{label}</th>
 					{#each series as s}
 						{@const point = s.data[i]}
-						<td>{typeof point === 'number' ? point : point.value}</td>
+						<td>{point === undefined ? '—' : pointValue(point)}</td>
 					{/each}
 				</tr>
 			{/each}

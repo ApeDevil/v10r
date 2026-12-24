@@ -70,12 +70,16 @@ export function createProposePlanTool(userId: string) {
 				'or after a plan has already been proposed in this conversation turn. Nothing runs until the user approves.',
 			inputSchema: toolInputSchema(ProposedPlan),
 			execute: async (input, { toolCallId }) => {
-				const validation = await validateProposedPlan(input, userId);
-				if (!validation.ok) return { error: `The plan cannot run as written: ${validation.issues.join(' ')}` };
-				return issueApprovalRequest(
-					{ requiresApproval: true as const, goal: input.goal, steps: validation.steps },
-					{ policy: 'plan', toolName: 'desk_propose_plan', toolCallId, actorId: userId },
-				);
+				try {
+					const validation = await validateProposedPlan(input, userId);
+					if (!validation.ok) return { error: `The plan cannot run as written: ${validation.issues.join(' ')}` };
+					return issueApprovalRequest(
+						{ requiresApproval: true as const, goal: input.goal, steps: validation.steps },
+						{ policy: 'plan', toolName: 'desk_propose_plan', toolCallId, actorId: userId },
+					);
+				} catch {
+					return { error: 'Failed to prepare plan.' };
+				}
 			},
 		}),
 	};

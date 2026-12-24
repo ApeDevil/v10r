@@ -26,6 +26,7 @@ const SEVERITY = {
 	'exposed-port.shared': 'error',
 	// Raised only by a refused operation, never by validating a document.
 	'id.duplicate': 'error',
+	'input.invalid': 'error',
 	'occurrence.unresolved': 'error',
 	'waypoint.unresolved': 'error',
 } as const;

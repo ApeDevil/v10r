@@ -1,23 +1,11 @@
 # Site-aware chatbot (Vely knows where you are)
 
-> **Status: v1 BUILT + VALIDATE-GREEN + BROWSER-VERIFIED LIVE, 2026-06-27 (dev, UNCOMMITTED).**
-> Designed by a 4-lens cross-pollination task force (aiy · sys · uxy · secy, two rounds each),
-> then implemented. `check` 0 errors · `biome ci` clean · 934 tests pass · `ai.message.route`
-> column applied. **Live-proven on `/showcases/forms/basics/contact`:** (1) "How does this
-> work?" → a forms-specific grounded answer (Superforms v2 + Valibot, `superValidate`/
-> `superForm`, cites `/showcases/forms`) — the deixis seed works; (2) "What databases does v10r
-> use?" → Postgres/Neo4j/Redis, *unpolluted* by the page — the soft hint works; (3) DB shows
-> `route=/showcases/forms/basics/contact` stamped on the user rows, null on assistant rows;
-> (4) the disclosure chip reads "Asking about Contact" on the showcase and is **absent** on
-> `/admin` — the private-route gate works. **Built:** the wire field + validation, server `resolvePageContext` (trust
-> boundary), the passive `<current-page>` block, the deixis-gated retrieval seed, honest
-> abstention, the user-message route stamp, client capture+send, and a two-state disclosure
-> chip. **Deferred (noted in §UX):** the three-state chip's no-corpus muting + empty-state
-> quick-actions + change-pulse + full aria-live, and the per-bubble stamp *rendering* (the
-> route is captured + persisted, but not yet shown on bubbles / returned by the conversations
-> GET). **Remaining:** browser-verify the grounding live, then commit. Held out of the chatbot
-> RAG corpus (`RAG_ONLY_BLOCK`) until committed + re-ingested so Vely can't assert the deferred
-> pieces as shipped.
+> **Status: live** (built and browser-verified 2026-06-27). Built: the wire field + validation,
+> server `resolvePageContext` (trust boundary), the passive `<current-page>` block, the
+> deixis-gated retrieval seed, honest abstention, the user-message route stamp, client
+> capture+send, and a two-state disclosure chip; tested in
+> `ai/capabilities/site-awareness.test.ts`. **Deferred (noted in §UX):** the three-state chip's
+> no-corpus muting + empty-state quick-actions + change-pulse + full aria-live.
 
 > **Terminology.** This is the chatbot's half of **location-awareness** — the shared idea
 > that each AI surface knows where the user currently is (contract:

@@ -53,6 +53,16 @@ function isUniqueViolation(err: unknown): boolean {
 	return e?.code === '23505' || e?.cause?.code === '23505';
 }
 
+/** The transition guard: a run already canceled, reaped or finished keeps its status. */
+function whileRunning(id: string) {
+	return and(eq(dbopsOperation.id, id), eq(dbopsOperation.status, 'running'));
+}
+
+async function storedOperation(id: string): Promise<PublicBranchOperation> {
+	const [row] = await db.select().from(dbopsOperation).where(eq(dbopsOperation.id, id)).limit(1);
+	return toPublicOperation(row);
+}
+
 /** The lease's end on the database clock: the clock every lease predicate reads. */
 function leaseUntil() {
 	return sql<Date>`now() + make_interval(secs => ${LEASE_MS / 1000})`;
@@ -110,9 +120,9 @@ export async function startOperation(
 				leaseExpiresAt: leaseUntil(),
 				updatedAt: new Date(),
 			})
-			.where(eq(dbopsOperation.id, id))
+			.where(whileRunning(id))
 			.returning();
-		return { operation: toPublicOperation(updated), replayed: false };
+		return { operation: updated ? toPublicOperation(updated) : await storedOperation(id), replayed: false };
 	} catch (err) {
 		const [failed] = await db
 			.update(dbopsOperation)
@@ -123,9 +133,9 @@ export async function startOperation(
 				leaseExpiresAt: null,
 				updatedAt: new Date(),
 			})
-			.where(eq(dbopsOperation.id, id))
+			.where(whileRunning(id))
 			.returning();
-		return { operation: toPublicOperation(failed), replayed: false };
+		return { operation: failed ? toPublicOperation(failed) : await storedOperation(id), replayed: false };
 	}
 }
 
@@ -163,8 +173,8 @@ export async function advanceOperation(runId: string): Promise<PublicBranchOpera
 		const ops = await Promise.all(row.neonOperationIds.map((opId) => getOperation(opId)));
 		const statuses = Object.fromEntries(ops.map((o) => [o.id, o.status]));
 		const anyFailed = ops.some((o) => NEON_OP_TERMINAL_FAIL.includes(o.status));
-		const allOk = ops.every((o) => o.status === NEON_OP_TERMINAL_OK);
-		const guard = and(eq(dbopsOperation.id, runId), eq(dbopsOperation.status, 'running'));
+		const allOk = ops.every((o) => NEON_OP_TERMINAL_OK.includes(o.status));
+		const guard = whileRunning(runId);
 
 		if (anyFailed) {
 			const [failed] = await db
@@ -179,7 +189,7 @@ export async function advanceOperation(runId: string): Promise<PublicBranchOpera
 				})
 				.where(guard)
 				.returning();
-			return toPublicOperation(failed ?? row);
+			return failed ? toPublicOperation(failed) : await storedOperation(runId);
 		}
 		if (allOk) {
 			const [done] = await db
@@ -193,14 +203,14 @@ export async function advanceOperation(runId: string): Promise<PublicBranchOpera
 				})
 				.where(guard)
 				.returning();
-			return toPublicOperation(done ?? row);
+			return done ? toPublicOperation(done) : await storedOperation(runId);
 		}
 		const [still] = await db
 			.update(dbopsOperation)
 			.set({ neonOpStatuses: statuses, leaseExpiresAt: leaseUntil(), updatedAt: new Date() })
 			.where(guard)
 			.returning();
-		return toPublicOperation(still ?? row);
+		return still ? toPublicOperation(still) : await storedOperation(runId);
 	} catch {
 		// Transient Neon error — leave running for the next poll.
 		return toPublicOperation(row);
@@ -244,7 +254,7 @@ export async function cancelOperation(runId: string): Promise<PublicBranchOperat
 		})
 		.where(and(eq(dbopsOperation.id, runId), inArray(dbopsOperation.status, ['running', 'queued'])))
 		.returning();
-	return toPublicOperation(canceled ?? row);
+	return canceled ? toPublicOperation(canceled) : storedOperation(runId);
 }
 
 /** Secondary reaper: fail operations whose lease lapsed (registered as a job). */

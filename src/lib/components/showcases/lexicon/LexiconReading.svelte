@@ -15,6 +15,7 @@ let { request, reading, copy, names }: Props = $props();
 const ORIGIN_COPY = {
 	'synonyms-4.1': 'origin_synonyms',
 	'le-1': 'origin_lexicon',
+	'intent-trials': 'origin_lexicon',
 	title: 'origin_title',
 	capability: 'origin_capability',
 	need: 'origin_need',

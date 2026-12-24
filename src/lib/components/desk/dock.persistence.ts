@@ -40,7 +40,7 @@ export function loadDockState(storageKey = DEFAULT_KEY): DockLayoutState | null 
 
 		const state = JSON.parse(raw) as DockLayoutState;
 		if (!state || state.version !== CURRENT_VERSION) return null;
-		if (!isValidNode(state.root)) return null;
+		if (!isLayoutNode(state.root)) return null;
 
 		pruneInvalidTabs(state.root, state.panels);
 
@@ -50,7 +50,8 @@ export function loadDockState(storageKey = DEFAULT_KEY): DockLayoutState | null 
 	}
 }
 
-function isValidNode(node: unknown): node is LayoutNode {
+/** Whether stored JSON is a split tree the dock can render. */
+export function isLayoutNode(node: unknown): node is LayoutNode {
 	if (!node || typeof node !== 'object') return false;
 	const n = node as Record<string, unknown>;
 
@@ -66,8 +67,9 @@ function isValidNode(node: unknown): node is LayoutNode {
 			n.children.length === 2 &&
 			Array.isArray(n.sizes) &&
 			n.sizes.length === 2 &&
-			isValidNode(n.children[0]) &&
-			isValidNode(n.children[1])
+			n.sizes.every(Number.isFinite) &&
+			isLayoutNode(n.children[0]) &&
+			isLayoutNode(n.children[1])
 		);
 	}
 

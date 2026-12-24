@@ -38,7 +38,7 @@ export class ExplorerData {
 		this.loading = true;
 		this.error = '';
 		try {
-			const [postsRes, postFoldersRes, assetsRes, assetFoldersRes, filesRes, foldersRes] = await Promise.all([
+			const responses = await Promise.all([
 				apiFetch('/api/blog/posts'),
 				apiFetch('/api/blog/post-folders'),
 				apiFetch('/api/blog/assets'),
@@ -46,6 +46,7 @@ export class ExplorerData {
 				apiFetch('/api/desk/files'),
 				apiFetch('/api/desk/folders'),
 			]);
+			const [postsRes, postFoldersRes, assetsRes, assetFoldersRes, filesRes, foldersRes] = responses;
 
 			const nodes: ExplorerNode[] = [blogRootNode(), assetsRootNode(), dataRootNode()];
 
@@ -96,7 +97,10 @@ export class ExplorerData {
 				nodes.push(...adaptDeskFiles(data.items ?? []));
 			}
 
-			state.setNodes(nodes);
+			// 403 is an account without blog access; any other refusal would show its items as gone.
+			const failed = responses.some((res) => !res.ok && res.status !== 403);
+			if (failed) this.error = 'Some items could not be loaded.';
+			if (!failed || state.nodes.size === 0) state.setNodes(nodes);
 		} catch (e) {
 			this.error = e instanceof Error ? e.message : 'Failed to load';
 		} finally {

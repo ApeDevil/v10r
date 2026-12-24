@@ -1,6 +1,6 @@
 ---
 title: "Threlte integration"
-description: "Threlte 8 is wired into SvelteKit with SSR and prerendering disabled for the 3D route subtree, plus a static model config registry driving camera, lights, and…"
+description: "Threlte 8 is wired into SvelteKit with SSR off for the 3D route subtree (its pages prerender as shells), a canvas whose frame loop sleeps when nothing draws…"
 category: "3D"
 ---
 
@@ -12,15 +12,23 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** 3D · **Tier:** light · **Maturity (derived):** implemented (health: 3 unverified-showcase) · **Risk:** low — frontend only
+**Category:** 3D · **Tier:** light · **Maturity (derived):** demonstrated (health: 3 unverified-showcase) · **Risk:** low — frontend only
 
-Threlte 8 is wired into SvelteKit with SSR and prerendering disabled for the 3D route subtree, plus a static model config registry driving camera, lights, and controls.
+Threlte 8 is wired into SvelteKit with SSR off for the 3D route subtree (its pages prerender as shells), a canvas whose frame loop sleeps when nothing draws, and a static model config registry driving camera, lights, and controls.
 
 **When to use:** Use when adding any Three.js/WebGL 3D scene to a SvelteKit route in this app.
 
 **Capabilities:** declarative three.js scenes · ssr-off subtree · model config registry · gltf loading
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/threlte-integration)
+
+## Avoid when
+
+- The picture is a few flat-shaded solids that must work without a GPU: use adaptive-spatial-rendering
+
+## Alternatives
+
+- **The model-viewer web component** — prefer when one glTF only has to be shown and turned
 
 ## Docs
 
@@ -33,6 +41,13 @@ Threlte 8 is wired into SvelteKit with SSR and prerendering disabled for the 3D 
 - `src/lib/components/3d/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/components/3d) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/components/3d))
 - `src/lib/3d/models.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/3d/models.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/3d/models.ts))
 - `src/lib/components/3d/SceneContent.svelte` — Static & animated scenes ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/3d/SceneContent.svelte) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/3d/SceneContent.svelte))
+- `src/lib/components/composites/demand-canvas/` — DemandCanvas — Threlte's Canvas with a frame loop that sleeps when nothing draws or it is off screen, and draws again after a lost GPU context returns. ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/components/composites/demand-canvas) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/components/composites/demand-canvas))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/showcases/3d/static-scene/frame-loop-sleep.test.ts` — supports claims only (passed, current; covers no invariant) · claims: The canvas frame loop stops after enough still frames or out of view, wakes into the same loop, and never restarts once the renderer is disposed. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/showcases/3d/static-scene/frame-loop-sleep.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/showcases/3d/static-scene/frame-loop-sleep.test.ts))
 
 ## Proof
 

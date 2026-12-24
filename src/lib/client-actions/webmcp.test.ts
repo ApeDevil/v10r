@@ -249,4 +249,50 @@ describe('exposeClientActionsToWebMcp', () => {
 		await b.tools[0].execute({ section: 'mcp' });
 		expect(ran).toBe(2);
 	});
+
+	it.each([
+		['rejects', () => Promise.reject(new DOMException('duplicate', 'InvalidStateError'))],
+		[
+			'throws',
+			() => {
+				throw new DOMException('duplicate', 'InvalidStateError');
+			},
+		],
+	])('takes a name back when the browser %s its registration', async (_how, registerTool) => {
+		const runner = createClientActionRunner([focus]);
+		const publication = {
+			consent: true,
+			descriptions: { lab_focus_section: 'x' },
+			risks: { lab_focus_section: 'view' },
+		} as const;
+		const context: WebMcpModelContext = { registerTool };
+		const exposure = exposeClientActionsToWebMcp(runner, [focus], { ...publication, modelContext: context });
+		await new Promise((resolve) => setTimeout(resolve));
+		expect(exposure.published).toEqual([]);
+		context.registerTool = () => undefined;
+		expect(exposeClientActionsToWebMcp(runner, [focus], { ...publication, modelContext: context }).published).toEqual([
+			'lab_focus_section',
+		]);
+	});
+
+	it('a registration aborted by dispose does not release the name a later exposure holds', async () => {
+		const runner = createClientActionRunner([focus]);
+		const context: WebMcpModelContext = {
+			registerTool: (_tool, options) =>
+				new Promise((_resolve, reject) =>
+					options?.signal?.addEventListener('abort', () => reject(options.signal?.reason)),
+				),
+		};
+		const publish = () =>
+			exposeClientActionsToWebMcp(runner, [focus], {
+				consent: true,
+				descriptions: { lab_focus_section: 'x' },
+				risks: { lab_focus_section: 'view' },
+				modelContext: context,
+			});
+		publish().dispose();
+		expect(publish().published).toEqual(['lab_focus_section']);
+		await new Promise((resolve) => setTimeout(resolve));
+		expect(publish().refused).toEqual([{ name: 'lab_focus_section', reason: 'already_published' }]);
+	});
 });

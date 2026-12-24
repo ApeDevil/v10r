@@ -68,7 +68,6 @@ src/lib/server/
     queries.ts                 ← reads
     mutations.ts               ← writes
   auth/
-    guards.ts                  ← requireAuth()/requireAdmin() (pages), guardApi*() (endpoints)
     index.ts                   ← Better Auth instance
   retrieval/
     index.ts                   ← retrieve(), formatContextForPrompt()
@@ -79,10 +78,12 @@ src/lib/server/
     errors.ts                  ← classifyAiError(), AiError
     config.ts                  ← limits, rate limit config (prompts live in profile/)
     tools/                     ← AI tool definitions (add as needed)
-      notifications.ts         ← tool wrappers for notification domain
-      index.ts                 ← tool registry
-  api/
+      search-docs.ts           ← one file per tool or tool family
+      index.ts                 ← createTools(): the registry, filtered by scope
+  http/
+    guards.ts                  ← requireAuth()/requireAdmin() (pages), guardApi*() (endpoints)
     rate-limit.ts              ← createLimiter(), rateLimitResponse()
+    response.ts                ← apiOk(), apiError(): the API envelope
   jobs/
     runner.ts                  ← runJob() — execute + log
     scheduler.ts               ← cron-aware job scheduler
@@ -174,7 +175,7 @@ The load function extracts from `event.locals`, calls domain functions, serializ
 ```typescript
 // src/routes/[[locale=locale]]/account/notifications/+page.server.ts
 export const load: PageServerLoad = async ({ locals, url }) => {
-  const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
+  const page = readPage(url); // bounded: http/pagination.ts
   const offset = (page - 1) * PAGE_SIZE;
 
   const [notifications, unreadCount] = await Promise.all([
@@ -209,11 +210,11 @@ export const POST: RequestHandler = async ({ params, locals }) => {
 
   try {
     const found = await markAsRead(params.id, user.id);
-    if (!found) return Response.json({ error: 'Notification not found' }, { status: 404 });
-    return Response.json({ success: true });
+    if (!found) return apiError(404, 'not_found', 'Notification not found.');
+    return apiNoContent();
   } catch (err) {
     const dbErr = classifyDbError(err);
-    return Response.json({ error: dbErr.message }, { status: dbErr.toStatus() });
+    return apiError(dbErr.toStatus(), dbErr.kind, safeDbMessage(dbErr.kind));
   }
 };
 ```
@@ -222,12 +223,13 @@ Note: the same `markAsRead()` function serves both this REST endpoint and any fu
 
 ### AI Tools
 
-A tool is a thin wrapper: Zod schema describing parameters, description for the LLM, and an `execute` callback that calls the existing domain function.
+A tool is a thin wrapper: a Valibot schema describing parameters, description for the LLM, and an `execute` callback that calls the existing domain function.
 
 ```typescript
 // Illustrative — shipped tools live in src/lib/server/ai/tools/*.ts (e.g. search-docs.ts); none wraps notifications today
 import { tool } from 'ai';
-import { z } from 'zod';
+import * as v from 'valibot';
+import { toolInputSchema } from './desk-mutation-inputs';
 import { getNotifications, getUnreadCount } from '#lib/server/db/notifications/queries.ts';
 import { markAsRead, markAllAsRead } from '#lib/server/db/notifications/mutations.ts';
 import { PAGE_SIZE } from '#lib/server/notifications/config.ts';
@@ -236,9 +238,9 @@ export function createNotificationTools(userId: string) {
   return {
     listNotifications: tool({
       description: 'List the user\'s notifications with unread count. Returns paginated results.',
-      parameters: z.object({
-        page: z.number().int().min(1).optional().describe('Page number, 1-indexed'),
-      }),
+      inputSchema: toolInputSchema(v.object({
+        page: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(500))),
+      })),
       execute: async ({ page = 1 }) => {
         try {
           const offset = (page - 1) * PAGE_SIZE;
@@ -259,7 +261,7 @@ export function createNotificationTools(userId: string) {
             page,
           };
         } catch (err) {
-          // Tools RETURN errors — never throw. The LLM must read the error.
+          // Tools RETURN errors. A thrown one becomes a tool-error part carrying its raw text.
           return { error: 'Failed to fetch notifications. Try again.' };
         }
       },
@@ -267,9 +269,9 @@ export function createNotificationTools(userId: string) {
 
     markNotificationRead: tool({
       description: 'Mark a specific notification as read.',
-      parameters: z.object({
-        notificationId: z.string().uuid().describe('ID of the notification to mark read'),
-      }),
+      inputSchema: toolInputSchema(v.object({
+        notificationId: v.pipe(v.string(), v.description('ID of the notification to mark read')),
+      })),
       execute: async ({ notificationId }) => {
         try {
           const found = await markAsRead(notificationId, userId);
@@ -312,11 +314,11 @@ import { createTools } from '#lib/server/ai/tools/index.ts';
 
 const result = streamText({
   model: chatModel,
-  system: systemPrompt, // composed from the surface's profile
+  instructions: systemPrompt, // composed from the surface's profile
   messages,
-  maxTokens: MAX_TOKENS,
+  maxOutputTokens: MAX_TOKENS,
   tools: createTools(user.id),
-  maxSteps: 5, // set explicitly — prevent runaway loops
+  stopWhen: isStepCount(5), // the default is 1: no answer after a tool call
 });
 ```
 
@@ -358,7 +360,7 @@ Jobs register in `src/lib/server/jobs/index.ts`. They're triggered two ways: `sc
 | Human UI page | Session cookie → Better Auth | `requireAuth(locals)` | `redirect(303, '/auth/login')` |
 | REST API endpoint | Session cookie → Better Auth | `guardApiUser(locals)` | returns `apiError(401)` — see note below |
 | AI tool | Inherited from chat endpoint | closure capture of `userId` | N/A — tool never sees unauthenticated call |
-| External API (future) | API key header | `requireApiKey(request)` | `error(401)` |
+| External API (future) | API key header | `requireApiKey(request)` | returns `apiError(401)` |
 | Background job | None — trusted context | none | N/A |
 
 **Why endpoint guards return instead of throw.** SvelteKit unwraps only `HttpError` and `Redirect`; a thrown bare `Response` falls through to the fatal-error path and becomes a **500**. An earlier `requireApi*` family did exactly that, so unauthenticated callers got 500 instead of 401/403 across most of the API. Page guards (`requireAuth`, `requireAdmin`) still throw, because Kit's own `redirect()`/`error()` are unwrapped correctly. `guard-contract.gate.test.ts` pins the split shut.
@@ -378,7 +380,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
     model: chatModel,
     messages,
     tools: createTools(user.id),  // userId flows into tool closures
-    maxSteps: 5,
+    stopWhen: isStepCount(5),
   });
 };
 ```
@@ -395,7 +397,7 @@ Domain layer:   throws ServerError subclasses (DbError, AiError, Neo4jError)
 
 Route layer:    catches and translates:
                   form actions  → fail() + form error messages
-                  API endpoints → Response.json({ error }, { status: err.toStatus() })
+                  API endpoints → apiError(status, code, safe message)
                   page loads    → error() for hard failures
 
 AI tools:       catch and RETURN structured error object — never throw
@@ -407,12 +409,12 @@ AI tools:       catch and RETURN structured error object — never throw
 // DB errors → DbError
 import { classifyDbError } from '#lib/server/db/errors.ts';
 const dbErr = classifyDbError(err);
-return Response.json({ error: dbErr.message }, { status: dbErr.toStatus() });
+return apiError(dbErr.toStatus(), dbErr.kind, safeDbMessage(dbErr.kind));
 
 // AI provider errors → AiError
 import { classifyAiError } from '#lib/server/ai/errors.ts';
 const aiErr = classifyAiError(err);
-return Response.json({ error: aiErr.message }, { status: aiErrorToStatus(aiErr.kind) });
+return apiError(aiErr.toStatus(), aiErr.kind, safeAiMessage(aiErr.kind));
 
 // Neo4j errors → Neo4jError
 import { classifyNeo4jError } from '#lib/server/graph/errors.ts';
@@ -466,14 +468,14 @@ export function createTools(userId: string) {
 }
 ```
 
-The chat endpoint controls `maxSteps`. Set it explicitly — omitting it uses a library default that may be 0 (no tool calls) or unlimited:
+The chat endpoint controls the loop with `stopWhen`. The AI SDK default is `isStepCount(1)`: the turn ends after the first tool call, before the model has read its result.
 
 ```typescript
 streamText({
   model: chatModel,
   messages,
   tools: createTools(user.id),
-  maxSteps: 5, // prevent runaway tool loops
+  stopWhen: isStepCount(5),
 });
 ```
 
@@ -511,7 +513,7 @@ execute: async ({ page }) => {
 };
 ```
 
-**Rate limit amplification.** One chat request can trigger `maxSteps` tool calls. Each tool call may hit the DB. Rate limit at the chat endpoint level (per user, per minute), not per tool call. `src/lib/server/http/rate-limit.ts` handles this: `createLimiter(RATE_LIMIT_PREFIX, RATE_LIMIT_MAX, RATE_LIMIT_WINDOW)`.
+**Rate limit amplification.** One chat request can run several tool calls per step, up to its step limit. Each tool call may hit the DB. Rate limit at the chat endpoint level (per user, per minute), not per tool call. `src/lib/server/http/rate-limit.ts` handles this: `createLimiter(RATE_LIMIT_PREFIX, RATE_LIMIT_MAX, RATE_LIMIT_WINDOW)`.
 
 **Session revocation mid-stream.** Tool calls inherit auth from the initial request. If a session is revoked after the stream starts, tools continue executing until the stream ends. Better Auth's `cookieCache` (5-minute window) is the tradeoff — it reduces DB lookups but delays revocation propagation. Acceptable for this project; document it explicitly.
 
@@ -563,7 +565,7 @@ Extracting was justified because the same three-step sequence (DB insert → SSE
 
 1. **Start with notifications.** The domain is already multi-consumer: UI, SSE, background cleanup, external channels. Adding AI tools is one more adapter.
 2. **Create `#lib/server/ai/tools/`** with `notifications.ts` and an `index.ts` registry.
-3. **Wire into the chat endpoint** via `createTools(user.id)` and `maxSteps: 5`.
+3. **Wire into the chat endpoint** via `createTools(user.id)` and a `stopWhen` step limit.
 4. **Leave simple CRUD routes as-is.** A `+page.server.ts` that calls one query function is already correct. No wrapping needed.
 5. **Extract an orchestrating module only** when the second concrete consumer appears with the same multi-step need — and name it for the operation (`send.ts`), never `service.ts`.
 
@@ -589,7 +591,7 @@ Extracting was justified because the same three-step sequence (DB insert → SSE
 | Cockburn — Hexagonal Architecture (2005, updated 2023) | Original ports-and-adapters framing. Domain modules = hexagon core. Adapters = ports. |
 | AWS Prescriptive Guidance — Hexagonal for Serverless | Validates the pattern on cold-start-sensitive infrastructure. Prefers modules over DI containers. |
 | Heikkilä — Clean Frontend Architecture with SvelteKit | Concrete application of hexagonal to SvelteKit route structure. |
-| Vercel AI SDK — `tool()`, `streamText`, `maxSteps` | Tool definition contract, stream management, step limits. |
+| Vercel AI SDK — `tool()`, `streamText`, `stopWhen` | Tool definition contract, stream management, step limits. |
 | `vercel-labs/github-tools` | Canonical example: tool wraps service function, auth via closure, returns structured data. |
 | Auth0 for AI Agents | Production auth patterns for tool-calling agents. Closure capture over per-call auth checks. |
 | Fowler — Function Calling with LLMs | Tool result format guidance. Structured data over pre-formatted prose. |

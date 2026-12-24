@@ -16,6 +16,7 @@
 
 import { saveMessages } from '#lib/server/db/ai/mutations.ts';
 import {
+	getProposal,
 	listProposalSteps,
 	lockExecuting,
 	markExecuted,
@@ -24,13 +25,15 @@ import {
 	touchExecuting,
 } from '#lib/server/db/ai/proposals.ts';
 import { db } from '#lib/server/db/index.ts';
-import type { agentProposal } from '#lib/server/db/schema/ai/proposal.ts';
+import type { agentProposal, ProposedTarget } from '#lib/server/db/schema/ai/proposal.ts';
+import type { StepRecoveryPoint } from '#lib/server/db/schema/ai/proposal-step.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
 import type { ProposalOutcome, ProposalReceiptMessage, ProposalStepReceipt } from '#lib/types/ai-proposal.ts';
 import type { ProposalStatus } from '#lib/types/db-enums.ts';
 import type { DeskToolScope } from '../tools/_types';
 import { executeDeskToolCall } from '../tools/desk-execute';
 import { effectsOfReceipts, toStepReceipt } from './proposal-outcome';
+import { seedFileStates } from './revert-proposal';
 
 type ProposalRow = typeof agentProposal.$inferSelect;
 
@@ -74,23 +77,51 @@ export function receiptText(
 	return [head, ...lines].join('\n');
 }
 
+function failureOf(receipt: ProposalStepReceipt): string {
+	return receipt.kind === 'conflict' ? FAILURE_CONFLICT : (receipt.errorMessage ?? 'Step failed.');
+}
+
+/**
+ * What a step's file must still be: the state the user reviewed, moved on only by this plan's own
+ * earlier steps. Steps reviewed against different states of one file are never chained.
+ */
+function expectedTarget(
+	proposal: ProposalRow,
+	index: number,
+	written: readonly StepRecoveryPoint[],
+): ProposedTarget | undefined {
+	const target = proposal.payload[index]?.target;
+	if (!target) return undefined;
+	const left = seedFileStates(written).get(target.fileId);
+	const first = proposal.payload.find((step) => step.target?.fileId === target.fileId)?.target;
+	if (!left || first?.version !== target.version || first.updatedAt !== target.updatedAt) return target;
+	return { ...target, version: left.version ?? target.version, updatedAt: left.updatedAt.toISOString() };
+}
+
 /**
  * Execute the payload of a proposal already in `executing`. Returns the outcome the
  * client renders; never throws for a step's failure — that is a receipt, not an error.
  */
 export async function executeProposal(proposal: ProposalRow, userId: string): Promise<ProposalOutcome> {
 	const scopes = (proposal.consentScopes ?? []) as DeskToolScope[];
-	const steps: ProposalStepReceipt[] = (await listProposalSteps(proposal.id)).map(toStepReceipt);
+	const recorded = await listProposalSteps(proposal.id);
+	const steps: ProposalStepReceipt[] = recorded.map(toStepReceipt);
+	const written: StepRecoveryPoint[] = recorded.flatMap((row) => row.recovery ?? []);
 	let failure: string | null = null;
 
 	for (const [index, step] of proposal.payload.entries()) {
 		// A receipt already present means this step ran in an execution that lost its
 		// terminal transition; it is not run twice.
-		if (steps.some((s) => s.stepIndex === index)) continue;
+		const earlier = steps.find((s) => s.stepIndex === index);
+		if (earlier) {
+			if (earlier.kind === 'ok') continue;
+			failure = failureOf(earlier);
+			break;
+		}
 
-		let receipt: ProposalStepReceipt;
+		let row: Awaited<ReturnType<typeof recordProposalStep>>;
 		try {
-			receipt = await db.transaction(async (tx) => {
+			row = await db.transaction(async (tx) => {
 				// The fence: a run healed to failed('interrupted') while this one stalled must not
 				// commit another step behind the terminal status.
 				if (!(await lockExecuting(tx, proposal.id))) throw new Error(FAILURE_FENCED);
@@ -100,9 +131,9 @@ export async function executeProposal(proposal: ProposalRow, userId: string): Pr
 					{ userId, scopes, handle: tx },
 					step.toolName,
 					step.args,
-					step.target,
+					expectedTarget(proposal, index, written),
 				);
-				const row = await recordProposalStep(tx, {
+				return recordProposalStep(tx, {
 					proposalId: proposal.id,
 					stepIndex: index,
 					toolName: step.toolName,
@@ -115,7 +146,6 @@ export async function executeProposal(proposal: ProposalRow, userId: string): Pr
 							: undefined,
 					recovery: outcome.ok ? outcome.recovery : undefined,
 				});
-				return toStepReceipt(row);
 			});
 		} catch (err) {
 			// The receipt could not be written, so the mutation rolled back with it. A primary
@@ -125,24 +155,27 @@ export async function executeProposal(proposal: ProposalRow, userId: string): Pr
 			break;
 		}
 
+		const receipt = toStepReceipt(row);
 		steps.push(receipt);
+		if (row.recovery) written.push(row.recovery);
 		if (receipt.kind !== 'ok') {
-			failure = receipt.kind === 'conflict' ? FAILURE_CONFLICT : (receipt.errorMessage ?? 'Step failed.');
+			failure = failureOf(receipt);
 			break;
 		}
 		await touchExecuting(proposal.id);
 	}
 
-	const status: ProposalStatus = failure === null ? 'executed' : 'failed';
-	if (failure === null) await markExecuted(proposal.id);
-	else await markFailed(proposal.id, failure);
+	const settled =
+		(failure === null ? await markExecuted(proposal.id) : await markFailed(proposal.id, failure)) ??
+		(await getProposal(proposal.id));
+	const status: ProposalStatus = settled?.status ?? 'failed';
 
 	const receiptMessage = await persistReceiptMessage(proposal, userId, steps, status);
 	return {
 		id: proposal.id,
 		status,
 		steps,
-		failureMessage: failure,
+		failureMessage: settled?.failureMessage ?? failure,
 		effects: effectsOfReceipts(steps),
 		receiptMessage,
 		expiresAt: proposal.expiresAt.toISOString(),

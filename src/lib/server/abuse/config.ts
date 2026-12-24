@@ -18,7 +18,7 @@ export const BOT_DETECTION_MODE: BotDetectionMode = parseMode(env.BOT_DETECTION_
 
 export const ALTCHA_HMAC_KEY = env.ALTCHA_HMAC_KEY ?? '';
 
-/** Challenge expiry window (ms). Short to bound replay even if the nonce store hiccups. */
+/** Challenge expiry window (ms). Shorter than the replay record's life, so no solution outlives the record of its use. */
 export const ALTCHA_CHALLENGE_EXPIRY_MS = 5 * 60 * 1000;
 
 /**

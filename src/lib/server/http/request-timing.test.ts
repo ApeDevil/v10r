@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
 	MAX_SPANS,
 	type RequestTiming,
@@ -111,6 +111,33 @@ describe('toServerTimingHeader', () => {
 		// A raw name would inject a delimiter and corrupt every field after it.
 		expect(header).not.toContain('"');
 		expect(header).toContain('pg__select__user_;dur=1');
+	});
+});
+
+describe('toServerTimingHeader values', () => {
+	it('reports the time no span claimed', () => {
+		const clock = vi.spyOn(performance, 'now').mockReturnValue(1000);
+		try {
+			const timing = startRequestTiming();
+			timing.record('db', 30);
+			timing.record('redis', 5.04);
+			clock.mockReturnValue(1100);
+
+			expect(toServerTimingHeader(timing, { detail: true })).toBe(
+				'db;dur=30, redis;dur=5, unattributed;dur=65, total;dur=100',
+			);
+		} finally {
+			clock.mockRestore();
+		}
+	});
+
+	it('keeps a name made of delimiters from adding a field', () => {
+		const timing = startRequestTiming();
+		timing.record('db;dur=0, total=1\r\nset-cookie: a', 7);
+		const header = toServerTimingHeader(timing, { detail: true }) ?? '';
+
+		expect(header.split(', ')).toHaveLength(3);
+		expect(header).toMatch(/^[A-Za-z0-9_-]+;dur=7, unattributed;dur=[\d.]+, total;dur=[\d.]+$/);
 	});
 });
 

@@ -30,6 +30,11 @@ import { tryParseKeyRing } from '../../src/lib/server/security/aes-gcm';
 neonConfig.poolQueryViaFetch = true;
 
 const SCRIPT_NAME = 'seed-silly';
+const userId = process.argv[2];
+if (!userId) {
+	console.error('[%s] Name the user who will own the fictional document: seed-silly.ts <userId>', SCRIPT_NAME);
+	process.exit(1);
+}
 const NEON_DATABASE_URL_PROD = process.env.NEON_DATABASE_URL_PROD;
 if (!NEON_DATABASE_URL_PROD) {
 	console.error('NEON_DATABASE_URL_PROD not set');
@@ -86,15 +91,6 @@ const CHUNKS = [
 	},
 ];
 
-async function resolveUserId(): Promise<string> {
-	const cliUser = process.argv[2];
-	if (cliUser) return cliUser;
-	const row = await db.execute<{ id: string }>(sql`SELECT id FROM auth."user" LIMIT 1`);
-	const id = row.rows[0]?.id;
-	if (!id) throw new Error('No users in DB; pass a userId as argv[2]');
-	return id;
-}
-
 async function embedMany_(texts: string[]): Promise<number[][]> {
 	const r = await embedMany({ model: embedModel, values: texts, providerOptions: EMBEDDING_OPTS });
 	return r.embeddings;
@@ -131,7 +127,6 @@ async function insertDocumentAndChunks(userId: string) {
 }
 
 async function main() {
-	const userId = await resolveUserId();
 	console.log(`[seed:silly] Seeding for user ${userId}`);
 	await deleteExisting();
 	await insertDocumentAndChunks(userId);

@@ -36,7 +36,7 @@ Admin tests the public site on a real phone without a second login. The phone's 
 ## Code design
 
 - Alphabet: `23456789` — no `0`, `1`, `O`, `I` to eliminate visual ambiguity.
-- Code length: 6 digits → ~16.7M combinations, enough for the 10-minute TTL window.
+- Code length: 6 digits of 8 symbols → 262,144 combinations; the per-IP claim limit and the 10-minute TTL bound guessing.
 - TTL: 10 minutes (unconsumed). Enforced by both the `WHERE expires_at > now` query predicate and the cleanup job.
 - Attempt cap: 5 tries. Checked via a `WHERE attempt_count < 5` predicate on the atomic `UPDATE`. Subsequent reads still increment `attempt_count` against brute-force.
 - Code generation retries on PK collision (up to 5 attempts), then raises.

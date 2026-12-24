@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Notifications · **Tier:** light · **Maturity (derived):** implemented (health: 2 unverified-showcase) · **Risk:** low — same-origin authenticated stream, connection-limited
+**Category:** Notifications · **Tier:** light · **Maturity (derived):** demonstrated (health: 2 unverified-showcase) · **Risk:** low — same-origin authenticated stream, connection-limited
 
 One SSE route serves notifications in real time over two transports: an in-memory connection map on a persistent host, Redis pub/sub on Vercel serverless; the account pages re-run their load via invalidate() instead of holding a stream open.
 
@@ -23,6 +23,14 @@ One SSE route serves notifications in real time over two transports: an in-memor
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/notification-stream)
 
 **Needs:** required relational-db · conditional key-value-store (when the host is serverless, where pub/sub replaces the in-memory connection map)
+
+## Avoid when
+
+- Clients must receive every event — neither transport replays what was sent while a client was disconnected, so the stored inbox stays the source
+
+## Alternatives
+
+- **Polling the unread count** — prefer when a delay of a minute is acceptable and held-open serverless functions cost more than the requests
 
 ## Docs
 
@@ -36,6 +44,13 @@ One SSE route serves notifications in real time over two transports: an in-memor
 - `src/lib/server/showcases/live-analytics/stream.ts` — Live events feed: bounded synthetic stream ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/showcases/live-analytics/stream.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/showcases/live-analytics/stream.ts))
 - `src/lib/showcases/analytics/live-stream-session.ts` — Live events feed: finite retry, pause and manual resume ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/showcases/analytics/live-stream-session.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/showcases/analytics/live-stream-session.ts))
 - `src/routes/api/analytics/` — Live events feed ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/routes/api/analytics) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/routes/api/analytics))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/notifications/stream.test.ts` — supports claims only (passed, current; covers no invariant) · claims: A persistent host uses the in-memory registry and never Redis, serverless publishes without a local copy, and a failed publish degrades to local delivery; concurrent streams per user are capped. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/stream.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/stream.test.ts))
+- unit-test `src/lib/server/notifications/stream-route.test.ts` — supports claims only (passed, current; covers no invariant) · claims: The stream answers 401 without a session and carries only its own user's events. It frees its slot and timers when the client leaves, also during the first count, and ends itself before the platform would. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/stream-route.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/stream-route.test.ts))
 
 ## Proof
 

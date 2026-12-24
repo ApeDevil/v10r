@@ -36,7 +36,7 @@ Every number carries a `CapacityEvidenceKind`, separate from a decision's `Evide
 |---|---|---|
 | observed | read-only from production or a provider account | Neon 59 % awake in December (#84) |
 | measured | bounded local experiment | 20–90 renders/s per core (#84) |
-| documented | provider page, dated | Neon Free 100 CU-h/month, read 2026-12-10 |
+| documented | provider page, dated | Neon Free 100 CU-h/month, read 2026-12-23 |
 | modelled | derived here, assumptions stated | ≈ 222–229 random queries/day spend the Neon quota |
 | theoretical | a law or physical bound | 165 ms round-trip floor over 16,500 km of fibre |
 | unknown | not known; never filled in | where standing hosts become cheaper than serverless |
@@ -58,7 +58,7 @@ static site that cannot sign anyone in is not "cheaper" at a workload it cannot 
 | independently-scaled | 14 · 500 KB · 0 · 36 ms on hosts, 0.4 queries | modelled | 3 hosts, primary + replica at 1 CU |
 | multi-region | as above + 2 KB replication | modelled | 2 regions × 3 hosts, 1 database each |
 
-## Results at equal sessions (modelled, CED price list of 2026-12-05, list price before any allowance or credit)
+## Results at equal sessions (modelled, CED price list of 2026-12-23, list price before any allowance or credit)
 
 | Sessions/month | minimal-static | browser-interactive | full-stack | v10r-hybrid | independently-scaled | multi-region |
 |---:|---:|---:|---:|---:|---:|---:|
@@ -147,7 +147,7 @@ is where a cost step or failure mode begins under stated assumptions.
   means v10r runs one of that kind in that role (CDN files, showcase workers), not that the
   profile exists.
 - Session shapes for the illustrative profiles are modelled; only v10r's is measured.
-- The CED list prices Vercel iad1 (checked 2026-12-05); v10r runs in fra1 (#84 lists both).
+- The CED list prices Vercel iad1 (checked 2026-12-23); v10r runs in fra1 (#84 lists both).
 - **Read by #86**: each profile also carries its **class work** (`classWork`: one write action,
   one agent tool call, one crawler fetch, whether each needs the database, and the share of
   server work a shared cache could answer), each allowance its **consequence** when spent, and

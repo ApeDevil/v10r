@@ -344,9 +344,9 @@ const { q, page, sort } = readUrlState(url.searchParams, usersListParams); // +p
 Under `shallow`, `page.url` keeps the URL the page loaded with, so read the values from the
 state object, never from `page.url` (which is read-only — copy it with `new URL(page.url.href)`
 to build a new one). SvelteKit 3 runs `before`/`on`/`afterNavigate` for shallow navigations
-too, so every hook in v10r checks `navigation.shallow` and stands aside — about twenty viz
-components (`components/viz/**`) tear down in `beforeNavigate`, and a view-state write must not
-restart every chart on the page. `debounceMs` collapses typing into one write while `values`
+too, so every hook in v10r checks `navigation.shallow` and stands aside. Never tear a component
+down in `beforeNavigate`: a navigation to the same page leaves it mounted but dead (every viz
+chart went blank on a range change); `onDestroy` is enough. `debounceMs` collapses typing into one write while `values`
 shows the latest input at once.
 
 **Never** call `history.replaceState`/`pushState` directly: SvelteKit stores its history index

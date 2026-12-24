@@ -1,6 +1,7 @@
 <script lang="ts">
 import { Dialog as DialogPrimitive } from 'bits-ui';
 import type { Snippet } from 'svelte';
+import { getLayerScope, layerStack } from '#lib/state/layer-stack.svelte.ts';
 import { useSurface } from '#lib/styles/elevation.ts';
 import { cn } from '#lib/utils/cn.ts';
 
@@ -17,6 +18,15 @@ let { open = $bindable(false), title, description, children, class: className }:
 // Relative elevation: one rung above the surface this dialog was opened from (its scrim
 // carries the separation from the page, so the resolved tone need not be the extreme).
 const s = useSurface();
+
+const layerId = $props.id();
+const ownerScope = getLayerScope();
+$effect(() => {
+	if (open) {
+		layerStack.push(layerId, ownerScope);
+		return () => layerStack.pop(layerId);
+	}
+});
 </script>
 
 <DialogPrimitive.Root bind:open>
@@ -53,7 +63,7 @@ const s = useSurface();
 			</div>
 
 			<DialogPrimitive.Close
-				class="absolute right-4 top-4 rounded-sm opacity-70 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+				class="absolute right-2 top-2 p-2 rounded-sm opacity-70 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
 			>
 				<span class="i-lucide-x block h-4 w-4"></span>
 				<span class="sr-only">Close</span>

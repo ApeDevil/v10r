@@ -8,12 +8,9 @@
  * operator said so. It is one responsibility, so it lives here once, and each client keeps
  * only its own policy (allowlists, schemes, credentials) on top.
  *
- * Two ways to use it. `resolvePublicAddresses` answers "is this host public?" and leaves the
- * connect to `fetch`, which resolves again — so a rebinding resolver is narrowed (callers check
- * per request), not closed; the A2A client still works this way, bounded by its allowlist.
  * `resolvePinnedAddress` answers "which address may this request connect to?": it resolves
  * once, validates every answer, and returns the one address the caller must connect to
- * (`pinned-fetch.ts`), so there is no second lookup to rebind. The MCP client uses that one.
+ * (`pinned-fetch.ts`), so there is no second lookup for a rebinding resolver to change.
  *
  * Private access is never a blanket flag: an operator lists exact `PrivateDestination`s (a
  * narrow CIDR and one port), default none, and link-local space — the cloud metadata service —
@@ -45,6 +42,7 @@ function isNonPublicIpv4([a = 0, b = 0, c = 0]: number[]): boolean {
 		(a === 172 && b >= 16 && b <= 31) ||
 		(a === 192 && b === 168) ||
 		(a === 192 && b === 0 && (c === 0 || c === 2)) || // IETF assignments, TEST-NET-1
+		(a === 192 && b === 88 && c === 99) || // deprecated 6to4 relay anycast
 		(a === 198 && (b === 18 || b === 19)) || // benchmarking
 		(a === 198 && b === 51 && c === 100) || // TEST-NET-2
 		(a === 203 && b === 0 && c === 113) || // TEST-NET-3
@@ -87,8 +85,14 @@ function isNonPublicIpv6(groups: number[]): boolean {
 	if ((g0 & 0xffc0) === 0xfe80) return true; // fe80::/10 link-local
 	if ((g0 & 0xffc0) === 0xfec0) return true; // fec0::/10 site-local (deprecated, still routable inside)
 	if ((g0 & 0xff00) === 0xff00) return true; // multicast
+	if (g0 === 0x2001 && g1 < 0x0200) return true; // 2001::/23 IETF assignments, Teredo tunnels among them
 	if (g0 === 0x2001 && g1 === 0x0db8) return true; // documentation
-	if (g0 === 0x64 && g1 === 0xff9b) return isNonPublicIpv4(embeddedIpv4(g6, g7)); // NAT64
+	if (g0 === 0x3fff && g1 < 0x1000) return true; // 3fff::/20 documentation
+	if (g0 === 0x2002) return true; // 6to4: tunnels to the IPv4 address it embeds
+	if (g0 === 0x5f00) return true; // segment-routing identifiers
+	if (g0 === 0x100 && g1 === 0 && g2 === 0) return true; // 100::/64 discard-only, 100:0:0:1::/64 dummy
+	if (g0 === 0 && g1 === 0 && g2 === 0 && g3 === 0 && g4 === 0xffff && g5 === 0) return true; // IPv4-translated
+	if (g0 === 0x64 && g1 === 0xff9b) return g2 !== 0 || isNonPublicIpv4(embeddedIpv4(g6, g7)); // NAT64
 	return false;
 }
 
@@ -116,37 +120,6 @@ export function isLoopbackAddress(address: string): boolean {
 	if (groups.slice(0, 7).every((g) => g === 0) && groups[7] === 1) return true;
 	const mapped = groups.slice(0, 5).every((g) => g === 0) && groups[5] === 0xffff;
 	return mapped && groups[6] >> 8 === 127;
-}
-
-export type PublicResolution =
-	| { ok: true; addresses: string[] }
-	| { ok: false; reason: 'unresolvable'; message: string }
-	| { ok: false; reason: 'non_public'; message: string; address: string };
-
-/**
- * Resolve `hostname` (an IP literal resolves to itself) and require every answer to be public.
- * One non-public answer refuses the host: a resolver returning a public and a private address
- * must not get to choose.
- */
-export async function resolvePublicAddresses(
-	hostname: string,
-	resolveHost: ResolveHost = resolveWithDns,
-): Promise<PublicResolution> {
-	const host = hostname.replace(/^\[|\]$/g, '');
-	let addresses: string[];
-	if (isIP(host) !== 0) {
-		addresses = [host];
-	} else {
-		try {
-			addresses = await resolveHost(host);
-		} catch {
-			return { ok: false, reason: 'unresolvable', message: `${host} does not resolve` };
-		}
-	}
-	if (addresses.length === 0) return { ok: false, reason: 'unresolvable', message: `${host} does not resolve` };
-	const blocked = addresses.find(isNonPublicAddress);
-	if (blocked) return { ok: false, reason: 'non_public', address: blocked, message: `${host} resolves to ${blocked}` };
-	return { ok: true, addresses };
 }
 
 /**

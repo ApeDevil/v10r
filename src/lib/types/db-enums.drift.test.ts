@@ -28,6 +28,7 @@ import {
 	themeEnum,
 } from '#lib/server/db/schema/personalization/user-preferences.ts';
 import { chunkLevelEnum } from '#lib/server/db/schema/retrieval/chunk.ts';
+import * as clientMirrors from './db-enums';
 import {
 	AI_PROVIDER_IDS,
 	AI_SURFACES,
@@ -77,6 +78,13 @@ const MIRRORS: ReadonlyArray<[string, readonly string[], readonly string[]]> = [
 ];
 
 describe('client mirrors of database enums', () => {
+	it('binds every value list the client module exports', () => {
+		const exported = Object.entries(clientMirrors).filter(([, value]) => Array.isArray(value));
+		const bound = new Set<unknown>(MIRRORS.map(([, mirror]) => mirror));
+		expect(exported.length).toBeGreaterThan(0);
+		expect(exported.filter(([, value]) => !bound.has(value)).map(([name]) => name)).toEqual([]);
+	});
+
 	for (const [column, mirror, enumValues] of MIRRORS) {
 		it(`${column} matches its mirror, order included`, () => {
 			expect([...mirror]).toEqual([...enumValues]);

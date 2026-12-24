@@ -9,17 +9,18 @@ Multi-target deployment proving runtime portability via SvelteKit's adapter syst
 | Serverless | Node.js | Vercel | `adapter-vercel` | Live |
 | Container | Bun | Koyeb | `svelte-adapter-bun` (fallback `adapter-node`) | Planned |
 
-**How a change reaches production:** squash into GitHub `main` (once ApeDevil and Claude agree it works) → `gitlab-sync.yml` copies it to GitLab `main` → ApeDevil deploys from maki with `vr dp` (prebuilt upload). No pushed branch deploys (`vercel.json` `git.deploymentEnabled: false`) — there are no preview deployments. Full flow, setup and recovery: [shipping.md](./shipping.md).
+**How a change reaches production:** squash into GitHub `main` (once ApeDevil and Claude agree it works) → `gitlab-sync.yml` copies it to GitLab `main` → ApeDevil deploys from maki with `vr dp` (prebuilt upload). Only `main` can build on Vercel, and only when the commit message carries `[deploy-vercel]` (`vercel.json` `git.deploymentEnabled` and `ignoreCommand`) — there are no preview deployments. Full flow, setup and recovery: [shipping.md](./shipping.md).
 
 ## Runtime parity
 
 Node 22 is the engine everywhere the code is gated or run: cloud sessions (Node 22 from the
 cloud image), the local container (`Containerfile.dev` copies `node:22`), `package.json`
 `engines` (`>=22.17.0`, SvelteKit 3's floor), and the functions (`adapter-vercel` `runtime: 'nodejs22.x'`, also on the
-route-level `config` exports). The Vercel project's **Node.js Version** setting decides the
-engine the production *build* runs on; it must read **22.x**. On 2026-10-22 it read **24.x**,
-so `validate:build` (Node 22) did not test the engine Vercel builds with. ApeDevil changes it in
-the dashboard ([shipping.md](./shipping.md#one-time-configuration)).
+route-level `config` exports). A build on Vercel takes its engine from
+`package.json` `engines.node`, which overrides the project's **Node.js Version** setting
+([Vercel](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions)); an open
+range like ours means the newest major Vercel offers (26.x on 2026-12-23), so a `[deploy-vercel]`
+build runs on an engine `validate:build` (Node 22) does not test.
 
 ## Adapters
 

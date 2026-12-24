@@ -41,15 +41,12 @@ function checkUsername() {
 	debounceTimer = setTimeout(async () => {
 		try {
 			const res = await fetch(`/api/showcases/check-username?u=${encodeURIComponent(username)}`);
-			const {
-				data: { available },
-			} = await res.json();
-			// Only update if the username hasn't changed while we were checking
-			if ($form.username === username) {
-				usernameAvailable = available;
-			}
+			const available = res.ok ? (await res.json()).data.available : null;
+			if ($form.username === username) usernameAvailable = available;
+		} catch {
+			// The answer is a hint; the action checks the name again on submit.
 		} finally {
-			checkingUsername = false;
+			if ($form.username === username) checkingUsername = false;
 		}
 	}, 400);
 }
@@ -81,7 +78,7 @@ function checkUsername() {
 						aria-describedby={describedBy}
 						oninput={checkUsername}
 					/>
-					<div class="availability">
+					<div class="availability" role="status">
 						{#if checkingUsername}
 							<Spinner size="sm" variant="muted" />
 							<span class="text-fluid-xs text-muted">{m.showcase_forms_async_checking()}</span>

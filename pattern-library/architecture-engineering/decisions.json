@@ -1,10 +1,10 @@
 {
 	"format": 1,
-	"note": "The Architecture Engineering decision catalogue. Each decision is evaluated by explore.ts: rules in order, the first rule whose named factors are all known and matching fires; a rule blocked only by an unknown factor is reported as missing information; no rule firing means the fallback, which is always the simplest alternative. Pattern ids must resolve in registry.json (checked by patterns:validate). Content is English, like the registry.",
+	"note": "Evaluated by explore.ts; the semantics are in docs/blueprint/architecture-engineering/how-it-works.md. Pattern ids resolve in registry.json (patterns:validate).",
 	"decisions": [
 		{
 			"id": "compute-placement",
-			"revision": 1,
+			"revision": 2,
 			"domain": "execution",
 			"title": "Where the computation runs",
 			"question": "Which placement should execute this unit of work: the browser main thread, a browser worker, a server request, a background job or a separately deployed service?",
@@ -122,12 +122,29 @@
 			],
 			"rules": [
 				{
+					"id": "must-outlive-request",
+					"when": {
+						"background": ["required"]
+					},
+					"choose": "background-job",
+					"because": "The work must continue without the user's request, so it cannot live in a request handler or the browser; if part of it must also work offline, split that part off."
+				},
+				{
+					"id": "long-online-work",
+					"when": {
+						"duration": ["minutes", "hours"],
+						"offline": ["not-required"]
+					},
+					"choose": "background-job",
+					"because": "Minutes of work exceed a request, also for work that must stay on the server."
+				},
+				{
 					"id": "secret-stays-on-server",
 					"when": {
 						"sensitivity": ["secret"]
 					},
 					"choose": "server-request",
-					"because": "Secrets and authorization decisions must never ship to the device; the server request is the simplest placement that keeps them there."
+					"because": "Secrets and authorization decisions must never ship to the device; the server request is the simplest placement that keeps them there. A part that must work offline has to work without the secret."
 				},
 				{
 					"id": "business-rules-on-server",
@@ -136,22 +153,6 @@
 					},
 					"choose": "server-request",
 					"because": "Business rules and authorization are enforced where the client cannot change them: the server, in a framework-free domain."
-				},
-				{
-					"id": "must-outlive-request",
-					"when": {
-						"background": ["required"]
-					},
-					"choose": "background-job",
-					"because": "The work must continue without the user's request, so it cannot live in a request handler or the browser."
-				},
-				{
-					"id": "longer-than-request",
-					"when": {
-						"duration": ["minutes", "hours"]
-					},
-					"choose": "background-job",
-					"because": "Minutes of work exceed serverless request limits and the user's patience; a job with a status is the honest shape."
 				},
 				{
 					"id": "offline-heavy-on-device",
@@ -169,6 +170,14 @@
 					},
 					"choose": "browser-main-thread",
 					"because": "Offline work can only run on the device; light work fits on the main thread."
+				},
+				{
+					"id": "longer-than-request",
+					"when": {
+						"duration": ["minutes", "hours"]
+					},
+					"choose": "background-job",
+					"because": "Minutes of work exceed serverless request limits and the user's patience; a job with a status is the honest shape."
 				},
 				{
 					"id": "heavy-backend-own-runtime",
@@ -271,7 +280,7 @@
 		},
 		{
 			"id": "compute-runtime",
-			"revision": 1,
+			"revision": 2,
 			"domain": "execution",
 			"title": "Which runtime and language",
 			"question": "Which runtime should execute the hot path — TypeScript, SQL inside the database, Rust compiled to WebAssembly in the browser, or native Rust in a service?",
@@ -369,6 +378,24 @@
 					"because": "Filtering and aggregation over database data belong in SQL, next to the data; only the result crosses the network."
 				},
 				{
+					"id": "secret-not-in-browser",
+					"when": {
+						"dataOrigin": ["user-device"],
+						"sensitivity": ["secret"]
+					},
+					"choose": "typescript",
+					"because": "Secret work runs on the server, never as Wasm shipped to the device."
+				},
+				{
+					"id": "job-not-in-browser",
+					"when": {
+						"dataOrigin": ["user-device"],
+						"background": ["required"]
+					},
+					"choose": "typescript",
+					"because": "Work that outlives the browser cannot run in its Wasm engine."
+				},
+				{
 					"id": "device-hot-loop-wasm",
 					"when": {
 						"workload": ["numeric-compute", "media-processing", "simulation"],
@@ -443,7 +470,7 @@
 		},
 		{
 			"id": "interaction-style",
-			"revision": 1,
+			"revision": 2,
 			"domain": "communication",
 			"title": "How the parts communicate",
 			"question": "How should the caller and the work talk: an in-process call, HTTP/REST, typed RPC, Server-Sent Events, WebSockets, or a database-mediated queue?",
@@ -543,6 +570,15 @@
 					"because": "Work that outlives the request is handed over asynchronously and durably; the outbox delivers at least once without a new broker."
 				},
 				{
+					"id": "offline-in-process",
+					"when": {
+						"offline": ["required"],
+						"sensitivity": ["public", "personal"]
+					},
+					"choose": "function-call",
+					"because": "Offline work stays on the device, so its parts talk in process."
+				},
+				{
 					"id": "long-duration-async",
 					"when": {
 						"duration": ["minutes", "hours"]
@@ -578,6 +614,16 @@
 					},
 					"choose": "typed-rpc",
 					"because": "A dedicated compute service the app owns is called through a typed, generated contract with deadlines."
+				},
+				{
+					"id": "heavy-relaxed-async",
+					"when": {
+						"compute": ["heavy"],
+						"latency": ["relaxed"],
+						"dataOrigin": ["server-database", "object-storage", "external-source"]
+					},
+					"choose": "database-queue",
+					"because": "Heavy server-side work nobody waits for is a job; the queue hands it over."
 				},
 				{
 					"id": "public-api-rest",
@@ -650,7 +696,7 @@
 		},
 		{
 			"id": "data-store",
-			"revision": 1,
+			"revision": 2,
 			"domain": "data",
 			"title": "Where the data lives",
 			"question": "Where should the authoritative copy of this data live: PostgreSQL, browser memory, IndexedDB, a cache, object storage, or a graph database?",
@@ -735,6 +781,15 @@
 			],
 			"rules": [
 				{
+					"id": "secret-not-on-device",
+					"when": {
+						"offline": ["required"],
+						"sensitivity": ["secret"]
+					},
+					"choose": "postgres",
+					"because": "A secret is not copied to the device; the offline part must work without it."
+				},
+				{
 					"id": "offline-device-store",
 					"when": {
 						"offline": ["required"]
@@ -743,9 +798,17 @@
 					"because": "Offline operation needs a durable copy on the device, synchronised with a server source of truth."
 				},
 				{
+					"id": "uploads-to-object-storage",
+					"when": {
+						"workload": ["file-ingest"]
+					},
+					"choose": "object-storage",
+					"because": "Uploads go straight to object storage through a signed URL; the database keeps their metadata."
+				},
+				{
 					"id": "files-to-object-storage",
 					"when": {
-						"workload": ["media-processing", "file-ingest"],
+						"workload": ["media-processing"],
 						"dataOrigin": ["object-storage", "server-database", "external-source"]
 					},
 					"choose": "object-storage",
@@ -760,16 +823,6 @@
 					},
 					"choose": "browser-memory",
 					"because": "The data starts on the device and nothing needs it elsewhere; keeping it in memory avoids an upload and a privacy surface."
-				},
-				{
-					"id": "large-uploads-object",
-					"when": {
-						"dataVolume": ["large"],
-						"dataOrigin": ["user-device"],
-						"workload": ["file-ingest"]
-					},
-					"choose": "object-storage",
-					"because": "Large uploads go straight to object storage through a signed URL rather than through the app."
 				}
 			],
 			"fallback": {
@@ -819,7 +872,7 @@
 		},
 		{
 			"id": "processing-locality",
-			"revision": 1,
+			"revision": 2,
 			"domain": "data",
 			"title": "Where data is filtered and aggregated",
 			"question": "Should filtering and aggregation run inside the database, in the application server, or in the browser?",
@@ -874,6 +927,16 @@
 			],
 			"rules": [
 				{
+					"id": "offline-local",
+					"when": {
+						"offline": ["required"],
+						"sensitivity": ["public", "personal"],
+						"background": ["not-required"]
+					},
+					"choose": "browser",
+					"because": "Offline work processes the copy on the device."
+				},
+				{
 					"id": "query-near-data",
 					"when": {
 						"workload": ["data-query"],
@@ -890,6 +953,24 @@
 					},
 					"choose": "sql-in-database",
 					"because": "Medium or large inputs in the database are reduced there; transferring them to the app to discard most of them wastes bytes and memory."
+				},
+				{
+					"id": "secret-on-server",
+					"when": {
+						"dataOrigin": ["user-device"],
+						"sensitivity": ["secret"]
+					},
+					"choose": "application-server",
+					"because": "Secret work is processed on the server, wherever its input starts."
+				},
+				{
+					"id": "job-on-server",
+					"when": {
+						"dataOrigin": ["user-device"],
+						"background": ["required"]
+					},
+					"choose": "application-server",
+					"because": "Work that outlives the browser needs its input on the server."
 				},
 				{
 					"id": "device-data-local",
@@ -1105,7 +1186,7 @@
 		},
 		{
 			"id": "compute-acceleration",
-			"revision": 1,
+			"revision": 2,
 			"domain": "performance",
 			"title": "Making slow work fast",
 			"question": "When a computation is too slow, what should change first: the algorithm, the thread it runs on, the runtime, the machine, or whether it runs at all?",
@@ -1184,6 +1265,24 @@
 				}
 			],
 			"rules": [
+				{
+					"id": "secret-off-device",
+					"when": {
+						"dataOrigin": ["user-device"],
+						"sensitivity": ["secret"]
+					},
+					"choose": "offload-to-server",
+					"because": "Secret work must not run on the device: move it to the server, then measure it there."
+				},
+				{
+					"id": "job-off-device",
+					"when": {
+						"dataOrigin": ["user-device"],
+						"background": ["required"]
+					},
+					"choose": "offload-to-server",
+					"because": "Work that outlives the browser runs on the server; speed it up there."
+				},
 				{
 					"id": "device-hot-loop",
 					"when": {

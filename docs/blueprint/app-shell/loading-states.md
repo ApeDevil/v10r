@@ -70,61 +70,10 @@ The shell structure loads instantly. Content areas show skeletons until data arr
 
 ## Skeleton Components
 
-### Skeleton Primitives
-
-```svelte
-<!-- src/lib/components/primitives/skeleton/Skeleton.svelte -->
-<script lang="ts">
-  let { class: className = '', ...props } = $props();
-</script>
-
-<div
-  class="animate-pulse bg-muted rounded {className}"
-  aria-hidden="true"
-  {...props}
-/>
-```
-
-### Common Skeletons
-
-```svelte
-<!-- SkeletonText.svelte -->
-<script lang="ts">
-  let { lines = 1, width = 'full' } = $props();
-
-  const widths = {
-    full: 'w-full',
-    '3/4': 'w-3/4',
-    '1/2': 'w-1/2',
-    '1/4': 'w-1/4',
-  };
-</script>
-
-{#each Array(lines) as _, i}
-  <Skeleton
-    class="h-4 {i === lines - 1 ? widths[width] : widths.full} {i > 0 ? 'mt-2' : ''}"
-  />
-{/each}
-```
-
-```svelte
-<!-- SkeletonCard.svelte -->
-<div class="border rounded-lg p-4 space-y-3">
-  <Skeleton class="h-5 w-3/4" />
-  <Skeleton class="h-4 w-full" />
-  <Skeleton class="h-4 w-1/2" />
-</div>
-```
-
-```svelte
-<!-- SkeletonAvatar.svelte -->
-<script lang="ts">
-  let { size = 'md' } = $props();
-  const sizes = { sm: 'h-8 w-8', md: 'h-10 w-10', lg: 'h-12 w-12' };
-</script>
-
-<Skeleton class="rounded-full {sizes[size]}" />
-```
+`src/lib/components/primitives/skeleton/`: `Skeleton` (`variant`, `width`, `height`, `rounded`),
+`SkeletonText` (`lines`), `SkeletonAvatar` (`size`) and `SkeletonCard`. A bare `Skeleton` is
+decoration and hidden from screen readers; the avatar and the card say once, as a `role="status"`,
+that something is loading.
 
 ---
 
@@ -134,51 +83,9 @@ The shell structure loads instantly. Content areas show skeletons until data arr
 
 Shows during client-side navigation. Positioned at top of viewport.
 
-```svelte
-<!-- src/lib/components/shell/NavigationProgress.svelte -->
-<script lang="ts">
-  import { navigating } from '$app/state';
-
-  let progress = $state(0);
-  let visible = $state(false);
-
-  $effect(() => {
-    if (navigating.to) {
-      visible = true;
-      progress = 0;
-
-      // Animate to 90% quickly, then slow down
-      const interval = setInterval(() => {
-        progress = Math.min(progress + (90 - progress) * 0.1, 90);
-      }, 100);
-
-      return () => clearInterval(interval);
-    } else if (visible) {
-      // Complete and fade out
-      progress = 100;
-      setTimeout(() => {
-        visible = false;
-        progress = 0;
-      }, 200);
-    }
-  });
-</script>
-
-{#if visible}
-  <div
-    class="fixed top-0 left-0 right-0 h-1 z-navigation-progress"
-    role="progressbar"
-    aria-valuenow={progress}
-    aria-valuemin={0}
-    aria-valuemax={100}
-  >
-    <div
-      class="h-full bg-primary transition-all duration-100"
-      style:width="{progress}%"
-    />
-  </div>
-{/if}
-```
+`src/lib/components/shell/NavigationProgress.svelte` follows `navigating` from `$app/state`: it
+creeps towards 95% and never claims more, completes when the navigation does, and hides 300 ms later.
+A navigation that starts inside those 300 ms cancels the hiding.
 
 ### Page Content Skeleton
 
@@ -425,7 +332,6 @@ When loading fails, show actionable error state:
 |-------------|----------------|
 | Screen reader | `aria-hidden="true"` on decorative skeletons |
 | Progress | `role="progressbar"` with `aria-valuenow` |
-| Busy state | `aria-busy="true"` on loading containers |
 | Reduced motion | Disable pulse animation |
 
 ```css

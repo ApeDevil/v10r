@@ -5,7 +5,8 @@ import { BackLink, PageHeader, ShowcaseDocs, ToggleGroup } from '#lib/components
 import * as m from '#lib/paraglide/messages.js';
 import Scene from './_components/Scene.svelte';
 
-let currentAnimation = $state('Survey');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let currentAnimation = $state(reducedMotion ? '' : 'Survey');
 const animationNames = ['Survey', 'Walk', 'Run'];
 </script>
 <div class="page">

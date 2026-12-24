@@ -1,9 +1,10 @@
 /**
  * Seed one demo blog post with all 3 locale revisions to prove the
- * row-per-locale pattern. Skips silently if no users exist yet.
- * Idempotent.
+ * row-per-locale pattern. Skips when no user exists yet to author it.
+ * Only inserts what is missing: revisions are append-only, and an archived, trashed or
+ * edited demo post is an administrator's decision a re-run must not undo.
  */
-import { and, eq, isNull, sql } from 'drizzle-orm';
+import { and, eq, isNull, or, sql } from 'drizzle-orm';
 import { contentHash } from '../content-hash';
 import { user } from '../schema/auth/_better-auth';
 import { domain, post } from '../schema/blog/post';
@@ -25,30 +26,23 @@ export async function seedBlogRevisions(db: SeedDb) {
 	const eng = await db.select({ id: domain.id }).from(domain).where(eq(domain.slug, 'engineering')).limit(1);
 	const domainId = eng[0]?.id ?? null;
 
-	const existing = await db
-		.select({ id: post.id })
+	const taken = await db
+		.select({ id: post.id, deletedAt: post.deletedAt })
 		.from(post)
-		.where(and(eq(post.slug, SEED_SLUG), isNull(post.deletedAt)))
-		.limit(1);
+		.where(or(eq(post.id, SEED_POST_ID), and(eq(post.slug, SEED_SLUG), isNull(post.deletedAt))));
+	if (taken.some((row) => row.id !== SEED_POST_ID || row.deletedAt)) return;
 
-	let postId: string;
-	if (existing.length > 0) {
-		postId = existing[0].id;
-		await db
-			.update(post)
-			.set({ domainId, status: 'published', publishedAt: sql`now()`, updatedAt: sql`now()` })
-			.where(eq(post.id, postId));
-	} else {
-		postId = SEED_POST_ID;
-		await db.insert(post).values({
-			id: postId,
+	await db
+		.insert(post)
+		.values({
+			id: SEED_POST_ID,
 			slug: SEED_SLUG,
 			authorId,
 			domainId,
 			status: 'published',
 			publishedAt: sql`now()`,
-		});
-	}
+		})
+		.onConflictDoNothing();
 
 	const revisions = [
 		{
@@ -81,7 +75,7 @@ export async function seedBlogRevisions(db: SeedDb) {
 			.insert(revision)
 			.values({
 				id: revId,
-				postId,
+				postId: SEED_POST_ID,
 				revisionNumber: 1,
 				title: r.title,
 				summary: r.summary,
@@ -90,22 +84,11 @@ export async function seedBlogRevisions(db: SeedDb) {
 				contentHash: markdownHash,
 				authorId,
 			})
-			.onConflictDoUpdate({
-				target: revision.id,
-				set: {
-					title: r.title,
-					summary: r.summary,
-					markdown: r.markdown,
-					contentHash: markdownHash,
-				},
-			});
+			.onConflictDoNothing();
 
 		await db
 			.insert(publishedRevision)
-			.values({ postId, locale: r.locale, revisionId: revId })
-			.onConflictDoUpdate({
-				target: [publishedRevision.postId, publishedRevision.locale],
-				set: { revisionId: revId },
-			});
+			.values({ postId: SEED_POST_ID, locale: r.locale, revisionId: revId })
+			.onConflictDoNothing();
 	}
 }

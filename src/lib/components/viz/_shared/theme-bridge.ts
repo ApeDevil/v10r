@@ -141,7 +141,8 @@ export function resolveColors(values: string[]): string[] {
 
 /**
  * Walk a ChartData object and resolve any CSS var() references in color properties.
- * Returns a new object (does not mutate the original).
+ * Returns a new object with its own data arrays: Chart.js patches the array it is given,
+ * which throws on a `$state` proxy.
  */
 export function resolveDatasetColors<T extends { datasets: unknown[] }>(chartData: T): T {
 	if (typeof document === 'undefined') return chartData;
@@ -176,11 +177,9 @@ export function resolveDatasetColors<T extends { datasets: unknown[] }>(chartDat
 		}
 	}
 
-	if (colorEntries.length === 0) return chartData;
-
 	const resolved = resolveColors(colorEntries.map((e) => e.value));
 
-	const newDatasets = datasets.map((ds) => ({ ...ds }));
+	const newDatasets = datasets.map((ds): AnyDataset => ({ ...ds, data: [...(ds.data as unknown[])] }));
 	for (let i = 0; i < colorEntries.length; i++) {
 		const { dsIdx, key, arrIdx } = colorEntries[i];
 		if (arrIdx !== undefined) {

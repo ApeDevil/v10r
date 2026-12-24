@@ -14,7 +14,10 @@ vi.mock('#lib/server/db/index.ts', async () => {
 	testClient = client;
 	return { db };
 });
-vi.mock('#lib/server/platform/index.ts', () => ({ deferAfterResponse: () => {} }));
+const runLogWrites: Promise<unknown>[] = [];
+vi.mock('#lib/server/platform/index.ts', () => ({
+	deferAfterResponse: (_label: string, write: () => Promise<unknown>) => runLogWrites.push(Promise.resolve(write())),
+}));
 
 const gate = { release: () => {}, runs: 0 };
 vi.mock('./index', () => ({
@@ -29,12 +32,18 @@ vi.mock('./index', () => ({
 				return 1;
 			},
 		},
+		'broken-job': {
+			cadence: 'daily',
+			execute: async () => {
+				throw new Error('postgres://user:secret@host refused');
+			},
+		},
 	},
 }));
 
 const { runJob, JOB_CLAIM_RENEW_MS } = await import('./runner');
 const { db } = await import('#lib/server/db/index.ts');
-const { jobClaim } = await import('#lib/server/db/schema/jobs/index.ts');
+const { jobClaim, jobExecution } = await import('#lib/server/db/schema/jobs/index.ts');
 
 afterAll(async () => {
 	await testClient?.close();
@@ -95,5 +104,41 @@ describe('job-run claim', () => {
 		} finally {
 			vi.useRealTimers();
 		}
+	});
+});
+
+describe('job run log', () => {
+	it('a job that throws answers as a failure, gives its claim back and is logged without its error text', async () => {
+		await db.delete(jobClaim);
+		await Promise.all(runLogWrites);
+		await db.delete(jobExecution);
+		const run = await runJob('broken-job', 'cron');
+		await Promise.all(runLogWrites);
+
+		expect(run).toMatchObject({ status: 'failure', resultCount: null, errorMessage: 'type=Error' });
+		expect(await db.select().from(jobClaim)).toEqual([]);
+		const rows = await db.select().from(jobExecution);
+		expect(rows).toHaveLength(1);
+		expect(rows[0]).toMatchObject({
+			jobSlug: 'broken-job',
+			status: 'failure',
+			trigger: 'cron',
+			errorMessage: 'type=Error',
+		});
+	});
+
+	it('writes one row per run, and none for a start that was skipped', async () => {
+		await Promise.all(runLogWrites);
+		await db.delete(jobExecution);
+		const runsBefore = gate.runs;
+		const run = runJob('slow-job', 'scheduler');
+		await vi.waitFor(() => expect(gate.runs).toBe(runsBefore + 1));
+		await runJob('slow-job', 'manual');
+		gate.release();
+		await run;
+		await Promise.all(runLogWrites);
+		expect(await db.select({ status: jobExecution.status, trigger: jobExecution.trigger }).from(jobExecution)).toEqual([
+			{ status: 'success', trigger: 'scheduler' },
+		]);
 	});
 });

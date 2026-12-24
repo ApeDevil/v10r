@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** deep · **Maturity (derived):** demonstrated · 0/7 invariants verified, 5 partial · **Risk:** high — the safety boundary for AI mutation
+**Category:** AI · **Tier:** deep · **Maturity (derived):** demonstrated · 0/8 invariants verified, 7 partial · **Risk:** high — the safety boundary for AI mutation
 
 Write/destructive desk tools never mutate inside the agent loop; they return a requiresApproval sentinel that becomes a proposal (PlanCard), executed only via an approve-route replay that records the real approver and a receipt per step — and a plan that ran can be undone once, step by step, by compare-and-swap compensation.
 
@@ -57,16 +57,23 @@ _What each check covers and its current result (generated ledger; proven = every
 - db-test `src/lib/server/ai/proposals/revert-proposal.pglite.test.ts` (5 selected test groups) — partially verifies (passed, current) · covers undo-owner-only (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/proposals/revert-proposal.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/proposals/revert-proposal.pglite.test.ts))
 - unit-test `src/lib/components/desk/panels/bot/desk-bot-session.svelte.test.ts` (2 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: The client takes the status route as the verdict for approval and undo, appends the receipt and undo messages once, refreshes affected files, and refuses a second decision or undo while one is in flight. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/panels/bot/desk-bot-session.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/panels/bot/desk-bot-session.svelte.test.ts))
 - unit-test `src/lib/components/desk/panels/bot/desk-bot-session.svelte.test.ts` (2 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: The session does not auto-resend a turn that ended on a server tool returning requiresApproval. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/panels/bot/desk-bot-session.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/panels/bot/desk-bot-session.svelte.test.ts))
+- db-test `src/lib/server/ai/proposals/execute-proposal.pglite.test.ts` (4 selected test groups) — partially verifies (passed, current) · covers approval-binds-execution (partly), undo-is-compensation (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/proposals/execute-proposal.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/proposals/execute-proposal.pglite.test.ts))
+- db-test `src/lib/server/ai/proposals/lifecycle.pglite.test.ts` (1 selected test group) — partially verifies (passed, current) · covers approval-binds-execution (partly), undo-owner-only (partly), approval-single-use (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/proposals/lifecycle.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/proposals/lifecycle.pglite.test.ts))
+- unit-test `src/lib/server/ai/proposals/approval-boundary.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers tool-layer-sentinel (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/proposals/approval-boundary.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/proposals/approval-boundary.test.ts))
+- unit-test `src/lib/server/ai/tool-approval.gate.test.ts` (1 selected test group) — partially verifies (passed, current) · covers tool-layer-sentinel (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tool-approval.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tool-approval.gate.test.ts))
+- unit-test `src/lib/server/ai/proposals/plan-validation.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: A plan with a read step, an unknown tool, bad arguments, a missing file or a target of the wrong kind is refused before a card is shown. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/proposals/plan-validation.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/proposals/plan-validation.test.ts))
+- unit-test `src/lib/server/ai/tool-approval.gate.test.ts` (1 selected test group) — partially verifies (passed, current) · covers undo-outside-tool-surface (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tool-approval.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tool-approval.gate.test.ts))
 
 ## Invariants
 
 - `tool-layer-sentinel` [partially verified] The hard gate is at the tool layer — write/destructive tools return a requiresApproval sentinel; requiresApproval(risk) is the single rule.
 - `planning-is-soft` [not verified] Planning is soft guidance, not the gate — shouldRequirePlan only decides whether to instruct the model to plan.
-- `approval-binds-execution` [partially verified] Approval binds execution — the persisted args replay under the scopes frozen at proposal time, against the reviewed baseline, and no model turn follows: the door writes a deterministic execution receipt message.
+- `approval-binds-execution` [partially verified] Approval binds execution — the persisted args replay under the scopes frozen at proposal time, against the reviewed baseline (moved on only by the plan’s own earlier steps on the same file), and no model turn follows: the door writes a deterministic execution receipt message.
 - `interrupted-run-fenced` [partially verified] A run healed to failed('interrupted') is fenced: each step's transaction locks the proposal and refuses unless it is still executing, so a stalled executor cannot commit behind the terminal status.
 - `undo-is-compensation` [partially verified] Undo is compensation, not rollback: one compensating step per receipt, in reverse, each a compare-and-swap against the state the plan left (chained per file) — work the user did since is reported as a conflict, never overwritten.
-- `undo-outside-tool-surface` [not verified] Undo never widens the model's surface: restores go to the desk domain directly as the asking user, outside executeDeskToolCall and the tool manifest.
+- `undo-outside-tool-surface` [partially verified] Undo never widens the model's surface: restores go to the desk domain directly as the asking user, outside executeDeskToolCall and the tool manifest.
 - `undo-owner-only` [partially verified] The one undo a plan has belongs to the owner of its conversation — checked in the claim itself, so no door can spend it for someone else; a plan whose steps recorded no recovery point is refused rather than 'undone' as a no-op.
+- `approval-single-use` [partially verified] An approval is claimed once, by the owner of its conversation, before it expires on the database clock; every later or concurrent claim is refused.
 
 ## Emulation notes
 
@@ -74,6 +81,9 @@ _What each check covers and its current result (generated ledger; proven = every
 - Record who approved and when at the approve route — the audit trail is the point.
 - Capture what an undo needs when the step runs (its recovery point, on the receipt, in the same transaction) — reconstructing it later from the current file is guessing.
 - Key the revert receipt by the forward step it undoes, with a foreign key onto that receipt: a revert of a step that never ran, or a second undo of one step, then cannot be written at all.
+- When one plan has two steps on the same file, chain the reviewed baseline on what the earlier step left. Comparing both with the original version makes the plan conflict with itself; dropping the check hides a real edit by the user.
+- Recognise an approval request by the identity of the object the gate issued, not by its shape: stored content relayed by a tool can have the same shape.
+- A gate for one change at a time needs neither durable steps nor undo: claim, change and approval record fit one transaction. Show the person the stored arguments, not only a description the model wrote.
 
 ## Relationships
 
@@ -96,6 +106,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Built on by**
 
+- [Deskbot](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/ai-deskbot.md)
 - [Untrusted-content boundary](untrusted-content-boundary.md)
 - [Agent actions](agent-actions.md)
 - [MCP client](mcp-client.md)

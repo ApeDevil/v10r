@@ -1,6 +1,6 @@
 ---
 title: "Consent-gated sessions"
-description: "Session identification switches between a cookie-based id under the analytics consent tier and a cookieless hash(visitorId + UTC day) id under the necessary…"
+description: "A session id cookie exists only at the analytics consent tier. Below it no session is written and a stale id is deleted; the page view adds to a counter that…"
 category: "Analytics"
 ---
 
@@ -12,15 +12,19 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Analytics · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** low — reads a consent cookie only, no external service
+**Category:** Analytics · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — reads a consent cookie only, no external service
 
-Session identification switches between a cookie-based id under the analytics consent tier and a cookieless hash(visitorId + UTC day) id under the necessary tier, so both tiers still produce a countable session.
+A session id cookie exists only at the analytics consent tier. Below it no session is written and a stale id is deleted; the page view adds to a counter that holds no identifier.
 
-**When to use:** Use when session tracking must stay legally gated by consent tier (TDDDG/ePrivacy) while still counting unique sessions at the lowest tier.
+**When to use:** Use when session tracking must depend on the visitor's consent and a plain page count is enough without it.
 
-**Capabilities:** consent management · cookieless sessions
+**Capabilities:** consent management · identifier-free counting
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/consent-gated-sessions)
+
+## Avoid when
+
+- Unique visitors must be counted without consent: below the analytics tier only requests are countable
 
 ## Docs
 
@@ -30,6 +34,12 @@ Session identification switches between a cookie-based id under the analytics co
 ## Code
 
 - `src/lib/server/analytics/consent.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/analytics/consent.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/analytics/consent.ts))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- db-test `src/lib/server/analytics/analytics.pglite.test.ts` (5 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: Without consent no session cookie, session row or event is written. A withdrawn consent deletes the stale session cookie on the next page view. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/analytics/analytics.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/analytics/analytics.pglite.test.ts))
 
 ## Proof
 

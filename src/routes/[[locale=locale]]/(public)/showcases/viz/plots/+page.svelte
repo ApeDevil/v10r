@@ -69,7 +69,7 @@ const activityData: HeatMapData = {
 };
 
 const corrLabels = ['Sales', 'Traffic', 'Ads', 'Social', 'Email', 'SEO'];
-const corrData: HeatMapData = {
+const corrData = {
 	xLabels: corrLabels,
 	yLabels: corrLabels,
 	values: [
@@ -80,7 +80,7 @@ const corrData: HeatMapData = {
 		[0.63, 0.51, 0.71, 0.42, 1.0, 0.6],
 		[0.78, 0.82, 0.55, 0.35, 0.6, 1.0],
 	],
-};
+} satisfies HeatMapData;
 
 const serverData: HeatMapData = {
 	xLabels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],

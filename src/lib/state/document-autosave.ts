@@ -31,10 +31,12 @@ export interface DocumentAutosaveOptions<T> {
 }
 
 /**
- * Three-way resolution for `rebase`: the content both sides started from, this editor's, and the
- * server's. Returns the content to save over the server's version, or null to stay in conflict.
+ * Three-way resolution for `rebase`: the content both sides started from (undefined after a stale
+ * draft was adopted), this editor's, and the server's. Returns the content to save over the
+ * server's version, or null to stay in conflict. `(_, local) => local` is "keep mine", to offer
+ * only beside the server's text.
  */
-export type DocumentRebase<T> = (base: T, local: T, remote: T) => T | null;
+export type DocumentRebase<T> = (base: T | undefined, local: T, remote: T) => T | null;
 
 export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 	let version = 0;
@@ -61,7 +63,7 @@ export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 	function persist() {
 		try {
 			const draft = preview ?? pending;
-			if (draft) options.drafts.write(version, draft);
+			if (draft !== null) options.drafts.write(version, draft);
 			else options.drafts.clear();
 			backupFailed = false;
 		} catch {
@@ -83,6 +85,7 @@ export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 				content = confirmed = remote.content;
 				version = remote.version;
 				loaded = true;
+				conflict = false;
 				options.apply(content);
 			}
 			error = false;
@@ -126,13 +129,13 @@ export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 	function flush(): Promise<void> {
 		clearTimeout(timer);
 		if (saving) return saving;
-		if (!loaded || !pending || conflict) return Promise.resolve();
+		if (!loaded || pending === null || conflict) return Promise.resolve();
 		error = false;
 		generation++;
 		// Microtask start ensures `saving` exists even if the transport throws synchronously.
 		saving = Promise.resolve()
 			.then(async () => {
-				while (pending && !conflict) {
+				while (pending !== null && !conflict) {
 					const sent = pending;
 					try {
 						const result = await options.save({ content: sent, version });
@@ -208,13 +211,13 @@ export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 	/**
 	 * Leave a conflict by merging: load the server's content, hand base/local/remote to `resolve`,
 	 * and save what it returns on top of the server's version. Refuses — staying in conflict,
-	 * changing nothing — when the base is unknown, input is still being typed, the load fails,
+	 * changing nothing — when input is still being typed, the load fails,
 	 * the user edits meanwhile, or `resolve` returns null.
 	 */
 	async function rebase(resolve: DocumentRebase<T>): Promise<'merged' | 'unresolved' | 'failed'> {
 		clearTimeout(timer);
 		if (saving) await saving;
-		if (!conflict || confirmed === undefined || preview !== null || content === undefined) return 'unresolved';
+		if (!conflict || preview !== null || content === undefined) return 'unresolved';
 		const start = generation;
 		let remote: DocumentSnapshot<T>;
 		try {

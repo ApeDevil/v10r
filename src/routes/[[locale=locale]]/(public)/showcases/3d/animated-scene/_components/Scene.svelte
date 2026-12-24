@@ -9,6 +9,7 @@ let { currentAnimation }: { currentAnimation: string } = $props();
 const gltf = useGltf('/models/Fox.glb');
 
 let mixer: AnimationMixer | null = null;
+const clipTask = useTask((delta) => mixer?.update(delta), { autoStart: false });
 let clips: AnimationClip[] = [];
 let scene: Group | null = null;
 
@@ -25,15 +26,12 @@ function playAnimation(name: string) {
 	const clip = clips.find((c) => c.name === name);
 	if (clip) {
 		mixer.clipAction(clip).play();
+		clipTask.start();
 	}
 }
 
 $effect(() => {
 	playAnimation(currentAnimation);
-});
-
-useTask((delta) => {
-	mixer?.update(delta);
 });
 </script>
 

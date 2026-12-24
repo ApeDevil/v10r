@@ -12,12 +12,12 @@ let { sheet }: Props = $props();
 // cell enters edit mode instead.
 const coarsePointer = new MediaQuery('(pointer: coarse)', false);
 
+let gridEl: HTMLDivElement;
 let editInput: HTMLInputElement | undefined = $state();
 
 $effect(() => {
-	if (sheet.editing && editInput) {
-		editInput.focus();
-	}
+	// An edit started in the formula bar keeps its focus there.
+	if (sheet.editing && gridEl.contains(document.activeElement)) editInput?.focus();
 });
 
 function handleCellClick(col: number, row: number, event: MouseEvent) {
@@ -33,22 +33,14 @@ function handleCellDblClick(col: number, row: number) {
 	sheet.startEditing();
 }
 
-function handleEditKeydown(event: KeyboardEvent) {
-	if (event.key === 'Enter') {
-		event.preventDefault();
-		sheet.commitEdit();
-		sheet.moveSelection(0, 1);
-	} else if (event.key === 'Escape') {
-		sheet.cancelEdit();
-	} else if (event.key === 'Tab') {
-		event.preventDefault();
-		sheet.commitEdit();
-		sheet.moveSelection(event.shiftKey ? -1 : 1, 0);
-	}
-}
-
 function handleGridKeydown(event: KeyboardEvent) {
-	if (sheet.editing) return;
+	if (sheet.editing) {
+		if (event.key === 'Enter') sheet.moveSelection(0, 1);
+		else if (event.key === 'Escape') sheet.cancelEdit();
+		else if (event.key !== 'Tab') return;
+		gridEl.focus();
+		if (event.key !== 'Tab') return;
+	}
 
 	switch (event.key) {
 		case 'ArrowUp':
@@ -78,10 +70,15 @@ function handleGridKeydown(event: KeyboardEvent) {
 				sheet.setCellRaw(sheet.activeCell.col, sheet.activeCell.row, '');
 			}
 			break;
-		case 'Tab':
+		case 'Tab': {
+			const step = event.shiftKey ? -1 : 1;
+			// Past the first or last column Tab leaves the grid: it must never hold the keyboard.
+			const col = (sheet.activeCell?.col ?? -1) + step;
+			if (!sheet.activeCell || col < 0 || col >= sheet.cols) return;
 			event.preventDefault();
-			sheet.moveSelection(event.shiftKey ? -1 : 1, 0);
+			sheet.moveSelection(step, 0);
 			break;
+		}
 		default:
 			// Start editing on printable character. The key becomes the draft here, so the
 			// browser must not also insert it: the edit input mounts and takes focus before
@@ -104,7 +101,7 @@ function formatDisplay(value: import('#lib/desk/formula.ts').CellValue): string 
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<div class="sheet-grid-wrap" role="grid" tabindex="0" onkeydown={handleGridKeydown}>
+<div class="sheet-grid-wrap" role="grid" tabindex="0" bind:this={gridEl} onkeydown={handleGridKeydown}>
 	<table class="sheet-grid">
 		<thead>
 			<tr>
@@ -135,7 +132,7 @@ function formatDisplay(value: import('#lib/desk/formula.ts').CellValue): string 
 									class="sheet-edit-input"
 									type="text"
 									bind:value={sheet.editValue}
-									onkeydown={handleEditKeydown}
+									aria-label={sheet.activeCellLabel}
 									onblur={() => sheet.commitEdit()}
 								/>
 							{:else}

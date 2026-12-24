@@ -2,8 +2,8 @@
 
 How v10r takes part in the agentic ecosystem — reachable by agents, operable by agents,
 collaborating with agents, and composing interfaces for people — without a second internal
-architecture for each external standard. Researched, decided and partly built 2026-11-24
-on branch `claude/cloud/agentic-architecture`; nothing here is shipped to `main`.
+architecture for each external standard. Researched and decided 2026-11-24, on `main` since
+2026-11-25; what is still unproven is in [verification.md](./verification.md).
 
 **The principle: one authoritative application architecture, many optional interoperability
 adapters.** The tool catalogue (`TOOL_MANIFEST`), the one orchestrator, profiles and
@@ -21,7 +21,7 @@ never decides. An operation's risk is what it does, never which door it came thr
 
 | Domain | Responsibility | v10r owner (existing) | Interop door (this initiative) | Decision |
 |---|---|---|---|---|
-| Model interoperability | Talking to models and providers | `ai/providers.ts`, AI SDK v6 | AI SDK v7 (prerequisite, separate branch — built on `claude/cloud/ai-sdk-v7`) | Adopt (built, branch) |
+| Model interoperability | Talking to models and providers | `ai/providers.ts`, AI SDK v7 | — | Adopt (built) |
 | Tool interoperability | Tools, resources, prompts | `TOOL_MANIFEST`, MCP server (`mcp-evolution/`) | **MCP client** on the official SDK | Adopt (built, wired to the deskbot through the external-operations door) |
 | Agent interoperability | Delegation between independent agents | One orchestrator, capabilities | **A2A server + client** on the official JS SDK | Adapt (built) |
 | Agent interaction | Agent ↔ frontend event stream | AI SDK UI message stream | **AG-UI projection** of that stream | Experiment (built) |
@@ -104,7 +104,7 @@ becomes spans without its bodies.
 |---|---|
 | [matrix.md](./matrix.md) | Every technology assessed: specification, versions, maturity (upstream vs SDK vs v10r), licence, governance, overlap, new capability, security, performance, dependency, cost, value, pattern, decision, evidence, reassessment trigger |
 | [decision-record.md](./decision-record.md) | The decisions AA1–AA14, alternatives and what would reverse each |
-| [plan.md](./plan.md) | The dependency-aware integration plan (waves A–E), what this branch built, the roadmap after it |
+| [plan.md](./plan.md) | The dependency-aware integration plan (waves A–E), what it built, the roadmap after it |
 | [process.md](./process.md) | How the matrix stays current — the MCP evolution process, widened |
 | [verification.md](./verification.md) | Local review and verification: startup, env, DB prep, `scripts/agentic/verify.sh` tiers, the manual steps with expected results, what stays unverified |
 | [security.md](./security.md) | The trust model across every door: risk by effect, claims vs evidence, the threat list and where each threat is held |

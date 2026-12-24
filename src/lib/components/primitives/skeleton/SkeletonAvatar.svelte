@@ -18,7 +18,7 @@ const dimensions = $derived(
 );
 </script>
 
-<div aria-label={m.primitives_skeleton_avatar()}>
+<div role="status" aria-label={m.primitives_skeleton_avatar()}>
 	<Skeleton
 		width={dimensions}
 		height={dimensions}

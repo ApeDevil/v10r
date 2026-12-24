@@ -76,3 +76,41 @@ describe('embedded host', () => {
 		release();
 	});
 });
+
+describe('the account behind the thread', () => {
+	it.each([undefined, 'user_2'])('ends the live thread when the account becomes %s', async (next) => {
+		await chatbotConversation.open();
+		await chatbotConversation.submit('Something only user_1 may read');
+		expect(chatbotConversation.setUser(next)).toBe(true);
+		expect(chatbotConversation.chat).toBeNull();
+		expect(chatbotConversation.phase).toBe('closed');
+		expect(chatbotConversation.gate).toBe(next ? 'ok' : 'auth_required');
+	});
+
+	it('keeps the thread when the same account is stated again', async () => {
+		await chatbotConversation.open();
+		expect(chatbotConversation.setUser('user_1')).toBe(false);
+		expect(chatbotConversation.chat).not.toBeNull();
+		expect(chatbotConversation.phase).toBe('open');
+	});
+});
+
+describe('resuming a stored thread', () => {
+	it.each([
+		{ status: 404, kept: false },
+		{ status: 401, kept: false },
+		{ status: 503, kept: true },
+		{ status: 429, kept: true },
+	])('answers $status by keeping the thread: $kept', async ({ status, kept }) => {
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => new Response('{}', { status })),
+		);
+		chatbotConversation.conversationId = 'conv_1';
+
+		await chatbotConversation.open();
+
+		expect(fetch).toHaveBeenCalledTimes(1);
+		expect(chatbotConversation.conversationId).toBe(kept ? 'conv_1' : undefined);
+	});
+});

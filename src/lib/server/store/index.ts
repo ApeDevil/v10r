@@ -24,6 +24,7 @@ export {
 	assertShowcaseKey,
 	checkObjectLimit,
 	isPublicShowcaseKey,
+	ownAvatarKey,
 	SHOWCASE_PREFIX,
 	SHOWCASE_PRIVATE_PREFIXES,
 } from './guards';

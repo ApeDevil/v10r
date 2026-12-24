@@ -126,8 +126,8 @@ export const COMPONENT_FIRST_EXCEPTIONS: Record<string, ControlDisposition> = {
 	'src/lib/components/desk/panels/explorer/TreeNode.svelte::button::f435f31b': DESK,
 	'src/lib/components/desk/panels/explorer/TreeNode.svelte::button::e99a25a8': DESK,
 	'src/lib/components/desk/panels/explorer/TreeNode.svelte::button::3eb05f42': DESK,
-	'src/lib/components/desk/panels/spreadsheet/SpreadsheetFormulaBar.svelte::input[type=text]::2131b5fe': DESK,
-	'src/lib/components/desk/panels/spreadsheet/SpreadsheetGrid.svelte::input[type=text]::c5129bd6': DESK,
+	'src/lib/components/desk/panels/spreadsheet/SpreadsheetFormulaBar.svelte::input[type=text]::a46a9a7c': DESK,
+	'src/lib/components/desk/panels/spreadsheet/SpreadsheetGrid.svelte::input[type=text]::f80bb3e1': DESK,
 	'src/lib/components/shell/SidebarAction.svelte::button::d77a858c': {
 		disposition: 'specialized',
 		why: "SidebarAction defines the sidebar's dual-mode action button (rail icon, expanded row); Search, Vely, Theme and Shuffle render through it.",
@@ -176,11 +176,6 @@ export const COMPONENT_FIRST_EXCEPTIONS: Record<string, ControlDisposition> = {
 		disposition: 'justified',
 		why: 'Honeypot field: it must be a plain native input that people never see and bots fill.',
 	},
-	'src/routes/[[locale=locale]]/(public)/showcases/forms/auth/_sections/CipherSection.svelte::input[type=text]::7f7710db':
-		{
-			disposition: 'specialized',
-			why: 'One-character code cell of the OTP showcase: focus moves cell to cell, which the showcase demonstrates.',
-		},
 	'src/routes/[[locale=locale]]/(public)/showcases/name-check/+page.svelte::input[type=text]::f83849e2': {
 		disposition: 'justified',
 		why: 'Honeypot field: it must be a plain native input that people never see and bots fill.',

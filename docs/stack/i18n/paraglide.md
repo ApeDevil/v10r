@@ -56,9 +56,9 @@ Compiler-based internationalization for SvelteKit. Compiles message files into t
 - Tree-shaken per page (unused messages eliminated)
 - For 20+ languages, bundle grows (reconsider if per-locale splitting ships)
 
-**ICU MessageFormat:**
-- Supported but syntax differs slightly from FormatJS
-- Pluralization and interpolation fully supported
+**Message format:**
+- inlang's own, not ICU: ICU syntax prints as broken text
+- Plurals are variant messages ([format](../../blueprint/i18n.md))
 
 **Locale strategy:**
 - Language-only codes (`en`, `de`, `fr`) recommended

@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('#lib/server/blog/index.ts', () => ({ listPublishedPostsForFeed: async () => [] }));
+vi.mock('#lib/server/blog/index.ts', () => ({ listPublishedPostAddresses: async () => [] }));
 
 const ROUTES = join(process.cwd(), 'src', 'routes');
 

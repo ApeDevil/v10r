@@ -72,6 +72,18 @@ describe('retrieve', () => {
 		});
 	});
 
+	it('runs a repeated tier once', async () => {
+		mockSearchContextual.mockResolvedValue([makeChunk('c1', 1)]);
+		const once = await retrieve('budget', { userId: 'u1', budgetId: 'budget-1', tiers: [1] });
+		mockSearchContextual.mockClear();
+
+		const repeated = await retrieve('budget', { userId: 'u1', budgetId: 'budget-1', tiers: [1, 1, 1] });
+
+		expect(mockSearchContextual).toHaveBeenCalledTimes(1);
+		expect(repeated.tierUsed).toEqual([1]);
+		expect(repeated.chunks).toEqual(once.chunks);
+	});
+
 	/**
 	 * The other half of the `embed_calls_per_turn` budget. The chatbot embeds the user
 	 * message once and hands the vector to both consumers (proved in

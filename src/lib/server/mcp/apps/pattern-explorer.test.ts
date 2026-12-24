@@ -89,6 +89,16 @@ describe('the pattern explorer View document', () => {
 	});
 });
 
+describe('what the View may ask the host for', () => {
+	const source = readFileSync(join(process.cwd(), 'src/lib/server/mcp/apps/view/pattern-explorer.ts'), 'utf8');
+
+	it('calls one server tool: its own', () => {
+		expect([...source.matchAll(/callServerTool\(\{\s*name:\s*(\w+)/g)].map((match) => match[1])).toEqual(['TOOL']);
+		expect(source.match(/callServerTool/g)).toHaveLength(1);
+		expect(source).toMatch(/const TOOL = 'explore_patterns'/);
+	});
+});
+
 describe('the View resource metadata', () => {
 	it('declares no domain and no device permission', () => {
 		expect(PATTERN_EXPLORER_VIEW.uri).toMatch(/^ui:\/\//);
@@ -116,6 +126,19 @@ describe('patternRegistryWithExplorer', () => {
 		expect(await registry.dispatch('get_pattern', { id: 'multi-client-core' })).toEqual(
 			await publicPatternRegistry.dispatch('get_pattern', { id: 'multi-client-core' }),
 		);
+	});
+
+	it('answers in text and in structured content, about the same patterns', async () => {
+		const result = await registry.dispatch('explore_patterns', { id: 'hosted-mcp' });
+		expect(result.isError).toBeUndefined();
+		const [answer] = result.content;
+		const text = answer?.type === 'text' ? answer.text : '';
+		const { focus } = result.structuredContent as {
+			focus: { id: string; allDependents: string[]; steps: { id: string }[] };
+		};
+		expect(focus.id).toBe('hosted-mcp');
+		expect(focus.allDependents.length).toBeGreaterThan(0);
+		for (const id of [focus.id, ...focus.allDependents]) expect(text).toContain(id);
 	});
 
 	it('carries a diag on an explorer failure, never structured content', async () => {
