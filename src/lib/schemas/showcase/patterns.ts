@@ -1,20 +1,39 @@
 import * as v from 'valibot';
+import { emailAddress, singleLine } from '../text-rules.ts';
 
 export const wizardStep1Schema = v.object({
-	firstName: v.pipe(v.string(), v.trim(), v.nonEmpty('First name is required'), v.maxLength(50)),
-	lastName: v.pipe(v.string(), v.trim(), v.nonEmpty('Last name is required'), v.maxLength(50)),
-	email: v.pipe(
+	firstName: v.pipe(
 		v.string(),
 		v.trim(),
-		v.nonEmpty('Email is required'),
-		v.toLowerCase(),
-		v.email('Invalid email address'),
+		v.nonEmpty('First name is required'),
+		v.maxLength(50, 'Max 50 characters'),
+		singleLine(),
 	),
+	lastName: v.pipe(
+		v.string(),
+		v.trim(),
+		v.nonEmpty('Last name is required'),
+		v.maxLength(50, 'Max 50 characters'),
+		singleLine(),
+	),
+	email: emailAddress(),
 });
 
 export const wizardStep2Schema = v.object({
-	street: v.pipe(v.string(), v.trim(), v.nonEmpty('Street is required'), v.maxLength(200)),
-	city: v.pipe(v.string(), v.trim(), v.nonEmpty('City is required'), v.maxLength(100)),
+	street: v.pipe(
+		v.string(),
+		v.trim(),
+		v.nonEmpty('Street is required'),
+		v.maxLength(200, 'Max 200 characters'),
+		singleLine(),
+	),
+	city: v.pipe(
+		v.string(),
+		v.trim(),
+		v.nonEmpty('City is required'),
+		v.maxLength(100, 'Max 100 characters'),
+		singleLine(),
+	),
 	state: v.picklist(['CA', 'NY', 'TX', 'FL', 'IL'], 'Select a state'),
 	zip: v.pipe(
 		v.string(),
@@ -39,9 +58,23 @@ export const wizardSchema = v.object({
 });
 
 export const dynamicSchema = v.object({
-	title: v.pipe(v.string(), v.trim(), v.nonEmpty('Title is required'), v.maxLength(100)),
+	title: v.pipe(
+		v.string(),
+		v.trim(),
+		v.nonEmpty('Title is required'),
+		v.maxLength(100, 'Max 100 characters'),
+		singleLine(),
+	),
 	tags: v.pipe(
-		v.array(v.pipe(v.string(), v.trim(), v.nonEmpty('Tag cannot be empty'), v.maxLength(30))),
+		v.array(
+			v.pipe(
+				v.string(),
+				v.trim(),
+				v.nonEmpty('Tag cannot be empty'),
+				v.maxLength(30, 'Max 30 characters'),
+				singleLine(),
+			),
+		),
 		v.minLength(1, 'At least one tag is required'),
 		v.maxLength(10, 'Max 10 tags'),
 	),
@@ -49,6 +82,11 @@ export const dynamicSchema = v.object({
 
 export const dependentSchema = v.object({
 	country: v.picklist(['US', 'DE', 'JP'], 'Select a country'),
-	state: v.pipe(v.string(), v.nonEmpty('Select a state')),
-	city: v.pipe(v.string(), v.nonEmpty('Select a city')),
+	state: v.pipe(
+		v.string(),
+		v.nonEmpty('Select a state'),
+		v.maxLength(100, 'Select a state'),
+		singleLine('Select a state'),
+	),
+	city: v.pipe(v.string(), v.nonEmpty('Select a city'), v.maxLength(100, 'Select a city'), singleLine('Select a city')),
 });

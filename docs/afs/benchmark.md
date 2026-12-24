@@ -4,7 +4,7 @@ draft: true
 
 # AFS playground benchmark: eager against adaptive Desk
 
-> The first run, kept as a record. The current result is [revalidation.md](revalidation.md) (#393): reopening
+> The first run, kept as a record. The current result is [revalidation.md](revalidation.md) (#440): reopening
 > is now as fast as eager and the phone gap is closed; the recommendation is the same.
 
 AFS-07 (#368) of the Adaptive Feature Supply program (#361). It runs the protocol of

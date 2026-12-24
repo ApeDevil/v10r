@@ -2,6 +2,7 @@ import { apiFetch } from '#lib/api.ts';
 import {
 	type AttributeCodecOptions,
 	AttributeRecordLoadError,
+	AttributeRecordRefusedError,
 	type AttributeRecordStore,
 	parseAttributeRecord,
 } from '#lib/dynamic-attributes/index.ts';
@@ -33,6 +34,8 @@ export function createDeskRecordStore(fileId: string, codec: AttributeCodecOptio
 				signal: AbortSignal.timeout(15_000),
 			});
 			if (res.status === 409) return { status: 'conflict' };
+			if (res.status === 413 || res.status === 422)
+				throw new AttributeRecordRefusedError(`Record refused (${res.status})`);
 			if (!res.ok) throw new Error(`Record save failed (${res.status})`);
 			const { data } = await res.json();
 			if (!Number.isInteger(data?.version)) throw new Error('Invalid save response');
