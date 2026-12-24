@@ -46,7 +46,7 @@ export function pageRecords(locale: Locale): SearchRecord[] {
 			// trail, so "office workflows" or "architecture engineering" finds the pages under it.
 			for (const child of item.children) {
 				const trail = child.group ? [item.label(), child.group()] : [item.label()];
-				push(child.href, child.label(), item.icon, trail, child.keywords);
+				push(child.href, child.label(), child.icon ?? item.icon, trail, child.keywords);
 			}
 		}
 	}
