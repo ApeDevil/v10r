@@ -15,3 +15,11 @@ export const MAX_UPLOAD_SIZE = 2 * 1024 * 1024;
 
 /** Presigned URL expiry (seconds) */
 export const PRESIGNED_URL_EXPIRY = 300;
+
+export const STORAGE_ATTEMPTS = 2;
+
+export const STORAGE_WAIT_LIMITS = {
+	connectionTimeout: 1_500,
+	requestTimeout: 4_000,
+	socketTimeout: 4_000,
+};
