@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { DISCIPLINE_HREFS } from '#lib/nav/disciplines.ts';
 import { navItems } from '#lib/nav/index.ts';
 import { buildLlmsTxt } from './llms-txt';
 import { linksNavSection, navSectionsWithoutCoverage, UNLINKED_NAV_SECTIONS } from './llms-txt-nav-coverage';
 import { getManifest } from './manifest';
 
 const output = () => buildLlmsTxt(getManifest());
-const navHrefs = navItems.map((item) => item.href);
+const navHrefs = [...navItems.map((item) => item.href), ...DISCIPLINE_HREFS];
 
 describe('llms.txt coverage of the top-level navigation', () => {
 	it('links every top-level nav section or classifies it as unlinked', () => {
