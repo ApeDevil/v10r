@@ -10,6 +10,7 @@
 			"proven": 1
 		},
 		"health": {
+			"failed": 2,
 			"not-run": 10,
 			"stale": 28,
 			"unscoped": 12,
@@ -17,9 +18,9 @@
 		},
 		"invariants": {
 			"verified": 65,
-			"partial": 287,
+			"partial": 286,
 			"unverified": 81,
-			"failing": 0
+			"failing": 1
 		}
 	},
 	"records": {
@@ -506,6 +507,11 @@
 			"invariants": [],
 			"health": [
 				{
+					"evidence": "hosted-mcp/transport-parity",
+					"state": "failed",
+					"detail": "hosted ↔ stdio pattern-tool parity > excerpts every allowlisted file identically: src/lib/server/retrieval/embed.test.ts: expected { …(2) } to deeply equal { …(2) }"
+				},
+				{
 					"evidence": "hosted-mcp/showcase-api-mcp-public",
 					"state": "unverified-showcase",
 					"detail": "no executed check of the route"
@@ -568,14 +574,12 @@
 				{
 					"evidence": "hosted-mcp/transport-parity",
 					"kind": "unit-test",
-					"decision": "supports-claims",
-					"counts": true,
-					"result": "passed",
+					"decision": "failed",
+					"counts": false,
+					"result": "failed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node"
-					],
+					"observed": [],
 					"unobserved": []
 				}
 			]
@@ -14664,15 +14668,10 @@
 				{
 					"invariant": "source-of-truth-gate#one-fact-one-owner",
 					"inherited": false,
-					"status": "partial",
+					"status": "failing",
 					"by": [
-						"source-of-truth-gate/db-enum-mirror-drift",
-						"source-of-truth-gate/schema-filter-drift",
-						"source-of-truth-gate/retention-schedule-gate",
-						"source-of-truth-gate/credits-non-empty-control",
 						"source-of-truth-gate/mcp-runtime-parity"
-					],
-					"gap": "21 client enum mirrors are asserted equal, order included, to their pgEnum owners, and every value list db-enums.ts exports must be bound; copies outside that module are not looked for.; Asserts that drizzle.config.ts schemaFilter equals the pgSchema namespaces declared under schema/; one fact only.; Asserts that no job file hard-codes RETENTION_DAYS/ARCHIVE_DAYS/DELETE_DAYS and that every job named by a rule imports the retention barrel; a textual scan, not proof that the job reads the window it publishes.; Credits are checked against package.json, installed license metadata, the docs manifest and the showcase registry, and asset files against the asset dirs; one registry only.; The stdio and hosted MCP readers return byte-identical tool definitions and answers for benchmark queries, every pattern card, plans, allowlisted excerpts and error cases; this is output parity over one query layer, not a scan for second copies."
+					]
 				},
 				{
 					"invariant": "source-of-truth-gate#four-copy-kinds",
@@ -14715,7 +14714,13 @@
 					"gap": "Asserts that an undecryptable key or a missing key ring marks the entry undecryptable and the registry degraded with no instance and no default, never empty; the read itself is provider-registry-owner-read.; With provider keys set in the environment, loadProviderRegistry and loadEmbeddingConnection reject SETTINGS_UNREADABLE when the table cannot be read, an unopenable key degrades the registry, and neither case nor an empty table yields a usable provider; one owner only."
 				}
 			],
-			"health": [],
+			"health": [
+				{
+					"evidence": "source-of-truth-gate/mcp-runtime-parity",
+					"state": "failed",
+					"detail": "hosted ↔ stdio pattern-tool parity > excerpts every allowlisted file identically: src/lib/server/retrieval/embed.test.ts: expected { …(2) } to deeply equal { …(2) }"
+				}
+			],
 			"evidence": [
 				{
 					"evidence": "source-of-truth-gate/db-enum-mirror-drift",
@@ -14725,7 +14730,6 @@
 					"result": "passed",
 					"verifies": [],
 					"partial": [
-						"source-of-truth-gate#one-fact-one-owner",
 						"source-of-truth-gate#four-copy-kinds",
 						"source-of-truth-gate#non-empty-scan"
 					],
@@ -14742,7 +14746,6 @@
 					"result": "passed",
 					"verifies": [],
 					"partial": [
-						"source-of-truth-gate#one-fact-one-owner",
 						"source-of-truth-gate#non-empty-scan"
 					],
 					"observed": [
@@ -14758,7 +14761,6 @@
 					"result": "passed",
 					"verifies": [],
 					"partial": [
-						"source-of-truth-gate#one-fact-one-owner",
 						"source-of-truth-gate#non-empty-scan",
 						"source-of-truth-gate#exemptions-shrink"
 					],
@@ -14775,7 +14777,6 @@
 					"result": "passed",
 					"verifies": [],
 					"partial": [
-						"source-of-truth-gate#one-fact-one-owner",
 						"source-of-truth-gate#non-empty-scan"
 					],
 					"observed": [
@@ -14786,16 +14787,12 @@
 				{
 					"evidence": "source-of-truth-gate/mcp-runtime-parity",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
-					"result": "passed",
+					"decision": "failed",
+					"counts": false,
+					"result": "failed",
 					"verifies": [],
-					"partial": [
-						"source-of-truth-gate#one-fact-one-owner"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
