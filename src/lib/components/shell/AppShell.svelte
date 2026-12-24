@@ -17,6 +17,7 @@ import { getSidebar } from '#lib/state/sidebar.svelte.ts';
 import { getTheme } from '#lib/state/theme.svelte.ts';
 import { getToast } from '#lib/state/toast.svelte.ts';
 import { cn } from '#lib/utils/cn.ts';
+import { whenIdle } from '#lib/utils/when-idle.ts';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
 import AnnouncementBanner from './AnnouncementBanner.svelte';
@@ -146,15 +147,7 @@ $effect(() => {
 	if (modals.quickSearchOpen) loadCommandPalette();
 	if (modals.isOpen('shortcuts')) loadShortcutsDialog();
 });
-onMount(() => {
-	const idle = window.requestIdleCallback;
-	if (typeof idle === 'function') {
-		const handle = idle(warmClosedDialogs, { timeout: 4000 });
-		return () => window.cancelIdleCallback?.(handle);
-	}
-	const handle = window.setTimeout(warmClosedDialogs, 2000);
-	return () => window.clearTimeout(handle);
-});
+onMount(() => whenIdle(warmClosedDialogs, 4000));
 
 // Universal search engine: instant client lane (prerendered shard) + debounced
 // server lane (full-body docs + live blog). Lazy-fetches the shard on first open.

@@ -1,9 +1,11 @@
 <script lang="ts">
 import { Button } from '#lib/components/primitives/button/index.ts';
-import { Switch } from '#lib/components/primitives/switch/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { type ConsentTier, getConsent } from '#lib/state/consent.svelte.ts';
+import { getToast } from '#lib/state/toast.svelte.ts';
+import { whenIdle } from '#lib/utils/when-idle.ts';
 import { browser } from '$app/env';
+import { offerReload } from './offer-reload.ts';
 
 const consent = getConsent();
 
@@ -16,11 +18,29 @@ function accept(tier: ConsentTier) {
 	showCustomize = false;
 }
 
-function saveCustom() {
-	accept(analyticsOn ? 'analytics' : 'necessary');
-}
-
 const visible = $derived(browser && (consent.needsBanner || consent.bannerOpen));
+
+const toast = getToast();
+let ConsentOptions: typeof import('./ConsentOptions.svelte').default | null = $state(null);
+function loadOptions(): void {
+	if (ConsentOptions) return;
+	import('./ConsentOptions.svelte').then(
+		(mod) => {
+			ConsentOptions = mod.default;
+		},
+		() => {
+			if (!showCustomize) return;
+			showCustomize = false;
+			offerReload(toast, m.consent_banner_customize());
+		},
+	);
+}
+$effect(() => {
+	if (visible) return whenIdle(loadOptions, 4000);
+});
+$effect(() => {
+	if (showCustomize) loadOptions();
+});
 </script>
 
 {#if visible}
@@ -65,20 +85,8 @@ const visible = $derived(browser && (consent.needsBanner || consent.bannerOpen))
 				<a class="meta-link" href="/showcases/privacy/cookies">{m.consent_banner_learn_more()}</a>
 			</div>
 
-			{#if showCustomize}
-				<div class="customize-panel">
-					<div class="customize-row">
-						<Switch disabled checked={true} label={m.consent_tier_necessary()} size="sm" />
-						<span class="customize-desc">{m.consent_tier_necessary_desc()}</span>
-					</div>
-					<div class="customize-row">
-						<Switch bind:checked={analyticsOn} label={m.consent_tier_analytics()} size="sm" />
-						<span class="customize-desc">{m.consent_tier_analytics_desc()}</span>
-					</div>
-					<Button variant="outline" size="sm" onclick={saveCustom}>
-						{m.consent_banner_save()}
-					</Button>
-				</div>
+			{#if showCustomize && ConsentOptions}
+				<ConsentOptions bind:analyticsOn onsave={accept} />
 			{/if}
 		</div>
 	</div>
@@ -205,26 +213,6 @@ const visible = $derived(browser && (consent.needsBanner || consent.bannerOpen))
 	.meta-link:hover,
 	.meta-link:focus-visible {
 		color: var(--color-fg);
-	}
-
-	.customize-panel {
-		display: flex;
-		flex-direction: column;
-		gap: var(--spacing-3);
-		margin-top: var(--spacing-4);
-		padding-top: var(--spacing-4);
-		border-top: 1px solid var(--color-border);
-	}
-
-	.customize-row {
-		display: flex;
-		align-items: center;
-		gap: var(--spacing-3);
-	}
-
-	.customize-desc {
-		font-size: var(--text-fluid-xs);
-		color: var(--color-muted);
 	}
 
 	@media (max-width: 640px) {

@@ -146,7 +146,9 @@ async function main() {
 		args: ['--ignore-certificate-errors'],
 	});
 	const kb = ([files, bytes]: number[]) => `${(bytes / 1024).toFixed(1)} (${files})`;
-	console.log('| Page | Build | Startup scripts KB (files) | Scripts after start | All requests |\n|---|---|--:|--:|--:|');
+	console.log(
+		'| Page | Build | Startup scripts KB (files) | Scripts after start | All requests |\n|---|---|--:|--:|--:|',
+	);
 	for (const path of paths)
 		for (const [name, origin] of builds) {
 			const { total, errors } = await downloads(browser, origin, path);

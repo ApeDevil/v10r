@@ -66,7 +66,9 @@ test('the shortcuts help and search open on their first key, also without a netw
 	expect(errors).toEqual([]);
 });
 
-test('an account brings its menu, which opens by pointer and keyboard and asks before signing out', async ({ page }) => {
+test('an account brings its menu, which opens by pointer and keyboard and asks before signing out', async ({
+	page,
+}) => {
 	const answer = await signIn(page);
 	await expect(page.getByRole('link', { name: 'Log in' })).toBeVisible();
 	answer();
@@ -103,7 +105,9 @@ test('an account menu that cannot be downloaded offers a reload', async ({ page 
 	answer();
 	await page.getByRole('button', { name: MENU_BUTTON }).click();
 	await later.refuse();
-	await expect(page.getByRole('region', { name: 'Notifications' }).getByRole('button', { name: 'Reload' })).toBeVisible();
+	await expect(
+		page.getByRole('region', { name: 'Notifications' }).getByRole('button', { name: 'Reload' }),
+	).toBeVisible();
 });
 
 test('the account menu opens inside the phone drawer and Escape peels one layer', async ({ page }) => {
@@ -126,4 +130,27 @@ test('a session that ends while the network is gone still says so', async ({ pag
 	await scriptsSettled(page);
 	await context.setOffline(true);
 	await expect(page.getByRole('dialog', { name: 'Session Expired' })).toBeVisible({ timeout: 20_000 });
+});
+
+test('the cookie choices open without a network and are kept while the panel is folded', async ({ page, context }) => {
+	await page.goto(PAGE);
+	const banner = page.getByRole('dialog', { name: 'Cookie preferences' });
+	await expect(banner).toBeVisible();
+	await scriptsSettled(page);
+	await context.setOffline(true);
+	await banner.getByRole('button', { name: 'Customize' }).click();
+	await banner.getByRole('switch', { name: 'Analytics' }).click();
+	await banner.getByRole('button', { name: 'Hide options' }).click();
+	await banner.getByRole('button', { name: 'Customize' }).click();
+	await expect(banner.getByRole('switch', { name: 'Analytics' })).toBeChecked();
+	await banner.getByRole('button', { name: 'Save preferences' }).click();
+	await expect(banner).toBeHidden();
+	expect((await context.cookies()).find((cookie) => cookie.name === 'v10r_consent')?.value).toBe('analytics');
+});
+
+test('a rail link is one tab stop named and hinted like the other rail controls', async ({ page }) => {
+	await page.goto(PAGE);
+	const home = page.locator('.sidebar-desktop nav').getByRole('link', { name: 'Home' });
+	await expect(home).toHaveAttribute('title', 'Home');
+	expect(await home.evaluate((link) => link.closest('button'))).toBeNull();
 });

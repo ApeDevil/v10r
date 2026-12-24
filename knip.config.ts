@@ -59,6 +59,7 @@ const config: KnipConfig = {
 		'scripts/perf/crawl-cost.ts',
 		'scripts/perf/db-explain.ts',
 		'scripts/perf/external-comparison/run.ts',
+		'scripts/perf/first-load-probe.ts',
 		'scripts/perf/glyph-upload-probe.ts',
 		'scripts/perf/minimum-page-probe.ts',
 		'scripts/perf/minimum-page/toast-{island.ts,page.js}',
