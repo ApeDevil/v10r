@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Content & Blog · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** medium — persists content revisions across locales, multi-author permissions
+**Category:** Content & Blog · **Tier:** light · **Maturity (derived):** implemented (health: 1 stale · 1 unverified-showcase) · **Risk:** medium — persists content revisions across locales, multi-author permissions
 
 A DB-backed blog system with posts, immutable revisions, and locale-aware publishing supporting multiple authors.
 
@@ -37,7 +37,7 @@ A DB-backed blog system with posts, immutable revisions, and locale-aware publis
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- db-test `src/lib/server/blog/publication.pglite.test.ts` (3 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: Readers get the published revision of their locale; a later draft stays out of the post page. A revision that could not be rendered is refused, publishing makes the post's own images public and no other author's, and a commented post can be unpublished. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/blog/publication.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/blog/publication.pglite.test.ts))
+- db-test `src/lib/server/blog/publication.pglite.test.ts` (3 selected test groups) — stale · claims: Readers get the published revision of their locale; a later draft stays out of the post page. A revision that could not be rendered is refused, publishing makes the post's own images public and no other author's, and a commented post can be unpublished. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/blog/publication.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/blog/publication.pglite.test.ts))
 
 ## Proof
 

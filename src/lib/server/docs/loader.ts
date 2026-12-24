@@ -14,6 +14,11 @@ export interface RenderedDoc {
 	wholeReading?: string;
 }
 
+/** DocPage's header shows the title, so the document's own `# Title` line is dropped, with or without frontmatter before it. */
+export function withoutTitleHeading(markdown: string): string {
+	return markdown.replace(/^((?:---\n[\s\S]*?\n---\n)?\s*)#\s+.+\n+/, '$1');
+}
+
 // Rendered docs are a pure function of the source markdown, which is bundled and
 // build-frozen (import.meta.glob) — the heavy Shiki+remark pipeline produces
 // byte-identical, visitor-independent HTML on every request. Memoize per source
@@ -38,9 +43,7 @@ export async function renderDoc(section: DocSection, slug: string): Promise<Rend
 	const raw = getRawMarkdown(entry.sourcePath);
 	if (raw === null) return null;
 
-	// Strip the leading "# Title" line if we derived title from it — avoids double rendering
-	// since DocPage displays the title via PageHeader already.
-	const stripped = raw.replace(/^\s*#\s+.+\n+/, '');
+	const stripped = withoutTitleHeading(raw);
 	const result = await renderOrFail(stripped, entry.sourcePath);
 	const rendered: RenderedDoc = { entry, html: result.html, toc: result.toc, wholeReading: result.wholeReading };
 	if (import.meta.env.PROD) renderCache.set(entry.sourcePath, rendered);
@@ -72,7 +75,7 @@ export async function renderRootDoc(slug: string): Promise<RenderedRootDoc | nul
 	const raw = getRawMarkdown(doc.sourcePath);
 	if (raw === null) return null;
 
-	const stripped = raw.replace(/^\s*#\s+.+\n+/, '');
+	const stripped = withoutTitleHeading(raw);
 	const result = await renderOrFail(stripped, doc.sourcePath);
 	const rendered: RenderedRootDoc = { doc, html: result.html, toc: result.toc, wholeReading: result.wholeReading };
 	if (import.meta.env.PROD) rootRenderCache.set(doc.sourcePath, rendered);

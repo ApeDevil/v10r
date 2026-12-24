@@ -19,8 +19,8 @@ answers a question the others answer badly.
 | **Constellation** | What clusters, and around which hubs? | Connected figures by a seeded force simulation, free-standing records on a horizon | Nothing but adjacency. The caption says so on the drawing: only the lines are relationships |
 | **Anatomy** | What is one record made of, what does it stand on, what has been shown about it? | One record as a body: dependents above, constituents nested inside, the ground beneath, kin and references beside | Containment is composition; depth below is adoption hops |
 
-Strata is the first perspective on a wide screen and the Plate on a phone, where it is a real
-list. A reader's own choice of stage perspective is remembered (section 6).
+Constellation is the first perspective on every screen (`OPENING_PERSPECTIVE`): dots and lines need
+no explanation, so a newcomer sees a map before a method. On a phone the Plate is a real list. A reader's own choice of stage perspective is remembered (section 6).
 
 Constellation is the perspective the research advised against, built on ApeDevil's decision with
 three constraints that keep it honest: it is deterministic (a seeded start, a fixed number of
@@ -80,7 +80,7 @@ stage uses the stage's own markers.
 
 | Parameter | Meaning |
 |---|---|
-| `perspective` | The Atlas perspective. Absent: the remembered one, else Strata (Plate on a phone) |
+| `perspective` | The Atlas perspective. Absent: the remembered one, else Constellation |
 | `id` | The selected record: its relationships and the chain of records its adoption builds stay lit |
 | `q`, `kind`, `maturity`, `group` | The Explorer's own finder (`explorerView`): the same ranking and filters, here dimming what they exclude |
 | `rel` (repeated) | The relationship types drawn; absent means all |
@@ -138,7 +138,7 @@ The reader's pace is kept per device in `localStorage` (`atlas-pace`), never in 
 
 A reader's choice of stage perspective is kept in the `atlas-perspective` cookie, set by the server
 when a URL names one, or by the page when that URL was answered by a file. Each perspective is a
-file (`RequestState.files` in `#lib/server/http/static-delivery.ts`; Strata is the page's own file): a link, a shared
+file (`RequestState.files` in `#lib/server/http/static-delivery.ts`; Constellation is the page's own file): a link, a shared
 address or a remembered perspective opens without a render, and works without JavaScript like the
 default stage. It is per device, like the sidebar width, because a drawing suits a screen;
 there is no account-level copy (that would need a schema change, which this work does not make).

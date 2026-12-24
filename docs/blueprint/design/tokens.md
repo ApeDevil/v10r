@@ -497,9 +497,9 @@ Global CSS variables defined in `app.css`. All colors are **OKLCH**, not hex. Va
   --color-border: oklch(1 0 0);
   --color-primary: oklch(0.42 0.27 290);
   --color-primary-hover: oklch(0.52 0.16 60); /* warm gold, not a blue */
-  --color-success: oklch(0.55 0.16 150);
+  --color-success: oklch(0.47 0.14 150);
   --color-warning: oklch(0.6 0.16 70);
-  --color-error: oklch(0.53 0.21 25);
+  --color-error: oklch(0.5 0.2 25);
 
   /* Layout */
   --sidebar-rail-width: 56px;

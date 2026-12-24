@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Data Viz · **Tier:** light · **Maturity (derived):** demonstrated (health: 4 unverified-showcase) · **Risk:** low — frontend only
+**Category:** Data Viz · **Tier:** light · **Maturity (derived):** implemented (health: 3 stale · 4 unverified-showcase) · **Risk:** low — frontend only
 
 Svelte components over specialised renderers, each loaded only in the browser: Chart.js charts and scatter plots with an SSR-safe canvas lifecycle, dependency-free SVG mini charts, a canvas heatmap, @xyflow flow and state diagrams, MapLibre maps with GeoJSON choropleths, and a waterfall of timed spans.
 
@@ -49,9 +49,9 @@ Svelte components over specialised renderers, each loaded only in the browser: C
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/components/viz/_shared/viz-lifecycle.gate.test.ts` — supports claims only (passed, current; covers no invariant) · claims: No viz component tears its renderer down on navigation, and every canvas has an image role with a label. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/viz/_shared/viz-lifecycle.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/viz/_shared/viz-lifecycle.gate.test.ts))
-- unit-test `src/lib/components/viz/chart/simple/simple-chart.test.ts` — supports claims only (passed, current; covers no invariant) · claims: The SVG chart's value axis always contains zero, stays drawable with no data or only zeros, and labels every grid line with its exact value. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/viz/chart/simple/simple-chart.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/viz/chart/simple/simple-chart.test.ts))
-- unit-test `src/lib/components/viz/plot/heatmap/heat-map-values.test.ts` — supports claims only (passed, current; covers no invariant) · claims: A missing heat map value is not treated as zero and does not widen the colour range. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/viz/plot/heatmap/heat-map-values.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/viz/plot/heatmap/heat-map-values.test.ts))
+- unit-test `src/lib/components/viz/_shared/viz-lifecycle.gate.test.ts` — stale · claims: No viz component tears its renderer down on navigation, and every canvas has an image role with a label. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/viz/_shared/viz-lifecycle.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/viz/_shared/viz-lifecycle.gate.test.ts))
+- unit-test `src/lib/components/viz/chart/simple/simple-chart.test.ts` — stale · claims: The SVG chart's value axis always contains zero, stays drawable with no data or only zeros, and labels every grid line with its exact value. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/viz/chart/simple/simple-chart.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/viz/chart/simple/simple-chart.test.ts))
+- unit-test `src/lib/components/viz/plot/heatmap/heat-map-values.test.ts` — stale · claims: A missing heat map value is not treated as zero and does not widen the colour range. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/viz/plot/heatmap/heat-map-values.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/viz/plot/heatmap/heat-map-values.test.ts))
 
 ## Proof
 

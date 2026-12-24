@@ -124,7 +124,7 @@ function scrollIntoWindow(index: number): void {
 }
 
 .v10r-virtual-list:focus-visible {
-	outline: 2px solid var(--color-ring);
+	outline: 2px solid var(--color-primary);
 	outline-offset: 2px;
 }
 

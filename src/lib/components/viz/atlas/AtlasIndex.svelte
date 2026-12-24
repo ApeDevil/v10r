@@ -63,7 +63,7 @@ const filed = $derived.by(() => {
 									class="{record.kind} {record.tier}"
 									class:free={record.freeStanding}
 									aria-current={record.id === selected ? 'true' : undefined}
-									data-sveltekit-noscroll
+									data-sveltekit-reset="false"
 								>
 									<span class="mark" aria-hidden="true"></span>
 									<span class="title">{record.title}</span>
@@ -117,7 +117,7 @@ const filed = $derived.by(() => {
 		color: var(--color-muted);
 	}
 	.count {
-		opacity: 0.7;
+		color: var(--color-muted);
 	}
 	ul {
 		list-style: none;

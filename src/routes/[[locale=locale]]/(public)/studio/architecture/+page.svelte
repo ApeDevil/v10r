@@ -121,7 +121,7 @@ $effect(() => (reading ? attachReadAloud(reading) : undefined));
 	}
 
 	.lead {
-		font-size: var(--text-fluid-md);
+		font-size: var(--text-fluid-base);
 		max-width: 70ch;
 		margin: 0;
 	}
@@ -209,6 +209,11 @@ $effect(() => (reading ? attachReadAloud(reading) : undefined));
 
 	.drawn :global(.scroll) {
 		overflow-x: auto;
+	}
+
+	.drawn :global(.scroll table) {
+		min-width: 44rem;
+		line-height: 1.4;
 	}
 
 	.fit :global(.scroll) {

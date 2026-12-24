@@ -15,7 +15,7 @@
  * absolute times say nothing about Neon. The shapes carry over; the times do not.
  */
 import type { PGlite } from '@electric-sql/pglite';
-import type { Logger } from 'drizzle-orm';
+import { eq, type Logger } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { makeUser } from '#lib/server/test/fixtures.ts';
 import { user } from '../db/schema/auth/_better-auth';
@@ -33,7 +33,7 @@ vi.mock('#lib/server/db/index.ts', async () => {
 	return { db };
 });
 
-const { listPosts, searchPublishedRevisions } = await import('./queries');
+const { listPosts, listPublishedPostsForFeed, searchPublishedRevisions } = await import('./queries');
 const { db } = await import('#lib/server/db/index.ts');
 
 const OWNER = makeUser({ id: 'blog-cost-owner' });
@@ -149,6 +149,55 @@ describe('data movement: the latest-revision read of listPosts', () => {
 		expect(projected).toBeGreaterThan(0);
 		// About 600 words per body in markdown and again in HTML: an order of magnitude more.
 		expect(unprojected / projected).toBeGreaterThan(10);
+	});
+});
+
+describe('the language a published list shows', () => {
+	const later = new Date(2027, 0, 1);
+
+	async function addRevision(postIndex: number, locale: string, title: string, published: boolean) {
+		const id = `rev-${postIndex}-${locale}-${published}`;
+		await testClient.query(
+			`INSERT INTO blog.revision (id, post_id, revision_number, title, markdown, locale, content_hash, author_id, created_at)
+			 VALUES ($1, $2, $3, $4, 'body', $5, $1, $6, $7)`,
+			[id, `pst-${postIndex}`, published ? 10 : 11, title, locale, OWNER.id, later],
+		);
+		if (published) {
+			await db.insert(publishedRevision).values({ postId: `pst-${postIndex}`, locale, revisionId: id });
+		}
+	}
+
+	async function headlineOf(postIndex: number, locale?: string) {
+		const { items } = await listPosts({ status: 'published', locale, pageSize: POSTS });
+		const item = items.find((candidate) => candidate.id === `pst-${postIndex}`);
+		return { title: item?.title, locale: item?.locale };
+	}
+
+	beforeAll(async () => {
+		await addRevision(0, 'de', 'Beitrag 0', true);
+		await addRevision(0, 'en', 'Unpublished draft', false);
+		await db.delete(publishedRevision).where(eq(publishedRevision.postId, 'pst-1'));
+		await addRevision(1, 'de', 'Nur auf Deutsch', true);
+	});
+
+	it("shows the reader's language when the post is published in it, whichever was written last", async () => {
+		expect(await headlineOf(0, 'en')).toEqual({ title: 'Post 0 revision 1', locale: 'en' });
+		expect(await headlineOf(0, 'de')).toEqual({ title: 'Beitrag 0', locale: 'de' });
+	});
+
+	it('falls back to English, then to any published language, and says which', async () => {
+		expect(await headlineOf(0, 'ru')).toEqual({ title: 'Post 0 revision 1', locale: 'en' });
+		expect(await headlineOf(1, 'en')).toEqual({ title: 'Nur auf Deutsch', locale: 'de' });
+	});
+
+	it('keeps showing an author the latest revision when no locale is asked for', async () => {
+		expect((await headlineOf(1)).title).toBe('Nur auf Deutsch');
+	});
+
+	it('gives the feed the English headline', async () => {
+		const feed = await listPublishedPostsForFeed(POSTS);
+		expect(feed.find((entry) => entry.slug === 'post-0')).toMatchObject({ title: 'Post 0 revision 1', locale: 'en' });
+		expect(feed.find((entry) => entry.slug === 'post-1')).toMatchObject({ title: 'Nur auf Deutsch', locale: 'de' });
 	});
 });
 

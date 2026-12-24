@@ -17,8 +17,9 @@ describe('the perspectives of /code-garden', () => {
 				expect(perspective.html.length, perspective.id).toBeGreaterThan(400);
 				expect(perspective.html, perspective.id).not.toMatch(/undefined|NaN|\[object Object\]/);
 			}
-			if (locale === 'en') expect(data.credo).toMatch(/^Human intention guides growth/);
-			else expect(data.credo).toBe(m.garden_credo({}, { locale }));
+			expect(data.slots.lead).toContain(
+				locale === 'en' ? 'Human intention guides growth.' : m.garden_credo({}, { locale }),
+			);
 			expect(data.further.length).toBeGreaterThanOrEqual(2);
 		}
 	});

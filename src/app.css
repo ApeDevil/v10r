@@ -22,18 +22,18 @@
 	--color-on-accent: oklch(0.95 0.015 335);
 	--color-accent-container: oklch(0.77 0.079 335);
 	--color-on-accent-container: oklch(0.2 0.024 335);
-	--color-success: oklch(0.55 0.16 150);
+	--color-success: oklch(0.47 0.14 150);
 	--color-success-bg: oklch(0.75 0.14 150);
 	--color-success-fg: oklch(0.2 0.05 155);
 	--color-success-light: oklch(0.96 0.02 150);
 	--color-warning: oklch(0.6 0.16 70);
 	--color-warning-hover: oklch(0.53 0.15 60);
 	--color-warning-bg: oklch(0.85 0.12 85);
-	--color-warning-fg: oklch(0.22 0.05 55);
+	--color-warning-fg: oklch(0.42 0.1 55);
 	--color-warning-light: oklch(0.93 0.06 85);
 	/* Content on a filled warning surface (like on-primary): may equal warning-fg in a theme, a different concept. */
 	--color-on-warning: oklch(0.15 0.03 55);
-	--color-error: oklch(0.53 0.21 25);
+	--color-error: oklch(0.5 0.2 25);
 	--color-error-bg: oklch(0.7 0.15 20);
 	--color-error-fg: oklch(0.2 0.06 20);
 	--color-error-light: oklch(0.97 0.01 20);
@@ -127,7 +127,7 @@
 
 	/* Inverted theme — flips a surface against the page (cookie banner). Light page → dark look. */
 	--surface-inverse: oklch(0.11 0.006 250); /* = dark --surface-2 */
-	--fg-inverse: oklch(0.78 0.1 175); /* = dark --color-fg (teal-tinted) */
+	--fg-inverse: oklch(0.92 0.01 240);
 	--muted-inverse: oklch(0.78 0.015 240); /* = dark --color-muted */
 	--border-inverse: oklch(0.32 0.015 250); /* = dark --color-border */
 
@@ -410,7 +410,7 @@ html {
 
 	/* Inverted theme — dark page → light look (cookie banner) */
 	--surface-inverse: oklch(0.94 0.008 240); /* = light --surface-2 */
-	--fg-inverse: oklch(0.35 0.06 210); /* = light --color-fg */
+	--fg-inverse: oklch(0.25 0.01 240);
 	--muted-inverse: oklch(0.45 0.02 260); /* = light --color-muted */
 	--border-inverse: oklch(0.85 0.01 240); /* light border, nudged off pure-white so dividers show */
 
@@ -674,16 +674,16 @@ html {
 	--color-muted: oklch(0.45 0.04 130);
 	--color-border: oklch(0.82 0.06 130);
 	--color-subtle: oklch(0.91 0.06 130);
-	--color-primary: oklch(0.55 0.2 135);
-	--color-primary-hover: oklch(0.48 0.22 135);
+	--color-primary: oklch(0.49 0.18 135);
+	--color-primary-hover: oklch(0.43 0.17 135);
 	--color-primary-container: oklch(0.88 0.08 135);
 	--color-on-primary-container: oklch(0.18 0.08 140);
 	--color-primary-dim: oklch(0.68 0.14 135);
 	--color-on-primary: oklch(0.96 0.02 130);
 	--color-secondary: oklch(0.86 0.05 120);
 	--color-on-secondary: oklch(0.22 0.06 120);
-	--color-accent: oklch(0.55 0.13 90);
-	--color-accent-hover: oklch(0.49 0.13 90);
+	--color-accent: oklch(0.51 0.12 90);
+	--color-accent-hover: oklch(0.45 0.11 90);
 	--color-on-accent: oklch(0.95 0.015 90);
 	--color-accent-container: oklch(0.9 0.059 90);
 	--color-on-accent-container: oklch(0.2 0.018 90);
@@ -1035,6 +1035,7 @@ h4,
 h5,
 h6 {
 	font-family: var(--font-heading, system-ui, sans-serif);
+	overflow-wrap: break-word;
 }
 
 @media (max-width: 640px) {

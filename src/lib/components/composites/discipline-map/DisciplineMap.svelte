@@ -72,6 +72,9 @@ const stations = DISCIPLINE_HREFS.map((href, index) => {
 	.name {
 		font-size: var(--text-fluid-xs);
 		line-height: 1.3;
+		max-width: 100%;
+		overflow-wrap: anywhere;
+		hyphens: auto;
 	}
 
 	.numeral {
@@ -96,6 +99,13 @@ const stations = DISCIPLINE_HREFS.map((href, index) => {
 	@media (max-width: 480px) {
 		.numeral {
 			display: none;
+		}
+		.name {
+			white-space: nowrap;
+		}
+		li:not(.here) .name {
+			position: absolute;
+			clip-path: inset(50%);
 		}
 	}
 

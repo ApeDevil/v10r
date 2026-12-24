@@ -129,7 +129,7 @@ test.describe('Read aloud on /code-garden', () => {
 		await open(page);
 		await control(page, 'garden-lead').click();
 		await expect(control(page, 'garden-lead')).toHaveAttribute('data-read-aloud-state', 'reading');
-		await page.locator('a[href="#health"]').click();
+		await page.locator('a[href="#health"][data-for]').click();
 		await expect(control(page, 'garden-lead')).toHaveAttribute('data-read-aloud-state', 'idle');
 		expect((await recordOf(page)).speaking).toBe(false);
 

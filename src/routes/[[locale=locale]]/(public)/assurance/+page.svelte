@@ -1,11 +1,7 @@
 <script lang="ts">
-import '../_sections/discipline-plate.css';
-import DisciplinePreview from '../_sections/DisciplinePreview.svelte';
-import '#lib/components/composites/read-aloud/read-aloud.css';
-import { BackLink, DisciplineMap, PageHeader, PerspectiveTabs } from '#lib/components/composites/index.ts';
-import { PageContainer } from '#lib/components/layout/index.ts';
-import * as m from '#lib/paraglide/messages.js';
-import { attachReadAloud, stopReadAloud } from '#lib/read-aloud/attach.ts';
+import { PerspectiveTabs } from '#lib/components/composites/index.ts';
+import { stopReadAloud } from '#lib/read-aloud/attach.ts';
+import DisciplinePage from '../_sections/DisciplinePage.svelte';
 
 let { data } = $props();
 const copy = $derived(data.copy);
@@ -13,7 +9,6 @@ const first = $derived(data.perspectives[0].id);
 
 let current = $state('');
 let scripted = $state(false);
-let reading: HTMLElement | undefined = $state();
 
 function follow() {
 	const id = decodeURIComponent(location.hash.slice(1));
@@ -27,7 +22,6 @@ $effect(() => {
 	scripted = true;
 });
 
-$effect(() => (reading ? attachReadAloud(reading) : undefined));
 /** The header's whole reading reads the perspective in view. */
 let whole = $state<HTMLElement>();
 $effect(() => {
@@ -38,27 +32,12 @@ $effect(() => {
 
 <svelte:window onhashchange={follow} />
 
-<PageContainer width="wide" class="pt-7">
-	<div bind:this={reading}>
-	<PageHeader
-		title={copy.title}
-		description={copy.description}
-		breadcrumbs={[{ label: m.nav_home(), href: '/' }, { label: copy.title }]}
-		compact
-	>
+<DisciplinePage current="/assurance" title={copy.title} slots={data.slots}>
+	{#snippet listen()}
 		<div class="read-aloud-whole" bind:this={whole}>{@html data.wholeReading}</div>
-	</PageHeader>
-	<DisciplineMap current="/assurance" />
+	{/snippet}
 
 	<div class="assurance">
-		<div class="credo-lead">
-			<DisciplinePreview href="/assurance" />
-			<blockquote class="credo">
-				<span class="label" data-read-aloud-skip>{copy.credoLabel}</span>
-				{data.credo}
-			</blockquote>
-		</div>
-
 		<PerspectiveTabs perspectives={data.perspectives} current={current || first} label={copy.tabsAria} />
 		<noscript><p class="muted">{copy.tabsNote}</p></noscript>
 
@@ -89,39 +68,9 @@ $effect(() => {
 		{/if}
 		{@html data.narrationTemplate}
 	</div>
-	</div>
-
-	<BackLink href="/" label={m.nav_home()} />
-</PageContainer>
+</DisciplinePage>
 
 <style>
-	.credo-lead {
-		display: grid;
-		gap: var(--spacing-4);
-		align-items: center;
-	}
-
-	.credo-lead :global(.gw-plate) {
-		max-width: 18rem;
-	}
-
-	@media (min-width: 768px) {
-		.credo-lead {
-			grid-template-columns: minmax(10rem, 16rem) 1fr;
-		}
-	}
-
-	.credo {
-		max-width: 72ch;
-		margin: var(--spacing-4) 0;
-		padding: var(--spacing-3) var(--spacing-4);
-		border-left: 3px solid var(--color-primary);
-		font-size: var(--text-lg);
-		font-weight: 600;
-		color: var(--color-heading);
-	}
-
-	.label,
 	.assurance :global(.cell-label) {
 		display: block;
 		font-family: var(--font-mono, ui-monospace, monospace);
@@ -234,7 +183,7 @@ $effect(() => {
 	}
 	.assurance :global([data-kind='both']),
 	.assurance :global([data-kind='maturity']) {
-		--tag: var(--color-warning);
+		--tag: var(--color-warning-fg);
 	}
 
 	.assurance :global(.terms),
@@ -338,7 +287,7 @@ $effect(() => {
 		--fill: color-mix(in srgb, var(--color-success) 50%, transparent);
 	}
 	.assurance :global(:is(.claims, .status-stack) [data-status='proposed']) {
-		--tag: var(--color-warning);
+		--tag: var(--color-warning-fg);
 		--fill: var(--color-warning);
 	}
 	.assurance :global(:is(.claims, .status-stack) [data-status='unknown']) {

@@ -64,6 +64,15 @@ function getItemClasses(index: number) {
 </ToggleGroupPrimitive.Root>
 
 <style>
+	.toggle-group {
+		max-width: 100%;
+		overflow-x: auto;
+	}
+
+	.toggle-group-item {
+		flex-shrink: 0;
+	}
+
 	/* State-based styling — UnoCSS can't extract data-[state=*] from .ts files */
 	.toggle-group-item {
 		background: transparent;

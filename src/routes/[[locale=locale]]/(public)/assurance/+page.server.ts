@@ -17,6 +17,8 @@ import { OPERATION_CRITICALITY, RESOURCE_OPERATIONS } from '#lib/server/entitlem
 import { narrateHtml, narrationTemplateHtml, wholeReadingHtml } from '#lib/server/narration/index.ts';
 import { docsUrlFor, PATTERN_BY_ID, REGISTRY } from '#lib/server/patterns/index.ts';
 import { maturityOf } from '#patterns/schema.ts';
+import { disciplineSlots, withoutHydrationMarks } from '../_sections/discipline-slots.ts';
+import VShape from './_components/VShape.svelte';
 import Distinctions from './_perspectives/Distinctions.svelte';
 import Evidence from './_perspectives/Evidence.svelte';
 import Formal from './_perspectives/Formal.svelte';
@@ -41,8 +43,6 @@ const ASSURANCE_RECORDS = [
 	'formal-verification',
 	'testing-infrastructure',
 ] as const;
-
-const HYDRATION_MARKS = /<!--(?:\[-?\d*|\]|)-->/g;
 
 const COST_SAFETY_SOURCE = 'docs/stack/ops/cost-safety.md';
 
@@ -120,13 +120,17 @@ export const load = ({ locals }) => {
 		title: copy.title,
 		copy: {
 			title: copy.title,
-			description: copy.description,
-			credoLabel: copy.credoLabel,
 			tabsAria: copy.tabsAria,
 			tabsNote: copy.tabsNote,
 			furtherHeading: copy.furtherHeading,
 		},
-		credo: locale === baseLocale ? view.doctrine.credo : m.assurance_credo({}, { locale }),
+		slots: disciplineSlots('/assurance', locale, {
+			Picture: VShape,
+			drawing: { copy },
+			credoLabel: copy.credoLabel,
+			credo: locale === baseLocale ? view.doctrine.credo : m.assurance_credo({}, { locale }),
+			background: copy.description,
+		}),
 		perspectives: ASSURANCE_PERSPECTIVES.map((perspective) => {
 			const title = perspective.title({}, { locale });
 			return {
@@ -134,7 +138,7 @@ export const load = ({ locals }) => {
 				title,
 				question: perspective.question({}, { locale }),
 				icon: perspective.icon,
-				html: narrateHtml(render(DRAWN[perspective.id], { props: { view } }).body.replace(HYDRATION_MARKS, ''), {
+				html: narrateHtml(withoutHydrationMarks(render(DRAWN[perspective.id], { props: { view } }).body), {
 					lang: locale,
 					template: false,
 				}).html,

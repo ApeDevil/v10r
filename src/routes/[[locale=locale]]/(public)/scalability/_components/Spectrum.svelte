@@ -50,12 +50,15 @@ const GLYPH: Record<string, string> = {
 	{#each columns as column, index (column.id)}
 		<li class="spectrum-card" data-arch={column.id} data-current={column.current ? 'true' : undefined} id="profile-{column.id}">
 			<span class="spectrum-step" aria-hidden="true">{index + 1}</span>
+			<details open>
+			<summary>
 			<h3>{column.title}</h3>
 			{#if column.current}
 				<span class="tag" data-kind="observed">{copy.spectrumCurrent}</span>
 			{:else}
 				<span class="tag" data-kind="illustrative">{copy.spectrumIllustrative}</span>
 			{/if}
+			</summary>
 			{#if column.into}
 				<p class="spectrum-into">
 					<span class="cell-label">{copy.spectrumWhy}</span>
@@ -81,6 +84,7 @@ const GLYPH: Record<string, string> = {
 			<p class="spectrum-standing">
 				<strong>{column.standingUnits}</strong> {copy.spectrumStanding} · <strong>{column.regions}</strong> {copy.spectrumRegions}
 			</p>
+			</details>
 		</li>
 	{/each}
 </ol>

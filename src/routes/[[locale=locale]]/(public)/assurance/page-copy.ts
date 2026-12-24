@@ -60,6 +60,7 @@ const WORDS = {
 	essential: m.assurance_cr_essential,
 	required: m.assurance_cr_required,
 	optional: m.assurance_cr_optional,
+	leadAria: m.assurance_lead_aria,
 	vmHeading: m.assurance_vm_heading,
 	vmCaption: m.assurance_vm_caption,
 	vmDefine: m.assurance_vm_define,

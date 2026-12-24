@@ -132,6 +132,7 @@ const items = $derived(
 <style>
 	.flow {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--spacing-4);
 	}
 

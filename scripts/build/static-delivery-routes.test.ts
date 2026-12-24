@@ -223,7 +223,6 @@ describe('staticDeliveryRoutes', () => {
 		expect(request('/ontology/toasts?cond=').answeredBy).toBe('file');
 		expect(request('/ontology/toasts/__data.json?cond=a.b:satisfied').answeredBy).toBe('file');
 		expect(request('/ontology?q=cache&id=caching').answeredBy).toBe('function');
-		// The Atlas reads a phone's screen in the browser (#166).
 		expect(request('/ontology', { 'sec-ch-ua-mobile': '?1' }).answeredBy).toBe('file');
 		expect(
 			request('/ontology', {
@@ -250,8 +249,8 @@ describe('staticDeliveryRoutes', () => {
 		);
 		expect(request('/ontology?perspective=wheel').headers['X-Frame-Options']).toBe('DENY');
 		// The default stage is the page's own file.
-		expect(request('/ontology?perspective=strata')).toMatchObject({ answeredBy: 'file', target: '/ontology' });
-		expect(request('/ontology', { cookie: 'atlas-perspective=strata' })).toMatchObject({ answeredBy: 'file', target: '/ontology' });
+		expect(request('/ontology?perspective=constellation')).toMatchObject({ answeredBy: 'file', target: '/ontology' });
+		expect(request('/ontology', { cookie: 'atlas-perspective=constellation' })).toMatchObject({ answeredBy: 'file', target: '/ontology' });
 	});
 
 	it('renders an Atlas perspective with more state, an unknown value, a personal shell or a data request (#200)', () => {

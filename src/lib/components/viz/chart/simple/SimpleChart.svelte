@@ -95,7 +95,7 @@ const gridLines = $derived(tickValues(domain, 5).map((value, i) => ({ y: (chartH
 
 function handleMouseMove(event: MouseEvent, seriesIndex: number, _dataIndex: number, value: number) {
 	const target = event.currentTarget as SVGElement;
-	const rect = target.getBoundingClientRect();
+	const rect = (target.closest('svg') ?? target).getBoundingClientRect();
 
 	tooltipVisible = true;
 	tooltipContent = `${series[seriesIndex].name}: ${value}`;
@@ -194,7 +194,7 @@ function getDataPoints(seriesIndex: number) {
 		{height}
 		viewBox="0 0 {width} {height}"
 		preserveAspectRatio="xMidYMid meet"
-		class="overflow-visible"
+		class="h-auto max-w-full overflow-visible"
 		role="img"
 		aria-label="Chart visualization"
 		onmouseleave={handleMouseLeave}

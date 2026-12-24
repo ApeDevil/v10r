@@ -184,7 +184,7 @@ const sections = $derived([
 					disabled={writer.snapshot.unsaved || writer.snapshot.saving}
 					onclick={() => writer.session.autosave.refresh()}
 				>
-					<span class="i-lucide-refresh-cw" aria-hidden="true"></span>
+					<span class="i-lucide-refresh-cw mr-2" aria-hidden="true"></span>
 					{m.showcase_dynamic_attributes_reload()}
 				</Button>
 			</div>
@@ -215,7 +215,7 @@ const sections = $derived([
 						onCheckedChange={(next) => (offline = next)}
 					/>
 					<Button size="sm" variant="outline" onclick={reset}>
-						<span class="i-lucide-rotate-ccw" aria-hidden="true"></span>
+						<span class="i-lucide-rotate-ccw mr-2" aria-hidden="true"></span>
 						{m.showcase_dynamic_attributes_reset()}
 					</Button>
 				</div>

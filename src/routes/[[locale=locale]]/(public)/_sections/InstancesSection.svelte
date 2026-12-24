@@ -157,7 +157,7 @@ const wildInstances: Instance[] = [
 
 					{#if instance.dropped}
 						<div class="stack-row">
-							<span class="stack-label stack-label--dropped">{m.home_instances_dropped()}</span>
+							<span class="stack-label">{m.home_instances_dropped()}</span>
 							<span class="stack-items stack-items--dropped">
 								{#each instance.dropped as tech, j}
 									{#if j > 0}<span class="stack-sep"> · </span>{/if}
@@ -403,10 +403,6 @@ const wildInstances: Instance[] = [
 		letter-spacing: 0.1em;
 		text-transform: uppercase;
 		flex-shrink: 0;
-	}
-
-	.stack-label--dropped {
-		opacity: 0.6;
 	}
 
 	.stack-items {
