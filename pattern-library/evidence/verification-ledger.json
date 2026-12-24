@@ -15088,19 +15088,17 @@
 			"record": "hosted-mcp",
 			"kind": "unit-test",
 			"lane": "vitest",
-			"result": "failed",
+			"result": "passed",
 			"counts": {
-				"passed": 7,
-				"failed": 1,
+				"passed": 8,
+				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
 				"skipped": 0,
 				"missing": 0
 			},
 			"missing": [],
-			"failures": [
-				"hosted ↔ stdio pattern-tool parity > excerpts every allowlisted file identically: docs/stack/ops/cost-safety.md: expected { …(2) } to deeply equal { …(2) }"
-			],
+			"failures": [],
 			"covers": [],
 			"declaredEnvironments": [
 				"node"
@@ -15113,7 +15111,7 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-24T11:43:24.714Z",
+			"executedAt": "2026-12-24T11:54:22.532Z",
 			"contentIdentity": "62b59bab9bff43f435a30baa9d0d60ab",
 			"packages": {},
 			"invariantDigests": {},
@@ -15121,7 +15119,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "093119d3-21ec-4bb2-bc82-4525422fa1aa"
+			"run": "f98e3171-73c7-4a9d-80cc-03e6d152b539"
 		},
 		{
 			"evidence": "image-metadata-reader/save-metadata",
@@ -26394,19 +26392,17 @@
 			"record": "source-of-truth-gate",
 			"kind": "unit-test",
 			"lane": "vitest",
-			"result": "failed",
+			"result": "passed",
 			"counts": {
-				"passed": 7,
-				"failed": 1,
+				"passed": 8,
+				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
 				"skipped": 0,
 				"missing": 0
 			},
 			"missing": [],
-			"failures": [
-				"hosted ↔ stdio pattern-tool parity > excerpts every allowlisted file identically: docs/stack/ops/cost-safety.md: expected { …(2) } to deeply equal { …(2) }"
-			],
+			"failures": [],
 			"covers": [
 				{
 					"invariant": "one-fact-one-owner",
@@ -26424,7 +26420,7 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-24T11:43:24.714Z",
+			"executedAt": "2026-12-24T11:54:22.532Z",
 			"contentIdentity": "0c9eda28f26c5793bf19bd7950adeb05",
 			"packages": {},
 			"invariantDigests": {
@@ -26434,7 +26430,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "093119d3-21ec-4bb2-bc82-4525422fa1aa"
+			"run": "f98e3171-73c7-4a9d-80cc-03e6d152b539"
 		},
 		{
 			"evidence": "source-of-truth-gate/provider-projection-and-reachability",
