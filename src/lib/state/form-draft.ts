@@ -2,7 +2,7 @@
  * Form drafts: what a person typed, kept in the browser until they submit, so a closed tab,
  * a crash or an expired session costs nothing.
  *
- * Framework-free — `form-draft-session.ts` follows a Superforms form with it. Each page load writes
+ * Framework-free — `form-draft-recovery.ts` follows a Superforms form with it. Each page load writes
  * a slot of its own (`document-drafts.ts`), so a second tab never erases the first one's draft.
  * Storage is injected (`() => Storage | null`), so private mode, a full quota or SSR degrade to
  * "no draft" instead of an exception.

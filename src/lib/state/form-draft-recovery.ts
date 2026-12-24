@@ -32,13 +32,13 @@ export interface DraftOffer {
 	contested: { field: string; drafted: unknown }[];
 }
 
-export type FormSubmission = Required<
+export type DraftSubmissionEvents = Required<
 	Pick<SuperFormEvents<Record<string, unknown>, unknown>, 'onSubmit' | 'onUpdate' | 'onUpdated'>
 >;
 
 const copy = <T>(data: T): T => JSON.parse(JSON.stringify(data));
 
-export function createFormDraftSession<T extends Record<string, unknown>>(
+export function createFormDraftRecovery<T extends Record<string, unknown>>(
 	sf: DraftableForm<T>,
 	store: FormDraftStore<T>,
 	notify: () => void,
@@ -98,7 +98,7 @@ export function createFormDraftSession<T extends Record<string, unknown>>(
 		present();
 	}
 
-	const submission: FormSubmission = {
+	const submission: DraftSubmissionEvents = {
 		onSubmit() {
 			sent = copy(current);
 			answer = null;

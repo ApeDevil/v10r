@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createDocumentAutosave, type DocumentSave, type DocumentSnapshot } from './document-autosave.ts';
 import { createDocumentDrafts } from './document-drafts.ts';
 import { createFormDraftStore, type FormDraftStore } from './form-draft.ts';
-import { createFormDraftSession } from './form-draft-session.ts';
+import { createFormDraftRecovery } from './form-draft-recovery.ts';
 
 function memoryStorage(): Storage {
 	const entries = new Map<string, string>();
@@ -91,7 +91,7 @@ function superformsDouble(loaded: Fields) {
 	};
 }
 
-type SubmitAnswer = Parameters<ReturnType<typeof createFormDraftSession>['submission']['onUpdate']>[0];
+type SubmitAnswer = Parameters<ReturnType<typeof createFormDraftRecovery>['submission']['onUpdate']>[0];
 
 function formWorld(changeStore: (store: FormDraftStore<Fields>) => Partial<FormDraftStore<Fields>> = () => ({})) {
 	const storage = memoryStorage();
@@ -102,8 +102,8 @@ function formWorld(changeStore: (store: FormDraftStore<Fields>) => Partial<FormD
 	const openPage = ({ owner = 'ada', formId = 'note' } = {}) => {
 		const form = superformsDouble(server);
 		const store = createFormDraftStore<Fields>({ formId, owner, template: { ...server }, storage: () => storage });
-		const session = createFormDraftSession(form, { ...store, ...changeStore(store) }, () => {});
-		return { form, session, close: session.open(), sent: null as Fields | null };
+		const recovery = createFormDraftRecovery(form, { ...store, ...changeStore(store) }, () => {});
+		return { form, recovery, close: recovery.open(), sent: null as Fields | null };
 	};
 	let page = openPage();
 
@@ -121,18 +121,18 @@ function formWorld(changeStore: (store: FormDraftStore<Fields>) => Partial<FormD
 		const sent = page.sent as Fields;
 		page.sent = null;
 		const event = { form: { valid: accepted }, result: { type: accepted ? 'success' : 'failure' } };
-		page.session.submission.onUpdate(event as unknown as SubmitAnswer);
+		page.recovery.submission.onUpdate(event as unknown as SubmitAnswer);
 		if (accepted) {
 			Object.assign(server, sent);
 			for (const value of Object.values(sent)) owed.delete(value);
 		}
 		page.form.replace(sent);
-		page.session.submission.onUpdated({} as never);
+		page.recovery.submission.onUpdated({} as never);
 	};
 	const restore = () => {
 		const shown = { ...page.form.data };
-		const contested = page.session.offer?.contested ?? [];
-		page.session.restore();
+		const contested = page.recovery.offer?.contested ?? [];
+		page.recovery.restore();
 		for (const { field } of contested) {
 			expect(page.form.data[field as keyof Fields], 'a newer value').toBe(shown[field as keyof Fields]);
 		}
@@ -148,7 +148,7 @@ function formWorld(changeStore: (store: FormDraftStore<Fields>) => Partial<FormD
 			'gets its data refreshed',
 			'opens after a newer save elsewhere',
 			...(page.sent ? ['is accepted', 'is refused'] : ['sends']),
-			...(page.session.offer ? ['restores'] : []),
+			...(page.recovery.offer ? ['restores'] : []),
 		],
 		run(action: string) {
 			if (action === 'types the title') type('title');
@@ -160,7 +160,7 @@ function formWorld(changeStore: (store: FormDraftStore<Fields>) => Partial<FormD
 				reopen();
 			} else if (action === 'sends') {
 				page.sent = { ...page.form.data };
-				page.session.submission.onSubmit({} as never);
+				page.recovery.submission.onSubmit({} as never);
 			} else if (action === 'restores') restore();
 			else answer(action === 'is accepted');
 		},
@@ -169,18 +169,18 @@ function formWorld(changeStore: (store: FormDraftStore<Fields>) => Partial<FormD
 			for (const value of owed) expect(kept, 'text still owed to the person').toContain(value);
 			for (const elsewhere of [{ owner: 'bob' }, { formId: 'other note' }]) {
 				const stranger = openPage(elsewhere);
-				expect(stranger.session.offer, `a draft shown to ${JSON.stringify(elsewhere)}`).toBeNull();
+				expect(stranger.recovery.offer, `a draft shown to ${JSON.stringify(elsewhere)}`).toBeNull();
 				stranger.close();
 			}
 
 			reopen();
-			const drafts = page.session.offer ? drafted().length : 0;
+			const drafts = page.recovery.offer ? drafted().length : 0;
 			let answers = 0;
-			for (; page.session.offer; answers++) {
+			for (; page.recovery.offer; answers++) {
 				expect(answers, 'answers needed').toBeLessThan(2 * drafts);
-				for (const { drafted: value } of page.session.offer.contested) expect(String(value)).toMatch(/^typed/);
-				if (page.session.offer.restorable) restore();
-				else page.session.discard();
+				for (const { drafted: value } of page.recovery.offer.contested) expect(String(value)).toMatch(/^typed/);
+				if (page.recovery.offer.restorable) restore();
+				else page.recovery.discard();
 			}
 		},
 	};

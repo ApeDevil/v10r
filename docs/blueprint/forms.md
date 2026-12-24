@@ -334,14 +334,14 @@ browser where the next account reads it.
 | Piece | Where | Rule |
 |---|---|---|
 | Draft store | `src/lib/state/form-draft.ts` | One `localStorage` slot per page load, `v10r:form-draft:<userId or anon>:<formId>:<page load>`, on the slots of `document-drafts.ts`, so two tabs never overwrite each other. A write keeps only the fields that differ from the loaded data, each with the value it replaced, and drops credential-like names (password, token, card, …) and `exclude`d fields. A read keeps only the form's own fields with the form's types. Storage is injected and every failure is "no draft" |
-| Session | `src/lib/state/form-draft-session.ts` | Follows the Superforms data: every change is stored in the same task, with no debounce to lose on a crash. Framework-free, so every order of events is tested |
+| Recovery | `src/lib/state/form-draft-recovery.ts` | Follows the Superforms data: every change is stored in the same task, with no debounce to lose on a crash. Framework-free, so every order of events is tested |
 | Superforms binding | `src/lib/state/form-draft.svelte.ts` | `createFormDraft(sf, { formId, owner })` and `use:enhance={draft.submission}`. A stored draft that differs from the form becomes an **offer**. Storage is touched only in `$effect`, so SSR and hydration agree |
 | Offer UI | `DraftRecoveryNotice` (composite) | Restore or discard. A field with a newer value is listed with the drafted text and changes only through **Replace them with my draft** |
 | Leave guard | `src/lib/state/leave-guard.svelte.ts` | `guardUnsavedChanges(isDirty, message)`: one `beforeNavigate` — a `confirm` for in-app navigation, `cancel()` for `type === 'leave'` so the browser shows its own unload prompt. No own `beforeunload` listener |
 
 **What Superforms does to typed text.** It writes every answer of the server over the form, and new
 page data too, and calls the result clean. So `isTainted()` is false after a refused submit, and
-text typed while the request ran is gone. The session puts that text back, keeps the draft of a
+text typed while the request ran is gone. `form-draft-recovery.ts` puts that text back, keeps the draft of a
 refused submit, and offers input that a page refresh replaced.
 
 **Guard only what is lost.** A form whose draft was written loses nothing on leave, so its guard

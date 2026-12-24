@@ -1,5 +1,5 @@
 /**
- * A Superforms form bound to its browser drafts: `form-draft-session.ts` as component state.
+ * A Superforms form bound to its browser drafts: `form-draft-recovery.ts` as component state.
  *
  * Call during component initialisation, after `superForm(...)`, and pass `submission` to the form's
  * `enhance`. Storage is touched only in `$effect`, so the server render and the first client render
@@ -14,7 +14,12 @@
 import { untrack } from 'svelte';
 import { browser } from '$app/env';
 import { createFormDraftStore } from './form-draft';
-import { createFormDraftSession, type DraftableForm, type DraftOffer, type FormSubmission } from './form-draft-session';
+import {
+	createFormDraftRecovery,
+	type DraftableForm,
+	type DraftOffer,
+	type DraftSubmissionEvents,
+} from './form-draft-recovery';
 
 export interface FormDraftOptions<T> {
 	/** Names the record too when one form edits many (`product:42`), inside a `{#key}` for that record. */
@@ -31,7 +36,7 @@ export interface FormDraftBinding {
 	/** True when the last write could not keep every change — the only case where leaving loses work. */
 	readonly saveFailed: boolean;
 	/** For the form's `use:enhance`: ends the draft on an accepted submit and keeps later typing. */
-	readonly submission: FormSubmission;
+	readonly submission: DraftSubmissionEvents;
 	/** Put the draft back; `replaceNewer` also into the contested fields. */
 	restore(replaceNewer?: boolean): void;
 	discard(): void;
@@ -52,14 +57,14 @@ export function createFormDraft<T extends Record<string, unknown>>(
 		template,
 		storage: options.storage ?? (() => (browser ? window.localStorage : null)),
 	});
-	const session = createFormDraftSession(sf, store, () => {
-		offer = session.offer;
-		saveFailed = session.saveFailed;
+	const recovery = createFormDraftRecovery(sf, store, () => {
+		offer = recovery.offer;
+		saveFailed = recovery.saveFailed;
 	});
 	let offer = $state.raw<DraftOffer | null>(null);
 	let saveFailed = $state(false);
 
-	$effect(() => untrack(() => session.open()));
+	$effect(() => untrack(() => recovery.open()));
 
 	return {
 		get offer() {
@@ -68,9 +73,9 @@ export function createFormDraft<T extends Record<string, unknown>>(
 		get saveFailed() {
 			return saveFailed;
 		},
-		submission: session.submission,
-		restore: session.restore,
-		discard: session.discard,
-		clear: session.clear,
+		submission: recovery.submission,
+		restore: recovery.restore,
+		discard: recovery.discard,
+		clear: recovery.clear,
 	};
 }
