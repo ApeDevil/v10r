@@ -36,6 +36,11 @@ export function createSharedRedis() {
 		return 1;
 	}
 
+	const stored = (key: string) => {
+		const entry = live(key);
+		return entry ? JSON.parse(entry.value) : null;
+	};
+
 	return {
 		commands,
 		fail(next: RedisFault) {
@@ -47,8 +52,11 @@ export function createSharedRedis() {
 		},
 		async get(key: string) {
 			send('get', false);
-			const entry = live(key);
-			return entry ? JSON.parse(entry.value) : null;
+			return stored(key);
+		},
+		async mget(...keys: string[]) {
+			send('mget', false);
+			return keys.map(stored);
 		},
 		async set(key: string, value: unknown, options: { nx?: boolean; ex?: number } = {}) {
 			send('set', true);
