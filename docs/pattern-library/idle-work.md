@@ -22,6 +22,14 @@ Useful non-critical preparation performed after the page is interactive: preload
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/idle-work)
 
+## Avoid when
+
+- The page is wrong or incomplete until the work has run: idle time may never come
+
+## Alternatives
+
+- **Load on the first intent (hover, focus, open)** — prefer when use is uncertain and a short wait on first use is acceptable
+
 ## Docs
 
 - [docs/blueprint/velocity/interaction.md#idle-and-speculative-work](/docs/blueprint/velocity/interaction) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/velocity/interaction.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/velocity/interaction.md))

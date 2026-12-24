@@ -36,6 +36,25 @@ describe('RESOURCE_ALLOWANCES', () => {
 		}
 	});
 
+	it('names a file that reads the very limit the table states, not merely one that exists', () => {
+		const limitRead = new Map([
+			['src/lib/server/http/render-budget.hook.ts', /renderBudget|DYNAMIC_RENDER_BUDGET/i],
+			['src/lib/server/ai/guard.ts', /RATE_LIMIT_MAX/],
+			['src/lib/server/ai/budget.ts', /DAILY_TOKEN_CAP[\s\S]*SITE_DAILY_TOKEN_CAP/],
+		]);
+		const enforcing = new Set(
+			RESOURCE_OPERATIONS.flatMap((operation) =>
+				Object.values(RESOURCE_ALLOWANCES[operation]).flatMap((allowance) =>
+					allowance.verdict === 'bounded'
+						? allowance.bounds.flatMap((bound) => (isSeamBound(bound) ? [] : [bound.enforcedBy]))
+						: [],
+				),
+			),
+		);
+		expect([...enforcing].sort()).toEqual([...limitRead.keys()].sort());
+		for (const [path, limit] of limitRead) expect(readFileSync(join(ROOT, path), 'utf8'), path).toMatch(limit);
+	});
+
 	it('never couples an allowance to analytics consent', () => {
 		const sources = readdirSync(DOMAIN)
 			.filter((name) => name.endsWith('.ts') && !name.endsWith('.test.ts'))

@@ -43,7 +43,7 @@ export async function analyticsRollup(day?: string): Promise<number> {
 	let dateStr: string;
 	if (day === undefined) {
 		const yesterday = new Date();
-		yesterday.setDate(yesterday.getDate() - 1);
+		yesterday.setUTCDate(yesterday.getUTCDate() - 1);
 		dateStr = yesterday.toISOString().slice(0, 10);
 	} else {
 		// Shape-checked up front. Drizzle binds this as a parameter rather than
@@ -83,7 +83,8 @@ export async function analyticsRollup(day?: string): Promise<number> {
 				d.visitor_id,
 				d.path,
 				s.human_confirmed_at IS NOT NULL AS confirmed,
-				s.page_count
+				s.page_count,
+				row_number() OVER (PARTITION BY d.session_id, d.path ORDER BY d.timestamp, d.id) AS view
 			FROM day_events d
 			JOIN analytics.sessions s ON s.id = d.session_id
 			WHERE d.event_type = 'pageview'
@@ -102,9 +103,10 @@ export async function analyticsRollup(day?: string): Promise<number> {
 			COUNT(DISTINCT p.visitor_id) FILTER (WHERE p.confirmed) AS unique_visitors,
 			COUNT(*) FILTER (WHERE p.confirmed) AS pageviews,
 			COUNT(*) FILTER (WHERE NOT p.confirmed) AS unconfirmed_pageviews,
-			-- Engaged milliseconds, averaged over the sessions that reported any.
+			-- Engaged milliseconds, averaged over the sessions that reported any: the first view stands for each
+			-- session on a path, however often it reloaded it.
 			-- Confirmed-only by construction: engagement events imply client JS.
-			COALESCE(AVG(e.engaged_sec) FILTER (WHERE p.confirmed) * 1000, 0)::integer AS avg_duration_ms,
+			COALESCE(AVG(e.engaged_sec) FILTER (WHERE p.confirmed AND p.view = 1) * 1000, 0)::integer AS avg_duration_ms,
 			CASE
 				WHEN COUNT(DISTINCT p.session_id) FILTER (WHERE p.confirmed) = 0 THEN 0
 				ELSE (

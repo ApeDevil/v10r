@@ -13,6 +13,7 @@
  */
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { TOOLS } from './tools.ts';
 
 interface RpcReply {
 	id?: number;
@@ -183,7 +184,8 @@ function verify(replies: Map<number, RpcReply>): void {
 	check('initialize: non-empty instructions', (init?.instructions?.length ?? 0) > 100);
 
 	const tools = replies.get(2)?.result?.tools ?? [];
-	check('tools/list: exactly 8 tools', tools.length === 8, `${tools.length}`);
+	const names = tools.map((tool) => tool.name).join(', ');
+	check('tools/list: exactly the registered tools', names === TOOLS.map((tool) => tool.name).join(', '), names);
 	const FORBIDDEN = ['outputSchema', 'title', 'annotations'];
 	for (const tool of tools) {
 		const bad = FORBIDDEN.filter((key) => key in tool);
@@ -208,8 +210,9 @@ function verify(replies: Map<number, RpcReply>): void {
 	check(
 		'plan is dependency-ordered (harness before surfaces)',
 		(() => {
-			const body = replies.get(7)?.result?.content?.[0]?.text ?? '';
-			return body.indexOf('ai-tool-harness') < body.indexOf('ai-surfaces');
+			const steps = replies.get(7)?.result?.content?.[0]?.text.match(/^### \d+\. .*$/gm) ?? [];
+			const stepOf = (id: string) => steps.findIndex((step) => step.includes(`\`${id}\``));
+			return stepOf('ai-tool-harness') >= 0 && stepOf('ai-tool-harness') < stepOf('ai-surfaces');
 		})(),
 	);
 
@@ -243,8 +246,10 @@ function verify(replies: Map<number, RpcReply>): void {
 	);
 	const modernList = replies.get(13)?.result as { tools?: unknown[]; resultType?: string; ttlMs?: number } | undefined;
 	check(
-		'modern tools/list: same 8 tools, marked complete, with a TTL',
-		modernList?.tools?.length === 8 && modernList.resultType === 'complete' && typeof modernList.ttlMs === 'number',
+		'modern tools/list: the same tools, marked complete, with a TTL',
+		modernList?.tools?.length === TOOLS.length &&
+			modernList.resultType === 'complete' &&
+			typeof modernList.ttlMs === 'number',
 	);
 	check(
 		'modern tools/list: tool definitions byte-identical to the legacy list',

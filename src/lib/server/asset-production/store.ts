@@ -9,7 +9,7 @@
  *
  * Two implementations here: memory (tests, one process) and a directory (the CLI).
  */
-import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve, sep } from 'node:path';
 
 export interface StoredAsset {
@@ -78,8 +78,7 @@ export function createDirectoryAssetStore(root: string): AssetStore {
 		async put(key, glb, sha256, report) {
 			const path = pathFor(key);
 			await mkdir(dirname(path), { recursive: true });
-			const staging = `${path}.partial-${process.pid}-${Date.now()}`;
-			await mkdir(staging);
+			const staging = await mkdtemp(`${path}.partial-`);
 			try {
 				await writeFile(join(staging, 'asset.glb'), glb, { flag: 'wx' });
 				await writeFile(join(staging, 'report.json'), report, { flag: 'wx' });

@@ -35,7 +35,8 @@ async function generateContextPrefix(
 	const fallback = `From "${documentTitle}":`;
 	if (!model) return { prefix: fallback, fellBack: false };
 
-	const prompt = CONTEXT_PROMPT.replace('{title}', documentTitle).replace('{chunk}', chunkContent.slice(0, 1000));
+	const slots: Record<string, string> = { title: documentTitle, chunk: chunkContent.slice(0, 1000) };
+	const prompt = CONTEXT_PROMPT.replace(/\{(title|chunk)\}/g, (_, slot: string) => slots[slot]);
 	// An enrichment, so optional: refused, it falls back and the copy stays retryable as degraded.
 	const admission = await reserveGeneration(budgetId, prompt, CONTEXT_MAX_OUTPUT_TOKENS, { optional: true });
 	if (!admission.admitted) return { prefix: fallback, fellBack: true };

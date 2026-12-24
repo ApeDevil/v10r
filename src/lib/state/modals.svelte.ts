@@ -55,8 +55,8 @@ export function createModalState() {
 			return activeModal === 'quickSearch';
 		},
 		set quickSearchOpen(value: boolean) {
-			activeModal = value ? 'quickSearch' : null;
-			if (!value) modalData = {};
+			if (value) activeModal = 'quickSearch';
+			else if (activeModal === 'quickSearch') this.close();
 		},
 	};
 }

@@ -2,7 +2,6 @@
 import { onDestroy, onMount, type Snippet } from 'svelte';
 import { IconButton } from '#lib/components/primitives/icon-button/index.ts';
 import { cn } from '#lib/utils/cn.ts';
-import { beforeNavigate } from '$app/navigation';
 import { type ChartContainerVariants, chartContainerVariants } from '../../_shared/chart-container';
 
 interface Props {
@@ -52,9 +51,6 @@ function cleanup() {
 	zoomBehavior = undefined;
 }
 
-beforeNavigate(({ shallow }) => {
-	if (!shallow) cleanup();
-});
 onDestroy(cleanup);
 
 onMount(async () => {

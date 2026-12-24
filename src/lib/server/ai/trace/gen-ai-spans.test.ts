@@ -26,6 +26,19 @@ describe('projectTurnTraceToGenAiSpans', () => {
 		expect(tool?.attributes['gen_ai.tool.call.id']).toBeTruthy();
 	});
 
+	it('every span names its conversation, tool spans their agent, and an in-process agent claims no provider id', () => {
+		const { trace } = chatbotGrounded;
+		const spans = projectTurnTraceToGenAiSpans(trace);
+		for (const span of spans) {
+			expect(span.attributes['gen_ai.conversation.id']).toBe(trace.conversationId);
+			expect(span.attributes).not.toHaveProperty('gen_ai.agent.id');
+			if (span.operation !== 'chat') expect(span.attributes['gen_ai.agent.name']).toBe('Vely');
+		}
+		expect(spans[0].attributes['v10r.surface']).toBe('chatbot');
+		const anonymous = projectTurnTraceToGenAiSpans({ ...trace, conversationId: null });
+		for (const span of anonymous) expect(span.attributes).not.toHaveProperty('gen_ai.conversation.id');
+	});
+
 	it('sums turn usage across every provider request', () => {
 		const trace = chatbotGrounded.trace;
 		const [root] = projectTurnTraceToGenAiSpans(trace);

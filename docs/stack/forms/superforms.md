@@ -9,7 +9,8 @@ The SvelteKit form layer — one Valibot schema validates on both server and cli
 
 ## Known limitations
 
-- **Svelte 5:** v2.x uses Svelte stores, not runes — components mix store syntax (`$formData`) with runes (`$props()`). Runes support is planned for v3 (no date).
+- **Stores, not runes:** 3.x still returns Svelte stores, so components mix store syntax (`$form`) with runes (`$props()`). 3.0 was a compatibility release (SvelteKit 2.12+ or 3, Svelte 5.56.4+).
+- **`resetForm` defaults to `true`** — an edit form must turn it off.
 - Schema must be defined at module top-level (not inside load functions) for caching.
 - Valibot peer dependency: 1.0.0+.
 

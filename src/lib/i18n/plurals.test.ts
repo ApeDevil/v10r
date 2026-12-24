@@ -1,79 +1,62 @@
-/**
- * CLDR plural-completeness contract test.
- *
- * Walks every messages/<locale>.json, finds ICU plural blocks, and asserts that
- * each block contains the categories CLDR requires for its locale. Catches the
- * common Russian failure mode where a plural is written with `one`/`other` only
- * (English plural rules) and silently produces wrong output for 5+ items.
- *
- * Required cardinal categories per CLDR v47:
- *   - en, de: { one, other }
- *   - ru:     { one, few, many, other }
- */
-
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { locales } from './runtime';
 
-const MESSAGES_DIR = join(process.cwd(), 'messages');
+/** The message-format plugin prints ICU syntax as text; a plural is a variant message. */
+const ICU_SYNTAX = /\{\s*\w+\s*,\s*(?:plural|select|selectordinal)\s*,/;
 
-const REQUIRED: Record<string, readonly string[]> = {
-	en: ['one', 'other'],
-	de: ['one', 'other'],
-	ru: ['one', 'few', 'many', 'other'],
-};
-
-/** Match `{varName, plural, ...}` blocks. Naive but sufficient: ICU plural forms
- *  use `{...}` arms, and the regex captures the body up to the first balanced } at
- *  the same nesting depth. We post-process the body to extract category names. */
-const PLURAL_BLOCK_RE = /\{\s*[a-zA-Z_$][\w$]*\s*,\s*plural\s*,([\s\S]*?)\}\s*\}/g;
-
-function extractCategories(body: string): Set<string> {
-	const cats = new Set<string>();
-	// Each arm is `name {...}` — match `=N` and named categories at depth 0.
-	const armRe = /(?:=\d+|zero|one|two|few|many|other)(?=\s*\{)/g;
-	let m: RegExpExecArray | null;
-	// biome-ignore lint/suspicious/noAssignInExpressions: classic regex iteration
-	while ((m = armRe.exec(body)) !== null) {
-		cats.add(m[0]);
-	}
-	return cats;
+interface VariantMessage {
+	declarations?: string | string[];
+	match: Record<string, string>;
 }
 
-function findPluralBlocks(value: string): string[] {
-	const blocks: string[] = [];
-	let m: RegExpExecArray | null;
-	// biome-ignore lint/suspicious/noAssignInExpressions: classic regex iteration
-	while ((m = PLURAL_BLOCK_RE.exec(value)) !== null) {
-		blocks.push(m[1]);
-	}
-	return blocks;
+function problemsOf(message: unknown, locale: string): string[] {
+	if (typeof message === 'string') return ICU_SYNTAX.test(message) ? ['ICU syntax'] : [];
+	const required = new Intl.PluralRules(locale).resolvedOptions().pluralCategories;
+	return (message as VariantMessage[]).flatMap(({ declarations = [], match }) => {
+		const texts = Object.values(match);
+		const icu = texts.some((text) => ICU_SYNTAX.test(text)) ? ['ICU syntax'] : [];
+		const plurals = [declarations].flat().flatMap((line) => line.match(/^local (\w+)\s*=.*:\s*plural/)?.[1] ?? []);
+		const arms = Object.keys(match).map((arm) =>
+			Object.fromEntries(arm.split(',').map((part) => part.split('=').map((side) => side.trim()))),
+		);
+		const missing = plurals.flatMap((name) =>
+			arms.some((arm) => arm[name] === '*')
+				? []
+				: required.filter((category) => !arms.some((arm) => arm[name] === category)),
+		);
+		return [...icu, ...missing.map((category) => `no '${category}' form`)];
+	});
 }
 
-function loadLocale(locale: string): Record<string, string> {
-	const raw = readFileSync(join(MESSAGES_DIR, `${locale}.json`), 'utf8');
-	return JSON.parse(raw);
-}
+const counted = (...categories: string[]) => [
+	{
+		declarations: ['input count', 'local countPlural = count: plural'],
+		selectors: ['countPlural'],
+		match: Object.fromEntries(categories.map((category) => [`countPlural=${category}`, `{count} ${category}`])),
+	},
+];
 
-describe('CLDR plural completeness', () => {
-	for (const locale of Object.keys(REQUIRED)) {
-		describe(`messages/${locale}.json`, () => {
-			const messages = loadLocale(locale);
-			const required = REQUIRED[locale];
+describe('plural rules', () => {
+	it.each([
+		['en', counted('one', 'other'), []],
+		['ru', counted('one', 'other'), ["no 'few' form", "no 'many' form"]],
+		['ru', counted('one', 'few', 'many', 'other'), []],
+		['ru', counted('one', '*'), []],
+		['en', '{count, plural, one {# item} other {# items}}', ['ICU syntax']],
+		['en', 'Hello {name}', []],
+	])('finds in a %s message %j: %j', (locale, message, problems) => {
+		expect(problemsOf(message, locale)).toEqual(problems);
+	});
+});
 
-			for (const [key, value] of Object.entries(messages)) {
-				const blocks = findPluralBlocks(value);
-				if (blocks.length === 0) continue;
-
-				it(`'${key}' has all required CLDR categories (${required.join('/')})`, () => {
-					for (const block of blocks) {
-						const present = extractCategories(block);
-						for (const cat of required) {
-							expect(present.has(cat), `missing '${cat}' in plural for '${key}': "${value}"`).toBe(true);
-						}
-					}
-				});
-			}
-		});
-	}
+it.each(locales)('every %s message prints and counts correctly', (locale) => {
+	const messages: Record<string, unknown> = JSON.parse(
+		readFileSync(join(process.cwd(), 'messages', `${locale}.json`), 'utf8'),
+	);
+	const wrong = Object.entries(messages).flatMap(([key, message]) =>
+		key === '$schema' ? [] : problemsOf(message, locale).map((problem) => `${key}: ${problem}`),
+	);
+	expect(wrong).toEqual([]);
 });

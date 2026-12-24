@@ -3,9 +3,8 @@ import { eq } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import { user } from '#lib/server/db/schema/auth/_better-auth.ts';
 import { StoreError } from './errors';
+import { AVATAR_PREFIX, ownAvatarKey } from './guards';
 import { BUCKET, s3 } from './index';
-
-const AVATAR_PREFIX = 'avatars/';
 
 /**
  * Allowed types, and the extension each one gets.
@@ -83,17 +82,21 @@ export async function uploadAvatar(userId: string, file: File): Promise<string> 
 	);
 
 	const avatarUrl = `/${key}`;
+	const [previous] = await db.select({ image: user.image }).from(user).where(eq(user.id, userId)).limit(1);
+	// A picture of another type has another key, which nothing names once the row changes: account
+	// erasure, reading the current key, would leave it behind. Before the row, so a retry repeats it.
+	const replaced = ownAvatarKey(userId, previous?.image);
+	if (replaced && replaced !== key) {
+		await client.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: replaced }));
+	}
 	await db.update(user).set({ image: avatarUrl, updatedAt: new Date() }).where(eq(user.id, userId));
 	return avatarUrl;
 }
 
 /** Remove the user's avatar from R2 and clear the image field. */
 export async function removeAvatar(userId: string, currentImage: string | null): Promise<void> {
-	if (s3 && currentImage?.startsWith(`/${AVATAR_PREFIX}`)) {
-		const key = currentImage.slice(1);
-		// The stored value should only ever be one we wrote, but it is a DB column
-		// and this is a delete — re-derive nothing, verify instead.
-		assertAvatarKey(key);
+	const key = ownAvatarKey(userId, currentImage);
+	if (s3 && key) {
 		await s3.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: key }));
 	}
 	await db.update(user).set({ image: null, updatedAt: new Date() }).where(eq(user.id, userId));

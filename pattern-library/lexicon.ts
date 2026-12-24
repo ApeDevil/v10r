@@ -61,7 +61,7 @@ export interface LexiconTarget {
 }
 
 /** Who wrote a label and when: `synonyms-4.1` migrated from Slice 4.1's `synonyms.json`; `le-1` added in LE-1. */
-export const LEXICON_PROVENANCES = ['synonyms-4.1', 'le-1'] as const;
+export const LEXICON_PROVENANCES = ['synonyms-4.1', 'le-1', 'intent-trials'] as const;
 export type LexiconProvenance = (typeof LEXICON_PROVENANCES)[number];
 
 /** `reviewed`: classification checked by a reviewed commit. `provisional`: kept, but the target or kinds are a best fit that a later piece should revisit. */

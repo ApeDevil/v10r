@@ -15,8 +15,8 @@ const ratelimit = createLimiter('rl:retrieval:search', SEARCH_RATE_LIMIT_MAX, SE
 const SearchSchema = v.object({
 	query: v.pipe(v.string(), v.minLength(1), v.maxLength(2000)),
 	tiers: v.optional(v.array(v.picklist([1, 2, 3]))),
-	maxChunks: v.optional(v.pipe(v.number(), v.minValue(1), v.maxValue(20))),
-	graphDepth: v.optional(v.pipe(v.number(), v.minValue(1), v.maxValue(2))),
+	maxChunks: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(20))),
+	graphDepth: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(2))),
 });
 
 export const POST: RequestHandler = async ({ request, locals }) => {

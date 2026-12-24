@@ -26,16 +26,20 @@ over. Here is the contract they share:
 
 **Lease time is the database clock.** The outbox and the proposals compare and stamp leases
 with Postgres `now()`, the same clock their claim predicates read. A serverless instance's
-`Date.now()` is a second, skewable opinion. `dbops` still computes its lease in application
-time. That is acceptable there because the lease is generous and only guards crashes, but it
-is a deviation, recorded as one.
+`Date.now()` is a second, skewable opinion. `dbops` stamps and reads its lease the same way.
+A run that loses its last transition reports the stored status, never the one it expected.
 
 **Exactly-once is a claim about the record, not the world.** The receipt and the database
 mutation commit together, so a database effect happens exactly once per step. An external
 side effect such as an email, a Telegram message or a Neon API call happens *at least once*.
 A worker whose lease lapsed mid-send can send again after a reclaim. The outbox accepts
-this, because a duplicate notification is cheaper than a lost one. `dbops` avoids it by never
-re-issuing the external call: it only polls the operation it started.
+this, because a duplicate notification is cheaper than a lost one. `dbops` never
+re-issues a call that answered: it polls the operation it started. If the starting call itself is
+lost there is no operation to poll; the run is stored as failed although the reset may have
+happened. That is acceptable only because a second reset ends in the same state. Where it would
+not, mark the call as sent before making it and treat a lost answer as *unknown*: look the work
+up by your own reference, repeat it under the same idempotency key while the service still honours
+the key, or stop for a person.
 
 **Compensation is not atomicity.** An approved plan stops at the first step that is not
 `ok`, and the steps before it stay committed. Undoing them is a separate, compensating run

@@ -15,6 +15,7 @@ import {
 import { commandFields } from '#lib/server/http/command-form.ts';
 import { safeDeferPromise } from '#lib/server/http/defer.ts';
 import { requireAdmin } from '#lib/server/http/guards.ts';
+import { readPage } from '#lib/server/http/pagination.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 const ALLOWED_FLUSH_PREFIXES = ['showcase:', 'ratelimit:'];
@@ -23,7 +24,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 	requireAdmin(locals);
 
 	const prefix = url.searchParams.get('prefix') || '';
-	const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
+	const page = readPage(url);
 
 	let overview: Awaited<ReturnType<typeof getCacheOverview>> | null;
 	let inProcessStatus: ReturnType<typeof getInProcessCacheStatus>;

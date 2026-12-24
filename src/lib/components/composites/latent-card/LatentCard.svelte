@@ -77,7 +77,8 @@ $effect(() => {
 	return trackCenterEngagement(card, (value) => (centered = value));
 });
 
-function onPointerDown(event: PointerEvent) {
+// A scroll that starts on the card ends in pointercancel, so only a finished tap pins.
+function onPointerUp(event: PointerEvent) {
 	const target = event.target as Element | null;
 	const onControl = target?.closest(INTERACTIVE_SELECTOR) != null && target !== card;
 	if (isSurfaceTap(event.pointerType, onControl)) pinned = nextPinned(pinned, 'surface-tap');
@@ -138,7 +139,7 @@ $effect(() => {
 	data-pinned={pinned || undefined}
 	data-centered={centered || undefined}
 	aria-labelledby={titleId}
-	onpointerdown={onPointerDown}
+	onpointerup={onPointerUp}
 	onkeydown={onKeyDown}
 >
 	{#if media}
@@ -294,6 +295,10 @@ $effect(() => {
 			color: var(--color-error);
 		}
 
+		.latent-card :global(.latent-action:hover) {
+			background: var(--color-subtle);
+		}
+
 		.latent-card:hover .latent-depth {
 			border-top-color: color-mix(in srgb, var(--color-primary) 50%, var(--color-border));
 		}
@@ -330,7 +335,6 @@ $effect(() => {
 		border-top-color: color-mix(in srgb, var(--color-primary) 50%, var(--color-border));
 	}
 
-	.latent-card :global(.latent-action:hover),
 	.latent-card :global(.latent-action:focus-visible) {
 		background: var(--color-subtle);
 	}

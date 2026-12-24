@@ -26,6 +26,7 @@ export type PlanValidation = { ok: true; steps: ApprovalRequest[] } | { ok: fals
 const TARGET_TYPE: Partial<Record<DeskExecutableTool, 'spreadsheet' | 'markdown'>> = {
 	desk_update_cells: 'spreadsheet',
 	desk_update_markdown: 'markdown',
+	desk_edit_markdown: 'markdown',
 };
 
 export async function validateProposedPlan(input: ProposedPlanInput, userId: string): Promise<PlanValidation> {

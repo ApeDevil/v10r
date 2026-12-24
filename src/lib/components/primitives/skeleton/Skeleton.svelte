@@ -27,8 +27,7 @@ const variantClasses = {
 	)}
 	style:width
 	style:height
-	aria-busy="true"
-	aria-live="polite"
+	aria-hidden="true"
 ></div>
 
 <style>

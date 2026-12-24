@@ -18,10 +18,14 @@ const {
 	submitting,
 	delayed,
 	tainted,
+	isTainted,
 	message: formMessage,
 } = superForm(data.form, {
 	validators: valibotClient(profileEditSchema),
+	resetForm: false,
 });
+
+const changed = $derived(isTainted($tainted));
 
 const roleOptions = [
 	{ value: 'viewer', label: 'Viewer' },
@@ -38,7 +42,7 @@ const roleOptions = [
 					<h2 class="text-fluid-lg font-semibold">{m.showcase_forms_edit_heading()}</h2>
 					<p class="text-fluid-sm text-muted">Pre-populated form. Save disabled until changes are detected.</p>
 				</div>
-				{#if $tainted}
+				{#if changed}
 					<Badge variant="warning">{m.showcase_forms_edit_unsaved()}</Badge>
 				{/if}
 			</Cluster>
@@ -107,9 +111,9 @@ const roleOptions = [
 			</FormField>
 
 			<div class="form-actions">
-				<Button type="submit" disabled={$submitting || !$tainted}>
+				<Button type="submit" disabled={$submitting || !changed}>
 					{#if $delayed}<Spinner size="sm" class="mr-2" />{/if}
-					{$tainted ? m.showcase_forms_save_changes() : m.showcase_forms_no_changes()}
+					{changed ? m.showcase_forms_save_changes() : m.showcase_forms_no_changes()}
 				</Button>
 			</div>
 		</form>

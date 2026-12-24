@@ -18,10 +18,14 @@ const {
 	submitting,
 	delayed,
 	tainted,
+	isTainted,
 	message: formMessage,
 } = superForm(data.form, {
 	validators: valibotClient(settingsSchema),
+	resetForm: false,
 });
+
+const changed = $derived(isTainted($tainted));
 
 const timezoneOptions = [
 	{ value: 'utc', label: 'UTC' },
@@ -161,9 +165,9 @@ const sections = $derived([
 			</Card>
 
 			<div class="form-actions">
-				<Button type="submit" disabled={$submitting || !$tainted}>
+				<Button type="submit" disabled={$submitting || !changed}>
 					{#if $delayed}<Spinner size="sm" class="mr-2" />{/if}
-					{$tainted ? m.showcase_forms_save_changes() : m.showcase_forms_no_changes()}
+					{changed ? m.showcase_forms_save_changes() : m.showcase_forms_no_changes()}
 				</Button>
 			</div>
 		</Stack>

@@ -46,9 +46,8 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	}
 
 	try {
-		// The object itself is the authority on its own size and type — never the
-		// request body. A presigned PUT signs Content-Type but never Content-Length,
-		// so a caller can declare a small PNG and upload something else entirely.
+		// The object itself is the authority on its own size and type, never the request
+		// body. The signed URL binds both already; this holds where a store ignores that.
 		const head = await confirmBlogUpload(key);
 
 		// Which limit applied was decided at issuance (3D models get a far larger
@@ -62,6 +61,11 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 				'payload_too_large',
 				`Uploaded object is ${(head.size / 1024 / 1024).toFixed(1)} MB, over the ${claims.maxBytes / (1024 * 1024)} MB limit for ${claims.mimeType}.`,
 			);
+		}
+
+		if (head.contentType !== claims.mimeType) {
+			await deleteBlogObject(key).catch(() => {});
+			return apiError(415, 'unexpected_content_type', `Uploaded object is not the declared ${claims.mimeType}.`);
 		}
 
 		const asset = await createAsset({

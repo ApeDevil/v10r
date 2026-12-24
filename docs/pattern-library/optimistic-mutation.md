@@ -54,15 +54,16 @@ _What each check covers and its current result (generated ledger; proven = every
 - `confirmed-stored-separately` [partially verified] Optimistic UI never silently diverges permanently from canonical state — the confirmed value is stored separately and is only ever replaced by the server's answer.
 - `rollback-removes-intent` [verified] Rollback is the removal of one intent from the pending list, never an undo applied in place; later intents stay applied because they are re-folded over the unchanged base.
 - `apply-is-pure` [partially verified] `apply` is re-run on every read and must be pure.
-- `same-key-executes-once` [verified] A retried or double-submitted mutation with the same key executes once — the second caller joins the first.
+- `same-key-executes-once` [verified] A mutation submitted again with the same key while the first is in flight executes once: the second caller joins the first. A retry after it settled runs again.
 - `security-never-optimistic` [not verified] Security and authorization are never optimistic. The server stays the authority.
 
 ## Emulation notes
 
-- Derive the mutation key from what the intent MEANS (`rename:file-7`), never from when it was issued — a timestamp makes every double-click a distinct intent, which is the thing the key prevents.
-- Pass the same key as the request's idempotency header and the duplicate protection extends across the network.
+- Derive the mutation key from what the intent MEANS, target value included (`rename:file-7:notes.md`). Without the value a different second rename is dropped; with a timestamp every double-click is a distinct intent.
+- The mutation key is not an idempotency header: that one must be unique per request, so send a UUID. Where two writes to one row can overlap, give both the same `target`: they are sent one at a time, so the server ends on the last click, and on → off → on keeps its third click.
 - `mutate` resolves with an outcome object instead of throwing: a fire-and-forget caller that ignores the promise must not produce an unhandled rejection.
 - `$effect` never runs under vitest's node environment — unit-test the state machine and prove the reactive wiring in a browser.
+- A failed answer is not a failed save: after a timeout or a dropped connection the write may have landed, so re-read and `reconcile` instead of trusting the rollback.
 
 ---
 

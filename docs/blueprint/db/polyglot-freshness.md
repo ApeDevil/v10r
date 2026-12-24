@@ -2,7 +2,7 @@
 
 Cross-database reference integrity in a multi-store architecture.
 
-> **Illustrative blueprint.** The outbox, reconciliation job, `services/*` modules and cron routes in the snippets are a reference design, not v10r files. What ships today: account deletion fans out in `src/lib/server/privacy/`, graph writes go through `cypher()` in `src/lib/server/graph/`, and the notification outbox lives in `src/lib/server/notifications/outbox.ts`.
+> **Illustrative blueprint.** The outbox, reconciliation job, `services/*` modules and cron routes in the snippets are a reference design, not v10r files. What ships today: account deletion fans out in `src/lib/server/privacy/`, graph writes go through `cypher()` in `src/lib/server/graph/`, the notification outbox (claim, fence, reclaim) lives in `src/lib/server/notifications/outbox.ts`, and Postgres/Neo4j reconciliation in `src/lib/server/retrieval/graph-reconciliation.ts`.
 
 ---
 
@@ -204,6 +204,7 @@ export const outbox = pgTable('outbox', {
   payload: jsonb('payload'),
   status: outboxStatusEnum('status').notNull().default('pending'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  claimedAt: timestamp('claimed_at', { withTimezone: true }),
   processedAt: timestamp('processed_at', { withTimezone: true }),
   retryCount: integer('retry_count').notNull().default(0),
   error: text('error'),
@@ -246,33 +247,31 @@ export async function deleteUser(userId: string) {
 // src/lib/server/jobs/outbox-processor.ts
 import { db } from '#lib/server/db/index.ts';
 import { outbox } from '#lib/server/db/schema/index.ts';
-import { eq, and, lt } from 'drizzle-orm';
+import { eq, inArray, sql } from 'drizzle-orm';
 import { propagateUserDeletion } from '../services/deletion-propagation';
 
 const MAX_RETRIES = 3;
 
 export async function processOutbox() {
-  // Get pending events (oldest first)
-  const events = await db
-    .select()
+  // Claim in one statement: a concurrent run skips these rows, and a claim whose
+  // worker died is due again after five minutes, so handlers must be idempotent
+  const due = db.$with('due').as(db
+    .select({ id: outbox.id })
     .from(outbox)
-    .where(
-      and(
-        eq(outbox.status, 'pending'),
-        lt(outbox.retryCount, MAX_RETRIES)
-      )
-    )
+    .where(sql`${outbox.retryCount} < ${MAX_RETRIES} AND (${outbox.status} = 'pending'
+      OR (${outbox.status} = 'processing' AND ${outbox.claimedAt} < now() - interval '5 minutes'))`)
     .orderBy(outbox.createdAt)
-    .limit(10);
+    .limit(10)
+    .for('update', { skipLocked: true }));
+  const events = await db
+    .with(due)
+    .update(outbox)
+    .set({ status: 'processing', claimedAt: sql`now()` })
+    .where(inArray(outbox.id, db.select({ id: due.id }).from(due)))
+    .returning();
 
   for (const event of events) {
     try {
-      // Mark as processing
-      await db
-        .update(outbox)
-        .set({ status: 'processing' })
-        .where(eq(outbox.id, event.id));
-
       // Process based on event type
       if (event.aggregateType === 'user' && event.eventType === 'deleted') {
         await propagateUserDeletion(event.aggregateId);
@@ -332,7 +331,7 @@ export async function GET({ request }) {
 }
 ```
 
-**Pros:** Guaranteed delivery, retry logic, audit trail.
+**Pros:** At-least-once delivery, retry logic, audit trail.
 **Cons:** Additional table, background job infrastructure.
 
 ---
@@ -349,7 +348,7 @@ import { db } from '#lib/server/db/index.ts';
 import { files, user } from '#lib/server/db/schema/index.ts';
 import { getSession } from '#lib/server/graph/index.ts';
 import { listR2Objects, deleteR2Object } from '#lib/server/storage/index.ts';
-import { sql, notInArray } from 'drizzle-orm';
+import { inArray } from 'drizzle-orm';
 
 export async function reconcileOrphans() {
   const results = {
@@ -372,7 +371,7 @@ export async function reconcileOrphans() {
     const existingUsers = await db
       .select({ id: user.id })
       .from(user)
-      .where(sql`${user.id} = ANY(${graphUserIds})`);
+      .where(inArray(user.id, graphUserIds));
 
     const existingIds = new Set(existingUsers.map(u => u.id));
     const orphanedIds = graphUserIds.filter(id => !existingIds.has(id));
@@ -389,13 +388,18 @@ export async function reconcileOrphans() {
     await graphSession.close();
   }
 
+  // Uploads write the object, then the row: leave anything younger than an hour alone
+  const settled = new Date(Date.now() - 3_600_000);
+
   // 2. Find R2 objects not referenced in database
   const r2Objects = await listR2Objects();
-  const dbFiles = await db.select({ storageKey: files.storageKey }).from(files);
+  const dbFiles = await db
+    .select({ storageKey: files.storageKey, createdAt: files.createdAt })
+    .from(files);
   const dbKeys = new Set(dbFiles.map(f => f.storageKey));
 
   for (const obj of r2Objects) {
-    if (!dbKeys.has(obj.key)) {
+    if (!dbKeys.has(obj.key) && obj.lastModified < settled) {
       await deleteR2Object(obj.key);
       results.r2ObjectsWithoutRecords++;
     }
@@ -403,12 +407,12 @@ export async function reconcileOrphans() {
 
   // 3. Find file records pointing to missing R2 objects
   const r2Keys = new Set(r2Objects.map(o => o.key));
-  const orphanedRecords = dbFiles.filter(f => !r2Keys.has(f.storageKey));
+  const orphanedRecords = dbFiles.filter(f => !r2Keys.has(f.storageKey) && f.createdAt < settled);
 
   if (orphanedRecords.length > 0) {
     await db
       .delete(files)
-      .where(sql`${files.storageKey} = ANY(${orphanedRecords.map(r => r.storageKey)})`);
+      .where(inArray(files.storageKey, orphanedRecords.map(r => r.storageKey)));
     results.fileRecordsWithoutObjects = orphanedRecords.length;
   }
 
@@ -418,35 +422,7 @@ export async function reconcileOrphans() {
 
 ### Scheduled Execution
 
-```typescript
-// src/routes/api/cron/reconcile/+server.ts
-import { CRON_SECRET } from '$app/env/private';
-import { reconcileOrphans } from '#lib/server/jobs/reconciliation.ts';
-
-export async function GET({ request }) {
-  const authHeader = request.headers.get('authorization');
-  if (authHeader !== `Bearer ${CRON_SECRET}`) {
-    return Response.json({ error: 'Unauthorized' }, { status: 401 });
-  }
-
-  const results = await reconcileOrphans();
-
-  // Log for monitoring
-  console.log('[Reconciliation]', results);
-
-  return Response.json({ success: true, ...results });
-}
-```
-
-```json
-// vercel.json
-{
-  "crons": [{
-    "path": "/api/cron/reconcile",
-    "schedule": "0 * * * *"
-  }]
-}
-```
+Same bearer-checked route as the outbox cron, calling `reconcileOrphans()` hourly (`0 * * * *`) and logging the counts.
 
 **Pros:** Simple, catches everything eventually, low overhead.
 **Cons:** Delayed cleanup, stale data visible until next run.

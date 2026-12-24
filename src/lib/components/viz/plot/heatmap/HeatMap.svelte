@@ -1,9 +1,9 @@
 <script lang="ts">
 import { onDestroy, onMount } from 'svelte';
 import { cn } from '#lib/utils/cn.ts';
-import { beforeNavigate } from '$app/navigation';
 import { type ChartContainerVariants, chartContainerVariants } from '../../_shared/chart-container';
 import { colorChannels, getChartInfraColors, getCssVar, type Rgb, readableTextOn } from '../../_shared/theme-bridge';
+import { hasValue, valueExtent } from './heat-map-values';
 import type { HeatMapData } from './types';
 
 interface Props {
@@ -90,9 +90,7 @@ function draw() {
 	const { cols, rows, cellW, cellH } = cells();
 	if (rows === 0 || cols === 0) return;
 
-	const flat = data.values.flat();
-	const minV = Math.min(...flat);
-	const maxV = Math.max(...flat);
+	const [minV, maxV] = valueExtent(data.values);
 	const range = maxV - minV || 1;
 
 	const ramp = getColorRange();
@@ -103,7 +101,8 @@ function draw() {
 
 	for (let r = 0; r < rows; r++) {
 		for (let c = 0; c < cols; c++) {
-			const val = data.values[r]?.[c] ?? 0;
+			const val = data.values[r]?.[c];
+			if (!hasValue(val)) continue;
 			const t = (val - minV) / range;
 			const x = PAD.left + c * cellW;
 			const y = PAD.top + r * cellH;
@@ -190,8 +189,8 @@ let tooltipPos = $derived.by(() => {
 
 let tooltipText = $derived.by(() => {
 	if (hoverRow < 0 || hoverCol < 0) return '';
-	// Access data inside derived to track all dependencies
-	return `${data.yLabels[hoverRow]} \u00b7 ${data.xLabels[hoverCol]}: ${formatValue(data.values[hoverRow]?.[hoverCol] ?? 0)}`;
+	const val = data.values[hoverRow]?.[hoverCol];
+	return `${data.yLabels[hoverRow]} \u00b7 ${data.xLabels[hoverCol]}: ${hasValue(val) ? formatValue(val) : '—'}`;
 });
 
 function cleanup() {
@@ -200,9 +199,6 @@ function cleanup() {
 	ctx = undefined;
 }
 
-beforeNavigate(({ shallow }) => {
-	if (!shallow) cleanup();
-});
 onDestroy(cleanup);
 
 onMount(() => {
@@ -280,6 +276,7 @@ $effect(() => {
 
 		<canvas
 			bind:this={canvasEl}
+			role="img"
 			aria-label={ariaLabel}
 			class="heatmap-canvas"
 			class:visible={ready}

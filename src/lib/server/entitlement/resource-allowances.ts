@@ -10,7 +10,6 @@ export type CallerClass = 'crawler' | 'public' | 'registered' | 'entitled' | 'su
 
 export const CALLER_CLASSES: readonly CallerClass[] = ['crawler', 'public', 'registered', 'entitled', 'suspended'];
 
-/** The operations of the RPA-01 resource census that a caller's class decides. */
 export type ResourceOperation =
 	| 'public-reading'
 	| 'public-render'

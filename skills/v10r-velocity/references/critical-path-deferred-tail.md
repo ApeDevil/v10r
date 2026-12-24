@@ -19,7 +19,7 @@ Only work the caller's intent depends on runs before the response; analytics, in
 ## Avoid when
 
 - The side effect is a durable write the caller must see acknowledged — that is critical work, not a deferred tail
-- The work is not idempotent, so a platform retry of the spawning request would apply it twice
+- The work is not idempotent, so a repeated request would apply it twice
 - The work is heavy enough to be background class (exports, media processing, AI enrichment) and should not ride the response's tail
 
 ## Alternatives
@@ -41,7 +41,7 @@ Only work the caller's intent depends on runs before the response; analytics, in
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/server/platform/after-response.test.ts` — verifies (passed, current) · covers catch-before-handoff, logged-never-rethrown · claims: deferAfterResponse hands the work promise to a mocked waitUntil and the work runs. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/platform/after-response.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/platform/after-response.test.ts))
+- unit-test `src/lib/server/platform/after-response.test.ts` — verifies (passed, current) · covers catch-before-handoff, logged-never-rethrown · claims: deferAfterResponse hands the work promise to a mocked waitUntil and the work runs. The caller returns while the work is still pending, and failed work is not run again. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/platform/after-response.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/platform/after-response.test.ts))
 
 ## Proof
 
@@ -52,7 +52,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - `deferred-not-needed` [not verified] Deferred work is never necessary for the correctness of the returned result.
 - `catch-before-handoff` [verified] The `.catch` is attached BEFORE the promise is handed to the platform — attached after, an unhandled rejection can take the serverless process down (SvelteKit #9785).
 - `logged-never-rethrown` [verified] Deferred failures are logged, never rethrown: the response is gone and there is nobody to tell.
-- `deferred-idempotent` [not verified] Deferred work is idempotent — delivery is at-least-once and the platform may retry the request that spawned it.
+- `deferred-idempotent` [not verified] Deferred work is idempotent and safe to lose — the platform cancels it at the function's timeout and never retries it, and a client may repeat the request that spawned it.
 - `acked-writes-critical` [not verified] A durable write that must be acknowledged before the response is critical, not deferred.
 
 ## Emulation notes

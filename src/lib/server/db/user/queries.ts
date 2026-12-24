@@ -68,11 +68,6 @@ export async function countPasskeys(userId: string): Promise<number> {
 	return rows[0]?.count ?? 0;
 }
 
-/** Stamp a passkey's last successful sign-in (app-owned column). */
-export async function touchPasskeyLastUsed(credentialID: string): Promise<void> {
-	await db.update(passkey).set({ lastUsedAt: new Date() }).where(eq(passkey.credentialID, credentialID));
-}
-
 /** Fetch core user profile fields for data export. */
 export async function getUserProfile(userId: string) {
 	const rows = await db

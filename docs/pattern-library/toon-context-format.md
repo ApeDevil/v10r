@@ -1,6 +1,6 @@
 ---
 title: "TOON token-efficient context format"
-description: "A compact, TOON-style serialization packs structured context data for LLM prompts more densely than JSON, currently implemented as a hand-rolled layout rather…"
+description: "TOON writes uniform rows as one field list plus values, so field names are not repeated in a prompt. Evaluated and not adopted here: the prompt context is…"
 category: "AI"
 ---
 
@@ -12,30 +12,28 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** light · **Maturity (derived):** implemented · **Risk:** medium — external LLM providers with quota limits
+**Category:** AI · **Tier:** light · **Maturity (derived):** planned · **Risk:** low — a prompt format; the main risk is adopting it for a saving the data does not give
 
-A compact, TOON-style serialization packs structured context data for LLM prompts more densely than JSON, currently implemented as a hand-rolled layout rather than the external @toon-format/toon library.
+TOON writes uniform rows as one field list plus values, so field names are not repeated in a prompt. Evaluated and not adopted here: the prompt context is prose, where it saves almost nothing.
 
-**When to use:** Use when prompt context is large structured/tabular data and token budget for the call is tight.
+**When to use:** Consider it when a prompt carries many rows with the same short fields and the declared row count or nesting rules out CSV.
 
 **Capabilities:** prompt compaction · context formatting
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/toon-context-format)
 
+## Avoid when
+
+- Items are mostly prose, or nested and irregular: 2% smaller than compact JSON in our measurement
+
+## Alternatives
+
+- **Compact JSON** — prefer when the data is irregular or nested
+- **CSV** — prefer when the data is one flat table; it is smaller than TOON
+
 ## Docs
 
 - [docs/blueprint/ai/toon.md](/docs/blueprint/ai/toon) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/ai/toon.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/ai/toon.md))
-
-## Code
-
-- `src/lib/server/ai/context/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/ai/context) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/ai/context))
-
-## Relationships
-
-**Assumes (platform conventions in scope)**
-
-- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
-
 
 ---
 

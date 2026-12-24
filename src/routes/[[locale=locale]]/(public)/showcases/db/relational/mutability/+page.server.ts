@@ -13,12 +13,12 @@ import {
 	appendAuditEntry,
 	createSpecimen,
 	deleteSpecimen,
-	queryTemporalAt,
 	restoreDocument,
 	softDeleteDocument,
 	updateSpecimen,
 	updateWithHistory,
 } from '#lib/server/db/showcase/mutations.ts';
+import { queryTemporalAt } from '#lib/server/db/showcase/queries.ts';
 import { reseedShowcase } from '#lib/server/db/showcase/seed.ts';
 import { commandFields } from '#lib/server/http/command-form.ts';
 import { checkRowLimit } from '#lib/server/showcases/row-limit.ts';

@@ -5,17 +5,24 @@
  *
  * A refused operation returns its input unchanged with the reason as a diagnostic. Only the
  * top-level arrangement is edited — a subassembly's inside is its definition's business — and
- * every number entering from outside (a drag, a gizmo) is quantised on the way in.
+ * every number entering from outside (a drag, a gizmo) is quantised on the way in. Input the
+ * document format cannot hold (a NaN, an id that is not kebab-case) is refused, so every
+ * document an operation returns exports to a file that opens again.
  */
-import type {
-	Conduit,
-	Coupling,
-	Frame,
-	PortRef,
-	ProductComposition,
-	ProductDefinition,
-	ProductOccurrence,
-	Vec3,
+import * as v from 'valibot';
+import {
+	type Conduit,
+	type Coupling,
+	conduitSchema,
+	couplingSchema,
+	type Frame,
+	frameSchema,
+	type PortRef,
+	type ProductComposition,
+	type ProductDefinition,
+	type ProductOccurrence,
+	productOccurrenceSchema,
+	type Vec3,
 } from '../schemas/product-composition';
 import { type CompositionDiagnostic, compareText, type DiagnosticCode, diagnostic } from './diagnostics';
 import {
@@ -83,6 +90,7 @@ export function addOccurrence(
 		placement: canonicalFrame(draft.placement),
 	};
 	if (draft.label !== undefined) occurrence.label = draft.label;
+	if (!v.is(productOccurrenceSchema, occurrence)) return refused(composition, 'input.invalid', `occurrences/${id}`);
 	return applied({
 		...composition,
 		definitions: [...composition.definitions, ...added],
@@ -140,6 +148,7 @@ export function moveOccurrence(
 	const occurrence = composition.occurrences.find((candidate) => candidate.id === id);
 	if (!occurrence) return refused(composition, 'occurrence.unresolved', `occurrences/${id}`);
 	const target = canonicalFrame(placement);
+	if (!v.is(frameSchema, target)) return refused(composition, 'input.invalid', `occurrences/${id}`);
 	const delta = composeFrames(target, invertFrame(occurrence.placement));
 	const moved = withPlacement(moveRigidly(composition, matedCluster(composition, id), delta), id, target);
 	return applied(rederiveMates(moved, registry, id));
@@ -205,6 +214,7 @@ export function connect(
 	}
 
 	const coupling: Coupling = { id, a: draft.a, b: draft.b, mode: draft.mode };
+	if (!v.is(couplingSchema, coupling)) return refused(composition, 'input.invalid', subject);
 	if (draft.mode === 'conduit') return applied({ ...composition, couplings: [...composition.couplings, coupling] });
 
 	const clocking = registry.get(a.port.standard)?.clocking ?? 'fixed';
@@ -252,20 +262,20 @@ export function setConduitWaypoints(
 
 	const points = waypoints.map(quantizeVec3);
 	const existing = composition.conduits.find((conduit) => conduit.coupling === couplingId);
-	const conduits: Conduit[] = existing
-		? composition.conduits.map((conduit) => (conduit === existing ? { ...conduit, waypoints: points } : conduit))
-		: [
-				...composition.conduits,
-				{
-					id: nextId(
-						'conduit',
-						composition.conduits.map((conduit) => conduit.id),
-					),
-					coupling: couplingId,
-					waypoints: points,
-				},
-			];
-	return applied({ ...composition, conduits });
+	const id =
+		existing?.id ??
+		nextId(
+			'conduit',
+			composition.conduits.map((conduit) => conduit.id),
+		);
+	const routed: Conduit = { id, coupling: couplingId, waypoints: points };
+	if (!v.is(conduitSchema, routed)) return refused(composition, 'input.invalid', `conduits/${id}`);
+	return applied({
+		...composition,
+		conduits: existing
+			? composition.conduits.map((conduit) => (conduit === existing ? routed : conduit))
+			: [...composition.conduits, routed],
+	});
 }
 
 /** Insert a waypoint before `index` (`index` = length appends). */
@@ -298,9 +308,11 @@ function editWaypoints(
 	if (!conduit) return refused(composition, 'conduit.unresolved', `conduits/${conduitId}`);
 	const waypoints = edit(conduit.waypoints);
 	if (!waypoints) return refused(composition, 'waypoint.unresolved', `conduits/${conduitId}/waypoints/${index}`);
+	const edited: Conduit = { ...conduit, waypoints };
+	if (!v.is(conduitSchema, edited)) return refused(composition, 'input.invalid', `conduits/${conduitId}`);
 	return applied({
 		...composition,
-		conduits: composition.conduits.map((candidate) => (candidate === conduit ? { ...conduit, waypoints } : candidate)),
+		conduits: composition.conduits.map((candidate) => (candidate === conduit ? edited : candidate)),
 	});
 }
 

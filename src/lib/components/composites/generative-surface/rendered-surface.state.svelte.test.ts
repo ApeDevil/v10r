@@ -2,7 +2,11 @@ import { type ComponentNode, getValue, MessageProcessor } from '@a2ui/web_core';
 import { describe, expect, it, vi } from 'vitest';
 import { diamondComponents } from '#lib/generative-ui/fixtures/adversarial.ts';
 import { ADVERSARIAL_SURFACES, GENERATIVE_SURFACE_SCENARIOS } from '#lib/generative-ui/fixtures/index.ts';
-import { GENERATIVE_UI_CATALOG_ID as CATALOG, type GenerativeSurfaceAction } from '#lib/generative-ui/index.ts';
+import {
+	GENERATIVE_UI_CATALOG_ID as CATALOG,
+	checkGenerativeSurfaceBatch,
+	type GenerativeSurfaceAction,
+} from '#lib/generative-ui/index.ts';
 import { loadGenerativeUiCatalog } from '#lib/generative-ui/load-catalog.ts';
 import { setterOf } from './node-props.ts';
 import { createRenderedSurface } from './rendered-surface.state.svelte.ts';
@@ -160,6 +164,20 @@ describe('generative surface session', () => {
 				expect(applied, fixture.id).toBe(fixture.expect === 'inert');
 			}
 			session.dispose();
+		}
+	});
+
+	it('gives web_core nothing of a batch the policy refuses', () => {
+		const process = vi.spyOn(MessageProcessor.prototype, 'processMessagesWithErrors');
+		try {
+			const refused = ADVERSARIAL_SURFACES.filter(({ messages }) => !checkGenerativeSurfaceBatch(messages).ok);
+			expect(refused.length).toBeGreaterThan(5);
+			for (const { messages } of refused) expect(createRenderedSurface().apply(messages)).toBe(false);
+			expect(process).not.toHaveBeenCalled();
+			createRenderedSurface().apply(scenario('requirements-form').messages);
+			expect(process).toHaveBeenCalledOnce();
+		} finally {
+			process.mockRestore();
 		}
 	});
 

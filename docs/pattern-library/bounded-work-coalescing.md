@@ -53,7 +53,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - `admission-atomic` [verified] Lookup, admission and registration of a run are one step: equal work never starts twice and distinct work never exceeds the declared budget.
 - `refuse-not-queue` [verified] Past the budget, distinct work is refused before anything is allocated; there is no implicit queue and no unbounded waiting. Joining equal work takes no slot.
 - `shared-outcome-not-memoized` [verified] Every participant receives the run's own result or rejection, and nothing is kept once it settles: the next request after a failure starts fresh.
-- `leave-without-cancelling` [verified] A participant that leaves does not cancel the others; the work is signalled to stop only when the last participant has left, and its slot is released only when the work settles.
+- `leave-without-cancelling` [verified] A participant that leaves does not cancel the others; the work is signalled to stop only when the last participant has left, from then on nobody can join it, and its slot is released only when the work settles.
 
 ## Emulation notes
 

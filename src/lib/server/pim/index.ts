@@ -1,4 +1,4 @@
-export { parseCsv, toCsv } from './csv-table';
+export { decodeCsv, parseCsv, toCsv } from './csv-table';
 export { ProductDataError, type ProductDataErrorKind } from './errors';
 export { isValidGtin, normalizeGtin } from './gtin';
 export { type ProductRow, type ProductSheet, productSheetFromTable, productSheetToTable } from './product-sheet';

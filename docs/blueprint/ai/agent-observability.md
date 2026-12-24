@@ -15,9 +15,11 @@ exporter-neutral spans:
 
 | Span | Name | Key attributes |
 |---|---|---|
-| Turn | `invoke_agent Vely` / `invoke_agent Workspace operator` | `gen_ai.operation.name`, `gen_ai.agent.name`, `gen_ai.conversation.id`, summed `gen_ai.usage.*`, `error.type` |
+| Turn | `invoke_agent Vely` / `invoke_agent Workspace operator` | `gen_ai.agent.name`, `v10r.surface`, summed `gen_ai.usage.*`, `error.type`; no `gen_ai.agent.id`, which 0.1.0 dropped from internal agent spans |
 | Provider request | `chat {model}` | `gen_ai.provider.name` (`google` → `gcp.gemini`), `gen_ai.request.model`, `gen_ai.response.*`, `gen_ai.usage.input_tokens`/`output_tokens`/`cache_read.input_tokens` |
-| Tool execution | `execute_tool {tool}` | `gen_ai.tool.name`, `gen_ai.tool.call.id`, `gen_ai.tool.type`; `v10r.tool.risk`, `v10r.tool.executor` |
+| Tool execution | `execute_tool {tool}` | `gen_ai.tool.name`, `gen_ai.tool.call.id`, `gen_ai.tool.type`, `gen_ai.agent.name`; `v10r.tool.risk`, `v10r.tool.executor` |
+
+Every span carries `gen_ai.operation.name` and, when there is one, `gen_ai.conversation.id`.
 
 Rules: **no content** (prompt, completion, tool input/output never enter a span — there is no
 switch); conventional names where they exist, `v10r.*` otherwise; pinned to
@@ -60,7 +62,7 @@ pages already read the trace.
 ## Next step
 
 `instrumentation.server.ts` with `@vercel/otel` (works with `adapter-vercel` 7) exporting these
-spans after a turn persists; or `@ai-sdk/otel` after the AI SDK v7 upgrade, reconciling its
+spans after a turn persists; or `@ai-sdk/otel`, reconciling its
 `gen_ai.*` output with this projection (it emits `cache_creation` where the spec says
 `cache_write`, and no `gen_ai.conversation.id`).
 

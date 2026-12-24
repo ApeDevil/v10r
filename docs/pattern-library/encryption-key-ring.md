@@ -10,7 +10,7 @@ category: "Admin & Privacy"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Admin & Privacy · **Tier:** deep · **Maturity (derived):** demonstrated · 0/4 invariants verified, 3 partial · **Risk:** medium — dropping a previous key before the sweep ran makes the secrets it sealed undecryptable; the failed sweep and the admin pages' undecryptable status say so
+**Category:** Admin & Privacy · **Tier:** deep · **Maturity (derived):** demonstrated · 1/4 invariants verified, 2 partial · **Risk:** medium — dropping a previous key before the sweep ran makes the secrets it sealed undecryptable; the failed sweep and the admin pages' undecryptable status say so
 
 Stored credentials are AES-256-GCM envelopes that name the key sealing them (a derived key id), opened by a ring of current and previous keys, so rotating ENCRYPTION_KEY is a ring change plus a re-seal sweep with a compare-and-swap on the envelope — never a mass re-entry of secrets.
 
@@ -53,19 +53,21 @@ _What each check covers and its current result (generated ledger; proven = every
 - unit-test `src/lib/server/security/aes-gcm.test.ts` (1 selected test group) — partially verifies (passed, current) · covers sealed-under-current-key (partly), reseal-preserves-secret (partly), undecryptable-reported-kept (partly) · claims: resealEnvelope returns null for a current envelope, and the sweep counts a lost race (swap returning false) as not re-sealed. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/security/aes-gcm.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/security/aes-gcm.test.ts))
 - db-test `src/lib/server/db/name-check/source-connections.pglite.test.ts` (1 selected test group) — partially verifies (passed, current) · covers reseal-preserves-secret (partly) · claims: listNameSourceSecretEnvelopes lists only rows holding an envelope. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/name-check/source-connections.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/name-check/source-connections.pglite.test.ts))
 - db-test `src/lib/server/db/name-check/source-connections.pglite.test.ts` (3 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: saveNameSourceConnection inserts at version 1, stores the ciphertext as given, keeps/replaces/clears the secret, and reports a conflict on a stale or concurrent first insert without touching the saved row. CHECK constraints (23514) refuse EUIPO-only fields on another vendor and a plain-http EUIPO host. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/name-check/source-connections.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/name-check/source-connections.pglite.test.ts))
+- db-test `src/lib/server/jobs/encryption-reseal.pglite.test.ts` — verifies (passed, current) · covers sealed-under-current-key (partly), reseal-preserves-secret (partly), undecryptable-reported-kept · claims: After one sweep the new key alone opens every secret; with a key dropped too early the job fails, still moves the rest, and recovers once the key returns. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/encryption-reseal.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/encryption-reseal.pglite.test.ts))
 
 ## Invariants
 
 - `sealed-under-current-key` [partially verified] Every new envelope is sealed under the current key and names it by a derived key id.
 - `keys-never-persisted` [not verified] No key of the ring is stored in the database or sent to a client.
 - `reseal-preserves-secret` [partially verified] The re-seal sweep never changes a secret's plaintext, version or updatedAt, and swaps only the envelope it read.
-- `undecryptable-reported-kept` [partially verified] An envelope no key opens is reported as undecryptable, never overwritten or deleted.
+- `undecryptable-reported-kept` [verified] An envelope no key opens is reported as undecryptable, never overwritten or deleted.
 
 ## Emulation notes
 
 - Derive the key id from the key (a truncated hash) instead of letting operators name keys — a mislabelled key is then impossible.
 - Keep reading the pre-ring envelope format by trying every key, and count it as stale so the sweep migrates it.
 - Make the sweep fail after re-sealing what it can when some envelope opens under no key: that failed run is the signal not to drop the previous key yet.
+- AES-GCM with random IVs allows about 2^32 encryptions per key: far more than stored credentials reach, a rotation schedule for anything that seals per request.
 
 ## Relationships
 

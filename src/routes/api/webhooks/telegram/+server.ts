@@ -75,6 +75,15 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		return Response.json({ ok: true });
 	}
 
+	if (result.status === 'chat_taken') {
+		await sendTelegramMessage(
+			botToken,
+			chatId,
+			'This chat is already connected to another account. Disconnect it there first, or use another chat.',
+		);
+		return Response.json({ ok: true });
+	}
+
 	await sendTelegramMessage(botToken, chatId, 'Connected! You will now receive notifications here.');
 	return Response.json({ ok: true });
 };

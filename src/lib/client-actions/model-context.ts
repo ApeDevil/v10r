@@ -20,6 +20,19 @@ export interface WebMcpModelContext {
 	): unknown;
 }
 
+/**
+ * Register one tool. Chrome 151 made `registerTool` return a promise and older builds throw, so a
+ * refused registration arrives either way; `onRefused` lets the publisher take its claim back.
+ */
+export function registerModelContextTool(
+	context: WebMcpModelContext,
+	tool: Parameters<WebMcpModelContext['registerTool']>[0],
+	signal: AbortSignal,
+	onRefused: () => void,
+): void {
+	(async () => context.registerTool(tool, { signal }))().catch(onRefused);
+}
+
 /** `document.modelContext` when this browser has WebMCP, else null. */
 export function detectModelContext(): WebMcpModelContext | null {
 	if (typeof document === 'undefined') return null;

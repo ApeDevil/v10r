@@ -58,7 +58,7 @@ function emit(
  * pass below. The chunker, the sizing, the embedding model and the context model are keyed
  * as separate inputs, so this moves only when THIS file changes what it writes.
  */
-const INGEST_TRANSFORM = 'retrieval-ingest@1';
+export const INGEST_TRANSFORM = 'retrieval-ingest@1';
 
 /** Corpora written to Neo4j (`GRAPH_CORPORA`); every other source is `skipped`. */
 const MIRRORED: ReadonlySet<DocumentSource> = new Set(GRAPH_CORPORA);

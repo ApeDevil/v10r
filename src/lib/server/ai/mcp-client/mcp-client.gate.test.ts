@@ -81,7 +81,7 @@ describe('1 — risk is the operator’s, not the peer’s', () => {
 				const label = JSON.stringify({ listed, pinned, hints });
 				expect(risk, label).not.toBe('view');
 				expect(risk, label).not.toBe('create');
-				if (risk === 'read') expect(listed && pinned, label).toBe(true);
+				expect(risk, label).toBe(hints.destructiveHint ? 'destructive' : listed && pinned ? 'read' : 'write');
 			}
 		}
 	});

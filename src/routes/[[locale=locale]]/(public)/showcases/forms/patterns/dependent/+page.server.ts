@@ -1,4 +1,4 @@
-import { fail, message, superValidate } from 'sveltekit-superforms';
+import { fail, message, setError, superValidate } from 'sveltekit-superforms';
 import { valibot } from 'sveltekit-superforms/adapters';
 import { dependentSchema } from '#lib/schemas/showcase/patterns.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -30,6 +30,8 @@ const locationData = {
 	},
 };
 
+type CountryStates = Record<string, { label: string; cities: string[] }>;
+
 export const load: PageServerLoad = async () => {
 	const form = await superValidate(valibot(dependentSchema));
 	return { title: 'Dependent - Patterns - Showcases', form, locationData };
@@ -43,7 +45,12 @@ export const actions: Actions = {
 			return fail(400, { form });
 		}
 
-		return message(form, `Location selected: ${form.data.city}, ${form.data.state}, ${form.data.country}.`);
+		const { country, state, city } = form.data;
+		const states: CountryStates = locationData[country].states;
+		if (!Object.hasOwn(states, state)) return setError(form, 'state', 'Select a state of this country');
+		if (!states[state].cities.includes(city)) return setError(form, 'city', 'Select a city of this state');
+
+		return message(form, `Location selected: ${city}, ${state}, ${country}.`);
 	},
 };
 

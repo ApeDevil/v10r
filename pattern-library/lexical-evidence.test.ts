@@ -165,3 +165,39 @@ describe('canonical ids stay strict', () => {
 		});
 	});
 });
+
+describe('words the index did not read', () => {
+	const NOTE = 'Not read: ';
+	const plan = (capability: string) => textOf('recommend_emulation_plan', { capabilities: [capability] });
+
+	it('names them in every tool that ranks a request in another language', () => {
+		const request = 'абвгдеж клмнопрст';
+		for (const text of [
+			textOf('search_patterns', { query: request }),
+			textOf('trace_capability', { capability: request }),
+			plan(request),
+		]) {
+			expect(text).toContain(`${NOTE}абвгдеж, клмнопрст`);
+			expect(text).toContain('ask again in English');
+		}
+	});
+
+	it('names only the unread part when the lexicon bridged the rest', () => {
+		const text = textOf('search_patterns', { query: 'ограничение скорости запросов' });
+		expect(text).toContain(`${NOTE}запросов`);
+		expect(text).not.toContain(`${NOTE}ограничение`);
+	});
+
+	it('stays silent for an English request, matched or not', () => {
+		expect(textOf('search_patterns', { query: 'background jobs' })).not.toContain(NOTE);
+		expect(textOf('search_patterns', { query: 'zzqx plover' })).not.toContain(NOTE);
+	});
+
+	it('lists a bounded number of words', () => {
+		const words = Array.from({ length: 12 }, (_, i) => `слово${'абвгдежзиклм'[i].repeat(3)}`);
+		const line = textOf('search_patterns', { query: words.join(' ') })
+			.split('\n')
+			.find((entry) => entry.includes(NOTE));
+		expect(line?.match(/слово/g)?.length).toBeLessThanOrEqual(5);
+	});
+});

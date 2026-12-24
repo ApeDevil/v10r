@@ -10,14 +10,13 @@ interface Props {
 
 let { lines = 3, width, class: className }: Props = $props();
 
-// Generate random widths for natural text appearance
-// If width prop is provided and lines=1, use it directly
+// Uneven widths read as text; fixed per line, so the hydrated page keeps the server's.
 const lineWidths = $derived(
 	width && lines === 1
 		? [width]
 		: Array.from({ length: lines }, (_, i) => {
-				if (i === lines - 1) return width || `${60 + Math.random() * 20}%`; // Last line shorter
-				return `${85 + Math.random() * 15}%`; // Other lines nearly full width
+				if (i === lines - 1) return width || '70%'; // Last line shorter
+				return `${85 + ((i * 7) % 15)}%`; // Other lines nearly full width
 			}),
 );
 </script>

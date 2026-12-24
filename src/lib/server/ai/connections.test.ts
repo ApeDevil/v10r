@@ -180,7 +180,11 @@ describe('publicProviderConnection', () => {
  * `#lib` import is how one usually arrives, so both count. Type-only imports are erased.
  */
 describe('script reachability', () => {
-	const ROOTS = ['src/lib/server/ai/connections.ts', 'src/lib/server/db/ai/provider-connections.ts'];
+	const ROOTS = [
+		'src/lib/server/ai/connections.ts',
+		'src/lib/server/db/ai/provider-connections.ts',
+		'src/lib/server/db/retrieval/docs-corpus.ts',
+	];
 	const IMPORT_RE = /^(?:import|export)\s+(type\s+)?[\s\S]*?\sfrom\s+['"]([^'"]+)['"]/gm;
 
 	function walk(file: string, seen = new Map<string, string[]>()): Map<string, string[]> {

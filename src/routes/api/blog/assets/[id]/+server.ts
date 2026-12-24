@@ -2,11 +2,12 @@ import * as v from 'valibot';
 import { getAssetFolder } from '#lib/server/blog/asset-folders.ts';
 import { deleteAsset, getAssetById, updateAssetMetadata } from '#lib/server/blog/index.ts';
 import { PatchAssetSchema } from '#lib/server/blog/schemas.ts';
+import { isForeignKeyViolation } from '#lib/server/db/shared/folder-tree.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { guardApiBlogAuthor, guardAssetOwnership } from '#lib/server/http/guards.ts';
 import { createLimiter, rateLimitResponse } from '#lib/server/http/rate-limit.ts';
 import { apiError, apiNoContent, apiOk, apiValidationError } from '#lib/server/http/response.ts';
 import { deleteBlogObject } from '#lib/server/store/blog/index.ts';
-import { classifyS3Error } from '#lib/server/store/errors.ts';
 import type { RequestHandler } from './$types';
 
 const limiter = createLimiter('rl:blog:assets:mutate', 30, '1 m');
@@ -50,21 +51,18 @@ export const DELETE: RequestHandler = async ({ params, locals }) => {
 	if ('error' in owned) return owned.error;
 	const { asset } = owned;
 
-	try {
-		await deleteBlogObject(asset.storageKey);
-	} catch (err) {
-		const storeErr = classifyS3Error(err);
-		if (storeErr.kind !== 'not_found') {
-			return apiError(storeErr.toStatus(), 'storage_error', storeErr.message);
-		}
-	}
-
-	// Delete from DB (will fail with FK RESTRICT if still linked to posts)
+	// The row first: a post still showing the asset refuses this, and its image must survive the refusal.
 	try {
 		await deleteAsset(params.id);
-	} catch {
+	} catch (err) {
+		if (!isForeignKeyViolation(err)) throw err;
 		return apiError(409, 'asset_linked', 'Asset is still linked to posts. Unlink it first.');
 	}
+
+	// An object left behind has no row, so `blog-orphan-reaper` sweeps it.
+	await deleteBlogObject(asset.storageKey).catch((err) => {
+		console.error('[blog/assets] object left for the orphan reaper:', describeFailure(err));
+	});
 
 	return apiNoContent();
 };

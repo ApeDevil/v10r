@@ -39,66 +39,8 @@ UI patterns for when there's no data to display. Critical for first-run experien
 
 ## Component
 
-```svelte
-<!-- src/lib/components/composites/empty-state/EmptyState.svelte -->
-<script lang="ts">
-  import type { Snippet } from 'svelte';
-
-  interface Props {
-    icon?: string;
-    title: string;
-    description?: string;
-    action?: Snippet;
-    size?: 'sm' | 'md' | 'lg';
-    variant?: 'default' | 'card' | 'inline';
-  }
-
-  let {
-    icon,
-    title,
-    description,
-    action,
-    size = 'md',
-    variant = 'default',
-  }: Props = $props();
-
-  const sizeClasses = {
-    sm: 'py-6',
-    md: 'py-12',
-    lg: 'py-20',
-  };
-
-  const iconSizes = {
-    sm: 'text-3xl',
-    md: 'text-5xl',
-    lg: 'text-6xl',
-  };
-</script>
-
-<div
-  class="empty-state flex flex-col items-center justify-center text-center {sizeClasses[size]}"
-  class:border={variant === 'card'}
-  class:rounded-lg={variant === 'card'}
-  class:bg-muted/30={variant === 'card'}
-  class:p-6={variant === 'card'}
->
-  {#if icon}
-    <span class="{icon} {iconSizes[size]} text-muted mb-4" aria-hidden="true" />
-  {/if}
-
-  <h3 class="text-lg font-medium text-foreground mb-1">{title}</h3>
-
-  {#if description}
-    <p class="text-sm text-muted max-w-sm">{description}</p>
-  {/if}
-
-  {#if action}
-    <div class="mt-4">
-      {@render action()}
-    </div>
-  {/if}
-</div>
-```
+`src/lib/components/composites/empty-state/EmptyState.svelte`. Props: `icon`, `title`,
+`description`, `class`. Actions are the children. It is a `role="status"` region with an `h2`.
 
 ---
 
@@ -121,7 +63,6 @@ UI patterns for when there's no data to display. Critical for first-run experien
   icon="i-lucide-search-x"
   title="No results found"
   description="Try a different search term or check your spelling."
-  size="sm"
 />
 ```
 
@@ -134,7 +75,6 @@ Placeholder for first-time users. **Not yet implemented** — "Recent" items are
   icon="i-lucide-clock"
   title="No recent pages"
   description="Pages you visit will appear here for quick access."
-  size="sm"
 />
 ```
 
@@ -206,11 +146,9 @@ Placeholder for first-time users. **Not yet implemented** — "Recent" items are
       title="Welcome to Velociraptor!"
       description="Let's get started with your first project."
     >
-      {#snippet action()}
-        <a href="/app/projects/new" class="btn btn-primary">
-          Create Project
-        </a>
-      {/snippet}
+      <a href="/app/projects/new" class="btn btn-primary">
+        Create Project
+      </a>
     </EmptyState>
 
     <div class="mt-12">
@@ -231,12 +169,10 @@ Placeholder for first-time users. **Not yet implemented** — "Recent" items are
   title="No projects yet"
   description="Projects help you organize your work. Create your first one to get started."
 >
-  {#snippet action()}
-    <a href="/app/projects/new" class="btn btn-primary">
-      <span class="i-lucide-plus" />
-      New Project
-    </a>
-  {/snippet}
+  <a href="/app/projects/new" class="btn btn-primary">
+    <span class="i-lucide-plus" />
+    New Project
+  </a>
 </EmptyState>
 ```
 
@@ -247,8 +183,6 @@ Placeholder for first-time users. **Not yet implemented** — "Recent" items are
   icon="i-lucide-activity"
   title="No activity yet"
   description="Your recent actions and updates will appear here."
-  size="sm"
-  variant="card"
 />
 ```
 
@@ -271,11 +205,9 @@ When filters result in no matches:
     title="No matches"
     description="No items match your current filters."
   >
-    {#snippet action()}
-      <button class="btn btn-ghost" onclick={onClear}>
-        Clear filters
-      </button>
-    {/snippet}
+    <button class="btn btn-ghost" onclick={onClear}>
+      Clear filters
+    </button>
   </EmptyState>
 {:else}
   <EmptyState
@@ -413,7 +345,6 @@ For data tables with no rows:
             icon="i-lucide-table"
             title="No data"
             description="Add items to see them in this table."
-            size="sm"
           />
         </td>
       </tr>
@@ -436,13 +367,10 @@ For data tables with no rows:
     <EmptyState
       icon="i-lucide-grid"
       title="No items"
-      variant="card"
     >
-      {#snippet action()}
-        <button class="btn btn-primary" onclick={createNew}>
-          Add First Item
-        </button>
-      {/snippet}
+      <button class="btn btn-primary" onclick={createNew}>
+        Add First Item
+      </button>
     </EmptyState>
   </div>
 {:else}
@@ -504,17 +432,8 @@ For larger empty states (like dashboard first-run), consider illustrations:
 |-------------|----------------|
 | Icons | `aria-hidden="true"` (decorative) |
 | Structure | Use heading for title |
-| Screen reader | Announce empty state context |
-| Focus | Focus action button when appropriate |
-
-```svelte
-<div class="empty-state" role="status" aria-label="No items to display">
-  <span class="i-lucide-inbox" aria-hidden="true" />
-  <h3>No items</h3>
-  <p>Create your first item to get started.</p>
-  <button autofocus>Create Item</button>
-</div>
-```
+| Screen reader | `role="status"`: read out when a search or filter comes up empty |
+| Focus | Left where the reader is |
 
 ---
 

@@ -1,7 +1,7 @@
 <script lang="ts">
 /**
  * Inline accordion submenu for navigation items (mobile drawer).
- * Supports keyboard navigation and click-outside-to-close.
+ * Arrow keys move inside it; Escape closes it alone and returns to its chevron.
  */
 
 import { deLocalizeHref, localizeHref } from '#lib/i18n/index.ts';
@@ -23,8 +23,6 @@ let accordionRef: HTMLElement | undefined = $state();
 let focusedIndex = $state(-1);
 
 function handleKeydown(e: KeyboardEvent) {
-	if (!open) return;
-
 	switch (e.key) {
 		case 'ArrowDown':
 			e.preventDefault();
@@ -36,14 +34,9 @@ function handleKeydown(e: KeyboardEvent) {
 			focusedIndex = (focusedIndex - 1 + items.length) % items.length;
 			focusLink(focusedIndex);
 			break;
-		case 'Enter':
-			if (focusedIndex >= 0 && focusedIndex < items.length) {
-				const link = accordionRef?.querySelector<HTMLAnchorElement>(`a[data-index="${focusedIndex}"]`);
-				link?.click();
-			}
-			break;
 		case 'Escape':
-			e.preventDefault();
+			e.stopPropagation();
+			accordionRef?.parentElement?.querySelector('button')?.focus();
 			onClose();
 			break;
 	}
@@ -67,10 +60,8 @@ function isActive(href: string): boolean {
 }
 </script>
 
-<svelte:window onkeydown={handleKeydown} />
-
 {#if open}
-	<div bind:this={accordionRef} class={cn('nav-accordion flex flex-col gap-[0.125rem] py-1 pl-[2.5rem] overflow-hidden origin-top motion-reduce:animate-none', className)} role="menu" aria-label="Submenu">
+	<div bind:this={accordionRef} class={cn('nav-accordion flex flex-col gap-[0.125rem] py-1 pl-[2.5rem] overflow-hidden origin-top motion-reduce:animate-none', className)} role="menu" tabindex="-1" aria-label="Submenu" onkeydown={handleKeydown}>
 		{#each items as item, index}
 			{#if item.group && (index === 0 || items[index - 1]?.group !== item.group)}
 				<div class={cn('px-3 pb-1 text-[0.65rem] font-semibold text-muted uppercase tracking-wide', index === 0 ? 'pt-1' : 'pt-2')} role="presentation">

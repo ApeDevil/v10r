@@ -1,10 +1,12 @@
+import * as v from 'valibot';
 import { parse as parseYaml } from 'yaml';
 import { WRITE_RATE_LIMIT_MAX, WRITE_RATE_LIMIT_PREFIX, WRITE_RATE_LIMIT_WINDOW } from '#lib/server/blog/config.ts';
 import { createPost, createRevision, getPostBySlug } from '#lib/server/blog/index.ts';
+import { ImportFrontmatterSchema } from '#lib/server/blog/schemas.ts';
 import { payloadTooLargeResponse, readTextBounded } from '#lib/server/http/body.ts';
 import { guardApiBlogAuthor, guardPostOwnership } from '#lib/server/http/guards.ts';
 import { createLimiter, rateLimitResponse } from '#lib/server/http/rate-limit.ts';
-import { apiCreated, apiError, apiOk } from '#lib/server/http/response.ts';
+import { apiCreated, apiError, apiOk, apiValidationError } from '#lib/server/http/response.ts';
 import { SLUG_PATTERN } from '#lib/server/schemas/index.ts';
 import type { RequestHandler } from './$types';
 
@@ -36,25 +38,25 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	if (!fmMatch)
 		return apiError(400, 'invalid_frontmatter', 'Invalid markdown file: missing YAML frontmatter (---...---)');
 
-	let frontmatter: Record<string, unknown>;
+	let frontmatter: unknown;
 	try {
-		frontmatter = parseYaml(fmMatch[1]) as Record<string, unknown>;
+		frontmatter = parseYaml(fmMatch[1]);
 	} catch {
 		return apiError(400, 'invalid_yaml', 'Invalid YAML frontmatter');
 	}
 
-	const markdown = (fmMatch[2] ?? '').trim();
-	const title = (frontmatter.title as string) ?? 'Untitled';
-	const summary = (frontmatter.summary as string) ?? '';
-	const locale = (frontmatter.locale as string) ?? 'en';
-	let slug = (frontmatter.slug as string)?.trim();
+	const parsed = v.safeParse(ImportFrontmatterSchema, frontmatter);
+	if (!parsed.success) return apiValidationError(parsed.issues);
 
-	if (!slug) {
-		slug = title
+	const markdown = (fmMatch[2] ?? '').trim();
+	const { title, locale } = parsed.output;
+	const summary = parsed.output.summary ?? '';
+	const slug =
+		parsed.output.slug ??
+		title
 			.toLowerCase()
 			.replace(/[^a-z0-9]+/g, '-')
 			.replace(/^-|-$/g, '');
-	}
 
 	if (!SLUG_PATTERN.test(slug)) {
 		return apiError(400, 'invalid_slug', 'Invalid slug format');

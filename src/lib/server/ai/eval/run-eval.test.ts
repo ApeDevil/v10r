@@ -110,6 +110,22 @@ describe('runEval over HTTP', () => {
 	});
 });
 
+describe('runEval after a case it cannot obtain', () => {
+	it('records the reason and still runs the cases that follow', async () => {
+		const [answered, refused] = cases;
+		if (!answered || !refused) throw new Error('cases missing');
+		const card = await runEval(
+			[refused, { ...answered, id: 'after-the-refusal' }],
+			createHttpEvalClient({ base, cookie: COOKIE, sleep: async () => {} }),
+		);
+		expect(card.results.map((r) => [r.id, r.pass])).toEqual([
+			['desk-list', false],
+			['after-the-refusal', true],
+		]);
+		expect(card.results[0]?.error).toMatch(/429/);
+	});
+});
+
 /**
  * A multi-turn case against a scripted stand-in: turn 1 renders a form surface, turn 2 is a
  * press on it (sent with the thread as history and a surfaceAction record), whose answer

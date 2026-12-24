@@ -1,6 +1,6 @@
 ---
 title: "Step-up verification"
-description: "TOTP or a backup code re-verifies the signed-in user right before a sensitive action; a successful verification stamps a short-lived freshness key in a shared…"
+description: "TOTP or a backup code re-verifies the signed-in user right before a sensitive action; success stamps a short-lived proof for that session only, in a shared…"
 category: "Identity & Access"
 ---
 
@@ -14,7 +14,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Category:** Identity & Access · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** medium — security gate; must never pass without a real verification, with or without its shared store
 
-TOTP or a backup code re-verifies the signed-in user right before a sensitive action; a successful verification stamps a short-lived freshness key in a shared key-value store (Redis) and in process memory, and gated actions refuse when the stamp is absent. With the store unavailable the gate reads only this instance's copy: a stamp still requires a real verification, but a request served by another instance is asked to verify again.
+TOTP or a backup code re-verifies the signed-in user right before a sensitive action; success stamps a short-lived proof for that session only, in a shared key-value store (Redis) and in process memory, and gated actions refuse without it. With the store unavailable the gate reads only this instance's copy, so another instance asks again.
 
 **When to use:** Use when sensitive actions (disabling a factor, changing credentials) must require a recent second-factor verification, not just a valid session.
 
@@ -24,6 +24,11 @@ TOTP or a backup code re-verifies the signed-in user right before a sensitive ac
 
 **Needs:** required email-delivery (via passwordless-auth), relational-db · conditional key-value-store (when more than one instance serves and each cap must hold globally: only the shared store counts a key across instances; the in-process fallback bounds it per instance, so a caller spread over N instances can get up to N × max per window; or when more than one instance serves: the freshness stamp written by the verify request is readable by the instance serving the gated action only through the shared store; without it each instance sees its own stamps and asks for re-verification elsewhere)
 
+## Avoid when
+
+- Every user must be challenged: accounts without TOTP enrolled pass the gate, so require enrolment first
+- A stolen copy of the session itself is the threat: the proof belongs to the session, so the copy passes too while it is fresh. Bind the proof to the one action (current password or code sent with it) instead
+
 ## Docs
 
 - [docs/blueprint/auth.md](/docs/blueprint/auth) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/auth.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/auth.md))
@@ -32,12 +37,14 @@ TOTP or a backup code re-verifies the signed-in user right before a sensitive ac
 
 - `src/lib/server/auth/step-up.ts` — stampStepUp / requireStepUp: Redis freshness stamp with a per-instance memory copy ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/step-up.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/step-up.ts))
 - `src/lib/components/composites/step-up-dialog/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/components/composites/step-up-dialog) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/components/composites/step-up-dialog))
+- `src/lib/server/auth/index.ts` — STEP_UP_REQUIRED_PATHS: the library endpoints the gate covers, the one returning the TOTP secret included ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/index.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/index.ts))
 
 ## Evidence
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
 - unit-test `src/lib/server/auth/step-up.test.ts` — supports claims only (passed, current; covers no invariant) · claims: isStepUpFresh is false before and true after stampStepUp for that session only (key stepup:session:<id> with an expiry), and another session of the same account stays unverified; in production with Redis unconfigured or throwing it neither throws nor passes without a stamp, answering from this instance's own stamps; it passes in dev without Redis. requireStepUp passes users without TOTP enrolled without touching Redis and requires a fresh stamp for enrolled users. twoFactorVerifyLimitKey keys on the pending user id across IPs, then on the client IP, then on the constant anon. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/step-up.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/step-up.test.ts))
+- db-test `src/lib/server/auth/step-up-gate.pglite.test.ts` — supports claims only (passed, current; covers no invariant) · claims: For an enrolled account, reading the TOTP secret, disabling TOTP, new backup codes and passkey registration answer 403 STEP_UP_REQUIRED to a session without its own proof; a wrong code gives none, and enrolling again cannot replace the secret. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/step-up-gate.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/step-up-gate.pglite.test.ts))
 
 ## Proof
 

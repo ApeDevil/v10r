@@ -1,5 +1,5 @@
 /** How a material option is applied at runtime */
-export type MaterialMethod = 'khr-variant' | 'color-override' | 'map-swap';
+export type MaterialMethod = 'khr-variant' | 'color-override';
 
 export interface MaterialOption {
 	id: string;

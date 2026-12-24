@@ -60,6 +60,8 @@ export function createDockState(
 	// repeat of the current leaf) so "surface this panel" is observable when the
 	// target is already focused — the mobile overlay auto-close depends on it.
 	let focusSeq = $state(0);
+	/** Unsaved work by panel id, kept while a move, a workspace switch or a breakpoint remounts its panel. */
+	const unsavedBuffers = new Map<string, unknown>();
 
 	// Total while any panel is open: stored leaf if it still resolves, else the
 	// first non-empty leaf, else null. Keeps focus meaningful after closes and
@@ -89,6 +91,7 @@ export function createDockState(
 	function closePanel(panelId: string): void {
 		const leaf = findLeafWithPanel(root, panelId);
 		if (!leaf) return;
+		unsavedBuffers.delete(panelId);
 
 		const updatedLeaf = removePanelFromLeaf(leaf, panelId);
 		const newRoot = replaceNode(root, leaf.id, updatedLeaf);
@@ -122,35 +125,29 @@ export function createDockState(
 		}
 
 		const targetLeaf = findNode(newRoot, target.leafId) as LeafNode | null;
-		if (!targetLeaf || targetLeaf.type !== 'leaf') {
-			root = newRoot;
-			return;
-		}
+		if (!targetLeaf || targetLeaf.type !== 'leaf') return;
 
-		if (target.zone === 'center') {
-			const updated = addPanelToLeaf(targetLeaf, panelId);
-			const result = replaceNode(newRoot, target.leafId, updated);
-			if (result) root = result;
-		} else {
-			if (getDepth(newRoot) >= MAX_DOCK_DEPTH) {
-				const updated = addPanelToLeaf(targetLeaf, panelId);
-				const result = replaceNode(newRoot, target.leafId, updated);
-				if (result) root = result;
-			} else {
-				const split = splitLeaf(targetLeaf, panelId, target.zone);
-				const result = replaceNode(newRoot, target.leafId, split);
-				if (result) root = result;
-			}
-		}
+		const placed =
+			target.zone === 'center' || getDepth(newRoot) >= MAX_DOCK_DEPTH
+				? addPanelToLeaf(targetLeaf, panelId)
+				: splitLeaf(targetLeaf, panelId, target.zone);
+		root = replaceNode(newRoot, target.leafId, placed) ?? root;
 	}
 
+	/** Open a panel, or bring it to the front when it is already open: one id never sits in two leaves. */
 	function addPanel(panel: PanelDefinition, target?: DropTarget): void {
+		const open = findLeafWithPanel(root, panel.id);
+		if (open) {
+			activateTab(open.id, panel.id);
+			setFocusedLeaf(open.id);
+			return;
+		}
 		panels = { ...panels, [panel.id]: panel };
 
 		if (target) {
 			const targetLeaf = findNode(root, target.leafId);
 			if (targetLeaf && targetLeaf.type === 'leaf') {
-				if (target.zone === 'center') {
+				if (target.zone === 'center' || getDepth(root) >= MAX_DOCK_DEPTH) {
 					const updated = addPanelToLeaf(targetLeaf, panel.id);
 					const newRoot = replaceNode(root, target.leafId, updated);
 					if (newRoot) root = newRoot;
@@ -333,6 +330,7 @@ export function createDockState(
 		get activityBarPosition() {
 			return activityBarPosition;
 		},
+		unsavedBuffers,
 		/** What the activity bar offers (host-supplied); View derives its toggle rows from it. */
 		activityBarItems,
 		/** Effective focused leaf id (total — falls back to the first non-empty leaf). */

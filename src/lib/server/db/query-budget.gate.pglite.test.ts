@@ -183,6 +183,29 @@ describe('query budgets', () => {
 		).toBe(false);
 	});
 
+	it.each(budgetedOperations)('%s declares the count that is measured, with no slack', async (operation) => {
+		await seed(LARGE);
+		const { count, maxQueries } = scoreQueryCensus(operation, await census(() => OPERATIONS[operation](LARGE)));
+
+		expect(maxQueries, `${operation} now makes ${count} round trips: lower its budget to bank that.`).toBe(count);
+	});
+
+	it('accepts a statement that repeats a fixed number of times', async () => {
+		const lookedUpTwice = async (size: number) => {
+			await seed(size);
+			return census(async () => {
+				await getFile('fil_0', OWNER.id);
+				await getFile('fil_1', OWNER.id);
+			});
+		};
+
+		const small = await lookedUpTwice(SMALL);
+		const large = await lookedUpTwice(LARGE);
+
+		expect(large.worst()?.times).toBe(2);
+		expect(large.count).toBe(small.count);
+	});
+
 	// The control. Everything above only means something if this fails to stay flat.
 	it('catches a per-row read that the batched operations avoid', async () => {
 		const perRow = async (size: number) => {

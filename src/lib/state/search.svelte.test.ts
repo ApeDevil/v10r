@@ -135,6 +135,19 @@ describe('createSearchEngine shard loading', () => {
 		expect(search.instant.map((result) => result.title)).toEqual(['Heat']);
 	});
 
+	it('says a search is under way from the first keystroke, and tells a failure from an empty answer', async () => {
+		vi.useFakeTimers();
+		const search = createSearchEngine();
+		search.setQuery('heat');
+		expect(search.status).toBe('loading');
+		await vi.advanceTimersByTimeAsync(300);
+		expect(search.status).toBe('done');
+		vi.mocked(fetch).mockResolvedValue(new Response(null, { status: 503 }));
+		search.setQuery('heating');
+		await vi.advanceTimersByTimeAsync(300);
+		expect(search.status).toBe('error');
+	});
+
 	it('keeps the debounced server lane for a typed query', async () => {
 		vi.useFakeTimers();
 		const search = createSearchEngine();

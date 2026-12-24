@@ -7,12 +7,13 @@ import {
 } from '#lib/server/db/ai/admin-queries.ts';
 import { safeDeferPromise } from '#lib/server/http/defer.ts';
 import { requireAdmin } from '#lib/server/http/guards.ts';
+import { readPage } from '#lib/server/http/pagination.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ url, locals }) => {
 	requireAdmin(locals);
 
-	const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
+	const page = readPage(url);
 	const userId = url.searchParams.get('user') || undefined;
 
 	const [topUsers, usersNearLimit] = await Promise.all([

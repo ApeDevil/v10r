@@ -43,6 +43,15 @@ describe('cacheKey', () => {
 		expect(cacheKey(perUser, { id: 'unread', owner: 'u2' })).toBe('cache:inbox:u2:unread');
 	});
 
+	it('keeps two owners apart when an owner contains the separator', () => {
+		const tenantUser = cacheKey(perUser, { owner: 'acme:u1', id: 'unread' });
+		expect(tenantUser).not.toBe(cacheKey(perUser, { owner: 'acme', id: 'u1:unread' }));
+	});
+
+	it('changes with the id, so another input is another entry', () => {
+		expect(cacheKey(shared, { id: 'totals:de' })).not.toBe(cacheKey(shared, { id: 'totals:en' }));
+	});
+
 	it('namespaces away from the hand-rolled key families', () => {
 		expect(cacheKey(shared, { id: 'totals' }).startsWith('cache:')).toBe(true);
 	});
@@ -94,6 +103,17 @@ describe('local tier', () => {
 
 		expect(await readTiered(shared, cacheKey(shared, { id: 'k0' }))).toBeNull();
 		expect(await readTiered(shared, cacheKey(shared, { id: `k${LOCAL_MAX_ENTRIES + 4}` }))).not.toBeNull();
+	});
+
+	it('evicts the entry read longest ago, not the one written first', async () => {
+		for (let i = 0; i < LOCAL_MAX_ENTRIES; i++) {
+			await writeTiered(shared, cacheKey(shared, { id: `k${i}` }), i);
+		}
+		await readTiered(shared, cacheKey(shared, { id: 'k0' }));
+		await writeTiered(shared, cacheKey(shared, { id: 'one-more' }), 1);
+
+		expect(await readTiered(shared, cacheKey(shared, { id: 'k0' }))).not.toBeNull();
+		expect(await readTiered(shared, cacheKey(shared, { id: 'k1' }))).toBeNull();
 	});
 
 	it('stays out of memory when the policy says local: false and Redis is absent', async () => {

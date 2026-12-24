@@ -100,7 +100,7 @@ chat pass `maxRetries: 0`; the ingest generations pass `maxRetries: 1` or `0`.
 
 ## `BOT_DETECTION_MODE` Interaction
 
-The token budget does not read `BOT_DETECTION_MODE` — it is always enforced when Redis is available. The mode flag is scoped to the captcha layer only.
+The token budget does not read `BOT_DETECTION_MODE` — it is always enforced. The mode flag is scoped to the captcha layer only.
 
 ---
 

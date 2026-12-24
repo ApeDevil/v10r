@@ -1,6 +1,6 @@
 ---
 title: "Keyboard shortcuts registry + help modal"
-description: "A central registry of global, navigation, and contextual keyboard shortcuts (e.g. Cmd+K for search, ? for help) surfaced through a discoverable help modal."
+description: "A central registry of keyboard shortcuts, single keys, Ctrl/⌘ chords and two-key sequences, listed in a help dialog. Plain keys stay silent while the person…"
 category: "App Shell & Navigation"
 ---
 
@@ -12,15 +12,19 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** App Shell & Navigation · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** low — structural pattern, no external services
+**Category:** App Shell & Navigation · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — structural pattern, no external services
 
-A central registry of global, navigation, and contextual keyboard shortcuts (e.g. Cmd+K for search, ? for help) surfaced through a discoverable help modal.
+A central registry of keyboard shortcuts, single keys, Ctrl/⌘ chords and two-key sequences, listed in a help dialog. Plain keys stay silent while the person types; a shortcut matches the character typed on any layout, and a layout without Latin letters falls back to the key's Latin letter for chords.
 
 **When to use:** Reach for it when adding a new keyboard shortcut or needing conflict-free discoverability across the app shell.
 
 **Capabilities:** keyboard shortcuts · shortcut discoverability
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/keyboard-shortcuts)
+
+## Avoid when
+
+- WCAG 2.1.4 conformance is required: add a setting that turns single-character shortcuts off or remaps them first; v10r has none
 
 ## Docs
 
@@ -30,6 +34,12 @@ A central registry of global, navigation, and contextual keyboard shortcuts (e.g
 
 - `src/lib/shortcuts/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/shortcuts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/shortcuts))
 - `src/lib/components/shell/ShortcutsDialog.svelte` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/shell/ShortcutsDialog.svelte) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/shell/ShortcutsDialog.svelte))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/shortcuts/keyboard.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Shortcuts match the character typed, Ctrl and ⌘ alike, in sequences, and ignore input-method, repeat and autofill events ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/shortcuts/keyboard.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/shortcuts/keyboard.test.ts))
 
 ## Proof
 

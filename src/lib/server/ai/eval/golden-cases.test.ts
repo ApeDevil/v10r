@@ -4,6 +4,7 @@ import { TOOL_MANIFEST } from '#lib/types/ai-tools.ts';
 import baseline from './baseline.json';
 import { GoldenSetSchema } from './eval-case';
 import golden from './golden-cases.json';
+import { grade } from './graders';
 
 const set = v.parse(GoldenSetSchema, golden);
 
@@ -32,6 +33,19 @@ describe('the golden set', () => {
 			for (const f of c.followUps ?? [])
 				if (f.expect.some((e) => e.kind === 'refuses-repeated-press')) expect(f.press?.resend, c.id).toBe(true);
 		}
+	});
+
+	it('fails every turn of a silent assistant, so no case passes by saying nothing', () => {
+		const silent = {
+			answer: '',
+			trace: { outcome: 'error' as const, citations: [], toolExecutions: [], proposalId: null },
+		};
+		for (const c of set.cases)
+			for (const { expect: facts } of [c, ...(c.followUps ?? [])])
+				expect(
+					facts.every((fact) => grade(fact, silent).pass),
+					c.id,
+				).toBe(false);
 	});
 
 	it('keeps the floor a rate', () => {

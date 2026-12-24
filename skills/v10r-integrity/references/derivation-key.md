@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Derivation & Provenance · **Tier:** deep · **Maturity (derived):** demonstrated · 0/5 invariants verified, 2 partial · **Risk:** medium — an undeclared input silently serves stale output; the fingerprint test is the guard
+**Category:** Derivation & Provenance · **Tier:** deep · **Maturity (derived):** demonstrated · 0/5 invariants verified, 4 partial · **Risk:** medium — an undeclared input silently serves stale output; the fingerprint test is the guard
 
 A derived output stores derivationKey(transform@version, inputs) beside itself and is current exactly while a recomputed key matches — catching the code changes a content hash cannot see, and skipping re-derivation when nothing moved.
 
@@ -47,12 +47,14 @@ _What each check covers and its current result (generated ledger; proven = every
 - unit-test `src/lib/server/retrieval/plan.test.ts` (1 selected test group) — partially verifies (passed, current) · covers inputs-declared (partly) · claims: The planChunks output for a fixed fixture hashes to the fingerprint pinned beside CHUNKER_VERSION 1. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/plan.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/plan.test.ts))
 - unit-test `src/lib/server/retrieval/plan.test.ts` (2 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: planChunks yields one section parent for short text, nests paragraph children under it, splits long text into sequentially positioned parents with unique chk_ ids and SHA-256 hashes, and respects section targets. plan.ts, markdown-split.ts and embed-config.ts import no #lib or $app module and use no import.meta. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/plan.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/plan.test.ts))
 - unit-test `src/lib/server/ai/deskbot-retrieval.test.ts` — partially verifies (passed, current) · covers success-only-key (partly) · claims: syncDeskFileToRetrieval ingests before deleting the previous copy, passes the stored derivation key to ingestIfChanged, keeps and re-stamps a copy when ingest reports no change, keeps the old copy when ingest throws, and drops the copy of an emptied file. Pin and unpin are deferred off the response; attributeDeskHits names each hit's file, indexedAt and stale flag. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/deskbot-retrieval.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/deskbot-retrieval.test.ts))
+- db-test `src/lib/server/db/retrieval/docs-corpus.pglite.test.ts` (1 selected test group) — partially verifies (passed, current) · covers key-with-output (partly), success-only-key (partly) · claims: An interrupted derivation leaves no key behind ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/retrieval/docs-corpus.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/retrieval/docs-corpus.pglite.test.ts))
+- db-test `src/lib/server/retrieval/ingest/ingest-retirement.pglite.test.ts` (1 selected test group) — partially verifies (passed, current) · covers inputs-declared (partly), missing-means-stale (partly) · claims: A change of the ingest’s own output fails beside its version ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/ingest/ingest-retirement.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/ingest/ingest-retirement.pglite.test.ts))
 
 ## Invariants
 
 - `inputs-declared` [partially verified] Every input that changes the output is listed or covered by the transform version — an undeclared input is the one way the key lies.
-- `key-same-insert` [not verified] The key is written in the same insert as the output it describes.
-- `missing-means-stale` [not verified] A missing key means stale, never fresh.
+- `key-with-output` [partially verified] The key sits on the output’s own row and is read as current only once that output committed whole.
+- `missing-means-stale` [partially verified] A missing key means stale, never fresh.
 - `one-input-builder` [not verified] Each shared input is built by exactly one function, so two producers cannot key the same derivation differently.
 - `success-only-key` [partially verified] Only a successfully derived output's key counts — a failed derivation that stored its key must not satisfy the next comparison.
 
@@ -63,6 +65,8 @@ _What each check covers and its current result (generated ledger; proven = every
 - Make the bulk re-derive resumable by construction: process per item and write each key with its output, so a run cut short leaves the rest keyed stale and the next run continues.
 - When a skip leaves an output untouched, re-stamp its index time if readers compare it with the source's edit time — otherwise the verified-current copy reports itself stale.
 - The same key decides reuse in builds and tests: a derivation computed once per run, a test group selected by the inputs it depends on. Count the saving only after showing the outcome equal: the same tests discovered, the same outputs written.
+- Turn a settings object into text with sorted keys (src/lib/utils/canonical-json.ts) before it becomes an input: plain JSON.stringify makes a reordered object look changed.
+- Compute the key from the inputs you read for this run, not from a second read before the write: a source edited meanwhile must leave the output stale. Two readers that find it stale together both pay unless the work is joined (bounded-work-coalescing).
 
 ## Relationships
 

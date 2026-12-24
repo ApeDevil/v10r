@@ -3,7 +3,9 @@
  *
  * The dev branch is identified explicitly via NEON_DEV_BRANCH_ID. Its parent
  * (the source for reset-from-parent) comes from NEON_PARENT_BRANCH_ID, or is
- * derived from the dev branch's own `parent_id` when that env is unset.
+ * derived from the dev branch's own `parent_id` when that env is unset. Neon would restore any
+ * branch from any other, so swapped ids would overwrite production: a target that Neon reports
+ * as default, protected or root is refused before anything is sent.
  */
 import { NEON_DEV_BRANCH_ID, NEON_PARENT_BRANCH_ID } from '$app/env/private';
 import { getBranch, listBranches } from './client';
@@ -25,16 +27,12 @@ export async function resolveTargets(): Promise<ResolvedTargets> {
 	const devBranchId = NEON_DEV_BRANCH_ID;
 	if (!devBranchId) throw new TargetsError('NEON_DEV_BRANCH_ID not configured');
 
-	let parentBranchId = NEON_PARENT_BRANCH_ID ?? '';
-	if (!parentBranchId) {
-		const dev = await getBranch(devBranchId);
-		if (!dev.parentId) {
-			throw new TargetsError('Dev branch has no parent; set NEON_PARENT_BRANCH_ID');
-		}
-		parentBranchId = dev.parentId;
+	const dev = await getBranch(devBranchId);
+	if (dev.guarded || !dev.parentId) {
+		throw new TargetsError('NEON_DEV_BRANCH_ID names a default, protected or root branch; a refresh would erase it');
 	}
 
-	return { devBranchId, parentBranchId };
+	return { devBranchId, parentBranchId: NEON_PARENT_BRANCH_ID || dev.parentId };
 }
 
 /**

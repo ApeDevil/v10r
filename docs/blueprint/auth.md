@@ -4,9 +4,9 @@
 
 **Technology:** Session-based auth (library, not a service). See [stack/auth/](../stack/auth/README.md) for alternatives.
 
-> **No passwords.** Users authenticate via magic link, OTP code (both sent in one email), OAuth, or **passkey**. This eliminates password-related security risks and simplifies the auth flow.
+> **No passwords.** Users authenticate via magic link, OTP code (each its own email), OAuth, or **passkey**. This eliminates password-related security risks and simplifies the auth flow.
 
-> **Two phishing-resistant additions** landed on the `2fa` branch: **passkeys** as a first-factor sign-in credential, and **TOTP** as a step-up factor for sensitive actions only. See [Passkeys & Step-Up TOTP](#passkeys--step-up-totp).
+> **Passkeys** are the phishing-resistant first-factor credential; **TOTP**, which is not phishing-resistant, is a step-up factor for sensitive actions only. See [Passkeys & Step-Up TOTP](#passkeys--step-up-totp).
 
 ---
 
@@ -49,11 +49,9 @@
 ## Dependencies
 
 ```json
-"better-auth": "1.6.19",
-"@better-auth/passkey": "1.6.19"
+"better-auth": "1.7.28",
+"@better-auth/passkey": "1.7.28"
 ```
-
-> Bumped `1.6.17 → 1.6.19` for the upstream OTP-replay and session-cookie-splitting fixes.
 
 > **Pinned exact, in lockstep.** `@better-auth/passkey` is a peer that must match `better-auth` version-for-version. `package.json` `overrides` also pins `@simplewebauthn/browser` + `@simplewebauthn/server` to `13.2.x`.
 
@@ -71,7 +69,7 @@
 >
 > They are **independent plugins**. Each sends its own email: the magic-link email and the OTP email are separate sends.
 
-> **Rate limiting is not configured here.** Better Auth's built-in `rateLimit` is unused. Auth paths are limited by an Upstash limiter in `hooks.server.ts` (`createLimiter('ratelimit:auth', ...)`). See [Rate Limiting](#rate-limiting).
+> **Rate limiting is not configured here.** Better Auth's built-in `rateLimit` keeps its default (on in production, per-instance memory) as a second layer. Auth paths are limited first by an Upstash limiter in `hooks.server.ts` (`createLimiter('ratelimit:auth', ...)`). See [Rate Limiting](#rate-limiting).
 
 ```typescript
 // src/lib/server/auth/index.ts
@@ -154,52 +152,13 @@ export type Auth = typeof auth;
 
 ### Auth Email Template
 
-```typescript
-// Illustrative — the shipped sender is src/lib/server/auth/send-auth-email.ts
-import { Resend } from 'resend';
+`src/lib/server/auth/send-auth-email.ts` sends through Resend's HTTP API and throws when
+`RESEND_API_KEY` is unset or Resend refuses: a link request then answers 500, but a code request
+still answers success, because Better Auth only logs the error. `RESEND_FROM_EMAIL` is the sender.
+One template per message: magic link, code, factor-change notice. Another provider replaces `sendAuthEmail`.
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-
-interface AuthEmailParams {
-  to: string;
-  subject: string;
-  magicLinkUrl: string;
-  otpCode: string;
-}
-
-export async function sendAuthEmail({ to, subject, magicLinkUrl, otpCode }: AuthEmailParams) {
-  await resend.emails.send({
-    from: 'Velociraptor <auth@yourdomain.com>',
-    to,
-    subject,
-    html: `
-      <div style="font-family: sans-serif; max-width: 400px; margin: 0 auto;">
-        <h2>Sign in to Velociraptor</h2>
-
-        <p>Click the button to sign in instantly:</p>
-        <a href="${magicLinkUrl}"
-           style="display: inline-block; background: #000; color: #fff;
-                  padding: 12px 24px; text-decoration: none; border-radius: 6px;">
-          Sign In
-        </a>
-
-        <p style="margin-top: 24px; color: #666;">
-          Or enter this code:
-        </p>
-        <div style="font-size: 32px; font-family: monospace; letter-spacing: 4px;
-                    background: #f5f5f5; padding: 16px; text-align: center;">
-          ${otpCode}
-        </div>
-
-        <p style="margin-top: 24px; font-size: 14px; color: #999;">
-          This link expires in 5 minutes.
-          If you didn't request this, you can safely ignore this email.
-        </p>
-      </div>
-    `,
-  });
-}
-```
+Tested against the real instance (`email-sign-in.pglite.test.ts`): a code or link signs in once,
+expires, and a code dies after three wrong guesses; known and unknown addresses get the same answer.
 
 > **Email scanner note:** Some enterprise email systems (Microsoft Defender, etc.) prefetch URLs which can "consume" magic links before users click them. The OTP code provides a reliable fallback. See [GitHub #5550](https://github.com/better-auth/better-auth/issues/5550).
 
@@ -285,7 +244,7 @@ export const {
   signIn,
   signOut,
   useSession,
-  emailOtp,  // For OTP verification: emailOtp.verifyOtp()
+  emailOtp,  // Sends the code; signIn.emailOtp() verifies it
 } = authClient;
 ```
 
@@ -387,7 +346,7 @@ export const userProfile = pgTable('user_profile', {
 > 2. **OTP code** — Enter 6-digit code from email
 > 3. **OAuth** — GitHub, Google, etc.
 >
-> Both magic link and OTP are sent in the same email. User chooses their preferred method.
+> The login page sends one of the two, as the user chooses.
 
 ### Email Entry (Step 1)
 
@@ -462,7 +421,7 @@ export const userProfile = pgTable('user_profile', {
 
 ### OTP Verification (Step 2)
 
-> **Important:** OTP verification uses `emailOtp.verifyOtp()`, NOT `signIn.magicLink()`.
+> **Important:** a code signs in with `signIn.emailOtp()`, NOT `signIn.magicLink()`.
 > Magic links and OTPs are **cryptographically independent** — different tokens, different verification methods.
 
 ```svelte
@@ -484,8 +443,7 @@ export const userProfile = pgTable('user_profile', {
     loading = true;
     error = '';
 
-    // Use emailOtp.verifyOtp() - NOT signIn.magicLink()
-    const result = await authClient.emailOtp.verifyOtp({
+    const result = await authClient.signIn.emailOtp({
       email,
       otp: code,
     });
@@ -587,7 +545,7 @@ not call the auth client directly:
    subscription, signs out, and only on success erases that user's draft slots
    (shared-device hygiene where a browser ignores the header) and flushes SW caches.
 
-Forced exits — a revoked session (`SessionMonitor` → `/auth/login?reason=revoked`) or an
+Forced exits — a revoked session (a protected page's guard → `/auth/login`) or an
 expired one — send no sign-out request: no `Clear-Site-Data`, nothing discarded. The drafts
 stay under the user's key and the spreadsheet offers them for recovery after the same user
 signs in again.
@@ -655,7 +613,7 @@ Admin (env-pinned via `ADMIN_USER_ID`, a comma-separated list of admin user ids 
 
 ### Admin Gate: 404, Not 403
 
-`guardApiAdmin` and its page-load counterpart `requireAdmin` return a generic 404 for non-admins — never 403. A 403 confirms "this route exists, you're just not allowed"; an admin-only surface must not make that admission to an unauthenticated or under-privileged caller, so denied is made indistinguishable from absent:
+`requireAdmin` answers a generic 404 to non-admins — never 403. `guardApiAdmin`, the JSON API guard, answers 401/403. A 403 confirms "this route exists, you're just not allowed"; an admin-only surface must not make that admission to an unauthenticated or under-privileged caller, so denied is made indistinguishable from absent:
 
 ```typescript
 // src/lib/server/http/guards.ts (excerpt)
@@ -666,7 +624,7 @@ export function requireAdmin(locals: App.Locals, returnTo?: string) {
 }
 ```
 
-Capability guards (`guardApiBlogAuthor` and friends) still throw a normal 403 — the 404 disguise is reserved for the admin boundary, where even acknowledging the surface exists is the leak. See [Live showcase](/showcases/auth/authz).
+Capability guards (`guardApiBlogAuthor`) return a normal 403 — the 404 disguise is reserved for admin pages, where even acknowledging the surface exists is the leak. A layout `load` runs before neither an endpoint nor a form action: guard each one (`authz-coverage.gate.test.ts`). See [Live showcase](/showcases/auth/authz).
 
 ### Audit Log: No Foreign Key by Design
 
@@ -755,10 +713,10 @@ export async function requireAuth(event: RequestEvent) {
 
 ```typescript
 // src/routes/[[locale=locale]]/account/settings/+page.server.ts
-import { requireAuth } from '#lib/server/auth/guard.ts';
+import { requireAuth } from '#lib/server/http/guards.ts';
 
-export async function load(event) {
-  const { user } = await requireAuth(event);
+export function load(event) {
+  const { user } = requireAuth(event.locals, event.url.pathname);
   return { user };
 }
 ```
@@ -794,9 +752,9 @@ export async function load(event) {
 
 ## Passkeys & Step-Up TOTP
 
-Two phishing-resistant factors, with **different jobs**:
+Two factors with **different jobs**:
 
-- **Passkey** — a first-factor sign-in credential. User verification (biometric/PIN) makes it MFA in one gesture. Phishing-resistant by WebAuthn design.
+- **Passkey** — a first-factor sign-in credential. Phishing-resistant by WebAuthn design. User verification (biometric/PIN) is requested but not required (the plugin default, `preferred`), so a passkey sign-in is not proof of two factors.
 - **TOTP** — a **step-up** factor only. It re-proves identity before a sensitive action. It is **never** a login challenge.
 
 ### Why no TOTP-at-login
@@ -829,7 +787,7 @@ twoFactor({
 
 `authClient` calls hit Better Auth's plugin endpoints directly, so form actions can't carry the audit/notify/revoke duties. Two global `createAuthMiddleware` hooks in `auth/index.ts` are the single un-skippable seam:
 
-**`hooks.before`** — gates step-up-sensitive operations server-side. `/two-factor/disable` and `/two-factor/generate-backup-codes` require a fresh step-up (substitutes for the upstream password gate, which we don't have — open bug [#9248](https://github.com/better-auth/better-auth/issues/9248)).
+**`hooks.before`** — gates step-up-sensitive operations server-side. `/two-factor/disable`, `/two-factor/generate-backup-codes`, `/two-factor/get-totp-uri` (it returns the TOTP secret) and, once a factor exists, `/passkey/verify-registration` require a fresh step-up (substitutes for the upstream password gate, which we don't have — open bug [#9248](https://github.com/better-auth/better-auth/issues/9248)).
 
 **`hooks.after`** — branches on `ctx.path` to fire factor-change side effects:
 
@@ -845,7 +803,7 @@ twoFactor({
 | `/two-factor/verify-totp`, `/verify-backup-code` | `stampStepUp(sessionId)` |
 | Any of these paths after it | `recordAuthentication(path, sessionId, created)`: a sign-in proof for a session an interactive sign-in just created (`/callback/:id`, `/sign-in/social`, `/magic-link/verify`, `/sign-in/email-otp`, `/passkey/verify-authentication`, the second-factor paths) |
 
-> **No `/passkey/add-passkey` in 1.6.19.** Registration = `GET /passkey/generate-register-options` then `POST /passkey/verify-registration`. The client `addPasskey()` wraps both.
+> **No `/passkey/add-passkey`.** Registration = `GET /passkey/generate-register-options` then `POST /passkey/verify-registration`. The client `addPasskey()` wraps both.
 
 ### Step-up freshness gate
 
@@ -880,7 +838,7 @@ Route `/account/security` (a Card link from `/account`):
 - **Passkeys** — list / add / rename / delete, **client-call-driven + `refreshAll`**, not Superforms. Deliberate: matches the login/verify client-call precedent (the WebAuthn ceremony is a browser API call, not a form post).
 - **TOTP enroll** — `enable()` → `totpURI` + backup codes shown **once** → QR via `POST /api/account/two-factor/qr` (server-rendered with the existing `qrSvg()`) → `verifyTotp` confirm → `getSession({ disableCookieCache: true })` → `refreshAll`.
 
-> **`enable()` is not idempotent** — re-calling rotates the secret. The UI locks the button to prevent an accidental re-roll.
+> **`enable()` is not idempotent** — re-calling rotates the secret until the first code is verified, then it is refused. The UI locks the button to prevent an accidental re-roll.
 
 A dismissable **enrollment nudge** (sessionStorage, shown when the user has 0 passkeys) lives on the dashboard. In-flow prompts vastly outperform settings-only adoption.
 
@@ -895,7 +853,7 @@ Composite `#lib/components/composites/step-up-dialog`: TOTP-or-backup-code entry
 
 ### Login DTO projection
 
-`db/user/queries.ts` adds `listPasskeyDtos` (projects **out** `publicKey` / `credentialID` / `counter` / raw `aaguid`; resolves `aaguid` → a human label via `getAuthenticatorName` from `@better-auth/passkey`), `countPasskeys`, and `touchPasskeyLastUsed`.
+`db/user/queries.ts` adds `listPasskeyDtos` (projects **out** `publicKey` / `credentialID` / `counter` / raw `aaguid`; resolves `aaguid` → a human label via `getAuthenticatorName` from `@better-auth/passkey`) and `countPasskeys`; `touchPasskeyLastUsed` is in `db/user/mutations.ts`.
 
 ---
 
@@ -938,7 +896,7 @@ The session is resolved **inline in `authHandler`** because `sessionPopulate` ru
 
 ### Rate Limiting
 
-Better Auth's built-in `rateLimit` is **not used**. Auth paths are limited by an Upstash limiter wired in `hooks.server.ts`.
+Auth paths are limited by an Upstash limiter wired in `hooks.server.ts`; Better Auth's own per-instance limiter stays on in production behind it.
 
 - `authRatelimit = createLimiter('ratelimit:auth', RATE_LIMIT_MAX, RATE_LIMIT_WINDOW)` — 5 per 60s (`createLimiter` from `#lib/server/http/rate-limit.ts`). Credential checks and email sends (passkey verification, codes, links, sign-in) draw from it.
 - `authRateLimitBucket(path)` (`auth/auth-rate-limit.ts`) picks the bucket per path: `oauth-machine` (token, register, revoke, jwks — shared host egress), `oauth-callback`, `sign-in-ceremony` (OAuth authorize navigation and the passkey challenge, 30 per 60s) and the strict `auth` default. The ceremony split exists because one MCP connect plus one passkey sign-in spent the whole strict budget before the verification ran (2026-11-27).
@@ -1053,14 +1011,13 @@ src/
 │   ├── server/
 │   │   ├── auth/
 │   │   │   ├── index.ts          # Better Auth instance + before/after hooks (construction site)
-│   │   │   ├── guards.ts         # Route protection helpers
 │   │   │   ├── grants.ts         # Capability grant/revoke/query
 │   │   │   ├── grant-requests.ts # Request lifecycle
 │   │   │   ├── step-up.ts        # Redis step-up freshness gate + twoFactorVerifyLimitKey (no auth import)
 │   │   │   ├── factor-changes.ts # Audit + revoke + notify chokepoint
 │   │   │   ├── public-user.ts    # publicUser() — client-safe {id,email,name,image,emailVerified}
 │   │   │   └── send-auth-email.ts # Magic-link / OTP / factor-change templates
-│   │   └── db/user/queries.ts    # listPasskeyDtos, countPasskeys, touchPasskeyLastUsed
+│   │   └── db/user/queries.ts    # listPasskeyDtos, countPasskeys
 │   ├── components/composites/step-up-dialog/  # TOTP / backup-code re-verify
 │   └── auth-client.ts            # twoFactorClient() + passkeyClient()
 ├── routes/
@@ -1084,6 +1041,8 @@ GITHUB_CLIENT_ID=your_github_client_id
 GITHUB_CLIENT_SECRET=your_github_client_secret
 GOOGLE_CLIENT_ID=your_google_client_id
 GOOGLE_CLIENT_SECRET=your_google_client_secret
+RESEND_API_KEY=...                       # magic links, codes, factor notices
+RESEND_FROM_EMAIL=auth@yourdomain.com
 ```
 
 `BETTER_AUTH_URL` is the canonical site URL (`src/lib/server/auth/site-url.ts`): Better Auth's

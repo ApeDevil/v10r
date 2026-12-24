@@ -95,7 +95,7 @@ history excluded).
 |---|---|---|
 | `RELATIONSHIP_SEMANTICS` (`pattern-library/pattern-graph.ts`) | intentional | the documented single home of relationship meaning (`docs/naming.md`, `pattern-library/README.md`, `slice-3.md`); keep |
 | `VIRTUALIZE_ABOVE` (`primitives/virtual-list`) | intentional public API | re-exported by `primitives/index.ts`; the threshold cited in `docs/blueprint/velocity/interaction.md`; keep |
-| `resolvePublicAddresses` (`server/http/egress-address.ts`) | intentional public API, unused | named in `docs/naming.md` and in its module's description as one of two ways to use the policy; keep or retire with that doc |
+| `resolvePublicAddresses` (`server/http/egress-address.ts`) | retired 2026-12-23 | both clients pin the validated address (`resolvePinnedAddress`), so the unpinned variant had no caller |
 | `serializeAttributeProjection` (`dynamic-attributes`) | barrel API, no consumer | re-exported by `dynamic-attributes/index.ts` only |
 | `GENERATIVE_SURFACE_ACTION_RISK` (`generative-ui`) | barrel API, no consumer | re-exported by `generative-ui/index.ts` only |
 | `transformPoint` (`product-composition/frame.ts`) | barrel API, no consumer | re-exported by `product-composition/index.ts` only |

@@ -26,8 +26,14 @@ export const DEFAULT_DELIVERY_INTERVAL_MS = 15_000;
  */
 export const DELIVERY_MAX_ATTEMPTS = 5;
 
-/** Deliveries claimed per drain tick. */
-export const DELIVERY_BATCH_SIZE = 25;
+/** Deliveries claimed at a time; a drain keeps claiming until the queue is empty or its budget is spent. */
+export const DELIVERY_BATCH_SIZE = 5;
+
+/** Upper bound on one provider send. A send cut off here is retried, so its outcome may be unknown. */
+export const DELIVERY_SEND_TIMEOUT_MS = 5_000;
+
+/** After this long a drain claims no further batch: the daily sweep shares one 60 s function with every other job. */
+export const DELIVERY_DRAIN_BUDGET_MS = 20_000;
 
 /**
  * First retry delay (ms). MUST exceed DEFAULT_DELIVERY_INTERVAL_MS — a backoff
@@ -46,12 +52,9 @@ export const DELIVERY_RETRY_JITTER = 0.15;
 /**
  * How long a claim is valid before the reaper may reclaim it.
  *
- * INVARIANT: must exceed the worst-case time to drain a whole claimed batch.
- * `attempted_at` is stamped once for the entire batch, so the last row of a batch
- * of DELIVERY_BATCH_SIZE does not begin sending until the previous 24 finished —
- * its lease clock has been running that whole time. With a 10s per-channel
- * timeout: 25 × 10s = 250s < 300s. Channels have no timeout yet, so this
- * invariant is currently aspirational — see the follow-ups in the workers doc.
+ * INVARIANT: must exceed the worst-case time to send a whole claimed batch
+ * (DELIVERY_BATCH_SIZE × DELIVERY_SEND_TIMEOUT_MS): `attempted_at` is stamped once
+ * for the batch, so the last row's lease runs while the others are sent.
  */
 export const DELIVERY_CLAIM_LEASE_MS = 5 * 60_000;
 

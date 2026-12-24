@@ -25,9 +25,9 @@ export interface IsolatedProcessOptions {
 	maxOutputBytes?: number;
 }
 
-/** The worker's answer on stdout: the engine run with the GLB as base64. */
+/** The worker's answer on stdout: the engine run with the GLB as base64, without the raw mesh. */
 export interface IsolatedWorkerAnswer extends Omit<AssetEnvironmentRun, 'run'> {
-	run: Omit<AssetEnvironmentRun['run'], 'glb'>;
+	run: Omit<AssetEnvironmentRun['run'], 'glb' | 'mesh'>;
 	glbBase64?: string;
 }
 

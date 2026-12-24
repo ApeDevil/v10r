@@ -90,6 +90,6 @@ function boundOutput(toolName: string, output: unknown) {
 	}
 	if (type === 'json' || type === 'text')
 		return { type: 'text' as const, value: wrapUntrusted(toolName, asText(value)) };
-	// No known type (a compacted projection) or a multi-part `content` output: the whole thing.
+	// No known type or a multi-part `content` output: the whole thing.
 	return { type: 'text' as const, value: wrapUntrusted(toolName, JSON.stringify(output ?? null)) };
 }

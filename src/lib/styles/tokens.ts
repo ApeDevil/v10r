@@ -97,11 +97,6 @@ export const fontFamily = {
  *
  * Single source of truth: src/app.css
  * This file only references CSS variables - actual values live in app.css.
- *
- * WCAG AA contrast ratios (verified in app.css):
- * - fg on bg: 15.3:1 (light), 13.5:1 (dark) ✓
- * - muted on bg: 4.6:1 (light), 4.5:1 (dark) ✓
- * - primary on white: 4.5:1 ✓
  */
 export const colors = {
 	bg: 'var(--color-bg)',

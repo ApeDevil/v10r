@@ -1,5 +1,6 @@
 /**
- * Seed orchestrator. Each seed function is idempotent (onConflictDoUpdate).
+ * Seed orchestrator. Safe to run again: domains and tags are brought back to their seed
+ * values, the demo post and the announcement are only inserted when absent.
  * Pass an active drizzle db. Order matters: domains before revisions
  * (revisions reference dom_seed_engineering as their domainId).
  */

@@ -18,7 +18,7 @@ import {
 	resolveDropZone,
 	splitLeaf,
 } from './dock.operations';
-import { createDockState } from './dock.state.svelte';
+import { createDockState, MAX_DOCK_DEPTH } from './dock.state.svelte';
 import { fileIdOfPanel } from './file-panel';
 import { duplicatePanel, focusPanel, openOrCycle, splitFocused, togglePanelType } from './panel-actions';
 
@@ -661,5 +661,43 @@ describe('duplicatePanel', () => {
 		expect(leaves).toHaveLength(2);
 		expect(leaves[1].tabs[0]).toMatch(/^explorer-\d+$/);
 		expect(fileIdOfPanel(leaves[1].tabs[0])).toBeNull();
+	});
+});
+
+describe('a panel is never lost or doubled', () => {
+	it('dropping the only tab on an edge of its own leaf changes nothing', () => {
+		const state = makeState(hsplit('s', leaf('l1', ['p1']), leaf('l2', ['p2'])));
+		state.movePanel('p1', { leafId: 'l1', zone: 'right' });
+		expect(collectLeaves(state.root).flatMap((l) => l.tabs)).toEqual(['p1', 'p2']);
+	});
+
+	it('opening an open panel focuses it and keeps its unsaved mark', () => {
+		const root = hsplit('s', leaf('l1', ['p1']), leaf('l2', ['p2']));
+		const state = makeState(root, { p1: { ...panel('p1'), indicator: 'unsaved' }, p2: panel('p2') });
+		state.setFocusedLeaf('l2');
+		state.addPanel(panel('p1'));
+		expect(collectLeaves(state.root).flatMap((l) => l.tabs)).toEqual(['p1', 'p2']);
+		expect(state.focusedLeafId).toBe('l1');
+		state.requestClose('p1');
+		expect(state.pendingClose?.panels.map((p) => p.id)).toEqual(['p1']);
+	});
+
+	it('addPanel stops splitting at the depth cap', () => {
+		const state = makeState(leaf('l0', ['p0']), { p0: panel('p0') });
+		for (let i = 1; i < 12; i++) {
+			const deepest = findLeafWithPanel(state.root, `p${i - 1}`) as LeafNode;
+			state.addPanel(panel(`p${i}`), { leafId: deepest.id, zone: 'right' });
+		}
+		expect(getDepth(state.root)).toBeLessThanOrEqual(MAX_DOCK_DEPTH);
+		expect(collectLeaves(state.root).flatMap((l) => l.tabs)).toHaveLength(12);
+	});
+
+	it('unsaved work survives a move and is dropped by the close the user confirmed', () => {
+		const state = makeState(hsplit('s', leaf('l1', ['p1']), leaf('l2', ['p2'])));
+		state.unsavedBuffers.set('p1', 'draft');
+		state.movePanel('p1', { leafId: 'l2', zone: 'center' });
+		expect(state.unsavedBuffers.get('p1')).toBe('draft');
+		state.closePanel('p1');
+		expect(state.unsavedBuffers.has('p1')).toBe(false);
 	});
 });

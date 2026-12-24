@@ -183,6 +183,9 @@ const plainObject = (value: unknown): Record<string, unknown> =>
 
 const issueText = (issues: readonly ExperienceIssue[]) => issues.map((issue) => issue.message).join(' ');
 
+const isMistypedAddress = (address: unknown) => address !== undefined && typeof address !== 'string';
+const MISTYPED_ADDRESS = 'address must be a URL or a site path, as text.';
+
 type Resolved =
 	| { ok: true; entry: ReferenceExperience; state: unknown }
 	| { ok: false; message: string; issues?: readonly ExperienceIssue[] };
@@ -200,6 +203,7 @@ function resolveTarget(input: Record<string, unknown>, allowed: readonly string[
 	if (input.state !== undefined && input.address !== undefined) {
 		return { ok: false, message: 'Give state or address, not both: they could name different states.' };
 	}
+	if (isMistypedAddress(input.address)) return { ok: false, message: MISTYPED_ADDRESS };
 	if (typeof input.address === 'string' && input.address.trim() !== '') {
 		const reading = readAddress(EXPERIENCE_CONTRACTS, input.address);
 		if (!reading.contract || reading.state === undefined) {
@@ -347,6 +351,11 @@ function openTool(args: unknown, origin: string): ToolResult {
 	if (input.address !== undefined && input.classId !== undefined) {
 		return errorResult('Give classId or address, not both: they could name different classes.', 'invalid_args', [
 			{ tool: OPEN_PRODUCT_BROWSER, why: 'Call again with one of them.' },
+		]);
+	}
+	if (isMistypedAddress(input.address)) {
+		return errorResult(MISTYPED_ADDRESS, 'invalid_args', [
+			{ tool: OPEN_PRODUCT_BROWSER, why: 'Call again with the address as text, or with none.' },
 		]);
 	}
 	if (typeof input.address === 'string' && input.address.trim() !== '') {

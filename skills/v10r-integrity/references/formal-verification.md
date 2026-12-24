@@ -26,7 +26,7 @@ Prove that a specified property holds for every input a model allows, with the p
 
 - **Exhaustive checking of a bounded domain** — prefer when every input in use can be listed and checked in the build
 - **Property-based testing** — prefer when the property is easy to state and generated inputs find counterexamples cheaply
-- **Model checking** — prefer when the state space of a small model, such as a protocol or a state machine, can be explored completely
+- **Model checking** — prefer when the state space of a small model, such as a protocol or a state machine, can be explored completely (here: src/lib/server/payments/attempt-lifecycle.exhaustive.test.ts)
 - **Runtime enforcement (a constraint, a type, an assertion)** — prefer when the bad state can be refused wherever it occurs
 
 ## Docs

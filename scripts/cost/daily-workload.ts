@@ -28,7 +28,7 @@ export interface ReleaseCadence {
 	why: string;
 }
 
-export const MAX_FUNCTION_BUNDLE_BYTES = 265_750_000;
+export const MAX_FUNCTION_BUNDLE_BYTES = 267_950_000;
 
 export const RELEASE_CADENCES: readonly ReleaseCadence[] = [
 	{ name: 'current', perWeek: 11.2, why: 'about 1.6 `vr dp` a day in December (#318)' },

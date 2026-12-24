@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { readGlb } from '#lib/asset-production/index.ts';
 import { decodeModelLink, decodePreviewPrimitive } from '#lib/asset-production/modeling/index.ts';
+import { moduleReach } from '#lib/server/module-reach.ts';
 import { exampleModel } from '#lib/showcases/3d/mcp/example-models.ts';
 import { MODEL_VIEWER_URI, MODEL_VIEWER_VIEW } from '../apps/model-viewer.ts';
 import { patternRegistryWithExplorer } from '../apps/pattern-explorer.ts';
@@ -202,5 +203,50 @@ describe('render_model (app-only)', () => {
 	it('refuses an unknown format', async () => {
 		const result = await callTool('render_model', { model: exampleModel('bracket').model, format: 'step' });
 		expect(result.isError).toBe(true);
+	});
+});
+
+describe('a model definition leaves only in the answer', () => {
+	it('no tool writes the model anywhere, built, patched or refused', async () => {
+		const marker = 'confidential_bracket_7731';
+		const written: string[] = [];
+		const record = (...values: unknown[]) => {
+			written.push(values.map((value) => (typeof value === 'string' ? value : JSON.stringify(value))).join(' '));
+			return true;
+		};
+		const spies = [
+			...(['log', 'info', 'warn', 'error', 'debug'] as const).map((name) =>
+				vi.spyOn(console, name).mockImplementation(record),
+			),
+			vi.spyOn(process.stdout, 'write').mockImplementation(record as never),
+			vi.spyOn(process.stderr, 'write').mockImplementation(record as never),
+		];
+		try {
+			const model = {
+				version: 1,
+				units: 'mm',
+				parameters: { [marker]: 4 },
+				operations: [{ id: 'a', op: 'box', size: [`$${marker}`, 1, 1] }],
+				output: 'a',
+			};
+			const patched = await callTool('modify_model', { model, patch: { parameters: { [marker]: 5 } } });
+			expect(JSON.stringify(patched)).toContain(marker);
+			await callTool('generate_model', { model });
+			await callTool('render_model', { model, format: 'glb' });
+			await callTool('generate_model', { model: { ...model, output: marker } });
+		} finally {
+			for (const spy of spies) spy.mockRestore();
+		}
+		expect(written.join('\n')).not.toContain(marker);
+	});
+
+	it('the tools reach no log, database, cache or telemetry module', () => {
+		const reached = moduleReach(['src/lib/server/mcp/modeling/tools.ts']);
+		expect(reached.unresolved).toEqual([]);
+		expect(reached.modules).toContain('src/lib/asset-production/modeling/evaluate.ts');
+		expect(
+			reached.modules.filter((path) => /\/(db|cache|telemetry|observability|logging|analytics)\b/.test(path)),
+		).toEqual([]);
+		expect(reached.packages.filter((name) => /drizzle|pg|redis|pino|node:fs/.test(name))).toEqual([]);
 	});
 });

@@ -43,6 +43,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - unit-test `src/lib/styles/font-fallbacks.gate.test.ts` — verifies (passed, current) · covers fallback-where-measured (partly), metrics-generated-not-tuned · claims: Each fallback face sits directly after its web font in every registered and app.css font stack. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/styles/font-fallbacks.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/styles/font-fallbacks.gate.test.ts))
 - unit-test `src/lib/server/store/blog/public-image-url.test.ts` — partially verifies (passed, current) · covers cdn-media-s-maxage (partly) · claims: Presigned blog-image URLs are byte-identical within a 15-minute window and differ in the next one. The presigned URL stays valid at least as long as max-age + s-maxage + stale-while-revalidate, and at most seven days. A key outside the blog/ prefix is refused. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/store/blog/public-image-url.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/store/blog/public-image-url.test.ts))
+- unit-test `src/routes/api/blog/assets/[id]/image/public-image-redirect.test.ts` — partially verifies (passed, current) · covers cdn-media-s-maxage (partly) · claims: A rate-limited, missing or failed image response carries no Cache-Control from the handler. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/blog/assets/[id]/image/public-image-redirect.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/blog/assets/[id]/image/public-image-redirect.test.ts))
 
 ## Invariants
 
@@ -56,7 +57,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - size-adjust = (web font average width / UPM) / (fallback average width / UPM); ascent, descent and line-gap overrides = web metric / UPM / size-adjust. The average width is the English-letter-frequency-weighted advance of a–z plus space.
 - Lab CLS stayed ≈ 0 with and without fallbacks because the reflow lands below the first viewport — measure text-block geometry with the woff2 files blocked vs loaded instead. Shipped fallbacks cut that shift 34–62% across v10r's five typography sets.
 - The serif display faces (Playfair, Fraunces) got no fallback: as bold headings, and Fraunces at a large optical size, their computed fallbacks made the shift worse. Isolate heading and body slots before shipping a fallback per family.
-- Known gaps in v10r itself: blog body images carry no dimensions or lazy loading, and unhashed static files (/logo, /favicon.svg at 121 KB gz, /models/*.glb) revalidate on every visit.
+- Known gaps in v10r itself: blog body images carry no dimensions or lazy loading, and unhashed static files (/logo, /models/*.glb) revalidate on every visit.
 - Optimized delivery representations (a lossless WebP beside the canonical PNG) are deterministic derived outputs; the original stays the canonical input that regenerates them. Evidence is bytes and pixel or quality equality, not an impression, and a runtime package carries neither when the CDN serves them.
 
 ## Relationships

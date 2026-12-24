@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Content & Blog · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** medium — persists user-generated content, moderation authority
+**Category:** Content & Blog · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** medium — persists user-generated content, moderation authority
 
 A flat, per-locale comment system with a short author edit window and admin moderation (hide/unhide/remove).
 
@@ -24,13 +24,23 @@ A flat, per-locale comment system with a short author edit window and admin mode
 
 **Needs:** required relational-db · conditional key-value-store (when more than one instance serves and each cap must hold globally: only the shared store counts a key across instances; the in-process fallback bounds it per instance, so a caller spread over N instances can get up to N × max per window; via rate-limiting)
 
+## Avoid when
+
+- A removed comment owes its author a statement of reasons (hosting services under the EU Digital Services Act): moderation here notifies nobody
+
 ## Docs
 
 - `docs/blueprint/blog.md` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/blog.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/blog.md))
 
 ## Code
 
-- `src/lib/server/blog/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/blog) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/blog))
+- `src/lib/server/blog/comments/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/blog/comments) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/blog/comments))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- db-test `src/lib/server/blog/comments/moderation.pglite.test.ts` (3 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: A removed comment stays removed through hide, unhide and an edit already in flight; only the author edits or deletes a comment, inside the window. A hidden comment is seen by its author only, and an unpublished post shows and accepts no comments. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/blog/comments/moderation.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/blog/comments/moderation.pglite.test.ts))
 
 ## Proof
 

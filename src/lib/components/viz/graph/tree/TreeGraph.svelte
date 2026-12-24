@@ -2,7 +2,6 @@
 import type { HierarchyPointLink, HierarchyPointNode } from 'd3-hierarchy';
 import { onDestroy, onMount } from 'svelte';
 import { cn } from '#lib/utils/cn.ts';
-import { beforeNavigate } from '$app/navigation';
 import type { ChartContainerVariants } from '../../_shared/chart-container';
 import { getVizPalette, vizColor } from '../../_shared/theme-bridge';
 import SvgGraphContainer from '../_shared/SvgGraphContainer.svelte';
@@ -39,9 +38,6 @@ function cleanup() {
 	d3HierarchyModule = undefined;
 }
 
-beforeNavigate(({ shallow }) => {
-	if (!shallow) cleanup();
-});
 onDestroy(cleanup);
 
 onMount(async () => {

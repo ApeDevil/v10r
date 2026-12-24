@@ -1,8 +1,9 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { eq } from 'drizzle-orm';
+import { inspect } from 'node:util';
+import { eq, sql } from 'drizzle-orm';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { user } from '#lib/server/db/schema/auth/_better-auth.ts';
-import { oauthConsent } from '#lib/server/db/schema/auth/oauth-provider.ts';
+import { oauthConsent, oauthRefreshToken } from '#lib/server/db/schema/auth/oauth-provider.ts';
 
 /**
  * MCP authorization end to end, against real Postgres and the real Better Auth instance — the
@@ -442,6 +443,10 @@ describe('authorization code flow with a dynamically registered client', () => {
 		} as unknown as typeof MCP_3D_SERVICE; // a second service, for the audience check
 		const access = await verifyResourceAccess(mcpRequest(tokens?.access_token), other);
 		expect(access.ok).toBe(false);
+		if (access.ok) return;
+		expect(access.response.status).toBe(401);
+		expect(access.response.headers.get('www-authenticate')).toMatch(/^Bearer /);
+		expect(access.response.headers.get('content-type')).toContain('application/json');
 	});
 
 	it('a denied authorization returns an error to the client and grants nothing', async () => {
@@ -525,6 +530,24 @@ describe('revocation and suspension', () => {
 		expect(await db.select().from(oauthConsent).where(eq(oauthConsent.userId, carol.userId))).toEqual([]);
 	});
 
+	it('a revocation that cannot remove the refresh tokens removes nothing', async () => {
+		const grace = await signIn('grace@example.com');
+		const { tokens } = await authorize(grace.cookie, dcrClient, DCR_REDIRECT);
+		const [entry] = await listApplicationAuthorizations(grace.userId);
+		await db.execute(sql`create function refuse_token_delete() returns trigger language plpgsql
+			as $$ begin raise exception 'delete refused'; end $$`);
+		await db.execute(sql`create trigger refuse_token_delete before delete on ${oauthRefreshToken}
+			for each row execute function refuse_token_delete()`);
+		try {
+			await expect(revokeApplicationAuthorization(grace.userId, entry.id)).rejects.toThrow();
+		} finally {
+			await db.execute(sql`drop function refuse_token_delete() cascade`);
+		}
+		expect(await listApplicationAuthorizations(grace.userId)).toHaveLength(1);
+		expect(await revokeApplicationAuthorization(grace.userId, entry.id)).toBe(true);
+		expect((await verifyResourceAccess(mcpRequest(tokens?.access_token), MCP_3D_SERVICE)).ok).toBe(false);
+	});
+
 	it('a banned account is refused on the next request', async () => {
 		const dave = await signIn('dave@example.com');
 		const { tokens } = await authorize(dave.cookie, dcrClient, DCR_REDIRECT);
@@ -553,6 +576,7 @@ describe('scope', () => {
 		if (access.ok) return;
 		expect(access.response.status).toBe(403);
 		expect(access.response.headers.get('www-authenticate')).toContain('insufficient_scope');
+		expect(access.response.headers.get('content-type')).toContain('application/json');
 	});
 });
 
@@ -578,6 +602,50 @@ describe('the MCP 3D endpoint', () => {
 			const response = await post(undefined, body);
 			expect(response.status).toBe(401);
 			expect(response.headers.get('www-authenticate')).toContain('resource_metadata=');
+		}
+	});
+
+	it('gives a signed-in browser session no authority without a token', async () => {
+		const response = await mcp3dPost({
+			request: new Request(RESOURCE, {
+				method: 'POST',
+				headers: { ...MCP_CLIENT_HEADERS, cookie: alice.cookie },
+				body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }),
+			}),
+			getClientAddress: () => '203.0.113.7',
+		} as unknown as Event);
+		expect(response.status).toBe(401);
+	});
+
+	it('logs no token while serving, refusing, refreshing and revoking', async () => {
+		const heidi = await signIn('heidi@example.com');
+		const logged: string[] = [];
+		const spies = (['log', 'info', 'warn', 'error', 'debug'] as const).map((level) =>
+			vi.spyOn(console, level).mockImplementation((...args: unknown[]) => {
+				logged.push(inspect(args, { depth: 10 }));
+			}),
+		);
+		try {
+			console.info('canary');
+			const { tokens, redirect } = await authorize(heidi.cookie, dcrClient, DCR_REDIRECT);
+			const access = tokens?.access_token as string;
+			const refresh = tokens?.refresh_token as string;
+			await post(access);
+			await post(`${access}x`);
+			const exchange = { grant_type: 'refresh_token', refresh_token: refresh, client_id: dcrClient };
+			await authApi('/oauth2/token', form({ ...exchange, resource: RESOURCE }));
+			await authApi('/oauth2/token', form(exchange));
+			const [entry] = await listApplicationAuthorizations(heidi.userId);
+			await revokeApplicationAuthorization(heidi.userId, entry.id);
+			await post(access);
+
+			const output = logged.join('\n');
+			expect(output).toContain('canary');
+			for (const secret of [access, refresh, redirect.searchParams.get('code') as string]) {
+				expect(output).not.toContain(secret);
+			}
+		} finally {
+			for (const spy of spies) spy.mockRestore();
 		}
 	});
 

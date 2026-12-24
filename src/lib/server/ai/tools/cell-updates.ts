@@ -27,7 +27,7 @@ export function applyCellUpdates(
 	const next: SpreadsheetCells = { ...cells };
 	for (const { cell, value } of updates) {
 		const ref = typeof cell === 'string' ? parseCellRef(cell.toUpperCase()) : null;
-		if (!ref) return { error: `"${cell}" is not a cell address — use a column A–Z and a row number, like B3.` };
+		if (!ref) return { error: `"${cell}" is not a cell address — use a column A–Z and a row 1–1000, like B3.` };
 		const label = cellLabel(ref.col, ref.row);
 		if (value === null) delete next[label];
 		else next[label] = { v: value };

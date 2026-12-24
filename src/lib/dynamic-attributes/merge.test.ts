@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { parseAttributeRecord } from './codec.ts';
 import { coreAttributeKinds } from './kinds.ts';
 import { mergeAttributeRecords } from './merge.ts';
 import {
@@ -83,5 +84,49 @@ describe('three-way merge', () => {
 		const local = ok(setAttributeValue(start, C, 'x', engine));
 		expect(mergeAttributeRecords(start, local, start).record).toEqual(local);
 		expect(mergeAttributeRecords(start, start, local).record).toEqual(local);
+	});
+
+	it('keeps the edited copy when both sides removed an attribute and one edited it first', () => {
+		const start = base();
+		const edited = ok(removeAttribute(ok(setAttributeValue(start, B, 'edited', engine)), B, engine));
+		const untouched = ok(removeAttribute(start, B, engine));
+		for (const [local, remote] of [
+			[edited, untouched],
+			[untouched, edited],
+		]) {
+			const { removed } = mergeAttributeRecords(start, local, remote).record;
+			expect(removed.map((r) => [r.attribute.id, r.attribute.value])).toEqual([[B, 'edited']]);
+		}
+	});
+
+	it('counts two different edits of an attribute both sides removed as a clash', () => {
+		const start = base();
+		const removedAfter = (value: string) =>
+			ok(removeAttribute(ok(setAttributeValue(start, B, value, engine)), B, engine));
+		const merged = mergeAttributeRecords(start, removedAfter('mine'), removedAfter('theirs'));
+		expect(merged.conflicts).toEqual([{ attributeId: B, part: 'removal' }]);
+		expect(merged.record.removed[0].attribute.value).toBe('mine');
+	});
+
+	it('stays storable when both sides bound the same definition: the stored binding wins, both values stay', () => {
+		const start = base();
+		const binding = { definition: 'def_0000000001', revision: 1 };
+		const withBound = (id: string, value: string): AttributeRecord => ({
+			...start,
+			attributes: [...start.attributes, { id, label: 'Height', kind: 'text', value, config: {}, binding }],
+		});
+		const [mine, theirs] = ['att_00000000aa', 'att_00000000bb'];
+		const merged = mergeAttributeRecords(start, withBound(mine, 'mine'), withBound(theirs, 'theirs'));
+		const parsed = parseAttributeRecord(merged.record, { kinds: coreAttributeKinds });
+		expect(parsed).toMatchObject({ ok: true });
+		expect(
+			merged.record.attributes.filter((a) => a.label === 'Height').map((a) => [a.id, a.value, !!a.binding]),
+		).toEqual(
+			expect.arrayContaining([
+				[mine, 'mine', false],
+				[theirs, 'theirs', true],
+			]),
+		);
+		expect(merged.conflicts).toEqual([{ attributeId: mine, part: 'value' }]);
 	});
 });

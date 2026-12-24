@@ -59,15 +59,16 @@ hydration; touch adds two small pieces of state:
 
 The touch pin's rule is a pure function (`nextPinned`, `isSurfaceTap` in `latent-card.ts`): a
 surface tap toggles, an outside tap or Escape releases, a mouse never pins (it already
-hovers), a tap on a control belongs to the control.
+hovers), a tap on a control belongs to the control. The pin waits for `pointerup`: a scroll that starts on a
+card ends in `pointercancel` and never pins it.
 
 Center engagement is a pure rule too (`pickCenteredCard`): among the cards whose own center
 is on screen, the one nearest the viewport's center line wins, so a card that only peeks in at
 an edge never takes the spotlight. One tracker (`center-engagement.ts`) serves every card on
 the page — one passive scroll listener, one resize listener, measured at most once per
 animation frame — and runs only while the touch media query matches, so a desktop never pays
-for it. A card that stands alone opts out with `engageAtCenter={false}`. Both rules are
-unit-tested in `latent-card.test.ts`.
+for it. A card that stands alone opts out with `engageAtCenter={false}`. The
+rules, the tracker and the engaged CSS are tested beside the component.
 
 Actions are `Button` (ghost) controls with a `tone`: `neutral`, `primary` (the card's main
 way forward) or `danger`. The tone shows only when engaged; at rest every action is the same

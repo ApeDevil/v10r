@@ -58,7 +58,7 @@ export interface ProviderAllowance {
 }
 
 /**
- * The allowances in force for current Velociraptor, as read on 2026-12-10.
+ * The allowances in force for current Velociraptor, as read on 2026-12-23.
  * Plan facts, not targets: crossing one is a cost or a failure mode, never proof of success.
  */
 export const PROVIDER_ALLOWANCES = [
@@ -72,7 +72,7 @@ export const PROVIDER_ALLOWANCES = [
 		consequence: 'billed',
 		kind: 'documented',
 		source: 'https://vercel.com/docs/plans/pro-plan',
-		checked: '2026-12-10',
+		checked: '2026-12-23',
 	},
 	{
 		id: 'vercel-transfer',
@@ -84,7 +84,7 @@ export const PROVIDER_ALLOWANCES = [
 		consequence: 'billed',
 		kind: 'documented',
 		source: 'https://vercel.com/docs/plans/pro-plan',
-		checked: '2026-12-10',
+		checked: '2026-12-23',
 	},
 	{
 		id: 'vercel-usage-credit',
@@ -96,19 +96,19 @@ export const PROVIDER_ALLOWANCES = [
 		consequence: 'billed',
 		kind: 'documented',
 		source: 'https://vercel.com/docs/plans/pro-plan',
-		checked: '2026-12-10',
+		checked: '2026-12-23',
 	},
 	{
 		id: 'vercel-function-duration',
-		resource: 'Function maximum duration (Pro)',
+		resource: 'Function maximum duration (Pro, without the 1,800 s beta)',
 		amount: 800,
 		unit: 'seconds per invocation',
 		scope: 'invocation',
 		whenSpent: 'the invocation is cut off',
 		consequence: 'cut-off',
 		kind: 'documented',
-		source: 'https://vercel.com/docs/functions/limitations',
-		checked: '2026-12-10',
+		source: 'https://vercel.com/docs/functions/configuring-functions/duration',
+		checked: '2026-12-23',
 	},
 	{
 		id: 'neon-free-compute',
@@ -120,7 +120,7 @@ export const PROVIDER_ALLOWANCES = [
 		consequence: 'suspended',
 		kind: 'documented',
 		source: 'https://neon.com/docs/introduction/plans',
-		checked: '2026-12-10',
+		checked: '2026-12-23',
 	},
 	{
 		id: 'neon-free-storage',
@@ -132,7 +132,7 @@ export const PROVIDER_ALLOWANCES = [
 		consequence: 'refused',
 		kind: 'documented',
 		source: 'https://neon.com/docs/introduction/plans',
-		checked: '2026-12-10',
+		checked: '2026-12-23',
 	},
 	{
 		id: 'upstash-free-commands',
@@ -143,8 +143,8 @@ export const PROVIDER_ALLOWANCES = [
 		whenSpent: 'observed: commands refused; v10r limiters fall back to per-instance counting',
 		consequence: 'degraded',
 		kind: 'observed',
-		source: 'https://upstash.com/pricing/redis',
-		checked: '2026-12-10',
+		source: 'https://upstash.com/docs/redis/overall/billing',
+		checked: '2026-12-23',
 	},
 	{
 		id: 'r2-free-storage',
@@ -156,7 +156,7 @@ export const PROVIDER_ALLOWANCES = [
 		consequence: 'billed',
 		kind: 'documented',
 		source: 'https://developers.cloudflare.com/r2/pricing/',
-		checked: '2026-12-10',
+		checked: '2026-12-23',
 	},
 	{
 		id: 'groq-free-tokens',
@@ -168,7 +168,7 @@ export const PROVIDER_ALLOWANCES = [
 		consequence: 'refused',
 		kind: 'documented',
 		source: 'https://console.groq.com/docs/rate-limits',
-		checked: '2026-12-06',
+		checked: '2026-12-23',
 	},
 ] as const satisfies readonly ProviderAllowance[];
 
@@ -187,8 +187,8 @@ export const SCALE_TO_ZERO = {
 	/** The smallest compute size, in CU, which is what an idle-but-awake compute is billed at. */
 	minimumCu: 0.25,
 	kind: 'documented' as CapacityEvidenceKind,
-	source: 'https://neon.com/docs/introduction/scale-to-zero',
-	checked: '2026-12-10',
+	source: 'https://neon.com/docs/introduction/plans',
+	checked: '2026-12-23',
 };
 
 /** Average hours in a month (8,766 / 12, rounded). December has 744. */

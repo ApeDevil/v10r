@@ -23,6 +23,7 @@ Cost-Efficient Design read for who may spend a scarce resource. Public knowledge
 
 - **A login wall over the whole site** — prefer when nothing public is meant to be read, which here is never the case
 - **A rate limit per address** — prefer when every caller deserves the same allowance and only bursts need a bound
+- **Cryptographically identified bots (IETF Web Bot Auth, an Internet-Draft in 2026)** — prefer when a named crawler must be given more, not less: a declared user agent can be forged, so it may only ever lower an allowance
 
 ## Docs
 

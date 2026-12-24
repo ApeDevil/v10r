@@ -29,6 +29,8 @@ export interface EvalBaseline {
 	_comment?: string;
 	/** The pass rate a run must reach, 0–1. */
 	floor: number;
+	/** Cases that passed at that floor: a rate alone would hide one breaking while another starts to pass. */
+	passing?: string[];
 }
 
 /**
@@ -69,6 +71,9 @@ export function scorecard(results: CaseResult[]): Scorecard {
 export function checkFloor(card: Scorecard, baseline: EvalBaseline): { ok: boolean; message: string } {
 	const rate = (card.passRate * 100).toFixed(1);
 	const floor = (baseline.floor * 100).toFixed(1);
+	const kept = new Set(card.results.filter((r) => r.pass).map((r) => r.id));
+	const lost = (baseline.passing ?? []).filter((id) => !kept.has(id));
+	if (lost.length > 0) return { ok: false, message: `passed at the baseline, not now: ${lost.join(', ')}` };
 	return card.passRate + 1e-9 >= baseline.floor
 		? { ok: true, message: `pass rate ${rate}% holds the floor ${floor}%` }
 		: { ok: false, message: `pass rate ${rate}% is below the floor ${floor}%` };

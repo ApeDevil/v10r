@@ -2164,6 +2164,7 @@
 	"showcase_3d_compose_diagnostic_exposed_port_unresolved": "Сборка предлагает порт, которого у неё нет.",
 	"showcase_3d_compose_diagnostic_exposed_port_shared": "Два внешних порта ведут к одному внутреннему.",
 	"showcase_3d_compose_diagnostic_id_duplicate": "Этот идентификатор уже занят.",
+	"showcase_3d_compose_diagnostic_input_invalid": "Недопустимые координаты, поворот или идентификатор.",
 	"showcase_3d_compose_diagnostic_occurrence_unresolved": "Этого изделия больше нет в композиции.",
 	"showcase_3d_compose_diagnostic_waypoint_unresolved": "Здесь нет точки трассы.",
 	"showcase_3d_compose_mismatch_standard_unknown": "стандарт порта, которого нет в каталоге",

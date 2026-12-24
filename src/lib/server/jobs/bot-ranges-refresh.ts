@@ -151,7 +151,7 @@ export async function botRangesRefresh(): Promise<number> {
 	if (failures.length > 0) {
 		// Say which kind of incomplete it was. "Ran out of budget" and "the feed is down"
 		// need different responses, and the failure list alone reads the same either way.
-		const exhausted = deadline.expired() ? ' (run budget exhausted)' : '';
+		const exhausted = deadline.remainingMs() <= WRITE_RESERVE_MS ? ' (run budget exhausted)' : '';
 		throw new Error(`bot range refresh incomplete${exhausted} — ${failures.join('; ')}`);
 	}
 	return total;

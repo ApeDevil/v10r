@@ -1,5 +1,6 @@
 <script lang="ts">
 import { Select as SelectPrimitive } from 'bits-ui';
+import { enclosingFormField } from '#lib/components/primitives/form-field-context.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { useSurface } from '#lib/styles/elevation.ts';
 import { cn } from '#lib/utils/cn.ts';
@@ -18,7 +19,7 @@ interface Props {
 	error?: boolean;
 	onchange?: (value: string) => void;
 	class?: string;
-	/** Id of the trigger, for a `<label for>`. */
+	/** Id of the trigger, for a `<label for>`; a `FormField` around the select supplies it. */
 	id?: string;
 	/** Accessible name when no visible label names the select. */
 	'aria-label'?: string;
@@ -44,6 +45,9 @@ let {
 	required = false,
 }: Props = $props();
 
+const field = enclosingFormField();
+const valueId = field && `${field.fieldId}-value`;
+
 let selectedLabel = $derived(options.find((opt) => opt.value === value)?.label ?? '');
 
 // Relative elevation — one rung above the surface that owns the trigger (a select inside a
@@ -62,10 +66,12 @@ const s = useSurface();
 			className
 		)}
 		aria-invalid={error ? 'true' : undefined}
-		{id}
+		id={id ?? field?.fieldId}
 		aria-label={ariaLabel}
+		aria-labelledby={field && !ariaLabel ? `${field.labelId} ${valueId}` : undefined}
+		aria-describedby={field?.describedBy}
 	>
-		<span class={cn(!value && 'text-muted')}>
+		<span id={valueId} class={cn(!value && 'text-muted')}>
 			{selectedLabel || placeholder}
 		</span>
 		<span class="i-lucide-chevrons-up-down h-4 w-4 opacity-50" ></span>

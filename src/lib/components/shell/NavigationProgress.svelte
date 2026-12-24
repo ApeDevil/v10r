@@ -33,10 +33,11 @@ $effect(() => {
 	} else {
 		if (visible) {
 			progress = 100;
-			setTimeout(() => {
+			const hide = setTimeout(() => {
 				visible = false;
 				progress = 0;
 			}, 300);
+			return () => clearTimeout(hide);
 		}
 	}
 });

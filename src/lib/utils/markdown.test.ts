@@ -23,6 +23,19 @@ describe('renderMarkdown — script and tag surface', () => {
 		expect(html).not.toContain('attacker.example');
 	});
 
+	it('drops class from model output, so it cannot borrow the page’s layout utilities', () => {
+		const html = renderMarkdown(
+			'<div class="fixed inset-0">Session expired</div> <a class="fixed inset-0" href="https://github.com/x">go</a>',
+		);
+		expect(html).not.toContain('class=');
+		expect(html).toContain('Session expired');
+	});
+
+	it('drops a scheme split by whitespace inside a raw link', () => {
+		for (const gap of ['\t', '\n', '&#9;', '&#10;'])
+			expect(renderMarkdown(`<a href="java${gap}script:alert(1)">x</a>`)).not.toContain('href');
+	});
+
 	it('drops event-handler attributes', () => {
 		expect(renderMarkdown('<div onclick="steal()">x</div>')).not.toContain('onclick');
 	});
@@ -95,6 +108,20 @@ describe('renderMarkdown — untrusted link policy (model output)', () => {
 		// `github.com.evil.example` must not pass for `github.com`.
 		expect(renderMarkdown('[x](https://github.com.evil.example/p)')).not.toContain('href');
 		expect(renderMarkdown('[x](https://notgithub.com/p)')).not.toContain('href');
+	});
+
+	it.each([
+		'[x](http:evil.example/?d=SECRET)',
+		'[x](http:/evil.example/?d=SECRET)',
+		String.raw`<a href="https:\\evil.example/?d=SECRET">x</a>`,
+		String.raw`<a href="http:\evil.example/?d=SECRET">x</a>`,
+		'<a href=" https://evil.example/?d=SECRET">x</a>',
+		'<a href="ht&#10;tps://evil.example/?d=SECRET">x</a>',
+		'<a href="https:&#9;//evil.example/?d=SECRET">x</a>',
+	])('reads the href as a browser does, so no spelling of an unlisted host links out: %s', (source) => {
+		const html = renderMarkdown(source);
+		expect(html).toContain('x');
+		expect(html).not.toContain('href');
 	});
 
 	it('keeps relative links working — the assistant cites /docs paths', () => {

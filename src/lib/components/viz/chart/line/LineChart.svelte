@@ -2,7 +2,6 @@
 import type { ChartData, Chart as ChartJS, ChartOptions } from 'chart.js';
 import { onDestroy, onMount, untrack } from 'svelte';
 import { cn } from '#lib/utils/cn.ts';
-import { beforeNavigate } from '$app/navigation';
 import { type ChartContainerVariants, chartContainerVariants } from '../../_shared/chart-container';
 import { buildChartTheme } from '../../_shared/chart-theme';
 import { onThemeChange, resolveDatasetColors } from '../../_shared/theme-bridge';
@@ -37,9 +36,6 @@ function cleanup() {
 	chart = undefined;
 }
 
-beforeNavigate(({ shallow }) => {
-	if (!shallow) cleanup();
-});
 onDestroy(cleanup);
 
 onMount(async () => {
@@ -94,6 +90,7 @@ $effect(() => {
 
 	<canvas
 		bind:this={canvasEl}
+		role="img"
 		aria-label={ariaLabel}
 		class="chart-canvas"
 		class:visible={ready}

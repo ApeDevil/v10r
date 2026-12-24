@@ -15,9 +15,9 @@ const limiter = createLimiter(prefix, max, window);
 // window — Duration string: '60 s', '1 h', etc.
 ```
 
-Returns a `Limiter` with one method: `limit(id: string): Promise<{ success: boolean; reset: number }>`.
+Returns a `Limiter`: `limit(id)` → `{ success, reset }` takes a slot, `peek(id)` → `{ remaining, reset }` reads without taking one.
 
-The Upstash client is constructed with `timeout: 1000` — a slow Redis cannot stall a request indefinitely; the call is bounded at one second.
+Every call is decided within one second: past it, the `onTimeout` policy answers.
 
 **Redis-unavailable behavior:**
 

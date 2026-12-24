@@ -117,7 +117,7 @@ $effect(() => {
 
 	const unregisterHelp = registerShortcut({
 		id: 'shortcuts-help',
-		keys: 'shift+/',
+		keys: '?',
 		description: 'Show keyboard shortcuts',
 		category: 'global',
 		action: () => modals.open('shortcuts'),

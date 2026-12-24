@@ -61,8 +61,8 @@ where the search could not look. It never says "available", "safe", or a risk pe
 +page.server.ts actions.check ─┐
                                ├─► checkName(query, deps)
 POST /api/name-check ──────────┘        │  per source: territory filter → configured? →
-                                        │  readThrough(cache) → breaker → daily quota →
-                                        │  bulkhead → deadline.child(6 s) → source.search()
+                                        │  readThrough(cache) → breaker → bulkhead →
+                                        │  deadline.child(6 s) → daily quota → source.search()
                                         ▼
         normalize → sources (concurrent) → dedupe → similarity → relevance → signal → report
 ```
@@ -113,12 +113,12 @@ A source that cannot answer becomes a coverage row, never an error response
   cached; a cached failure would replay an outage for a day. The envelope keeps the upstream
   `retrievedAt`.
 - One `defineBreaker` for the domain, subject = source id: three failures in two minutes
-  opens it for five; a 429 trips it for `Retry-After`.
-- `takeDailyQuota` (`quota.ts`): per-source counters in Redis, sized to the free tiers in
-  `config.ts` (`DAILY_QUOTA`). Fails open — the counter protects a bill, not a boundary.
+  opens it for five; a 429 trips it for `Retry-After`. Only an origin read counts as a success.
 - `defineBulkhead` per source (8 slots for RDAP's ten lookups, 4 elsewhere).
 - `deadline.child(SOURCE_CEILING_MS)` inside the request's own budget: the fan-out takes
   8 s of the 10 s hook budget and holds 700 ms back for the response.
+- `takeDailyQuota` (`quota.ts`), last, so a refused call spends nothing: per-source counters sized
+  to the free tiers (`DAILY_QUOTA`), in Redis, or in process memory while Redis is down.
 
 The per-IP limiter (`RATE_LIMIT_*`, 10 per minute) runs **before** any of this, on both the
 form action and the JSON route, with the honeypot in front of it on the form.

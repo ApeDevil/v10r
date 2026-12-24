@@ -147,6 +147,19 @@ describe('defineBulkhead', () => {
 });
 
 describe('composition', () => {
+	it('keeps a saturated dependency from blocking the capability beside it', async () => {
+		const slow = defineBulkhead({ name: 'slow', maxConcurrent: 1, maxQueued: 0 });
+		const beside = defineBulkhead({ name: 'beside', maxConcurrent: 1, maxQueued: 0 });
+		const held = gate();
+		const stuck = slow.run(() => held.opened);
+
+		await expect(slow.run(async () => 'x')).rejects.toBeInstanceOf(ResilienceError);
+		await expect(beside.run(async () => 'served')).resolves.toBe('served');
+
+		held.open();
+		await stuck;
+	});
+
 	it('surfaces the refusal to the caller instead of swallowing it', async () => {
 		const bulkhead = defineBulkhead({ name: 'test', maxConcurrent: 1, maxQueued: 0 });
 		const held = gate();

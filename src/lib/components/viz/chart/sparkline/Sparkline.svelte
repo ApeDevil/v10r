@@ -1,5 +1,6 @@
 <script lang="ts">
 import { cn } from '#lib/utils/cn.ts';
+import { zeroBasedDomain } from '../simple/simple-chart';
 
 interface Props {
 	data: number[];
@@ -23,8 +24,7 @@ let {
 
 const padding = 2;
 
-const min = $derived(Math.min(...data));
-const max = $derived(Math.max(...data));
+const [min, max] = $derived(type === 'bar' ? zeroBasedDomain(data) : [Math.min(...data), Math.max(...data)]);
 const range = $derived(max - min || 1);
 
 const points = $derived(
@@ -54,10 +54,10 @@ const barWidth = $derived(Math.max(1, (width - padding * 2) / data.length - 1));
 	>
 		{#if type === 'bar'}
 			{#each data as value, i}
-				{@const barH = Math.max(1, ((value - min) / range) * (height - padding * 2))}
+				{@const barH = Math.max(1, (Math.abs(value) / range) * (height - padding * 2))}
 				<rect
 					x={padding + i * ((width - padding * 2) / data.length)}
-					y={height - padding - barH}
+					y={padding + ((max - Math.max(value, 0)) / range) * (height - padding * 2)}
 					width={barWidth}
 					height={barH}
 					fill={color}

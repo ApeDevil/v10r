@@ -52,7 +52,7 @@ const processedBreadcrumbs = $derived(
 						{#if breadcrumb.href}
 							<a href={localizeHref(breadcrumb.href)}>{breadcrumb.label}</a>
 						{:else}
-							<span aria-current="page">{breadcrumb.label}</span>
+							<span aria-current={i === processedBreadcrumbs.length - 1 ? 'page' : undefined}>{breadcrumb.label}</span>
 						{/if}
 						{#if i < processedBreadcrumbs.length - 1}
 							<span class="separator" aria-hidden="true">/</span>
@@ -137,7 +137,7 @@ const processedBreadcrumbs = $derived(
 		border-radius: var(--radius-sm);
 	}
 
-	.breadcrumbs span[aria-current] {
+	.breadcrumbs li > span {
 		color: var(--color-muted);
 		font-weight: 500;
 	}

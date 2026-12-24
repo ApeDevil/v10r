@@ -24,6 +24,10 @@ A short-lived, single-use pairing code and QR flow that attributes a phone's ano
 
 **Needs:** required relational-db
 
+## Avoid when
+
+- The phone needs the admin's rights: the cookie attributes activity and grants nothing
+
 ## Docs
 
 - [docs/blueprint/admin/pairing.md](/docs/blueprint/admin/pairing) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/admin/pairing.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/admin/pairing.md))
@@ -37,6 +41,7 @@ A short-lived, single-use pairing code and QR flow that attributes a phone's ano
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
 - unit-test `src/lib/server/pairing/cookie.test.ts` — supports claims only (passed, current; covers no invariant) · claims: verifyOwnerCookie round-trips a freshly signed cookie, including an admin id containing dots. It returns null for a tampered payload, a flipped signature character, an expired cookie, a cookie signed before PAIRING_SECRET rotated, and a ticket signed for another subkey purpose. Malformed input returns null rather than a partial payload. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/pairing/cookie.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/pairing/cookie.test.ts))
+- db-test `src/lib/server/pairing/codes.pglite.test.ts` — supports claims only (passed, current; covers no invariant) · claims: One of two simultaneous claims wins; expired, spent, unknown and misshapen codes are refused with a reason however often retried; revoking kills an unclaimed code and untags a phone that already claimed it, for its own admin only. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/pairing/codes.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/pairing/codes.pglite.test.ts))
 
 ## Proof
 

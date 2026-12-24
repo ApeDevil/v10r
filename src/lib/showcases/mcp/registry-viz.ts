@@ -52,8 +52,7 @@ export function computeStats(reg: Registry): RegistryStats {
  * order — a deep-card concept — and the edge-less light index rows would
  * drown the graph in "not drawn" nodes, so only deep records (and edges whose
  * both endpoints are deep) are projected. A deep node with zero edges still
- * becomes a node (DagGraph won't draw it — the page's data table covers it;
- * don't fabricate edges). Edges are adoption relationships (builds on, composes, specializes); direction is adopted → adopter, i.e. the
+ * becomes a node, which the page names beside the graph; don't fabricate edges. Edges are adoption relationships (builds on, composes, specializes); direction is adopted → adopter, i.e. the
  * topological build order recommend_emulation_plan uses.
  */
 export function toDagData(reg: Registry): DagData {

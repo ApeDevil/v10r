@@ -16,6 +16,19 @@ export const CreateRevisionSchema = v.object({
 	locale: LocaleParam,
 });
 
+/** The frontmatter of an imported markdown file. YAML reads `title: 2026` as a number and an empty key as null. */
+export const ImportFrontmatterSchema = v.object({
+	title: v.pipe(
+		v.nullish(v.union([v.string(), v.number()]), 'Untitled'),
+		v.transform(String),
+		v.minLength(1),
+		v.maxLength(500),
+	),
+	summary: v.nullish(v.pipe(v.string(), v.maxLength(2000))),
+	slug: v.nullish(v.pipe(v.string(), v.trim(), SlugParam)),
+	locale: LocaleParam,
+});
+
 export const SetTagsSchema = v.object({
 	tagIds: v.pipe(v.array(v.pipe(v.string(), v.startsWith('tag_'))), v.maxLength(50)),
 });

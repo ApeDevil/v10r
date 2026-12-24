@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { DeskEffect } from '#lib/types/ai-tools.ts';
 import { makeMockActions } from './desk-context.fixtures';
-import { dispatchDeskEffect } from './dispatch-desk-effect';
+import { dispatchDeskEffect, type EffectActions } from './dispatch-desk-effect';
+import { collectLeaves } from './dock.operations';
+import { createDockState } from './dock.state.svelte';
+import { findFilePanel } from './file-panel';
+import { focusPanel } from './panel-actions';
 
 describe('dispatchDeskEffect', () => {
 	it('desk:open_panel adds panel when no open panel shows the file', () => {
@@ -96,5 +100,50 @@ describe('dispatchDeskEffect', () => {
 		const actions = makeMockActions(vi);
 		expect(dispatchDeskEffect(null as unknown as DeskEffect, actions)).toBe(false);
 		expect(dispatchDeskEffect(undefined as unknown as DeskEffect, actions)).toBe(false);
+	});
+});
+
+describe('against a real dock', () => {
+	function deskWith(tabs: string[]) {
+		const dock = createDockState(
+			{ type: 'leaf', id: 'l1', tabs, activeTab: tabs[0] ?? '' },
+			Object.fromEntries(tabs.map((id) => [id, { id, type: 'spreadsheet', label: id }])),
+		);
+		const actions: EffectActions = {
+			focusPanel: (panelId) => focusPanel(dock, panelId),
+			addPanel: dock.addPanel,
+			updatePanel: dock.updatePanel,
+			publish: vi.fn(),
+			findFilePanel: (type, fileId) => findFilePanel(dock.root, dock.panels, type, fileId),
+		};
+		return { dock, actions };
+	}
+	const open: DeskEffect = {
+		type: 'desk:open_panel',
+		panelType: 'spreadsheet',
+		fileId: 'fil_target',
+		label: 'Budget',
+	};
+	const openTabs = (dock: ReturnType<typeof createDockState>) => collectLeaves(dock.root).flatMap((leaf) => leaf.tabs);
+
+	it('the file the reader asked for ends up in front, once', () => {
+		const { dock, actions } = deskWith(['spreadsheet-fil_other', 'spreadsheet-fil_target-1725000000000']);
+		expect(dispatchDeskEffect(open, actions)).toBe(true);
+		expect(dispatchDeskEffect(open, actions)).toBe(true);
+		expect(openTabs(dock)).toHaveLength(2);
+		expect(dock.focusedPanelId).toBe('spreadsheet-fil_target-1725000000000');
+	});
+
+	it('reopens a panel closed before the effect arrived, and marks nothing on a closed one', () => {
+		const { dock, actions } = deskWith(['spreadsheet-fil_other', 'spreadsheet-fil_target']);
+		dock.closePanel('spreadsheet-fil_target');
+		dispatchDeskEffect(
+			{ type: 'desk:tab_indicator', fileId: 'fil_target', panelType: 'spreadsheet', variant: 'modified' },
+			actions,
+		);
+		expect(openTabs(dock)).toEqual(['spreadsheet-fil_other']);
+		expect(dock.panels['spreadsheet-fil_target']?.indicator).toBeUndefined();
+		dispatchDeskEffect(open, actions);
+		expect(dock.focusedPanelId).toBe('spreadsheet-fil_target');
 	});
 });

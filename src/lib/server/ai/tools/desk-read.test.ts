@@ -90,6 +90,13 @@ describe('desk_read_file', () => {
 		expect(out).toMatchObject({ shownCells: 3, truncated: false });
 	});
 
+	it('refuses a range past the last sheet row instead of listing millions of cells', async () => {
+		mockGetFile.mockResolvedValueOnce({ id: 'fil_s', name: 'Big', type: 'spreadsheet', updatedAt: AT });
+		mockGetSpreadsheet.mockResolvedValueOnce({ spreadsheet: { cells, version: 4 } });
+		const out = await tools().desk_read_file.execute?.({ file_id: 'fil_s', range: 'A1:Z9999999', offset: 0 }, ctx);
+		expect(JSON.stringify(out)).toContain('is not a cell range');
+	});
+
 	it('reads a long document in windows and says where the next one starts', async () => {
 		const text = 'x'.repeat(DESK_READ_MAX_CHARS + 100);
 		mockGetFile.mockResolvedValue({ id: 'fil_m', name: 'Long', type: 'markdown', updatedAt: AT });

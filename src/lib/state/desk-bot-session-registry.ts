@@ -1,7 +1,7 @@
 /**
  * The live desk-bot sessions of this tab, keyed by user + workspace + panel.
  *
- * Deliberately AI-SDK-free and outside `components/desk`: `SessionMonitor` (shell, mounted
+ * Deliberately AI-SDK-free and outside `components/desk`: `AppShell` (mounted
  * on every page) tears the sessions down on logout through this module, so the shell
  * bundle must not pay for `ai` and `@ai-sdk/svelte` — those load with the desk route,
  * where `components/desk/panels/bot/desk-bot-session.svelte.ts` creates the sessions and
@@ -27,7 +27,7 @@ export function liveDeskBotSession<T extends LiveSession>(key: string, create: (
 	return session;
 }
 
-/** Logout / session expiry: no thread of the previous user survives into the next one. */
+/** The account left (sign-out, revocation, another sign-in): no thread of the previous user survives into the next one. */
 export function resetDeskBotSessions(): void {
 	for (const session of sessions.values()) session.destroy();
 	sessions.clear();

@@ -12,6 +12,7 @@
  *     server tool has one (nothing is left for a browser to answer by accident);
  *   - its result is treated as user content, and it has a declared contract on both sides.
  */
+import { toJsonSchema } from '@valibot/to-json-schema';
 import { safeParse } from 'valibot';
 import { describe, expect, it, vi } from 'vitest';
 import { DESK_ARRANGE_ACTION_NAMES, DESK_ARRANGE_ACTIONS } from '#lib/desk/arrange-actions.ts';
@@ -71,6 +72,28 @@ describe('client-executed tools ≡ declared client actions', () => {
 			expect(action.timeoutMs, action.name).toBeGreaterThan(0);
 			expect(action.timeoutMs, action.name).toBeLessThanOrEqual(10_000);
 		}
+	});
+});
+
+type InputField = { type?: string; enum?: unknown[]; pattern?: string; maxLength?: number };
+
+const isBoundedField = (field: InputField) =>
+	field.type !== 'string' || !!field.enum || !!field.pattern || field.maxLength !== undefined;
+
+describe('a client action names a registered operation, never a program', () => {
+	it.each(
+		DESK_ARRANGE_ACTIONS.map((action) => [action.name, action] as const),
+	)('%s takes ids and choices only: no script, selector or command field, no unbounded text', (_name, action) => {
+		const fields = Object.entries((toJsonSchema(action.input).properties ?? {}) as Record<string, InputField>);
+		expect(fields.length).toBeGreaterThan(0);
+		for (const [field, schema] of fields) {
+			expect(field).not.toMatch(/script|selector|command|code|html|url/i);
+			expect(isBoundedField(schema), field).toBe(true);
+		}
+	});
+
+	it('the scan bites: a free text field is not a bounded one', () => {
+		expect(isBoundedField({ type: 'string' })).toBe(false);
 	});
 });
 

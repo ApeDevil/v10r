@@ -24,6 +24,14 @@ Every chatbot and deskbot turn records what was available, considered, included 
 
 **Needs:** required llm-provider (via ai-surfaces, ai-tool-harness), relational-db
 
+## Avoid when
+
+- Prompts may not be stored at all: keep token counts, timings and hashes only
+
+## Alternatives
+
+- **OpenTelemetry spans to a tracing backend** — prefer when operators need latency and errors across services, and the turn’s owner does not need to read the turn
+
 ## Docs
 
 - [docs/blueprint/ai/turn-trace.md](/docs/blueprint/ai/turn-trace) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/ai/turn-trace.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/ai/turn-trace.md))
@@ -44,6 +52,8 @@ _What each check covers and its current result (generated ledger; proven = every
 - unit-test `src/lib/showcases/ai/inspector.test.ts` — supports claims only (passed, current; covers no invariant) · claims: inspectorTree walks the states in order, lists the profile under AVAILABLE, grounding items with citations under CONSIDERED, prompt blocks then history, nests executions under their issuing call, resolves citations, and gives only deskbot turns a proposal group. visibleNodes yields unique row ids with depth and parent and names the ancestors a selection must expand; timelineRows lays out lanes, calls with nested executions and finalize stages after the last call. spineOf lights chatbot and deskbot bands from recorded facts only, profileDrifted reports changed identity, guidance or tool definitions and makes no claim from absent bodies, and scrubTurn renames ids consistently, leaves no UUID and is idempotent. The chatbot and deskbot demo fixtures carry demo ids only, sizes matching their bodies, stable-first blocks, manifest-known tools, and citations and receipts that refer to recorded items and steps. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/showcases/ai/inspector.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/showcases/ai/inspector.test.ts))
 - unit-test `src/lib/showcases/ai/turn-graph.test.ts` — supports claims only (passed, current; covers no invariant) · claims: For each of three fixtures the turn graph has unique node ids, edges joining existing nodes, one card per execution on its recorded call, and inclusion, request and result edges drawn only from recorded relations, with no citation edge for an unsurfaced path. On the chatbot fixture the graph opens collapsed with edges lifted onto sources, unfolds blocks in cache order, folds omitted chunks, follows a chunk forward to what the answer cited, says 'not recorded' when a call lacks tool results, renders the streaming snapshot with the persisted turn's nodes, and marks an open call active. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/showcases/ai/turn-graph.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/showcases/ai/turn-graph.test.ts))
 - unit-test `src/lib/showcases/ai/turn-graph-layout.test.ts` — supports claims only (passed, current; covers no invariant) · claims: For each fixture the layout places every visible node, encloses group members without overlap, never overlaps two roots of a column, keeps vertical runs in gutters on separate tracks and routes two-column edges on a detour. Orthogonal paths become axis-aligned corner points without zero-length legs and are drawn with M, L and Q commands only, starting and ending on the endpoints. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/showcases/ai/turn-graph-layout.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/showcases/ai/turn-graph-layout.test.ts))
+- unit-test `src/lib/server/ai/trace/model-call-middleware.test.ts` — supports claims only (passed, current; covers no invariant) · claims: The per-call outline holds a hash of the system prompt, counts and tool names, not the text. Each stream call is reported and the provider’s stream is returned untouched. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/trace/model-call-middleware.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/trace/model-call-middleware.test.ts))
+- unit-test `src/lib/server/ai/trace/snapshot-frames.test.ts` — supports claims only (passed, current; covers no invariant) · claims: The client holds the whole snapshot after every partial frame. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/trace/snapshot-frames.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/trace/snapshot-frames.test.ts))
 
 ## Proof
 

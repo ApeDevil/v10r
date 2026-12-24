@@ -136,9 +136,9 @@ function relevance(queries: BenchQuery[]) {
 }
 
 function planQuality(plans: BenchPlan[]) {
-	return plans.map((plan) => {
+	const quality = plans.map((plan) => {
 		const { text } = call('recommend_emulation_plan', { capabilities: plan.capabilities });
-		const steps = [...text.matchAll(/^### Step \d+: .*\(`([a-z0-9-]+)`\)/gm)].map((match) => match[1]);
+		const steps = [...text.matchAll(/^### \d+\. \w+[^:]*: .*\(`([a-z0-9-]+)`\)/gm)].map((match) => match[1]);
 		const required = new Set(plan.required);
 		return {
 			id: plan.id,
@@ -148,6 +148,9 @@ function planQuality(plans: BenchPlan[]) {
 			tokens: estimateTokens(text),
 		};
 	});
+	if (quality.every((plan) => plan.steps === 0))
+		throw new Error('no plan step was recognized: the step heading recommend_emulation_plan prints has changed');
+	return quality;
 }
 
 function responseSizes(queries: BenchQuery[], plans: BenchPlan[]) {

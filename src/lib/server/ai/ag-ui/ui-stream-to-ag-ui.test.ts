@@ -1,5 +1,8 @@
+import { verifyEvents } from '@ag-ui/client';
+import type { BaseEvent } from '@ag-ui/core';
 import { EventSchema } from '@ag-ui/core/schemas';
 import type { UIMessageChunk } from 'ai';
+import { from, lastValueFrom, toArray } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import {
 	AG_UI_TOOL_RESULT_MAX_CHARS,
@@ -103,6 +106,42 @@ describe('projectUiStreamToAgUi', () => {
 		);
 		const result = events.find((e) => e.type === 'TOOL_CALL_RESULT');
 		expect(String(result?.content).length).toBeLessThanOrEqual(AG_UI_TOOL_RESULT_MAX_CHARS + 1);
+	});
+});
+
+describe('the order an AG-UI client verifies', () => {
+	const verified = (chunks: UIMessageChunk[]) =>
+		lastValueFrom(
+			from(projectUiStreamToAgUi(run, chunks).events as unknown as BaseEvent[]).pipe(verifyEvents(false), toArray()),
+		);
+	const refusedInput: UIMessageChunk = {
+		type: 'tool-input-error',
+		toolCallId: 'bad',
+		toolName: 'desk_search_files',
+		input: '{"query":',
+		errorText: 'Invalid input: path /srv/internal',
+	};
+
+	it('accepts a whole turn', async () => {
+		expect((await verified(turn)).at(-1)).toMatchObject({ type: 'RUN_FINISHED' });
+	});
+
+	it.each([
+		['streamed', [{ type: 'tool-input-start', toolCallId: 'bad', toolName: 'desk_search_files' }]],
+		['whole', []],
+	] as [
+		string,
+		UIMessageChunk[],
+	][])('closes a tool call whose %s input was refused, then reports it', async (_, before) => {
+		const events = await verified([{ type: 'start' }, ...before, refusedInput, { type: 'finish' }]);
+		expect(events.map((event) => event.type)).toEqual([
+			'RUN_STARTED',
+			'TOOL_CALL_START',
+			'TOOL_CALL_END',
+			'TOOL_CALL_RESULT',
+			'RUN_FINISHED',
+		]);
+		expect(JSON.stringify(events)).not.toContain('/srv/internal');
 	});
 });
 

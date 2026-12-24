@@ -4,7 +4,8 @@
  *
  * A spec names each param and its codec. Reading never throws — the URL is user input, so a
  * value that does not parse becomes the param's fallback. Writing drops every param that
- * equals its fallback (one canonical URL per state, so shared links and caches agree) and
+ * equals its fallback and reads each value back through its codec first, so a written value is
+ * as valid as a read one (one canonical URL per state: shared links and caches agree). It
  * leaves params the spec does not name untouched. Framework-free: `+page.server.ts` parses
  * with it, and `url-state.svelte.ts` binds it to the router.
  */
@@ -25,12 +26,12 @@ const TEXT_MAX_LENGTH = 200;
 
 /** The codecs a spec is built from. */
 export const urlParam = {
-	/** Free text, trimmed and capped; empty is the fallback. */
+	/** Free text without NULs (a database refuses them), trimmed and capped; empty is the fallback. */
 	text(fallback = '', maxLength = TEXT_MAX_LENGTH): UrlParam<string> {
 		return {
 			fallback,
-			parse: (raw) => raw?.trim().slice(0, maxLength) || fallback,
-			serialize: (value) => (value === fallback || value === '' ? null : value),
+			parse: (raw) => raw?.replaceAll('\0', '').trim().slice(0, maxLength) || fallback,
+			serialize: (value) => (value === fallback ? null : value || null),
 		};
 	},
 
@@ -110,7 +111,7 @@ export function writeUrlState<S extends UrlStateSpec>(
 	const next = new URL(url.href);
 	const values = { ...readUrlState(url.searchParams, spec), ...patch };
 	for (const [name, param] of Object.entries(spec)) {
-		const raw = param.serialize(values[name]);
+		const raw = param.serialize(param.parse(param.serialize(values[name])));
 		if (raw === null) next.searchParams.delete(name);
 		else next.searchParams.set(name, raw);
 	}

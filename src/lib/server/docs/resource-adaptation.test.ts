@@ -45,7 +45,8 @@ describe('readResourceAdaptation', () => {
 	});
 
 	it('stops on a status the page does not define', () => {
-		const broken = canonical.replace(/\| tested \|\n\| Work in flight/, '| maybe |\n| Work in flight');
+		const broken = canonical.replace(/\| \w+ \|\n\| Work in flight/, '| maybe |\n| Work in flight');
+		expect(broken).not.toBe(canonical);
 		expect(() => readResourceAdaptation(broken)).toThrow(/is not one of/);
 	});
 

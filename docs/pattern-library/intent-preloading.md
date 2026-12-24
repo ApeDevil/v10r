@@ -32,7 +32,7 @@ A policy layer over the app-wide `data-sveltekit-preload-data="hover"` default, 
 
 ## Docs
 
-- [docs/blueprint/velocity/interaction.md#intent-based-preloading](/docs/blueprint/velocity/interaction) — The six levels and what each is for ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/velocity/interaction.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/velocity/interaction.md))
+- [docs/blueprint/velocity/interaction.md#intent-based-preloading](/docs/blueprint/velocity/interaction) — The five intents and what each is for ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/velocity/interaction.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/velocity/interaction.md))
 
 ## Code
 

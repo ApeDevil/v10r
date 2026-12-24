@@ -31,21 +31,22 @@ vi.mock('#lib/server/db/index.ts', async () => {
 	return { db };
 });
 
+const neonStatuses = await vi.hoisted(() => import('#lib/server/neon/types.ts'));
+
 vi.mock('#lib/server/neon/index.ts', () => ({
 	neonConfigured: () => neonConfigured(),
 	resolveTargets: () => resolveTargets(),
 	hasChildren: (id: string) => hasChildren(id),
 	restoreBranchFromParent: (a: string, b: string) => restoreBranchFromParent(a, b),
 	getOperation: (id: string) => getOperation(id),
-	NEON_OP_TERMINAL_OK: 'finished',
-	NEON_OP_TERMINAL_FAIL: ['failed', 'cancelled'],
+	...neonStatuses,
 }));
 
 vi.mock('#lib/server/monitoring/index.ts', () => ({}));
 
 const { db } = await import('#lib/server/db/index.ts');
 const { dbopsOperation } = await import('#lib/server/db/schema/dbops/operation.ts');
-const { startOperation, advanceOperation } = await import('./operations');
+const { startOperation, advanceOperation, cancelOperation } = await import('./operations');
 const { ConflictError } = await import('./types');
 
 const INPUT = {
@@ -113,6 +114,39 @@ describe('startOperation — idempotency replay', () => {
 	});
 });
 
+describe('startOperation — canceled while the restore call is in flight', () => {
+	const cancelTheRunningOne = async () => {
+		const [row] = await db.select().from(dbopsOperation);
+		await cancelOperation(row?.id ?? '');
+	};
+
+	it('keeps the cancellation when the restore call then answers', async () => {
+		restoreBranchFromParent.mockImplementationOnce(async () => {
+			await cancelTheRunningOne();
+			return { operations: [{ id: 'op-1', action: 'restore', status: 'running', branchId: 'br-dev' }] };
+		});
+		const { operation } = await startOperation(INPUT);
+		expect(operation.status).toBe('canceled');
+		expect((await db.select().from(dbopsOperation))[0]).toMatchObject({ status: 'canceled', leaseExpiresAt: null });
+	});
+
+	it('keeps the cancellation when the restore call then fails', async () => {
+		restoreBranchFromParent.mockImplementationOnce(async () => {
+			await cancelTheRunningOne();
+			throw new Error('neon refused');
+		});
+		const { operation } = await startOperation(INPUT);
+		expect(operation.status).toBe('canceled');
+		expect((await db.select().from(dbopsOperation))[0]?.status).toBe('canceled');
+	});
+
+	it('records a failed restore call as failed and frees the lock', async () => {
+		restoreBranchFromParent.mockRejectedValueOnce(new Error('neon refused'));
+		expect((await startOperation(INPUT)).operation.status).toBe('failed');
+		expect((await startOperation(INPUT)).operation.status).toBe('running');
+	});
+});
+
 describe('advanceOperation — terminal idempotency', () => {
 	it('transitions running → succeeded once, then no-ops (no re-poll, finishedAt frozen)', async () => {
 		const { operation } = await startOperation(INPUT);
@@ -136,6 +170,26 @@ describe('advanceOperation — terminal idempotency', () => {
 		const advanced = await advanceOperation(operation.id);
 		expect(advanced?.status).toBe('failed');
 		expect(advanced?.error?.message).toBeTruthy();
+	});
+});
+
+describe('advanceOperation — every terminal Neon status ends the operation', () => {
+	it.each([
+		['finished', 'succeeded'],
+		['skipped', 'succeeded'],
+		['failed', 'failed'],
+		['error', 'failed'],
+		['cancelled', 'failed'],
+		['cancelling', 'running'],
+	])('Neon %s → %s', async (neonStatus, expected) => {
+		const { operation } = await startOperation(INPUT);
+		getOperation.mockResolvedValueOnce({
+			id: 'op-1',
+			action: 'restore',
+			status: neonStatus,
+			branchId: 'br-dev',
+		});
+		expect((await advanceOperation(operation.id))?.status).toBe(expected);
 	});
 });
 

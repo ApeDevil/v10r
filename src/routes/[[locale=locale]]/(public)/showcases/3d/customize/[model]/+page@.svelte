@@ -98,7 +98,7 @@ function clearPresetParam() {
 
 let currentAnimation = $state('');
 $effect(() => {
-	if (model?.animations) {
+	if (model?.animations && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
 		currentAnimation = model.animations.defaultClip;
 	}
 });

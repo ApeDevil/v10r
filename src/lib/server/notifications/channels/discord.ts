@@ -1,6 +1,13 @@
 import { describeFailure } from '#lib/server/errors/index.ts';
 import { DISCORD_BOT_TOKEN } from '$app/env/private';
+import { DELIVERY_SEND_TIMEOUT_MS } from '../config';
 import type { DeliveryChannel, DeliveryPayload, DeliveryResult } from './types';
+
+const DISCORD_NONCE_MAX_LENGTH = 25;
+
+function discordNonce(idempotencyKey: string): string {
+	return idempotencyKey.replaceAll('-', '').slice(0, DISCORD_NONCE_MAX_LENGTH);
+}
 
 export class DiscordChannel implements DeliveryChannel {
 	async send(payload: DeliveryPayload): Promise<DeliveryResult> {
@@ -15,6 +22,7 @@ export class DiscordChannel implements DeliveryChannel {
 		}
 
 		const discordUserId = payload.to;
+		const signal = AbortSignal.timeout(DELIVERY_SEND_TIMEOUT_MS);
 
 		try {
 			const channelRes = await fetch('https://discord.com/api/v10/users/@me/channels', {
@@ -23,6 +31,7 @@ export class DiscordChannel implements DeliveryChannel {
 					Authorization: `Bot ${botToken}`,
 					'Content-Type': 'application/json',
 				},
+				signal,
 				body: JSON.stringify({ recipient_id: discordUserId }),
 			});
 
@@ -50,7 +59,9 @@ export class DiscordChannel implements DeliveryChannel {
 					Authorization: `Bot ${botToken}`,
 					'Content-Type': 'application/json',
 				},
+				signal,
 				body: JSON.stringify({
+					...(payload.idempotencyKey ? { nonce: discordNonce(payload.idempotencyKey), enforce_nonce: true } : {}),
 					embeds: [
 						{
 							title: payload.subject,

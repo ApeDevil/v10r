@@ -132,16 +132,27 @@ describe('compactToolResults (message walker)', () => {
 							type: 'tool-result',
 							toolCallId: 'call_1',
 							toolName: 'desk_read_file',
-							output: { rows: 'x'.repeat(500) },
+							output: { type: 'json', value: { rows: 'x'.repeat(500) } },
 						},
 					],
 				},
 			] as never[];
 			const out = compactToolResults(input);
-			const part = (out[0] as unknown as { content: Array<{ output: { truncated?: boolean; ref?: string } }> })
-				.content[0];
-			expect(part.output.truncated).toBe(true);
-			expect(part.output.ref).toBeDefined();
+			expect(out[0]).toMatchObject({
+				content: [{ output: { type: 'json', value: { truncated: true, ref: expect.any(String) } } }],
+			});
+			const { value } = (out[0] as unknown as { content: [{ output: { value: { ref: string } } }] }).content[0].output;
+			expect(resolveRef(value.ref)).toEqual({ rows: 'x'.repeat(500) });
+		});
+	});
+
+	it('keeps an oversized error an error, in a shape every provider sends', () => {
+		runWithCompaction({ maxChars: 50, summaryChars: 20 }, () => {
+			const part = { type: 'tool-result', toolCallId: 'c', toolName: 't' };
+			const message = { role: 'tool', content: [{ ...part, output: { type: 'error-text', value: 'x'.repeat(500) } }] };
+			expect(compactToolResults([message] as never[])[0]).toMatchObject({
+				content: [{ output: { type: 'error-json', value: { truncated: true } } }],
+			});
 		});
 	});
 
@@ -155,7 +166,7 @@ describe('compactToolResults (message walker)', () => {
 							type: 'tool-result',
 							toolCallId: 'call_1',
 							toolName: 'desk_list_files',
-							output: { files: [] },
+							output: { type: 'json', value: { files: [] } },
 						},
 					],
 				},

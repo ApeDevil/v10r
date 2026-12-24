@@ -4,6 +4,7 @@ import { apiFetch } from '#lib/api.ts';
 import { MarkdownProse } from '#lib/components/composites/index.ts';
 import type { MenuBarMenu } from '#lib/components/composites/menu-bar/types.ts';
 import { getDeskBus, getPanelMenus } from '#lib/components/desk/index.ts';
+import { readApiData } from '#lib/components/desk/read-api-data.ts';
 import { Spinner } from '#lib/components/primitives/index.ts';
 
 interface Props {
@@ -38,10 +39,7 @@ async function renderPreview(markdown: string) {
 			signal: abortController.signal,
 		});
 
-		if (!res.ok) throw new Error('Preview failed');
-
-		const data = await res.json();
-		html = data.html;
+		({ html } = await readApiData<{ html: string }>(res, 'Preview failed'));
 	} catch (e) {
 		if (e instanceof DOMException && e.name === 'AbortError') return;
 		error = e instanceof Error ? e.message : 'Preview failed';

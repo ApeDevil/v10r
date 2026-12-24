@@ -1,56 +1,21 @@
 <script lang="ts">
-import { Button, GeometricMark, GridPattern, Spinner, TickMarks } from '#lib/components/index.ts';
+import { Button, GeometricMark, GridPattern, Input, Spinner, TickMarks } from '#lib/components/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 
 const simulate = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-let digits = $state<string[]>(Array(6).fill(''));
-let inputRefs = $state<HTMLInputElement[]>([]);
+let otp = $state('');
 let verifying = $state(false);
 let verified = $state(false);
 let error = $state<string | null>(null);
 let resendCooldown = $state(0);
 
-let otp = $derived(digits.join(''));
-let isComplete = $derived(otp.length === 6 && digits.every((d) => d !== ''));
+let isComplete = $derived(otp.length === 6);
 
-function handleInput(index: number, event: Event) {
+function handleInput(event: Event) {
 	const input = event.target as HTMLInputElement;
-	const value = input.value.replace(/\D/g, '');
-
-	if (value.length > 1) {
-		const chars = value.slice(0, 6 - index).split('');
-		for (let i = 0; i < chars.length; i++) {
-			if (index + i < 6) digits[index + i] = chars[i];
-		}
-		const nextIndex = Math.min(index + chars.length, 5);
-		inputRefs[nextIndex]?.focus();
-	} else {
-		digits[index] = value;
-		if (value && index < 5) {
-			inputRefs[index + 1]?.focus();
-		}
-	}
-}
-
-function handleKeydown(index: number, event: KeyboardEvent) {
-	if (event.key === 'Backspace' && !digits[index] && index > 0) {
-		digits[index - 1] = '';
-		inputRefs[index - 1]?.focus();
-	}
-}
-
-function handlePaste(event: ClipboardEvent) {
-	event.preventDefault();
-	const pasted = (event.clipboardData?.getData('text') ?? '').replace(/\D/g, '').slice(0, 6);
-	if (!pasted) return;
-
-	const chars = pasted.split('');
-	for (let i = 0; i < chars.length; i++) {
-		digits[i] = chars[i];
-	}
-	const focusIndex = Math.min(chars.length, 5);
-	inputRefs[focusIndex]?.focus();
+	otp = input.value.replace(/\D/g, '').slice(0, 6);
+	input.value = otp;
 }
 
 async function handleVerify() {
@@ -82,7 +47,7 @@ function handleResend() {
 }
 
 function reset() {
-	digits = Array(6).fill('');
+	otp = '';
 	verifying = false;
 	verified = false;
 	error = null;
@@ -96,7 +61,7 @@ function reset() {
 		{m.showcase_forms_auth_section_cipher()}
 	</h2>
 	<p class="section-description">
-		6-digit OTP verification with auto-advance, paste support, and backspace navigation.
+		6-digit OTP verification in one input, so code autofill, paste and backspace work as the browser does them.
 		Try code <strong>123456</strong> for a successful verification.
 	</p>
 
@@ -130,29 +95,19 @@ function reset() {
 							</div>
 						</div>
 					{:else}
-						<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-						<form
-							class="otp-form"
-							onsubmit={(e) => { e.preventDefault(); handleVerify(); }}
-							onpaste={handlePaste}
-						>
+						<form class="otp-form" onsubmit={(e) => { e.preventDefault(); handleVerify(); }}>
 							<div class="otp-inputs">
-								{#each digits as digit, i}
-									<input
-										bind:this={inputRefs[i]}
-										type="text"
-										inputmode="numeric"
-										maxlength="2"
-										value={digit}
-										class="otp-digit"
-										autocomplete="one-time-code"
-										disabled={verifying}
-										oninput={(e) => handleInput(i, e)}
-										onkeydown={(e) => handleKeydown(i, e)}
-									/>
-								{/each}
+								<Input
+									inputmode="numeric"
+									value={otp}
+									class="otp-code"
+									autocomplete="one-time-code"
+									disabled={verifying}
+									error={!!error}
+									aria-label={m.auth_verify_code_aria_label()}
+									oninput={handleInput}
+								/>
 							</div>
-
 							<Button
 								type="submit"
 								variant="default"
@@ -263,7 +218,7 @@ function reset() {
 		background: var(--color-error-bg);
 		border: 1px solid var(--color-error);
 		border-radius: var(--radius-md);
-		color: var(--color-error);
+		color: var(--color-error-fg);
 		font-size: 0.875rem;
 	}
 
@@ -292,31 +247,17 @@ function reset() {
 	.otp-inputs {
 		display: flex;
 		justify-content: center;
-		gap: var(--spacing-2);
 	}
 
-	.otp-digit {
-		width: 3rem;
+	.otp-inputs :global(.otp-code) {
+		max-width: 16rem;
 		height: 3.5rem;
+		padding-left: 0.45em;
 		text-align: center;
 		font-size: 1.5rem;
 		font-weight: 600;
 		font-family: monospace;
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		background: var(--color-bg);
-		color: var(--color-fg);
-		outline: none;
-		transition: border-color 0.15s;
-	}
-
-	.otp-digit:focus {
-		border-color: var(--color-primary);
-		box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 25%, transparent);
-	}
-
-	.otp-digit:disabled {
-		opacity: 0.5;
+		letter-spacing: 0.45em;
 	}
 
 	.cipher-footer {

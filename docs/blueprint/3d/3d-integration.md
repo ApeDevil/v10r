@@ -1,6 +1,6 @@
 # 3D Web Integration
 
-How v10r wires Threlte into SvelteKit. For Three.js / Threlte basics (scene graph, GLTF loading, materials, the `<T>` proxy, hooks), read the `3d` skill — this doc only covers the project-specific decisions and gotchas.
+How v10r wires Threlte into SvelteKit. For Three.js / Threlte basics (scene graph, GLTF loading, materials, the `<T>` proxy, hooks), read the [Threlte docs](https://threlte.xyz/docs) — this doc only covers the project-specific decisions and gotchas.
 
 ## Contents
 
@@ -51,7 +51,7 @@ src/routes/[[locale=locale]]/(public)/showcases/3d/
 
 ## Rendering Strategy
 
-SSR is disabled **once at `+layout.ts`** for every page that keeps the layout — not repeated per page. Prerendering is off because SvelteKit's default is off and nothing in the tree turns it on:
+SSR is disabled **once at `+layout.ts`** for every page that keeps the layout — not repeated per page. Prerendering stays on, inherited from `(public)`: the file is the page shell, the scene mounts in the browser:
 
 ```typescript
 // showcases/3d/+layout.ts
@@ -62,23 +62,24 @@ WebGL needs `window`/`canvas`, which don't exist on the server, and the Three.js
 
 ## Scene Pattern
 
-The project pattern: `<Canvas>` wrapper in the page, scene contents as `<T>` components, animation driven by **`useTask`** (Threlte 8 — not `useFrame`). GLTFs load via `useGltf` / `<GLTF>`.
+The project pattern: `DemandCanvas` (`#lib/components/composites/demand-canvas/`) in the page, scene contents as `<T>` components, animation driven by **`useTask`** (Threlte 8 — not `useFrame`). `DemandCanvas` is Threlte's `<Canvas>` whose frame loop sleeps when nothing draws or it is off screen, and redraws after a lost GPU context returns. GLTFs load via `useGltf` / `<GLTF>`.
 
 ```svelte
 <!-- static-scene/+page.svelte (trimmed) -->
 <script lang="ts">
-import { Canvas, T } from '@threlte/core';
+import { T } from '@threlte/core';
 import { GLTF, OrbitControls } from '@threlte/extras';
+import DemandCanvas from '#lib/components/composites/demand-canvas/DemandCanvas.svelte';
 </script>
 
-<Canvas>
+<DemandCanvas>
   <T.PerspectiveCamera makeDefault position={[3, 3, 3]}>
     <OrbitControls />
   </T.PerspectiveCamera>
   <T.DirectionalLight position={[10, 10, 10]} intensity={1} />
   <T.AmbientLight intensity={0.5} />
   <GLTF url="/models/DamagedHelmet.glb" />
-</Canvas>
+</DemandCanvas>
 ```
 
 Animation + the `AnimationMixer` lifecycle uses `useTask` and a `$effect` that reacts to the loaded GLTF and the current clip:
@@ -100,7 +101,7 @@ $effect(() => {
   // ...select + play clip
 });
 
-useTask((delta) => mixer?.update(delta));
+useTask((delta) => mixer?.update(delta)); // a running task draws every frame: stop it when no clip plays
 </script>
 
 {#if $gltf}
@@ -142,7 +143,7 @@ Opt-in click-to-inspect for a model's logical parts (the Glam Velvet Sofa is the
 
 **Registry — `#lib/3d/parts.ts`.** Pure, WebGL-free single source of truth. A `PartDef` maps a stable logical id (used for selection state and the `?part=` link) to one or more GLTF mesh-name patterns, a label, a description, example `photos` (src/alt/caption/`rights` — assets under `static/images/parts/`; the `AssetRights` record is the only attribution, rendered in the lightbox and on `/credits`), and an optional `customizeHint`. Never key logic on raw artist mesh names — they drift across re-exports and split into `_0`/`_1` primitives, so matching is exact-or-`_N`-prefix tolerant. `resolvePartId` (raycast hit → part id) and `collectPartMeshes` are pure and unit-tested in `parts.test.ts`.
 
-**Highlight — `PartHighlightLayer.svelte`.** Visual-only, applied imperatively. Hover = subtle emissive tint. Selection = inverted-hull outline in the theme accent plus every other part ghosted to low opacity (`transparent` toggle needs `needsUpdate` — see the `3d` skill); the selected part itself gets NO emissive, because dark materials wash out under tone mapping. The outline color resolves `--color-primary` via `css-color.ts` (tokens are oklch, which `THREE.Color` can't parse — normalize via 1px canvas `getImageData`) and re-resolves live on `<html>` `class`/`data-palette` mutations, so it tracks light/dark and palette scheme changes. The layer clones each material on first run (so it never mutates the shared cached GLB), captures original state, and restores on destroy. It **never disposes** model materials — `useGltf` caches the GLB and the customizer route shares the same materials. Deliberately not `<Outlines>` (it reparents meshes and drops the GLTF's baked transforms) and not postprocessing (no postprocessing dep is installed). Selection wins over hover; imperative material changes call `invalidate()` for on-demand render mode.
+**Highlight — `PartHighlightLayer.svelte`.** Visual-only, applied imperatively. Hover = subtle emissive tint. Selection = inverted-hull outline in the theme accent plus every other part ghosted to low opacity (`transparent` toggle needs `needsUpdate`); the selected part itself gets NO emissive, because dark materials wash out under tone mapping. The outline color resolves `--color-primary` via `css-color.ts` (tokens are oklch, which `THREE.Color` can't parse — normalize via 1px canvas `getImageData`) and re-resolves live on `<html>` `class`/`data-palette` mutations, so it tracks light/dark and palette scheme changes. The layer clones each material on first run (so it never mutates the shared cached GLB), captures original state, and restores on destroy. It **never disposes** model materials — `useGltf` caches the GLB and the customizer route shares the same materials. Deliberately not `<Outlines>` (it reparents meshes and drops the GLTF's baked transforms) and not postprocessing (no postprocessing dep is installed). Selection wins over hover; imperative material changes call `invalidate()` for on-demand render mode.
 
 ## Asset Pipeline
 
@@ -157,7 +158,7 @@ GLB models ship from **`static/models/`** and are served from `/models/*.glb`:
 
 Attribution lives on each model's `rights` (`AssetRights`: author, SPDX license, source) in `#lib/3d/models.ts`; `/credits` renders it and `credits/registry.gate.test.ts` fails if a file under `static/models/` has no entry.
 
-Use **GLB** (binary glTF), not OBJ/FBX. For compression specifics (Draco, KTX2/Basis textures, decoder paths), see the `3d` skill — no compressed models are wired in yet, so adding one means also serving its decoder.
+Use **GLB** (binary glTF), not OBJ/FBX. For compression specifics (Draco, KTX2/Basis textures, decoder paths), see the Three.js docs — no compressed models are wired in yet, so adding one means also serving its decoder.
 
 ## WebGL Fallback
 
@@ -191,7 +192,6 @@ This project does **not** hand-roll WebGL feature detection. Scenes are wrapped 
 
 ## References
 
-- `3d` skill — Three.js + Threlte fundamentals, physics, WebGPU
 - `docs/blueprint/3d/3d-quick-reference.md` — copy-paste starting points
 - Threlte: https://threlte.xyz/docs
 - Three.js: https://threejs.org/docs

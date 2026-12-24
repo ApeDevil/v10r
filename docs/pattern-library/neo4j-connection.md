@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Databases & Storage · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** medium — external managed service (Neo4j Aura)
+**Category:** Databases & Storage · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** medium — external managed service (Neo4j Aura)
 
 Connects to a managed Neo4j Aura database over its HTTP Query API via fetch, with no driver, session, or connection pool.
 
@@ -24,6 +24,10 @@ Connects to a managed Neo4j Aura database over its HTTP Query API via fetch, wit
 
 **Needs:** required graph-db (pinned: neo4j)
 
+## Alternatives
+
+- **The official Neo4j driver over Bolt** — prefer when the runtime has a supported driver and needs multi-statement transactions, causal bookmarks or high throughput
+
 ## Docs
 
 - [docs/blueprint/db/graph.md](/docs/blueprint/db/graph) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/db/graph.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/db/graph.md))
@@ -32,6 +36,12 @@ Connects to a managed Neo4j Aura database over its HTTP Query API via fetch, wit
 ## Code
 
 - `src/lib/server/graph/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/graph) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/graph))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/graph/index.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Every request carries a server-side execution bound and is never resent without it. With a stubbed fetch, a body cut off after the headers is reported as unanswered, so the caller treats a write as uncertain; a complete body that is not JSON is malformed. Credentials never appear in a raised error. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/graph/index.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/graph/index.test.ts))
 
 ## Proof
 

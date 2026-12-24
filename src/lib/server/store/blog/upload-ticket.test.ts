@@ -65,9 +65,7 @@ describe('verifyUploadTicket', () => {
 	});
 
 	it('carries the size limit that applied at issuance, not a re-derived one', () => {
-		// A presigned PUT cannot enforce Content-Length at all, so confirmation is
-		// the only place the size can be checked — and which limit applies depends
-		// on the MIME type chosen at issuance. Re-deriving it at confirm from the
+		// Which limit applies depends on the MIME type chosen at issuance. Re-deriving it at confirm from the
 		// HeadObject content type would let a caller request a model/ upload,
 		// store 50 MB, and have the image limit applied to something that is not
 		// an image.

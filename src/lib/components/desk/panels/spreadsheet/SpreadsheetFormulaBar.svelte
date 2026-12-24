@@ -31,6 +31,7 @@ function handleFormulaInput(event: Event) {
 	<input
 		type="text"
 		class="sheet-formula-input"
+		aria-label={sheet.activeCellLabel}
 		value={sheet.editing ? sheet.editValue : sheet.activeCellRaw}
 		disabled={!sheet.activeCell}
 		oninput={handleFormulaInput}

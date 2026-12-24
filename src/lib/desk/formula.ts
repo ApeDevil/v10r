@@ -37,6 +37,9 @@ export function isFormulaError(value: CellValue): value is FormulaError {
 	return typeof value === 'string' && FORMULA_ERRORS.includes(value as FormulaError);
 }
 
+/** The last addressable row, so a range such as `A1:Z99999999` cannot exhaust the tab or the server. */
+export const MAX_SHEET_ROWS = 1000;
+
 /** Convert 0-indexed column to letter: 0 → "A", 25 → "Z" */
 export function colLabel(col: number): string {
 	return String.fromCharCode(65 + col);
@@ -47,13 +50,13 @@ export function cellLabel(col: number, row: number): string {
 	return `${colLabel(col)}${row + 1}`;
 }
 
-/** Parse a cell reference like "B5" into {col: 1, row: 4} (0-indexed). Returns null if invalid. */
+/** Parse a cell reference like "B5" into {col: 1, row: 4} (0-indexed). Returns null outside A1:Z1000. */
 export function parseCellRef(ref: string): { col: number; row: number } | null {
 	const match = ref.match(/^([A-Z])(\d+)$/);
 	if (!match) return null;
 	const col = match[1].charCodeAt(0) - 65;
 	const row = parseInt(match[2], 10) - 1;
-	if (col < 0 || col > 25 || row < 0) return null;
+	if (row < 0 || row >= MAX_SHEET_ROWS) return null;
 	return { col, row };
 }
 
@@ -81,7 +84,7 @@ export function expandRange(from: string, to: string): { col: number; row: numbe
 export function parseLiteral(raw: string): CellValue {
 	if (raw === '') return null;
 	const num = Number(raw);
-	return Number.isNaN(num) ? raw : num;
+	return Number.isFinite(num) ? num : raw;
 }
 
 /**
@@ -141,6 +144,7 @@ function evalExpression(expr: string, getCell: CellGetter): CellValue {
 
 	const fnMatch = upper.match(/^(SUM|AVERAGE|AVG|COUNT|MIN|MAX|IF)\(/);
 	if (fnMatch) {
+		if (!trimmed.endsWith(')')) return '#ERROR';
 		const fn = fnMatch[1];
 		const argsStr = trimmed.slice(fn.length + 1, -1);
 		return evalFunction(fn, argsStr, getCell);
@@ -197,9 +201,9 @@ function resolveArgs(argsStr: string, getCell: CellGetter): CellValue[] {
 
 		const rangeMatch = trimmed.toUpperCase().match(/^([A-Z]\d+):([A-Z]\d+)$/);
 		if (rangeMatch) {
-			for (const { col, row } of expandRange(rangeMatch[1], rangeMatch[2])) {
-				values.push(getCell(col, row));
-			}
+			const cells = expandRange(rangeMatch[1], rangeMatch[2]);
+			if (cells.length === 0) return ['#ERROR'];
+			for (const { col, row } of cells) values.push(getCell(col, row));
 			continue;
 		}
 
@@ -209,14 +213,19 @@ function resolveArgs(argsStr: string, getCell: CellGetter): CellValue[] {
 	return values;
 }
 
-/** Split string by commas, respecting parentheses depth */
+/** Split string by commas, respecting parentheses depth and quoted text */
 function splitTopLevel(str: string): string[] {
 	const parts: string[] = [];
 	let depth = 0;
+	let quoted = false;
 	let current = '';
 
 	for (const ch of str) {
-		if (ch === '(') depth++;
+		if (ch === '"') quoted = !quoted;
+		else if (quoted) {
+			current += ch;
+			continue;
+		} else if (ch === '(') depth++;
 		else if (ch === ')') depth--;
 
 		if (ch === ',' && depth === 0) {
@@ -233,7 +242,7 @@ function splitTopLevel(str: string): string[] {
 /** Evaluate IF(condition, trueVal, falseVal) */
 function evalIf(argsStr: string, getCell: CellGetter): CellValue {
 	const parts = splitTopLevel(argsStr);
-	if (parts.length < 3) return '#ERROR';
+	if (parts.length !== 3) return '#ERROR';
 
 	const [condStr, trueStr, falseStr] = parts.map((p) => p.trim());
 
@@ -251,27 +260,29 @@ function evalIf(argsStr: string, getCell: CellGetter): CellValue {
 
 	const leftNum = typeof left === 'number' ? left : Number(left);
 	const rightNum = typeof right === 'number' ? right : Number(right);
-	const useNumeric = !Number.isNaN(leftNum) && !Number.isNaN(rightNum);
+	const useNumeric = left !== '' && right !== '' && !Number.isNaN(leftNum) && !Number.isNaN(rightNum);
+	const leftText = String(left ?? '');
+	const rightText = String(right ?? '');
 
 	let result: boolean;
 	switch (op) {
 		case '>':
-			result = useNumeric ? leftNum > rightNum : String(left) > String(right);
+			result = useNumeric ? leftNum > rightNum : leftText > rightText;
 			break;
 		case '<':
-			result = useNumeric ? leftNum < rightNum : String(left) < String(right);
+			result = useNumeric ? leftNum < rightNum : leftText < rightText;
 			break;
 		case '=':
-			result = useNumeric ? leftNum === rightNum : String(left) === String(right);
+			result = useNumeric ? leftNum === rightNum : leftText === rightText;
 			break;
 		case '>=':
-			result = useNumeric ? leftNum >= rightNum : String(left) >= String(right);
+			result = useNumeric ? leftNum >= rightNum : leftText >= rightText;
 			break;
 		case '<=':
-			result = useNumeric ? leftNum <= rightNum : String(left) <= String(right);
+			result = useNumeric ? leftNum <= rightNum : leftText <= rightText;
 			break;
 		case '<>':
-			result = useNumeric ? leftNum !== rightNum : String(left) !== String(right);
+			result = useNumeric ? leftNum !== rightNum : leftText !== rightText;
 			break;
 		default:
 			return '#ERROR';
