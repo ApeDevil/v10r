@@ -94,11 +94,16 @@ in `#lib/server/http/static-delivery.ts`:
   only in a browser that remembers a sign-in (`#lib/state/account-shell.svelte.ts`, #203). A page
   served as a file never reads the account in its load (`static-delivery.gate.test.ts`).
 
-A page declared dynamic has no file, so each request is a render.
+A page declared dynamic has no file, so each request is a render, with two exceptions (#414).
+`FORM_PAGE_FILES` names the form pages whose load takes no argument: the build writes their blank
+form as a file (`scripts/build/form-page-files.ts`), and only a post, a client navigation's data
+request or a personal shell runs the function. `SIGN_IN_FIRST_PAGES` names the pages that do nothing
+for a visitor without an account but send them to sign-in: the routing table sends them there when
+no cookie has the shape of a session, and the page's load still decides for every other request.
 Each such page renders at most 60 times per minute per instance for all visitors without an account
 together, and as often for each account (`DYNAMIC_RENDER_BUDGET`, hook `dynamicRenderBudget`); past that the request gets a 503 before its load reads anything.
 
-`scripts/build/static-delivery-routes.ts` writes the last two into the deployment's routing table
+`scripts/build/static-delivery-routes.ts` writes all but the first into the deployment's routing table
 after the build, with the security headers and the Markdown negotiation a file would otherwise
 lose. Those routes match page addresses only (no dot in the path, or a page's `__data.json`): a
 route with a rest parameter would otherwise hand the files published beside its pages to its

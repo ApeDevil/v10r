@@ -2,7 +2,13 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CRAWLABLE_QUERY, PUBLIC_ROUTE_PREFIX, WHOLE_QUERY } from './crawlable-address.ts';
-import { DYNAMIC_PUBLIC_ROUTES, dynamicPublicRoute, REQUEST_STATE } from './static-delivery.ts';
+import {
+	DYNAMIC_PUBLIC_ROUTES,
+	dynamicPublicRoute,
+	FORM_PAGE_FILES,
+	REQUEST_STATE,
+	SIGN_IN_FIRST_PAGES,
+} from './static-delivery.ts';
 
 /**
  * A public page is a file unless `static-delivery.ts` says why not.
@@ -70,6 +76,38 @@ describe('static delivery gate', () => {
 			(key) => !existsSync(join(PUBLIC_DIR, key.replace(/\/\*$/, ''))),
 		);
 		expect(missing).toEqual([]);
+	});
+
+	const VISITOR_READ = /\blocals\b|\bcookies\b|\brequest\b|searchParams|url\.search|getClientAddress/;
+	const pageServer = (route: string) => readFileSync(join(PUBLIC_DIR, route, '+page.server.ts'), 'utf8');
+	const readingLayouts = (route: string) =>
+		route.split('/').flatMap((_, index, parts) => {
+			const dir = join(PUBLIC_DIR, ...parts.slice(1, index + 1));
+			return index === 0
+				? []
+				: LAYOUT_OPTIONS.map((name) => join(dir, name)).filter(
+						(path) => existsSync(path) && VISITOR_READ.test(readFileSync(path, 'utf8')),
+					);
+		});
+
+	it('a form page written as a file has a load that cannot see the request (#414)', () => {
+		for (const route of FORM_PAGE_FILES) {
+			expect(DYNAMIC_PUBLIC_ROUTES[route], route).toBe('form');
+			expect(pageServer(route), route).toMatch(/export const load: PageServerLoad = async \(\) => \{/);
+			expect(pageServer(route), route).not.toMatch(/Date\.now|new Date|Math\.random|randomUUID|getRequestEvent/);
+			expect(existsSync(join(PUBLIC_DIR, route, '+page.ts')), route).toBe(false);
+			expect(readingLayouts(route), `${route}: a layout load reads the visitor`).toEqual([]);
+		}
+	});
+
+	it('a page whose visitors the routing table sends to sign-in does so first in its load (#414)', () => {
+		for (const route of SIGN_IN_FIRST_PAGES) {
+			expect(DYNAMIC_PUBLIC_ROUTES[route], route).toBe('form');
+			expect(pageServer(route), route).toMatch(
+				/export const load: PageServerLoad = async \(\{ locals \}\) => \{\s*if \(!locals\.user\) redirect\(303, localizeHref\('\/auth\/login'\)\);/,
+			);
+			expect(readingLayouts(route), `${route}: a layout load reads the visitor`).toEqual([]);
+		}
 	});
 
 	it('most public pages are files', () => {

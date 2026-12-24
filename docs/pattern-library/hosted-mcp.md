@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Architecture & Request Pipeline · **Tier:** light · **Maturity (derived):** demonstrated (health: 2 unverified-showcase) · **Risk:** low — structural pattern, no external services
+**Category:** Architecture & Request Pipeline · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 failed · 2 unverified-showcase) · **Risk:** low — structural pattern, no external services
 
 Serves the pattern registry and a separate demo-state service over HTTP through distinct trust boundaries — an unauthenticated public endpoint, a bearer-gated private pattern endpoint and a bearer-gated admin endpoint, plus the protected admin page.
 
@@ -49,7 +49,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - unit-test `src/lib/server/mcp/auth.test.ts` (4 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: A missing or wrong bearer is 401, an unconfigured realm is 503 and never falls through, and an admin token never authenticates the private surface. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/mcp/auth.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/mcp/auth.test.ts))
 - unit-test `src/routes/api/mcp/public/server.test.ts` (2 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: The public endpoint refuses an admin tool, a cross-origin browser request and an unsupported protocol header, and a rate-limited request records no telemetry. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/mcp/public/server.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/mcp/public/server.test.ts))
-- unit-test `src/lib/server/mcp/patterns/parity.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Hosted and stdio advertise byte-identical tool definitions and answer the benchmark queries, cards, plans and allowlisted excerpts identically. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/mcp/patterns/parity.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/mcp/patterns/parity.test.ts))
+- unit-test `src/lib/server/mcp/patterns/parity.test.ts` (1 selected test group) — FAILED · claims: Hosted and stdio advertise byte-identical tool definitions and answer the benchmark queries, cards, plans and allowlisted excerpts identically. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/mcp/patterns/parity.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/mcp/patterns/parity.test.ts))
 
 ## Proof
 
