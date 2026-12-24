@@ -49,6 +49,8 @@ const broken = written(
 );
 const brokenLate = written('broken-late.log', Buffer.concat([Buffer.from(log(150_000, 3)), Buffer.from([0xff])]));
 
+const huge = written('huge.log', log(900_000, 5));
+
 const settled = (text) => text.trim() !== '';
 async function result(page, ms = 30_000) {
 	const end = Date.now() + ms;
@@ -264,6 +266,18 @@ runChecks('busy-page', {}, ({ success, failure }) => {
 			same([(await page.locator('#result').textContent()).trim(), await status(page)], ['', cancelled], 'afterwards');
 			await pick(page, small.path);
 			same(await result(page), count(small.text), 'the next file');
+		});
+	});
+	failure('a cancelled count really stops, not only its result', async () => {
+		await withPage(site, {}, async ({ page }) => {
+			await pick(page, huge);
+			const end = Date.now() + 3000;
+			while (!page.workers().length && Date.now() < end) await pause(5);
+			await pause(100);
+			expect(page.workers().length > 0, 'no worker was counting');
+			await page.locator('#cancel').click();
+			await pause(400);
+			same(page.workers().length, 0, 'workers that still run');
 		});
 	});
 	failure('a file picked right after a small one still gets its result', async () => {

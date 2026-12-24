@@ -17,11 +17,13 @@ For `critical-path-deferred-tail` and `latency-tracing`. No package is needed; o
    `new Promise((done) => setImmediate(done)).then(work)`.
 3. Every piece of secondary work has its own catch. Without the host's `keepAlive` it is lost when the process is frozen.
 4. A log line names the effect and the kind of error, not `error.message`: messages quote the customer's data.
-5. Everyone gets `total`. Steps and `unattributed` only when the staff check says exactly `true`; slow, failed or unknown means no.
-   Start the check beside the work and catch its rejection at once.
+   A `log` or `keepAlive` that fails must not turn a saved order into an error.
+5. Everyone gets `total`. Steps and `unattributed` only when the staff check says exactly `true`; failed or unknown means no.
+   Start the check beside the work, catch its rejection at once, and wait for it before the header is written: a slow yes is still a yes.
+   Hand over the secondary work after that wait, as the last act before the answer.
 6. Never put the steps into an answer that a shared cache stores (`public`, `s-maxage`): the next visitor would get them.
 7. A name in `Server-Timing` is a token. Replace other characters, cut the length, and make names unique afterwards: two cleaned names can be equal,
-   or equal to `total`. Limit their number; v10r drops everything after 64 without a word.
+   or equal to `total`. Number them in the order the steps start, or parallel steps swap names. Limit their number; v10r drops everything after 64 without a word.
 8. Steps that run at the same time add up to more than the clock. `total` minus the sum then hides a gap. Use the union of the intervals:
 
 ```ts

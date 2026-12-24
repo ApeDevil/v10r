@@ -5,6 +5,8 @@ export interface Counted {
 	top: [string, number][];
 }
 
+const LONGEST_STRETCH_MS = 50;
+
 export async function count(file: Blob): Promise<Counted> {
 	const reader = file
 		.stream()
@@ -17,7 +19,12 @@ export async function count(file: Blob): Promise<Counted> {
 		words++;
 		counts.set(word, (counts.get(word) ?? 0) + 1);
 	};
+	let rested = performance.now();
 	for (let part = await reader.read(); !part.done; part = await reader.read()) {
+		if (performance.now() - rested > LONGEST_STRETCH_MS) {
+			await new Promise((done) => setTimeout(done));
+			rested = performance.now();
+		}
 		const text = part.value;
 		for (let at = text.indexOf('\n'); at >= 0; at = text.indexOf('\n', at + 1)) lines++;
 		last = text.at(-1) ?? last;

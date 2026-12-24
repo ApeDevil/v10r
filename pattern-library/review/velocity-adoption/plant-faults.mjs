@@ -62,6 +62,7 @@ const FAULTS = [
 		'const SMALL_FILE_BYTES = 1e9',
 		'everything is counted on the main thread',
 	],
+	['busy-page', 'src/count.ts', '> LONGEST_STRETCH_MS', '> 1e9', 'the worker never pauses, so it cannot be ended'],
 	['busy-page', 'src/main.ts', 'if (current !== run) return;', '', 'an earlier file still shows its result'],
 	['busy-page', 'src/main.ts', '\tsetTimeout(loadGlossary, GLOSSARY_WAIT_MS);\n', '', 'idle work without a time limit'],
 	[
