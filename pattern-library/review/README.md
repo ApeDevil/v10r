@@ -17,3 +17,4 @@ Independent adoption trials of Foundations records: `foundations-adoption/README
 Independent adoption trials of Data records: `data-adoption/README.md`.
 Independent adoption trials of Features records: `features-adoption/README.md`.
 Independent adoption trials of Integrity records: `integrity-adoption/README.md`.
+Independent adoption trials of Intelligence records: `intelligence-adoption/README.md`.

@@ -180,6 +180,9 @@ the window, and the rendered block is translated into place.
 and a running offset table, and every one of those is a source of scroll jump. A list that
 needs them is a different pattern, not an option on this one.
 
+**Give rows a `key` when the data changes.** Without one a row is its position: insert a line above,
+and every visible row renders again while typed text and the active row stay behind on the wrong item.
+
 **Invariants.**
 
 - Hidden items create no DOM or layout cost.
