@@ -98,6 +98,8 @@ const phone = (page: Page) => (page.viewportSize()?.width ?? 1440) < 600;
 export const catalogBar = (page: Page) =>
 	page.getByRole('toolbar', { name: phone(page) ? 'Desk panels' : /activity bar/i });
 
+const notesPreview = (page: Page) => page.getByTestId('supply-document').locator('.markdown-prose');
+
 const catalogButton = (page: Page, label: string) => catalogBar(page).getByRole('button', { name: label, exact: true });
 
 function sheetCell(page: Page, row: number, col: number): Locator {
@@ -321,6 +323,17 @@ export async function deskTask(task: DeskTask): Promise<{ record: TaskRecord; pr
 
 	await activate('P2', 'panel:document:', true, () => catalogButton(page, NOTES).click());
 	task.mark('S6-edit');
+	const opening = activations.P2;
+	await notesPreview(page).waitFor(WAIT);
+	const previewReady = (await supplyLog(page)).find(
+		(event) =>
+			event.type === 'acquired' &&
+			event.detail.dependency === 'code:notes-preview' &&
+			event.at >= (moments['requested:P2'] ?? 0),
+	);
+	moments['complete:P2'] = Math.max(moments['ready:P2'], previewReady?.at ?? 0);
+	if (opening.latencyMs !== null)
+		activations['P2-complete'] = { ...opening, latencyMs: moments['complete:P2'] - moments['requested:P2'] };
 	const savedBeforeNotes = await savedEdits(page);
 	await page.getByRole('textbox', { name: 'Notes source' }).fill(NOTES_TEXT);
 	await page
@@ -433,9 +446,10 @@ export async function failureTask(page: Page, url: string, network: NetworkView)
 	const navigationsBefore = navigations;
 	await catalogButton(page, NOTES).click();
 	const error = page.getByText(`Could not load ${NOTES}`);
-	const opened = page.getByTestId('supply-document');
+	const opened = notesPreview(page);
 	await Promise.race([error.waitFor(WAIT), opened.waitFor(WAIT)]);
 	const errorShown = await error.isVisible();
+	const editorShownWithError = errorShown && (await page.getByRole('textbox', { name: 'Notes source' }).isVisible());
 	armed = false;
 	let retryOpened: boolean | null = null;
 	if (errorShown) {
@@ -449,6 +463,7 @@ export async function failureTask(page: Page, url: string, network: NetworkView)
 	return {
 		aborted,
 		errorShown,
+		editorShownWithError,
 		retryOpened,
 		reloads: navigations - navigationsBefore,
 		sheetEditKept: (await sheetCell(page, 1, 1).innerText()) === '5',
@@ -547,7 +562,7 @@ export async function closeBeforeArrival(page: Page, url: string) {
 	);
 	await catalogButton(page, NOTES).click();
 	const loading = await page
-		.getByText(`Loading ${NOTES}…`)
+		.getByText(/^Loading Notes( preview)?…$/)
 		.waitFor({ timeout: 400 })
 		.then(
 			() => true,
@@ -559,9 +574,14 @@ export async function closeBeforeArrival(page: Page, url: string) {
 	const first = await supplyLog(page);
 	const unit = first.find((event) => event.unit.id.startsWith('panel:document:'))?.unit.id ?? '';
 	await catalogButton(page, NOTES).click();
-	await page.getByTestId('supply-document').waitFor(WAIT);
+	await notesPreview(page).waitFor(WAIT);
 	const log = await supplyLog(page);
-	const settles = log.filter((event) => event.unit.id === 'code:document-panel' && event.type === 'code-settled');
+	const settles = log.filter(
+		(event) =>
+			['code:document-panel', 'code:notes-preview'].includes(event.unit.id) &&
+			event.type === 'code-settled' &&
+			event.detail.outcome === 'ok',
+	);
 	return {
 		closedWhileLoading: loading,
 		firstInstanceEvents: first.filter((event) => event.unit.id === unit).map((event) => event.type),
@@ -569,7 +589,7 @@ export async function closeBeforeArrival(page: Page, url: string) {
 			first.filter((event) => event.unit.id === unit && event.type === 'work-started').length -
 			first.filter((event) => event.unit.id === unit && event.type === 'work-stopped').length,
 		reopened: await page.getByTestId('supply-document').isVisible(),
-		codeSettles: settles.map((event) => String(event.detail.cache)),
+		codeSettles: settles.map((event) => `${event.unit.id.slice(5)} ${event.detail.cache}`),
 		pageErrors: errors,
 	};
 }
@@ -659,16 +679,19 @@ export async function offlineUnloadedTask(
 	}
 	await catalogButton(next.page, NOTES).click();
 	const error = next.page.getByText(`Could not load ${NOTES}`);
-	const opened = next.page.getByTestId('supply-document');
+	const opened = notesPreview(next.page);
 	await Promise.race([error.waitFor({ timeout: 15_000 }), opened.waitFor({ timeout: 15_000 })]).catch(() => {});
 	const log = await supplyLog(next.page);
-	const failed = log.find((event) => event.unit.id.startsWith('panel:document:') && event.type === 'failed');
+	const failed = log.find(
+		(event) => /^(panel:document:|code:notes-preview)/.test(event.unit.id) && event.type === 'failed',
+	);
 	const result = {
 		sheetOpened,
 		editKept,
 		toolOpened,
 		notesErrorShown: await error.isVisible(),
 		notesOpened: await opened.isVisible(),
+		notesEditorOpened: await next.page.getByRole('textbox', { name: 'Notes source' }).isVisible(),
 		notesFailureReason: failed ? String(failed.detail.reason) : null,
 		failedOnline: failed ? failed.detail.online : null,
 		offlineRequests: next.network.requests
@@ -699,7 +722,7 @@ export async function staleBuildTask(page: Page, url: string, deployNewBuild: ()
 	const before = navigations;
 	await catalogButton(page, NOTES).click();
 	const error = page.getByText(`Could not load ${NOTES}`);
-	const opened = page.getByTestId('supply-document');
+	const opened = notesPreview(page);
 	await Promise.race([error.waitFor({ timeout: 20_000 }), opened.waitFor({ timeout: 20_000 })]).catch(() => {});
 	const errorShown = await error.isVisible();
 	const heading = () =>
@@ -722,9 +745,7 @@ export async function staleBuildTask(page: Page, url: string, deployNewBuild: ()
 	};
 	if (errorShown) {
 		await page.getByRole('button', { name: 'Retry', exact: true }).click();
-		const reload = page
-			.getByTestId('supply-document')
-			.or(page.locator('[data-supply-unit] button', { hasText: 'Reload page' }));
+		const reload = notesPreview(page).or(page.locator('[data-supply-unit] button', { hasText: 'Reload page' }));
 		await reload
 			.first()
 			.waitFor({ timeout: 20_000 })
