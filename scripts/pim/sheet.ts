@@ -170,6 +170,7 @@ try {
 			const recipe = parseTransformRecipe(readJson(recipePath), sheet.columns);
 			const run = applyRecipe(sheet, recipe);
 			const check = job.target ? checkSheet(run.sheet, readTarget(job.target)) : undefined;
+			const failingRows = check?.rowsWithIssues ?? 0;
 
 			let out = arg('out');
 			if (!out) {
@@ -182,7 +183,12 @@ try {
 				if (job.target) copyFileSync(job.target, join(dir, 'target.json'));
 				out = join(dir, `${basename(job.sheet, extname(job.sheet))}-review.xlsx`);
 			} else if (existsSync(out)) fail(`${out} already exists; a run never overwrites a file. Choose another --out.`);
-			if (extname(out).toLowerCase() === '.csv') writeFileSync(out, toCsv(productSheetToTable(run.sheet)));
+			const asCsv = extname(out).toLowerCase() === '.csv';
+			if (asCsv && check && failingRows > 0) {
+				console.error(JSON.stringify(checkSummary(check), null, 2));
+				fail(`${failingRows} row(s) fail the target; a .csv cannot say which. Write .xlsx, or fix them first.`);
+			}
+			if (asCsv) writeFileSync(out, toCsv(productSheetToTable(run.sheet)));
 			else writeFileSync(out, await writeWorkbook(runWorkbookSheets({ recipe, run, check })));
 
 			console.log(
@@ -198,12 +204,13 @@ try {
 							...(r.unresolved.length > 0 ? { examples: r.unresolved.slice(0, 5) } : {}),
 							...(r.removedLines.length > 0 ? { removedLines: r.removedLines } : {}),
 						})),
-						...(check ? { check: checkSummary(check) } : {}),
+						check: check ? checkSummary(check) : 'not run: no target.json in the folder and no --target',
 					},
 					null,
 					2,
 				),
 			);
+			if (failingRows > 0) process.exitCode = 1;
 			break;
 		}
 		default:

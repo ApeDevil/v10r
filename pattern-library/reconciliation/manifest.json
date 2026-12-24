@@ -4191,7 +4191,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "A central registry of global, navigation, and contextual keyboard shortcuts (e.g. Cmd+K for search, ? for help) surfaced through a discoverable help modal.",
+					"reason": "Corrected against the code in the December 2026 review."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "app-shell-keyboard-shortcuts",
@@ -4253,7 +4259,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Manages a stacked layer of modals and dialogs (quick search, shortcuts help, session expiry) through a shared state module and dialog primitives.",
+					"reason": "Corrected against the code in the December 2026 review."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "app-shell-modals",

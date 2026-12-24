@@ -114,6 +114,11 @@ describe('writeUrlState', () => {
 		expect(writeUrlState(dirty, spec, {}).search).toBe('');
 	});
 
+	it('writes only what it would read back, so an invalid patch adds no second URL for one state', () => {
+		expect(writeUrlState(base, spec, { q: '  ', page: 0 }).search).toBe('?utm_source=mail');
+		expect(writeUrlState(base, spec, { q: ' ada ', page: 999 }).searchParams.get('page')).toBe('500');
+	});
+
 	it('round-trips', () => {
 		const values = { q: 'grace', page: 7, sort: 'name' as const, open: true, part: 'arm' };
 		expect(readUrlState(writeUrlState(base, spec, values).searchParams, spec)).toEqual(values);

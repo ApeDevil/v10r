@@ -3642,13 +3642,24 @@
 			"tier": "light",
 			"title": "Keyboard shortcuts registry + help modal",
 			"category": "app-shell",
-			"summary": "A central registry of global, navigation, and contextual keyboard shortcuts (e.g. Cmd+K for search, ? for help) surfaced through a discoverable help modal.",
+			"summary": "A central registry of keyboard shortcuts, single keys, Ctrl/⌘ chords and two-key sequences, listed in a help dialog. Plain keys stay silent while the person types; a shortcut matches the character typed on any layout, and a layout without Latin letters falls back to the key's Latin letter for chords.",
 			"when_to_use": "Reach for it when adding a new keyboard shortcut or needing conflict-free discoverability across the app shell.",
-			"avoid_when": ["WCAG 2.1.4 conformance is required and no setting exists to turn single-character shortcuts off"],
+			"avoid_when": [
+				"WCAG 2.1.4 conformance is required: add a setting that turns single-character shortcuts off or remaps them first; v10r has none"
+			],
 			"alternatives": [],
 			"needs": [],
 			"capabilities": ["keyboard shortcuts", "shortcut discoverability"],
-			"keywords": ["keyboard shortcuts", "hotkeys", "command palette", "help modal"],
+			"keywords": [
+				"keyboard shortcuts",
+				"hotkeys",
+				"command palette",
+				"help modal",
+				"two-key sequence",
+				"while typing",
+				"keyboard layout",
+				"chord"
+			],
 			"builds_on": [
 				{
 					"id": "modal-layer-stack",
@@ -3705,7 +3716,7 @@
 			"tier": "light",
 			"title": "Modals & layer stack",
 			"category": "app-shell",
-			"summary": "Manages a stacked layer of modals and dialogs (quick search, shortcuts help, session expiry) through a shared state module and dialog primitives.",
+			"summary": "One shared stack for dialogs, menus and other overlays: Escape closes only the topmost open layer, focus returns to what opened it, and the layers below stay open until they are on top (quick search, shortcuts help, session expiry).",
 			"when_to_use": "Reach for it when opening a new modal that must coexist with, or stack above, other overlays.",
 			"avoid_when": ["One dialog at a time from one library: its own Escape handling is enough"],
 			"alternatives": [
@@ -3716,7 +3727,17 @@
 			],
 			"needs": [],
 			"capabilities": ["modal stack", "overlay management"],
-			"keywords": ["modals", "dialog", "layer stack", "overlay"],
+			"keywords": [
+				"modals",
+				"dialog",
+				"layer stack",
+				"overlay",
+				"escape key",
+				"topmost dialog",
+				"nested overlays",
+				"focus returns",
+				"several open menus"
+			],
 			"builds_on": [],
 			"composes": [],
 			"specializes": null,
@@ -7391,7 +7412,9 @@
 				"weed pruning",
 				"code garden",
 				"agent rules",
-				"review"
+				"review",
+				"comments that repeat the code",
+				"ai generated comments"
 			],
 			"builds_on": [],
 			"composes": [],
@@ -7463,7 +7486,8 @@
 				"Count comments with the language's parser and exclude generated, vendored, checksum-pinned and separately authorized files before the pass, each with its reason.",
 				"Judge unit by unit, by area, and record removed, trimmed, transferred and retained; prove each changed file comment-only by comparing its syntax tree with comments stripped, and re-run the type check and linter for directives.",
 				"Hold the rule in review against the tables; add a gate only where a measurement shows it separates narration from the exceptions. Here a to-do gate would have guarded zero occurrences and a history-note match mixed provenance with protocol versions.",
-				"Report findings the pass uncovers (a comment that contradicts the code) instead of deleting them."
+				"Report findings the pass uncovers (a comment that contradicts the code) instead of deleting them.",
+				"A project that wants a machine check can make each exception declare itself with a marker (`why:`, a licence, a directive) and refuse every other comment by parser. That proves a comment was declared, not that it is worth keeping: review still judges it. v10r does not run such a gate."
 			],
 			"risk": "low — a review discipline; a careless strip can delete a directive or an external constraint, which the behaviour check and the exception table guard against"
 		},
@@ -8266,7 +8290,7 @@
 			"tier": "light",
 			"title": "Dev-to-prod schema workflow",
 			"category": "db-ops",
-			"summary": "Uses drizzle-kit push while data is disposable; once production holds real data, a change is reviewed SQL — a diff computed offline and rehearsed on a branch copy, or versioned generate/migrate files.",
+			"summary": "Move database structure changes from development to production without losing data: drizzle-kit push while data is disposable; once production holds real data, a change is reviewed SQL, a diff computed offline and rehearsed on a branch copy, or versioned generate/migrate files. A person reads every statement: drops, renames (a diff shows a drop and an add) and new NOT NULLs are the dangerous ones, and production must still match the schema the diff started from.",
 			"when_to_use": "Follow this while prototyping solo, and switch to reviewed SQL before a production database with real user data goes live.",
 			"avoid_when": [
 				"Several people change the schema at once — push has no history to merge; use generated migrations from the start"
@@ -8274,7 +8298,19 @@
 			"alternatives": [],
 			"needs": ["relational-db"],
 			"capabilities": ["schema migration workflow"],
-			"keywords": ["drizzle-kit", "push", "migrations", "workflow", "push-only", "no migrations dir"],
+			"keywords": [
+				"drizzle-kit",
+				"push",
+				"migrations",
+				"workflow",
+				"push-only",
+				"no migrations dir",
+				"schema migration",
+				"structure change",
+				"without losing data",
+				"preview the change",
+				"production database"
+			],
 			"builds_on": [],
 			"composes": [],
 			"specializes": null,
@@ -8395,7 +8431,7 @@
 			"tier": "light",
 			"title": "Database bootstrap and seed",
 			"category": "db-ops",
-			"summary": "Scripts and seed modules that populate a fresh database with baseline and sample data; demo content is inserted once, so a re-run never undoes later edits to it.",
+			"summary": "Scripts and seed modules that fill a database with baseline and demo data and can run again. Reference rows (tags, domains) are updated to the code's version; demo rows have fixed ids and are inserted only while missing, so a re-run never undoes an edit. A demo row deleted outright comes back; keep a receipt per row where a deletion must last.",
 			"when_to_use": "Run when provisioning a new environment or resetting a dev database to a known-good starting state.",
 			"avoid_when": [],
 			"alternatives": [],
@@ -8413,7 +8449,16 @@
 				}
 			],
 			"capabilities": ["seeding", "bootstrap"],
-			"keywords": ["seed", "bootstrap", "scripts", "database setup"],
+			"keywords": [
+				"seed",
+				"bootstrap",
+				"scripts",
+				"database setup",
+				"demo data",
+				"loaded repeatedly",
+				"without duplicates",
+				"keep manual edits"
+			],
 			"builds_on": [],
 			"composes": [],
 			"specializes": null,
@@ -17025,7 +17070,9 @@
 			"category": "content",
 			"summary": "A flat, per-locale comment system with a short author edit window and admin moderation (hide/unhide/remove).",
 			"when_to_use": "Use when a content page needs reader comments with moderation controls rather than nested threads.",
-			"avoid_when": [],
+			"avoid_when": [
+				"A removed comment owes its author a statement of reasons (hosting services under the EU Digital Services Act): moderation here notifies nobody"
+			],
 			"alternatives": [],
 			"needs": ["relational-db"],
 			"capabilities": ["per-locale comments", "moderation", "author edit window"],
@@ -18606,7 +18653,7 @@
 				},
 				{
 					"key": "same-key-executes-once",
-					"text": "A retried or double-submitted mutation with the same key executes once — the second caller joins the first."
+					"text": "A mutation submitted again with the same key while the first is in flight executes once: the second caller joins the first. A retry after it settled runs again."
 				},
 				{
 					"key": "security-never-optimistic",
@@ -18672,9 +18719,10 @@
 			],
 			"emulation_notes": [
 				"Derive the mutation key from what the intent MEANS, target value included (`rename:file-7:notes.md`). Without the value a different second rename is dropped; with a timestamp every double-click is a distinct intent.",
-				"The mutation key is not an idempotency header: that one must be unique per request, so send a UUID. Where two writes to one row can overlap, let `commit` resolve with nothing, because a returned value replaces the confirmed one whichever arrives last.",
+				"The mutation key is not an idempotency header: that one must be unique per request, so send a UUID. Where two writes to one row can overlap, give both the same `target`: they are sent one at a time, so the server ends on the last click, and on → off → on keeps its third click.",
 				"`mutate` resolves with an outcome object instead of throwing: a fire-and-forget caller that ignores the promise must not produce an unhandled rejection.",
-				"`$effect` never runs under vitest's node environment — unit-test the state machine and prove the reactive wiring in a browser."
+				"`$effect` never runs under vitest's node environment — unit-test the state machine and prove the reactive wiring in a browser.",
+				"A failed answer is not a failed save: after a timeout or a dropped connection the write may have landed, so re-read and `reconcile` instead of trusting the rollback."
 			],
 			"risk": "low — client-side state; the server contract is unchanged"
 		},
@@ -18981,7 +19029,8 @@
 			"avoid_when": [
 				"The collection stays under roughly 200 rows — windowing adds more complexity than it removes",
 				"Rows have variable heights — measurement, a resize observer and an offset table are a different pattern, not an option on this one",
-				"The full height passes the browser's element limit (about 33.5 million px in Chromium and Safari, less in Firefox): later rows cannot be reached"
+				"The full height passes the browser's element limit (about 33.5 million px in Chromium and Safari, less in Firefox): later rows cannot be reached",
+				"People rely on the browser's find in page: it cannot see rows that are not rendered, so the list needs its own search"
 			],
 			"alternatives": [
 				{
@@ -19017,9 +19066,12 @@
 			],
 			"code": [
 				{
-					"path": "src/lib/components/primitives/virtual-list",
-					"kind": "dir",
-					"note": "Pure `virtual-list.ts` plus the component over it"
+					"path": "src/lib/components/primitives/virtual-list/virtual-list.ts",
+					"note": "Pure windowing arithmetic"
+				},
+				{
+					"path": "src/lib/components/primitives/virtual-list/VirtualList.svelte",
+					"note": "The component: scroll, keyboard, listbox semantics"
 				}
 			],
 			"invariants": [
@@ -19029,7 +19081,7 @@
 				},
 				{
 					"key": "keyboard-a11y-correct",
-					"text": "Keyboard navigation and accessibility stay correct: the list owns focus and moves a roving `aria-activedescendant`, because the rows a user would Tab through mostly do not exist."
+					"text": "Keyboard navigation and accessibility stay correct: the list owns focus and moves a roving `aria-activedescendant`, set only while its row is rendered; every row carries `aria-setsize` and `aria-posinset`, or a screen reader counts the window instead of the list."
 				},
 				{
 					"key": "scroll-clamps-past-end",
@@ -23203,7 +23255,7 @@
 			"title": "Performance budget and ratchet",
 			"short_title": "Budgets",
 			"category": "velocity-measurement",
-			"summary": "Two thresholds with different jobs: targets are where we want to be and never fail a build, ceilings are the measured value at the moment it was accepted and move up only by an explicit, reviewed decision. A gate wired to a target gets muted the afternoon it is added.",
+			"summary": "Two thresholds with different jobs: targets are where we want to be and never fail a build, ceilings sit just above the value measured when they were accepted and move up only by an explicit, reviewed decision. A gate wired to a target gets muted the afternoon it is added.",
 			"when_to_use": "Use for any deterministic metric worth defending — shared JS, route JS, prerendered document weight, known expensive queries.",
 			"avoid_when": [
 				"The metric is not deterministic run to run, like cold-start time or field latency — report it, don't gate it",
@@ -23359,7 +23411,8 @@
 				"Give ceilings a few percent of headroom over the measurement. Set exactly at the measured value, one ordinary feature trips the gate — and a gate that fails on ordinary work is a gate that gets muted. The headroom absorbs a feature and deliberately not a heavy dependency.",
 				"Keep the thresholds in ONE file that both the application and the shell probes read. Two copies drift, and the copy that drifts is always the one the gate uses.",
 				"Field and lab budgets for the same metric name are different numbers. Scoring a real-user p75 against a warm-preview budget reports a failure on every healthy deployment.",
-				"Derive the chain from the build, not from file paths: v10r parses the route dictionary in the generated client app.js. Scoring page nodes only had under-reported the median route by 81 KB gz, because the public shell layout alone was ~160 KB."
+				"Derive the chain from the build, not from file paths: v10r parses the route dictionary in the generated client app.js. Scoring page nodes only had under-reported the median route by 81 KB gz, because the public shell layout alone was ~160 KB.",
+				"Growth inside the headroom passes in silence. Where a slow creep matters, commit the measured value too and fail when it changes unrecorded. Keep one entry per raise (old, new, reason); one long comment string becomes unreadable."
 			],
 			"risk": "low — measurement and gating only; no runtime behaviour"
 		},
@@ -24163,7 +24216,8 @@
 				"Climb the binding ladder from the cheap end: a `Record<Id, …>` type costs nothing at runtime and fails at compile time, so reach for a drift test only when the copy cannot be typed, imported or generated.",
 				"Write the non-empty control first. The common failure of a drift test is not a false positive but a refactor that renames the thing it scans, after which it passes forever.",
 				"Treat a fallback to a second configuration source as a bug report waiting to happen: it turns \"the owner is unreadable\" into \"the system is quietly using last year's key\".",
-				"Generated copies are committed and diffed by the gate (`--check`), so a reviewer sees the derived change in the same diff as the source change."
+				"Generated copies are committed and diffed by the gate (`--check`), so a reviewer sees the derived change in the same diff as the source change.",
+				"Drift starts with a copy nobody registered. Scan the tree once for the fact's shape (the number with its unit, the list's members) before binding, and again when the fact changes; a scan finds the spellings it knows, not a paraphrase."
 			],
 			"risk": "low — the gates are tests; the cost is discipline about where facts live"
 		},
@@ -24600,7 +24654,12 @@
 				"property-based testing",
 				"model checking",
 				"proof",
-				"decision guide"
+				"decision guide",
+				"how much testing",
+				"what could go wrong",
+				"how much verification",
+				"depending on risk",
+				"test effort"
 			],
 			"builds_on": [],
 			"composes": [],
@@ -24624,7 +24683,8 @@
 			],
 			"docs": [
 				{
-					"path": "docs/foundation/software-assurance.md#risk-proportionate-assurance"
+					"path": "docs/foundation/software-assurance.md",
+					"note": "Risk factors, four changes worked from risk to evidence, the evidence ladder, the decision guide; a risk that cannot be read counts as high"
 				}
 			],
 			"code": [],
@@ -25037,7 +25097,10 @@
 				"determinism",
 				"stale artifact",
 				"regenerate-and-diff",
-				"or manifest"
+				"or manifest",
+				"compiled file checked in",
+				"hand edits",
+				"identical bytes"
 			],
 			"builds_on": [],
 			"composes": [],
@@ -25082,7 +25145,7 @@
 				},
 				{
 					"key": "toolchain-digest-pinned",
-					"text": "A manifest pins its toolchain by digest, not by tag, and carries no wall-clock time."
+					"text": "The toolchain is pinned in both cases: by lockfile version where the gate regenerates, by digest and not by tag in a manifest, which carries no wall-clock time."
 				},
 				{
 					"key": "proof-labelled",
@@ -25171,7 +25234,8 @@
 				"Choose the proof by asking whether the gate can run the generator; only fall back to a manifest when it cannot, because a manifest proves \"files match what was hashed\", not \"a rebuild would match\".",
 				"Write the manifest last, after every output is in place, so an interrupted build cannot leave a manifest describing outputs that never landed.",
 				"Say the limits in the check's own header, as kernel-manifest.test.ts does — the next reader will otherwise assume it proves semantics.",
-				"A build's identity comes from its inputs (commit, lockfile, pinned toolchain), never from the clock: here the version stamp fell back to Date.now() unless the commit was pinned. Test it with a no-change rebuild and count the output files that changed; few changed files is not proof of bit-for-bit reproducibility or of smaller uploads."
+				"A build's identity comes from its inputs (commit, lockfile, pinned toolchain), never from the clock: here the version stamp fell back to Date.now() unless the commit was pinned. Test it with a no-change rebuild and count the output files that changed; few changed files is not proof of bit-for-bit reproducibility or of smaller uploads.",
+				"Byte equality on another machine also needs no absolute path in the output and one line ending: mark generated text `-text` or `eol=lf` in .gitattributes, or a Windows checkout differs."
 			],
 			"risk": "low — the check is cheap; the failure mode is a generator added without one"
 		},
@@ -25425,7 +25489,10 @@
 				"skip locked",
 				"reaper",
 				"claim",
-				"receipts"
+				"receipts",
+				"timed out after doing the work",
+				"must not run twice",
+				"external call"
 			],
 			"builds_on": [],
 			"composes": [],
@@ -25619,7 +25686,7 @@
 			"emulation_notes": [
 				"Take lease time from the database clock (`now()`), the same clock the claim predicate reads; an instance's Date.now() is a second, skewable opinion.",
 				"Put the fence in the data, not in the platform: Vercel's maxDuration happens to kill a stalled run, a persistent host does not — lock the run row inside each step's transaction and refuse unless it is still yours.",
-				"Never re-issue an external call you cannot key idempotently; poll the operation you started instead (dbops), or accept duplicates explicitly (notifications).",
+				"Never re-issue an external call you cannot key idempotently; poll the operation you started instead (dbops), or accept duplicates explicitly (notifications). If the starting call itself times out there is nothing to poll: mark it as sent before the call, then treat the outcome as unknown, look it up by your own reference, repeat under the same key while the service still honours it, or stop for a person.",
 				"Heal lazily on read where nothing else needs the slot — a dead run discovered on the next status request needs no extra cron.",
 				"Give every external call its own time limit, shorter than the lease: one hanging send otherwise stops the worker, and its late report meets the fence."
 			],
@@ -26625,7 +26692,8 @@
 			"emulation_notes": [
 				"Derive the key id from the key (a truncated hash) instead of letting operators name keys — a mislabelled key is then impossible.",
 				"Keep reading the pre-ring envelope format by trying every key, and count it as stale so the sweep migrates it.",
-				"Make the sweep fail after re-sealing what it can when some envelope opens under no key: that failed run is the signal not to drop the previous key yet."
+				"Make the sweep fail after re-sealing what it can when some envelope opens under no key: that failed run is the signal not to drop the previous key yet.",
+				"AES-GCM with random IVs allows about 2^32 encryptions per key: far more than stored credentials reach, a rotation schedule for anything that seals per request."
 			],
 			"risk": "medium — dropping a previous key before the sweep ran makes the secrets it sealed undecryptable; the failed sweep and the admin pages' undecryptable status say so"
 		},
@@ -26797,7 +26865,10 @@
 			"emulation_notes": [
 				"Decide the write mode by asking whether any load reads the param — not by whether the URL should change.",
 				"Under shallow writes page.url stays at the loaded URL; read the values from the state object.",
-				"Give the component the same fallback the load parses with, or a param dropped from the URL means two different things."
+				"Give the component the same fallback the load parses with, or a param dropped from the URL means two different things.",
+				"Back needs `history: \"push\"`: writes replace the current entry by default. Push for a pick (a filter, a page), replace while typing.",
+				"Reset the page when a filter changes, in the same write, and clamp a page past the last result on the server.",
+				"A multi-choice filter is one param whose codec joins the chosen values in a fixed order; a repeated param (`?tag=a&tag=b`) is not read. The router binding needs SvelteKit 3 (`goto` with `shallow` and `reset`); the spec itself is framework-free."
 			],
 			"risk": "low — a wrong mode shows up as a load that never re-runs (shallow for data) or charts that restart on every pick (navigate for view state)"
 		},
@@ -26968,8 +27039,10 @@
 				"Validate a stored draft against the form's own initial data, not a schema of its own — a form change then drops stale fields without a migration.",
 				"Touch storage only after mount; reading it during initialisation makes the server and client renders disagree.",
 				"Let the router own the unload prompt (cancel on type 'leave') instead of adding a beforeunload listener per form.",
-				"Store only the fields that differ from the loaded data, compared with a snapshot (Superforms mutates its store in place), so a restore never overwrites a newer server value",
-				"Merge new typing over a draft still on offer; writing the form alone destroys the draft the person has not answered yet"
+				"Store only the fields that differ from the loaded data, compared with a snapshot (Superforms mutates its store in place), so a restore leaves untouched fields at their newer server value. A field the person did change goes back over a newer save from another device: keep the loaded value beside it and show the conflict, or check a version on save.",
+				"Merge new typing over a draft still on offer; writing the form alone destroys the draft the person has not answered yet",
+				"Put the record into the form id when one form edits many (`product:42`), or one record's draft is offered on another. Everyone signed out in one browser shares the `anon` draft: give a public form that asks for personal data no draft.",
+				"Sign-out must erase the drafts (here `Clear-Site-Data: \"storage\"`); without it the text stays readable on a shared computer. Drafts here do not expire."
 			],
 			"risk": "low — a failed write degrades to the old behaviour (a leave prompt), and a bad draft is discarded by type checks"
 		},
@@ -30073,7 +30146,8 @@
 				"Keep the op vocabulary small and typed, and walk the column set through it before running; that one check catches the plan built on an imagined column.",
 				"Read .xlsx numbers as their stored digits and write every cell as text, or GTINs and article numbers are corrupted on the next save.",
 				"Hand over a workbook with the issues and the change log beside the output, and keep the recipe per supplier — next month's export is a re-run, not a new conversation.",
-				"Assume office users have folders and Excel, not git: one job folder per supplier found by file name, a dated output folder per run as the history, and the tool shipped as a single compiled file."
+				"Assume office users have folders and Excel, not git: one job folder per supplier found by file name, a dated output folder per run as the history, and the tool shipped as a single compiled file.",
+				"A run writes the review workbook even when rows fail, and says so: exit code 1, the failing cells on the issues sheet, and no .csv, which could not carry them. Import only after a clean check. The check knows kinds, required and allowed values, not ranges: a price of 99999 passes."
 			],
 			"risk": "low — the engine is pure and every run is reproducible from input + recipe; the residual risk is a recipe that runs cleanly but maps a value wrongly (e.g. a colour), which the change log and a person's review are there to catch"
 		},
@@ -30084,7 +30158,7 @@
 			"title": "Cost-Efficient Design",
 			"category": "architecture",
 			"summary": "Cost is a quality of software: the cost of an operation is demand × amplification × resources per unit × unit price, and the design work is on amplification and resources. Seven questions in order (eliminate, reuse, place, reduce, contain, degrade, verify) and a resource-consumption contract per claim; efficiency is not safety, which needs a limit outside the application.",
-			"when_to_use": "Read before adding a public page, an endpoint, a query parameter, a call to a metered or free-tier service, a retry, or a log line on a request path; and before choosing where a computation runs.",
+			"when_to_use": "Read before adding a public page, an endpoint, a query parameter, a call to a metered or free-tier service, a retry, or a log line on a request path; and before choosing where a computation runs. Start here, then resource-entitlement for who may spend, resource-consumption-contract for the bound, resource-adaptive-architecture for running short. It weighs cost, not benefit: decide first what the feature is worth.",
 			"avoid_when": [
 				"The work runs rarely, by hand, on a machine already paid for: correctness and clarity decide, and a cost review adds only ceremony",
 				"The bill must be capped now: set the provider's spend limit first, since no design inside the application bounds an invoice"

@@ -58,6 +58,14 @@ describe('keyboard shortcut dispatch', () => {
 		expect(fired.mock.calls).toEqual([['mod+k'], ['mod+k'], ['mod+shift+r']]);
 	});
 
+	it('reaches a letter shortcut from a layout without Latin letters, but never remaps one that has them', () => {
+		press('л', { code: 'KeyK', ctrlKey: true });
+		press('К', { code: 'KeyR', metaKey: true, shiftKey: true });
+		press('t', { code: 'KeyK', ctrlKey: true });
+		press('п', { code: 'KeyG' });
+		expect(fired.mock.calls).toEqual([['mod+k'], ['mod+shift+r']]);
+	});
+
 	it('runs a two-key sequence, also after an unrelated key, and lets it lapse', () => {
 		press('x');
 		press('g');

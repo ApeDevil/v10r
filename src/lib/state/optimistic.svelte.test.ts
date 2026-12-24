@@ -125,6 +125,50 @@ describe('OptimisticValue', () => {
 		expect(value.current[0].name).toBe('new');
 	});
 
+	it('sends writes to one target one at a time, so the server ends on what the screen shows', async () => {
+		let onServer = false;
+		const answers = [deferred<void>(), deferred<void>(), deferred<void>()];
+		const sent: boolean[] = [];
+		const value = new OptimisticValue(false);
+		const set = (next: boolean) =>
+			value.mutate({
+				key: `set:${next}`,
+				target: 'todo:1',
+				apply: () => next,
+				commit: async () => {
+					const answer = answers[sent.push(next) - 1];
+					await answer.promise;
+					onServer = next;
+				},
+			});
+
+		const clicks = [set(true), set(false), set(true)];
+		const doubled = set(true);
+		expect(value.current).toBe(true);
+		for (const answer of answers) answer.resolve();
+		await Promise.all([...clicks, doubled]);
+
+		expect(sent).toEqual([true, false, true]);
+		expect(onServer).toBe(true);
+		expect(value.confirmed).toBe(true);
+	});
+
+	it('still sends the next write to a target after the one before it failed', async () => {
+		const value = new OptimisticValue('a');
+		const failed = value.mutate({
+			key: 'b',
+			target: 'row',
+			apply: () => 'b',
+			commit: async () => {
+				throw new Error('refused');
+			},
+		});
+		const next = value.mutate({ key: 'c', target: 'row', apply: () => 'c', commit: async () => {} });
+		expect((await failed).ok).toBe(false);
+		expect((await next).ok).toBe(true);
+		expect(value.confirmed).toBe('c');
+	});
+
 	it('runs the same key again once the first has settled', async () => {
 		const value = new OptimisticValue<Row[]>([{ id: '1', name: 'old' }]);
 		const commit = vi.fn(async () => {});

@@ -674,7 +674,7 @@ function patternCard(
 		withheld.length > 0
 			? `_Not shown: ${withheld.map(({ section, size }) => `${section} (${size})`).join(', ')}${withheld.some(({ section }) => section === 'invariants') ? ' — the invariants MUST hold when emulating; read them before writing code' : ''}. Request them with sections._`
 			: pattern.tier === 'light'
-				? '_Index record — the docs above are the canonical explanation; deep-tier cards carry invariants and emulation notes._'
+				? '_Index record — its docs are the explanation. This guide does not serve them: read a doc at https://www.v10r.dev/<path without .md>.md and code at https://github.com/ApeDevil/v10r/blob/main/<path>._'
 				: '';
 	return [cardHeader(registry, pattern, needs, graph), ...shown, footer].filter((part) => part.length > 0).join('\n\n');
 }

@@ -126,7 +126,8 @@ as the thing still to fix.
 Ceilings carry a little headroom over the measurement on purpose: set exactly at the measured
 value, adding one showcase page tripped the gate, and a gate that fails on ordinary work is a
 gate that gets muted. The headroom absorbs a feature; it does not absorb a heavy dependency,
-which is what it is for.
+which is what it is for. Growth inside the headroom passes in silence, so commit the measured
+values beside the ceilings where a slow creep has to show in every diff.
 
 **Bundle weight suits a gate unusually well** — invisible in review (a one-line import can add
 100 KB), deterministic (same source, same number), and only catchable before shipping.

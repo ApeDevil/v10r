@@ -42,24 +42,29 @@ Consequences of the design worth knowing:
   an unrelated refresh mid-flight does not make an in-flight rename flicker away.
 - `commit` may resolve with the server's value, which replaces the confirmed one (a server id
   for a `temporaryId()` placeholder), or with nothing, which accepts the intent in issue
-  order. Where two writes to one row can overlap, resolve with nothing.
+  order. Where two writes to one row can overlap, give them the same
+  `target`: they are sent one at a time, so the server ends on the last one. Resolving with
+  nothing orders the screen, not the server.
 
 **Duplicate protection.** Every mutation carries a `key`, the client-side idempotency key.
 Two mutations with the same key are the same intent: the second joins the first instead of
 running again, so a double-clicked button executes once. Derive it from what the mutation
 *means*, target value included (`rename:file-7:notes.md`): without the value a second, different
 rename is dropped, and a timestamp makes every double-click distinct. It is not an idempotency
-header: that one must be unique per request, so send a UUID.
+header: that one must be unique per request, so send a UUID. With a `target` only its newest
+write can be joined, so on → off → on keeps the third click.
 
 **Failure behaviour.** `mutate` never throws and never rejects. It resolves with
 `{ ok: false, error }` and records the failure on `.error`, because a fire-and-forget caller
-that ignores the promise must not produce an unhandled rejection.
+that ignores the promise must not produce an unhandled rejection. A failure can also mean that
+the write landed and its answer was lost: re-read after a timeout or a dropped connection, and
+`reconcile` with what the server holds.
 
 **Invariants.**
 
 - Optimistic UI never silently diverges permanently from canonical state.
 - Failed mutations have deterministic recovery.
-- A retried mutation does not execute twice.
+- A mutation repeated while the first is in flight does not execute twice.
 - Server state remains authoritative.
 - Security and authorization are never optimistic.
 
@@ -70,10 +75,10 @@ artificial 500 ms server delay, both ways, and shows the failure and duplicate-s
 but over a map of nodes, so `explorer-intents.ts` implements the fold locally rather than
 wrapping `OptimisticValue`. Three things in `OptimisticValue` do not fit a tree:
 - **Late answers.** It keeps issue order, but cannot know which write the server applied
-  last. When an older move succeeds after a newer one is confirmed, the explorer re-reads
+  last unless the writes share a `target`. When an older move succeeds after a newer one is confirmed, the explorer re-reads
   the server.
-- **Duplicate detection.** It joins intents by key, which would merge X → Y → X into X → Y.
-  The explorer skips an intent only when the tree already shows its result.
+- **Duplicate detection.** It joins intents by key, which would merge X → Y → X into X → Y
+  unless both name one `target`. The explorer skips an intent only when the tree already shows its result.
 - **Read cost.** Every tree row reads the folded map, so the fold must be memoised.
 
 It replaced a capture-and-restore rollback: a failed move put back the parent it had saved,

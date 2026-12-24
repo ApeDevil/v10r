@@ -33,8 +33,13 @@ A run that loses its last transition reports the stored status, never the one it
 mutation commit together, so a database effect happens exactly once per step. An external
 side effect such as an email, a Telegram message or a Neon API call happens *at least once*.
 A worker whose lease lapsed mid-send can send again after a reclaim. The outbox accepts
-this, because a duplicate notification is cheaper than a lost one. `dbops` avoids it by never
-re-issuing the external call: it only polls the operation it started.
+this, because a duplicate notification is cheaper than a lost one. `dbops` never
+re-issues a call that answered: it polls the operation it started. If the starting call itself is
+lost there is no operation to poll; the run is stored as failed although the reset may have
+happened. That is acceptable only because a second reset ends in the same state. Where it would
+not, mark the call as sent before making it and treat a lost answer as *unknown*: look the work
+up by your own reference, repeat it under the same idempotency key while the service still honours
+the key, or stop for a person.
 
 **Compensation is not atomicity.** An approved plan stops at the first step that is not
 `ok`, and the steps before it stay committed. Undoing them is a separate, compensating run

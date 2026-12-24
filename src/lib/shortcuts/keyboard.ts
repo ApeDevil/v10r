@@ -53,11 +53,18 @@ function shouldIgnoreEvent(event: KeyboardEvent): boolean {
  * with a letter: any other character already is what Shift made of the key, on every layout.
  */
 function keyStringOf(event: KeyboardEvent): string {
-	const key = event.key.toLowerCase();
+	const key = latinKeyOf(event);
 	if (key === 'escape') return key;
 	const parts = [key];
 	if (event.shiftKey && key !== key.toUpperCase()) parts.unshift('shift');
 	if (event.altKey) parts.unshift('alt');
 	if (event.ctrlKey || event.metaKey) parts.unshift('mod');
 	return parts.join('+');
+}
+
+/** With Ctrl or ⌘ held, a layout without Latin letters (Russian `л`) means the key's Latin letter. */
+function latinKeyOf(event: KeyboardEvent): string {
+	const latin = /^Key([A-Z])$/.exec(event.code ?? '');
+	const typedLatin = event.key.length !== 1 || event.key <= '\u007f';
+	return ((event.ctrlKey || event.metaKey) && !typedLatin && latin ? latin[1] : event.key).toLowerCase();
 }

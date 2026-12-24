@@ -464,7 +464,7 @@ below).
 | The phone's layout chosen in the browser | A function run per phone view of the Atlas | Tablets wider than 720 px get the desktop default; a script-less phone gets the CSS fallback | The file is the same for every visitor; screenshots on two widths |
 | Crawlers refused paid inference | The shared anonymous pool and every crawler limiter call | A crawler sees no live run; one that hides its user agent counts as public and is bounded by the public limits | The public limits still apply to it |
 | An account gets its own pool, not a bigger one | A crawl cannot exhaust what account holders spend | Signed-in renders are not counted by the render budget today (`open` in the table) | The account is attributable and can be banned |
-| Redis unavailable | Every limiter keeps counting in each instance's memory | Per-address and shared bounds multiply by the number of instances | Optional model work is refused while the token budget cannot be read: zero tokens during an outage |
+| Redis unavailable | Every per-address and per-route limiter keeps counting in each instance's memory | Those bounds multiply by the number of instances: a declared exception to refusing when a shared count cannot be read | Optional model work is refused while the token budget cannot be read: zero tokens during an outage |
 | Consent kept apart from entitlement | No allowance or right depends on optional analytics | Fewer consented sessions to analyse | A test fails if the entitlement domain reads consent |
 
 ## Resource-adaptive operation

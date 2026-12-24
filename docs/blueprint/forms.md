@@ -338,6 +338,12 @@ convenience for the person at this browser, not a record, and it must not outliv
 on a shared machine. Work that has to survive sign-out is a server-side draft
 (`versioned-document-session`), not this.
 
+**Limits.** A restore puts back the fields the person changed, also over a newer value saved from
+another device in the meantime; a form edited in two places needs a version check on save.
+Everyone signed out in one browser shares the `anon` draft, so pass no draft to a public form that
+asks for personal data. A form that edits many records names the record in `formId`
+(`product:42`). Drafts do not expire.
+
 **Invariants.**
 - A draft is offered, never applied on its own, and never offered when it equals the form.
 - No credential-like field and no field outside the form's shape is ever written.

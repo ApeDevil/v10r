@@ -23,8 +23,9 @@
  * mutation of `base`, no dependence on when it runs.
  *
  * Duplicate protection is the `key`. Two mutations with the same key are the same
- * intent: the second joins the first instead of running again, so a double-clicked
- * button, a retried submit and a replayed action all execute once.
+ * intent: while the first is in flight the second joins it, so a double-clicked button
+ * and a replayed action execute once. A retry after it settled runs again, and a failure
+ * whose answer was lost may still have landed: re-read before trusting the rollback.
  */
 
 export type OptimisticStatus = 'idle' | 'pending' | 'error';
@@ -39,6 +40,12 @@ export interface OptimisticMutation<T> {
 	 * idempotency key: a later, equal rename would get the first one's stored answer.
 	 */
 	key: string;
+	/**
+	 * What this write replaces (`todo:7`). Writes to one target are sent one at a time, in the
+	 * order they were made, so the server ends on the last one; and only the newest can be joined,
+	 * so on → off → on keeps its third click. Leave it out where writes cannot overlap.
+	 */
+	target?: string;
 	/** Produce the optimistic value from the confirmed one. Pure; re-run on every read. */
 	apply: (base: T) => T;
 	/**
@@ -46,8 +53,8 @@ export interface OptimisticMutation<T> {
 	 *
 	 * Resolve with the server's confirmed value to reconcile against it — that is how a
 	 * server-assigned id replaces a temporary one. It replaces the whole confirmed value,
-	 * so only the newest answer may win: where two writes to one row can overlap, resolve
-	 * with nothing, which accepts the optimistic value in issue order.
+	 * so only the newest answer may win: where two writes to one row can overlap, give them
+	 * a `target`, or resolve with nothing, which accepts the optimistic value in issue order.
 	 */
 	// `undefined` cannot express this: the common case is `async () => {}`, whose type is
 	// Promise<void>, and it would not typecheck against Promise<T | undefined>.
@@ -96,8 +103,8 @@ export class OptimisticValue<T> {
 	#pending = $state.raw<PendingIntent<T>[]>([]);
 	#nextSeq = 0;
 	#error = $state<Error | null>(null);
-	/** Key → in-flight commit, so the same intent is never executed twice. */
-	#inFlight = new Map<string, Promise<OptimisticOutcome>>();
+	/** Target (or key, without one) → its newest unsettled mutation, to join or to wait for. */
+	#inFlight = new Map<string, { key: string; outcome: Promise<OptimisticOutcome> }>();
 
 	constructor(initial: T) {
 		this.#base = initial;
@@ -125,11 +132,11 @@ export class OptimisticValue<T> {
 
 	/** Keys of the intents currently in flight — for per-row pending affordances. */
 	get pendingKeys(): string[] {
-		return this.#pending.filter((intent) => !intent.settled).map((intent) => intent.key);
+		return [...new Set(this.#pending.filter((intent) => !intent.settled).map((intent) => intent.key))];
 	}
 
 	isPending(key: string): boolean {
-		return this.#inFlight.has(key);
+		return this.pendingKeys.includes(key);
 	}
 
 	/**
@@ -150,8 +157,9 @@ export class OptimisticValue<T> {
 	}
 
 	async mutate(mutation: OptimisticMutation<T>): Promise<OptimisticOutcome> {
-		const running = this.#inFlight.get(mutation.key);
-		if (running) return running;
+		const lane = mutation.target ?? mutation.key;
+		const newest = this.#inFlight.get(lane);
+		if (newest?.key === mutation.key) return newest.outcome;
 
 		this.#error = null;
 		const intent: PendingIntent<T> = { seq: this.#nextSeq++, key: mutation.key, apply: mutation.apply };
@@ -160,7 +168,10 @@ export class OptimisticValue<T> {
 		const settle = (async (): Promise<OptimisticOutcome> => {
 			try {
 				// Awaited through a wrapper so a synchronous throw also settles after the key is registered.
-				const confirmed = await (async () => mutation.commit())();
+				const confirmed = await (async () => {
+					if (newest) await newest.outcome;
+					return mutation.commit();
+				})();
 				this.#settle(intent.seq, confirmed === undefined);
 				if (confirmed !== undefined) this.reconcile(confirmed as T);
 				return { ok: true };
@@ -172,11 +183,11 @@ export class OptimisticValue<T> {
 				this.#error = error;
 				return { ok: false, error };
 			} finally {
-				this.#inFlight.delete(mutation.key);
+				if (this.#inFlight.get(lane)?.outcome === settle) this.#inFlight.delete(lane);
 			}
 		})();
 
-		this.#inFlight.set(mutation.key, settle);
+		this.#inFlight.set(lane, { key: mutation.key, outcome: settle });
 		return settle;
 	}
 

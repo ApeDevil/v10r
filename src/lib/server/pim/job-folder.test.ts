@@ -27,7 +27,7 @@ describe('pim over a job folder outside any repository', () => {
 	it('leaves the export alone and gives every run its own folder with the recipe and target it used', async () => {
 		const first = JSON.parse(pim('run', '.').stdout);
 		expect(first.check.issues.map((i: { column: string }) => i.column).sort()).toEqual(['brand', 'gtin', 'weight']);
-		expect(pim('run', '.').status).toBe(0);
+		expect(pim('run', '.').status).toBe(1);
 
 		const runs = readdirSync(join(folder, 'output'));
 		expect(runs).toHaveLength(2);
@@ -43,6 +43,20 @@ describe('pim over a job folder outside any repository', () => {
 		const review = readFileSync(join(folder, first.out));
 		const products = await readWorkbookTable(new Uint8Array(review).buffer, 'products');
 		expect(products[1].slice(0, 2)).toEqual(['A-1001', '0012345678905']);
+	});
+
+	it('writes no .csv while a row fails, because a .csv cannot say which', () => {
+		const run = pim('run', '.', '--out', 'import.csv');
+		expect(run.status).toBe(2);
+		expect(run.stderr).toContain('1 row(s) fail the target');
+		expect(readdirSync(folder)).not.toContain('import.csv');
+	});
+
+	it('says when nothing was checked, and ends clean', () => {
+		rmSync(join(folder, 'target.json'));
+		const run = pim('run', '.');
+		expect(run.status).toBe(0);
+		expect(JSON.parse(run.stdout).check).toMatch(/^not run/);
 	});
 
 	it('refuses a recipe with an imagined column before it writes anything', () => {

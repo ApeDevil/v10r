@@ -2,6 +2,12 @@
 
 Central registry for all keyboard shortcuts in the app shell. Enables discoverability, conflict resolution, and accessibility.
 
+**Rules.** A plain key does nothing while the person types in a field; Ctrl, ⌘ and Escape work
+everywhere. A shortcut matches the character typed, not the key's position, so `?` works on every
+layout. With Ctrl or ⌘ held on a layout without Latin letters (Russian `л`), the key's Latin letter
+counts instead. Held keys, input methods and autofill are ignored. Ctrl and ⌘ are one modifier on
+every system, so on a Mac Ctrl+K opens search too, instead of deleting to the end of the line.
+
 ---
 
 ## Shortcut Registry

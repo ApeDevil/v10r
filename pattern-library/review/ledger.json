@@ -643,7 +643,8 @@
 				"question": "Add a setting that turns single-character shortcuts off, and move Shuffle Style off Ctrl/⌘+Shift+R?",
 				"recommendation": "Yes to both: the first is WCAG level A, the second takes the browser’s hard reload, now also on a Mac.",
 				"consequence": "Without it v10r cannot claim WCAG A for 2.1.4."
-			}
+			},
+			"independent_trial": "Trial 4: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed or are listed as open. The worker had seen the project's memory index, so finding the record is weaker evidence than building from it."
 		},
 		{
 			"id": "modal-layer-stack",
@@ -672,7 +673,8 @@
 				"src/lib/state/modals.svelte.test.ts",
 				"docs/blueprint/app-shell/shell-state.md"
 			],
-			"open": ["InfoDialog and StepUpDialog still do not register, though docs/blueprint/state.md says dialogs do"]
+			"open": ["InfoDialog and StepUpDialog still do not register, though docs/blueprint/state.md says dialogs do"],
+			"independent_trial": "Trial 4: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed or are listed as open. The worker had seen the project's memory index, so finding the record is weaker evidence than building from it."
 		},
 		{
 			"id": "toasts",
@@ -1409,7 +1411,15 @@
 			"batch": "H",
 			"state": "verified improved",
 			"question": "What does the resolver return when a translation is empty or the source is missing?",
-			"applicability": "No outside source was needed: this is a project convention, and nothing was looked up.",
+			"sources": [
+				{
+					"url": "https://www.postgresql.org/message-id/96915d0c324145f661eca9298d4de90d2df43cd7.camel%40cybertec.at",
+					"accessed": "2026-12-24",
+					"version": "pgsql-general, 2021-06-02",
+					"finding": "For translations, individual rows are advised over JSON or hstore columns. A short reply by one PostgreSQL contributor, not a design guide."
+				}
+			],
+			"applicability": "One row per language is the shape this record already uses; the source supports it over a JSON column and nothing had to change.",
 			"verification": "New translate.test.ts covers translation, fallback to source, empty strings, null map and a missing source.",
 			"before_after": "Before: the record had no evidence. After: seven cases hold the documented order. The code did not change.",
 			"adoption": {
@@ -1611,7 +1621,8 @@
 				"question": "Should the owner's comment rule text name the contrary bug-fixing evidence?",
 				"recommendation": "Yes, in the alternatives entry only; the rule itself is unchanged.",
 				"consequence": "Adopters see the trade-off; no effect in this repo."
-			}
+			},
+			"independent_trial": "Trial 6: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed or are listed as open. The worker had seen the project's memory index, so finding the record is weaker evidence than building from it."
 		},
 		{
 			"id": "self-expressive-refactoring",
@@ -1708,7 +1719,15 @@
 			"batch": "I",
 			"state": "verified improved",
 			"question": "Does the split hold in the code the record points at?",
-			"applicability": "This is a repository convention, so the evidence is the repository. A scan of every queries module found one write (touchPasskeyLastUsed), and one read living in a mutations module (queryTemporalAt).",
+			"sources": [
+				{
+					"url": "https://www.martinfowler.com/bliki/CQRS.html",
+					"accessed": "2026-12-24",
+					"version": "page read 2026-12-24",
+					"finding": "Many systems fit a CRUD mental model and should stay in that style; CQRS belongs in specific bounded contexts, with caution."
+				}
+			],
+			"applicability": "Supports keeping this a file split inside one model: the record does not separate read and write models, and should not.",
 			"verification": "New gate src/lib/server/db/reads-writes.gate.test.ts; passes, and checks that its scan recognises a write. User and showcase db tests pass.",
 			"before_after": "Before: db/user/queries.ts wrote passkey last-used. After: that write is in mutations.ts, the as-of read is in showcase/queries.ts, and the gate stops a new write in a queries module.",
 			"adoption": {
@@ -1935,7 +1954,8 @@
 				"question": "Should db:push and the db scripts refuse, or ask again, when the target is the Neon default branch?",
 				"recommendation": "Yes, once dev and production are separate databases; today one database serves all, so a refusal would block normal work.",
 				"consequence": "Until then a mistaken push reaches production directly."
-			}
+			},
+			"independent_trial": "Trial 7: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed or are listed as open. The worker had seen the project's memory index, so finding the record is weaker evidence than building from it."
 		},
 		{
 			"id": "database-branch-refresh",
@@ -2019,7 +2039,8 @@
 				"src/lib/server/db/seed/announcements.ts",
 				"src/lib/server/db/seed/run-seed.pglite.test.ts",
 				"scripts/db/seed-silly.ts"
-			]
+			],
+			"independent_trial": "Trial 7: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed or are listed as open. The worker had seen the project's memory index, so finding the record is weaker evidence than building from it."
 		},
 		{
 			"id": "passwordless-auth",
@@ -2094,7 +2115,21 @@
 			"batch": "J",
 			"state": "verified improved",
 			"question": "Which guards are proven, and where can a copied guard fail open?",
-			"applicability": "Repository question: the answer is in the guards, the gates and SvelteKit usage here. No external source was consulted.",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Authorization_Cheat_Sheet.md",
+					"accessed": "2026-12-24",
+					"version": "master",
+					"finding": "Deny by default; validate the permissions on every request."
+				},
+				{
+					"url": "https://raw.githubusercontent.com/sveltejs/kit/main/documentation/docs/20-core-concepts/20-load.md",
+					"accessed": "2026-12-24",
+					"version": "main (SvelteKit 3)",
+					"finding": "Layout loads do not run on every request and run at the same time as page loads; use the handle hook or a guard in the page load."
+				}
+			],
+			"applicability": "Confirms the record: guards in the request hook, denial by default, API paths included, never a layout load alone.",
 			"verification": "guards.test.ts 29/29, authz-coverage gate 14/14, guard-contract gate 3/3 pass.",
 			"before_after": "The doc said guardApiAdmin answers 404; it answers 401/403. Its snippet imported a file that does not exist.",
 			"adoption": {
@@ -2113,7 +2148,15 @@
 			"batch": "J",
 			"state": "verified retained",
 			"question": "Does the request lifecycle hold (one pending, resolved once, expiry)?",
-			"applicability": "Repository question; no external source was consulted.",
+			"sources": [
+				{
+					"url": "https://www.ibm.com/think/topics/just-in-time-access",
+					"accessed": "2026-12-24",
+					"version": "page read 2026-12-24",
+					"finding": "Requests go to a human administrator or a policy; expiry is set when access is granted, not left to someone remembering it."
+				}
+			],
+			"applicability": "Matches manual approval here. Expiry built in from the start is what an adopter should keep.",
 			"verification": "grants.pglite.test.ts passes in the final run; read against grants.ts and grant-requests.ts.",
 			"before_after": "A complete test existed but the card cited only unrelated guard tests.",
 			"adoption": {
@@ -2252,7 +2295,15 @@
 			"batch": "K",
 			"state": "verified improved",
 			"question": "What happens at the time boundary, and what can a bot forge?",
-			"applicability": "Low-value public forms; as a first filter.",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Bot_Management_and_Anti-Automation_Cheat_Sheet.md",
+					"accessed": "2026-12-24",
+					"version": "master",
+					"finding": "A hidden \"leave blank\" field with aria-hidden, rejected when filled; one layer among several, hits logged."
+				}
+			],
+			"applicability": "Same construction and same limit as the record states: one layer among several.",
 			"verification": "honeypot.test.ts, 5 cases, pass.",
 			"before_after": "No evidence cited → one test cited, with the exact 2000/1999 ms edge and a render time in the future.",
 			"adoption": {
@@ -2368,7 +2419,15 @@
 			"batch": "K",
 			"state": "verified improved",
 			"question": "Does the report hold every table that belongs to a user?",
-			"applicability": "Apps with one relational database as the main store.",
+			"sources": [
+				{
+					"url": "https://www.edpb.europa.eu/system/files/2025-09/right-of-access-guidelines-summary_en.pdf",
+					"accessed": "2026-12-24",
+					"version": "EDPB summary, 2025-09",
+					"finding": "A person may access all or part of their data, regardless of its type or source."
+				}
+			],
+			"applicability": "Supports the finding that the report must hold every table with a person's data; the 17 missing tables stay an open decision. The summary does not settle which observed or pseudonymous data may be left out.",
 			"verification": "New gate compares every user-owned table with the SQL the report runs. All privacy tests pass.",
 			"before_after": "Coverage unknown → measured: 17 user-owned tables are missing and now listed by name; a new one fails the gate. The report called consent-based behaviour data 'legitimate interest'; now 'consent', as the privacy page says.",
 			"adoption": {
@@ -2398,7 +2457,15 @@
 			"batch": "K",
 			"state": "verified improved",
 			"question": "Is consent recorded as it was given, and does refusal write nothing?",
-			"applicability": "Two-tier consent with first-party analytics.",
+			"sources": [
+				{
+					"url": "https://edpb.europa.eu/system/files/2024-10/edpb_guidelines_202302_technical_scope_art_53_eprivacydirective_v2_en_0.pdf",
+					"accessed": "2026-12-24",
+					"version": "Guidelines 2/2023, version 2, 2024-10",
+					"finding": "The ePrivacy storage rule covers any information, personal or not, including cookies and local storage, once it leaves the device; pixels, URL tracking and unique identifiers are covered too."
+				}
+			],
+			"applicability": "Confirms that refusal must write nothing optional, local storage included, whatever the data is.",
 			"verification": "Existing tests read; in the scratch copy with patch 03, 4 route and 3 state tests pass. On the old route 2 of 4 failed.",
 			"before_after": "Summary claimed to gate any cookie; only non-essential ones are gated. Two tests cited.",
 			"adoption": {
@@ -2449,7 +2516,15 @@
 			"batch": "J",
 			"state": "verified improved",
 			"question": "Do code claiming, collision retry and revocation behave as documented?",
-			"applicability": "Repository question; no external source was consulted.",
+			"sources": [
+				{
+					"url": "https://datatracker.ietf.org/doc/html/rfc8628",
+					"accessed": "2026-12-24",
+					"version": "RFC 8628",
+					"finding": "Section 5.1: enough entropy combined with a rate limit on user code attempts; section 5.4 (read as a summary) names remote phishing."
+				}
+			],
+			"applicability": "The code is rate limited, short-lived and single use, as advised. The phone is not logged in, so the phishing gain is small.",
 			"verification": "codes.pglite.test.ts: 3 of 8 failed before the fixes, 8/8 after; cookie.test.ts 8/8.",
 			"before_after": "Fixed: a code collision or repeated tries of a spent code raised an error, and revoking after the phone claimed did nothing.",
 			"adoption": {
@@ -2861,7 +2936,15 @@
 			"batch": "L",
 			"state": "verified retained",
 			"question": "Should a trace hold prompt text?",
-			"applicability": "No outside source could be opened: the OpenTelemetry GenAI page has moved and the new file did not load. Judged from the code only.",
+			"sources": [
+				{
+					"url": "https://opentelemetry.io/blog/2026/genai-observability/",
+					"accessed": "2026-12-24",
+					"version": "page read 2026-12-24",
+					"finding": "Prompt and tool content is captured only when opted in."
+				}
+			],
+			"applicability": "v10r stores the content for the owner of the turn only, behind its own switch, and exports no content in spans. The industry default is off, so an adopter should decide it deliberately.",
 			"verification": "Trace tests pass as part of src/lib/server/ai.",
 			"before_after": "No code change. Two uncited tests proposed as evidence.",
 			"adoption": {
@@ -3033,7 +3116,15 @@
 			"batch": "K",
 			"state": "verified improved",
 			"question": "Is a session still counted without consent?",
-			"applicability": "Products that accept having no unique visitors without consent.",
+			"sources": [
+				{
+					"url": "https://edpb.europa.eu/system/files/2024-10/edpb_guidelines_202302_technical_scope_art_53_eprivacydirective_v2_en_0.pdf",
+					"accessed": "2026-12-24",
+					"version": "Guidelines 2/2023, version 2, 2024-10",
+					"finding": "The ePrivacy storage rule covers any information, personal or not, including cookies and local storage, once it leaves the device; pixels, URL tracking and unique identifiers are covered too."
+				}
+			],
+			"applicability": "Confirms the gate: an optional identifier needs consent even when it names nobody.",
 			"verification": "Read consent.ts, collector.hook.ts and their tests; they pass.",
 			"before_after": "The record described a cookieless daily session that the collector no longer writes. Summary, use, capability and keyword corrected; five test groups cited.",
 			"adoption": {
@@ -3677,7 +3768,15 @@
 			"batch": "P",
 			"state": "verified improved",
 			"question": "Does the isolated worker handle every allowed request, and does the disk store hold when runs race?",
-			"applicability": "Internal behaviour; no source decides it.",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/KhronosGroup/glTF-Validator/main/ISSUES.md",
+					"accessed": "2026-12-24",
+					"version": "main",
+					"finding": "Degenerate triangles are reported with severity Information, not as an error."
+				}
+			],
+			"applicability": "The record's own mesh check is stricter than the reference validator, which is why it stays.",
 			"verification": "Worker output measured; race reproduced; tests on two engines.",
 			"before_after": "The worker sent the raw mesh as JSON: 17.4 MB for the largest ring, so it was killed at its output cap → 3.4 MB and succeeds. Two writes in the same millisecond threw EEXIST → one created, others reuse, different bytes conflict.",
 			"adoption": {
@@ -3782,7 +3881,15 @@
 			"batch": "H",
 			"state": "verified improved",
 			"question": "Which reads and writes break the draft/publish promise?",
-			"applicability": "Checked against the record's own promise and OWASP upload advice (see file-uploads); no blog-specific source was used.",
+			"sources": [
+				{
+					"url": "https://www.datocms.com/docs/general-concepts/draft-published",
+					"accessed": "2026-12-24",
+					"version": "page read 2026-12-24",
+					"finding": "Editing a published record changes nothing for readers until it is published again; drafts are returned only on request."
+				}
+			],
+			"applicability": "The same promise as the record: readers keep the last published revision until the next publish.",
 			"verification": "publication.pglite.test.ts (8) and the sitemap, schema and asset tests pass; 12 of the first 19 publication and moderation tests failed before the fixes.",
 			"before_after": "Fixed: a failed render could be published as an error notice; images inserted in the editor were never linked, so they answered 404 publicly; a commented post could not be unpublished; an invalid locale published English; search filtered only the current page; a slug conflict answered 500. listPosts with both filters: 8 statements to 5.",
 			"adoption": {
@@ -3822,7 +3929,15 @@
 			"batch": "H",
 			"state": "verified improved",
 			"question": "Can moderation be bypassed?",
-			"applicability": "Judged against the record's own promise; no outside source was used.",
+			"sources": [
+				{
+					"url": "https://transparency.dsa.ec.europa.eu/page/legal-information?lang=es",
+					"accessed": "2026-12-24",
+					"version": "page read 2026-12-24",
+					"finding": "Article 17 of the Digital Services Act: a statement of reasons includes the possibilities for redress. Small providers are exempt from the public database duty of Article 24(5). The page does not list all of Article 17."
+				}
+			],
+			"applicability": "A platform that removes other people's comments may owe them a reason; the record now says it sends none.",
 			"verification": "moderation.pglite.test.ts (11) and the cursor test (8) pass.",
 			"before_after": "Fixed: a removed comment could be brought back by hiding then unhiding; an edit in flight could overwrite a removed comment; threads and posting stayed open on unpublished posts; % and _ acted as wildcards in the moderation search.",
 			"adoption": {
@@ -4193,7 +4308,8 @@
 				"src/lib/state/optimistic.svelte.ts",
 				"src/lib/state/optimistic.svelte.test.ts",
 				"docs/blueprint/velocity/interaction.md"
-			]
+			],
+			"independent_trial": "Trial 4: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed or are listed as open. The worker had seen the project's memory index, so finding the record is weaker evidence than building from it."
 		},
 		{
 			"id": "intent-preloading",
@@ -4280,7 +4396,8 @@
 				"src/lib/components/primitives/virtual-list/VirtualList.svelte",
 				"src/lib/components/primitives/virtual-list/virtual-list.render.test.ts",
 				"docs/blueprint/velocity/interaction.md"
-			]
+			],
+			"independent_trial": "Trial 4: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed or are listed as open. The worker had seen the project's memory index, so finding the record is weaker evidence than building from it."
 		},
 		{
 			"id": "idle-work",
@@ -4464,7 +4581,21 @@
 			"batch": "R",
 			"state": "verified improved",
 			"question": "Is each budget the measured count, and is a repeated but flat statement accepted?",
-			"applicability": "No outside source was needed: both questions are about this gate.",
+			"sources": [
+				{
+					"url": "https://docs.gitlab.com/development/database/query_recorder",
+					"accessed": "2026-12-24",
+					"version": "page read 2026-12-24",
+					"finding": "Take a control count, add records, run again, compare; prove that the test fails without the fix."
+				},
+				{
+					"url": "https://raw.githubusercontent.com/django/django/main/docs/topics/testing/tools.txt",
+					"accessed": "2026-12-24",
+					"version": "main",
+					"finding": "assertNumQueries asserts one exact count."
+				}
+			],
+			"applicability": "Confirms the method: a count over growing data shows N+1, a single exact count does not. The gate runs both.",
 			"verification": "query-budget.gate.pglite.test.ts passes with the new tests: all four budgets equal the measured count, and two fixed lookups are not called N+1.",
 			"before_after": "Before: a budget with slack passed, and the acceptance side of 'scaling, not repetition' was untested. After: a saved round trip must be banked by lowering the budget.",
 			"adoption": {
@@ -4536,7 +4667,15 @@
 			"batch": "R",
 			"state": "verified improved",
 			"question": "Do the quoted baseline and headroom figures match the committed budget?",
-			"applicability": "No outside source was needed: this is a check against budgets.json and snapshot.json.",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/vitejs/vite/main/docs/guide/features.md",
+					"accessed": "2026-12-24",
+					"version": "main",
+					"finding": "Chunks shared by asynchronous chunks are split out and preloaded with them to save a round trip."
+				}
+			],
+			"applicability": "Shared chunks travel with whatever imports them, which is why the record checks the build output and not only the import.",
 			"verification": "Compared docs with the committed snapshot 98a10e6: baseline 100 KB against 101.3, about 1.3%, not 3%.",
 			"before_after": "Docs quoted 82.7 KB against 85 KB and 3% headroom. runtime.md now points to budgets.json instead of repeating figures. The registry summary and one evidence note still say ~3%. No code change.",
 			"adoption": {
@@ -4739,7 +4878,8 @@
 				"src/lib/server/entitlement/resource-allowances.test.ts",
 				"docs/blueprint/abuse/resource-entitlement.md"
 			],
-			"open": ["Whether production uses these numbers is not observed."]
+			"open": ["Whether production uses these numbers is not observed."],
+			"independent_trial": "Trial 6: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed or are listed as open. The worker had seen the project's memory index, so finding the record is weaker evidence than building from it."
 		},
 		{
 			"id": "resource-adaptive-architecture",
@@ -4762,7 +4902,8 @@
 				"result": "createPressureSensor takes its reader, cap, clock and random; only the last lines bind it to the site.",
 				"gaps": ["The file also imports the error logger and the site budget, so an adopter cuts those."]
 			},
-			"open": ["Real Redis behaviour under load is not exercised here."]
+			"open": ["Real Redis behaviour under load is not exercised here."],
+			"independent_trial": "Trial 6: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed or are listed as open. The worker had seen the project's memory index, so finding the record is weaker evidence than building from it."
 		},
 		{
 			"id": "data-meaning-efficiency",
@@ -4985,14 +5126,23 @@
 				"result": "One JSON file, a scorer and a gate; the snapshot script is tied to SvelteKit's output.",
 				"gaps": ["snapshot script is SvelteKit-specific"]
 			},
-			"changed": ["src/lib/server/perf/snapshot.gate.test.ts", "docs/blueprint/velocity/measurement.md"]
+			"changed": ["src/lib/server/perf/snapshot.gate.test.ts", "docs/blueprint/velocity/measurement.md"],
+			"independent_trial": "Trial 6: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed or are listed as open. The worker had seen the project's memory index, so finding the record is weaker evidence than building from it."
 		},
 		{
 			"id": "scenario-harness",
 			"batch": "R",
 			"state": "verified retained",
 			"question": "Does the gate keep the promise that latency is never asserted?",
-			"applicability": "No outside source was needed: the contradiction is inside the repository.",
+			"sources": [
+				{
+					"url": "https://buttondown.com/nelhage/archive/performance-engineering-requires-stable-benchmarks/",
+					"accessed": "2026-12-24",
+					"version": "page read 2026-12-24",
+					"finding": "Small regressions need low-noise measures; deterministic counts (cachegrind, hardware counters) serve better than raw timing."
+				}
+			],
+			"applicability": "Supports counting events instead of asserting milliseconds.",
 			"verification": "Read the gate: it compares origin calls and outcomes, and also asserts that a hanging dependency returns in under 200 ms. The gate passes.",
 			"before_after": "No code change. The bound is an order of magnitude and worth keeping, so the invariant should name it. The promise changes, so a new key is proposed.",
 			"adoption": {
@@ -5061,7 +5211,15 @@
 			"batch": "C",
 			"state": "verified improved",
 			"question": "None researched externally: the open questions were about this repository.",
-			"applicability": "n/a",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/kubernetes/kubernetes/master/hack/verify-codegen.sh",
+					"accessed": "2026-12-24",
+					"version": "master",
+					"finding": "The check regenerates and fails with \"Generated files need to be updated\"."
+				}
+			],
+			"applicability": "Same technique as the generated copies here.",
 			"verification": "New tests: the client enum module must bind every list it exports, and the provider registry read fails loudly while environment keys are set. Mutations caught: unbound mirror; table error returned as []; any key-ring error read as missing; stale retention exemption.",
 			"before_after": "An unbound enum mirror passed silently -> fails. exemptions-shrink had no recorded evidence -> an existing test is proposed.",
 			"adoption": {
@@ -5070,7 +5228,8 @@
 				"gaps": []
 			},
 			"changed": ["src/lib/types/db-enums.drift.test.ts", "src/lib/server/ai/provider-registry.test.ts"],
-			"open": ["No external source consulted.", "Invariants stay partial: each check covers one fact."]
+			"open": ["No external source consulted.", "Invariants stay partial: each check covers one fact."],
+			"independent_trial": "Trial 6: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed or are listed as open. The worker had seen the project's memory index, so finding the record is weaker evidence than building from it."
 		},
 		{
 			"id": "evidence-status-dimensions",
@@ -5148,7 +5307,8 @@
 			},
 			"open": [
 				"Derives planned with 4 inherited invariants unverified; no machine check can show that a person weighed risk, so no evidence is proposed."
-			]
+			],
+			"independent_trial": "Trial 6: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed or are listed as open. The worker had seen the project's memory index, so finding the record is weaker evidence than building from it."
 		},
 		{
 			"id": "formal-verification",
@@ -5232,7 +5392,8 @@
 			"open": [
 				"no-clock-network stays unasserted; a text search of the pattern, MCP, skills and PIM build scripts found no Date, Math.random or fetch",
 				"The kernel was not rebuilt"
-			]
+			],
+			"independent_trial": "Trial 7: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed or are listed as open. The worker had seen the project's memory index, so finding the record is weaker evidence than building from it."
 		},
 		{
 			"id": "provenance-record",
@@ -5294,14 +5455,22 @@
 			"open": [
 				"Two simultaneous dbops starts with one idempotency key: from reading, the loser gets a conflict error, not the replay; not tested"
 			],
-			"independent_trial": "Trial 1: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed."
+			"independent_trial": "Trial 1: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed. Trial 7: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed or are listed as open. The worker had seen the project's memory index, so finding the record is weaker evidence than building from it."
 		},
 		{
 			"id": "versioned-document-session",
 			"batch": "I",
 			"state": "verified improved",
 			"question": "Does the session keep saving after a conflict, do draft slots stay apart, and does the server lock hold under real concurrency?",
-			"applicability": "The record admitted slot isolation and the real compare-and-swap were untested. A local PostgreSQL 16 was available, so the race was run for real.",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/conditional_requests/index.md",
+					"accessed": "2026-12-24",
+					"version": "main",
+					"finding": "Lost updates are prevented by optimistic locking (If-Match, 412), and the client must be told that its change was rejected."
+				}
+			],
+			"applicability": "Same contract as the record: a stale write is refused and the person is told.",
 			"verification": "New document-drafts.test.ts (5 tests) and one autosave test that failed before the fix. Race rehearsal with the real mutations, 40 rounds of 8 writers each for sheet, markdown and record: always 1 saved, 7 conflict. A control without the lock told all 8 \"saved\". The race is not part of the repository tests.",
 			"before_after": "Before: after a conflict, clearing the local edit and refreshing left the conflict on, so later edits never autosaved. After: a read that finds nothing unsaved ends it.",
 			"adoption": {
@@ -5384,7 +5553,21 @@
 			"batch": "J",
 			"state": "verified improved",
 			"question": "What does a full rotation do to both credential tables, and what happens if the old key is dropped too early?",
-			"applicability": "The four-step runbook in docs/blueprint/security/key-ring.md was rehearsed as a test; no external source was consulted.",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Cryptographic_Storage_Cheat_Sheet.md",
+					"accessed": "2026-12-24",
+					"version": "master",
+					"finding": "Rotate by decrypting and re-encrypting with the new key, and have the rotation code before it is needed."
+				},
+				{
+					"url": "https://aws.amazon.com/blogs/security/how-aws-kms-and-aws-encryption-sdk-overcome-symmetric-encryption-bounds",
+					"accessed": "2026-12-24",
+					"version": "page read 2026-12-24",
+					"finding": "With random IVs, change the key after 2^32 encryptions."
+				}
+			],
+			"applicability": "Confirms the ring and the re-seal sweep. The encryption limit is far above what stored credentials reach; the record now names it for busier uses.",
 			"verification": "encryption-reseal.pglite.test.ts 2/2, aes-gcm.test.ts 12/12 pass.",
 			"before_after": "Before: unit loop with a stub swap and one table. After: the job over both tables, early-dropped key and recovery.",
 			"adoption": {
@@ -5432,7 +5615,8 @@
 				"question": "Narrow one-shared-spec to params that a load reads and a component writes, or migrate the admin lists?",
 				"recommendation": "Narrow the text; readPage bounds the rest.",
 				"consequence": "A narrower promise may need a new invariant key."
-			}
+			},
+			"independent_trial": "Trial 4: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed or are listed as open. The worker had seen the project's memory index, so finding the record is weaker evidence than building from it."
 		},
 		{
 			"id": "form-draft-recovery",
@@ -5468,7 +5652,8 @@
 				"question": "Give drafts a maximum age?",
 				"recommendation": "Yes, drop drafts older than about 30 days on read.",
 				"consequence": "Without it, a forgotten public-form draft stays on a shared browser until it is submitted, discarded or cleared."
-			}
+			},
+			"independent_trial": "Trial 4: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed or are listed as open. The worker had seen the project's memory index, so finding the record is weaker evidence than building from it."
 		},
 		{
 			"id": "untrusted-content-boundary",
@@ -5918,7 +6103,8 @@
 				"checkSheet and the profile still read 1.200 as 1.2 through src/lib/utils/measure.ts, outside this assignment’s files.",
 				"Windows and macOS programs were not run.",
 				"No live model was called."
-			]
+			],
+			"independent_trial": "Trial 7: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed or are listed as open. The worker had seen the project's memory index, so finding the record is weaker evidence than building from it."
 		},
 		{
 			"id": "cost-efficient-design",
@@ -5963,7 +6149,8 @@
 				"The #203 row in the program table still says tested: a /ced test requires one \"tested\" row there, and that page is off limits.",
 				"The #198 row stays tested: its production schema step could not be confirmed.",
 				"The principle itself is unfalsifiable; only its contracts are, each through its gate."
-			]
+			],
+			"independent_trial": "Trial 6: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed or are listed as open. The worker had seen the project's memory index, so finding the record is weaker evidence than building from it."
 		},
 		{
 			"id": "static-delivery",
