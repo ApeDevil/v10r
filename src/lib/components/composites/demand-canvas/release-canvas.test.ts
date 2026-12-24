@@ -1,4 +1,5 @@
-import { Material } from 'three';
+import { Material, PerspectiveCamera } from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { answerDocumentAsRoot } from './release-canvas';
 
@@ -61,11 +62,36 @@ describe('releaseOnDispose', () => {
 	});
 });
 
+class CanvasFrame extends EventTarget {
+	style = {};
+	attached = true;
+	constructor(readonly ownerDocument: EventTarget) {
+		super();
+	}
+	getRootNode() {
+		return this.attached ? this.ownerDocument : this;
+	}
+}
+
+function keyListenerLeft(prepare: (frame: HTMLElement) => void) {
+	const page = new EventTarget();
+	const listening = new Set<string>();
+	vi.spyOn(page, 'addEventListener').mockImplementation((type) => void listening.add(type));
+	vi.spyOn(page, 'removeEventListener').mockImplementation((type) => void listening.delete(type));
+	const frame = new CanvasFrame(page);
+	prepare(frame as unknown as HTMLElement);
+	const controls = new OrbitControls(new PerspectiveCamera(), frame as unknown as HTMLElement);
+	frame.attached = false;
+	controls.dispose();
+	return listening.has('keydown');
+}
+
 describe('answerDocumentAsRoot', () => {
-	it('names the document before and after the element leaves the page', () => {
-		const ownerDocument = {} as Document;
-		const removed = { ownerDocument, getRootNode: () => removed } as unknown as HTMLElement;
-		answerDocumentAsRoot(removed);
-		expect(removed.getRootNode()).toBe(ownerDocument);
+	it('lets OrbitControls take their key listener off the document after the canvas has left it', () => {
+		expect(keyListenerLeft(answerDocumentAsRoot)).toBe(false);
+	});
+
+	it('is still needed: without it three leaves the listener behind', () => {
+		expect(keyListenerLeft(() => {})).toBe(true);
 	});
 });

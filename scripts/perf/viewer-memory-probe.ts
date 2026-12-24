@@ -166,14 +166,12 @@ async function closeDialog(page: Page) {
 interface Scenario {
 	start: (page: Page) => Promise<unknown>;
 	cycle: (page: Page, at: number) => Promise<unknown>;
-	/** Reads once per scenario, after the last cycle: what the visitor still sees. */
 	picture?: string;
 }
 
 let glbRequests = { finished: 0, cancelled: 0 };
 
 const SCENARIOS: Record<string, Scenario> = {
-	/** The gallery stays open behind the dialog, so its cards are the oldest canvases on the page. */
 	dialog: {
 		start: (page) => openPage(page, '/showcases/3d', '.canvas-container'),
 		cycle: async (page) => {
@@ -183,7 +181,6 @@ const SCENARIOS: Record<string, Scenario> = {
 		},
 		picture: '.canvas-container canvas',
 	},
-	/** The dialog closes while the model is still downloading. */
 	interrupted: {
 		start: async (page) => {
 			await openPage(page, '/showcases/3d', '.canvas-container');
@@ -199,7 +196,6 @@ const SCENARIOS: Record<string, Scenario> = {
 			await pause(page, 1500);
 		},
 	},
-	/** The full-page viewer and the customizer, one after the other, without reloading. */
 	routes: {
 		start: (page) => openPage(page, '/showcases/3d/glam-velvet-sofa', FULL_PAGE),
 		cycle: async (page) => {
@@ -212,7 +208,6 @@ const SCENARIOS: Record<string, Scenario> = {
 		},
 		picture: '.viewport canvas',
 	},
-	/** One open customizer: every fabric, both part toggles through the presets. */
 	materials: {
 		start: (page) => openPage(page, '/showcases/3d/customize/glam-velvet-sofa', FULL_PAGE),
 		cycle: async (page) => {
@@ -223,7 +218,6 @@ const SCENARIOS: Record<string, Scenario> = {
 		},
 		picture: '.viewport canvas',
 	},
-	/** One open customizer: accessories come and go with the presets. */
 	accessories: {
 		start: (page) => openPage(page, '/showcases/3d/customize/robot-expressive', FULL_PAGE),
 		cycle: async (page) => {
@@ -233,7 +227,6 @@ const SCENARIOS: Record<string, Scenario> = {
 			}
 		},
 	},
-	/** One open customizer: eight animation switches a cycle. */
 	clips: {
 		start: (page) => openPage(page, '/showcases/3d/customize/robot-expressive', FULL_PAGE),
 		cycle: async (page) => {
