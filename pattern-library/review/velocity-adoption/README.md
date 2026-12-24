@@ -30,8 +30,8 @@ the memory, main-thread and page-size studies of this program kept finding (#399
 
 ## Method
 
-1. `needs.md`, `checks/` and `examples/` were written and committed before the first trial. A blank project passes none of the checks, except one
-   in `size-gate` that asks whether the library was left unchanged. No worker saw the checks or the author's examples.
+1. `needs.md`, `checks/` and `examples/` were written and committed before the first trial. A blank project passes none of the checks, except two of 13
+   in `size-gate`: the library is unchanged, and without a build there is no verdict. No worker saw the checks or the author's examples.
 2. **Card only**: one new worker per need, with `worker-instructions.md`, a blank project (Node 22, TypeScript; Vite 8.3.5 for the last two), the
    local MCP package and a reader for the cards' links. Every read was logged.
 3. The reports became `guides/`, committed before the retry.

@@ -351,7 +351,7 @@
 			"need": "size-gate",
 			"ids": ["heavy-dependency-quarantine", "performance-budget-ratchet"],
 			"checks": 13,
-			"blank_project_passed": 1,
+			"blank_project_passed": 2,
 			"card_only": {
 				"passed": 13,
 				"first_working_try": 1,
