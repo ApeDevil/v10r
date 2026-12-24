@@ -22,10 +22,19 @@ Packages for the answer: `marked`, `sanitize-html` and `@types/sanitize-html`. N
 Decide a link on the parsed address, never on its beginning:
 
 ```ts
-const url = new URL(href, 'https://own-site.invalid');
-const allowed = url.origin === 'https://own-site.invalid' || (url.protocol === 'https:' && url.port === '' && hosts.includes(url.hostname));
+const OWN = 'https://own-site.invalid';
+const allowed = URL.canParse(href)
+	? new URL(href).protocol === 'https:' && new URL(href).port === '' && hosts.includes(new URL(href).hostname)
+	: URL.canParse(href, OWN) && new URL(href, OWN).origin === OWN;
 ```
 
+Without a base first: `https:evil.example` looks like an own page next to an `https` base, and leaves the site from an `http` page.
 `http:evil.example`, `https:\\evil.example`, `//evil.example` and `/\evil.example` all leave the site. A refused link becomes a `span` with the same words.
 
 The turn: at most n requests, the last one without tools, so it ends in a text.
+
+**Changed and added from the retest, not tested again**
+
+- The link rule above is corrected: the first version let `https:evil.example` through. The worker noticed and did not take it over.
+- An image loses its alternative text in v10r's renderer. Keep it as words, or a link made of an image becomes empty.
+- An unclosed `<textarea>` or `<script>` in an answer hides the rest of it in v10r's renderer.

@@ -28,3 +28,8 @@ revision is still the one the plan left. Others go to `conflicts`. Keep deleted 
 - Give every edit a new revision, also edits by people. Comparing texts misses an edit that was taken back.
 - `now()` is the start of the transaction; use `clock_timestamp()` for the deadline.
 - A run of several steps in v10r commits one by one and stops at a conflict; this guide's version is all or nothing.
+
+**Added from the retest, not tested again**
+
+- When the model fails halfway, drop the steps collected so far and say so: half a plan may do harm.
+- A model can send text PostgreSQL does not store (a NUL character). Refuse it at the tool, or what is shown and what is stored differ.

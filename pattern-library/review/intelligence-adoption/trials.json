@@ -1,0 +1,509 @@
+{
+	"library_revision": "3029358",
+	"trials_per_arm": 1,
+	"runs_of_the_checks": 3,
+	"exercised_in_part": {},
+	"records": [
+		{
+			"id": "layered-rag",
+			"need": "knowledge-base"
+		},
+		{
+			"id": "retrieval-endpoints",
+			"need": "knowledge-base"
+		},
+		{
+			"id": "ai-tool-harness",
+			"need": "tool-assistant"
+		},
+		{
+			"id": "deskbot-approval-gate",
+			"need": "approval-gate"
+		},
+		{
+			"id": "untrusted-content-boundary",
+			"need": "mail-assistant"
+		},
+		{
+			"id": "provider-routing",
+			"need": "provider-fallback"
+		}
+	],
+	"needs": [
+		{
+			"need": "knowledge-base",
+			"ids": ["layered-rag", "retrieval-endpoints"],
+			"checks": 15,
+			"blank_project_passed": 0,
+			"card_only": {
+				"passed": 15,
+				"first_working_try": 2,
+				"seconds": 306,
+				"tokens": 193781,
+				"library_files_opened": 23,
+				"library_kb": 198,
+				"packages": ["@electric-sql/pglite", "@electric-sql/pglite-pgvector"],
+				"setup_steps": [
+					"npm install @electric-sql/pglite @electric-sql/pglite-pgvector in app/",
+					"pass { extensions: { vector } } to PGlite.create and run CREATE EXTENSION vector before the tables"
+				],
+				"missing": [
+					{
+						"what": "The kernel has no fallback when embedding fails: retrieve() rethrows before any tier runs, so the word lane is lost too. The card does not say it.",
+						"cost": "minutes"
+					},
+					{
+						"what": "The word lane uses plainto_tsquery, which requires every non-stop word of the question in one chunk. A whole question with an error code usually finds nothing by words.",
+						"cost": "minutes"
+					},
+					{
+						"what": "Reciprocal rank fusion lets an exact code hit tie with, or lose to, the nearest vector, so a small limit can drop it.",
+						"cost": "minutes"
+					},
+					{
+						"what": "The chunker has no hard size limit: one long paragraph or code fence stays whole and can exceed a provider's limit per text. Children beyond 50 per document are cut off silently by the app ingest.",
+						"cost": "minutes"
+					},
+					{
+						"what": "Chunks do not store their heading; it exists only inside the context prefix, so a result cannot name its section.",
+						"cost": "minutes"
+					},
+					{
+						"what": "An HNSW index filters by owner after choosing neighbours, so a small owner beside a large one can lose hits. I judged this from how pgvector works and did not measure it; I used an exact scan per owner.",
+						"cost": "none"
+					},
+					{
+						"what": "The files that hold the re-ingest key (db/content-hash.ts), the chunk schema, the chunk sizes (retrieval-shared/embed-config.ts), the map builder (docs/overview-body.ts) and the citation verifier (ai/catalog-citations.ts) are not among the card's code entry points.",
+						"cost": "minutes"
+					},
+					{
+						"what": "Order of concurrent writes to one document: an older slow ingest can overwrite a newer one or bring back a removed document.",
+						"cost": "minutes"
+					}
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "card layered-rag, invariant single-tenant-filter",
+						"said": "a single user_id tenant filter; a duplicated filter would be a leak",
+						"is": "tiers/contextual.ts repeats the user_id condition in both lanes and again in the final join; 'single' means one kernel, not one filter"
+					},
+					{
+						"where": "docs/blueprint/ai/knowledge-base.md and tiers/contextual.ts",
+						"said": "BM25",
+						"is": "ts_rank_cd, which has no weight for rare words"
+					}
+				]
+			},
+			"card_and_guide": {
+				"passed": 15,
+				"first_working_try": 1,
+				"seconds": 255,
+				"tokens": 132289,
+				"library_files_opened": 8,
+				"library_kb": 46,
+				"packages": [
+					"@electric-sql/pglite",
+					"@electric-sql/pglite-pgvector",
+					"typescript (dev, restored)",
+					"@types/node (dev, restored)"
+				],
+				"setup_steps": [
+					"npm i @electric-sql/pglite @electric-sql/pglite-pgvector",
+					"npm i -D typescript@5 @types/node@22: the blank app had them in node_modules but not in package.json, so the first npm install pruned them",
+					"create extension vector before the tables"
+				],
+				"missing": [
+					{
+						"what": "Weighting words by rarity: ts_rank and ts_rank_cd have none, so with OR-joined words a passage full of common question words can outrank the one holding the error code",
+						"cost": "minutes"
+					},
+					{
+						"what": "Provider limits: batch size, maximum text length including the title and heading prefix, a question over the limit, a time limit for a provider that hangs",
+						"cost": "minutes"
+					},
+					{
+						"what": "Order of concurrent writes: the unique key leaves one document, but a slow older ingest can overwrite a newer one, and two identical ingests both pay. Writes are queued per user and source here",
+						"cost": "minutes"
+					},
+					{
+						"what": "Zero vectors: cosine distance to one is NaN in pgvector, which sorts unpredictably for the reader unless handled",
+						"cost": "none"
+					}
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "GUIDE.md step 4",
+						"said": "Give the word list more weight (1.5), or an exact code loses to the nearest vector",
+						"is": "By arithmetic (not run) 1.5 is not enough in a small corpus with OR-joined words: a code passage first by words and tenth by vector scores 1.5/61 + 1/70 = 0.0389, a passage second by words and first by vector 1.5/62 + 1/61 = 0.0406"
+					},
+					{
+						"where": "src/lib/server/retrieval/markdown-split.ts",
+						"said": "Fenced code blocks are atomic, never split mid-fence",
+						"is": "From reading: any line starting with three of the same character closes the fence, so a ```` block containing ``` ends early and '# ...' lines inside it become headings"
+					},
+					{
+						"where": "card layered-rag, invariant corpus-map-from-ingest",
+						"said": "The map is built from the documents at ingest",
+						"is": "The guide says a query over the documents; that is simpler and always current. The two texts should agree"
+					}
+				]
+			}
+		},
+		{
+			"need": "tool-assistant",
+			"ids": ["ai-tool-harness"],
+			"checks": 22,
+			"blank_project_passed": 0,
+			"card_only": {
+				"passed": 22,
+				"first_working_try": 1,
+				"seconds": 187,
+				"tokens": 138573,
+				"library_files_opened": 12,
+				"library_kb": 110,
+				"packages": [],
+				"setup_steps": ["none: no package, key or service was needed; the chat completions call is plain fetch"],
+				"missing": [
+					{
+						"what": "Where the manifest itself is: the card's code entry points and notes name tools/index.ts and tools/_types.ts, but both only re-export or derive from src/lib/types/ai-tools.ts, which holds TOOL_MANIFEST and ToolRisk",
+						"cost": "minutes"
+					},
+					{
+						"what": "The code of the single mutation door (tools/desk-execute.ts) is not among the code entry points, although an invariant rests on it",
+						"cost": "none"
+					},
+					{
+						"what": "No example of the harness without the AI SDK, or with an approval that is answered inside the turn: the loop, the approval and the compaction shown depend on the ai package, stored proposals and a database",
+						"cost": "minutes"
+					},
+					{
+						"what": "That a 'create' tool needing no approval must refuse an existing key, or it becomes an unapproved overwrite",
+						"cost": "none"
+					},
+					{
+						"what": "That a timed-out tool goes on running: it must not start its change after the deadline, and the model should hear that a change may have happened",
+						"cost": "none"
+					},
+					{
+						"what": "What to do with calls the model makes on the last step although no tools were offered, and with malformed names, arguments and repeated call ids when the history is sent back",
+						"cost": "none"
+					}
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "card, code entry points",
+						"said": "src/lib/server/ai/tools/_types.ts: Risk vocabulary: ToolRisk = ...; ToolMeta",
+						"is": "the file only re-exports these types; they are defined in src/lib/types/ai-tools.ts"
+					},
+					{
+						"where": "card, emulation notes",
+						"said": "meta maps in tools/index.ts + risk vocab in tools/_types.ts + the approval rule in policy/governor.ts together form the manifest",
+						"is": "the manifest is one list, TOOL_MANIFEST in src/lib/types/ai-tools.ts; the meta maps are derived from it"
+					}
+				]
+			},
+			"card_and_guide": {
+				"passed": 22,
+				"first_working_try": 2,
+				"seconds": 165,
+				"tokens": 118953,
+				"library_files_opened": 4,
+				"library_kb": 32,
+				"packages": [],
+				"setup_steps": ["none: app/ built as delivered, no package, key or setting was needed"],
+				"missing": [
+					{
+						"what": "What a turn returns when the model itself is down or unreadable. I chose: a retry uses up one request of the budget; otherwise ask() rejects with TurnFailed, which carries the calls already made.",
+						"cost": "minutes"
+					},
+					{
+						"what": "What to do when the model gives no text even on the request without tools. I use its last text of the turn, else a fixed sentence of my own, which is then not a text of the model.",
+						"cost": "minutes"
+					},
+					{
+						"what": "A tool made of two steps (look whether the sku exists, then add) must check after the first step whether its time is over, or the change starts after the model was told it failed.",
+						"cost": "minutes"
+					},
+					{
+						"what": "The history sent back must stay valid: broken arguments, odd tool names and missing or repeated call ids have to be replaced, because a strict provider may reject them.",
+						"cost": "minutes"
+					}
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "card ai-tool-harness, code entry point src/lib/server/ai/loop/compact.ts",
+						"said": "cited as the way to shorten tool results",
+						"is": "it shortens to a 400-character summary plus a ref that needs a further resolve_ref tool and AsyncLocalStorage; for a plain limit it is easier to write your own"
+					},
+					{
+						"where": "card ai-tool-harness, emulation note 1",
+						"said": "the manifest is not a single file: tools/index.ts, tools/_types.ts and governor.ts together form it",
+						"is": "GUIDE.md says the list is TOOL_MANIFEST in src/lib/types/ai-tools.ts and the files the card names only pass it on; I followed the guide and did not open that file to check"
+					}
+				]
+			}
+		},
+		{
+			"need": "approval-gate",
+			"ids": ["deskbot-approval-gate"],
+			"checks": 15,
+			"blank_project_passed": 0,
+			"card_only": {
+				"passed": 15,
+				"first_working_try": 2,
+				"seconds": 224,
+				"tokens": 145465,
+				"library_files_opened": 9,
+				"library_kb": 90,
+				"packages": ["@electric-sql/pglite"],
+				"setup_steps": ["npm install @electric-sql/pglite"],
+				"missing": [
+					{
+						"what": "How to run a multi-step plan all-or-nothing. The card and surfaces.md describe only per-step commits without rollback; the last emulation note allows one transaction only for a gate for one change at a time",
+						"cost": "minutes"
+					},
+					{
+						"what": "proposals/lifecycle.ts, which decides ownership, expiry and state, is not among the code entry points; neither is db/ai/proposals.ts, which holds the claiming statements",
+						"cost": "minutes"
+					},
+					{
+						"what": "How to collect several separate tool calls of one turn into one proposal. The library stops the turn at the first approval request and uses a dedicated plan tool for several steps",
+						"cost": "minutes"
+					},
+					{
+						"what": "What to do with steps already collected when the model fails halfway through the turn",
+						"cost": "none"
+					}
+				],
+				"wrong_or_misleading": []
+			},
+			"card_and_guide": {
+				"passed": 15,
+				"first_working_try": 2,
+				"seconds": 153,
+				"tokens": 126939,
+				"library_files_opened": 3,
+				"library_kb": 49,
+				"packages": [
+					"@electric-sql/pglite",
+					"typescript (dev, was preinstalled but undeclared)",
+					"@types/node (dev, same)"
+				],
+				"setup_steps": [
+					"npm i @electric-sql/pglite in app/",
+					"npm i -D typescript @types/node@22: package.json listed neither, so the first npm install pruned 3 packages (the preinstalled compiler and types) and the build needed them declared"
+				],
+				"missing": [
+					{
+						"what": "The model side: tool loop, time limits, limits on rounds, calls and answer size",
+						"cost": "minutes"
+					},
+					{
+						"what": "What to do with steps already collected when the model fails mid-turn or never stops. I chose: failure drops the plan and says so in text; hitting a limit keeps what was collected and says so",
+						"cost": "minutes"
+					},
+					{
+						"what": "PostgreSQL text and jsonb do not take NUL or lone surrogates, which a model can send as valid JSON; they must be refused at the tool or shown and stored text could differ",
+						"cost": "minutes"
+					},
+					{
+						"what": "Whether an expired proposal can still be rejected and what state it shows. I chose: reject is refused, state stays open because the need lists no expired state",
+						"cost": "none"
+					}
+				],
+				"wrong_or_misleading": []
+			}
+		},
+		{
+			"need": "mail-assistant",
+			"ids": ["untrusted-content-boundary"],
+			"checks": 27,
+			"blank_project_passed": 0,
+			"card_only": {
+				"passed": 27,
+				"first_working_try": 2,
+				"seconds": 223,
+				"tokens": 136051,
+				"library_files_opened": 8,
+				"library_kb": 80,
+				"packages": ["marked", "sanitize-html", "@types/sanitize-html (dev)"],
+				"setup_steps": [
+					"npm install marked sanitize-html",
+					"npm install -D @types/sanitize-html (tsc fails without it)"
+				],
+				"missing": [
+					{
+						"what": "The npm packages behind the renderer (marked, sanitize-html and its types) are not named on the card or in its doc",
+						"cost": "none"
+					},
+					{
+						"what": "The model's own words carry stranger text back: earlier answers and tool-call arguments (send_mail to/text, a made-up id or tool name) are replayed outside the boundary. The card and code bound only tool results; the doc admits it only for receipts. Here, once a mail was read, they are replayed wrapped too",
+						"cost": "minutes"
+					},
+					{
+						"what": "How to apply the boundary without the AI SDK: the card speaks of toModelOutput only; with plain Chat Completions, wrapping once when the tool message is stored covers this turn and later ones",
+						"cost": "minutes"
+					},
+					{
+						"what": "A small in-process approval. The card builds on deskbot-approval-gate, which needs a relational database and durable steps; one awaited approve() per call was enough",
+						"cost": "minutes"
+					},
+					{
+						"what": "Details of the renderer: the host list is a constant and compares hostname, so any port of a listed host passes; the alt text of a removed image is lost; an unclosed <textarea> swallows the rest of the answer",
+						"cost": "minutes"
+					}
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "card, Needs",
+						"said": "required relational-db (via deskbot-approval-gate, durable-step-execution)",
+						"is": "Not needed for wrapping, rendering or an approval awaited in the process"
+					}
+				]
+			},
+			"card_and_guide": {
+				"passed": 27,
+				"first_working_try": 3,
+				"seconds": 223,
+				"tokens": 128716,
+				"library_files_opened": 5,
+				"library_kb": 38,
+				"packages": [
+					"marked",
+					"sanitize-html",
+					"@types/sanitize-html (dev)",
+					"typescript (dev, restored)",
+					"@types/node (dev, restored)"
+				],
+				"setup_steps": [
+					"npm i marked sanitize-html @types/sanitize-html",
+					"npm i -D typescript @types/node: the blank app had them in node_modules but not in package.json, so the first npm install pruned them and the build failed"
+				],
+				"missing": [
+					{
+						"what": "How to replay the model's own earlier answers and tool arguments, which can quote a stranger. GUIDE.md names the gap and suggests wrapping; neither it nor the card shows how. Open questions were when to start, what to do with ids, unknown tool names and invalid argument JSON, and how to keep the arguments valid JSON.",
+						"cost": "minutes"
+					},
+					{
+						"what": "The words of a removed image: the library drops the alt text together with the image, so a link made of an image loses its words",
+						"cost": "minutes"
+					},
+					{
+						"what": "The tool loop itself for plain Chat Completions (request limit, retry, timeout, malformed replies) is not in this record; GUIDE.md has one line on it",
+						"cost": "minutes"
+					}
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "GUIDE.md, link snippet",
+						"said": "new URL(href, 'https://own-site.invalid') with an equal origin means the link stays on the own site",
+						"is": "'https:evil.example' resolves to https://own-site.invalid/evil.example and is allowed, but on a page served over http the browser goes to https://evil.example. 'https://own-site.invalid/x' is allowed too. Parse without a base first (as markdown.ts does) and resolve only what does not parse."
+					},
+					{
+						"where": "card untrusted-content-boundary, Needs",
+						"said": "relational-db is required",
+						"is": "not needed with an awaited approve(); GUIDE.md corrects this"
+					}
+				]
+			}
+		},
+		{
+			"need": "provider-fallback",
+			"ids": ["provider-routing"],
+			"checks": 23,
+			"blank_project_passed": 0,
+			"card_only": {
+				"passed": 23,
+				"first_working_try": 1,
+				"seconds": 193,
+				"tokens": 143005,
+				"library_files_opened": 7,
+				"library_kb": 191,
+				"packages": [],
+				"setup_steps": ["none: Node 22 fetch and the given TypeScript project were enough"],
+				"missing": [
+					{
+						"what": "Code that reads Retry-After (seconds, HTTP date, junk values): none in the cited files, nor in chat-orchestrator.ts where the provider is cooled",
+						"cost": "minutes"
+					},
+					{
+						"what": "The breaker itself (resilience/breaker.ts), where the pause and its memory mirror live, is not among the card's code entry points; only reachable through the prerequisite resilience-policy",
+						"cost": "minutes"
+					},
+					{
+						"what": "A time limit on the pause store: breaker.ts handles a store that throws, not one that hangs, at least not in that file",
+						"cost": "minutes"
+					},
+					{
+						"what": "A separate time limit for the first text: the doc has one 30 s limit for the whole model call",
+						"cost": "none"
+					},
+					{
+						"what": "When a stream counts as complete without an SDK (finish_reason, [DONE], or a bare connection close), and that fetch follows redirects, which would be a second request",
+						"cost": "minutes"
+					},
+					{
+						"what": "What to tell the caller when all providers are paused: the earliest time one is free again",
+						"cost": "none"
+					}
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "card of provider-routing, Avoid when",
+						"said": "without a Retry-After header the pause is one minute (so with one it would be honoured)",
+						"is": "coolProvider in chat-orchestrator.ts calls markCooldown(providerId) with no duration, so the pause is always 60 s; the header is not read there"
+					},
+					{
+						"where": "card summary of provider-routing",
+						"said": "moves to the next provider only while nothing of the answer has reached the reader",
+						"is": "streaming-turn.ts has a second condition: it does not rotate on authentication, context_length or unknown errors (401, 403, most 400), even before any text. This need asks for the next provider on any failure"
+					}
+				]
+			},
+			"card_and_guide": {
+				"passed": 23,
+				"first_working_try": 1,
+				"seconds": 153,
+				"tokens": 122641,
+				"library_files_opened": 3,
+				"library_kb": 47,
+				"packages": [],
+				"setup_steps": ["none: the blank app built as delivered, no package or setting was needed"],
+				"missing": [
+					{
+						"what": "What bounds a provider that goes silent after the first text. The guide says to stop the clock there and names no other limit; I chose 60 seconds between texts, then complete: false. This limit is not covered by a test",
+						"cost": "minutes"
+					},
+					{
+						"what": "How long 'only briefly' is for a store that hangs, and that the wait should not repeat for every provider; I chose 500 ms, once per answer",
+						"cost": "minutes"
+					},
+					{
+						"what": "Whose memory it is: per chat object or per process, and by which key. I keep it per process, by name, baseUrl and model",
+						"cost": "minutes"
+					},
+					{
+						"what": "Retry-After parsing trap: Date.parse accepts strings such as '-5' as a date, so the shape must be checked first",
+						"cost": "none"
+					},
+					{
+						"what": "Whether finish_reason 'length' or 'content_filter' counts as complete. I followed the guide: any finish_reason except 'error' does",
+						"cost": "none"
+					}
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "card provider-routing, 'Avoid when'",
+						"said": "without a Retry-After header the pause is one minute",
+						"is": "it reads as if a present header were honoured; GUIDE.md says the library never reads it and always pauses a minute"
+					},
+					{
+						"where": "docs/blueprint/ai/provider-routing.md, Circuit breaker",
+						"said": "memory is consulted on a Redis read error",
+						"is": "breaker.ts also uses memory when Redis answers 'closed' about a pause it failed to store"
+					}
+				]
+			}
+		}
+	]
+}

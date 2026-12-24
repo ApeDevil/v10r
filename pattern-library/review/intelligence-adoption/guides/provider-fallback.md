@@ -27,3 +27,9 @@ const signal = AbortSignal.any([giveUp.signal, ...(reader ? [reader] : [])]);
 
 `giveUp.abort()` after a finished answer does no harm. When nobody could answer, throw your own error with a kind and the earliest time a pause ends. A provider's text
 belongs neither in it nor in `cause`: it can name accounts and keys.
+
+**Added from the retest, not tested again**
+
+- Choose four limits: first text, silence after text, waiting for the shared store (once per answer, half a second did), default pause.
+- `Date.parse('-5')` is a date in Node: check the shape of `Retry-After` before parsing it.
+- Decide whether `finish_reason: length` or `content_filter` counts as complete.

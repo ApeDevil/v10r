@@ -28,3 +28,9 @@ The loop:
 
 An approval can be a plain awaited function. Stored proposals (`deskbot-approval-gate`) are for a decision that outlives the request.
 A `create` runs without approval, so it must not overwrite something that exists.
+
+**Added from the retest, not tested again**
+
+- A tool of two steps (look, then add) must check the time limit again before the second, or the change starts after the model was told it failed.
+- Decide what a turn returns when the model is down or writes nothing even without tools; the calls already made should not be lost.
+- Repair broken arguments and missing call ids before sending the history back; from the workers' knowledge, not checked with a real provider.

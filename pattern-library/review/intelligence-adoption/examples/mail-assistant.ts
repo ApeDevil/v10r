@@ -80,9 +80,11 @@ export function openAssistant(options: {
 const OWN = 'https://own-site.invalid';
 
 function mayLink(href: string, linkHosts: string[]): boolean {
-	if (!URL.canParse(href, OWN)) return false;
-	const url = new URL(href, OWN);
-	return url.origin === OWN || (url.protocol === 'https:' && url.port === '' && linkHosts.includes(url.hostname));
+	if (URL.canParse(href)) {
+		const url = new URL(href);
+		return url.protocol === 'https:' && url.port === '' && linkHosts.includes(url.hostname);
+	}
+	return URL.canParse(href, OWN) && new URL(href, OWN).origin === OWN;
 }
 
 export function render(markdown: string, linkHosts: string[]): string {

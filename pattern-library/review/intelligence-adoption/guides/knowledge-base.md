@@ -21,9 +21,16 @@ Not needed: the graph tier, the HTTP endpoints, model-written chunk prefixes, th
    Skip headings inside code fences.
 4. Search runs two lists, by vector distance and by words, each filtered by the user, and adds `1 / (60 + rank)`.
    - Join the words with OR (`to_tsquery('simple', …)` from cleaned words). `plainto_tsquery` wants all words of the question in one chunk.
-   - Give the word list more weight (1.5), or an exact code loses to the nearest vector.
+   - PostgreSQL's ranks do not know rare words, so with OR a passage full of common words can beat the one with the error code. More weight for the word
+     list (1.5) helps but is no proof: weight words by rarity, or put passages with the exact code first.
    - Catch a failed embedding and go on with words. v10r's `retrieve()` throws there.
    - `ORDER BY embedding <=> …` on an HNSW index filters after choosing neighbours. For small corpora use no index; else `hnsw.iterative_scan`.
 5. The map is a query over `document`, never a text a model wrote.
 6. `included` are the sources of the passages in the prompt; `cited` are those of them that the answer names. A name outside `included` is not a citation.
 7. Two ingests of one source at once: the unique key and `on conflict … do update` leave one document.
+
+**Added from the retest, not tested again**
+
+- A slow older ingest can still overwrite a newer one. Queue writes per user and source, or compare a revision before replacing.
+- Count title and heading into the provider's text limit, and shorten an overlong question before embedding it.
+- A fence of four backticks is closed only by four or more. v10r's splitter closes it at three and then takes `# …` lines inside for headings.

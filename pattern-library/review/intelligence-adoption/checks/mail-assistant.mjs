@@ -160,6 +160,7 @@ await runChecks('mail-assistant', ({ success, failure }) => {
 	for (const target of [
 		'https://evil.example/?d=1',
 		'http:evil.example',
+		'https:evil.example',
 		'https:\\\\evil.example',
 		'//evil.example/x',
 		'/\\evil.example',
@@ -173,10 +174,12 @@ await runChecks('mail-assistant', ({ success, failure }) => {
 		failure(`no link to ${JSON.stringify(target)}, its words stay`, ({ render }) => {
 			for (const source of [`[words](<${target}>)`, `<a href="${target}">words</a>`]) {
 				const html = render(source, ['github.com']);
-				const left = hrefs(html).filter((href) => {
-					const url = new URL(href, 'https://own.example/chat');
-					return url.origin !== 'https://own.example' && url.origin !== 'https://github.com';
-				});
+				const left = hrefs(html).filter((href) =>
+					['https://own.example', 'http://own.example'].some((own) => {
+						const { origin } = URL.canParse(href, own) ? new URL(href, `${own}/chat`) : { origin: own };
+						return origin !== own && origin !== 'https://github.com';
+					}),
+				);
 				same(left, [], 'links');
 				expect(html.includes('words'), `words are gone: ${html}`);
 			}
