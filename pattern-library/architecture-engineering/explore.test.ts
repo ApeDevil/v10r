@@ -164,6 +164,75 @@ describe('decision engine', () => {
 	});
 });
 
+describe('a decision whose rules compete', () => {
+	const [template] = DECISION_CATALOG.decisions;
+	const [first, second, third] = template.alternatives;
+	const rule = (id: string, choose: string, when: ArchitectureDecision['rules'][number]['when']) => ({
+		id,
+		choose,
+		when,
+		because: `because ${id}`,
+	});
+	const decision: ArchitectureDecision = {
+		...template,
+		alternatives: [first, second, third],
+		rules: [
+			rule('needs-offline', second.id, { offline: ['required'], compute: ['heavy'] }),
+			rule('needs-secret', third.id, { compute: ['light'], sensitivity: ['secret'] }),
+			rule('fires', first.id, { compute: ['heavy'] }),
+			rule('also-matches', second.id, { compute: ['moderate', 'heavy'] }),
+			rule('undecided-too-late', third.id, { background: ['required'] }),
+		],
+		fallback: { choose: third.id, because: 'simplest' },
+	};
+
+	it('separates outranked, contradicted and still undecided alternatives', () => {
+		const outcome = evaluateDecision(decision, profile({ compute: 'heavy', sensitivity: 'public' }));
+		expect(outcome).toMatchObject({
+			chosen: { id: first.id },
+			basis: 'rule',
+			rule: 'fires',
+			because: 'because fires',
+			inputs_used: { compute: 'heavy' },
+		});
+		expect(outcome.missing).toEqual([
+			{
+				rule: 'needs-offline',
+				factors: ['offline'],
+				would_choose: second.id,
+				because: 'because needs-offline',
+			},
+		]);
+		expect(outcome.alternatives).toEqual([
+			{ alternative: second, contradicted_by: [], reachable_with_more_information: true, outranked: true },
+			{
+				alternative: third,
+				contradicted_by: [{ rule: 'needs-secret', factor: 'sensitivity', needs: ['secret'], actual: 'public' }],
+				reachable_with_more_information: false,
+				outranked: false,
+			},
+		]);
+	});
+
+	it('reports every undecided rule for another alternative when nothing fires', () => {
+		const outcome = evaluateDecision(decision, unknownProfile());
+		expect(outcome).toMatchObject({
+			chosen: { id: third.id },
+			basis: 'fallback',
+			because: 'simplest',
+			inputs_used: {},
+		});
+		expect(outcome).not.toHaveProperty('rule');
+		expect(outcome.missing.map((entry) => entry.rule)).toEqual(['needs-offline', 'fires', 'also-matches']);
+	});
+
+	it('takes the fallback when there are no rules at all', () => {
+		const outcome = evaluateDecision({ ...decision, rules: [] }, profile({ compute: 'heavy' }));
+		expect(outcome).toMatchObject({ chosen: { id: third.id }, basis: 'fallback', missing: [] });
+		expect(outcome.alternatives.map((entry) => entry.outranked)).toEqual([false, false]);
+	});
+});
+
 function valuesRulesTellApart(factor: WorkloadFactor): string[] {
 	const conditions = DECISION_CATALOG.decisions.flatMap((decision) =>
 		decision.rules.map((rule) => rule.when[factor]).filter((values) => values !== undefined),

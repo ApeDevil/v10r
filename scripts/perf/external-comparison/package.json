@@ -1,0 +1,8 @@
+{
+	"name": "external-comparison-fixture",
+	"private": true,
+	"type": "module",
+	"dependencies": {
+		"cockatiel": "4.0.0"
+	}
+}
