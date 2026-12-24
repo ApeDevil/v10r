@@ -62,7 +62,7 @@ WebGL needs `window`/`canvas`, which don't exist on the server, and the Three.js
 
 ## Scene Pattern
 
-The project pattern: `DemandCanvas` (`#lib/components/composites/demand-canvas/`) in the page, scene contents as `<T>` components, animation driven by **`useTask`** (Threlte 8 — not `useFrame`). `DemandCanvas` is Threlte's `<Canvas>` whose frame loop sleeps when nothing draws or it is off screen, and redraws after a lost GPU context returns. GLTFs load via `useGltf` / `<GLTF>`.
+The project pattern: `DemandCanvas` (`#lib/components/composites/demand-canvas/`) in the page, scene contents as `<T>` components, animation driven by **`useTask`** (Threlte 8 — not `useFrame`). `DemandCanvas` is Threlte's `<Canvas>` whose frame loop sleeps when nothing draws or it is off screen, redraws after a lost GPU context returns, and gives its context back when it is removed. GLTFs load via `useGltf` / `<GLTF>`.
 
 ```svelte
 <!-- static-scene/+page.svelte (trimmed) -->
@@ -188,6 +188,7 @@ This project does **not** hand-roll WebGL feature detection. Scenes are wrapped 
 - **Morph-target animations fight the customizer.** When a model has morph customization, strip `morphTargetInfluences` tracks from clips before playing, or the mixer overwrites the customizer's values each frame (see `ViewerScene.svelte`).
 - **`makeDefault` type error.** Threlte declares the prop through a conditional type that TypeScript collapses to `undefined`, so the boolean is a type error while the runtime requires it. All scenes pass `makeDefault={THRELTE_MAKE_DEFAULT}` — one owned cast in `#lib/utils/threlte-workarounds.ts` — because markup `@ts-ignore` comments are not honored by svelte-check.
 - **`state_referenced_locally` on `useGltf`.** Calling `useGltf(model.path)` at script top reads a prop during init; the codebase silences it with `// svelte-ignore state_referenced_locally`.
+- **three does not give the GPU context back.** `renderer.dispose()` leaves it to garbage collection, and a browser that reaches its limit (16 in Chromium) blanks the oldest canvas still on the page. Mount scenes through `DemandCanvas`, which releases it (`release-canvas.ts`); a canvas of your own calls `renderer.forceContextLoss()` after `dispose()`.
 - **Code-split per route.** Keep each scene's Three.js imports inside its own route/scene component. Don't pull 3D libs into a shared parent `+layout.ts` — that defeats the per-route split.
 
 ## References
