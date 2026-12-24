@@ -6,7 +6,8 @@ const MB = 1024 * 1024;
 const as = (user, origin) => ({ 'content-type': 'application/json', origin, cookie: `session=${user}` });
 async function start({ get, origin }, { user = 'alice', name = 'cat.png', type = 'image/png', size = PNG.length } = {}) {
 	const response = await get('/api/uploads', { method: 'POST', headers: as(user, origin), body: JSON.stringify({ name, type, size }) });
-	return { status: response.status, ...(response.ok ? await response.json() : {}) };
+	const issued = response.ok ? await response.json() : {};
+	return { status: response.status, ...issued, url: issued.url && new URL(issued.url, origin).href };
 }
 const put = (upload, bytes, type = 'image/png') => fetch(upload.url, { method: 'PUT', headers: { ...upload.headers, 'content-type': type }, body: bytes });
 const confirm = ({ get, origin }, upload, user = 'alice', patch = {}) =>

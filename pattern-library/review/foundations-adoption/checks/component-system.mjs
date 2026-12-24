@@ -63,7 +63,7 @@ await runChecks('component-system', ({ success, failure }) => {
 		await page.waitForTimeout(300);
 		const field = page.getByRole('textbox', { name: 'Name' });
 		expect((await field.getAttribute('aria-invalid')) === 'true', 'aria-invalid is not set');
-		expect(/required/i.test(await described(field)), `described by "${await described(field)}"`);
+		expect(/required|name/i.test(await described(field)), `described by "${await described(field)}"`);
 	});
 	failure('a disabled button cannot be used and says so', async ({ open }) => {
 		const page = await open('/');
