@@ -46,6 +46,9 @@ rule. Final build, 10,304 requests. Three runs gave the same counts; CPU is thei
 Before the links were repaired, the base build had 11,332 requests: 10,512 runs rendered, 488 by
 file lookup, 440 declared.
 
+Links to GitHub are longer than the dead ones, so documentation pages also stopped carrying entry
+fields they never show. All page data together went from 12,914 to 12,846 KB (gzip).
+
 The price of files is bytes. A crawler that opens every Atlas perspective downloads each as a file,
 where the function answers most of them with a short redirect.
 

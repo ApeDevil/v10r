@@ -47,7 +47,7 @@ export interface CrawlMeasurement {
 	statuses: Record<string, number>;
 }
 
-export interface Measurement {
+export interface DeliveryMeasurement {
 	architecture: ArchitectureName;
 	crawl: CrawlMeasurement;
 	/** Published links a function answers with "not found". */
@@ -123,7 +123,7 @@ async function crawled(site: CrawlSite, links: readonly PublishedLink[]): Promis
 	return [measured, deadLinks];
 }
 
-async function minted(site: CrawlSite): Promise<Measurement['minted']> {
+async function minted(site: CrawlSite): Promise<DeliveryMeasurement['minted']> {
 	const result = { requests: 0, runs: 0, rendered: 0 };
 	for (const start of mintedAddresses()) {
 		let address: string | null = start;
@@ -218,7 +218,7 @@ const mintedRequests = await minted(site);
 if (mintedRequests.rendered > 0)
 	wrong.push(`${mintedRequests.rendered} minted addresses rendered (${MINTED_PER_PAGE} a page asked)`);
 const [crawl, deadLinks] = await crawled(site, links);
-const measurement: Measurement = {
+const measurement: DeliveryMeasurement = {
 	architecture: architecture.name,
 	crawl,
 	deadLinks,

@@ -17,7 +17,7 @@ import { publishedAddresses } from '../access-cost.ts';
 import { buildOutputSite } from '../crawl-regression.ts';
 import { CONFIGURATIONS, PLATFORM_VARIABLES } from '../infrastructure-footprint/configurations.ts';
 import { ARCHITECTURES, type ArchitectureName } from './architectures.ts';
-import type { Measurement, Tally } from './measure.ts';
+import type { DeliveryMeasurement, Tally } from './measure.ts';
 import { walk } from './workloads.ts';
 
 const AT_ONCE = 3;
@@ -50,7 +50,7 @@ function run(command: string, args: string[], environment: NodeJS.ProcessEnv): P
 
 const output = resolve(argument('output') ?? '.vercel/output');
 const workDirectory = mkdtempSync(join(tmpdir(), 'v10r-delivery-'));
-const measurements: Measurement[] = [];
+const measurements: DeliveryMeasurement[] = [];
 try {
 	const site = buildOutputSite(output);
 	const sitemap = readFileSync(join(output, 'static/sitemap-pages.xml'), 'utf-8');
@@ -72,7 +72,7 @@ try {
 						['--experimental-strip-types', MEASURE, next.name, output, workDirectory],
 						environment,
 					),
-				) as Measurement,
+				) as DeliveryMeasurement,
 			);
 	};
 	await Promise.all(Array.from({ length: AT_ONCE }, worker));
@@ -80,7 +80,8 @@ try {
 	rmSync(workDirectory, { recursive: true, force: true });
 }
 
-const of = (name: ArchitectureName) => measurements.find(({ architecture }) => architecture === name) as Measurement;
+const of = (name: ArchitectureName) =>
+	measurements.find(({ architecture }) => architecture === name) as DeliveryMeasurement;
 const declared = of('declared');
 const masked = (words: string) => words.replace(/\d+(?:\.\d+)?/g, '0');
 const megabytes = (bytes: number) => (bytes / 1e6).toFixed(1);
