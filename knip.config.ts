@@ -36,6 +36,7 @@ const config: KnipConfig = {
 		// MCP Apps View entries: compiled by scripts/mcp/build-app-views.ts, never imported.
 		'src/lib/server/mcp/apps/view/*.ts',
 		'pattern-library/*.ts',
+		'scripts/architecture/layer-map.ts',
 		'scripts/asset-production/modeling-bench.ts',
 		'scripts/asset-production/modeling-tokens.ts',
 		'scripts/asset-production/worker.ts',
