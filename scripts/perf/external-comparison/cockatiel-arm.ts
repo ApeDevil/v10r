@@ -16,6 +16,8 @@ import {
 } from 'cockatiel';
 import type { ResilienceArm } from '../../../src/lib/server/perf/external-comparison.ts';
 
+const timeLimitOf = (ms: number) => timeout(ms, { strategy: TimeoutStrategy.Aggressive, abortOnReturn: false });
+
 const isRefusal = (error: unknown) => error instanceof BulkheadRejectedError || error instanceof BrokenCircuitError;
 
 export const cockatielArm: ResilienceArm = {
@@ -33,13 +35,13 @@ export const cockatielArm: ResilienceArm = {
 	},
 
 	timeLimit(ms) {
-		const policy = timeout(ms, TimeoutStrategy.Aggressive);
+		const policy = timeLimitOf(ms);
 		return (work) => policy.execute((context) => work(context.signal));
 	},
 
 	retryWithinBudget({ budgetMs, totalAttempts, attemptMaxMs, baseDelayMs, maxDelayMs }) {
 		const policy = wrap(
-			timeout(budgetMs, TimeoutStrategy.Aggressive),
+			timeLimitOf(budgetMs),
 			retry(
 				handleWhen((error) => !isRefusal(error)),
 				{
@@ -51,7 +53,7 @@ export const cockatielArm: ResilienceArm = {
 					}),
 				},
 			),
-			timeout(attemptMaxMs, TimeoutStrategy.Aggressive),
+			timeLimitOf(attemptMaxMs),
 		);
 		return (work) => policy.execute((context) => work(context.signal));
 	},

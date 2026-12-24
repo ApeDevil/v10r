@@ -50,6 +50,7 @@ which Knip would have counted as an entry. Each is now listed one by one in `ent
 | `scripts/patterns/composition-replay.ts` | manual replay | `pattern-library/README.md`; `HISTORY` in `pattern-graph.gate.test.ts` |
 | `scripts/perf/browser-compute.ts` | manual probe | `scripts/perf/README.md` |
 | `scripts/perf/crawl-cost.ts` | manual probe | `docs/stack/ops/cost-safety.md`; `docs/foundation/cost-efficient-design.md` |
+| `scripts/perf/external-comparison/run.ts` | manual benchmark | `scripts/perf/external-comparison/README.md` |
 | `scripts/perf/glyph-upload-probe.ts` | manual probe | `scripts/perf/README.md`; `docs/blueprint/3d/product-browser.md` |
 | `scripts/perf/readiness-probe.ts` | release procedure | `docs/stack/ops/production-acceptance.md` |
 | `scripts/perf/spatial-render-probe.ts` | manual probe | `scripts/perf/README.md` |

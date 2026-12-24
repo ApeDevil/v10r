@@ -141,7 +141,11 @@ try {
 		differences: forEveryArm((arm) => sameInEveryProcess(arm, seen[arm], (one) => one.differences)),
 		nanosecondsPerCall: paths.map((path) => {
 			const samples = forEveryArm((arm) => seen[arm].map((one) => one.nanosecondsPerCall[path]));
-			const ratioRange = interval(() => median(resample(samples.velociraptor)) / median(resample(samples.cockatiel)));
+			const addedCostRatio = (draw: (values: number[]) => number[]) => {
+				const unguarded = median(draw(samples.unprotected));
+				return (median(draw(samples.velociraptor)) - unguarded) / (median(draw(samples.cockatiel)) - unguarded);
+			};
+			const ratioRange = interval(() => addedCostRatio(resample));
 			return {
 				path,
 				arms: forEveryArm((arm) => {
@@ -152,8 +156,11 @@ try {
 						high: rounded(range.high, 0),
 					};
 				}),
-				velociraptorToCockatiel: {
-					ratio: rounded(median(samples.velociraptor) / median(samples.cockatiel), 2),
+				addedCostRatio: {
+					ratio: rounded(
+						addedCostRatio((values) => values),
+						2,
+					),
 					low: rounded(ratioRange.low, 2),
 					high: rounded(ratioRange.high, 2),
 				},
@@ -168,7 +175,7 @@ try {
 		console.log('  differences', comparison.differences[arm]);
 	}
 	console.table(
-		comparison.nanosecondsPerCall.map(({ path, arms, velociraptorToCockatiel: { ratio, low, high } }) => ({
+		comparison.nanosecondsPerCall.map(({ path, arms, addedCostRatio: { ratio, low, high } }) => ({
 			path,
 			unprotected: arms.unprotected.median,
 			velociraptor: arms.velociraptor.median,

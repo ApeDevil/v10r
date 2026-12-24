@@ -384,6 +384,36 @@ export const KNOWN_DIFFERENCES: readonly KnownDifference[] = [
 			};
 		},
 	},
+	{
+		id: 'late-attempt',
+		workload: 'a failing dependency whose 180 ms backoff outlasts the 40 ms budget',
+		async observe(arm) {
+			const guard = arm.retryWithinBudget({
+				budgetMs: 40,
+				totalAttempts: 2,
+				attemptMaxMs: 500,
+				baseDelayMs: 200,
+				maxDelayMs: 200,
+			});
+			const drawJitter = Math.random;
+			Math.random = () => 0.9;
+			let originCalls = 0;
+			try {
+				await settleOutcome(
+					arm,
+					guard(async () => {
+						originCalls++;
+						throw new Error(DEPENDENCY_DOWN);
+					}),
+				);
+				const whenRefused = originCalls;
+				await pause(250);
+				return { originCalls, outcome: `${originCalls - whenRefused} calls after the caller was refused` };
+			} finally {
+				Math.random = drawJitter;
+			}
+		},
+	},
 ];
 
 export interface ObservedContract extends ObservedBehaviour {
@@ -424,7 +454,7 @@ export interface ExternalComparison {
 	nanosecondsPerCall: {
 		path: string;
 		arms: Record<ComparedArm, { median: number; low: number; high: number }>;
-		velociraptorToCockatiel: { ratio: number; low: number; high: number };
+		addedCostRatio: { ratio: number; low: number; high: number };
 	}[];
 }
 
