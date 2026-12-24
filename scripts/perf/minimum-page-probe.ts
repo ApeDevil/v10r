@@ -99,11 +99,7 @@ function selfSignedCertificate() {
 	return { key: readFileSync(key), cert: readFileSync(cert) };
 }
 
-/**
- * One origin per variant: its derived documents first, everything else from the served build.
- * Timed loads need HTTP/2, as the platform answers; bytes are counted over plain HTTP, because a
- * browser caches nothing from an origin with an untrusted certificate.
- */
+/** Without a certificate it speaks plain HTTP: Chromium caches nothing from an origin whose certificate it distrusts. */
 async function frontServer(
 	origin: string,
 	documents: ReadonlyMap<string, Reply>,
@@ -170,7 +166,6 @@ const KINDS: Record<string, string> = {
 	xhr: 'data',
 };
 
-/** The cold load to rest: every response the page asked for, and how much of each script had run. */
 async function coldLoad(browser: Browser, url: string, path: string, cache: Map<string, Reply>) {
 	const context = await readerContext(browser, url);
 	const page = await context.newPage();
@@ -205,7 +200,6 @@ const readable = (page: Page) =>
 		links: [...document.querySelectorAll('a[href]')].map((link) => link.getAttribute('href')),
 	}));
 
-/** One screen at rest; `asServed` keeps the client's script files from loading. */
 async function picture(browser: Browser, url: string, path: string, shape: ContextShape, asServed: boolean) {
 	const context = await readerContext(browser, url, { ...shape, consent: true });
 	const page = await context.newPage();
@@ -218,7 +212,6 @@ async function picture(browser: Browser, url: string, path: string, shape: Conte
 	return image;
 }
 
-/** Share of pixels that differ at all, decoded by the browser itself. */
 async function differingPixels(page: Page, first: Buffer, second: Buffer): Promise<number> {
 	if (first.equals(second)) return 0;
 	return page.evaluate(
@@ -244,7 +237,6 @@ async function differingPixels(page: Page, first: Buffer, second: Buffer): Promi
 	);
 }
 
-/** What the toast page does for its reader, as a transcript two implementations can be compared by. */
 async function toastTranscript(browser: Browser, url: string) {
 	const context = await readerContext(browser, url, { consent: true });
 	const page = await context.newPage();
@@ -314,7 +306,6 @@ async function toastStates(browser: Browser, url: string): Promise<ElementState[
 	return states;
 }
 
-/** The styles one open document uses, read from the stylesheet files it links. */
 async function stylesInUse(page: Page, cache: Map<string, Reply>, states: ElementState[] = []): Promise<string> {
 	const { sheets, fonts } = await page.evaluate(async () => {
 		await document.fonts.ready;
@@ -371,7 +362,6 @@ const withScript = (html: string, file: string, templates = '') =>
 const toastTemplates = (states: ElementState[]) =>
 	`<template id="toast-templates">${states[0].html}${states[1].html.slice(states[1].html.indexOf('<div class="toast-preview'), states[1].html.lastIndexOf('</section>'))}</template>`;
 
-/** Which part of the client a script belongs to: the first of these closures that holds it. */
 function scriptLayers(html: string): Map<string, string> {
 	const manifest = JSON.parse(readFileSync('.svelte-kit/output/client/.vite/manifest.json', 'utf-8')) as Record<
 		string,
@@ -415,7 +405,6 @@ async function slowPhone(browser: Browser, url: string) {
 	return { context, page, cdp };
 }
 
-/** When the toast page first answers a press, for a reader who keeps pressing: hydration's own clock. */
 async function firstAnswer(browser: Browser, url: string): Promise<number> {
 	const { context, page } = await slowPhone(browser, url);
 	await context.addInitScript(() => {

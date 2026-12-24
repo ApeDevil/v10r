@@ -36,6 +36,7 @@ function notify([type, message]) {
 	toast.querySelector('.toast-message').textContent = message;
 	item.firstChild.data = `${message} `;
 	let timer;
+	let dismissed = false;
 	const show = () => {
 		region.append(toast);
 		slide(toast, [away, {}]);
@@ -47,6 +48,8 @@ function notify([type, message]) {
 		timer = setTimeout(remove, STAY_MS);
 	};
 	const remove = () => {
+		if (dismissed) return;
+		dismissed = true;
 		hold();
 		item.remove();
 		if (!list.childElementCount) preview.remove();

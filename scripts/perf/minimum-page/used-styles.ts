@@ -11,7 +11,6 @@ type Rule =
 	| { kind: 'named'; name: string; text: string }
 	| { kind: 'statement'; text: string };
 
-/** Splits at a separator outside quotes, brackets and escapes. */
 export function splitOutside(text: string, separator: string): string[] {
 	const parts: string[] = [];
 	let depth = 0;
@@ -55,7 +54,6 @@ function* topLevelBlocks(css: string): Generator<{ prelude: string; body: string
 	}
 }
 
-/** Reads a built (minified) stylesheet as written, so that prefixes and fallbacks survive. */
 export function parseStyles(css: string): Rule[] {
 	const rules: Rule[] = [];
 	for (const { prelude, body } of topLevelBlocks(css.replace(/\/\*[\s\S]*?\*\//g, ''))) {
@@ -87,7 +85,6 @@ const DYNAMIC =
 	/(?<!\\)::?(?:before|after|placeholder|selection|marker|backdrop|file-selector-button|first-letter|first-line|-webkit-[\w-]+|-moz-[\w-]+|hover|focus-visible|focus-within|focus|active|visited|link|target|disabled|enabled|checked|indeterminate|placeholder-shown|autofill|open|popover-open|modal|fullscreen)(?![\w-])(?:\([^()]*\))?/g;
 const EMPTY_FUNCTION = /(?<!\\):(?:not|is|where|has)\(\s*(?:,\s*)*\)/g;
 
-/** The element a selector would style, whatever its interaction state; pseudo-elements stand for their host. */
 export function restingSelector(selector: string): string {
 	const still = selector.replace(DYNAMIC, '').replace(EMPTY_FUNCTION, '').replace(EMPTY_FUNCTION, '');
 	const filled = still
@@ -97,10 +94,7 @@ export function restingSelector(selector: string): string {
 	return filled || '*';
 }
 
-/**
- * Runs in the page: which selectors match an element it holds now, in either theme, or once
- * `states` replace the named elements. A selector the browser refuses counts as matching.
- */
+/** `page.evaluate` sends only this function's source to the browser, so it cannot use anything of this module. */
 export function matchingSelectors({ probes, states }: { probes: string[]; states: ElementState[] }): number[] {
 	const root = document.documentElement;
 	const matched = new Set<number>();
@@ -127,21 +121,22 @@ export function matchingSelectors({ probes, states }: { probes: string[]; states
 	return [...matched];
 }
 
-/**
- * The rules with a matched selector, every viewport's included, without the custom properties,
- * keyframes and typed properties nothing kept refers to, and with only the font files `fonts` names.
- */
+function isUsedFace(body: string, fonts: readonly string[], context: string | null): boolean {
+	if (body.includes('url(')) return fonts.some((file) => body.includes(file));
+	const family = body.match(/font-family:\s*["']?([^;"']+)/)?.[1] ?? '';
+	return context === null || context.includes(family);
+}
+
 export function usedStyles(
 	rules: readonly Rule[],
 	{ matched, fonts, markup }: { matched: ReadonlySet<string>; fonts: readonly string[]; markup: string },
 ): string {
-	const print = (list: readonly Rule[], properties: ReadonlySet<string> | null, context: string): string =>
+	const print = (list: readonly Rule[], properties: ReadonlySet<string> | null, context: string | null): string =>
 		list
 			.map((rule) => {
 				if (rule.kind === 'statement') return rule.text;
-				if (rule.kind === 'face')
-					return fonts.some((file) => rule.body.includes(file)) ? `@font-face{${rule.body}}` : '';
-				if (rule.kind === 'named') return properties === null || context.includes(rule.name) ? rule.text : '';
+				if (rule.kind === 'face') return isUsedFace(rule.body, fonts, context) ? `@font-face{${rule.body}}` : '';
+				if (rule.kind === 'named') return context === null || context.includes(rule.name) ? rule.text : '';
 				if (rule.kind === 'group') {
 					const inner = print(rule.rules, properties, context);
 					return inner && `${rule.prelude}{${inner}}`;
@@ -156,11 +151,11 @@ export function usedStyles(
 				return declarations.length > 0 ? `${selectors.join(',')}{${declarations.join(';')}}` : '';
 			})
 			.join('');
-	let css = print(rules, null, '');
+	let css = print(rules, null, null);
 	for (let before = Number.POSITIVE_INFINITY; css.length < before; ) {
 		before = css.length;
 		const properties = new Set([...(css + markup).matchAll(/var\(\s*(--[\w-]+)/g)].map((match) => match[1]));
-		const context = css.replace(/@(?:-webkit-)?(?:keyframes|property)\s+[\w-]+/g, '');
+		const context = css.replace(/@(?:-webkit-)?(?:keyframes|property)\s+[\w-]+|@font-face\{[^}]*\}/g, '');
 		css = print(rules, properties, context);
 	}
 	return css;

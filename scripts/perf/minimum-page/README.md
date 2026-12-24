@@ -30,6 +30,10 @@ different page). The two interactive variants must also give the live page's tra
 kinds, dismiss in either place, hold under the pointer, expire after five seconds, show five of six
 raised, admit the sixth; and the same pixels with toasts on screen. All checks pass.
 
+The styles are pruned from the text of the built sheets, because the browser's own serialization drops
+some shorthands. A selector the browser cannot test counts as used. A font file is kept when the page
+fetched it, a local fallback face when a kept rule names it, so text is spaced the same before the font arrives.
+
 Sizes are gzip bodies in KB (1,024 bytes), estimated as `budgets.json` does; headers are not
 counted. Timings: headless Chromium, 390x844, 1.6 Mbit/s with 150 ms latency, CPU slowed 4x,
 HTTP/2 on this machine, 5 interleaved runs, median (range). Base: main 650afef, production build.

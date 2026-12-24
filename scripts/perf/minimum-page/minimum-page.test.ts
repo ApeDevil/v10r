@@ -39,7 +39,8 @@ describe('the styles a page uses', () => {
 	const css = [
 		'@layer base;',
 		'@font-face{font-family:Body;src:url(/body.woff2)}@font-face{font-family:Other;src:url(/other.woff2)}',
-		':root{--used:1px;--unused:2px;--chained:var(--used)}',
+		'@font-face{font-family:Body Fallback;src:local(Arial)}@font-face{font-family:Other Fallback;src:local(Arial)}',
+		':root{--used:1px;--unused:2px;font-family:Body,Body Fallback;--chained:var(--used)}',
 		'.kept,.dropped{-webkit-mask:url("data:image/svg+xml;utf8,<svg a=\'}\'/>");mask:var(--chained)}',
 		'@media (min-width:768px){.kept:hover{animation:slide 1s}.dropped{color:red}}',
 		'@media print{.dropped{color:red}}',
@@ -67,6 +68,8 @@ describe('the styles a page uses', () => {
 		expect(kept).not.toContain('idle');
 		expect(kept).toContain('/body.woff2');
 		expect(kept).not.toContain('/other.woff2');
+		expect(kept).toContain('@font-face{font-family:Body Fallback;src:local(Arial)}');
+		expect(kept).not.toContain('Other Fallback');
 	});
 
 	it('lists each selector once and splits only outside brackets', () => {
