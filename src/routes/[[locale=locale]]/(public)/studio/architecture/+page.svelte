@@ -5,6 +5,7 @@ import { LinkCard } from '#lib/components/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { attachReadAloud } from '#lib/read-aloud/attach.ts';
 import { findStudioArea, studioModeHref } from '#lib/studio/catalog.ts';
+import { studioModeDescriptions } from '#lib/studio/descriptions.ts';
 import {
 	DECISION_CATALOG,
 	ENGINEERING_DOMAIN_QUESTIONS,
@@ -41,7 +42,7 @@ $effect(() => (reading ? attachReadAloud(reading) : undefined));
 			<h2 id="modes-title">{m.studio_overview_modes_title()}</h2>
 			<NavGrid>
 				{#each area.modes as mode}
-					<LinkCard href={studioModeHref(area, mode)} icon={mode.icon} title={mode.label()} description={mode.description()} />
+					<LinkCard href={studioModeHref(area, mode)} icon={mode.icon} title={mode.label()} description={studioModeDescriptions[mode.slug]()} />
 				{/each}
 			</NavGrid>
 		</section>

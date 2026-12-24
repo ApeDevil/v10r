@@ -3,6 +3,7 @@ import { PatternsShown } from '#lib/components/composites/index.ts';
 import DocPage from '#lib/components/docs/DocPage.svelte';
 import * as m from '#lib/paraglide/messages.js';
 import { findWorkflow, workflowCategories } from '#lib/workflows/catalog.ts';
+import { workflowDescriptions } from '#lib/workflows/descriptions.ts';
 
 let { data } = $props();
 
@@ -24,7 +25,7 @@ const applied = $derived(
 
 {#if card}
 	<DocPage
-		entry={{ title: card.title(), description: card.description() }}
+		entry={{ title: card.title(), description: workflowDescriptions[card.slug]() }}
 		html={data.html}
 		lang={data.lang}
 		headLang={data.locale}

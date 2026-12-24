@@ -7,7 +7,6 @@
 
 import { untrack } from 'svelte';
 import { IconButton } from '#lib/components/primitives/icon-button/index.ts';
-import { Tooltip } from '#lib/components/primitives/tooltip/index.ts';
 import { deLocalizeHref, localizeHref } from '#lib/i18n/index.ts';
 import type { LabelFn, NavChild } from '#lib/nav/index.ts';
 import { cn } from '#lib/utils/cn.ts';
@@ -80,6 +79,7 @@ const hasDropdownChildren = $derived(menu.length > 0 && !useFlyout);
 				: 'justify-center rail-item'
 		)}
 		aria-label={forceExpanded ? undefined : label()}
+		title={forceExpanded || hasFlyoutChildren ? undefined : label()}
 	>
 		<span class={cn(icon, 'text-icon-md shrink-0 leading-none')} ></span>
 		{#if forceExpanded}
@@ -96,15 +96,8 @@ const hasDropdownChildren = $derived(menu.length > 0 && !useFlyout);
 			</div>
 		</NavFlyout>
 	{:else}
-		<!-- No flyout: tooltip for rail, plain link for expanded -->
 		<div class="flex items-center gap-0 relative">
-			{#if forceExpanded}
-				{@render navLink()}
-			{:else}
-				<Tooltip content={label()} side="right" delayDuration={300}>
-					{@render navLink()}
-				</Tooltip>
-			{/if}
+			{@render navLink()}
 
 			{#if hasDropdownChildren && forceExpanded}
 				<IconButton

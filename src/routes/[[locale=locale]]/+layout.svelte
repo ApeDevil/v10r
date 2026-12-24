@@ -2,7 +2,6 @@
 // Global CSS, UnoCSS utilities, and fonts are imported in the ROOT layout
 // (src/routes/+layout.svelte) so they survive `+page@.svelte` breakouts that
 // shed this chrome layer (the full-screen 3D viewer/customizer).
-import { Tooltip as TooltipPrimitive } from 'bits-ui';
 import { initConfirmPing } from '#lib/analytics/confirm-ping.ts';
 import { initJourneyBeacon } from '#lib/analytics/journey-beacon.ts';
 import { initTelemetry, setTelemetryConsent, telemetryOnNavigate } from '#lib/analytics/telemetry.ts';
@@ -186,11 +185,9 @@ $effect(() => {
 	<link rel="canonical" href={page.url.origin + page.url.pathname} />
 </svelte:head>
 
-<TooltipPrimitive.Provider>
-	{#key page.data.locale}
-		{@render children()}
-	{/key}
-</TooltipPrimitive.Provider>
+{#key page.data.locale}
+	{@render children()}
+{/key}
 
 {#if data.debugOwnerActive}
 	<PairingStrip />
