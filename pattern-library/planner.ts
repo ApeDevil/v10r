@@ -379,7 +379,9 @@ export function select(registry: Registry, request: string, semantic?: SemanticH
 		other.declaredStrength === 'strong' &&
 		other.declaredScore >= best.declaredScore * topicRatio &&
 		(!best.complete || other.evidence === 'name' || other.evidence === 'capability');
-	const sharesKeyword = (other: Candidate) => best.evidence === 'keyword' && rankOf(other) === rankOf(best);
+	const keywordOf = (candidate: Candidate) => patternTerms(candidate.matched[0] ?? '').join(' ');
+	const sharesKeyword = (other: Candidate) =>
+		best.evidence === 'keyword' && rankOf(other) === rankOf(best) && keywordOf(other) === keywordOf(best);
 	const rivals = rest.filter(
 		(other) =>
 			(carriesTopic(other) ||
