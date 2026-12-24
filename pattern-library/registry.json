@@ -18256,7 +18256,7 @@
 			"title": "Adaptive feature supply",
 			"short_title": "Feature Supply",
 			"category": "desk",
-			"summary": "A workspace declares every panel and nested tool up front and supplies each one's code when it is first opened, with one deterministic rule each for discovery, supply, initialization, suspension and retention. The Desk comparison found less startup code but slower openings, so loading everything with the page stays the better choice there.",
+			"summary": "A workspace declares every panel and nested tool up front and supplies each one's code when it is first opened, with one deterministic rule each for discovery, supply, initialization, suspension and retention. The Desk comparison found less startup code but slower first openings, so loading everything with the page stays the better choice there.",
 			"when_to_use": "Use when a workspace offers large, rarely opened panels or tools whose code weighs on startup, and an equivalent eager version can be built and measured beside it. The rules on discovery, work after close and edits hold with either supply.",
 			"avoid_when": [
 				"The startup wait saved is less than the first-use wait added, as with a few kilobytes that need several requests; size alone does not decide",
@@ -18481,7 +18481,7 @@
 						},
 						{
 							"invariant": "work-ends-on-close",
-							"partial": "closing the sheet reports no open work and starts none in the second after; desktop Chromium, the phone viewport is the mobile bar check's"
+							"partial": "closing the sheet reports no open work and starts none in the second after; desktop only, the phone viewport is covered by the shared dock's check"
 						},
 						{
 							"invariant": "edits-outlive-component",
@@ -18593,7 +18593,8 @@
 				"Build the eager twin first from the same catalog, markup and data, and change only how a module arrives: two routes, not a parameter, or the eager imports end up in the adaptive page too.",
 				"Take the five decisions apart. Discovery, ended work and edits outside the component are worth adopting with eager supply; only the supply decision needs the benchmark.",
 				"Register a panel's commands from the catalog, not from its mounted component, or a tool disappears from menus until its code has loaded.",
-				"Fix the bounds before measuring and include repeat openings: here the startup target was met, yet reopening a loaded panel was slower in every comparison. The cause was one frame spent on a repeated import(); keep the loaded component and hand it back synchronously.",
+				"Fix the bounds before measuring and include repeat openings: here the startup target was met, and the first opening after a reload was still slower in every comparison.",
+				"Hand loaded code back at once instead of awaiting `import()` again: the promise settles after the click, and a Loading frame is drawn before a panel whose code is already there.",
 				"Count requests per first use, not only bytes. Units of 4 to 7 KB that each need 4 to 7 requests lost to eager on a slow connection."
 			],
 			"risk": "low — a wrong choice costs waiting time, not data, as long as edits live outside the component"

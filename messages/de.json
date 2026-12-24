@@ -6227,7 +6227,7 @@
 	"showcase_supply_page_inspector": "Supply Inspector",
 	"showcase_supply_lede": "Derselbe Desk, zweimal gebaut. Die eine Seite liefert alle Panels und Werkzeuge gleich mit. Die andere liefert den Rahmen und eine Liste des Vorhandenen und lädt jedes Panel oder Werkzeug beim ersten Öffnen. Änderungen, Bedienung und Ergebnisse sind in beiden gleich.",
 	"showcase_supply_verdict_heading": "Was der Vergleich gezeigt hat",
-	"showcase_supply_verdict": "Für diesen Desk ist es besser, alles mit der Seite zu liefern. Das Laden beim ersten Öffnen machte den Start um {saved} leichter, aber jedes Panel öffnete danach später, und die Gesamtmenge über die Aufgabe blieb gleich.",
+	"showcase_supply_verdict": "Für diesen Desk ist es besser, alles mit der Seite zu liefern. Das Laden beim ersten Öffnen machte den Start um {saved} leichter, aber das erste Öffnen jedes Panels dauerte länger, und die Gesamtmenge über die Aufgabe blieb gleich. Das erneute Öffnen ist in beiden gleich schnell.",
 	"showcase_supply_table_caption": "{trials} Durchläufe in Chromium ohne Oberfläche auf einem Cloud-Rechner. Das langsame Handy ist simuliert.",
 	"showcase_supply_column_measure": "Messgröße",
 	"showcase_supply_column_eager": "Alles sofort",
@@ -6269,6 +6269,5 @@
 	"showcase_supply_limits_heading": "Was das nicht zeigt",
 	"showcase_supply_limit_scale": "Größere Panels oder sehr viel mehr davon. Dort kann die Antwort anders ausfallen.",
 	"showcase_supply_limit_devices": "Echte Handys und Netze. Die Dateien kamen unkomprimiert von einem Server auf demselben Rechner.",
-	"showcase_supply_limit_delay": "Warum ein Panel mit bereits geladenem Code trotzdem einige Millisekunden später öffnet. Die Ursache wurde nicht eingegrenzt.",
-	"showcase_supply_limit_phone": "Schließen und erneutes Öffnen auf dem Handy. Beides wurde nur auf einem Desktop-Bildschirm gemessen."
+	"showcase_supply_limit_browsers": "Andere Browser oder ein Finger auf einem echten Bildschirm. Alles lief in Chromium, das Handy war simuliert."
 }

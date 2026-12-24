@@ -302,7 +302,7 @@ export const SUPPLY_ADOPTION_CASES: readonly SupplyAdoptionCase[] = [
 	},
 	{
 		...exampleNamed('desk-playground'),
-		title: 'The Desk playground as measured in AFS-07',
+		title: 'The Desk playground as measured in AFS-15',
 		overall: {
 			discovery: 'leave-unchanged',
 			code: 'leave-unchanged',

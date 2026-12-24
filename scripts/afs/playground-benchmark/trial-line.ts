@@ -73,7 +73,6 @@ export interface TaskRecord {
 	disposed: { openWork: number | null; workAfterDispose: number; started: number; stopped: number } | null;
 	heapKb: number | null;
 	server: { session: ServerReading | null };
-	skipped: string[];
 }
 
 export interface ScriptRun extends TaskRecord {
