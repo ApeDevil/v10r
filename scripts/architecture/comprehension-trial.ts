@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import type { ArchitectureModel } from '../../pattern-library/architecture-engineering/architecture-model.ts';
@@ -105,11 +105,12 @@ function brief(task: string, tree: string, answers: string): string {
 	return `# Change request\n\n${rules}\n\nThe maintainer asks:\n\n> ${change?.request}\n\nMake the complete change, including the tests and documents it makes false. When done, answer with one sentence.\n`;
 }
 
-function prepare(folder: string, after: string, repeats: number): void {
+function prepare(folder: string, after: string, repeats: number, only?: string): void {
 	mkdirSync(folder, { recursive: true });
 	const runs: PreparedRun[] = [];
 	for (let repeat = 1; repeat <= repeats; repeat++) {
 		for (const task of [QUESTIONS, ...trial.changes.map(({ id }) => id)]) {
+			if (only && task !== only) continue;
 			for (const [version, revision] of [
 				['before', trial.base],
 				['after', after],
@@ -177,16 +178,22 @@ interface TranscriptBlock {
 	type: string;
 	id?: string;
 	name?: string;
-	input?: { file_path?: string };
+	input?: Record<string, unknown>;
 	tool_use_id?: string;
 	content?: string | { text?: string }[];
 }
 
+function fileNamesIn(tree: string): Set<string> {
+	const paths = execFileSync('git', ['ls-files'], { cwd: tree, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+	return new Set(paths.split('\n').map((path) => basename(path)));
+}
+
 function effortIn(transcript: string, tree: string) {
+	const fileNames = fileNamesIn(tree);
 	const lines = transcript.split('\n').map((line) => JSON.parse(line));
 	const usage = new Map<string, Record<string, number>>();
 	const tools = new Map<string, TranscriptBlock>();
-	const filesRead = new Set<string>();
+	const filesNamed = new Set<string>();
 	let bytesRead = 0;
 	let model = '';
 	for (const { type, message } of lines) {
@@ -199,9 +206,10 @@ function effortIn(transcript: string, tree: string) {
 			if (block.type !== 'tool_result') continue;
 			const tool = tools.get(block.tool_use_id ?? '');
 			if (!tool || !['Read', 'Bash', 'Grep', 'Glob'].includes(tool.name ?? '')) continue;
-			const path = tool.input?.file_path;
-			if (path && !path.startsWith(`${tree}/`)) continue;
-			if (path) filesRead.add(path.slice(tree.length + 1));
+			const input = JSON.stringify(tool.input);
+			if (input.includes(`${tree}.md`)) continue;
+			for (const [name] of input.matchAll(/[\w+-]+(?:\.[\w-]+)*\.(?:ts|json|md|svelte)\b/g))
+				if (fileNames.has(name)) filesNamed.add(name);
 			const parts = typeof block.content === 'string' ? [{ text: block.content }] : (block.content ?? []);
 			bytesRead += Buffer.byteLength(parts.map((part) => part.text ?? '').join(''));
 		}
@@ -212,7 +220,7 @@ function effortIn(transcript: string, tree: string) {
 		turns: calls.length,
 		outputTokens: calls.reduce((sum, call) => sum + call.output_tokens, 0),
 		bytesRead,
-		filesRead: sorted(filesRead),
+		filesNamed: sorted(filesNamed),
 		seconds: Math.round((Date.parse(lines.at(-1).timestamp) - Date.parse(lines[0].timestamp)) / 1000),
 	};
 }
@@ -238,19 +246,19 @@ async function score(folder: string, transcripts: string): Promise<void> {
 				: await gradeChange(task, join(folder, run));
 		results.push({ run, version, task, wrong, ...effortIn(transcript, join(folder, run)) });
 	}
-	writeFileSync(join(FIXTURES, 'results.json'), `${JSON.stringify({ runs: results }, null, '\t')}\n`);
+	writeFileSync(join(folder, 'results.json'), `${JSON.stringify({ runs: results }, null, '\t')}\n`);
 	console.table(
-		results.map(({ filesRead, wrong, ...run }) => ({ ...run, files: filesRead.length, wrong: wrong.length })),
+		results.map(({ filesNamed, wrong, ...run }) => ({ ...run, files: filesNamed.length, wrong: wrong.length })),
 	);
 }
 
-const [command, folder, option, repeats] = process.argv.slice(2);
+const [command, folder, option, repeats, only] = process.argv.slice(2);
 if (command === 'key') console.log(JSON.stringify(answerKey(), null, '\t'));
-else if (command === 'prepare' && folder && option) prepare(resolve(folder), option, Number(repeats ?? 1));
+else if (command === 'prepare' && folder && option) prepare(resolve(folder), option, Number(repeats ?? 1), only);
 else if (command === 'score' && folder && option) await score(resolve(folder), resolve(option));
 else {
 	console.error(
-		'usage: bun scripts/architecture/comprehension-trial.ts key | prepare <folder> <revision after> [repeats] | score <folder> <transcripts>',
+		'usage: bun scripts/architecture/comprehension-trial.ts key | prepare <folder> <revision after> [repeats] [only this task] | score <folder> <transcripts>',
 	);
 	process.exit(2);
 }

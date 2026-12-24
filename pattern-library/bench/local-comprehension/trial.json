@@ -1,5 +1,6 @@
 {
 	"base": "1bd9e27",
+	"refactored": "73dd929",
 	"questions": {
 		"intro": "Studio turns an architecture recommendation (one chosen alternative per decision) into a starting design made of components and connections. Work out the answers by reading code only. Do not run code.",
 		"cases": [

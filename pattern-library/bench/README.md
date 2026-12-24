@@ -44,5 +44,12 @@ as independent. The rule and the procedure: `docs/blueprint/architecture/pattern
 | `agent-context/holdout.json` | Six change requests written blind, frozen after the excerpt script. Scored on 2026-12-24, **exposed** since. |
 | `agent-context/results.json` | The 48 recorded runs. Method, findings and decision: `agent-context/README.md`. |
 
+## Local comprehension (#424)
+
+| File | Status |
+|---|---|
+| `local-comprehension/trial.json` | Three reading questions and two change requests about the starting design. Written by the author of the refactor before it, **exposed** since 2026-12-24. |
+| `local-comprehension/results.json` | The 36 recorded runs. Method, findings and decision: `local-comprehension/README.md`. |
+
 A future implementation change that is scored against `composition-fresh-2.json` makes it exposed
 too; independent evidence after that needs a new blind set.
