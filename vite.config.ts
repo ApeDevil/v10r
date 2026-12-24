@@ -4,7 +4,9 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import UnoCSS from 'unocss/vite';
 import { defineConfig } from 'vite';
+import inlang from './project.inlang/settings.json' with { type: 'json' };
 import { a2uiZodDedupe } from './scripts/build/a2ui-zod-dedupe.ts';
+import { compactMessages } from './scripts/build/compact-messages.ts';
 import { espeakLanguageSubset } from './scripts/build/espeak-language-subset.ts';
 import { compileOncePerBuild } from './scripts/build/paraglide-compile-once.ts';
 import { buildsForPersistentHost } from './scripts/build/persistent-host-build.ts';
@@ -59,6 +61,7 @@ export default defineConfig({
 		UnoCSS(),
 		// One compile per production build, not one per environment (scripts/build/paraglide-compile-once.ts).
 		...compileOncePerBuild(paraglideVitePlugin(PARAGLIDE), JSON.stringify(PARAGLIDE)),
+		compactMessages(inlang.locales),
 		sveltekit({
 			preprocess: vitePreprocess(),
 			// `fra1`: the functions sit next to the database. Neon runs in eu-central-1, and until
