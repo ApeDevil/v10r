@@ -3927,37 +3927,246 @@
 		{
 			"id": "desk-workspace",
 			"batch": "Q",
-			"state": "active"
+			"state": "verified improved",
+			"question": "What should a dock do with a stored layout it cannot render, and with whose storage?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/mathuo/dockview/master/packages/docs/docs/core/state/load.mdx",
+					"accessed": "2026-12-24",
+					"version": "dockview master",
+					"finding": "Loading an invalid or corrupted layout throws and resets, ready for another attempt; the example wraps the localStorage load in try/catch."
+				}
+			],
+			"applicability": "Same rule applied: a stored tree is checked before it is rendered, and a bad one is left out. v10r also checks workspaces from the server.",
+			"verification": "Unit tests for the dock and persistence; Chromium harness with mocked API answers, run on the original and the changed code.",
+			"before_after": "Before: dropping a sole tab on its own edge lost it; opening an open panel duplicated it and removed its unsaved mark; one unrenderable workspace could take the Desk down; accounts on one browser shared layouts and workspaces; file panels vanished on reload; the post editor could not load any post, lost edits on a move, and marked text typed during a save as saved. After: each is fixed; the save race is checked in the browser only.",
+			"adoption": {
+				"method": "self-check",
+				"result": "dock.operations, dock.state, panel-actions and file-panel bundled and ran outside the repo with no alias.",
+				"gaps": ["layout.types.ts is a type-only import to copy", "needs a .svelte.ts compiler"]
+			},
+			"changed": [
+				"src/lib/components/desk/DockLayout.svelte",
+				"src/lib/components/desk/dock.persistence.ts",
+				"src/lib/components/desk/dock.state.svelte.ts",
+				"src/lib/components/desk/workspace.persistence.ts",
+				"src/lib/components/desk/dock.state.svelte.test.ts",
+				"src/lib/components/desk/persistence.test.ts",
+				"src/lib/components/desk/panels/editor/EditorPanel.svelte",
+				"src/lib/components/desk/panels/preview/PreviewPanel.svelte",
+				"src/routes/[[locale=locale]]/(public)/showcases/desk/+page.svelte",
+				"docs/blueprint/desk/README.md"
+			],
+			"open": [
+				"Workspace reorder is never saved",
+				"A workspace deleted within the 5 s undo window returns if the page is left",
+				"Panels with toggle-made ids (explorer-<ts>, bot-<ts>) are still dropped on reload",
+				"The slug field in the metadata drawer is never saved",
+				"A failed post load leaves an empty editable textarea",
+				"Old shared localStorage entries (desk-layout, desk-workspaces) stay in the browser, unread for signed-in users"
+			]
 		},
 		{
 			"id": "desk-spreadsheet-panel",
 			"batch": "Q",
-			"state": "active"
+			"state": "verified improved",
+			"question": "How do established sheets bound addresses and return the keyboard after an edit?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/handsontable/hyperformula/master/docs/guide/specifications-and-limits.md",
+					"accessed": "2026-12-24",
+					"version": "HyperFormula master",
+					"finding": "Sheets are bounded by configuration: MaxRows defaults to 40,000."
+				},
+				{
+					"url": "https://raw.githubusercontent.com/handsontable/hyperformula/master/docs/guide/types-of-errors.md",
+					"accessed": "2026-12-24",
+					"version": "HyperFormula master",
+					"finding": "#CYCLE! marks a formula that refers to its own cell directly or indirectly."
+				},
+				{
+					"url": "https://raw.githubusercontent.com/w3c/aria-practices/main/content/patterns/grid/grid-pattern.html",
+					"accessed": "2026-12-24",
+					"version": "APG main",
+					"finding": "While a cell is edited, Escape restores grid navigation and Enter may return to it or go to the neighbouring cell; a grid is meant to shorten the tab sequence."
+				}
+			],
+			"applicability": "A fixed bound (1000 rows) and one error value fit this small evaluator; the APG grid keys fit the grid.",
+			"verification": "Unit tests; the new ones were also run on the original code, where they failed. Chromium harness with mocked API answers, run on the original and the changed code.",
+			"before_after": "Before: =SUM(A1:Z999999) exhausted a 1.5 GB heap; an unclosed SUM or a second call after IF gave a wrong number; Infinity was stored as null; rows past 50 were stored but not shown; focus fell to the page after every edit; the formula bar could not be typed in; Tab never left the grid. After: all fixed.",
+			"adoption": {
+				"method": "self-check",
+				"result": "formula.ts and spreadsheet-cells.ts run outside the repo with no other file.",
+				"gaps": ["No arithmetic operators: =A1*3 is #ERROR"]
+			},
+			"changed": [
+				"src/lib/desk/formula.ts",
+				"src/lib/desk/formula.test.ts",
+				"src/lib/desk/spreadsheet-cells.test.ts",
+				"src/lib/server/ai/tools/cell-updates.ts",
+				"src/lib/server/ai/tools/desk-read.test.ts",
+				"src/lib/component-first.exceptions.ts",
+				"docs/blueprint/desk/spreadsheet.md",
+				"src/lib/components/desk/panels/spreadsheet/SpreadsheetGrid.svelte",
+				"src/lib/components/desk/panels/spreadsheet/SpreadsheetFormulaBar.svelte",
+				"src/lib/components/desk/panels/spreadsheet/spreadsheet.state.svelte.ts",
+				"src/lib/components/desk/panels/spreadsheet/spreadsheet.state.svelte.test.ts"
+			],
+			"open": [
+				"No undo in the sheet",
+				"The active cell is not announced to screen readers (no aria-activedescendant)",
+				"A sheet that already stores a row past 1000 would lose that row when loaded; no such sheet was looked for"
+			]
 		},
 		{
 			"id": "desk-mobile-chrome",
 			"batch": "Q",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Is VisualViewport still the right way to detect the soft keyboard, or is VirtualKeyboard ready?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/api/VisualViewport.json",
+					"accessed": "2026-12-24",
+					"version": "BCD main",
+					"finding": "VisualViewport: Chrome 61, Firefox 91, Safari 13; not experimental."
+				},
+				{
+					"url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/api/VirtualKeyboard.json",
+					"accessed": "2026-12-24",
+					"version": "BCD main",
+					"finding": "VirtualKeyboard: Chrome 94 only; no Firefox or Safari; experimental."
+				}
+			],
+			"applicability": "VisualViewport stays: VirtualKeyboard is Chromium only.",
+			"verification": "New unit test for the one-surface rule; the existing keyboard test. Real phones not run.",
+			"before_after": "Code unchanged. The rule that only one surface is open now has a test.",
+			"adoption": {
+				"method": "self-check",
+				"result": "dock-mobile.state ran outside the repo. visual-viewport and the tab strip were read only.",
+				"gaps": [
+					"visual-viewport imports browser from $app/env",
+					"DockMobileTabs needs the message catalog and cn",
+					"slot tokens --fab-* live in app.css"
+				]
+			},
+			"changed": ["src/lib/components/desk/dock-mobile.state.svelte.test.ts", "docs/blueprint/desk/README.md"],
+			"open": ["A comment in DockMobileControls says absolute; the pill is position: fixed"]
 		},
 		{
 			"id": "desk-panel-menus",
 			"batch": "Q",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Is a context-scoped registry still Svelte's advice, and through which API?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/sveltejs/svelte/main/documentation/docs/06-runtime/02-context.md",
+					"accessed": "2026-12-24",
+					"version": "docs main; installed svelte 5.57.2",
+					"finding": "createContext (5.40+) is preferred over setContext/getContext for type safety; state in a shared module can leak if mutated during server rendering."
+				}
+			],
+			"applicability": "Context scoping is current. createContext is the newer form; changing it is style, so it is left for the refactor.",
+			"verification": "New unit test: two registries stay separate, and menus leave with their panel. compose-menus tests pass.",
+			"before_after": "Code unchanged; per-dock isolation was only stated, now it is tested.",
+			"adoption": {
+				"method": "self-check",
+				"result": "compose-menus and the registry ran outside the repo and composed a Panel floor menu.",
+				"gaps": ["menu-bar/types.ts is a type-only import to copy"]
+			},
+			"changed": ["src/lib/components/desk/panel-menus.state.svelte.test.ts", "docs/blueprint/desk/README.md"],
+			"open": ["No test compares the rendered kebab with the rendered mobile sheet"]
 		},
 		{
 			"id": "desk-ai-effects",
 			"batch": "Q",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Should UI effects be client tools (onToolCall) or consequences the server decides?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/vercel/ai/main/content/docs/04-ai-sdk-ui/03-chatbot-tool-usage.mdx",
+					"accessed": "2026-12-24",
+					"version": "docs main; installed ai 7.0.179",
+					"finding": "onToolCall handles client-side tools that run automatically; the client must then return a result with addToolOutput."
+				}
+			],
+			"applicability": "Client tools must report a result. v10r keeps those apart as client actions; effects need no answer, so the split holds.",
+			"verification": "New tests run the dispatcher against a real dock: a file open under another id, a repeated effect, and a panel closed before the effect.",
+			"before_after": "Code unchanged. The record and the doc named highlight, notify and scroll effects that do not exist; the doc is corrected and the record change proposed.",
+			"adoption": {
+				"method": "self-check",
+				"result": "The dispatcher and file-panel ran outside the repo against the copied dock.",
+				"gaps": ["DeskEffect and DeskEvents types to copy", "file ids must match fil_ or pst_"]
+			},
+			"changed": ["src/lib/components/desk/dispatch-desk-effect.test.ts", "docs/blueprint/desk/README.md"],
+			"open": ["The ai-modified mark on a tab is never cleared"]
 		},
 		{
 			"id": "desk-explorer",
 			"batch": "Q",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Which node do Enter and F2 act on in a tree?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/w3c/aria-practices/main/content/patterns/treeview/treeview-pattern.html",
+					"accessed": "2026-12-24",
+					"version": "APG main",
+					"finding": "Enter performs the focused node's default action; tree supports aria-activedescendant as the alternative to moving DOM focus."
+				}
+			],
+			"applicability": "Keys act on the focused node; F2 follows the same rule here.",
+			"verification": "Unit tests for refusals and partial loads; Chromium harness with mocked API answers, run on the original and the changed code.",
+			"before_after": "Before: F2 renamed the selected row, not the one under the cursor; refused renames and deletes showed nothing; Enter in the rename field opened a file; Enter on Delete did nothing; a failed source emptied that part of the tree silently; new posts and imports read the wrong field. After: all fixed.",
+			"adoption": {
+				"method": "self-check",
+				"result": "The node type, menu builder, intents and state ran outside the repo with no alias.",
+				"gaps": ["explorer-actions is tied to v10r's API routes", "adapters must be written per backend"]
+			},
+			"changed": [
+				"src/lib/components/desk/panels/explorer/ExplorerPanel.svelte",
+				"src/lib/components/desk/panels/explorer/ExplorerTree.svelte",
+				"src/lib/components/desk/panels/explorer/explorer-actions.ts",
+				"src/lib/components/desk/panels/explorer/explorer-actions.test.ts",
+				"src/lib/components/desk/panels/explorer/explorer-data.state.svelte.ts",
+				"src/lib/components/desk/panels/explorer/explorer-uploads.state.svelte.ts",
+				"docs/blueprint/desk/README.md"
+			],
+			"open": ["Two overlapping refreshes can land out of order", "The cursor row is not announced to screen readers"]
 		},
 		{
 			"id": "adaptive-feature-supply",
 			"batch": "Q",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Does the record still match the recorded results after the repeat-opening and phone fixes?",
+			"sources": [
+				{
+					"url": "https://raw.githubusercontent.com/vitejs/vite/main/docs/guide/features.md",
+					"accessed": "2026-12-24",
+					"version": "docs main; installed vite 8.3.5",
+					"finding": "Async chunks that share a common chunk cost an extra round trip unless the common chunk is preloaded with them."
+				},
+				{
+					"url": "docs/afs/repeat-activation.md",
+					"accessed": "2026-12-24",
+					"version": "6d5c61eb",
+					"finding": "The repeat-opening delay was one frame from import(); handing the loaded value back at once made both variants equal (4.0 ms)."
+				},
+				{
+					"url": "docs/afs/adoption.md",
+					"accessed": "2026-12-24",
+					"version": "c8aa59a6 or later",
+					"finding": "There is no size threshold; the rule compares startup wait saved with first-use wait added."
+				}
+			],
+			"applicability": "Recorded lab results used as evidence; no benchmark was repeated.",
+			"verification": "supply-producer, findings, adoption and scripts/afs tests pass. The browser specs were read, not run: they need a production build.",
+			"before_after": "The page said the delay was unexplained and that the phone menu crashed; both were out of date and are corrected. The adoption verdict is unchanged.",
+			"adoption": {
+				"method": "self-check",
+				"result": "supply-log, supply-producer and supply-catalog ran outside the repo; a repeat request returned the loaded value at once.",
+				"gaps": ["the panel host needs the dock and Svelte"]
+			},
+			"changed": ["docs/blueprint/architecture/adaptive-feature-supply.md"],
+			"open": ["The repeat of the protocol (#393) may change the figures"]
 		},
 		{
 			"id": "optimistic-mutation",
