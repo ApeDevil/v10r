@@ -156,7 +156,7 @@
 		"initialized-but-idle": "Ein ständig wieder geöffnetes Werkzeug: aufgebaut lassen, Arbeit im Verdeckten beenden",
 		"edits-would-be-lost": "Schwere seltene Werkzeuge, die Änderungen nur in der offenen Instanz halten",
 		"nothing-known": "Noch gar keine Messung",
-		"desk-playground": "Der Desk-Versuch, wie in AFS-07 gemessen"
+		"desk-playground": "Der Desk-Versuch, wie in AFS-15 gemessen"
 	},
 	"groups": { "small-frequent": "kleine häufige Werkzeuge", "heavy-rare": "schwere seltene Werkzeuge" },
 	"basis": {
@@ -235,8 +235,8 @@
 			},
 			"unmeasuredActivationOverhead": {
 				"unit": "ms je Öffnen bei CPU 1x",
-				"evidence": "Desk: +8 bis +17 ms auf N0 und +26 bis +92 ms bei 4x CPU mit bereits geladenem Code",
-				"range": "drei Desk-Einheiten, Ursache nicht eingegrenzt"
+				"evidence": "Desk: 0 ms beim erneuten Öffnen und +5 bis +15 ms beim ersten Öffnen nach dem Neuladen auf N0, +19 bis +30 ms bei 4x CPU; im ersten Lauf bis +92 ms bei 4x CPU",
+				"range": "drei Desk-Einheiten, ein Bild je import()"
 			},
 			"longTask": {
 				"unit": "ms Zeit im Hauptthread",
@@ -245,7 +245,7 @@
 			},
 			"hiddenWorkNoise": {
 				"unit": "ms Rechenzeit je Minute und Einheit",
-				"evidence": "Desk: M6, 4 ms Unterschied in einem Fenster von 30 s, kein Beleg für zusätzliche Arbeit",
+				"evidence": "Desk: M6 im ersten Lauf, 4 ms Unterschied in einem Fenster von 30 s, danach nicht wieder aufgetreten",
 				"range": "ruhender Desk-Versuch bei CPU 1x"
 			},
 			"rebuildLoss": {
@@ -310,7 +310,7 @@
 			"hidden panels run no timers": "verdeckte Panels haben keine laufenden Timer",
 			"switching series": "Messreihe zum Wechseln",
 			"heap is whole-page only": "Heap nur für die ganze Seite messbar",
-			"M5, 0 of 150 runs fetched code again": "M5, 0 von 150 Läufen luden Code erneut",
+			"M5, 0 of 180 runs fetched code again": "M5, 0 von 180 Läufen luden Code erneut",
 			"restored after reload and relaunch": "nach Neuladen und Neustart wiederhergestellt",
 			"G5, a never-loaded unit fails offline": "G5, eine nie geladene Einheit scheitert offline"
 		}

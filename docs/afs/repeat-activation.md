@@ -73,7 +73,7 @@ counts these visits as repeat use. Only fetching or evaluating the code before t
 remove that, which is the prediction the program leaves out.
 
 This piece does not re-judge M4, M5 or the
-adoption recommendation; #393 repeats the protocol.
+adoption recommendation; #393 repeated the protocol: [revalidation.md](revalidation.md).
 
 ## 3. The inspector
 
@@ -122,5 +122,5 @@ nothing new runs while the page rests; the heap with the sheet open stays within
 
 - Headless Chromium on a server CPU. Whether other browsers draw a frame at that point is unknown,
   and the change does not depend on it.
-- Real phones are unknown, and 390×844 was not run here.
+- Real phones are unknown, and 390×844 was not run here; [revalidation.md](revalidation.md) §4 has it in emulation.
 - Three small units; a unit with a heavy initialization moves the balance of §4.

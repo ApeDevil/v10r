@@ -6226,7 +6226,7 @@
 	"showcase_supply_page_inspector": "Supply inspector",
 	"showcase_supply_lede": "The same Desk, built twice. One page sends every panel and tool along with it. The other sends the frame and a list of what exists, then fetches each panel or tool when it is first opened. Edits, controls and results are the same in both.",
 	"showcase_supply_verdict_heading": "What the comparison showed",
-	"showcase_supply_verdict": "For this Desk, sending everything with the page is the better choice. Fetching on first use made the start {saved} lighter, but every panel then opened later, and the total over the task stayed the same.",
+	"showcase_supply_verdict": "For this Desk, sending everything with the page is the better choice. Fetching on first use made the start {saved} lighter, but the first opening of every panel took longer, and the total over the task stayed the same. Opening a panel again is equally fast in both.",
 	"showcase_supply_table_caption": "{trials} runs in headless Chromium on a cloud machine. The slow phone is simulated.",
 	"showcase_supply_column_measure": "Measure",
 	"showcase_supply_column_eager": "Eager",
@@ -6268,6 +6268,5 @@
 	"showcase_supply_limits_heading": "What this does not show",
 	"showcase_supply_limit_scale": "Larger panels, or many more of them. The answer may change there.",
 	"showcase_supply_limit_devices": "Real phones and networks. The files came uncompressed from a server on the same machine.",
-	"showcase_supply_limit_delay": "Why a panel whose code is already loaded still opens a few milliseconds later. The cause was not isolated.",
-	"showcase_supply_limit_phone": "Closing and reopening on a phone. Both were measured on a desktop screen only."
+	"showcase_supply_limit_browsers": "Other browsers, or a finger on a real screen. Everything ran in Chromium, with the phone simulated."
 }

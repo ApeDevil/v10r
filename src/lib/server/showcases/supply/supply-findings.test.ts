@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SUPPLY_BENCHMARK, supplyFindings } from './index.ts';
 
-const report = readFileSync('scripts/afs/playground-benchmark/results/report.md', 'utf8');
+const report = readFileSync('scripts/afs/playground-benchmark/results/d9d1f00/report.md', 'utf8');
 
 function row(section: string, start: string, text = report): string[] {
 	const lines = text.split('\n');
@@ -56,6 +56,6 @@ describe('supply findings', () => {
 			expect(findings.measures.every((measure) => measure.basis.length > 0)).toBe(true);
 			expect(findings.rules).toHaveLength(5);
 		}
-		expect(supplyFindings('en').verdict).toContain('15.2 kB');
+		expect(supplyFindings('en').verdict).toContain('15.3 kB');
 	});
 });

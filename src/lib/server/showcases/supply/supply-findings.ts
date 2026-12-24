@@ -3,14 +3,14 @@ import * as m from '#lib/paraglide/messages.js';
 
 export const SUPPLY_BENCHMARK = {
 	trials: 556,
-	startupKb: { eager: 454.5, adaptive: 439.2 },
-	startupSavedKb: 15.2,
-	startupRequests: { eager: 166, adaptive: 150 },
-	sessionKb: { eager: 454.5, adaptive: 454.7 },
-	readyMs: { eager: 9454, adaptive: 9166 },
-	firstSheetMs: { eager: 153, adaptive: 419 },
-	firstNotesMs: { eager: 117, adaptive: 435 },
-	repeatSheetMs: { eager: 6.6, adaptive: 14.7 },
+	startupKb: { eager: 458, adaptive: 442.8 },
+	startupSavedKb: 15.3,
+	startupRequests: { eager: 171, adaptive: 154 },
+	sessionKb: { eager: 458, adaptive: 458.3 },
+	readyMs: { eager: 9403, adaptive: 9086 },
+	firstSheetMs: { eager: 78.8, adaptive: 337 },
+	firstNotesMs: { eager: 52.9, adaptive: 387 },
+	repeatSheetMs: { eager: 3.9, adaptive: 3.8 },
 } as const;
 
 type Pair = { eager: number; adaptive: number };
@@ -84,8 +84,7 @@ const EAGER_REASONS: Message[] = [
 const LIMITS: Message[] = [
 	m.showcase_supply_limit_scale,
 	m.showcase_supply_limit_devices,
-	m.showcase_supply_limit_delay,
-	m.showcase_supply_limit_phone,
+	m.showcase_supply_limit_browsers,
 ];
 
 export function supplyFindings(locale: Locale) {

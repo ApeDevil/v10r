@@ -12,7 +12,7 @@ category: "Desk Workspace"
 
 **Category:** Desk Workspace · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 0/7 invariants verified, 7 partial · **Risk:** low — a wrong choice costs waiting time, not data, as long as edits live outside the component
 
-A workspace declares every panel and nested tool up front and supplies each one's code when it is first opened, with one deterministic rule each for discovery, supply, initialization, suspension and retention. The Desk comparison found less startup code but slower openings, so loading everything with the page stays the better choice there.
+A workspace declares every panel and nested tool up front and supplies each one's code when it is first opened, with one deterministic rule each for discovery, supply, initialization, suspension and retention. The Desk comparison found less startup code but slower first openings, so loading everything with the page stays the better choice there.
 
 **When to use:** Use when a workspace offers large, rarely opened panels or tools whose code weighs on startup, and an equivalent eager version can be built and measured beside it. The rules on discovery, work after close and edits hold with either supply.
 
@@ -77,7 +77,8 @@ _What each check covers and its current result (generated ledger; proven = every
 - Build the eager twin first from the same catalog, markup and data, and change only how a module arrives: two routes, not a parameter, or the eager imports end up in the adaptive page too.
 - Take the five decisions apart. Discovery, ended work and edits outside the component are worth adopting with eager supply; only the supply decision needs the benchmark.
 - Register a panel's commands from the catalog, not from its mounted component, or a tool disappears from menus until its code has loaded.
-- Fix the bounds before measuring and include repeat openings: here the startup target was met, and opening an already loaded panel was still slower in every comparison.
+- Fix the bounds before measuring and include repeat openings: here the startup target was met, and the first opening after a reload was still slower in every comparison.
+- Hand loaded code back at once instead of awaiting `import()` again: the promise settles after the click, and a Loading frame is drawn before a panel whose code is already there.
 - Count requests per first use, not only bytes. Units of 4 to 7 KB that each need 4 to 7 requests lost to eager on a slow connection.
 
 ## Relationships
