@@ -60,6 +60,8 @@ const config: KnipConfig = {
 		'scripts/perf/db-explain.ts',
 		'scripts/perf/external-comparison/run.ts',
 		'scripts/perf/glyph-upload-probe.ts',
+		'scripts/perf/minimum-page-probe.ts',
+		'scripts/perf/minimum-page/toast-{island.ts,page.js}',
 		'scripts/perf/readiness-probe.ts',
 		'scripts/perf/spatial-render-probe.ts',
 		'scripts/perf/vely-turn-tap.js',
