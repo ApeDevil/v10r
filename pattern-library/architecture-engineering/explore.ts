@@ -116,46 +116,19 @@ function alternativeById(decision: ArchitectureDecision, id: string): DecisionAl
 }
 
 export function evaluateDecision(decision: ArchitectureDecision, profile: WorkloadProfile): DecisionOutcome {
-	const missing: MissingInformation[] = [];
-	let fired: DecisionRule | undefined;
-	for (const rule of decision.rules) {
-		const result = evaluateRule(rule, profile);
-		if (result.state === 'fires') {
-			fired = rule;
-			break;
-		}
-		if (result.state === 'undecided') {
-			missing.push({ rule: rule.id, factors: result.factors, would_choose: rule.choose, because: rule.because });
-		}
-	}
-	const chosenId = fired ? fired.choose : decision.fallback.choose;
-	const chosen = alternativeById(decision, chosenId);
-	const because = fired ? fired.because : decision.fallback.because;
-	const inputsUsed: Partial<Record<WorkloadFactor, string>> = {};
-	if (fired) {
-		for (const factor of WORKLOAD_FACTOR_IDS) {
-			if (fired.when[factor]) inputsUsed[factor] = profile[factor];
-		}
-	}
-	const relevantMissing = missing.filter((entry) => entry.would_choose !== chosenId);
-	const alternatives = decision.alternatives
-		.filter((alternative) => alternative.id !== chosenId)
-		.map((alternative): AlternativeOutcome => {
-			const contradictedBy: RuleContradiction[] = [];
-			let outranked = false;
-			for (const rule of decision.rules) {
-				if (rule.choose !== alternative.id) continue;
-				const result = evaluateRule(rule, profile);
-				if (result.state === 'skipped') contradictedBy.push({ rule: rule.id, ...result.contradiction });
-				if (result.state === 'fires') outranked = true;
-			}
-			return {
-				alternative,
-				contradicted_by: contradictedBy,
-				reachable_with_more_information: relevantMissing.some((entry) => entry.would_choose === alternative.id),
-				outranked,
-			};
-		});
+	const readings = decision.rules.map((rule) => ({ rule, ...evaluateRule(rule, profile) }));
+	const undecided = readings.filter((reading) => reading.state === 'undecided');
+	const skipped = readings.filter((reading) => reading.state === 'skipped');
+	const matching = readings.filter((reading) => reading.state === 'fires').map(({ rule }) => rule);
+
+	const fired = matching.at(0);
+	const { choose, because } = fired ?? decision.fallback;
+	const chosen = alternativeById(decision, choose);
+	const readBeforeFiring = fired ? decision.rules.slice(0, decision.rules.indexOf(fired)) : decision.rules;
+	const missing = undecided
+		.filter(({ rule }) => rule.choose !== choose && readBeforeFiring.includes(rule))
+		.map(({ rule, factors }) => ({ rule: rule.id, factors, would_choose: rule.choose, because: rule.because }));
+
 	return {
 		decision: decision.id,
 		decision_revision: decision.revision,
@@ -163,13 +136,22 @@ export function evaluateDecision(decision: ArchitectureDecision, profile: Worklo
 		title: decision.title,
 		question: decision.question,
 		chosen,
-		basis: fired ? 'rule' : 'fallback',
-		...(fired ? { rule: fired.id } : {}),
+		...(fired ? { basis: 'rule', rule: fired.id } : { basis: 'fallback' }),
 		because,
-		inputs_used: inputsUsed,
-		// Entries that would choose what was chosen anyway cannot change the outcome.
-		missing: relevantMissing,
-		alternatives,
+		inputs_used: Object.fromEntries(
+			WORKLOAD_FACTOR_IDS.filter((factor) => fired?.when[factor]).map((factor) => [factor, profile[factor]]),
+		),
+		missing,
+		alternatives: decision.alternatives
+			.filter(({ id }) => id !== choose)
+			.map((alternative) => ({
+				alternative,
+				contradicted_by: skipped
+					.filter(({ rule }) => rule.choose === alternative.id)
+					.map(({ rule, contradiction }) => ({ rule: rule.id, ...contradiction })),
+				reachable_with_more_information: missing.some((entry) => entry.would_choose === alternative.id),
+				outranked: matching.some((rule) => rule.choose === alternative.id),
+			})),
 		changes_when: decision.changes_when,
 		evidence: decision.evidence,
 	};
