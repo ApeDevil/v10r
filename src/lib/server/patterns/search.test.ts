@@ -132,14 +132,14 @@ describe('relevance floors', () => {
 	});
 
 	it('blind holdout set', () => {
-		expect(accuracyAt1(holdoutQueries.queries)).toBeGreaterThanOrEqual(0.76);
-		expect(recallAt3(holdoutQueries.queries)).toBeGreaterThanOrEqual(0.88);
+		expect(accuracyAt1(holdoutQueries.queries)).toBeGreaterThanOrEqual(0.92);
+		expect(recallAt3(holdoutQueries.queries)).toBeGreaterThanOrEqual(0.92);
 		expect(weakOnMissing(holdoutQueries.queries)).toBe(true);
 	});
 
 	it('second blind holdout set', () => {
-		expect(accuracyAt1(holdout2Queries.queries)).toBeGreaterThanOrEqual(0.79);
-		expect(recallAt3(holdout2Queries.queries)).toBeGreaterThanOrEqual(0.83);
+		expect(accuracyAt1(holdout2Queries.queries)).toBeGreaterThanOrEqual(0.88);
+		expect(recallAt3(holdout2Queries.queries)).toBeGreaterThanOrEqual(0.9);
 	});
 });
 

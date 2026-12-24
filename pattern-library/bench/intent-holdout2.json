@@ -1,0 +1,1173 @@
+{
+	"note": "Written blind by an independent evaluator from cards.md and targets.json only; no search code, repository or older test set was read. Targets were drawn at random beforehand; requests were re-read against the cards.",
+	"requests": [
+		{
+			"id": "j01",
+			"stratum": "intent",
+			"request": "What should become a node and what an edge when I put artists, albums and genres into Neo4j?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["graph-modeling"],
+			"why": "Main purpose of graph-modeling"
+		},
+		{
+			"id": "j02",
+			"stratum": "intent",
+			"request": "We import one button from our Svelte UI library's index file and the bundle drags in every other widget. Why no tree shaking?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["side-effect-free-components"],
+			"why": "Main purpose of side-effect-free-components"
+		},
+		{
+			"id": "j03",
+			"stratum": "intent",
+			"request": "Our menu entries have subpages. Clicking the parent should still open its page, but children need to be reachable with mouse and touch.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["navigation-structure"],
+			"why": "Main purpose of navigation-structure"
+		},
+		{
+			"id": "j04",
+			"stratum": "intent",
+			"request": "checkout-style action takes 2s because it also writes tracking and updates the search index before replying, can those run after the user gets the answer?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["critical-path-deferred-tail"],
+			"why": "Main purpose of critical-path-deferred-tail"
+		},
+		{
+			"id": "j05",
+			"stratum": "intent",
+			"request": "Our SQL builds an expensive highlighted snippet for thousands of matches and then we show ten. What principle should guide cutting that wasted calculation?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["data-computation-efficiency"],
+			"why": "Main purpose of data-computation-efficiency"
+		},
+		{
+			"id": "j06",
+			"stratum": "intent",
+			"request": "A serverless function sometimes dies in the middle of a five-stage process. It must pick up where it stopped without repeating finished stages.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["durable-step-execution"],
+			"why": "Main purpose of durable-step-execution"
+		},
+		{
+			"id": "j07",
+			"stratum": "intent",
+			"request": "Can I write the image blur filter in Rust and run it in the browser, and will it really beat plain JavaScript?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["wasm-compute-kernel"],
+			"why": "Main purpose of wasm-compute-kernel"
+		},
+		{
+			"id": "j08",
+			"stratum": "intent",
+			"request": "Captcha, throttling and hidden-field checks each reject spam their own way. I want one common verdict format and a log entry for every rejected request.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["bot-decision-audit"],
+			"why": "Main purpose of bot-decision-audit"
+		},
+		{
+			"id": "j09",
+			"stratum": "intent",
+			"request": "How do I hook the app up to an S3 or R2 bucket so big files are fetched straight from there, bypassing my server?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["object-storage-adapter"],
+			"why": "Main purpose of object-storage-adapter"
+		},
+		{
+			"id": "j10",
+			"stratum": "intent",
+			"request": "I want our assistant to answer from our own documentation and cite pages, without inventing file paths that don't exist",
+			"expected_outcome": "resolved",
+			"expected_ids": ["layered-rag"],
+			"why": "Main purpose of layered-rag"
+		},
+		{
+			"id": "j11",
+			"stratum": "intent",
+			"request": "I want one box where people type a few letters and jump to any page or document",
+			"expected_outcome": "resolved",
+			"expected_ids": ["command-palette"],
+			"why": "Main purpose of command-palette"
+		},
+		{
+			"id": "j12",
+			"stratum": "intent",
+			"request": "Before I add another public endpoint, is there a checklist for thinking through what it will do to our hosting bill?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["cost-efficient-design"],
+			"why": "Main purpose of cost-efficient-design"
+		},
+		{
+			"id": "j13",
+			"stratum": "intent",
+			"request": "Groq keeps returning 429s in the middle of the day. Chat should switch to Gemini automatically without showing half an answer twice.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["provider-routing"],
+			"why": "Main purpose of provider-routing"
+		},
+		{
+			"id": "j14",
+			"stratum": "intent",
+			"request": "Let shoppers open a sneaker GLB edge to edge on screen and swap the sole colour or hide the laces",
+			"expected_outcome": "resolved",
+			"expected_ids": ["model-viewer-customizer"],
+			"why": "Main purpose of model-viewer-customizer"
+		},
+		{
+			"id": "j15",
+			"stratum": "intent",
+			"request": "We changed how we split text into chunks but old embeddings weren't regenerated because the source files hadn't changed. How to detect that?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["derivation-key"],
+			"why": "Main purpose of derivation-key"
+		},
+		{
+			"id": "j16",
+			"stratum": "intent",
+			"request": "need something like reCAPTCHA on our public contact form, but hosted by us and with no picture puzzles for people",
+			"expected_outcome": "resolved",
+			"expected_ids": ["proof-of-work-captcha"],
+			"why": "Main purpose of proof-of-work-captcha"
+		},
+		{
+			"id": "j17",
+			"stratum": "intent",
+			"request": "I'd like Cursor and Claude Code on my laptop to look up our team's coding guidelines through a local tool server, read only",
+			"expected_outcome": "resolved",
+			"expected_ids": ["pattern-mcp"],
+			"why": "Main purpose of pattern-mcp"
+		},
+		{
+			"id": "j18",
+			"stratum": "intent",
+			"request": "Every piece of equipment needs different fields, and our users should be able to invent and rename those fields themselves",
+			"expected_outcome": "resolved",
+			"expected_ids": ["dynamic-attributes"],
+			"why": "Main purpose of dynamic-attributes"
+		},
+		{
+			"id": "j19",
+			"stratum": "intent",
+			"request": "We need a nightly cleanup and a weekly report to run by themselves, and it should still work if we move off Vercel",
+			"expected_outcome": "resolved",
+			"expected_ids": ["job-scheduling"],
+			"why": "Main purpose of job-scheduling"
+		},
+		{
+			"id": "j20",
+			"stratum": "intent",
+			"request": "PDF exports eat 1 GB each. Identical requests on one account should run once, and extras be turned away when full.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["bounded-work-coalescing"],
+			"why": "Main purpose of bounded-work-coalescing"
+		},
+		{
+			"id": "j21",
+			"stratum": "intent",
+			"request": "Embedding search can't answer questions that connect facts across several documents. Can the assistant also use our Neo4j entities when it looks things up?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["graph-rag"],
+			"why": "Main purpose of graph-rag"
+		},
+		{
+			"id": "j22",
+			"stratum": "intent",
+			"request": "The orders list fires one extra SELECT per row. How can a test catch that kind of thing before it ships?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["query-budget"],
+			"why": "Main purpose of query-budget"
+		},
+		{
+			"id": "j23",
+			"stratum": "intent",
+			"request": "Functions run in Virginia but the database might be in Frankfurt. How do I see how many ocean crossings each request makes?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["compute-locality"],
+			"why": "Main purpose of compute-locality"
+		},
+		{
+			"id": "j24",
+			"stratum": "intent",
+			"request": "A customer wrote asking for a copy of everything we store on them and then to have their account wiped everywhere",
+			"expected_outcome": "resolved",
+			"expected_ids": ["gdpr-data-rights"],
+			"why": "Main purpose of gdpr-data-rights"
+		},
+		{
+			"id": "j25",
+			"stratum": "intent",
+			"request": "Typing freezes for half a second while we parse a huge CSV in the browser. When is it worth pushing that into a web worker?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["main-thread-budget"],
+			"why": "Main purpose of main-thread-budget"
+		},
+		{
+			"id": "j26",
+			"stratum": "intent",
+			"request": "Our tables just keep growing. I want old records deleted automatically after a stated period, and a check that no new table gets forgotten.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["data-retention"],
+			"why": "Main purpose of data-retention"
+		},
+		{
+			"id": "j27",
+			"stratum": "intent",
+			"request": "In dark mode a popover opened inside a dialog looks flat. Each nested surface should get slightly lighter automatically.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["tonal-elevation"],
+			"why": "Main purpose of tonal-elevation"
+		},
+		{
+			"id": "j28",
+			"stratum": "intent",
+			"request": "How can ChatGPT connect to our MCP server as the logged-in user, with a consent screen and a way to disconnect it later?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["mcp-authorization"],
+			"why": "Main purpose of mcp-authorization"
+		},
+		{
+			"id": "j29",
+			"stratum": "intent",
+			"request": "When we delete a product row in Postgres its node lingers in Neo4j and still gets recommended. How do we keep them in step?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["polyglot-freshness"],
+			"why": "Main purpose of polyglot-freshness"
+		},
+		{
+			"id": "j30",
+			"stratum": "intent",
+			"request": "Our MCP tool returns a big list as text. Can it show an interactive widget inside the Claude chat instead?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["mcp-app-provider"],
+			"why": "Main purpose of mcp-app-provider"
+		},
+		{
+			"id": "j31",
+			"stratum": "intent",
+			"request": "Breakpoints and z-index numbers are sprinkled all over our CSS, I want one file that defines them",
+			"expected_outcome": "resolved",
+			"expected_ids": ["design-tokens"],
+			"why": "Main purpose of design-tokens"
+		},
+		{
+			"id": "j32",
+			"stratum": "intent",
+			"request": "Boss wants Kubernetes, read replicas and a queue for 200 daily users. How do I judge whether we need any of it yet?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["scale-appropriate-architecture"],
+			"why": "Main purpose of scale-appropriate-architecture"
+		},
+		{
+			"id": "j33",
+			"stratum": "intent",
+			"request": "We want a news section where several writers save drafts, publish in German and English, and see older versions of posts",
+			"expected_outcome": "resolved",
+			"expected_ids": ["blog-engine"],
+			"why": "Main purpose of blog-engine"
+		},
+		{
+			"id": "j34",
+			"stratum": "intent",
+			"request": "Our LLM's functions are a mess. Where should I record which ones are dangerous and which assistant is allowed to use which?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["ai-tool-harness"],
+			"why": "Main purpose of ai-tool-harness"
+		},
+		{
+			"id": "j35",
+			"stratum": "intent",
+			"request": "Bundle size creeps up every month. I want the build to break when it passes the current number, with raises only on purpose.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["performance-budget-ratchet"],
+			"why": "Main purpose of performance-budget-ratchet"
+		},
+		{
+			"id": "j36",
+			"stratum": "intent",
+			"request": "The team keeps arguing monolith versus microservices. Is there a rule-based way to get the same justified answer each time we enter our constraints?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["architecture-engineering"],
+			"why": "Main purpose of architecture-engineering"
+		},
+		{
+			"id": "j37",
+			"stratum": "intent",
+			"request": "If I have the same note open in two tabs, the autosave from one silently overwrites the other. Fix?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["versioned-document-session"],
+			"why": "Main purpose of versioned-document-session"
+		},
+		{
+			"id": "j38",
+			"stratum": "intent",
+			"request": "Show admins roughly how many tokens chat and image generation used this month and what that would cost",
+			"expected_outcome": "resolved",
+			"expected_ids": ["ai-cost-monitoring"],
+			"why": "Main purpose of ai-cost-monitoring"
+		},
+		{
+			"id": "j39",
+			"stratum": "intent",
+			"request": "After a release, installed users stay on old code for days, but I don't want to reload while they're working",
+			"expected_outcome": "resolved",
+			"expected_ids": ["pwa-update-flow"],
+			"why": "Main purpose of pwa-update-flow"
+		},
+		{
+			"id": "j40",
+			"stratum": "intent",
+			"request": "Our web app and a command-line script both push documents into the vector knowledge base, but they split text differently. Can we unify this?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["retrieval-endpoints"],
+			"why": "Main purpose of retrieval-endpoints"
+		},
+		{
+			"id": "j41",
+			"stratum": "intent",
+			"request": "This card should rearrange itself by how wide its column is, not the screen, and headings should grow smoothly between phone and desktop",
+			"expected_outcome": "resolved",
+			"expected_ids": ["fluid-styling"],
+			"why": "Main purpose of fluid-styling"
+		},
+		{
+			"id": "j42",
+			"stratum": "intent",
+			"request": "Authors should type .md text on one side and see how the published article will look on the other, then confirm before it goes live",
+			"expected_outcome": "resolved",
+			"expected_ids": ["markdown-editor"],
+			"why": "Main purpose of markdown-editor"
+		},
+		{
+			"id": "j43",
+			"stratum": "intent",
+			"request": "Our users data access file is 900 lines mixing selects with inserts and updates. How should I break it up?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["queries-mutations-split"],
+			"why": "Main purpose of queries-mutations-split"
+		},
+		{
+			"id": "j44",
+			"stratum": "intent",
+			"request": "AI assistants litter our source with explanatory notes above every line. What policy should we adopt on when such notes are allowed?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["comment-free-codebase"],
+			"why": "Main purpose of comment-free-codebase"
+		},
+		{
+			"id": "j45",
+			"stratum": "intent",
+			"request": "I've been pushing Drizzle table changes straight to the database. We go live next week, how do I rename a column without wiping customer data?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["dev-to-prod-schema-workflow"],
+			"why": "Main purpose of dev-to-prod-schema-workflow"
+		},
+		{
+			"id": "j46",
+			"stratum": "intent",
+			"request": "Marketing pages are the same for everybody, yet each visit triggers a serverless invocation we pay for. Can they be plain files?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["static-delivery"],
+			"why": "Main purpose of static-delivery"
+		},
+		{
+			"id": "j47",
+			"stratum": "intent",
+			"request": "It's fast on my machine. How do I test when Redis hangs, the cache is empty or fifty requests arrive together?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["scenario-harness"],
+			"why": "Main purpose of scenario-harness"
+		},
+		{
+			"id": "j48",
+			"stratum": "intent",
+			"request": "Our assistant should use tools from another company's MCP server, but I don't trust their descriptions or silent tool changes",
+			"expected_outcome": "resolved",
+			"expected_ids": ["mcp-client"],
+			"why": "Main purpose of mcp-client"
+		},
+		{
+			"id": "j49",
+			"stratum": "intent",
+			"request": "People see a blank page while data comes in. I'd like grey placeholder shapes and a thin bar at the top.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["loading-states"],
+			"why": "Main purpose of loading-states"
+		},
+		{
+			"id": "j50",
+			"stratum": "intent",
+			"request": "Readers should be able to leave remarks under articles, fix typos for a few minutes, and staff can hide the nasty ones",
+			"expected_outcome": "resolved",
+			"expected_ids": ["comments"],
+			"why": "Main purpose of comments"
+		},
+		{
+			"id": "j51",
+			"stratum": "intent",
+			"request": "Can we send alerts to iPhone users through Safari even when our site is closed, without private details on the lock screen?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["web-push"],
+			"why": "Main purpose of web-push"
+		},
+		{
+			"id": "j52",
+			"stratum": "intent",
+			"request": "I'd like the repo's front page to have an auto-generated table listing each technique with links to its explanation, source and live demo",
+			"expected_outcome": "resolved",
+			"expected_ids": ["pattern-index"],
+			"why": "Main purpose of pattern-index"
+		},
+		{
+			"id": "j53",
+			"stratum": "intent",
+			"request": "Starring an item feels laggy because we wait for the server. Update it right away and put it back if the request fails.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["optimistic-mutation"],
+			"why": "Main purpose of optimistic-mutation"
+		},
+		{
+			"id": "j54",
+			"stratum": "intent",
+			"request": "We're nearly out of our monthly free-tier quota. The app should switch off nice-to-have features first and keep reading pages working.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["resource-adaptive-architecture"],
+			"why": "Main purpose of resource-adaptive-architecture"
+		},
+		{
+			"id": "j55",
+			"stratum": "intent",
+			"request": "In SvelteKit, when do I throw error(), when do I return fail(), and what should an endpoint do if something breaks?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["error-handling"],
+			"why": "Main purpose of error-handling"
+		},
+		{
+			"id": "j56",
+			"stratum": "intent",
+			"request": "Don't set a visitor ID cookie until someone agrees to analytics, but I still want to count total page views",
+			"expected_outcome": "resolved",
+			"expected_ids": ["consent-gated-sessions"],
+			"why": "Main purpose of consent-gated-sessions"
+		},
+		{
+			"id": "j57",
+			"stratum": "intent",
+			"request": "Should the username field complain on every keystroke, when leaving it, or only on submit? The availability check hits the server.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["validation-timing"],
+			"why": "Main purpose of validation-timing"
+		},
+		{
+			"id": "j58",
+			"stratum": "intent",
+			"request": "I want a VS Code-like screen in the browser with split panes, draggable tabs, and a layout that's remembered",
+			"expected_outcome": "resolved",
+			"expected_ids": ["desk-workspace"],
+			"why": "Main purpose of desk-workspace"
+		},
+		{
+			"id": "j59",
+			"stratum": "intent",
+			"request": "Each screen needs its own breadcrumb trail, heading and a couple of buttons at the top, but no sitewide top bar",
+			"expected_outcome": "resolved",
+			"expected_ids": ["page-header"],
+			"why": "Main purpose of page-header"
+		},
+		{
+			"id": "j60",
+			"stratum": "intent",
+			"request": "Support staff can edit customer accounts. We need a tamper-proof history of which employee changed what and when.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["audit-log"],
+			"why": "Main purpose of audit-log"
+		},
+		{
+			"id": "t01",
+			"stratum": "synonym",
+			"request": "tiered usage rights",
+			"expected_outcome": "resolved",
+			"expected_ids": ["resource-entitlement"],
+			"why": "Main purpose of resource-entitlement"
+		},
+		{
+			"id": "t02",
+			"stratum": "synonym",
+			"request": "trademark lookup",
+			"expected_outcome": "resolved",
+			"expected_ids": ["name-check"],
+			"why": "Main purpose of name-check"
+		},
+		{
+			"id": "t03",
+			"stratum": "synonym",
+			"request": "hover-reveal card buttons",
+			"expected_outcome": "resolved",
+			"expected_ids": ["latent-cards"],
+			"why": "Main purpose of latent-cards"
+		},
+		{
+			"id": "t04",
+			"stratum": "synonym",
+			"request": "LLM run inspector",
+			"expected_outcome": "resolved",
+			"expected_ids": ["turn-trace"],
+			"why": "Main purpose of turn-trace"
+		},
+		{
+			"id": "t05",
+			"stratum": "synonym",
+			"request": "session timeout warning",
+			"expected_outcome": "resolved",
+			"expected_ids": ["session-lifecycle-ui"],
+			"why": "Main purpose of session-lifecycle-ui"
+		},
+		{
+			"id": "t06",
+			"stratum": "synonym",
+			"request": "hotkeys",
+			"expected_outcome": "resolved",
+			"expected_ids": ["keyboard-shortcuts"],
+			"why": "Main purpose of keyboard-shortcuts"
+		},
+		{
+			"id": "t07",
+			"stratum": "synonym",
+			"request": "virtual scroller",
+			"expected_outcome": "resolved",
+			"expected_ids": ["virtualized-rendering"],
+			"why": "Main purpose of virtualized-rendering"
+		},
+		{
+			"id": "t08",
+			"stratum": "synonym",
+			"request": "font and image optimization",
+			"expected_outcome": "resolved",
+			"expected_ids": ["asset-delivery-pipeline"],
+			"why": "Main purpose of asset-delivery-pipeline"
+		},
+		{
+			"id": "t09",
+			"stratum": "synonym",
+			"request": "menu overload",
+			"expected_outcome": "resolved",
+			"expected_ids": ["explosive-discovery"],
+			"why": "Main purpose of explosive-discovery"
+		},
+		{
+			"id": "t10",
+			"stratum": "synonym",
+			"request": "requestIdleCallback",
+			"expected_outcome": "resolved",
+			"expected_ids": ["idle-work"],
+			"why": "Main purpose of idle-work"
+		},
+		{
+			"id": "t11",
+			"stratum": "synonym",
+			"request": "log flood protection",
+			"expected_outcome": "resolved",
+			"expected_ids": ["bounded-observability"],
+			"why": "Main purpose of bounded-observability"
+		},
+		{
+			"id": "t12",
+			"stratum": "synonym",
+			"request": "crawler trap",
+			"expected_outcome": "resolved",
+			"expected_ids": ["bounded-address-space"],
+			"why": "Main purpose of bounded-address-space"
+		},
+		{
+			"id": "t13",
+			"stratum": "synonym",
+			"request": "user-selectable color themes",
+			"expected_outcome": "resolved",
+			"expected_ids": ["visitor-style-resolution"],
+			"why": "Main purpose of visitor-style-resolution"
+		},
+		{
+			"id": "t14",
+			"stratum": "synonym",
+			"request": "lazy-loaded workspace panels",
+			"expected_outcome": "resolved",
+			"expected_ids": ["adaptive-feature-supply"],
+			"why": "Main purpose of adaptive-feature-supply"
+		},
+		{
+			"id": "t15",
+			"stratum": "synonym",
+			"request": "conversion drop-off",
+			"expected_outcome": "resolved",
+			"expected_ids": ["funnels"],
+			"why": "Main purpose of funnels"
+		},
+		{
+			"id": "t16",
+			"stratum": "synonym",
+			"request": "reduce bandwidth usage",
+			"expected_outcome": "resolved",
+			"expected_ids": ["data-movement-efficiency"],
+			"why": "Main purpose of data-movement-efficiency"
+		},
+		{
+			"id": "t17",
+			"stratum": "synonym",
+			"request": "custom Markdown shortcodes",
+			"expected_outcome": "resolved",
+			"expected_ids": ["markdown-pipeline"],
+			"why": "Main purpose of markdown-pipeline"
+		},
+		{
+			"id": "t18",
+			"stratum": "synonym",
+			"request": "AI-generated interface",
+			"expected_outcome": "resolved",
+			"expected_ids": ["generative-ui"],
+			"why": "Main purpose of generative-ui"
+		},
+		{
+			"id": "t19",
+			"stratum": "synonym",
+			"request": "LLM usage quota",
+			"expected_outcome": "resolved",
+			"expected_ids": ["ai-token-budget"],
+			"why": "Main purpose of ai-token-budget"
+		},
+		{
+			"id": "t20",
+			"stratum": "synonym",
+			"request": "friends-of-friends query",
+			"expected_outcome": "resolved",
+			"expected_ids": ["graph-traversal"],
+			"why": "Main purpose of graph-traversal"
+		},
+		{
+			"id": "t21",
+			"stratum": "synonym",
+			"request": "database fixtures",
+			"expected_outcome": "resolved",
+			"expected_ids": ["database-bootstrap-seed"],
+			"why": "Main purpose of database-bootstrap-seed"
+		},
+		{
+			"id": "t22",
+			"stratum": "synonym",
+			"request": "above-the-fold optimization",
+			"expected_outcome": "resolved",
+			"expected_ids": ["critical-rendering-path"],
+			"why": "Main purpose of critical-rendering-path"
+		},
+		{
+			"id": "t23",
+			"stratum": "synonym",
+			"request": "snackbar",
+			"expected_outcome": "resolved",
+			"expected_ids": ["toasts"],
+			"why": "Main purpose of toasts"
+		},
+		{
+			"id": "t24",
+			"stratum": "synonym",
+			"request": "alert preferences",
+			"expected_outcome": "resolved",
+			"expected_ids": ["notification-settings-matrix"],
+			"why": "Main purpose of notification-settings-matrix"
+		},
+		{
+			"id": "b01",
+			"stratum": "ambiguous",
+			"request": "sessions",
+			"expected_outcome": "ambiguous",
+			"expected_ids": [
+				"session-lifecycle-ui",
+				"consent-gated-sessions",
+				"chatbot-session",
+				"versioned-document-session"
+			],
+			"why": "Login, analytics, chat and document sessions"
+		},
+		{
+			"id": "b02",
+			"stratum": "ambiguous",
+			"request": "budget",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["ai-token-budget", "query-budget", "main-thread-budget", "performance-budget-ratchet"],
+			"why": "Tokens, database trips, browser CPU or bundle size"
+		},
+		{
+			"id": "b03",
+			"stratum": "ambiguous",
+			"request": "approval workflow",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["grant-requests", "deskbot-approval-gate", "image-metadata-reader"],
+			"why": "Access requests, AI writes or AI-drafted metadata"
+		},
+		{
+			"id": "b04",
+			"stratum": "ambiguous",
+			"request": "streaming",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["notification-stream", "ag-ui-endpoint", "loading-states"],
+			"why": "Notification SSE, agent event stream or streaming feedback"
+		},
+		{
+			"id": "b05",
+			"stratum": "ambiguous",
+			"request": "tokens",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["design-tokens", "ai-token-budget", "toon-context-format", "mcp-authorization"],
+			"why": "Style values, LLM tokens or access tokens"
+		},
+		{
+			"id": "b06",
+			"stratum": "ambiguous",
+			"request": "graph",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["graph-modeling", "graph-traversal", "node-graph-layout", "graph-rag", "neo4j-connection"],
+			"why": "Graph database versus drawn graph"
+		},
+		{
+			"id": "b07",
+			"stratum": "ambiguous",
+			"request": "layout",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["app-shell-layout", "node-graph-layout", "desk-workspace", "fluid-styling"],
+			"why": "Page shell, graph drawing, dock panes or responsive layout"
+		},
+		{
+			"id": "b08",
+			"stratum": "ambiguous",
+			"request": "history",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["temporal-data-modeling", "audit-log", "blog-engine", "provenance-record"],
+			"why": "Row history, admin actions, post revisions or value origin"
+		},
+		{
+			"id": "b09",
+			"stratum": "ambiguous",
+			"request": "drafts",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["form-draft-recovery", "blog-engine", "versioned-document-session"],
+			"why": "Unsent form input, unpublished posts or local document drafts"
+		},
+		{
+			"id": "b10",
+			"stratum": "ambiguous",
+			"request": "verification",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["step-up-verification", "formal-verification", "software-assurance"],
+			"why": "Re-verifying a person versus verifying software"
+		},
+		{
+			"id": "b11",
+			"stratum": "ambiguous",
+			"request": "tracing",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["latency-tracing", "turn-trace", "agent-observability"],
+			"why": "Request timing versus AI turn records"
+		},
+		{
+			"id": "b12",
+			"stratum": "ambiguous",
+			"request": "expiry",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["data-retention", "session-lifecycle-ui", "grant-requests", "hierarchical-cache"],
+			"why": "Records, logins, requests or cache entries expiring"
+		},
+		{
+			"id": "b13",
+			"stratum": "ambiguous",
+			"request": "keys",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["encryption-key-ring", "keyboard-shortcuts", "derivation-key", "passkeys"],
+			"why": "Encryption, keyboard, derivation or sign-in keys"
+		},
+		{
+			"id": "b14",
+			"stratum": "ambiguous",
+			"request": "keep track of different versions",
+			"expected_outcome": "ambiguous",
+			"expected_ids": [
+				"versioned-document-session",
+				"mcp-protocol-evolution",
+				"temporal-data-modeling",
+				"blog-engine",
+				"derivation-key"
+			],
+			"why": "Documents, protocols, rows, posts or transforms"
+		},
+		{
+			"id": "b15",
+			"stratum": "ambiguous",
+			"request": "preferences",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["notification-settings-matrix", "visitor-style-resolution", "consent-cookies"],
+			"why": "Notifications, appearance or cookies"
+		},
+		{
+			"id": "b16",
+			"stratum": "ambiguous",
+			"request": "tree view",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["desk-explorer", "node-graph-layout"],
+			"why": "File browser tree versus hierarchy diagram"
+		},
+		{
+			"id": "b17",
+			"stratum": "ambiguous",
+			"request": "deduplicate requests",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["singleflight", "bounded-work-coalescing"],
+			"why": "Shared cache rebuild versus admitted heavy runs"
+		},
+		{
+			"id": "b18",
+			"stratum": "ambiguous",
+			"request": "import data",
+			"expected_outcome": "ambiguous",
+			"expected_ids": [
+				"pim-sheet-transform",
+				"database-bootstrap-seed",
+				"retrieval-endpoints",
+				"database-branch-refresh"
+			],
+			"why": "Spreadsheets, seed rows, corpus ingest or production copy"
+		},
+		{
+			"id": "b19",
+			"stratum": "ambiguous",
+			"request": "gate",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["deskbot-approval-gate", "source-of-truth-gate", "step-up-verification"],
+			"why": "Human approval, build drift check or second-factor gate"
+		},
+		{
+			"id": "b20",
+			"stratum": "ambiguous",
+			"request": "run something in the background",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["job-scheduling", "critical-path-deferred-tail", "idle-work", "durable-step-execution"],
+			"why": "Scheduled, after-response, browser idle or interruptible work"
+		},
+		{
+			"id": "b21",
+			"stratum": "ambiguous",
+			"request": "translation",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["translated-messages", "translated-database-content", "locale-routing"],
+			"why": "UI strings, database content or localized addresses"
+		},
+		{
+			"id": "b22",
+			"stratum": "ambiguous",
+			"request": "monitoring",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["latency-tracing", "ai-cost-monitoring", "agent-observability", "bounded-observability"],
+			"why": "Performance, AI spend, agent spans or operator logs"
+		},
+		{
+			"id": "b23",
+			"stratum": "ambiguous",
+			"request": "manifest",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["web-app-manifest", "asset-rights-manifest", "ai-tool-harness", "reproducible-artifact-build"],
+			"why": "PWA, rights, AI tools or build digests"
+		},
+		{
+			"id": "b24",
+			"stratum": "ambiguous",
+			"request": "workers",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["service-worker-caching", "main-thread-budget", "notification-outbox"],
+			"why": "Service, web or delivery workers"
+		},
+		{
+			"id": "b25",
+			"stratum": "ambiguous",
+			"request": "policy",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["resilience-policy", "data-retention", "intent-preloading"],
+			"why": "Dependency failure, retention or preload policy"
+		},
+		{
+			"id": "b26",
+			"stratum": "ambiguous",
+			"request": "who has permission",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["route-guards", "grant-requests", "ai-tool-harness", "mcp-authorization"],
+			"why": "Page access, requested capabilities, AI tools or connected apps"
+		},
+		{
+			"id": "b27",
+			"stratum": "ambiguous",
+			"request": "freshness",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["polyglot-freshness", "stale-while-revalidate", "derivation-key", "evidence-status-dimensions"],
+			"why": "Cross-store references, cached values, derived outputs or evidence"
+		},
+		{
+			"id": "b28",
+			"stratum": "ambiguous",
+			"request": "pipeline",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["markdown-pipeline", "asset-delivery-pipeline", "asset-production-pipeline", "graph-rag"],
+			"why": "Markdown, image/font, 3D generation or retrieval"
+		},
+		{
+			"id": "b29",
+			"stratum": "ambiguous",
+			"request": "undo",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["toasts", "deskbot-approval-gate", "optimistic-mutation"],
+			"why": "Undo in a message, of an AI plan or by rollback"
+		},
+		{
+			"id": "b30",
+			"stratum": "ambiguous",
+			"request": "what should happen when there is a conflict",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["versioned-document-session", "dynamic-attributes", "name-check", "keyboard-shortcuts"],
+			"why": "Document saves, attribute merges, name clashes or shortcuts"
+		},
+		{
+			"id": "m01",
+			"stratum": "negative",
+			"request": "Charge customers a monthly subscription with Stripe and handle failed card payments",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "No payments record"
+		},
+		{
+			"id": "m02",
+			"stratum": "negative",
+			"request": "Two people typing in the same document at once with live cursors, Google Docs style",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "near miss: versioned-document-session rejects conflicts, no live co-editing"
+		},
+		{
+			"id": "m03",
+			"stratum": "negative",
+			"request": "Turn spoken voice notes into text",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "near miss: read-aloud only speaks text"
+		},
+		{
+			"id": "m04",
+			"stratum": "negative",
+			"request": "Enterprise single sign-on with SAML and SCIM user provisioning",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "near miss: only GitHub/Google OAuth and email sign-in"
+		},
+		{
+			"id": "m05",
+			"stratum": "negative",
+			"request": "Let people log in with a classic username and password, including a forgot-password flow",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "near miss: auth is passwordless"
+		},
+		{
+			"id": "m06",
+			"stratum": "negative",
+			"request": "Split traffic between two page variants and tell me which one wins with statistical significance",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "near miss: analytics records have no experimentation"
+		},
+		{
+			"id": "m07",
+			"stratum": "negative",
+			"request": "Transcode uploaded videos into adaptive HLS streams",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "near miss: uploads cover images and models, no transcoding"
+		},
+		{
+			"id": "m08",
+			"stratum": "negative",
+			"request": "Schema and resolvers for a GraphQL API",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "near miss: REST only"
+		},
+		{
+			"id": "m09",
+			"stratum": "negative",
+			"request": "Generate printable PDF invoices",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "No document generation"
+		},
+		{
+			"id": "m10",
+			"stratum": "negative",
+			"request": "Drag and drop calendar for booking appointments",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "No calendar or booking"
+		},
+		{
+			"id": "m11",
+			"stratum": "negative",
+			"request": "Shopping cart with stock reservation",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "No commerce record"
+		},
+		{
+			"id": "m12",
+			"stratum": "negative",
+			"request": "Turn-by-turn driving directions on a map",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "near miss: data-visualization only draws maps"
+		},
+		{
+			"id": "m13",
+			"stratum": "negative",
+			"request": "Fine-tune our own language model on support tickets",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "near miss: AI records use existing models, no training"
+		},
+		{
+			"id": "m14",
+			"stratum": "negative",
+			"request": "Edit data without internet and sync it all back when the connection returns",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "near miss: offline shell only, no data sync"
+		},
+		{
+			"id": "m15",
+			"stratum": "negative",
+			"request": "Send a monthly newsletter campaign with subscriber lists and open-rate stats",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "near miss: notifications only, no campaigns"
+		},
+		{
+			"id": "m16",
+			"stratum": "negative",
+			"request": "Physics engine for a multiplayer browser game",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "No game or multiplayer support"
+		},
+		{
+			"id": "m17",
+			"stratum": "negative",
+			"request": "Scan barcodes with the phone camera",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "No camera scanning"
+		},
+		{
+			"id": "m18",
+			"stratum": "negative",
+			"request": "Publish our app natively in the App Store with Swift",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "No native mobile record"
+		},
+		{
+			"id": "m19",
+			"stratum": "negative",
+			"request": "Peer-to-peer video calls over WebRTC",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "No calling record"
+		},
+		{
+			"id": "m20",
+			"stratum": "negative",
+			"request": "Shard Postgres across several machines by customer",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "near miss: Postgres records have no sharding"
+		},
+		{
+			"id": "m21",
+			"stratum": "negative",
+			"request": "Feature flags to release a change to 5% of users first",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "near miss: feature supply loads code, no gradual rollout"
+		},
+		{
+			"id": "m22",
+			"stratum": "negative",
+			"request": "Let users draw freehand sketches on a shared whiteboard",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "No drawing record"
+		},
+		{
+			"id": "m23",
+			"stratum": "negative",
+			"request": "Read text out of scanned paper receipts with OCR",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "near miss: image-metadata-reader drafts descriptions, not text extraction"
+		},
+		{
+			"id": "m24",
+			"stratum": "negative",
+			"request": "Bluetooth pairing with a heart rate sensor",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "near miss: debug-pairing is for a phone's pageviews"
+		},
+		{
+			"id": "m25",
+			"stratum": "negative",
+			"request": "Company workspaces where the owner invites teammates and assigns seats",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "near miss: grants are per capability, no organizations"
+		},
+		{
+			"id": "m26",
+			"stratum": "negative",
+			"request": "Predict next quarter's sales from past orders",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "No forecasting record"
+		},
+		{
+			"id": "m27",
+			"stratum": "negative",
+			"request": "Blockchain wallet login and NFT minting",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "No blockchain record"
+		},
+		{
+			"id": "m28",
+			"stratum": "negative",
+			"request": "Loyalty points, badges and leaderboards",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "No gamification record"
+		},
+		{
+			"id": "m29",
+			"stratum": "negative",
+			"request": "Terraform modules for provisioning AWS networks",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "No infrastructure-as-code record"
+		},
+		{
+			"id": "m30",
+			"stratum": "negative",
+			"request": "Support ticket queue with agent assignment and response-time targets",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "No helpdesk record"
+		}
+	]
+}

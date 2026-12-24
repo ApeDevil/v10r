@@ -7,14 +7,10 @@
  * A rule that only a human re-reading Markdown can check is not an invariant, it is a
  * hope. This file is the executable form.
  *
- * Where the counts stand: framework imports 0 · environment reads 26 · cross-domain deep
- * imports 57 · `db/`-upward imports 0 · mutually-recursive domains 3 · component layer
- * inversions 3.
- *
  * RATCHET, NOT A CLIFF. Each rule carries the violations that existed when it was
  * written. A NEW violation fails; so does a STALE allowance — an entry that no longer
  * corresponds to a real violation must be deleted. The lists can therefore only
- * shrink, which is what makes the counts quoted above trustworthy over time.
+ * shrink. docs/system-abstraction.md states how long each one is, and is compared below.
  *
  * When a move makes an entry obsolete, delete the line. Never add one to make the
  * suite pass without saying why in the commit.
@@ -450,6 +446,42 @@ describe('planted violations', () => {
 	});
 });
 
+const EXCEPTION_TABLE = /^\| Rule \| Recorded exceptions \|\n\|[-|]+\|\n((?:\|.*\|\n)*)/gm;
+
+const statedExceptions = (markdown: string) =>
+	[...markdown.matchAll(EXCEPTION_TABLE)].flatMap(([, rows]) => rows.trimEnd().split('\n'));
+
+const recordedExceptions = (allowances: Record<string, readonly string[]>) =>
+	Object.entries(allowances).map(([rule, allowed]) => `| ${rule} | ${allowed.length} |`);
+
+describe('recorded exception counts', () => {
+	it('are stated in the system abstraction as this gate records them', () => {
+		const markdown = readFileSync(join(ROOT, 'docs/system-abstraction.md'), 'utf8');
+		expect(statedExceptions(markdown)).toEqual(recordedExceptions(KNOWN_EXCEPTIONS));
+	});
+
+	describe('in a planted document', () => {
+		const allowances = { 'Rule one': ['a -> b', 'c -> d'], 'Rule two': [] };
+		const table = (...rows: string[]) =>
+			['Prose.', '', '| Rule | Recorded exceptions |', '|---|---|', ...rows, '', 'More prose.', ''].join('\n');
+		const agreed = ['| Rule one | 2 |', '| Rule two | 0 |'];
+
+		it('agree when every rule carries its own count', () => {
+			expect(statedExceptions(table(...agreed))).toEqual(recordedExceptions(allowances));
+		});
+
+		it.each([
+			['a count left behind when an exception was fixed', table('| Rule one | 3 |', agreed[1])],
+			['a rule with no row', table(agreed[0])],
+			['a row for a rule that is gone', table(...agreed, '| Rule three | 1 |')],
+			['a second table restating a count', table(...agreed) + table(agreed[0])],
+			['counts moved back into prose', 'Prose: 2 imports still break rule one.\n'],
+		])('disagree on %s', (_drift, markdown) => {
+			expect(statedExceptions(markdown)).not.toEqual(recordedExceptions(allowances));
+		});
+	});
+});
+
 const COMPONENT_LAYERS: Record<string, number> = {
 	primitives: 0,
 	composites: 1,
@@ -657,3 +689,12 @@ const KNOWN_LAYER_INVERSIONS: readonly string[] = [
 	'src/lib/components/composites/showcase-layout/ShowcaseLayout.svelte -> layout',
 	'src/lib/components/showcases/cycle/CycleWaterfall.svelte -> viz',
 ];
+
+const KNOWN_EXCEPTIONS: Record<string, readonly string[]> = {
+	'Domain modules import no framework surface': KNOWN_FRAMEWORK_IMPORTS,
+	'Domain modules read no environment variable': KNOWN_ENV_IMPORTS,
+	'Cross-domain imports resolve to the target barrel': KNOWN_DEEP_CROSS_DOMAIN_IMPORTS,
+	'`db/` imports no sibling domain': KNOWN_DB_UPWARD_IMPORTS,
+	'No domain sits in an import cycle': KNOWN_CYCLIC_DOMAINS,
+	'Components import downward only': KNOWN_LAYER_INVERSIONS,
+};

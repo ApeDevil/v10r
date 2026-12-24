@@ -1,0 +1,937 @@
+{
+	"/_app/immutable/assets/0.Bw0KCfGm.css": {
+		"body": 267592,
+		"gzip": 33521,
+		"brotli": 26996
+	},
+	"/_app/immutable/assets/2.PuSNC9YD.css": {
+		"body": 1798,
+		"gzip": 696,
+		"brotli": 576
+	},
+	"/_app/immutable/assets/9.BFFqWZwr.css": {
+		"body": 507,
+		"gzip": 280,
+		"brotli": 218
+	},
+	"/_app/immutable/assets/AnnouncementBanner.tin6Df21.css": {
+		"body": 1433,
+		"gzip": 473,
+		"brotli": 377
+	},
+	"/_app/immutable/assets/AppShell.DzqsxUv8.css": {
+		"body": 11232,
+		"gzip": 2676,
+		"brotli": 2354
+	},
+	"/_app/immutable/assets/Button.vIRxMOc8.css": {
+		"body": 3636,
+		"gzip": 600,
+		"brotli": 517
+	},
+	"/_app/immutable/assets/CodeBlock.BL9T8KPM.css": {
+		"body": 1561,
+		"gzip": 545,
+		"brotli": 437
+	},
+	"/_app/immutable/assets/CommandPalette.DAT4hyaT.css": {
+		"body": 2070,
+		"gzip": 698,
+		"brotli": 557
+	},
+	"/_app/immutable/assets/ConsentOptions.Dpp2-eTw.css": {
+		"body": 357,
+		"gzip": 203,
+		"brotli": 151
+	},
+	"/_app/immutable/assets/DockLayout.CG7HX9Xj.css": {
+		"body": 27103,
+		"gzip": 4629,
+		"brotli": 4101
+	},
+	"/_app/immutable/assets/Drawer.LTam9Ygc.css": {
+		"body": 883,
+		"gzip": 303,
+		"brotli": 254
+	},
+	"/_app/immutable/assets/ErrorDisplay.BNDw1roB.css": {
+		"body": 2839,
+		"gzip": 759,
+		"brotli": 609
+	},
+	"/_app/immutable/assets/IconButton.BtuMOhYD.css": {
+		"body": 568,
+		"gzip": 237,
+		"brotli": 183
+	},
+	"/_app/immutable/assets/InfoDialog.u2LGYbng.css": {
+		"body": 2039,
+		"gzip": 658,
+		"brotli": 535
+	},
+	"/_app/immutable/assets/MarkdownProse.DuyNklqU.css": {
+		"body": 3841,
+		"gzip": 966,
+		"brotli": 802
+	},
+	"/_app/immutable/assets/OklchColorInput.DJQ5mwoZ.css": {
+		"body": 3130,
+		"gzip": 847,
+		"brotli": 689
+	},
+	"/_app/immutable/assets/PanelEmptyState.XQEM2kyg.css": {
+		"body": 471,
+		"gzip": 245,
+		"brotli": 167
+	},
+	"/_app/immutable/assets/PatternsShown.CZpqn-1Y.css": {
+		"body": 730,
+		"gzip": 309,
+		"brotli": 245
+	},
+	"/_app/immutable/assets/RadioGroup.w02jq8Gg.css": {
+		"body": 590,
+		"gzip": 305,
+		"brotli": 239
+	},
+	"/_app/immutable/assets/SupplyInspector.C19lTAT2.css": {
+		"body": 5107,
+		"gzip": 1329,
+		"brotli": 1138
+	},
+	"/_app/immutable/assets/Switch.kV6ByaRw.css": {
+		"body": 184,
+		"gzip": 130,
+		"brotli": 106
+	},
+	"/_app/immutable/assets/Table.BPIuYh9J.css": {
+		"body": 709,
+		"gzip": 360,
+		"brotli": 284
+	},
+	"/_app/immutable/assets/Tabs.BRZ8aMLP.css": {
+		"body": 639,
+		"gzip": 230,
+		"brotli": 171
+	},
+	"/_app/immutable/assets/Textarea.Dt6RYkBR.css": {
+		"body": 702,
+		"gzip": 282,
+		"brotli": 210
+	},
+	"/_app/immutable/assets/ToastContainer.GS6nwI5T.css": {
+		"body": 1589,
+		"gzip": 557,
+		"brotli": 463
+	},
+	"/_app/immutable/assets/ToggleGroup.Bc8UKFFs.css": {
+		"body": 584,
+		"gzip": 275,
+		"brotli": 228
+	},
+	"/_app/immutable/assets/attach.CZ-wGvdT.css": {
+		"body": 969,
+		"gzip": 456,
+		"brotli": 366
+	},
+	"/_app/immutable/assets/fraunces-latin-wght-normal.ukD16Tqj.woff2": {
+		"body": 36620,
+		"gzip": 36653,
+		"brotli": 36624
+	},
+	"/_app/immutable/assets/inter-latin-wght-normal.Dx4kXJAl.woff2": {
+		"body": 48256,
+		"gzip": 48254,
+		"brotli": 48260
+	},
+	"/_app/immutable/assets/nunito-latin-wght-normal.BzFMHfZw.woff2": {
+		"body": 39128,
+		"gzip": 39161,
+		"brotli": 39132
+	},
+	"/_app/immutable/assets/playfair-display-latin-wght-normal.BOwq7MWX.woff2": {
+		"body": 38404,
+		"gzip": 38303,
+		"brotli": 38408
+	},
+	"/_app/immutable/assets/space-grotesk-latin-wght-normal.BhU9QXUp.woff2": {
+		"body": 22288,
+		"gzip": 22316,
+		"brotli": 22282
+	},
+	"/_app/immutable/assets/spreadsheet.state.1ytj-l_a.css": {
+		"body": 3728,
+		"gzip": 929,
+		"brotli": 767
+	},
+	"/_app/immutable/chunks/-2FKd48l.js": {
+		"body": 1959,
+		"gzip": 1027,
+		"brotli": 888
+	},
+	"/_app/immutable/chunks/-rJRft6R.js": {
+		"body": 4176,
+		"gzip": 1916,
+		"brotli": 1697
+	},
+	"/_app/immutable/chunks/0AvZYsJq.js": {
+		"body": 3805,
+		"gzip": 1358,
+		"brotli": 1233
+	},
+	"/_app/immutable/chunks/0ypzqYZo.js": {
+		"body": 93,
+		"gzip": 111,
+		"brotli": 97
+	},
+	"/_app/immutable/chunks/3P75_SGD.js": {
+		"body": 44566,
+		"gzip": 16386,
+		"brotli": 14757
+	},
+	"/_app/immutable/chunks/5M0tSD5t.js": {
+		"body": 33282,
+		"gzip": 9586,
+		"brotli": 8462
+	},
+	"/_app/immutable/chunks/7gHmS5ZS.js": {
+		"body": 2794,
+		"gzip": 1278,
+		"brotli": 1124
+	},
+	"/_app/immutable/chunks/94xrrI4r.js": {
+		"body": 1476,
+		"gzip": 757,
+		"brotli": 652
+	},
+	"/_app/immutable/chunks/9zx5pLPU.js": {
+		"body": 4433,
+		"gzip": 1755,
+		"brotli": 1427
+	},
+	"/_app/immutable/chunks/B03bWpg4.js": {
+		"body": 736,
+		"gzip": 477,
+		"brotli": 420
+	},
+	"/_app/immutable/chunks/B0HMqq98.js": {
+		"body": 176,
+		"gzip": 167,
+		"brotli": 132
+	},
+	"/_app/immutable/chunks/B23z3zui.js": {
+		"body": 64261,
+		"gzip": 24480,
+		"brotli": 21844
+	},
+	"/_app/immutable/chunks/B48DbHT9.js": {
+		"body": 6611,
+		"gzip": 2374,
+		"brotli": 2112
+	},
+	"/_app/immutable/chunks/B8cZENZI.js": {
+		"body": 2144,
+		"gzip": 1005,
+		"brotli": 901
+	},
+	"/_app/immutable/chunks/BAgNG7DY.js": {
+		"body": 6560,
+		"gzip": 1921,
+		"brotli": 1681
+	},
+	"/_app/immutable/chunks/BDIbU-Hd.js": {
+		"body": 9291,
+		"gzip": 3791,
+		"brotli": 3396
+	},
+	"/_app/immutable/chunks/BEOAjCCo.js": {
+		"body": 717,
+		"gzip": 439,
+		"brotli": 392
+	},
+	"/_app/immutable/chunks/BF6Ch2Xy.js": {
+		"body": 12948,
+		"gzip": 4022,
+		"brotli": 3568
+	},
+	"/_app/immutable/chunks/BH_TIQYR.js": {
+		"body": 571,
+		"gzip": 385,
+		"brotli": 341
+	},
+	"/_app/immutable/chunks/BLSU0QZ1.js": {
+		"body": 1792,
+		"gzip": 1064,
+		"brotli": 857
+	},
+	"/_app/immutable/chunks/BN2nOxhR.js": {
+		"body": 1092,
+		"gzip": 650,
+		"brotli": 572
+	},
+	"/_app/immutable/chunks/BQwwVJGl.js": {
+		"body": 6179,
+		"gzip": 2434,
+		"brotli": 2140
+	},
+	"/_app/immutable/chunks/BSNLeG05.js": {
+		"body": 94,
+		"gzip": 109,
+		"brotli": 98
+	},
+	"/_app/immutable/chunks/BV7k6Mk2.js": {
+		"body": 2049,
+		"gzip": 950,
+		"brotli": 819
+	},
+	"/_app/immutable/chunks/BVvVFx3T.js": {
+		"body": 1384,
+		"gzip": 734,
+		"brotli": 629
+	},
+	"/_app/immutable/chunks/BWPDoQQA.js": {
+		"body": 1885,
+		"gzip": 988,
+		"brotli": 849
+	},
+	"/_app/immutable/chunks/BauSdvlQ.js": {
+		"body": 797,
+		"gzip": 444,
+		"brotli": 394
+	},
+	"/_app/immutable/chunks/BbY-9E-z.js": {
+		"body": 1584,
+		"gzip": 875,
+		"brotli": 719
+	},
+	"/_app/immutable/chunks/BbvpCvw7.js": {
+		"body": 2424,
+		"gzip": 1333,
+		"brotli": 1181
+	},
+	"/_app/immutable/chunks/Bc6IP_-O.js": {
+		"body": 85009,
+		"gzip": 27125,
+		"brotli": 23059
+	},
+	"/_app/immutable/chunks/BduNv_wG.js": {
+		"body": 9242,
+		"gzip": 2659,
+		"brotli": 2354
+	},
+	"/_app/immutable/chunks/Beb0BtMN.js": {
+		"body": 2007,
+		"gzip": 912,
+		"brotli": 799
+	},
+	"/_app/immutable/chunks/BefLWt8O.js": {
+		"body": 1296,
+		"gzip": 574,
+		"brotli": 498
+	},
+	"/_app/immutable/chunks/BfFUysxF.js": {
+		"body": 597,
+		"gzip": 410,
+		"brotli": 365
+	},
+	"/_app/immutable/chunks/BfSPlQjJ.js": {
+		"body": 3482,
+		"gzip": 1504,
+		"brotli": 1346
+	},
+	"/_app/immutable/chunks/BfcNvzpa.js": {
+		"body": 89,
+		"gzip": 106,
+		"brotli": 93
+	},
+	"/_app/immutable/chunks/BhW0oM3B.js": {
+		"body": 635,
+		"gzip": 388,
+		"brotli": 346
+	},
+	"/_app/immutable/chunks/BkNIHPvH.js": {
+		"body": 3494,
+		"gzip": 1668,
+		"brotli": 1449
+	},
+	"/_app/immutable/chunks/BkuOk-WV.js": {
+		"body": 277,
+		"gzip": 194,
+		"brotli": 166
+	},
+	"/_app/immutable/chunks/BlrpaqgB.js": {
+		"body": 5307,
+		"gzip": 1845,
+		"brotli": 1611
+	},
+	"/_app/immutable/chunks/BmSanLHy.js": {
+		"body": 1129,
+		"gzip": 554,
+		"brotli": 477
+	},
+	"/_app/immutable/chunks/BoCJWh45.js": {
+		"body": 160,
+		"gzip": 122,
+		"brotli": 96
+	},
+	"/_app/immutable/chunks/BsjINVUM.js": {
+		"body": 90,
+		"gzip": 105,
+		"brotli": 84
+	},
+	"/_app/immutable/chunks/BtGKfeox.js": {
+		"body": 282,
+		"gzip": 225,
+		"brotli": 185
+	},
+	"/_app/immutable/chunks/BtmHm8Af.js": {
+		"body": 679,
+		"gzip": 419,
+		"brotli": 377
+	},
+	"/_app/immutable/chunks/BzpJv3D3.js": {
+		"body": 97,
+		"gzip": 109,
+		"brotli": 101
+	},
+	"/_app/immutable/chunks/C-ax0ctt.js": {
+		"body": 2343,
+		"gzip": 1100,
+		"brotli": 959
+	},
+	"/_app/immutable/chunks/C1WkoJdS.js": {
+		"body": 52,
+		"gzip": 69,
+		"brotli": 56
+	},
+	"/_app/immutable/chunks/C35hFddQ.js": {
+		"body": 223,
+		"gzip": 191,
+		"brotli": 161
+	},
+	"/_app/immutable/chunks/C3vSPwy7.js": {
+		"body": 346,
+		"gzip": 231,
+		"brotli": 201
+	},
+	"/_app/immutable/chunks/C8q4QaXU.js": {
+		"body": 22,
+		"gzip": 42,
+		"brotli": 26
+	},
+	"/_app/immutable/chunks/C8wlvWYO.js": {
+		"body": 343,
+		"gzip": 249,
+		"brotli": 216
+	},
+	"/_app/immutable/chunks/C96yFK_Z.js": {
+		"body": 2061,
+		"gzip": 1079,
+		"brotli": 958
+	},
+	"/_app/immutable/chunks/CDX1yK3q.js": {
+		"body": 2121,
+		"gzip": 1086,
+		"brotli": 977
+	},
+	"/_app/immutable/chunks/CEd8-54C.js": {
+		"body": 1638,
+		"gzip": 857,
+		"brotli": 731
+	},
+	"/_app/immutable/chunks/CI_H-4wP.js": {
+		"body": 731,
+		"gzip": 463,
+		"brotli": 426
+	},
+	"/_app/immutable/chunks/CJgBYnBj.js": {
+		"body": 1939,
+		"gzip": 1090,
+		"brotli": 929
+	},
+	"/_app/immutable/chunks/CQYR9KdU.js": {
+		"body": 43863,
+		"gzip": 16128,
+		"brotli": 13746
+	},
+	"/_app/immutable/chunks/CRzLMJPS.js": {
+		"body": 1534,
+		"gzip": 800,
+		"brotli": 682
+	},
+	"/_app/immutable/chunks/CUekpXU1.js": {
+		"body": 5894,
+		"gzip": 2287,
+		"brotli": 2023
+	},
+	"/_app/immutable/chunks/CWocQ2W2.js": {
+		"body": 271,
+		"gzip": 218,
+		"brotli": 170
+	},
+	"/_app/immutable/chunks/CY4bi-hG.js": {
+		"body": 247,
+		"gzip": 189,
+		"brotli": 144
+	},
+	"/_app/immutable/chunks/CYh5164m.js": {
+		"body": 1415,
+		"gzip": 569,
+		"brotli": 514
+	},
+	"/_app/immutable/chunks/CZr2ADmz.js": {
+		"body": 115,
+		"gzip": 133,
+		"brotli": 119
+	},
+	"/_app/immutable/chunks/CaezCs-c.js": {
+		"body": 895,
+		"gzip": 525,
+		"brotli": 464
+	},
+	"/_app/immutable/chunks/CgLp44Ri.js": {
+		"body": 129,
+		"gzip": 128,
+		"brotli": 105
+	},
+	"/_app/immutable/chunks/CiRgMSCN.js": {
+		"body": 46071,
+		"gzip": 16044,
+		"brotli": 13543
+	},
+	"/_app/immutable/chunks/CiYInVH6.js": {
+		"body": 1594,
+		"gzip": 892,
+		"brotli": 789
+	},
+	"/_app/immutable/chunks/CkPhzS_3.js": {
+		"body": 138,
+		"gzip": 157,
+		"brotli": 142
+	},
+	"/_app/immutable/chunks/CmBUCpYL.js": {
+		"body": 523,
+		"gzip": 336,
+		"brotli": 284
+	},
+	"/_app/immutable/chunks/CmtqVH2R.js": {
+		"body": 1331,
+		"gzip": 602,
+		"brotli": 514
+	},
+	"/_app/immutable/chunks/Cmy3ihAv.js": {
+		"body": 3123,
+		"gzip": 1158,
+		"brotli": 1043
+	},
+	"/_app/immutable/chunks/CoPiZpZT.js": {
+		"body": 39,
+		"gzip": 59,
+		"brotli": 43
+	},
+	"/_app/immutable/chunks/Csbl94jg.js": {
+		"body": 91,
+		"gzip": 108,
+		"brotli": 95
+	},
+	"/_app/immutable/chunks/CxfiIKf4.js": {
+		"body": 987,
+		"gzip": 408,
+		"brotli": 359
+	},
+	"/_app/immutable/chunks/Cxtt7Tov.js": {
+		"body": 5034,
+		"gzip": 1753,
+		"brotli": 1565
+	},
+	"/_app/immutable/chunks/CzlC4VhL.js": {
+		"body": 366,
+		"gzip": 239,
+		"brotli": 197
+	},
+	"/_app/immutable/chunks/D2jEC9_x.js": {
+		"body": 272,
+		"gzip": 185,
+		"brotli": 163
+	},
+	"/_app/immutable/chunks/D7vb6rpO.js": {
+		"body": 618,
+		"gzip": 346,
+		"brotli": 297
+	},
+	"/_app/immutable/chunks/D852snGX.js": {
+		"body": 1381,
+		"gzip": 740,
+		"brotli": 648
+	},
+	"/_app/immutable/chunks/D90aHCeO.js": {
+		"body": 355,
+		"gzip": 250,
+		"brotli": 207
+	},
+	"/_app/immutable/chunks/D9_1hD6y.js": {
+		"body": 45804,
+		"gzip": 13196,
+		"brotli": 11754
+	},
+	"/_app/immutable/chunks/DAUCF9Pq.js": {
+		"body": 86,
+		"gzip": 95,
+		"brotli": 90
+	},
+	"/_app/immutable/chunks/DB4ZMZxa.js": {
+		"body": 29,
+		"gzip": 49,
+		"brotli": 33
+	},
+	"/_app/immutable/chunks/DE4AHsw9.js": {
+		"body": 5703,
+		"gzip": 1942,
+		"brotli": 1728
+	},
+	"/_app/immutable/chunks/DF3RquAx.js": {
+		"body": 976,
+		"gzip": 529,
+		"brotli": 433
+	},
+	"/_app/immutable/chunks/DFmAgF9b.js": {
+		"body": 1010,
+		"gzip": 479,
+		"brotli": 414
+	},
+	"/_app/immutable/chunks/DIigTG0e.js": {
+		"body": 641,
+		"gzip": 315,
+		"brotli": 256
+	},
+	"/_app/immutable/chunks/DLSF1yRV.js": {
+		"body": 6979,
+		"gzip": 2618,
+		"brotli": 2360
+	},
+	"/_app/immutable/chunks/DMMyWWdH.js": {
+		"body": 1350,
+		"gzip": 621,
+		"brotli": 552
+	},
+	"/_app/immutable/chunks/DOGpbTUQ.js": {
+		"body": 1268,
+		"gzip": 788,
+		"brotli": 688
+	},
+	"/_app/immutable/chunks/DOd-xi0Z.js": {
+		"body": 1476,
+		"gzip": 453,
+		"brotli": 365
+	},
+	"/_app/immutable/chunks/DOdgtmkz.js": {
+		"body": 120,
+		"gzip": 132,
+		"brotli": 124
+	},
+	"/_app/immutable/chunks/DOfcIjL1.js": {
+		"body": 2804,
+		"gzip": 1124,
+		"brotli": 977
+	},
+	"/_app/immutable/chunks/DPu5F9Tp.js": {
+		"body": 213,
+		"gzip": 169,
+		"brotli": 139
+	},
+	"/_app/immutable/chunks/DRg_yLUB.js": {
+		"body": 465,
+		"gzip": 321,
+		"brotli": 274
+	},
+	"/_app/immutable/chunks/DUvQmIjW.js": {
+		"body": 271,
+		"gzip": 199,
+		"brotli": 168
+	},
+	"/_app/immutable/chunks/DVEH3zHL.js": {
+		"body": 5202,
+		"gzip": 1987,
+		"brotli": 1815
+	},
+	"/_app/immutable/chunks/DWD-gP8w.js": {
+		"body": 1965,
+		"gzip": 901,
+		"brotli": 779
+	},
+	"/_app/immutable/chunks/DWNZYkUH.js": {
+		"body": 7052,
+		"gzip": 2713,
+		"brotli": 2362
+	},
+	"/_app/immutable/chunks/DYrviY11.js": {
+		"body": 81,
+		"gzip": 93,
+		"brotli": 72
+	},
+	"/_app/immutable/chunks/DZ5nKL3a.js": {
+		"body": 947,
+		"gzip": 492,
+		"brotli": 428
+	},
+	"/_app/immutable/chunks/D_tPrI3F.js": {
+		"body": 1533,
+		"gzip": 789,
+		"brotli": 687
+	},
+	"/_app/immutable/chunks/DgKePx4H.js": {
+		"body": 188,
+		"gzip": 131,
+		"brotli": 117
+	},
+	"/_app/immutable/chunks/DiOvn3_B.js": {
+		"body": 1749,
+		"gzip": 920,
+		"brotli": 820
+	},
+	"/_app/immutable/chunks/DqKmg_Jk.js": {
+		"body": 1758,
+		"gzip": 928,
+		"brotli": 793
+	},
+	"/_app/immutable/chunks/Dqs9er-U.js": {
+		"body": 6434,
+		"gzip": 2444,
+		"brotli": 2120
+	},
+	"/_app/immutable/chunks/DrAiZGkg.js": {
+		"body": 22,
+		"gzip": 42,
+		"brotli": 26
+	},
+	"/_app/immutable/chunks/Drl7v1fd.js": {
+		"body": 351,
+		"gzip": 253,
+		"brotli": 216
+	},
+	"/_app/immutable/chunks/DsDvEtkg.js": {
+		"body": 37713,
+		"gzip": 12094,
+		"brotli": 10827
+	},
+	"/_app/immutable/chunks/DtJdighQ.js": {
+		"body": 792,
+		"gzip": 449,
+		"brotli": 399
+	},
+	"/_app/immutable/chunks/DvJa5JGy.js": {
+		"body": 2002,
+		"gzip": 1028,
+		"brotli": 886
+	},
+	"/_app/immutable/chunks/DxDEX2es.js": {
+		"body": 2829,
+		"gzip": 1302,
+		"brotli": 1210
+	},
+	"/_app/immutable/chunks/Dy6gE6jd.js": {
+		"body": 2009,
+		"gzip": 812,
+		"brotli": 699
+	},
+	"/_app/immutable/chunks/DzZcaVDm.js": {
+		"body": 657,
+		"gzip": 390,
+		"brotli": 328
+	},
+	"/_app/immutable/chunks/FqzPa-Fu.js": {
+		"body": 4331,
+		"gzip": 1957,
+		"brotli": 1659
+	},
+	"/_app/immutable/chunks/G2y14qAh.js": {
+		"body": 73,
+		"gzip": 90,
+		"brotli": 77
+	},
+	"/_app/immutable/chunks/GM00XGyW.js": {
+		"body": 22,
+		"gzip": 42,
+		"brotli": 26
+	},
+	"/_app/immutable/chunks/J_Rdz9N_.js": {
+		"body": 138,
+		"gzip": 136,
+		"brotli": 107
+	},
+	"/_app/immutable/chunks/Ki66OwRj.js": {
+		"body": 166,
+		"gzip": 181,
+		"brotli": 149
+	},
+	"/_app/immutable/chunks/MXYkaDl6.js": {
+		"body": 141,
+		"gzip": 155,
+		"brotli": 145
+	},
+	"/_app/immutable/chunks/P11W7oEQ.js": {
+		"body": 1428,
+		"gzip": 565,
+		"brotli": 505
+	},
+	"/_app/immutable/chunks/P6w9ZO7A.js": {
+		"body": 268245,
+		"gzip": 103907,
+		"brotli": 87266
+	},
+	"/_app/immutable/chunks/Up2cZxyN.js": {
+		"body": 19471,
+		"gzip": 7604,
+		"brotli": 6719
+	},
+	"/_app/immutable/chunks/XKyaHtl9.js": {
+		"body": 726,
+		"gzip": 429,
+		"brotli": 382
+	},
+	"/_app/immutable/chunks/YRr2Gpkx.js": {
+		"body": 3858,
+		"gzip": 1578,
+		"brotli": 1414
+	},
+	"/_app/immutable/chunks/fu32j1AR.js": {
+		"body": 78,
+		"gzip": 88,
+		"brotli": 82
+	},
+	"/_app/immutable/chunks/nZy4KzPA.js": {
+		"body": 1566,
+		"gzip": 681,
+		"brotli": 598
+	},
+	"/_app/immutable/chunks/oPJ4VIGO.js": {
+		"body": 240,
+		"gzip": 207,
+		"brotli": 158
+	},
+	"/_app/immutable/chunks/sC92rTpA.js": {
+		"body": 661,
+		"gzip": 349,
+		"brotli": 301
+	},
+	"/_app/immutable/chunks/x8rrvwT2.js": {
+		"body": 540,
+		"gzip": 312,
+		"brotli": 272
+	},
+	"/_app/immutable/chunks/xXjqc_tF.js": {
+		"body": 22,
+		"gzip": 42,
+		"brotli": 26
+	},
+	"/_app/immutable/chunks/yPUAVJPr.js": {
+		"body": 28801,
+		"gzip": 7253,
+		"brotli": 6391
+	},
+	"/_app/immutable/entry/app.YkVTcj74.js": {
+		"body": 104501,
+		"gzip": 22148,
+		"brotli": 17114
+	},
+	"/_app/immutable/entry/payload.DSmR2FwN.js": {
+		"body": 65,
+		"gzip": 77,
+		"brotli": 60
+	},
+	"/_app/immutable/entry/start.Bzn22oa6.js": {
+		"body": 652,
+		"gzip": 363,
+		"brotli": 338
+	},
+	"/_app/immutable/nodes/0.F69Am4NA.js": {
+		"body": 245,
+		"gzip": 192,
+		"brotli": 163
+	},
+	"/_app/immutable/nodes/1.B5hIbiJX.js": {
+		"body": 360,
+		"gzip": 259,
+		"brotli": 223
+	},
+	"/_app/immutable/nodes/198.B13gYNig.js": {
+		"body": 2664,
+		"gzip": 1101,
+		"brotli": 993
+	},
+	"/_app/immutable/nodes/199.DHHMe94A.js": {
+		"body": 1860,
+		"gzip": 865,
+		"brotli": 777
+	},
+	"/_app/immutable/nodes/2.eOyJvCJ6.js": {
+		"body": 12232,
+		"gzip": 5610,
+		"brotli": 4938
+	},
+	"/_app/immutable/nodes/3.-th25tpG.js": {
+		"body": 507,
+		"gzip": 312,
+		"brotli": 295
+	},
+	"/_app/immutable/nodes/4.DsI8PTbM.js": {
+		"body": 5235,
+		"gzip": 2637,
+		"brotli": 2271
+	},
+	"/_app/immutable/nodes/5.CW23rJ9s.js": {
+		"body": 506,
+		"gzip": 312,
+		"brotli": 290
+	},
+	"/_app/immutable/nodes/8.CDHHwvOV.js": {
+		"body": 312,
+		"gzip": 238,
+		"brotli": 198
+	},
+	"/_app/immutable/nodes/9.A_n0IrlY.js": {
+		"body": 1476,
+		"gzip": 870,
+		"brotli": 714
+	},
+	"/favicon-32.png": {
+		"body": 2064,
+		"gzip": 2087,
+		"brotli": 2068
+	},
+	"/icons/icon-192.png": {
+		"body": 15122,
+		"gzip": 15093,
+		"brotli": 15057
+	},
+	"/logo/logo-footer.svg": {
+		"body": 51182,
+		"gzip": 23503,
+		"brotli": 20982
+	},
+	"/manifest.webmanifest": {
+		"body": 643,
+		"gzip": 318,
+		"brotli": 252
+	},
+	"/showcases/supply/desk/adaptive": {
+		"body": 16753,
+		"gzip": 4004,
+		"brotli": 3410
+	},
+	"/showcases/supply/desk/adaptive/__data.json?x-sveltekit-invalidated=01010": {
+		"body": 552,
+		"gzip": 331,
+		"brotli": 276
+	},
+	"/showcases/supply/desk/eager": {
+		"body": 18224,
+		"gzip": 4201,
+		"brotli": 3537
+	},
+	"/showcases/supply/desk/eager/__data.json?x-sveltekit-invalidated=01010": {
+		"body": 552,
+		"gzip": 331,
+		"brotli": 276
+	}
+}
