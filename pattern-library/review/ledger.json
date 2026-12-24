@@ -374,7 +374,50 @@
 		{
 			"id": "agentic-architecture",
 			"batch": "E",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Do the listed responsibilities have real owners, and are the graded versions current?",
+			"sources": [
+				{
+					"url": "https://registry.npmjs.org/ai",
+					"accessed": "2026-12-23",
+					"version": "7.1.20",
+					"finding": "Repo pins 7.0.179."
+				},
+				{
+					"url": "https://registry.npmjs.org/@a2ui/web_core",
+					"accessed": "2026-12-23",
+					"version": "0.19.0",
+					"finding": "Repo pins 0.15.0; the matrix read 0.16.1."
+				},
+				{
+					"url": "https://registry.npmjs.org/@modelcontextprotocol/server",
+					"accessed": "2026-12-23",
+					"version": "2.6.0",
+					"finding": "Repo and matrix: 2.4.0."
+				}
+			],
+			"applicability": "The matrix is explicitly dated 2026-11-24, so its versions are history, not errors; its monthly review is due.",
+			"verification": "Every owner in the README table exists in code. Decision: AG-UI ends in orchestrateChat. Counterexample: an import from a second orchestrator is rejected by the scan. New gate passes.",
+			"before_after": "README said \"nothing here is shipped to main\" and AI SDK v6; both were false.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Clear entry; the four docs are long but routed.",
+				"gaps": []
+			},
+			"changed": [
+				"src/lib/server/ai/agentic-doors.gate.test.ts",
+				"docs/blueprint/architecture/agentic-architecture/README.md",
+				"docs/blueprint/architecture/agentic-architecture/matrix.md"
+			],
+			"open": [
+				"A2A server and Agent Skills doors are not covered by the scan.",
+				"verification.md still describes the old release-candidate branch."
+			],
+			"decision_needed": {
+				"question": "Run the monthly matrix review and raise the A2UI pin?",
+				"recommendation": "Review the A2UI release notes first; it broke APIs in 0.16 and is 0.x.",
+				"consequence": "The pin stays four minor versions behind."
+			}
 		},
 		{
 			"id": "wasm-compute-kernel",
@@ -389,7 +432,36 @@
 		{
 			"id": "architecture-engineering",
 			"batch": "E",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Can the decision catalogue give contradictory or unsatisfiable answers?",
+			"sources": [
+				{
+					"url": "https://vercel.com/docs/functions/configuring-functions/duration",
+					"accessed": "2026-12-23",
+					"version": "updated 2026-12-16",
+					"finding": "Functions are cut off at 800 s on Pro, so hours of work cannot sit in a request."
+				}
+			],
+			"applicability": "Checked by enumeration of all 349,920 complete profiles; external research only confirms the duration rule.",
+			"verification": "New suite over every distinguishable complete profile: 8 cases fail on the old catalogue, all pass now; examples and MCP tests unchanged and passing. Decision: secret + heavy device data -> server everywhere. Counterexample: offline + background -> told to split.",
+			"before_after": "Profiles (of 349,920): secret or background work with browser processing 58,320 -> 0; browser Wasm for the same 6,480 -> 0; secrets stored on the device 58,320 -> 0; uploads kept only in browser memory 1,620 -> 0; job without a queue 1,890 -> 0 outside live connections.",
+			"adoption": {
+				"method": "self-check",
+				"result": "Engine and catalogue copied outside the repo ran under bare Bun with no alias, service or variable.",
+				"gaps": []
+			},
+			"changed": [
+				"pattern-library/architecture-engineering/decisions.json",
+				"pattern-library/architecture-engineering/explore.test.ts",
+				"pattern-library/architecture-queries.ts",
+				"docs/blueprint/architecture-engineering/how-it-works.md"
+			],
+			"open": [
+				"Minutes-long work on device data without a background requirement still pairs a job with device-side processing (5,832 profiles, 648 of them with browser Wasm); before the change 36,288 profiles paired a job with device processing.",
+				"Offline work of minutes or hours that also holds a secret or business rules still lands in a server request (14,256 profiles, was 28,512); the answer says to split it only for secrets.",
+				"Offline work can still name an extra service as deployment shape (7,290 profiles, unchanged).",
+				"redis-cache, graph-db and distributed-services have no rule by design; the MCP answer now says when to prefer them."
+			]
 		},
 		{
 			"id": "app-shell-layout",
@@ -3329,7 +3401,27 @@
 		{
 			"id": "intent-driven-execution",
 			"batch": "E",
-			"state": "active"
+			"state": "verified retained",
+			"question": "Does the framework now hold back speculative data loads by itself?",
+			"sources": [
+				{
+					"url": "https://svelte.dev/docs/kit/link-options",
+					"accessed": "2026-12-23",
+					"version": "SvelteKit 3 docs",
+					"finding": "Hover preloads and runs load by default; saveData turns it off. No option separates files from rendered pages."
+				}
+			],
+			"applicability": "The delivery-aware policy is still needed.",
+			"verification": "Decision: file pages preload on hover. Counterexample: a file page carrying server-only request state is held back. Preload-policy, account-shell and stream tests pass.",
+			"before_after": "none",
+			"adoption": {
+				"method": "read-through",
+				"result": "Clear; the address list must be held equal to the server declarations by a test, which the notes say.",
+				"gaps": []
+			},
+			"open": [
+				"tests/browser/intent-preload.spec.ts shows the hover, press and touch timing but is not cited as evidence; it needs a recorded browser run (not run here)."
+			]
 		},
 		{
 			"id": "virtualized-rendering",
@@ -3748,32 +3840,192 @@
 		{
 			"id": "data-movement-efficiency",
 			"batch": "E",
-			"state": "active"
+			"state": "verified retained",
+			"question": "Does the CDN still compress only by declared content type?",
+			"sources": [
+				{
+					"url": "https://vercel.com/kb/guide/optimize-fast-data-transfer",
+					"accessed": "2026-12-23",
+					"version": "read 2026-12-23",
+					"finding": "The CDN compresses only listed content types when the client accepts it; transfer is counted after compression. The type list itself was not read."
+				}
+			],
+			"applicability": "Confirms declared-type as a rule for any CDN that compresses by type.",
+			"verification": "Decision: search shard on first palette use, projection of listPosts. Counterexample: the census reader reports a transfer moved before its interaction and a class outside every ceiling. Both run and pass with served-file-class, graph seed, search shard and routing-table tests.",
+			"before_after": "none",
+			"adoption": {
+				"method": "read-through",
+				"result": "Findable and buildable; the census reader is the portable part.",
+				"gaps": []
+			},
+			"open": [
+				"Falsifiable per declared case; whether a new page moves data early is a census a person runs, not a gate.",
+				"Request count per view is measured, not ratcheted (inventory 42)."
+			]
 		},
 		{
 			"id": "data-computation-efficiency",
 			"batch": "E",
-			"state": "active"
+			"state": "verified improved",
+			"question": "When does PostgreSQL evaluate an expensive output expression?",
+			"sources": [
+				{
+					"url": "https://www.postgresql.org/docs/current/sql-select.html",
+					"accessed": "2026-12-23",
+					"version": "PostgreSQL 19",
+					"finding": "Output expressions run after sort and limit unless DISTINCT, ORDER BY or GROUP BY refers to them; guaranteed since 9.6."
+				}
+			],
+			"applicability": "The adopter note stated the rule without its exception, the very case #232 hit.",
+			"verification": "Decision: ts_headline after the limit (plan asserted). Counterexample: the rank, used in ORDER BY, was computed twice. queries.pglite, docs prefilter and frame-loop tests pass.",
+			"before_after": "Note now carries rule, version and exception (proposal).",
+			"adoption": {
+				"method": "read-through",
+				"result": "Clear; plan-before-rewrite and dominant-cost-first are review rules no gate can falsify.",
+				"gaps": []
+			},
+			"open": ["Neon plans are not checked."]
 		},
 		{
 			"id": "resource-entitlement",
 			"batch": "E",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Can a crawler class be trusted from a user agent?",
+			"sources": [
+				{
+					"url": "https://datatracker.ietf.org/doc/html/draft-ietf-webbotauth-httpsig-protocol",
+					"accessed": "2026-12-23",
+					"version": "draft -01, 2026-10-29",
+					"finding": "User-Agent can be spoofed; a signature proves key possession, not benevolence or authorization."
+				}
+			],
+			"applicability": "The design is right because a declared crawler only ever loses an allowance; the draft matters when a bot should get more.",
+			"verification": "Decision: a crawler is refused before any count. Counterexample: a session naming another user falls back to public. New test: each enforcing file must read the limit the table states. Entitlement tests pass.",
+			"before_after": "enforcedBy: \"file exists\" -> \"file reads that limit\".",
+			"adoption": {
+				"method": "self-check",
+				"result": "Not copyable alone: listed imports only, not run.",
+				"gaps": [
+					"Needs a limiter, bot classifier, token caps and render budget from the app; the table and walk are the pattern."
+				]
+			},
+			"changed": [
+				"src/lib/server/entitlement/resource-allowances.test.ts",
+				"docs/blueprint/abuse/resource-entitlement.md"
+			],
+			"open": ["Whether production uses these numbers is not observed."]
 		},
 		{
 			"id": "resource-adaptive-architecture",
 			"batch": "E",
-			"state": "active"
+			"state": "verified retained",
+			"question": "How do established overload designs rank and degrade work?",
+			"sources": [
+				{
+					"url": "https://sre.google/sre-book/handling-overload/",
+					"accessed": "2026-12-23",
+					"version": "read 2026-12-23",
+					"finding": "Four criticality levels, lower ones rejected first, cheaper degraded answers under overload."
+				}
+			],
+			"applicability": "Three levels fit a small site; both reject by criticality and answer cheaply. The SRE book also throttles in the client, which one site does not need.",
+			"verification": "Decision: optional work prepared from critical. Counterexample: an unreadable or non-numeric count is unknown, and public reading stays live at every level. Pressure, in-flight and list-buffer tests pass; Redis reads carry a request timeout, so a hung read ends as unknown.",
+			"before_after": "none (docs said not deployed; corrected).",
+			"adoption": {
+				"method": "self-check",
+				"result": "createPressureSensor takes its reader, cap, clock and random; only the last lines bind it to the site.",
+				"gaps": ["The file also imports the error logger and the site budget, so an adopter cuts those."]
+			},
+			"open": ["Real Redis behaviour under load is not exercised here."]
 		},
 		{
 			"id": "data-meaning-efficiency",
 			"batch": "E",
-			"state": "active"
+			"state": "verified retained",
+			"question": "What do regulators require of consent-free audience counts?",
+			"sources": [
+				{
+					"url": "https://www.cnil.fr/en/sheet-ndeg16-use-analytics-your-websites-and-applications",
+					"accessed": "2026-12-23",
+					"version": "read 2026-12-23",
+					"finding": "Exemption needs information, objection, audience purpose only, no cross-checking, one publisher, 13-month tracer limit."
+				}
+			],
+			"applicability": "Same direction as aggregate-first; it is about tracers in France, so the record rightly claims no legal effect.",
+			"verification": "Decision: rendered requests folded into identifier-free counters. Counterexample: compareMeasures refuses requests over pageviews and a zero denominator. measure-comparison and page-request-buffer tests pass.",
+			"before_after": "none",
+			"adoption": {
+				"method": "read-through",
+				"result": "Clear; other dashboards are outside the evidence and the record says so.",
+				"gaps": []
+			},
+			"open": ["Declared-measure holds for one admin view only."]
 		},
 		{
 			"id": "scale-appropriate-architecture",
 			"batch": "E",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Are the provider allowances the model reads still current?",
+			"sources": [
+				{
+					"url": "https://vercel.com/docs/plans/pro-plan",
+					"accessed": "2026-12-23",
+					"version": "updated 2026-12-14",
+					"finding": "$20 credit; Flat Rate CDN tier 1 M requests + 1 TB: unchanged."
+				},
+				{
+					"url": "https://vercel.com/docs/functions/configuring-functions/duration",
+					"accessed": "2026-12-23",
+					"version": "updated 2026-12-16",
+					"finding": "Pro 300 s default, 800 s maximum; a 1,800 s per-function maximum is in beta."
+				},
+				{
+					"url": "https://neon.com/docs/introduction/plans",
+					"accessed": "2026-12-23",
+					"version": "read 2026-12-23",
+					"finding": "Free: 100 CU-h and 1 GB per project, suspend after 5 min, and 5 GB egress a month whose exhaustion also suspends compute."
+				},
+				{
+					"url": "https://upstash.com/docs/redis/overall/billing",
+					"accessed": "2026-12-23",
+					"version": "read 2026-12-23",
+					"finding": "Free: 500K commands a month, 10 GB bandwidth, 250 MB data; the page does not say what happens past them."
+				},
+				{
+					"url": "https://developers.cloudflare.com/r2/pricing/",
+					"accessed": "2026-12-23",
+					"version": "read 2026-12-23",
+					"finding": "10 GB-month free storage: unchanged."
+				},
+				{
+					"url": "https://console.groq.com/docs/rate-limits",
+					"accessed": "2026-12-23",
+					"version": "read 2026-12-23",
+					"finding": "gpt-oss-120b free: 200K tokens/day, 429 past it: unchanged."
+				}
+			],
+			"applicability": "All nine modelled amounts still hold. The 1,800 s Vercel beta is now named; three sources point at the page that states the fact.",
+			"verification": "Decision: v10r binds first on Neon compute. Counterexample: out-of-range demand is refused by name, unsupported classes are never counted as served. All src/lib/scalability and /scalability tests pass.",
+			"before_after": "Allowance dates 10 and 6 December -> 23 December.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The model is importable without a framework; it needs the CED price engine too.",
+				"gaps": []
+			},
+			"changed": [
+				"pattern-library/architecture-engineering/capacity-evidence.ts",
+				"pattern-library/architecture-engineering/capacity-transitions.ts",
+				"docs/foundation/scale-appropriate-architecture.md",
+				"docs/blueprint/architecture-engineering/reference-architectures.md"
+			],
+			"open": [
+				"Neon Free egress (5 GB a month, suspends compute) is not in PROVIDER_ALLOWANCES, so the model cannot name it as binding."
+			],
+			"decision_needed": {
+				"question": "Add Neon Free egress as a tenth allowance?",
+				"recommendation": "Yes, as a dated allowance with the consequence \"suspended\" when the discipline page is next open; per-class egress must first be measured or stay unknown.",
+				"consequence": "Until then a transfer-heavy database workload can look unbound on egress."
+			}
 		},
 		{
 			"id": "asset-delivery-pipeline",
@@ -4841,7 +5093,47 @@
 		{
 			"id": "cost-efficient-design",
 			"batch": "E",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Do the dated prices and deployment statuses in the discipline still hold?",
+			"sources": [
+				{
+					"url": "https://vercel.com/docs/functions/usage-and-pricing",
+					"accessed": "2026-12-23",
+					"version": "updated 2026-12-16",
+					"finding": "Invocations $0.60 per million; iad1 CPU $0.128/h, memory $0.0106/GB-h. Same as prices.json."
+				},
+				{
+					"url": "https://vercel.com/docs/pricing/regional-pricing/iad1",
+					"accessed": "2026-12-23",
+					"version": "updated 2026-09-14",
+					"finding": "CDN requests $2.00/M, transfer $0.15/GB, origin transfer $0.06/GB: unchanged."
+				},
+				{
+					"url": "https://vercel.com/docs/plans/pro-plan",
+					"accessed": "2026-12-23",
+					"version": "updated 2026-12-14",
+					"finding": "$20 credit; Flat Rate CDN tier 1 M requests + 1 TB: unchanged."
+				}
+			],
+			"applicability": "All six unit prices confirmed. The invocation price is now on the functions pricing page, which the old URL answers with.",
+			"verification": "Decision: a page equal for everyone is a file (static-delivery gate). Counterexample: amplification examples price an unbounded address space against the bounded one. ced and /ced tests pass, no saving claimed.",
+			"before_after": "prices.json date, source and one assumption; 11 status cells and one paragraph said \"tested, waiting for deploy\" for code in 7ffb5b8.",
+			"adoption": {
+				"method": "read-through",
+				"result": "avoid_when and alternatives were empty; proposed.",
+				"gaps": []
+			},
+			"changed": [
+				"src/lib/ced/prices.json",
+				"docs/foundation/cost-efficient-design.md",
+				"docs/stack/ops/cost-safety.md",
+				"src/lib/server/docs/resource-adaptation.test.ts"
+			],
+			"open": [
+				"The #203 row in the program table still says tested: a /ced test requires one \"tested\" row there, and that page is off limits.",
+				"The #198 row stays tested: its production schema step could not be confirmed.",
+				"The principle itself is unfalsifiable; only its contracts are, each through its gate."
+			]
 		},
 		{
 			"id": "static-delivery",
