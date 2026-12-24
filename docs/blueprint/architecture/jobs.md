@@ -177,7 +177,7 @@ src/routes/
 
 ## Job Registry
 
-The registry is the single source of truth for all scheduled and manual jobs. Each entry maps a slug to an `execute` function returning a result count, a `cadence`, and optionally `standalone`. **Insertion order is the run order of the daily sweep** — the comment above the object lists the dependencies it carries.
+The registry is the single source of truth for all scheduled and manual jobs. Each entry maps a slug to an `execute` function returning a result count, a `cadence`, and optionally `standalone`. **Insertion order is the run order of the daily sweep** — the comment above the object lists the dependencies it carries, and `runsAfter` keeps them when two sweeps overlap.
 
 ```typescript
 // src/lib/server/jobs/index.ts
@@ -186,6 +186,7 @@ export interface Job {
   execute: () => Promise<number>;
   cadence: 'daily' | 'weekly';   // weekly jobs ride the Sunday (UTC) sweep
   standalone?: true;             // own vercel.json entry; never in the sweep
+  runsAfter?: string[];          // producers this job must not overtake
 }
 
 export const jobs: Record<string, Job> = {
@@ -196,7 +197,7 @@ export const jobs: Record<string, Job> = {
   'session-cleanup': { execute: sessionCleanup, cadence: 'daily' },
   // …
   'notification-digest': { execute: notificationDigest, cadence: 'daily' },
-  'notification-delivery': { execute: notificationDelivery, cadence: 'daily' },
+  'notification-delivery': { execute: notificationDelivery, cadence: 'daily', runsAfter: ['notification-digest'] },
   // …
   'log-cleanup': { execute: logCleanup, cadence: 'weekly' },
   'desk-retention': { execute: deskRetention, cadence: 'weekly' },
@@ -256,7 +257,7 @@ post. If a row names the key, the object stays. The job deletes what is *not* in
 
 ### The Runner
 
-`runJob(slug, trigger)` wraps any job execution with timing, error capture, and logging. It serves scheduled and manual triggers. It returns a `JobResult` — `{ slug, status, durationMs, resultCount, errorMessage }`. A job that is already running is not started twice: the run holds a `jobs.job_claim` lease (15 min, renewed while it lives), and a second start answers `skipped` and writes no row. A run the platform kills writes none either.
+`runJob(slug, trigger)` wraps any job execution with timing, error capture, and logging. It serves scheduled and manual triggers. It returns a `JobResult` — `{ slug, status, durationMs, resultCount, errorMessage }`. A job that is already running is not started twice: the run holds a `jobs.job_claim` lease (15 min, renewed while it lives), and a second start answers `skipped` and writes no row. A job with `runsAfter` is also skipped while one of those producers runs, and answers with `waitingFor`: without that, a second sweep would skip the running producer and start its dependent too early. A producer that failed or whose lease lapsed holds nothing back. A run the platform kills writes none either.
 
 Logging is inlined in `runJob()` (`runner.ts`): a fire-and-forget `db.insert(jobExecution)` whose failure never masks the job outcome. This is the only logging path — there is no separate logging utility.
 
