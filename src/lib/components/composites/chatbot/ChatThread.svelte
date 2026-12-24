@@ -150,11 +150,11 @@ $effect(() => {
 				{/if}
 			</div>
 		{:else if gated}
-			<!-- Pre-emptive sign-in gate: the discovery surface stays open, the failing
-			     request never fires. Lock icon (not message-circle) so the state reads
-			     "action needed", not "no messages yet". -->
 			<div class="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
-				<span class="i-lucide-lock h-10 w-10 text-muted"></span>
+				<ol class="chatbot-sample" aria-label={m.ai_chat_sample_label()}>
+					<li class="chatbot-sample-turn chatbot-sample-reader">{m.ai_chat_sample_question()}</li>
+					<li class="chatbot-sample-turn">{m.ai_chat_sample_answer()}</li>
+				</ol>
 				<p class="text-fluid-sm text-fg">{m.ai_chat_signin_gate()}</p>
 				<Button
 					variant="primary"
@@ -163,7 +163,8 @@ $effect(() => {
 					href={loginHref}
 					onclick={() => session.markReopenIntent()}
 				>
-					{m.ai_chat_signin_action()}
+					<span class="i-lucide-message-circle" aria-hidden="true"></span>
+					{m.ai_chat_signin_to_chat()}
 				</Button>
 				<!-- AI Act Art. 50(1) first-interaction disclosure — kept in the gated
 				     state too; the obligation doesn't wait for sign-in. -->
@@ -223,6 +224,30 @@ $effect(() => {
 </div>
 
 <style>
+	.chatbot-sample {
+		display: grid;
+		gap: var(--spacing-2);
+		width: 100%;
+		max-width: 20rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		text-align: left;
+	}
+	.chatbot-sample-turn {
+		max-width: 85%;
+		padding: var(--spacing-2) var(--spacing-3);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-control);
+		background: var(--color-subtle);
+		font-size: var(--text-sm);
+		line-height: 1.5;
+	}
+	.chatbot-sample-reader {
+		justify-self: end;
+		background: var(--color-primary-container);
+		color: var(--color-on-primary-container);
+	}
 	.chatbot-avatar {
 		background-color: color-mix(in srgb, var(--color-muted) 20%, transparent);
 		color: var(--color-fg);
