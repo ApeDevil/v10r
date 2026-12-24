@@ -25,6 +25,7 @@ const BASE_PATHS = [
 	'/docs/stack',
 	'/docs/system-abstraction',
 	'/feedback',
+	'/foundation',
 ];
 
 /**
