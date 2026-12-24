@@ -60,7 +60,7 @@ describe('one stale key across instances', () => {
 
 		expect(burst.every((one) => one.stale)).toBe(true);
 		expect(origin.calls).toBe(2);
-		expect(redis.commands.slice(before)).toEqual(['get', 'set', 'set']);
+		expect(redis.commands.slice(before)).toEqual(['mget', 'set', 'set']);
 	});
 
 	it('refreshes a policy whose ttl is shorter than the claim hold once per ttl', async () => {

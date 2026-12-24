@@ -29,7 +29,7 @@ import type {
 import type { NameCheckQueryOutput } from '#lib/schemas/name-check.ts';
 import { definePolicy, readThrough } from '#lib/server/cache/index.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
-import { type Deadline, DeadlineExceededError } from '#lib/server/http/deadline.ts';
+import { type Deadline, DeadlineExceededError, startDeadline } from '#lib/server/http/deadline.ts';
 import { type Bulkhead, defineBreaker, defineBulkhead, ResilienceError } from '#lib/server/resilience/index.ts';
 import {
 	BREAKER,
@@ -160,6 +160,48 @@ function cacheId(source: LiveNameSource, query: NameCheckQuery, credentials: Nam
 	return `${source.id}:${createHash('sha256').update(inputs).digest('hex')}`;
 }
 
+/**
+ * One upstream search on behalf of every check waiting for it: it holds its own ceiling, not the
+ * budget of the check that happened to ask first, and the breaker counts it once.
+ */
+async function askUpstream(
+	source: LiveNameSource,
+	query: NameCheckQuery,
+	base: Omit<NameSourceContext, 'deadline' | 'signal'>,
+	abandoned: AbortSignal,
+): Promise<SourceEnvelope> {
+	if (await breaker.isOpen(source.id)) {
+		throw new ResilienceError('breaker_open', `${source.id} is cooling down`);
+	}
+	try {
+		const envelope = await bulkheadFor(source).run(() => {
+			const ceiling = startDeadline(SOURCE_CEILING_MS);
+			return ceiling.run(async (expired) => {
+				abandoned.throwIfAborted();
+				const limit = DAILY_QUOTA[source.id as LiveNameSourceId];
+				if (limit !== undefined && !(await takeDailyQuota(source.id, limit, base.now()))) {
+					throw new NameSourceError('quota_exhausted', `${source.id} spent its daily quota`);
+				}
+				const signal = AbortSignal.any([expired, abandoned]);
+				const retrievedAt = base.now().toISOString();
+				const matches = await source.search(query, { ...base, deadline: ceiling, signal });
+				abandoned.throwIfAborted();
+				return { retrievedAt, matches };
+			});
+		});
+		await breaker.recordSuccess(source.id);
+		return envelope;
+	} catch (err) {
+		const status = coverageStatusFor(err);
+		if (err instanceof NameSourceError && err.kind === 'rate_limited') {
+			await breaker.trip(source.id, err.retryAfterSeconds);
+		} else if (!(err instanceof ResilienceError) && (status === 'unavailable' || status === 'timed_out')) {
+			await breaker.recordFailure(source.id);
+		}
+		throw err;
+	}
+}
+
 async function runSource(
 	source: NameSource,
 	query: NameCheckQuery,
@@ -185,26 +227,10 @@ async function runSource(
 	try {
 		const policy = source.kind === 'domain' ? DOMAIN_POLICY : RESULT_POLICY;
 		const id = cacheId(source, query, base.credentials);
-		const read = await readThrough<SourceEnvelope>(policy, { id }, async () => {
-			if (await breaker.isOpen(source.id)) {
-				throw new ResilienceError('breaker_open', `${source.id} is cooling down`);
-			}
-			return bulkheadFor(source).run(() => {
-				const child = deadline.child(SOURCE_CEILING_MS);
-				return child.run(async (signal) => {
-					const limit = DAILY_QUOTA[source.id as LiveNameSourceId];
-					if (limit !== undefined && !(await takeDailyQuota(source.id, limit, base.now()))) {
-						throw new NameSourceError('quota_exhausted', `${source.id} spent its daily quota`);
-					}
-					return {
-						retrievedAt: base.now().toISOString(),
-						matches: await source.search(query, { ...base, deadline: child, signal }),
-					};
-				});
-			});
-		});
+		const read = await deadline.run((waiting) =>
+			readThrough<SourceEnvelope>(policy, { id }, (abandoned) => askUpstream(source, query, base, abandoned), waiting),
+		);
 
-		if (read.tier === 'origin') await breaker.recordSuccess(source.id);
 		const matches = finish(read.value, query);
 		return {
 			coverage: row('complete', {
@@ -216,11 +242,6 @@ async function runSource(
 		};
 	} catch (err) {
 		const status = coverageStatusFor(err);
-		if (err instanceof NameSourceError && err.kind === 'rate_limited') {
-			await breaker.trip(source.id, err.retryAfterSeconds);
-		} else if (!(err instanceof ResilienceError) && (status === 'unavailable' || status === 'timed_out')) {
-			await breaker.recordFailure(source.id);
-		}
 		// The error's name, never its message: messages can carry the URL, and the URL
 		// carries the name.
 		console.error(`[name-check] ${source.id} → ${status} ${describeFailure(err)}`);

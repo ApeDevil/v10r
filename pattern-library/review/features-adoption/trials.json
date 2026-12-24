@@ -1,0 +1,391 @@
+{
+	"library_revision": "d8a1a64",
+	"repetitions_of_the_checks": 3,
+	"trials_per_arm": 1,
+	"exercised_in_part": {
+		"markdown-pipeline": "markdown-editor",
+		"desk-mobile-chrome": "desk-workspace"
+	},
+	"records": [
+		{
+			"id": "markdown-editor",
+			"blank_app": {
+				"passed": 0,
+				"total": 11
+			},
+			"card_only": {
+				"passed": [11, 11, 11],
+				"total": 11,
+				"first_working_try": 2,
+				"seconds": 379,
+				"tokens": 177288,
+				"library_files_opened": 13,
+				"library_kb_read": 111,
+				"files_copied": 0,
+				"files_adapted": 6,
+				"files_written": 11,
+				"packages": ["unified", "remark-parse", "remark-gfm", "remark-rehype", "rehype-sanitize", "rehype-stringify"],
+				"missing": [
+					"The preview half of the pattern: the card links only panels/editor. The preview is panels/preview/PreviewPanel.svelte plus src/routes/api/blog/preview/+server.ts.",
+					"Ctrl+S is not in the editor folder. It lives in the desk's shortcut matcher and works through the menu's Save row; only a comment in MarkdownSource.svelte says so.",
+					"What the editor needs from a server (save revision, publish, preview; answers wrapped in {data}) and which npm packages the pipeline needs. The card says 'frontend only'.",
+					"The sanitize schema switches id clobbering protection off because its authors are trusted (a comment in sanitize-schema.ts). The cards do not warn adopters whose authors are not trusted. Here no slugs are produced and raw HTML is dropped, so authors cannot set ids.",
+					"Rendering cost: this remark chain grows faster than linearly on hostile text (see advice). Neither card mentions it."
+				],
+				"wrong_or_misleading": [
+					"docs/blueprint/blog.md, Publish Flow: EditorPanel.svelte closes it after 10 seconds, and PublishConfirmStrip.svelte labels the button 'Publish' or 'Update'. I followed the doc.",
+					"docs/blueprint/blog.md, Custom Markdown Syntax / Editor / Shared Syntax: The doc's opening says slash commands and CodeMirror are not built, and the editor folder shows no IndexedDB autosave or toolbar. The section is a design record.",
+					"card, Avoid when: The behaviour carries over without the desk; EditorPanel.svelte itself does not, since it depends on dock, bus, menus and the blog API.",
+					"EditorPanel.svelte save()/publish(): Found by reading, not run: typing during a save re-enables Save, so two saves can overlap; confirming during a running save publishes without waiting for it; typing during publish's own save silently skips publishing; a successful retry does not clear the old error.",
+					"PreviewPanel.svelte: Found by reading, not run: emptying the text leaves the old preview, because empty content is never sent and the endpoint requires at least one character."
+				]
+			},
+			"card_and_guide": {
+				"passed": [11, 11, 11],
+				"total": 11,
+				"first_working_try": 1,
+				"seconds": 227,
+				"tokens": 133930,
+				"library_files_opened": 5,
+				"library_kb_read": 98,
+				"files_copied": 0,
+				"files_adapted": 3,
+				"files_written": 11,
+				"packages": [
+					"unified",
+					"remark-parse",
+					"remark-gfm",
+					"remark-rehype",
+					"rehype-sanitize",
+					"rehype-stringify",
+					"@types/node (dev, turned out not to be needed)"
+				],
+				"missing": [
+					"Deeply nested text ('> ' repeated 2,000 times, inside the 8,000 character limit) makes the renderer throw RangeError. Uncaught, one saved revision would make the editor page answer 500 until a newer one is saved.",
+					"After a failed save the guide's sample ignores one case: if the typed text equals the last saved one, a state derived from comparing texts would say Saved beside the error; keep a failed flag.",
+					"The guide's save() returns nothing and swallows failures, but rule 3 needs the returned revision and the success for publishing.",
+					"JSON endpoints should insist on content-type application/json: SvelteKit's origin check covers form content types only."
+				],
+				"wrong_or_misleading": [
+					"GUIDE.md, renderer: With remark-gfm footnotes the ids are prefixed twice (user-content-user-content-fn-n) while the links point to #user-content-fn-n, so footnote links are dead. remarkRehype already prefixes and no author HTML enters, so { ...defaultSchema, clobber: [] } keeps ids prefixed once and links working.",
+					"card markdown-editor, Avoid when: The guide supports exactly that, and the behaviour carries over.",
+					"card markdown-editor, Risk: It needs a server renderer, a revision store, publish and preview endpoints, and handles untrusted input."
+				]
+			},
+			"planted_fault": {
+				"fault": "The published page always shows the newest saved text",
+				"caught_by": ["publishing waits for the confirmation and a later draft stays private"]
+			}
+		},
+		{
+			"id": "desk-workspace",
+			"blank_app": {
+				"passed": 0,
+				"total": 13
+			},
+			"card_only": {
+				"passed": [13, 13, 13],
+				"total": 13,
+				"first_working_try": 2,
+				"seconds": 430,
+				"tokens": 175883,
+				"library_files_opened": 16,
+				"library_kb_read": 107,
+				"files_copied": 0,
+				"files_adapted": 6,
+				"files_written": 6,
+				"packages": [],
+				"missing": [
+					"Which files form the separable core. The card's entry point is the whole desk folder, and DockLayout imports the API client, i18n, confirm dialog, theme settings, workspaces, AI context and file panels.",
+					"The workspace must not be server-rendered (ssr=false), because the arrangement exists only in the browser.",
+					"Moving or splitting a panel remounts its component, so panel content must live outside it. The hub shows this only for the bot and spreadsheet sessions, not as a rule.",
+					"No verb moves the focused panel to a new pane: splitFocused duplicates it. movePanel does the move but does not focus the moved panel, so focusPanel must follow.",
+					"The layout is saved 300 ms after a change with no flush of the local copy on pagehide, so a quick reload loses the last change.",
+					"An arrangement with every panel closed is not restored: pruneAndCollapse falls back to the initial layout.",
+					"Two workspaces on one page also need distinct storage keys (persist as a string). The no-module-state invariant names only state."
+				],
+				"wrong_or_misleading": [
+					"card, Needs: Not needed for a browser-only workspace. The hub itself describes a guest Desk that keeps everything in localStorage.",
+					"card, invariant schema-field-parity: Applies only when a database lane with a second schema exists.",
+					"src/lib/components/desk/DockResizeHandle.svelte: A pane divider is a focusable role=\"separator\", which this need asks for.",
+					"src/lib/components/desk/DockNode.svelte: The 6px handle comes on top, so by the CSS the second pane is clipped by 6px (read, not measured). flex-grow avoids it."
+				]
+			},
+			"card_and_guide": {
+				"passed": [13, 13, 13],
+				"total": 13,
+				"first_working_try": 1,
+				"seconds": 315,
+				"tokens": 148077,
+				"library_files_opened": 9,
+				"library_kb_read": 50,
+				"files_copied": 0,
+				"files_adapted": 6,
+				"files_written": 9,
+				"packages": [],
+				"missing": [
+					"DockResizeHandle.svelte is listed as a core file to take, but imports animation-frame-coalescer.ts and cn.ts, which the guide does not name",
+					"panel-actions.ts imports ./file-panel, needed only by duplicatePanel; taking the file whole does not build",
+					"DockTabBar nests the close control inside the tab button; a tab named exactly after its panel with a real Close button needs them as siblings, and a tablist should hold tabs only",
+					"Where DOM focus goes after the focused element disappears with a closed panel",
+					"addPanel without a target opens in the first leaf, not in the focused one; the guide does not mention the choice"
+				],
+				"wrong_or_misleading": [
+					"card desk-workspace, Needs: not needed for a workspace kept in the browser; the guide says so, the card does not",
+					"src/lib/components/desk/dock.persistence.ts: accepts a panel in two leaves, repeated node ids, empty leaves inside a split and sizes such as [-5, 105]; found by reading, my own check refuses them",
+					"src/lib/components/desk/DockTabBar.svelte: the arrows reorder the tabs instead of moving between them, unlike the usual tab keyboard behaviour"
+				]
+			},
+			"planted_fault": {
+				"fault": "Both workspaces store under one key",
+				"caught_by": ["two workspaces on one page do not touch each other"]
+			}
+		},
+		{
+			"id": "job-scheduling",
+			"blank_app": {
+				"passed": 0,
+				"total": 11
+			},
+			"card_only": {
+				"passed": [11, 11, 11],
+				"total": 11,
+				"first_working_try": 1,
+				"seconds": 186,
+				"tokens": 138299,
+				"library_files_opened": 13,
+				"library_kb_read": 87,
+				"files_copied": 0,
+				"files_adapted": 6,
+				"files_written": 6,
+				"packages": ["@types/node (dev, for svelte-check)"],
+				"missing": [
+					"A consumer after a skipped producer. If a second sweep starts while `collect` runs, `collect` is skipped at once and the sweep goes on to the consumer before the producer's output exists. Registry order protects only within one sweep, and neither the card, jobs.md nor the due route mentions this.",
+					"The scheduler starts only if something imports it. The import is in src/hooks.server.ts, which is not a code entry point on the card; the jobs.md snippet shows only the body of scheduler.ts.",
+					"The routes depend on http/cron-guard.ts (secret check) and scheduler.ts on jobs/config.ts and platform/index.ts; the card names none of them.",
+					"SvelteKit 3 needs each variable declared in src/env.ts before it can be imported from $app/env/private.",
+					"The storage boundary: which operations a store must offer (atomic claim, renew, release by token, append run). The card lists relational-db as required and has no note on running without one.",
+					"The `#lib/*` alias used throughout the library's code needs an `imports` entry in package.json."
+				],
+				"wrong_or_misleading": [
+					"docs/blueprint/architecture/jobs.md, Hardening Checklist: cron-guard.ts allows 20 per minute per client, not per slug",
+					"docs/blueprint/architecture/jobs.md, Response redaction: both routes return the whole JobResult, including errorMessage (the sanitised diagnostic) and resultCount",
+					"docs/blueprint/architecture/jobs.md, Module Structure and Trigger Type: entries also carry cadence and standalone, and /api/cron/due uses the `cron` trigger too"
+				]
+			},
+			"card_and_guide": {
+				"passed": [11, 11, 11],
+				"total": 11,
+				"first_working_try": 2,
+				"seconds": 153,
+				"tokens": 130965,
+				"library_files_opened": 9,
+				"library_kb_read": 82,
+				"files_copied": 0,
+				"files_adapted": 7,
+				"files_written": 7,
+				"packages": ["@types/node"],
+				"missing": [
+					"ServerInit, like Handle, comes from @sveltejs/kit/hooks in SvelteKit 3",
+					"`runEnded(needed)` is called in the guide, but RunStore has no operation that can answer it. I added holder(job), which returns the live run's token, and wait until that token changes. Waiting for 'no live run' could starve under a short interval",
+					"RunStore has no operation to read the ended runs, which GET /api/runs needs",
+					"Jobs in the library take no day. A day that can be set must be passed to jobsDueOn and execute, and fixed once per sweep",
+					"The claim is per job, not per job and day. Two sweeps for different days at the same time: the second skips collect, and its summarise then fails with 'nothing collected for <day>'"
+				],
+				"wrong_or_misleading": [
+					"card, Needs: any store with an atomic claim is enough; the guide says so, and memory works for one process",
+					"docs/blueprint/architecture/jobs.md, Hardening Checklist: the code limits to 20 a minute per client and returns errorMessage; the guide warns of both",
+					"docs/blueprint/architecture/jobs.md, The Runner and Hardening Checklist: true for v10r, but this need reads the error back; I recorded the error's message, following the guide's 'failure with its reason'"
+				]
+			},
+			"planted_fault": {
+				"fault": "The claim is given even while a run holds it",
+				"caught_by": [
+					"a job never overlaps itself",
+					"the clock fires twice at once: every job still succeeds only once"
+				]
+			}
+		},
+		{
+			"id": "multi-source-aggregation",
+			"blank_app": {
+				"passed": 1,
+				"total": 10
+			},
+			"card_only": {
+				"passed": [10, 10, 10],
+				"total": 10,
+				"first_working_try": 1,
+				"seconds": 218,
+				"tokens": 177007,
+				"library_files_opened": 15,
+				"library_kb_read": 85,
+				"files_copied": 0,
+				"files_adapted": 10,
+				"files_written": 4,
+				"packages": [],
+				"missing": [
+					"The mechanism is not separable from the feature: check.ts imports the name-check report, schema, similarity, dedupe, signal and Nice-class modules. No list says which files or lines are the reusable part.",
+					"The card's code entry points omit the files that carry its own quota-breaker-deadline invariant: quota.ts, config.ts, errors.ts, fetch-json.ts, http/deadline.ts, resilience/breaker.ts, resilience/bulkhead.ts, cache/tiered.ts. Some are reachable only through the three prerequisite cards.",
+					"What to do without Redis: the helpers import a nullable redis client, logRepeatedFailure and ServerError, so none can be copied alone into a one-process project.",
+					"Concurrent identical searches: neither the card nor the feature doc says whether they share one upstream call, which decides how fast a daily quota is spent. I did not read swr.ts/singleflight.ts to see what readThrough does.",
+					"The order matters for calls that waited in the bulkhead queue: check.ts asks the breaker before queueing, so queued calls still go out after it opened. I ask it once the slot is free.",
+					"Which failures count towards the breaker is stated only on the resilience-policy card (not request-caused 4xx, not a timeout on a leftover sliver of budget). check.ts counts every 'unavailable' and 'timed_out'.",
+					"Upstream answers need a shape check: fetchJson casts the body to T, so changed-contract answers are left to each source mapper. The card names contract change as its main risk but no rule for it."
+				],
+				"wrong_or_misleading": [
+					"card, invariant sealed-admin-credentials and third emulation note: applies only when a source needs credentials; with keyless sources there is nothing to seal. The Needs line does make the database conditional on that.",
+					"docs/blueprint/name-check.md, Privacy: a rule of the name-check feature (unreleased brands), not of the aggregation pattern; this need asks for GET ?q="
+				]
+			},
+			"card_and_guide": {
+				"passed": [10, 10, 10],
+				"total": 10,
+				"first_working_try": 1,
+				"seconds": 154,
+				"tokens": 154959,
+				"library_files_opened": 9,
+				"library_kb_read": 55,
+				"files_copied": 0,
+				"files_adapted": 6,
+				"files_written": 5,
+				"packages": ["@types/node (dev)"],
+				"missing": [
+					"Simultaneous equal searches: neither card nor guide says to share one call, so a burst of the same query spends one quota unit per request",
+					"429 with Retry-After: the guide's sketch only counts a failure. check.ts trips the breaker for the requested time; that time is uncapped there, I capped it at one hour",
+					"Which status a live source without a configured address gets when there is no credentials_missing status, and that it must be decided before the quota (otherwise it turns into quota_exhausted without ever being called)",
+					"Starting values for one process: breaker threshold, pause, answer lifetime, cache size. The doc gives v10r's numbers for registries only, and config.ts is not named in the guide's file table"
+				],
+				"wrong_or_misleading": [
+					"card, code entry point check.ts: In that order the wait for a bulkhead slot lies outside the source's deadline, so a queued source can pass the promised total. Seen by reading check.ts and bulkhead.ts, not reproduced. I left the bulkhead out",
+					"card, invariant sealed-admin-credentials: Does not apply when no source needs a key; only the guide says so, not the card"
+				]
+			},
+			"planted_fault": {
+				"fault": "The breaker is never asked",
+				"caught_by": ["a catalogue that keeps failing is left alone, the others are not"]
+			}
+		},
+		{
+			"id": "node-graph-layout",
+			"blank_app": {
+				"passed": 0,
+				"total": 9
+			},
+			"card_only": {
+				"passed": [9, 9, 9],
+				"total": 9,
+				"first_working_try": 3,
+				"seconds": 287,
+				"tokens": 132135,
+				"library_files_opened": 9,
+				"library_kb_read": 39,
+				"files_copied": 0,
+				"files_adapted": 2,
+				"files_written": 6,
+				"packages": ["d3-dag@^1.3.0"],
+				"missing": [
+					"d3-dag must be imported lazily (await import) in anything SvelteKit builds for the server. Its solver, javascript-lp-solver, starts its worker code whenever it is imported off the main thread, and SvelteKit's build analysis runs in a worker thread. A static import fails `vite build` with: Cannot destructure property 'mod' of 'threads.workerData'. Externalizing the package does not help.",
+					"The layout runs left to right (dag-layout.ts swaps x and y). There is no direction option, and neither the card nor viz.md says so.",
+					"DagGraph centres the drawing but never scales it to its container, so by reading the code a graph larger than the box is clipped until the visitor zooms out; 'Fit to view' only resets the zoom to 1. That matters on a phone.",
+					"The component neither says in words that a graph is empty or has a cycle, nor names the neighbours of a chosen node (it announces only upstream/downstream counts). There is no cycle finder to reuse.",
+					"The component's own dependencies are not listed: d3-zoom, d3-selection, IconButton, cn, chart-container, theme-bridge and the --chart-*/--surface-* tokens. The card says only 'Assumes: component-system'. The npm package per layout is in viz.md, not on the card."
+				],
+				"wrong_or_misleading": [
+					"docs/stack/capabilities/viz.md, SSR incompatibility: Correct for zoom, but it says nothing about d3-dag, whose layout runs on the server. Doing so puts the graph in the HTML, needs no skeleton and sends no d3-dag to the browser.",
+					"src/lib/components/viz/graph/dag/DagGraph.svelte, dag-arrow marker: By reading: a fixed offset fits only an edge arriving along the long side. A vertical or diagonal edge ends at another distance from the box, so it is wrong for top to bottom. Cutting the edge at the box border works."
+				]
+			},
+			"card_and_guide": {
+				"passed": [9, 9, 9],
+				"total": 9,
+				"first_working_try": 2,
+				"seconds": 231,
+				"tokens": 128692,
+				"library_files_opened": 4,
+				"library_kb_read": 18,
+				"files_copied": 0,
+				"files_adapted": 2,
+				"files_written": 5,
+				"packages": ["d3-dag@^2.0.0", "@types/node@^22 (dev, for the test only)"],
+				"missing": [
+					"Which major version of d3-dag to install. npm gives 2.0.0, viz.md names ^1.1, the guide names none. 2.0.0 worked with the guide's code unchanged.",
+					"How to cut the lines at the boxes. link.points run from box centre to box centre, with one bend at the centre height of every layer passed (in a two-package circle the bend lies in the gap instead). Starting at the bottom middle, ending at the top middle and passing a layer vertically keeps lines off other boxes.",
+					"Arrowheads: the library's marker relies on refX=55 for its own 80x28 boxes and does not carry over to other boxes or directions."
+				],
+				"wrong_or_misleading": [
+					"docs/stack/capabilities/viz.md, Libraries table: the current release is 2.0.0; graphConnect, sugiyama, nodeSize, gap, decrossDfs and coordGreedy work the same for this use"
+				]
+			},
+			"planted_fault": {
+				"fault": "x and y are swapped, as in v10r",
+				"caught_by": [
+					"a package is above everything it needs and nothing overlaps",
+					"every line runs from the package to what it needs",
+					"a click and Enter both choose a package"
+				]
+			}
+		},
+		{
+			"id": "service-worker-caching",
+			"blank_app": {
+				"passed": 0,
+				"total": 10
+			},
+			"card_only": {
+				"passed": [10, 10, 10],
+				"total": 10,
+				"first_working_try": 1,
+				"seconds": 343,
+				"tokens": 144011,
+				"library_files_opened": 9,
+				"library_kb_read": 47,
+				"files_copied": 1,
+				"files_adapted": 4,
+				"files_written": 8,
+				"packages": ["@types/node (dev, types for process.env in vite.config.ts)"],
+				"missing": [
+					"paths.relative must be false (or the offline styles inline). With SvelteKit's default the prerendered offline page links ./_app/..., so shown at a nested address such as /a/b/c it has no styles.",
+					"An in-app link clicked offline is not a navigation request, so the worker cannot answer it with the offline page: SvelteKit shows '500 Internal Error' when the target's data or code cannot load. The docs only speak of 'offline navigation'. Solved with data-sveltekit-reload.",
+					"In a kill-switch release SvelteKit's page script still registers the worker on every load, so the kill worker is installed and removed again on each visit. serviceWorker.register: false in that build avoids it; the file is still built and existing installs still pick it up.",
+					"The root tsconfig.json must exclude src/service-worker. The card names only the worker's own tsconfig.",
+					"How to throw the kill switch from the build environment; the library edits a constant in the source.",
+					"The offline route (src/routes/offline) and the version / worker settings in vite.config.ts are not among the card's code entry points; the route is named only in the doc.",
+					"Caching headers for per-visitor pages and API answers (the browser's HTTP cache) are not part of the contract; it covers only the worker's cache."
+				],
+				"wrong_or_misleading": [
+					"src/service-worker/index.ts header and docs/blueprint/pwa.md, contract rule 2: true only for document loads; a client-side navigation whose data or code cannot load ends on the framework's error page unless the app handles it",
+					"src/lib/pwa/sw-policy.ts mayCache and contract rule 4: browsers hide Set-Cookie from scripts and workers, so this check never fires; protection comes from the path allowlist and cache-control"
+				]
+			},
+			"card_and_guide": {
+				"passed": [10, 10, 10],
+				"total": 10,
+				"first_working_try": 1,
+				"seconds": 560,
+				"tokens": 156526,
+				"library_files_opened": 8,
+				"library_kb_read": 42,
+				"files_copied": 1,
+				"files_adapted": 3,
+				"files_written": 11,
+				"packages": ["@types/node"],
+				"missing": [
+					"@types/node is needed here although no server code imports node: modules: the guide's own vite.config.ts snippet reads process.env, and the root check covers that file",
+					"Excluding src/service-worker from the root tsconfig means npm run check no longer type-checks the worker at all; it needs its own tsc --noEmit -p src/service-worker",
+					"The kill release does not act at the moment of the visit: Chromium looks for the new worker by itself some seconds after the page load (2.6 s and 2.8 s measured). A registration.update() in the kill release's pages shortened it to 1.4 s, but only where the old worker still lets pages through",
+					"How to rehearse the kill switch against a broken worker: adapter-node 6 fixes file lengths at build time, so editing build/client/service-worker.js by hand gives a truncated or failing file; build the broken worker from a source copy",
+					"adapter-node sends /service-worker.js without Cache-Control; the doc's no-cache header comes from vercel.json. Browsers bypass their own cache for it, but a CDN in front needs the rule"
+				],
+				"wrong_or_misleading": [
+					"docs/blueprint/pwa.md, caching contract 6: that navigation is still answered by the old worker; the removal and reload follow some seconds later",
+					"card, summary: the offline page itself is stored too, and the icons are optional; the guide has it right"
+				]
+			},
+			"planted_fault": {
+				"fault": "The worker calls skipWaiting on install",
+				"caught_by": ["a new release waits for the open tab"]
+			}
+		}
+	]
+}
