@@ -262,7 +262,8 @@
 			"open": [
 				"The proposals were written after seeing the misses, so 45 of 47 is a fit, not an independent result",
 				"Bundle and excerpts must be rebuilt"
-			]
+			],
+			"independent_trial": "Trial 5: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed."
 		},
 		{
 			"id": "hosted-mcp",
@@ -515,57 +516,365 @@
 		{
 			"id": "app-shell-layout",
 			"batch": "F",
-			"state": "active"
+			"state": "verified improved",
+			"question": "What must a shell do when a lazily loaded part fails to arrive after a deployment?",
+			"sources": [
+				{
+					"url": "https://blog.openreplay.com/fix-failed-fetch-dynamic-import/",
+					"accessed": "2026-12-23",
+					"version": "2026 article, secondary source",
+					"finding": "Old hashed chunks are gone after a deploy; retrying in place does not help, a reload does. Guard automatic reloads against loops."
+				},
+				{
+					"url": "https://svelte.dev/tutorial/kit/updated-state",
+					"accessed": "2026-12-23",
+					"version": "SvelteKit 3",
+					"finding": "updated.current turns true when a new version is deployed."
+				},
+				{
+					"url": "https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/",
+					"accessed": "2026-12-23",
+					"version": "APG current",
+					"finding": "Repeated navigation landmarks need unique labels unless identical; one top-level main."
+				}
+			],
+			"applicability": "Applies: the palette and the chatbot are dynamic imports in the shell. An offered reload was chosen over an automatic one, so unsaved work is never lost.",
+			"verification": "Scratch Chromium page mounting the real component (results/F/harness), before and after; unit tests in the repository.",
+			"before_after": "After: a failed palette or chatbot import closes the surface and offers Reload; idle warm-up fails silently. The missing catch was read in the code, not reproduced. Desk links keep the locale.",
+			"adoption": {
+				"method": "read-through",
+				"result": "AppShell is the composition root, so it is a structure to read, not a file to copy.",
+				"gaps": ["Imports about 15 #lib modules: chatbot, desk, announcements"]
+			},
+			"changed": ["src/lib/components/shell/AppShell.svelte", "docs/blueprint/app-shell/layout.md"],
+			"open": ["Hydrated behavior was tested with mocked SvelteKit modules, not a production build"]
 		},
 		{
 			"id": "responsive-sidebar",
 			"batch": "F",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Are the sidebar landmarks and the drawer’s focus rules right?",
+			"sources": [
+				{
+					"url": "https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/",
+					"accessed": "2026-12-23",
+					"version": "APG current",
+					"finding": "Repeated navigation landmarks need unique labels unless identical; one top-level main."
+				},
+				{
+					"url": "https://www.w3.org/WAI/ARIA/apg/patterns/dialogmodal/",
+					"accessed": "2026-12-23",
+					"version": "APG current",
+					"finding": "Escape closes, Tab stays inside, focus returns to the invoker, a visible close button is strongly recommended."
+				}
+			],
+			"applicability": "Applies to rail and drawer.",
+			"verification": "Scratch Chromium page mounting the real component (results/F/harness), before and after; unit tests in the repository.",
+			"before_after": "The rail nested a second navigation landmark with the same content; removed. Escape on an open accordion now closes the accordion and keeps the drawer; a second Escape closes the drawer.",
+			"adoption": {
+				"method": "read-through",
+				"result": "State file needs only a fetch wrapper and a cookie helper; geometry is repeated in app.html.",
+				"gaps": ["#lib/api.ts and #lib/utils/cookies.ts are not cited"]
+			},
+			"changed": ["src/lib/components/shell/SidebarRail.svelte", "src/lib/components/shell/NavAccordion.svelte"],
+			"open": [
+				"trapFocus counts disabled and hidden controls and loses focus on a click in padding",
+				"frontend-contracts.spec.ts proposed as evidence but not run here"
+			]
 		},
 		{
 			"id": "navigation-structure",
 			"batch": "F",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Menu role, or disclosure navigation with separate link and button?",
+			"sources": [
+				{
+					"url": "https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation-hybrid/",
+					"accessed": "2026-12-23",
+					"version": "APG current",
+					"finding": "Top-level link plus separate button, aria-expanded, Escape closes and focuses the button; no menu role for site navigation."
+				}
+			],
+			"applicability": "Applies directly to NavAccordion and NavFlyout.",
+			"verification": "Scratch Chromium page mounting the real component (results/F/harness), before and after; unit tests in the repository. Nav registry gate run.",
+			"before_after": "Before: Enter on a flyout parent opened it while the link navigated, and any Escape on the window closed accordions. After: Enter navigates, ArrowRight opens, Escape acts on the focused accordion only. The record described a desktop split button that does not exist.",
+			"adoption": {
+				"method": "read-through",
+				"result": "The registry is data and adoptable; its sections import v10r catalogs.",
+				"gaps": ["src/lib/nav pulls docs, showcase, studio and workflow catalogs"]
+			},
+			"changed": [
+				"src/lib/components/shell/NavFlyout.svelte",
+				"src/lib/components/shell/NavAccordion.svelte",
+				"docs/blueprint/app-shell/navigation.md"
+			]
 		},
 		{
 			"id": "keyboard-shortcuts",
 			"batch": "F",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Do the shortcuts fire from real key events, and do they conform to WCAG 2.1.4?",
+			"sources": [
+				{
+					"url": "https://www.w3.org/WAI/WCAG22/Understanding/character-key-shortcuts.html",
+					"accessed": "2026-12-23",
+					"version": "WCAG 2.2",
+					"finding": "Character-only shortcuts, also sequences and \"?\", need turn-off, remap or focus scope."
+				}
+			],
+			"applicability": "Applies: \"?\", \"g h\" are character shortcuts. The first half was a bug, the second is product policy.",
+			"verification": "Scratch Chromium page mounting the real component (results/F/harness), before and after; unit tests in the repository. 4 unit tests.",
+			"before_after": "Before, a real Shift+/ press and ⌘K did nothing. After, both work. Input-method composition, key repeat and keyless autofill events are ignored. The help dialog is the shared Dialog, 531 gzipped bytes smaller per module.",
+			"adoption": {
+				"method": "self-check",
+				"result": "registry.ts and keyboard.ts copied outside the repository ran with one stub.",
+				"gaps": ["$app/env (one boolean)"]
+			},
+			"changed": [
+				"src/lib/shortcuts/keyboard.ts",
+				"src/lib/shortcuts/registry.ts",
+				"src/lib/shortcuts/keyboard.test.ts",
+				"src/lib/components/shell/ShortcutsDialog.svelte",
+				"src/routes/[[locale=locale]]/+layout.svelte",
+				"docs/blueprint/app-shell/keyboard-shortcuts.md"
+			],
+			"open": ["Dialog strings are English only (messages off limits)"],
+			"decision_needed": {
+				"question": "Add a setting that turns single-character shortcuts off, and move Shuffle Style off Ctrl/⌘+Shift+R?",
+				"recommendation": "Yes to both: the first is WCAG level A, the second takes the browser’s hard reload, now also on a Mac.",
+				"consequence": "Without it v10r cannot claim WCAG A for 2.1.4."
+			}
 		},
 		{
 			"id": "modal-layer-stack",
 			"batch": "F",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Does every dialog take its place in the one dismissal order?",
+			"sources": [
+				{
+					"url": "https://www.w3.org/WAI/ARIA/apg/patterns/dialogmodal/",
+					"accessed": "2026-12-23",
+					"version": "APG current",
+					"finding": "Escape closes, Tab stays inside, focus returns to the invoker, a visible close button is strongly recommended."
+				}
+			],
+			"applicability": "APG gives no rule for nested dialogs; the layer stack is the repository’s own answer.",
+			"verification": "Scratch Chromium page mounting the real component (results/F/harness), before and after; unit tests in the repository. Existing layerStack tests plus 3 new ones.",
+			"before_after": "The shared Dialog did not register, so a layer below could not know it was covered; it does now. A palette that closed late could close the dialog that replaced it; fixed. The record did not cite layer-stack.svelte.ts.",
+			"adoption": {
+				"method": "self-check",
+				"result": "layer-stack and modals copied and ran with svelte only.",
+				"gaps": ["The Dialog primitive needs bits-ui, cn and elevation.ts"]
+			},
+			"changed": [
+				"src/lib/components/primitives/dialog/Dialog.svelte",
+				"src/lib/state/modals.svelte.ts",
+				"src/lib/state/modals.svelte.test.ts",
+				"docs/blueprint/app-shell/shell-state.md"
+			],
+			"open": ["InfoDialog and StepUpDialog still do not register, though docs/blueprint/state.md says dialogs do"]
 		},
 		{
 			"id": "toasts",
 			"batch": "F",
-			"state": "active"
+			"state": "verified improved",
+			"question": "When may a toast disappear, and what makes it announced?",
+			"sources": [
+				{
+					"url": "https://www.w3.org/WAI/WCAG21/Understanding/timing-adjustable.html",
+					"accessed": "2026-12-23",
+					"version": "WCAG 2.1",
+					"finding": "A session limit needs a warning, 20 s and a simple action to extend. A vanishing toast is fine only if its information exists elsewhere."
+				},
+				{
+					"url": "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Guides/Live_regions",
+					"accessed": "2026-12-23",
+					"version": "current",
+					"finding": "A live region should be in the initial markup, empty, before its content changes."
+				}
+			],
+			"applicability": "Applies: one container, all feedback.",
+			"verification": "Scratch Chromium page mounting the real component (results/F/harness), before and after; unit tests in the repository. 3 unit tests.",
+			"before_after": "Before: with 7 toasts, the sixth and seventh expired without being shown; the region was created together with its message. After: time starts on screen, hover and focus stop it, the region is always present. Costs about 130 gzipped bytes, paid for elsewhere.",
+			"adoption": {
+				"method": "self-check",
+				"result": "toast.svelte.ts copied and ran with svelte only.",
+				"gaps": [
+					"Container needs Button, IconButton, cn, paraglide",
+					"A custom renderer must call countDown, or toasts stay"
+				]
+			},
+			"changed": [
+				"src/lib/state/toast.svelte.ts",
+				"src/lib/components/composites/toast/ToastContainer.svelte",
+				"src/lib/state/toast.svelte.test.ts",
+				"docs/blueprint/app-shell/toast.md"
+			],
+			"open": ["The region adds roughly 100 bytes to every static page"]
 		},
 		{
 			"id": "session-lifecycle-ui",
 			"batch": "F",
-			"state": "active"
+			"state": "verified improved",
+			"question": "What must the shell do when a session is about to end, ends, or changes hands?",
+			"sources": [
+				{
+					"url": "https://www.w3.org/WAI/WCAG21/Understanding/timing-adjustable.html",
+					"accessed": "2026-12-23",
+					"version": "WCAG 2.1",
+					"finding": "A session limit needs a warning, 20 s and a simple action to extend. A vanishing toast is fine only if its information exists elsewhere."
+				},
+				{
+					"url": "https://better-auth.com/docs/concepts/session-management.md",
+					"accessed": "2026-12-23",
+					"version": "current docs",
+					"finding": "Cookie cache can answer for a revoked session until maxAge; disableCookieCache forces a database read and refreshes the cache."
+				}
+			],
+			"applicability": "Applies: v10r caches the session cookie for 300 s.",
+			"verification": "Scratch Chromium page mounting the real component (results/F/harness), before and after; unit tests in the repository. 4 unit tests and 1 for the account change.",
+			"before_after": "Before: the teardown sat in a component that the loss of the session destroyed, so it never ran; user A’s chat stayed open and readable for user B in the same tab. After: the thread is dropped and desk sessions destroyed. Extend now bypasses the cookie cache; expiry opens the dialog and a renewal closes it; a \"Sign out\" button that signed nobody out is gone.",
+			"adoption": {
+				"method": "self-check",
+				"result": "session.svelte.ts copied and ran.",
+				"gaps": ["$app/env", "Monitor needs an auth client with getSession and a login route taking returnTo"]
+			},
+			"changed": [
+				"src/lib/components/shell/session/SessionMonitor.svelte",
+				"src/lib/components/shell/session/SessionExpiryDialog.svelte",
+				"src/lib/components/shell/session/SessionWarningBanner.svelte",
+				"src/lib/components/shell/AppShell.svelte",
+				"src/lib/state/session.svelte.ts",
+				"src/lib/state/session.svelte.test.ts",
+				"src/lib/state/chatbot-conversation.svelte.ts",
+				"src/lib/state/chatbot-conversation.svelte.test.ts",
+				"src/routes/[[locale=locale]]/(public)/showcases/shell/session/+page.svelte",
+				"docs/blueprint/app-shell/session-lifecycle.md"
+			],
+			"open": [
+				"Expiry is judged from what the tab last heard, so a tab left open for a week can show the dialog while the session was renewed elsewhere",
+				"Extend was not run against a real auth server"
+			]
 		},
 		{
 			"id": "loading-states",
 			"batch": "F",
-			"state": "active"
+			"state": "verified improved",
+			"question": "What should a screen reader get from a skeleton?",
+			"sources": [
+				{
+					"url": "https://adrianroselli.com/2020/11/more-accessible-skeletons.html",
+					"accessed": "2026-12-23",
+					"version": "2020 article",
+					"finding": "Few screen readers honor aria-busy; hide the placeholder itself."
+				},
+				{
+					"url": "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Guides/Live_regions",
+					"accessed": "2026-12-23",
+					"version": "current",
+					"finding": "A live region should be in the initial markup, empty, before its content changes."
+				}
+			],
+			"applicability": "Applies: every bar was its own live region.",
+			"verification": "Scratch Chromium page mounting the real component (results/F/harness), before and after; unit tests in the repository. 2 render tests.",
+			"before_after": "Before: each bar was announced and SkeletonText drew random widths, different on server and client; a second navigation within 300 ms lost its progress bar. After: bars hidden, one status per avatar or card, fixed widths, bar stays.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Small components, no state.",
+				"gaps": ["cn, paraglide, UnoCSS classes"]
+			},
+			"changed": [
+				"src/lib/components/primitives/skeleton/Skeleton.svelte",
+				"src/lib/components/primitives/skeleton/SkeletonAvatar.svelte",
+				"src/lib/components/primitives/skeleton/SkeletonText.svelte",
+				"src/lib/components/primitives/skeleton/skeleton.render.test.ts",
+				"src/lib/components/shell/NavigationProgress.svelte",
+				"docs/blueprint/app-shell/loading-states.md"
+			],
+			"open": ["The progress bar label is English only"]
 		},
 		{
 			"id": "empty-states",
 			"batch": "F",
-			"state": "active"
+			"state": "verified improved",
+			"question": "What belongs in an empty state, and is a failure one?",
+			"sources": [
+				{
+					"url": "https://carbondesignsystem.com/patterns/empty-states-pattern/",
+					"accessed": "2026-12-23",
+					"version": "current",
+					"finding": "Short title, next step, one action; no data, user action and error are different kinds."
+				}
+			],
+			"applicability": "Applies; the component already has this anatomy.",
+			"verification": "2 new render tests; the guide was read against the component.",
+			"before_after": "The component was right and is unchanged. Its guide documented props that do not exist (action, size, variant) and an autofocus advice; an adopter copying it got no action button. The guide now matches the component.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Copy the component and its tokens.",
+				"gaps": ["cn, CSS tokens"]
+			},
+			"changed": [
+				"src/lib/components/composites/empty-state/empty-state.render.test.ts",
+				"docs/blueprint/app-shell/empty-states.md"
+			],
+			"open": ["The heading is always an h2, whatever surrounds it"]
 		},
 		{
 			"id": "page-header",
 			"batch": "F",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Is the breadcrumb marked up as recommended, and is \"safe against XSS\" true?",
+			"sources": [
+				{
+					"url": "https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/",
+					"accessed": "2026-12-23",
+					"version": "APG current",
+					"finding": "Labelled navigation landmark; aria-current=\"page\" on the link to the current page, optional when it is not a link."
+				}
+			],
+			"applicability": "Applies.",
+			"verification": "3 new render tests, one with markup in every text field.",
+			"before_after": "Before: every crumb without a link was marked as the current page. After: only the last. Text is escaped, but a breadcrumb href is not validated, so the record’s claim is narrowed. The guide showed a sticky prop that does not exist.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Reads without other records.",
+				"gaps": ["localizeHref, paraglide label, CSS tokens"]
+			},
+			"changed": [
+				"src/lib/components/composites/page-header/PageHeader.svelte",
+				"src/lib/components/composites/page-header/page-header.render.test.ts",
+				"docs/blueprint/app-shell/page-header.md"
+			],
+			"open": ["The keyword \"xss-safe\" stays; consider dropping it"]
 		},
 		{
 			"id": "command-palette",
 			"batch": "F",
-			"state": "active"
+			"state": "verified improved",
+			"question": "Does the palette behave when results repeat, load or fail?",
+			"sources": [
+				{
+					"url": "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/",
+					"accessed": "2026-12-23",
+					"version": "APG current",
+					"finding": "Focus stays in the input, aria-activedescendant names the active option, Down moves to the next one."
+				}
+			],
+			"applicability": "Applies; Bits UI implements the roles, the values are ours.",
+			"verification": "Scratch Chromium page mounting the real component (results/F/harness), before and after; unit tests in the repository. Search engine tests; the real index has 7 groups of entries with the same title and breadcrumb.",
+			"before_after": "Items used their title as value, so by Bits UI’s source two equal titles share one selection; after, the arrows step through both. The empty message showed before the search had run and for a 503; now it says searching, unavailable or no results.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Engine is adoptable; the palette is tied to the shell.",
+				"gaps": ["analytics telemetry, nav/follow, i18n runtime, bits-ui, CVA"]
+			},
+			"changed": [
+				"src/lib/components/composites/command-palette/CommandPalette.svelte",
+				"src/lib/state/search.svelte.ts",
+				"src/lib/state/search.svelte.test.ts"
+			],
+			"open": ["Palette strings are English only", "The before-state of repeated titles was read, not reproduced"]
 		},
 		{
 			"id": "component-system",
@@ -1595,7 +1904,8 @@
 				"docs/blueprint/db/relational.md",
 				"src/lib/server/db/showcase/temporal.pglite.test.ts",
 				"src/lib/server/db/showcase/queries.ts"
-			]
+			],
+			"independent_trial": "Trial 3: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed."
 		},
 		{
 			"id": "dev-to-prod-schema-workflow",
@@ -2080,7 +2390,8 @@
 				"question": "Add the 17 missing tables to the data report?",
 				"recommendation": "Yes, starting with content the user wrote: posts, assistant documents, grant requests.",
 				"consequence": "Until then the export is incomplete. More queries per export, which is rate limited."
-			}
+			},
+			"independent_trial": "Trial 3: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed."
 		},
 		{
 			"id": "consent-cookies",
@@ -2130,7 +2441,8 @@
 			"changed": ["src/lib/server/retention/schedule.ts", "src/lib/server/retention/analytics-windows.pglite.test.ts"],
 			"open": [
 				"Exact edges are tested for the analytics tables; other jobs are tested well inside and outside their windows."
-			]
+			],
+			"independent_trial": "Trial 3: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed."
 		},
 		{
 			"id": "debug-pairing",
@@ -2154,7 +2466,33 @@
 		{
 			"id": "visitor-style-resolution",
 			"batch": "F",
-			"state": "active"
+			"state": "verified improved",
+			"question": "How does a statically served page show the visitor’s style without a flash?",
+			"sources": [
+				{
+					"url": "https://nextjs.org/docs/app/guides/preventing-flash-before-hydration",
+					"accessed": "2026-12-23",
+					"version": "updated 2026-12-15",
+					"finding": "Reading a theme cookie on the server gives up static rendering; an inline script reading the cookie before paint keeps it."
+				}
+			],
+			"applicability": "Applies: app.html already does this, for theme, width and style.",
+			"verification": "Scratch Chromium page mounting the real component (results/F/harness), before and after; unit tests in the repository. Existing device-shell and style tests run.",
+			"before_after": "Shuffling while offline threw an unhandled rejection; now the reader is told and the style stays. The first-paint design is sound and unchanged.",
+			"adoption": {
+				"method": "read-through",
+				"result": "Style state needs a fetch wrapper; the resolver directory also persists to Postgres.",
+				"gaps": ["#lib/api.ts, Drizzle schema for custom palettes"]
+			},
+			"changed": ["src/lib/state/style.svelte.ts"],
+			"open": [
+				"device-shell.test.ts prints light-mode pairs under 4.5:1: P2 on-accent 4.41, P4 on-primary 4.03 and on-accent 4.2"
+			],
+			"decision_needed": {
+				"question": "The record promises WCAG-compliant sets, and two palettes miss AA in light mode. Fix the palettes or the promise?",
+				"recommendation": "Fix the palettes (they are being changed elsewhere) and make the printed contrast check fail.",
+				"consequence": "Until then the promise is not true for P2 and P4."
+			}
 		},
 		{
 			"id": "audit-log",
@@ -2183,7 +2521,8 @@
 				"result": "Findable.",
 				"gaps": ["The append-only trigger lives in the database supplements, which the card did not mention"]
 			},
-			"changed": ["src/lib/server/admin/audit.ts", "src/lib/server/admin/audit-csv.pglite.test.ts"]
+			"changed": ["src/lib/server/admin/audit.ts", "src/lib/server/admin/audit-csv.pglite.test.ts"],
+			"independent_trial": "Trial 3: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed."
 		},
 		{
 			"id": "ai-tool-harness",
@@ -2217,7 +2556,8 @@
 				"src/lib/server/ai/policy/governor.test.ts",
 				"docs/blueprint/ai/harness-lens.md"
 			],
-			"open": ["src/lib/types/ai-tools.ts line 109 still names allToolMeta; only its tests were writable for me."]
+			"open": ["src/lib/types/ai-tools.ts line 109 still names allToolMeta; only its tests were writable for me."],
+			"independent_trial": "Trial 5: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed."
 		},
 		{
 			"id": "ai-surfaces",
@@ -2339,7 +2679,8 @@
 			],
 			"open": [
 				"plainto_tsquery ANDs its words, so a query whose words are spread over two paragraphs now depends on the vector lane; not measured on the live corpus"
-			]
+			],
+			"independent_trial": "Trial 5: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed."
 		},
 		{
 			"id": "retrieval-endpoints",
@@ -2461,7 +2802,8 @@
 				"src/lib/server/ai/chat-orchestrator.ts",
 				"src/lib/server/ai/chat-orchestrator.test.ts",
 				"docs/blueprint/ai/provider-routing.md"
-			]
+			],
+			"independent_trial": "Trial 5: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed."
 		},
 		{
 			"id": "chatbot-site-awareness",
@@ -4653,7 +4995,8 @@
 				"src/lib/server/retrieval/ingest/enrichment-budget.test.ts",
 				"docs/blueprint/integrity/derivation.md"
 			],
-			"open": ["A document over 50 paragraphs is cut and still recorded complete"]
+			"open": ["A document over 50 paragraphs is cut and still recorded complete"],
+			"independent_trial": "Trial 3: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed."
 		},
 		{
 			"id": "reproducible-artifact-build",
@@ -4707,7 +5050,8 @@
 				"src/lib/server/imagemeta/field-provenance.ts",
 				"src/lib/server/imagemeta/save-metadata.pglite.test.ts"
 			],
-			"open": ["erasure-decision-stated still has no executable evidence"]
+			"open": ["erasure-decision-stated still has no executable evidence"],
+			"independent_trial": "Trial 3: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed."
 		},
 		{
 			"id": "durable-step-execution",
@@ -4796,7 +5140,8 @@
 			"open": [
 				"merge.ts grew 169 B minified gzip.",
 				"A merge can still exceed the attribute or byte limits; the save is then refused."
-			]
+			],
+			"independent_trial": "Trial 3: judged not to fit the need (shared, filterable fields); its limits were made explicit; gaps found were fixed."
 		},
 		{
 			"id": "asset-rights-manifest",
@@ -5321,7 +5666,8 @@
 				"question": "When is the first live run recorded and the floor raised?",
 				"recommendation": "One local run, then set baseline.json to its rate",
 				"consequence": "Until then the floor protects nothing; a run spends free-tier quota"
-			}
+			},
+			"independent_trial": "Trial 5: adopted from the public guide by a fresh worker with a success and a failure check; gaps found were fixed."
 		},
 		{
 			"id": "pim-sheet-transform",

@@ -4128,7 +4128,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Structures nav items as compound split buttons — a primary click zone that navigates and a dropdown zone that progressively reveals subpages or section anchors.",
+					"reason": "Desktop has no second click zone; only the mobile drawer has the split button."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "app-shell-navigation",
@@ -4368,7 +4374,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Shell-level UI that reacts to authentication session state — showing an expiry warning, a re-authentication modal on expiry, and immediate redirect on revocation.",
+					"reason": "The redirect on revocation never ran and is gone; the dialog links to the login page, it does not re-authenticate in place."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "app-shell-session-lifecycle",
@@ -4558,7 +4570,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "A per-page header component (breadcrumbs, title, actions) rendered inside the main content area instead of a global header, keeping page-specific chrome scoped and safe against XSS.",
+					"reason": "Breadcrumb hrefs are not validated, so \"safe against XSS\" claimed more than the component does."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "app-shell-page-header",
