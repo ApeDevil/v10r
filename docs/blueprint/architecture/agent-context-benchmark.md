@@ -72,7 +72,7 @@ Two runs of the same task and way differed by up to 73 % in bytes read.
 - **Ordinary discovery is already lean.** Its agents search, then read slices, in 5 to 10 turns. For
   a change of one to four files they read 6 to 84 KB of a repository of thousands of files.
 - **Excerpts cost more than they save on small changes.** The excerpts alone are larger than everything
-  `ordinary` read for two of the four representative tasks. It pays on wider ones, mainly by saving
+  `ordinary` read for two of the four representative tasks. They pay on wider ones, mainly by saving
   turns.
 - **Partial context hides what it lacks.** The `targeted` miss edited one line of a document whose
   excerpt did not show a second statement of the same limit further down. The `ranges` miss changed
