@@ -1,0 +1,115 @@
+{
+	"base": "650afef",
+	"tasks": [
+		{
+			"id": "captcha-secret-placeholder",
+			"kind": "list",
+			"request": "A deployment once went out with the captcha signing secret still set to something like \"replace-with-a-long-random-value\". Production should refuse to start with any captcha secret that begins with \"replace\", the same way it already refuses the other obvious placeholder values.",
+			"expectedFiles": [
+				"src/lib/server/abuse/config.ts",
+				"docs/blueprint/abuse/captcha.md",
+				"src/lib/server/abuse/decision.test.ts"
+			],
+			"checks": [
+				{
+					"file": "src/lib/server/abuse/config.ts",
+					"mustMatch": ["DUMMY_KEY_PATTERNS\\b[\\s\\S]{0,400}?[\\^(|'\\\"`]replace"],
+					"mustNotMatch": []
+				},
+				{
+					"file": "docs/blueprint/abuse/captcha.md",
+					"mustMatch": ["^.*changeme.*\\breplace\\b|^.*\\breplace\\b.*changeme|changeme[\\s\\S]{0,200}`replace"],
+					"mustNotMatch": []
+				}
+			],
+			"tests": ["src/lib/server/abuse/decision.test.ts"]
+		},
+		{
+			"id": "telegram-link-lifetime",
+			"kind": "limit",
+			"request": "People who start connecting Telegram on one device and finish on another keep running into an expired link. Let the Telegram connection link stay valid for 30 minutes instead of 15.",
+			"expectedFiles": [
+				"src/routes/api/notifications/telegram/connect/+server.ts",
+				"docs/blueprint/notifications/channels.md",
+				"docs/blueprint/notifications/schema.md",
+				"docs/stack/notifications/telegram.md",
+				"src/lib/server/notifications/config.ts",
+				"src/lib/server/notifications/telegram-linking.ts"
+			],
+			"checks": [
+				{
+					"file": "src/routes/api/notifications/telegram/connect/+server.ts",
+					"mustMatch": [
+						"\\b30 ?\\* ?60|\\b60(_?000)? ?\\* ?30\\b|\\b1_?800_?000\\b|\\b[A-Z]+_[A-Z_]*(TTL|EXPIR|LIFETIME|VALID|MAX_AGE)[A-Z_]*\\b"
+					],
+					"mustNotMatch": ["\\b15 ?\\* ?60", "\\b900_?000\\b"]
+				},
+				{
+					"file": "docs/blueprint/notifications/channels.md",
+					"mustMatch": ["\\b30[ -]?min[\\s\\S]*\\bExpiry\\b.*\\b30[ -]?min"],
+					"mustNotMatch": ["\\b15[ -]?min"]
+				},
+				{
+					"file": "docs/blueprint/notifications/schema.md",
+					"mustMatch": ["expires_at.*\\b30[ -]?min"],
+					"mustNotMatch": ["\\b15[ -]?min"]
+				},
+				{
+					"file": "docs/stack/notifications/telegram.md",
+					"mustMatch": ["token.*\\b30[ -]?min", "brute-force.*\\b30[ -]?min"],
+					"mustNotMatch": ["\\b15[ -]?min"]
+				}
+			],
+			"tests": []
+		},
+		{
+			"id": "blog-card-tag-count",
+			"kind": "component",
+			"request": "In the blog list, each post shows two of its tags and then a \"+N\" for the rest. Show up to three tags before the rest is folded into the \"+N\".",
+			"expectedFiles": ["src/lib/components/blog/PostCard.svelte"],
+			"checks": [
+				{
+					"file": "src/lib/components/blog/PostCard.svelte",
+					"mustMatch": ["slice\\(\\s*0\\s*,\\s*3\\s*\\)|=\\s*3\\s*;?\\s*$", "tag-overflow"],
+					"mustNotMatch": [
+						"slice\\(\\s*0\\s*,\\s*2\\s*\\)",
+						"tags\\.length\\s*>\\s*2\\b",
+						"tags\\.length\\s*-\\s*2\\b",
+						"tags\\.length\\s*>=\\s*3\\b"
+					]
+				}
+			],
+			"tests": []
+		},
+		{
+			"id": "docs-hub-blueprint-copy",
+			"kind": "copy",
+			"request": "On the documentation start page, the Blueprint section's description gives examples of what is inside: auth, data, notifications, AI, deployment. Add security to those examples, in every language the site speaks.",
+			"expectedFiles": ["messages/en.json", "messages/de.json", "messages/ru.json"],
+			"checks": [
+				{
+					"file": "messages/en.json",
+					"mustMatch": [
+						"\"docs_section_blueprint_description\":\\s*\"(?=[^\"\\n]*[Ss]ecurity)(?=[^\"\\n]*[Aa]uth)(?=[^\"\\n]*[Dd]eployment)"
+					],
+					"mustNotMatch": []
+				},
+				{
+					"file": "messages/de.json",
+					"mustMatch": [
+						"\"docs_section_blueprint_description\":\\s*\"(?=[^\"\\n]*[Ss]icherheit)(?=[^\"\\n]*[Aa]uth)(?=[^\"\\n]*[Dd]eployment)"
+					],
+					"mustNotMatch": []
+				},
+				{
+					"file": "messages/ru.json",
+					"mustMatch": [
+						"\"docs_section_blueprint_description\":\\s*\"(?=[^\"\\n]*[Бб]езопасност)(?=[^\"\\n]*[Аа]утентификац)(?=[^\"\\n]*[Дд]епло)"
+					],
+					"mustNotMatch": []
+				}
+			],
+			"tests": []
+		}
+	]
+}

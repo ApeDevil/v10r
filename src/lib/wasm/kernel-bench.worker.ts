@@ -18,6 +18,7 @@
  * already lives in JS memory — that asymmetry is the exhibit, not an unfairness.
  */
 import type { RoundTiming } from './bench';
+import { type BoundaryLaneReport, compareBoundaryLanes } from './boundary-bench';
 import { boxBlur, checksum, grayscale } from './filters';
 import { type Kernel, loadKernel } from './index';
 
@@ -41,6 +42,15 @@ export interface EngineReport {
 	/** Final output frame — transferred back for the side-by-side render. */
 	pixels: ArrayBuffer;
 }
+
+export interface BoundaryRequest {
+	id: number;
+	boundary: true;
+}
+
+export type BoundaryResponse =
+	| { id: number; type: 'boundary-done'; lanes: BoundaryLaneReport[] }
+	| { id: number; type: 'error'; error: string };
 
 export type BenchResponse =
 	| { id: number; type: 'progress'; done: number; total: number }
@@ -115,10 +125,15 @@ function runWasmRound(
 	return { copyIn, compute, copyOut };
 }
 
-self.addEventListener('message', async (event: MessageEvent<BenchRequest>) => {
-	const { id, filter, width, height, radius, warmup, rounds } = event.data;
+self.addEventListener('message', async (event: MessageEvent<BenchRequest | BoundaryRequest>) => {
+	const { id } = event.data;
 	try {
 		const k = await getKernel();
+		if ('boundary' in event.data) {
+			self.postMessage({ id, type: 'boundary-done', lanes: compareBoundaryLanes(k) } satisfies BoundaryResponse);
+			return;
+		}
+		const { filter, width, height, radius, warmup, rounds } = event.data;
 		const initMs = kernelInitMs;
 		kernelInitMs = 0;
 
