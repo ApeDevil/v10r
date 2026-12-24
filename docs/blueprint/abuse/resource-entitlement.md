@@ -11,7 +11,7 @@ Code: [`src/lib/server/entitlement/`](../../../src/lib/server/entitlement/).
 Status: **deployed** for the model-inference showcase (`/showcases/cycle/ai`), on the production
 domain since 12 December. For the other rows, the table records bounds that existing mechanisms
 already enforce, and names the file that enforces each one. The per-account render budget and the
-shared in-flight limit (#205) and resource pressure (#206) are tested on `main`, not deployed.
+shared in-flight limit (#205) and resource pressure (#206) are deployed since (`7ffb5b8`).
 How these layers fit together, from the request to the provider:
 [Resource-adaptive operation](../../foundation/cost-efficient-design.md#resource-adaptive-operation).
 
@@ -59,7 +59,7 @@ admitted under the listed bounds. `refused` means not admitted, for the reason g
 The seam runs only the request bounds it owns: the two showcase limiters, which keep their
 earlier Redis keys `rl:cycle-ai` and `rl:cycle-ai:anonymous`. Every other bound is enforced
 where it was before. That is the render budget hook, `guardAiRequest`, and `reserveTokens`,
-each named in the bound's `enforcedBy`. A test fails if a named file disappears.
+each named in the bound's `enforcedBy`. A test fails if a named file stops reading the limit.
 
 ### Why each row is what it is
 

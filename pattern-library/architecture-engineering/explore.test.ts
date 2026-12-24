@@ -5,7 +5,16 @@ import { DECISION_CATALOG } from './decision-catalog.ts';
 import { type ArchitectureDecision, checkDecisionReferences, parseDecisionCatalog } from './decision-record.ts';
 import catalogJson from './decisions.json';
 import { evaluateDecision, exploreWorkload, parseWorkloadProfile } from './explore.ts';
-import { ENGINEERING_DOMAINS, NODE_KINDS, unknownProfile, type WorkloadProfile } from './vocabulary.ts';
+import {
+	CLIENT_PLACEMENTS,
+	ENGINEERING_DOMAINS,
+	NODE_KINDS,
+	unknownProfile,
+	WORKLOAD_FACTOR_IDS,
+	WORKLOAD_FACTORS,
+	type WorkloadFactor,
+	type WorkloadProfile,
+} from './vocabulary.ts';
 import { WORKLOAD_EXAMPLES } from './workload-examples.ts';
 
 const registry = parseRegistry(registryJson).registry;
@@ -152,6 +161,171 @@ describe('decision engine', () => {
 		expect(
 			chosen('compute-runtime', profile({ workload: 'media-processing', compute: 'heavy', dataOrigin: 'user-device' })),
 		).toBe('rust-wasm-browser');
+	});
+});
+
+function valuesRulesTellApart(factor: WorkloadFactor): string[] {
+	const conditions = DECISION_CATALOG.decisions.flatMap((decision) =>
+		decision.rules.map((rule) => rule.when[factor]).filter((values) => values !== undefined),
+	);
+	const bySignature = new Map<string, string>();
+	for (const value of WORKLOAD_FACTORS[factor]) {
+		const signature = conditions.map((values) => (values.includes(value) ? '1' : '0')).join('');
+		if (!bySignature.has(signature)) bySignature.set(signature, value);
+	}
+	return [...bySignature.values()];
+}
+
+function* completeProfiles(): Generator<WorkloadProfile> {
+	const values = WORKLOAD_FACTOR_IDS.map(valuesRulesTellApart);
+	const total = values.reduce((product, list) => product * list.length, 1);
+	for (let index = 0; index < total; index++) {
+		let rest = index;
+		yield Object.fromEntries(
+			WORKLOAD_FACTOR_IDS.map((factor, position) => {
+				const list = values[position];
+				const value = list[rest % list.length];
+				rest = Math.floor(rest / list.length);
+				return [factor, value];
+			}),
+		) as WorkloadProfile;
+	}
+}
+
+function firstMatch(decision: ArchitectureDecision, input: WorkloadProfile): { choose: string } {
+	const fired = decision.rules.find((rule) =>
+		Object.entries(rule.when).every(([factor, values]) => values.includes(input[factor as WorkloadFactor])),
+	);
+	return { choose: (fired ?? decision.fallback).choose };
+}
+
+describe('the decisions together, over every complete profile the rules can tell apart', () => {
+	const choicesByProfile = [...completeProfiles()].map((input) => ({
+		input,
+		choices: Object.fromEntries(DECISION_CATALOG.decisions.map((entry) => [entry.id, firstMatch(entry, input)])),
+	}));
+	const onDevice = (choices: Record<string, { choose: string }>) => ({
+		placement: (CLIENT_PLACEMENTS as readonly string[]).includes(choices['compute-placement'].choose),
+		runtime: choices['compute-runtime'].choose === 'rust-wasm-browser',
+		locality: choices['processing-locality'].choose === 'browser',
+		acceleration: ['rust-wasm', 'move-off-main-thread'].includes(choices['compute-acceleration'].choose),
+		store: ['indexeddb', 'browser-memory'].includes(choices['data-store'].choose),
+	});
+	const violations = (
+		applies: (input: WorkloadProfile) => boolean,
+		holds: (choices: Record<string, { choose: string }>, input: WorkloadProfile) => boolean,
+	) => {
+		const relevant = choicesByProfile.filter(({ input }) => applies(input));
+		expect(relevant.length).toBeGreaterThan(0);
+		return relevant
+			.filter(({ input, choices }) => !holds(choices, input))
+			.slice(0, 3)
+			.map(({ input }) => input);
+	};
+	const conflicting = (input: WorkloadProfile) =>
+		input.offline === 'required' &&
+		(input.background === 'required' || input.sensitivity === 'secret' || input.workload === 'business-rules');
+
+	it('the first-match shortcut of this suite agrees with the engine', () => {
+		for (const { input, choices } of choicesByProfile.filter((_, index) => index % 97 === 0)) {
+			for (const outcome of exploreWorkload(DECISION_CATALOG, input).outcomes) {
+				expect(outcome.chosen.id).toBe(choices[outcome.decision].choose);
+				expect(outcome.missing).toEqual([]);
+			}
+		}
+	});
+
+	it('no decision puts secret work or its data on the device', () => {
+		expect(
+			violations(
+				(input) => input.sensitivity === 'secret',
+				(choices) => !Object.values(onDevice(choices)).includes(true),
+			),
+		).toEqual([]);
+	});
+
+	it('work that must outlive the browser is never placed, run, processed or sped up in it', () => {
+		expect(
+			violations(
+				(input) => input.background === 'required',
+				(choices) => {
+					const { placement, runtime, locality, acceleration } = onDevice(choices);
+					return !(placement || runtime || locality || acceleration);
+				},
+			),
+		).toEqual([]);
+	});
+
+	it('offline work runs, reads and communicates on the device unless another requirement forbids it', () => {
+		expect(
+			violations(
+				(input) => input.offline === 'required' && !conflicting(input),
+				(choices) =>
+					onDevice(choices).placement &&
+					onDevice(choices).locality &&
+					choices['interaction-style'].choose === 'function-call',
+			),
+		).toEqual([]);
+	});
+
+	it('long work is never left in a server request unless requirements conflict', () => {
+		expect(
+			violations(
+				(input) => ['minutes', 'hours'].includes(input.duration) && !conflicting(input),
+				(choices) => choices['compute-placement'].choose !== 'server-request',
+			),
+		).toEqual([]);
+	});
+
+	it('a background job is handed over by the queue, except when the workload is a live connection', () => {
+		expect(
+			violations(
+				(input) => input.workload !== 'realtime-collaboration',
+				(choices) =>
+					choices['compute-placement'].choose !== 'background-job' ||
+					choices['interaction-style'].choose === 'database-queue',
+			),
+		).toEqual([]);
+	});
+
+	it('an upload is stored in object storage unless it must work offline', () => {
+		expect(
+			violations(
+				(input) => input.workload === 'file-ingest' && input.offline === 'not-required',
+				(choices) => choices['data-store'].choose === 'object-storage',
+			),
+		).toEqual([]);
+	});
+
+	it('every rule decides once its own factors are known, and only the listed alternatives have no rule', () => {
+		const dead = DECISION_CATALOG.decisions.flatMap((decision) =>
+			decision.rules
+				.filter((rule) => {
+					const named = Object.entries(rule.when).map(([factor, values]) => [factor, values[0]]);
+					return evaluateDecision(decision, profile(Object.fromEntries(named))).rule !== rule.id;
+				})
+				.map((rule) => `${decision.id}/${rule.id}`),
+		);
+		expect(dead).toEqual([]);
+		const withoutRule = DECISION_CATALOG.decisions.flatMap((decision) => {
+			const chosenIds = new Set([decision.fallback.choose, ...decision.rules.map((rule) => rule.choose)]);
+			return decision.alternatives.filter((alternative) => !chosenIds.has(alternative.id)).map(({ id }) => id);
+		});
+		expect(withoutRule).toEqual(['redis-cache', 'graph-db', 'distributed-services']);
+	});
+});
+
+describe('requirements that cannot both hold', () => {
+	const placementOf = (overrides: Partial<WorkloadProfile>) =>
+		evaluateDecision(DECISION_CATALOG.decisions[0], profile(overrides));
+
+	it('offline work that must also outlive the browser, or that holds a secret, is told to split', () => {
+		expect(placementOf({ offline: 'required', background: 'required' }).because).toMatch(
+			/offline, split that part off/,
+		);
+		expect(placementOf({ offline: 'required', sensitivity: 'secret' }).because).toMatch(
+			/offline has to work without the secret/,
+		);
 	});
 });
 

@@ -206,7 +206,7 @@ export function capacityTransitions(): CapacityTransition[] {
 					signal: 'A unit of work must run longer than a function may.',
 					range: { low: 300, high: MAX_DURATION_S, unit: 'seconds per job' },
 					kind: 'documented',
-					derivation: 'Vercel Pro: 300 s default, 800 s maximum duration (limitations page, 2026-12-10).',
+					derivation: 'Vercel Pro: 300 s default, 800 s maximum duration (duration page, 2026-12-23).',
 					sensitivity: 'None below the limit; a queue and worker is also possible inside the hybrid.',
 				},
 				{

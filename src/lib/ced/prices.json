@@ -2,17 +2,17 @@
 	"provider": "vercel",
 	"plan": "pro",
 	"region": "iad1",
-	"checked": "2026-12-05",
+	"checked": "2026-12-23",
 	"currency": "USD",
 	"sources": [
-		"https://vercel.com/docs/fluid-compute/pricing",
+		"https://vercel.com/docs/functions/usage-and-pricing",
 		"https://vercel.com/docs/pricing/regional-pricing/iad1",
 		"https://vercel.com/docs/plans/pro-plan"
 	],
 	"assumptions": [
 		"On-demand list prices after the included allowance; the $20 monthly credit is not subtracted here.",
 		"Flat Rate CDN tier: 1 million CDN requests and 1 TB of data transfer a month included, if that tier is on for the team (visible only in the dashboard).",
-		"The invocation price is quoted in Vercel's worked example, not in the regional table.",
+		"The invocation price is on the functions pricing page, not in the regional table.",
 		"Provisioned memory is billed on wall time, which a local measurement does not give: it is left out of estimates."
 	],
 	"units": {

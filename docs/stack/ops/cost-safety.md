@@ -233,7 +233,7 @@ Read 18 December 2026 on production `fabeb02` (#299). Each status includes the o
 |---|---|---|---|
 | Prevention | Public pages and Atlas reader state are files (#278) | `static-delivery.gate.test.ts`, `cost:crawl` | verified: 16 Dec billed 8 % of 15 Dec's invocations |
 | Prevention | Crawlable address only; reader state `nofollow` | `crawlable-address.gate.test.ts` | deployed |
-| Prevention | Conditions settled by GET forms (#296) | `cost:crawl` | tested; `98a10e6` not deployed |
+| Prevention | Conditions settled by GET forms (#296) | `cost:crawl` | deployed |
 | Prevention | Bot Protection, on Log first | provider | proposed (D5) |
 | Containment | Render budgets, limiters, token caps (§4, §5) | their tests | deployed |
 | Containment | Reserve levels (#286) | `redis-reserve-operation.test.ts` | deployed, not enabled: no-go (#298) |

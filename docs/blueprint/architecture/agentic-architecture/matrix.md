@@ -10,9 +10,9 @@ the research notes behind each row are kept with the initiative's report.
 Experimental.
 **SDK maturity** (the official implementation, judged separately — a stable spec does not
 make a mature SDK): GA · Stable-pre-1.0 · Beta · Community-only · None.
-**v10r maturity** (this repository): Shipped · Built (branch) · Experiment (branch) · Planned ·
-None. "Built" means code and tests on this branch; nothing here is `proven` until a live,
-browser- or peer-verified run is recorded.
+**v10r maturity** (this repository): Shipped · Built · Experiment · Planned · None. "Shipped" and
+"Built" are code and tests on `main`, "Built" with the live run named under *Reassess when* still
+missing; nothing here is `proven` until a live, browser- or peer-verified run is recorded.
 **Decision:** Adopt · Adapt · Experiment · Defer · Monitor · Reject.
 
 ## Summary
@@ -24,11 +24,11 @@ browser- or peer-verified run is recorded.
 | `@ai-sdk/mcp` | AI SDK's MCP client | — | — | Stable (own implementation; 1.0.105 on v6 line stops at 2025-11-25; 2.0.103 on v7 is still its own protocol code — no `@modelcontextprotocol/*` dependency — plus MCP Apps helpers) | None | Reject as the client (D10: official SDK); its MCP Apps visibility split is a pattern to copy, not a dependency | It builds on the official SDK, or v10r renders MCP Apps |
 | MCP Tasks | Long-running tool calls | `io.modelcontextprotocol/tasks` (SEP-2663) | Extension | In SDK | None | Defer | A tool > 10 s, or durable execution adopted |
 | MCP Skills ext. | Skills over MCP | `io.modelcontextprotocol/skills` (SEP-2640, Final, beta path) | Extension | "being implemented" | None | Defer (Agent Skills ship as files first) | SDK `skills/list` lands in `@modelcontextprotocol/server` |
-| MCP Apps — provider | Ship an interactive view to AI hosts | SEP-1865, 2026-01-26, `text/html;profile=mcp-app` | Stable extension | GA-ish (`@modelcontextprotocol/ext-apps` 2.1.0) | Built (branch `claude/cloud/mcp-app-pattern-explorer`): `explore_patterns` + pattern explorer View, see [mcp-apps.md](../../ai/mcp-apps.md) | **Experiment** | A recorded run in Claude/ChatGPT/VS Code; the Claude Code compat kit run with a `_meta.ui` case |
+| MCP Apps — provider | Ship an interactive view to AI hosts | SEP-1865, 2026-01-26, `text/html;profile=mcp-app` | Stable extension | GA-ish (`@modelcontextprotocol/ext-apps` 2.1.0) | Built: `explore_patterns` + pattern explorer View, see [mcp-apps.md](../../ai/mcp-apps.md) | **Experiment** | A recorded run in Claude/ChatGPT/VS Code; the Claude Code compat kit run with a `_meta.ui` case |
 | MCP Apps — host | Render third-party apps | same | Stable extension | `ext-apps/app-bridge` (framework-free) — "no supported host implementation" | None | **Defer** | A sandbox origin exists and a concrete third-party app is wanted |
 | A2A — server | Serve a specialist agent | A2A 1.0.0 (Agentic AI Foundation) | Stable | GA (`@a2a-js/sdk` 1.3.0) | Built | **Adapt** | Durable tasks needed; auth needed |
 | A2A — client | Delegate to independent agents | same | Stable | GA | Built (domain, pinned egress, approval-gated `delegate_architecture_review` on the deskbot through the persistent external-operations door; interop 24/24; PGlite race test against a loopback peer) | **Adapt** | A live provider turn delegates (local procedure) |
-| AG-UI | Agent ↔ frontend events | `@ag-ui/core` 1.0.5 | Stable-pre-standard (CopilotKit-led, open) | Stable (core, `@ag-ui/client` 1.0.5); no Svelte, no AI SDK adapter | Built (branch `claude/cloud/ag-ui-endpoint`): `POST /api/ai/ag-ui/deskbot`, sequences verified by the official `HttpAgent` with a mock model | **Experiment** | A recorded run with a real provider and a third-party AG-UI frontend; an official AI SDK bridge ships |
+| AG-UI | Agent ↔ frontend events | `@ag-ui/core` 1.0.5 | Stable-pre-standard (CopilotKit-led, open) | Stable (core, `@ag-ui/client` 1.0.5); no Svelte, no AI SDK adapter | Built: `POST /api/ai/ag-ui/deskbot`, sequences verified by the official `HttpAgent` with a mock model | **Experiment** | A recorded run with a real provider and a third-party AG-UI frontend; an official AI SDK bridge ships |
 | CopilotKit | AG-UI client framework | 1.90 | Vendor | React-only | None | Reject | Svelte support |
 | A2UI | Generative UI protocol | v1.0 (2026-11-11) | Stable (fresh) | `@a2ui/web_core` 0.16.1 (lit-free root), `@a2ui/agent` 0.2.1; no Svelte renderer | Built (lazy renderer, catalog, validator, bench) | **Adapt** | 1.1; zod 4 in web_core; an official Svelte renderer |
 | json-render | Generative UI (Vercel Labs) | 0.23.2 | Vendor-beta | Official Svelte 5 renderer | Measured only | Monitor (fallback renderer) | A2UI client weight becomes a problem |
@@ -42,7 +42,7 @@ browser- or peer-verified run is recorded.
 | Workflow SDK | Durable functions/agents | `workflow` 5.8.0, `@workflow/sveltekit` | Vendor GA | GA (Vercel World); Postgres World not serverless | None | **Defer** | A run that must outlive a request |
 | Temporal / Inngest / Trigger.dev | Durable execution | 1.26 / 4.8 / 4.27 | Vendor | GA | None | Reject for now | Same as above, if Vercel lock-in is unacceptable |
 | OTel GenAI semconv | Standard agent telemetry | semantic-conventions-genai 0.1.0 | Development | `@ai-sdk/otel` (v7 only) | Built (pure projection) | **Adapt** | Conventions stabilise; an operator runs a backend |
-| AI SDK v7 | Model/agent toolkit | 7.0.181 (GA 2026-06-25); branch pins 7.0.179 (24 h cooldown) | Vendor GA | GA; Svelte at chat parity, no MCP Apps renderer | Built (branch `claude/cloud/ai-sdk-v7`) | **Adopt — separate prerequisite branch**; `toolApproval`, MCP Apps helpers, `WorkflowAgent`, `@ai-sdk/otel` evaluated, none adopted ([../../ai/ai-sdk-v7.md](../../ai/ai-sdk-v7.md)) | Ship after one live chatbot turn + one approved deskbot write per provider |
+| AI SDK v7 | Model/agent toolkit | 7.0.181 (GA 2026-06-25); pinned 7.0.179 | Vendor GA | GA; Svelte at chat parity, no MCP Apps renderer | Built | **Adopt**; `toolApproval`, MCP Apps helpers, `WorkflowAgent`, `@ai-sdk/otel` evaluated, none adopted ([../../ai/ai-sdk-v7.md](../../ai/ai-sdk-v7.md)) | After one live chatbot turn + one approved deskbot write per provider |
 | AGNTCY | Directory, identity, messaging | LF project | Incubating | Mixed | None | Monitor | A partner requires DID/VC or a directory |
 | ANP | Decentralised agent network | W3C CG, spec 1.2 drafts | Draft | — | None | Monitor | Standards-track adoption |
 | Agent registries | Discovery | A2A registry closed; MCP Registry v0.1 API freeze | Draft | — | None | Monitor (well-known card suffices) | A registry reaches GA |
