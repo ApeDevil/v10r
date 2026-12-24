@@ -3,6 +3,7 @@ import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
 	addAttribute,
+	changeAttributeKind,
 	coreAttributeKinds,
 	createAttributeEngine,
 	emptyAttributeRecord,
@@ -138,11 +139,31 @@ describe('desk record persistence', () => {
 				attributes: [{ id: 'att_0000000001', label: 'a\u0000b', kind: 'text', value: '', config: {} }],
 				removed: [],
 			},
+			{
+				format: 1,
+				attributes: [{ id: 'att_0000000001', label: 'x', kind: 'text', value: 'half \ud83e', config: {} }],
+				removed: [],
+			},
 		]) {
 			const result = await updateRecordByFileId(fileId, OWNER.id, { document, expectedVersion: 0 });
 			expect(result?.status).toBe('invalid');
 		}
 		expect((await getRecordByFileId(fileId, OWNER.id))?.record.version).toBe(0);
+	});
+
+	it('stores text a conversion had to shorten in the middle of a character', async () => {
+		const fileId = await created();
+		const added = addAttribute(emptyAttributeRecord(), { label: 'Notes', kind: 'multiline' }, engine);
+		if (!added.ok) throw new Error(added.refusal);
+		const long = setAttributeValue(added.record, added.attributeId, `${'x'.repeat(1999)}🧬 tail`, engine);
+		if (!long.ok) throw new Error(long.refusal);
+		const converted = changeAttributeKind(long.record, added.attributeId, 'text', engine);
+		if (!converted.ok) throw new Error(converted.refusal);
+
+		const result = await updateRecordByFileId(fileId, OWNER.id, { document: converted.record, expectedVersion: 0 });
+
+		expect(result?.status).toBe('saved');
+		expect((await getRecordByFileId(fileId, OWNER.id))?.record.document).toEqual(converted.record);
 	});
 
 	it('never overwrites a stored record it cannot parse', async () => {

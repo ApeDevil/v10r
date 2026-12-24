@@ -31,6 +31,11 @@ export class AttributeRecordLoadError extends Error {
 	override readonly name = 'AttributeRecordLoadError';
 }
 
+/** The store judged this record invalid and kept what it had. Sending it again cannot succeed. */
+export class AttributeRecordRefusedError extends Error {
+	override readonly name = 'AttributeRecordRefusedError';
+}
+
 export type KeyValueStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 /** A `Storage` that lives in memory — for tests, SSR and private-mode fallbacks. */
@@ -86,7 +91,7 @@ export function createKeyValueRecordStore(
 		},
 		async save(record, expectedVersion) {
 			const parsed = parseAttributeRecord(record, codec);
-			if (!parsed.ok) throw new AttributeRecordLoadError(parsed.problems.map((p) => p.message).join(' '));
+			if (!parsed.ok) throw new AttributeRecordRefusedError(parsed.problems.map((p) => p.message).join(' '));
 			const current = read();
 			if (current.version !== expectedVersion) return { status: 'conflict' };
 			const version = current.version + 1;

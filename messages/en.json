@@ -3688,6 +3688,7 @@
 	"attributes_save_download": "Download my copy",
 	"attributes_save_discard_reload": "Discard mine and reload",
 	"attributes_save_failed": "Saving failed. Your edits are still pending.",
+	"attributes_save_refused": "The record was refused as invalid. Your edits are kept; undo the last change or download a copy.",
 	"attributes_save_retry": "Retry save",
 	"attributes_save_saving": "Saving…",
 	"attributes_save_unsaved": "Unsaved changes",

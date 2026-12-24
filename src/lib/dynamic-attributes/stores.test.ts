@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { coreAttributeKinds } from './kinds.ts';
 import { addAttribute, createAttributeEngine, setAttributeValue } from './operations.ts';
 import { emptyAttributeRecord } from './record.ts';
-import { AttributeRecordLoadError, createKeyValueRecordStore, memoryStorage } from './stores.ts';
+import {
+	AttributeRecordLoadError,
+	AttributeRecordRefusedError,
+	createKeyValueRecordStore,
+	memoryStorage,
+} from './stores.ts';
 
 const codec = { kinds: coreAttributeKinds };
 const engine = createAttributeEngine(coreAttributeKinds);
@@ -51,6 +56,6 @@ describe('key-value record store', () => {
 	it('refuses to save a record the codec refuses', async () => {
 		const store = createKeyValueRecordStore(memoryStorage, 'rec', codec);
 		const bad = { ...emptyAttributeRecord(), attributes: [{ id: 'x', label: '', kind: 'text', value: 1, config: {} }] };
-		await expect(store.save(bad, 0)).rejects.toBeInstanceOf(AttributeRecordLoadError);
+		await expect(store.save(bad, 0)).rejects.toBeInstanceOf(AttributeRecordRefusedError);
 	});
 });
