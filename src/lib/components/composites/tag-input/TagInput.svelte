@@ -3,6 +3,7 @@ import { tick } from 'svelte';
 import { Tag } from '#lib/components/primitives/index.ts';
 import type { TagVariants } from '#lib/components/primitives/tag/tag.ts';
 import { cn } from '#lib/utils/cn.ts';
+import { truncateText } from '#lib/utils/well-formed-text.ts';
 
 interface Props {
 	value?: string[];
@@ -43,7 +44,7 @@ let countText = $derived(max != null ? `${value.length}/${max}` : '');
 function trimAndValidate(raw: string): string | undefined {
 	let tag = raw.trim();
 	if (!tag) return undefined;
-	if (maxLength) tag = tag.slice(0, maxLength);
+	if (maxLength) tag = truncateText(tag, maxLength);
 	if (value.includes(tag)) {
 		const dupeIdx = value.indexOf(tag);
 		triggerShake(dupeIdx);

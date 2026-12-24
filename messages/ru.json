@@ -3688,6 +3688,7 @@
 	"attributes_save_download": "Скачать мою копию",
 	"attributes_save_discard_reload": "Отменить мои правки и перезагрузить",
 	"attributes_save_failed": "Не удалось сохранить. Ваши правки ожидают отправки.",
+	"attributes_save_refused": "Запись отклонена как недопустимая. Ваши правки сохранены; отмените последнее изменение или скачайте копию.",
 	"attributes_save_retry": "Повторить сохранение",
 	"attributes_save_saving": "Сохранение…",
 	"attributes_save_unsaved": "Несохранённые изменения",

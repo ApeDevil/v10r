@@ -3688,6 +3688,7 @@
 	"attributes_save_download": "Meine Kopie herunterladen",
 	"attributes_save_discard_reload": "Meine verwerfen und neu laden",
 	"attributes_save_failed": "Speichern fehlgeschlagen. Deine Änderungen sind noch ausstehend.",
+	"attributes_save_refused": "Der Datensatz wurde als ungültig abgelehnt. Deine Änderungen bleiben erhalten; mach die letzte Änderung rückgängig oder lade eine Kopie herunter.",
 	"attributes_save_retry": "Erneut speichern",
 	"attributes_save_saving": "Speichert…",
 	"attributes_save_unsaved": "Ungespeicherte Änderungen",

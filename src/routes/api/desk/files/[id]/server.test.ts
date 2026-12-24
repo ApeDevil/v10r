@@ -114,6 +114,13 @@ describe('record write HTTP contract', () => {
 		});
 	});
 
+	it('refuses a file name the database cannot hold, before any mutation', async () => {
+		for (const name of ['a\u0000b', 'x'.repeat(201)]) {
+			expect((await put({ document, expectedVersion: 0, name })).status).toBe(400);
+		}
+		expect(updateRecord).not.toHaveBeenCalled();
+	});
+
 	it('refuses an oversized body before parsing it', async () => {
 		const response = await put({ document, expectedVersion: 0, padding: 'x'.repeat(1_200_000) });
 		expect(response.status).toBe(413);
