@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gte, ilike, lt, or } from 'drizzle-orm';
+import { and, count, desc, eq, getTableColumns, gte, ilike, lt, type SQL, sql } from 'drizzle-orm';
 import { type DbHandle, db } from '#lib/server/db/index.ts';
 import { adminAuditLog } from '#lib/server/db/schema/admin/index.ts';
 import { AUDIT_PAGE_SIZE } from './config';
@@ -69,6 +69,8 @@ function buildWhereClause(filters: AuditLogFilters) {
 	return conditions.length > 0 ? and(...conditions) : undefined;
 }
 
+const newestFirst = [sql`${desc(adminAuditLog.occurredAt)} nulls last`, desc(adminAuditLog.id)];
+
 export async function queryAuditLog(filters: AuditLogFilters = {}) {
 	const pageSize = filters.pageSize ?? AUDIT_PAGE_SIZE;
 	const page = Math.max(1, filters.page ?? 1);
@@ -80,7 +82,7 @@ export async function queryAuditLog(filters: AuditLogFilters = {}) {
 			.select()
 			.from(adminAuditLog)
 			.where(where)
-			.orderBy(desc(adminAuditLog.occurredAt), desc(adminAuditLog.id))
+			.orderBy(...newestFirst)
 			.limit(pageSize)
 			.offset(offset),
 		db.select({ total: count() }).from(adminAuditLog).where(where),
@@ -140,33 +142,30 @@ function toCsvRow(e: typeof adminAuditLog.$inferSelect): string {
  * unbounded growth table, so materializing it whole risks Vercel's 4.5MB response
  * cap and unbounded memory; this keeps resident memory to one batch. Yields the
  * header row first, then one \n-terminated string per batch.
+ *
+ * The cursor is the database's own text of the timestamp: a `Date` drops the microseconds, and
+ * the rows between the two values would be missing from the export.
  */
 export async function* streamAuditLogCsv(filters: AuditLogFilters = {}): AsyncGenerator<string> {
 	const where = buildWhereClause(filters);
 	yield `${CSV_HEADERS.join(',')}\n`;
 
-	let cursor: { occurredAt: Date; id: number } | null = null;
+	let cursor: { exactOccurredAt: string; id: number } | null = null;
 	for (;;) {
-		const keyset: ReturnType<typeof and> = cursor
-			? and(
-					where,
-					or(
-						lt(adminAuditLog.occurredAt, cursor.occurredAt),
-						and(eq(adminAuditLog.occurredAt, cursor.occurredAt), lt(adminAuditLog.id, cursor.id)),
-					),
-				)
-			: where;
-		const batch: (typeof adminAuditLog.$inferSelect)[] = await db
-			.select()
+		const olderThanCursor: SQL | undefined = cursor
+			? sql`(${adminAuditLog.occurredAt}, ${adminAuditLog.id}) < (${cursor.exactOccurredAt}::timestamptz, ${cursor.id}::integer)`
+			: undefined;
+		const batch = await db
+			.select({ ...getTableColumns(adminAuditLog), exactOccurredAt: sql<string>`${adminAuditLog.occurredAt}::text` })
 			.from(adminAuditLog)
-			.where(keyset)
-			.orderBy(desc(adminAuditLog.occurredAt), desc(adminAuditLog.id))
+			.where(and(where, olderThanCursor))
+			.orderBy(...newestFirst)
 			.limit(CSV_EXPORT_BATCH_SIZE);
 		if (batch.length === 0) break;
 		yield `${batch.map(toCsvRow).join('\n')}\n`;
 		if (batch.length < CSV_EXPORT_BATCH_SIZE) break;
 		const last = batch[batch.length - 1];
 		if (!last) break;
-		cursor = { occurredAt: last.occurredAt, id: last.id };
+		cursor = { exactOccurredAt: last.exactOccurredAt, id: last.id };
 	}
 }

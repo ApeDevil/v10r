@@ -305,8 +305,8 @@ nothing.
 
 ### A flat statement count can still read the whole table
 
-`screen-read-growth.pglite.test.ts` counts the rows each list screen reads at two table sizes; only
-the exact total may grow. Drizzle's index `.desc()` is `NULLS LAST`, its `orderBy` `desc()` is
+`screen-read-growth.pglite.test.ts` and `log-read-growth.pglite.test.ts` count the rows each list
+screen reads at two table sizes; only the exact total may grow. Drizzle's index `.desc()` is `NULLS LAST`, its `orderBy` `desc()` is
 `NULLS FIRST`, and Postgres then sorts the whole table. Order by `… desc nulls last`, unless a rare
 filter applies, and end with the id: equal dates otherwise repeat rows across pages.
 
