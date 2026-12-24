@@ -188,7 +188,7 @@ Verify real `SKIP LOCKED` behaviour manually with two `psql` sessions against Ne
 
 ## Follow-ups
 
-- **Duplicate enqueue.** No unique constraint on `(notification_id, channel)`, so a retried `sendNotification()` can duplicate outbox rows. A retried *send* is covered where the provider allows it: the delivery id goes out as Resend's `Idempotency-Key` and Discord's enforced `nonce`. Telegram offers neither, so a send that timed out after it was accepted arrives twice.
+- **Duplicate send.** Scheduling is once per notification and channel: the delivery id is derived from both, so the primary key refuses a repeat. Sending stays at-least-once. The id goes out as Resend's `Idempotency-Key` and Discord's enforced `nonce`; Telegram offers neither, so a send that timed out after it was accepted arrives twice.
 - **Derived "retrying" label** for the admin log: `status = 'pending' && attempts > 0 && nextAttemptAt > now()`. Zero DDL.
 
 ---
