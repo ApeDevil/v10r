@@ -155,7 +155,7 @@ export async function* streamAuditLogCsv(filters: AuditLogFilters = {}): AsyncGe
 		const olderThanCursor: SQL | undefined = cursor
 			? sql`(${adminAuditLog.occurredAt}, ${adminAuditLog.id}) < (${cursor.exactOccurredAt}::timestamptz, ${cursor.id}::integer)`
 			: undefined;
-		const batch = await db
+		const batch: (typeof adminAuditLog.$inferSelect & { exactOccurredAt: string })[] = await db
 			.select({ ...getTableColumns(adminAuditLog), exactOccurredAt: sql<string>`${adminAuditLog.occurredAt}::text` })
 			.from(adminAuditLog)
 			.where(and(where, olderThanCursor))
