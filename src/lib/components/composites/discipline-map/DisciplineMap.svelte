@@ -1,17 +1,13 @@
 <script lang="ts">
 import { localizeHref } from '#lib/i18n/index.ts';
-import { DISCIPLINE_HREFS, type DisciplineHref } from '#lib/nav/disciplines.ts';
-import { navItems } from '#lib/nav/nav.ts';
+import { type DisciplineHref, disciplines } from '#lib/nav/disciplines.ts';
 import * as m from '#lib/paraglide/messages.js';
 
 let { current }: { current: DisciplineHref } = $props();
 
 const NUMERALS = ['I', 'II', 'III', 'IV', 'V'] as const;
 
-const stations = DISCIPLINE_HREFS.map((href, index) => {
-	const item = navItems.find((entry) => entry.href === href);
-	return { href, numeral: NUMERALS[index], icon: item?.icon ?? '', label: item?.label ?? (() => href) };
-});
+const stations = disciplines.map((discipline, index) => ({ ...discipline, numeral: NUMERALS[index] }));
 </script>
 
 <nav class="discipline-map" aria-label={m.nav_disciplines()} data-read-aloud-skip>

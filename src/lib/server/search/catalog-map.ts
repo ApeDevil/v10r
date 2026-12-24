@@ -25,14 +25,15 @@ import { buildSearchIndex } from './query';
  */
 export const SECTION_PURPOSE: Readonly<Record<string, string>> = {
 	'/': 'the landing page: what Velociraptor (v10r) is, a full-stack SvelteKit pattern library whose proven patterns an AI agent reads and adapts to a new project (emulation, not cloning), and its capability taxonomy',
+	'/foundation': 'the engineering disciplines everything here stands on',
 	'/ontology':
 		'the Ontology Atlas: every pattern, workflow and principle of the library and the relationships between them (builds on, composes, specializes, references), drawn as five perspectives of one ontology (Strata, Wheel, Plate, Constellation, Anatomy); opening a record shows what it is made of, what it stands on and its evidence',
 	'/code-garden':
-		'the Self-Expressive Code Garden: how the codebase keeps explaining itself as it grows, in six perspectives, and the gates that hold it',
+		'the Self-Expressive Code Garden: how the codebase keeps explaining itself as it grows, and the gates that hold it',
 	'/ced':
-		'Cost Efficiency: Cost-Efficient Design (CED), the always-on engineering discipline beside the Ontology, in six perspectives (overview loop, system flow, cost exposure, trade-offs lab, contracts and limits, evidence of the December 2026 incident and crawl measurements): the credo, the cost model and its growth classes, the seven questions every change that adds run-time work answers, why efficiency is not financial safety, and the pattern records the principle leans on',
+		'Cost Efficiency: Cost-Efficient Design (CED), the always-on discipline, in six perspectives (overview loop, system flow, cost exposure, trade-offs lab, contracts and limits, evidence): the credo, the cost model and its growth classes, the seven questions a change answers, why efficiency is not financial safety, and the pattern records the principle leans on',
 	'/scalability':
-		'Scalability: Scale-Appropriate Architecture, from static site to multi-region, with a bottleneck laboratory and six perspectives',
+		'Scalability: Scale-Appropriate Architecture, from static site to multi-region, with a bottleneck laboratory',
 	'/assurance': 'Software Assurance: verification, validation, formal verification and risk-proportionate evidence',
 	'/showcases': 'demos of the patterns, one per feature, grouped by domain, linked to docs',
 	'/workflows':
@@ -43,8 +44,10 @@ export const SECTION_PURPOSE: Readonly<Record<string, string>> = {
 	'/blog': 'articles about the project',
 };
 
+type SectionEntry = Pick<NavItem, 'href' | 'label' | 'children'>;
+
 /** One section line: purpose, then its pages grouped as the nav groups them. */
-function sectionLine(item: NavItem): string {
+function sectionLine(item: SectionEntry): string {
 	const groups = new Map<string, string[]>();
 	for (const child of item.children ?? []) {
 		const group = child.group?.() ?? '';
@@ -61,7 +64,10 @@ function sectionLines(locale: Locale): string[] {
 	const original = getLocale;
 	overwriteGetLocale(() => locale);
 	try {
-		return navItems.filter((item) => SECTION_PURPOSE[item.href]).map(sectionLine);
+		return navItems
+			.flatMap((item): SectionEntry[] => [item, ...(item.children ?? [])])
+			.filter((entry) => SECTION_PURPOSE[entry.href])
+			.map(sectionLine);
 	} finally {
 		overwriteGetLocale(original);
 	}
