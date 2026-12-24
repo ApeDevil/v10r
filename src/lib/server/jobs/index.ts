@@ -39,10 +39,16 @@ export interface Job {
 	 * has to fit inside Vercel Hobby's 60 s function ceiling with room to spare.
 	 */
 	standalone?: true;
+	/**
+	 * Producers this job must not overtake: no start of it, from any trigger, runs while one of them
+	 * is running. Only direct producers are checked, so a producer declares none itself.
+	 */
+	runsAfter?: string[];
 }
 
 /**
- * Insertion order IS the run order of the due-jobs sweep. Constraints worth knowing:
+ * Insertion order IS the run order of one sweep; `runsAfter` holds it across sweeps that overlap.
+ * Constraints worth knowing:
  *
  *  - `bot-hits-flush` and `page-requests-flush` first, so the rows they land are subject
  *    to the same cleanup and retention windows as everything else in the same run.
@@ -56,7 +62,11 @@ export const jobs: Record<string, Job> = {
 	'bot-hits-flush': { execute: botHitsFlush, cadence: 'daily' },
 	'page-requests-flush': { execute: pageRequestsFlush, cadence: 'daily' },
 	'analytics-rollup': { execute: analyticsRollup, cadence: 'daily' },
-	'analytics-cleanup': { execute: analyticsCleanup, cadence: 'daily' },
+	'analytics-cleanup': {
+		execute: analyticsCleanup,
+		cadence: 'daily',
+		runsAfter: ['bot-hits-flush', 'page-requests-flush', 'analytics-rollup'],
+	},
 	'session-cleanup': { execute: sessionCleanup, cadence: 'daily' },
 	'grant-request-expiry': { execute: grantRequestExpiry, cadence: 'daily' },
 	'telegram-token-cleanup': { execute: telegramTokenCleanup, cadence: 'daily' },
@@ -67,14 +77,14 @@ export const jobs: Record<string, Job> = {
 	// Outbox drain: on persistent platforms the 15s delivery scheduler owns this; on
 	// Vercel (platform.persistent === false) this sweep is the ONLY driver — without
 	// it, email/telegram/discord deliveries queue as pending forever.
-	'notification-delivery': { execute: notificationDelivery, cadence: 'daily' },
+	'notification-delivery': { execute: notificationDelivery, cadence: 'daily', runsAfter: ['notification-digest'] },
 	'desk-retrieval-sync': { execute: deskRetrievalSync, cadence: 'daily' },
 	// After the sync, so documents it retires this run start their window today.
-	'retrieval-graph-cleanup': { execute: retrievalGraphCleanup, cadence: 'daily' },
+	'retrieval-graph-cleanup': { execute: retrievalGraphCleanup, cadence: 'daily', runsAfter: ['desk-retrieval-sync'] },
 	'retrieval-retention': { execute: retrievalRetention, cadence: 'daily' },
 	'blog-orphan-reaper': { execute: blogOrphanReaper, cadence: 'daily' },
 	'dbops-refresh': { execute: dbopsRefresh, cadence: 'daily' },
-	'dbops-reaper': { execute: dbopsReaper, cadence: 'daily' },
+	'dbops-reaper': { execute: dbopsReaper, cadence: 'daily', runsAfter: ['dbops-refresh'] },
 	// Moves credential envelopes onto the current ENCRYPTION_KEY after a rotation; a no-op
 	// re-check otherwise (docs/blueprint/security/key-ring.md).
 	'encryption-reseal': { execute: encryptionReseal, cadence: 'daily' },
