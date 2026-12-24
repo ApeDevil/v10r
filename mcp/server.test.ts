@@ -135,7 +135,7 @@ describe('tools', () => {
 	// their contraindications, or without the infrastructure the whole plan needs, reads as
 	// an unconditional recommendation.
 	test("recommend_emulation_plan carries each step's contraindications and the needs by level", () => {
-		const result = handleToolCall('recommend_emulation_plan', { capabilities: ['grounded answers', 'caching'] }, ctx);
+		const result = handleToolCall('recommend_emulation_plan', { capabilities: ['grounded answers', 'hierarchical cache'] }, ctx);
 		const body = result.content[0]?.text ?? '';
 		expect(body).toMatch(/\nAvoid when: .+/);
 		const line = /^- Required: (.+)\.$/m.exec(body)?.[1] ?? '';

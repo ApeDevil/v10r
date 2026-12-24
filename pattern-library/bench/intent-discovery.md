@@ -40,6 +40,8 @@ lh42) now come back as ambiguous with the right record listed first.
    evidence for a grade, so requests nothing covers still read as weak.
 3. **Shared topics stay open.** A one- or two-word request that several unrelated records carry in
    their name, capability or keyword is ambiguous ("cache", "tracing", "push").
+   This also holds back a bare word that one record declares as a capability: "caching" used to adopt
+   `hierarchical-cache` and now offers `service-worker-caching` beside it.
 4. **A detail does not win a long request.** A partial answer must rank near the best candidate to be
    adopted.
 
