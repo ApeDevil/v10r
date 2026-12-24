@@ -97,7 +97,9 @@ describe('static delivery gate', () => {
 			expect(pageServer(route), route).toMatch(/export const load: PageServerLoad = async \(\) => \{/);
 			expect(pageServer(route), route).not.toMatch(/Date\.now|new Date|Math\.random|randomUUID|getRequestEvent/);
 			expect(existsSync(join(PUBLIC_DIR, route, '+page.ts')), route).toBe(false);
-			expect(pageComponent(route), `${route}: a file has no account`).not.toMatch(/page\.data|data\.(?:session|isAdmin)/);
+			expect(pageComponent(route), `${route}: a file has no account`).not.toMatch(
+				/page\.data|data\.(?:session|isAdmin)/,
+			);
 			expect(readingLayouts(route), `${route}: a layout load reads the visitor`).toEqual([]);
 		}
 	});
