@@ -1,0 +1,200 @@
+{
+	"base": "650afef",
+	"tasks": [
+		{
+			"id": "h1",
+			"kind": "copy",
+			"request": "In the payment walkthrough, call the \"Duplicate notification\" scenario \"Repeated notification\" instead, and \"Wiederholte Benachrichtigung\" in German. The Russian label already says that, so leave it.",
+			"expectedFiles": [
+				"messages/en.json",
+				"messages/de.json",
+				"tests/browser/payment-walkthrough.spec.ts",
+				"docs/blueprint/payments/walkthrough.md"
+			],
+			"checks": [
+				{
+					"file": "messages/en.json",
+					"mustMatch": ["\"showcase_payment_scenario_duplicate\"\\s*:\\s*\"Repeated notification\""],
+					"mustNotMatch": []
+				},
+				{
+					"file": "messages/de.json",
+					"mustMatch": ["\"showcase_payment_scenario_duplicate\"\\s*:\\s*\"Wiederholte Benachrichtigung\""],
+					"mustNotMatch": []
+				},
+				{
+					"file": "messages/ru.json",
+					"mustMatch": ["\"showcase_payment_scenario_duplicate\"\\s*:\\s*\"Повторное уведомление\""],
+					"mustNotMatch": []
+				},
+				{
+					"file": "tests/browser/payment-walkthrough.spec.ts",
+					"mustMatch": ["Repeated notification"],
+					"mustNotMatch": ["Duplicate notification"]
+				},
+				{
+					"file": "docs/blueprint/payments/walkthrough.md",
+					"mustMatch": ["^\\|\\s*Repeated notification\\s*\\|"],
+					"mustNotMatch": ["Duplicate notification"]
+				}
+			],
+			"tests": ["src/lib/server/showcases/payment-walkthrough/payment-walkthrough.test.ts"]
+		},
+		{
+			"id": "h2",
+			"kind": "limit",
+			"request": "The daily crawler census keeps more of each top list than anyone reads: keep the top 25 values instead of 50. In exchange, let one run make up to 60 reads from the platform instead of 40.",
+			"expectedFiles": [
+				"src/lib/server/crawler-census/census-take.ts",
+				"docs/blueprint/analytics/crawler-census.md",
+				"src/lib/server/crawler-census/census-take.test.ts"
+			],
+			"checks": [
+				{
+					"file": "src/lib/server/crawler-census/census-take.ts",
+					"mustMatch": ["TOP_LIST_ROWS\\s*=\\s*25\\b", "MAX_CALLS\\s*=\\s*60\\b"],
+					"mustNotMatch": []
+				},
+				{
+					"file": "docs/blueprint/analytics/crawler-census.md",
+					"mustMatch": ["\\b25\\b", "\\b60\\b(?!-second)"],
+					"mustNotMatch": ["lists of 50\\b", "\\b40\\s+platform"]
+				}
+			],
+			"tests": [
+				"src/lib/server/crawler-census/census-take.test.ts",
+				"src/lib/server/crawler-census/census-summary.test.ts"
+			]
+		},
+		{
+			"id": "h3",
+			"kind": "function",
+			"request": "Cache entries that live for days show their remaining time as something like \"51h 12m\". From one day on, show days and hours instead (\"2d 3h\", or just \"2d\" when there are no hours left over), everywhere we show how long a cache entry has left.",
+			"expectedFiles": [
+				"src/lib/utils/format-duration.ts",
+				"src/routes/[[locale=locale]]/admin/cache/+page.svelte",
+				"src/lib/utils/format-duration.test.ts"
+			],
+			"checks": [
+				{
+					"file": "src/lib/utils/format-duration.ts",
+					"mustMatch": [
+						"86_?400|24\\s*\\*\\s*(60|3_?600)|(60|3_?600)\\s*\\*\\s*24|/\\s*24\\b|[>=]\\s*24\\b",
+						"\\$\\{[^}]+\\}d\\b"
+					],
+					"mustNotMatch": []
+				},
+				{
+					"file": "src/routes/[[locale=locale]]/admin/cache/+page.svelte",
+					"mustMatch": ["format-duration|\\$\\{[^}]+\\}d\\b", "admin_cache_ttl_expired|format-duration"],
+					"mustNotMatch": []
+				}
+			],
+			"tests": []
+		},
+		{
+			"id": "h4",
+			"kind": "list",
+			"request": "Google's NotebookLM now fetches our pages when one of its users asks for them; it identifies itself with just `Google-NotebookLM` as the user agent. Treat it as a bot, never as a visitor, and list it under its own name with the AI agents in the bot statistics. There is no address list to verify it against.",
+			"expectedFiles": [
+				"src/lib/server/analytics/bot-classify.ts",
+				"src/lib/analytics/collect-policy.ts",
+				"src/lib/server/analytics/bot.test.ts",
+				"src/lib/server/analytics/analytics.pglite.test.ts"
+			],
+			"checks": [
+				{
+					"file": "src/lib/server/analytics/bot-classify.ts",
+					"mustMatch": [
+						"match:\\s*['\"][^'\"\\n]*notebooklm[^'\"\\n]*['\"][^}]*category:\\s*['\"]ai_agent['\"]|category:\\s*['\"]ai_agent['\"][^}]*match:\\s*['\"][^'\"\\n]*notebooklm[^'\"\\n]*['\"]",
+						"family:\\s*['\"][^'\"\\n]*notebook[^'\"\\n]*['\"]"
+					],
+					"mustNotMatch": []
+				},
+				{
+					"file": "src/lib/analytics/collect-policy.ts",
+					"mustMatch": ["['\"][^'\"\\n]*[nN]otebook[^'\"\\n]*['\"]"],
+					"mustNotMatch": []
+				}
+			],
+			"tests": ["src/lib/server/analytics/bot.test.ts", "src/lib/server/crawler-census/request-fold.test.ts"]
+		},
+		{
+			"id": "h5",
+			"kind": "rule",
+			"request": "I want a 14-day option next to 7, 30 and 90 days on every admin dashboard that has that range picker. 30 stays the default.",
+			"expectedFiles": [
+				"src/lib/server/admin/analytics-range.ts",
+				"src/lib/server/admin/analytics-range.test.ts",
+				"src/routes/[[locale=locale]]/admin/perf/+page.svelte",
+				"src/routes/[[locale=locale]]/admin/analytics/human/+page.svelte",
+				"src/routes/[[locale=locale]]/admin/analytics/bots/+page.svelte",
+				"src/routes/[[locale=locale]]/admin/analytics/crawlers/+page.svelte"
+			],
+			"checks": [
+				{
+					"file": "src/lib/server/admin/analytics-range.ts",
+					"mustMatch": [
+						"ANALYTICS_RANGES\\s*=\\s*\\[[^\\]]*['\"]7['\"][^\\]]*['\"]14['\"][^\\]]*['\"]30['\"][^\\]]*['\"]90['\"]",
+						":\\s*['\"]30['\"]"
+					],
+					"mustNotMatch": []
+				},
+				{
+					"file": "src/lib/server/admin/analytics-range.test.ts",
+					"mustMatch": [],
+					"mustNotMatch": ["bad of \\[[^\\]]*['\"]14['\"]"]
+				},
+				{
+					"file": "src/routes/[[locale=locale]]/admin/perf/+page.svelte",
+					"mustMatch": ["(['\"])14\\1|\\bdata\\.ranges\\b"],
+					"mustNotMatch": []
+				},
+				{
+					"file": "src/routes/[[locale=locale]]/admin/analytics/human/+page.svelte",
+					"mustMatch": ["(['\"])14\\1|\\bdata\\.ranges\\b"],
+					"mustNotMatch": []
+				},
+				{
+					"file": "src/routes/[[locale=locale]]/admin/analytics/bots/+page.svelte",
+					"mustMatch": ["(['\"])14\\1|\\bdata\\.ranges\\b"],
+					"mustNotMatch": []
+				},
+				{
+					"file": "src/routes/[[locale=locale]]/admin/analytics/crawlers/+page.svelte",
+					"mustMatch": ["(['\"])14\\1|\\bdata\\.ranges\\b"],
+					"mustNotMatch": []
+				}
+			],
+			"tests": ["src/lib/server/admin/analytics-range.test.ts"]
+		},
+		{
+			"id": "h6",
+			"kind": "component",
+			"request": "Add an extra-large size, `xl` at 48px, to the Spinner for full-page loading, and make sure the props reference for it in the UI showcase offers it too.",
+			"expectedFiles": [
+				"src/lib/components/primitives/spinner/spinner.ts",
+				"src/routes/[[locale=locale]]/(public)/showcases/ui/components/primitives/+page.svelte",
+				"src/routes/[[locale=locale]]/(public)/showcases/ui/components/_sections/DataDisplaySection.svelte"
+			],
+			"checks": [
+				{
+					"file": "src/lib/components/primitives/spinner/spinner.ts",
+					"mustMatch": [
+						"\\bxl['\"]?\\s*:\\s*\\[?\\s*['\"][^'\"]*(w-12|size-12|48px|3rem)",
+						"\\blg['\"]?\\s*:\\s*['\"]w-8 h-8['\"]"
+					],
+					"mustNotMatch": []
+				},
+				{
+					"file": "src/routes/[[locale=locale]]/(public)/showcases/ui/components/primitives/+page.svelte",
+					"mustMatch": [
+						"Spinner[\\s\\S]{0,300}name:\\s*['\"]size['\"][^}]*\\bxl\\b[^}]*Spinner diameter|Spinner[\\s\\S]{0,300}name:\\s*['\"]size['\"][^}\\n]*\\bxl\\b"
+					],
+					"mustNotMatch": []
+				}
+			],
+			"tests": []
+		}
+	]
+}
