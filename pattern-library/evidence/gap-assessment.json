@@ -1,0 +1,376 @@
+{
+	"mcp-protocol-evolution#sdk-owns-protocol": {
+		"risk": "medium",
+		"missing": "assertion",
+		"needed": "A scan that finds no JSON-RPC framing, version negotiation or session rule outside the official SDK packages."
+	},
+	"mcp-protocol-evolution#baselines-not-failures": {
+		"risk": "medium",
+		"missing": "assertion",
+		"needed": "A check that each conformance baseline entry names a capability the server does not advertise."
+	},
+	"mcp-protocol-evolution#adoption-needs-reason": {
+		"risk": "low",
+		"missing": "review",
+		"needed": "A dated reason beside each adopted capability; whether the reason suffices is a judgment."
+	},
+	"external-service-runtime#browser-never-calls": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "A browser run that records every request origin while the showcase is used, and a build scan for the service URL and credential."
+	},
+	"external-service-runtime#service-bounds-callers": {
+		"risk": "medium"
+	},
+	"external-service-runtime#logging-never-blocks": {
+		"risk": "medium"
+	},
+	"external-service-runtime#rotation-without-gap": {
+		"risk": "high"
+	},
+	"component-system#zero-margin-gap-layout": {
+		"risk": "low",
+		"missing": "assertion",
+		"needed": "A scan of component root elements for outer margin utilities, with the known exceptions listed."
+	},
+	"explosive-discovery#choice-count-review-trigger": {
+		"risk": "low",
+		"missing": "review",
+		"needed": "A recorded design review; the rule states when a person looks, not a limit."
+	},
+	"latent-cards#hover-never-opens-depth": {
+		"risk": "low",
+		"missing": "assertion",
+		"needed": "A browser check that hovers a card past the engagement delay and finds level 2 closed."
+	},
+	"read-aloud#nothing-leaves-the-device": {
+		"risk": "high"
+	},
+	"read-aloud#reader-starts-reading": {
+		"risk": "medium"
+	},
+	"read-aloud#rendered-prose-only": {
+		"risk": "medium"
+	},
+	"read-aloud#state-never-stuck": {
+		"risk": "medium"
+	},
+	"read-aloud#reading-controls-in-place": {
+		"risk": "medium"
+	},
+	"pattern-index#stale-index-blocked": {
+		"risk": "medium",
+		"missing": "assertion",
+		"needed": "A test that alters one generated page and expects `patterns:check` to exit with a failure."
+	},
+	"comment-free-codebase#absent-by-default": {
+		"risk": "low",
+		"missing": "assertion",
+		"needed": "A comment census per file against the declared exceptions."
+	},
+	"comment-free-codebase#alternatives-first": {
+		"risk": "low",
+		"missing": "review",
+		"needed": "A diff review; which alternatives were tried is not visible in the code."
+	},
+	"comment-free-codebase#never-narrate-or-remember": {
+		"risk": "low",
+		"missing": "review",
+		"needed": "A diff review; whether a comment narrates is a judgment about meaning."
+	},
+	"comment-free-codebase#knowledge-preserved": {
+		"risk": "low",
+		"missing": "review",
+		"needed": "A diff review that names the owner of each removed rationale."
+	},
+	"comment-free-codebase#behaviour-preserved": {
+		"risk": "medium",
+		"missing": "assertion",
+		"needed": "A comparison of the syntax tree without comments before and after a pruning change."
+	},
+	"comment-free-codebase#no-count-target": {
+		"risk": "low",
+		"missing": "review",
+		"needed": "A review of the stated goal; an objective is not a property of the code."
+	},
+	"self-expressive-refactoring#increment-bounded": {
+		"risk": "low",
+		"missing": "review",
+		"needed": "A review of each increment against its one named concept."
+	},
+	"self-expressive-refactoring#behaviour-preserved": {
+		"risk": "medium",
+		"missing": "assertion",
+		"needed": "A recorded increment whose characterization tests passed unchanged before and after."
+	},
+	"self-expressive-refactoring#characterize-first": {
+		"risk": "medium",
+		"missing": "assertion",
+		"needed": "A recorded increment whose history shows the tests landing before the change."
+	},
+	"self-expressive-refactoring#intent-not-inferred": {
+		"risk": "low",
+		"missing": "review",
+		"needed": "A review of the reported contradictions; intent is not observable in the diff."
+	},
+	"self-expressive-refactoring#one-name-everywhere": {
+		"risk": "low",
+		"missing": "assertion",
+		"needed": "A recorded rename after which the old name is found nowhere, by the symbol query and a text search."
+	},
+	"self-expressive-refactoring#knowledge-retained": {
+		"risk": "low",
+		"missing": "review",
+		"needed": "A diff review that names the nearer owner of each pruned statement."
+	},
+	"self-expressive-refactoring#boundaries-respected": {
+		"risk": "medium",
+		"missing": "assertion",
+		"needed": "A recorded increment whose changed files share none with its list of excluded files."
+	},
+	"self-expressive-refactoring#claims-measured": {
+		"risk": "low",
+		"missing": "review",
+		"needed": "A review of the report against its measurements."
+	},
+	"self-expressive-refactoring#ends-in-cultivation": {
+		"risk": "low",
+		"missing": "review",
+		"needed": "A review that names the gate or question holding each rule of a finished area."
+	},
+	"deskbot-approval-gate#planning-is-soft": {
+		"risk": "medium",
+		"missing": "citation",
+		"needed": "Cite the planning tests, which show the decision; that a turn without a plan still meets the approval gate needs its own assertion.",
+		"test": "src/lib/server/ai/capabilities/desk-plan.test.ts"
+	},
+	"product-connection-engine#plausibility-not-certification": {
+		"risk": "medium",
+		"missing": "assertion",
+		"needed": "A rendered check that the findings panel shows the disclaimer in every language."
+	},
+	"adaptive-spatial-rendering#svg-baseline-first": {
+		"risk": "medium"
+	},
+	"adaptive-spatial-rendering#capability-probed": {
+		"risk": "medium"
+	},
+	"adaptive-spatial-rendering#fallback-keeps-state": {
+		"risk": "medium"
+	},
+	"adaptive-spatial-rendering#no-idle-rendering": {
+		"risk": "medium"
+	},
+	"scroll-driven-spatial-transformation#narrative-without-motion": {
+		"risk": "medium"
+	},
+	"desk-workspace#desktop-tree-persisted": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "A test that focuses, opens and closes panels on the mobile surface and compares the persisted desktop tree."
+	},
+	"desk-workspace#same-menu-array": {
+		"risk": "low",
+		"missing": "citation",
+		"needed": "Cite the menu composition tests for the shared builder; that the kebab and the sheet render the same rows needs a rendered comparison.",
+		"test": "src/lib/components/desk/compose-menus.test.ts"
+	},
+	"adaptive-feature-supply#declared-before-code": {
+		"risk": "medium"
+	},
+	"adaptive-feature-supply#edits-outlive-component": {
+		"risk": "high"
+	},
+	"optimistic-mutation#security-never-optimistic": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "A scan that finds no optimistic value on a grant, role, session or approval, with a planted violation."
+	},
+	"no-waterfall-loading#bounded-fan-out": {
+		"risk": "medium",
+		"missing": "assertion",
+		"needed": "A scan for `Promise.all` over a list without a declared bound in server code."
+	},
+	"query-budget#unregistered-means-unmeasured": {
+		"risk": "low",
+		"missing": "assertion",
+		"needed": "A test that the census reports an unregistered operation as unmeasured."
+	},
+	"query-budget#seqscan-reported-first": {
+		"risk": "low",
+		"missing": "assertion",
+		"needed": "A test of the plan reader on a recorded sequential-scan plan that expects the index finding before the duration."
+	},
+	"critical-path-deferred-tail#deferred-not-needed": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "For each deferred call, a test that the response is the same when the deferred work never runs."
+	},
+	"critical-path-deferred-tail#deferred-idempotent": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "For each deferred call, a test that running it twice or not at all leaves valid stored state."
+	},
+	"critical-path-deferred-tail#acked-writes-critical": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "A scan of deferred callbacks for durable writes the response acknowledges."
+	},
+	"critical-rendering-path#preload-is-measured": {
+		"risk": "low",
+		"missing": "assertion",
+		"needed": "A check that every shipped preload names its committed measurement."
+	},
+	"critical-rendering-path#inlined-asset-ships-once": {
+		"risk": "medium",
+		"missing": "assertion",
+		"needed": "A build scan that finds each inlined asset absent from the client bundle."
+	},
+	"heavy-dependency-quarantine#browser-only-off-ssr": {
+		"risk": "medium",
+		"missing": "assertion",
+		"needed": "A scan of the server build for the browser-only packages."
+	},
+	"side-effect-free-components#declaration-covers-pure-dir": {
+		"risk": "medium",
+		"missing": "assertion",
+		"needed": "A scan of the declared directory for statements that run at module scope."
+	},
+	"main-thread-budget#compute-not-blocking-input": {
+		"risk": "medium",
+		"missing": "assertion",
+		"needed": "A browser trace of one busy interaction under a fixed CPU slowdown, with its long tasks counted."
+	},
+	"main-thread-budget#boundaries-justified-measured": {
+		"risk": "low",
+		"missing": "review",
+		"needed": "A committed measurement per worker or WASM boundary, judged by a reviewer."
+	},
+	"main-thread-budget#transfer-cost-benchmarked": {
+		"risk": "low",
+		"missing": "assertion",
+		"needed": "A check that the committed benchmark reports transfer time inside its total."
+	},
+	"resilience-policy#fallback-drops-privileges": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "A test that fails the session, grant and role lookups in turn and expects no permission the healthy path would refuse."
+	},
+	"data-computation-efficiency#dominant-cost-first": {
+		"risk": "low",
+		"missing": "review",
+		"needed": "A review that the chosen work was the largest measured cost."
+	},
+	"data-computation-efficiency#floor-stated": {
+		"risk": "low",
+		"missing": "assertion",
+		"needed": "A check that every declared delivery mode states its remaining computation."
+	},
+	"asset-delivery-pipeline#fonts-not-preloaded": {
+		"risk": "low",
+		"missing": "assertion",
+		"needed": "A build scan that finds no font preload without a named measurement."
+	},
+	"latency-tracing#coverage-stated": {
+		"risk": "low",
+		"missing": "assertion",
+		"needed": "A rendered check that the timing view names the routes it cannot see."
+	},
+	"performance-budget-ratchet#ratchets-move-down": {
+		"risk": "medium",
+		"missing": "assertion",
+		"needed": "A comparison with the previous revision that fails on a raised ceiling without a recorded approval."
+	},
+	"performance-budget-ratchet#only-deterministic-ratcheted": {
+		"risk": "low",
+		"missing": "assertion",
+		"needed": "Two builds of one revision whose ratcheted metrics agree within the stated tolerance."
+	},
+	"performance-budget-ratchet#route-scores-full-chain": {
+		"risk": "medium",
+		"missing": "assertion",
+		"needed": "A test of the route measurement on a small manifest with a nested layout, expecting every part of the chain."
+	},
+	"scenario-harness#unreproducible-only-reported": {
+		"risk": "low",
+		"missing": "assertion",
+		"needed": "A test that a scenario marked not reproducible cannot fail the gate."
+	},
+	"scenario-harness#uncovered-conditions-named": {
+		"risk": "low",
+		"missing": "assertion",
+		"needed": "A test that every condition without a scenario appears in the named list."
+	},
+	"name-check#name-never-logged": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "A test that runs a check with a recognisable name through failing sources and searches logs, cache keys and tables for it."
+	},
+	"formal-verification#model-not-code": {
+		"risk": "medium",
+		"missing": "review",
+		"needed": "A review of each proof report for the stated link between model and code."
+	},
+	"formal-verification#trusted-base-stated": {
+		"risk": "medium",
+		"missing": "assertion",
+		"needed": "A check that a proof report lists its assumptions and that the solver output holds no admitted lemma or timeout."
+	},
+	"formal-verification#validation-kept": {
+		"risk": "low",
+		"missing": "review",
+		"needed": "A review that the tests of the proved property remain."
+	},
+	"derivation-key#one-input-builder": {
+		"risk": "medium",
+		"missing": "assertion",
+		"needed": "A scan that finds one builder per shared key input across the producers."
+	},
+	"reproducible-artifact-build#no-clock-network": {
+		"risk": "medium",
+		"missing": "assertion",
+		"needed": "A run of each generator with the clock and the network replaced by functions that throw."
+	},
+	"reproducible-artifact-build#proof-labelled": {
+		"risk": "low",
+		"missing": "assertion",
+		"needed": "A check that every generated artifact declares one of the three proof labels."
+	},
+	"provenance-record#erasure-decision-stated": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "A schema check that every column naming a person cascades, sets null or is listed as retained."
+	},
+	"asset-rights-manifest#attribution-rendered": {
+		"risk": "medium",
+		"missing": "assertion",
+		"needed": "A rendered check that each asset whose license requires attribution shows author and license where it is credited."
+	},
+	"asset-rights-manifest#not-legal-conclusion": {
+		"risk": "medium",
+		"missing": "review",
+		"needed": "A copy review in every language; the wording is a judgment."
+	},
+	"encryption-key-ring#keys-never-persisted": {
+		"risk": "high",
+		"missing": "citation",
+		"needed": "Cite the key exposure test: it saves, rotates, loses and breaks a key, then searches every table, admin response and log line. The served client bundle and the ingest scripts stay outside it.",
+		"test": "src/lib/server/jobs/encryption-key-exposure.pglite.test.ts"
+	},
+	"url-search-state#shared-spec-read-and-write": {
+		"risk": "low",
+		"missing": "assertion",
+		"needed": "A scan of pages that both read and write search parameters for one imported specification."
+	},
+	"mcp-app-provider#host-claim-recorded-run": {
+		"risk": "medium",
+		"missing": "assertion",
+		"needed": "A check that every host named as compatible has a recorded run."
+	},
+	"portable-experience#mechanisms-isolated": {
+		"risk": "low"
+	},
+	"portable-experience#fallback-same-picture": {
+		"risk": "medium"
+	}
+}
