@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** App Shell & Navigation · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** low — structural pattern, no external services
+**Category:** App Shell & Navigation · **Tier:** light · **Maturity (derived):** implemented (health: 1 not-run · 1 unverified-showcase) · **Risk:** low — structural pattern, no external services
 
 Defines visual feedback for initial load, navigation, data fetch, action, and streaming states using skeleton screens and a navigation progress bar.
 
@@ -22,6 +22,10 @@ Defines visual feedback for initial load, navigation, data fetch, action, and st
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/loading-states)
 
+## Avoid when
+
+- The answer usually arrives within a moment: a placeholder that flashes is worse than none
+
 ## Docs
 
 - [docs/blueprint/app-shell/loading-states.md](/docs/blueprint/app-shell/loading-states) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/app-shell/loading-states.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/app-shell/loading-states.md))
@@ -30,6 +34,12 @@ Defines visual feedback for initial load, navigation, data fetch, action, and st
 
 - `src/lib/components/primitives/skeleton/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/components/primitives/skeleton) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/components/primitives/skeleton))
 - `src/lib/components/shell/NavigationProgress.svelte` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/shell/NavigationProgress.svelte) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/shell/NavigationProgress.svelte))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/components/primitives/skeleton/skeleton.render.test.ts` (1 selected test group) — not executed · claims: Placeholders are hidden from assistive technology and render the same on server and client ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/primitives/skeleton/skeleton.render.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/primitives/skeleton/skeleton.render.test.ts))
 
 ## Proof
 

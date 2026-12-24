@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** App Shell & Navigation · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** low — structural pattern, no external services
+**Category:** App Shell & Navigation · **Tier:** light · **Maturity (derived):** implemented (health: 1 not-run · 1 unverified-showcase) · **Risk:** low — structural pattern, no external services
 
 A central registry of global, navigation, and contextual keyboard shortcuts (e.g. Cmd+K for search, ? for help) surfaced through a discoverable help modal.
 
@@ -22,6 +22,10 @@ A central registry of global, navigation, and contextual keyboard shortcuts (e.g
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/keyboard-shortcuts)
 
+## Avoid when
+
+- WCAG 2.1.4 conformance is required and no setting exists to turn single-character shortcuts off
+
 ## Docs
 
 - [docs/blueprint/app-shell/keyboard-shortcuts.md](/docs/blueprint/app-shell/keyboard-shortcuts) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/app-shell/keyboard-shortcuts.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/app-shell/keyboard-shortcuts.md))
@@ -30,6 +34,12 @@ A central registry of global, navigation, and contextual keyboard shortcuts (e.g
 
 - `src/lib/shortcuts/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/shortcuts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/shortcuts))
 - `src/lib/components/shell/ShortcutsDialog.svelte` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/shell/ShortcutsDialog.svelte) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/shell/ShortcutsDialog.svelte))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/shortcuts/keyboard.test.ts` (1 selected test group) — not executed · claims: Shortcuts match the character typed, Ctrl and ⌘ alike, in sequences, and ignore input-method, repeat and autofill events ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/shortcuts/keyboard.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/shortcuts/keyboard.test.ts))
 
 ## Proof
 

@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** App Shell & Navigation · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** low — structural pattern, no external services
+**Category:** App Shell & Navigation · **Tier:** light · **Maturity (derived):** implemented (health: 1 not-run · 1 unverified-showcase) · **Risk:** low — structural pattern, no external services
 
 Ephemeral, stacking feedback messages (success/error/warning/info) shown in response to user-initiated actions, distinct from the persistent notification center.
 
@@ -22,6 +22,14 @@ Ephemeral, stacking feedback messages (success/error/warning/info) shown in resp
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/toasts)
 
+## Avoid when
+
+- The message is the only place to learn a fact or fix an error: keep it in the page
+
+## Alternatives
+
+- **Inline status next to the control** — prefer when the result belongs to one field or button
+
 ## Docs
 
 - [docs/blueprint/app-shell/toast.md](/docs/blueprint/app-shell/toast) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/app-shell/toast.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/app-shell/toast.md))
@@ -30,6 +38,12 @@ Ephemeral, stacking feedback messages (success/error/warning/info) shown in resp
 
 - `src/lib/components/composites/toast/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/components/composites/toast) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/components/composites/toast))
 - `src/lib/state/toast.svelte.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/toast.svelte.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/toast.svelte.ts))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/state/toast.svelte.test.ts` (1 selected test group) — not executed · claims: A toast expires only after it was on screen, and its clock stops while the reader is on it ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/toast.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/toast.svelte.test.ts))
 
 ## Proof
 
