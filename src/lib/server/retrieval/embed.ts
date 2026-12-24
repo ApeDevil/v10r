@@ -10,6 +10,7 @@ import {
 } from '#lib/server/ai/index.ts';
 import { incrEmbeddingCalls } from '#lib/server/ai/provider-usage.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
+import { type Deadline, startDeadline } from '#lib/server/http/deadline.ts';
 import {
 	DOCUMENT_EMBEDDING_ATTEMPT_MS,
 	EMBEDDING_DIMENSIONS,
@@ -87,7 +88,7 @@ function describeEmbedError(err: unknown): string {
  */
 async function withEmbedRetry<T>(
 	fn: () => Promise<T>,
-	{ maxAttempts, baseDelayMs }: { maxAttempts: number; baseDelayMs: number },
+	{ maxAttempts, baseDelayMs, deadline }: { maxAttempts: number; baseDelayMs: number; deadline?: Deadline },
 ): Promise<T> {
 	let lastErr: unknown;
 	for (let attempt = 0; attempt < maxAttempts; attempt++) {
@@ -98,11 +99,12 @@ async function withEmbedRetry<T>(
 			lastErr = err;
 			const elapsed = Math.round(performance.now() - started);
 			const attemptLabel = `attempt ${attempt + 1}/${maxAttempts} failed after ${elapsed}ms (${describeEmbedError(err)})`;
-			if (attempt === maxAttempts - 1 || !RETRYABLE_EMBED_ERROR.test(String(err))) {
+			const delay = baseDelayMs * 2 ** attempt;
+			const outOfTime = deadline !== undefined && delay >= deadline.remainingMs();
+			if (attempt === maxAttempts - 1 || outOfTime || !RETRYABLE_EMBED_ERROR.test(String(err))) {
 				console.warn(`[retrieval:embed] ${attemptLabel} — giving up`);
 				break;
 			}
-			const delay = baseDelayMs * 2 ** attempt;
 			console.warn(`[retrieval:embed] ${attemptLabel} — quota/rate error, retrying in ${delay}ms`);
 			await sleep(delay);
 		}
@@ -118,10 +120,11 @@ export async function generateEmbedding(text: string, options: EmbedOptions): Pr
 		// `maxRetries: 0`: the SDK would otherwise retry 429s itself (2 attempts, 2 s + 4 s
 		// backoff) underneath this wrapper — invisible to the attempt log and to the turn's
 		// embed timing, and up to 6 s of silent wait on the answer path. One retry layer.
-		const abortSignal = AbortSignal.timeout(QUERY_EMBEDDING_BUDGET_MS);
+		const deadline = startDeadline(QUERY_EMBEDDING_BUDGET_MS);
+		const abortSignal = deadline.signal();
 		const result = await withEmbedRetry(
 			() => embed({ model, value: text, providerOptions: queryEmbeddingOptions, maxRetries: 0, abortSignal }),
-			{ maxAttempts: 2, baseDelayMs: 1000 },
+			{ maxAttempts: 2, baseDelayMs: 1000, deadline },
 		);
 		// One Gemini API call against the shared Google connection's quota
 		// — invisible to model_call, so count it for the quota board. Counted

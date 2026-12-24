@@ -13,7 +13,6 @@ export interface OutageServer {
 
 type HealthyAnswer = (request: http.IncomingMessage, response: http.ServerResponse) => void;
 
-/** A provider on a loopback port that breaks on command and recovers on the same address. */
 export async function startOutageServer(answer: HealthyAnswer): Promise<OutageServer> {
 	let mode: OutageMode = 'none';
 	const arrivals: string[] = [];
