@@ -2,7 +2,14 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { bundleBytes, importChain, ownerOf, ownerShares, readFunctionBundles } from './function-bundles.ts';
+import {
+	bundleBytes,
+	explainModule,
+	importChain,
+	ownerOf,
+	ownerShares,
+	readFunctionBundles,
+} from './function-bundles.ts';
 
 let output: string;
 
@@ -12,6 +19,7 @@ const FILES: Record<string, string> = {
 		"const jobs = () => import('./jobs.js');\nexport { jobs };",
 	'functions/![-]/large.func/.svelte-kit/output/server/jobs.js': "import { S3 } from '@aws-sdk/client-s3';",
 	'functions/![-]/large.func/node_modules/@aws-sdk/client-s3/index.js': 'x'.repeat(500),
+	'functions/![-]/large.func/node_modules/@smithy/core/index.js': 'x',
 	'functions/![-]/small.func/.svelte-kit/vercel-tmp/index.js': 'export {};',
 	'functions/![-]/small.func/node_modules/@aws-sdk/client-s3/index.js': 'x'.repeat(100),
 };
@@ -49,5 +57,11 @@ describe('function bundle attribution', () => {
 			'@aws-sdk/client-s3',
 		]);
 		expect(importChain(small.directory, '@aws-sdk/client-s3')).toBeNull();
+	});
+
+	it('tells a package that only another package imports from one the bundle does not hold', () => {
+		const [large, small] = readFunctionBundles(output);
+		expect(explainModule(large, '@smithy/core')).toBe('in the bundle, imported only from inside another package');
+		expect(explainModule(small, '@smithy/core')).toBe('not in this bundle');
 	});
 });

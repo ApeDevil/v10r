@@ -100,7 +100,7 @@ function importsOf(file: string): { target: string; dynamic: boolean }[] {
 	});
 }
 
-/** Shortest chain from the handler to a package or a server chunk, or null when none reaches it. */
+/** Shortest chain through the server output to a package or a chunk; imports inside packages are not followed. */
 export function importChain(bundleDirectory: string, wanted: string): string[] | null {
 	const handler = join(bundleDirectory, HANDLER);
 	const chains = new Map<string, string[]>([[handler, [basename(handler)]]]);
@@ -115,6 +115,13 @@ export function importChain(bundleDirectory: string, wanted: string): string[] |
 				]);
 	}
 	return null;
+}
+
+export function explainModule(bundle: FunctionBundle, wanted: string): string {
+	const chain = importChain(bundle.directory, wanted);
+	if (chain) return chain.join(' > ');
+	const present = bundle.files.some(({ path }) => ownerOf(path) === wanted || basename(path) === wanted);
+	return present ? 'in the bundle, imported only from inside another package' : 'not in this bundle';
 }
 
 const megabytes = (bytes: number) => (bytes / 1e6).toFixed(2).padStart(7);
@@ -141,8 +148,5 @@ if (import.meta.main) {
 	const bundles = readFunctionBundles(outputDir);
 	if (wanted.length === 0) console.log(formatBundles(bundles));
 	for (const module of wanted)
-		for (const bundle of bundles)
-			console.log(
-				`${module} in ${bundle.name}: ${importChain(bundle.directory, module)?.join(' > ') ?? 'not reached'}`,
-			);
+		for (const bundle of bundles) console.log(`${module} in ${bundle.name}: ${explainModule(bundle, module)}`);
 }
