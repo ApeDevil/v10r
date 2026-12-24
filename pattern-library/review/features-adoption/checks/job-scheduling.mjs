@@ -90,6 +90,8 @@ await runChecks('job-scheduling', ({ success, failure }) => {
 		await Promise.all([1, 2].map(() => read(`/api/cron/due${TUESDAY}`)));
 		const runs = await read('/api/runs');
 		expect(runs.filter(({ job, status }) => job === 'collect' && status === 'success').length === 1, names(runs));
+		const first = (wanted) => runs.findIndex(({ job, status }) => job === wanted && status === 'success');
+		expect(first('summarise') > first('collect'), `summarise did not wait for collect: ${names(runs)}`);
 	});
 	fresh('a failure is recorded with its reason and frees the job', failure, async ({ read }) => {
 		for (let i = 0; i < 2; i++) {

@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process';
-import { cp, mkdtemp, rm, symlink } from 'node:fs/promises';
+import { rmSync } from 'node:fs';
+import { cp, mkdtemp, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
@@ -20,7 +21,7 @@ async function release(name, env) {
 	return folder;
 }
 const [next, killed] = await Promise.all([release('next', {}), release('killed', { KILL_SWITCH: 'true' })]);
-process.on('exit', () => rm(workshop, { recursive: true, force: true }));
+process.on('exit', () => rmSync(workshop, { recursive: true, force: true }));
 
 const controlled = async (page) => {
 	await page.evaluate(() =>
@@ -80,11 +81,16 @@ await runChecks('service-worker-caching', ({ success, failure }) => {
 	});
 	fresh('offline, any page shows the styled offline page', success, async ({ page, origin, stop }) => {
 		await stop();
-		for (const path of ['/', '/about', '/never-seen']) {
+		for (const path of ['/', '/about', '/never-seen', '/deep/er/page']) {
 			await page.goto(origin + path);
 			const colors = await offline(page);
 			expect(colors === 'rgb(255, 255, 255) on rgb(20, 40, 60)', `${path}: ${colors}`);
 		}
+	});
+	fresh('a link pressed offline leads to the offline page too', success, async ({ page, stop }) => {
+		await stop();
+		await page.getByRole('link').first().click();
+		await offline(page);
 	});
 	fresh('back online the pages work again', success, async ({ page, origin, stop, replace }) => {
 		await stop();

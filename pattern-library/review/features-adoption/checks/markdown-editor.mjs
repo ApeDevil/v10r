@@ -46,6 +46,8 @@ await runChecks('markdown-editor', ({ success, failure }) => {
 		await status(page, 'Unsaved');
 		await preview(page).getByRole('heading', { name: 'Second' }).waitFor();
 		await preview(page).locator('strong').waitFor();
+		await source(page).fill('');
+		await until(async () => !(await preview(page).innerText()).includes('strong'), 'an emptied text keeps its preview');
 		expect((await json(`${origin}/api/note/revisions`)).length === 1, 'typing made a revision');
 	});
 	fresh('Save and Ctrl+S each add a revision and change no earlier one', success, async ({ origin, visit }) => {

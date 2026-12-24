@@ -84,6 +84,28 @@ await runChecks('desk-workspace', ({ success, failure }) => {
 		await settle(page);
 		expect((await arrangement(page)) === before, `${before} became ${await arrangement(page)}`);
 	});
+	success('a change right before the reload is kept, also when everything is closed', async ({ open }) => {
+		const page = await open();
+		await button(page, 'Close Notes').click();
+		await page.reload({ waitUntil: 'load' });
+		await settle(page);
+		expect((await panel(page, 'notes').count()) === 0, 'the closed panel is back');
+		await button(page, 'Close Preview').click();
+		await settle(page);
+		await page.reload({ waitUntil: 'load' });
+		await settle(page);
+		expect((await page.locator('[data-panel]:visible').count()) === 0, `back again: ${await arrangement(page)}`);
+	});
+	success('the note keeps its text when its panel moves', async ({ open }) => {
+		const page = await open();
+		await page.getByLabel('Note', { exact: true }).fill('keep me');
+		await button(page, 'Close Preview').click();
+		await button(page, 'Open Log').click();
+		await button(page, 'Open Notes').click();
+		await button(page, 'Split right').click();
+		await settle(page);
+		expect((await page.getByLabel('Note', { exact: true }).inputValue()) === 'keep me', 'the text is gone');
+	});
 	success('on a phone one panel is shown and every panel is reachable', async ({ open }) => {
 		const page = await open('/', PHONE);
 		for (const [name, kind] of [

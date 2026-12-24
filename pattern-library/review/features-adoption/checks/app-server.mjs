@@ -50,7 +50,7 @@ export async function startApp({ folder = appFolder, env = {}, port } = {}) {
 		origin,
 		port: at,
 		stop: async () => {
-			if (child.exitCode !== null) return;
+			if (child.exitCode !== null || child.signalCode !== null) return;
 			child.kill('SIGKILL');
 			await once(child, 'exit');
 		},
