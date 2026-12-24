@@ -1,9 +1,14 @@
 import { and, eq, gt, isNull } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import { telegramVerificationTokens, userTelegramAccounts } from '#lib/server/db/schema/notifications/telegram.ts';
+import { isUniqueViolation } from '#lib/server/db/shared/folder-tree.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
 
-export type LinkResult = { status: 'invalid_token' } | { status: 'expired' } | { status: 'linked'; userId: string };
+export type LinkResult =
+	| { status: 'invalid_token' }
+	| { status: 'expired' }
+	| { status: 'chat_taken' }
+	| { status: 'linked'; userId: string };
 
 /**
  * Validate a verification token and link a Telegram chat to the owning user.
@@ -15,7 +20,7 @@ export async function linkTelegramAccount(opts: {
 }): Promise<LinkResult> {
 	const { token, chatId, username } = opts;
 
-	const verification = await db.transaction(async (tx) => {
+	const claim = db.transaction(async (tx) => {
 		const [claimed] = await tx
 			.update(telegramVerificationTokens)
 			.set({ usedAt: new Date() })
@@ -49,6 +54,11 @@ export async function linkTelegramAccount(opts: {
 		return claimed;
 	});
 
+	const verification = await claim.catch((error: unknown) => {
+		if (isUniqueViolation(error)) return 'chat_taken' as const;
+		throw error;
+	});
+	if (verification === 'chat_taken') return { status: 'chat_taken' };
 	if (!verification) return { status: 'expired' };
 
 	return { status: 'linked', userId: verification.userId };

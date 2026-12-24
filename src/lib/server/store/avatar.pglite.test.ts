@@ -1,4 +1,5 @@
 import type { PGlite } from '@electric-sql/pglite';
+import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import { user } from '#lib/server/db/schema/auth/_better-auth.ts';
 import { makeUser } from '#lib/server/test/fixtures.ts';
@@ -28,7 +29,7 @@ const { removeAvatar, uploadAvatar } = await import('./avatar');
 const picture = (type: string) => new File(['x'], '../evil.html', { type });
 
 beforeAll(async () => {
-	await db.insert(user).values(makeUser({ id: 'usr_1' }));
+	await db.insert(user).values([makeUser({ id: 'usr_1' }), makeUser({ id: 'victim_2' })]);
 });
 
 afterAll(async () => {
@@ -44,6 +45,18 @@ it('keeps one avatar object per user, whatever type replaces it, and none after 
 	expect([...bucket]).toEqual(['avatars/usr_1.jpg']);
 	await removeAvatar('usr_1', current);
 	expect(bucket.size).toBe(0);
+});
+
+it('never deletes a picture that the image column names but another user uploaded', async () => {
+	const theirs = await uploadAvatar('victim_2', picture('image/png'));
+	const claim = () => db.update(user).set({ image: theirs }).where(eq(user.id, 'usr_1'));
+	await claim();
+	await uploadAvatar('usr_1', picture('image/jpeg'));
+	expect([...bucket].sort()).toEqual(['avatars/usr_1.jpg', 'avatars/victim_2.png']);
+	await claim();
+	await removeAvatar('usr_1', theirs);
+	expect(bucket.has('avatars/victim_2.png')).toBe(true);
+	bucket.clear();
 });
 
 it('refuses a type outside the list before anything is stored', async () => {

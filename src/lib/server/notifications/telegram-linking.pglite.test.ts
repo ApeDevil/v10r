@@ -50,9 +50,9 @@ describe('linkTelegramAccount', () => {
 		await issueToken('retry', SECOND.id);
 		const [taken] = await db.select().from(userTelegramAccounts);
 
-		await expect(
-			linkTelegramAccount({ token: 'retry', chatId: taken.telegramChatId, username: null }),
-		).rejects.toThrow();
+		expect(await linkTelegramAccount({ token: 'retry', chatId: taken.telegramChatId, username: null })).toEqual({
+			status: 'chat_taken',
+		});
 		expect(await linkTelegramAccount({ token: 'retry', chatId: 'chat-d', username: null })).toEqual({
 			status: 'linked',
 			userId: SECOND.id,

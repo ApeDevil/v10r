@@ -136,6 +136,16 @@ describe('verifyAltcha', () => {
 		expect((await verifyAltcha(payload)).allowed).toBe(false);
 	});
 
+	it('refuses a signed challenge that never expires', async () => {
+		const redis = fakeRedis();
+		const { verifyAltcha } = await loadInstance(redis);
+		const endless = await solve(
+			await createChallenge({ algorithm: 'PBKDF2/SHA-256', cost: 1, deriveKey, hmacSignatureSecret: HMAC_KEY }),
+		);
+		expect(await verifyAltcha(endless)).toMatchObject({ allowed: false, status: 403 });
+		expect(redis.commands).toEqual([]);
+	});
+
 	it('keeps accepting solutions and refusing replays on one instance when Redis fails', async () => {
 		const { verifyAltcha } = await loadInstance(brokenRedis);
 		const payload = await cheapPayload();

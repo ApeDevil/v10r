@@ -80,6 +80,11 @@ export async function altchaChallengeHandler(): Promise<Response> {
 	return altcha.challengeHandler();
 }
 
+/** Without an expiry a solution would outlive the record of its use; the library accepts one. */
+function expires({ challenge }: Payload): boolean {
+	return Number.isFinite(challenge.parameters.expiresAt);
+}
+
 /** The library confirms that the key belongs to the challenge; the required prefix is ours to check. */
 function meetsDifficulty({ challenge, solution }: Payload): boolean {
 	const { keyPrefix } = challenge.parameters;
@@ -99,7 +104,7 @@ async function verifyAltchaInternal(payload: string | null): Promise<Decision> {
 			return denied('altcha', result.error ?? 'Invalid or replayed captcha', 403);
 		}
 		const { payload: solved } = result;
-		if (!solved || !('challenge' in solved) || !meetsDifficulty(solved)) {
+		if (!solved || !('challenge' in solved) || !expires(solved) || !meetsDifficulty(solved)) {
 			return denied('altcha', 'Invalid or replayed captcha', 403);
 		}
 		if (!(await claimChallenge(solved.challenge.parameters.nonce))) {
