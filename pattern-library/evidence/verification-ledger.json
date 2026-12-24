@@ -27183,15 +27183,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-24T00:36:42.509Z",
-			"contentIdentity": "a7327d4c5ecc5e0aa9581d2dedcc7125",
+			"executedAt": "2026-12-24T09:17:19.394Z",
+			"contentIdentity": "752eac284fb0caa10de2b69a46443793",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "4c67a718-f266-481d-a3e9-97576af40413"
+			"run": "e43bdce6-650b-489a-a3ac-63d7ea3276ea"
 		},
 		{
 			"evidence": "testing-infrastructure/naming-gate",
@@ -27221,15 +27221,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-22T13:41:48.472Z",
-			"contentIdentity": "5ad3566131d04b4c7076d0de05e66c53",
+			"executedAt": "2026-12-24T09:17:19.394Z",
+			"contentIdentity": "e7867ba422e0a5a58faf62d11b028993",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "0d4f9a3a-9c67-4dcd-8dac-acf1dd66fc11"
+			"run": "e43bdce6-650b-489a-a3ac-63d7ea3276ea"
 		},
 		{
 			"evidence": "threlte-integration/frame-loop-sleep",
