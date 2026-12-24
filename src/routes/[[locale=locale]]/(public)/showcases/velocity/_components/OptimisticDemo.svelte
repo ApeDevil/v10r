@@ -58,8 +58,8 @@ function toggleOptimistic(id: string): void {
 function doubleClick(): void {
 	const before = commits;
 	const id = 't1';
-	void optimistic.mutate({ key: `toggle:${id}`, apply: toggle(id), commit: server });
-	void optimistic.mutate({ key: `toggle:${id}`, apply: toggle(id), commit: server });
+	toggleOptimistic(id);
+	toggleOptimistic(id);
 	doubleClickResult = m.showcase_velocity_optimistic_double_result({ issued: 2, ran: commits - before });
 }
 

@@ -28,13 +28,13 @@ export interface ReadableAllowanceLedger extends AllowanceLedger {
 export const CHARGE_ALLOWANCE_SCRIPT = `
 local weight = tonumber(ARGV[1])
 local count = #KEYS
+local used = redis.call('MGET', unpack(KEYS))
 for i = 1, count do
-  local used = tonumber(redis.call('GET', KEYS[i]) or '0')
-  if used + weight > tonumber(ARGV[i + 1]) then return i end
+  if tonumber(used[i] or '0') + weight > tonumber(ARGV[i + 1]) then return i end
 end
 for i = 1, count do
   redis.call('INCRBY', KEYS[i], weight)
-  redis.call('PEXPIRE', KEYS[i], ARGV[count + i + 1])
+  if not used[i] then redis.call('PEXPIRE', KEYS[i], ARGV[count + i + 1]) end
 end
 return 0
 `;
@@ -45,6 +45,29 @@ const EXPIRY_GRACE_MS = 60_000;
 
 export interface ScriptRunner {
 	eval(script: string, keys: string[], args: (string | number)[]): Promise<unknown>;
+}
+
+export interface ScriptedCounter {
+	key: string;
+	limit: number;
+	expiresInMs: number;
+}
+
+/** The first counter that has no room for `weight`, or null once every counter is charged; never a part of them. */
+export async function chargeCounters<Counter extends ScriptedCounter>(
+	runner: ScriptRunner,
+	counters: readonly Counter[],
+	weight: number,
+): Promise<Counter | null> {
+	const refused = await runner.eval(
+		CHARGE_ALLOWANCE_SCRIPT,
+		counters.map((counter) => counter.key),
+		[weight, ...counters.map((counter) => counter.limit), ...counters.map((counter) => counter.expiresInMs)],
+	);
+	if (typeof refused !== 'number' || !Number.isInteger(refused) || refused < 0 || refused > counters.length) {
+		throw new Error(`allowance script answered ${refused}`);
+	}
+	return refused === 0 ? null : counters[refused - 1];
 }
 
 interface AllowanceWindow {
@@ -68,20 +91,16 @@ export function redisAllowanceLedger(runner: ScriptRunner): ReadableAllowanceLed
 	return {
 		shared: true,
 		async charge(charge) {
-			const windows = windowsOf(charge);
-			const refused = await runner.eval(
-				CHARGE_ALLOWANCE_SCRIPT,
-				windows.map((window) => window.key),
-				[
-					charge.weight,
-					...windows.map((window) => window.counter.limit),
-					...windows.map((window) => window.resetAt - charge.now + EXPIRY_GRACE_MS),
-				],
+			const full = await chargeCounters(
+				runner,
+				windowsOf(charge).map((window) => ({
+					...window,
+					limit: window.counter.limit,
+					expiresInMs: window.resetAt - charge.now + EXPIRY_GRACE_MS,
+				})),
+				charge.weight,
 			);
-			if (typeof refused !== 'number' || !Number.isInteger(refused) || refused < 0 || refused > windows.length) {
-				throw new Error(`allowance script answered ${refused}`);
-			}
-			return refused === 0 ? { charged: true } : exhaustedAt(windows[refused - 1]);
+			return full ? exhaustedAt(full) : { charged: true };
 		},
 		async used(counters, now) {
 			if (counters.length === 0) return [];

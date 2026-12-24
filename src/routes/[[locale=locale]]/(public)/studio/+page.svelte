@@ -4,6 +4,7 @@ import { PageContainer } from '#lib/components/layout/index.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { studioAreaHref, studioAreas, studioModeHref } from '#lib/studio/catalog.ts';
+import { studioAreaDescriptions, studioModeDescriptions } from '#lib/studio/descriptions.ts';
 import plates from './studio-plates.svg?no-inline';
 </script>
 
@@ -19,7 +20,7 @@ import plates from './studio-plates.svg?no-inline';
 			<article class="workspace">
 				<header>
 					<h2><a class="focus-ring" href={localizeHref(studioAreaHref(area))}>{area.title()}</a></h2>
-					<p>{area.description()}</p>
+					<p>{studioAreaDescriptions[area.id]()}</p>
 				</header>
 				<ul class="modes">
 					{#each area.modes as mode (mode.slug)}
@@ -27,7 +28,7 @@ import plates from './studio-plates.svg?no-inline';
 							<a class="mode focus-ring" href={localizeHref(studioModeHref(area, mode))}>
 								<svg viewBox="0 0 200 88" aria-hidden="true"><use href={`${plates}#${mode.slug}`} /></svg>
 								<h3>{mode.label()}</h3>
-								<p>{mode.description()}</p>
+								<p>{studioModeDescriptions[mode.slug]()}</p>
 							</a>
 						</li>
 					{/each}

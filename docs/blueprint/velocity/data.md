@@ -154,7 +154,11 @@ against the same upstream, at the moment that upstream is least able to take it.
 thousand-to-one collapse actually happens, because a burst lands on an instance, not on a
 cluster. Followers get the leader's result *including its rejection*, so nobody silently
 receives a different answer than the caller that did the work. Entries drop on settle — this
-deduplicates, it does not memoize.
+deduplicates, it does not memoize. A caller's `signal` ends that caller's wait only; the shared
+work stops when the last caller leaves, so it must not use one caller's deadline as its own.
+
+`readThrough` shares the Redis lookup too, and different keys asked for in one turn travel in one
+`MGET`: one request and one billed command, where pipelining bills each.
 
 `claimRefresh` is cross-instance: one instance wins the right to refresh a key and the others
 do not bother. **Used only on the stale-while-revalidate path**, where losing means "keep
@@ -298,6 +302,13 @@ measured, never one that is known to be fine.
 work, so the file ends with a deliberately N+1 access pattern and requires the census to catch
 it. If that case ever passes by reporting a flat count, everything above it is measuring
 nothing.
+
+### A flat statement count can still read the whole table
+
+`screen-read-growth.pglite.test.ts` counts the rows each list screen reads at two table sizes; only
+the exact total may grow. Drizzle's index `.desc()` is `NULLS LAST`, its `orderBy` `desc()` is
+`NULLS FIRST`, and Postgres then sorts the whole table. Order by `… desc nulls last`, unless a rare
+filter applies, and end with the id: equal dates otherwise repeat rows across pages.
 
 ### Proving the plan, not just the count
 

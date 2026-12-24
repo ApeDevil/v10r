@@ -39,6 +39,9 @@ export class StoreError extends ServerError {
 	}
 }
 
+const UNREACHED = /^E(CONNRE(SET|FUSED)|PIPE|(HOST|NET)UNREACH|NOTFOUND|AI_AGAIN)$/;
+const OUTAGE_MESSAGE = 'Object storage did not answer.';
+
 export function classifyS3Error(err: unknown): StoreError {
 	if (err instanceof StoreError) return err;
 
@@ -58,11 +61,19 @@ export function classifyS3Error(err: unknown): StoreError {
 	if (name === 'AccessDenied' || name === 'SignatureDoesNotMatch') {
 		return new StoreError('forbidden', message, name);
 	}
-	if (name === 'TimeoutError' || name === 'RequestTimeout') {
-		return new StoreError('timeout', message, name);
+	const { code: transport = '', $metadata } = Object(err);
+	// The SDK renames a refused or reset connection to `TimeoutError`.
+	if (
+		UNREACHED.test(transport) ||
+		name === 'SlowDown' ||
+		name === 'ServiceUnavailable' ||
+		$metadata?.httpStatusCode === 429 ||
+		$metadata?.httpStatusCode >= 500
+	) {
+		return new StoreError('unavailable', OUTAGE_MESSAGE, transport || name);
 	}
-	if (name === 'SlowDown' || name === 'ServiceUnavailable') {
-		return new StoreError('unavailable', message, name);
+	if (name === 'TimeoutError' || name === 'RequestTimeout') {
+		return new StoreError('timeout', OUTAGE_MESSAGE, name);
 	}
 
 	return new StoreError('unknown', message, name || undefined);

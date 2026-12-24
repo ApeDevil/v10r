@@ -4,6 +4,7 @@ import { WebGLRenderer } from 'three';
 import { type FrameLoopSleep, sleepWhenStill } from '#lib/showcases/3d/static-scene/frame-loop-sleep.ts';
 import type { DemandCanvasProps } from './demand-canvas.ts';
 import FrameLoopWake from './FrameLoopWake.svelte';
+import { releaseOnDispose } from './release-canvas.ts';
 
 let { children, ...canvas }: DemandCanvasProps = $props();
 
@@ -17,7 +18,7 @@ function createRenderer(element: HTMLCanvasElement) {
 		alpha: true,
 	});
 	made.frameLoop = sleepWhenStill(renderer);
-	return renderer;
+	return releaseOnDispose(renderer);
 }
 </script>
 

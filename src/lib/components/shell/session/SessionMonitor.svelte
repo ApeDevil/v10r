@@ -6,15 +6,35 @@
  */
 
 import { localizeHref } from '#lib/i18n/index.ts';
+import * as m from '#lib/paraglide/messages.js';
 import { getModals } from '#lib/state/modals.svelte.ts';
 import { getSession } from '#lib/state/session.svelte.ts';
+import { getToast } from '#lib/state/toast.svelte.ts';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
-import SessionExpiryDialog from './SessionExpiryDialog.svelte';
+import { offerReload } from '../offer-reload.ts';
 import SessionWarningBanner from './SessionWarningBanner.svelte';
 
 const session = getSession();
 const modals = getModals();
+const toast = getToast();
+
+let SessionExpiryDialog: typeof import('./SessionExpiryDialog.svelte').default | null = $state(null);
+const signedIn = $derived(session.user !== null);
+const expired = $derived(session.status === 'expired');
+
+$effect(() => {
+	const neededNow = expired;
+	if (!signedIn || SessionExpiryDialog) return;
+	import('./SessionExpiryDialog.svelte').then(
+		(mod) => {
+			SessionExpiryDialog = mod.default;
+		},
+		() => {
+			if (neededNow) offerReload(toast, m.nav_log_in());
+		},
+	);
+});
 
 $effect(() => {
 	if (session.status !== 'expired') return;
@@ -48,6 +68,6 @@ function signIn() {
 	/>
 {/if}
 
-{#if session.user}
+{#if SessionExpiryDialog && session.user}
 	<SessionExpiryDialog email={session.user.email} onSignIn={signIn} />
 {/if}

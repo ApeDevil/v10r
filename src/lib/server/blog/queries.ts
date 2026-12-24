@@ -1,4 +1,4 @@
-import { type AnyColumn, and, asc, count, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { type AnyColumn, and, asc, count, desc, eq, exists, inArray, isNull, sql } from 'drizzle-orm';
 import { baseLocale } from '#lib/i18n/index.ts';
 import { db } from '#lib/server/db/index.ts';
 import { localeRegconfig } from '#lib/server/db/regconfig.ts';
@@ -28,21 +28,13 @@ const DEFAULT_PAGE_SIZE = 20;
 
 /** The slug, or the title or summary the list shows, contains the text; `strpos` takes `%` and `_` literally. */
 function matchesLatestRevision(text: string) {
-	const latest = db
-		.selectDistinctOn([revision.postId], {
-			postId: revision.postId,
-			title: revision.title,
-			summary: revision.summary,
-		})
-		.from(revision)
-		.orderBy(revision.postId, desc(revision.createdAt))
-		.as('latest');
+	const latest = latestHeadlineOfPost();
 	const contains = (column: AnyColumn) => sql`strpos(lower(${column}), lower(${text})) > 0`;
 	const byHeadline = db
 		.select({ postId: latest.postId })
 		.from(latest)
 		.where(sql`${contains(latest.title)} OR ${contains(latest.summary)}`);
-	return sql`(${contains(post.slug)} OR ${inArray(post.id, byHeadline)})`;
+	return sql`(${contains(post.slug)} OR ${exists(byHeadline)})`;
 }
 
 const headlineColumns = {
@@ -52,13 +44,25 @@ const headlineColumns = {
 	locale: revision.locale,
 };
 
-/** One row per post, straight from `blog_revision_post_created_idx`, however many edits and locales exist. */
-function latestHeadlines(postIds: string[]) {
+const inDescendingIndexOrder = (column: AnyColumn) => sql`${desc(column)} nulls last`;
+
+function latestHeadlineOfPost() {
 	return db
-		.selectDistinctOn([revision.postId], headlineColumns)
+		.select(headlineColumns)
 		.from(revision)
-		.where(inArray(revision.postId, postIds))
-		.orderBy(revision.postId, desc(revision.createdAt));
+		.where(eq(revision.postId, post.id))
+		.orderBy(inDescendingIndexOrder(revision.createdAt))
+		.limit(1)
+		.as('latest');
+}
+
+function latestHeadlines(postIds: string[]) {
+	const latest = latestHeadlineOfPost();
+	return db
+		.select({ postId: latest.postId, title: latest.title, summary: latest.summary, locale: latest.locale })
+		.from(post)
+		.innerJoinLateral(latest, sql`true`)
+		.where(inArray(post.id, postIds));
 }
 
 /** One published revision per post: the reader's locale, else English, else the first other one. */
@@ -125,7 +129,11 @@ export async function listPosts(options: ListPostsOptions = {}): Promise<{
 		title: post.slug, // sort by slug as proxy; title is on revision
 		status: post.status,
 	}[sort];
-	const orderFn = dir === 'asc' ? asc : desc;
+	const direction = dir === 'asc' ? asc : desc;
+	const narrowedByTagOrDomain = Boolean(tagSlug || domainSlug);
+	const followsPublishedIndex =
+		status === 'published' && sort === 'published' && dir === 'desc' && !narrowedByTagOrDomain;
+	const primaryOrder = followsPublishedIndex ? inDescendingIndexOrder(post.publishedAt) : direction(sortColumn);
 	const offset = (page - 1) * pageSize;
 
 	// Count and first-page fetch are independent — one round-trip wave, not two.
@@ -148,7 +156,7 @@ export async function listPosts(options: ListPostsOptions = {}): Promise<{
 			.from(post)
 			.leftJoin(user, eq(post.authorId, user.id))
 			.where(where)
-			.orderBy(orderFn(sortColumn))
+			.orderBy(primaryOrder, direction(post.id))
 			.limit(pageSize)
 			.offset(offset),
 	]);
@@ -342,7 +350,7 @@ export async function getLatestRevision(postId: string, locale = 'en') {
 		.select()
 		.from(revision)
 		.where(and(eq(revision.postId, postId), eq(revision.locale, locale)))
-		.orderBy(desc(revision.createdAt))
+		.orderBy(inDescendingIndexOrder(revision.createdAt))
 		.limit(1);
 	return row ?? null;
 }
@@ -479,6 +487,7 @@ export async function listPublishedPostsForFeed(limit = 20): Promise<
 > {
 	const posts = await db
 		.select({
+			id: post.id,
 			slug: post.slug,
 			publishedAt: post.publishedAt,
 			authorName: user.name,
@@ -486,23 +495,19 @@ export async function listPublishedPostsForFeed(limit = 20): Promise<
 		.from(post)
 		.leftJoin(user, eq(post.authorId, user.id))
 		.where(and(eq(post.status, 'published'), isNull(post.deletedAt)))
-		.orderBy(desc(post.publishedAt))
+		.orderBy(inDescendingIndexOrder(post.publishedAt), desc(post.id))
 		.limit(limit);
 
 	if (posts.length === 0) return [];
 
-	const postSlugs = posts.map((p) => p.slug);
-
-	const postRows = await db.select({ id: post.id, slug: post.slug }).from(post).where(inArray(post.slug, postSlugs));
-
-	const slugToId = new Map(postRows.map((p) => [p.slug, p.id]));
-
-	const headlines = await publishedHeadlines([...slugToId.values()], baseLocale);
+	const headlines = await publishedHeadlines(
+		posts.map((p) => p.id),
+		baseLocale,
+	);
 	const headlineByPost = new Map(headlines.map((headline) => [headline.postId, headline]));
 
 	return posts.map((p) => {
-		const postId = slugToId.get(p.slug);
-		const headline = postId ? headlineByPost.get(postId) : undefined;
+		const headline = headlineByPost.get(p.id);
 		return {
 			slug: p.slug,
 			title: headline?.title ?? '(untitled)',

@@ -9,16 +9,25 @@ export const CARTO_DARK_MATTER = 'https://basemaps.cartocdn.com/gl/dark-matter-g
  *
  * Also resolves vector source TileJSON (`"url"` field) and inlines the tile
  * URLs so MapLibre never fetches the blocked TileJSON endpoint itself.
+ *
+ * Maps on one page ask at the same moment, so the pending load is what they share.
  */
-const styleCache = new Map<string, object>();
+const styles = new Map<string, Promise<object>>();
 
 const TILES_RE = /https:\/\/tiles(-[a-d])?\.basemaps\.cartocdn\.com/g;
 const rewriteUrl = (s: string) => s.replace(TILES_RE, 'https://basemaps.cartocdn.com');
 
 export async function fetchRewrittenStyle(url: string): Promise<object> {
-	const cached = styleCache.get(url);
-	if (cached) return structuredClone(cached);
+	let style = styles.get(url);
+	if (!style) {
+		style = loadStyle(url);
+		styles.set(url, style);
+		style.catch(() => styles.delete(url));
+	}
+	return structuredClone(await style);
+}
 
+async function loadStyle(url: string): Promise<object> {
 	const res = await fetch(url);
 	if (!res.ok) throw new Error(`Failed to fetch map style: ${res.status}`);
 	const style = JSON.parse(rewriteUrl(await res.text()));
@@ -44,6 +53,5 @@ export async function fetchRewrittenStyle(url: string): Promise<object> {
 		);
 	}
 
-	styleCache.set(url, style);
-	return structuredClone(style);
+	return style;
 }

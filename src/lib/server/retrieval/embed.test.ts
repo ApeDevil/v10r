@@ -43,6 +43,7 @@ vi.mock('@ai-sdk/google', () => ({ createGoogle: () => ({ embedding: () => ({}) 
 vi.mock('#lib/server/ai/provider-usage.ts', () => ({ incrEmbeddingCalls: incrFn }));
 
 const { generateEmbedding, generateEmbeddings } = await import('./embed');
+const { QUERY_EMBEDDING_BUDGET_MS } = await import('./config');
 const { RetrievalError } = await import('./errors');
 
 function reset() {
@@ -93,6 +94,19 @@ describe('generateEmbedding (query path)', () => {
 		await vi.advanceTimersByTimeAsync(5000);
 		await assertion;
 		expect(embedFn).toHaveBeenCalledTimes(2); // maxAttempts = 2 for the interactive path
+	});
+
+	it('does not start a wait that would end after its budget', async () => {
+		reset();
+		vi.useFakeTimers();
+		embedFn.mockImplementation(
+			() => new Promise((_, reject) => setTimeout(() => reject(new Error('429')), QUERY_EMBEDDING_BUDGET_MS - 500)),
+		);
+		const outcome = vi.fn();
+		void generateEmbedding('q', B).catch(outcome);
+		await vi.advanceTimersByTimeAsync(QUERY_EMBEDDING_BUDGET_MS - 500);
+		expect(outcome).toHaveBeenCalledWith(expect.any(RetrievalError));
+		expect(embedFn).toHaveBeenCalledTimes(1);
 	});
 
 	it('does NOT retry a non-quota error — fails fast', async () => {

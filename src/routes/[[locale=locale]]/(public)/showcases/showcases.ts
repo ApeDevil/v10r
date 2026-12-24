@@ -6,9 +6,7 @@
  * `ShowcaseLayout` / `NavTab` / `PageHeader`.
  */
 import * as m from '#lib/paraglide/messages.js';
-import { groupByDomain, type ShowcaseCard, showcases } from '#lib/showcases/catalog/registry.ts';
-
-export { groupByDomain };
+import { type ShowcaseCard, showcases } from '#lib/showcases/catalog/registry.ts';
 
 /** The card owning `basePath`. Throws on unknown paths — fail loud at dev/SSR time. */
 export function getShowcaseCard(basePath: string): ShowcaseCard {
