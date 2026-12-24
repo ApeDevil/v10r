@@ -15,6 +15,7 @@ import { ARCHITECTURES, type ArchitectureName } from './architectures.ts';
 import {
 	ACCOUNT_SHELL,
 	dataAddress,
+	isPageData,
 	JOURNEY,
 	MINTED_PER_PAGE,
 	mintedAddresses,
@@ -39,7 +40,7 @@ export interface CrawlMeasurement {
 	redirects: number;
 	runs: number;
 	fileBytes: number;
-	/** Of the runs that were made: every one up to `RUN_ALL`, else an even sample. */
+	/** Of the runs that were made: every one of the declared table, of another up to `RUN_ALL`, else an even sample. */
 	sampled: number;
 	bytesPerRun: number;
 	/** Of a run on a warm instance. */
@@ -86,21 +87,26 @@ async function timed(ask: () => Promise<SiteAnswer>): Promise<[SiteAnswer, numbe
 	return [answer, (user + system) / 1000];
 }
 
-async function crawled(site: CrawlSite, links: readonly PublishedLink[]): Promise<[CrawlMeasurement, PublishedLink[]]> {
+async function crawled(
+	site: CrawlSite,
+	links: readonly PublishedLink[],
+	runAtMost: number,
+): Promise<[CrawlMeasurement, PublishedLink[]]> {
 	const count = { file: 0, route: 0, function: 0 };
 	let fileBytes = 0;
 	const answeredByFunction: PublishedLink[] = [];
+	const deadLinks: PublishedLink[] = [];
 	for (const link of links) {
 		const answer = await site.answer(link.address, CRAWLER_CLIENT, false);
 		count[answer.answeredBy]++;
 		fileBytes += answer.bytes;
 		if (answer.answeredBy === 'function') answeredByFunction.push(link);
+		else if (answer.status === 404) deadLinks.push(link);
 	}
-	const stride = answeredByFunction.length > RUN_ALL ? answeredByFunction.length / SAMPLE : 1;
+	const stride = answeredByFunction.length > runAtMost ? answeredByFunction.length / SAMPLE : 1;
 	const run = answeredByFunction.filter((_, index) => Math.floor(index / stride) !== Math.floor((index - 1) / stride));
 	const statuses: Record<string, number> = {};
 	const cpu: number[] = [];
-	const deadLinks: PublishedLink[] = [];
 	let bytes = 0;
 	for (const link of run) {
 		const [answer, cpuMs] = await timed(() => site.answer(link.address, CRAWLER_CLIENT, true));
@@ -208,8 +214,12 @@ for (const address of JOURNEY) {
 	const page = await count(documents, address);
 	if (page.status !== 200) wrong.push(`${address} answers ${page.status}`);
 	words[address] = readable(page.body);
-	if (page.answeredBy === 'file') await count(documents, ACCOUNT_SHELL);
-	await count(navigations, dataAddress(address));
+	if (page.answeredBy === 'file') {
+		const shell = await count(documents, ACCOUNT_SHELL);
+		if (shell.status !== 200) wrong.push(`${ACCOUNT_SHELL} answers ${shell.status}`);
+	}
+	const data = await count(navigations, dataAddress(address));
+	if (!isPageData(data)) wrong.push(`${dataAddress(address)} is not the data of a page`);
 }
 for (const { name: request, address, client, holds } of STATEFUL_REQUESTS)
 	if (!holds(await site.answer(address, client, true))) wrong.push(request);
@@ -217,7 +227,11 @@ for (const { name: request, address, client, holds } of STATEFUL_REQUESTS)
 const mintedRequests = await minted(site);
 if (mintedRequests.rendered > 0)
 	wrong.push(`${mintedRequests.rendered} minted addresses rendered (${MINTED_PER_PAGE} a page asked)`);
-const [crawl, deadLinks] = await crawled(site, links);
+const [crawl, deadLinks] = await crawled(
+	site,
+	links,
+	architecture.name === 'declared' ? Number.POSITIVE_INFINITY : RUN_ALL,
+);
 const measurement: DeliveryMeasurement = {
 	architecture: architecture.name,
 	crawl,

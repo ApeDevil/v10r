@@ -83,7 +83,7 @@ files a build would save roughly that much, and most of the 291 MB of static out
 
 - Counts and bytes are lab results from the local router emulation, not production traffic. Bytes
   are uncompressed and count every request; a CDN compresses and browsers cache.
-- Architectures with more than 600 runs are sampled at 60 evenly spaced addresses, so their KB and
+- Every function run of the declared table is made. Others with more than 600 runs are sampled at 60 evenly spaced addresses, so their KB and
   CPU are estimates; the run counts are complete.
 - CPU was measured with three processes at once on a shared machine. Cold starts are left out.
 - Fewer runs in the walk say nothing about how often crawlers visit. No production effect is claimed.

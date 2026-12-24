@@ -3,7 +3,7 @@ import type { BuildOutputConfig } from '../../build/carry-vercel-json.ts';
 import { decide } from '../../perf/serve-build-output.ts';
 import type { CrawlSite, SiteAnswer } from '../crawl-regression.ts';
 import { ARCHITECTURES, type ArchitectureName } from './architectures.ts';
-import { walk } from './workloads.ts';
+import { isPageData, walk } from './workloads.ts';
 
 const PAGE = '/[[locale=locale]]/(public)/ontology';
 const FORM = '/[[locale=locale]]/(public)/form';
@@ -94,5 +94,16 @@ describe('the crawler walk', () => {
 			{ address: '/b', from: '/a' },
 			{ address: '/gone', from: '/a' },
 		]);
+	});
+});
+
+describe('a client navigation', () => {
+	const answered = (data: object, status = 200) => isPageData({ status, body: JSON.stringify(data) });
+
+	it('counts as served only when every part of the page arrived', () => {
+		expect(answered({ type: 'data', nodes: [{ type: 'data' }, null, { type: 'skip' }] })).toBe(true);
+		expect(answered({ type: 'data', nodes: [{ type: 'data' }, { type: 'error', status: 500 }] })).toBe(false);
+		expect(answered({ type: 'redirect', location: '/auth/login' })).toBe(false);
+		expect(answered({ type: 'data', nodes: [] }, 503)).toBe(false);
 	});
 });

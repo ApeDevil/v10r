@@ -65,6 +65,13 @@ export const JOURNEY = [
 export const ACCOUNT_SHELL = '/api/account/shell?locale=en';
 export const dataAddress = (page: string) => `${page === '/' ? '' : page}/__data.json`;
 
+/** A failed or redirected navigation is also JSON with status 200. */
+export function isPageData({ status, body }: Pick<SiteAnswer, 'status' | 'body'>): boolean {
+	if (status !== 200) return false;
+	const data = JSON.parse(body) as { type: string; nodes?: ({ type: string } | null)[] };
+	return data.type === 'data' && !(data.nodes ?? []).some((node) => node?.type === 'error');
+}
+
 export interface StatefulRequest {
 	name: string;
 	address: string;
