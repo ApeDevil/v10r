@@ -18,6 +18,7 @@ const TRIAL_MATERIALS = [
 	'scripts/architecture/starting-designs.ts',
 	'scripts/architecture/engine-equivalence.ts',
 ];
+const TEST_THAT_STATES_ANSWERS = 'pattern-library/architecture-engineering/architecture-model.test.ts';
 const QUESTIONS = 'questions';
 
 interface Trial {
@@ -116,6 +117,7 @@ function prepare(folder: string, after: string, repeats: number): void {
 				const run = `run-${String(runs.length + 1).padStart(2, '0')}`;
 				const tree = join(folder, run);
 				execFileSync('git', ['worktree', 'add', '-q', '--detach', tree, revision], { cwd: REPO });
+				execFileSync('git', ['checkout', '-q', trial.base, '--', TEST_THAT_STATES_ANSWERS], { cwd: tree });
 				for (const path of TRIAL_MATERIALS) rmSync(join(tree, path), { recursive: true, force: true });
 				writeFileSync(join(folder, `${run}.md`), brief(task, tree, join(folder, `${run}.answers.json`)));
 				runs.push({ run, version, task });
