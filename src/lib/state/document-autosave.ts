@@ -17,8 +17,6 @@
 import { canonicalJson } from '#lib/utils/canonical-json.ts';
 import type { DocumentDraft, DocumentDrafts } from './document-drafts.ts';
 
-const MAX_UNANSWERED_SAVES = 3;
-
 export interface DocumentSnapshot<T> {
 	content: T;
 	version: number;
@@ -48,6 +46,7 @@ export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 	let content: T | undefined;
 	/** What the server holds at `version` — the base a rebase merges from. Unknown after adopting a stale draft. */
 	let confirmed: T | undefined;
+	/** The first and the last save without an answer since the last confirmed one. */
 	let unanswered: T[] = [];
 	let pending: T | null = null;
 	let preview: T | null = null;
@@ -174,13 +173,13 @@ export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 						const result = await options.save({ content: sent, version });
 						generation++;
 						if (result.status === 'conflict') {
-							if (unanswered.length > 0 && adoptOwnSave(await options.load())) continue;
+							if (unanswered[0] !== undefined && adoptOwnSave(await options.load())) continue;
 							conflict = true;
 							break;
 						}
 						saved(sent, result.version);
 					} catch {
-						if (!unanswered.includes(sent)) unanswered = [...unanswered, sent].slice(-MAX_UNANSWERED_SAVES);
+						unanswered = [unanswered[0] ?? sent, sent];
 						error = true;
 						break;
 					}
@@ -223,7 +222,6 @@ export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 			const remote = await options.load();
 			if (generation !== start) return;
 			++readSequence;
-			clearTimeout(timer);
 			pending = preview = null;
 			show(remote);
 			persist();
@@ -258,11 +256,8 @@ export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 		++readSequence;
 		startFrom(remote.version, remote.content);
 		conflict = error = false;
-		content = pending = merged;
-		generation++;
 		options.apply(merged);
-		persist();
-		emit();
+		change(merged);
 		await flush();
 		return conflict ? 'unresolved' : 'merged';
 	}

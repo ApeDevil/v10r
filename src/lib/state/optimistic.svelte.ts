@@ -193,10 +193,10 @@ export class OptimisticValue<T> {
 					return mutation.commit();
 				})();
 				const stale = since < (confirmed === undefined ? this.#replacedAt : this.#changes);
-				const adopted = confirmed !== undefined && !stale;
-				this.#changes++;
-				this.#settle(intent.seq, !adopted);
-				if (adopted) this.reconcile(confirmed as T);
+				const accepted = confirmed === undefined || stale;
+				this.#settle(intent.seq, accepted);
+				if (accepted) this.#changes++;
+				else this.reconcile(confirmed as T);
 				return stale ? { ok: true, stale } : { ok: true };
 			} catch (cause) {
 				// Rollback: dropping the intent is the whole undo. Later intents stay applied
