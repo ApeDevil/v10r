@@ -78,7 +78,9 @@ import { building, dev } from '$app/env';
 // (@aws-sdk/client-s3, web-push, the AI SDK and all three @ai-sdk providers)
 // into Lambda init for EVERY page render. Behind a gated dynamic import Rollup
 // splits them into their own chunk, so serverless cold starts never load them.
-if (platform.persistent) {
+// `PERSISTENT_HOST_BUILD` (vite.config.ts, from the adapter) drops the imports from a serverless
+// build altogether: function tracing follows an import whether or not its branch can run.
+if ((import.meta.env.DEV || PERSISTENT_HOST_BUILD) && platform.persistent) {
 	await import('#lib/server/jobs/scheduler.ts');
 	await import('#lib/server/jobs/delivery-scheduler.ts');
 }
