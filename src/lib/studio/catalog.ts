@@ -12,20 +12,21 @@
 import type { LabelFn } from '#lib/nav/types.ts';
 import * as m from '#lib/paraglide/messages.js';
 
+export type StudioModeSlug = 'explore' | 'design' | 'engineer';
+export type StudioAreaId = 'architecture';
+
 export interface StudioMode {
 	/** URL segment under the area: `/studio/<area>/<slug>`. */
-	slug: string;
+	slug: StudioModeSlug;
 	icon: string;
 	label: LabelFn;
-	description: LabelFn;
 }
 
 export interface StudioArea {
 	/** URL key under `/studio/`. */
-	id: string;
+	id: StudioAreaId;
 	icon: string;
 	title: LabelFn;
-	description: LabelFn;
 	modes: StudioMode[];
 }
 
@@ -34,25 +35,21 @@ export const studioAreas: StudioArea[] = [
 		id: 'architecture',
 		icon: 'i-lucide-network',
 		title: m.studio_architecture_title,
-		description: m.studio_architecture_description,
 		modes: [
 			{
 				slug: 'explore',
 				icon: 'i-lucide-compass',
 				label: m.studio_mode_explore,
-				description: m.studio_mode_explore_description,
 			},
 			{
 				slug: 'design',
 				icon: 'i-lucide-pencil-ruler',
 				label: m.studio_mode_design,
-				description: m.studio_mode_design_description,
 			},
 			{
 				slug: 'engineer',
 				icon: 'i-lucide-shield-check',
 				label: m.studio_mode_engineer,
-				description: m.studio_mode_engineer_description,
 			},
 		],
 	},

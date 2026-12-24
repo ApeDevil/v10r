@@ -132,6 +132,10 @@ export const COMPONENT_FIRST_EXCEPTIONS: Record<string, ControlDisposition> = {
 		disposition: 'specialized',
 		why: "SidebarAction defines the sidebar's dual-mode action button (rail icon, expanded row); Search, Vely, Theme and Shuffle render through it.",
 	},
+	'src/lib/components/shell/UserMenu.svelte::button::7a15a297': {
+		disposition: 'specialized',
+		why: "It stands in for the account menu's trigger until the menu is downloaded, with the same classes, so nothing moves when the trigger takes its place.",
+	},
 	'src/lib/components/viz/graph/dag/DagGraph.svelte::g[role=button]::1bd17446': {
 		disposition: 'specialized',
 		why: 'SVG node: HTML components cannot live inside SVG; the node is a focusable `<g role="button">` with its own keyboard handling.',

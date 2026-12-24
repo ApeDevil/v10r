@@ -2,8 +2,8 @@
 @component
 IconButton — an action shown only as an icon.
 
-- `label` is required: it is the accessible name, and the tooltip text when `tooltip` is set.
-  A visible tooltip never replaces it (it does not reach assistive technology on its own).
+- `label` is required: it is the accessible name. For a hint on hover pass `title`; it never
+  replaces the name.
 - `pressed` makes it a toggle (`aria-pressed`); `expanded` marks a disclosure (`aria-expanded`).
 - `loading` keeps the size, shows a spinner, sets `aria-busy` and blocks activation.
 - `href` renders a link with the same look (navigation, never an action).
@@ -11,7 +11,6 @@ IconButton — an action shown only as an icon.
   accident), `form`, `name`, `value`, `disabled` and every event pass through.
 -->
 <script lang="ts">
-import { Tooltip as TooltipPrimitive } from 'bits-ui';
 import type { Snippet } from 'svelte';
 import type { HTMLAnchorAttributes, HTMLButtonAttributes } from 'svelte/elements';
 import { cn } from '#lib/utils/cn.ts';
@@ -20,11 +19,8 @@ import { type IconButtonVariants, iconButtonVariants } from './icon-button';
 type Props = IconButtonVariants & {
 	/** UnoCSS icon class, e.g. `i-lucide-x`. Ignored when `children` is given. */
 	icon?: string;
-	/** The accessible name (and tooltip text). */
+	/** The accessible name. */
 	label: string;
-	/** Show `label` as a tooltip on hover and focus. */
-	tooltip?: boolean;
-	tooltipSide?: 'top' | 'right' | 'bottom' | 'left';
 	pressed?: boolean;
 	expanded?: boolean;
 	loading?: boolean;
@@ -40,8 +36,6 @@ type Props = IconButtonVariants & {
 let {
 	icon,
 	label,
-	tooltip = false,
-	tooltipSide = 'top',
 	pressed,
 	expanded,
 	loading = false,
@@ -70,50 +64,25 @@ const classes = $derived(cn(iconButtonVariants({ variant, size }), className));
 	{/if}
 {/snippet}
 
-{#snippet control(triggerProps: Record<string, unknown>)}
-	{#if href}
-		<a bind:this={ref} {href} class={classes} aria-label={label} {...rest} {...triggerProps}>
-			{@render glyph()}
-		</a>
-	{:else}
-		<button
-			bind:this={ref}
-			{type}
-			class={classes}
-			aria-label={label}
-			aria-pressed={pressed}
-			aria-expanded={expanded}
-			aria-busy={loading || undefined}
-			disabled={disabled || loading}
-			{onclick}
-			{...rest}
-			{...triggerProps}
-		>
-			{@render glyph()}
-		</button>
-	{/if}
-{/snippet}
-
-{#if tooltip}
-	<TooltipPrimitive.Root delayDuration={300}>
-		<TooltipPrimitive.Trigger>
-			{#snippet child({ props })}
-				{@render control(props)}
-			{/snippet}
-		</TooltipPrimitive.Trigger>
-		<TooltipPrimitive.Portal>
-			<TooltipPrimitive.Content
-				side={tooltipSide}
-				sideOffset={4}
-				collisionPadding={8}
-				class="z-tooltip rounded-md bg-surface-3 px-2 py-1 text-fluid-xs text-fg shadow-md"
-			>
-				{label}
-			</TooltipPrimitive.Content>
-		</TooltipPrimitive.Portal>
-	</TooltipPrimitive.Root>
+{#if href}
+	<a bind:this={ref} {href} class={classes} aria-label={label} {...rest}>
+		{@render glyph()}
+	</a>
 {:else}
-	{@render control({})}
+	<button
+		bind:this={ref}
+		{type}
+		class={classes}
+		aria-label={label}
+		aria-pressed={pressed}
+		aria-expanded={expanded}
+		aria-busy={loading || undefined}
+		disabled={disabled || loading}
+		{onclick}
+		{...rest}
+	>
+		{@render glyph()}
+	</button>
 {/if}
 
 <style>

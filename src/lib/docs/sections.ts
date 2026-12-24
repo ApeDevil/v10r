@@ -7,36 +7,31 @@
 import type { LabelFn } from '#lib/nav/types.ts';
 import * as m from '#lib/paraglide/messages.js';
 
-export interface DocsSection {
+interface DocsSection {
 	href: `/docs/${string}`;
 	icon: string;
 	title: LabelFn;
-	description: LabelFn;
 }
 
-export const DOCS_SECTIONS: DocsSection[] = [
+export const DOCS_SECTIONS = [
 	{
 		href: '/docs/pattern-library',
 		icon: 'i-lucide-library',
 		title: m.docs_section_pattern_library_title,
-		description: m.docs_section_pattern_library_description,
 	},
 	{
 		href: '/docs/foundation',
 		icon: 'i-lucide-compass',
 		title: m.docs_section_foundation_title,
-		description: m.docs_section_foundation_description,
 	},
 	{
 		href: '/docs/stack',
 		icon: 'i-lucide-layers',
 		title: m.docs_section_stack_title,
-		description: m.docs_section_stack_description,
 	},
 	{
 		href: '/docs/blueprint',
 		icon: 'i-lucide-map',
 		title: m.docs_section_blueprint_title,
-		description: m.docs_section_blueprint_description,
 	},
-];
+] as const satisfies readonly DocsSection[];
