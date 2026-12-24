@@ -27,7 +27,8 @@ describe('intent phrases', () => {
 				.filter((terms) => terms.length >= 4)
 				.flat()
 				.filter((term) => {
-					const says = (phrase: string) => spaced(term).includes(phrase);
+					const wording = spaced(term);
+					const says = (phrase: string) => wording.includes(phrase);
 					return (
 						patterns.some((other) => other.id !== pattern.id && ownPhrases.get(other.id)?.some(says)) &&
 						!ownPhrases.get(pattern.id)?.some(says)
@@ -46,8 +47,11 @@ describe('discovery by intent', () => {
 		expect(select(REGISTRY, request).status).toBe('insufficient');
 	});
 
-	it('never adopts a record on its intent phrases alone', () => {
-		const adopted = patterns.flatMap((pattern) =>
+	it.each([
+		...new Set(patterns.map((pattern) => pattern.category)),
+	])('never adopts a record on its intent phrases alone: %s', (category) => {
+		const members = patterns.filter((pattern) => pattern.category === category);
+		const adopted = members.flatMap((pattern) =>
 			phrasesOf[pattern.id].flatMap((phrase) => {
 				const selection = select(REGISTRY, phrase);
 				return selection.status === 'selected' && selection.chosen.declaredScore === 0 ? [phrase] : [];
