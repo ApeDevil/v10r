@@ -57,6 +57,7 @@ const config: KnipConfig = {
 		'scripts/perf/browser-compute.ts',
 		'scripts/perf/crawl-cost.ts',
 		'scripts/perf/db-explain.ts',
+		'scripts/perf/external-comparison/run.ts',
 		'scripts/perf/glyph-upload-probe.ts',
 		'scripts/perf/readiness-probe.ts',
 		'scripts/perf/spatial-render-probe.ts',
