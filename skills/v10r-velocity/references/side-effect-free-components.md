@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Runtime Velocity · **Tier:** deep · **Maturity (derived):** implemented (health: 1 stale · 1 not-run) · 0/3 invariants verified · **Risk:** medium — a module that relied on a side-effect import breaks silently; the gate test is the guard
+**Category:** Runtime Velocity · **Tier:** deep · **Maturity (derived):** demonstrated · 1/3 invariants verified, 1 partial · **Risk:** medium — a module that relied on a side-effect import breaks silently; the gate test is the guard
 
 Compiled Svelte components run code at module scope, so the bundler keeps every component a barrel re-exports. Declaring the component directory side-effect free in the bundler makes an unused export droppable — and an import made for side effects alone silently vanishes, which a gate forbids.
 
@@ -36,14 +36,14 @@ Compiled Svelte components run code at module scope, so the bundler keeps every 
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/server/perf/snapshot.gate.test.ts` (1 selected test group) — stale · covers bundle-ratchet-holds (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/snapshot.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/snapshot.gate.test.ts))
-- unit-test `src/lib/architecture.gate.test.ts` (1 selected test group) — not executed · covers no-side-effect-imports · claims: A binding-free import of a component module, stylesheets aside, fails the gate. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/architecture.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/architecture.gate.test.ts))
+- unit-test `src/lib/server/perf/snapshot.gate.test.ts` (1 selected test group) — partially verifies (passed, current) · covers bundle-ratchet-holds (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/snapshot.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/snapshot.gate.test.ts))
+- unit-test `src/lib/architecture.gate.test.ts` (1 selected test group) — verifies (passed, current) · covers no-side-effect-imports · claims: A binding-free import of a component module, stylesheets aside, fails the gate. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/architecture.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/architecture.gate.test.ts))
 
 ## Invariants
 
-- `no-side-effect-imports` [not verified] Nothing imports a component module for its side effects alone — under the declaration such an import is dropped silently. `architecture.gate.test.ts` enforces it.
+- `no-side-effect-imports` [verified] Nothing imports a component module for its side effects alone — under the declaration such an import is dropped silently. `architecture.gate.test.ts` enforces it.
 - `declaration-covers-pure-dir` [not verified] The declaration covers exactly the directory whose modules are pure; anything that registers at module scope lives outside it.
-- `bundle-ratchet-holds` [not verified] The effect is held by a bundle ratchet, so removing the declaration fails a build rather than going unnoticed.
+- `bundle-ratchet-holds` [partially verified] The effect is held by a bundle ratchet, so removing the declaration fails a build rather than going unnoticed.
 
 ## Emulation notes
 

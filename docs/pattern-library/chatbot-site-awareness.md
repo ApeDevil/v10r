@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** light · **Maturity (derived):** implemented (health: 1 not-run) · **Risk:** low — the client sends a route id that is only a lookup key; an unknown, private or dynamic route adds nothing
+**Category:** AI · **Tier:** light · **Maturity (derived):** demonstrated · **Risk:** low — the client sends a route id that is only a lookup key; an unknown, private or dynamic route adds nothing
 
 Server-resolved page context is injected as a passive block into the chatbot's prompt so deictic questions like "how does this work?" resolve to the page the user is viewing.
 
@@ -45,7 +45,7 @@ Server-resolved page context is injected as a passive block into the chatbot's p
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/server/ai/capabilities/site-awareness.test.ts` — not executed · claims: A private, dynamic, invented or empty route resolves to nothing, and a title cannot close the prompt block. A public catalog route resolves to the server’s own description; a deictic question seeds retrieval with the page and a self-contained one does not. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/capabilities/site-awareness.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/capabilities/site-awareness.test.ts))
+- unit-test `src/lib/server/ai/capabilities/site-awareness.test.ts` — supports claims only (passed, current; covers no invariant) · claims: A private, dynamic, invented or empty route resolves to nothing, and a title cannot close the prompt block. A public catalog route resolves to the server’s own description; a deictic question seeds retrieval with the page and a self-contained one does not. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/capabilities/site-awareness.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/capabilities/site-awareness.test.ts))
 
 ## Relationships
 

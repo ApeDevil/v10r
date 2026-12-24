@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** light · **Maturity (derived):** implemented (health: 1 not-run · 1 unverified-showcase) · **Risk:** low — client-side state only, no external calls
+**Category:** AI · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — client-side state only, no external calls
 
 A client-side Svelte state machine keeps Vely's conversation alive across page navigation, minimizing the panel instead of closing it when the user follows a link.
 
@@ -44,7 +44,7 @@ A client-side Svelte state machine keeps Vely's conversation alive across page n
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/state/chatbot-conversation.svelte.test.ts` (1 selected test group) — not executed · claims: A page can host the thread: opening does not dock it, a thread started there is parked when the visitor leaves, and reset keeps the host. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/chatbot-conversation.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/chatbot-conversation.svelte.test.ts))
+- unit-test `src/lib/state/chatbot-conversation.svelte.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: A page can host the thread: opening does not dock it, a thread started there is parked when the visitor leaves, and reset keeps the host. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/chatbot-conversation.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/chatbot-conversation.svelte.test.ts))
 
 ## Proof
 

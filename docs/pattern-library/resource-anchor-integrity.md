@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Truth & Evidence · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 stale · 1 not-run) · 0/5 invariants verified · **Risk:** low — build-time only
+**Category:** Truth & Evidence · **Tier:** light · **Maturity (derived):** demonstrated · 0/5 invariants verified · **Risk:** low — build-time only
 
 Every #fragment a registry doc ref names must be a heading the page renders, checked through the renderer's own slugger, and every path an agent instruction file routes to must exist — a narrow, build-time slice of W3C-style resource anchoring.
 
@@ -39,9 +39,9 @@ Every #fragment a registry doc ref names must be a heading the page renders, che
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/docs/heading-anchors.test.ts` — stale · claims: headingAnchors returns github-slugger ids for one fixture, including underscores, non-ASCII letters, slash runs, -1 de-duplication, and skipping a heading inside a code fence; every registry fragment names a heading left once the page moves its title line to the header, and a renamed heading or a link to the title is reported. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/docs/heading-anchors.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/docs/heading-anchors.test.ts))
+- unit-test `src/lib/docs/heading-anchors.test.ts` — supports claims only (passed, current; covers no invariant) · claims: headingAnchors returns github-slugger ids for one fixture, including underscores, non-ASCII letters, slash runs, -1 de-duplication, and skipping a heading inside a code fence; every registry fragment names a heading left once the page moves its title line to the header, and a renamed heading or a link to the title is reported. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/docs/heading-anchors.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/docs/heading-anchors.test.ts))
 - unit-test `src/lib/agent-instructions.gate.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Every backticked repo path in AGENTS.md, CLAUDE.md and .claude/skills markdown resolves to an existing file or directory, after a non-empty-scan control of at least 3 files and more than 50 mentions. The instruction files carry no zero-width, bidi-override or Unicode tag characters, and the detector is shown to flag U+202E and U+E0041. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/agent-instructions.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/agent-instructions.gate.test.ts))
-- unit-test `src/lib/server/blog/pipeline.test.ts` (1 selected test group) — not executed · claims: The page renderer gives headings the ids headingAnchors computes, on one fixture with punctuation, non-ASCII letters, links, duplicates and a code fence. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/blog/pipeline.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/blog/pipeline.test.ts))
+- unit-test `src/lib/server/blog/pipeline.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: The page renderer gives headings the ids headingAnchors computes, on one fixture with punctuation, non-ASCII letters, links, duplicates and a code fence. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/blog/pipeline.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/blog/pipeline.test.ts))
 
 ## Invariants
 

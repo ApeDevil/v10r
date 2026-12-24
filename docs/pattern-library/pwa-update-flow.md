@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** PWA · **Tier:** light · **Maturity (derived):** implemented (health: 1 not-run · 1 unverified-showcase) · **Risk:** medium — activating an update reloads every open tab, so unsaved input in another tab is lost unless it is stored
+**Category:** PWA · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** medium — activating an update reloads every open tab, so unsaved input in another tab is lost unless it is stored
 
 A pending service-worker update rides the next client-side navigation silently, or for navigation-less sessions surfaces one persistent reload toast after 30 minutes, and never auto-activates with skipWaiting().
 
@@ -44,7 +44,7 @@ A pending service-worker update rides the next client-side navigation silently, 
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/pwa/service-worker.test.ts` (2 selected test groups) — not executed · claims: A new worker waits after install and takes over only when the page asks. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/pwa/service-worker.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/pwa/service-worker.test.ts))
+- unit-test `src/lib/pwa/service-worker.test.ts` (2 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: A new worker waits after install and takes over only when the page asks. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/pwa/service-worker.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/pwa/service-worker.test.ts))
 
 ## Proof
 

@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** App Shell & Navigation · **Tier:** light · **Maturity (derived):** implemented (health: 1 not-run · 1 unverified-showcase) · **Risk:** low — structural pattern, no external services
+**Category:** App Shell & Navigation · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — structural pattern, no external services
 
 A per-page header component (breadcrumbs, title, actions) rendered inside the main content area instead of a global header, keeping page-specific chrome scoped and its text escaped.
 
@@ -38,7 +38,7 @@ A per-page header component (breadcrumbs, title, actions) rendered inside the ma
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/components/composites/page-header/page-header.render.test.ts` (1 selected test group) — not executed · claims: Titles and labels render as text; only the last breadcrumb is the current page ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/composites/page-header/page-header.render.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/composites/page-header/page-header.render.test.ts))
+- unit-test `src/lib/components/composites/page-header/page-header.render.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Titles and labels render as text; only the last breadcrumb is the current page ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/composites/page-header/page-header.render.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/composites/page-header/page-header.render.test.ts))
 
 ## Proof
 

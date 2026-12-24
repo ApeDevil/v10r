@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** App Shell & Navigation · **Tier:** light · **Maturity (derived):** implemented (health: 1 not-run · 1 unverified-showcase) · **Risk:** low — structural pattern, no external services
+**Category:** App Shell & Navigation · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — structural pattern, no external services
 
 A central registry of keyboard shortcuts, single keys, Ctrl/⌘ chords and two-key sequences, listed in a help dialog. Plain keys stay silent while the person types; a shortcut matches the character typed on any layout, and a layout without Latin letters falls back to the key's Latin letter for chords.
 
@@ -39,7 +39,7 @@ A central registry of keyboard shortcuts, single keys, Ctrl/⌘ chords and two-k
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/shortcuts/keyboard.test.ts` (1 selected test group) — not executed · claims: Shortcuts match the character typed, Ctrl and ⌘ alike, in sequences, and ignore input-method, repeat and autofill events ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/shortcuts/keyboard.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/shortcuts/keyboard.test.ts))
+- unit-test `src/lib/shortcuts/keyboard.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Shortcuts match the character typed, Ctrl and ⌘ alike, in sequences, and ignore input-method, repeat and autofill events ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/shortcuts/keyboard.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/shortcuts/keyboard.test.ts))
 
 ## Proof
 

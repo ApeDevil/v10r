@@ -6283,7 +6283,7 @@
 						}
 					],
 					"environments": ["node"],
-					"tests": ["names only the addresses a partly translated post answers at"]
+					"tests": ["the blog sitemap > names only the addresses a partly translated post answers at"]
 				}
 			],
 			"emulation_notes": [],
@@ -8177,7 +8177,7 @@
 						}
 					],
 					"environments": ["node"],
-					"tests": ["signs the type and the size, so the store refuses any other upload"],
+					"tests": ["generateBlogUploadUrl > signs the type and the size, so the store refuses any other upload"],
 					"note": "Reads the signature; the refusal itself was not tried against real R2."
 				}
 			],
@@ -11533,7 +11533,9 @@
 					"id": "tools-owner",
 					"kind": "unit-test",
 					"path": "src/lib/server/ai/profile/profile.test.ts",
-					"tests": ["capabilities ≡ TOOL_MANIFEST > offers no tool an argument that names an owner"],
+					"tests": [
+						"capabilities ≡ TOOL_MANIFEST > offers no tool an argument that names an owner, and runs one as the turn’s user"
+					],
 					"covers": [
 						{
 							"invariant": "tools-bind-user",
@@ -11721,8 +11723,8 @@
 					"kind": "db-test",
 					"path": "src/lib/server/retrieval/ingest/ingest-retirement.pglite.test.ts",
 					"tests": [
-						"derivation identity (R-2, R-12) > ingests an unchanged document once",
-						"derivation identity (R-2, R-12) > stores the output pinned for this INGEST_TRANSFORM"
+						"derivation identity (R-2, R-12) > ingests an unchanged document once: the stored key skips it, a moved title derives it again",
+						"derivation identity (R-2, R-12) > stores the output pinned for this INGEST_TRANSFORM: every section, the first 50 paragraphs, embedded"
 					],
 					"covers": [
 						{
@@ -15594,7 +15596,8 @@
 					"path": "src/lib/server/asset-production/isolated-process.test.ts",
 					"tests": [
 						"the isolated worker process > gives the same bytes as in-process, on another JS engine (Bun JSC vs Node V8)",
-						"the isolated worker process > the bytes agree across the two engines"
+						"the isolated worker process > the bytes agree across the two engines: odd facets and bays",
+						"the isolated worker process > the bytes agree across the two engines: every bound at its top"
 					],
 					"covers": [
 						{
@@ -15612,7 +15615,7 @@
 					"id": "label-exclusion",
 					"kind": "unit-test",
 					"path": "src/lib/server/asset-production/run-job.test.ts",
-					"tests": ["the report > the label is presentation"],
+					"tests": ["the report > the label is presentation: it changes neither the derivation key nor the bytes"],
 					"covers": [
 						{
 							"invariant": "same-bytes",
@@ -15625,7 +15628,10 @@
 					"id": "inspection-withholds",
 					"kind": "unit-test",
 					"path": "src/lib/asset-production/engine.test.ts",
-					"tests": ["failures keep nothing > a mesh that fails inspection is never encoded"],
+					"tests": [
+						"failures keep nothing > a mesh that fails inspection is never encoded: an open shell",
+						"failures keep nothing > a mesh that fails inspection is never encoded: geometry past its envelope"
+					],
 					"covers": [
 						{
 							"invariant": "glb-inspection",
@@ -15890,7 +15896,9 @@
 					"id": "directory-store-race",
 					"kind": "unit-test",
 					"path": "src/lib/server/asset-production/run-job.test.ts",
-					"tests": ["the store is write-once > runs racing for one key on disk"],
+					"tests": [
+						"the store is write-once > runs racing for one key on disk: one is kept, equal bytes reuse it, other bytes are a conflict"
+					],
 					"covers": [
 						{
 							"invariant": "write-once-owner-scoped-store",
@@ -16733,7 +16741,9 @@
 					"id": "same-colour-both-backends",
 					"kind": "unit-test",
 					"path": "src/lib/showcases/3d/adaptive-spatial-rendering/intention-to-architecture-glyphs.test.ts",
-					"tests": ["From Intention to Architecture glyphs > colour every visible face the same in both backends"],
+					"tests": [
+						"From Intention to Architecture glyphs > colour every visible face the same in both backends, moves and see-through faces included"
+					],
 					"covers": [
 						{
 							"invariant": "same-picture-both-backends",
@@ -23909,8 +23919,8 @@
 					"kind": "unit-test",
 					"path": "src/routes/api/name-check/server.test.ts",
 					"tests": [
-						"POST /api/name-check > refuses past the limiter",
-						"POST /api/name-check > refuses an unusable query"
+						"POST /api/name-check > refuses past the limiter before any source is asked",
+						"POST /api/name-check > refuses an unusable query before any source is asked"
 					],
 					"covers": [
 						{
@@ -25412,7 +25422,7 @@
 					"kind": "db-test",
 					"path": "src/lib/server/imagemeta/save-metadata.pglite.test.ts",
 					"tests": [
-						"saveImageMetadata > records unedited model text as an AI draft",
+						"saveImageMetadata > records unedited model text as an AI draft even when the form claims a human wrote it",
 						"saveImageMetadata > keeps the claim when no proposal was made"
 					],
 					"covers": [
@@ -25885,8 +25895,8 @@
 					"kind": "db-test",
 					"path": "src/lib/server/db/desk/mutations.pglite.test.ts",
 					"tests": [
-						"rejects stale UI and AI writes without changing content, metadata, or revision history",
-						"refuses a write against a version that is no longer the stored one"
+						"desk mutations > updateSpreadsheetByFileId > rejects stale UI and AI writes without changing content, metadata, or revision history",
+						"desk mutations > updateMarkdownByFileId > refuses a write against a version that is no longer the stored one"
 					],
 					"covers": [
 						{

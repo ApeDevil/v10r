@@ -10,7 +10,7 @@ category: "Interaction Velocity"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Interaction Velocity · **Tier:** deep · **Maturity (derived):** implemented (health: 1 stale · 1 unverified-showcase) · 0/4 invariants verified · **Risk:** low — speculative only, never on a correctness path
+**Category:** Interaction Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 1/4 invariants verified, 3 partial · **Risk:** low — speculative only, never on a correctness path
 
 A policy layer over the app-wide `data-sveltekit-preload-data="hover"` default, for the two cases the blanket setting gets wrong: routes too expensive to speculate on, and next screens predictable enough that waiting for a hover wastes the idle time.
 
@@ -43,7 +43,7 @@ A policy layer over the app-wide `data-sveltekit-preload-data="hover"` default, 
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/nav/preload.test.ts` — stale · covers failures-always-swallowed (partly), speculation-harmless (partly), no-viewport-data, idle-yields-cancellable (partly) · claims: preloadAttributes maps none to both attributes false and code to preload-code viewport with preload-data false. preloadNow calls nothing for none, preloadCode with the matched route id for code, preloadData only for code-data, and no preloadCode for an unmatched href. preloadOnIdle is a no-op without window (SSR) and falls back to a 1500ms timer when requestIdleCallback is missing. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/nav/preload.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/nav/preload.test.ts))
+- unit-test `src/lib/nav/preload.test.ts` — verifies (passed, current) · covers failures-always-swallowed (partly), speculation-harmless (partly), no-viewport-data, idle-yields-cancellable (partly) · claims: preloadAttributes maps none to both attributes false and code to preload-code viewport with preload-data false. preloadNow calls nothing for none, preloadCode with the matched route id for code, preloadData only for code-data, and no preloadCode for an unmatched href. preloadOnIdle is a no-op without window (SSR) and falls back to a 1500ms timer when requestIdleCallback is missing. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/nav/preload.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/nav/preload.test.ts))
 
 ## Proof
 
@@ -51,10 +51,10 @@ _What each check covers and its current result (generated ledger; proven = every
 
 ## Invariants
 
-- `failures-always-swallowed` [not verified] Preloading is never required for correctness — every call swallows its failures, so a warm cache cannot become load-bearing and let the cold path rot unnoticed.
-- `speculation-harmless` [not verified] Speculation is cancellable or harmless; nothing in the preload path mutates.
-- `no-viewport-data` [not verified] Data never fetches from mere visibility: `viewport` appears only in the code column, because on a page of forty links it would run forty route loads for someone who scrolled past.
-- `idle-yields-cancellable` [not verified] Idle work yields to real user work and is cancellable on unmount.
+- `failures-always-swallowed` [partially verified] Preloading is never required for correctness — every call swallows its failures, so a warm cache cannot become load-bearing and let the cold path rot unnoticed.
+- `speculation-harmless` [partially verified] Speculation is cancellable or harmless; nothing in the preload path mutates.
+- `no-viewport-data` [verified] Data never fetches from mere visibility: `viewport` appears only in the code column, because on a page of forty links it would run forty route loads for someone who scrolled past.
+- `idle-yields-cancellable` [partially verified] Idle work yields to real user work and is cancellable on unmount.
 
 ## Emulation notes
 

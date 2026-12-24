@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Content & Blog · **Tier:** light · **Maturity (derived):** implemented (health: 1 not-run · 1 unverified-showcase) · **Risk:** low — frontend only
+**Category:** Content & Blog · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — frontend only
 
 A plain-text markdown editor panel with immutable saves, a publish confirmation and a live server-rendered preview.
 
@@ -38,7 +38,7 @@ A plain-text markdown editor panel with immutable saves, a publish confirmation 
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/components/desk/read-api-data.test.ts` (1 selected test group) — not executed · claims: The panels' reader unwraps the API's data envelope and shows the server's message for a refusal. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/read-api-data.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/read-api-data.test.ts))
+- unit-test `src/lib/components/desk/read-api-data.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: The panels' reader unwraps the API's data envelope and shows the server's message for a refusal. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/read-api-data.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/read-api-data.test.ts))
 
 ## Proof
 

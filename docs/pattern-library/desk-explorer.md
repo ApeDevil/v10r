@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Desk Workspace · **Tier:** light · **Maturity (derived):** implemented (health: 3 not-run · 1 unverified-showcase) · **Risk:** medium — mutates posts, assets, and files through their APIs
+**Category:** Desk Workspace · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** medium — mutates posts, assets, and files through their APIs
 
 One recursive tree over heterogeneous content APIs: adapters normalize every source into an ExplorerNode with a capability set, and the context menu, touch kebab, drag-and-drop, and inline rename/delete are all driven by capabilities — not per-type branching.
 
@@ -47,9 +47,9 @@ One recursive tree over heterogeneous content APIs: adapters normalize every sou
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/components/desk/panels/explorer/explorer-actions.test.ts` — not executed · claims: Moves and pins show at once and roll back exactly; a refused rename or delete keeps the server's message on screen; a source that fails to load keeps the current tree and says so. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/panels/explorer/explorer-actions.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/panels/explorer/explorer-actions.test.ts))
-- unit-test `src/lib/components/desk/panels/explorer/explorer-intents.test.ts` — not executed · claims: Pending changes are applied over the confirmed tree and settled one by one. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/panels/explorer/explorer-intents.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/panels/explorer/explorer-intents.test.ts))
-- unit-test `src/lib/components/desk/panels/explorer/context-menu-items.test.ts` — not executed · claims: The context menu is built from the node's capabilities. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/panels/explorer/context-menu-items.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/panels/explorer/context-menu-items.test.ts))
+- unit-test `src/lib/components/desk/panels/explorer/explorer-actions.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Moves and pins show at once and roll back exactly; a refused rename or delete keeps the server's message on screen; a source that fails to load keeps the current tree and says so. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/panels/explorer/explorer-actions.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/panels/explorer/explorer-actions.test.ts))
+- unit-test `src/lib/components/desk/panels/explorer/explorer-intents.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Pending changes are applied over the confirmed tree and settled one by one. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/panels/explorer/explorer-intents.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/panels/explorer/explorer-intents.test.ts))
+- unit-test `src/lib/components/desk/panels/explorer/context-menu-items.test.ts` — supports claims only (passed, current; covers no invariant) · claims: The context menu is built from the node's capabilities. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/panels/explorer/context-menu-items.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/panels/explorer/context-menu-items.test.ts))
 
 ## Proof
 

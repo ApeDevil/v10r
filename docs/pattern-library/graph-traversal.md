@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Databases & Storage · **Tier:** light · **Maturity (derived):** implemented (health: 2 not-run · 1 unverified-showcase) · **Risk:** medium — external managed service (Neo4j Aura)
+**Category:** Databases & Storage · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** medium — external managed service (Neo4j Aura)
 
 Runs Cypher traversal queries, such as shortest-path and multi-hop lookups, over the modeled graph.
 
@@ -38,8 +38,8 @@ Runs Cypher traversal queries, such as shortest-path and multi-hop lookups, over
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/server/showcases/graph/queries.test.ts` — not executed · claims: With a mocked client, the Cypher sent for the shortest path guards both endpoints and every node on the path, and neighbour reads guard both directions. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/showcases/graph/queries.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/showcases/graph/queries.test.ts))
-- unit-test `src/lib/server/graph/retrieval/queries.test.ts` — not executed · claims: With a mocked client, the multi-hop expansion and the shortest path scope every node on the path to the owner and to live documents, each in one statement. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/graph/retrieval/queries.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/graph/retrieval/queries.test.ts))
+- unit-test `src/lib/server/showcases/graph/queries.test.ts` — supports claims only (passed, current; covers no invariant) · claims: With a mocked client, the Cypher sent for the shortest path guards both endpoints and every node on the path, and neighbour reads guard both directions. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/showcases/graph/queries.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/showcases/graph/queries.test.ts))
+- unit-test `src/lib/server/graph/retrieval/queries.test.ts` — supports claims only (passed, current; covers no invariant) · claims: With a mocked client, the multi-hop expansion and the shortest path scope every node on the path to the owner and to live documents, each in one statement. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/graph/retrieval/queries.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/graph/retrieval/queries.test.ts))
 
 ## Proof
 

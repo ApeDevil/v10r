@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Desk Workspace · **Tier:** light · **Maturity (derived):** implemented (health: 1 stale · 1 not-run · 1 unverified-showcase) · **Risk:** low — frontend chrome over existing workspace state
+**Category:** Desk Workspace · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — frontend chrome over existing workspace state
 
 Phone chrome for the dock workspace: a scrollable top tab strip of open panel instances, a bottom-right controls pill (commands sheet + panels drawer) sitting left of the app FAB via slot tokens, and a soft-keyboard watcher that hides floating chrome while typing.
 
@@ -48,8 +48,8 @@ Phone chrome for the dock workspace: a scrollable top tab strip of open panel in
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/state/visual-viewport.svelte.test.ts` — stale · claims: computeKeyboardState stays closed up to 150px, opens above it, stays open down to 100px once open, closes below 100px, and rounds fractional insets. Outside a browser the visualViewportWatcher attach is a no-op that reports closed with a zero inset. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/visual-viewport.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/visual-viewport.svelte.test.ts))
-- unit-test `src/lib/components/desk/dock-mobile.state.svelte.test.ts` — not executed · claims: Opening the drawer or the sheet closes the other, a late close does not close the current one, and two docks do not share a surface. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/dock-mobile.state.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/dock-mobile.state.svelte.test.ts))
+- unit-test `src/lib/state/visual-viewport.svelte.test.ts` — supports claims only (passed, current; covers no invariant) · claims: computeKeyboardState stays closed up to 150px, opens above it, stays open down to 100px once open, closes below 100px, and rounds fractional insets. Outside a browser the visualViewportWatcher attach is a no-op that reports closed with a zero inset. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/visual-viewport.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/visual-viewport.svelte.test.ts))
+- unit-test `src/lib/components/desk/dock-mobile.state.svelte.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Opening the drawer or the sheet closes the other, a late close does not close the current one, and two docks do not share a surface. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/dock-mobile.state.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/dock-mobile.state.svelte.test.ts))
 
 ## Proof
 

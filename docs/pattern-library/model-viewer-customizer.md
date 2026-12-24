@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** 3D · **Tier:** light · **Maturity (derived):** implemented (health: 2 not-run · 1 unverified-showcase) · **Risk:** low — frontend only
+**Category:** 3D · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — frontend only
 
 A full-screen model viewer and GLTF customizer (materials, parts, morph targets, presets) that resets the app layout while open.
 
@@ -44,8 +44,8 @@ A full-screen model viewer and GLTF customizer (materials, parts, morph targets,
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/3d/material-customizer.test.ts` — not executed · claims: The variant chosen last wins whatever order materials load in, colours change only the viewer's own copies, and leaving a choice restores each authored material, unnamed ones included. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/3d/material-customizer.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/3d/material-customizer.test.ts))
-- unit-test `src/lib/3d/parts.test.ts` (3 selected test groups) — not executed · claims: glTF mesh names, split primitives included, map to logical parts, and a part that matches no mesh is reported once. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/3d/parts.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/3d/parts.test.ts))
+- unit-test `src/lib/3d/material-customizer.test.ts` — supports claims only (passed, current; covers no invariant) · claims: The variant chosen last wins whatever order materials load in, colours change only the viewer's own copies, and leaving a choice restores each authored material, unnamed ones included. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/3d/material-customizer.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/3d/material-customizer.test.ts))
+- unit-test `src/lib/3d/parts.test.ts` (3 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: glTF mesh names, split primitives included, map to logical parts, and a part that matches no mesh is reported once. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/3d/parts.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/3d/parts.test.ts))
 
 ## Proof
 

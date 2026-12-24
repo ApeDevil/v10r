@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Data Viz · **Tier:** light · **Maturity (derived):** implemented (health: 1 not-run · 1 unverified-showcase) · **Risk:** low — frontend only
+**Category:** Data Viz · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — frontend only
 
 D3-powered network, tree, DAG, Sankey, and knowledge-graph layout components, rendered as SVG by Svelte while D3 only computes positions.
 
@@ -43,7 +43,7 @@ D3-powered network, tree, DAG, Sankey, and knowledge-graph layout components, re
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/components/viz/graph/dag/dag-layout.test.ts` — not executed · claims: The DAG layout places every node, isolated ones included, ends on cycles, two-way pairs and self-loops with every other edge drawn, gives the same data the same picture, and switches to a cheap crossing pass above 150 edges. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/viz/graph/dag/dag-layout.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/viz/graph/dag/dag-layout.test.ts))
+- unit-test `src/lib/components/viz/graph/dag/dag-layout.test.ts` — supports claims only (passed, current; covers no invariant) · claims: The DAG layout places every node, isolated ones included, ends on cycles, two-way pairs and self-loops with every other edge drawn, gives the same data the same picture, and switches to a cheap crossing pass above 150 edges. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/viz/graph/dag/dag-layout.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/viz/graph/dag/dag-layout.test.ts))
 
 ## Proof
 

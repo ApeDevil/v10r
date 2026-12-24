@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** UI Components & Design System · **Tier:** light · **Maturity (derived):** implemented (health: 2 not-run · 2 unverified-showcase) · **Risk:** low — frontend styling only
+**Category:** UI Components & Design System · **Tier:** light · **Maturity (derived):** demonstrated (health: 2 unverified-showcase) · **Risk:** low — frontend styling only
 
 Centralizes breakpoints, fluid typography/spacing clamp() scales and z-index names in one tokens.ts file the UnoCSS theme consumes; per-theme values live in app.css variables.
 
@@ -42,8 +42,8 @@ Centralizes breakpoints, fluid typography/spacing clamp() scales and z-index nam
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/styles/tokens.test.ts` — not executed · claims: Every fluid size has a rem term and a maximum within 2.5 times its minimum; every named layer resolves to a number, with panel, overlay, modal and tooltip in order. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/styles/tokens.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/styles/tokens.test.ts))
-- unit-test `src/lib/color-token.gate.test.ts` (1 selected test group) — not executed · claims: A colour literal in source fails unless it is a listed data source or exception. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/color-token.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/color-token.gate.test.ts))
+- unit-test `src/lib/styles/tokens.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Every fluid size has a rem term and a maximum within 2.5 times its minimum; every named layer resolves to a number, with panel, overlay, modal and tooltip in order. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/styles/tokens.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/styles/tokens.test.ts))
+- unit-test `src/lib/color-token.gate.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: A colour literal in source fails unless it is a listed data source or exception. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/color-token.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/color-token.gate.test.ts))
 
 ## Proof
 

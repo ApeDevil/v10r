@@ -104,7 +104,7 @@ export class OptimisticValue<T> {
 	#nextSeq = 0;
 	#error = $state<Error | null>(null);
 	/** Target (or key, without one) → its newest unsettled mutation, to join or to wait for. */
-	#inFlight = new Map<string, { key: string; outcome: Promise<OptimisticOutcome> }>();
+	#inFlight = new Map<string, { key: string; seq: number; outcome: Promise<OptimisticOutcome> }>();
 
 	constructor(initial: T) {
 		this.#base = initial;
@@ -183,11 +183,11 @@ export class OptimisticValue<T> {
 				this.#error = error;
 				return { ok: false, error };
 			} finally {
-				if (this.#inFlight.get(lane)?.outcome === settle) this.#inFlight.delete(lane);
+				if (this.#inFlight.get(lane)?.seq === intent.seq) this.#inFlight.delete(lane);
 			}
 		})();
 
-		this.#inFlight.set(lane, { key: mutation.key, outcome: settle });
+		this.#inFlight.set(lane, { key: mutation.key, seq: intent.seq, outcome: settle });
 		return settle;
 	}
 

@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Admin & Privacy · **Tier:** light · **Maturity (derived):** implemented (health: 2 not-run · 1 unverified-showcase) · **Risk:** medium — audit integrity and flag correctness affect privileged operations
+**Category:** Admin & Privacy · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** medium — audit integrity and flag correctness affect privileged operations
 
 An audit trail of privileged admin actions: who did what to which record, when. A change and its trail row can commit in one transaction, a database trigger (src/lib/server/db/supplements.sql) refuses edits to a written row, and a retention job removes rows after a set period.
 
@@ -42,8 +42,8 @@ An audit trail of privileged admin actions: who did what to which record, when. 
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- db-test `src/lib/server/admin/audit-csv.pglite.test.ts` (3 selected test groups) — not executed · claims: An event records who did what to which record and rolls back with the change it belongs to. A date range includes its whole first and last UTC day; paging rows of one instant repeats and loses none. The CSV export neutralizes spreadsheet formulas. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/admin/audit-csv.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/admin/audit-csv.pglite.test.ts))
-- db-test `src/lib/server/db/persistence-constraints.pglite.test.ts` (1 selected test group) — not executed · claims: The database refuses to change an audit row and still lets retention delete it. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/persistence-constraints.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/persistence-constraints.pglite.test.ts))
+- db-test `src/lib/server/admin/audit-csv.pglite.test.ts` (3 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: An event records who did what to which record and rolls back with the change it belongs to. A date range includes its whole first and last UTC day; paging rows of one instant repeats and loses none. The CSV export neutralizes spreadsheet formulas. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/admin/audit-csv.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/admin/audit-csv.pglite.test.ts))
+- db-test `src/lib/server/db/persistence-constraints.pglite.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: The database refuses to change an audit row and still lets retention delete it. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/persistence-constraints.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/persistence-constraints.pglite.test.ts))
 
 ## Proof
 

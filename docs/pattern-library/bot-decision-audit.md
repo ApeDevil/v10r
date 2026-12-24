@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Anti-Abuse · **Tier:** light · **Maturity (derived):** implemented (health: 2 not-run · 1 unverified-showcase) · **Risk:** medium — central point for abuse-signal correctness and auditability
+**Category:** Anti-Abuse · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** medium — central point for abuse-signal correctness and auditability
 
 A shared Decision type for the anti-abuse layers (captcha, honeypot, rate limits), one place that turns a denial into a response, and one structured log line per blocked request.
 
@@ -39,8 +39,8 @@ A shared Decision type for the anti-abuse layers (captcha, honeypot, rate limits
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/server/abuse/audit.test.ts` (1 selected test group) — not executed · claims: A denial from the captcha, honeypot or rate limit writes one parseable structured log line; an allowed request writes nothing. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/abuse/audit.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/abuse/audit.test.ts))
-- unit-test `src/lib/server/abuse/decision.test.ts` (2 selected test groups) — not executed · claims: A denial becomes an API or auth-client error response with its status and retry time; answering an allowed decision throws. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/abuse/decision.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/abuse/decision.test.ts))
+- unit-test `src/lib/server/abuse/audit.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: A denial from the captcha, honeypot or rate limit writes one parseable structured log line; an allowed request writes nothing. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/abuse/audit.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/abuse/audit.test.ts))
+- unit-test `src/lib/server/abuse/decision.test.ts` (2 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: A denial becomes an API or auth-client error response with its status and retry time; answering an allowed decision throws. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/abuse/decision.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/abuse/decision.test.ts))
 
 ## Proof
 

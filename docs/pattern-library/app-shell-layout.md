@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** App Shell & Navigation · **Tier:** light · **Maturity (derived):** implemented (health: 1 not-run · 1 unverified-showcase) · **Risk:** low — structural pattern, no external services
+**Category:** App Shell & Navigation · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — structural pattern, no external services
 
 Defines the app shell's structural layout — a collapsible sidebar for primary navigation, a main content area, and a persistent footer, with no global header.
 
@@ -38,7 +38,7 @@ Defines the app shell's structural layout — a collapsible sidebar for primary 
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/state/sidebar-restore.test.ts` (1 selected test group) — not executed · claims: A stored open sidebar is reserved before hydration ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/sidebar-restore.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/sidebar-restore.test.ts))
+- unit-test `src/lib/state/sidebar-restore.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: A stored open sidebar is reserved before hydration ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/sidebar-restore.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/sidebar-restore.test.ts))
 
 ## Proof
 

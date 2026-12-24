@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Velocity Measurement · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 stale · 2 unverified-showcase) · 0/6 invariants verified, 1 partial · **Risk:** low — measurement and gating only; no runtime behaviour
+**Category:** Velocity Measurement · **Tier:** deep · **Maturity (derived):** demonstrated (health: 2 unverified-showcase) · 1/6 invariants verified, 2 partial · **Risk:** low — measurement and gating only; no runtime behaviour
 
 Two thresholds with different jobs: targets are where we want to be and never fail a build, ceilings sit just above the value measured when they were accepted and move up only by an explicit, reviewed decision. A gate wired to a target gets muted the afternoon it is added.
 
@@ -38,7 +38,7 @@ Two thresholds with different jobs: targets are where we want to be and never fa
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/server/perf/snapshot.gate.test.ts` — stale · covers targets-distinct-from-gates, dev-lab-field-separate (partly), non-production-refused (partly) · claims: Every metric with a ceiling in budgets.json is at or below that ceiling in the committed snapshot.json. Every ceiling names a numeric metric the snapshot emits, and the snapshot carries an ISO timestamp and a git SHA. An unparseable generatedAt is treated as infinitely stale. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/snapshot.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/snapshot.gate.test.ts))
+- unit-test `src/lib/server/perf/snapshot.gate.test.ts` — verifies (passed, current) · covers targets-distinct-from-gates, dev-lab-field-separate (partly), non-production-refused (partly) · claims: Every metric with a ceiling in budgets.json is at or below that ceiling in the committed snapshot.json. Every ceiling names a numeric metric the snapshot emits, and the snapshot carries an ISO timestamp and a git SHA. An unparseable generatedAt is treated as infinitely stale. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/snapshot.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/snapshot.gate.test.ts))
 - unit-test `src/lib/server/perf/budgets.test.ts` — partially verifies (passed, current) · covers dev-lab-field-separate (partly) · claims: scoreBudget passes at or below warn, warns up to and including fail, fails above, and throws on an unknown key. Every Web Vitals field metric maps to a field-kind budget, unknown metrics map to null, and hasEnoughSamples gates at MIN_SAMPLES_FOR_P75. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/budgets.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/budgets.test.ts))
 
 ## Proof
@@ -48,11 +48,11 @@ _What each check covers and its current result (generated ledger; proven = every
 
 ## Invariants
 
-- `targets-distinct-from-gates` [not verified] Targets and regression gates stay distinct — a target may be red today, and saying so is the point.
+- `targets-distinct-from-gates` [verified] Targets and regression gates stay distinct — a target may be red today, and saying so is the point.
 - `ratchets-move-down` [not verified] Ratchets move down, not up, except through explicit architectural review. Lowering a ceiling is how an improvement gets banked.
 - `dev-lab-field-separate` [partially verified] Development measurements are never mixed with lab or production ones.
 - `only-deterministic-ratcheted` [not verified] A metric is only ratcheted when it is deterministic enough to be reproducible — which is why cold-start time is reported and not gated.
-- `non-production-refused` [not verified] A lab snapshot from a non-production build is refused rather than scored.
+- `non-production-refused` [partially verified] A lab snapshot from a non-production build is refused rather than scored.
 - `route-scores-full-chain` [not verified] A per-route budget scores what a visitor downloads: the shared baseline, every layout on the route's chain, and the page — never the page node alone.
 
 ## Emulation notes

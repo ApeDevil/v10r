@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Analytics · **Tier:** light · **Maturity (derived):** implemented (health: 1 not-run · 1 unverified-showcase) · **Risk:** low — reads a consent cookie only, no external service
+**Category:** Analytics · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — reads a consent cookie only, no external service
 
 A session id cookie exists only at the analytics consent tier. Below it no session is written and a stale id is deleted; the page view adds to a counter that holds no identifier.
 
@@ -39,7 +39,7 @@ A session id cookie exists only at the analytics consent tier. Below it no sessi
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- db-test `src/lib/server/analytics/analytics.pglite.test.ts` (5 selected test groups) — not executed · claims: Without consent no session cookie, session row or event is written. A withdrawn consent deletes the stale session cookie on the next page view. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/analytics/analytics.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/analytics/analytics.pglite.test.ts))
+- db-test `src/lib/server/analytics/analytics.pglite.test.ts` (5 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: Without consent no session cookie, session row or event is written. A withdrawn consent deletes the stale session cookie on the next page view. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/analytics/analytics.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/analytics/analytics.pglite.test.ts))
 
 ## Proof
 
