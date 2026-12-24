@@ -41,6 +41,18 @@ describe('every defect is a finding', () => {
 		expect(codes(mesh({ ...primitive, indices }))).toEqual(['mesh.inverted-shell']);
 	});
 
+	test('one flipped triangle opens its shell, though every edge still has two triangles', () => {
+		const primitive = tubeAndBox();
+		const indices = primitive.indices.slice();
+		[indices[1], indices[2]] = [indices[2], indices[1]];
+		expect(codes(mesh({ ...primitive, indices }))).toEqual(['mesh.open-shell']);
+	});
+
+	test('triangles outside every declared shell', () => {
+		const primitive = tubeAndBox();
+		expect(codes(mesh({ ...primitive, shells: primitive.shells.slice(0, 1) }))).toEqual(['mesh.open-shell']);
+	});
+
 	test('a non-finite coordinate', () => {
 		const primitive = tubeAndBox();
 		primitive.positions[4] = Number.NaN;

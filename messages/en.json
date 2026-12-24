@@ -2156,6 +2156,7 @@
 	"showcase_3d_compose_diagnostic_exposed_port_unresolved": "A subassembly offers a port it does not have.",
 	"showcase_3d_compose_diagnostic_exposed_port_shared": "Two offered ports lead to the same inner port.",
 	"showcase_3d_compose_diagnostic_id_duplicate": "That ID is already taken.",
+	"showcase_3d_compose_diagnostic_input_invalid": "A position, a rotation or an ID is not valid.",
 	"showcase_3d_compose_diagnostic_occurrence_unresolved": "That product is no longer in the composition.",
 	"showcase_3d_compose_diagnostic_waypoint_unresolved": "There is no waypoint there.",
 	"showcase_3d_compose_mismatch_standard_unknown": "a port standard this catalogue does not know",

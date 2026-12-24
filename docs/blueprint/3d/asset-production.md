@@ -60,7 +60,7 @@ against feature lists.
 
 | Option | Headless + scriptable | GLB out | Footprint | Determinism | Runs on Vercel / in the browser | Verdict |
 |---|---|---|---|---|---|---|
-| **A. Plain TypeScript** (Three.js math + own builders + own GLB writer) | yes | yes, own writer (~200 lines) | 0 new runtime deps (Three.js is already shipped) | byte-identical across Bun (JSC) and Node (V8) — measured | yes / yes | **chosen** |
+| **A. Plain TypeScript** (Three.js math + own builders + own GLB writer) | yes | yes, own writer (~200 lines) | 0 new runtime deps (Three.js is already shipped) | byte-identical across Bun (JSC) and Node (V8) — measured, not guaranteed: their `Math.sin` differs in the last bit, which float32 rounding hides | yes / yes | **chosen** |
 | A′. Three.js `GLTFExporter` | yes | yes | in repo | — | needs `Blob`/`FileReader`; not DOM-free on the server | rejected: the DOM dependency is the problem the writer removes |
 | A″. CSG in JS (`manifold-3d` WASM 2.8 MB unpacked, `three-bvh-csg`, `@jscad/modeling` 1.6 MB) | yes | via a writer | +1 dep each | manifold: deterministic | yes / yes | not needed yet: overlapping closed shells render correctly; add **manifold-3d** when a target needs one booleaned solid (3D printing, volume) |
 | A‴. OpenCascade (`replicad` 6.8 MB, `opencascade.js` 67 MB unpacked) | yes | via STEP/STL → convert | heavy WASM | B-rep kernel | serverless cold start suffers | only for true CAD (fillets, STEP exchange) |
@@ -134,7 +134,7 @@ is what makes a repeat run a cache hit and a byte mismatch a loud `store.conflic
 | Cross-parameter rules (one spoke, hub through the truss, members thicker than the section, bays shorter than members, more modules than bays) | generator `check` | error `parameter.conflict` |
 | Triangle and vertex budget, from the estimate | `check` | error `budget.*` |
 | Finite positions and normals; indices in range; no zero-area triangle | `inspect` | error |
-| Every shell closed (each welded edge used exactly twice) and outward (positive signed volume) | `inspect` | error `mesh.open-shell` / `mesh.inverted-shell` |
+| Every shell closed (each welded edge used once in each direction) and outward (positive signed volume) | `inspect` | error `mesh.open-shell` / `mesh.inverted-shell` |
 | Inside the envelope the generator declared from its parameters | `inspect` | error `mesh.outside-envelope` |
 | Normals unit length; estimate equals what was built | `inspect` | warning |
 | GLB framing, JSON, bufferViews, accessors, POSITION min/max, indices — read back | `verify` | error `glb.malformed` |

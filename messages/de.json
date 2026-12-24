@@ -2156,6 +2156,7 @@
 	"showcase_3d_compose_diagnostic_exposed_port_unresolved": "Eine Baugruppe bietet einen Anschluss an, den sie nicht hat.",
 	"showcase_3d_compose_diagnostic_exposed_port_shared": "Zwei angebotene Anschlüsse führen zum selben inneren Anschluss.",
 	"showcase_3d_compose_diagnostic_id_duplicate": "Diese ID ist bereits vergeben.",
+	"showcase_3d_compose_diagnostic_input_invalid": "Eine Position, eine Drehung oder eine ID ist ungültig.",
 	"showcase_3d_compose_diagnostic_occurrence_unresolved": "Dieses Produkt ist nicht mehr in der Komposition.",
 	"showcase_3d_compose_diagnostic_waypoint_unresolved": "An dieser Stelle gibt es keinen Wegpunkt.",
 	"showcase_3d_compose_mismatch_standard_unknown": "ein Anschlussstandard, den dieser Katalog nicht kennt",

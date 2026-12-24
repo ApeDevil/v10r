@@ -8,7 +8,7 @@ import { poseOf } from '#lib/glyphs/glyph-pose.ts';
 import { validateGlyphs } from '#lib/glyphs/glyph-validation.ts';
 import { glyphVertices } from '#lib/glyphs/glyph-vertices.ts';
 import { paintOrder } from '#lib/glyphs/isometric-projection.ts';
-import { svgPaths } from '#lib/glyphs/svg-backend.ts';
+import { svgFill, svgPaths } from '#lib/glyphs/svg-backend.ts';
 import { glyphSvgMarkup } from '#lib/server/showcases/product-browser/index.ts';
 import {
 	INTENTION_TO_ARCHITECTURE_GLYPHS,
@@ -77,6 +77,62 @@ describe('From Intention to Architecture glyphs', () => {
 			const features = new Set(pose.solids.map((solid) => solid.key.split('/')[0]));
 			expect(new Set(svgPaths(pose).map((path) => path.feature))).toEqual(features);
 			expect(glyphVertices(pose, palette).triangles).toBe(triangleCount(facesOf(pose)));
+		}
+	});
+
+	it('colour every visible face the same in both backends, moves and see-through faces included', () => {
+		type Rgb = [number, number, number];
+		const colours = new Map<string, Rgb>(
+			[...GLYPH_TONES, 'shade', 'wash'].map((name, k) => [
+				name,
+				[(k * 37) % 101, (k * 61) % 101, (k * 83) % 101] as Rgb,
+			]),
+		);
+		const resolve = (css: string): Rgb => {
+			if (!css.startsWith('color-mix')) return colours.get(css) as Rgb;
+			const inner = css.slice('color-mix(in srgb, '.length, -1);
+			let depth = 0;
+			const comma = [...inner].findIndex((char) => {
+				if (char === '(') depth++;
+				if (char === ')') depth--;
+				return char === ',' && depth === 0;
+			});
+			const [, first, percent] = inner.slice(0, comma).match(/^(.*) (\d+)%$/) as RegExpMatchArray;
+			const [a, b] = [resolve(first), resolve(inner.slice(comma + 2))];
+			return a.map((channel, k) => b[k] + ((channel - b[k]) * Number(percent)) / 100) as Rgb;
+		};
+		const palette = {
+			tones: Object.fromEntries(GLYPH_TONES.map((tone) => [tone, colours.get(tone)])) as never,
+			shade: colours.get('shade') as Rgb,
+			wash: colours.get('wash') as Rgb,
+		};
+		for (const progress of progressSamples.filter((_, k) => k % 90 === 0)) {
+			const pose = narrativePose(path, progress);
+			const { colors, triangles } = glyphVertices(pose, palette);
+			const drawn = Array.from({ length: triangles }, (_, k) => colors.slice(k * 12, k * 12 + 4));
+			for (const face of svgPaths(pose)) {
+				const wanted = [...resolve(svgFill(face, (tone) => tone, 'shade', 'wash')), face.opacity * 100];
+				const nearest = Math.min(
+					...drawn.map((c) => Math.max(...wanted.map((w, k) => Math.abs(w - (k === 3 ? c[k] * 100 : c[k]))))),
+				);
+				expect(nearest, `${face.feature} at ${progress}`).toBeLessThanOrEqual(1);
+			}
+		}
+	});
+
+	it('never rename a solid: one that stands still between two stations keeps its key', () => {
+		for (const [index, station] of path.slice(1).entries()) {
+			const before = path[index].pose.solids;
+			const keysBefore = new Set(before.map((solid) => solid.key));
+			const place = (solid: (typeof before)[number]) =>
+				JSON.stringify([solid.shape, solid.axis, solid.extent, solid.at]);
+			const placed = new Map(before.map((solid) => [place(solid), solid.key]));
+			expect(keysBefore.size, 'keys are unique within a station').toBe(before.length);
+			for (const solid of station.pose.solids) {
+				const was = placed.get(place(solid));
+				if (was) expect(solid.key).toBe(was);
+				if (keysBefore.has(solid.key)) expect(before.find((s) => s.key === solid.key)?.shape).toBe(solid.shape);
+			}
 		}
 	});
 

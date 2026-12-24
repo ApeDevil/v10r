@@ -3,8 +3,8 @@
  * holds the checks every asset must pass before it is encoded. Findings are data.
  *
  * - every coordinate and normal finite, every index in range, no zero-area triangle;
- * - every shell closed — after welding by exact position each edge is used by exactly two
- *   triangles — and wound outward (positive signed volume);
+ * - every triangle in a shell, every shell closed — after welding by exact position each edge
+ *   is used once in each direction — and wound outward (positive signed volume);
  * - normals unit length; the mesh inside the envelope the generator declared up front.
  *
  * "Closed" is per shell: overlapping struts are separate closed shells, not one booleaned
@@ -36,6 +36,8 @@ export interface MeshInspection {
 }
 
 const AREA_EPSILON = 1e-12;
+const FORWARD_USE = 1;
+const BACKWARD_USE = 0x10000;
 const NORMAL_TOLERANCE = 1e-3;
 const ENVELOPE_TOLERANCE = 1e-6;
 
@@ -108,7 +110,7 @@ function inspectPrimitive(primitive: MeshPrimitive, findings: AssetDiagnostic[])
 		const wp = welded[p];
 		const wq = welded[q];
 		const edge = wp < wq ? wp * vertexCount + wq : wq * vertexCount + wp;
-		edges.set(edge, (edges.get(edge) ?? 0) + 1);
+		edges.set(edge, (edges.get(edge) ?? 0) + (wp < wq ? FORWARD_USE : BACKWARD_USE));
 	};
 
 	for (const shell of primitive.shells) {
@@ -139,7 +141,7 @@ function inspectPrimitive(primitive: MeshPrimitive, findings: AssetDiagnostic[])
 		}
 		let open = false;
 		for (const uses of edges.values()) {
-			if (uses !== 2) {
+			if (uses !== FORWARD_USE + BACKWARD_USE) {
 				open = true;
 				break;
 			}
@@ -158,12 +160,17 @@ function inspectPrimitive(primitive: MeshPrimitive, findings: AssetDiagnostic[])
 				? assetDiagnostic('mesh.sliver-triangle', name, `${degenerate} zero-area triangles inside a closed solid.`)
 				: assetDiagnostic('mesh.degenerate-triangle', name, `${degenerate} triangles have no area.`),
 		);
+	const looseIndices = indices.length - primitive.shells.reduce((sum, shell) => sum + shell.indexCount, 0);
+	if (looseIndices !== 0)
+		findings.push(
+			assetDiagnostic('mesh.open-shell', name, 'The declared shells do not cover the triangles once each.'),
+		);
 	if (openShells > 0)
 		findings.push(
 			assetDiagnostic(
 				'mesh.open-shell',
 				name,
-				`${openShells} shells have an edge not shared by exactly two triangles.`,
+				`${openShells} shells have an edge not shared by exactly two triangles facing the same way.`,
 			),
 		);
 	if (invertedShells > 0)

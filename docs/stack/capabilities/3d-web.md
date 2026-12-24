@@ -1,6 +1,6 @@
 # 3D Web
 
-WebGL 3D rendering via Threlte 8 (`@threlte/core`, `@threlte/extras`) over Three.js. See the `3d` skill for scene/GLTF/physics patterns.
+WebGL 3D rendering via Threlte 8 (`@threlte/core`, `@threlte/extras`) over Three.js.
 
 ## Why was it chosen?
 
@@ -9,8 +9,8 @@ WebGL 3D rendering via Threlte 8 (`@threlte/core`, `@threlte/extras`) over Three
 
 ## Known limitations
 
-- **SSR:** WebGL needs browser APIs — disable SSR and prerender once at `showcases/3d/+layout.ts` (`ssr = false`, `prerender = false`) for the whole subtree. With SSR off, top-level static imports of `three`, `@threlte/core`, and `@threlte/extras` are safe; code-splitting comes from keeping scene imports in the route, not from dynamic-importing THREE.
-- **Memory:** in general Three.js, WebGL contexts don't auto-cleanup on unmount and you dispose geometries, materials, and textures by hand. Here, Threlte owns the renderer lifecycle and GPU-resource disposal; the app only manages the `AnimationMixer` lifecycle in a `$effect`. See the `3d` skill for the underlying Three.js details.
+- **SSR:** WebGL needs browser APIs — disable SSR once at `showcases/3d/+layout.ts` (`ssr = false`) for the whole subtree; the page shells are still prerendered. With SSR off, top-level static imports of `three`, `@threlte/core`, and `@threlte/extras` are safe; code-splitting comes from keeping scene imports in the route, not from dynamic-importing THREE.
+- **Memory:** in general Three.js, WebGL contexts don't auto-cleanup on unmount and you dispose geometries, materials, and textures by hand. Here, Threlte owns the renderer lifecycle and GPU-resource disposal; the app only manages the `AnimationMixer` lifecycle in a `$effect`.
 - **Container HMR:** large mounted textures slow HMR; bump container memory to 2GB for 3D work.
 
 ## Related

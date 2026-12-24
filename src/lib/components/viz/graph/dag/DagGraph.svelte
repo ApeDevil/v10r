@@ -1,12 +1,12 @@
 <script lang="ts">
 import { onDestroy, onMount } from 'svelte';
 import { cn } from '#lib/utils/cn.ts';
-import { beforeNavigate } from '$app/navigation';
 import type { ChartContainerVariants } from '../../_shared/chart-container';
 import { getVizPalette, vizColor } from '../../_shared/theme-bridge';
 import SvgGraphContainer from '../_shared/SvgGraphContainer.svelte';
 import { arrowMarker } from '../_shared/svg-markers';
-import type { DagData, DagNode as DagNodeType } from './types';
+import { type DagLayoutLink, type DagLayoutNode, layoutDag } from './dag-layout';
+import type { DagData } from './types';
 
 interface Props {
 	data: DagData;
@@ -17,23 +17,8 @@ interface Props {
 
 let { data, aspect = 'chart', ariaLabel = 'DAG diagram', class: className }: Props = $props();
 
-interface LayoutNode {
-	id: string;
-	label?: string;
-	group?: string;
-	x: number;
-	y: number;
-	layer: number;
-}
-
-interface LayoutLink {
-	sourceId: string;
-	targetId: string;
-	points: Array<{ x: number; y: number }>;
-}
-
-let layoutNodes = $state<LayoutNode[]>([]);
-let layoutLinks = $state<LayoutLink[]>([]);
+let layoutNodes = $state<DagLayoutNode[]>([]);
+let layoutLinks = $state<DagLayoutLink[]>([]);
 let selectedNodeId = $state<string | null>(null);
 let focusedNodeIdx = $state(-1);
 let palette: string[] = [];
@@ -43,9 +28,6 @@ function cleanup() {
 	d3DagModule = undefined;
 }
 
-beforeNavigate(({ shallow }) => {
-	if (!shallow) cleanup();
-});
 onDestroy(cleanup);
 
 onMount(async () => {
@@ -56,83 +38,7 @@ onMount(async () => {
 
 function computeLayout() {
 	if (!d3DagModule) return;
-
-	if (data.edges.length === 0) {
-		layoutNodes = data.nodes.map((n, i) => ({
-			id: n.id,
-			label: n.label,
-			group: n.group,
-			x: i * 160,
-			y: 0,
-			layer: 0,
-		}));
-		layoutLinks = [];
-		return;
-	}
-
-	try {
-		const nodeMap = new Map(data.nodes.map((n) => [n.id, n]));
-
-		const edgePairs: [string, string][] = data.edges.map((e) => [e.source, e.target]);
-		const dag = d3DagModule.graphConnect()(edgePairs);
-
-		// Sugiyama layout — produces top-to-bottom coordinates
-		const layout = d3DagModule.sugiyama().nodeSize([80, 40]).gap([40, 80]);
-		layout(dag);
-
-		const nodes: LayoutNode[] = [];
-		// Collect raw positions first to derive actual layers
-		const rawNodes: Array<{ id: string; nodeData: DagNodeType | undefined; x: number; y: number; layerCoord: number }> =
-			[];
-		for (const node of dag.nodes()) {
-			const id = node.data as string;
-			const nodeData = nodeMap.get(id);
-			// Sugiyama lays layers out along Y; the graph reads left to right, so the axes swap.
-			rawNodes.push({
-				id,
-				nodeData,
-				x: node.y,
-				y: node.x,
-				layerCoord: node.y,
-			});
-		}
-		const uniqueLayers = [...new Set(rawNodes.map((n) => n.layerCoord))].sort((a, b) => a - b);
-		const layerMap = new Map(uniqueLayers.map((coord, idx) => [coord, idx]));
-		for (const raw of rawNodes) {
-			nodes.push({
-				id: raw.id,
-				label: raw.nodeData?.label ?? raw.id,
-				group: raw.nodeData?.group,
-				x: raw.x,
-				y: raw.y,
-				layer: layerMap.get(raw.layerCoord) ?? 0,
-			});
-		}
-
-		const links: LayoutLink[] = [];
-		for (const link of dag.links()) {
-			const points = link.points.map((p: [number, number]) => ({ x: p[1], y: p[0] }));
-			links.push({
-				sourceId: link.source.data as string,
-				targetId: link.target.data as string,
-				points,
-			});
-		}
-
-		layoutNodes = nodes;
-		layoutLinks = links;
-	} catch {
-		// Fallback: arrange nodes in a line
-		layoutNodes = data.nodes.map((n, i) => ({
-			id: n.id,
-			label: n.label,
-			group: n.group,
-			x: i * 160,
-			y: 0,
-			layer: 0,
-		}));
-		layoutLinks = [];
-	}
+	({ nodes: layoutNodes, links: layoutLinks } = layoutDag(d3DagModule, data));
 }
 
 // svelte-ignore state_referenced_locally
@@ -143,11 +49,11 @@ $effect(() => {
 	}
 });
 
-function getNodeColor(node: LayoutNode): string {
+function getNodeColor(node: DagLayoutNode): string {
 	return vizColor(palette, node.layer);
 }
 
-function linkPath(link: LayoutLink): string {
+function linkPath(link: DagLayoutLink): string {
 	const pts = link.points;
 	if (pts.length < 2) return '';
 
@@ -165,13 +71,13 @@ function linkPath(link: LayoutLink): string {
 	return d;
 }
 
-function getEdgeOpacity(link: LayoutLink): number {
+function getEdgeOpacity(link: DagLayoutLink): number {
 	if (!selectedNodeId) return 0.5;
 	if (link.sourceId === selectedNodeId || link.targetId === selectedNodeId) return 0.8;
 	return 0.1;
 }
 
-function getNodeOpacity(node: LayoutNode): number {
+function getNodeOpacity(node: DagLayoutNode): number {
 	if (!selectedNodeId) return 0.9;
 	if (selectedNodeId === node.id) return 1;
 	const connected = layoutLinks.some(
@@ -182,7 +88,7 @@ function getNodeOpacity(node: LayoutNode): number {
 	return connected ? 0.8 : 0.2;
 }
 
-function handleNodeKeydown(event: KeyboardEvent, node: LayoutNode, idx: number) {
+function handleNodeKeydown(event: KeyboardEvent, node: DagLayoutNode, idx: number) {
 	if (event.key === 'Enter' || event.key === ' ') {
 		event.preventDefault();
 		selectedNodeId = selectedNodeId === node.id ? null : node.id;
