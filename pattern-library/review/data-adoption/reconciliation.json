@@ -1,0 +1,143 @@
+[
+	{
+		"id": "database-bootstrap-seed",
+		"tier": "light",
+		"reviewed": "read-through",
+		"cited_files": 17,
+		"uncited_files": 122,
+		"kit_modules": [],
+		"messages": false,
+		"packages": [
+			"@ai-sdk/google",
+			"@ai-sdk/groq",
+			"@ai-sdk/openai",
+			"@neondatabase/serverless",
+			"ai",
+			"bun",
+			"drizzle-orm",
+			"yaml"
+		],
+		"trial": "none"
+	},
+	{
+		"id": "polyglot-freshness",
+		"tier": "light",
+		"reviewed": "self-check",
+		"cited_files": 2,
+		"uncited_files": 110,
+		"kit_modules": ["$app/env/private"],
+		"messages": false,
+		"packages": ["@neondatabase/serverless", "drizzle-orm"],
+		"trial": "own trial and retest"
+	},
+	{
+		"id": "object-storage-adapter",
+		"tier": "light",
+		"reviewed": "read-through",
+		"cited_files": 11,
+		"uncited_files": 106,
+		"kit_modules": ["$app/env", "$app/env/private"],
+		"messages": false,
+		"packages": ["@aws-sdk/client-s3", "@aws-sdk/s3-request-presigner", "@neondatabase/serverless", "drizzle-orm"],
+		"trial": "own trial and retest"
+	},
+	{
+		"id": "database-branch-refresh",
+		"tier": "light",
+		"reviewed": "read-through",
+		"cited_files": 8,
+		"uncited_files": 101,
+		"kit_modules": ["$app/env/private"],
+		"messages": false,
+		"packages": ["@neondatabase/serverless", "drizzle-orm"],
+		"trial": "none"
+	},
+	{
+		"id": "postgres-connection",
+		"tier": "light",
+		"reviewed": "read-through",
+		"cited_files": 1,
+		"uncited_files": 96,
+		"kit_modules": ["$app/env/private"],
+		"messages": false,
+		"packages": ["@neondatabase/serverless", "drizzle-orm"],
+		"trial": "none"
+	},
+	{
+		"id": "temporal-data-modeling",
+		"tier": "light",
+		"reviewed": "read-through",
+		"cited_files": 3,
+		"uncited_files": 95,
+		"kit_modules": ["$app/env/private"],
+		"messages": false,
+		"packages": ["@neondatabase/serverless", "drizzle-orm"],
+		"trial": "own trial and retest"
+	},
+	{
+		"id": "queries-mutations-split",
+		"tier": "light",
+		"reviewed": "read-through",
+		"cited_files": 160,
+		"uncited_files": 22,
+		"kit_modules": ["$app/env/private"],
+		"messages": false,
+		"packages": ["@better-auth/passkey", "@neondatabase/serverless", "drizzle-orm", "valibot"],
+		"trial": "own trial and retest, shared with schema-type-inference"
+	},
+	{
+		"id": "graph-modeling",
+		"tier": "light",
+		"reviewed": "read-through",
+		"cited_files": 8,
+		"uncited_files": 2,
+		"kit_modules": ["$app/env/private"],
+		"messages": false,
+		"packages": [],
+		"trial": "none"
+	},
+	{
+		"id": "graph-traversal",
+		"tier": "light",
+		"reviewed": "read-through",
+		"cited_files": 9,
+		"uncited_files": 2,
+		"kit_modules": ["$app/env/private"],
+		"messages": false,
+		"packages": [],
+		"trial": "none"
+	},
+	{
+		"id": "neo4j-connection",
+		"tier": "light",
+		"reviewed": "read-through",
+		"cited_files": 8,
+		"uncited_files": 2,
+		"kit_modules": ["$app/env/private"],
+		"messages": false,
+		"packages": [],
+		"trial": "own trial and retest"
+	},
+	{
+		"id": "schema-type-inference",
+		"tier": "light",
+		"reviewed": "read-through",
+		"cited_files": 93,
+		"uncited_files": 2,
+		"kit_modules": [],
+		"messages": false,
+		"packages": ["drizzle-orm"],
+		"trial": "own trial and retest, shared with queries-mutations-split"
+	},
+	{
+		"id": "dev-to-prod-schema-workflow",
+		"tier": "light",
+		"reviewed": "read-through",
+		"cited_files": 2,
+		"uncited_files": 0,
+		"kit_modules": [],
+		"messages": false,
+		"packages": ["@neondatabase/serverless", "drizzle-kit"],
+		"trial": "none"
+	}
+]
