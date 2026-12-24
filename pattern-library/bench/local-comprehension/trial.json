@@ -1,0 +1,75 @@
+{
+	"base": "1bd9e27",
+	"questions": {
+		"intro": "Studio turns an architecture recommendation (one chosen alternative per decision) into a starting design made of components and connections. Work out the answers by reading code only. Do not run code.",
+		"cases": [
+			{
+				"id": "background-job-live-updates",
+				"chosen": {
+					"compute-placement": "background-job",
+					"interaction-style": "sse",
+					"data-store": "browser-memory",
+					"deployment-shape": "persistent-monolith",
+					"compute-runtime": "typescript",
+					"processing-locality": "application-server",
+					"compute-acceleration": "optimize-javascript"
+				},
+				"profile": {
+					"compute": "heavy",
+					"dataOrigin": "user-device",
+					"workload": "media-processing"
+				}
+			},
+			{
+				"id": "wasm-with-uploads",
+				"chosen": {
+					"compute-placement": "background-job",
+					"compute-runtime": "rust-wasm-browser",
+					"interaction-style": "http-rest",
+					"data-store": "object-storage",
+					"processing-locality": "sql-in-database",
+					"deployment-shape": "monolith-plus-worker",
+					"compute-acceleration": "rust-wasm"
+				},
+				"profile": {
+					"compute": "light",
+					"dataOrigin": "user-device",
+					"workload": "file-ingest"
+				}
+			},
+			{
+				"id": "service-with-live-connection",
+				"chosen": {
+					"compute-placement": "separate-service",
+					"compute-runtime": "rust-native-service",
+					"interaction-style": "websocket",
+					"data-store": "indexeddb",
+					"deployment-shape": "monolith-plus-service",
+					"processing-locality": "application-server",
+					"compute-acceleration": "offload-to-server"
+				},
+				"profile": {
+					"compute": "light",
+					"dataOrigin": "server-database",
+					"workload": "numeric-compute"
+				}
+			}
+		],
+		"same_design_as": {
+			"compute-runtime": "typescript",
+			"interaction-style": "function-call",
+			"deployment-shape": "modular-monolith",
+			"compute-acceleration": "optimize-javascript"
+		}
+	},
+	"changes": [
+		{
+			"id": "show-live-updates",
+			"request": "When the architecture recommendation says to use Server-Sent Events or a WebSocket, the starting design built from it in Studio never shows that live connection between the browser and the app server. Show it, next to the ordinary page and API connection. Everything else in the starting designs must stay as it is."
+		},
+		{
+			"id": "show-result-cache",
+			"request": "When the architecture recommendation says to speed work up by caching results, the starting design built from it in Studio should contain the cache, read by the app server, and link it to that decision. If the cache is already there for another reason, it stays one component linked to both decisions. Everything else in the starting designs must stay as it is."
+		}
+	]
+}
