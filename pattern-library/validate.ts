@@ -19,6 +19,7 @@ import { buildById, type RegRef, TITLE_NUMERALS_ALLOWED, volatileTitleFacts } fr
 
 const ROOT = process.env.V10R_ROOT ?? resolve(import.meta.dir, '..');
 const SHOWCASE_REGISTRY = 'src/lib/showcases/catalog/registry.ts';
+const SHOWCASE_DIRECTORY = 'src/lib/showcases/catalog/directory.ts';
 // Route groups an approute may live under, tried in order. `(public)` covers
 // showcase-adjacent pages, the bare locale dir covers /account, /admin,
 // /pair, and src/routes covers locale-less endpoints like /api/*.
@@ -36,7 +37,9 @@ const warnings: string[] = [];
  * script does not have.
  */
 function loadShowcaseHrefs(): Set<string> {
-	const source = readFileSync(join(ROOT, SHOWCASE_REGISTRY), 'utf8');
+	const source = [SHOWCASE_DIRECTORY, SHOWCASE_REGISTRY]
+		.map((path) => readFileSync(join(ROOT, path), 'utf8'))
+		.join('\n');
 	const hrefs = new Set<string>();
 	for (const match of source.matchAll(/href: '(\/showcases[^']*)'/g)) {
 		hrefs.add(match[1]);

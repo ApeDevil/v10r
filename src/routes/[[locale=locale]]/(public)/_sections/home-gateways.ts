@@ -7,7 +7,8 @@
 import { type Locale, localizeHref } from '#lib/i18n/index.ts';
 import { DISCIPLINE_HREFS, type DisciplineHref } from '#lib/nav/disciplines.ts';
 import * as m from '#lib/paraglide/messages.js';
-import { groupByDomain, showcases } from '#lib/showcases/catalog/registry.ts';
+import { groupByDomain } from '#lib/showcases/catalog/directory.ts';
+import { showcases } from '#lib/showcases/catalog/registry.ts';
 
 type Words = (inputs: Record<string, never>, options: { locale: Locale }) => string;
 
@@ -94,7 +95,7 @@ export function homeGateways(locale: Locale): HomeGateways {
 			subtitle: m.home_showcases_subtitle({ count: showcases.length }, opts),
 			link: href('/showcases'),
 			cta: m.home_showcase_cta({}, opts),
-			directions: groupByDomain().map(({ domain, cards }) => ({
+			directions: groupByDomain(showcases).map(({ domain, cards }) => ({
 				id: domain.id,
 				label: say(domain.label),
 				link: href(`/showcases#${domain.id}`),
