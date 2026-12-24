@@ -153,7 +153,7 @@
 		"initialized-but-idle": "A tool reopened all the time: keep it initialized, stop its hidden work",
 		"edits-would-be-lost": "Heavy rare tools that keep edits only in the open instance",
 		"nothing-known": "No measurement at all",
-		"desk-playground": "The Desk playground as measured in AFS-07"
+		"desk-playground": "The Desk playground as measured in AFS-15"
 	},
 	"groups": { "small-frequent": "small frequent tools", "heavy-rare": "heavy rare tools" },
 	"basis": {

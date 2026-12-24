@@ -1,10 +1,11 @@
 # AFS playground benchmark (AFS-07)
 
-AFS-07 (#368) of the Adaptive Feature Supply program (#361). It runs the measurement protocol of
+AFS-07 (#368) of the Adaptive Feature Supply program (#361), repeated by AFS-15 (#393). It runs the measurement protocol of
 [docs/afs/measurement.md](../../../docs/afs/measurement.md) on the two playground pages of
 [docs/afs/playground.md](../../../docs/afs/playground.md): `/showcases/supply/desk/eager` (E) and
 `/showcases/supply/desk/adaptive` (A). The reading of the results, the deviations, the unknowns and
-the recommendation are in [docs/afs/benchmark.md](../../../docs/afs/benchmark.md).
+the recommendation are in [docs/afs/revalidation.md](../../../docs/afs/revalidation.md); the first run is read in
+[docs/afs/benchmark.md](../../../docs/afs/benchmark.md).
 
 It is a lab tool. Nothing here is imported by the app or served by a build. It drives headless
 Chromium against a local server and refuses any origin that is not local; no request leaves the
@@ -19,7 +20,8 @@ thresholds are not Desk results.
 | [`task-script.ts`](task-script.ts) | the task script S0–S10 and the scenarios: failure and retry, rapid switching, close before arrival, restored state, offline, stale build; the expected sheet state, derived from the fixture |
 | [`idle-recorder.ts`](idle-recorder.ts) | the injected recorder of timers, animation frames and observer callbacks, used only in the recorder arm |
 | [`trial-line.ts`](trial-line.ts) | the shape of one recorded trial and the reader of raw files |
-| [`report.ts`](report.ts) | compacts raw trials into `results/raw/*.jsonl.gz` and generates `results/report.md` |
+| [`report.ts`](report.ts) | compacts raw trials into `results/<run>/raw/*.jsonl.gz` and generates `results/<run>/report.md` |
+| [`compare.ts`](compare.ts) | generates `results/comparison.md` from the reports of several runs |
 
 ## Suites
 
@@ -49,7 +51,8 @@ bun run afs:playground -- --suite full --trials 8 --profiles N0 --out /tmp/afs/r
 bun run afs:playground -- --suite scenarios --trials 3 --profiles N0,N1 \
   --build /tmp/afs/b1 --new-build /tmp/afs/b2 --out /tmp/afs/raw/scenarios.jsonl
 
-bun run afs:playground:report -- --from /tmp/afs/raw
+bun run afs:playground:report -- --run <name> --from /tmp/afs/raw
+bun run afs:playground:compare -- <older run> <newer run>
 ```
 
 `--origin` (default `http://localhost:4180`), `--viewports`, `--seed` (default 368) and `--sha` are
@@ -62,6 +65,10 @@ every time metric. The run of 2026-12-23 took about five hours on four cloud cor
 
 ## Results
 
-[`results/report.md`](results/report.md) is generated from `results/raw/` and is not edited by hand.
+Each run has its directory, named after the measured commit: [`0768a2b`](results/0768a2b/report.md) (#368),
+[`0768a2b-again`](results/0768a2b-again/report.md) (the same code on the machine of #393) and
+[`d9d1f00`](results/d9d1f00/report.md) (#393). Reports and [`comparison.md`](results/comparison.md) are generated and
+not edited by hand. The machine differs between runs, so measure the older build again before
+reading milliseconds across runs.
 Raw files keep every trial's metrics; full request lists are kept for the first three trials of
 each arm.

@@ -2,7 +2,7 @@
 	"version": 1,
 	"sources": {
 		"synthetic": "scripts/afs/break-even/results/report.md",
-		"desk": "docs/afs/benchmark.md",
+		"desk": "docs/afs/revalidation.md",
 		"protocol": "docs/afs/measurement.md"
 	},
 	"limits": {
@@ -45,8 +45,8 @@
 			"value": [0, 23],
 			"unit": "ms per activation at CPU 1x",
 			"basis": "simulated",
-			"evidence": "desk: +8 to +17 ms on N0 and +26 to +92 ms at 4x CPU with the code already loaded",
-			"range": "three Desk units, cause not isolated"
+			"evidence": "desk: 0 ms on reopening and +5 to +15 ms on the first opening after a reload on N0, +19 to +30 ms at 4x CPU; up to +92 ms at 4x CPU in the first run",
+			"range": "three Desk units, one frame per import()"
 		},
 		"longTask": {
 			"value": 50,
@@ -59,7 +59,7 @@
 			"value": 8,
 			"unit": "ms of task time per minute per unit",
 			"basis": "observed",
-			"evidence": "desk: M6, a 4 ms difference in a 30 s window that was not evidence of extra work",
+			"evidence": "desk: M6 of the first run, a 4 ms difference in a 30 s window that did not appear again",
 			"range": "idle Desk playground at CPU 1x"
 		},
 		"rebuildLoss": {
@@ -170,7 +170,7 @@
 		"storage-as-is": {
 			"decision": "storage",
 			"basis": "observed",
-			"evidence": ["desk: M5, 0 of 150 runs fetched code again"]
+			"evidence": ["desk: M5, 0 of 180 runs fetched code again"]
 		},
 		"storage-save-edits": {
 			"decision": "storage",

@@ -64,7 +64,7 @@ const DESK_UNITS: SupplyGroup = {
 	codeKb: [4.3, 6.7],
 	firstUseRoundTrips: [1, 2],
 	repeatUses: 1,
-	activationOverheadMs: [8, 23],
+	activationOverheadMs: [0, 15],
 	initializationMs: null,
 	memoryMb: null,
 	regressions: ['M4', 'M5'],

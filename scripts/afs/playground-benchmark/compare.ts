@@ -37,8 +37,7 @@ const out: string[] = [
 	'Every figure is adaptive minus eager inside one run, so a machine that was faster or slower on the day moves both sides. "noise" marks a difference inside that run\'s own noise floor.',
 	'',
 ];
-const table = (first: string) =>
-	out.push(`| ${[first, ...runs].join(' | ')} |`, `|${'---|'.repeat(runs.length + 1)}`);
+const table = (first: string) => out.push(`| ${[first, ...runs].join(' | ')} |`, `|${'---|'.repeat(runs.length + 1)}`);
 
 out.push('## Bytes and requests on a cold visit, N0', '');
 table('Window');
