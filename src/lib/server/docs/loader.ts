@@ -2,6 +2,7 @@ import { DOCS_LANG } from '#lib/docs/language.ts';
 import type { DocEntry, DocSection } from '#lib/docs/types.ts';
 import { renderBlogPost } from '#lib/server/blog/pipeline.ts';
 import type { TocEntry } from '#lib/server/blog/types.ts';
+import { documentLink } from './document-links';
 import { getEntry, getManifest, getRawMarkdown } from './manifest';
 import { ROOT_DOCS, type RootDoc } from './markdown-urls';
 
@@ -28,7 +29,10 @@ const renderCache = new Map<string, RenderedDoc>();
 
 /** A page that failed to render stops the build: prerendered, its error notice would be the page. */
 async function renderOrFail(markdown: string, sourcePath: string) {
-	const result = await renderBlogPost(markdown, { narration: { lang: DOCS_LANG, document: true } });
+	const result = await renderBlogPost(markdown, {
+		narration: { lang: DOCS_LANG, document: true },
+		resolveLink: (href) => documentLink(href, sourcePath),
+	});
 	if (result.failed) throw new Error(`${sourcePath} did not render`);
 	return result;
 }

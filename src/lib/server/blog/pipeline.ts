@@ -43,6 +43,18 @@ export interface RenderResult {
 export interface RenderOptions {
 	/** Offer Read aloud on the document's substantial sections, in the document's language. */
 	narration?: NarrationOptions;
+	/** Where a link of the document leads from the page that shows it. */
+	resolveLink?: (href: string) => string;
+}
+
+function rehypeResolveLinks() {
+	return (tree: HastRoot, file: { data: { resolveLink?: RenderOptions['resolveLink'] } }) => {
+		const { resolveLink } = file.data;
+		if (!resolveLink) return;
+		visit(tree, 'element', ({ tagName, properties }: Element) => {
+			if (tagName === 'a' && typeof properties.href === 'string') properties.href = resolveLink(properties.href);
+		});
+	};
 }
 
 function rehypeToc() {
@@ -88,6 +100,7 @@ async function buildProcessor(): Promise<BlogProcessor> {
 				themes: { light: 'github-light', dark: 'github-dark' },
 			})
 			.use(rehypeRewriteR2)
+			.use(rehypeResolveLinks)
 			.use(rehypeSanitize, blogSanitizeSchema)
 			.use(rehypeSanitizeStyles)
 			.use(rehypeNarration)
@@ -115,7 +128,10 @@ function getProcessor(): Promise<BlogProcessor> {
 export async function renderBlogPost(markdown: string, options: RenderOptions = {}): Promise<RenderResult> {
 	try {
 		const processor = await getProcessor();
-		const result = await processor.process({ value: markdown, data: { narrationOptions: options.narration } });
+		const result = await processor.process({
+			value: markdown,
+			data: { narrationOptions: options.narration, resolveLink: options.resolveLink },
+		});
 
 		const narration = result.data.narration as NarrationReport | undefined;
 		return {

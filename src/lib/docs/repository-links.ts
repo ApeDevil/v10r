@@ -5,18 +5,27 @@
 
 import { anatomyHref } from '#lib/ontology/atlas-address.ts';
 
-const REPO_GITHUB = 'https://github.com/ApeDevil/v10r/blob/main';
+const REPO_GITHUB = 'https://github.com/ApeDevil/v10r';
 const IN_APP_DOCS = /^docs\/(blueprint|foundation|stack)\/(.+)\.md(#.*)?$/;
+
+export function repositoryFileHref(path: string): string {
+	return `${REPO_GITHUB}/${path.endsWith('/') ? 'tree' : 'blob'}/main/${path.replace(/\/$/, '')}`;
+}
+
+/** The page of a document: blueprint keeps its folders, the other sections are flat, and only a section's own README is a page. */
+function docsPage(section: string, file: string): string | null {
+	if (file === 'README') return '';
+	if (file.endsWith('/README')) return null;
+	return `/${section === 'blueprint' ? file : file.slice(file.lastIndexOf('/') + 1)}`;
+}
 
 export function evidenceHref(ref: string): { href: string; external: boolean } {
 	if (ref.startsWith('https://')) return { href: ref, external: true };
 	if (ref.startsWith('/')) return { href: ref, external: false };
 	const docs = IN_APP_DOCS.exec(ref);
-	if (docs) {
-		const page = docs[2].replace(/(^|\/)README$/, '');
-		return { href: `/docs/${docs[1]}${page ? `/${page}` : ''}${docs[3] ?? ''}`, external: false };
-	}
-	return { href: `${REPO_GITHUB}/${ref.split('#')[0]}`, external: true };
+	const page = docs && docsPage(docs[1], docs[2]);
+	if (docs && page !== null) return { href: `/docs/${docs[1]}${page}${docs[3] ?? ''}`, external: false };
+	return { href: repositoryFileHref(ref.split('#')[0]), external: true };
 }
 
 export function patternHref(id: string): string {

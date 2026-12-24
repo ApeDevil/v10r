@@ -131,7 +131,7 @@ themselves; both now go through `graphOf().generalizations`.
 
 `bun run patterns:overlap` (`pattern-library/overlap-report.ts`) lists candidates for a reviewer, never
 failures: lexical, deterministic, each candidate naming its rule and the facts behind it. Nine rules; thresholds
-in `OVERLAP_THRESHOLDS`. Snapshot: [overlap.md](/mnt/project-files/poe-slice-7/overlap.md).
+in `OVERLAP_THRESHOLDS`. Snapshot: `poe-slice-7/overlap.md` in the project files.
 
 | Rule | Candidates |
 |---|---|
