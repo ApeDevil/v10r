@@ -17,268 +17,261 @@ import {
 	type NewNode,
 	updateNode,
 } from './model-operations.ts';
-import { NODE_KINDS, type ZoneKind } from './vocabulary.ts';
+import { NODE_KINDS, type NodeKind, type WorkloadProfile, type ZoneKind } from './vocabulary.ts';
 
-function must(result: ModelOperation): ArchitectureModel {
-	// Every operation below is built from ids this function just created; a refusal is a bug.
+interface Choices {
+	chosen: Record<string, string>;
+	profile: WorkloadProfile;
+}
+
+type Component = Pick<NewNode, 'responsibilities' | 'decisions' | 'placement' | 'traits'>;
+
+interface DesignPart {
+	components?: Partial<Record<NodeKind, Component>>;
+	connectionsIfUnconnected?: (NewConnection & { from: NodeKind; to: NodeKind })[];
+}
+
+const BROWSER_TO_WORKER = {
+	from: 'browser-app',
+	to: 'browser-worker',
+	protocol: 'post-message',
+	data_flow: 'input buffers (transferred) and results',
+} as const;
+
+function browserAndServer(): DesignPart {
+	return {
+		components: {
+			'browser-app': { responsibilities: ['User interface'] },
+			'app-server': {
+				responsibilities: ['Pages and API', 'Authentication and authorization'],
+				traits: { holds_secrets: true },
+			},
+		},
+		connectionsIfUnconnected: [
+			{ from: 'browser-app', to: 'app-server', protocol: 'http-rest', data_flow: 'page and API requests' },
+		],
+	};
+}
+
+function whereTheWorkRuns({ chosen, profile }: Choices): DesignPart {
+	const runs = `Runs ${profile.workload === 'unknown' ? 'the workload' : `the ${profile.workload} workload`}`;
+	const decisions = ['compute-placement'];
+	const cpu_intensive = profile.compute === 'moderate' || profile.compute === 'heavy';
+	switch (chosen['compute-placement']) {
+		case 'browser-main-thread':
+			return { components: { 'browser-app': { responsibilities: [runs], decisions, traits: { cpu_intensive } } } };
+		case 'browser-worker':
+			return {
+				components: {
+					'browser-worker': { responsibilities: [`${runs} off the main thread`], decisions, traits: { cpu_intensive } },
+				},
+				connectionsIfUnconnected: [BROWSER_TO_WORKER],
+			};
+		case 'background-job':
+			return {
+				components: {
+					'background-worker': {
+						responsibilities: [`${runs} as a job`],
+						decisions,
+						traits: { long_running: true, cpu_intensive },
+					},
+				},
+			};
+		case 'separate-service':
+			return {
+				components: {
+					'compute-service': {
+						responsibilities: [runs],
+						decisions,
+						traits: { cpu_intensive: true, distinct_runtime: chosen['compute-runtime'] === 'rust-native-service' },
+					},
+				},
+				connectionsIfUnconnected: [
+					{
+						from: 'app-server',
+						to: 'compute-service',
+						protocol: chosen['interaction-style'] === 'typed-rpc' ? 'typed-rpc' : 'http-rest',
+						data_flow: 'compute requests and results',
+					},
+				],
+			};
+		default:
+			return { components: { 'app-server': { responsibilities: [runs], decisions } } };
+	}
+}
+
+function wasmKernel({ chosen }: Choices): DesignPart {
+	if (chosen['compute-runtime'] !== 'rust-wasm-browser') return {};
+	const decisions = ['compute-runtime'];
+	return {
+		components: {
+			'browser-worker': { responsibilities: ['Hosts the wasm kernel'], decisions },
+			'wasm-module': {
+				placement: 'browser-worker',
+				responsibilities: ['The measured hot loop, in Rust'],
+				decisions,
+				traits: { cpu_intensive: true, distinct_runtime: true },
+			},
+		},
+		connectionsIfUnconnected: [
+			BROWSER_TO_WORKER,
+			{
+				from: 'browser-worker',
+				to: 'wasm-module',
+				protocol: 'wasm-call',
+				data_flow: 'pointers into resident linear memory',
+			},
+		],
+	};
+}
+
+function relationalDatabase({ chosen }: Choices): DesignPart {
+	const queuesJobs = chosen['compute-placement'] === 'background-job';
+	const processesInSql = chosen['processing-locality'] === 'sql-in-database';
+	const storesRecords = ['postgres', 'redis-cache', 'object-storage'].includes(chosen['data-store']);
+	if (!queuesJobs && !processesInSql && !storesRecords) return {};
+	return {
+		components: {
+			'relational-db': {
+				responsibilities: ['Authoritative data', ...(processesInSql ? ['Filtering and aggregation in SQL'] : [])],
+				decisions: ['data-store', ...(processesInSql ? ['processing-locality'] : [])],
+			},
+		},
+		connectionsIfUnconnected: [
+			{ from: 'app-server', to: 'relational-db', protocol: 'sql', data_flow: 'queries and writes' },
+			...(queuesJobs
+				? ([
+						{
+							from: 'app-server',
+							to: 'relational-db',
+							protocol: 'sql',
+							data_flow: 'enqueue job rows in the same transaction',
+						},
+						{
+							from: 'background-worker',
+							to: 'relational-db',
+							protocol: 'database-outbox',
+							data_flow: 'claims job rows, writes results',
+							mode: 'async',
+						},
+					] as const)
+				: []),
+		],
+	};
+}
+
+function otherDataStore({ chosen, profile }: Choices): DesignPart {
+	const decisions = ['data-store'];
+	switch (chosen['data-store']) {
+		case 'object-storage': {
+			const toStorage = { to: 'object-storage', protocol: 'object-storage-api' } as const;
+			return {
+				components: { 'object-storage': { responsibilities: ['Files and media'], decisions } },
+				connectionsIfUnconnected: [
+					{ from: 'app-server', ...toStorage, data_flow: 'signed URLs and metadata' },
+					...(profile.dataOrigin === 'user-device'
+						? [{ from: 'browser-app' as const, ...toStorage, data_flow: 'direct upload through a signed URL' }]
+						: []),
+					...(chosen['compute-placement'] === 'background-job'
+						? [{ from: 'background-worker' as const, ...toStorage, data_flow: 'reads inputs, writes outputs' }]
+						: []),
+				],
+			};
+		}
+		case 'redis-cache':
+			return {
+				components: { cache: { responsibilities: ['Repeat-read cache'], decisions } },
+				connectionsIfUnconnected: [
+					{ from: 'app-server', to: 'cache', protocol: 'cache-protocol', data_flow: 'cached reads' },
+				],
+			};
+		case 'graph-db':
+			return {
+				components: { 'graph-db': { responsibilities: ['Relationship traversals'], decisions } },
+				connectionsIfUnconnected: [{ from: 'app-server', to: 'graph-db', protocol: 'cypher', data_flow: 'traversals' }],
+			};
+		case 'indexeddb':
+			return {
+				components: {
+					'browser-app': { responsibilities: ['Offline copy in IndexedDB, synced to the server'], decisions },
+				},
+			};
+		case 'browser-memory':
+			return {
+				components: { 'browser-app': { responsibilities: ['Working set kept in browser memory'], decisions } },
+			};
+		default:
+			return {};
+	}
+}
+
+function liveUpdates({ chosen }: Choices): DesignPart {
+	const style = chosen['interaction-style'];
+	if (style !== 'sse' && style !== 'websocket') return {};
+	return {
+		connectionsIfUnconnected: [{ from: 'browser-app', to: 'app-server', protocol: style, data_flow: 'live updates' }],
+	};
+}
+
+function persistentServer({ chosen }: Choices): DesignPart {
+	const stateful = chosen['interaction-style'] === 'websocket';
+	if (!stateful && chosen['deployment-shape'] !== 'persistent-monolith') return {};
+	return {
+		components: {
+			'app-server': { placement: 'server-persistent', decisions: ['deployment-shape'], traits: { stateful } },
+		},
+	};
+}
+
+const DESIGN_PARTS = [
+	browserAndServer,
+	whereTheWorkRuns,
+	wasmKernel,
+	relationalDatabase,
+	otherDataStore,
+	liveUpdates,
+	persistentServer,
+];
+
+function accepted(result: ModelOperation): ArchitectureModel {
 	if (!result.ok) throw new Error(`model-from-recommendation: refused (${result.refusal})`);
 	return result.model;
 }
 
-class Builder {
-	model: ArchitectureModel;
-	constructor(id: string, name: string) {
-		this.model = createArchitectureModel(id, name);
+function withComponent(model: ArchitectureModel, kind: NodeKind, component: Component): ArchitectureModel {
+	const present = model.nodes.find((node) => node.id === kind);
+	if (!present) return accepted(addNode(model, { id: kind, kind, ...component }));
+	return accepted(
+		updateNode(model, kind, {
+			...component,
+			responsibilities: [...new Set([...present.responsibilities, ...(component.responsibilities ?? [])])],
+			decisions: [...new Set([...present.decisions, ...(component.decisions ?? [])])],
+		}),
+	);
+}
+
+function withPart(model: ArchitectureModel, part: DesignPart): ArchitectureModel {
+	let extended = model;
+	for (const [kind, component] of Object.entries(part.components ?? {}))
+		extended = withComponent(extended, kind as NodeKind, component);
+	for (const connection of part.connectionsIfUnconnected ?? []) {
+		const connected = extended.connections.some(({ from, to }) => from === connection.from && to === connection.to);
+		if (!connected) extended = accepted(addConnection(extended, connection));
 	}
-	has(id: string): boolean {
-		return this.model.nodes.some((node) => node.id === id);
-	}
-	node(input: NewNode & { id: string }): void {
-		if (this.has(input.id)) {
-			const current = this.model.nodes.find((node) => node.id === input.id);
-			this.model = must(
-				updateNode(this.model, input.id, {
-					responsibilities: [...new Set([...(current?.responsibilities ?? []), ...(input.responsibilities ?? [])])],
-					decisions: [...new Set([...(current?.decisions ?? []), ...(input.decisions ?? [])])],
-					...(input.placement ? { placement: input.placement } : {}),
-					traits: input.traits,
-				}),
-			);
-			return;
-		}
-		this.model = must(addNode(this.model, input));
-	}
-	connect(input: NewConnection): void {
-		const exists = this.model.connections.some(
-			(connection) => connection.from === input.from && connection.to === input.to,
-		);
-		if (exists) return;
-		this.model = must(addConnection(this.model, input));
-	}
+	return extended;
 }
 
 export function modelFromRecommendation(
-	recommendation: ArchitectureRecommendation,
+	{ outcomes, profile, engine_revision }: ArchitectureRecommendation,
 	id = 'explored-architecture',
 	name = 'Explored architecture',
 ): ArchitectureModel {
-	const chosen = new Map(recommendation.outcomes.map((outcome) => [outcome.decision, outcome.chosen.id]));
-	const { profile } = recommendation;
-	const heavy = profile.compute === 'moderate' || profile.compute === 'heavy';
-	const workload = profile.workload === 'unknown' ? 'the workload' : `the ${profile.workload} workload`;
-	const b = new Builder(id, name);
-
-	b.node({ id: 'browser-app', kind: 'browser-app', responsibilities: ['User interface'] });
-	b.node({
-		id: 'app-server',
-		kind: 'app-server',
-		responsibilities: ['Pages and API', 'Authentication and authorization'],
-		traits: { holds_secrets: true },
-	});
-	b.connect({ from: 'browser-app', to: 'app-server', protocol: 'http-rest', data_flow: 'page and API requests' });
-
-	switch (chosen.get('compute-placement')) {
-		case 'browser-main-thread':
-			b.node({
-				id: 'browser-app',
-				kind: 'browser-app',
-				responsibilities: [`Runs ${workload}`],
-				decisions: ['compute-placement'],
-				traits: { cpu_intensive: heavy },
-			});
-			break;
-		case 'browser-worker':
-			b.node({
-				id: 'browser-worker',
-				kind: 'browser-worker',
-				responsibilities: [`Runs ${workload} off the main thread`],
-				decisions: ['compute-placement'],
-				traits: { cpu_intensive: heavy },
-			});
-			b.connect({
-				from: 'browser-app',
-				to: 'browser-worker',
-				protocol: 'post-message',
-				data_flow: 'input buffers (transferred) and results',
-			});
-			break;
-		case 'background-job':
-			b.node({
-				id: 'background-worker',
-				kind: 'background-worker',
-				responsibilities: [`Runs ${workload} as a job`],
-				decisions: ['compute-placement'],
-				traits: { long_running: true, cpu_intensive: heavy },
-			});
-			break;
-		case 'separate-service':
-			b.node({
-				id: 'compute-service',
-				kind: 'compute-service',
-				responsibilities: [`Runs ${workload}`],
-				decisions: ['compute-placement'],
-				traits: { cpu_intensive: true, distinct_runtime: chosen.get('compute-runtime') === 'rust-native-service' },
-			});
-			b.connect({
-				from: 'app-server',
-				to: 'compute-service',
-				protocol: chosen.get('interaction-style') === 'typed-rpc' ? 'typed-rpc' : 'http-rest',
-				data_flow: 'compute requests and results',
-			});
-			break;
-		default:
-			b.node({
-				id: 'app-server',
-				kind: 'app-server',
-				responsibilities: [`Runs ${workload}`],
-				decisions: ['compute-placement'],
-			});
-	}
-
-	if (chosen.get('compute-runtime') === 'rust-wasm-browser') {
-		b.node({
-			id: 'browser-worker',
-			kind: 'browser-worker',
-			responsibilities: ['Hosts the wasm kernel'],
-			decisions: ['compute-runtime'],
-		});
-		b.connect({
-			from: 'browser-app',
-			to: 'browser-worker',
-			protocol: 'post-message',
-			data_flow: 'input buffers (transferred) and results',
-		});
-		b.node({
-			id: 'wasm-module',
-			kind: 'wasm-module',
-			placement: 'browser-worker',
-			responsibilities: ['The measured hot loop, in Rust'],
-			decisions: ['compute-runtime'],
-			traits: { cpu_intensive: true, distinct_runtime: true },
-		});
-		b.connect({
-			from: 'browser-worker',
-			to: 'wasm-module',
-			protocol: 'wasm-call',
-			data_flow: 'pointers into resident linear memory',
-		});
-	}
-
-	const dataStore = chosen.get('data-store');
-	const needsDatabase =
-		dataStore === 'postgres' ||
-		chosen.get('processing-locality') === 'sql-in-database' ||
-		b.has('background-worker') ||
-		dataStore === 'redis-cache' ||
-		dataStore === 'object-storage';
-	if (needsDatabase) {
-		b.node({
-			id: 'relational-db',
-			kind: 'relational-db',
-			responsibilities: [
-				'Authoritative data',
-				...(chosen.get('processing-locality') === 'sql-in-database' ? ['Filtering and aggregation in SQL'] : []),
-			],
-			decisions: [
-				'data-store',
-				...(chosen.get('processing-locality') === 'sql-in-database' ? ['processing-locality'] : []),
-			],
-		});
-		b.connect({ from: 'app-server', to: 'relational-db', protocol: 'sql', data_flow: 'queries and writes' });
-	}
-	if (b.has('background-worker')) {
-		b.connect({
-			from: 'app-server',
-			to: 'relational-db',
-			protocol: 'sql',
-			data_flow: 'enqueue job rows in the same transaction',
-		});
-		b.connect({
-			from: 'background-worker',
-			to: 'relational-db',
-			protocol: 'database-outbox',
-			data_flow: 'claims job rows, writes results',
-			mode: 'async',
-		});
-	}
-	if (dataStore === 'object-storage') {
-		b.node({
-			id: 'object-storage',
-			kind: 'object-storage',
-			responsibilities: ['Files and media'],
-			decisions: ['data-store'],
-		});
-		b.connect({
-			from: 'app-server',
-			to: 'object-storage',
-			protocol: 'object-storage-api',
-			data_flow: 'signed URLs and metadata',
-		});
-		if (profile.dataOrigin === 'user-device') {
-			b.connect({
-				from: 'browser-app',
-				to: 'object-storage',
-				protocol: 'object-storage-api',
-				data_flow: 'direct upload through a signed URL',
-			});
-		}
-		if (b.has('background-worker')) {
-			b.connect({
-				from: 'background-worker',
-				to: 'object-storage',
-				protocol: 'object-storage-api',
-				data_flow: 'reads inputs, writes outputs',
-			});
-		}
-	}
-	if (dataStore === 'redis-cache') {
-		b.node({ id: 'cache', kind: 'cache', responsibilities: ['Repeat-read cache'], decisions: ['data-store'] });
-		b.connect({ from: 'app-server', to: 'cache', protocol: 'cache-protocol', data_flow: 'cached reads' });
-	}
-	if (dataStore === 'graph-db') {
-		b.node({
-			id: 'graph-db',
-			kind: 'graph-db',
-			responsibilities: ['Relationship traversals'],
-			decisions: ['data-store'],
-		});
-		b.connect({ from: 'app-server', to: 'graph-db', protocol: 'cypher', data_flow: 'traversals' });
-	}
-	if (dataStore === 'indexeddb' || dataStore === 'browser-memory') {
-		b.node({
-			id: 'browser-app',
-			kind: 'browser-app',
-			responsibilities: [
-				dataStore === 'indexeddb'
-					? 'Offline copy in IndexedDB, synced to the server'
-					: 'Working set kept in browser memory',
-			],
-			decisions: ['data-store'],
-		});
-	}
-
-	const style = chosen.get('interaction-style');
-	if (style === 'sse' || style === 'websocket') {
-		b.connect({ from: 'browser-app', to: 'app-server', protocol: style, data_flow: 'live updates' });
-	}
-	if (style === 'websocket' || chosen.get('deployment-shape') === 'persistent-monolith') {
-		b.node({
-			id: 'app-server',
-			kind: 'app-server',
-			placement: 'server-persistent',
-			decisions: ['deployment-shape'],
-			traits: { stateful: style === 'websocket' },
-		});
-	}
-
-	if (profile.sensitivity !== 'unknown') {
-		b.model = { ...b.model, constraints: [`Data sensitivity: ${profile.sensitivity}`] };
-	}
-	b.model = {
-		...b.model,
-		description: `Built from an Explore recommendation (engine revision ${recommendation.engine_revision}). Properties the profile left unknown stay unknown.`,
+	const chosen = Object.fromEntries(outcomes.map((outcome) => [outcome.decision, outcome.chosen.id]));
+	return {
+		...DESIGN_PARTS.map((part) => part({ chosen, profile })).reduce(withPart, createArchitectureModel(id, name)),
+		constraints: profile.sensitivity === 'unknown' ? [] : [`Data sensitivity: ${profile.sensitivity}`],
+		description: `Built from an Explore recommendation (engine revision ${engine_revision}). Properties the profile left unknown stay unknown.`,
 	};
-	return b.model;
 }
 
 const COLUMN: Record<ZoneKind, number> = { client: 0, application: 320, data: 640, 'third-party': 960 };
