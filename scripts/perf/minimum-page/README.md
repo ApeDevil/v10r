@@ -1,7 +1,3 @@
----
-draft: true
----
-
 # The minimum viable public page
 
 What four public pages load, next to documents derived from the same build that show the same
@@ -15,7 +11,7 @@ is 1.6 to 11.5 KB of 217 to 225.
 
 ## Method
 
-`scripts/perf/minimum-page-probe.ts` builds every comparison document from the live one, so the
+`minimum-page-probe.ts` builds every comparison document from the live one, so the
 content cannot drift:
 
 | Variant | Derived how |

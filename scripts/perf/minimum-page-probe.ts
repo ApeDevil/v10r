@@ -1,7 +1,7 @@
 /**
  * Minimum viable page probe: what representative public pages load, next to documents derived from
  * the same build that show the same thing with less. Method, numbers and the reading of them:
- * docs/blueprint/velocity/minimum-page.md
+ * scripts/perf/minimum-page/README.md
  *
  *   bun run build && node --experimental-strip-types scripts/perf/serve-build-output.ts --port 4180 &
  *   node --experimental-strip-types scripts/perf/minimum-page-probe.ts --origin http://localhost:4180 \
