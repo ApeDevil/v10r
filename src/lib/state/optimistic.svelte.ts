@@ -103,8 +103,8 @@ export class OptimisticValue<T> {
 	 */
 	#pending = $state.raw<PendingIntent<T>[]>([]);
 	#nextSeq = 0;
-	#accepted = 0;
-	#replaced = 0;
+	#changes = 0;
+	#replacedAt = 0;
 	#reads = 0;
 	#error = $state<Error | null>(null);
 	/** Target (or key, without one) → its newest unsettled mutation, to join or to wait for. */
@@ -151,7 +151,7 @@ export class OptimisticValue<T> {
 	 * moment an unrelated refresh landed. Settled ones go: `next` is newer than their answer.
 	 */
 	reconcile(next: T): void {
-		this.#replaced++;
+		this.#replacedAt = ++this.#changes;
 		this.#base = next;
 		this.#pending = this.#pending.filter((intent) => !intent.settled);
 	}
@@ -162,10 +162,9 @@ export class OptimisticValue<T> {
 	 */
 	async refresh(load: () => Promise<T>): Promise<boolean> {
 		const read = ++this.#reads;
-		const accepted = this.#accepted;
-		const replaced = this.#replaced;
+		const since = this.#changes;
 		const next = await load();
-		if (read !== this.#reads || accepted !== this.#accepted || replaced !== this.#replaced) return false;
+		if (read !== this.#reads || since < this.#changes) return false;
 		this.reconcile(next);
 		return true;
 	}
@@ -185,22 +184,20 @@ export class OptimisticValue<T> {
 		this.#pending = [...this.#pending, intent];
 
 		const settle = (async (): Promise<OptimisticOutcome> => {
-			let accepted = 0;
-			let replaced = 0;
+			let since = 0;
 			try {
 				// Awaited through a wrapper so a synchronous throw also settles after the key is registered.
 				const confirmed = await (async () => {
 					if (newest) await newest.outcome;
-					accepted = this.#accepted;
-					replaced = this.#replaced;
+					since = this.#changes;
 					return mutation.commit();
 				})();
-				const overtaken = replaced !== this.#replaced || (confirmed !== undefined && accepted !== this.#accepted);
-				const adopted = confirmed !== undefined && !overtaken;
-				this.#accepted++;
+				const stale = since < (confirmed === undefined ? this.#replacedAt : this.#changes);
+				const adopted = confirmed !== undefined && !stale;
+				this.#changes++;
 				this.#settle(intent.seq, !adopted);
 				if (adopted) this.reconcile(confirmed as T);
-				return overtaken ? { ok: true, stale: true } : { ok: true };
+				return stale ? { ok: true, stale } : { ok: true };
 			} catch (cause) {
 				// Rollback: dropping the intent is the whole undo. Later intents stay applied
 				// because they are folded over the unchanged base.

@@ -81,16 +81,30 @@ export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 		}
 	}
 
-	function adoptOwnSave(remote: DocumentSnapshot<T>): boolean {
-		if (unanswered.length === 0) return false;
-		const stored = canonicalJson(remote.content);
-		const own = unanswered.find((sent) => canonicalJson(sent) === stored);
-		if (own === undefined) return false;
-		version = remote.version;
-		confirmed = own;
-		if (pending === own) pending = null;
+	function startFrom(nextVersion: number, base: T | undefined) {
+		version = nextVersion;
+		confirmed = base;
 		unanswered = [];
+	}
+
+	function show(stored: DocumentSnapshot<T>) {
+		content = stored.content;
+		startFrom(stored.version, content);
+		loaded = true;
+		conflict = error = false;
+		options.apply(content);
+	}
+
+	function saved(sent: T, nextVersion: number) {
+		startFrom(nextVersion, sent);
+		if (pending === sent) pending = null;
 		persist();
+	}
+
+	function adoptOwnSave(remote: DocumentSnapshot<T>): boolean {
+		const own = unanswered.find((sent) => canonicalJson(sent) === canonicalJson(remote.content));
+		if (own === undefined) return false;
+		saved(own, remote.version);
 		return true;
 	}
 
@@ -105,12 +119,7 @@ export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 			if (loaded && unsaved()) {
 				if (remote.version !== version && !adoptOwnSave(remote)) conflict = true;
 			} else {
-				unanswered = [];
-				content = confirmed = remote.content;
-				version = remote.version;
-				loaded = true;
-				conflict = false;
-				options.apply(content);
+				show(remote);
 			}
 			error = false;
 			try {
@@ -169,11 +178,7 @@ export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 							conflict = true;
 							break;
 						}
-						version = result.version;
-						confirmed = sent;
-						unanswered = [];
-						if (pending === sent) pending = null;
-						persist();
+						saved(sent, result.version);
 					} catch {
 						if (!unanswered.includes(sent)) unanswered = [...unanswered, sent].slice(-MAX_UNANSWERED_SAVES);
 						error = true;
@@ -203,9 +208,7 @@ export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 		if (!loaded || unsaved() || saving) return;
 		conflict = draft.version !== version;
 		// Never silently rebase a stale draft onto the latest server version.
-		version = draft.version;
-		if (conflict) confirmed = undefined;
-		unanswered = [];
+		startFrom(draft.version, conflict ? undefined : confirmed);
 		source = draft;
 		options.apply(draft.content);
 		change(draft.content);
@@ -221,13 +224,8 @@ export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 			if (generation !== start) return;
 			++readSequence;
 			clearTimeout(timer);
-			content = confirmed = remote.content;
-			version = remote.version;
 			pending = preview = null;
-			unanswered = [];
-			conflict = error = false;
-			loaded = true;
-			options.apply(content);
+			show(remote);
 			persist();
 		} catch {
 			error = true;
@@ -258,9 +256,7 @@ export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 		const merged = resolve(confirmed, pending ?? content, remote.content);
 		if (merged === null) return 'unresolved';
 		++readSequence;
-		version = remote.version;
-		confirmed = remote.content;
-		unanswered = [];
+		startFrom(remote.version, remote.content);
 		conflict = error = false;
 		content = pending = merged;
 		generation++;
