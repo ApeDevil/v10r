@@ -1,7 +1,3 @@
----
-draft: true
----
-
 # Removable layers
 
 Which modules in the production import graph only pass names along, which of those earn their
@@ -123,11 +119,13 @@ file behind one has to be fetched and transformed. Load time in the dev server w
 The per-component `index.ts` in `primitives/` and `composites/` can disappear. This goal proves it
 and changes no production module. Applying it is a separate change: 76 files go, the importers are
 edited by the command, and the rule "folder per component … + `index.ts` barrel" in
-[components.md](../design/components.md) and [codebase-organization.md](../../codebase-organization.md)
+[components.md](../../../docs/blueprint/design/components.md) and [codebase-organization.md](../../../docs/codebase-organization.md)
 has to change with it, or the layer grows back.
 
 ## Limits
 
+- This page lives beside the code because every file under `docs/` is copied into five function
+  bundles.
 - Functions that only call another function are not counted, only modules.
 - The 27 % is a count of modules, not a time.
 - A path written inside a longer string, or in prose, is not seen. Two paths in
