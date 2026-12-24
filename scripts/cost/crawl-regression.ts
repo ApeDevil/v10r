@@ -100,7 +100,7 @@ export const CRAWLER_CLIENT: CrawlClient = {
 	headers: { 'user-agent': 'Mozilla/5.0 (compatible; GPTBot/1.2; +https://openai.com/gptbot)', accept: 'text/html' },
 };
 
-const SIGNED_IN_COOKIE = `better-auth.session_token=${'a'.repeat(32)}.${'b'.repeat(43)}%3D`;
+export const SIGNED_IN_COOKIE = `better-auth.session_token=${'a'.repeat(32)}.${'b'.repeat(43)}%3D`;
 
 export interface CrawlCase {
 	name: string;
@@ -194,6 +194,11 @@ function staticCases(): CrawlCase[] {
 		for (const legal of ['impressum', 'privacy'])
 			for (const client of [BROWSER_CLIENT, CRAWLER_CLIENT])
 				add(`legal page ${legal}`, `${locale}/${legal}`, { client, headers: LEGAL_PAGE_HEADERS });
+		const form = `${locale}/showcases/forms/basics/contact`;
+		add('blank form', form);
+		add('blank form signed in', form, { cookie: SIGNED_IN_COOKIE });
+		add('blank form crawler', form, { client: CRAWLER_CLIENT });
+		add('blank form, remembered language', form, { cookie: 'PARAGLIDE_LOCALE=de' });
 		add('legal page signed in', `${locale}/privacy`, { cookie: SIGNED_IN_COOKIE, headers: LEGAL_PAGE_HEADERS });
 	}
 	return cases;
@@ -210,6 +215,12 @@ function dynamicCases(): CrawlCase[] {
 			'settled condition, as its form submits it',
 			`${locale}/ontology/agentic-architecture?from=strata&view=adoption&settle=${COND}&q=agent&settle=${COND_SECOND}`,
 		);
+	}
+	for (const locale of LOCALES) {
+		add('form page data', `${locale}/showcases/forms/basics/contact/__data.json`);
+		add('page that needs an account: only sign-in is rendered', `${locale}/showcases/notifications/send`, {
+			databaseCalls: locale === '' ? 1 : 0,
+		});
 	}
 	add('settled condition, crawler', `/ontology/agentic-architecture?settle=${COND}`, { client: CRAWLER_CLIENT });
 	add('atlas search, crawler', '/ru/ontology?q=rate&id=toasts', { client: CRAWLER_CLIENT });
@@ -731,7 +742,12 @@ export function buildOutputSite(outputDir = resolve('.vercel/output'), seed?: Cr
 		async answer(address, client, run, request) {
 			const url = new URL(address, 'http://localhost');
 			const headers = new Headers({ ...client.headers, 'x-forwarded-for': '127.0.0.1', 'x-forwarded-proto': 'https' });
-			const decision = decide(config, { path: url.pathname, query: url.searchParams, headers }, fileAt, functionAt);
+			const decision = decide(
+				config,
+				{ method: request?.method ?? 'GET', path: url.pathname, query: url.searchParams, headers },
+				fileAt,
+				functionAt,
+			);
 			const location = (decision.headers.Location ?? decision.headers.location ?? null) as string | null;
 			const routeHeaders = Object.fromEntries(
 				Object.entries(decision.headers).map(([name, value]) => [name.toLowerCase(), value]),

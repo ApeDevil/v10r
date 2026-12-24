@@ -41,8 +41,8 @@ const PUBLISHED: Readonly<Record<string, Page>> = {
 	'/': {},
 	'/ced': {},
 	'/de/ced': {},
-	'/showcases/forms/basics/contact': { target: `${PUBLIC_PAGES}/showcases/forms/basics/contact` },
-	'/de/showcases/forms/basics/contact': { target: `${PUBLIC_PAGES}/showcases/forms/basics/contact` },
+	'/showcases/name-check': { target: `${PUBLIC_PAGES}/showcases/name-check` },
+	'/de/showcases/name-check': { target: `${PUBLIC_PAGES}/showcases/name-check` },
 	'/showcases/analytics/overview': {
 		target: `${PUBLIC_PAGES}/showcases/analytics/overview`,
 		status: 500,
@@ -138,7 +138,7 @@ describe('access cost check', () => {
 	});
 
 	it('holds a declared route to zero service work unless its work is declared', async () => {
-		const form = '/showcases/forms/basics/contact';
+		const form = '/showcases/name-check';
 		const report = await checkAccess(
 			site({ [form]: { target: `${PUBLIC_PAGES}${form}`, work: { database: 1 } } }),
 			plan(),
@@ -158,7 +158,7 @@ describe('access cost check', () => {
 	});
 
 	it('lets crawler hit batches draw from one small allowance for the whole run, and no further', async () => {
-		const form = '/showcases/forms/basics/contact';
+		const form = '/showcases/name-check';
 		const batched = site({ [form]: { target: `${PUBLIC_PAGES}${form}`, work: { redis: 2 } } });
 		const report = await checkAccess(batched, plan({ clients: [CRAWLER_CLIENT] }), published);
 		expect(report.failures).toEqual([]);
@@ -172,9 +172,9 @@ describe('access cost check', () => {
 	});
 
 	it('measures only the base locale of a declared route and counts the others as routed', async () => {
-		const localized = '/de/showcases/forms/basics/contact';
+		const localized = '/de/showcases/name-check';
 		const report = await checkAccess(
-			site({ [localized]: { target: `${PUBLIC_PAGES}/showcases/forms/basics/contact`, work: { database: 9 } } }),
+			site({ [localized]: { target: `${PUBLIC_PAGES}/showcases/name-check`, work: { database: 9 } } }),
 			plan(),
 			published,
 		);

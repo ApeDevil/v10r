@@ -2,7 +2,7 @@
  * Write static delivery into the deployment's routing table (`.vercel/output/config.json`).
  *
  * The build writes every public page as a file, and Vercel serves a file before it looks at any
- * function. That is the point (#lib/server/http/static-delivery.ts), and it leaves five things
+ * function. That is the point (#lib/server/http/static-delivery.ts), and it leaves six things
  * this step adds to the table, ahead of the file lookup:
  *
  *  1. A request the file cannot answer goes to the route's function: a visitor whose shell is
@@ -21,6 +21,7 @@
  *  5. The table stays small. The adapter writes two routes per page file; a few thousand pages
  *     would pass Vercel's limit on routes per deployment, so those pairs are folded into a few
  *     routes that match the same paths.
+ *  6. Page views of `FORM_PAGE_FILES` and `SIGN_IN_FIRST_PAGES` are answered ahead of their functions.
  *
  * Runs after `vite build` and `carry-vercel-json.ts`, as part of `bun run build`. It refuses a
  * table it has already written, and a table whose shape it does not recognise.
@@ -32,10 +33,14 @@ import { decide, type RouteCondition } from '../perf/serve-build-output.ts';
 import { PUBLIC_ROUTE_PREFIX } from '../../src/lib/server/http/crawlable-address.ts';
 import {
 	CROSS_ORIGIN_FILES,
+	FORM_PAGE_FILES,
+	formPageFile,
 	PAGE_FILE_HEADERS,
 	REQUEST_STATE,
 	type RequestState,
 	requestStateFile,
+	SESSION_COOKIE_PATTERN,
+	SIGN_IN_FIRST_PAGES,
 	VISITOR_COOKIE_PATTERN,
 } from '../../src/lib/server/http/static-delivery.ts';
 import { PAGE_SECURITY_HEADERS } from '../../src/lib/server/security/page-security-headers.ts';
@@ -167,6 +172,29 @@ function requestStateRoutes(src: string, state: RequestState, dest: string): Rou
 	return has.map((condition) => ({ src: pageAddressesOf(src), has: [condition], dest }));
 }
 
+const PAGE_VIEW = { methods: ['GET', 'HEAD'] };
+const anyLanguage = (path: string) => `^(/(?:${LOCALES.join('|')}))?${escape(path)}$`;
+
+export function formPageRoutes(visitor: RouteCondition): Route[] {
+	return FORM_PAGE_FILES.map((path) => ({
+		src: anyLanguage(path),
+		...PAGE_VIEW,
+		missing: [visitor],
+		dest: `$1${formPageFile(path)}`,
+	}));
+}
+
+export function signInRoutes(): Route[] {
+	const session = { type: 'header' as const, key: 'cookie', value: `.*(?:${SESSION_COOKIE_PATTERN}).*` };
+	return SIGN_IN_FIRST_PAGES.map((path) => ({
+		src: anyLanguage(path),
+		...PAGE_VIEW,
+		missing: [session],
+		status: 303,
+		headers: { Location: '$1/auth/login', 'Cache-Control': 'private, no-store' },
+	}));
+}
+
 export interface StaticDeliveryFacts {
 	/** Docs pages that have a Markdown file beside them, as page paths (`/docs/stack/redis`). */
 	markdownDocs: readonly string[];
@@ -277,7 +305,7 @@ export function staticDeliveryRoutes(config: BuildOutputConfig, facts: StaticDel
 		{ src: `^(${body})/$`, status: 308, headers: { Location: '$1' } },
 	]);
 
-	const composed = [...always, ...headers, ...stateFiles, ...toFunction, ...markdown, ...adapters, ...files, ...routes.slice(filesystem)];
+	const composed = [...always, ...headers, ...formPageRoutes(visitor), ...signInRoutes(), ...stateFiles, ...toFunction, ...markdown, ...adapters, ...files, ...routes.slice(filesystem)];
 	if (composed.length > MAX_ROUTES)
 		throw new Error(`static-delivery-routes: ${composed.length} routes, Vercel accepts ${MAX_ROUTES}`);
 	return { ...config, routes: composed };

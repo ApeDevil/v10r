@@ -18,7 +18,12 @@
  *  - `VISITOR_COOKIE_PATTERN`: a visitor whose shell only the server can draw (the owner's debug
  *    pairing, a custom palette), so their requests for any public page go to the function.
  *
- * `scripts/build/static-delivery-routes.ts` writes the last two into the deployment's routing table;
+ * Two groups of those dynamic routes still answer most page requests without a function:
+ *
+ *  - `FORM_PAGE_FILES`: the blank form is a file; its posts and data requests run the function.
+ *  - `SIGN_IN_FIRST_PAGES`: a request without a session is sent to sign-in by the routing table.
+ *
+ * `scripts/build/static-delivery-routes.ts` writes the last four into the deployment's routing table;
  * `static-delivery.gate.test.ts` holds these declarations and the route files equal.
  */
 import {
@@ -98,6 +103,41 @@ export const DYNAMIC_PUBLIC_ROUTES: Readonly<Record<string, DynamicReason>> = {
 	'/showcases/toolkits/image-metadata': 'form',
 	'/showcases/workers': 'live',
 };
+
+/**
+ * Form pages whose load takes no argument and whose component reads no account, so the blank form is
+ * one document per language for every reader. SvelteKit writes no file for a page with actions, so `scripts/build/form-page-files.ts`
+ * renders the page without them. A visitor whose shell is personal still gets the rendered page.
+ */
+export const FORM_PAGE_FILES: readonly string[] = [
+	'/showcases/db/storage/transfer',
+	'/showcases/forms/advanced/confirm',
+	'/showcases/forms/advanced/edit',
+	'/showcases/forms/advanced/reset',
+	'/showcases/forms/basics/contact',
+	'/showcases/forms/basics/settings',
+	'/showcases/forms/patterns/dependent',
+	'/showcases/forms/patterns/dynamic',
+	'/showcases/forms/patterns/wizard',
+	'/showcases/forms/validation/async',
+	'/showcases/forms/validation/realtime',
+	'/showcases/forms/validation/server',
+];
+
+/** Where the file of a form page is published: under a name no page address can have. */
+export const formPageFile = (pagePath: string) => `${pagePath}/_form.html`;
+
+/**
+ * Pages whose load does nothing for a visitor without an account but send them to sign-in. The
+ * routing table gives that answer when no cookie has the shape of a session; the load still
+ * decides for every request that carries one.
+ */
+export const SIGN_IN_FIRST_PAGES: readonly string[] = [
+	'/showcases/notifications/pipeline',
+	'/showcases/notifications/send',
+	'/showcases/toolkits/image-kit',
+	'/showcases/toolkits/image-metadata',
+];
 
 /**
  * Public pages whose file leaves with response headers of its own, by page path: the routing table
