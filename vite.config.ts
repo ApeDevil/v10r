@@ -7,6 +7,7 @@ import { defineConfig } from 'vite';
 import { a2uiZodDedupe } from './scripts/build/a2ui-zod-dedupe.ts';
 import { espeakLanguageSubset } from './scripts/build/espeak-language-subset.ts';
 import { compileOncePerBuild } from './scripts/build/paraglide-compile-once.ts';
+import { buildsForPersistentHost } from './scripts/build/persistent-host-build.ts';
 import { thirdPartyLicenses } from './scripts/build/third-party-licenses.ts';
 import { SITE_ORIGIN } from './src/lib/experiences/experience-address.ts';
 import { provisioningStageFor } from './src/lib/showcases/read-aloud/provisioning-release.ts';
@@ -48,7 +49,10 @@ const PARAGLIDE = {
 const provisioningStage = provisioningStageFor(process.env.NODE_ENV);
 
 export default defineConfig({
-	define: { PROVISIONING_STAGE: JSON.stringify(provisioningStage) },
+	define: {
+		PROVISIONING_STAGE: JSON.stringify(provisioningStage),
+		PERSISTENT_HOST_BUILD: JSON.stringify(buildsForPersistentHost(adapter())),
+	},
 	plugins: [
 		a2uiZodDedupe(),
 		espeakLanguageSubset('de'),
