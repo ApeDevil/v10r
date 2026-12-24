@@ -484,6 +484,15 @@
 		"risk": "medium",
 		"missing": "assertion"
 	},
+	"adaptive-feature-supply#declared-before-code": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"adaptive-feature-supply#edits-outlive-component": {
+		"risk": "high",
+		"missing": "combination",
+		"needed": "Review the four browser checks as one group: between them they cover switching, closing, reopening, a failed load and a reload."
+	},
 	"adaptive-feature-supply#supplied-on-explicit-use": {
 		"risk": "medium",
 		"missing": "combination"
