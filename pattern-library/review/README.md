@@ -14,3 +14,5 @@ surface reads this directory.
 4. Registry edits go through one writer, then the refresh order in `../README.md` § Authoring.
 
 Independent adoption trials of Foundations records: `foundations-adoption/README.md`.
+Independent adoption trials of Data records: `data-adoption/README.md`.
+Independent adoption trials of Features records: `features-adoption/README.md`.

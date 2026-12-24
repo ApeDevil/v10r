@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BLOCKED_PREFIXES, BLOCKLIST } from './doc-filter';
+import { UNPUBLISHED_DOCS, UNPUBLISHED_PREFIXES } from '#lib/docs/unpublished-docs.ts';
 import { buildLlmsTxt, PROD_ORIGIN } from './llms-txt';
 import { getManifest } from './manifest';
 import { ROOT_DOCS, resolveMarkdownRequest } from './markdown-urls';
@@ -56,7 +56,7 @@ describe('buildLlmsTxt', () => {
 
 	it('never mentions a blocked doc', () => {
 		const text = output();
-		for (const blocked of [...BLOCKLIST, ...BLOCKED_PREFIXES]) {
+		for (const blocked of [...UNPUBLISHED_DOCS, ...UNPUBLISHED_PREFIXES]) {
 			expect(text).not.toContain(blocked);
 		}
 		// Pattern summaries may MENTION README.md as prose (docs-nav-hubs and

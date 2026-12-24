@@ -12,6 +12,9 @@
  *   stale-if-error    — the origin failed and a stale value exists. Serving it is
  *                       better than a 500 for anything whose staleness window says so.
  *
+ * Equal readers share the shared-tier read as well as the rebuild: a burst on an instance
+ * whose memory is cold moves the value across the network once, not once per reader.
+ *
  * What must never be read through here: authorization decisions, account security
  * state, balances, or anything a destructive action validates against. A stale
  * permission is a wrong permission, and this module cannot tell the difference — the
@@ -25,12 +28,13 @@
 import { deferAfterResponse } from '#lib/server/platform/index.ts';
 import { claimRefresh, coalesce, RECLAIMABLE_AFTER_SECONDS } from './singleflight';
 import {
+	type CacheHit,
 	type CacheKeyParts,
 	type CachePolicy,
 	type CacheTier,
 	cacheKey,
+	readLocal,
 	readShared,
-	readTiered,
 	writeTiered,
 } from './tiered';
 
@@ -49,45 +53,62 @@ function refreshHoldSeconds(policy: CachePolicy): number {
 	return Math.max(1, Math.min(RECLAIMABLE_AFTER_SECONDS, Math.floor(policy.ttl)));
 }
 
+/** What one walk past local memory found: a stored value, or one computed by this walk. */
+type Walk<T> = CacheHit<T> | { value: T; tier: 'origin' };
+
+/**
+ * Read a value, computing it when no tier can serve it.
+ *
+ * `compute` serves everyone who asked, so it takes its time limit and the signal it is handed,
+ * never the caller's own: a caller's budget goes in `signal` and ends that caller's wait only.
+ */
 export async function readThrough<T>(
 	policy: CachePolicy,
 	parts: CacheKeyParts,
-	compute: () => Promise<T>,
+	compute: (signal: AbortSignal) => Promise<T>,
+	signal?: AbortSignal,
 ): Promise<CacheRead<T>> {
 	const key = cacheKey(policy, parts);
-	const hit = await readTiered<T>(policy, key);
+	const rebuild = (waiting?: AbortSignal) =>
+		coalesce(
+			key,
+			async (abandoned) => {
+				const value = await compute(abandoned);
+				// Work that swallowed its cancellation may answer with less than it was asked for.
+				abandoned.throwIfAborted();
+				await writeTiered(policy, key, value);
+				return value;
+			},
+			waiting,
+		);
 
-	if (hit?.fresh) {
-		return { value: hit.value, tier: hit.tier, stale: false, ageSeconds: hit.ageSeconds };
-	}
+	// Cold. Nobody waits on a lock here — see singleflight's header for why. A throw
+	// propagates on purpose: there is no stale value to fall back to, so the caller
+	// asked for something that exists nowhere and an error is the only honest answer.
+	// Stale-if-error is the branch below — a failing refresh leaves the stale value in
+	// place until Redis expiry drops it, and readers keep being served meanwhile.
+	const found =
+		readLocal<T>(policy, key) ??
+		(await coalesce<Walk<T>>(
+			`read:${key}`,
+			async (abandoned) =>
+				(await readShared<T>(policy, key)) ?? { value: await rebuild(abandoned), tier: 'origin' as const },
+			signal,
+		));
 
-	if (hit) {
+	if (found.tier === 'origin') return { value: found.value, tier: 'origin', stale: false, ageSeconds: 0 };
+
+	if (!found.fresh) {
 		// Stale but servable. Refresh behind the response, once per instance and only if this
 		// instance wins the claim. A stale local copy first looks at the shared tier: when
 		// another instance already refreshed it, adopting that value is the whole refresh.
 		deferAfterResponse(`cache:revalidate:${policy.namespace}`, () =>
 			coalesce(`revalidate:${key}`, async () => {
-				if (hit.tier === 'local' && (await readShared<T>(policy, key))?.fresh) return;
+				if (found.tier === 'local' && (await readShared<T>(policy, key))?.fresh) return;
 				if (!(await claimRefresh(key, refreshHoldSeconds(policy)))) return;
-				await coalesce(key, async () => {
-					const value = await compute();
-					await writeTiered(policy, key, value);
-					return value;
-				});
+				await rebuild();
 			}),
 		);
-		return { value: hit.value, tier: hit.tier, stale: true, ageSeconds: hit.ageSeconds };
 	}
-
-	// Cold. Nobody waits on a lock here — see singleflight's header for why. A throw
-	// propagates on purpose: there is no stale value to fall back to, so the caller
-	// asked for something that exists nowhere and an error is the only honest answer.
-	// Stale-if-error is the branch above — a failing refresh leaves the stale value in
-	// place until Redis expiry drops it, and readers keep being served meanwhile.
-	const value = await coalesce(key, async () => {
-		const computed = await compute();
-		await writeTiered(policy, key, computed);
-		return computed;
-	});
-	return { value, tier: 'origin', stale: false, ageSeconds: 0 };
+	return { value: found.value, tier: found.tier, stale: !found.fresh, ageSeconds: found.ageSeconds };
 }

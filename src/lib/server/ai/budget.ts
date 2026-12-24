@@ -1,17 +1,20 @@
+import { randomUUID } from 'node:crypto';
 import type { Decision } from '#lib/server/abuse/index.ts';
 import { allowed } from '#lib/server/abuse/index.ts';
 import { redis } from '#lib/server/cache/index.ts';
 import { describeFailure, logRepeatedFailure } from '#lib/server/errors/index.ts';
+import { chargeCounters } from '#lib/server/http/allowance-ledger.ts';
 import { DAILY_TOKEN_CAP, OUTAGE_INSTANCE_TOKEN_CAP, SITE_DAILY_TOKEN_CAP } from './config';
 
 /**
  * Daily AI token budgets: one per account (`DAILY_TOKEN_CAP`) and one for the whole site
  * (`SITE_DAILY_TOKEN_CAP`), which every charge also counts against.
  *
- * Every metered call is admitted the same way: **reserve, then settle** (`reserveTokens`). The
- * call charges a conservative estimate first, atomically, and is refused if that would pass
- * either cap. Afterwards it settles the difference to the provider's reported usage. Parallel
- * calls cannot overshoot: each one's INCRBY sees the others'. A call whose usage is never
+ * Every metered call is admitted the same way: **reserve, then settle** (`reserveTokens`). One
+ * script checks a conservative estimate against both caps and charges both or neither, so
+ * parallel calls cannot overshoot and a refused one leaves no trace for others to be refused by.
+ * Afterwards the call settles the difference to the provider's reported usage, applied once
+ * however often the client resends it. A call whose usage is never
  * reported (a provider failure, a cut stream) keeps its estimate: unknown is charged as the
  * most it could have been, never as nothing.
  *
@@ -35,8 +38,8 @@ import { DAILY_TOKEN_CAP, OUTAGE_INSTANCE_TOKEN_CAP, SITE_DAILY_TOKEN_CAP } from
  * What an instance charged while Redis failed (outage reservations, their settlements, and
  * settlements of shared reservations that Redis refused) is remembered as **unsynced** until it
  * reaches the shared counts. The next reservation that reaches Redis first adds every unsynced
- * amount of today to the shared account and site counts, in the same round trip, ahead of its
- * own charge, so shared admission resumes on the combined totals.
+ * amount of today to the shared account and site counts, in one round trip ahead of its own
+ * charge, so shared admission resumes on the combined totals.
  *
  * - **Idempotent and race-free:** an amount is taken out of the unsynced tally before the round
  *   trip, so two reservations never both carry it; it is put back if the round trip fails.
@@ -52,7 +55,17 @@ import { DAILY_TOKEN_CAP, OUTAGE_INSTANCE_TOKEN_CAP, SITE_DAILY_TOKEN_CAP } from
  */
 const KEY_PREFIX = 'ai:budget:';
 const SITE_KEY_PREFIX = 'ai:budget-site:';
+const SETTLED_KEY_PREFIX = 'ai:budget-settled:';
 const TTL_SECONDS = 25 * 60 * 60;
+/** Outlives every resend of one settlement: the client's request limit and its one retry. */
+const SETTLED_MARK_SECONDS = 60;
+const SETTLE_ONCE_SCRIPT = `
+if redis.call('SET', KEYS[3], '1', 'NX', 'EX', ARGV[2]) then
+  redis.call('INCRBY', KEYS[1], ARGV[1])
+  redis.call('INCRBY', KEYS[2], ARGV[1])
+end
+return 0
+`;
 /** Budgets the local tally remembers; the oldest is forgotten first. */
 const LOCAL_MAX_USERS = 5_000;
 /** How long a caller refused because the budget could not be read waits before trying again. */
@@ -107,6 +120,20 @@ function takeUnsynced(): Array<[string, number]> {
 /** Put amounts back after a round trip that may not have carried them. */
 function restoreUnsynced(taken: Array<[string, number]>): void {
 	for (const [key, tokens] of taken) holdUnsynced(key, tokens);
+}
+
+/** Outage spend reaches the shared counts first, so the next admission sees the combined totals. */
+async function reconcileOutageSpend(store: NonNullable<typeof redis>): Promise<void> {
+	const reconciling = takeUnsynced();
+	if (reconciling.length === 0) return;
+	try {
+		const pipeline = store.pipeline();
+		for (const [key, tokens] of reconciling) pipeline.incrby(key, tokens).expire(key, TTL_SECONDS);
+		await pipeline.exec();
+	} catch (err) {
+		restoreUnsynced(reconciling);
+		throw err;
+	}
 }
 
 function today(): string {
@@ -220,32 +247,22 @@ export async function reserveTokens(
 	let outage = false;
 
 	if (redis) {
-		// Outage spend reaches the shared counts first, so this admission sees the combined totals.
-		const reconciling = takeUnsynced();
 		try {
-			const pipeline = redis.pipeline();
-			for (const [pendingKey, pending] of reconciling) {
-				pipeline.incrby(pendingKey, pending).expire(pendingKey, TTL_SECONDS);
-			}
-			const results = await pipeline
-				.incrby(key, tokens)
-				.expire(key, TTL_SECONDS)
-				.incrby(site, tokens)
-				.expire(site, TTL_SECONDS)
-				.exec<number[]>();
-			const offset = reconciling.length * 2;
-			const userTotal = results[offset];
-			const siteTotal = results[offset + 2];
-			const overSite = Number(siteTotal) > SITE_DAILY_TOKEN_CAP;
-			if (overSite || Number(userTotal) > DAILY_TOKEN_CAP) {
-				await redis.pipeline().decrby(key, tokens).decrby(site, tokens).exec();
-				return { admitted: false, decision: exhausted(overSite) };
-			}
+			await reconcileOutageSpend(redis);
+			const expiresInMs = TTL_SECONDS * 1000;
+			const full = await chargeCounters(
+				redis,
+				[
+					{ key: site, limit: SITE_DAILY_TOKEN_CAP, expiresInMs },
+					{ key, limit: DAILY_TOKEN_CAP, expiresInMs },
+				],
+				tokens,
+			);
+			if (full) return { admitted: false, decision: exhausted(full.key === site) };
 			chargeLocally(key, tokens);
 			chargeLocally(site, tokens);
 			return { admitted: true, reservation: sharedReservation(key, site, tokens) };
 		} catch (err) {
-			restoreUnsynced(reconciling);
 			logRepeatedFailure(
 				'ai:budget:reserve',
 				() =>
@@ -335,13 +352,20 @@ function sharedReservation(key: string, site: string, tokens: number): TokenRese
 			chargeLocally(site, delta);
 			if (!redis) return;
 			try {
-				await redis.pipeline().incrby(key, delta).incrby(site, delta).exec();
+				await redis.eval(
+					SETTLE_ONCE_SCRIPT,
+					[key, site, `${SETTLED_KEY_PREFIX}${randomUUID()}`],
+					[delta, SETTLED_MARK_SECONDS],
+				);
 			} catch (err) {
-				holdUnsynced(key, delta);
-				holdUnsynced(site, delta);
+				if (delta > 0) {
+					holdUnsynced(key, delta);
+					holdUnsynced(site, delta);
+				}
 				logRepeatedFailure(
 					'ai:budget:settle',
-					() => `[ai:budget] settlement not recorded in Redis, held until it can be ${describeFailure(err)}`,
+					() =>
+						`[ai:budget] settlement not confirmed by Redis; ${delta > 0 ? 'held until it can be' : 'the estimate stays charged'} ${describeFailure(err)}`,
 				);
 			}
 		},

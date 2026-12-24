@@ -142,9 +142,10 @@ level up — a layout every public page shares is a baseline too, just not the r
 a heavy capability of its own, just a small one, and it sits in the layout every route
 shares. The command palette is imported the first time it opens and warmed when the browser
 goes idle (see [Idle and speculative work](./interaction.md#idle-and-speculative-work)).
-The better-auth client is imported inside the two functions that call it. Together with the
-session-timer fix, that took the median route from 241.9 to 231.1 KB gz. The cost: if idle
-never came, the first open waits on the network.
+The better-auth client is imported inside the two functions that call it. The account menu, the
+session dialogs, the shortcuts help and the cookie choices follow the same rule, warmed before
+they can be needed offline. The cost: if idle never came, the first open waits on the network.
+Measured effect: `scripts/perf/first-load/README.md`.
 
 ### Side-effect-free component tree
 

@@ -444,6 +444,7 @@ export interface AccessReport {
 		requests: number;
 		files: number;
 		functions: number;
+		signInRedirects: number;
 		batchCommands: number;
 		routes: DynamicRouteResult[];
 	};
@@ -477,6 +478,7 @@ async function checkBrowsing(
 	let requests = 0;
 	let files = 0;
 	let functions = 0;
+	let signInRedirects = 0;
 	for (const address of addresses)
 		for (const client of plan.clients) {
 			if (plan.signInEntry.test(address)) continue;
@@ -490,6 +492,10 @@ async function checkBrowsing(
 			const who = `${client.name} ${address}`;
 			if (routed.answeredBy === 'file') {
 				files++;
+				continue;
+			}
+			if (plan.signInEntry.test(at)) {
+				signInRedirects++;
 				continue;
 			}
 			if (routed.answeredBy !== 'function' || !routed.target) {
@@ -548,7 +554,15 @@ async function checkBrowsing(
 		if (!(key in plan.dynamicRoutes))
 			failures.push(`ANONYMOUS_SERVICE_WORK names ${key}, which DYNAMIC_PUBLIC_ROUTES does not declare`);
 	return [
-		{ addresses: addresses.length, requests, files, functions, batchCommands, routes: [...routes.values()] },
+		{
+			addresses: addresses.length,
+			requests,
+			files,
+			functions,
+			signInRedirects,
+			batchCommands,
+			routes: [...routes.values()],
+		},
 		failures,
 	];
 }
@@ -606,7 +620,8 @@ export function formatAccessReport(report: AccessReport): string {
 	const { browsing } = report;
 	const lines = [
 		`ordinary browsing: ${browsing.addresses} published addresses, ${browsing.requests} requests ` +
-			`(${browsing.files} files, ${browsing.functions} declared function runs)`,
+			`(${browsing.files} files, ${browsing.signInRedirects} sent to sign-in by the routing table, ` +
+			`${browsing.functions} declared function runs)`,
 		...browsing.routes.map(
 			(route) => `  ${route.kind.padEnd(12)} ${route.route}: ${route.addresses} requests; ${describeWork(route.work)}`,
 		),
@@ -673,7 +688,7 @@ export function seededSite(site: CrawlSite, seed: AccessSeed): CrawlSite {
 			if (seed === 'published-page-rendered' && /^(?:\/(?:de|ru))?\/ced$/.test(path))
 				return { ...answer, answeredBy: 'function', target: `${PUBLIC_PAGES}/ced`, serviceCalls: [] };
 			if (!run || answer.answeredBy !== 'function') return answer;
-			if (seed === 'form-page-queries' && path === '/showcases/forms/basics/contact' && !request)
+			if (seed === 'form-page-queries' && path === '/showcases/name-check' && !request)
 				return extra(answer, 'database', 1);
 			if (seed === 'refused-token-reads-database' && answer.status === 401 && path === '/api/mcp/v10r-lab')
 				return extra(answer, 'database', 1);
