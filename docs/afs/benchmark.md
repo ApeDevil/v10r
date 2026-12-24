@@ -4,10 +4,13 @@ draft: true
 
 # AFS playground benchmark: eager against adaptive Desk
 
+> The first run, kept as a record. The current result is [revalidation.md](revalidation.md) (#393): reopening
+> is now as fast as eager and the phone gap is closed; the recommendation is the same.
+
 AFS-07 (#368) of the Adaptive Feature Supply program (#361). It runs the protocol of
 [measurement.md](measurement.md) on the playground of [playground.md](playground.md) and reports
 against §8 of the protocol, unchanged. The numbers are generated:
-[`scripts/afs/playground-benchmark/results/report.md`](../../scripts/afs/playground-benchmark/results/report.md).
+[`scripts/afs/playground-benchmark/results/0768a2b/report.md`](../../scripts/afs/playground-benchmark/results/0768a2b/report.md).
 This file reads them, lists where the run departed from the protocol, states what stays unknown and
 gives the recommendation the protocol allows.
 

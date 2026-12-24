@@ -51,24 +51,32 @@ Every transition is one event in a **supply log**, labelled **observed**, **infe
 
 One task (open the sheet, edit it, open its nested tool, open the notes, close and reopen) ran on
 both pages, built from one commit, in headless Chromium on a cloud machine: 556 trials, with a
-second eager arm as the noise floor. The criteria were fixed before the run. "Slow phone" is
+second eager arm as the noise floor. The figures are from the second run, after the first had led to
+two repairs. The criteria were fixed before the run. "Slow phone" is
 emulation (150 ms latency, 1.6 Mbit/s, CPU slowed 4×), on a phone-sized viewport.
 
 | Measure | Eager | Adaptive | Evidence |
 |---|---:|---:|---|
-| Script and style before first use, gzip | 454.5 KB | 439.2 KB | inferred from the files |
-| Requests before first use | 166 | 150 | observed |
-| Script and style for the whole task, gzip | 454.5 KB | 454.7 KB | inferred from the files |
-| Desk ready, slow phone | 9,454 ms | 9,166 ms | simulated, inside the noise |
-| First opening of the sheet, slow phone | 153 ms | 419 ms | simulated |
-| First opening of the notes, slow phone | 117 ms | 435 ms | simulated |
-| Reopening the sheet, desktop | 6.6 ms | 14.7 ms | observed |
-| Work left after closing, desktop | 0 | 0 | observed |
+| Script and style before first use, gzip | 458.0 KB | 442.8 KB | inferred from the files |
+| Requests before first use | 171 | 154 | observed |
+| Script and style for the whole task, gzip | 458.0 KB | 458.3 KB | inferred from the files |
+| Desk ready, slow phone | 9,403 ms | 9,086 ms | simulated, inside the noise |
+| First opening of the sheet, slow phone | 79 ms | 337 ms | simulated |
+| First opening of the notes, slow phone | 53 ms | 387 ms | simulated |
+| Reopening the sheet, desktop | 3.9 ms | 3.8 ms | observed |
+| Opening the sheet after a reload, desktop | 7.5 ms | 14.3 ms | observed |
+| Work left after closing, desktop and phone-sized | 0 | 0 | observed |
 
-Adaptive supply met its target, less startup code, by 15.2 KB or 3.3 %. It failed two others. The
-first opening of the notes took 318 ms longer than eager on the slow phone, over the 300 ms bound,
-and every opening with the code already loaded was slower than eager by more than the noise. Edits, discoverability, failure handling and
-work after closing were the same in both.
+Adaptive supply met its target, less startup code, by 15.3 KB or 3.3 %. It failed two others. The
+first opening of the notes took 334 ms longer than eager on the slow phone, over the 300 ms bound,
+and the first opening after a reload or on a return visit was 5 to 15 ms slower on desktop hardware,
+although nothing was downloaded. Edits, discoverability, failure handling, idle work and work after
+closing were the same in both.
+
+**Reopening costs nothing if loaded code is handed back at once.** In the first run every reopening
+was about 10 ms slower, because `import()` finishes after the click even for loaded code and the
+browser drew the Loading state first. The loader now keeps what it has loaded and returns it without
+waiting. After a reload the code has to run again, so that one frame remains.
 
 A separate **synthetic** benchmark, on generated features and not the Desk, agrees in direction: on
 the slow profile, code had to leave about 28 KB (gzip) unused for every extra request before
@@ -83,7 +91,8 @@ Load everything with the page when one of these holds:
   later.
 - **Most units are used in most sessions.** The total transfer is the same, as it was here, and
   every first opening adds a wait.
-- **Opening must feel immediate on slow connections.** Eager won every opening that was measured.
+- **Opening must feel immediate on slow connections.** Eager won every
+  first opening that was measured.
 - **The page must work offline after one visit.** A unit never opened cannot load offline.
 - **Nobody has compared the two.** Adaptive supply adds states, a failure path and a release-skew
   case. Startup bytes alone do not show whether that is repaid.
@@ -99,10 +108,7 @@ either supply.
 - **Scale.** Three small units. The result says nothing about larger or more numerous panels.
 - **Devices and network.** No real phone, radio or battery, and no CDN compression or HTTP/3. The
   lab server sent files uncompressed over one machine's loopback.
-- **The delay on repeat openings** (8 to 17 ms on desktop hardware) is not explained. Its cause was
-  not isolated, so whether it can be removed is unknown.
-- **Phone gaps.** Closing and reopening were measured on the desktop viewport only: the Desk's
-  "More panel actions" menu on phones crashed the page in both variants.
+- **Browsers.** Chromium only. Phone figures come from a phone-sized window with simulated touch.
 - **Server cost** was not measured. Every file involved is static and no function ran.
 
 Loading ahead on a prediction and a reusable supply engine are deliberately absent.
