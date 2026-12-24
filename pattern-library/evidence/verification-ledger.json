@@ -18576,8 +18576,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-24T08:40:55.278Z",
-			"contentIdentity": "a24c7be9f41caf6e2d299e4f782d048f",
+			"executedAt": "2026-12-24T09:25:21.900Z",
+			"contentIdentity": "611c5457004a6863674ef2da2fce64ef",
 			"packages": {},
 			"invariantDigests": {
 				"multi-client-core#domains-framework-free": "b68cc3f480d65c05"
@@ -18586,7 +18586,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "21089600-0b92-4b3f-9e7b-a6239fea98bd"
+			"run": "f3a73b25-f6c9-412b-a995-0f3ceb1d5d95"
 		},
 		{
 			"evidence": "multi-client-core/csrf-transport-gate",
@@ -25988,8 +25988,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-24T00:36:42.509Z",
-			"contentIdentity": "daa4438919f9365de11f6ad8528db7d7",
+			"executedAt": "2026-12-24T09:25:21.900Z",
+			"contentIdentity": "aa5aa9259ff9d6793bb019b85e929817",
 			"packages": {},
 			"invariantDigests": {
 				"side-effect-free-components#no-side-effect-imports": "9cb93b408ef81601"
@@ -25998,7 +25998,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "4c67a718-f266-481d-a3e9-97576af40413"
+			"run": "f3a73b25-f6c9-412b-a995-0f3ceb1d5d95"
 		},
 		{
 			"evidence": "singleflight/claim-refresh-no-redis",
@@ -27162,7 +27162,7 @@
 			"lane": "vitest",
 			"result": "passed",
 			"counts": {
-				"passed": 18,
+				"passed": 25,
 				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
@@ -27183,15 +27183,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-24T00:36:42.509Z",
-			"contentIdentity": "a7327d4c5ecc5e0aa9581d2dedcc7125",
+			"executedAt": "2026-12-24T09:25:21.900Z",
+			"contentIdentity": "ef037682a781ef0b8e308e69fb0fb4e5",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "4c67a718-f266-481d-a3e9-97576af40413"
+			"run": "f3a73b25-f6c9-412b-a995-0f3ceb1d5d95"
 		},
 		{
 			"evidence": "testing-infrastructure/naming-gate",
