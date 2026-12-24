@@ -68,7 +68,7 @@ Not changed here: they lie outside this directory.
 | `retrieval/tiers/contextual.ts` | `plainto_tsquery` needs every word of the question in one chunk, so a whole question seldom matches by words. The comment and `knowledge-base.md` call the rank BM25; it is `ts_rank_cd` | Read |
 | `retrieval/markdown-split.ts` | A fence of four backticks is closed by three; a `#` line inside then starts a section | Run |
 | `src/lib/utils/markdown.ts` | An unclosed `<textarea>` or `<script>` in an answer hides the rest of it; a removed image takes its alternative text along | Run |
-| `ai/untrusted-content.ts` | Only tool results are bounded. An earlier answer or a tool argument that quotes a stranger is replayed outside the element | Read |
+| `ai/untrusted-content.ts` | Only tool results and their errors are bounded. An earlier answer or a tool argument that quotes a stranger is replayed outside the element | Read |
 
 Paths without a start are below `src/lib/server/`. The link rule of `markdown.ts` was tried with nine hostile addresses; none left the site.
 
