@@ -10,8 +10,7 @@
 			"proven": 1
 		},
 		"health": {
-			"incomplete": 2,
-			"not-run": 8,
+			"not-run": 10,
 			"stale": 28,
 			"unscoped": 12,
 			"unverified-showcase": 188
@@ -1955,8 +1954,8 @@
 			"health": [
 				{
 					"evidence": "responsive-sidebar/drawer-yields",
-					"state": "incomplete",
-					"detail": "did not run: the mobile drawer yields to a dialog opened from it, and focus comes home"
+					"state": "not-run",
+					"detail": "no recorded execution"
 				},
 				{
 					"evidence": "responsive-sidebar/showcase-showcases-shell-sidebar",
@@ -1979,9 +1978,9 @@
 				{
 					"evidence": "responsive-sidebar/drawer-yields",
 					"kind": "browser-test",
-					"decision": "incomplete",
+					"decision": "not-run",
 					"counts": false,
-					"result": "incomplete",
+					"result": "none",
 					"verifies": [],
 					"partial": [],
 					"observed": [],
@@ -2085,8 +2084,8 @@
 			"health": [
 				{
 					"evidence": "modal-layer-stack/overlay-focus-return",
-					"state": "incomplete",
-					"detail": "did not run: Escape closes an app-level dialog and focus returns to its trigger"
+					"state": "not-run",
+					"detail": "no recorded execution"
 				},
 				{
 					"evidence": "modal-layer-stack/showcase-showcases-shell-modals",
@@ -2135,9 +2134,9 @@
 				{
 					"evidence": "modal-layer-stack/overlay-focus-return",
 					"kind": "browser-test",
-					"decision": "incomplete",
+					"decision": "not-run",
 					"counts": false,
-					"result": "incomplete",
+					"result": "none",
 					"verifies": [],
 					"partial": [],
 					"observed": [],
