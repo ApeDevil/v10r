@@ -29,3 +29,12 @@ Read `blank-project.md` first. v10r runs twenty handlers; a small app needs thes
 The app's own client sends `X-Requested-With: fetch` on every write.
 
 **Ignore in `docs/blueprint/middleware.md`**: the example order "rate limit, i18n, auth" (its 429 has no headers).
+
+**Added from the retest, not tested again**
+
+- Too large a body: answer 413 but read on and drop the rest. Cancelling the reader with `adapter-node` resets the connection before the answer arrives.
+- A starter policy needs `style-src-attr 'unsafe-inline'`, or SvelteKit's route announcer is reported as a violation.
+- The form check covers what a browser sends without asking first: `application/x-www-form-urlencoded`, `multipart/form-data`, `text/plain`; SvelteKit 3.7 adds `text/ping` and requests with no type.
+- A response with immutable headers (from `fetch`, `Response.redirect`) is copied to add headers, not skipped.
+- `getClientAddress()` throws when `ADDRESS_HEADER` is set and the header is missing: catch it and use one shared bucket.
+- `rate-limit.ts` and `body.ts` bring `src/lib/server/http/response.ts`. A fair start for sign-in is 5 tries a minute.

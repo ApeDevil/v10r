@@ -29,3 +29,9 @@ typed word list per language does the same job without Paraglide; the routing ru
 7. Canonical points at the page itself, never at the English one. hreflang links are absolute, name every language and `x-default`.
 8. Switching the language loads the document again (`data-sveltekit-reload`), or `<html lang>` stays old.
 9. A translated 404 needs a catch-all route inside `[[locale=locale]]`; otherwise the bare error page answers.
+
+**Added from the retest, not tested again**
+
+- Build canonical, hreflang and the switcher from `route.id` and `params`, not from the raw path: `/de//evil.example` could become a link to another site. A 404 page carries none of them.
+- Any plain character can be written encoded (`/de/%61bout`). Building from the route gives all spellings one canonical address.
+- Without Paraglide: one module lists the locales, `handle` reads `event.params.locale` and writes `<html lang>`, links go through one function.

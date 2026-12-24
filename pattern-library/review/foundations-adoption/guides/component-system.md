@@ -24,3 +24,12 @@ Read `blank-project.md` first. Port in this order; each step works before the ne
 6. 4.5:1 for text in both modes.
 
 **Ignore in `docs/blueprint/design/components.md`**: the example's `intent` prop and `text-white` (it is `variant`, and `text-on-primary`).
+
+**Added from the retest, not tested again**
+
+- Do not copy the values of the plain `.dark` block in v10r's `app.css`: `on-primary` on `primary` measures 3.98:1 and `error` on `bg` 4.39:1. The palettes `P0` to `P7` are all above 4.9:1 for the first pair.
+- Theme font sizes are pairs, `[size, lineHeight]`. The spacing keys are v10r's own: `gap-4` is 0.75rem, not UnoCSS's 1rem.
+- `Switch` has no `name` prop, so its value is not in the form data; add a hidden input or the prop.
+- The mark for "required" stands outside the label text or is `aria-hidden`, or it becomes part of the name.
+- `Button`'s own `<style>` block repeats the variants in `button.ts`: drop it.
+- Set `novalidate` only after hydration, and focus the first invalid field on submit.

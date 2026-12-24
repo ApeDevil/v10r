@@ -1,9 +1,14 @@
 import { contrast, expect, runChecks, shownColors } from './harness.mjs';
 
 const palette = (html) => /<html[^>]*\bdata-palette="([^"]*)"/.exec(html)?.[1];
-const cookies = (response) => response.headers.getSetCookie().map((line) => line.split(';')[0]).join('; ');
+const cookies = (response) =>
+	response.headers
+		.getSetCookie()
+		.map((line) => line.split(';')[0])
+		.join('; ');
 const onPage = (page) => page.evaluate(() => document.documentElement.dataset.palette);
-const paint = (page) => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim());
+const paint = (page) =>
+	page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim());
 
 await runChecks('visitor-style-resolution', ({ success, failure }) => {
 	success('a first visit gets a palette in the HTML and keeps it', async ({ get }) => {
@@ -67,9 +72,20 @@ await runChecks('visitor-style-resolution', ({ success, failure }) => {
 	});
 	failure('a broken or hostile cookie falls back to a known palette', async ({ get, open }) => {
 		const page = await open('/');
-		const known = await page.getByRole('radiogroup', { name: 'Palette' }).getByRole('radio').evaluateAll((all) => all.map((radio) => radio.value));
+		const known = await page
+			.getByRole('radiogroup', { name: 'Palette' })
+			.getByRole('radio')
+			.evaluateAll((all) => all.map((radio) => radio.value));
 		const [name] = cookies(await get('/')).split('=');
-		for (const value of ['', '%', '%7Bbroken', encodeURIComponent('{"pid":"NOPE","tid":"x","rid":"y","v":1}'), encodeURIComponent('"><script>alert(1)</script>'), '__proto__', 'constructor']) {
+		for (const value of [
+			'',
+			'%',
+			'%7Bbroken',
+			encodeURIComponent('{"pid":"NOPE","tid":"x","rid":"y","v":1}'),
+			encodeURIComponent('"><script>alert(1)</script>'),
+			'__proto__',
+			'constructor',
+		]) {
 			const response = await get('/', { headers: { cookie: `${name}=${value}` } });
 			const html = await response.text();
 			expect(response.status === 200, `${value} ${response.status}`);
@@ -89,7 +105,9 @@ await runChecks('visitor-style-resolution', ({ success, failure }) => {
 	failure('a refused save puts the previous palette back', async ({ open }) => {
 		const page = await open('/');
 		const before = await onPage(page);
-		await page.route('**/*', (route) => (route.request().method() === 'POST' ? route.fulfill({ status: 500, body: '{}' }) : route.continue()));
+		await page.route('**/*', (route) =>
+			route.request().method() === 'POST' ? route.fulfill({ status: 500, body: '{}' }) : route.continue(),
+		);
 		await page.getByRole('button', { name: 'Randomize' }).click();
 		await page.waitForTimeout(600);
 		expect((await onPage(page)) === before, 'the page shows a palette the server never stored');

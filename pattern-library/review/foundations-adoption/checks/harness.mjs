@@ -22,7 +22,13 @@ export async function runChecks(title, define) {
 	let log = '';
 	for (const stream of [server.stdout, server.stderr]) stream.on('data', (chunk) => (log += chunk));
 	for (let tries = 0; tries < 100; tries++) {
-		if (await fetch(origin).then(() => true, () => false)) break;
+		if (
+			await fetch(origin).then(
+				() => true,
+				() => false,
+			)
+		)
+			break;
 		await new Promise((done) => setTimeout(done, 100));
 	}
 	const checks = [];
@@ -49,7 +55,14 @@ export async function runChecks(title, define) {
 			await run({ origin, open, get });
 			results.push({ kind, name, passed: true });
 		} catch (error) {
-			results.push({ kind, name, passed: false, reason: String(error.message ?? error).split('\n')[0].slice(0, 240) });
+			results.push({
+				kind,
+				name,
+				passed: false,
+				reason: String(error.message ?? error)
+					.split('\n')[0]
+					.slice(0, 240),
+			});
 		}
 		for (const context of contexts) await context.close();
 	}
@@ -78,21 +91,24 @@ export function contrast(one, other) {
 }
 
 export async function shownColors(page, selector) {
-	return page.locator(selector).first().evaluate((element) => {
-		const canvas = document.createElement('canvas');
-		canvas.width = canvas.height = 1;
-		const pen = canvas.getContext('2d', { willReadFrequently: true });
-		const read = (color) => {
-			pen.clearRect(0, 0, 1, 1);
-			pen.fillStyle = color;
-			pen.fillRect(0, 0, 1, 1);
-			return [...pen.getImageData(0, 0, 1, 1).data];
-		};
-		let ground = element;
-		while (ground && read(getComputedStyle(ground).backgroundColor)[3] === 0) ground = ground.parentElement;
-		return {
-			text: read(getComputedStyle(element).color).slice(0, 3),
-			ground: ground ? read(getComputedStyle(ground).backgroundColor).slice(0, 3) : [255, 255, 255],
-		};
-	});
+	return page
+		.locator(selector)
+		.first()
+		.evaluate((element) => {
+			const canvas = document.createElement('canvas');
+			canvas.width = canvas.height = 1;
+			const pen = canvas.getContext('2d', { willReadFrequently: true });
+			const read = (color) => {
+				pen.clearRect(0, 0, 1, 1);
+				pen.fillStyle = color;
+				pen.fillRect(0, 0, 1, 1);
+				return [...pen.getImageData(0, 0, 1, 1).data];
+			};
+			let ground = element;
+			while (ground && read(getComputedStyle(ground).backgroundColor)[3] === 0) ground = ground.parentElement;
+			return {
+				text: read(getComputedStyle(element).color).slice(0, 3),
+				ground: ground ? read(getComputedStyle(ground).backgroundColor).slice(0, 3) : [255, 255, 255],
+			};
+		});
 }

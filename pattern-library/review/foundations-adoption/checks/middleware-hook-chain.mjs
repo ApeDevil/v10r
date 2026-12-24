@@ -33,7 +33,10 @@ await runChecks('middleware-hook-chain', ({ success, failure }) => {
 	});
 	failure('a signed-out visitor is sent to sign in, and an API caller gets 401', async ({ get }) => {
 		const page = await get('/private');
-		expect([302, 303, 307].includes(page.status) && page.headers.get('location')?.includes('/login'), `/private ${page.status}`);
+		expect(
+			[302, 303, 307].includes(page.status) && page.headers.get('location')?.includes('/login'),
+			`/private ${page.status}`,
+		);
 		secured(page, '/private');
 		const api = await get('/api/notes');
 		expect(api.status === 401, `/api/notes ${api.status}`);
@@ -76,7 +79,16 @@ await runChecks('middleware-hook-chain', ({ success, failure }) => {
 	failure('too many sign-in attempts are refused with Retry-After and the headers', async ({ get, origin }) => {
 		let last;
 		for (let attempt = 0; attempt < 40; attempt++) {
-			last = await get('/api/login', { method: 'POST', headers: { 'content-type': 'application/json', 'x-requested-with': 'fetch', origin, 'x-forwarded-for': `10.0.0.${attempt}` }, body: '{"user":"a","password":"wrong"}' });
+			last = await get('/api/login', {
+				method: 'POST',
+				headers: {
+					'content-type': 'application/json',
+					'x-requested-with': 'fetch',
+					origin,
+					'x-forwarded-for': `10.0.0.${attempt}`,
+				},
+				body: '{"user":"a","password":"wrong"}',
+			});
 			if (last.status === 429) break;
 		}
 		expect(last.status === 429, `still ${last.status} after 40 attempts`);

@@ -34,3 +34,10 @@ above the file limit with `adapter-node` (default 512 KB), set before the server
 
 **Ignore** the File Upload section of `docs/blueprint/forms.md` (another way: through the server) and the limits under Safety guards in
 `docs/stack/data/r2.md` (the showcase's).
+
+**Added from the retest, not tested again**
+
+- With `adapter-node`, `process.env.BODY_SIZE_LIMIT ??= '6M'` in `src/instrumentation.server.ts` runs early enough. Read an oversize body to its end and drop it, or the client sees a reset connection instead of 413.
+- v10r's allowlist also holds SVG, GIF and GLB: cut it down to what the need names.
+- Decide who may read a stored file and through which address; the card and its docs leave it open.
+- Decide what the client sees when the store refuses the bytes: the file is not confirmed and the page says so.

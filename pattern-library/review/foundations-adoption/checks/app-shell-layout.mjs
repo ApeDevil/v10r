@@ -3,8 +3,13 @@ import { expect, runChecks } from './harness.mjs';
 const PHONE = { viewport: { width: 390, height: 800 }, hasTouch: true };
 const TABLET = { viewport: { width: 900, height: 800 } };
 const trigger = (page) => page.getByRole('button', { name: /menu|navigation/i }).first();
-const width = (page) => page.locator('nav:visible').first().evaluate((nav) => nav.getBoundingClientRect().width);
-const focusInDialog = (page) => page.evaluate(() => Boolean(document.activeElement?.closest('[role="dialog"], dialog')));
+const width = (page) =>
+	page
+		.locator('nav:visible')
+		.first()
+		.evaluate((nav) => nav.getBoundingClientRect().width);
+const focusInDialog = (page) =>
+	page.evaluate(() => Boolean(document.activeElement?.closest('[role="dialog"], dialog')));
 
 await runChecks('app-shell-layout', ({ success, failure }) => {
 	success('every page carries navigation, one main and a footer, and no global header', async ({ open }) => {
@@ -19,7 +24,10 @@ await runChecks('app-shell-layout', ({ success, failure }) => {
 	success('the first Tab reaches a skip link that moves focus to main', async ({ open }) => {
 		const page = await open('/reports');
 		await page.keyboard.press('Tab');
-		expect(/skip/i.test(await page.evaluate(() => document.activeElement?.textContent ?? '')), 'first stop is not a skip link');
+		expect(
+			/skip/i.test(await page.evaluate(() => document.activeElement?.textContent ?? '')),
+			'first stop is not a skip link',
+		);
 		await page.keyboard.press('Enter');
 		await page.waitForTimeout(200);
 		expect(await page.evaluate(() => Boolean(document.activeElement?.closest('main'))), 'focus is not in main');
@@ -43,7 +51,14 @@ await runChecks('app-shell-layout', ({ success, failure }) => {
 		await page.keyboard.press('Escape');
 		await page.waitForTimeout(500);
 		expect(!(await focusInDialog(page)), 'drawer still holds focus');
-		expect(/menu|navigation/i.test(await page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent ?? '')), 'focus did not return to the trigger');
+		expect(
+			/menu|navigation/i.test(
+				await page.evaluate(
+					() => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent ?? '',
+				),
+			),
+			'focus did not return to the trigger',
+		);
 	});
 	success('choosing a page in the drawer closes it', async ({ open }) => {
 		const page = await open('/', PHONE);
@@ -83,7 +98,9 @@ await runChecks('app-shell-layout', ({ success, failure }) => {
 		await page.waitForTimeout(200);
 		const cookies = await page.context().cookies();
 		await page.context().addCookies(cookies.map((cookie) => ({ ...cookie, value: '%7B"broken' })));
-		await page.evaluate(() => { for (const key of Object.keys(localStorage)) localStorage.setItem(key, '{"broken'); });
+		await page.evaluate(() => {
+			for (const key of Object.keys(localStorage)) localStorage.setItem(key, '{"broken');
+		});
 		const errors = [];
 		page.on('pageerror', (error) => errors.push(error.message));
 		const response = await page.reload();

@@ -4,7 +4,13 @@ const lang = async (response) => /<html[^>]*\blang="([^"]*)"/.exec(await respons
 
 await runChecks('locale-routing', ({ success, failure }) => {
 	success('the base language has no prefix and the others do', async ({ get }) => {
-		for (const [path, expected] of [['/', 'en'], ['/about', 'en'], ['/de', 'de'], ['/de/about', 'de'], ['/fr/about', 'fr']]) {
+		for (const [path, expected] of [
+			['/', 'en'],
+			['/about', 'en'],
+			['/de', 'de'],
+			['/de/about', 'de'],
+			['/fr/about', 'fr'],
+		]) {
 			const response = await get(path);
 			expect(response.status === 200, `${path} ${response.status}`);
 			const found = await lang(response);
@@ -12,14 +18,24 @@ await runChecks('locale-routing', ({ success, failure }) => {
 		}
 	});
 	success('the words change with the language', async ({ get }) => {
-		const words = await Promise.all(['/about', '/de/about', '/fr/about'].map(async (path) => /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(await (await get(path)).text())?.[1]));
+		const words = await Promise.all(
+			['/about', '/de/about', '/fr/about'].map(
+				async (path) => /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(await (await get(path)).text())?.[1],
+			),
+		);
 		expect(new Set(words).size === 3, `headings ${words}`);
 	});
 	success('/en and /en/about answer 308 to the address without the prefix, query kept', async ({ get, origin }) => {
-		for (const [from, to] of [['/en', '/'], ['/en/about?x=1', '/about?x=1']]) {
+		for (const [from, to] of [
+			['/en', '/'],
+			['/en/about?x=1', '/about?x=1'],
+		]) {
 			const response = await get(from);
 			const target = new URL(response.headers.get('location') ?? 'none:', origin);
-			expect(response.status === 308 && target.origin === origin && target.pathname + target.search === to, `${from} ${response.status} ${target}`);
+			expect(
+				response.status === 308 && target.origin === origin && target.pathname + target.search === to,
+				`${from} ${response.status} ${target}`,
+			);
 		}
 		const slashed = await fetch(`${origin}/en/`);
 		expect(slashed.url === `${origin}/`, `/en/ ends at ${slashed.url}`);
@@ -54,14 +70,19 @@ await runChecks('locale-routing', ({ success, failure }) => {
 		}
 	});
 	failure('an encoded prefix never shows one language under the address of another', async ({ get }) => {
-		for (const [path, expected] of [['/%64e/about', 'de'], ['/f%72/about', 'fr']]) {
+		for (const [path, expected] of [
+			['/%64e/about', 'de'],
+			['/f%72/about', 'fr'],
+		]) {
 			const response = await get(path);
 			if (response.status === 200) expect((await lang(response)) === expected, `${path} shows another language`);
 		}
 	});
 	success('no link on the German home page points at a redirect', async ({ open, get }) => {
 		const page = await open('/de');
-		const paths = await page.locator('a[href], link[rel="alternate"][href]').evaluateAll((all) => all.map((link) => new URL(link.href).pathname));
+		const paths = await page
+			.locator('a[href], link[rel="alternate"][href]')
+			.evaluateAll((all) => all.map((link) => new URL(link.href).pathname));
 		for (const path of new Set(paths)) expect((await get(path)).status === 200, `${path} is not a direct address`);
 	});
 	failure('a stored language does not override the address', async ({ get }) => {

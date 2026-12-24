@@ -22,7 +22,19 @@ interface CarryAlong {
 	kit_modules: string[];
 	messages: boolean;
 	packages: string[];
+	trial: string;
 }
+
+const TRIALS = new Map([
+	['app-shell-layout', 'own trial and retest'],
+	['middleware-hook-chain', 'own trial and retest'],
+	['component-system', 'own trial and retest'],
+	['file-uploads', 'own trial and retest'],
+	['locale-routing', 'own trial and retest'],
+	['visitor-style-resolution', 'own trial and retest'],
+	['responsive-sidebar', 'in part, inside app-shell-layout'],
+	['design-tokens', 'in part, inside component-system'],
+]);
 
 const isFile = (path: string) => statSync(join(ROOT, path), { throwIfNoEntry: false })?.isFile() ?? false;
 const isSource = (path: string) => /\.(?:ts|svelte)$/.test(path) && !path.includes('.test.');
@@ -85,6 +97,7 @@ function carryAlong(record: CitedRecord, reviewed: string): CarryAlong {
 		kit_modules: [...kitModules].sort(),
 		messages,
 		packages: [...packages].sort(),
+		trial: TRIALS.get(record.id) ?? 'none',
 	};
 }
 
@@ -93,7 +106,9 @@ const library = read<{ categories: { id: string; group: string }[]; patterns: Ci
 	'pattern-library/registry.json',
 );
 const ledger = new Map(
-	read<{ records: { id: string; adoption: { method: string } }[] }>('pattern-library/review/ledger.json').records.map((row) => [row.id, row.adoption.method]),
+	read<{ records: { id: string; adoption: { method: string } }[] }>('pattern-library/review/ledger.json').records.map(
+		(row) => [row.id, row.adoption.method],
+	),
 );
 const categories = new Set(library.categories.filter(({ group }) => group === GROUP).map(({ id }) => id));
 const rows = library.patterns

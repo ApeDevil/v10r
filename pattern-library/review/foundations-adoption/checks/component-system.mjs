@@ -52,7 +52,10 @@ await runChecks('component-system', ({ success, failure }) => {
 	success('components are zero-margin', async ({ open }) => {
 		const page = await open('/');
 		const margins = await page.locator('button, input, label').evaluateAll((all) =>
-			all.filter((element) => element.checkVisibility() && getComputedStyle(element).position !== 'absolute').map((element) => getComputedStyle(element).margin).filter((margin) => margin !== '0px'),
+			all
+				.filter((element) => element.checkVisibility() && getComputedStyle(element).position !== 'absolute')
+				.map((element) => getComputedStyle(element).margin)
+				.filter((margin) => margin !== '0px'),
 		);
 		expect((await page.locator('button, input, label').count()) > 0, 'no controls to judge');
 		expect(margins.length === 0, `margins ${margins}`);
@@ -72,8 +75,12 @@ await runChecks('component-system', ({ success, failure }) => {
 	failure('no component hardcodes a color and no page uses a raw control', async () => {
 		for (const file of sources('src')) {
 			const text = readFileSync(file, 'utf8');
-			expect(!/#[0-9a-f]{3,8}\b(?![^<]*\})|\b(?:rgb|hsl|oklch)a?\(\s*[\d.]/i.test(text.replace(/href="#[^"]*"|\{#\w+/g, '')), `${file.slice(app.length + 1)} hardcodes a color`);
-			if (file.includes('/routes/')) expect(!/<(button|input|select|textarea)[\s>]/.test(text), `${file.slice(app.length + 1)} uses a raw control`);
+			expect(
+				!/#[0-9a-f]{3,8}\b(?![^<]*\})|\b(?:rgb|hsl|oklch)a?\(\s*[\d.]/i.test(text.replace(/href="#[^"]*"|\{#\w+/g, '')),
+				`${file.slice(app.length + 1)} hardcodes a color`,
+			);
+			if (file.includes('/routes/'))
+				expect(!/<(button|input|select|textarea)[\s>]/.test(text), `${file.slice(app.length + 1)} uses a raw control`);
 		}
 	});
 });

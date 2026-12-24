@@ -27,3 +27,10 @@ The style is random on the **first** visit and then kept.
 `Secure` on the cookie follows `NODE_ENV=production`: over plain `http:` other than localhost the browser drops it.
 
 **Leave out** typography and radius (same mechanism), custom palettes, ornaments, `theme.svelte.ts` and the settings page (the dark mode switch).
+
+**Added from the retest, not tested again**
+
+- Also needed: a placeholder in `src/app.html` for the attribute, the field in `App.Locals`, and the current palette in the layout's load so the right option is checked without scripts.
+- `Cache-Control: private, no-store` is set in the same handler that sets the cookie.
+- v10r's `roll()` waits for the server; only `pick()` changes the page first. Choosing the random palette in the browser and saving it through pick is enough for rule 6.
+- 404 pages are pages too and get the cookie. The contrast calculation is in `src/lib/styles/random/contrast.ts`.
