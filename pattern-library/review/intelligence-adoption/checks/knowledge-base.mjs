@@ -5,6 +5,7 @@ const TOPICS = [
 	['laptop', 'computer', 'device', 'hardware'],
 	['salary', 'pay', 'wage', 'money'],
 	['parking', 'car', 'garage'],
+	['sick', 'doctor'],
 ];
 
 function vectorOf(text) {
