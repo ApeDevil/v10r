@@ -587,7 +587,7 @@ describe('connected applications in the account', () => {
 			expect((await served(peggyA.access_token)).status).toBe(200);
 			charged.mockClear();
 
-			vi.useFakeTimers({ now: new Date('2026-12-23T14:05:00Z'), toFake: ['Date'] });
+			vi.useFakeTimers({ now: new Date().setUTCHours(14, 5, 0, 0), toFake: ['Date'] });
 			const mine = await usage(oscar);
 			expect(mine).toEqual({ usage: '3 of 1,000 calls used today, read at 14:05 UTC.' });
 			expect(read).toHaveBeenCalledTimes(1);
@@ -601,7 +601,7 @@ describe('connected applications in the account', () => {
 	});
 
 	it('answers in the reader\u2019s language', async () => {
-		vi.useFakeTimers({ now: new Date('2026-12-23T14:05:00Z'), toFake: ['Date'] });
+		vi.useFakeTimers({ now: new Date().setUTCHours(14, 5, 0, 0), toFake: ['Date'] });
 		expect(await usage(oscar, 'de')).toEqual({ usage: '3 von 1.000 Aufrufen heute genutzt, abgelesen um 14:05 UTC.' });
 		const german = await connections(oscar, 'de');
 		const russian = await connections(oscar, 'ru');
