@@ -70,6 +70,7 @@ const SETS: Record<string, () => IntentCase[]> = {
 	lexicon: () => lexiconSet('lexicon-holdout.json'),
 	fresh2: () => compositionSet('composition-fresh-2.json'),
 	intent: () => lexiconSet('intent-holdout.json'),
+	intent2: () => lexiconSet('intent-holdout2.json'),
 };
 
 const argument = (name: string) => {
