@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** UI Components & Design System · **Tier:** light · **Maturity (derived):** implemented (health: 3 stale · 1 unverified-showcase) · **Risk:** low — frontend only, no runtime side effects
+**Category:** UI Components & Design System · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — frontend only, no runtime side effects
 
 A pure, SSR-safe TypeScript engine that computes each surface's relative depth (parent level + 1) via Svelte context and stamps it as a data-elevation attribute, decoupled from z-index.
 
@@ -36,9 +36,9 @@ A pure, SSR-safe TypeScript engine that computes each surface's relative depth (
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/styles/elevation.test.ts` — stale · claims: Depth is parent + 1 unless a level is given; the attribute is clamped at 4 and omitted at level 0. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/styles/elevation.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/styles/elevation.test.ts))
-- unit-test `src/lib/styles/surface-nesting.test.ts` — stale · claims: Nested Surface components climb one rung each up to 4, and siblings share a rung. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/styles/surface-nesting.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/styles/surface-nesting.test.ts))
-- unit-test `src/lib/styles/elevation-hardcode-guard.test.ts` — stale · claims: No component outside three teaching demos hardcodes a data-elevation value. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/styles/elevation-hardcode-guard.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/styles/elevation-hardcode-guard.test.ts))
+- unit-test `src/lib/styles/elevation.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Depth is parent + 1 unless a level is given; the attribute is clamped at 4 and omitted at level 0. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/styles/elevation.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/styles/elevation.test.ts))
+- unit-test `src/lib/styles/surface-nesting.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Nested Surface components climb one rung each up to 4, and siblings share a rung. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/styles/surface-nesting.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/styles/surface-nesting.test.ts))
+- unit-test `src/lib/styles/elevation-hardcode-guard.test.ts` — supports claims only (passed, current; covers no invariant) · claims: No component outside three teaching demos hardcodes a data-elevation value. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/styles/elevation-hardcode-guard.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/styles/elevation-hardcode-guard.test.ts))
 
 ## Proof
 
