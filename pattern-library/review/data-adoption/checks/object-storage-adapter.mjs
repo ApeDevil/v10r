@@ -13,7 +13,12 @@ async function withStore(module, use, options = {}) {
 	}
 }
 
-const upload = (address, body, headers = address.headers) => fetch(address.url, { method: 'PUT', headers, body });
+const upload = ({ url, headers }, body, changed = {}) => {
+	const sent = new Headers({ ...headers, ...changed });
+	sent.delete('content-length');
+	sent.delete('host');
+	return fetch(url, { method: 'PUT', headers: sent, body });
+};
 const ask = (store, key = 'a/one.png') => store.uploadUrl({ key, contentType: 'image/png', size: png.length });
 
 runChecks('object-storage-adapter', ({ success, failure }) => {
@@ -68,8 +73,7 @@ runChecks('object-storage-adapter', ({ success, failure }) => {
 			const larger = Buffer.alloc(png.length + 1);
 			expect((await upload(await ask(store), larger)).status >= 400, 'a larger file was taken');
 			expect(
-				(await upload(await ask(store), png, { ...(await ask(store)).headers, 'content-type': 'text/html' })).status >=
-					400,
+				(await upload(await ask(store), png, { 'content-type': 'text/html' })).status >= 400,
 				'another type was taken',
 			);
 			same(remote.objects.size, 0, 'objects');

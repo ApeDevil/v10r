@@ -168,6 +168,15 @@ runChecks('neo4j-connection', ({ success, failure }) => {
 		'unavailable',
 		false,
 	);
+	failure('a redirect is not followed: the statement goes out once', async ({ openGraph }) =>
+		withServer(
+			(response) => response.writeHead(307, { location: '/elsewhere' }).end(),
+			async (server, settings) => {
+				await rejection(openGraph(settings).run(statement, parameters), 'the statement');
+				same(server.seen.length, 1, 'requests');
+			},
+		),
+	);
 	failure('an answer of another shape is not an empty result', async ({ openGraph }) => {
 		for (const answer of [
 			(response) => response.writeHead(200, { 'content-type': 'text/html' }).end('<html>login</html>'),
