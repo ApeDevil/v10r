@@ -10,8 +10,11 @@
  *   and remote work never replaces unsaved local work;
  * - a conflict resolves only by an explicit choice: discard and reload, or `rebase` through a
  *   caller-supplied merge of base, local and remote;
- * - a failed load never enables editing; a failed save keeps the draft and retries on demand.
+ * - a failed load never enables editing; a failed save keeps the draft and retries on demand;
+ * - a save whose answer was lost may have landed: a stale version whose stored content is that
+ *   save is this session's own work, not a conflict.
  */
+import { canonicalJson } from '#lib/utils/canonical-json.ts';
 import type { DocumentDraft, DocumentDrafts } from './document-drafts.ts';
 
 export interface DocumentSnapshot<T> {
@@ -33,8 +36,8 @@ export interface DocumentAutosaveOptions<T> {
 /**
  * Three-way resolution for `rebase`: the content both sides started from (undefined after a stale
  * draft was adopted), this editor's, and the server's. Returns the content to save over the
- * server's version, or null to stay in conflict. `(_, local) => local` is "keep mine", to offer
- * only beside the server's text.
+ * server's version, or null to stay in conflict. "Keep mine" returns `local` only while `remote`
+ * is still the text the user was shown, so a third write is a new conflict.
  */
 export type DocumentRebase<T> = (base: T | undefined, local: T, remote: T) => T | null;
 
@@ -43,6 +46,8 @@ export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 	let content: T | undefined;
 	/** What the server holds at `version` — the base a rebase merges from. Unknown after adopting a stale draft. */
 	let confirmed: T | undefined;
+	/** The first and the last save without an answer since the last confirmed one. */
+	let unanswered: T[] = [];
 	let pending: T | null = null;
 	let preview: T | null = null;
 	let loaded = false;
@@ -50,6 +55,8 @@ export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 	let error = false;
 	let backupFailed = false;
 	let recovery: DocumentDraft<T>[] = [];
+	/** The slot recovered from: it goes once this session has its own copy, or has saved or discarded the work. */
+	let source: DocumentDraft<T> | undefined;
 	let generation = 0;
 	let readSequence = 0;
 	let timer: ReturnType<typeof setTimeout> | undefined;
@@ -66,9 +73,38 @@ export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 			if (draft !== null) options.drafts.write(version, draft);
 			else options.drafts.clear();
 			backupFailed = false;
+			if (source) forget(source);
+			source = undefined;
 		} catch {
 			backupFailed = true;
 		}
+	}
+
+	function startFrom(nextVersion: number, base: T | undefined) {
+		version = nextVersion;
+		confirmed = base;
+		unanswered = [];
+	}
+
+	function show(stored: DocumentSnapshot<T>) {
+		content = stored.content;
+		startFrom(stored.version, content);
+		loaded = true;
+		conflict = error = false;
+		options.apply(content);
+	}
+
+	function saved(sent: T, nextVersion: number) {
+		startFrom(nextVersion, sent);
+		if (pending === sent) pending = null;
+		persist();
+	}
+
+	function adoptOwnSave(remote: DocumentSnapshot<T>): boolean {
+		const own = unanswered.find((sent) => canonicalJson(sent) === canonicalJson(remote.content));
+		if (own === undefined) return false;
+		saved(own, remote.version);
+		return true;
 	}
 
 	async function refresh() {
@@ -80,13 +116,9 @@ export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 			const remote = await options.load();
 			if (sequence !== readSequence || generation !== start) return;
 			if (loaded && unsaved()) {
-				if (remote.version !== version) conflict = true;
+				if (remote.version !== version && !adoptOwnSave(remote)) conflict = true;
 			} else {
-				content = confirmed = remote.content;
-				version = remote.version;
-				loaded = true;
-				conflict = false;
-				options.apply(content);
+				show(remote);
 			}
 			error = false;
 			try {
@@ -141,14 +173,13 @@ export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 						const result = await options.save({ content: sent, version });
 						generation++;
 						if (result.status === 'conflict') {
+							if (unanswered[0] !== undefined && adoptOwnSave(await options.load())) continue;
 							conflict = true;
 							break;
 						}
-						version = result.version;
-						confirmed = sent;
-						if (pending === sent) pending = null;
-						persist();
+						saved(sent, result.version);
 					} catch {
+						unanswered = [unanswered[0] ?? sent, sent];
 						error = true;
 						break;
 					}
@@ -176,11 +207,8 @@ export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 		if (!loaded || unsaved() || saving) return;
 		conflict = draft.version !== version;
 		// Never silently rebase a stale draft onto the latest server version.
-		version = draft.version;
-		if (conflict) confirmed = undefined;
-		// Retire the source slot before adopting: once the save settles the banner
-		// returns, and it must not re-offer the draft it just handed over.
-		forget(draft);
+		startFrom(draft.version, conflict ? undefined : confirmed);
+		source = draft;
 		options.apply(draft.content);
 		change(draft.content);
 	}
@@ -194,13 +222,8 @@ export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 			const remote = await options.load();
 			if (generation !== start) return;
 			++readSequence;
-			clearTimeout(timer);
-			content = confirmed = remote.content;
-			version = remote.version;
 			pending = preview = null;
-			conflict = error = false;
-			loaded = true;
-			options.apply(content);
+			show(remote);
 			persist();
 		} catch {
 			error = true;
@@ -231,14 +254,10 @@ export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 		const merged = resolve(confirmed, pending ?? content, remote.content);
 		if (merged === null) return 'unresolved';
 		++readSequence;
-		version = remote.version;
-		confirmed = remote.content;
+		startFrom(remote.version, remote.content);
 		conflict = error = false;
-		content = pending = merged;
-		generation++;
 		options.apply(merged);
-		persist();
-		emit();
+		change(merged);
 		await flush();
 		return conflict ? 'unresolved' : 'merged';
 	}

@@ -77,7 +77,9 @@ and `document-drafts.ts` — and each document kind wires it: `spreadsheet-sessi
 for sheets, `record-session.svelte.ts` for [dynamic-attribute records](../dynamic-attributes/pattern.md).
 
 - **Save queue.** Edits debounce into one latest snapshot, and requests are serialised. An
-  edit made while a save is in flight stays pending; a success never clears it.
+  edit made while a save is in flight stays pending; a success never clears it. A failed
+  save waits for the next edit or flush. If its answer was lost, the next save meets a stale
+  version: when the stored content is what that save sent, the session goes on from there.
 - **Compare-and-swap.** `PUT /api/desk/files/[id]` requires `expectedVersion`. A mismatch is
   `409 version_conflict`, and the session enters an explicit `conflict` state. There is no
   automatic rebase. A document kind that can merge offers it as a button: `rebase(resolve)`
