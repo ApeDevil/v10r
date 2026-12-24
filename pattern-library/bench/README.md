@@ -36,5 +36,13 @@ as independent. The rule and the procedure: `docs/blueprint/architecture/pattern
 | `lexicon-holdout-le3.json` | The holdout's first scoring, after LE-3 (#100): per stratum and per request (top record, first correct rank, selection, resolver status), without request texts. Main-vs-LE-3 comparison: `docs/blueprint/architecture/domain-lexicon/discovery.md`. |
 | `lexicon-holdout-le6.json` | The holdout's second scoring, after LE-6 (#106) added the `domain-lexicon` record: same shape as the LE-3 file. Comparison: `docs/blueprint/architecture/domain-lexicon/pattern.md`. |
 
+## Agent context (#407)
+
+| File | Status |
+|---|---|
+| `agent-context/tasks.json` | Four representative change requests with graders. The excerpt script was tuned on them. Regression only. |
+| `agent-context/holdout.json` | Six change requests written blind, frozen after the excerpt script. Scored on 2026-12-24, **exposed** since. |
+| `agent-context/results.json` | The 48 recorded runs. Findings: `docs/blueprint/architecture/agent-context-benchmark.md`. |
+
 A future implementation change that is scored against `composition-fresh-2.json` makes it exposed
 too; independent evidence after that needs a new blind set.
