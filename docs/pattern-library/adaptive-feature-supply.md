@@ -10,7 +10,7 @@ category: "Desk Workspace"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Desk Workspace · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 0/7 invariants verified, 7 partial · **Risk:** low — a wrong choice costs waiting time, not data, as long as edits live outside the component
+**Category:** Desk Workspace · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 stale · 2 not-run · 1 unverified-showcase) · 0/7 invariants verified, 6 partial · **Risk:** low — a wrong choice costs waiting time, not data, as long as edits live outside the component
 
 A workspace declares every panel and nested tool up front and supplies each one's code when it is first opened, with one deterministic rule each for discovery, supply, initialization, suspension and retention. The Desk comparison found less startup code but slower openings, so loading everything with the page stays the better choice there.
 
@@ -22,7 +22,7 @@ A workspace declares every panel and nested tool up front and supplies each one'
 
 ## Avoid when
 
-- The units are small: a few kilobytes cost less to send with the page than the round trips to fetch them on first use
+- The startup wait saved is less than the first-use wait added, as with a few kilobytes that need several requests; size alone does not decide
 - Most units are used in most sessions: the total transfer is the same and every first opening adds a wait
 - Opening must feel immediate on slow connections, or every unit must work offline after one visit
 - No eager version has been measured beside it: startup bytes alone do not show whether the added states and failure path are repaid
@@ -55,8 +55,10 @@ _What each check covers and its current result (generated ledger; proven = every
 - unit-test `src/lib/server/showcases/supply/supply-findings.test.ts` — partially verifies (passed, current) · covers judged-against-eager (partly) · claims: The published eager and adaptive figures equal those of the generated benchmark report, and each says whether it was observed, calculated or simulated. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/showcases/supply/supply-findings.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/showcases/supply/supply-findings.test.ts))
 - unit-test `src/lib/showcases/supply/supply-adoption-form.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Every adoption case passes through the calculator's form unchanged; impossible inputs are refused. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/showcases/supply/supply-adoption-form.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/showcases/supply/supply-adoption-form.test.ts))
 - browser-test `tests/browser/supply-calculator.spec.ts` — supports claims only (passed, current; covers no invariant) · claims: On a production build in Chromium, the calculator loads only on request and works by keyboard. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/supply-calculator.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/supply-calculator.spec.ts))
-- browser-test `tests/browser/supply-desk.spec.ts` — partially verifies (passed, current) · covers declared-before-code (partly), supplied-on-explicit-use (partly), failure-in-place (partly), work-ends-on-close (partly), edits-outlive-component (partly), retained-not-freed (partly), judged-against-eager (partly) · claims: On a production build in Chromium, the eager and adaptive Desk pages complete the same task with the same result; the adaptive one fetches panel and tool code on first opening and recovers from a refused load. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/supply-desk.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/supply-desk.spec.ts))
+- browser-test `tests/browser/supply-desk.spec.ts` — stale · covers declared-before-code (partly), supplied-on-explicit-use (partly), failure-in-place (partly), work-ends-on-close (partly), edits-outlive-component (partly), retained-not-freed (partly), judged-against-eager (partly) · claims: On a production build in Chromium, the eager and adaptive Desk pages complete the same task with the same result; the adaptive one fetches panel and tool code on first opening and recovers from a refused load. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/supply-desk.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/supply-desk.spec.ts))
 - browser-test `tests/browser/supply-scenarios.spec.ts` — partially verifies (passed, current) · covers edits-outlive-component (partly), failure-in-place (partly) · claims: On a production build in Chromium, a warm reload reuses code and restores the edit, resetting the demo removes only its own data, and an offline adaptive page opens only units it has already loaded. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/supply-scenarios.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/supply-scenarios.spec.ts))
+- browser-test `tests/browser/desk-mobile-bar.spec.ts` (1 selected test group) — not executed · covers work-ends-on-close (partly), edits-outlive-component (partly) · claims: On an emulated phone viewport, closing the sheet from More panel actions ends its work in both variants, and reopening keeps the edit. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/desk-mobile-bar.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/desk-mobile-bar.spec.ts))
+- browser-test `tests/browser/supply-repeat-activation.spec.ts` (1 selected test group) — not executed · covers retained-not-freed (partly), work-ends-on-close (partly), edits-outlive-component (partly) · claims: Reopening a loaded panel and its tool shows no loading state and keeps the edit in both variants; ten quick closes and reopens leave one live panel and no work. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/supply-repeat-activation.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/supply-repeat-activation.spec.ts))
 
 ## Proof
 
@@ -64,7 +66,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 ## Invariants
 
-- `declared-before-code` [partially verified] Every unit, nested tools and their commands included, is declared by a static catalog before any of its code is requested; nothing becomes reachable only after its code has loaded.
+- `declared-before-code` [not verified] Every unit, nested tools and their commands included, is declared by a static catalog before any of its code is requested; nothing becomes reachable only after its code has loaded.
 - `supplied-on-explicit-use` [partially verified] A unit's code is requested only by an explicit action or by saved state that brings the unit back, never by a guess, and the page's startup carries none of it.
 - `failure-in-place` [partially verified] A failed load leaves a visible, retryable error where the unit would be; other units keep working, and a retry that succeeds mounts the unit once.
 - `work-ends-on-close` [partially verified] Every listener, observer and timer a unit starts is registered; closing the unit stops all of them, and the count of work still open is checked, not assumed.
@@ -77,7 +79,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - Build the eager twin first from the same catalog, markup and data, and change only how a module arrives: two routes, not a parameter, or the eager imports end up in the adaptive page too.
 - Take the five decisions apart. Discovery, ended work and edits outside the component are worth adopting with eager supply; only the supply decision needs the benchmark.
 - Register a panel's commands from the catalog, not from its mounted component, or a tool disappears from menus until its code has loaded.
-- Fix the bounds before measuring and include repeat openings: here the startup target was met, and opening an already loaded panel was still slower in every comparison.
+- Fix the bounds before measuring and include repeat openings: here the startup target was met, yet reopening a loaded panel was slower in every comparison. The cause was one frame spent on a repeated import(); keep the loaded component and hand it back synchronously.
 - Count requests per first use, not only bytes. Units of 4 to 7 KB that each need 4 to 7 requests lost to eager on a slow connection.
 
 ## Relationships
