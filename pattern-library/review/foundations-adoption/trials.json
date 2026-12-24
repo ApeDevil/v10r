@@ -1,0 +1,309 @@
+{
+	"library_revision": "650afef",
+	"repetitions_of_the_checks": 3,
+	"trials_per_arm": 1,
+	"records": [
+		{
+			"id": "app-shell-layout",
+			"blank_app": {
+				"passed": 0,
+				"total": 10
+			},
+			"card_only": {
+				"passed": [10, 10, 10],
+				"total": 10,
+				"first_working_try": 1,
+				"seconds": 273,
+				"tokens": 167272,
+				"library_files_opened": 26,
+				"library_kb_read": 163,
+				"files_copied": 0,
+				"files_adapted": 8,
+				"files_written": 7,
+				"packages": [],
+				"missing": [
+					"The control that pins. The docs say 'click to pin open' and the state has togglePin(), but none of the shell components I read renders a pin button; the rail only calls togglePin() to unpin when leaving desktop.",
+					"What a pinned sidebar does to the content. AppShell always pads main by the rail width, so a 240 px pinned sidebar would lie over the page. I pad by the expanded width while pinned.",
+					"Restoring the pin without a flash needs an inline script in app.html. The card's code entry point is only AppShell.svelte; the step is described in sidebar.md, a doc of the composed record.",
+					"A keyboard way to expand the tablet rail. The library puts onclick on an <aside role=presentation>, which cannot be focused. I added a 'Toggle navigation' button with aria-expanded.",
+					"Which parts of AppShell.svelte are the shell. The one code entry point is mostly palette, chatbot, session, consent and toasts; the layout is about 25 lines of markup. The rail, drawer and FAB are reached only through responsive-sidebar."
+				]
+			},
+			"card_and_guide": {
+				"passed": [10, 10, 10],
+				"total": 10,
+				"first_working_try": 2,
+				"seconds": 243,
+				"tokens": 144294,
+				"library_files_opened": 9,
+				"library_kb_read": 73,
+				"files_copied": 0,
+				"files_adapted": 5,
+				"files_written": 12,
+				"packages": [],
+				"missing": [
+					"Desktop-width devices without hover (large touch tablets, 1024 px and up): 'from 1024 px: a rail that expands on hover' leaves them no way to expand. The library handles it with a (hover: hover) test; the guide does not mention it. They need the tablet's toggle button.",
+					"Keyboard users on the desktop rail: nothing says how the rail expands without a pointer. I expand it on :has(:focus-visible), only where hover exists; elsewhere it defeats Escape on the toggle.",
+					"How the expanded tablet rail collapses: Escape, press outside, focus leaving, navigation. The guide lists closing rules only for the drawer.",
+					"A native <dialog> lets Tab leave to the browser's own controls, so 'keeps Tab inside' still needs a small key handler; Safari may not return focus to the button by itself (from knowledge, not tested).",
+					"Whether going below 1024 px erases the stored pin or only suspends it. I erase it on the crossing, and leave it untouched when a page is merely loaded in a narrow window.",
+					"Dimensions (rail 56-60 px, expanded 240 px, drawer min(320px, 85vw), button 56 px) are in docs/blueprint/app-shell/sidebar.md, which neither this record's card nor the guide lists."
+				]
+			}
+		},
+		{
+			"id": "middleware-hook-chain",
+			"blank_app": {
+				"passed": 2,
+				"total": 10
+			},
+			"card_only": {
+				"passed": [10, 10, 10],
+				"total": 10,
+				"first_working_try": 2,
+				"seconds": 293,
+				"tokens": 176122,
+				"library_files_opened": 16,
+				"library_kb_read": 151,
+				"files_copied": 1,
+				"files_adapted": 8,
+				"files_written": 6,
+				"packages": ["@types/node (dev)"],
+				"missing": [
+					"SvelteKit's own cross-site form check answers 403 before any hook, without the chain's headers. The app must set csrf.trustedOrigins ['*'] in vite.config.ts AND keep crossSiteFormCheck; one without the other is a hole or a header gap. Neither the card nor middleware.md states this pair",
+					"handle does not see every response: static files, trailing-slash 308, 404 under /_app, reserved-parameter 400, adapter 400, and redirects of __data.json requests (kit rebuilds the response and drops the headers). A need of 'every response carries header X' cannot be met by the chain alone. Solved with node:diagnostics_channel 'http.server.request.start' in the init hook",
+					"Kit sends its CSP only on rendered pages; JSON, refusals and redirects returned by a hook need a fallback policy in securityHeaders",
+					"A guarded page needs a +page.server.ts load, otherwise client-side navigation never asks the server and the guard hook does not run",
+					"Guards should compare event.route.id, not event.url.pathname: the pathname stays percent-encoded, so /%70rivate reaches the route but misses a pathname prefix",
+					"adapter-node reports https: when ORIGIN is unset, so an origin comparison refuses the app's own forms over plain http; and behind a proxy ADDRESS_HEADER must be set or all visitors share one limiter bucket",
+					"The CSRF contract for the app's own clients (send X-Requested-With) appears only as a comment in the chain listing of middleware.md, without a client example",
+					"No x-request-id response header in the library: requestTiming only stamps locals.requestId",
+					"The chain imports the #lib alias (package.json imports) and needs @types/node for node: modules"
+				]
+			},
+			"card_and_guide": {
+				"passed": [10, 10, 10],
+				"total": 10,
+				"first_working_try": 1,
+				"seconds": 214,
+				"tokens": 181694,
+				"library_files_opened": 12,
+				"library_kb_read": 158,
+				"files_copied": 1,
+				"files_adapted": 8,
+				"files_written": 5,
+				"packages": ["@types/node (dev)"],
+				"missing": [
+					"Cancelling a request body reader under adapter-node destroys the socket, so a chunked oversize body gets a connection reset instead of the 413. The library's readBounded does exactly that (it is built for Vercel)",
+					"A CSP to start from. A strict style-src 'self' blocks the style attribute that hides SvelteKit's route announcer after a client-side visit; style-src-attr 'unsafe-inline' is needed",
+					"src/lib/server/http/response.ts (apiError) is a dependency of body.ts and is not in the guide's table",
+					"How to cover what `handle` never sees when Node itself is the server. The guide names the gap and leaves it to 'the server or CDN in front', but the need says every response",
+					"getClientAddress() throws when ADDRESS_HEADER is set and the request lacks that header; in a hook that is a throw that leaves the chain",
+					"What a small app should use as sign-in limit and window (5 per minute chosen here)"
+				]
+			}
+		},
+		{
+			"id": "component-system",
+			"blank_app": {
+				"passed": 1,
+				"total": 8
+			},
+			"card_only": {
+				"passed": [8, 8, 8],
+				"total": 8,
+				"first_working_try": 1,
+				"seconds": 268,
+				"tokens": 215013,
+				"library_files_opened": 32,
+				"library_kb_read": 260,
+				"files_copied": 1,
+				"files_adapted": 11,
+				"files_written": 5,
+				"packages": [
+					"bits-ui",
+					"@internationalized/date",
+					"class-variance-authority",
+					"clsx",
+					"unocss",
+					"@iconify-json/lucide"
+				],
+				"missing": [
+					"The npm packages: bits-ui with its peer @internationalized/date, class-variance-authority, clsx, unocss, @iconify-json/lucide",
+					"Wiring: UnoCSS() in vite.config.ts, uno.css and app.css imported in the root layout, and the #lib/* entry in package.json imports",
+					"How dark mode follows the operating system. The docs say .dark on <html> but the card and its docs do not say who sets it: an inline script in src/app.html plus src/lib/state/theme.svelte.ts",
+					"src/app.css, the source of all colour values and of the base reset the components depend on, is not among the card's code entry points (tokens.ts holds only references)",
+					"What the primitives bring along: Select needs Paraglide messages and src/lib/styles/elevation.ts; Button, Input and Select need cn.ts; Select and Switch need form-field-context.ts",
+					"UnoCSS does not scan .ts files by default, so CVA classes in button.ts yield no CSS without the content.pipeline.include setting. The uno.config.ts sample in tokens.md omits it",
+					"UnoCSS ships no reset; the border utilities need a border-style from the project's base styles",
+					"How a required field is checked and its error shown: Input takes only an error flag and does not read the FormField context, so each caller wires id, required and aria-describedby itself"
+				]
+			},
+			"card_and_guide": {
+				"passed": [8, 8, 8],
+				"total": 8,
+				"first_working_try": 2,
+				"seconds": 293,
+				"tokens": 157967,
+				"library_files_opened": 21,
+				"library_kb_read": 129,
+				"files_copied": 2,
+				"files_adapted": 9,
+				"files_written": 7,
+				"packages": ["unocss", "class-variance-authority", "clsx", "bits-ui", "@internationalized/date"],
+				"missing": [
+					"A font size given to UnoCSS as a plain string also sets line-height to 1, so wrapped text is cramped. Use [size, lineHeight] pairs.",
+					"The library's required mark is inside the <label> and not aria-hidden, so it becomes part of the label text (\"Name *\").",
+					"The library's Switch has no `name` prop, so its value is not submitted with a form; bits-ui accepts `name` on Switch.Root.",
+					"No order for browser-side validation: novalidate only once hydrated, error through FormField, focus on the first invalid control.",
+					"The numeric spacing keys differ from UnoCSS defaults (p-4 is 0.75rem), while h-*/w-* sizes such as h-11 are not tokens at all in the library."
+				]
+			}
+		},
+		{
+			"id": "file-uploads",
+			"blank_app": {
+				"passed": 0,
+				"total": 7
+			},
+			"card_only": {
+				"passed": [7, 7, 7],
+				"total": 7,
+				"first_working_try": 1,
+				"seconds": 182,
+				"tokens": 157774,
+				"library_files_opened": 20,
+				"library_kb_read": 94,
+				"files_copied": 0,
+				"files_adapted": 4,
+				"files_written": 9,
+				"packages": ["valibot", "@types/node (dev)"],
+				"missing": [
+					"The signed ticket lives in src/lib/server/security/ticket.ts and subkey.ts; the card names the ticket but not these files, nor the environment secret they need",
+					"Other files the entry points depend on: store/index.ts, store/config.ts (limits, address lifetime), store/errors.ts, blog/schemas.ts",
+					"No document explains the upload ticket: why confirm needs it, what it binds, why it outlives the address. Only code comments do; the flow diagram in r2.md shows no ticket",
+					"If the store is served by the app itself (local stand-in), adapter-node refuses bodies over 512 KB until BODY_SIZE_LIMIT is raised, and it reads the value before app code",
+					"No local stand-in or store interface: blog functions call the S3 client directly, so the boundary had to be designed. r2.md points to a MinIO setup in core/podman.md, which I did not open",
+					"Which headers the client must send with the PUT: the issuance answer returns none, r2.md only says type and size must match. A browser sets Content-Length itself, so only Content-Type is needed",
+					"SvelteKit 3 prerequisites: #lib import in package.json, variables declared in src/env.ts, @types/node for node: imports"
+				]
+			},
+			"card_and_guide": {
+				"passed": [7, 7, 7],
+				"total": 7,
+				"first_working_try": 2,
+				"seconds": 190,
+				"tokens": 143776,
+				"library_files_opened": 9,
+				"library_kb_read": 49,
+				"files_copied": 0,
+				"files_adapted": 5,
+				"files_written": 5,
+				"packages": ["valibot", "@types/node (dev)"],
+				"missing": [
+					"How to set BODY_SIZE_LIMIT when the app is started with a plain `PORT=… node build`: src/instrumentation.server.ts runs before adapter-node reads it, so `process.env.BODY_SIZE_LIMIT ??= '6M'` works there",
+					"'Let the route enforce its own limit while reading' does not say how to stop. Leaving a `for await` over request.body early cancels the stream and cuts the connection, so the client gets a socket error instead of 413. The excess has to be read and dropped",
+					"How a confirmed file is served and who may read it. The core files stop at confirm; the blog list signs one-hour download addresses. I chose a stable unguessable address, served only after confirm, readable without a session",
+					"Statuses for the store's refusals (expired or altered address, wrong type or size, missing length, second write). I chose 403, 411 and 412",
+					"The endpoints also import guards, rate limiter, response helpers, pagination and StoreError, which the core files table does not list"
+				]
+			}
+		},
+		{
+			"id": "locale-routing",
+			"blank_app": {
+				"passed": 4,
+				"total": 11
+			},
+			"card_only": {
+				"passed": [11, 11, 11],
+				"total": 11,
+				"first_working_try": 2,
+				"seconds": 222,
+				"tokens": 152995,
+				"library_files_opened": 16,
+				"library_kb_read": 189,
+				"files_copied": 1,
+				"files_adapted": 7,
+				"files_written": 6,
+				"packages": ["@inlang/paraglide-js@^2.18.0 (2.29.3)", "@inlang/plugin-message-format@^4.5.5"],
+				"missing": [
+					"package.json needs \"imports\": { \"#lib/*\": \"./src/lib/*\" }; every snippet imports from #lib and a blank SvelteKit 3 project does not have it",
+					"localizeHref('/', {locale:'de'}) returns /de/, which SvelteKit (trailingSlash never) redirects 308 to /de. Following the doc, the home link, switcher and hreflang all point at a redirect and disagree with the canonical /de",
+					"svelte-kit sync/svelte-check fails on a fresh checkout until paraglide has compiled (src/lib/paraglide is gitignored); the check script must run paraglide-js compile first. That CLI call should be given the same --strategy as the Vite plugin",
+					"an unmatched address (/de/nope) does not reach [[locale=locale]]/+error.svelte; without a catch-all route it shows SvelteKit's bare untranslated error page",
+					"percent-encoded prefix: /%64e/about matches the locale route (SvelteKit decodes) while Paraglide reads the raw URL and renders English with 200, a second address for the English page; likewise /%65n/about",
+					"the /en/ redirect must refuse /en//evil.com (open redirect). The doc's text shows only '/en/foo -> /foo'; the guard is only in hooks.server.ts and src/lib/utils/safe-path.ts, neither linked as a code entry point on the card",
+					"canonical origin: with adapter-node page.url.origin is https://<host> unless ORIGIN or paths.origin is set",
+					"the major version matters: a plain npm install now gives Paraglide 3, the doc is written for ^2.18"
+				]
+			},
+			"card_and_guide": {
+				"passed": [11, 11, 11],
+				"total": 11,
+				"first_working_try": 1,
+				"seconds": 125,
+				"tokens": 126700,
+				"library_files_opened": 9,
+				"library_kb_read": 94,
+				"files_copied": 2,
+				"files_adapted": 5,
+				"files_written": 5,
+				"packages": [],
+				"missing": [
+					"On a 404 page the switcher and hreflang must not be built from the requested path: /de//evil.example without its prefix is //evil.example, a link off the site. I omit canonical and hreflang there and send the switcher to the language homes.",
+					"Percent-encoding is not only a prefix problem: /%61bout also answers as /about, a second address for one page, and a canonical taken from page.url.pathname (as in v10r's layout) would repeat the encoded spelling. The guide only treats the encoded prefix.",
+					"The guide allows a typed word list instead of Paraglide but does not say what then replaces isLocale, localizeHref and paraglideMiddleware (a small locales module, and params.locale in the hook).",
+					"The card itself names only docs/blueprint/i18n.md and src/params.ts; the redirect hook, safe-path, the layout and app.html are known only from the guide and the doc."
+				]
+			}
+		},
+		{
+			"id": "visitor-style-resolution",
+			"blank_app": {
+				"passed": 0,
+				"total": 9
+			},
+			"card_only": {
+				"passed": [9, 9, 9],
+				"total": 9,
+				"first_working_try": 2,
+				"seconds": 161,
+				"tokens": 146867,
+				"library_files_opened": 17,
+				"library_kb_read": 191,
+				"files_copied": 0,
+				"files_adapted": 7,
+				"files_written": 9,
+				"packages": [],
+				"missing": [
+					"The code entry points omit the files that make the pattern run: src/hooks.server.ts, src/routes/api/style/roll and pick, src/lib/state/style.svelte.ts. The card names theme.svelte.ts, which is the dark/light state.",
+					"The card states no invariants (light record). The rules that matter are only in the architecture doc and in code: no style cookie on endpoints, revert a failed pick, a roll excludes the current palette, an unknown id falls back to random.",
+					"SvelteKit 3 prerequisites of the cited code: a #lib/* entry under imports in package.json, and Handle imported from @sveltejs/kit/hooks.",
+					"STYLE_COOKIE_OPTIONS sets Secure when NODE_ENV is production. Nothing says what that means for a production build served over plain http.",
+					"That pages stamped with a visitor's palette must not be stored in a shared cache. The doc covers only the cacheability of endpoints."
+				]
+			},
+			"card_and_guide": {
+				"passed": [9, 9, 9],
+				"total": 9,
+				"first_working_try": 1,
+				"seconds": 199,
+				"tokens": 140693,
+				"library_files_opened": 9,
+				"library_kb_read": 94,
+				"files_copied": 0,
+				"files_adapted": 6,
+				"files_written": 9,
+				"packages": ["@types/node (dev)"],
+				"missing": [
+					"The page needs the resolved palette as load data, so that the right radio is checked in the server HTML; loadStyle only fills locals. Neither the +layout/+page.server load nor the App.Locals type is in the core files",
+					"app.html needs data-palette=\"%palette%\" on <html>; the file is not in the core files",
+					"Where the header for rule 4 is set: in v10r it is not in loadStyle, and the matching code I found only covers signed-in users and /api",
+					"No palette CSS or contrast script is named, although rule 7 asks for both. The style folder has contrast.ts, which the guide does not mention; I wrote my own without opening it",
+					"A 404 page is text/html, so a request for a missing file such as /favicon.ico also gets the cookie. The guide does not say whether that counts as a page"
+				]
+			}
+		}
+	]
+}
