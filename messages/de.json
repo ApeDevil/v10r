@@ -6214,10 +6214,6 @@
 	"account_data_sessions_moved": "Deine Anmeldesitzungen und Anmeldeanbieter stehen unter Sicherheit & Anmeldung; dort kannst du sie auch beenden.",
 	"nav_disciplines": "Ingenieurdisziplinen",
 	"showcase_index_start_title": "Beginne mit diesen drei",
-	"nav_group_start": "Start",
-	"nav_group_method": "Methode",
-	"nav_group_build": "Bauen",
-	"nav_group_news": "Neues",
 	"showcase_supply_title": "Adaptive Feature Supply",
 	"showcase_supply_description": "Ein Desk, zweimal gebaut: alle Panels mit der Seite oder erst beim Öffnen geladen. Was das spart und was es kostet.",
 	"showcase_supply_pages_heading": "Selbst ausprobieren",
@@ -6291,5 +6287,6 @@
 	"showcase_desk_guest_assistant_note": "Vely und der Deskbot antworten angemeldeten Besuchern. Melde dich an, um mit ihnen zu sprechen; du kommst mit offenem Chat hierher zurück.",
 	"showcase_desk_guest_assistant_sign_in": "Zum Chatten anmelden",
 	"showcase_desk_guest_closed": "{panel} geschlossen",
-	"showcase_desk_guest_undo": "Rückgängig"
+	"showcase_desk_guest_undo": "Rückgängig",
+	"nav_foundation_description": "Die fünf Ingenieurdisziplinen, auf denen jedes Pattern hier steht. Die Dokumentation enthält die Ziele und Prinzipien dahinter."
 }

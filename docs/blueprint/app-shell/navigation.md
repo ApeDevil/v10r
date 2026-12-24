@@ -35,6 +35,19 @@ Level 0: Nav Item (top-level page)
 
 ---
 
+## Top Level
+
+The sidebar's top level is `navItems` in `src/lib/nav/nav.ts`: Home, Foundation, Showcases,
+Workflows, Studio, Docs, Blog, and Admin for administrators. It stays short enough to fit a phone's
+drawer without scrolling, so a new page joins an existing entry's `children` instead of adding a row.
+
+- An entry is highlighted on its own page and on every page below it or below one of its children.
+- `menu` holds the rows to show when `children` is too long to scan. Showcases lists its five
+  areas, each linking to its section of the hub; search, the assistant and the highlight still read
+  every showcase from `children`.
+
+---
+
 ## Nav Item States
 
 | State | Visual |

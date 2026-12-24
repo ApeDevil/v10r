@@ -6214,10 +6214,6 @@
 	"account_data_sessions_moved": "Your sign-in sessions and sign-in providers are listed under Security & sign-in, where you can also end them.",
 	"nav_disciplines": "Engineering disciplines",
 	"showcase_index_start_title": "Start with these three",
-	"nav_group_start": "Start",
-	"nav_group_method": "Method",
-	"nav_group_build": "Build",
-	"nav_group_news": "News",
 	"showcase_supply_title": "Adaptive Feature Supply",
 	"showcase_supply_description": "One Desk built twice: every panel sent with the page, or fetched when first opened. What that saved and what it cost.",
 	"showcase_supply_pages_heading": "See it for yourself",
@@ -6291,5 +6287,6 @@
 	"showcase_desk_guest_assistant_note": "Vely and the Deskbot answer signed-in visitors. Sign in to talk to them; you come back here with the chat open.",
 	"showcase_desk_guest_assistant_sign_in": "Sign in to chat",
 	"showcase_desk_guest_closed": "Closed {panel}",
-	"showcase_desk_guest_undo": "Undo"
+	"showcase_desk_guest_undo": "Undo",
+	"nav_foundation_description": "The five engineering disciplines every pattern here stands on. The documentation holds the goals and principles behind them."
 }

@@ -6214,10 +6214,6 @@
 	"account_data_sessions_moved": "Сеансы входа и способы входа перечислены в разделе «Безопасность и вход», там их можно и завершить.",
 	"nav_disciplines": "Инженерные дисциплины",
 	"showcase_index_start_title": "Начните с этих трёх",
-	"nav_group_start": "Начало",
-	"nav_group_method": "Метод",
-	"nav_group_build": "Сборка",
-	"nav_group_news": "Новости",
 	"showcase_supply_title": "Adaptive Feature Supply",
 	"showcase_supply_description": "Один Desk, собранный дважды: все панели сразу или при первом открытии. Что это экономит и чего стоит.",
 	"showcase_supply_pages_heading": "Попробуйте сами",
@@ -6291,5 +6287,6 @@
 	"showcase_desk_guest_assistant_note": "Vely и Deskbot отвечают вошедшим посетителям. Войдите, чтобы поговорить с ними; вы вернётесь сюда с открытым чатом.",
 	"showcase_desk_guest_assistant_sign_in": "Войти, чтобы общаться",
 	"showcase_desk_guest_closed": "{panel} закрыта",
-	"showcase_desk_guest_undo": "Отменить"
+	"showcase_desk_guest_undo": "Отменить",
+	"nav_foundation_description": "Пять инженерных дисциплин, на которых держится каждый паттерн. Цели и принципы, стоящие за ними, описаны в документации."
 }
