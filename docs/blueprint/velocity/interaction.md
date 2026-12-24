@@ -130,11 +130,14 @@ addresses; `preload-policy.gate.test.ts` holds it equal to `DYNAMIC_PUBLIC_ROUTE
 pages are rendered too; the policy does not narrow their preloading, and their account pages keep
 the hover default.
 
-Measured on a local production build (`scripts/perf/serve-build-output.ts`, #201): resting the
-pointer on all 13 shell links of `/` went from 2 function runs (landing ping, `/blog`) to 1; resting
-on the five Atlas perspective switches went from 5 renders (505 KB, about 0.5 s CPU) to 0, and the
-eight file pages still preloaded. A click into a rendered page waits for that one render instead
-of overlapping it with the hover: locally about 10 ms, in production one function response time.
+Resting the pointer on the shell links of `/` runs one function instead of two; a click into a
+rendered page waits for that one render (#201). On a connection the browser reports as 2g or
+slower, a link to a file waits for the press too: a guess takes bandwidth from the page asked for.
+
+**Returning to a page.** The router keeps no page data, so Back, Forward and a repeated visit each
+asked the network again. `#lib/nav/page-data-reuse.ts` lets the browser's HTTP cache answer once this
+tab has the file; rendered pages are still asked for every time. Numbers against the 50 ms goal:
+`scripts/perf/warm-navigation.md`.
 
 **Invariants.**
 
@@ -148,7 +151,8 @@ and against one already preloaded — which is exactly the work a navigation doe
 can render. The cold arm uses a fresh query string each run, because the router caches by
 URL and re-measuring a resolved one would report a difference of zero.
 
-**Implementation.** `src/lib/nav/preload.ts`, `src/lib/nav/preload-policy.ts`, `src/app.html`
+**Implementation.** `src/lib/nav/preload.ts`, `src/lib/nav/preload-policy.ts`,
+`src/lib/nav/page-data-reuse.ts`, `src/app.html`
 (the app-wide default), tests in `src/lib/nav/preload.test.ts`, `preload-policy.test.ts`,
 `preload-policy.gate.test.ts` and `tests/browser/intent-preload.spec.ts`.
 

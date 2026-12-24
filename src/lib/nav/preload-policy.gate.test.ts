@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PUBLIC_ROUTE_PREFIX } from '#lib/server/http/crawlable-address.ts';
 import { DYNAMIC_PUBLIC_ROUTES, dynamicPublicRoute, REQUEST_STATE } from '#lib/server/http/static-delivery.ts';
-import { dataPreloadIsFile, RENDERED_ADDRESSES, RENDERED_REQUEST_STATE } from './preload-policy.ts';
+import { addressPattern, dataPreloadIsFile, RENDERED_ADDRESSES, RENDERED_REQUEST_STATE } from './preload-policy.ts';
 
 const LOCALE_DIR = join(process.cwd(), 'src/routes/[[locale=locale]]');
 const PUBLIC_DIR = join(LOCALE_DIR, '(public)');
@@ -32,9 +32,16 @@ const preloadsFile = (path: string, cookies = '') => dataPreloadIsFile(new URL(p
 
 describe('preload policy gate', () => {
 	it('holds data back for every declared rendered public route, and for sign-in', () => {
-		expect([...RENDERED_ADDRESSES].sort()).toEqual(
-			[...Object.keys(DYNAMIC_PUBLIC_ROUTES), ...ANONYMOUS_RENDERED].sort(),
-		);
+		const declared = [...Object.keys(DYNAMIC_PUBLIC_ROUTES), ...ANONYMOUS_RENDERED];
+		const samples = declared.map((route) => addressOf(route.replace(/\/\*$/, '/sample')));
+		expect(samples.filter((path) => preloadsFile(path))).toEqual([]);
+	});
+
+	it('names no address that holds back only files', () => {
+		const declared = [...Object.keys(DYNAMIC_PUBLIC_ROUTES), ...ANONYMOUS_RENDERED];
+		const samples = declared.map((route) => addressOf(route.replace(/\/\*$/, '/sample')));
+		const idle = RENDERED_ADDRESSES.filter((address) => !samples.some((path) => addressPattern(address).test(path)));
+		expect(idle).toEqual([]);
 	});
 
 	it('mirrors the request state that sends a data request to the function', () => {
