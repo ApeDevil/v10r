@@ -115,8 +115,15 @@ export async function startLocalRedis(): Promise<LocalRedis> {
 		'redis-server',
 		['--port', '0', '--unixsocket', socketPath, '--save', '', '--appendonly', 'no', '--dir', folder],
 		{ stdio: 'ignore' },
-	);
-	const connection = await connectWhenReady(socketPath);
+	).on('error', () => {});
+	const stopRedis = () => {
+		child.kill();
+		rmSync(folder, { recursive: true, force: true });
+	};
+	const connection = await connectWhenReady(socketPath).catch((err) => {
+		stopRedis();
+		throw err;
+	});
 	const requests: Command[][] = [];
 	let fateOf: FateOf = () => 'answer';
 
@@ -162,8 +169,7 @@ export async function startLocalRedis(): Promise<LocalRedis> {
 			server.closeAllConnections();
 			await new Promise<void>((resolve) => server.close(() => resolve()));
 			connection.close();
-			child.kill();
-			rmSync(folder, { recursive: true, force: true });
+			stopRedis();
 		},
 	};
 }

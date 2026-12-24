@@ -20,7 +20,6 @@ const PGLITE = 'src/**/*.pglite.test.ts';
  * any non-local one.
  */
 const NEO4J = 'src/**/*.neo4j.test.ts';
-/** `redis` runs admission against a `redis-server` it starts itself (`bun run test:redis`); never part of `validate`. */
 const REDIS = 'src/**/*.redis.test.ts';
 
 const shared = {
