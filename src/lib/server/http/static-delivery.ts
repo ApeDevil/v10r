@@ -105,14 +105,13 @@ export const DYNAMIC_PUBLIC_ROUTES: Readonly<Record<string, DynamicReason>> = {
 };
 
 /**
- * Form pages whose load takes no argument, so the blank form is one document per language for every
- * reader. SvelteKit writes no file for a page with actions, so `scripts/build/form-page-files.ts`
+ * Form pages whose load takes no argument and whose component reads no account, so the blank form is
+ * one document per language for every reader. SvelteKit writes no file for a page with actions, so `scripts/build/form-page-files.ts`
  * renders the page without them. A visitor whose shell is personal still gets the rendered page.
  */
 export const FORM_PAGE_FILES: readonly string[] = [
 	'/showcases/db/storage/transfer',
 	'/showcases/forms/advanced/confirm',
-	'/showcases/forms/advanced/draft',
 	'/showcases/forms/advanced/edit',
 	'/showcases/forms/advanced/reset',
 	'/showcases/forms/basics/contact',

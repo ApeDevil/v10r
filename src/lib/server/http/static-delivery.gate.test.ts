@@ -79,6 +79,7 @@ describe('static delivery gate', () => {
 	});
 
 	const VISITOR_READ = /\blocals\b|\bcookies\b|\brequest\b|searchParams|url\.search|getClientAddress/;
+	const pageComponent = (route: string) => readFileSync(join(PUBLIC_DIR, route, '+page.svelte'), 'utf8');
 	const pageServer = (route: string) => readFileSync(join(PUBLIC_DIR, route, '+page.server.ts'), 'utf8');
 	const readingLayouts = (route: string) =>
 		route.split('/').flatMap((_, index, parts) => {
@@ -90,12 +91,13 @@ describe('static delivery gate', () => {
 					);
 		});
 
-	it('a form page written as a file has a load that cannot see the request (#414)', () => {
+	it('a form page written as a file never reads the visitor (#414)', () => {
 		for (const route of FORM_PAGE_FILES) {
 			expect(DYNAMIC_PUBLIC_ROUTES[route], route).toBe('form');
 			expect(pageServer(route), route).toMatch(/export const load: PageServerLoad = async \(\) => \{/);
 			expect(pageServer(route), route).not.toMatch(/Date\.now|new Date|Math\.random|randomUUID|getRequestEvent/);
 			expect(existsSync(join(PUBLIC_DIR, route, '+page.ts')), route).toBe(false);
+			expect(pageComponent(route), `${route}: a file has no account`).not.toMatch(/page\.data|data\.(?:session|isAdmin)/);
 			expect(readingLayouts(route), `${route}: a layout load reads the visitor`).toEqual([]);
 		}
 	});

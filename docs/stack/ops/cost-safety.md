@@ -95,7 +95,7 @@ in `#lib/server/http/static-delivery.ts`:
   served as a file never reads the account in its load (`static-delivery.gate.test.ts`).
 
 A page declared dynamic has no file, so each request is a render, with two exceptions (#414).
-`FORM_PAGE_FILES` names the form pages whose load takes no argument: the build writes their blank
+`FORM_PAGE_FILES` names the form pages whose load takes no argument and whose component reads no account: the build writes their blank
 form as a file (`scripts/build/form-page-files.ts`), and only a post, a client navigation's data
 request or a personal shell runs the function. `SIGN_IN_FIRST_PAGES` names the pages that do nothing
 for a visitor without an account but send them to sign-in: the routing table sends them there when

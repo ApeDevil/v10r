@@ -21,10 +21,7 @@
  *  5. The table stays small. The adapter writes two routes per page file; a few thousand pages
  *     would pass Vercel's limit on routes per deployment, so those pairs are folded into a few
  *     routes that match the same paths.
- *
- *  6. A form page's blank form is its file (`FORM_PAGE_FILES`), and a visitor without a session is
- *     sent to sign-in from the pages that need an account (`SIGN_IN_FIRST_PAGES`). Only page views:
- *     a post or a data request reaches the function as before.
+ *  6. Page views of `FORM_PAGE_FILES` and `SIGN_IN_FIRST_PAGES` are answered ahead of their functions.
  *
  * Runs after `vite build` and `carry-vercel-json.ts`, as part of `bun run build`. It refuses a
  * table it has already written, and a table whose shape it does not recognise.

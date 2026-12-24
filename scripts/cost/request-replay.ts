@@ -36,7 +36,6 @@ const withCookie = (name: string, cookie: string): CrawlClient => ({
 	name,
 	headers: { ...BROWSER_CLIENT.headers, cookie },
 });
-/** Its shell is personal, so the table sends every page view of it to the function. */
 const RENDERED = withCookie('debug pairing', 'v10r_debug_owner=1');
 const SIGNED_IN = withCookie('session-shaped cookie', SIGNED_IN_COOKIE);
 const SHARED_SHELL = [
