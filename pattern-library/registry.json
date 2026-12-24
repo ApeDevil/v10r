@@ -17334,7 +17334,6 @@
 			"keywords": [
 				"desk",
 				"dock",
-				"dock",
 				"split tree",
 				"docklayout",
 				"deskbus",
@@ -17531,6 +17530,89 @@
 					"covers": [],
 					"environments": ["browser"],
 					"note": "The same DockLayout embedded in a Card with mobileChrome=\"bar\" — proves the composite is not desk-specific"
+				},
+				{
+					"id": "panel-conservation",
+					"kind": "unit-test",
+					"path": "src/lib/components/desk/dock.state.svelte.test.ts",
+					"tests": ["a panel is never lost or doubled"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A drop on a panel's own edge changes nothing; opening an open panel focuses it and keeps its unsaved mark; splits stop at the depth cap; unsaved work survives a move and is dropped by the confirmed close."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "layout-restore",
+					"kind": "unit-test",
+					"path": "src/lib/components/desk/persistence.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Unparseable, outdated or structurally invalid layouts load as null, tabs of unknown panels are pruned, and a workspace the dock cannot render is left out, from storage and from the server."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "menu-registry-isolation",
+					"kind": "unit-test",
+					"path": "src/lib/components/desk/panel-menus.state.svelte.test.ts",
+					"covers": [
+						{
+							"invariant": "no-module-state",
+							"partial": "asserts separate registries for panel menus only; other per-dock state and the context wiring are not asserted"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Two panel-menu registries on one page do not see each other's menus."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "mobile-surface-isolation",
+					"kind": "unit-test",
+					"path": "src/lib/components/desk/dock-mobile.state.svelte.test.ts",
+					"tests": ["mobile surfaces > two docks do not share a surface"],
+					"covers": [
+						{
+							"invariant": "no-module-state",
+							"partial": "asserts separate mobile surface state for two instances; the context wiring is not asserted"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Two docks do not share an open mobile surface."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "effect-on-real-dock",
+					"kind": "unit-test",
+					"path": "src/lib/components/desk/dispatch-desk-effect.test.ts",
+					"tests": ["against a real dock"],
+					"covers": [
+						{
+							"invariant": "effect-leaves-visible",
+							"partial": "asserts the focused panel in the dock; that a phone overlay closes is not run"
+						}
+					],
+					"claims": [
+						{
+							"scope": "integration",
+							"claim": "An open effect on a real dock leaves the file's panel focused, once, also when it was closed before the effect arrived."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [
@@ -17540,7 +17622,7 @@
 				"Bump a monotonic focusSeq on every focus write, repeats included — overlays close by watching it, which makes 'AI focused the already-visible panel' still dismiss the drawer.",
 				"Keep closed panels in the panels registry (only the tree entry is removed) — that is what makes close-undo a cheap re-attach instead of a state reconstruction."
 			],
-			"risk": "medium — persists workspace layout locally and via the file registry; no cross-user surface"
+			"risk": "medium — persists workspace layout locally and via the file registry; browser storage outlives a session, so its keys must carry the user"
 		},
 		{
 			"id": "desk-spreadsheet-panel",
@@ -17550,8 +17632,15 @@
 			"category": "desk",
 			"summary": "A spreadsheet file type managed through the desk's unified file registry, editable in a dual-mode (grid/panel) UI, with one formula evaluator shared by the grid and the AI write path so a stored sheet never disagrees with itself.",
 			"when_to_use": "Use when a desk-based workspace needs to support tabular/spreadsheet data alongside markdown documents.",
-			"avoid_when": [],
-			"alternatives": [],
+			"avoid_when": [
+				"Formulas beyond SUM, AVERAGE, COUNT, MIN, MAX and IF, or sheets past 26 columns and 1000 rows: use a spreadsheet engine"
+			],
+			"alternatives": [
+				{
+					"approach": "A spreadsheet engine such as HyperFormula",
+					"prefer_when": "users need arithmetic, many functions or large sheets"
+				}
+			],
 			"needs": [],
 			"capabilities": ["spreadsheet grid", "dual-mode panel"],
 			"keywords": ["spreadsheet", "desk", "file registry", "sti", "file type", "dual-mode"],
@@ -17646,6 +17735,32 @@
 					"path": "/showcases/desk",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "formula-evaluator",
+					"kind": "unit-test",
+					"path": "src/lib/desk/formula.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The evaluator resolves in dependency order, reports cycles, and answers #ERROR, not a partial result, for an unclosed call, a second call after IF or a range past Z1000."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "sheet-state",
+					"kind": "unit-test",
+					"path": "src/lib/components/desk/panels/spreadsheet/spreadsheet.state.svelte.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "An unchanged cell writes nothing; every stored row is shown; edits propagate through reverse-ordered chains and cycles."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
@@ -17659,8 +17774,13 @@
 			"category": "desk",
 			"summary": "Phone chrome for the dock workspace: a scrollable top tab strip of open panel instances, a bottom-right controls pill (commands sheet + panels drawer) sitting left of the app FAB via slot tokens, and a soft-keyboard watcher that hides floating chrome while typing.",
 			"when_to_use": "Use when a desktop multi-panel workspace must work on phones without forking its layout state — the chrome only focuses, opens, and closes panels on the persisted desktop tree.",
-			"avoid_when": [],
-			"alternatives": [],
+			"avoid_when": ["The phone needs a different layout or its own navigation: this only projects the desktop tree"],
+			"alternatives": [
+				{
+					"approach": "DockLayout with mobileChrome=\"bar\"",
+					"prefer_when": "the dock sits inside a page instead of filling the viewport"
+				}
+			],
 			"needs": [],
 			"capabilities": ["mobile workspace chrome", "bottom sheet menus", "soft keyboard handling"],
 			"keywords": [
@@ -17701,6 +17821,14 @@
 				{
 					"path": "src/lib/state/visual-viewport.svelte.ts",
 					"note": "rAF-coalesced visualViewport watcher with hysteresis → --keyboard-inset + data-keyboard on <html>"
+				},
+				{
+					"path": "src/lib/components/desk/DockMobileCommandsDrawer.svelte",
+					"note": "Bottom sheet rendering composePanelMenus() without the View menu"
+				},
+				{
+					"path": "src/lib/components/desk/DockMobilePanelsDrawer.svelte",
+					"note": "Left drawer: panel types, open instances, workspaces"
 				}
 			],
 			"invariants": [],
@@ -17728,6 +17856,19 @@
 					"path": "/showcases/desk",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "one-surface",
+					"kind": "unit-test",
+					"path": "src/lib/components/desk/dock-mobile.state.svelte.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Opening the drawer or the sheet closes the other, a late close does not close the current one, and two docks do not share a surface."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
@@ -17741,8 +17882,13 @@
 			"category": "desk",
 			"summary": "A context-scoped registry where each panel instance registers its command menus, composed with a dock-supplied Panel floor menu and View menu into one array that the desktop kebab and the mobile commands sheet both render.",
 			"when_to_use": "Use when per-panel commands must appear identically on multiple surfaces (desktop menus, mobile sheets, shortcut handlers) without each surface maintaining its own copy.",
-			"avoid_when": [],
-			"alternatives": [],
+			"avoid_when": ["Commands appear on one surface only: pass the array to that component"],
+			"alternatives": [
+				{
+					"approach": "Each panel renders its own toolbar",
+					"prefer_when": "commands are few and need no keyboard or phone projection"
+				}
+			],
 			"needs": [],
 			"capabilities": ["per-panel command menus", "menu composition"],
 			"keywords": [
@@ -17818,6 +17964,19 @@
 					"path": "/showcases/desk",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "registry",
+					"kind": "unit-test",
+					"path": "src/lib/components/desk/panel-menus.state.svelte.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Menus are kept per panel instance, leave with the panel, and are not shared between two registries."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
@@ -17829,21 +17988,20 @@
 			"tier": "light",
 			"title": "AI desk effects",
 			"category": "desk",
-			"summary": "AI tool results dispatch typed desk effects (open/focus/refresh/highlight/notify/scroll) through an EffectActions facade; the dispatcher returns applied/failed per effect and failures surface in the I/O Log panel instead of being swallowed.",
+			"summary": "AI tool results dispatch typed desk effects (open or focus a file's panel, refresh a file or the explorer, mark a tab) through an EffectActions facade; the dispatcher returns applied/failed per effect and failures surface in the I/O Log panel instead of being swallowed.",
 			"when_to_use": "Use when an AI assistant should manipulate a live UI workspace: effects go through the same single-writer actions as user input, so AI behavior stays consistent with direct manipulation.",
-			"avoid_when": [],
-			"alternatives": [],
+			"avoid_when": [
+				"The assistant must learn whether the workspace did it: that is a client action with a reported result, not an effect"
+			],
+			"alternatives": [
+				{
+					"approach": "Client-side tools that return a result (AI SDK onToolCall)",
+					"prefer_when": "the next model step depends on what the interface did"
+				}
+			],
 			"needs": [],
 			"capabilities": ["ai-driven ui effects", "tool result dispatch"],
-			"keywords": [
-				"deskbot",
-				"effects",
-				"dispatch",
-				"io log",
-				"notify",
-				"highlight",
-				"tool results drive the workspace"
-			],
+			"keywords": ["deskbot", "effects", "dispatch", "io log", "tab indicator", "tool results drive the workspace"],
 			"builds_on": [
 				{
 					"id": "desk-workspace",
@@ -17903,6 +18061,20 @@
 					"path": "/showcases/desk",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "effect-on-real-dock",
+					"kind": "unit-test",
+					"path": "src/lib/components/desk/dispatch-desk-effect.test.ts",
+					"tests": ["against a real dock"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "integration",
+							"claim": "On a real dock, an open effect focuses the file's panel once whatever its id, reopens it when it was closed first, and a tab mark for a closed panel changes nothing."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
@@ -17916,8 +18088,13 @@
 			"category": "desk",
 			"summary": "One recursive tree over heterogeneous content APIs: adapters normalize every source into an ExplorerNode with a capability set, and the context menu, touch kebab, drag-and-drop, and inline rename/delete are all driven by capabilities — not per-type branching.",
 			"when_to_use": "Use when a file-browser UI must merge several backends (posts, assets, files) and every row action should be declaratively controlled per item type.",
-			"avoid_when": [],
-			"alternatives": [],
+			"avoid_when": ["One backend with one item type: a plain list or tree needs no adapters or capability sets"],
+			"alternatives": [
+				{
+					"approach": "One page or tab per content type",
+					"prefer_when": "people never look across types"
+				}
+			],
 			"needs": [],
 			"capabilities": ["unified file tree", "capability-driven menus", "adapter normalization"],
 			"keywords": [
@@ -17957,6 +18134,10 @@
 				{
 					"path": "src/lib/components/desk/panels/explorer/context-menu-items.ts",
 					"note": "Capability-driven menu builder shared by right-click menu and touch kebab"
+				},
+				{
+					"path": "src/lib/components/desk/panels/explorer/explorer-intents.ts",
+					"note": "Pending moves and pins, confirmed or rejected one by one"
 				}
 			],
 			"invariants": [],
@@ -17967,6 +18148,45 @@
 					"path": "/showcases/desk",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "actions",
+					"kind": "unit-test",
+					"path": "src/lib/components/desk/panels/explorer/explorer-actions.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Moves and pins show at once and roll back exactly; a refused rename or delete keeps the server's message on screen; a source that fails to load keeps the current tree and says so."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "intents",
+					"kind": "unit-test",
+					"path": "src/lib/components/desk/panels/explorer/explorer-intents.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Pending changes are applied over the confirmed tree and settled one by one."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "menu-items",
+					"kind": "unit-test",
+					"path": "src/lib/components/desk/panels/explorer/context-menu-items.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The context menu is built from the node's capabilities."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
@@ -17982,7 +18202,7 @@
 			"summary": "A workspace declares every panel and nested tool up front and supplies each one's code when it is first opened, with one deterministic rule each for discovery, supply, initialization, suspension and retention. The Desk comparison found less startup code but slower openings, so loading everything with the page stays the better choice there.",
 			"when_to_use": "Use when a workspace offers large, rarely opened panels or tools whose code weighs on startup, and an equivalent eager version can be built and measured beside it. The rules on discovery, work after close and edits hold with either supply.",
 			"avoid_when": [
-				"The units are small: a few kilobytes cost less to send with the page than the round trips to fetch them on first use",
+				"The startup wait saved is less than the first-use wait added, as with a few kilobytes that need several requests; size alone does not decide",
 				"Most units are used in most sessions: the total transfer is the same and every first opening adds a wait",
 				"Opening must feel immediate on slow connections, or every unit must work offline after one visit",
 				"No eager version has been measured beside it: startup bytes alone do not show whether the added states and failure path are repaid"
@@ -18204,7 +18424,7 @@
 						},
 						{
 							"invariant": "work-ends-on-close",
-							"partial": "closing the sheet reports no open work and starts none in the second after; desktop only, because closing on a phone is not covered"
+							"partial": "closing the sheet reports no open work and starts none in the second after; desktop Chromium, the phone viewport is the mobile bar check's"
 						},
 						{
 							"invariant": "edits-outlive-component",
@@ -18258,13 +18478,65 @@
 					"covers": [],
 					"environments": ["browser"],
 					"note": "The findings page, with the calculator"
+				},
+				{
+					"id": "mobile-bar-browser",
+					"kind": "browser-test",
+					"path": "tests/browser/desk-mobile-bar.spec.ts",
+					"tests": ["Desk supply playground on a phone viewport"],
+					"covers": [
+						{
+							"invariant": "work-ends-on-close",
+							"partial": "emulated phone viewport in Chromium, one panel"
+						},
+						{
+							"invariant": "edits-outlive-component",
+							"partial": "close and reopen on an emulated phone, one panel"
+						}
+					],
+					"claims": [
+						{
+							"scope": "integration",
+							"claim": "On an emulated phone viewport, closing the sheet from More panel actions ends its work in both variants, and reopening keeps the edit."
+						}
+					],
+					"environments": ["browser"],
+					"note": "Runs via bun run test:browser against a production build, outside validate. Read, not run, in this review."
+				},
+				{
+					"id": "repeat-activation-browser",
+					"kind": "browser-test",
+					"path": "tests/browser/supply-repeat-activation.spec.ts",
+					"tests": ["Repeated activation of loaded code"],
+					"covers": [
+						{
+							"invariant": "retained-not-freed",
+							"partial": "a reopened unit shows no loading state; module memory is not observed"
+						},
+						{
+							"invariant": "work-ends-on-close",
+							"partial": "ten quick closes and reopens; Chromium desktop"
+						},
+						{
+							"invariant": "edits-outlive-component",
+							"partial": "an edit survives a reopen"
+						}
+					],
+					"claims": [
+						{
+							"scope": "integration",
+							"claim": "Reopening a loaded panel and its tool shows no loading state and keeps the edit in both variants; ten quick closes and reopens leave one live panel and no work."
+						}
+					],
+					"environments": ["browser"],
+					"note": "Runs via bun run test:browser against a production build, outside validate. Read, not run, in this review."
 				}
 			],
 			"emulation_notes": [
 				"Build the eager twin first from the same catalog, markup and data, and change only how a module arrives: two routes, not a parameter, or the eager imports end up in the adaptive page too.",
 				"Take the five decisions apart. Discovery, ended work and edits outside the component are worth adopting with eager supply; only the supply decision needs the benchmark.",
 				"Register a panel's commands from the catalog, not from its mounted component, or a tool disappears from menus until its code has loaded.",
-				"Fix the bounds before measuring and include repeat openings: here the startup target was met, and opening an already loaded panel was still slower in every comparison.",
+				"Fix the bounds before measuring and include repeat openings: here the startup target was met, yet reopening a loaded panel was slower in every comparison. The cause was one frame spent on a repeated import(); keep the loaded component and hand it back synchronously.",
 				"Count requests per first use, not only bytes. Units of 4 to 7 KB that each need 4 to 7 requests lost to eager on a slow connection."
 			],
 			"risk": "low — a wrong choice costs waiting time, not data, as long as edits live outside the component"

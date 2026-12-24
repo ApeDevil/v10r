@@ -13,8 +13,7 @@ The desk (`/showcases/desk`) is a full-page immersive workspace built on DockLay
 The origin design for the shared infrastructure (DockLayout, panel registry, activity bar, layout presets) lives in [blog.md](../blog.md) under "Editor: Desk Integration" — the desk was built alongside the blog as the first content type. That section is a design record; the current authoritative structure is this file. Key concepts:
 
 - **DockLayout** — binary split tree, resizable, persistent, drag-and-drop tabs
-- **Layout presets** — opinionated starting arrangements (writing, reviewing, dashboard)
-- **Panel registry** — `desk-panels.ts` maps panel type strings to Svelte components
+- **Panel registry** — `#lib/desk/panels.ts` declares the panel types; the page's `panelContent` snippet renders each
 
 Every panel's code except the record panel's arrives with the page. A measured alternative, code supplied on first opening, is in [Adaptive Feature Supply](../architecture/adaptive-feature-supply.md); the measurement did not support it for this Desk.
 
@@ -26,11 +25,11 @@ Exactly one focused panel per dock instance, on every surface. Menus, Vely's pag
 - **Single writer**: all activation paths go through `focusPanel(dock, panelId)` (`panel-actions.ts`) — tab clicks, mobile tab strip, drawer rows, AI effects, `?open=`/`?panel=` deep links. It activates the tab *and* focuses the leaf, idempotently.
 - **`focusSeq`** — a monotonic counter bumped on every `setFocusedLeaf` call, repeats included. Overlays (panels drawer, commands sheet) auto-close by watching it, so "AI focused the already-visible panel" still dismisses the drawer.
 - **Persistence**: `focusedLeafId` is an optional field of `DockLayoutState`, saved to localStorage and the workspace DB lane. **Invariant: every `DockLayoutState` field must exist in `DockLayoutStateSchema` (`#lib/server/desk/schemas.ts`) in the same commit** — valibot strips unknown keys silently, and `schemas.parity.test.ts` gates this.
-- **Registries are followers**: the panel-menus registry (`panel-menus.svelte.ts`, context-scoped per DockLayout — never module-level) and Vely's desk context both receive focus via follower effects in `DockLayout`; panels register under their **instance id** (`panelId` prop), not their type.
+- **Registries are followers**: the panel-menus registry (`panel-menus.state.svelte.ts`, context-scoped per DockLayout — never module-level) and Vely's desk context both receive focus via follower effects in `DockLayout`; panels register under their **instance id** (`panelId` prop), not their type.
 
 ### Desk Effect Contract
 
-AI-driven effects (`dispatch-desk-effect.ts`) receive an `EffectActions` facade (`focusPanel`, `addPanel`, `updatePanel`, `publish`, `findFilePanel`) and return `boolean` — applied or failed. Failures are surfaced in the I/O Log, never swallowed. A desk effect that surfaces a panel leaves it visible without further interaction: `desk:open_panel` focuses the OPEN instance showing the file (found through `file-panel.ts` — `filePanelId` / `fileIdOfPanel` / `findFilePanel`, the one reader of the `<type>-<fileId>[-<suffix>]` id shape the Explorer mints) or adds one, `desk:scroll_to` pre-focuses before publishing, and overlay auto-close (via `focusSeq`) is part of the effect.
+AI-driven effects (`dispatch-desk-effect.ts`) receive an `EffectActions` facade (`focusPanel`, `addPanel`, `updatePanel`, `publish`, `findFilePanel`) and return `boolean` — applied or failed. Failures are surfaced in the I/O Log, never swallowed. A desk effect that surfaces a panel leaves it visible without further interaction: `desk:open_panel` focuses the OPEN instance showing the file (found through `file-panel.ts` — `filePanelId` / `fileIdOfPanel` / `findFilePanel`, the one reader of the `<type>-<fileId>[-<suffix>]` id shape the Explorer mints) or adds one, and overlay auto-close (via `focusSeq`) is part of the effect.
 
 A desk effect is a *consequence* of a server tool: the server decides it, nothing is reported back. When the assistant has to **ask** the workspace for something and learn whether it happened — open a file in a panel, bring a panel forward, close one — that is a **client action** (`arrange-action-handlers.ts` over `#lib/desk/arrange-actions.ts`), which reads the dock back and answers `completed` only for a state it observed. Contract and boundaries: [../ai/agent-actions.md](../ai/agent-actions.md).
 
@@ -60,7 +59,7 @@ Floating chrome is **viewport chrome**: the controls pill (like the shell FAB an
 | Control | Component | Surface |
 |---------|-----------|---------|
 | Open-panel tab strip (top, 44px, scrollable) | `DockMobileTabs` | tap → `focusPanel` |
-| Commands region of the pill (`⋮`) | `DockMobileControls` | bottom sheet with the focused panel's composed menus (`DockMobileCommandsSheet`) |
+| Commands region of the pill (`⋮`) | `DockMobileControls` | bottom sheet with the focused panel's composed menus (`DockMobileCommandsDrawer`) |
 | Panels region of the pill (icon + count) | `DockMobileControls` | left drawer, `min(85vw, 320px)`: panel types + open instances, then workspaces (switch, create) — the mobile projection of the desktop activity bar (`DockMobilePanelsDrawer`) |
 | App menu | shell `SidebarFab` | untouched — the pill sits left of it via the `--fab-*` slot tokens in `app.css` |
 
@@ -112,22 +111,22 @@ Every API item (post, asset, folder, file) is normalized into a unified **Explor
 | Adapter | Input | Capabilities |
 |---------|-------|--------------|
 | `blog-posts.ts` | `PostListItem[]` | open, open-new-panel, rename, move, ai-context, export-markdown, delete |
-| `blog-assets.ts` | `AssetListItem[]` | open, open-new-panel, rename, insert-into-document, copy-url, delete |
+| `blog-assets.ts` | `AssetListItem[]` | open, open-new-panel, rename, move, insert-into-document, copy-url, delete |
 | `desk-files.ts` | `FileListItem[]` + `FolderListItem[]` | spreadsheet files: open, open-new-panel, rename, duplicate, move, ai-context, delete; markdown and record files: same minus duplicate; folders: rename, move, delete, new-folder, new-spreadsheet, new-record |
 
 Virtual root nodes (`blog/`, `assets/`, `images/`, `data/`) are created by the adapters.
 
-**ExplorerState** (`explorer-state.svelte.ts`) — reactive flat `Map<string, ExplorerNode>` with `$state`:
+**ExplorerState** (`explorer.state.svelte.ts`) — reactive flat `Map<string, ExplorerNode>` with `$state`:
 
 - O(1) lookups: `getChildren(parentId)`, `getRoots()`
-- Mutations: `toggleExpanded()`, `moveNode()` (optimistic + rollback), `startRename/cancelRename`, `startDelete/cancelDelete`, `updateAiContext()`
-- Separate `aiPins` Map for pin state (works around `svelte:self` deep-reactivity limitation)
+- Mutations: `toggleExpanded()`, `moveNode()` and `setAiContext()` (pending intents, confirmed or rejected one by one), `startRename/cancelRename`, `startDelete/cancelDelete`
+- A refused action reports the server's message; a source that fails to load keeps the tree it had
 
 **Context menu** (`context-menu-items.ts`) — capability-driven builder. Items only appear if `node.capabilities` includes the matching key. Groups: Open → AI Context → Edit → Type-specific → Create → Destructive.
 
-**TreeNode.svelte** — recursive component (`svelte:self`) rendering any `ExplorerNode`. Handles: expand/collapse, context menu, inline rename (input swap), inline delete confirmation strip, AI context pin icon (hover-reveal, persistent when pinned), drag-and-drop. On coarse pointers a permanent 44px kebab per row opens the same capability-driven menu (hover and right-click don't exist on touch).
+**TreeNode.svelte** — recursive component rendering any `ExplorerNode`. Handles: expand/collapse, context menu, inline rename (input swap), inline delete confirmation strip, AI context pin icon (hover-reveal, persistent when pinned), drag-and-drop. On coarse pointers a permanent 44px kebab per row opens the same capability-driven menu (hover and right-click don't exist on touch).
 
-**ExplorerTree.svelte** — thin root iterator. Renders `<TreeNode>` for each `state.getRoots()` item. Handles F2 keyboard shortcut and upload state.
+**ExplorerTree.svelte** — thin root iterator. Renders `<TreeNode>` for each `state.getRoots()` item. Handles keyboard navigation (F2 renames the row the cursor is on) and upload state.
 
 #### AI Context Pinning
 
@@ -153,29 +152,27 @@ Virtual root nodes (`blog/`, `assets/`, `images/`, `data/`) are created by the a
   dock.state.svelte.ts              # Split-tree state, total focus derivation, focusSeq
   dock.operations.ts                # Pure tree math (split/remove/move) — purity-tested
   dock.persistence.ts               # localStorage lane for DockLayoutState
-  dock.types.ts                     # DockNode/DockLayoutState types
   panel-actions.ts                  # focusPanel/openOrCycle/togglePanelType — the single focus writer
   panel-menus.state.svelte.ts       # Context-scoped per-instance menu registry
   compose-menus.ts / view-menu.ts   # composePanelMenus() + buildViewMenu() shared desktop/mobile
   dock-mobile.state.svelte.ts       # Mobile surface discriminator ('panels'|'commands'|null)
   desk-bus.svelte.ts                # DeskBus with DeskEvents interface
-  desk-context.svelte.ts            # Vely page-context bridge (+ .pure.ts testable half)
+  desk-context.state.svelte.ts      # Vely page-context bridge (+ .pure.ts testable half)
   dispatch-desk-effect.ts           # AI effect dispatcher over the EffectActions facade
-  io-log.svelte.ts                  # I/O Log panel state (AI effect audit trail)
+  io-log.state.svelte.ts            # I/O Log panel state (AI effect audit trail)
   workspace.state.svelte.ts         # Named workspaces (DB lane) + capture/switch
-  desk-settings.svelte.ts           # Desk preferences (+ persistence/types)
-  layout-presets.ts                 # Writing, reviewing, dashboard presets
+  desk-settings.state.svelte.ts     # Desk preferences (+ persistence/types)
 
 #lib/state/visual-viewport.svelte.ts # Soft-keyboard watcher → --keyboard-inset + data-keyboard on <html>
 
 #lib/server/desk/                  # File registry domain + DockLayoutState schemas (+ parity test)
 
-#lib/components/explorer/
+#lib/components/desk/panels/explorer/
   ExplorerPanel.svelte              # Orchestrator: fetch, adapt, dispatch
   ExplorerTree.svelte               # Thin root iterator + keyboard shortcuts
   ExplorerPreview.svelte            # Asset preview: inline pane (desktop) / bottom sheet (mobile)
   TreeNode.svelte                   # Recursive node: context menu, rename, delete, DnD
-  explorer-state.svelte.ts          # Flat Map state with $state reactivity
+  explorer.state.svelte.ts          # Flat Map state with $state reactivity
   context-menu-items.ts             # Capability-driven menu builder
   node.ts                           # ExplorerNode interface, NodeCapability, NodeSource
   types.ts                          # PostListItem, AssetListItem, FileListItem, FolderListItem, UploadingItem
@@ -185,7 +182,8 @@ Virtual root nodes (`blog/`, `assets/`, `images/`, `data/`) are created by the a
     blog-assets.ts                  # AssetListItem → ExplorerNode
     desk-files.ts                   # FileListItem + FolderListItem → ExplorerNode
 
-#lib/3d/desk-panels.ts         # Panel type -> component registry
+#lib/desk/layout.types.ts      # LayoutNode/DockLayoutState types
+#lib/desk/panels.ts            # Panel type declarations
 ```
 
 ## Pattern-registry findings for the Desk refactor

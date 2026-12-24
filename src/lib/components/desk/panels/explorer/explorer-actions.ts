@@ -19,7 +19,7 @@ interface ApiErrorBody {
 	error?: { code?: string; message?: string; fields?: Record<string, string> };
 }
 
-async function parseError(res: Response): Promise<ApiErrorBody['error']> {
+export async function parseError(res: Response): Promise<ApiErrorBody['error']> {
 	try {
 		const body = (await res.json()) as ApiErrorBody;
 		return body.error;
@@ -152,8 +152,8 @@ export async function dispatchMove(
 				ctx.setError(`A folder named "${node.label}" already exists in ${targetLabel}.`);
 				ctx.announce(`A folder named ${node.label} already exists in ${targetLabel}.`);
 			} else if (res.status === 404) {
-				ctx.setError('Item not found — refreshing…');
 				await ctx.refresh();
+				ctx.setError('Item not found.');
 			} else {
 				ctx.setError(err?.message ?? 'Move failed.');
 			}
@@ -196,20 +196,16 @@ export async function dispatchDeleteFolder(state: ExplorerState, nodeId: string,
 		const res = await apiFetch(url, { method: 'DELETE' });
 		if (!res.ok) {
 			const err = await parseError(res);
-			if (res.status === 404) {
-				ctx.setError('Folder not found — refreshing…');
-			} else {
-				ctx.setError(err?.message ?? 'Delete failed.');
-			}
 			await ctx.refresh();
+			ctx.setError(err?.message ?? 'Delete failed.');
 			return false;
 		}
 		await ctx.refresh();
 		ctx.announce(`Deleted ${node.label}.`);
 		return true;
 	} catch (e) {
-		ctx.setError(e instanceof Error ? e.message : 'Delete failed.');
 		await ctx.refresh();
+		ctx.setError(e instanceof Error ? e.message : 'Delete failed.');
 		return false;
 	}
 }
@@ -218,8 +214,6 @@ type RenameSpec = {
 	url: (id: string) => string;
 	method: 'PUT' | 'PATCH';
 	body: (label: string) => Record<string, string>;
-	/** When true, ignore non-OK responses (legacy lenient endpoints — desk-file, blog-post, blog-asset). */
-	silent?: boolean;
 };
 
 const RENAME_ROUTES: Partial<Record<NodeSource, RenameSpec>> = {
@@ -227,7 +221,6 @@ const RENAME_ROUTES: Partial<Record<NodeSource, RenameSpec>> = {
 		url: (id) => `/api/desk/files/${id}`,
 		method: 'PUT',
 		body: (label) => ({ name: label }),
-		silent: true,
 	},
 	'desk-folder': {
 		url: (id) => `/api/desk/folders/${id}`,
@@ -248,13 +241,11 @@ const RENAME_ROUTES: Partial<Record<NodeSource, RenameSpec>> = {
 		url: (id) => `/api/blog/posts/${id}`,
 		method: 'PATCH',
 		body: (label) => ({ slug: label.replace(/\.md$/, '') }),
-		silent: true,
 	},
 	'blog-asset': {
 		url: (id) => `/api/blog/assets/${id}`,
 		method: 'PATCH',
 		body: (label) => ({ fileName: label }),
-		silent: true,
 	},
 };
 
@@ -273,14 +264,12 @@ export async function dispatchRename(_state: ExplorerState, node: ExplorerNode, 
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify(spec.body(node.label)),
 		});
-		if (!spec.silent && !res.ok) {
-			const err = await parseError(res);
-			throw new Error(err?.message ?? 'Rename failed');
-		}
+		if (!res.ok) throw new Error((await parseError(res))?.message ?? 'Rename failed');
 		await ctx.refresh();
 	} catch (e) {
-		ctx.setError(e instanceof Error ? e.message : 'Rename failed');
+		// After the refresh, which clears the banner.
 		await ctx.refresh();
+		ctx.setError(e instanceof Error ? e.message : 'Rename failed');
 	}
 }
 

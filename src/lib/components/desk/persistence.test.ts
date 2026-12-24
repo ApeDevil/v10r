@@ -121,6 +121,40 @@ describe('desk settings persistence', () => {
 });
 
 describe('workspace persistence', () => {
+	const stored = (id: string, layout: unknown) => ({
+		id,
+		name: id,
+		layout,
+		sortOrder: 0,
+		createdAt: '2026-01-01',
+		updatedAt: '2026-01-01',
+	});
+	const mixed = [
+		stored('good', { root: leaf('l1', ['p1']), panels }),
+		stored('no-layout', null),
+		stored('no-panels', { root: leaf('l1', ['p1']) }),
+		stored('bad-tree', {
+			root: { type: 'split', id: 's', direction: 'horizontal', children: [leaf('a', ['p1'])], sizes: [50, 50] },
+			panels,
+		}),
+		stored('bad-sizes', {
+			root: {
+				type: 'split',
+				id: 's',
+				direction: 'horizontal',
+				children: [leaf('a', ['p1']), leaf('b', ['p2'])],
+				sizes: [null, 50],
+			},
+			panels,
+		}),
+	];
+
+	it('leaves out a workspace the dock cannot render, from storage and from the server', () => {
+		store.set(KEY, JSON.stringify({ version: 1, activeId: 'good', workspaces: [...mixed, null] }));
+		expect(workspace.loadWorkspaceStore(KEY)?.workspaces.map((w) => w.id)).toEqual(['good']);
+		expect(workspace.buildWorkspacesFromServer(mixed).map((w) => w.id)).toEqual(['good']);
+	});
+
 	it('degrades to a safe value rather than throwing on unparseable content', () => {
 		const loaders = Object.entries(workspace).filter(([name]) => name.startsWith('load'));
 		expect(loaders.length).toBeGreaterThan(0);

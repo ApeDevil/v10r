@@ -278,3 +278,40 @@ describe('createGridResolver', () => {
 		expect(makeGrid({})(0, 0)).toBeNull();
 	});
 });
+
+describe('a formula the grammar does not cover is an error, never a wrong number', () => {
+	const grid = makeGrid({ A1: 1, A2: 2, A12: 40, B1: '0', C1: 'x' });
+
+	test.each([
+		'=SUM(A1:A12',
+		'=SUM(A1:A2)+SUM(A1:A2)',
+		'=IF(A1>0,1,2)+IF(A1>0,3,4)',
+		'=IF(A1>0,1)',
+		'=SUM(A0:A2)',
+	])('%s', (formula) => expect(evaluateFormula(formula, grid)).toBe('#ERROR'));
+
+	test('a comma or bracket inside quotes stays part of the text', () => {
+		expect(evaluateFormula('=IF(A1>0,"yes, (really","no")', grid)).toBe('yes, (really');
+	});
+
+	test('IF tells a zero from an empty cell', () => {
+		expect(evaluateFormula('=IF(B1="","empty","filled")', grid)).toBe('filled');
+		expect(evaluateFormula('=IF(D9="","empty","filled")', grid)).toBe('empty');
+	});
+});
+
+describe('sheet bounds', () => {
+	test('row 1000 is the last addressable row', () => {
+		expect(parseCellRef('Z1000')).toEqual({ col: 25, row: 999 });
+		expect(parseCellRef('A1001')).toBeNull();
+	});
+
+	test('a range past the last row is refused instead of expanded', () => {
+		expect(evaluateFormula('=SUM(A1:Z9999999)', makeGrid({ A1: 1 }))).toBe('#ERROR');
+	});
+
+	test('text that JavaScript reads as a non-finite number stays text, so JSON keeps it', () => {
+		expect(parseLiteral('Infinity')).toBe('Infinity');
+		expect(parseLiteral('1e999')).toBe('1e999');
+	});
+});

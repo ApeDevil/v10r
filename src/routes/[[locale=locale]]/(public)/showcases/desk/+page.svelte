@@ -105,7 +105,7 @@ function getPanelType(panelId: string): string | undefined {
 		{initialRoot}
 		initialPanels={DESK_PANELS}
 		activityBarItems={DESK_ACTIVITY_BAR_ITEMS}
-		persist="desk-layout"
+		persist={`desk-layout:${page.data.session?.user?.id}`}
 		{openPanel}
 		{focusPanelId}
 		{openPostId}

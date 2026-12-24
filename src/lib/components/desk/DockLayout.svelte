@@ -30,7 +30,7 @@ import { collapseEmptyLeaves, collectPanelIds, findNode } from './dock.operation
 import { loadDockState, saveDockState } from './dock.persistence';
 import { setDockContext } from './dock.state.svelte';
 import { setDockMobileContext } from './dock-mobile.state.svelte';
-import { filePanelId, findFilePanel } from './file-panel';
+import { fileIdOfPanel, filePanelId, findFilePanel } from './file-panel';
 import { focusPanel } from './panel-actions';
 import { setPanelMenusContext } from './panel-menus.state.svelte';
 import { buildWorkspacesFromServer, loadWorkspaceStore, saveWorkspaceStore } from './workspace.persistence';
@@ -142,7 +142,7 @@ const saved = persist ? loadDockState(persistKey) : null;
 const mergedPanels = saved?.panels
 	? Object.fromEntries(
 			Object.entries(saved.panels)
-				.filter(([id]) => Object.hasOwn(initialPanels, id))
+				.filter(([id, p]) => Object.hasOwn(initialPanels, id) || (p?.type && fileIdOfPanel(id)))
 				.map(([id, p]) => [id, { ...p, ...initialPanels[id] }]),
 		)
 	: initialPanels;
@@ -268,17 +268,13 @@ const deskSettings = setDeskSettingsContext(initialTheme, {
 	},
 });
 
-// Priority: server data (DB) > localStorage cache > empty
+// A signed-in user's workspaces are the server's alone: this browser's copy may be another account's.
 // svelte-ignore state_referenced_locally
-const hasServerWorkspaces = authenticated && serverWorkspaces.length > 0;
+const localWorkspaces = authenticated ? null : loadWorkspaceStore(workspacesKey);
 // svelte-ignore state_referenced_locally
-const initialWorkspaces: Workspace[] = hasServerWorkspaces
-	? buildWorkspacesFromServer(serverWorkspaces)
-	: ((browser ? loadWorkspaceStore(workspacesKey)?.workspaces : null) ?? []);
+const initialWorkspaces: Workspace[] = localWorkspaces?.workspaces ?? buildWorkspacesFromServer(serverWorkspaces);
 // svelte-ignore state_referenced_locally
-const initialActiveWorkspaceId = hasServerWorkspaces
-	? serverActiveWorkspaceId
-	: ((browser ? loadWorkspaceStore(workspacesKey)?.activeId : null) ?? null);
+const initialActiveWorkspaceId = localWorkspaces ? localWorkspaces.activeId : serverActiveWorkspaceId;
 
 // svelte-ignore state_referenced_locally
 const workspace = setWorkspaceContext(initialWorkspaces, initialActiveWorkspaceId, dock, {
@@ -367,7 +363,8 @@ if (persist && browser) {
 	});
 }
 
-if (browser) {
+// svelte-ignore state_referenced_locally
+if (browser && !authenticated) {
 	let wsTimer: ReturnType<typeof setTimeout>;
 	$effect(() => {
 		const ws = $state.snapshot(workspace.workspaces) as Workspace[];

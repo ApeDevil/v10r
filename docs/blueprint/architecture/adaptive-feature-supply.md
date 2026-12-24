@@ -99,10 +99,10 @@ either supply.
 - **Scale.** Three small units. The result says nothing about larger or more numerous panels.
 - **Devices and network.** No real phone, radio or battery, and no CDN compression or HTTP/3. The
   lab server sent files uncompressed over one machine's loopback.
-- **The delay on repeat openings** (8 to 17 ms on desktop hardware) is not explained. Its cause was
-  not isolated, so whether it can be removed is unknown.
-- **Phone gaps.** Closing and reopening were measured on the desktop viewport only: the Desk's
-  "More panel actions" menu on phones crashed the page in both variants.
+- **The delay on repeat openings** was one extra frame: a repeated `import()` settles after it.
+  The playground now hands back code that ran in this page at once, and the delay is gone (4.0 ms
+  each). After a reload it stays. The table predates this; the verdict was not re-judged.
+- **Phone gaps.** Closing and reopening were timed on the desktop viewport only.
 - **Server cost** was not measured. Every file involved is static and no function ran.
 
 Loading ahead on a prediction and a reusable supply engine are deliberately absent.

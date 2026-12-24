@@ -83,8 +83,7 @@ function openNode(node: ExplorerNode) {
 
 	switch (node.source) {
 		case 'blog-post': {
-			const p = node.sourceData as unknown as ExplorerPostItem;
-			openPost(p);
+			openPost(node.id);
 			break;
 		}
 		case 'blog-asset': {
@@ -211,8 +210,8 @@ const treeCallbacks: ContextMenuCallbacks = {
 	onDelete: handleDelete,
 };
 
-function openPost(p: ExplorerPostItem) {
-	const editorPanelId = `editor-${p.id}`;
+function openPost(postId: string) {
+	const editorPanelId = filePanelId('editor', postId);
 	const panel: PanelDefinition = {
 		id: editorPanelId,
 		type: 'editor',
@@ -221,7 +220,7 @@ function openPost(p: ExplorerPostItem) {
 		closable: true,
 	};
 	dock.addPanel(panel);
-	bus.publish('editor:document', { documentId: p.id, type: 'blog-post' });
+	bus.publish('editor:document', { documentId: postId, type: 'blog-post' });
 }
 
 function selectAsset(a: AssetListItem) {
@@ -290,14 +289,7 @@ async function createNewPost() {
 		slugInput = '';
 		showNewPostForm = false;
 		await data.fetchAll(explorerState);
-		openPost({
-			id: body.post.id,
-			slug: body.post.slug,
-			status: 'draft',
-			title: '(untitled)',
-			folderId: body.post.folderId ?? null,
-			updatedAt: '',
-		});
+		openPost(body.post.id);
 	} catch (e) {
 		data.setError(e instanceof Error ? e.message : 'Failed to create');
 	} finally {
@@ -349,14 +341,7 @@ async function handleImportChange(e: Event) {
 		});
 		const body = await readApiData<CreatedPost>(res, 'Import failed');
 		await data.fetchAll(explorerState);
-		openPost({
-			id: body.post.id,
-			slug: body.post.slug,
-			status: body.post.status ?? 'draft',
-			title: body.revision?.title ?? '(untitled)',
-			folderId: body.post.folderId ?? null,
-			updatedAt: '',
-		});
+		openPost(body.post.id);
 	} catch (e) {
 		data.setError(e instanceof Error ? e.message : 'Import failed');
 	}
