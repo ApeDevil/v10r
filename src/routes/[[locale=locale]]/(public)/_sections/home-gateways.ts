@@ -6,7 +6,6 @@
  */
 import { type Locale, localizeHref } from '#lib/i18n/index.ts';
 import { DISCIPLINE_HREFS, type DisciplineHref } from '#lib/nav/disciplines.ts';
-import { navItems } from '#lib/nav/nav.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { groupByDomain, showcases } from '#lib/showcases/catalog/registry.ts';
 
@@ -76,19 +75,13 @@ export function homeGateways(locale: Locale): HomeGateways {
 	const opts = { locale };
 	const href = (path: string) => localizeHref(path, opts);
 	const say = (words: Words) => words({}, opts);
-	const navHrefs = navItems.map((item) => item.href);
-	const disciplines = navHrefs.filter((path): path is DisciplineHref =>
-		(DISCIPLINE_HREFS as readonly string[]).includes(path),
-	);
-	if (disciplines.length !== DISCIPLINE_HREFS.length)
-		throw new Error('A landing discipline is no longer a main navigation entry');
 
 	return {
 		disciplines: {
 			title: m.home_disciplines_title({}, opts),
 			subtitle: m.home_disciplines_subtitle({}, opts),
 			open: m.home_disciplines_open({}, opts),
-			gateways: disciplines.map((path, i) => ({
+			gateways: DISCIPLINE_HREFS.map((path, i) => ({
 				href: path,
 				link: href(path),
 				numeral: NUMERALS[i],
