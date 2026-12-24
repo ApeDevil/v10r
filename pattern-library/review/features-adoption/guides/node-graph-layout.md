@@ -33,3 +33,10 @@ zoom and force, not here.
 5. A node is `role="button"` with `tabindex="0"`, a name, Enter and Space, and a visible focus.
 6. d3-dag draws a circle without complaint. Find it yourself (a walk with three colors) and say it in words; the same for an empty graph.
 7. More than about 150 lines: `.decross(decrossDfs()).coord(coordGreedy())`, or the layout takes very long.
+
+**Added from the retest, not tried by a worker again**
+
+- Tried with `d3-dag` 1.3.0 and 2.0.0, the same calls. `viz.md` names 1.1.
+- The points of a line run from middle to middle, with a bend at the height of every layer passed. Leave at the bottom middle of the upper box,
+  arrive at the top middle of the lower one, and go straight down through each layer passed.
+- v10r's arrowhead is measured for its own boxes; draw your own.

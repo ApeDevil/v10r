@@ -34,3 +34,11 @@ worker fetch it. Declare `KILL_SWITCH` in a `.d.ts` beside the worker.
 5. Test with the server stopped. The first visit is not yet under the worker; reload once before you judge.
 
 `mayCache` refuses answers with `Set-Cookie`, but browsers hide that header from workers: rely on the short list of rule 3.
+
+**Added from the retest, not tried by a worker again**
+
+- `vite.config.ts` above reads `process.env`, so `@types/node` is needed.
+- With the exclude, `npm run check` no longer looks at the worker. Add `tsc --noEmit -p src/service-worker`.
+- The visit after a kill release is still answered by the old worker. Chromium removed it about three seconds later; a test must poll.
+- To rehearse with a broken worker, build one. A file changed by hand in `build/` is sent with its old length.
+- `adapter-node` sends `/service-worker.js` without `Cache-Control`. Browsers check it anyway; a CDN in front needs `no-cache`.

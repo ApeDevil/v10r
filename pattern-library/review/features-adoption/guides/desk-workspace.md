@@ -34,3 +34,11 @@ Read `blank-project.md` first. No package, database, bus or menu is needed for p
 
 **Only for more**: the database and the "same schema" rule when signed-in users keep layouts, `desk-bus.svelte.ts` when panels talk without a common
 owner, menus and effects when an AI drives the desk.
+
+**Added from the retest, not tried by a worker again**
+
+- Imports to drop: `animation-frame-coalescer.ts` and `cn.ts` in `DockResizeHandle.svelte`, `file-panel.ts` in `panel-actions.ts`.
+- The close button stands beside the tab, not inside it, and arrow keys move between tabs. v10r's tab bar does neither.
+- After a close, put the keyboard focus on the next tab or an open button; otherwise it falls to the page.
+- `addPanel` without a target opens in the first leaf, not in the focused one. Choose.
+- The stored tree also needs refusing when a panel is in two leaves, an id occurs twice, or a share is negative.

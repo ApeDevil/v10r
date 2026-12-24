@@ -39,3 +39,11 @@ interface RunStore {
 
 **Ignore in `jobs.md`**: the limit is 20 calls a minute per client, not 5 an hour per job, and the routes do return the reason of a failure.
 Leave out `vercel.json`, `waitUntil`, the platform detection, the rate limiter and the admin page unless the need names them.
+
+**Added from the retest, not tried by a worker again**
+
+- `runEnded` needs a fifth operation, `holder(job)`: the token of the run that is live now, or `null`. Read it before your own claim and wait until
+  it is another one. Waiting for "nobody runs" can last for ever with a short interval. Reading the runs back is a sixth.
+- Start the interval from `init` in `src/hooks.server.ts`, not while building. `ServerInit` comes from `@sveltejs/kit/hooks`.
+- If the day can be set, fix it once per sweep and hand it to each job. A claim per job makes a simultaneous sweep of another day skip.
+- A list of runs in memory grows without end; a database needs a retention job.

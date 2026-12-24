@@ -39,7 +39,6 @@ async function save() {
 }
 ```
 
-
 **Must hold**
 
 1. A save adds a revision; no earlier one changes. Text typed during a save is not in it and stays unsaved.
@@ -52,3 +51,11 @@ async function save() {
    as many would take about ten. Authors you do not trust need a small limit or a renderer in a worker with a time limit.
 
 **Ignore in `docs/blueprint/blog.md`**: slash commands, toolbar, CodeMirror and autosave are not built.
+
+**Added from the retest, not tried by a worker again**
+
+- The renderer above gives footnotes their prefix twice, so their links lead nowhere. `rehypeSanitize` with `{ ...defaultSchema, clobber: [] }`
+  repairs it. That is safe only as long as the author's HTML is dropped, as here; `remark-rehype` has already prefixed its own ids.
+- Deep nesting (`> ` 2,000 times) throws a `RangeError`. Catch it, or one saved text makes the page fail on every visit.
+- `save()` has to give back the saved revision, or `null` after a failure: publish needs it. The sample above only shows the states.
+- Accept only `application/json` in the save call. SvelteKit's origin check covers form types.

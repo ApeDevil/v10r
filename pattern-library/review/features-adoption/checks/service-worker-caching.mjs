@@ -147,15 +147,15 @@ await runChecks('service-worker-caching', ({ success, failure }) => {
 		expect((await stored(page)).length > 0, 'nothing to remove');
 		await replace(killed);
 		await page.goto(origin);
-		await page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.update()).catch(() => {});
-		await page.waitForTimeout(2500);
-		await page.goto(origin, { waitUntil: 'load' });
+		const left = () =>
+			page
+				.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length + (await caches.keys()).length)
+				.catch(() => -1);
+		await until(async () => (await left()) === 0, 'the worker or its caches stay', 12000);
+		await page.waitForTimeout(500);
+		await page.reload({ waitUntil: 'load' });
 		await page.waitForTimeout(1500);
-		const left = await page.evaluate(async () => ({
-			workers: (await navigator.serviceWorker.getRegistrations()).length,
-			caches: (await caches.keys()).length,
-		}));
-		expect(left.workers === 0 && left.caches === 0, JSON.stringify(left));
+		expect((await left()) === 0, 'the worker came back');
 		await page.getByText('Hello Ada').waitFor();
 	});
 });

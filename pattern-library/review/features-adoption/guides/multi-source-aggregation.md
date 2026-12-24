@@ -43,3 +43,11 @@ try {
 7. If you limit simultaneous calls, ask the breaker again after waiting: v10r asks only before.
 
 **Leave out** the credentials rule when no source needs a key, and "POST, never `?q=`": it protects unreleased brand names, not searches.
+
+**Added from the retest, not tried by a worker again**
+
+- Equal searches at the same moment should share one call, or each spends a piece of the allowance.
+- A 429 with `Retry-After` opens the breaker for that time; put an upper limit on it.
+- A source without an address is `unavailable` before the quota is touched.
+- If you add a limit on simultaneous calls, the wait belongs inside the deadline. In v10r it lies outside.
+- Values that worked for one process: 3 failures in 2 minutes, a pause of 60 seconds, 2 to 2.5 seconds for each call.
