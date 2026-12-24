@@ -1,8 +1,4 @@
 <script lang="ts">
-/**
- * The boundary tax, made visible — the deliberate counter-example (boundary-bench.ts).
- * Each run owns a worker, so leaving the page ends the run by terminating it.
- */
 import { onMount } from 'svelte';
 import { Button } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';

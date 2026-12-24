@@ -9,8 +9,6 @@ import type { Kernel } from './index';
 
 const FLOATS = 1_000_000;
 const WARMUP = 3;
-/** A multiple of three, so every lane runs in every position equally often. */
-const ROUNDS = 9;
 const FACTOR = 1.5;
 
 export type BoundaryLane = 'js' | 'copied' | 'resident';
@@ -26,6 +24,7 @@ const ROTATIONS: BoundaryLane[][] = [
 	['copied', 'resident', 'js'],
 	['resident', 'js', 'copied'],
 ];
+const ROUNDS = 3 * ROTATIONS.length;
 
 const checksumFloats = (data: Float32Array) => checksum(new Uint8Array(data.buffer, data.byteOffset, data.byteLength));
 

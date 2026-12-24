@@ -43,7 +43,6 @@ export interface EngineReport {
 	pixels: ArrayBuffer;
 }
 
-/** Runs the boundary comparison (boundary-bench.ts); it needs no input data. */
 export interface BoundaryRequest {
 	id: number;
 	boundary: true;

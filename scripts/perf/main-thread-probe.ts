@@ -140,10 +140,12 @@ async function clickAndComplete(page: Page, cdp: Session): Promise<number> {
 	if (!box) throw new Error('The run button is not on screen.');
 	const completed = page.evaluate(
 		(selector) =>
-			new Promise<number>((resolve) => {
+			new Promise<number>((resolve, reject) => {
 				let clickedAt = 0;
 				window.addEventListener('click', (event) => (clickedAt = event.timeStamp), { capture: true, once: true });
 				const observer = new MutationObserver(() => {
+					const failure = document.querySelector('#wasm-boundary .error-text');
+					if (failure) return reject(new Error(`The comparison failed: ${failure.textContent}`));
 					if (document.querySelectorAll(selector).length < 3) return;
 					observer.disconnect();
 					resolve(performance.now() - clickedAt);
@@ -174,8 +176,7 @@ async function measureRun(browser: Browser) {
 		await cdp.send('Profiler.start');
 	}
 	const stopBusy = typeWhile(cdp);
-	const completionMs = await clickAndComplete(page, cdp);
-	await stopBusy();
+	const completionMs = await clickAndComplete(page, cdp).finally(stopBusy);
 	const busy = await read(page);
 	const profile = flags.has('profile') ? await selfTimes(cdp) : [];
 	const matched = await page.locator('#wasm-boundary .verdict:not(.bad)').count();
@@ -228,12 +229,15 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PAT
 const measured: Awaited<ReturnType<typeof measureRun>>[] = [];
 const left: Awaited<ReturnType<typeof measureLeaving>>[] = [];
 const leftQuiet: Awaited<ReturnType<typeof measureLeaving>>[] = [];
-for (let run = 0; run < runs; run += 1) {
-	measured.push(await measureRun(browser));
-	left.push(await measureLeaving(browser, true));
-	leftQuiet.push(await measureLeaving(browser, false));
+try {
+	for (let run = 0; run < runs; run += 1) {
+		measured.push(await measureRun(browser));
+		left.push(await measureLeaving(browser, true));
+		leftQuiet.push(await measureLeaving(browser, false));
+	}
+} finally {
+	await browser.close();
 }
-await browser.close();
 
 const idle = measured.map((run) => summarizeInput(run.idle));
 const busy = measured.map((run) => summarizeInput(run.busy));
