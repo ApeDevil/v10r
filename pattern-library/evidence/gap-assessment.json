@@ -1,13 +1,15 @@
 {
 	"mcp-protocol-evolution#sdk-owns-protocol": {
 		"risk": "medium",
-		"missing": "assertion",
-		"needed": "A scan that finds no JSON-RPC framing, version negotiation or session rule outside the official SDK packages."
+		"missing": "citation",
+		"needed": "Cite the import boundary gate: no session id is minted or read, and the bridge imports only the SDKs and the pattern contract. Hand-written message framing or version rules need their own scan.",
+		"test": "src/lib/server/mcp/http.boundary.gate.test.ts"
 	},
 	"mcp-protocol-evolution#baselines-not-failures": {
 		"risk": "medium",
-		"missing": "assertion",
-		"needed": "A check that each conformance baseline entry names a capability the server does not advertise."
+		"missing": "citation",
+		"needed": "Cite the fixture equivalents: two baselined scenarios hold on real tools. The other baseline entries need a check against what the server advertises.",
+		"test": "src/lib/server/mcp/sdk-interop.test.ts"
 	},
 	"mcp-protocol-evolution#adoption-needs-reason": {
 		"risk": "low",
@@ -16,8 +18,9 @@
 	},
 	"external-service-runtime#browser-never-calls": {
 		"risk": "high",
-		"missing": "assertion",
-		"needed": "A browser run that records every request origin while the showcase is used, and a build scan for the service URL and credential."
+		"missing": "citation",
+		"needed": "Cite the isolation gate: one server module names the URL and credential, and only the showcase imports the client. Request origins in a browser and the closed id lists need their own assertion.",
+		"test": "src/lib/server/showcases/external-service/isolation.gate.test.ts"
 	},
 	"external-service-runtime#service-bounds-callers": {
 		"risk": "medium"
@@ -40,8 +43,9 @@
 	},
 	"latent-cards#hover-never-opens-depth": {
 		"risk": "low",
-		"missing": "assertion",
-		"needed": "A browser check that hovers a card past the engagement delay and finds level 2 closed."
+		"missing": "citation",
+		"needed": "Cite the render test: hover styles change emphasis only. That no script opens depth on hover needs a browser check.",
+		"test": "src/lib/components/composites/latent-card/latent-card.render.test.ts"
 	},
 	"read-aloud#nothing-leaves-the-device": {
 		"risk": "high"
@@ -60,8 +64,9 @@
 	},
 	"pattern-index#stale-index-blocked": {
 		"risk": "medium",
-		"missing": "assertion",
-		"needed": "A test that alters one generated page and expects `patterns:check` to exit with a failure."
+		"missing": "citation",
+		"needed": "Cite the surface gate: a page with stale maturity, category or needs fails the tests. That `patterns:check` refuses any other stale text needs its own assertion.",
+		"test": "src/lib/server/patterns/surface-consistency.gate.test.ts"
 	},
 	"comment-free-codebase#absent-by-default": {
 		"risk": "low",
@@ -173,7 +178,8 @@
 		"risk": "low",
 		"missing": "citation",
 		"needed": "Cite the menu composition tests for the shared builder; that the kebab and the sheet render the same rows needs a rendered comparison.",
-		"test": "src/lib/components/desk/compose-menus.test.ts"
+		"test": "src/lib/components/desk/compose-menus.test.ts",
+		"conflict": "The desktop menu carries a View group that the mobile sheet leaves out on purpose (pinned in the same test)."
 	},
 	"adaptive-feature-supply#declared-before-code": {
 		"risk": "medium"
@@ -202,14 +208,16 @@
 		"needed": "A test of the plan reader on a recorded sequential-scan plan that expects the index finding before the duration."
 	},
 	"critical-path-deferred-tail#deferred-not-needed": {
-		"risk": "high",
-		"missing": "assertion",
-		"needed": "For each deferred call, a test that the response is the same when the deferred work never runs."
+		"risk": "medium",
+		"missing": "citation",
+		"needed": "Cite the stale read tests: the caller has its value before the deferred refresh runs. The other deferred calls need the same assertion.",
+		"test": "src/lib/server/cache/swr.test.ts"
 	},
 	"critical-path-deferred-tail#deferred-idempotent": {
 		"risk": "high",
 		"missing": "assertion",
-		"needed": "For each deferred call, a test that running it twice or not at all leaves valid stored state."
+		"needed": "For each deferred call, a test that running it twice or not at all leaves valid stored state.",
+		"conflict": "The deferred notification routing inserts deliveries with random ids and no unique key per notification and channel, so running it twice would send twice (read in src/lib/server/notifications/outbox.ts, not run)."
 	},
 	"critical-path-deferred-tail#acked-writes-critical": {
 		"risk": "high",
@@ -253,8 +261,10 @@
 	},
 	"resilience-policy#fallback-drops-privileges": {
 		"risk": "high",
-		"missing": "assertion",
-		"needed": "A test that fails the session, grant and role lookups in turn and expects no permission the healthy path would refuse."
+		"missing": "citation",
+		"needed": "Cite the step-up test: with the store down an unstamped session is not fresh. Failing the session and grant lookups needs its own assertion, after the conflict is settled.",
+		"test": "src/lib/server/auth/step-up.test.ts",
+		"conflict": "With the store down, `isSessionRevoked` answers false, so a revoked session is honoured until its cookie cache expires (pinned in src/lib/server/auth/revocation.test.ts)."
 	},
 	"data-computation-efficiency#dominant-cost-first": {
 		"risk": "low",
@@ -303,8 +313,9 @@
 	},
 	"name-check#name-never-logged": {
 		"risk": "high",
-		"missing": "assertion",
-		"needed": "A test that runs a check with a recognisable name through failing sources and searches logs, cache keys and tables for it."
+		"missing": "citation",
+		"needed": "Cite the check tests: a failing source keeps the name out of the log, and a failure is not cached. That cache keys and tables never hold the name needs its own assertion.",
+		"test": "src/lib/server/name-check/check.test.ts"
 	},
 	"formal-verification#model-not-code": {
 		"risk": "medium",
@@ -338,8 +349,9 @@
 	},
 	"provenance-record#erasure-decision-stated": {
 		"risk": "high",
-		"missing": "assertion",
-		"needed": "A schema check that every column naming a person cascades, sets null or is listed as retained."
+		"missing": "citation",
+		"needed": "Cite the soft reference gate: every id column without a foreign key is declared with its reason. The erasure rule of columns with a foreign key needs its own assertion.",
+		"test": "src/lib/server/db/soft-references.gate.test.ts"
 	},
 	"asset-rights-manifest#attribution-rendered": {
 		"risk": "medium",

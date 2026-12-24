@@ -26,6 +26,8 @@ export interface GapAssessment {
 	missing?: Exclude<GapCause, 'run'>;
 	needed?: string;
 	test?: string;
+	/** Where the code does not do what the claim says: settle this before writing the evidence. */
+	conflict?: string;
 }
 
 export interface MissingRun {
@@ -44,6 +46,7 @@ export interface VerificationGap {
 	cause: GapCause;
 	runs: MissingRun[];
 	needed: string;
+	conflict?: string;
 }
 
 export interface InheritedGap {
@@ -110,6 +113,7 @@ export function verificationGaps(
 				cause: runs.length > 0 ? 'run' : (assessment?.missing ?? 'assertion'),
 				runs,
 				needed: runs.length > 0 ? neededRuns(runs) : (assessment?.needed ?? 'Not assessed yet.'),
+				...(assessment?.conflict ? { conflict: assessment.conflict } : {}),
 			});
 		}
 	}
@@ -151,9 +155,14 @@ export function gapReport({ totals, declared, inherited, gaps, settled }: GapInv
 		),
 		`| all | ${GAP_CAUSES.map((cause) => gaps.filter((gap) => gap.cause === cause).length).join(' | ')} | ${gaps.length} |`,
 		'',
+		`${gaps.filter((gap) => gap.conflict).length} of them conflict with the code as written; each says where.`,
+		'',
 		'| Guarantee | Risk | Missing | Evidence needed |',
 		'|---|---|---|---|',
-		...gaps.map((gap) => `| \`${gap.invariant}\` | ${gap.risk} | ${gap.cause} | ${cell(gap.needed)} |`),
+		...gaps.map(
+			(gap) =>
+				`| \`${gap.invariant}\` | ${gap.risk} | ${gap.cause} | ${cell(gap.needed)}${gap.conflict ? ` **Conflict:** ${cell(gap.conflict)}` : ''} |`,
+		),
 		'',
 		'| Inherited guarantee | Without evidence in | Status at its origin |',
 		'|---|---|---|',

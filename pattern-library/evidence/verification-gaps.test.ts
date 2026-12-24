@@ -51,7 +51,12 @@ describe('verification gaps', () => {
 	it('tell a check that did not run from a claim no check asserts', () => {
 		const { gaps } = gapsOf({
 			'parent#never-run': { risk: 'low', missing: 'assertion', needed: 'outdated advice' },
-			'parent#judged': { risk: 'high', missing: 'review', needed: 'A recorded review.' },
+			'parent#judged': {
+				risk: 'high',
+				missing: 'review',
+				needed: 'A recorded review.',
+				conflict: 'It reads | otherwise.',
+			},
 		});
 		expect(gaps.map(({ invariant, risk, cause }) => [invariant, risk, cause])).toEqual([
 			['parent#only-pictured', 'unassessed', 'assertion'],
@@ -59,6 +64,7 @@ describe('verification gaps', () => {
 			['parent#judged', 'high', 'review'],
 			['parent#never-run', 'low', 'run'],
 		]);
+		expect(gaps.find((gap) => gap.risk === 'high')?.conflict).toBe('It reads | otherwise.');
 		const needed = Object.fromEntries(gaps.map((gap) => [gap.invariant, gap.needed]));
 		expect(needed['parent#never-run']).toBe('Run `parent/whole` (playwright, not-run). A pass makes it verified.');
 		expect(needed['parent#partly-covered']).toContain('A pass makes it partially verified.');
@@ -77,6 +83,9 @@ describe('verification gaps', () => {
 		const inventory = gapsOf({ 'parent#renamed': { risk: 'low' } });
 		expect(inventory.settled).toEqual(['parent#renamed']);
 		expect(gapReport(inventory)).toContain('no longer open: `parent#renamed`');
+		expect(gapReport(gapsOf({ 'parent#judged': { risk: 'high', conflict: 'a | b' } }))).toContain(
+			'**Conflict:** a \\| b',
+		);
 	});
 });
 
