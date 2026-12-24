@@ -101,6 +101,11 @@ function getPanelType(panelId: string): string | undefined {
 }
 </script>
 <div class="desk-page">
+	{#if page.data.deskGuest}
+		{#await import('#lib/components/desk/guest/GuestDesk.svelte') then { default: GuestDesk }}
+			<GuestDesk />
+		{/await}
+	{:else}
 	<DockLayout
 		{initialRoot}
 		initialPanels={DESK_PANELS}
@@ -156,10 +161,13 @@ function getPanelType(panelId: string): string | undefined {
 			</div>
 		{/snippet}
 	</DockLayout>
+	{/if}
 </div>
 
 <style>
 	.desk-page {
+		display: flex;
+		flex-direction: column;
 		flex: 1;
 		min-height: 0;
 	}
