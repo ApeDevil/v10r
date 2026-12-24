@@ -16,6 +16,7 @@ export interface SupplyPanelEntry {
 	definition: PanelDefinition;
 	code: string;
 	dependencies: readonly string[];
+	loadedInside?: readonly string[];
 	commands: readonly SupplyCommand[];
 }
 
@@ -56,6 +57,7 @@ export const SUPPLY_PANELS: Record<SupplyPanelType, SupplyPanelEntry> = {
 		definition: { id: 'document', type: 'document', label: 'Notes', icon: 'i-lucide-file-text', closable: true },
 		code: 'code:document-panel',
 		dependencies: ['code:markdown-renderer'],
+		loadedInside: ['code:notes-preview'],
 		commands: [{ id: 'toggle-preview', menu: 'View', label: 'Toggle preview', icon: 'i-lucide-eye' }],
 	},
 };

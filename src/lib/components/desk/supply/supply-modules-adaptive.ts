@@ -1,3 +1,4 @@
+import DocumentPanel from './DocumentPanel.svelte';
 import { SUPPLY_PANELS, SUPPLY_TOOLS } from './supply-catalog.ts';
 import type { SupplyModules } from './supply-panel.ts';
 
@@ -10,8 +11,8 @@ export const ADAPTIVE_MODULES: SupplyModules = {
 		},
 		document: {
 			code: SUPPLY_PANELS.document.code,
-			evaluatedAtStartup: false,
-			load: () => import('./DocumentPanel.svelte').then((m) => m.default),
+			evaluatedAtStartup: true,
+			load: () => Promise.resolve(DocumentPanel),
 		},
 	},
 	tools: {
@@ -19,6 +20,13 @@ export const ADAPTIVE_MODULES: SupplyModules = {
 			code: SUPPLY_TOOLS['column-summary'].code,
 			evaluatedAtStartup: false,
 			load: () => import('./ColumnSummaryTool.svelte').then((m) => m.default),
+		},
+	},
+	parts: {
+		'notes-preview': {
+			code: 'code:notes-preview',
+			evaluatedAtStartup: false,
+			load: () => import('./NotesPreview.svelte').then((m) => m.default),
 		},
 	},
 };
