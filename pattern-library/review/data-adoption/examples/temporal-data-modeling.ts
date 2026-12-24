@@ -8,7 +8,7 @@ const TABLES = `
 		id bigint generated always as identity primary key,
 		product text not null,
 		cents integer not null check (cents >= 0),
-		valid_during tstzrange not null check (not isempty(valid_during)),
+		valid_during tstzrange not null check (not isempty(valid_during) and lower_inc(valid_during) and not upper_inc(valid_during)),
 		constraint one_price_at_a_time exclude using gist (product with =, valid_during with &&)
 	);
 
@@ -20,27 +20,35 @@ const TABLES = `
 	create table description_revision (
 		product text not null,
 		revision integer not null,
-		body text not null,
+		body text,
 		recorded_at timestamptz not null default clock_timestamp(),
 		primary key (product, revision)
 	);
 
 	create function keep_description() returns trigger language plpgsql as $$
 	begin
-		insert into description_revision (product, revision, body)
-		select new.product, coalesce(max(revision), 0) + 1, new.body
-		from description_revision where product = new.product;
-		return new;
+		if tg_op <> 'INSERT' and (tg_op = 'DELETE' or new.product <> old.product) then
+			insert into description_revision (product, revision, body)
+			select old.product, max(revision) + 1, null from description_revision where product = old.product;
+		end if;
+		if tg_op <> 'DELETE' then
+			insert into description_revision (product, revision, body)
+			select new.product, coalesce(max(revision), 0) + 1, new.body
+			from description_revision where product = new.product;
+		end if;
+		return null;
 	end $$;
-	create trigger keep_description after insert or update on description
+	create trigger keep_description after insert or update or delete on description
 		for each row execute function keep_description();
 
 	create function refuse_change() returns trigger language plpgsql as $$
 	begin
 		raise exception 'revisions are append-only';
 	end $$;
-	create trigger append_only before update or delete on description_revision
-		for each row execute function refuse_change();
+	create trigger append_only before update or delete or truncate on description_revision
+		for each statement execute function refuse_change();
+	create trigger no_truncate before truncate on description
+		for each statement execute function refuse_change();
 `;
 
 export async function open() {

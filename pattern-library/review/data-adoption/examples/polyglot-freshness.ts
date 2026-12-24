@@ -101,6 +101,8 @@ export async function open(mirror: Mirror) {
 			const inMirror = new Set<string>(held);
 			const orphans = [...inMirror].filter((id) => notes.get(id)?.removed !== false);
 			const missing = rows.filter(({ id, removed, mirror_owed }) => !removed && !mirror_owed && !inMirror.has(id));
+			for (const { id } of missing)
+				if (await mirror.find(id)) throw new Error('The mirror left a note it holds out of its inventory');
 			let removed = 0;
 			for (const id of orphans) {
 				await mirror.remove(id);

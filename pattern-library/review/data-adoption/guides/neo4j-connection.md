@@ -24,3 +24,11 @@ signal: AbortSignal.timeout(timeoutMs),
 8. `values` that are no list of rows are `malformed`, never an empty result.
 9. Encode the sign-in as UTF-8 (`Buffer.from(text, 'utf8')`). v10r's `btoa` throws on a password beyond Latin-1.
 10. `neo4j+s://`, `neo4j://` and `bolt+s://` become `https://`; leave `http://localhost` alone and drop a trailing slash.
+
+**Added from the retest, not tested again**
+
+- v10r's own code differs from this guide in points 3, 4 and 7: it follows redirects, calls an unreadable success "known", and passes on server text.
+- Point 4 has an exception, from the workers' knowledge and not checked: `CALL { … } IN TRANSACTIONS` commits in parts before it fails.
+- Point 8: an accepted answer without any `data` is an empty result in v10r; one worker made it `malformed`. Which one a server sends for
+  a write without `RETURN` was not checked.
+- A refused connection or an unknown host proves that nothing was sent; `fetch` hides the reason in `error.cause.code`.

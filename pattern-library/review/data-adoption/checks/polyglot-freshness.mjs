@@ -197,4 +197,37 @@ runChecks('polyglot-freshness', ({ success, failure }) => {
 		expect(stub.nodes.has('ghost'), 'the mirror was changed');
 		await notes.close();
 	});
+	failure('reconcile changes nothing when the inventory leaves out a note the mirror holds', async ({ open }) => {
+		const stub = mirrorStub();
+		const notes = await open(stub.mirror);
+		await notes.add({ ownerId: 'ann', text: 'red boat' });
+		await settled(notes);
+		stub.nodes.set('ghost', { id: 'ghost', ownerId: 'ann', text: 'ghost boat' });
+		const before = { ...stub.calls };
+		stub.idsAnswer = () => ['ghost'];
+		await rejection(notes.reconcile(), 'half an inventory');
+		same(stub.calls, before, 'writes to the mirror');
+		await notes.close();
+	});
+	failure('a copy that lands after the mirror said yes, and after the removal, is cleaned up', async ({ open }) => {
+		const stub = mirrorStub();
+		const put = stub.mirror.put;
+		const landed = [];
+		stub.mirror.put = async (node) => {
+			landed.push(new Promise((done) => setTimeout(done, 700)).then(() => put(node)));
+		};
+		const notes = await open(stub.mirror);
+		const id = await notes.add({ ownerId: 'ann', text: 'red boat' });
+		await notes.settle();
+		await notes.remove('ann', id);
+		await notes.settle();
+		await Promise.all(landed);
+		same(await texts(notes, 'ann', 'boat'), [], 'answer');
+		stub.mirror.put = put;
+		await settled(notes);
+		await notes.reconcile();
+		await settled(notes);
+		same(stub.nodes.size, 0, 'mirror');
+		await notes.close();
+	});
 });

@@ -53,6 +53,7 @@ function rowsOf(text: string): Record<string, unknown>[] {
 	} catch {
 		throw new GraphError('malformed', false);
 	}
+	if (data === undefined) return [];
 	const { fields, values } = data ?? {};
 	if (!Array.isArray(fields) || !Array.isArray(values) || !values.every(Array.isArray))
 		throw new GraphError('malformed', false);

@@ -36,3 +36,9 @@ select body from description_revision where product = $1 and recorded_at <= $2 o
 5. A trigger after insert or update on `description` writes the revision, and a trigger on `description_revision` refuses update and delete.
    v10r writes revisions in code, which another program can forget.
 6. Stamp with `clock_timestamp()`, not `now()`: `now()` is the start of the transaction. Order by revision, since two edits can share an instant.
+
+**Added from the retest, not tested again**
+
+- Record a removal too (a revision without text), or the old text is still answered after a delete. Refuse `truncate` with a statement trigger.
+- Rule 1 needs its own check: `lower_inc(valid_during) and not upper_inc(valid_during)`.
+- ISO text without an offset is read in the time zone of the session.

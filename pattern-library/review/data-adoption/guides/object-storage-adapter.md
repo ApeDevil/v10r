@@ -30,3 +30,9 @@ getSignedUrl(client, new PutObjectCommand({ Bucket, Key, ContentType, ContentLen
 
 **Ignore**: the `showcase/` prefix, the 20-object limit, the upload ticket (record `file-uploads`), the Postgres rows.
 A browser upload also needs a CORS rule on the bucket.
+
+**Added from the retest, not tested again**
+
+- `HEAD` in a missing bucket cannot be told from a missing file.
+- Decide which error a refused key gives.
+- `../checks/s3-stub.mjs` is a test store that verifies signatures.

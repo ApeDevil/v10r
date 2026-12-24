@@ -28,3 +28,12 @@ export type Task = Awaited<ReturnType<typeof listTasks>>['items'][number];
 test every column once, or generate it with `drizzle-kit/api`.
 
 **Ignore** in the docs: `db.query` examples (v10r does not use them) and `mapDbError` in `relational.md` (reads the wrong error).
+
+**Added from the retest, not tested again**
+
+- `generateMigration(generateDrizzleJson({}), generateDrizzleJson(tables))` from `drizzle-kit/api` returns the statements. Both workers used it;
+  `drizzle-kit` is then a normal dependency.
+- Rule 7, when the owner sits on the parent table: an index led by `project_id` does not serve the order across several projects. One worker's
+  plan over 20,000 tasks used an index on `(created_at, id)` plus one on `project_id`.
+- `desk/` breaks these rules in places: optional database as last argument, bare `select()` and `returning()`, offset paging.
+- Check the cursor and the limit that come back from a caller.
