@@ -39,24 +39,8 @@ export class StoreError extends ServerError {
 	}
 }
 
-const NO_ANSWER_CODES = new Set([
-	'ECONNRESET',
-	'ECONNREFUSED',
-	'EPIPE',
-	'EHOSTUNREACH',
-	'ENETUNREACH',
-	'ENOTFOUND',
-	'EAI_AGAIN',
-]);
-
-const OUTAGE_MESSAGES = {
-	timeout: 'Object storage did not answer in time.',
-	unavailable: 'Object storage is not available.',
-} as const;
-
-function outage(kind: keyof typeof OUTAGE_MESSAGES, code: string): StoreError {
-	return new StoreError(kind, OUTAGE_MESSAGES[kind], code || undefined);
-}
+const UNREACHED = /^E(CONNRE(SET|FUSED)|PIPE|(HOST|NET)UNREACH|NOTFOUND|AI_AGAIN)$/;
+const OUTAGE_MESSAGE = 'Object storage did not answer.';
 
 export function classifyS3Error(err: unknown): StoreError {
 	if (err instanceof StoreError) return err;
@@ -77,15 +61,19 @@ export function classifyS3Error(err: unknown): StoreError {
 	if (name === 'AccessDenied' || name === 'SignatureDoesNotMatch') {
 		return new StoreError('forbidden', message, name);
 	}
-	// Before the name: the SDK renames a refused or reset connection to `TimeoutError`.
-	const transportCode = (err as { code?: unknown })?.code;
-	if (typeof transportCode === 'string' && NO_ANSWER_CODES.has(transportCode)) {
-		return outage('unavailable', transportCode);
+	const { code: transport = '', $metadata } = Object(err);
+	// The SDK renames a refused or reset connection to `TimeoutError`.
+	if (
+		UNREACHED.test(transport) ||
+		name === 'SlowDown' ||
+		name === 'ServiceUnavailable' ||
+		$metadata?.httpStatusCode === 429 ||
+		$metadata?.httpStatusCode >= 500
+	) {
+		return new StoreError('unavailable', OUTAGE_MESSAGE, transport || name);
 	}
-	if (name === 'TimeoutError' || name === 'RequestTimeout') return outage('timeout', name);
-	const status = (err as { $metadata?: { httpStatusCode?: number } })?.$metadata?.httpStatusCode ?? 0;
-	if (name === 'SlowDown' || name === 'ServiceUnavailable' || status === 429 || status >= 500) {
-		return outage('unavailable', name);
+	if (name === 'TimeoutError' || name === 'RequestTimeout') {
+		return new StoreError('timeout', OUTAGE_MESSAGE, name);
 	}
 
 	return new StoreError('unknown', message, name || undefined);
