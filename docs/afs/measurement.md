@@ -396,4 +396,4 @@ use. The protocol assumed that a unit arrives whole. No threshold changes. For a
   build manifest.
 - AFS-06 (#367) defined C4's behaviour: after a failed retry the failure state offers Reload page, and saved edits survive it ([scenarios.md](scenarios.md) §5).
 - AFS-07 (#368) ran the protocol with the runner in `scripts/afs/playground-benchmark/` and reported against §8 unchanged: [benchmark.md](benchmark.md).
-- AFS-15 (#393) repeated it after #390 and #392, with S8 and S9 on both viewports: [revalidation.md](revalidation.md).
+- AFS-15 (#393) repeated it after #390 and #392, with S8 and S9 on both viewports. EE-42 (#440) repeated it with Notes split: [revalidation.md](revalidation.md).

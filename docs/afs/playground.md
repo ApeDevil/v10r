@@ -16,7 +16,7 @@ Two pages built from one commit, differing only in how panel and tool code reach
 | Variant | Route | Supply |
 |---|---|---|
 | **E** eager | `/showcases/supply/desk/eager` | the page statically imports every panel and tool component (`supply-modules-eager.ts`), as the Desk does today |
-| **A** adaptive | `/showcases/supply/desk/adaptive` | the page statically imports the dock, the catalog and the producer; each panel and tool arrives through `import()` on its first use (`supply-modules-adaptive.ts`) |
+| **A** adaptive | `/showcases/supply/desk/adaptive` | the page statically imports the dock, the catalog, the producer and the Notes editor; the sheet, its tool and the Notes preview each arrive through `import()` on first use (`supply-modules-adaptive.ts`) |
 
 Both render the Desk's own `DockLayout` with the same catalog, markup, accessible names, fixtures
 and persistence. No account, no database and no request to another origin: the routes are
@@ -30,7 +30,7 @@ The code lives in `src/lib/components/desk/supply/`:
 | `supply-producer.ts` | the producer of [architecture.md](architecture.md) §4: the loader wrapper, synchronous reuse of loaded code, Resource Timing attribution, reference counts, the work registry |
 | `SupplyPanelHost.svelte` | one panel instance: request, load, failure and retry, mount, visibility, first use, its tool, close and dispose |
 | `supply-sessions.state.svelte.ts` | the edits, kept outside the components and keyed by the demo document, not the panel instance |
-| `SheetPanel.svelte`, `DocumentPanel.svelte`, `ColumnSummaryTool.svelte` | the supplied units |
+| `SheetPanel.svelte`, `DocumentPanel.svelte`, `NotesPreview.svelte`, `ColumnSummaryTool.svelte` | the supplied units; `NotesPreview.svelte` is the part of Notes that loads on use |
 
 The contract is `#lib/desk/supply-log.ts`, the only module the producer and the supply inspector
 (AFS-05) share. The live log of a page is `globalThis.__afsSupplyLog` (`snapshot()`), for the
@@ -43,7 +43,7 @@ AFS-07 runner.
 | Id | Unit | Why |
 |---|---|---|
 | **P1** | Budget sheet (`panel:sheet:*`) | the Desk's spreadsheet grid, formula bar, status bar and formula engine, reused as they are |
-| **P2** | Notes (`panel:document:*`) | a different panel with the Desk's markdown rendering and prose styles |
+| **P2** | Notes (`panel:document:*`) | a different panel with the Desk's markdown rendering and prose styles. Since #440 a split unit: the editor is startup code in both variants, the preview (`code:notes-preview`) loads on use in A and has its own failure and Retry while the editor keeps working |
 | **T1** | Column summary (`tool:column-summary:*`), inside P1 | a nested tool with its own UI; it shares the formula engine with P1 |
 
 **Variant switch**: two routes, not a query parameter. A single route that picked the variant at
@@ -90,6 +90,8 @@ The producer follows architecture.md §3.5 with these readings, agreed with AFS-
 - A new `session` id per page load; `seq` restarts with it.
 
 ## 4. Deferrable set, first lab reading
+
+Taken before Notes was split (#440); current sizes are in [revalidation.md](revalidation.md).
 
 One reading, not the AFS-07 result: a local production build served by
 `scripts/perf/serve-build-output.ts` (uncompressed), headless Chromium 1440×900 and 390×844, cold
