@@ -7,6 +7,18 @@ import { requireAuth } from '#lib/server/http/guards.ts';
 import type { LayoutServerLoad } from './$types';
 
 export const load: LayoutServerLoad = async ({ locals, url }) => {
+	if (!locals.user || !locals.session) {
+		return {
+			...renderedAccount(locals),
+			deskGuest: true,
+			deskTheme: null,
+			deskPresets: [],
+			deskWorkspaces: [],
+			deskActiveWorkspaceId: null,
+			blogAuthor: { granted: false, pendingRequest: null },
+			justGrantedKinds: [],
+		};
+	}
 	const { user } = requireAuth(locals, url.pathname);
 
 	const [theme, presets, workspaces, activeWorkspaceId, isBlogAuthor, pendingRequest, justGrantedKinds] =
@@ -24,6 +36,7 @@ export const load: LayoutServerLoad = async ({ locals, url }) => {
 
 	return {
 		...renderedAccount(locals),
+		deskGuest: false,
 		deskTheme: theme
 			? {
 					workspace: theme.workspace,
