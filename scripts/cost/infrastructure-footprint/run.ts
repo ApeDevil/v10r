@@ -5,9 +5,9 @@
  *   NODE_ENV=production bun run build
  *   bun run cost:footprint [--json <file>]
  *
- * Exits with an error when a capability is served by a smaller or a larger configuration than
- * `capabilities.ts` declares, when a required variable is not required, or when a page fails with
- * every service present. Needs `bun` and `redis-server` on the PATH. Method and result: README.md.
+ * Exits with an error when a capability is not served from exactly the configuration that
+ * `capabilities.ts` declares upwards, when a limit is shared without Redis or not shared with it,
+ * when a required variable is not required, or when a page fails with every service present. Needs `bun` and `redis-server` on the PATH. Method and result: README.md.
  */
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -27,13 +27,27 @@ import { startRedis } from './redis-process.ts';
 const MEASURE = resolve('scripts/cost/infrastructure-footprint/measure.ts');
 const SCHEMA_DUMP = resolve('scripts/cost/infrastructure-footprint/schema-dump.ts');
 
-function run(command: string, args: string[], environment: NodeJS.ProcessEnv): Promise<{ code: number; out: string }> {
+interface Ended {
+	code: number;
+	out: string;
+	errors: string;
+}
+
+function run(command: string, args: string[], environment: NodeJS.ProcessEnv): Promise<Ended> {
 	return new Promise((done, fail) => {
-		const child = spawn(command, args, { env: environment, stdio: ['ignore', 'pipe', 'ignore'] });
+		const child = spawn(command, args, { env: environment, stdio: ['ignore', 'pipe', 'pipe'] });
 		const out: Buffer[] = [];
+		const errors: Buffer[] = [];
 		child.stdout.on('data', (chunk: Buffer) => out.push(chunk));
+		child.stderr.on('data', (chunk: Buffer) => errors.push(chunk));
 		child.once('error', fail);
-		child.once('close', (code) => done({ code: code ?? 1, out: Buffer.concat(out).toString('utf-8') }));
+		child.once('close', (code) =>
+			done({
+				code: code ?? 1,
+				out: Buffer.concat(out).toString('utf-8'),
+				errors: Buffer.concat(errors).toString('utf-8').slice(-4000),
+			}),
+		);
 	});
 }
 
@@ -51,8 +65,8 @@ const measureWith = (
 	});
 
 async function measured<Result>(configuration: Configuration, workDirectory: string, ...mode: string[]) {
-	const { code, out } = await measureWith(configuration.variables, configuration.name, workDirectory, ...mode);
-	if (code !== 0) throw new Error(`${configuration.name} ${mode.join(' ')} ended with code ${code}`);
+	const { code, out, errors } = await measureWith(configuration.variables, configuration.name, workDirectory, ...mode);
+	if (code !== 0) throw new Error(`${configuration.name} ${mode.join(' ')} ended with code ${code}\n${errors}`);
 	return JSON.parse(out) as Result;
 }
 
@@ -74,7 +88,7 @@ const redis = await startRedis(workDirectory);
 const failures: string[] = [];
 try {
 	const dump = await run('bun', [SCHEMA_DUMP, workDirectory], process.env);
-	if (dump.code !== 0) throw new Error(`the local database could not be built: ${dump.out}`);
+	if (dump.code !== 0) throw new Error(`the local database could not be built: ${dump.errors}`);
 
 	const measurements = await Promise.all(
 		CONFIGURATIONS.map((configuration) => measured<Measurement>(configuration, workDirectory)),
@@ -82,6 +96,7 @@ try {
 	const secondInstance = await Promise.all(
 		CONFIGURATIONS.filter(({ functions }) => functions).map(async (configuration) => ({
 			name: configuration.name,
+			services: configuration.services,
 			status: await measured<number>(configuration, workDirectory, 'second-instance'),
 		})),
 	);
@@ -104,6 +119,9 @@ try {
 		console.log(`| ${name} | ${cells.join(' | ')} |`);
 		const firstServed = names[results.findIndex(({ outcome }) => outcome === 'served')];
 		if (firstServed !== smallest) failures.push(`${name}: first served by ${firstServed}, declared ${smallest}`);
+		for (const [position, { outcome }] of results.entries())
+			if (position > names.indexOf(smallest) && outcome !== 'served')
+				failures.push(`${name}: ${outcome} by ${names[position]}, though ${smallest} is declared to serve it`);
 	}
 	for (const { configuration, addresses, files, redirects, functions, pages, unanswered } of measurements) {
 		const { same, less, failed } = comparePages(pages, full.pages);
@@ -120,8 +138,13 @@ try {
 		if (configuration === 'full-service')
 			failures.push(...failed.map((address) => `${address} fails with every service`));
 	}
-	for (const { name, status } of secondInstance)
+	for (const { name, services, status } of secondInstance) {
 		console.log(`${name}: a limit spent on one instance answers ${status} on another`);
+		const spent = measurements.find(({ configuration }) => configuration === name)?.spentLimitStatus;
+		if (spent !== 429) failures.push(`${name}: the limit was not spent on the first instance, it answers ${spent}`);
+		const expected = services.includes('redis') ? 429 : 200;
+		if (status !== expected) failures.push(`${name}: another instance answers ${status}, expected ${expected}`);
+	}
 	for (const { missing, starts } of startsWithout) {
 		console.log(`minimal-dynamic without ${missing}: ${starts ? 'starts' : 'does not start'}`);
 		if (starts) failures.push(`${missing} is declared required, but the functions start without it`);

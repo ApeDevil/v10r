@@ -36,6 +36,8 @@ export interface Measurement {
 	functions: number;
 	pages: Record<string, PageResult>;
 	capabilities: CapabilityResult[];
+	/** What one instance answers once its limit is used up; null without functions. */
+	spentLimitStatus: number | null;
 	/** Hosts a function called that no local service stands in for. */
 	unanswered: Record<string, number>;
 }
@@ -135,7 +137,7 @@ async function measure(name: ConfigurationName, workDirectory: string): Promise<
 			calls: tally(answer.serviceCalls),
 		};
 	}
-	if (functions) await limitOfOneInstance(site, LIMITED.requests);
+	const spentLimitStatus = functions ? await limitOfOneInstance(site, LIMITED.requests + 1) : null;
 	return {
 		configuration: name,
 		addresses: addresses.length,
@@ -144,6 +146,7 @@ async function measure(name: ConfigurationName, workDirectory: string): Promise<
 		functions: counts.function,
 		pages,
 		capabilities,
+		spentLimitStatus,
 		unanswered,
 	};
 }

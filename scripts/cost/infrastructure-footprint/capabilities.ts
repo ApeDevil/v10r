@@ -28,6 +28,7 @@ export interface FootprintCapability {
 
 /** Object storage has no local stand-in here, in any configuration. */
 const NEEDS_OBJECT_STORAGE = ['blog-orphan-reaper'];
+const KEPT_WIDTH = 317;
 
 const SERVED: CapabilityOutcome = { outcome: 'served' };
 const refused = (loss: string): CapabilityOutcome => ({ outcome: 'refused', loss });
@@ -190,8 +191,11 @@ export const CAPABILITIES: readonly FootprintCapability[] = [
 		smallest: 'without-redis',
 		async use(visitor) {
 			const signedIn = withHeaders(SCRIPT, { cookie: visitor.session ?? '' });
-			const saved = await visitor.ask('/api/preferences', signedIn, json({ sidebarWidth: 320 }));
-			return saved.status === 204 ? SERVED : refused(`status ${saved.status}`);
+			await visitor.ask('/account/settings', signedIn);
+			const saved = await visitor.ask('/api/preferences', signedIn, json({ sidebarWidth: KEPT_WIDTH }));
+			if (saved.status !== 204) return refused(`status ${saved.status}`);
+			const settings = await visitor.ask('/account/settings', signedIn);
+			return new RegExp(`sidebarWidth:${KEPT_WIDTH}\\b`).test(settings.body) ? SERVED : refused('nothing was kept');
 		},
 	},
 	{
