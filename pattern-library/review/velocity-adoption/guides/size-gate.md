@@ -33,3 +33,6 @@ generateBundle() { this.emitFile({ type: 'asset', fileName: 'build.json', source
 9. "A few percent above today" is 40 bytes on a small site and trips on every edit. Put the ceiling between a day's work and the smallest library
    you want to catch: here 1.3 KB today, 53 KB for the library, a ceiling of 4 to 7 KB.
 10. A ceiling is raised only as a decision of its own, not in the change that broke it.
+
+**Added from the retest, not tried by a worker again**: delete the old build record when a build starts, so that a failed build leaves none. To see an
+`import()` that runs while the page loads without a browser, one worker ran the built page in `jsdom` with `node --experimental-vm-modules`.

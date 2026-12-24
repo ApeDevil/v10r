@@ -16,3 +16,4 @@ surface reads this directory.
 Independent adoption trials of Foundations records: `foundations-adoption/README.md`.
 Independent adoption trials of Data records: `data-adoption/README.md`.
 Independent adoption trials of Features records: `features-adoption/README.md`.
+Independent adoption trials of Velocity records: `velocity-adoption/README.md`.

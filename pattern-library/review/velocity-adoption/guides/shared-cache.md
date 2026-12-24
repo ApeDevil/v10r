@@ -39,3 +39,10 @@ const newer = await readStore(key);
 if (!newer || !isFresh(newer)) await calculateAndWrite(key);
 await store.delete(claim);
 ```
+
+**Added from the retest, not tried by a worker again**
+
+- Remove the "renewal is running" mark before the promise given to the host settles. Otherwise the next old read joins a finished renewal.
+- After asking the store, look at memory again and keep the younger value.
+- After a failed renewal the claim is a pause only while the store works. Without one, every old read tries the origin again.
+- Refuse input that is not JSON (`Map`, `NaN`, class instances): two such values can get the same key.

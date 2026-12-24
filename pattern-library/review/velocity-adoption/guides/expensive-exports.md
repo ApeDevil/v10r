@@ -28,3 +28,6 @@ runs.set(key, run);
 ```
 
 Limits hold per process. Several servers each have their own.
+
+**Added from the retest, not tried by a worker again**: v10r forgets a finished run a few microtasks after its work has ended, so an equal request in
+between joins it. Clean up in the `finally` directly around the work.

@@ -39,3 +39,9 @@ finally { clearTimeout(timer); running.then(leave, leave); }
 - The pause is `Math.random() * limit`, and it is skipped when it would outlast the request.
 - Attach a catch to the work before racing it, and start it inside an `async` function. A listener on the signal that throws is still not covered.
 - `NaN` as a limit means no limit in `bulkhead.ts`. Refuse it.
+
+**Added from the retest, not tried by a worker again**
+
+- When a vendor is stopped, refuse those who are in line at once instead of letting them wait for a place.
+- "Only a sliver was left" needs a number. Two workers chose a quarter and a half of the time the attempt would normally get.
+- `setTimeout` fires at once for more than 2,147,483,647 ms. Limit the time of a request.

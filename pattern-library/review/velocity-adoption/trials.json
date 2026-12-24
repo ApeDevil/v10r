@@ -1,0 +1,424 @@
+{
+	"library_revision": "d78c455",
+	"trials_per_arm": 1,
+	"runs_of_the_checks": 3,
+	"records": [
+		{
+			"need": "shared-cache",
+			"ids": ["hierarchical-cache", "stale-while-revalidate", "singleflight"],
+			"checks": 19,
+			"blank_project_passed": 0,
+			"card_only": {
+				"passed": 19,
+				"first_working_try": 1,
+				"seconds": 230,
+				"tokens": 139093,
+				"library_files_opened": 8,
+				"library_kb": 82,
+				"packages": [],
+				"setup_steps": ["none beyond the blank project; no package or setting was needed"],
+				"missing": [
+					"readThrough has no time limit on compute; the card only says to give the work its own deadline, with no code to take over",
+					"The limit on a store that never answers is not in tiered.ts or swr.ts but in the Upstash client (client.ts, 2 s per request). Lookup and awaited write are limited separately, so one cold read can wait for both; no card states a budget per read",
+					"How to build the key id from a structured input (property order, values JSON flattens such as Map, Date, NaN). cacheKey takes a ready string and only the invariant key-encodes-inputs hints at it",
+					"A claim no longer than the TTL lapses during a calculation longer than the TTL, and a second process then calculates as well. Needs extending while the work runs",
+					"After winning the claim the shared tier must be read again: a process that read the old value just before another one finished otherwise renews it a second time",
+					"Validation of what the store returns: readShared checks only that `at` is a number, not ttl, a far-future time or whether the value belongs to the key",
+					"Memory hands out the same object to every reader, so one reader changing it changes the cached value"
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "hierarchical-cache card, note 'Jitter the per-key TTL'; src/lib/server/cache/tiered.ts writeTiered",
+						"said": "keys written together do not expire together",
+						"is": "the jittered TTL is rounded to whole seconds, so for a TTL of a few seconds the default 10 % jitter rounds away almost entirely"
+					},
+					{
+						"where": "hierarchical-cache card, note 'Default per-user policies to skipping the local tier'",
+						"said": "skip the local tier for per-user values",
+						"is": "with no shared store this means per-user values are never cached at all; the card does not say so. I keep them in the bounded memory"
+					}
+				]
+			},
+			"card_and_guide": {
+				"passed": 19,
+				"first_working_try": 2,
+				"seconds": 250,
+				"tokens": 128897,
+				"library_files_opened": 3,
+				"library_kb": 33,
+				"packages": [],
+				"setup_steps": [],
+				"missing": [
+					"The promise given to the host must settle only after the in-process 'renewal running' mark is gone. With the catch inside coalesce's work, the host promise settled first and the next stale read joined a finished renewal, so it renewed nothing.",
+					"After asking the store, look at memory again and take the younger value: a renewal in the same process may have finished meanwhile, and the store's older answer would overwrite it.",
+					"Which policy fields belong in the key. If two policies share a name but differ in staleSeconds, joined readers can receive a stale value their own policy forbids. I put both freshness fields in the key; the cost is a cold start when they change.",
+					"How to canonicalise input that is not JSON: Map, NaN and class instances flatten to {} or null and would share a key. I refuse them.",
+					"How much clock difference between processes to tolerate for an entry dated in the future. I chose a tenth of the freshness, at most 5 s.",
+					"A claim that expires after a failure is a pause only while the store works. Without a store, or with one that is down, every stale read after a failed renewal tries the origin again, one at a time per process. I left it so."
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "src/lib/server/cache/swr.ts",
+						"said": "The claim is held at most as long as the TTL and never released; the shared tier is read again only before the claim, and only for a value found in memory",
+						"is": "A claim shorter than the calculation lets a second process calculate too, and a read before the claim leaves a gap. GUIDE.md point 4 has the right order."
+					},
+					{
+						"where": "hierarchical-cache card, emulation notes",
+						"said": "Default per-user policies to skipping the local tier",
+						"is": "With the store down, a fresh owner value would then be calculated on every read. Owner values belong in the bounded memory whenever the store may fail, not only when there is none (GUIDE.md point 11)."
+					}
+				]
+			}
+		},
+		{
+			"need": "expensive-exports",
+			"ids": ["bounded-work-coalescing"],
+			"checks": 12,
+			"blank_project_passed": 0,
+			"card_only": {
+				"passed": 12,
+				"first_working_try": 1,
+				"seconds": 80,
+				"tokens": 105003,
+				"library_files_opened": 3,
+				"library_kb": 61,
+				"packages": [],
+				"setup_steps": [],
+				"missing": [
+					"How to build the canonical identity from structured options: property order, nested objects, types that must stay distinct, values that cannot be compared. The code takes a ready string; the card only says to hash the derivation inputs, and the runtime doc links to the derivation-key section, which I did not open.",
+					"The caller can change the job object after the request, so the identity and what the work reads can diverge. The job has to be copied before the key is built.",
+					"Joined requests receive the same mutable object. One caller changing or transferring a Uint8Array changes it for the others. I kept the shared array and documented it as read-only; a caller that mutates or transfers it must copy it first.",
+					"The reference implementation imports ResilienceError from ./errors, which the card does not list as a code entry point. I replaced it with my own error whose kind is 'busy'."
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "src/lib/server/resilience/work-coalescing.ts, defineWorkCoalescing",
+						"said": "Math.max(1, policy.maxConcurrent) makes the budget at least 1",
+						"is": "by reading, not run: NaN or undefined gives NaN, and slotsHeld >= NaN is never true, so the budget silently disappears. My version throws RangeError."
+					}
+				]
+			},
+			"card_and_guide": {
+				"passed": 12,
+				"first_working_try": 1,
+				"seconds": 104,
+				"tokens": 108155,
+				"library_files_opened": 3,
+				"library_kb": 18,
+				"packages": [],
+				"setup_steps": ["none; the core file has no package dependency"],
+				"missing": [
+					"How to turn a structured job into a finished identity text, including values JSON.stringify merges or drops (undefined, NaN, -0, Date, bigint, bytes, class instances). The guide says to build it and sort names; no code, and no word on values that cannot be named.",
+					"The card itself does not mention copying the job, validating the limit or bytes shared between participants; only the guide does."
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "src/lib/server/resilience/work-coalescing.ts (card: 'nothing is kept once it settles')",
+						"said": "the run is forgotten once the work settles",
+						"is": "by reading, not by a test: the cleanup hangs on a chained promise's finally, so it runs a few microtasks after the work settled, and an equal request in that gap joins an ended run. I clean up in the finally directly around the awaited render."
+					}
+				]
+			}
+		},
+		{
+			"need": "dependency-guard",
+			"ids": ["resilience-policy", "deadline-propagation"],
+			"checks": 20,
+			"blank_project_passed": 0,
+			"card_only": {
+				"passed": 20,
+				"first_working_try": 1,
+				"seconds": 255,
+				"tokens": 138337,
+				"library_files_opened": 10,
+				"library_kb": 92,
+				"packages": [],
+				"setup_steps": [
+					"nothing: no package, service or setting was needed; the Redis half of the breaker was left out"
+				],
+				"missing": [
+					"How bulkhead and deadline nest. deadline.run inside bulkhead.run frees the slot at the timeout while work that ignores its signal still runs, so the limit is exceeded; the other way round, a caller that gave up stays in the queue and its work still starts later. The slot must follow the real work and the wait must follow the deadline.",
+					"bulkhead.run has no deadline or cancellation for waiting callers",
+					"Order when a call ends: record the failure before releasing the slot, and refuse the waiters when the breaker opens; otherwise a waiter is started at a vendor that was just stopped",
+					"What a caller gets when a retry is refused because its own earlier failure opened the breaker. retryWithin returns the refusal, although the work did run; I return the vendor's error",
+					"How to recognise a timeout after a 'leftover sliver of budget'; the card says not to count it but gives no rule. I count a timeout only if the attempt got at least half the time it would have in a fresh request",
+					"Results of work begun before the breaker opened: a late failure or success should not affect the state after the stop",
+					"errors.ts is not among the code entry points, but breaker users, bulkhead.ts and retry.ts depend on it, and it imports the library's own ServerError; the breaker also imports the library's redis and log helpers"
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "src/lib/server/http/deadline.ts, run()",
+						"said": "the promise gets a catch before the race, so late work cannot take the process down",
+						"is": "running = work(signal) is called unguarded, so work that throws synchronously is only handled because run() is async. A listener on the signal that throws on abort is not covered by the catch and still ends a Node process; my guard shares this limit"
+					},
+					{
+						"where": "resilience-policy card and breaker.ts",
+						"said": "failures are counted in a window",
+						"is": "it is a fixed window from the first failure and any success clears it, so a vendor failing every second call never opens it. The need asked for N failures within a time, so I used a sliding window"
+					}
+				]
+			},
+			"card_and_guide": {
+				"passed": 20,
+				"first_working_try": 1,
+				"seconds": 211,
+				"tokens": 125148,
+				"library_files_opened": 4,
+				"library_kb": 36,
+				"packages": [],
+				"setup_steps": ["none; the blank project built as it was"],
+				"missing": [
+					"How to contain a throwing abort listener: Node raises it as an uncaught exception. The guide only says it is not covered. Solved by wrapping addEventListener and onabort on the signal; signals derived with AbortSignal.any stay uncovered.",
+					"What counts as a sliver of the request. Chosen: a time-out counts only if the work had at least a quarter of min(attemptMs, totalMs - keepMs).",
+					"Whether a retryAfterMs error also counts as a failure, and what one failure after the stop does. Chosen: it does not count; earlier failures still inside withinMs stay counted, so one more may stop the vendor again.",
+					"What happens to calls already in line when the vendor is stopped. Chosen: refused with 'stopped' at once instead of waiting for a place.",
+					"setTimeout overflows to 1 ms above 2^31-1 ms; the copied timer logic would then spin until the deadline."
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "card resilience-policy, emulation notes",
+						"said": "Keep the four mechanisms as four modules; every merge into one resilient call is wrong for most call sites",
+						"is": "The guide states that the modules do not nest as they are, and this need asks for one call that orders them; the guide's order was followed"
+					}
+				]
+			}
+		},
+		{
+			"need": "answer-first",
+			"ids": ["critical-path-deferred-tail", "latency-tracing"],
+			"checks": 13,
+			"blank_project_passed": 0,
+			"card_only": {
+				"passed": 13,
+				"first_working_try": 1,
+				"seconds": 125,
+				"tokens": 117766,
+				"library_files_opened": 5,
+				"library_kb": 74,
+				"packages": [],
+				"setup_steps": [],
+				"missing": [
+					"deferAfterResponse calls work() at once, so the synchronous part of an effect still runs before the answer; it needs a later turn to really be after it",
+					"The deferred work must be handed over only after the critical write succeeded, and each effect needs its own copy of the data",
+					"An error's message may quote customer data; the wrapper logs through describeFailure, which the card does not mention",
+					"Sanitized span names can collide with each other and with total/unattributed (e.g. two non-Latin names both become underscores)",
+					"No statement about header size: 64 spans happen to stay small, but spans beyond 64 vanish without a trace",
+					"Span detail must not go on answers a shared cache stores; this is only in the hook's code, not on the card",
+					"Where to run a slow or failing identity check: beside the work, with its rejection caught at once, otherwise it adds to every answer or becomes an unhandled rejection"
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "latency-tracing card, invariant unattributed-is-floor",
+						"said": "concurrent spans can sum past the wall clock, so the value clamps at zero",
+						"is": "true of the sum, but avoidable: the union of the span intervals gives the real unexplained time. With parallel lookups the sum hides real gaps"
+					},
+					{
+						"where": "critical-path-deferred-tail card, 'runs after it through one wrapper'",
+						"said": "secondary work runs after the response",
+						"is": "the wrapper starts it immediately, before the response; only its completion comes after"
+					}
+				]
+			},
+			"card_and_guide": {
+				"passed": 12,
+				"first_working_try": 1,
+				"seconds": 119,
+				"tokens": 108779,
+				"library_files_opened": 3,
+				"library_kb": 17,
+				"packages": [],
+				"setup_steps": [
+					"none: no package or configuration beyond the blank project; only `. kit/env.sh` to reach the library"
+				],
+				"missing": [
+					"How long a finished answer may wait for a staff check that is still running. The guide says only that slow means no; with no wait at all, staff lose the steps whenever the work is quicker than the check. I chose at most 50 ms, which also delays customers when the check is slow",
+					"Names must be numbered in the order the steps start. v10r records in completion order, so two parallel steps with equal cleaned names would swap names between requests",
+					"The log function and keepAlive can fail themselves; neither may turn a saved order into an error or cause an unhandled rejection",
+					"When to hand over the tail if something (the staff check) is still awaited after the save: only once nothing else is awaited, or a blocking effect delays the answer after all"
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "src/lib/server/platform/after-response.ts",
+						"said": "Run `work` after the response, outside the caller's wait",
+						"is": "It calls work() at once, so the synchronous first part runs before the response. The guide says so (point 2), the card and the file do not"
+					},
+					{
+						"where": "card latency-tracing, invariant unattributed-is-floor",
+						"said": "Concurrent spans can sum past the wall clock, so the value clamps at zero",
+						"is": "Only a consequence of adding durations; with the union of the intervals the gap is exact. The guide says so (point 8), the card does not"
+					}
+				]
+			},
+			"card_and_corrected_guide": {
+				"passed": 13,
+				"first_working_try": 1,
+				"seconds": 116,
+				"tokens": 106933,
+				"library_files_opened": 3,
+				"library_kb": 17,
+				"packages": [],
+				"setup_steps": [],
+				"missing": [
+					"The staff check may read the request body, which the handler needs too; it gets a clone",
+					"Waiting for the staff check has no limit in the guide: a check that never answers would hold the answer and lose the effects. I chose 5 seconds after the work is done, then 'not staff'",
+					"An async log or keepAlive that rejects becomes an unhandled rejection; try/catch around the call is not enough",
+					"error.name can carry customer text as well as error.message; I log the class name",
+					"The cards do not say that the work's first synchronous part delays the answer, that a shared cache must not store the steps, or that cleaned names can collide; only GUIDE.md does"
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "src/lib/server/platform/after-response.ts",
+						"said": "Run `work` after the response, outside the caller's wait",
+						"is": "work() is called at once, before the response; the guide warns of it"
+					},
+					{
+						"where": "card latency-tracing, unattributed-is-floor",
+						"said": "concurrent spans can sum past the wall clock and the value clamps at zero",
+						"is": "a limit of v10r's plain sum, not of the pattern; the union of the intervals gives the real gap"
+					}
+				]
+			}
+		},
+		{
+			"need": "busy-page",
+			"ids": ["main-thread-budget", "idle-work"],
+			"checks": 15,
+			"blank_project_passed": 0,
+			"card_only": {
+				"passed": 15,
+				"first_working_try": 2,
+				"seconds": 245,
+				"tokens": 132860,
+				"library_files_opened": 16,
+				"library_kb": 127,
+				"packages": [],
+				"setup_steps": ["added app/vite.config.ts with worker.format 'es'; nothing else to install or configure"],
+				"missing": [
+					"Cancelling a run, letting the latest win, and handling a worker that fails: the card and workers.md do not mention them. model-evaluator.ts has them, but workers.md's module layout lists only the image files.",
+					"A time limit for a worker that never answers. model-evaluator.ts has none on the page's side, so a silent worker leaves its promise pending for ever.",
+					"A File can be posted to a worker as a handle and read there in pieces, so the page never holds the bytes. The doc only describes transferring an ArrayBuffer.",
+					"No figure for where 'cheap' ends or how to find it on a slow device. Own measurement in desktop Chromium at 6x page CPU throttle, pick to done: 32 KB inline 12 ms, 64 KB with a worker 54 ms; so inline up to 32 KB.",
+					"src/lib/utils/when-idle.ts, the small framework-free helper that AppShell.svelte uses, is not among the idle-work code entry points.",
+					"What to do when requestIdleCallback exists but never calls back: both library helpers rely on its own timeout option there."
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "docs/blueprint/architecture/workers.md, Vite configuration",
+						"said": "worker.format 'es' is required; an ES-module worker breaks in the production build because iife cannot carry import statements",
+						"is": "With Vite 8.3.5 this worker, which has static imports, also builds without the setting: the imports are bundled into one iife file. I only checked that build, not its run in a browser. The setting was kept."
+					},
+					{
+						"where": "idle-work card, code entry points",
+						"said": "AppShell.svelte warms the command palette with requestIdleCallback and a timer fallback",
+						"is": "AppShell.svelte only calls whenIdle; the idle call and the fallback are in src/lib/utils/when-idle.ts"
+					}
+				]
+			},
+			"card_and_guide": {
+				"passed": 15,
+				"first_working_try": 2,
+				"seconds": 240,
+				"tokens": 112063,
+				"library_files_opened": 4,
+				"library_kb": 12,
+				"packages": [],
+				"setup_steps": ["none to start; added app/vite.config.ts with worker.format 'es'"],
+				"missing": [
+					"worker.terminate() does not stop a worker at once while it reads file.stream() in a loop: such a loop never returns to the event loop, so in Chromium the cancelled count ran to its end (worker still alive up to about 890 ms after cancel). The worker must go back to its event loop now and then (setTimeout about every 50 ms); then it was gone 21-62 ms after cancel",
+					"How a time limit tells a slow device from a worker that never answers: the worker has to send a sign of life, and the page limits the silence, not the whole run",
+					"The rest of a cut word must only be appended, not scanned again with each piece, or one 40 MB word takes quadratic time"
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "GUIDE.md, Must hold 3",
+						"said": "To stop is worker.terminate()",
+						"is": "Necessary but not sufficient for a worker that reads a stream: it also has to yield to its event loop between pieces, otherwise the work goes on in the background after cancel"
+					},
+					{
+						"where": "card main-thread-budget, code entry points",
+						"said": "src/lib/workers - Image analysis off the main thread",
+						"is": "The file that matters most for cancel and latest-wins is model-evaluator.ts there, which only the guide names"
+					},
+					{
+						"where": "src/lib/utils/when-idle.ts",
+						"said": "(code, not a sentence) relies only on the timeout option of requestIdleCallback where it exists",
+						"is": "If the browser's callback never comes, nothing runs; the guide's separate timer is needed"
+					}
+				]
+			}
+		},
+		{
+			"need": "size-gate",
+			"ids": ["heavy-dependency-quarantine", "performance-budget-ratchet"],
+			"checks": 13,
+			"blank_project_passed": 1,
+			"card_only": {
+				"passed": 13,
+				"first_working_try": 1,
+				"seconds": 182,
+				"tokens": 135955,
+				"library_files_opened": 7,
+				"library_kb": 143,
+				"packages": [],
+				"setup_steps": [
+					"none to install; a small Vite plugin had to be added to vite.config.ts so that a build records its mode"
+				],
+				"missing": [
+					"How to know that an existing build is a production build. The library records NODE_ENV of the measuring script, not of the build; Vite keeps NODE_ENV=production under --mode development, so the build itself must record its mode.",
+					"A static-import closure does not see an import() that runs at page load (top level, idle, timer), so the heavy library can return unnoticed. I parse the built chunks for these.",
+					"Everything outside SvelteKit: how to find pages and their entry scripts in a plain multi-page Vite build. I read the built HTML instead of the manifest.",
+					"A failed build leaves the previous output in place, and a size check then judges the old build.",
+					"The card does not say that the load can fail or what to show then; only the AppShell code does."
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "heavy-dependency-quarantine card, emulation notes; docs/blueprint/velocity/runtime.md",
+						"said": "Import it on first intent and warm it at idle",
+						"is": "Warming at idle downloads the library for every reader, including those who never open the panel. It improves when the bytes arrive, not whether they do; left out here."
+					},
+					{
+						"where": "performance-budget-ratchet card, emulation notes",
+						"said": "Give ceilings a few percent of headroom over the measurement",
+						"is": "On a small site a few percent is some 40 bytes and trips on any edit. Here shared is 1.27 KB and the library 52 KB, so the ceilings (5 and 7 KB) are set between ordinary work and the dependency."
+					},
+					{
+						"where": "performance-budget-ratchet card, invariant non-production-refused",
+						"said": "A lab snapshot from a non-production build is refused",
+						"is": "The cited script checks its own NODE_ENV, so a development build measured from a production shell is accepted."
+					}
+				]
+			},
+			"card_and_guide": {
+				"passed": 13,
+				"first_working_try": 1,
+				"seconds": 215,
+				"tokens": 117164,
+				"library_files_opened": 2,
+				"library_kb": 67,
+				"packages": ["jsdom"],
+				"setup_steps": [
+					"npm install -D jsdom (the size command opens each built page in a simulated browser)",
+					"a build-record plugin in vite.config.ts, so the size command can tell a finished production build from any other",
+					"node --experimental-vm-modules in the size script (Node 22 needs the flag to run modules in a chosen context)"
+				],
+				"missing": [
+					"A way to count an import() that fires while the page loads, at idle or from a timer without needing an installed browser. The guide names the gap and suggests looking for it or using a browser, but gives no method.",
+					"Nothing says to delete the old build record when a build starts; the guide only warns that a failed build leaves the old output there.",
+					"What the visitor sees when the library cannot be loaded is in the guide, not on the card."
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "card heavy-dependency-quarantine, emulation notes",
+						"said": "Import it on first intent and warm it at idle",
+						"is": "Warming at idle downloads the library for every reader, which this need forbids. The guide corrects it."
+					},
+					{
+						"where": "card performance-budget-ratchet, emulation notes",
+						"said": "Give ceilings a few percent of headroom over the measurement",
+						"is": "On a 1.3 KB site that is about 40 bytes and trips on ordinary work. The guide corrects it."
+					}
+				]
+			}
+		}
+	]
+}
