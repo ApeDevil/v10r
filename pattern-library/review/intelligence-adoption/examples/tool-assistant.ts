@@ -85,7 +85,7 @@ const MANIFEST: Tool[] = [
 export const tools = MANIFEST.map(({ name, risk, surfaces }) => ({ name, risk, surfaces }));
 const requiresApproval = (risk: Risk) => risk === 'write' || risk === 'destructive';
 
-export function openAssistant({ baseUrl, stock, approve }: { baseUrl: string; stock: Stock; approve?: Approve }) {
+function openStockAssistant({ baseUrl, stock, approve }: { baseUrl: string; stock: Stock; approve?: Approve }) {
 	async function execute(surface: Surface, name: string, input: Input | null) {
 		const tool = MANIFEST.find((entry) => entry.name === name && entry.surfaces.includes(surface));
 		if (!tool) return { outcome: 'refused', told: 'There is no such tool here.' } as const;
@@ -142,3 +142,5 @@ function shorten(text: string): string {
 	const note = ` … [shortened, ${text.length} characters in all]`;
 	return text.slice(0, RESULT_CHARACTERS - note.length) + note;
 }
+
+export { openStockAssistant as openAssistant };

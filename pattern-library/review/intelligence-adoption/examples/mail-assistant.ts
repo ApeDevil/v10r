@@ -27,7 +27,7 @@ const escapeText = (value: string) => value.replaceAll('&', '&amp;').replaceAll(
 const wrap = (source: string, value: unknown) =>
 	`<untrusted-content source="${source}">\n${escapeText(JSON.stringify(value))}\n</untrusted-content>`;
 
-export function openAssistant(options: {
+function openMailAssistant(options: {
 	baseUrl: string;
 	mailbox: Mailbox;
 	approve: (mail: Outgoing) => Promise<boolean>;
@@ -104,3 +104,5 @@ export function render(markdown: string, linkHosts: string[]): string {
 		},
 	});
 }
+
+export { openMailAssistant as openAssistant };

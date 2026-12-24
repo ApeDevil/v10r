@@ -20,7 +20,7 @@ const TOOLS = [
 	{ name: 'delete_note', description: 'Suggest a deletion; a person decides', parameters: object({ noteId: text }) },
 ];
 
-export async function open({ baseUrl, approvalSeconds }: { baseUrl: string; approvalSeconds: number }) {
+async function openSharedNotes({ baseUrl, approvalSeconds }: { baseUrl: string; approvalSeconds: number }) {
 	const db = new PGlite();
 	await db.exec(`
 		create table note (
@@ -160,3 +160,5 @@ export async function open({ baseUrl, approvalSeconds }: { baseUrl: string; appr
 		close: () => db.close(),
 	};
 }
+
+export { openSharedNotes as open };

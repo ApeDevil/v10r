@@ -44,7 +44,7 @@ export function chunksOf(markdown: string, title: string): { heading: string; te
 	});
 }
 
-export async function open({ embed, model }: Services) {
+async function openKnowledgeBase({ embed, model }: Services) {
 	const db = new PGlite({ extensions: { vector } });
 	await db.exec(`
 		create extension vector;
@@ -184,3 +184,5 @@ export async function open({ embed, model }: Services) {
 		close: () => db.close(),
 	};
 }
+
+export { openKnowledgeBase as open };
