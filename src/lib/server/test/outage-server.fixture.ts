@@ -6,6 +6,7 @@ export type OutageMode = 'none' | 'reset' | 'silent' | 'stalled-body' | 'overloa
 export interface OutageServer {
 	origin: string;
 	arrivals: string[];
+	nextArrival(): Promise<void>;
 	fail(mode: OutageMode): void;
 	recover(): void;
 	close(): Promise<void>;
@@ -16,8 +17,11 @@ type HealthyAnswer = (request: http.IncomingMessage, response: http.ServerRespon
 export async function startOutageServer(answer: HealthyAnswer): Promise<OutageServer> {
 	let mode: OutageMode = 'none';
 	const arrivals: string[] = [];
+	let arrivalWaiters: Array<() => void> = [];
 	const server = http.createServer((request, response) => {
 		arrivals.push(`${request.method} ${request.url?.split('?')[0]}`);
+		for (const arrived of arrivalWaiters) arrived();
+		arrivalWaiters = [];
 		request.resume();
 		switch (mode) {
 			case 'reset':
@@ -41,6 +45,7 @@ export async function startOutageServer(answer: HealthyAnswer): Promise<OutageSe
 	return {
 		origin: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
 		arrivals,
+		nextArrival: () => new Promise((resolve) => arrivalWaiters.push(resolve)),
 		fail(next) {
 			mode = next;
 		},
