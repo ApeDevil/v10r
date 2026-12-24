@@ -44,7 +44,9 @@ local capacity = tonumber(ARGV[3])
 redis.call('ZREMRANGEBYSCORE', KEYS[1], '-inf', now)
 local leases = redis.call('ZRANGE', KEYS[1], 0, -1, 'WITHSCORES')
 local held = 0
-for i = 1, #leases, 2 do held = held + tonumber(string.match(leases[i], ':(%d+)$')) end
+for i = 1, #leases, 2 do
+  if leases[i] ~= ARGV[5] then held = held + tonumber(string.match(leases[i], ':(%d+)$')) end
+end
 local nextExpiry = -1
 if #leases > 0 then nextExpiry = tonumber(leases[2]) end
 if held + weight > capacity then return {0, held, nextExpiry} end

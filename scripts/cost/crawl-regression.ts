@@ -682,11 +682,22 @@ function seededRoutes(seed: CrawlSeed): BuildOutputRoute[] {
 	return [];
 }
 
-/** The build in `outputDir`, routed by its own table; functions run in this process with `fetch` mocked. */
-export function buildOutputSite(outputDir = resolve('.vercel/output'), seed?: CrawlSeed): CrawlSite {
+/** Answers an outbound call in place of the service it was meant for. */
+export type ServiceAnswer = (call: OutboundCall, request: Request) => Promise<Response>;
+
+/**
+ * The build in `outputDir`, routed by its own table; functions run in this process with `fetch`
+ * mocked, or answered by `services` when a caller brings local ones. `routed` changes the table first.
+ */
+export function buildOutputSite(
+	outputDir = resolve('.vercel/output'),
+	seed?: CrawlSeed,
+	services?: ServiceAnswer,
+	routed: (config: BuildOutputConfig) => BuildOutputConfig = (config) => config,
+): CrawlSite {
 	const staticDir = join(outputDir, 'static');
 	const functionsDir = join(outputDir, 'functions');
-	const config = JSON.parse(readFileSync(join(outputDir, 'config.json'), 'utf-8')) as BuildOutputConfig;
+	const config = routed(JSON.parse(readFileSync(join(outputDir, 'config.json'), 'utf-8')) as BuildOutputConfig);
 	if (seed) config.routes = [...seededRoutes(seed), ...(config.routes ?? [])];
 	const servedAt = new Map(Object.entries(config.overrides ?? {}).map(([file, { path }]) => [`/${path}`, file]));
 	const fileAt = (path: string): string | null => {
@@ -705,6 +716,7 @@ export function buildOutputSite(outputDir = resolve('.vercel/output'), seed?: Cr
 		const url = new URL(input instanceof Request ? input.url : String(input));
 		const service = serviceOf(url);
 		callsOfRequest.getStore()?.push({ service, host: url.host });
+		if (services) return services({ service, host: url.host }, new Request(input, init));
 		if (service === 'redis') return redisAnswer(url, init?.body);
 		return new Response('mocked: the crawl regression check calls no live provider', { status: 503 });
 	};
@@ -785,13 +797,18 @@ export function buildOutputSite(outputDir = resolve('.vercel/output'), seed?: Cr
 					runFunction(decision.target as string, new Request(url.href, { headers, ...request })),
 				);
 				const body = await response.text();
+				const cookies = response.headers.getSetCookie();
 				return {
 					answeredBy: 'function',
 					target: decision.target,
 					status: response.status,
 					location: response.headers.get('location'),
 					contentType: response.headers.get('content-type') ?? '',
-					headers: { ...routeHeaders, ...Object.fromEntries(response.headers) },
+					headers: {
+						...routeHeaders,
+						...Object.fromEntries(response.headers),
+						...(cookies.length > 0 && { 'set-cookie': cookies.join(', ') }),
+					},
 					body,
 					bytes: Buffer.byteLength(body),
 					serviceCalls: calls,
