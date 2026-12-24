@@ -15,7 +15,10 @@ function fakeRenderer(events: string[], name: string, uniforms?: object) {
 		dispose: () => events.push(`${name} disposed`),
 		forceContextLoss: () => events.push(`${name} context released`),
 	} as unknown as Renderer;
-	const picture = () => renderer.renderBufferDirect(...([null, null, null, material, null, null] as never));
+	const picture = () =>
+		renderer.renderBufferDirect(
+			...([null, null, null, material, null, null] as unknown as Parameters<Renderer['renderBufferDirect']>),
+		);
 	return { renderer, draw, picture };
 }
 
