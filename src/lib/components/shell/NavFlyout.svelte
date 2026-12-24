@@ -143,7 +143,7 @@ function handleTriggerKeydown(e: KeyboardEvent) {
 }
 
 $effect(() => {
-	page.url.pathname;
+	page.url.href;
 	isOpen = false;
 });
 
@@ -274,6 +274,8 @@ function portal(node: HTMLElement) {
 	}
 
 	.flyout-panel {
+		max-height: calc(100dvh - 1rem);
+		overflow-y: auto;
 		animation: flyoutIn var(--duration-fast) ease-out;
 	}
 
