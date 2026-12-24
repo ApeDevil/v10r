@@ -14,7 +14,7 @@
  * It runs under Node, like the functions do on the platform.
  *
  * It reads the Build Output API the way its documentation describes it: routes in order, `src`
- * anchored, `has` and `missing` conditions, `continue`, `$n` substitution, then the file lookup, then the
+ * anchored, `methods`, `has` and `missing` conditions, `continue`, `$n` substitution, then the file lookup, then the
  * routes after it. It is not the platform: whatever Vercel's router does beyond that
  * description (limits, header precedence, caching) is not shown here.
  * Never point a crawler at production; this is what the crawl probe is pointed at instead.
@@ -42,6 +42,7 @@ interface Decision {
 
 /** What a request carries that a route can ask about. */
 export interface RoutedRequest {
+	method?: string;
 	path: string;
 	query: URLSearchParams;
 	headers: Headers;
@@ -69,6 +70,7 @@ function holds(condition: RouteCondition, request: RoutedRequest): boolean {
 }
 
 const applies = (route: Route, request: RoutedRequest) =>
+	((route.methods as string[] | undefined)?.includes(request.method ?? 'GET') ?? true) &&
 	(route.has ?? []).every((condition) => holds(condition, request)) &&
 	!((route.missing ?? []) as RouteCondition[]).some((condition) => holds(condition, request));
 
@@ -175,7 +177,7 @@ if (process.argv[1]?.endsWith('serve-build-output.ts')) {
 		}
 		const decision = decide(
 			config,
-			{ path: url.pathname, query: url.searchParams, headers: incoming.headers },
+			{ method: incoming.method, path: url.pathname, query: url.searchParams, headers: incoming.headers },
 			fileAt,
 			functionAt,
 		);
