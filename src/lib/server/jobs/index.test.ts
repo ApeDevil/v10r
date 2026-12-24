@@ -33,3 +33,25 @@ describe('jobsDueOn', () => {
 		expect(due.indexOf('dbops-refresh')).toBeLessThan(due.indexOf('dbops-reaper'));
 	});
 });
+
+describe('runsAfter', () => {
+	const dependents = Object.entries(jobs).flatMap(([slug, { runsAfter }]) => (runsAfter ? [{ slug, runsAfter }] : []));
+
+	it('names the documented producers', () => {
+		expect(Object.fromEntries(dependents.map(({ slug, runsAfter }) => [slug, runsAfter]))).toEqual({
+			'analytics-cleanup': ['bot-hits-flush', 'page-requests-flush', 'analytics-rollup'],
+			'notification-delivery': ['notification-digest'],
+			'retrieval-graph-cleanup': ['desk-retrieval-sync'],
+			'dbops-reaper': ['dbops-refresh'],
+		});
+	});
+
+	it.each(dependents)('$slug follows producers of the same sweep that wait for nothing themselves', (dependent) => {
+		const order = jobsDueOn(SUNDAY);
+		for (const producer of dependent.runsAfter) {
+			expect(order).toContain(producer);
+			expect(order.indexOf(producer)).toBeLessThan(order.indexOf(dependent.slug));
+			expect(jobs[producer]?.runsAfter).toBeUndefined();
+		}
+	});
+});
