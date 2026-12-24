@@ -299,6 +299,13 @@ work, so the file ends with a deliberately N+1 access pattern and requires the c
 it. If that case ever passes by reporting a flat count, everything above it is measuring
 nothing.
 
+### A flat statement count can still read the whole table
+
+`screen-read-growth.pglite.test.ts` counts the rows each list screen reads at two table sizes; only
+the exact total may grow. Drizzle's index `.desc()` is `NULLS LAST`, its `orderBy` `desc()` is
+`NULLS FIRST`, and Postgres then sorts the whole table. Order by `… desc nulls last`, unless a rare
+filter applies, and end with the id: equal dates otherwise repeat rows across pages.
+
 ### Proving the plan, not just the count
 
 A flat count says nothing about whether the one query is cheap. `scripts/perf/db-explain.ts`
