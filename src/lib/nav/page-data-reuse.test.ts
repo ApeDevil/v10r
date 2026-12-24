@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { reusePageData } from './page-data-reuse.ts';
+import { REMEMBERED_PAGES, reusePageData } from './page-data-reuse.ts';
 
 const ORIGIN = 'https://v10r.test';
 const FILE = 'public, max-age=0, must-revalidate';
@@ -88,6 +88,14 @@ describe('reusePageData', () => {
 		answer = respond(FILE);
 		await read('/ced/__data.json');
 		expect(modes()).toEqual(['default', 'default']);
+	});
+
+	it('starts over instead of remembering ever more addresses', async () => {
+		for (let page = 0; page < REMEMBERED_PAGES; page++) await read(`/ced/__data.json?q=${page}`);
+		await read('/ced/__data.json?q=0');
+		await read('/ced/__data.json?q=one-more');
+		await read('/ced/__data.json?q=0');
+		expect(modes().slice(REMEMBERED_PAGES)).toEqual(['force-cache', 'default', 'default']);
 	});
 
 	it('forgets every address and puts the original fetch back when the layout goes away', async () => {

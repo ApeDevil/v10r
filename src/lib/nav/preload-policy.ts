@@ -73,7 +73,6 @@ export function dataPreloadIsFile(url: URL, cookies = ''): boolean {
 	return true;
 }
 
-/** A guess here takes the bandwidth of the page the reader does ask for. Safari and Firefox report nothing. */
 function connectionIsSlow(): boolean {
 	const { connection } = navigator as Navigator & { connection?: { effectiveType?: string } };
 	return /2g/.test(connection?.effectiveType ?? '');

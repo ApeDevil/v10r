@@ -303,15 +303,18 @@ async function run() {
 	await throttle(cdp, { rtt, kbps, cpu });
 
 	const samples: Sample[] = [];
+	const [first, ...others] = JOURNEY;
+	const record = (sample: Sample) => {
+		if (inputs.includes(sample.input)) samples.push(sample);
+	};
+	const pressed = inputs.filter((input) => input !== 'back' && input !== 'forward');
+	const history = pressed.length < inputs.length;
 	for (let lap = 0; lap < laps; lap++)
-		for (const input of inputs) {
-			if (input === 'back' || input === 'forward') continue;
-			for (const path of [...JOURNEY.slice(1), JOURNEY[0]]) samples.push(await visit(page, cdp, input, path));
-			const back = [...JOURNEY.slice(1)].reverse();
-			if (inputs.includes('back') && input !== 'tap')
-				for (const path of back) samples.push(await visit(page, cdp, 'back', path));
-			if (inputs.includes('forward') && input !== 'tap')
-				for (const path of [...JOURNEY.slice(2), JOURNEY[0]]) samples.push(await visit(page, cdp, 'forward', path));
+		for (const input of pressed.length > 0 ? pressed : (['click'] as const)) {
+			for (const path of [...others, first]) record(await visit(page, cdp, input, path));
+			if (!history || (input === 'tap' && pressed.length > 1)) continue;
+			for (const path of [...others].reverse()) record(await visit(page, cdp, 'back', path));
+			for (const path of [...others.slice(1), first]) record(await visit(page, cdp, 'forward', path));
 		}
 	await browser.close();
 

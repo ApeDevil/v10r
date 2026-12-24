@@ -1,12 +1,6 @@
-/**
- * A page served as a file never changes within one deployment, yet the router asks the network for
- * its data again on every return: one round trip per Back, per Forward and per repeated visit.
- * Once this tab has the file, the browser's own HTTP cache answers instead (`force-cache`).
- *
- * Only the addresses are kept here, never a payload, and only until the public layout goes away:
- * a new document may belong to a newer deployment and asks the network first.
- */
 import { dataPreloadIsFile } from './preload-policy.ts';
+
+export const REMEMBERED_PAGES = 200;
 
 function pageOfData(input: RequestInfo | URL): URL | null {
 	const [page, query] = String(input).split('/__data.json');
@@ -25,7 +19,10 @@ export function reusePageData(): () => void {
 		if (!page || !dataPreloadIsFile(page, document.cookie)) return network(input, init);
 		if (downloaded.has(page.href)) return network(input, { ...init, cache: 'force-cache' });
 		const response = await network(input, init);
-		if (answeredByFile(response)) downloaded.add(page.href);
+		if (answeredByFile(response)) {
+			if (downloaded.size === REMEMBERED_PAGES) downloaded.clear();
+			downloaded.add(page.href);
+		}
 		return response;
 	};
 	window.fetch = reuse;
