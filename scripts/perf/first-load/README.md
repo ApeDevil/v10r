@@ -25,30 +25,34 @@ Scripts the document names (the startup), and scripts the page then asks for by 
 
 | Page | Startup before | after | Later before | after | Whole visit before | after |
 |---|--:|--:|--:|--:|--:|--:|
-| `/impressum` | 204.3 (105 files) | **126.3** (77) | 12.8 (8) | 44.3 (32) | 336.7 (130) | 289.9 (127) |
-| `/docs/foundation/principles` | 206.9 (109) | **128.9** (81) | 12.8 (8) | 44.3 (32) | 346.5 (137) | 299.7 (134) |
-| `/` | 212.1 (106) | **169.3** (94) | 12.6 (7) | 22.7 (18) | 444.4 (133) | 411.5 (133) |
-| `/showcases/shell/toasts` | 208.7 (113) | **147.5** (86) | 13.7 (9) | 45.1 (33) | 343.2 (142) | 313.2 (140) |
+| `/impressum` | 204.3 (105 files) | **122.9** (78) | 12.8 (8) | 43.9 (32) | 336.7 (130) | 286.1 (128) |
+| `/docs/foundation/principles` | 206.9 (109) | **125.4** (82) | 12.8 (8) | 43.9 (32) | 346.5 (137) | 295.9 (135) |
+| `/` | 212.1 (106) | **165.4** (95) | 12.6 (7) | 22.3 (18) | 444.4 (133) | 407.2 (134) |
+| `/showcases/shell/toasts` | 208.7 (113) | **140.7** (87) | 13.7 (9) | 44.8 (33) | 343.2 (142) | 306.0 (141) |
+
+Over all routes the median falls from 256.4 to 188 KB (measured by `snapshot.ts`) and the whole site's
+client JavaScript from 2,854 to 2,779 KB. The ceilings in `budgets.json` were lowered with it.
 
 First paint and the first press of the phone menu that is answered, in ms. The edge either sends
 urgent responses first (RFC 9218) or shares the link evenly:
 
 | Page | Edge | First paint before | after | Menu answers before | after |
 |---|---|--:|--:|--:|--:|
-| `/impressum` | honours | 1,004 (996–1,136) | 1,004 (984–1,024) | 2,944 (2,903–3,073) | **2,498** (2,438–2,518) |
-| | ignores | 2,012 (2,000–2,028) | **1,608** (1,596–1,616) | 2,926 (2,831–2,989) | **2,415** (2,375–2,570) |
-| `/docs/foundation/principles` | honours | 1,212 (1,080–1,264) | 1,108 (1,084–1,116) | 3,082 (2,992–3,117) | **2,601** (2,552–2,707) |
-| | ignores | 2,164 (2,136–2,200) | **1,728** (1,692–1,768) | 3,229 (3,097–3,288) | **2,679** (2,628–2,718) |
-| `/` | honours | 1,244 (1,140–1,292) | 1,164 (1,152–1,272) | 3,490 (3,422–3,739) | **3,190** (3,180–3,281) |
-| | ignores | 2,236 (2,204–2,256) | **2,016** (2,000–2,044) | 3,848 (3,615–4,060) | **3,520** (3,335–3,602) |
-| `/showcases/shell/toasts` | honours | 1,016 (1,000–1,140) | 1,008 (988–1,032) | 3,000 (2,950–3,065) | **2,617** (2,576–2,779) |
-| | ignores | 2,064 (2,032–2,092) | **1,748** (1,724–1,796) | 2,942 (2,932–3,286) | **2,597** (2,574–3,016) |
+| `/impressum` | honours | 1,124 (1,044–1,168) | **1,012** (1,008–1,020) | 2,964 (2,902–3,204) | **2,520** (2,422–2,592) |
+|  | ignores | 2,024 (2,004–2,068) | **1,616** (1,596–1,628) | 2,997 (2,882–3,141) | **2,483** (2,464–2,523) |
+| `/docs/foundation/principles` | honours | 1,128 (1,088–1,260) | 1,112 (1,092–1,148) | 3,044 (2,977–3,235) | **2,581** (2,565–2,679) |
+|  | ignores | 2,100 (2,076–2,112) | **1,696** (1,668–1,704) | 3,024 (3,006–3,045) | **2,564** (2,531–2,592) |
+| `/` | honours | 1,132 (1,120–1,168) | 1,164 (1,136–1,276) | 3,458 (3,426–3,509) | **3,253** (3,155–3,293) |
+|  | ignores | 2,280 (2,200–2,324) | **2,060** (1,984–2,080) | 3,485 (3,463–3,530) | **3,197** (3,117–3,225) |
+| `/showcases/shell/toasts` | honours | 1,116 (988–1,124) | 988 (980–1,008) | 2,913 (2,871–2,998) | **2,513** (2,497–2,538) |
+|  | ignores | 2,060 (2,040–2,068) | **1,700** (1,680–1,708) | 2,950 (2,906–3,258) | **2,527** (2,491–2,644) |
 
-Bold timings have ranges that do not overlap, or overlap only in one outlying run. Main-thread time
-falls by 70 to 210 ms in the medians, but its ranges mostly overlap.
+Bold: the ranges before and after do not overlap. Main-thread time falls by 65 to 150 ms in seven of
+the eight medians and rises by 90 ms in one (`/`, honours); most of its ranges overlap.
 
-**First use of what moved.** Pressing `?` from the first script on shows the shortcuts help at 2,853 ms
-(2,785–2,914) against 2,849 (2,819–2,912): the later download costs what the lighter start saves.
+**First use of what moved.** Pressing `?` from the first script on shows the shortcuts help at 2,806 ms
+(2,768–2,892) against 2,864 (2,830–2,944), and at 2,788 (2,751–2,906) against 2,858 (2,806–2,978) where
+the edge ignores priorities: the lighter start pays for the later download.
 
 ## What moved and when it arrives
 
@@ -61,6 +65,12 @@ falls by 70 to 210 ms in the medians, but its ranges mostly overlap.
 | Tooltip code (bits-ui, floating-ui) | with the pages that use a `Tooltip`; icon buttons and rail links show the browser's own hint |
 | Descriptions of showcases, docs sections, workflows and studio areas, in three languages | with the pages that print them; `src/lib/nav/menu-weight.gate.test.ts` keeps them out of the menu |
 
+**Compiled messages.** Splitting alone made the whole site 5.6 KB larger, because small files compress
+worse. Paraglide gives each message a function per language and its own choice between them;
+`scripts/build/compact-messages.ts` rewrites that at build time to one call with the texts. It takes
+80 KB off the site's client JavaScript and about 3 KB off each start. Its test compares all messages in all
+languages with what Paraglide compiled.
+
 `tests/browser/shell-on-demand.spec.ts` covers hydration and the fallbacks on the production build:
 opening without a network, a press before the code arrived, a failed download (offers a reload), the
 keyboard, the phone drawer and a session that ends offline.
@@ -72,15 +82,15 @@ Taking the `modulepreload` links out, or marking them low priority, needs no cod
 
 | Preloads | Edge | First paint | Menu answers |
 |---|---|--:|--:|
-| as built | honours | 1,004 (988–1,028) | 2,481 (2,411–2,607) |
-| none | honours | 948 (928–1,008) | 3,237 (3,114–3,272) |
-| low | honours | 972 (956–984) | 2,726 (2,666–2,827) |
-| as built | ignores | 1,616 (1,596–1,640) | 2,448 (2,375–2,540) |
-| none | ignores | 976 (960–984) | 3,076 (3,044–3,188) |
-| low | ignores | 988 (976–1,000) | 2,699 (2,649–2,748) |
+| as built | honours | 1,004 (996–1,032) | 2,433 (2,408–2,556) |
+| none | honours | 980 (940–992) | 3,220 (3,153–3,250) |
+| low | honours | 992 (960–1,008) | 2,723 (2,673–2,811) |
+| as built | ignores | 1,620 (1,588–1,632) | 2,469 (2,398–2,611) |
+| none | ignores | 980 (968–1,012) | 3,140 (3,049–3,207) |
+| low | ignores | 988 (980–1,000) | 2,660 (2,573–2,759) |
 
-Without preloads the first press waits 0.6 to 0.8 s longer. Low priority costs 0.25 s and paints 0.6 s
-sooner, but only where the edge ignores priorities; where it honours them it gains 30 ms. The 2 s
+Without preloads the first press waits 0.7 to 0.8 s longer. Low priority costs 0.2 to 0.3 s and paints
+0.6 s sooner, but only where the edge ignores priorities; where it honours them the paint is the same. The 2 s
 paint gap in the minimum-page study came from a server that ignores them. **Decision: keep the
 preloads as built** until somebody has seen how the hosting platform orders responses. If it ignores
 priorities, `low` is the better setting.
@@ -89,8 +99,11 @@ priorities, `low` is the better setting.
 
 - `/` keeps bits-ui: the hero's language and theme menus are the page's own controls.
 - The route table is about 16 KB for every visitor and grows with each route.
-- Paraglide ships each message in three languages (about 26 KB before this change).
+- Paraglide ships each message in three languages (about 26 KB on every page before this change).
 - Admin menu names (about 2 KB) travel to everyone.
+- The start is still 78 files. Joining small files with the bundler's `codeSplitting` groups was tried and
+  dropped: one setting put 353 KB of messages into every start, and SvelteKit 3.1 stops the build when
+  a group takes its runtime (`Could not find the client runtime chunk`).
 
 ## Limits
 
