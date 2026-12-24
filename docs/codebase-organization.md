@@ -98,7 +98,7 @@ The test is not "is it SQL" but "would someone reading this domain expect to fin
 `pgSchema()` must be exported through `schema/index.ts` *and* listed in
 `drizzle.config.ts`'s `schemaFilter`, or push silently omits it.
 
-`db/` is the sink: it imports no sibling domain, so the import graph stays acyclic. Its
+`db/` is the sink: it imports no sibling domain, so no import cycle passes through it. Its
 root holds the primitives every table's values are made of and no domain owns — `id.ts`,
 `content-hash.ts`, `regconfig.ts`, `errors.ts` — and `db/[domain]/` holds the ones only one
 schema needs (`analytics/inet.ts`, the shape checks before an `::inet` cast). A domain

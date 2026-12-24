@@ -59,6 +59,7 @@ const METRICS = [
 	'first activation P1',
 	'first activation T1',
 	'first activation P2',
+	'first activation P2 with its preview',
 	'repeat activation P1 (S9)',
 	'repeat activation T1 (S9)',
 ];

@@ -15,6 +15,8 @@ export interface SupplyModule<T> {
 	code: string;
 	load: () => Promise<T>;
 	evaluatedAtStartup: boolean;
+	/** The value itself where the page already has it, so the first render can use it without a wait. */
+	held?: T;
 }
 
 export class SupplyFailure extends Error {
@@ -136,11 +138,12 @@ export function createSupplyProducer(log: SupplyLog, variant: SupplyVariant) {
 	}
 
 	function reuse<T>(module: SupplyModule<T>): T | null {
-		if (!loadedValues.has(module.code)) return null;
+		const loaded = (loadedValues.get(module.code) as T | undefined) ?? module.held;
+		if (loaded === undefined) return null;
 		const unit = codeUnit(module.code);
 		emit(unit, 'code-started', { module: module.code, variant });
 		settleLoaded(unit, [], true);
-		return loadedValues.get(module.code) as T;
+		return loaded;
 	}
 
 	async function supply<T>(module: SupplyModule<T>, owner: SupplyUnitRef): Promise<T> {
