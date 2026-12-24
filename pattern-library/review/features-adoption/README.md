@@ -52,7 +52,7 @@ Each pair is card only → card and guide, one worker each. All values are lab m
 "KB read" leaves out the guide itself, 3 to 5 KB. "Worked on try" is the worker's own statement, less a build that failed for the reason below.
 
 **The seconds and tokens cannot be compared.** The card-only folders were copied without directories named `build`, so each of those workers first had to
-repair the installation. The retest folders were complete. Besides, there is one worker per cell. Fewer files opened is the only effect seen in all six.
+repair the installation. The retest folders were complete. Besides, there is one worker per cell. Less library reading, in files and KB, is the only effect seen in all six.
 
 ## Hidden prerequisites
 
