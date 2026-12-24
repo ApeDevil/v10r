@@ -3064,6 +3064,11 @@
 					"field": "capabilities",
 					"value": "mcp server",
 					"reason": "Slice 4.1 corrections (2026-11-29): generic ownership narrowed to what this record provides — 'pattern registry mcp server'; serving any MCP server is hosted-mcp / the SDK, consuming one is mcp-client."
+				},
+				{
+					"field": "when_to_use",
+					"value": "Reach for it when an agent needs to query or emulate an existing v10r pattern from outside the repo, or when adding a new pattern record.",
+					"reason": "Corrected against the code in the December 2026 review."
 				}
 			],
 			"relationships": [],
@@ -7804,7 +7809,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Scheduled jobs that enforce data-retention policy by purging stale records on a fixed cadence, using the shared backend jobs framework.",
+					"reason": "Corrected against the code in the December 2026 review."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "admin-privacy-data-retention",
@@ -8154,7 +8165,18 @@
 			"kind": "pattern",
 			"reason": "Taxonomy prefix removed; \"provider\" already means the AI model vendor in naming.md.",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Resolver functions pick an active chat, tool-calling, or vision LLM provider per turn and trip a Redis-backed circuit breaker on rate-limited providers.",
+					"reason": "Corrected against the code in the December 2026 review."
+				},
+				{
+					"field": "when_to_use",
+					"value": "Use when an app must route between multiple LLM providers by capability and needs cross-instance cooldown on failures.",
+					"reason": "Corrected against the code in the December 2026 review."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "ai-provider-routing",

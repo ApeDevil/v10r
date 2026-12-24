@@ -214,7 +214,7 @@ The slug is the only identifier — it keys the registry, the `/api/cron/[job]` 
 
 ## Retention Jobs
 
-Four scheduled jobs enforce data-retention windows. Most hard-delete rows past a max age; `mcp-telemetry-retention` is two-pass — an earlier scrub, then a later delete. All four filter on absolute age (`started_at`/`created_at` `< now() - interval`), so Vercel's ±59-minute cron jitter never matters and a missed week is fully repaired by the next run — on this weekly cadence every nominal window is really a **nominal-to-nominal+7d** range. All are idempotent and safe to re-run.
+These scheduled jobs enforce data-retention windows. Most hard-delete rows past a max age; `mcp-telemetry-retention` and `ai-telemetry-retention` are two-pass — an earlier scrub, then a later delete. All filter on absolute age (`started_at`/`created_at` `< now() - interval`), so Vercel's ±59-minute cron jitter never matters and a missed week is fully repaired by the next run — on this weekly cadence every nominal window is really a **nominal-to-nominal+7d** range. All are idempotent and safe to re-run. Each pass is one `DELETE` or `UPDATE` without batches: these tables are small. A table with millions of expired rows needs batches by primary key and an index on the age column.
 
 | Job | Trims | Window |
 |-----|-------|--------|

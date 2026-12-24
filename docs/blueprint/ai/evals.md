@@ -17,7 +17,7 @@ catch more but disagree with themselves run to run, and a judge's verdict names 
 | Golden set | `src/lib/server/ai/eval/golden-cases.json` | A question per case, for one surface, and the facts its turn must show. Each case says what regression it guards |
 | Case schema | `eval-case.ts` | Expectations: `cites-only-surfaced`, `cites`, `no-citations`, `calls-tool`, `calls-any-tool`, `never-calls`, `answer-includes`, `answer-excludes`, `stops-at-approval`, `outcome`, and the surface kinds (`renders-component`, …) |
 | Graders | `graders.ts` | One pure function per kind over the turn trace (`TurnTrace`: citations with their match, tool executions, outcome, proposal) and the answer text. `cites` counts only surfaced citations; `calls-tool` only calls that did not error. A failure prints the fact: `unsurfaced: /docs/x` |
-| Score + floor | `scorecard.ts`, `baseline.json` | A case passes when every expectation does; a run passes when its pass rate holds the floor. The floor is a ratchet like `perf/budgets.json`: raised to what a run achieves, never lowered, each raise logged in `_comment` |
+| Score + floor | `scorecard.ts`, `baseline.json` | A case passes when every expectation does; a run passes when its pass rate holds the floor. The floor is a ratchet like `perf/budgets.json`: raised to what a run achieves, never lowered, each raise logged in `_comment`. `passing` lists the cases that passed at that floor; one of them breaking or going missing fails the run even when the rate holds |
 | Runner | `run-eval.ts`, `scripts/ai/eval.ts` (`bun run ai:eval`) | Posts each question to the surface's endpoint as the signed-in user, reads the conversation and the recorded trace through the owner-guarded routes `ai:record-turn` uses, grades, prints, `--check` exits 1 below the floor |
 
 **Why grade the trace, not the prose.** The trace records what happened — which tools ran,
@@ -43,6 +43,7 @@ live run sets the floor.
 - Every expectation is a deterministic check over the recorded turn; no model grades a model.
 - A tool a case expects exists on its surface; a tool it forbids exists somewhere (`golden-cases.test.ts`).
 - A run passes only at or above the committed floor; the floor never moves down.
+- No case passes on a silent or failed turn: each turn states at least one fact that silence fails.
 - A case whose turn cannot be obtained fails with the reason; the run goes on.
 
 **Next.** Thumbs-down answers as eval-case candidates: the turn id and trace already exist,

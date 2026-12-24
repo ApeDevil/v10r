@@ -1032,8 +1032,8 @@
 			"tier": "light",
 			"title": "Pattern MCP",
 			"category": "architecture",
-			"summary": "A read-only local stdio MCP server that exposes v10r's curated pattern registry (docs, code, tests, invariants) to coding agents so they can emulate patterns instead of grepping.",
-			"when_to_use": "Reach for it when an agent needs to query or emulate an existing v10r pattern from outside the repo, or when adding a new pattern record.",
+			"summary": "A read-only local stdio MCP server that exposes v10r's curated pattern registry (docs, code, tests, invariants) to coding agents so they can emulate patterns instead of grepping. It serves only listed files, in bounded slices, and a refusal names what can be asked instead.",
+			"when_to_use": "Reach for it when coding agents outside a repository should search and read a curated body of text, such as guidelines or patterns; also when adding a pattern record.",
 			"avoid_when": [
 				"The agent already works inside the repository and its docs hubs route it — a server adds a process and a tool list for what a file read answers",
 				"The library is a handful of patterns — Agent Skills or one index file carry it without a running server"
@@ -1060,7 +1060,10 @@
 				"agent-queryable pattern registry",
 				"local stdio",
 				"pattern catalogue",
-				"coding agents"
+				"coding agents",
+				"internal guidelines",
+				"documentation server",
+				"allowlist"
 			],
 			"builds_on": [],
 			"composes": [],
@@ -7941,7 +7944,12 @@
 				"exclusion constraint",
 				"without overlaps",
 				"effective date",
-				"how much time to store"
+				"how much time to store",
+				"price history",
+				"late correction",
+				"effective from",
+				"what applied on a day",
+				"what we believed then"
 			],
 			"builds_on": [],
 			"composes": [],
@@ -9253,7 +9261,7 @@
 			"tier": "light",
 			"title": "GDPR data rights",
 			"category": "admin-privacy",
-			"summary": "A privacy aggregator that collects the personal data the app holds about a user into one report, with a register of the user-owned tables it does not read yet, backing the view, export and erasure surfaces GDPR requires, and a visitor \"your data\" page that streams cookie state, live request metadata and the same report.",
+			"summary": "One report of the personal data the app holds about a user, and erasure of the account across Postgres, the graph and object storage. A gate fails when a table with a user_id column, or an owning foreign key to the user, is neither read by the report nor registered with the reason; the register also names the known gaps. Erasure removes outside copies first and the account row last, so a store that cannot confirm deletion stops it and it can run again. A visitor page shows cookie state, live request metadata and the same report.",
 			"when_to_use": "Use whenever a new domain stores personal data and must be reflected in access, portability or erasure requests, and when visitors should see what analytics has captured about them.",
 			"avoid_when": [],
 			"alternatives": [],
@@ -9292,7 +9300,10 @@
 				"my data",
 				"transparency page",
 				"visitor \"my data\" transparency",
-				"user account management"
+				"user account management",
+				"erasure",
+				"delete all my data",
+				"download my data"
 			],
 			"builds_on": [],
 			"composes": [],
@@ -9523,7 +9534,7 @@
 			"tier": "light",
 			"title": "Data retention policy & purge jobs",
 			"category": "admin-privacy",
-			"summary": "Scheduled jobs that enforce data-retention policy by purging stale records on a fixed cadence, using the shared backend jobs framework.",
+			"summary": "One schedule states how long each kind of record is kept; the jobs that delete, the privacy page and the gates all read it. A coverage gate fails when a table neither ages out, nor ends with a parent row, nor has a declared ending, so a new table cannot grow forever unnoticed.",
 			"when_to_use": "Use when a new data domain needs an automatic expiry/purge cycle rather than indefinite retention.",
 			"avoid_when": [],
 			"alternatives": [],
@@ -9537,7 +9548,18 @@
 				}
 			],
 			"capabilities": ["scheduled purge", "retention policy", "retention schedule"],
-			"keywords": ["data retention", "purge", "jobs", "privacy", "gdpr"],
+			"keywords": [
+				"data retention",
+				"purge",
+				"jobs",
+				"privacy",
+				"gdpr",
+				"old rows",
+				"expire",
+				"delete old records",
+				"ttl",
+				"batches"
+			],
 			"builds_on": [
 				{
 					"id": "job-scheduling",
@@ -9836,13 +9858,13 @@
 			"tier": "light",
 			"title": "Audit log",
 			"category": "admin-privacy",
-			"summary": "An audit trail of privileged admin actions that the database refuses to edit, kept for a set period — who did what to which record, when — under the admin server module (which also hosts the site-announcements feature).",
-			"when_to_use": "Use when an admin action needs to be logged.",
+			"summary": "An audit trail of privileged admin actions: who did what to which record, when. A change and its trail row can commit in one transaction, a database trigger (src/lib/server/db/supplements.sql) refuses edits to a written row, and a retention job removes rows after a set period.",
+			"when_to_use": "Use when staff act on other people's accounts or data and someone must later be able to show who did it.",
 			"avoid_when": [],
 			"alternatives": [],
 			"needs": ["relational-db"],
 			"capabilities": ["audit log"],
-			"keywords": ["audit log", "admin"],
+			"keywords": ["audit log", "admin", "audit trail", "tamper", "who changed", "staff actions"],
 			"builds_on": [],
 			"composes": [],
 			"specializes": null,
@@ -9856,6 +9878,10 @@
 				{
 					"path": "src/lib/server/admin",
 					"kind": "dir"
+				},
+				{
+					"path": "src/lib/server/db/supplements.sql",
+					"note": "The trigger that refuses UPDATE; the Drizzle schema alone does not"
 				}
 			],
 			"invariants": [],
@@ -9952,7 +9978,10 @@
 				"leak guard",
 				"tool defs",
 				"risk metadata",
-				"registry"
+				"registry",
+				"step limit",
+				"failing tool",
+				"function calling"
 			],
 			"builds_on": [],
 			"composes": [],
@@ -9988,6 +10017,10 @@
 				{
 					"path": "src/lib/server/ai/loop/compact.ts",
 					"note": "Loop compaction (harness side)"
+				},
+				{
+					"path": "src/lib/server/ai/policy/step-budget.ts",
+					"note": "answerOnLastStep(): the last allowed step runs without tools"
 				}
 			],
 			"invariants": [
@@ -9997,11 +10030,15 @@
 				},
 				{
 					"key": "single-mutation-door",
-					"text": "executeDeskToolCall is the single door for mutating tool execution (one SSOT)."
+					"text": "Every tool call that changes data runs through one function, which checks scope and approval (executeDeskToolCall in v10r)."
 				},
 				{
 					"key": "profile-step-budget",
-					"text": "The profile's stepBudget caps agent steps per scope (read-only including desk:ask = 3, mutation = 5)."
+					"text": "Every profile states a step budget per scope and the loop stops at it (v10r: 3 for reading, 5 for changes)."
+				},
+				{
+					"key": "last-step-answers",
+					"text": "The last step the budget allows gets no tools, so a turn ends in an answer and not in an unanswered call."
 				}
 			],
 			"evidence": [
@@ -10096,11 +10133,27 @@
 						}
 					],
 					"environments": ["node"]
+				},
+				{
+					"id": "last-step-answers",
+					"kind": "unit-test",
+					"path": "src/lib/server/ai/policy/step-budget.test.ts",
+					"covers": [
+						{
+							"invariant": "last-step-answers",
+							"scope": "full"
+						}
+					],
+					"claims": [],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [
 				"The manifest is not a single file: meta maps in tools/index.ts + risk vocab in tools/_types.ts + the approval rule in policy/governor.ts together form it.",
-				"Write the drift-guard test early — it is what keeps the manifest honest as tools accumulate."
+				"Write the drift-guard test early — it is what keeps the manifest honest as tools accumulate.",
+				"Withhold tools on the last step by listing none as active; forbidding them through toolChoice makes ai 7 throw when a model calls one anyway.",
+				"Steps are only one budget: bound time too, as v10r does per model call with a deadline. Return a failed or timed-out tool to the model as a short result without the raw error, or one bad tool ends the turn.",
+				"Compaction here shortens single tool results, and its refs live for one request. It does not keep what was agreed early in a long conversation; v10r only sends the last turns."
 			],
 			"risk": "high — governs what an LLM is allowed to execute"
 		},
@@ -10891,7 +10944,19 @@
 				"embeddings search",
 				"corpus map"
 			],
-			"keywords": ["retrieval", "corpus map", "rrf", "tiers", "chunks", "grounding", "provenance", "kernel"],
+			"keywords": [
+				"retrieval",
+				"corpus map",
+				"rrf",
+				"tiers",
+				"chunks",
+				"grounding",
+				"provenance",
+				"kernel",
+				"answers with sources",
+				"own documents",
+				"document search"
+			],
 			"builds_on": [],
 			"composes": [
 				{
@@ -11147,7 +11212,9 @@
 			],
 			"emulation_notes": [
 				"'nRAG' in docs is a concept name only — the code identifier is retrieval/retrieve(); do not search for an nRAG module.",
-				"Build the chunk layer and the ingest-built map first; an LLM-compiled summary layer was tried here and retired — it had no writer and every fresh user started empty."
+				"Build the chunk layer and the ingest-built map first; an LLM-compiled summary layer was tried here and retired — it had no writer and every fresh user started empty.",
+				"Vector search nearly always returns something, and fused rank scores say nothing about relevance. To say that nothing fits, set a distance limit measured on your own questions; v10r relies on the model and the verifier here.",
+				"The verifier checks the paths an answer names, not its sentences: a claim without a citation passes."
 			],
 			"risk": "medium — external embedding/LLM providers with quota limits"
 		},
@@ -11751,8 +11818,8 @@
 			"tier": "light",
 			"title": "Provider registry & routing",
 			"category": "ai",
-			"summary": "Resolver functions pick an active chat, tool-calling, or vision LLM provider per turn and trip a Redis-backed circuit breaker on rate-limited providers.",
-			"when_to_use": "Use when an app must route between multiple LLM providers by capability and needs cross-instance cooldown on failures.",
+			"summary": "Picks a chat, tool-calling or vision provider per turn, pauses a rate-limited one through a breaker shared over Redis, and moves to the next provider only while nothing of the answer has reached the reader. After that a failure closes the message with a note, so no text is repeated.",
+			"when_to_use": "Use when an app has several LLM providers, for example on free quotas, and must fall over from one to the next without repeating text.",
 			"avoid_when": ["There is one provider: a retry with back-off and a clear error is enough"],
 			"alternatives": [
 				{
@@ -11762,7 +11829,17 @@
 			],
 			"needs": ["llm-provider"],
 			"capabilities": ["provider routing", "circuit breaker"],
-			"keywords": ["provider registry", "cooldown", "resolver", "fallback", "chat/tools/vision"],
+			"keywords": [
+				"provider registry",
+				"cooldown",
+				"resolver",
+				"fallback",
+				"chat/tools/vision",
+				"failover",
+				"rate limited",
+				"quota",
+				"switch provider"
+			],
 			"builds_on": [
 				{
 					"id": "resilience-policy",
@@ -24337,7 +24414,9 @@
 				"Prefer a version constant over hashing the transform's source when re-derivation is expensive (embeddings against a daily quota): a comment edit must not re-embed a corpus.",
 				"Make the bulk re-derive resumable by construction: process per item and write each key with its output, so a run cut short leaves the rest keyed stale and the next run continues.",
 				"When a skip leaves an output untouched, re-stamp its index time if readers compare it with the source's edit time — otherwise the verified-current copy reports itself stale.",
-				"The same key decides reuse in builds and tests: a derivation computed once per run, a test group selected by the inputs it depends on. Count the saving only after showing the outcome equal: the same tests discovered, the same outputs written."
+				"The same key decides reuse in builds and tests: a derivation computed once per run, a test group selected by the inputs it depends on. Count the saving only after showing the outcome equal: the same tests discovered, the same outputs written.",
+				"Turn a settings object into text with sorted keys (src/lib/utils/canonical-json.ts) before it becomes an input: plain JSON.stringify makes a reordered object look changed.",
+				"Compute the key from the inputs you read for this run, not from a second read before the write: a source edited meanwhile must leave the output stale. Two readers that find it stale together both pay unless the work is joined (bounded-work-coalescing)."
 			],
 			"risk": "medium — an undeclared input silently serves stale output; the fingerprint test is the guard"
 		},
@@ -24597,7 +24676,7 @@
 			"code": [
 				{
 					"path": "src/lib/server/db/schema/blog/revision.ts",
-					"note": "Immutable revisions; author set null on erasure"
+					"note": "Immutable revisions; erasure clears the author, the foreign key itself refuses"
 				},
 				{
 					"path": "src/lib/schemas/image-metadata.ts",
@@ -24719,7 +24798,9 @@
 			],
 			"emulation_notes": [
 				"Start with the three PROV relations (generated by, derived from, attributed to) as columns on the rows you already have; a separate provenance graph store is rarely worth it in an application.",
-				"Make the erasure decision per trail and write it into the foreign key: an audit trail and a draft history have different legal bases, and one blanket rule is wrong for one of them."
+				"Make the erasure decision per trail and write it into the foreign key: an audit trail and a draft history have different legal bases, and one blanket rule is wrong for one of them.",
+				"Equality with a stored AI proposal catches only untouched text: after one edited character the author's claim stands. Where readers must be told that AI was involved, add a third state (AI origin, edited by a person) and derive it from the revision's ancestry.",
+				"An erasable author on an append-only row needs one named exception: here the foreign key is RESTRICT and erasure clears the column itself and marks the attribution erased, so a path that forgets it fails."
 			],
 			"risk": "low — mostly columns you already have; the failure mode is pointing provenance at mutable ids"
 		},
@@ -25202,7 +25283,8 @@
 				"Every record has the same fields — a Valibot schema and a fixed form are simpler and queryable",
 				"An attribute must be a foreign key, unique across records or indexed for search — promote it to a real column",
 				"Two people type into the same value at once — that is the CRDT case",
-				"The attributes carry behaviour (formulas, conditions, validation scripts) — that is a rule engine, and this pattern refuses code as data"
+				"The attributes carry behaviour (formulas, conditions, validation scripts) — that is a rule engine, and this pattern refuses code as data",
+				"Administrators define fields shared by all records and people filter by them — keep a definitions table and one jsonb object keyed by field id with a GIN index; the shared dictionary here lives in browser storage in the showcase only"
 			],
 			"alternatives": [
 				{
@@ -28935,7 +29017,10 @@
 				"prompt regression",
 				"quality gate",
 				"deterministic graders over the turn trace",
-				"floor ratchet"
+				"floor ratchet",
+				"better or worse",
+				"prompt change",
+				"answer quality"
 			],
 			"builds_on": [
 				{
@@ -28994,7 +29079,7 @@
 				},
 				{
 					"key": "floor-never-lowers",
-					"text": "A run passes only at or above the committed floor, and the floor never moves down."
+					"text": "A run passes only at or above the committed floor and with every case the baseline lists as passing; the floor never moves down."
 				},
 				{
 					"key": "unobtainable-case-fails",
@@ -29123,7 +29208,9 @@
 			"emulation_notes": [
 				"Grade the trace (tools, citation matches, outcome), not the prose — those facts are stable across runs where wording is not.",
 				"Run evals through the app's real endpoints as a signed-in user, so the graded turn is exactly what a user's turn records.",
-				"Start the floor at the first honest run and log every raise; a floor set by hope fails the first time and gets ignored."
+				"Start the floor at the first honest run and log every raise; a floor set by hope fails the first time and gets ignored.",
+				"Store the ids that passed beside the floor: a rate hides one case breaking while another starts to pass, and a deleted failing case raises it.",
+				"Give every case a fact that silence fails, such as the outcome; forbidden tools and phrases alone pass on an empty answer."
 			],
 			"risk": "low — the suite is advisory until the floor is raised; a flaky phrase check shows as a named failing fact, not a vague score"
 		},
