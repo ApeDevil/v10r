@@ -11,6 +11,7 @@ import {
 	type AttributeEngine,
 	type AttributeMergeConflict,
 	type AttributeRecord,
+	AttributeRecordRefusedError,
 	type AttributeRecordStore,
 	emptyAttributeRecord,
 	mergeAttributeRecords,
@@ -39,6 +40,7 @@ export function acceptsAttributeRecord(engine: AttributeEngine) {
 export function createOpenRecord(options: OpenRecordOptions) {
 	const { engine, store } = options;
 	let mergeConflicts = $state.raw<AttributeMergeConflict[] | null>(null);
+	let saveRefused = $state(false);
 
 	const autosave = createDocumentAutosave<AttributeRecord>({
 		drafts: options.drafts,
@@ -48,7 +50,16 @@ export function createOpenRecord(options: OpenRecordOptions) {
 			const snapshot = await store.load();
 			return { content: snapshot.record, version: snapshot.version };
 		},
-		save: ({ content, version }) => store.save(content, version),
+		async save({ content, version }) {
+			try {
+				const result = await store.save(content, version);
+				saveRefused = false;
+				return result;
+			} catch (cause) {
+				saveRefused = cause instanceof AttributeRecordRefusedError;
+				throw cause;
+			}
+		},
 	});
 
 	const editor = createAttributeEditor({
@@ -67,6 +78,10 @@ export function createOpenRecord(options: OpenRecordOptions) {
 		/** Clashes the last merge resolved in this editor's favour; null when there was no merge since. */
 		get mergeConflicts() {
 			return mergeConflicts;
+		},
+		/** The last save was judged invalid, so the same content would be refused again; the next edit is saved as usual. */
+		get saveRefused() {
+			return saveRefused;
 		},
 		/** Leave a conflict by merging this editor's changes with the stored ones, attribute by attribute. */
 		async merge() {

@@ -49,6 +49,9 @@ async function merge() {
 		<Button size="sm" variant="outline" onclick={() => session.autosave.discardAndReload()}>
 			{m.attributes_save_discard_reload()}
 		</Button>
+	{:else if snapshot.error && session.saveRefused}
+		<span>{m.attributes_save_refused()}</span>
+		<Button size="sm" variant="outline" onclick={download}>{m.attributes_save_download()}</Button>
 	{:else if snapshot.error}
 		<span>{m.attributes_save_failed()}</span>
 		<Button size="sm" variant="outline" onclick={() => session.autosave.flush()}>{m.attributes_save_retry()}</Button>

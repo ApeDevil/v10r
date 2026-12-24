@@ -6,6 +6,7 @@
  * `showcase/` path would misreport a real contract as demo data.
  */
 import * as v from 'valibot';
+import { singleLine } from './text-rules.ts';
 
 /** Where the user intends to use the name. Selects which sources are in scope. */
 export const NAME_CHECK_TERRITORIES = ['de', 'eu', 'worldwide'] as const;
@@ -23,7 +24,7 @@ const categoryField = v.nullish(
 	v.pipe(
 		v.string(),
 		v.transform((value) => (value === '' ? null : value)),
-		v.union([v.null(), v.picklist(NAME_CHECK_CATEGORIES)]),
+		v.union([v.null(), v.picklist(NAME_CHECK_CATEGORIES)], 'Select a category'),
 	),
 );
 
@@ -34,8 +35,9 @@ export const nameCheckQuerySchema = v.object({
 		v.minLength(NAME_CHECK_QUERY_MIN_LENGTH, 'At least 2 characters'),
 		v.maxLength(NAME_CHECK_QUERY_MAX_LENGTH, 'Max 80 characters'),
 		v.regex(/[\p{L}\p{N}]/u, 'Needs at least one letter or digit'),
+		singleLine(),
 	),
-	territory: v.optional(v.picklist(NAME_CHECK_TERRITORIES), 'worldwide'),
+	territory: v.optional(v.picklist(NAME_CHECK_TERRITORIES, 'Select a territory'), 'worldwide'),
 	category: categoryField,
 });
 

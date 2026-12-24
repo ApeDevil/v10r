@@ -75,6 +75,9 @@ for (const tool of Object.values(SUPPLY_TOOLS)) {
 	for (const code of [tool.code, ...tool.dependencies]) producer.markEvaluated(code);
 }
 
+// svelte-ignore state_referenced_locally
+for (const part of Object.values(modules.parts)) if (part.evaluatedAtStartup) producer.markEvaluated(part.code);
+
 producer.recordStartup(shell);
 
 const catalogUnit = { kind: 'catalog', id: 'catalog', parent: 'shell' } as const;
@@ -83,7 +86,7 @@ for (const type of SUPPLY_PANEL_TYPES) {
 	producer.emit({ kind: 'panel', id: `panel:${type}`, parent: 'catalog' }, 'declared', {
 		label: entry.definition.label,
 		discoverableVia: ['activity-bar', 'drawer'],
-		modules: [entry.code, ...entry.dependencies],
+		modules: [entry.code, ...entry.dependencies, ...(entry.loadedInside ?? [])],
 	});
 }
 for (const tool of Object.values(SUPPLY_TOOLS)) {
@@ -152,7 +155,7 @@ function resetDemo() {
 <p class="text-fluid-sm text-muted mb-2">
 	{variant === 'eager'
 		? 'Every panel and tool arrives with the page, as the Desk does today.'
-		: 'The dock and its catalog arrive with the page; each panel and tool arrives on its first use.'}
+		: 'The dock, its catalog and the Notes editor arrive with the page; the sheet, its tool and the Notes preview arrive on first use.'}
 	Open Budget sheet or Notes from the activity bar. Edits stay in this browser under the demo's own keys.
 	<a href={localizeHref('/showcases/supply')}>Read what the comparison found</a>.
 </p>

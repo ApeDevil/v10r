@@ -156,7 +156,7 @@
 		"initialized-but-idle": "Ein ständig wieder geöffnetes Werkzeug: aufgebaut lassen, Arbeit im Verdeckten beenden",
 		"edits-would-be-lost": "Schwere seltene Werkzeuge, die Änderungen nur in der offenen Instanz halten",
 		"nothing-known": "Noch gar keine Messung",
-		"desk-playground": "Der Desk-Versuch, wie in AFS-15 gemessen"
+		"desk-playground": "Der Desk-Versuch, wie in EE-42 gemessen"
 	},
 	"groups": { "small-frequent": "kleine häufige Werkzeuge", "heavy-rare": "schwere seltene Werkzeuge" },
 	"basis": {

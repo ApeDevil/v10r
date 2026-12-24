@@ -1,5 +1,7 @@
 import * as v from 'valibot';
 
+const QUIET_TIME = 'Use a time like 22:00';
+
 /**
  * A quiet-hours boundary: `HH:MM` or null (= disabled — there is no separate
  * enabled flag). The column is bare `text` with no CHECK constraint, so this is
@@ -8,7 +10,9 @@ import * as v from 'valibot';
  * `''` when cleared, which normalizes to null rather than failing validation.
  */
 const quietTime = v.pipe(
-	v.nullable(v.union([v.literal(''), v.pipe(v.string(), v.regex(/^([01]\d|2[0-3]):[0-5]\d$/))])),
+	v.nullable(
+		v.union([v.literal(''), v.pipe(v.string(), v.regex(/^([01]\d|2[0-3]):[0-5]\d$/, QUIET_TIME))], QUIET_TIME),
+	),
 	v.transform((val) => (val === '' ? null : val)),
 );
 
@@ -31,7 +35,10 @@ export const notificationSettingsSchema = v.object({
 	pushComment: v.optional(v.boolean(), false),
 	pushSystem: v.optional(v.boolean(), false),
 	pushSecurity: v.optional(v.boolean(), false),
-	digestFrequency: v.optional(v.picklist(['instant', 'daily', 'weekly', 'never']), 'instant'),
+	digestFrequency: v.optional(
+		v.picklist(['instant', 'daily', 'weekly', 'never'], 'Select a digest frequency'),
+		'instant',
+	),
 	quietStart: v.optional(quietTime, null),
 	quietEnd: v.optional(quietTime, null),
 });

@@ -62,7 +62,9 @@ test.describe('Desk supply playground', () => {
 		});
 	}
 
-	test('adaptive: the first load carries no panel or tool code, and first use fetches it', async ({ page }) => {
+	test('adaptive: the first load carries no sheet, tool or preview code, and first use fetches it', async ({
+		page,
+	}) => {
 		const scripts: string[] = [];
 		page.on('request', (request) => {
 			if (request.resourceType() === 'script') scripts.push(request.url());
@@ -116,10 +118,65 @@ test.describe('Desk supply playground', () => {
 		expect(eventsOf(log, 'code:column-summary-tool', 'code-started')).toEqual([]);
 	});
 
+	test('adaptive: Notes takes a draft while its preview is still on the way, and the preview shows that draft', async ({
+		page,
+	}) => {
+		await shellReady(page, 'adaptive');
+		let release = () => {};
+		const held = new Promise<void>((done) => {
+			release = done;
+		});
+		await page.route(
+			(url) => url.pathname.endsWith('.js'),
+			async (route) => {
+				await held;
+				await route.fallback();
+			},
+		);
+		await openPanel(page, 'Notes');
+		const source = page.getByRole('textbox', { name: 'Notes source' });
+		const preview = page.getByRole('region', { name: 'Notes preview' });
+		await expect(preview.getByText('Loading Notes preview…')).toBeVisible();
+		await source.focus();
+		await source.fill('# Early draft');
+		release();
+		await expect(preview.getByRole('heading', { name: 'Early draft' })).toBeVisible();
+		await expect(source).toBeFocused();
+		await expect(source).toHaveValue('# Early draft');
+		expect(eventsOf(await supplyLog(page), 'code:notes-preview', 'code-settled')[0].detail).toMatchObject({
+			outcome: 'ok',
+			cache: 'network',
+		});
+	});
+
 	test('adaptive: a failed panel load shows an error and Retry opens it without a reload', async ({ page }) => {
 		await shellReady(page, 'adaptive');
+		await openPanel(page, 'Notes');
+		await page.getByRole('textbox', { name: 'Notes source' }).fill('# Kept draft');
+		await expect(page.getByRole('heading', { name: 'Kept draft' })).toBeVisible();
+
+		let offline = true;
+		await page.route(
+			(url) => url.pathname.endsWith('.js'),
+			(route) => (offline ? route.abort() : route.fallback()),
+		);
 		await openPanel(page, 'Budget sheet');
+		await expect(page.getByText('Could not load Budget sheet')).toBeVisible();
+		offline = false;
+		await page.getByRole('button', { name: 'Retry', exact: true }).click();
 		await expect(page.getByTestId('supply-sheet')).toBeVisible();
+
+		const log = await supplyLog(page);
+		const sheet = log.filter((e) => e.unit.id.startsWith('panel:sheet:'));
+		expect(sheet.map((e) => e.type)).toEqual(expect.arrayContaining(['failed', 'retried', 'mounted']));
+		expect(sheet.filter((e) => e.type === 'mounted')).toHaveLength(1);
+		await page.getByRole('tab', { name: 'Notes' }).click();
+		await expect(page.getByRole('textbox', { name: 'Notes source' })).toHaveValue('# Kept draft');
+	});
+
+	test('adaptive: a failed Notes preview keeps the draft writable, and Retry shows it', async ({ page }) => {
+		await shellReady(page, 'adaptive');
+		await openPanel(page, 'Budget sheet');
 		await editCell(page, 1, 1, '7');
 
 		let offline = true;
@@ -128,15 +185,19 @@ test.describe('Desk supply playground', () => {
 			(route) => (offline ? route.abort() : route.fallback()),
 		);
 		await openPanel(page, 'Notes');
-		await expect(page.getByText('Could not load Notes')).toBeVisible();
+		await expect(page.getByText('Could not load Notes preview')).toBeVisible();
+		const source = page.getByRole('textbox', { name: 'Notes source' });
+		await source.fill('# Written without a preview');
 		offline = false;
 		await page.getByRole('button', { name: 'Retry', exact: true }).click();
-		await expect(page.getByTestId('supply-document')).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'Written without a preview' })).toBeVisible();
+		await expect(source).toHaveValue('# Written without a preview');
 
 		const log = await supplyLog(page);
-		const notes = log.filter((e) => e.unit.id.startsWith('panel:document:'));
-		expect(notes.map((e) => e.type)).toEqual(expect.arrayContaining(['failed', 'retried', 'mounted']));
-		expect(notes.filter((e) => e.type === 'mounted')).toHaveLength(1);
+		expect(eventsOf(log, 'panel:document:', 'failed')).toEqual([]);
+		expect(eventsOf(log, 'panel:document:', 'mounted')).toHaveLength(1);
+		expect(eventsOf(log, 'code:notes-preview', 'failed')).toHaveLength(1);
+		expect(eventsOf(log, 'code:notes-preview', 'retried')).toHaveLength(1);
 		await page.getByRole('tab', { name: 'Budget sheet' }).click();
 		await expect(sheetCell(page, 1, 1)).toHaveText('7');
 	});
