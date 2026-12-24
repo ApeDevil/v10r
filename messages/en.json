@@ -360,6 +360,8 @@
 	"composites_draft_found_title": "Unsent draft",
 	"composites_draft_found_description": "You started this form {saved} and did not send it. Pick up where you left off?",
 	"composites_draft_restore": "Restore draft",
+	"composites_draft_contested": "These fields have a newer value and stay as they are unless you replace them. Your draft says:",
+	"composites_draft_replace": "Replace them with my draft",
 	"composites_draft_discard": "Discard",
 	"composites_confirm_dialog_cancel": "Cancel",
 	"composites_dialog_close": "Close",

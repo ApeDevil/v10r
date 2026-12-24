@@ -360,6 +360,8 @@
 	"composites_draft_found_title": "Nicht gesendeter Entwurf",
 	"composites_draft_found_description": "Sie haben dieses Formular {saved} begonnen und nicht abgeschickt. Dort weitermachen?",
 	"composites_draft_restore": "Entwurf wiederherstellen",
+	"composites_draft_contested": "Diese Felder haben einen neueren Wert und bleiben, wie sie sind, wenn Sie sie nicht ersetzen. In Ihrem Entwurf steht:",
+	"composites_draft_replace": "Durch meinen Entwurf ersetzen",
 	"composites_draft_discard": "Verwerfen",
 	"composites_confirm_dialog_cancel": "Abbrechen",
 	"composites_dialog_close": "Schließen",
