@@ -294,6 +294,30 @@ operation that quietly acquires a sixth round trip which happens not to scale.
 Registration is deliberate and partial. An operation absent from that table is one nobody has
 measured, never one that is known to be fine.
 
+### A flat statement count can still read the whole table
+
+Five statements stay five while each reads more rows. `screen-read-growth.pglite.test.ts` replays
+every statement of a list screen through `EXPLAIN ANALYZE` at 200 and 2,000 rows: only the exact
+total may read more. Rows read for one page of 20, at 5,000 posts:
+
+| Read | Before | After |
+|---|---|---|
+| public post list, page | 5,001 | 22 |
+| feed, posts | 10,001 in two statements | 22 in one |
+| comment thread, page | 5,002 | 23 |
+| latest headlines, 20 edits per post | 400 | 20 |
+
+**Cause.** Drizzle's index `.desc()` creates `DESC NULLS LAST`; `desc()` in `orderBy` means
+`NULLS FIRST`. Postgres cannot use one for the other, even on a `NOT NULL` column, so it reads and
+sorts everything. Write `nulls last` in the query that should follow such an index, and only where
+no rare filter applies: for a tag on 30 of 2,000 posts, the planner then walked the date index and
+read 13,896 rows instead of 2,032.
+
+**Still growing.** The exact total, a sort without an index (`updated`), admin search, and tag and
+domain pages (the posts carrying that tag or domain).
+
+A page order needs a unique last column: with equal dates, five pages showed 96 distinct posts of 100.
+
 **The gate contains its own control.** A detector that has never seen a failure is not known to
 work, so the file ends with a deliberately N+1 access pattern and requires the census to catch
 it. If that case ever passes by reporting a flat count, everything above it is measuring
