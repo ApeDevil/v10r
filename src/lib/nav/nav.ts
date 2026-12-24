@@ -1,6 +1,6 @@
 import { DOCS_SECTIONS } from '#lib/docs/sections.ts';
 import * as m from '#lib/paraglide/messages.js';
-import { groupByDomain, showcaseDomains } from '#lib/showcases/catalog/registry.ts';
+import { groupByDomain, showcaseDirectory, showcaseDomains } from '#lib/showcases/catalog/directory.ts';
 import { studioAreaHref, studioAreas, studioModeHref } from '#lib/studio/catalog.ts';
 import { groupWorkflowsByCategory, workflowHref } from '#lib/workflows/catalog.ts';
 import { adminNavGroups } from './admin';
@@ -64,7 +64,7 @@ export const navItems: NavItem[] = [
 		href: '/showcases',
 		label: m.nav_showcases,
 		icon: 'i-lucide-view',
-		children: groupByDomain().flatMap(({ domain, cards }) =>
+		children: groupByDomain(showcaseDirectory).flatMap(({ domain, cards }) =>
 			cards.map((card) => ({ href: card.href, label: card.title, group: domain.label })),
 		),
 		menu: showcaseDomains.map((domain) => ({ href: `/showcases#${domain.id}`, label: domain.label })),

@@ -12,6 +12,7 @@
  */
 import type { LabelFn } from '../../nav/types';
 import * as m from '../../paraglide/messages.js';
+import { type ShowcaseDomainId, type ShowcaseHref, showcaseDirectory } from './directory.ts';
 
 /** A doc link surfaced by the `ShowcaseDocs` composite (see `resolve-docs.ts`).
  *  Every button reads "Documentation" (`showcase_docs_button`); `label` names the
@@ -31,28 +32,8 @@ export interface ShowcaseSublink {
 	docs?: ShowcaseDocLink[];
 }
 
-/** Top-level capability grouping of the showcase cards (hub sections, home grid).
- *  Named "domain" — `sections.ts` already owns "section" for in-page anchors, and
- *  the catalog projection's `ResourceKind` uses "domain" for exactly this level. */
-export type ShowcaseDomainId = 'frontend' | 'backend' | 'data' | 'ai' | 'security';
-
-export interface ShowcaseDomainMeta {
-	id: ShowcaseDomainId;
-	label: LabelFn;
-	icon: string;
-}
-
-/** Ordered domain list — hub section order and home-grid grouping follow this. */
-export const showcaseDomains: ShowcaseDomainMeta[] = [
-	{ id: 'frontend', label: m.showcase_domain_frontend, icon: 'i-lucide-layout' },
-	{ id: 'backend', label: m.showcase_domain_backend, icon: 'i-lucide-server' },
-	{ id: 'data', label: m.showcase_domain_data, icon: 'i-lucide-database' },
-	{ id: 'ai', label: m.showcase_domain_ai, icon: 'i-lucide-sparkles' },
-	{ id: 'security', label: m.showcase_domain_security, icon: 'i-lucide-shield' },
-];
-
 export interface ShowcaseCard {
-	href: string;
+	href: ShowcaseHref;
 	icon: string;
 	title: LabelFn;
 	description: LabelFn;
@@ -66,15 +47,14 @@ export interface ShowcaseCard {
 	docs?: ShowcaseDocLink[];
 }
 
-export const showcases: ShowcaseCard[] = [
-	{
-		href: '/showcases/shell',
+type ShowcaseDetails = Omit<ShowcaseCard, 'href' | 'title' | 'domain'>;
+
+const showcaseDetails: Record<ShowcaseHref, ShowcaseDetails> = {
+	'/showcases/shell': {
 		icon: 'i-lucide-layout',
-		title: m.showcase_shell_title,
 		description: m.showcase_shell_description,
 		breadcrumbLabel: m.showcase_shell_breadcrumb,
 		ariaLabel: m.showcase_shell_aria,
-		domain: 'frontend',
 		docs: [{ href: '/docs/blueprint/app-shell/sidebar', label: 'Sidebar' }],
 		sublinks: [
 			{ label: m.showcase_shell_tab_sidebar, href: '/showcases/shell/sidebar' },
@@ -113,14 +93,11 @@ export const showcases: ShowcaseCard[] = [
 			},
 		],
 	},
-	{
-		href: '/showcases/ui',
+	'/showcases/ui': {
 		icon: 'i-lucide-palette',
-		title: m.showcase_ui_title,
 		description: m.showcase_ui_description,
 		breadcrumbLabel: m.showcase_ui_breadcrumb,
 		ariaLabel: m.showcase_ui_aria,
-		domain: 'frontend',
 		docs: [
 			{ href: '/docs/blueprint/design/components', label: 'Components' },
 			{ href: '/docs/stack/bits-ui', label: 'Bits UI' },
@@ -193,13 +170,10 @@ export const showcases: ShowcaseCard[] = [
 			},
 		],
 	},
-	{
-		href: '/showcases/forms',
+	'/showcases/forms': {
 		icon: 'i-lucide-text-cursor-input',
-		title: m.showcase_forms_title,
 		description: m.showcase_forms_description,
 		ariaLabel: m.showcase_forms_aria,
-		domain: 'frontend',
 		docs: [
 			{ href: '/docs/blueprint/forms', label: 'Forms' },
 			{ href: '/docs/stack/superforms', label: 'Superforms' },
@@ -265,13 +239,10 @@ export const showcases: ShowcaseCard[] = [
 			},
 		],
 	},
-	{
-		href: '/showcases/viz',
+	'/showcases/viz': {
 		icon: 'i-lucide-bar-chart-3',
-		title: m.showcase_viz_title,
 		description: m.showcase_viz_description,
 		breadcrumbLabel: m.showcase_viz_breadcrumb,
-		domain: 'frontend',
 		docs: [{ href: '/docs/stack/viz', label: 'Data Viz' }],
 		sublinks: [
 			{ label: m.showcase_viz_tab_charts, href: '/showcases/viz/charts' },
@@ -281,12 +252,9 @@ export const showcases: ShowcaseCard[] = [
 			{ label: m.showcase_viz_tab_maps, href: '/showcases/viz/maps' },
 		],
 	},
-	{
-		href: '/showcases/3d',
+	'/showcases/3d': {
 		icon: 'i-lucide-box',
-		title: m.showcase_3d_title,
 		description: m.showcase_3d_description,
-		domain: 'frontend',
 		docs: [
 			{ href: '/docs/blueprint/3d/3d-integration', label: '3D Integration' },
 			{ href: '/docs/blueprint/3d/adaptive-spatial-rendering', label: 'Adaptive Spatial Rendering' },
@@ -340,72 +308,51 @@ export const showcases: ShowcaseCard[] = [
 			},
 		],
 	},
-	{
-		href: '/showcases/desk',
+	'/showcases/desk': {
 		icon: 'i-lucide-panel-top',
-		title: m.showcase_desk_title,
 		description: m.showcase_desk_description,
-		domain: 'frontend',
 		docs: [{ href: '/docs/blueprint/ai/desk-integration', label: 'Desk Integration' }],
 	},
-	{
-		href: '/showcases/supply',
+	'/showcases/supply': {
 		icon: 'i-lucide-layers',
-		title: m.showcase_supply_title,
 		description: m.showcase_supply_description,
-		domain: 'frontend',
 		docs: [{ href: '/docs/blueprint/architecture/adaptive-feature-supply', label: 'Adaptive Feature Supply' }],
 	},
-	{
-		href: '/showcases/i18n',
+	'/showcases/i18n': {
 		icon: 'i-lucide-languages',
-		title: m.showcase_i18n_title,
 		description: m.showcase_i18n_description,
-		domain: 'frontend',
 		docs: [
 			{ href: '/docs/blueprint/i18n', label: 'i18n' },
 			{ href: '/docs/stack/paraglide', label: 'Paraglide' },
 		],
 	},
-	{
-		href: '/showcases/pwa',
+	'/showcases/pwa': {
 		icon: 'i-lucide-smartphone',
-		title: m.showcase_pwa_title,
 		description: m.showcase_pwa_description,
-		domain: 'frontend',
 		docs: [
 			{ href: '/docs/blueprint/pwa', label: 'PWA' },
 			{ href: '/docs/stack/pwa', label: 'PWA Capabilities' },
 		],
 	},
-	{
-		href: '/showcases/wasm',
+	'/showcases/wasm': {
 		icon: 'i-lucide-binary',
-		title: m.showcase_wasm_title,
 		description: m.showcase_wasm_description,
-		domain: 'frontend',
 		docs: [{ href: '/docs/blueprint/architecture/wasm', label: 'WebAssembly' }],
 	},
-	{
-		href: '/showcases/read-aloud',
+	'/showcases/read-aloud': {
 		icon: 'i-lucide-play',
-		title: m.showcase_read_aloud_title,
 		description: m.showcase_read_aloud_description,
 		ariaLabel: m.showcase_read_aloud_aria,
-		domain: 'frontend',
 		docs: [
 			{ href: '/docs/blueprint/design/read-aloud', label: 'Read aloud' },
 			{ href: '/docs/blueprint/design/read-aloud-provisioned-voice', label: 'Provisioned voice' },
 		],
 	},
-	{
-		href: '/showcases/cycle',
+	'/showcases/cycle': {
 		icon: 'i-lucide-orbit',
-		title: m.showcase_cycle_title,
 		description: m.showcase_cycle_description,
 		breadcrumbLabel: m.showcase_cycle_breadcrumb,
 		ariaLabel: m.showcase_cycle_aria,
-		domain: 'backend',
 		docs: [{ href: '/docs/blueprint/middleware', label: 'Middleware' }],
 		sublinks: [
 			{
@@ -434,29 +381,20 @@ export const showcases: ShowcaseCard[] = [
 			},
 		],
 	},
-	{
-		href: '/showcases/jobs',
+	'/showcases/jobs': {
 		icon: 'i-lucide-clock',
-		title: m.showcase_jobs_title,
 		description: m.showcase_jobs_description,
-		domain: 'backend',
 		docs: [{ href: '/docs/blueprint/architecture/jobs', label: 'Jobs' }],
 	},
-	{
-		href: '/showcases/workers',
+	'/showcases/workers': {
 		icon: 'i-lucide-cpu',
-		title: m.showcase_workers_title,
 		description: m.showcase_workers_description,
-		domain: 'backend',
 		docs: [{ href: '/docs/blueprint/architecture/workers', label: 'Workers' }],
 	},
-	{
-		href: '/showcases/notifications',
+	'/showcases/notifications': {
 		icon: 'i-lucide-bell',
-		title: m.showcase_notifications_title,
 		description: m.showcase_notifications_description,
 		ariaLabel: m.showcase_notifications_aria,
-		domain: 'backend',
 		docs: [{ href: '/docs/blueprint/notifications/routing', label: 'Notification Routing' }],
 		sublinks: [
 			{ label: m.showcase_notifications_tab_send, href: '/showcases/notifications/send' },
@@ -468,14 +406,11 @@ export const showcases: ShowcaseCard[] = [
 			},
 		],
 	},
-	{
-		href: '/showcases/db',
+	'/showcases/db': {
 		icon: 'i-lucide-server',
-		title: m.showcase_db_title,
 		description: m.showcase_db_description,
 		breadcrumbLabel: m.showcase_db_breadcrumb,
 		ariaLabel: m.showcase_db_aria,
-		domain: 'data',
 		docs: [{ href: '/docs/blueprint/db/relational', label: 'Relational DB' }],
 		sublinks: [
 			{
@@ -526,13 +461,10 @@ export const showcases: ShowcaseCard[] = [
 			},
 		],
 	},
-	{
-		href: '/showcases/analytics',
+	'/showcases/analytics': {
 		icon: 'i-lucide-activity',
-		title: m.showcase_analytics_title,
 		description: m.showcase_analytics_description,
 		ariaLabel: m.showcase_analytics_aria,
-		domain: 'data',
 		docs: [{ href: '/docs/blueprint/analytics/activation', label: 'Analytics' }],
 		sublinks: [
 			{ label: m.showcase_analytics_tab_overview, href: '/showcases/analytics/overview' },
@@ -557,13 +489,10 @@ export const showcases: ShowcaseCard[] = [
 			},
 		],
 	},
-	{
-		href: '/showcases/velocity',
+	'/showcases/velocity': {
 		icon: 'i-lucide-zap',
-		title: m.showcase_velocity_title,
 		description: m.showcase_velocity_description,
 		ariaLabel: m.showcase_velocity_aria,
-		domain: 'backend',
 		docs: [{ href: '/docs/blueprint/velocity/principles', label: 'Velocity' }],
 		sublinks: [
 			{
@@ -588,58 +517,40 @@ export const showcases: ShowcaseCard[] = [
 			},
 		],
 	},
-	{
-		href: '/showcases/name-check',
+	'/showcases/name-check': {
 		icon: 'i-lucide-search-check',
-		title: m.showcase_name_check_title,
 		description: m.showcase_name_check_description,
 		ariaLabel: m.showcase_name_check_aria,
-		domain: 'backend',
 		docs: [{ href: '/docs/blueprint/name-check', label: 'Name Check' }],
 	},
-	{
-		href: '/showcases/lexicon',
+	'/showcases/lexicon': {
 		icon: 'i-lucide-languages',
-		title: m.showcase_lexicon_title,
 		description: m.showcase_lexicon_description,
 		ariaLabel: m.showcase_lexicon_aria,
-		domain: 'data',
 		docs: [{ href: '/docs/blueprint/architecture/domain-lexicon/showcase', label: 'Domain Lexicon' }],
 	},
-	{
-		href: '/showcases/dynamic-attributes',
+	'/showcases/dynamic-attributes': {
 		icon: 'i-lucide-list-tree',
-		title: m.showcase_dynamic_attributes_title,
 		description: m.showcase_dynamic_attributes_description,
 		ariaLabel: m.showcase_dynamic_attributes_aria,
-		domain: 'frontend',
 		docs: [{ href: '/docs/blueprint/dynamic-attributes/pattern', label: 'Dynamic Attributes' }],
 	},
-	{
-		href: '/showcases/external-service',
+	'/showcases/external-service': {
 		icon: 'i-lucide-server-cog',
-		title: m.showcase_external_service_title,
 		description: m.showcase_external_service_description,
 		ariaLabel: m.showcase_external_service_aria,
-		domain: 'backend',
 		docs: [{ href: '/docs/blueprint/architecture/external-service', label: 'External Service' }],
 	},
-	{
-		href: '/showcases/payment-walkthrough',
+	'/showcases/payment-walkthrough': {
 		icon: 'i-lucide-coins',
-		title: m.showcase_payment_title,
 		description: m.showcase_payment_description,
 		ariaLabel: m.showcase_payment_aria,
-		domain: 'backend',
 		docs: [{ href: '/docs/blueprint/payments/walkthrough', label: 'Payment Walkthrough' }],
 	},
-	{
-		href: '/showcases/observability',
+	'/showcases/observability': {
 		icon: 'i-lucide-gauge',
-		title: m.showcase_observability_title,
 		description: m.showcase_observability_description,
 		ariaLabel: m.showcase_observability_aria,
-		domain: 'data',
 		docs: [{ href: '/docs/stack/performance', label: 'Performance measurement' }],
 		sublinks: [
 			{ label: m.showcase_observability_tab_overview, href: '/showcases/observability/overview' },
@@ -647,13 +558,10 @@ export const showcases: ShowcaseCard[] = [
 			{ label: m.showcase_observability_tab_budgets, href: '/showcases/observability/budgets' },
 		],
 	},
-	{
-		href: '/showcases/ai',
+	'/showcases/ai': {
 		icon: 'i-lucide-bot',
-		title: m.showcase_ai_title,
 		description: m.showcase_ai_description,
 		ariaLabel: m.showcase_ai_aria,
-		domain: 'ai',
 		docs: [{ href: '/docs/blueprint/ai/surfaces', label: 'AI Surfaces' }],
 		sublinks: [
 			{
@@ -674,13 +582,10 @@ export const showcases: ShowcaseCard[] = [
 			},
 		],
 	},
-	{
-		href: '/showcases/toolkits',
+	'/showcases/toolkits': {
 		icon: 'i-lucide-wrench',
-		title: m.showcase_toolkits_title,
 		description: m.showcase_toolkits_description,
 		ariaLabel: m.showcase_toolkits_aria,
-		domain: 'ai',
 		docs: [{ href: '/docs/blueprint/ai/image-kit', label: 'Image Kit' }],
 		sublinks: [
 			{ label: m.showcase_toolkits_tab_image_kit, href: '/showcases/toolkits/image-kit' },
@@ -691,44 +596,32 @@ export const showcases: ShowcaseCard[] = [
 			},
 		],
 	},
-	{
-		href: '/showcases/mcp',
+	'/showcases/mcp': {
 		icon: 'i-lucide-network',
-		title: m.showcase_mcp_title,
 		description: m.showcase_mcp_description,
-		domain: 'ai',
 		docs: [
 			{ href: '/docs/blueprint/architecture/pattern-mcp', label: 'Pattern MCP' },
 			{ href: '/docs/blueprint/architecture/hosted-mcp', label: 'Hosted MCP' },
 		],
 	},
-	{
-		href: '/showcases/interop',
+	'/showcases/interop': {
 		icon: 'i-lucide-plug-zap',
-		title: m.showcase_interop_title,
 		description: m.showcase_interop_description,
-		domain: 'ai',
 		docs: [
 			{ href: '/docs/blueprint/ai/mcp-client', label: 'MCP Client' },
 			{ href: '/docs/blueprint/ai/generative-ui', label: 'Generative UI' },
 			{ href: '/docs/blueprint/ai/agent-to-agent', label: 'Agent to Agent' },
 		],
 	},
-	{
-		href: '/showcases/ax',
+	'/showcases/ax': {
 		icon: 'i-lucide-bot',
-		title: m.showcase_ax_title,
 		description: m.showcase_ax_description,
-		domain: 'ai',
 		docs: [{ href: '/docs/blueprint/architecture/agent-experience', label: 'Agent Experience' }],
 	},
-	{
-		href: '/showcases/auth',
+	'/showcases/auth': {
 		icon: 'i-lucide-lock',
-		title: m.showcase_auth_title,
 		description: m.showcase_auth_description,
 		ariaLabel: m.showcase_auth_aria,
-		domain: 'security',
 		docs: [{ href: '/docs/blueprint/auth', label: 'Auth' }],
 		sublinks: [
 			{
@@ -757,23 +650,17 @@ export const showcases: ShowcaseCard[] = [
 			},
 		],
 	},
-	{
-		href: '/showcases/cross-device',
+	'/showcases/cross-device': {
 		icon: 'i-lucide-smartphone',
-		title: m.showcase_cross_device_title,
 		description: m.showcase_cross_device_description,
 		ariaLabel: m.showcase_cross_device_aria,
-		domain: 'security',
 		docs: [{ href: '/docs/blueprint/security/cross-device-sign-in', label: 'Cross-device sign-in' }],
 	},
-	{
-		href: '/showcases/abuse',
+	'/showcases/abuse': {
 		icon: 'i-lucide-shield-alert',
-		title: m.showcase_abuse_title,
 		description: m.showcase_abuse_description,
 		breadcrumbLabel: m.showcase_abuse_breadcrumb,
 		ariaLabel: m.showcase_abuse_aria,
-		domain: 'security',
 		docs: [
 			{ href: '/docs/blueprint/abuse/rate-limits', label: 'Rate Limits' },
 			{ href: '/docs/blueprint/abuse/captcha', label: 'Captcha' },
@@ -802,13 +689,10 @@ export const showcases: ShowcaseCard[] = [
 			},
 		],
 	},
-	{
-		href: '/showcases/privacy',
+	'/showcases/privacy': {
 		icon: 'i-lucide-shield-check',
-		title: m.showcase_privacy_title,
 		description: m.showcase_privacy_description,
 		ariaLabel: m.showcase_privacy_aria,
-		domain: 'security',
 		docs: [
 			{ href: '/docs/stack/gdpr', label: 'GDPR' },
 			{ href: '/docs/foundation/user-data', label: 'User Data' },
@@ -836,21 +720,16 @@ export const showcases: ShowcaseCard[] = [
 			},
 		],
 	},
-	{
-		href: '/showcases/admin',
+	'/showcases/admin': {
 		icon: 'i-lucide-shield',
-		title: m.showcase_admin_title,
 		description: m.showcase_admin_description,
 		ariaLabel: m.showcase_admin_aria,
-		domain: 'security',
 		docs: [{ href: '/docs/foundation/user-data', label: 'User Data' }],
 	},
-];
+};
 
-/** Cards grouped by domain, in `showcaseDomains` order (registry array order within). */
-export function groupByDomain(): { domain: ShowcaseDomainMeta; cards: ShowcaseCard[] }[] {
-	return showcaseDomains.map((domain) => ({
-		domain,
-		cards: showcases.filter((card) => card.domain === domain.id),
-	}));
-}
+/** Every card: its entry in the directory the menu reads, with the rest of its copy and links. */
+export const showcases: ShowcaseCard[] = showcaseDirectory.map((entry) => ({
+	...entry,
+	...showcaseDetails[entry.href],
+}));

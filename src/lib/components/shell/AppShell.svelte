@@ -23,7 +23,7 @@ import AnnouncementBanner from './AnnouncementBanner.svelte';
 import ConsentBanner from './ConsentBanner.svelte';
 import Footer from './Footer.svelte';
 import NavigationProgress from './NavigationProgress.svelte';
-import ShortcutsDialog from './ShortcutsDialog.svelte';
+import { offerReload } from './offer-reload.ts';
 import Sidebar from './Sidebar.svelte';
 import SessionMonitor from './session/SessionMonitor.svelte';
 
@@ -59,15 +59,6 @@ const sidebar = getSidebar();
 const theme = getTheme();
 const toast = getToast();
 
-function offerReload(feature: string): void {
-	toast.show({
-		type: 'error',
-		message: feature,
-		duration: 0,
-		action: { label: m.shell_update_reload(), onclick: () => location.reload() },
-	});
-}
-
 // Dynamic Chatbot — loads the chatbot view graph only once the assistant is non-closed.
 // The heavy ai / @ai-sdk/svelte graph itself is pulled lazily inside the chatbot-session
 // singleton's ensureChat() (first open), keeping it out of the initial page payload.
@@ -82,7 +73,7 @@ $effect(() => {
 			() => {
 				if (chatbotConversation.phase !== 'open') return;
 				chatbotConversation.minimize();
-				offerReload(m.shell_ai_assistant());
+				offerReload(toast, m.shell_ai_assistant());
 			},
 		);
 	}
@@ -127,20 +118,41 @@ function loadCommandPalette(): void {
 		() => {
 			if (!modals.quickSearchOpen) return;
 			modals.close();
-			offerReload(m.shell_search());
+			offerReload(toast, m.shell_search());
 		},
 	);
 }
+let ShortcutsDialog: typeof import('./ShortcutsDialog.svelte').default | null = $state(null);
+function loadShortcutsDialog(): void {
+	if (ShortcutsDialog) return;
+	import('./ShortcutsDialog.svelte').then(
+		(mod) => {
+			ShortcutsDialog = mod.default;
+		},
+		() => {
+			if (!modals.isOpen('shortcuts')) return;
+			modals.close();
+			offerReload(toast, m.shell_keyboard_shortcuts());
+		},
+	);
+}
+
+function warmClosedDialogs(): void {
+	loadCommandPalette();
+	loadShortcutsDialog();
+}
+
 $effect(() => {
 	if (modals.quickSearchOpen) loadCommandPalette();
+	if (modals.isOpen('shortcuts')) loadShortcutsDialog();
 });
 onMount(() => {
 	const idle = window.requestIdleCallback;
 	if (typeof idle === 'function') {
-		const handle = idle(loadCommandPalette, { timeout: 4000 });
+		const handle = idle(warmClosedDialogs, { timeout: 4000 });
 		return () => window.cancelIdleCallback?.(handle);
 	}
-	const handle = window.setTimeout(loadCommandPalette, 2000);
+	const handle = window.setTimeout(warmClosedDialogs, 2000);
 	return () => window.clearTimeout(handle);
 });
 
@@ -289,6 +301,8 @@ const searchItems = $derived<CommandPaletteItem[]>([
 	<svelte:component this={ChatbotComponent} />
 {/if}
 
-<ShortcutsDialog />
+{#if ShortcutsDialog}
+	<ShortcutsDialog />
+{/if}
 
 <SessionMonitor />
