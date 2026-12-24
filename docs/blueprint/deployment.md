@@ -115,6 +115,12 @@ or supplied by the platform. Since every deployment is a production deployment
 ([below](#no-preview-deployments)), each value is set for **Production** (Preview may mirror it
 for a manual `vercel deploy`).
 
+**The smallest set.** Only `ALTCHA_HMAC_KEY` and `ENCRYPTION_KEY` are needed for the functions to
+start. With those two and no service the files, Atlas search, form validation and the public Pattern
+MCP work. Postgres adds the blog, accounts, feedback, jobs and live showcases; Redis adds limits
+shared between instances and the cache showcase. `bun run cost:footprint` checks this on a local
+build.
+
 Set by hand in Vercel → Settings → Environment Variables:
 
 | Variable | Notes |
@@ -122,7 +128,7 @@ Set by hand in Vercel → Settings → Environment Variables:
 | `NEON_DATABASE_URL_PROD` | Neon connection string (direct, non-pooled). Neon's Vercel integration injects `DATABASE_URL` instead — nothing reads that |
 | `BETTER_AUTH_SECRET` | ≥32 chars. Root of every derived key (`security/subkey.ts`) |
 | `BETTER_AUTH_URL` | The canonical site URL, `https://www.v10r.dev`. Required outside `dev`; auth, passkeys, the Discord redirect URI and the Web Push contact derive from it (`auth/site-url.ts`). Not derivable: `VERCEL_PROJECT_PRODUCTION_URL` is the apex, which redirects |
-| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET`, `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | OAuth apps; required at import |
+| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET`, `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | OAuth apps; required when the first request loads auth (`/api/auth/*`, `/auth/*`, a session cookie) |
 | `ENCRYPTION_KEY` | 64-char hex (`openssl rand -hex 32`). Seals every stored credential — the AI provider keys (Admin → AI → Models) and name-check vendor secrets (Admin → Name check). Placeholders are rejected at boot; losing it invalidates all of them. Those credentials themselves are **not** environment variables |
 | `ADMIN_USER_ID` | Comma-separated admin user ids |
 | `ALTCHA_HMAC_KEY` | ≥32 chars; the build fails without it |
