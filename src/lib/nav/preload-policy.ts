@@ -1,33 +1,36 @@
-import { baseLocale, locales } from '#lib/i18n/runtime.ts';
+import { locales } from '#lib/i18n/runtime.ts';
+
+const RENDERED_SHOWCASES = [
+	'3d/product-browser/[...class]',
+	'experiences/[[experience]]',
+	'ai/chatbot',
+	'ai/deskbot',
+	'abuse/ai-budget',
+	'abuse/captcha',
+	'analytics/funnels',
+	'analytics/journeys',
+	'analytics/my-data',
+	'analytics/overview',
+	'analytics/privacy',
+	'cycle/*',
+	'db/[group]/[page]',
+	'desk/*',
+	'external-service',
+	'forms/[group]/[page]',
+	'jobs',
+	'name-check',
+	'notifications/[page]',
+	'privacy/retention',
+	'toolkits/[page]',
+	'workers',
+];
 
 export const RENDERED_ADDRESSES: readonly string[] = [
 	'/auth/*',
 	'/blog/*',
 	'/search',
 	'/feedback',
-	'/showcases/3d/product-browser/[...class]',
-	'/showcases/3d/product-browser/glyphs',
-	'/showcases/experiences/[[experience]]',
-	'/showcases/ai/chatbot',
-	'/showcases/ai/deskbot',
-	'/showcases/abuse/ai-budget',
-	'/showcases/abuse/captcha',
-	'/showcases/analytics/funnels',
-	'/showcases/analytics/journeys',
-	'/showcases/analytics/my-data',
-	'/showcases/analytics/overview',
-	'/showcases/analytics/privacy',
-	'/showcases/cycle/*',
-	'/showcases/db/[group]/[page]',
-	'/showcases/desk/*',
-	'/showcases/external-service',
-	'/showcases/forms/[group]/[page]',
-	'/showcases/jobs',
-	'/showcases/name-check',
-	'/showcases/notifications/[page]',
-	'/showcases/privacy/retention',
-	'/showcases/toolkits/[page]',
-	'/showcases/workers',
+	...RENDERED_SHOWCASES.map((path) => `/showcases/${path}`),
 ];
 
 export interface RenderedRequestState {
@@ -45,9 +48,10 @@ export const RENDERED_REQUEST_STATE: Readonly<Record<string, RenderedRequestStat
 };
 
 export function addressPattern(address: string): RegExp {
-	const source = address.replace(/\/(?:\[\[[^\]]+\]\]|\[\.{3}[^\]]+\]|\[[^\]]+\]|\*)/g, (segment) =>
-		segment === '/*' || segment.startsWith('/[...') ? '(?:/.*)?' : segment.startsWith('/[[') ? '(?:/[^/]+)?' : '/[^/]+',
-	);
+	const source = address
+		.replace(/\/(?:\[\.{3}\w+\]|\*)/g, '(?:/.*)?')
+		.replace(/\/\[\[\w+\]\]/g, '(?:/[^/]+)?')
+		.replace(/\/\[\w+\]/g, '/[^/]+');
 	return new RegExp(`^${source}/?$`);
 }
 
@@ -56,21 +60,18 @@ const requestStatePatterns = Object.entries(RENDERED_REQUEST_STATE).map(
 	([address, state]) => [addressPattern(address), state] as const,
 );
 
-const localePrefix = new RegExp(`^/(?:${locales.filter((locale) => locale !== baseLocale).join('|')})(?=/|$)`);
-
-function hasCookie(cookies: string, name: string): boolean {
-	return cookies.split(';').some((pair) => pair.trim().startsWith(`${name}=`));
-}
+const localePrefix = new RegExp(`^/(?:${locales.join('|')})(?=/|$)`);
 
 export function dataPreloadIsFile(url: URL, cookies = ''): boolean {
 	const path = url.pathname.replace(localePrefix, '') || '/';
-	if (renderedPatterns.some((pattern) => pattern.test(path))) return false;
-	for (const [pattern, state] of requestStatePatterns) {
-		if (!pattern.test(path)) continue;
-		if (state.query.some((name) => url.searchParams.has(name))) return false;
-		if (state.cookies.some((name) => hasCookie(cookies, name))) return false;
-	}
-	return true;
+	const rendered = renderedPatterns.some((pattern) => pattern.test(path));
+	const personal = requestStatePatterns.some(
+		([pattern, state]) =>
+			pattern.test(path) &&
+			(state.query.some((name) => url.searchParams.has(name)) ||
+				state.cookies.some((name) => `; ${cookies}`.includes(`; ${name}=`))),
+	);
+	return !(rendered || personal);
 }
 
 function connectionIsSlow(): boolean {
@@ -91,11 +92,9 @@ function narrowPreload(event: Event): void {
 		link.setAttribute('data-sveltekit-preload-code', slow ? 'tap' : 'hover');
 }
 
-const INTENT_EVENTS = ['mouseover', 'mousedown', 'touchstart'] as const;
-
 export function governPreloads(): () => void {
-	for (const type of INTENT_EVENTS) document.addEventListener(type, narrowPreload, { capture: true, passive: true });
-	return () => {
-		for (const type of INTENT_EVENTS) document.removeEventListener(type, narrowPreload, { capture: true });
-	};
+	const installed = new AbortController();
+	const options = { capture: true, passive: true, signal: installed.signal };
+	for (const type of ['mouseover', 'mousedown', 'touchstart']) document.addEventListener(type, narrowPreload, options);
+	return () => installed.abort();
 }

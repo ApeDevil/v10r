@@ -27,7 +27,6 @@ export function reusePageData(): () => void {
 	};
 	window.fetch = reuse;
 	return () => {
-		downloaded.clear();
 		if (window.fetch === reuse) window.fetch = network;
 	};
 }
