@@ -52,9 +52,9 @@ export interface OptimisticMutation<T> {
 	 * The authoritative write.
 	 *
 	 * Resolve with the server's confirmed value to reconcile against it — that is how a
-	 * server-assigned id replaces a temporary one. It replaces the whole confirmed value,
-	 * so only the newest answer may win: where two writes to one row can overlap, give them
-	 * a `target`, or resolve with nothing, which accepts the optimistic value in issue order.
+	 * server-assigned id replaces a temporary one. It replaces the whole confirmed value, so
+	 * it is adopted only if nothing else was confirmed while it was under way. Otherwise, or
+	 * when it resolves with nothing, the optimistic value is accepted in issue order.
 	 */
 	// `undefined` cannot express this: the common case is `async () => {}`, whose type is
 	// Promise<void>, and it would not typecheck against Promise<T | undefined>.
@@ -62,7 +62,8 @@ export interface OptimisticMutation<T> {
 	commit: () => Promise<T | void>;
 }
 
-export type OptimisticOutcome = { ok: true } | { ok: false; error: Error };
+/** `stale`: saved, but the answer cannot be ordered against another one. `refresh` to see what the server holds. */
+export type OptimisticOutcome = { ok: true; stale?: true } | { ok: false; error: Error };
 
 interface PendingIntent<T> {
 	/** Monotonic within one OptimisticValue. Identity by primitive, never by object reference. */
@@ -102,6 +103,9 @@ export class OptimisticValue<T> {
 	 */
 	#pending = $state.raw<PendingIntent<T>[]>([]);
 	#nextSeq = 0;
+	#accepted = 0;
+	#replaced = 0;
+	#reads = 0;
 	#error = $state<Error | null>(null);
 	/** Target (or key, without one) → its newest unsettled mutation, to join or to wait for. */
 	#inFlight = new Map<string, { key: string; seq: number; outcome: Promise<OptimisticOutcome> }>();
@@ -147,8 +151,23 @@ export class OptimisticValue<T> {
 	 * moment an unrelated refresh landed. Settled ones go: `next` is newer than their answer.
 	 */
 	reconcile(next: T): void {
+		this.#replaced++;
 		this.#base = next;
 		this.#pending = this.#pending.filter((intent) => !intent.settled);
+	}
+
+	/**
+	 * Read the server's value and `reconcile` with it, unless a change was confirmed or a newer read
+	 * started meanwhile: the answer may then predate it. False when dropped; rejects when `load` does.
+	 */
+	async refresh(load: () => Promise<T>): Promise<boolean> {
+		const read = ++this.#reads;
+		const accepted = this.#accepted;
+		const replaced = this.#replaced;
+		const next = await load();
+		if (read !== this.#reads || accepted !== this.#accepted || replaced !== this.#replaced) return false;
+		this.reconcile(next);
+		return true;
 	}
 
 	/** Discard the recorded failure without touching state. */
@@ -166,15 +185,22 @@ export class OptimisticValue<T> {
 		this.#pending = [...this.#pending, intent];
 
 		const settle = (async (): Promise<OptimisticOutcome> => {
+			let accepted = 0;
+			let replaced = 0;
 			try {
 				// Awaited through a wrapper so a synchronous throw also settles after the key is registered.
 				const confirmed = await (async () => {
 					if (newest) await newest.outcome;
+					accepted = this.#accepted;
+					replaced = this.#replaced;
 					return mutation.commit();
 				})();
-				this.#settle(intent.seq, confirmed === undefined);
-				if (confirmed !== undefined) this.reconcile(confirmed as T);
-				return { ok: true };
+				const overtaken = replaced !== this.#replaced || (confirmed !== undefined && accepted !== this.#accepted);
+				const adopted = confirmed !== undefined && !overtaken;
+				this.#accepted++;
+				this.#settle(intent.seq, !adopted);
+				if (adopted) this.reconcile(confirmed as T);
+				return overtaken ? { ok: true, stale: true } : { ok: true };
 			} catch (cause) {
 				// Rollback: dropping the intent is the whole undo. Later intents stay applied
 				// because they are folded over the unchanged base.

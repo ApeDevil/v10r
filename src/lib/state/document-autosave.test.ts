@@ -218,6 +218,46 @@ describe('document autosave lifecycle', () => {
 		expect(f.autosave.snapshot.recovery).toEqual([]);
 	});
 
+	it('keeps the recovered slot when this session cannot back the draft up itself', async () => {
+		const f = fixture();
+		const orphan: DocumentDraft<Cells> = { key: 'closed-tab', content: cells('draft'), version: 0, updatedAt: 1 };
+		f.drafts.list.mockReturnValue([orphan]);
+		await f.autosave.refresh();
+		f.drafts.write.mockImplementation(() => {
+			throw new Error('quota');
+		});
+		f.autosave.recover(orphan);
+		expect(f.autosave.draft.content).toEqual(cells('draft'));
+		expect(f.drafts.discard).not.toHaveBeenCalled();
+		expect(f.autosave.snapshot).toMatchObject({ backupFailed: true, unsaved: true, recovery: [orphan] });
+	});
+
+	it('sends a failing save once per attempt and never retries by itself', async () => {
+		const f = fixture();
+		await f.autosave.refresh();
+		f.save.mockRejectedValue(new Error('offline'));
+		f.autosave.change(cells('offline'));
+		await vi.advanceTimersByTimeAsync(600_000);
+		expect(f.save).toHaveBeenCalledTimes(1);
+		expect(f.load).toHaveBeenCalledTimes(1);
+		await f.autosave.flush();
+		expect(f.save).toHaveBeenCalledTimes(2);
+		expect(f.autosave.snapshot).toMatchObject({ error: true, unsaved: true, conflict: false });
+	});
+
+	it('reports a conflict when a save got no answer and another writer has changed the document since', async () => {
+		const f = fixture();
+		await f.autosave.refresh();
+		f.save.mockRejectedValueOnce(new Error('timeout'));
+		f.autosave.change(cells('mine'));
+		await f.autosave.flush();
+		f.save.mockResolvedValueOnce({ status: 'conflict' as never, version: 0 });
+		f.load.mockResolvedValueOnce({ content: cells('theirs'), version: 2 });
+		await f.autosave.flush();
+		expect(f.autosave.snapshot).toMatchObject({ conflict: true, unsaved: true });
+		expect(f.autosave.draft).toEqual({ content: cells('mine'), version: 0 });
+	});
+
 	it('shows backup failures without interrupting editing or server saves', async () => {
 		const f = fixture();
 		await f.autosave.refresh();

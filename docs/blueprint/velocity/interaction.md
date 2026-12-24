@@ -42,9 +42,10 @@ Consequences of the design worth knowing:
   an unrelated refresh mid-flight does not make an in-flight rename flicker away.
 - `commit` may resolve with the server's value, which replaces the confirmed one (a server id
   for a `temporaryId()` placeholder), or with nothing, which accepts the intent in issue
-  order. Where two writes to one row can overlap, give them the same
-  `target`: they are sent one at a time, so the server ends on the last one. Resolving with
-  nothing orders the screen, not the server.
+  order. An answer overtaken by another confirmed change is not adopted, since it may predate
+  that change: the intent is accepted instead and the outcome says `stale`. Where
+  two writes to one row can overlap, give them the same `target`: they are sent one at a time,
+  so the server ends on the last one. Resolving with nothing orders the screen, not the server.
 
 **Duplicate protection.** Every mutation carries a `key`, the client-side idempotency key.
 Two mutations with the same key are the same intent: the second joins the first instead of
@@ -57,8 +58,8 @@ write can be joined, so on → off → on keeps the third click.
 **Failure behaviour.** `mutate` never throws and never rejects. It resolves with
 `{ ok: false, error }` and records the failure on `.error`, because a fire-and-forget caller
 that ignores the promise must not produce an unhandled rejection. A failure can also mean that
-the write landed and its answer was lost: re-read after a timeout or a dropped connection, and
-`reconcile` with what the server holds.
+the write landed and its answer was lost: after a timeout, a dropped connection or a `stale`
+outcome, `refresh(load)`, which drops a read that a confirmed change has overtaken.
 
 **Invariants.**
 

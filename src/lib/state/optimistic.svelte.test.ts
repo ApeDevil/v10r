@@ -283,6 +283,37 @@ describe('OptimisticValue', () => {
 		expect(value.current).toBe(10);
 	});
 
+	it('keeps a change confirmed meanwhile when an older answer brings the whole value', async () => {
+		const value = new OptimisticValue({ first: 'a', second: 'b' });
+		const older = deferred<{ first: string; second: string }>();
+
+		const first = value.mutate({ key: '1', apply: (v) => ({ ...v, first: 'A' }), commit: () => older.promise });
+		await value.mutate({ key: '2', apply: (v) => ({ ...v, second: 'B' }), commit: async () => {} });
+		older.resolve({ first: 'A', second: 'b' });
+
+		expect(await first).toEqual({ ok: true, stale: true });
+		expect(value.confirmed).toEqual({ first: 'A', second: 'B' });
+	});
+
+	it('drops a refresh that a confirmed change or a newer refresh has overtaken', async () => {
+		const value = new OptimisticValue('a');
+		const reads = [deferred<string>(), deferred<string>(), deferred<string>()];
+
+		const beforeTheChange = value.refresh(() => reads[0].promise);
+		await value.mutate({ key: 'b', apply: () => 'b', commit: async () => {} });
+		reads[0].resolve('a');
+		expect(await beforeTheChange).toBe(false);
+		expect(value.current).toBe('b');
+
+		const older = value.refresh(() => reads[1].promise);
+		const newer = value.refresh(() => reads[2].promise);
+		reads[2].resolve('c');
+		expect(await newer).toBe(true);
+		reads[1].resolve('b');
+		expect(await older).toBe(false);
+		expect(value.current).toBe('c');
+	});
+
 	it('reports which keys are in flight', () => {
 		const value = new OptimisticValue<Row[]>([]);
 		const server = deferred<void>();
