@@ -48,7 +48,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - `committed-artifact-gated` [partially verified] A committed artifact is checked by the gate; a generator with no check is an unbound mirror.
 - `check-missing-orphans` [partially verified] --check fails on missing and orphaned outputs, not only on changed bytes.
 - `no-clock-network` [not verified] Generators read neither the clock nor the network and iterate in a declared order.
-- `toolchain-digest-pinned` [not verified] A manifest pins its toolchain by digest, not by tag, and carries no wall-clock time.
+- `toolchain-digest-pinned` [not verified] The toolchain is pinned in both cases: by lockfile version where the gate regenerates, by digest and not by tag in a manifest, which carries no wall-clock time.
 - `proof-labelled` [not verified] Each artifact is labelled with the proof it actually has — bit-for-bit, manifest-matched, or input-addressed.
 
 ## Emulation notes
@@ -57,6 +57,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - Write the manifest last, after every output is in place, so an interrupted build cannot leave a manifest describing outputs that never landed.
 - Say the limits in the check's own header, as kernel-manifest.test.ts does — the next reader will otherwise assume it proves semantics.
 - A build's identity comes from its inputs (commit, lockfile, pinned toolchain), never from the clock: here the version stamp fell back to Date.now() unless the commit was pinned. Test it with a no-change rebuild and count the output files that changed; few changed files is not proof of bit-for-bit reproducibility or of smaller uploads.
+- Byte equality on another machine also needs no absolute path in the output and one line ending: mark generated text `-text` or `eol=lf` in .gitattributes, or a Windows checkout differs.
 
 ## Relationships
 

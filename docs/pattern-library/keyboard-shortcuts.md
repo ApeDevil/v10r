@@ -1,6 +1,6 @@
 ---
 title: "Keyboard shortcuts registry + help modal"
-description: "A central registry of global, navigation, and contextual keyboard shortcuts (e.g. Cmd+K for search, ? for help) surfaced through a discoverable help modal."
+description: "A central registry of keyboard shortcuts, single keys, Ctrl/⌘ chords and two-key sequences, listed in a help dialog. Plain keys stay silent while the person…"
 category: "App Shell & Navigation"
 ---
 
@@ -14,7 +14,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Category:** App Shell & Navigation · **Tier:** light · **Maturity (derived):** implemented (health: 1 not-run · 1 unverified-showcase) · **Risk:** low — structural pattern, no external services
 
-A central registry of global, navigation, and contextual keyboard shortcuts (e.g. Cmd+K for search, ? for help) surfaced through a discoverable help modal.
+A central registry of keyboard shortcuts, single keys, Ctrl/⌘ chords and two-key sequences, listed in a help dialog. Plain keys stay silent while the person types; a shortcut matches the character typed on any layout, and a layout without Latin letters falls back to the key's Latin letter for chords.
 
 **When to use:** Reach for it when adding a new keyboard shortcut or needing conflict-free discoverability across the app shell.
 
@@ -24,7 +24,7 @@ A central registry of global, navigation, and contextual keyboard shortcuts (e.g
 
 ## Avoid when
 
-- WCAG 2.1.4 conformance is required and no setting exists to turn single-character shortcuts off
+- WCAG 2.1.4 conformance is required: add a setting that turns single-character shortcuts off or remaps them first; v10r has none
 
 ## Docs
 

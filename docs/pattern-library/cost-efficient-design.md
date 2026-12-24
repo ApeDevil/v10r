@@ -16,7 +16,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 Cost is a quality of software: the cost of an operation is demand × amplification × resources per unit × unit price, and the design work is on amplification and resources. Seven questions in order (eliminate, reuse, place, reduce, contain, degrade, verify) and a resource-consumption contract per claim; efficiency is not safety, which needs a limit outside the application.
 
-**When to use:** Read before adding a public page, an endpoint, a query parameter, a call to a metered or free-tier service, a retry, or a log line on a request path; and before choosing where a computation runs.
+**When to use:** Read before adding a public page, an endpoint, a query parameter, a call to a metered or free-tier service, a retry, or a log line on a request path; and before choosing where a computation runs. Start here, then resource-entitlement for who may spend, resource-consumption-contract for the bound, resource-adaptive-architecture for running short. It weighs cost, not benefit: decide first what the feature is worth.
 
 **Capabilities:** cost model · cost growth classes · seven-question review · resource-consumption contracts
 

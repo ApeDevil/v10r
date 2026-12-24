@@ -1,6 +1,6 @@
 ---
 title: "Database bootstrap and seed"
-description: "Scripts and seed modules that populate a fresh database with baseline and sample data; demo content is inserted once, so a re-run never undoes later edits to…"
+description: "Scripts and seed modules that fill a database with baseline and demo data and can run again. Reference rows (tags, domains) are updated to the code's version…"
 category: "Database Operations"
 ---
 
@@ -14,7 +14,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Category:** Database Operations · **Tier:** light · **Maturity (derived):** implemented (health: 1 not-run) · **Risk:** low — dev-time tooling, no production runtime dependency
 
-Scripts and seed modules that populate a fresh database with baseline and sample data; demo content is inserted once, so a re-run never undoes later edits to it.
+Scripts and seed modules that fill a database with baseline and demo data and can run again. Reference rows (tags, domains) are updated to the code's version; demo rows have fixed ids and are inserted only while missing, so a re-run never undoes an edit. A demo row deleted outright comes back; keep a receipt per row where a deletion must last.
 
 **When to use:** Run when provisioning a new environment or resetting a dev database to a known-good starting state.
 

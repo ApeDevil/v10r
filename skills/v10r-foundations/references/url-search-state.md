@@ -59,6 +59,9 @@ _What each check covers and its current result (generated ledger; proven = every
 - Decide the write mode by asking whether any load reads the param — not by whether the URL should change.
 - Under shallow writes page.url stays at the loaded URL; read the values from the state object.
 - Give the component the same fallback the load parses with, or a param dropped from the URL means two different things.
+- Back needs `history: "push"`: writes replace the current entry by default. Push for a pick (a filter, a page), replace while typing.
+- Reset the page when a filter changes, in the same write, and clamp a page past the last result on the server.
+- A multi-choice filter is one param whose codec joins the chosen values in a fixed order; a repeated param (`?tag=a&tag=b`) is not read. The router binding needs SvelteKit 3 (`goto` with `shallow` and `reset`); the spec itself is framework-free.
 
 ## Relationships
 

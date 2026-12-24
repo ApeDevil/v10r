@@ -59,8 +59,10 @@ _What each check covers and its current result (generated ledger; proven = every
 - Validate a stored draft against the form's own initial data, not a schema of its own — a form change then drops stale fields without a migration.
 - Touch storage only after mount; reading it during initialisation makes the server and client renders disagree.
 - Let the router own the unload prompt (cancel on type 'leave') instead of adding a beforeunload listener per form.
-- Store only the fields that differ from the loaded data, compared with a snapshot (Superforms mutates its store in place), so a restore never overwrites a newer server value
+- Store only the fields that differ from the loaded data, compared with a snapshot (Superforms mutates its store in place), so a restore leaves untouched fields at their newer server value. A field the person did change goes back over a newer save from another device: keep the loaded value beside it and show the conflict, or check a version on save.
 - Merge new typing over a draft still on offer; writing the form alone destroys the draft the person has not answered yet
+- Put the record into the form id when one form edits many (`product:42`), or one record's draft is offered on another. Everyone signed out in one browser shares the `anon` draft: give a public form that asks for personal data no draft.
+- Sign-out must erase the drafts (here `Clear-Site-Data: "storage"`); without it the text stays readable on a shared computer. Drafts here do not expire.
 
 ## Relationships
 

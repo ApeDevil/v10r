@@ -80,6 +80,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - Read .xlsx numbers as their stored digits and write every cell as text, or GTINs and article numbers are corrupted on the next save.
 - Hand over a workbook with the issues and the change log beside the output, and keep the recipe per supplier — next month's export is a re-run, not a new conversation.
 - Assume office users have folders and Excel, not git: one job folder per supplier found by file name, a dated output folder per run as the history, and the tool shipped as a single compiled file.
+- A run writes the review workbook even when rows fail, and says so: exit code 1, the failing cells on the issues sheet, and no .csv, which could not carry them. Import only after a clean check. The check knows kinds, required and allowed values, not ranges: a price of 99999 passes.
 
 ## Relationships
 

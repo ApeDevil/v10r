@@ -58,6 +58,7 @@ Source code carries no comments by default: names, structure, types, schemas, co
 - Judge unit by unit, by area, and record removed, trimmed, transferred and retained; prove each changed file comment-only by comparing its syntax tree with comments stripped, and re-run the type check and linter for directives.
 - Hold the rule in review against the tables; add a gate only where a measurement shows it separates narration from the exceptions. Here a to-do gate would have guarded zero occurrences and a history-note match mixed provenance with protocol versions.
 - Report findings the pass uncovers (a comment that contradicts the code) instead of deleting them.
+- A project that wants a machine check can make each exception declare itself with a marker (`why:`, a licence, a directive) and refuse every other comment by parser. That proves a comment was declared, not that it is worth keeping: review still judges it. v10r does not run such a gate.
 
 ## Relationships
 

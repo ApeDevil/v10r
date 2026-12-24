@@ -24,6 +24,10 @@ A flat, per-locale comment system with a short author edit window and admin mode
 
 **Needs:** required relational-db · conditional key-value-store (when more than one instance serves and each cap must hold globally: only the shared store counts a key across instances; the in-process fallback bounds it per instance, so a caller spread over N instances can get up to N × max per window; via rate-limiting)
 
+## Avoid when
+
+- A removed comment owes its author a statement of reasons (hosting services under the EU Digital Services Act): moderation here notifies nobody
+
 ## Docs
 
 - `docs/blueprint/blog.md` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/blog.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/blog.md))

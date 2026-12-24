@@ -4,7 +4,7 @@ description: "v10r reference patterns for Velocity in SvelteKit + TypeScript app
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "5b40d4f82787eafd"
+  registry-digest: "8412f4c85aa65299"
   generated: "true"
 ---
 
@@ -102,7 +102,7 @@ Maturity is derived from the evidence, never declared: **proven** = every declar
 - **[Latency tracing](references/latency-tracing.md)** (**implemented** · needs v10r's implementation uses relational-db) — Every layer records spans into a request-scoped recorder stamped by the outermost handler; `Server-Timing` renders them for…
   - Use anywhere performance matters and a slow response needs to decompose — the request lifecycle, domain operations, databases…
   - Avoid when: The site is mostly prerendered and CDN-served, so few requests ever reach the handler to be traced
-- **[Performance budget and ratchet](references/performance-budget-ratchet.md)** (**demonstrated**) — Two thresholds with different jobs: targets are where we want to be and never fail a build, ceilings are the measured value at…
+- **[Performance budget and ratchet](references/performance-budget-ratchet.md)** (**demonstrated**) — Two thresholds with different jobs: targets are where we want to be and never fail a build, ceilings sit just above the value…
   - Use for any deterministic metric worth defending — shared JS, route JS, prerendered document weight, known expensive queries.
   - Avoid when: The metric is not deterministic run to run, like cold-start time or field latency — report it, don't gate it
 - **[Performance scenario harness](references/scenario-harness.md)** (**implemented** · needs v10r's implementation uses key-value-store) — Representative paths driven under one adverse condition at a time — cold cache, expiry burst, hanging dependency, failing…

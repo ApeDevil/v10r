@@ -1,6 +1,6 @@
 ---
 title: "Modals & layer stack"
-description: "Manages a stacked layer of modals and dialogs (quick search, shortcuts help, session expiry) through a shared state module and dialog primitives."
+description: "One shared stack for dialogs, menus and other overlays: Escape closes only the topmost open layer, focus returns to what opened it, and the layers below stay…"
 category: "App Shell & Navigation"
 ---
 
@@ -14,7 +14,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Category:** App Shell & Navigation · **Tier:** light · **Maturity (derived):** implemented (health: 3 not-run · 1 unverified-showcase) · **Risk:** low — structural pattern, no external services
 
-Manages a stacked layer of modals and dialogs (quick search, shortcuts help, session expiry) through a shared state module and dialog primitives.
+One shared stack for dialogs, menus and other overlays: Escape closes only the topmost open layer, focus returns to what opened it, and the layers below stay open until they are on top (quick search, shortcuts help, session expiry).
 
 **When to use:** Reach for it when opening a new modal that must coexist with, or stack above, other overlays.
 

@@ -25,6 +25,7 @@ A long list costs the size of the viewport instead of the size of the data; the 
 - The collection stays under roughly 200 rows — windowing adds more complexity than it removes
 - Rows have variable heights — measurement, a resize observer and an offset table are a different pattern, not an option on this one
 - The full height passes the browser's element limit (about 33.5 million px in Chromium and Safari, less in Firefox): later rows cannot be reached
+- People rely on the browser's find in page: it cannot see rows that are not rendered, so the list needs its own search
 
 ## Alternatives
 
@@ -37,7 +38,8 @@ A long list costs the size of the viewport instead of the size of the data; the 
 
 ## Code
 
-- `src/lib/components/primitives/virtual-list/` — Pure `virtual-list.ts` plus the component over it ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/components/primitives/virtual-list) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/components/primitives/virtual-list))
+- `src/lib/components/primitives/virtual-list/virtual-list.ts` — Pure windowing arithmetic ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/primitives/virtual-list/virtual-list.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/primitives/virtual-list/virtual-list.ts))
+- `src/lib/components/primitives/virtual-list/VirtualList.svelte` — The component: scroll, keyboard, listbox semantics ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/primitives/virtual-list/VirtualList.svelte) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/primitives/virtual-list/VirtualList.svelte))
 
 ## Evidence
 
@@ -53,7 +55,7 @@ _What each check covers and its current result (generated ledger; proven = every
 ## Invariants
 
 - `hidden-items-no-dom` [not verified] Hidden items create no DOM or layout cost — the saving is layout and hit-testing, not only node count, which is why a long list gets slower to SCROLL and not merely slower to appear.
-- `keyboard-a11y-correct` [not verified] Keyboard navigation and accessibility stay correct: the list owns focus and moves a roving `aria-activedescendant`, because the rows a user would Tab through mostly do not exist.
+- `keyboard-a11y-correct` [not verified] Keyboard navigation and accessibility stay correct: the list owns focus and moves a roving `aria-activedescendant`, set only while its row is rendered; every row carries `aria-setsize` and `aria-posinset`, or a screen reader counts the window instead of the list.
 - `scroll-clamps-past-end` [not verified] Scroll position stays stable — a `scrollTop` past the end clamps instead of stranding the user on a blank screen they cannot scroll out of.
 - `spacer-full-height` [not verified] A spacer carries the full data height so the scrollbar describes the list rather than the rendered window.
 

@@ -32,7 +32,7 @@ Choose the least costly combination of evidence sufficient for the risk of a cha
 
 ## Docs
 
-- [docs/foundation/software-assurance.md#risk-proportionate-assurance](/docs/foundation/software-assurance) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/foundation/software-assurance.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/foundation/software-assurance.md))
+- [docs/foundation/software-assurance.md](/docs/foundation/software-assurance) — Risk factors, four changes worked from risk to evidence, the evidence ladder, the decision guide; a risk that cannot be read counts as high ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/foundation/software-assurance.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/foundation/software-assurance.md))
 
 ## Invariants
 

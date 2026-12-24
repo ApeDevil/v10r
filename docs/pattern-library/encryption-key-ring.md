@@ -67,6 +67,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - Derive the key id from the key (a truncated hash) instead of letting operators name keys — a mislabelled key is then impossible.
 - Keep reading the pre-ring envelope format by trying every key, and count it as stale so the sweep migrates it.
 - Make the sweep fail after re-sealing what it can when some envelope opens under no key: that failed run is the signal not to drop the previous key yet.
+- AES-GCM with random IVs allows about 2^32 encryptions per key: far more than stored credentials reach, a rotation schedule for anything that seals per request.
 
 ## Relationships
 

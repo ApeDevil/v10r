@@ -66,6 +66,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - Write the non-empty control first. The common failure of a drift test is not a false positive but a refactor that renames the thing it scans, after which it passes forever.
 - Treat a fallback to a second configuration source as a bug report waiting to happen: it turns "the owner is unreadable" into "the system is quietly using last year's key".
 - Generated copies are committed and diffed by the gate (`--check`), so a reviewer sees the derived change in the same diff as the source change.
+- Drift starts with a copy nobody registered. Scan the tree once for the fact's shape (the number with its unit, the list's members) before binding, and again when the fact changes; a scan finds the spellings it knows, not a paraphrase.
 
 ## Relationships
 

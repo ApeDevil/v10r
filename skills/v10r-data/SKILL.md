@@ -4,7 +4,7 @@ description: "v10r reference patterns for Data in SvelteKit + TypeScript apps (D
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "5b40d4f82787eafd"
+  registry-digest: "8412f4c85aa65299"
   generated: "true"
 ---
 
@@ -45,6 +45,6 @@ Maturity is derived from the evidence, never declared: **proven** = every declar
 
 ### Database Operations
 
-- Dev-to-prod schema workflow (`dev-to-prod-schema-workflow`, workflow, **implemented**) — Uses drizzle-kit push while data is disposable; once production holds real data, a change is…
+- Dev-to-prod schema workflow (`dev-to-prod-schema-workflow`, workflow, **implemented**) — Move database structure changes from development to production without losing data: drizzle-kit…
 - Database branch refresh from production (`database-branch-refresh`, workflow, **implemented**) — Resets the dev Neon Postgres branch from its production parent through Neon's control-plane API…
-- Database bootstrap and seed (`database-bootstrap-seed`, workflow, **implemented**) — Scripts and seed modules that populate a fresh database with baseline and sample data; demo…
+- Database bootstrap and seed (`database-bootstrap-seed`, workflow, **implemented**) — Scripts and seed modules that fill a database with baseline and demo data and can run again.…

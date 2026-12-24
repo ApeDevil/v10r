@@ -6,7 +6,7 @@
 
 **Category:** Velocity Measurement · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 stale · 2 unverified-showcase) · 0/6 invariants verified, 1 partial · **Risk:** low — measurement and gating only; no runtime behaviour
 
-Two thresholds with different jobs: targets are where we want to be and never fail a build, ceilings are the measured value at the moment it was accepted and move up only by an explicit, reviewed decision. A gate wired to a target gets muted the afternoon it is added.
+Two thresholds with different jobs: targets are where we want to be and never fail a build, ceilings sit just above the value measured when they were accepted and move up only by an explicit, reviewed decision. A gate wired to a target gets muted the afternoon it is added.
 
 **When to use:** Use for any deterministic metric worth defending — shared JS, route JS, prerendered document weight, known expensive queries.
 
@@ -61,6 +61,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - Keep the thresholds in ONE file that both the application and the shell probes read. Two copies drift, and the copy that drifts is always the one the gate uses.
 - Field and lab budgets for the same metric name are different numbers. Scoring a real-user p75 against a warm-preview budget reports a failure on every healthy deployment.
 - Derive the chain from the build, not from file paths: v10r parses the route dictionary in the generated client app.js. Scoring page nodes only had under-reported the median route by 81 KB gz, because the public shell layout alone was ~160 KB.
+- Growth inside the headroom passes in silence. Where a slow creep matters, commit the measured value too and fail when it changes unrecorded. Keep one entry per raise (old, new, reason); one long comment string becomes unreadable.
 
 ## Relationships
 
