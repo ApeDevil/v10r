@@ -163,7 +163,7 @@ export function openSession({ load, save, storage, user, document, delayMs }: Se
 		},
 		async resolve(choice: 'mine' | 'theirs') {
 			if (!conflicted) return;
-			theirs ??= await load();
+			if (!theirs) throw new Error('Show both texts first');
 			if (choice === 'theirs') return show(theirs);
 			const mine = shown;
 			confirm(theirs);

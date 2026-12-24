@@ -21,3 +21,11 @@ create table proposal (id text primary key, sheet_id text not null, sheet_hash t
 5. A record from elsewhere is checked as a whole before anything is stored. Look for: a text that is not the hashed one; a reference to a state or
    proposal that is not in the record or belongs to another product; an effect older than its cause; a person claiming a text a model had already
    proposed; a model text that differs from its proposal. Blame the entry that makes the claim, not the one it points to.
+
+**Added from the retest, not tested again**
+
+- A foreign key on `(proposal_id, product)` ties a revision to a proposal of its own product, whoever writes the row.
+- `alter table … enable always trigger` keeps the triggers on under `session_replication_role = replica`.
+- Point 4 departs from the library, whose revision refuses the deletion (`on delete restrict`) and clears the column in code. Both work.
+- Point 5, more to look for: revisions out of time order, an id used twice, a time that cannot be read, a person's text that names a proposal.
+- When several proposals have the same text, take the newest and say so.

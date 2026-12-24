@@ -44,7 +44,8 @@ export async function open({ steps, leaseMs, maxAttempts }: RunnerOptions) {
 	async function carryOn({ id, attempts, input }: { id: string; attempts: number; input: unknown }) {
 		const stillMine = async (query: Query) => {
 			const rows = await query(
-				`update run set seen_at = clock_timestamp() where id = $1 and attempts = $2 and status = 'running' returning id`,
+				`update run set seen_at = clock_timestamp() where id = $1 and attempts = $2 and status = 'running'
+				 and not ${expired} returning id`,
 				[id, attempts],
 			);
 			if (rows.length === 0) throw new LostRun();
@@ -57,8 +58,15 @@ export async function open({ steps, leaseMs, maxAttempts }: RunnerOptions) {
 		const done = new Set(finished.rows.map(({ position }) => position));
 		for (const [position, step] of steps.entries()) {
 			if (done.has(position)) continue;
-			const receipt = (query: Query, result: unknown) =>
-				query('insert into receipt values ($1, $2, $3, $4)', [id, position, step.name, JSON.stringify(result ?? null)]);
+			const receipt = async (query: Query, result: unknown) => {
+				await query('insert into receipt values ($1, $2, $3, $4)', [
+					id,
+					position,
+					step.name,
+					JSON.stringify(result ?? null),
+				]);
+				if (position === steps.length - 1) await query("update run set status = 'done' where id = $1", [id]);
+			};
 			if (step.kind === 'database') {
 				await inTransaction(async (query) => {
 					await stillMine(query);
@@ -92,7 +100,7 @@ export async function open({ steps, leaseMs, maxAttempts }: RunnerOptions) {
 			try {
 				await carryOn(run);
 			} catch (error) {
-				if (!(error instanceof LostRun)) next = run.attempts >= maxAttempts ? 'dead' : 'waiting';
+				next = error instanceof LostRun ? 'running' : run.attempts >= maxAttempts ? 'dead' : 'waiting';
 			}
 			await db.query(`update run set status = $3 where id = $1 and attempts = $2 and status = 'running'`, [
 				run.id,

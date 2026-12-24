@@ -16,3 +16,10 @@ const key = sha256(JSON.stringify([transform.name, String(transform.version), ti
 6. When `run` fails, leave the old row alone: its key no longer matches, so nobody reads it and the next sync tries again. An error of the store
    is not an error of one document: let it end the sync. What was written stays written.
 7. Remove rows whose document is gone, at the end.
+
+**Added from the retest, not tested again**
+
+- The snippet leaves out point 2: write `canonicalJson(JSON.parse(JSON.stringify(settings)))`.
+- The copy of point 4 must be deep and new for each document, or a `run` that changes its settings spoils the next one.
+- A result that is no text counts as failed.
+- Two syncs at once both pay for the same digest; let them take turns, or join them.

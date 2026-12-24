@@ -38,10 +38,10 @@ const FAULTS = {
 		],
 	},
 	'durable-step-execution': {
-		'no fence': ["id = $1 and attempts = $2 and status = 'running' returning id", 'id = $1 and $2 > 0 returning id'],
+		'no fence': [/id = \$1 and attempts = \$2 and status = 'running'\s+and not \S+/, 'id = $1 and $2 > 0'],
 		'the fence looks at the status only': [
-			"id = $1 and attempts = $2 and status = 'running' returning id",
-			"id = $1 and $2 > 0 and status = 'running' returning id",
+			/id = \$1 and attempts = \$2 and status = 'running'\s+and not \S+/,
+			"id = $1 and $2 > 0 and status = 'running'",
 		],
 		'the receipt is written after the effect': [
 			'await receipt(query, await step.run({ query, input }));\n\t\t\t\t});',
@@ -50,6 +50,10 @@ const FAULTS = {
 			['const result = await step.run', 'result = await step.run'],
 		],
 		'the key counts calls': [`\${id}:\${position}`, `\${id}:\${position}:\${attempts}`],
+		'a worker that lost its lease reports the run as done': [
+			"error instanceof LostRun ? 'running'",
+			"error instanceof LostRun ? 'done'",
+		],
 		'the lease is not renewed': ['set seen_at = clock_timestamp() where id', 'set seen_at = seen_at where id'],
 	},
 	'reproducible-artifact-build': {

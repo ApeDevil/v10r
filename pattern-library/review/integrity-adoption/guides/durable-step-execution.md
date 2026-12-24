@@ -22,3 +22,12 @@ update run set seen_at = clock_timestamp() where id = $1 and attempts = $2 and s
 6. A run whose last allowed attempt died is `dead`: do that before each claim, or it stays `running` for ever.
 7. `now()` stands still inside a transaction; use `clock_timestamp()`.
 8. With one connection (PGlite) a database step makes everyone wait. Read the finished steps after the claim, not before.
+
+**Added from the retest, not tested again**
+
+- Write `done` in the transaction of the last receipt. Otherwise a crash between the two leaves a finished run open, and on its last try it ends as `dead`.
+- Add the lease to the fence: a worker whose lease has run out must not renew it, even if nobody has taken the run yet.
+  Such a worker leaves the status alone too: reporting the run as `done` there hides the steps that are missing.
+- Give database steps a time limit too, below the lease.
+- With one shared connection, waiting for it uses up the lease of a healthy worker.
+- Look for dead workers also when a status is read, not only before a claim.

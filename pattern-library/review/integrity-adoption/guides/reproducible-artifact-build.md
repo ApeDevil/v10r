@@ -14,3 +14,10 @@ Two proofs, two sources: `scripts/patterns/build-derived.ts` (make again and com
 8. A missing or broken manifest is a problem, and then nothing vouches for the compiled files: no proof for them.
 9. Label honestly: `rebuilt` only for what was made again, `recorded` for the rest.
 10. A root that does not exist must fail, not pass with nothing found.
+
+**Added from the retest, not tested again**
+
+- Without a valid manifest every compiled file is `unexpected` itself. Treat a manifest with empty lists as broken.
+- `seal` records a toolchain that is not pinned; `check` reports it.
+- Line endings: read sources so that CRLF and LF give the same page, and mark the generated folders `-text` in `.gitattributes`.
+- A symbolic link in place of a file can pass a comparison of content; report it.

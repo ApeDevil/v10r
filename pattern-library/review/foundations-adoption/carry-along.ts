@@ -40,6 +40,13 @@ const TRIALS = new Map([
 	['temporal-data-modeling', 'own trial and retest'],
 	['polyglot-freshness', 'own trial and retest'],
 	['neo4j-connection', 'own trial and retest'],
+	['provenance-record', 'own trial and retest'],
+	['versioned-document-session', 'own trial and retest'],
+	['derivation-key', 'own trial and retest'],
+	['durable-step-execution', 'own trial and retest'],
+	['reproducible-artifact-build', 'own trial and retest'],
+	['asset-rights-manifest', 'own trial and retest'],
+	['source-of-truth-gate', 'in part, inside asset-rights-manifest and reproducible-artifact-build'],
 ]);
 
 const isFile = (path: string) => statSync(join(ROOT, path), { throwIfNoEntry: false })?.isFile() ?? false;

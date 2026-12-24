@@ -13,3 +13,10 @@ Read `src/lib/credits/asset-rights.ts` and the "asset rights" part of `src/lib/c
 7. The library has no test for a second copy; it shows up as a file without a record. Look for names such as `CREDITS`, `LICENSE`, `ATTRIBUTION`, `NOTICE`
    at any depth, and report them as that, not also as "no record". An entry in the list of own files does not excuse one.
 8. The check shows that a record exists and is well formed. It does not show that the use is allowed; say so where people read the result.
+
+**Added from the retest, not tested again**
+
+- The test file is on the card, but only as evidence, not as the code to take.
+- Follow symbolic links or report them; a filter for plain files skips them without a word.
+- Creative Commons ids may end in a country (`CC-BY-SA-2.0-UK`). SPDX has ids for some public-domain statements: `CC-PDDC`, `CC-PDM-1.0`.
+- A name search also hits `license-plate.png`: leave out media files.

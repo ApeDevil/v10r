@@ -229,7 +229,23 @@ runChecks('durable-step-execution', ({ success, failure }) => {
 			same(await runner.work(), null, 'taken away while alive');
 		}
 		same(await first, { id, status: 'done' }, 'end');
-		same((await runner.status(id)).attempts, 1, 'attempts');
+		const end = await runner.status(id);
+		same([end.attempts, names(end)], [1, ['a', 'b', 'c', 'd']], 'attempts and results');
+		await runner.close();
+	});
+	failure('a run that outlived its lease with no successor still gets every step', async (module) => {
+		const { runner, effects } = await shop(module, {
+			leaseMs: 300,
+			charge: (call) => (call === 1 ? pause(500) : undefined),
+		});
+		const id = await runner.enqueue('order-1', { item: 'lamp' });
+		for (let round = 0; round < 4 && (await runner.status(id)).status !== 'done'; round++) {
+			await runner.work();
+			await pause(350);
+		}
+		const end = await runner.status(id);
+		same([end.status, names(end)], ['done', ['reserve', 'charge', 'invoice']], 'end');
+		same(await effects(), ['invoice', 'reserve'], 'effects');
 		await runner.close();
 	});
 	failure('a run whose workers all die ends as dead', async (module) => {

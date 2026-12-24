@@ -18,3 +18,9 @@ update note set text = $2, version = version + 1 where id = $1 and version = $3 
 6. When a draft is adopted, write your own slot first, then remove the old one.
 7. `reload()` loads first and replaces after. If the load fails, set the save timer again: the library forgets to.
 8. If the first load failed, no edit is accepted; the empty editor must never be saved.
+
+**Added from the retest, not tested again**
+
+- The texts sent without an answer belong in the draft slot too. Otherwise a save that landed just before a crash looks like a conflict on the next visit.
+- "Mine" needs a text that was shown: refuse it before `conflict()` was called. Adopting a draft over own unsaved work must refuse as well.
+- `reload()` waits for a save in flight and gives way to an edit typed meanwhile.
