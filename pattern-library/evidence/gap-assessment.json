@@ -215,9 +215,9 @@
 	},
 	"critical-path-deferred-tail#deferred-idempotent": {
 		"risk": "high",
-		"missing": "assertion",
-		"needed": "For each deferred call, a test that running it twice or not at all leaves valid stored state.",
-		"conflict": "The deferred notification routing inserts deliveries with random ids and no unique key per notification and channel, so running it twice would send twice (read in src/lib/server/notifications/outbox.ts, not run)."
+		"missing": "citation",
+		"needed": "Cite the scheduling test: routing a notification twice, or in two overlapping runs, schedules each channel once. The other deferred calls need a test that running them twice or not at all leaves valid stored state.",
+		"test": "src/lib/server/notifications/scheduling.pglite.test.ts"
 	},
 	"critical-path-deferred-tail#acked-writes-critical": {
 		"risk": "high",
