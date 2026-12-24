@@ -74,8 +74,9 @@ is the text and form fields of the main region, with numbers and generated ids m
 - **Two more Redis duties have a weaker local form**, read in code and not run here: a captcha solution is
   single-use per instance (`abuse/altcha.ts`), and a revoked session can stay valid for the
   lifetime of its cookie cache (`auth/revocation.ts`).
-- **A preference saved before the account page was opened is lost**, with every service too: the row
-  is created by `/account/settings`, and `POST /api/preferences` only updates it, yet answers 204.
+- **A preference saved before the account has a preferences row is lost**, with every service too:
+  `POST /api/preferences` only updates the row, which a visit to a signed-in page such as
+  `/account/settings` creates, yet answers 204.
 - **An unset database is not recognised as unset.** The driver falls back to `localhost`, so each
   query is attempted and fails. Pages that catch the failure say so; the others answer 500.
 - **Both required variables stop the functions at import.** There is no reduced mode without them.
