@@ -56,9 +56,7 @@ export interface Candidate {
 	tier: PatternTier;
 	score: number;
 	strength: Scored['strength'];
-	/** The grade adoption may rest on: intent phrases find a record, they never authorize it. */
 	declaredStrength: Scored['strength'];
-	/** The score adoption compares, from the same declared evidence. */
 	declaredScore: number;
 	evidence: Evidence;
 	/** The declared capability, keyword, or field names that matched. */
@@ -307,7 +305,6 @@ function byEvidence(a: Candidate, b: Candidate): number {
 	);
 }
 
-/** The candidates that may be adopted, best first. */
 function ownersOf(all: readonly Candidate[]): Candidate[] {
 	const top = Math.max(0, ...all.map((candidate) => candidate.score));
 	const leads = (candidate: Candidate) =>
@@ -381,7 +378,10 @@ export function select(registry: Registry, request: string, semantic?: SemanticH
 		(!best.complete || other.evidence === 'name' || other.evidence === 'capability');
 	const keywordOf = (candidate: Candidate) => patternTerms(candidate.matched[0] ?? '').join(' ');
 	const sharesKeyword = (other: Candidate) =>
-		best.evidence === 'keyword' && rankOf(other) === rankOf(best) && keywordOf(other) === keywordOf(best);
+		topicRatio !== undefined &&
+		best.evidence === 'keyword' &&
+		rankOf(other) === rankOf(best) &&
+		keywordOf(other) === keywordOf(best);
 	const rivals = rest.filter(
 		(other) =>
 			(carriesTopic(other) ||

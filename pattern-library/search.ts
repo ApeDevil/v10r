@@ -261,7 +261,6 @@ const CONTEXTUAL_SHARE = 0.5;
 /** A query term this long may also match as a prefix ("virtual" → "virtualized"), at half weight. */
 const MIN_PREFIX_LENGTH = 4;
 
-/** What a word found in a record's intent phrases scores, on the scale of `FIELD_WEIGHTS`. */
 const INTENT_WEIGHT = 2;
 /**
  * A word found only in intent phrases (`intents.json`) ranks the record but is half the evidence
@@ -269,7 +268,6 @@ const INTENT_WEIGHT = 2;
  */
 const INTENT_EVIDENCE_SHARE = 0.5;
 
-/** How people ask for each record before they know its name, by record id. */
 const INTENTS: Readonly<Record<string, readonly string[] | undefined>> = intentsJson;
 
 export type MatchStrength = 'strong' | 'partial' | 'weak';
@@ -277,7 +275,6 @@ export type MatchStrength = 'strong' | 'partial' | 'weak';
 export interface Scored {
 	pattern: PatternRecord;
 	score: number;
-	/** The score from what the record declares, intent phrases left out: what adoption compares. */
 	declaredScore: number;
 	/** The query's own words that matched, as typed (before suffix folding). */
 	matchedTerms: string[];
@@ -285,7 +282,6 @@ export interface Scored {
 	/** IDF-weighted share of the query that matched, 0-1. */
 	coverage: number;
 	strength: MatchStrength;
-	/** The grade from what the record declares: what adoption may rest on. */
 	declaredStrength: MatchStrength;
 	/**
 	 * IDF-weighted share of the query found in the record's OWN naming fields — id, title, declared
@@ -331,9 +327,7 @@ interface SearchIndex {
 	/** Per record, its whole naming phrases (as joined terms) and, in `structuredPhrases`, its keywords too. */
 	ownPhrases: Array<Set<string>>;
 	structuredPhrases: Array<Set<string>>;
-	/** Rarity over the declared fields. */
 	idf: (term: string) => number;
-	/** Per record, the terms of its intent phrases, together and phrase by phrase. */
 	intents: Array<Set<string>>;
 	intentPhrases: Array<Set<string>[]>;
 	/** Rarity over the declared fields and the intent phrases together: what ranking weighs with. */
@@ -541,8 +535,8 @@ export function scorePatterns(query: string, patterns: readonly PatternRecord[])
 			}),
 		);
 		const strength = strengthOf((askedCovered - (1 - INTENT_EVIDENCE_SHARE) * intentCovered) / askedQueryWeight);
-		// A stray word shared with an intent phrase alone relates nothing: without declared evidence only a graded hit counts.
-		if (askedScore === 0 || (score === 0 && strength === 'weak')) return;
+		const strayWord = score === 0 && strength === 'weak';
+		if (askedScore === 0 || strayWord) return;
 		const declaredCoverage = covered / queryWeight;
 		const coverage = askedCovered / askedQueryWeight;
 		const title = pattern.title.toLowerCase();
