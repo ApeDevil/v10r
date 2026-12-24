@@ -105,7 +105,6 @@ export function openGuard({ vendors }: { vendors: Record<string, VendorLimits> }
 				}
 				const stop = new AbortController();
 				const running = (async () => work(stop.signal, attempt))();
-				running.then(vendor.places.leave, vendor.places.leave);
 				const { promise: late, reject } = Promise.withResolvers<never>();
 				const patience = Math.min(left(), options.attemptMs ?? Number.POSITIVE_INFINITY);
 				const timer = setTimeout(() => {
@@ -122,6 +121,7 @@ export function openGuard({ vendors }: { vendors: Record<string, VendorLimits> }
 					throw error;
 				} finally {
 					clearTimeout(timer);
+					running.then(vendor.places.leave, vendor.places.leave);
 				}
 			}
 

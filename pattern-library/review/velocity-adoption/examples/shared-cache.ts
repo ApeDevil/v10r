@@ -38,7 +38,7 @@ interface Flight {
 }
 
 const STORE_PATIENCE_MS = 500;
-const CLAIM_SECONDS = 30;
+const LONGEST_CALCULATION_MS = 10_000;
 
 function canonical(value: unknown): string {
 	if (value === null || typeof value !== 'object') return JSON.stringify(value) ?? 'undefined';
@@ -114,7 +114,11 @@ export function openCache({ store, now = Date.now, keepAlive, maxInMemory = 500 
 		compute: (signal: AbortSignal) => Promise<T>,
 		stop: AbortController,
 	) {
-		const value = await endAfter((async () => compute(stop.signal))(), policy.computeTimeoutMs ?? 10_000, stop);
+		const value = await endAfter(
+			(async () => compute(stop.signal))(),
+			policy.computeTimeoutMs ?? LONGEST_CALCULATION_MS,
+			stop,
+		);
 		stop.signal.throwIfAborted();
 		const kept: Kept<T> = { value, at: now(), freshSeconds: policy.freshSeconds * (0.95 + Math.random() * 0.1) };
 		remember(key, kept);
@@ -155,14 +159,16 @@ export function openCache({ store, now = Date.now, keepAlive, maxInMemory = 500 
 		if (renewals.has(key)) return;
 		renewals.add(key);
 		try {
-			const newer = await fromStore(policy, key);
-			if (newer && isFresh(newer)) return;
-			const expiresInSeconds = Math.max(1, Math.min(CLAIM_SECONDS, policy.freshSeconds));
+			const longest = policy.computeTimeoutMs ?? LONGEST_CALCULATION_MS;
+			const expiresInSeconds = Math.ceil((longest + STORE_PATIENCE_MS) / 1000);
 			const claimed = await ask(
 				(from) => from.set(`renewing:${key}`, '1', { expiresInSeconds, onlyIfAbsent: true }),
 				true,
 			);
-			if (claimed) await calculate(policy, key, compute, new AbortController());
+			if (!claimed) return;
+			const newer = await fromStore(policy, key);
+			if (!newer || !isFresh(newer)) await calculate(policy, key, compute, new AbortController());
+			await ask((from) => from.delete(`renewing:${key}`), undefined);
 		} finally {
 			renewals.delete(key);
 		}

@@ -76,6 +76,14 @@ runChecks('dependency-guard', { entry: 'dist/index.js' }, ({ success, failure })
 		await pause(500);
 		same(await guard.start(1000).call('mail', async () => 'back', needed), 'back', 'afterwards');
 	});
+	failure('an attempt that may last longer than the request ends with the request', async ({ openGuard }) => {
+		const request = openGuard({ vendors: { mail: vendor } }).start(200);
+		const started = performance.now();
+		const { kind } = await rejection(request.call('mail', deaf(900), { ...needed, attemptMs: 5000 }), 'call');
+		const lasted = performance.now() - started;
+		same(kind, 'late', 'kind');
+		expect(lasted < 600, `waited ${Math.round(lasted)} ms`);
+	});
 	failure('waiting ends when the time of the request is over, whatever the calls do', async ({ openGuard }) => {
 		const request = openGuard({ vendors: { mail: { ...vendor, failuresToStop: 100 }, tax: vendor } }).start(300);
 		const started = performance.now();

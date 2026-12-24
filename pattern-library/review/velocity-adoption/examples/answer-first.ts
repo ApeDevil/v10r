@@ -18,22 +18,34 @@ const tenth = (ms: number) => Math.round(ms * 10) / 10;
 
 function startClock() {
 	const started = performance.now();
-	const steps: string[] = [];
-	let explained = 0;
+	const steps = new Map<string, number>();
+	const spans: [from: number, to: number][] = [];
+	const unused = (wanted: string, copy = 1): string => {
+		const name = copy === 1 ? wanted : `${wanted}-${copy}`;
+		return steps.has(name) || name === 'total' || name === 'unattributed' ? unused(wanted, copy + 1) : name;
+	};
+	const explained = () => {
+		let [sum, end] = [0, 0];
+		for (const [from, to] of spans.sort(([one], [other]) => one - other)) {
+			sum += Math.max(0, to - Math.max(from, end));
+			end = Math.max(end, to);
+		}
+		return sum;
+	};
 	const step: Step = async (name, work) => {
 		const from = performance.now();
 		try {
 			return await work();
 		} finally {
-			const ms = performance.now() - from;
-			explained += ms;
-			if (steps.length < MOST_STEPS)
-				steps.push(`${name.replace(/[^\w-]/g, '_').slice(0, 40) || 'step'};dur=${tenth(ms)}`);
+			const to = performance.now();
+			spans.push([from, to]);
+			if (steps.size < MOST_STEPS) steps.set(unused(name.replace(/[^\w-]/g, '_').slice(0, 40) || 'step'), to - from);
 		}
 	};
 	const header = (detailed: boolean) => {
 		const total = performance.now() - started;
-		const detail = detailed ? [...steps, `unattributed;dur=${tenth(Math.max(0, total - explained))}`] : [];
+		const named = [...steps].map(([name, ms]) => `${name};dur=${tenth(ms)}`);
+		const detail = detailed ? [...named, `unattributed;dur=${tenth(Math.max(0, total - explained()))}`] : [];
 		return [...detail, `total;dur=${tenth(total)}`].join(', ');
 	};
 	return { step, header };

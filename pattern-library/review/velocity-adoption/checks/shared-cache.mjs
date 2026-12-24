@@ -148,6 +148,24 @@ runChecks('shared-cache', { entry: 'dist/index.js' }, ({ success, failure }) => 
 		const next = await first.read(forAll, { input: 1 }, slow);
 		same([next.value, next.stale, slow.count], ['new', false, 1], 'afterwards');
 	});
+	success('a process that has just started finds the old value in the store', async ({ openCache }) => {
+		const { processes, clock } = service(openCache, { processes: 2 });
+		const [earlier, started] = processes;
+		await earlier.read(
+			forAll,
+			{ input: 1 },
+			counted(() => 'old'),
+		);
+		await earlier.rest();
+		clock.pass(900);
+		const answer = await started.read(
+			forAll,
+			{ input: 1 },
+			counted(() => 'new', 300),
+		);
+		same([answer.value, answer.stale, answer.from], ['old', true, 'store'], 'answer');
+		await started.rest();
+	});
 	success('many processes with the same old value renew it once', async ({ openCache }) => {
 		const { processes, clock } = service(openCache, { processes: 8 });
 		for (const one of processes) {

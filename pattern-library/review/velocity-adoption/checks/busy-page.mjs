@@ -59,6 +59,13 @@ async function result(page, ms = 30_000) {
 	}
 	throw new Error(`no result after ${ms} ms, status: ${await page.locator('#status').textContent()}`);
 }
+async function waitForGlossary(asked, ms = 15_000) {
+	const end = Date.now() + ms;
+	while (!asked.some((path) => path.endsWith('glossary.json'))) {
+		if (Date.now() > end) throw new Error(`the glossary was not asked for within ${ms} ms`);
+		await pause(50);
+	}
+}
 async function waitForLines(page, lines) {
 	await page
 		.waitForFunction((wanted) => document.querySelector('#result').textContent.includes(`"lines":${wanted},`), lines, {
@@ -168,6 +175,7 @@ runChecks('busy-page', {}, ({ success, failure }) => {
 	});
 	success('the glossary comes by itself, once, after the page is usable', async () => {
 		await withPage(site, { slowdown: SLOWDOWN }, async ({ page, asked }) => {
+			await waitForGlossary(asked);
 			await page.locator('#search').fill('timeout');
 			await page.waitForFunction(
 				() => document.querySelector('#meaning')?.textContent.includes('No answer in time'),
@@ -203,6 +211,7 @@ runChecks('busy-page', {}, ({ success, failure }) => {
 	]) {
 		failure(`the glossary comes in a browser that ${title}`, async () => {
 			await withPage(site, { prepare: (page) => page.addInitScript(silence) }, async ({ page, asked }) => {
+				await waitForGlossary(asked);
 				await page.locator('#search').fill('timeout');
 				await page.waitForFunction(
 					() => document.querySelector('#meaning')?.textContent.includes('No answer in time'),
@@ -255,6 +264,23 @@ runChecks('busy-page', {}, ({ success, failure }) => {
 			same([(await page.locator('#result').textContent()).trim(), await status(page)], ['', cancelled], 'afterwards');
 			await pick(page, small.path);
 			same(await result(page), count(small.text), 'the next file');
+		});
+	});
+	failure('a file picked right after a small one still gets its result', async () => {
+		await withPage(site, {}, async ({ page }) => {
+			await page.evaluate(() => {
+				const picker = document.querySelector('#file');
+				for (const lines of [3, 200_000]) {
+					const chosen = new DataTransfer();
+					chosen.items.add(new File([`error on line\n`.repeat(lines)], `${lines}.log`));
+					picker.files = chosen.files;
+					picker.dispatchEvent(new Event('change', { bubbles: true }));
+				}
+			});
+			await waitForLines(page, 200_000);
+			same((await result(page)).lines, 200_000, 'lines of the last file');
+			await pause(300);
+			same((await result(page)).lines, 200_000, 'lines later');
 		});
 	});
 	failure('another file replaces the one before, whose result never appears', async () => {

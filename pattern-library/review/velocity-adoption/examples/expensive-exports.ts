@@ -25,6 +25,7 @@ function canonical(value: unknown): string {
 }
 
 export function openExports({ maxRunning, render }: { maxRunning: number; render: Render }) {
+	if (!(maxRunning >= 1)) throw new RangeError('maxRunning must be at least 1');
 	const joinable = new Map<string, Run>();
 	let running = 0;
 
@@ -33,7 +34,7 @@ export function openExports({ maxRunning, render }: { maxRunning: number; render
 		const run: Run = { result, waiting: 0, stop: new AbortController() };
 		joinable.set(key, run);
 		running++;
-		const work = (async () => render(job, run.stop.signal))();
+		const work = (async () => render(structuredClone(job), run.stop.signal))();
 		const end = () => {
 			running--;
 			if (joinable.get(key) === run) joinable.delete(key);

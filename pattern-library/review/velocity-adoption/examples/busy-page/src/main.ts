@@ -85,6 +85,6 @@ search.addEventListener('input', () => {
 });
 search.addEventListener('focus', loadGlossary, { once: true });
 addEventListener('load', () => {
-	if (typeof requestIdleCallback === 'function') requestIdleCallback(loadGlossary, { timeout: GLOSSARY_WAIT_MS });
-	else setTimeout(loadGlossary, GLOSSARY_WAIT_MS / 2);
+	if (typeof requestIdleCallback === 'function') requestIdleCallback(loadGlossary);
+	setTimeout(loadGlossary, GLOSSARY_WAIT_MS);
 });
