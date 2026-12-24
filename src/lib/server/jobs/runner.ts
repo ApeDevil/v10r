@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { and, eq, lt, sql } from 'drizzle-orm';
+import { and, eq, gte, inArray, lt, sql } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import { jobClaim, jobExecution } from '#lib/server/db/schema/jobs/index.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
@@ -10,8 +10,10 @@ export type TriggerType = 'cron' | 'scheduler' | 'manual';
 
 export interface JobResult {
 	slug: string;
-	/** `skipped`: another run of the job held its claim; nothing ran and no `job_execution` row is written. */
+	/** `skipped`: another run held the job's claim or a producer's; nothing ran and no `job_execution` row is written. */
 	status: 'success' | 'failure' | 'skipped';
+	/** The unfinished producers a skipped start would have overtaken. */
+	waitingFor?: string[];
 	durationMs: number;
 	resultCount: number | null;
 	errorMessage: string | null;
@@ -32,13 +34,18 @@ export const JOB_CLAIM_LEASE_MS = 15 * 60_000;
 /** How often a live run renews its claim: a third of the lease, so two renewals can fail. */
 export const JOB_CLAIM_RENEW_MS = JOB_CLAIM_LEASE_MS / 3;
 
-/** Claim the job, or null when another run holds a live claim. Free or lapsed claims are taken. */
-async function claimJob(slug: string): Promise<string | null> {
+const isLiveClaimOf = (slugs: string[]) => and(inArray(jobClaim.jobSlug, slugs), gte(jobClaim.leaseUntil, sql`now()`));
+
+/** Claim the job, or null when a live claim holds it or one of its producers. Free or lapsed claims are taken. */
+async function claimJob(slug: string, producers: string[]): Promise<string | null> {
 	const token = randomUUID();
 	const leaseUntil = sql`now() + make_interval(secs => ${JOB_CLAIM_LEASE_MS / 1000})`;
 	const [row] = await db
 		.insert(jobClaim)
-		.values({ jobSlug: slug, claimToken: token, leaseUntil })
+		.select(
+			sql`select ${slug}::text, ${token}::text, now(), ${leaseUntil}
+				where not exists (select 1 from ${jobClaim} where ${isLiveClaimOf(producers)})`,
+		)
 		.onConflictDoUpdate({
 			target: jobClaim.jobSlug,
 			set: { claimToken: token, claimedAt: sql`now()`, leaseUntil },
@@ -46,6 +53,12 @@ async function claimJob(slug: string): Promise<string | null> {
 		})
 		.returning({ token: jobClaim.claimToken });
 	return row?.token === token ? token : null;
+}
+
+async function unfinishedAmong(producers: string[]): Promise<string[]> {
+	if (producers.length === 0) return [];
+	const claims = await db.select({ slug: jobClaim.jobSlug }).from(jobClaim).where(isLiveClaimOf(producers));
+	return claims.map((claim) => claim.slug);
 }
 
 /** Extend a held claim by one lease, on the database clock. Only the holder's token renews it. */
@@ -65,9 +78,20 @@ export async function runJob(slug: string, trigger: TriggerType): Promise<JobRes
 	if (!job) {
 		return { slug, status: 'failure', durationMs: 0, resultCount: null, errorMessage: `Unknown job: ${slug}` };
 	}
-	const token = await claimJob(slug);
+	const producers = job.runsAfter ?? [];
+	const token = await claimJob(slug, producers);
 	// A skipped start ran nothing: it is answered as `skipped` and never written to the run log.
-	if (!token) return { slug, status: 'skipped', durationMs: 0, resultCount: null, errorMessage: null };
+	if (!token) {
+		const waitingFor = await unfinishedAmong(producers);
+		return {
+			slug,
+			status: 'skipped',
+			...(waitingFor.length > 0 && { waitingFor }),
+			durationMs: 0,
+			resultCount: null,
+			errorMessage: null,
+		};
+	}
 	const renewal = setInterval(() => {
 		renewJob(slug, token).catch((err) => console.error(`[jobs] ${slug} claim renewal failed`, describeFailure(err)));
 	}, JOB_CLAIM_RENEW_MS);

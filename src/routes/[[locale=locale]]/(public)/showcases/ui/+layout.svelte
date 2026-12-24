@@ -38,8 +38,7 @@ const tabs = getShowcaseTabs('/showcases/ui');
 	class="showcase-theme-fab"
 	icon={theme.isDark ? 'i-lucide-sun' : 'i-lucide-moon'}
 	label="Toggle theme"
-	tooltip
-	tooltipSide="left"
+	title="Toggle theme"
 	onclick={toggleTheme}
 />
 

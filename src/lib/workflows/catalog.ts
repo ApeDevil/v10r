@@ -24,20 +24,18 @@ export type WorkflowCategoryId = 'office';
 export interface WorkflowCategory {
 	id: WorkflowCategoryId;
 	label: LabelFn;
-	description: LabelFn;
 }
 
-export const workflowCategories: WorkflowCategory[] = [
-	{ id: 'office', label: m.workflow_category_office, description: m.workflow_category_office_description },
-];
+export const workflowCategories: WorkflowCategory[] = [{ id: 'office', label: m.workflow_category_office }];
+
+export type WorkflowSlug = 'ai-project-folder' | 'excel-with-ai' | 'powerpoint-with-ai' | 'animated-explanations';
 
 export interface WorkflowCard {
 	/** URL key under `/workflows/` and the tutorial's file name. */
-	slug: string;
+	slug: WorkflowSlug;
 	category: WorkflowCategoryId;
 	icon: string;
 	title: LabelFn;
-	description: LabelFn;
 	/**
 	 * Words a reader searches with that the title does not carry: product names, which stay
 	 * the same in every locale. The tutorials are tool-neutral; these only help find them.
@@ -51,7 +49,6 @@ export const workflows: WorkflowCard[] = [
 		category: 'office',
 		icon: 'i-lucide-folder-tree',
 		title: m.workflow_ai_project_folder_title,
-		description: m.workflow_ai_project_folder_description,
 		keywords: ['Office', 'project', 'Excel', 'PowerPoint', 'Copilot', 'ChatGPT', 'README'],
 	},
 	{
@@ -59,7 +56,6 @@ export const workflows: WorkflowCard[] = [
 		category: 'office',
 		icon: 'i-lucide-sheet',
 		title: m.workflow_excel_with_ai_title,
-		description: m.workflow_excel_with_ai_description,
 		keywords: ['Office', 'Excel', 'spreadsheet', 'xlsx', 'Python'],
 	},
 	{
@@ -67,7 +63,6 @@ export const workflows: WorkflowCard[] = [
 		category: 'office',
 		icon: 'i-lucide-presentation',
 		title: m.workflow_powerpoint_with_ai_title,
-		description: m.workflow_powerpoint_with_ai_description,
 		keywords: ['Office', 'PowerPoint', 'slides', 'deck', 'pptx'],
 	},
 	{
@@ -75,7 +70,6 @@ export const workflows: WorkflowCard[] = [
 		category: 'office',
 		icon: 'i-lucide-circle-play',
 		title: m.workflow_animated_explanations_title,
-		description: m.workflow_animated_explanations_description,
 		keywords: ['Copilot', 'animation', '3D', 'video'],
 	},
 ];

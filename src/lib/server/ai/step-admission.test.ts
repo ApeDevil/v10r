@@ -8,42 +8,7 @@ import { isStepCount, jsonSchema, streamText, tool } from 'ai';
 import { MockLanguageModelV4, simulateReadableStream } from 'ai/test';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const fake = vi.hoisted(() => {
-	const counts = new Map<string, number>();
-	/** Whether the next pipelines fail, as an Upstash over its quota does. */
-	const state = { failing: false };
-	const pipeline = () => {
-		const ops: Array<() => unknown> = [];
-		const chain = {
-			incrby: (key: string, n: number) => {
-				ops.push(() => {
-					const v = (counts.get(key) ?? 0) + n;
-					counts.set(key, v);
-					return v;
-				});
-				return chain;
-			},
-			decrby: (key: string, n: number) => {
-				ops.push(() => {
-					const v = (counts.get(key) ?? 0) - n;
-					counts.set(key, v);
-					return v;
-				});
-				return chain;
-			},
-			expire: () => {
-				ops.push(() => 1);
-				return chain;
-			},
-			exec: async () => {
-				if (state.failing) throw new Error('ERR max requests limit exceeded');
-				return ops.splice(0).map((op) => op());
-			},
-		};
-		return chain;
-	};
-	return { counts, state, redis: { pipeline, mget: async () => [null, null] } };
-});
+const fake = await vi.hoisted(async () => (await import('./budget-store.fixture')).createBudgetStore());
 
 vi.mock('$app/env', () => ({ dev: false }));
 vi.mock('#lib/server/cache/index.ts', () => ({ redis: fake.redis }));
@@ -131,8 +96,7 @@ async function runTurn(budgetId: string, m: MockLanguageModelV4) {
 }
 
 beforeEach(() => {
-	fake.counts.clear();
-	fake.state.failing = false;
+	fake.reset();
 	clearLocalSpend();
 	vi.spyOn(console, 'error').mockImplementation(() => {});
 });
@@ -181,7 +145,7 @@ describe('step admission', () => {
 	});
 
 	it('admits chat on the instance count when the shared budget fails, within the outage allowance', async () => {
-		fake.state.failing = true;
+		fake.setDown(true);
 		const first = model();
 		expect((await runTurn('user-1', first.instance)).failure).toBeUndefined();
 		expect(first.calls.count).toBe(2);

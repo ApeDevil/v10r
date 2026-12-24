@@ -11,7 +11,15 @@ describe('evidence links', () => {
 		expect(evidenceHref('docs/blueprint/architecture/external-service.md#measurement').href).toBe(
 			'/docs/blueprint/architecture/external-service#measurement',
 		);
-		expect(evidenceHref('docs/blueprint/db/README.md').href).toBe('/docs/blueprint/db');
+		expect(evidenceHref('docs/stack/ops/cost-safety.md').href).toBe('/docs/stack/cost-safety');
+		expect(evidenceHref('docs/blueprint/README.md').href).toBe('/docs/blueprint');
+	});
+
+	it('opens a directory hub, which has no page, on GitHub', () => {
+		expect(evidenceHref('docs/blueprint/db/README.md')).toEqual({
+			href: 'https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/db/README.md',
+			external: true,
+		});
 	});
 
 	it('opens other repository files on GitHub, without the anchor', () => {

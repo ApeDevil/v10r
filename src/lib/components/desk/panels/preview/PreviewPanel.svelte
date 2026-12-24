@@ -1,11 +1,10 @@
 <script lang="ts">
 import { onDestroy } from 'svelte';
-import { apiFetch } from '#lib/api.ts';
 import { MarkdownProse } from '#lib/components/composites/index.ts';
 import type { MenuBarMenu } from '#lib/components/composites/menu-bar/types.ts';
 import { getDeskBus, getPanelMenus } from '#lib/components/desk/index.ts';
-import { readApiData } from '#lib/components/desk/read-api-data.ts';
 import { Spinner } from '#lib/components/primitives/index.ts';
+import { MarkdownPreview } from './markdown-preview.state.svelte.ts';
 
 interface Props {
 	/** Panel instance id — menu registrations key on it. */
@@ -17,45 +16,14 @@ let { panelId }: Props = $props();
 const bus = getDeskBus();
 const panelMenus = getPanelMenus();
 
-let html = $state('');
-let rendering = $state(false);
-let error = $state('');
+const preview = new MarkdownPreview();
 let hasDocument = $state(false);
-let debounceTimer: ReturnType<typeof setTimeout>;
-let abortController: AbortController | null = null;
-
-async function renderPreview(markdown: string) {
-	rendering = true;
-	error = '';
-
-	abortController?.abort();
-	abortController = new AbortController();
-
-	try {
-		const res = await apiFetch('/api/blog/preview', {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({ markdown }),
-			signal: abortController.signal,
-		});
-
-		({ html } = await readApiData<{ html: string }>(res, 'Preview failed'));
-	} catch (e) {
-		if (e instanceof DOMException && e.name === 'AbortError') return;
-		error = e instanceof Error ? e.message : 'Preview failed';
-	} finally {
-		rendering = false;
-	}
-}
 
 const unsubContent = bus.subscribe(
 	'editor:content',
 	(payload) => {
 		hasDocument = true;
-		clearTimeout(debounceTimer);
-		debounceTimer = setTimeout(() => {
-			if (payload.content) renderPreview(payload.content);
-		}, 300);
+		preview.update(payload.content);
 	},
 	{ replayLast: true },
 );
@@ -63,7 +31,7 @@ const unsubContent = bus.subscribe(
 const unsubDocument = bus.subscribe('editor:document', (payload) => {
 	if (!payload) {
 		hasDocument = false;
-		html = '';
+		preview.clear();
 	}
 });
 
@@ -76,8 +44,7 @@ $effect(() => {
 onDestroy(() => {
 	unsubContent();
 	unsubDocument();
-	clearTimeout(debounceTimer);
-	abortController?.abort();
+	preview.cancel();
 });
 </script>
 
@@ -88,20 +55,20 @@ onDestroy(() => {
 			<p class="empty-text">Open a document to see preview</p>
 		</div>
 	{:else}
-		{#if rendering && !html}
+		{#if preview.rendering && !preview.html}
 			<div class="preview-center">
 				<Spinner size="sm" />
 				<p class="loading-text">Rendering preview...</p>
 			</div>
 		{:else}
-			{#if error}
+			{#if preview.error}
 				<div class="preview-error" role="alert">
 					<span class="i-lucide-alert-triangle"></span>
-					{error}
+					{preview.error}
 				</div>
 			{/if}
 
-			{#if rendering}
+			{#if preview.rendering}
 				<div class="preview-updating">
 					<Spinner size="xs" />
 					<span>Updating...</span>
@@ -109,7 +76,7 @@ onDestroy(() => {
 			{/if}
 
 			<div class="preview-content" role="region" aria-label="Post preview" aria-live="polite">
-				<MarkdownProse {html} />
+				<MarkdownProse html={preview.html} />
 			</div>
 		{/if}
 	{/if}

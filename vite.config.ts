@@ -4,9 +4,12 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import UnoCSS from 'unocss/vite';
 import { defineConfig } from 'vite';
+import inlang from './project.inlang/settings.json' with { type: 'json' };
 import { a2uiZodDedupe } from './scripts/build/a2ui-zod-dedupe.ts';
+import { compactMessages } from './scripts/build/compact-messages.ts';
 import { espeakLanguageSubset } from './scripts/build/espeak-language-subset.ts';
 import { compileOncePerBuild } from './scripts/build/paraglide-compile-once.ts';
+import { buildsForPersistentHost } from './scripts/build/persistent-host-build.ts';
 import { thirdPartyLicenses } from './scripts/build/third-party-licenses.ts';
 import { SITE_ORIGIN } from './src/lib/experiences/experience-address.ts';
 import { provisioningStageFor } from './src/lib/showcases/read-aloud/provisioning-release.ts';
@@ -48,13 +51,17 @@ const PARAGLIDE = {
 const provisioningStage = provisioningStageFor(process.env.NODE_ENV);
 
 export default defineConfig({
-	define: { PROVISIONING_STAGE: JSON.stringify(provisioningStage) },
+	define: {
+		PROVISIONING_STAGE: JSON.stringify(provisioningStage),
+		PERSISTENT_HOST_BUILD: JSON.stringify(buildsForPersistentHost(adapter())),
+	},
 	plugins: [
 		a2uiZodDedupe(),
 		espeakLanguageSubset('de'),
 		UnoCSS(),
 		// One compile per production build, not one per environment (scripts/build/paraglide-compile-once.ts).
 		...compileOncePerBuild(paraglideVitePlugin(PARAGLIDE), JSON.stringify(PARAGLIDE)),
+		compactMessages(inlang.locales),
 		sveltekit({
 			preprocess: vitePreprocess(),
 			// `fra1`: the functions sit next to the database. Neon runs in eu-central-1, and until

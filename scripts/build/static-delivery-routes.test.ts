@@ -45,6 +45,8 @@ const adapterConfig = (): BuildOutputConfig => ({
 		functionRoute('/ontology/([^/]+?)', '/ontology/[id]'),
 		functionRoute('/search', '/search'),
 		functionRoute('/impressum', '/impressum'),
+		functionRoute('/showcases/forms/basics/contact', '/showcases/forms/basics/contact'),
+		functionRoute('/showcases/notifications/send', '/showcases/notifications/send'),
 		functionRoute('/showcases/3d/product-browser(?:/([^]*))?', '/showcases/3d/product-browser/[...class]'),
 		{ src: '^(?:/([^/]+))?/?(?:/__data.json)?$', dest: `${PUBLIC_ROUTE_PREFIX}` },
 		{ src: '^/api/health/?$', dest: '/api/health' },
@@ -64,6 +66,7 @@ const FILES = new Set([
 	...['', '/de', '/ru'].flatMap((prefix) =>
 		['wheel', 'plate', 'constellation', 'anatomy'].map((value) => `${prefix}/ontology/_perspective/${value}.html`),
 	),
+	...['', '/de', '/ru'].map((prefix) => `${prefix}/showcases/forms/basics/contact/_form.html`),
 	'/offline',
 	'/impressum',
 	'/de/impressum',
@@ -86,17 +89,20 @@ const composed = staticDeliveryRoutes(adapterConfig(), {
 	jsonFiles: ['/api/search-index/en', '/api/search-index/de'],
 });
 
-function request(address: string, headers: Record<string, string> = {}) {
+function request(address: string, headers: Record<string, string> = {}, method = 'GET') {
 	const url = new URL(address, 'http://v10r.test');
 	return decide(
 		composed,
-		{ path: url.pathname, query: url.searchParams, headers: new Headers(headers) },
+		{ method, path: url.pathname, query: url.searchParams, headers: new Headers(headers) },
 		(path) => (FILES.has(path.length > 1 ? path.replace(/\/$/, '') : path) ? path : null),
 		(path) => path.startsWith(PUBLIC_ROUTE_PREFIX) || path.startsWith('/api/'),
 	);
 }
 
 describe('staticDeliveryRoutes', () => {
+	/** A session cookie in the shape Better Auth signs: 32-character token, dot, encoded signature. */
+	const signed = `${'T0k3n'.repeat(6)}ab.${'s1G/n+'.repeat(7).replace(/\//g, '%2F').replace(/\+/g, '%2B')}x%3D`;
+
 	it('answers a public page from its file, with the page security headers', () => {
 		const answer = request('/docs/stack/redis');
 		expect(answer.answeredBy).toBe('file');
@@ -132,14 +138,41 @@ describe('staticDeliveryRoutes', () => {
 		}
 	});
 
+	it('answers a view of a form page from its file, and its posts and data from the function (#414)', () => {
+		for (const prefix of ['', '/de', '/ru']) {
+			const form = `${prefix}/showcases/forms/basics/contact`;
+			const fromFunction = { answeredBy: 'function', target: `${PUBLIC_ROUTE_PREFIX}/showcases/forms/basics/contact` };
+			for (const answer of [request(form), request(form, {}, 'HEAD'), request(form, { cookie: `better-auth.session_token=${signed}` })]) {
+				expect(answer).toMatchObject({ answeredBy: 'file', target: `${form}/_form.html` });
+				expect(answer.headers['X-Frame-Options']).toBe('DENY');
+			}
+			expect(request(form, {}, 'POST')).toMatchObject(fromFunction);
+			expect(request(`${form}/__data.json`)).toMatchObject(fromFunction);
+			expect(request(form, { cookie: 'v10r_debug_owner=1' })).toMatchObject(fromFunction);
+		}
+	});
+
+	it('sends a visitor without a session to sign-in in their language, and leaves everyone else to the page (#414)', () => {
+		const fromFunction = { answeredBy: 'function', target: `${PUBLIC_ROUTE_PREFIX}/showcases/notifications/send` };
+		for (const prefix of ['', '/de', '/ru']) {
+			const page = `${prefix}/showcases/notifications/send`;
+			for (const cookie of ['', 'PARAGLIDE_LOCALE=ru', 'better-auth.session_token=forged', 'v10r_debug_owner=1']) {
+				const answer = request(page, { cookie });
+				expect(answer).toMatchObject({ answeredBy: 'route', status: 303 });
+				expect(answer.headers).toMatchObject({ Location: `${prefix}/auth/login`, 'Cache-Control': 'private, no-store' });
+			}
+			for (const name of ['better-auth.session_token', '__Secure-better-auth.session_token'])
+				expect(request(page, { cookie: `a=b; ${name}=${signed}; c=d` })).toMatchObject(fromFunction);
+			expect(request(page, {}, 'POST')).toMatchObject(fromFunction);
+			expect(request(`${page}/__data.json`)).toMatchObject(fromFunction);
+		}
+	});
+
 	it('redirects the trailing-slash address of a page file', () => {
 		const answer = request('/ru/docs/stack/redis/');
 		expect(answer).toMatchObject({ answeredBy: 'route', status: 308 });
 		expect(answer.headers.Location).toBe('/ru/docs/stack/redis');
 	});
-
-	/** A session cookie in the shape Better Auth signs: 32-character token, dot, encoded signature. */
-	const signed = `${'T0k3n'.repeat(6)}ab.${'s1G/n+'.repeat(7).replace(/\//g, '%2F').replace(/\+/g, '%2B')}x%3D`;
 
 	it.each([
 		['a debug pairing', 'v10r_debug_owner=1'],

@@ -27,7 +27,7 @@ describe('resolveMarkdownRequest', () => {
 	});
 
 	// The raw glob holds all of docs/; only the manifest is published. Every member of
-	// doc-filter's BLOCKLIST and BLOCKED_PREFIXES (and every README) must be unreachable.
+	// UNPUBLISHED_DOCS and UNPUBLISHED_PREFIXES (and every README) must be unreachable.
 	it('never resolves blocked or unpublished paths', () => {
 		const blocked = [
 			'/docs/guides/emojis.md',

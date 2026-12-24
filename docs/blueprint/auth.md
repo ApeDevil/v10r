@@ -531,7 +531,7 @@ export const userProfile = pgTable('user_profile', {
 
 ### Sign Out
 
-The user menu (`#lib/components/shell/UserMenu.svelte`) is the one interactive door. It does
+The user menu (`#lib/components/shell/AccountMenu.svelte`) is the one interactive door. It does
 not call the auth client directly:
 
 1. **Drain** — `#lib/state/unsaved-work.ts` loads every unsaved-work source on demand and

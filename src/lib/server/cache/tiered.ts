@@ -152,27 +152,60 @@ function classify<T>(
 
 /** Read a key from the local tier, then the shared tier. `null` = nothing servable. */
 export async function readTiered<T>(policy: CachePolicy, key: string): Promise<CacheHit<T> | null> {
-	if (policy.local) {
-		const local = localTier.get(key) as Envelope<T> | undefined;
-		if (local) {
-			const hit = classify(policy, local, 'local');
-			if (hit) {
-				// Re-insert so the entry moves to the young end of the eviction order.
-				localTier.delete(key);
-				localTier.set(key, local);
-				return hit;
-			}
-			localTier.delete(key);
-		}
-	}
+	return readLocal<T>(policy, key) ?? readShared(policy, key);
+}
 
-	return readShared(policy, key);
+/** Read this process's memory alone. Synchronous, so a warm read never joins a queue. */
+export function readLocal<T>(policy: CachePolicy, key: string): CacheHit<T> | null {
+	if (!policy.local) return null;
+	const local = localTier.get(key) as Envelope<T> | undefined;
+	if (!local) return null;
+	localTier.delete(key);
+	const hit = classify(policy, local, 'local');
+	// Re-insert so the entry moves to the young end of the eviction order.
+	if (hit) localTier.set(key, local);
+	return hit;
+}
+
+/** Keys one shared read may carry. Bounds what a single timeout or refusal can turn into misses. */
+export const SHARED_READ_MAX_KEYS = 50;
+
+interface SharedRead {
+	keys: string[];
+	answers: Promise<unknown[]>;
+}
+
+let gathering: SharedRead | null = null;
+
+/**
+ * Ask Redis for `key` together with every other key asked for in this same turn.
+ *
+ * One MGET is one request and one billed command however many keys it names; the client's
+ * auto-pipelining would save the requests only, and hides a refusal inside a 200. The batch
+ * closes at the next microtask, so no read waits for company. Each caller takes the answer at
+ * its own key's position, so owners sharing a request never share a value.
+ */
+async function askShared(from: NonNullable<typeof redis>, key: string): Promise<unknown> {
+	if (!gathering || gathering.keys.length >= SHARED_READ_MAX_KEYS) {
+		const keys: string[] = [];
+		const batch: SharedRead = {
+			keys,
+			answers: Promise.resolve().then(() => {
+				if (gathering === batch) gathering = null;
+				return from.mget<unknown[]>(...keys);
+			}),
+		};
+		gathering = batch;
+	}
+	const { keys, answers } = gathering;
+	const position = keys.includes(key) ? keys.indexOf(key) : keys.push(key) - 1;
+	return (await answers)[position];
 }
 
 /** Read the shared tier alone: what another instance stored may be newer than this one's copy. */
 export async function readShared<T>(policy: CachePolicy, key: string): Promise<CacheHit<T> | null> {
 	if (!redis) return null;
-	const shared = (await redis.get<Envelope<T>>(key).catch(() => null)) ?? null;
+	const shared = (await askShared(redis, key).catch(() => null)) as Envelope<T> | null;
 	if (!shared || typeof shared.at !== 'number') return null;
 
 	const hit = classify(policy, shared, 'shared');
