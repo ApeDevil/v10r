@@ -33,6 +33,9 @@ export const GRAPH_CORPORA = ['upload', 'web', 'text', 'api'] as const satisfies
  */
 export const GRAPH_WRITE_LEASE_MS = 10 * 60_000;
 
+export const QUERY_EMBEDDING_BUDGET_MS = 12_000;
+export const DOCUMENT_EMBEDDING_ATTEMPT_MS = 30_000;
+
 /** Maximum chunks injected into prompt context */
 export const MAX_CONTEXT_CHUNKS = 5;
 

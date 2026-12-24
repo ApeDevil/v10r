@@ -10,7 +10,12 @@ import {
 } from '#lib/server/ai/index.ts';
 import { incrEmbeddingCalls } from '#lib/server/ai/provider-usage.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
-import { EMBEDDING_DIMENSIONS, EMBEDDING_MODEL } from './config';
+import {
+	DOCUMENT_EMBEDDING_ATTEMPT_MS,
+	EMBEDDING_DIMENSIONS,
+	EMBEDDING_MODEL,
+	QUERY_EMBEDDING_BUDGET_MS,
+} from './config';
 import { RetrievalError } from './errors';
 
 /**
@@ -124,8 +129,9 @@ export async function generateEmbedding(text: string, options: EmbedOptions): Pr
 		// `maxRetries: 0`: the SDK would otherwise retry 429s itself (2 attempts, 2 s + 4 s
 		// backoff) underneath this wrapper — invisible to the attempt log and to the turn's
 		// embed timing, and up to 6 s of silent wait on the answer path. One retry layer.
+		const abortSignal = AbortSignal.timeout(QUERY_EMBEDDING_BUDGET_MS);
 		const result = await withEmbedRetry(
-			() => embed({ model, value: text, providerOptions: queryEmbeddingOptions, maxRetries: 0 }),
+			() => embed({ model, value: text, providerOptions: queryEmbeddingOptions, maxRetries: 0, abortSignal }),
 			{ maxAttempts: 2, baseDelayMs: 1000 },
 		);
 		// One Gemini API call against the shared Google connection's quota
@@ -150,7 +156,14 @@ export async function generateEmbeddings(texts: string[], budget: EmbeddingBudge
 		// Batch / ingest path — generous retry budget; it can afford to wait out a 429.
 		// `maxRetries: 0`: one retry layer, so at most six provider calls, not six times three.
 		const result = await withEmbedRetry(
-			() => embedMany({ model, values: texts, providerOptions: documentEmbeddingOptions, maxRetries: 0 }),
+			() =>
+				embedMany({
+					model,
+					values: texts,
+					providerOptions: documentEmbeddingOptions,
+					maxRetries: 0,
+					abortSignal: AbortSignal.timeout(DOCUMENT_EMBEDDING_ATTEMPT_MS),
+				}),
 			{ maxAttempts: 6, baseDelayMs: 4000 },
 		);
 		// One batch API call against the shared Google key (ingest path). Counted
