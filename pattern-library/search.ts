@@ -12,9 +12,13 @@
  * matched at all — so a record answering the whole question outranks one answering a word of
  * it loudly. Coverage also grades every hit `strong | partial | weak`, which is how a query the
  * registry does not cover reads as "weak" instead of as a confident answer.
+ * Beside its declared fields a record is found by its intent phrases (`intents.json`): how people ask
+ * for it before they know its name. They rank and grade a hit; `declaredScore`, `declaredStrength`,
+ * `ownCoverage` and `structuredCoverage` leave them out, so they never authorize an adoption.
  * `pattern-library/bench/` holds the relevance sets this was measured against.
  */
 
+import intentsJson from './intents.json';
 import lexiconJson from './lexicon.json';
 import {
 	type LabelKind,
@@ -257,17 +261,32 @@ const CONTEXTUAL_SHARE = 0.5;
 /** A query term this long may also match as a prefix ("virtual" → "virtualized"), at half weight. */
 const MIN_PREFIX_LENGTH = 4;
 
+/** What a word found in a record's intent phrases scores, on the scale of `FIELD_WEIGHTS`. */
+const INTENT_WEIGHT = 2;
+/**
+ * A word found only in intent phrases (`intents.json`) ranks the record but is half the evidence
+ * for its grade: those phrases say how people ask, not what the record promises.
+ */
+const INTENT_EVIDENCE_SHARE = 0.5;
+
+/** How people ask for each record before they know its name, by record id. */
+const INTENTS: Readonly<Record<string, readonly string[] | undefined>> = intentsJson;
+
 export type MatchStrength = 'strong' | 'partial' | 'weak';
 
 export interface Scored {
 	pattern: PatternRecord;
 	score: number;
+	/** The score from what the record declares, intent phrases left out: what adoption compares. */
+	declaredScore: number;
 	/** The query's own words that matched, as typed (before suffix folding). */
 	matchedTerms: string[];
 	matchedFields: string[];
 	/** IDF-weighted share of the query that matched, 0-1. */
 	coverage: number;
 	strength: MatchStrength;
+	/** The grade from what the record declares: what adoption may rest on. */
+	declaredStrength: MatchStrength;
 	/**
 	 * IDF-weighted share of the query found in the record's OWN naming fields — id, title, declared
 	 * capabilities — rather than in its description or keywords (0-1).
@@ -312,7 +331,12 @@ interface SearchIndex {
 	/** Per record, its whole naming phrases (as joined terms) and, in `structuredPhrases`, its keywords too. */
 	ownPhrases: Array<Set<string>>;
 	structuredPhrases: Array<Set<string>>;
+	/** Rarity over the declared fields. */
 	idf: (term: string) => number;
+	/** Per record, the terms of its intent phrases. */
+	intents: Array<Set<string>>;
+	/** Rarity over the declared fields and the intent phrases together: what ranking weighs with. */
+	askedIdf: (term: string) => number;
 	vocabulary: string[];
 }
 
@@ -343,23 +367,32 @@ function indexOf(patterns: readonly PatternRecord[]): SearchIndex {
 	const phrases = (texts: readonly string[]) => new Set(texts.map((text) => patternTerms(text).join(' ')));
 	const ownPhrases = patterns.map((pattern) => phrases(namingOf(pattern)));
 	const structuredPhrases = patterns.map((pattern) => phrases([...namingOf(pattern), ...pattern.keywords]));
-	const documentFrequency = new Map<string, number>();
-	for (const map of terms) {
-		for (const term of map.keys()) documentFrequency.set(term, (documentFrequency.get(term) ?? 0) + 1);
-	}
+	const intents = patterns.map((pattern) => new Set((INTENTS[pattern.id] ?? []).flatMap(patternTerms)));
 	const total = patterns.length;
+	// BM25's IDF with Lucene's +1 inside the log: never negative, even for a term in every record.
+	const rarity = (documents: readonly Iterable<string>[]) => {
+		const frequency = new Map<string, number>();
+		for (const document of documents) {
+			for (const term of document) frequency.set(term, (frequency.get(term) ?? 0) + 1);
+		}
+		const idf = (term: string) => {
+			const df = frequency.get(term) ?? 0;
+			return Math.log(1 + (total - df + 0.5) / (df + 0.5));
+		};
+		return { frequency, idf };
+	};
+	const declared = rarity(terms.map((map) => map.keys()));
+	const asked = rarity(terms.map((map, position) => new Set([...map.keys(), ...intents[position]])));
 	const index: SearchIndex = {
 		terms,
 		own,
 		structured,
 		ownPhrases,
 		structuredPhrases,
-		// BM25's IDF with Lucene's +1 inside the log: never negative, even for a term in every record.
-		idf: (term) => {
-			const df = documentFrequency.get(term) ?? 0;
-			return Math.log(1 + (total - df + 0.5) / (df + 0.5));
-		},
-		vocabulary: [...documentFrequency.keys()].sort(),
+		idf: declared.idf,
+		intents,
+		askedIdf: asked.idf,
+		vocabulary: [...declared.frequency.keys()].sort(),
 	};
 	indexes.set(patterns, index);
 	return index;
@@ -394,6 +427,7 @@ export function scorePatterns(query: string, patterns: readonly PatternRecord[])
 			term,
 			said: byStem.get(term) ?? term,
 			weight: index.idf(term),
+			askedWeight: index.askedIdf(term),
 			prefixes:
 				term.length >= MIN_PREFIX_LENGTH ? index.vocabulary.filter((v) => v !== term && v.startsWith(term)) : [],
 			alternatives: widen(lexical.byTerm.get(term) ?? []),
@@ -403,11 +437,13 @@ export function scorePatterns(query: string, patterns: readonly PatternRecord[])
 			term: undefined,
 			said: use.said,
 			weight: index.idf(''),
+			askedWeight: index.askedIdf(''),
 			prefixes: [] as string[],
 			alternatives: widen([use]),
 		})),
 	];
 	const queryWeight = queryTerms.reduce((sum, { weight }) => sum + weight, 0);
+	const askedQueryWeight = queryTerms.reduce((sum, { askedWeight }) => sum + askedWeight, 0);
 	const phrase = query.trim().toLowerCase();
 	const asId = phrase.replace(/\s+/g, '-');
 	const results: Array<Scored & { exact: boolean }> = [];
@@ -415,12 +451,15 @@ export function scorePatterns(query: string, patterns: readonly PatternRecord[])
 		const terms = index.terms[position];
 		let score = 0;
 		let covered = 0;
+		let askedScore = 0;
+		let askedCovered = 0;
+		let intentCovered = 0;
 		let ownCovered = 0;
 		let structuredCovered = 0;
 		const matchedTerms: string[] = [];
 		const matchedFields = new Set<string>();
 		const viaSynonym: Scored['viaSynonym'] = [];
-		for (const { term, said, weight, prefixes, alternatives } of queryTerms) {
+		for (const { term, said, weight, askedWeight, prefixes, alternatives } of queryTerms) {
 			const exact = term === undefined ? undefined : terms.get(term);
 			let best = exact ? exact.weight * weight : 0;
 			let field = exact?.field;
@@ -455,6 +494,17 @@ export function scorePatterns(query: string, patterns: readonly PatternRecord[])
 					}
 				}
 			}
+			const declaredValue = weight > 0 ? (best / weight) * askedWeight : 0;
+			const intentValue = term !== undefined && index.intents[position].has(term) ? INTENT_WEIGHT * askedWeight : 0;
+			if (declaredValue > 0 || intentValue > 0) {
+				askedScore += Math.max(declaredValue, intentValue);
+				askedCovered += askedWeight;
+			}
+			if (best === 0 && intentValue > 0) {
+				intentCovered += askedWeight;
+				matchedTerms.push(said);
+				matchedFields.add('intents');
+			}
 			if (best > 0 && field) {
 				if (synonym)
 					viaSynonym.push({
@@ -478,21 +528,26 @@ export function scorePatterns(query: string, patterns: readonly PatternRecord[])
 				matchedFields.add(field);
 			}
 		}
-		if (score === 0) return;
-		const coverage = covered / queryWeight;
+		const strength = strengthOf((askedCovered - (1 - INTENT_EVIDENCE_SHARE) * intentCovered) / askedQueryWeight);
+		// A stray word shared with an intent phrase alone relates nothing: without declared evidence only a graded hit counts.
+		if (askedScore === 0 || (score === 0 && strength === 'weak')) return;
+		const declaredCoverage = covered / queryWeight;
+		const coverage = askedCovered / askedQueryWeight;
 		const title = pattern.title.toLowerCase();
 		// An exact identifier or title is a lookup, not a search: it ranks first regardless of score.
 		const exact = pattern.id === asId || title === phrase;
 		const titlePhrase = !exact && phrase.length > 3 && title.includes(phrase);
 		results.push({
 			pattern,
-			score: score * coverage * (titlePhrase ? 1.5 : 1),
+			score: askedScore * coverage * (titlePhrase ? 1.5 : 1),
+			declaredScore: score * declaredCoverage * (titlePhrase ? 1.5 : 1),
 			matchedTerms,
 			matchedFields: [...matchedFields],
 			coverage,
 			ownCoverage: ownCovered / queryWeight,
 			structuredCoverage: structuredCovered / queryWeight,
-			strength: exact ? 'strong' : strengthOf(coverage),
+			strength: exact ? 'strong' : strength,
+			declaredStrength: exact ? 'strong' : strengthOf(declaredCoverage),
 			viaSynonym,
 			exact,
 		});

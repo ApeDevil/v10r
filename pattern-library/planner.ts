@@ -56,6 +56,10 @@ export interface Candidate {
 	tier: PatternTier;
 	score: number;
 	strength: Scored['strength'];
+	/** The grade adoption may rest on: intent phrases find a record, they never authorize it. */
+	declaredStrength: Scored['strength'];
+	/** The score adoption compares, from the same declared evidence. */
+	declaredScore: number;
 	evidence: Evidence;
 	/** The declared capability, keyword, or field names that matched. */
 	matched: string[];
@@ -204,6 +208,8 @@ export function discover(
 			tier: hit.pattern.tier,
 			score: hit.score,
 			strength: hit.strength,
+			declaredStrength: hit.declaredStrength,
+			declaredScore: hit.declaredScore,
 			synonyms:
 				viaSynonym && hit.viaSynonym.length === 0
 					? [`${request.trim()} → ${evidence.matched[0]}`]
@@ -236,6 +242,8 @@ export function discover(
 				tier: pattern.tier,
 				score: 0,
 				strength: 'weak',
+				declaredStrength: 'weak',
+				declaredScore: 0,
 				evidence: 'semantic',
 				matched: [],
 				complete: false,
@@ -254,6 +262,16 @@ export function discover(
 export const AMBIGUITY_RATIO = 0.75;
 /** How many candidates an unresolved request offers for recovery. */
 export const RECOVERY_CANDIDATES = 5;
+/**
+ * An owner that answers only part of the request must rank within this share of the best candidate:
+ * a short name that is one detail of a long request ("agent" in "approval-gated agent that writes …")
+ * is not what the request asks for. Intent phrases count here, so they can withhold an adoption.
+ */
+export const OWNER_SCORE_SHARE = 0.8;
+/** A request of at most this many terms names a topic; every record that carries the topic is a rival. */
+export const TOPIC_TERMS = 2;
+/** The share of the leader's score at which another record carries the same topic. */
+export const TOPIC_RATIO = 0.6;
 const rankOf = (candidate: Pick<Candidate, 'evidence' | 'complete'>) =>
 	EVIDENCE_ORDER.findIndex(
 		([evidence, complete]) =>
@@ -268,9 +286,9 @@ const rankOf = (candidate: Pick<Candidate, 'evidence' | 'complete'>) =>
  */
 function authorizes(candidate: Candidate): boolean {
 	if (candidate.exact) return true;
-	if (candidate.strength === 'weak') return false;
+	if (candidate.declaredStrength === 'weak') return false;
 	if (candidate.evidence === 'name' || candidate.evidence === 'capability') return true;
-	if (candidate.evidence === 'overlap') return candidate.strength === 'strong';
+	if (candidate.evidence === 'overlap') return candidate.declaredStrength === 'strong';
 	// A contextual keyword authorizes only when it is most of what the request says.
 	return candidate.evidence === 'keyword' && candidate.complete && candidate.keywordShare >= 0.5;
 }
@@ -282,10 +300,20 @@ function byEvidence(a: Candidate, b: Candidate): number {
 		rankOf(a) - rankOf(b) ||
 		// The request's own words before the lexicon's, at the same evidence class.
 		Number(a.synonyms.length > 0 && a.evidence !== 'text') - Number(b.synonyms.length > 0 && b.evidence !== 'text') ||
-		b.score - a.score ||
+		b.declaredScore - a.declaredScore ||
 		(b.similarity ?? 0) - (a.similarity ?? 0) ||
 		(a.id < b.id ? -1 : 1)
 	);
+}
+
+/** The candidates that may be adopted, best first. */
+function ownersOf(all: readonly Candidate[]): Candidate[] {
+	const top = Math.max(0, ...all.map((candidate) => candidate.score));
+	const leads = (candidate: Candidate) =>
+		candidate.exact ||
+		(candidate.complete && candidate.declaredStrength === 'strong') ||
+		candidate.score >= top * OWNER_SCORE_SHARE;
+	return all.filter((candidate) => authorizes(candidate) && leads(candidate)).sort(byEvidence);
 }
 
 /**
@@ -294,8 +322,8 @@ function byEvidence(a: Candidate, b: Candidate): number {
  * lexical score interleaved with semantic candidates by similarity.
  */
 export function rankCandidates(all: readonly Candidate[]): Candidate[] {
-	const owners = all.filter(authorizes).sort(byEvidence);
-	const rest = all.filter((candidate) => !authorizes(candidate));
+	const owners = ownersOf(all);
+	const rest = all.filter((candidate) => !owners.includes(candidate));
 	const lexical = rest.filter((candidate) => candidate.evidence !== 'semantic');
 	const semantic = rest
 		.filter((candidate) => candidate.similarity !== undefined)
@@ -327,7 +355,8 @@ export function select(registry: Registry, request: string, semantic?: SemanticH
 	if (all.length === 0) {
 		return { request, status: 'unmatched', candidates: [], reason: 'nothing in the registry relates to it' };
 	}
-	const [best, ...rest] = all.filter(authorizes).sort(byEvidence);
+	const [best] = ownersOf(all);
+	const rest = all.filter((candidate) => candidate !== best && authorizes(candidate)).sort(byEvidence);
 	if (!best) {
 		const candidates = rankCandidates(all).slice(0, RECOVERY_CANDIDATES);
 		return {
@@ -343,10 +372,16 @@ export function select(registry: Registry, request: string, semantic?: SemanticH
 	}
 	const graph = graphOf(registry);
 	const adopts = (whole: string, part: string) => graph.adopt([whole]).steps.includes(part);
+	const isTopic = new Set(patternTerms(request)).size <= TOPIC_TERMS;
+	const carriesTopic = (other: Candidate) =>
+		isTopic &&
+		other.declaredStrength === 'strong' &&
+		other.declaredScore >= best.declaredScore * TOPIC_RATIO &&
+		(!best.complete || other.evidence === 'name' || other.evidence === 'capability');
 	const rivals = rest.filter(
 		(other) =>
-			other.score >= best.score * AMBIGUITY_RATIO &&
-			rankOf(other) === rankOf(best) &&
+			(carriesTopic(other) ||
+				(other.declaredScore >= best.declaredScore * AMBIGUITY_RATIO && rankOf(other) === rankOf(best))) &&
 			!adopts(best.id, other.id) &&
 			!adopts(other.id, best.id),
 	);
