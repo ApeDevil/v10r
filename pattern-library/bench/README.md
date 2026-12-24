@@ -42,7 +42,7 @@ as independent. The rule and the procedure: `docs/blueprint/architecture/pattern
 |---|---|
 | `agent-context/tasks.json` | Four representative change requests with graders. The excerpt script was tuned on them. Regression only. |
 | `agent-context/holdout.json` | Six change requests written blind, frozen after the excerpt script. Scored on 2026-12-24, **exposed** since. |
-| `agent-context/results.json` | The 48 recorded runs. Findings: `docs/blueprint/architecture/agent-context-benchmark.md`. |
+| `agent-context/results.json` | The 48 recorded runs. Method, findings and decision: `agent-context/README.md`. |
 
 A future implementation change that is scored against `composition-fresh-2.json` makes it exposed
 too; independent evidence after that needs a new blind set.

@@ -1,12 +1,8 @@
----
-draft: true
----
-
 # Agent context benchmark
 
 How much repository context an AI coding agent needs for a routine change, and whether handing it
 excerpts picked from the request does better than letting it search. This is the agent trial that
-[Codebase Evolution Efficiency](../code-garden/research.md) §10 deferred, run for goal #407.
+[Codebase Evolution Efficiency](../../../docs/blueprint/code-garden/research.md) §10 deferred, run for goal #407.
 
 **Decision: keep ordinary discovery.** The target was 75 % less context at equal quality. No
 approach came near it. Context picked by a script saved 19 % of what was read from the repository
@@ -107,7 +103,7 @@ bun scripts/patterns/agent-context-bench.ts prepare <folder> [repeat]
 bun scripts/patterns/agent-context-bench.ts score <folder> <transcripts>
 ```
 
-`report` prints the recorded table from `pattern-library/bench/agent-context/results.json`.
+`report` prints the recorded table from `results.json` here.
 `prepare` writes one brief and one worktree per run. Give each brief to a fresh agent with the
 message "Read `<brief>` in full and carry out the change request in it.", then pass `score` the
 folder of agent transcripts (`.jsonl`). It grades, measures and rewrites `results.json`. Remove the
