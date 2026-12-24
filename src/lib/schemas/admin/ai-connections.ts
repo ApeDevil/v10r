@@ -7,6 +7,7 @@
  */
 import * as v from 'valibot';
 import { AI_PROVIDER_IDS } from '#lib/types/db-enums.ts';
+import { singleLine } from '../text-rules.ts';
 
 const MODEL_ID_MAX = 120;
 const API_KEY_MAX = 512;
@@ -23,7 +24,12 @@ const modelId = v.pipe(
 
 /** Empty means "keep the stored key"; the action drops it before it reaches the domain. */
 const apiKey = v.optional(
-	v.pipe(v.string('API key must be text.'), v.trim(), v.maxLength(API_KEY_MAX, 'API key is too long.')),
+	v.pipe(
+		v.string('API key must be text.'),
+		v.trim(),
+		v.maxLength(API_KEY_MAX, 'API key is too long.'),
+		singleLine('API key must be one line of text.'),
+	),
 );
 
 const version = v.pipe(

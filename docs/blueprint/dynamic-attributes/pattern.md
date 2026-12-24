@@ -156,7 +156,7 @@ throws. Order of checks:
 
 1. `parseAttributeRecordText` checks the byte length **before** `JSON.parse`.
 2. A bounded copy of the whole payload into fresh plain objects (`copyBoundedJson`): refuses
-   reserved keys (`__proto__`, `constructor`, `prototype`), `U+0000`, non-plain objects,
+   reserved keys (`__proto__`, `constructor`, `prototype`), `U+0000`, half of a surrogate pair, non-plain objects,
    non-finite numbers, and depth/entry overruns.
 3. `format`: missing or not an integer → `invalid_format`; greater than this build's →
    `newer_format`; older → the upcaster chain, which must land exactly on the current format.
@@ -259,7 +259,7 @@ Each one is enforced in code and covered by a test (`codec.test.ts`,
 | Prototype pollution is impossible: the whole payload is copied into fresh plain objects; `__proto__`, `constructor`, `prototype` are refused as keys at any depth; frames are strict objects; user text never becomes a key. | `json.ts`, `codec.ts` |
 | XSS: labels and values render as text (Svelte escaping); no `{@html}` anywhere in the editor; `multiline` is a `<textarea>`. | `components/composites/attributes/` |
 | Bounded everything: record bytes (checked before `JSON.parse`), attribute count, label/text/list lengths, options, trash size, opaque depth and entries. The API caps the request body before reading it (413). | `limits.ts`, `codec.ts`, `[id]/+server.ts` |
-| PostgreSQL-safe: no `U+0000`, no non-finite numbers, ids unique before insert (jsonb would silently keep the last duplicate key). | `json.ts`, `codec.ts` |
+| PostgreSQL-safe: no `U+0000`, no half of a surrogate pair (shortening text never cuts a character), no non-finite numbers, ids unique before insert (jsonb would silently keep the last duplicate key). | `json.ts`, `codec.ts` |
 | Fail closed: a record the codec refuses is never stored (422), a stored record it cannot parse is never overwritten, a newer format is never downgraded. | `codec.ts`, `stores.ts`, `mutations.ts` |
 | Ownership: every read and write filters by `userId`; a foreign file id is a 404, never a 403 that confirms existence. | `queries.ts`, `mutations.ts` |
 | The assistant reads records (text projection) but has no tool that writes one. | `desk-read.ts`, `deskbot-retrieval.ts` |

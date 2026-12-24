@@ -1,7 +1,9 @@
 import * as v from 'valibot';
+import { singleLine, textBlock, unixLineBreaks } from '../text-rules.ts';
 
 const oklchColor = v.pipe(
 	v.string(),
+	v.maxLength(64, 'Must be a valid oklch() color'),
 	v.regex(/^oklch\(\s*[\d.]+\s+[\d.]+\s+[\d.]+\s*\)$/, 'Must be a valid oklch() color'),
 );
 
@@ -34,9 +36,12 @@ export const paletteColorsSchema = v.object({
 });
 
 export const customPaletteSchema = v.object({
-	name: v.pipe(v.string(), v.minLength(1, 'Name is required'), v.maxLength(50)),
-	description: v.optional(v.pipe(v.string(), v.maxLength(200)), ''),
-	basePaletteId: v.string(),
+	name: v.pipe(v.string(), v.minLength(1, 'Name is required'), v.maxLength(50, 'Max 50 characters'), singleLine()),
+	description: v.optional(
+		v.pipe(v.string(), unixLineBreaks(), v.maxLength(200, 'Max 200 characters'), textBlock()),
+		'',
+	),
+	basePaletteId: v.pipe(v.string(), v.maxLength(64, 'Unknown base palette'), singleLine('Unknown base palette')),
 	accentOffset: v.optional(v.pipe(v.number(), v.minValue(-60), v.maxValue(60)), 0),
 	lightColors: paletteColorsSchema,
 	darkColors: paletteColorsSchema,

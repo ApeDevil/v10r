@@ -262,7 +262,7 @@ test.describe('Desk supply scenarios', () => {
 		await expect(offline).toHaveAttribute('aria-pressed', 'true');
 
 		await openPanel(page, 'Notes');
-		await expect(page.getByText('Could not load Notes')).toBeVisible();
+		await expect(page.getByText('Could not load Notes preview')).toBeVisible();
 		await expect(page.getByText(/Simulated offline/).first()).toBeVisible();
 		expect(scripts).toEqual([]);
 		let log = await supplyLog(page);
@@ -272,11 +272,12 @@ test.describe('Desk supply scenarios', () => {
 			evidence: 'simulated',
 			detail: { phase: 'code', retryable: true, online: true },
 		});
-		expect(log.filter((e) => e.unit.id === 'code:document-panel' && e.type === 'code-settled')[0].evidence).toBe(
+		expect(log.filter((e) => e.unit.id === 'code:notes-preview' && e.type === 'code-settled')[0].evidence).toBe(
 			'simulated',
 		);
-		await expect(card(page, 'network', 'code:document-panel')).toHaveAttribute('data-evidence', 'simulated');
-		await expect(card(page, 'desk', 'panel:document')).toHaveAttribute('data-state', 'failed');
+		await expect(card(page, 'network', 'code:notes-preview')).toHaveAttribute('data-evidence', 'simulated');
+		await expect(card(page, 'network', 'code:notes-preview')).toHaveAttribute('data-state', 'failed');
+		await expect(page.getByRole('textbox', { name: 'Notes source' })).toBeEditable();
 
 		await page.getByRole('tab', { name: 'Budget sheet' }).click();
 		await editCell(page, 2, 1, '8');
@@ -288,10 +289,10 @@ test.describe('Desk supply scenarios', () => {
 		await expect(offline).toHaveAttribute('aria-pressed', 'false');
 		await page.getByRole('tab', { name: 'Notes' }).click();
 		await page.getByRole('button', { name: 'Retry', exact: true }).click();
-		await expect(page.getByTestId('supply-document')).toBeVisible();
+		await expect(page.getByRole('region', { name: 'Notes preview' }).getByRole('heading')).toBeVisible();
 		log = await supplyLog(page);
 		expect(log.filter((e) => e.unit.id.startsWith('panel:document:') && e.type === 'mounted')).toHaveLength(1);
-		expect(settle(log, 'code:document-panel')).toMatchObject({ outcome: 'ok', cache: 'network' });
+		expect(settle(log, 'code:notes-preview')).toMatchObject({ outcome: 'ok', cache: 'network' });
 		expect(log.filter((e) => e.type === 'failed')).toHaveLength(1);
 	});
 
@@ -321,7 +322,7 @@ test.describe('Desk supply scenarios', () => {
 		await expect(sheetCell(page, 1, 1)).toHaveText('5');
 
 		await openPanel(page, 'Notes');
-		await expect(page.getByText('Could not load Notes')).toBeVisible();
+		await expect(page.getByText('Could not load Notes preview')).toBeVisible();
 		await expect(page.getByRole('button', { name: 'Reload page' })).toHaveCount(1);
 		const failed = (await supplyLog(page)).filter((e) => e.type === 'failed');
 		expect(failed).toHaveLength(1);

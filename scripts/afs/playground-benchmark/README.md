@@ -1,6 +1,6 @@
 # AFS playground benchmark (AFS-07)
 
-AFS-07 (#368) of the Adaptive Feature Supply program (#361), repeated by AFS-15 (#393). It runs the measurement protocol of
+AFS-07 (#368) of the Adaptive Feature Supply program (#361), repeated by AFS-15 (#393) and EE-42 (#440). It runs the measurement protocol of
 [docs/afs/measurement.md](../../../docs/afs/measurement.md) on the two playground pages of
 [docs/afs/playground.md](../../../docs/afs/playground.md): `/showcases/supply/desk/eager` (E) and
 `/showcases/supply/desk/adaptive` (A). The reading of the results, the deviations, the unknowns and
@@ -22,6 +22,7 @@ thresholds are not Desk results.
 | [`trial-line.ts`](trial-line.ts) | the shape of one recorded trial and the reader of raw files |
 | [`report.ts`](report.ts) | compacts raw trials into `results/<run>/raw/*.jsonl.gz` and generates `results/<run>/report.md` |
 | [`compare.ts`](compare.ts) | generates `results/comparison.md` from the reports of several runs |
+| [`transport.ts`](transport.ts) | opens Notes over HTTP/1.1 and HTTP/2 through the same local proxy and generates `results/transport.md` |
 
 ## Suites
 
@@ -53,6 +54,7 @@ bun run afs:playground -- --suite scenarios --trials 3 --profiles N0,N1 \
 
 bun run afs:playground:report -- --run <name> --from /tmp/afs/raw
 bun run afs:playground:compare -- <older run> <newer run>
+bun run afs:playground:transport -- --builds <name>=http://localhost:4180,<name>=http://localhost:4181 --trials 15
 ```
 
 `--origin` (default `http://localhost:4180`), `--viewports`, `--seed` (default 368) and `--sha` are
@@ -66,8 +68,10 @@ every time metric. The run of 2026-12-23 took about five hours on four cloud cor
 ## Results
 
 Each run has its directory, named after the measured commit: [`0768a2b`](results/0768a2b/report.md) (#368),
-[`0768a2b-again`](results/0768a2b-again/report.md) (the same code on the machine of #393) and
-[`d9d1f00`](results/d9d1f00/report.md) (#393). Reports and [`comparison.md`](results/comparison.md) are generated and
+[`0768a2b-again`](results/0768a2b-again/report.md) (the same code on the machine of #393),
+[`d9d1f00`](results/d9d1f00/report.md) (#393), [`787cb74`](results/787cb74/report.md) and
+[`3c2388c`](results/3c2388c/report.md) (#440, before and after), and
+[`d9d1f00-again`](results/d9d1f00-again/report.md) (the code of #393 on the machine of #440). Reports and [`comparison.md`](results/comparison.md) are generated and
 not edited by hand. The machine differs between runs, so measure the older build again before
 reading milliseconds across runs.
 Raw files keep every trial's metrics; full request lists are kept for the first three trials of

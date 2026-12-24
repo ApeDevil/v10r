@@ -1,5 +1,6 @@
 import * as v from 'valibot';
 import { parseCellRef } from '#lib/desk/formula.ts';
+import { singleLine } from '#lib/schemas/text-rules.ts';
 import { followAiContextChange } from '#lib/server/ai/deskbot-retrieval.ts';
 import {
 	deleteFile,
@@ -43,7 +44,7 @@ const limiter = createLimiter('rl:desk:files:mutate', 30, '1 m');
 
 const UpdateFileSchema = v.object({
 	expectedVersion: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0))),
-	name: v.optional(v.pipe(v.string(), v.maxLength(200))),
+	name: v.optional(v.pipe(v.string(), v.maxLength(200), singleLine())),
 	folderId: v.optional(v.nullable(v.string())),
 	aiContext: v.optional(v.boolean()),
 	/** A record's whole document. Its shape is the record codec's to judge, not this schema's. */

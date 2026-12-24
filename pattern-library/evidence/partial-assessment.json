@@ -1,0 +1,1243 @@
+{
+	"multi-client-core#domains-framework-free": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"multi-client-core#tools-return-errors": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"multi-client-core#manifest-fail-closed": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "Assert that the scopes a session may grant an AI turn are a strict subset of what its own doors allow the user."
+	},
+	"multi-client-core#userid-by-closure": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "Assert that both chat routes refuse a request without a session before a tool factory runs."
+	},
+	"mcp-protocol-evolution#one-factory-both-eras": {
+		"risk": "medium",
+		"missing": "combination"
+	},
+	"mcp-protocol-evolution#registry-sole-validator": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"mcp-protocol-evolution#throw-generic-error": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "On both eras and both transports: a throwing tool answers within a fixed length, without the exception's text, and the server log receives the exception."
+	},
+	"mcp-protocol-evolution#bundle-digest-gated": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"mcp-authorization#json-refusals": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"mcp-authorization#no-secret-logging": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "Capture the console over a whole authorization-code exchange and assert that the PKCE verifier and a client secret never appear. The platform's request logs need a review."
+	},
+	"agentic-architecture#doors-end-in-existing": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"agentic-architecture#hints-only-raise-risk": {
+		"risk": "high",
+		"missing": "breadth",
+		"needed": "Run the MCP matrix for the other hints: skill tags, buttons and frontend-tool declarations."
+	},
+	"agentic-architecture#remote-answer-is-claim": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "Assert for an MCP answer what is asserted for A2A: bounded, wrapped, and never read by an authorization decision."
+	},
+	"agentic-architecture#maturity-graded-separately": {
+		"risk": "low",
+		"missing": "review"
+	},
+	"external-service-runtime#wire-types-authority": {
+		"risk": "medium",
+		"missing": "citation",
+		"test": "services/runtime-lab/src/main.rs"
+	},
+	"external-service-runtime#mirrors-pinned-to-spec": {
+		"risk": "medium",
+		"missing": "combination"
+	},
+	"external-service-runtime#service-checked-bearer": {
+		"risk": "high",
+		"missing": "environment",
+		"needed": "Run the container smoke, and add the start refusal for a short or unprintable credential to it. Constant-time comparison needs a code review."
+	},
+	"external-service-runtime#deadline-one-failure-kind": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"external-service-runtime#release-names-contract": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"external-service-runtime#no-secret-in-output": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "Assert that a thrown error carries neither credential nor origin, beside the results, log lines, single reader and private-host checks."
+	},
+	"external-service-runtime#service-optional": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"architecture-engineering#recommendation-names-rule": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"architecture-engineering#unknowns-never-guessed": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"architecture-engineering#deterministic-ordered-rules": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"architecture-engineering#evidence-kind-conditions": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"architecture-engineering#references-resolve": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"architecture-engineering#layout-apart-from-model": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"architecture-engineering#models-untrusted-fail-closed": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "Feed the hostile models to the stored-draft reader, and render a model whose labels hold markup and assert it arrives as text."
+	},
+	"architecture-engineering#security-findings-separate": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"architecture-engineering#decisions-agree-on-constraints": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"component-system#no-raw-elements": {
+		"risk": "low",
+		"missing": "breadth"
+	},
+	"component-system#token-styling-pipeline": {
+		"risk": "low",
+		"missing": "assertion"
+	},
+	"explosive-discovery#availability-not-visibility": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"explosive-discovery#same-set-every-projection": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"explosive-discovery#expert-path-beside-item": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"explosive-discovery#context-promotion-temporary": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"latent-cards#resting-action-enabled": {
+		"risk": "medium",
+		"missing": "citation",
+		"test": "src/lib/styles/text-contrast.test.ts"
+	},
+	"latent-cards#engagement-not-capability": {
+		"risk": "medium",
+		"missing": "environment"
+	},
+	"latent-cards#actions-hold-place": {
+		"risk": "low",
+		"missing": "environment"
+	},
+	"latent-cards#one-centered-card": {
+		"risk": "low",
+		"missing": "assertion"
+	},
+	"read-aloud#section-eligibility": {
+		"risk": "medium",
+		"missing": "combination"
+	},
+	"read-aloud#whole-reading": {
+		"risk": "medium",
+		"missing": "combination"
+	},
+	"read-aloud#on-device-voice-only": {
+		"risk": "high",
+		"missing": "environment",
+		"needed": "Run the browser specs again, then one real browser with a network voice installed: no request leaves while it reads."
+	},
+	"read-aloud#reading-without-it": {
+		"risk": "medium",
+		"missing": "combination"
+	},
+	"read-aloud#voice-assistance": {
+		"risk": "medium",
+		"missing": "combination"
+	},
+	"read-aloud#voice-choice": {
+		"risk": "medium",
+		"missing": "combination"
+	},
+	"read-aloud#verified-provisioning": {
+		"risk": "high",
+		"missing": "combination",
+		"needed": "Run the browser spec again, then review the six checks as one group."
+	},
+	"docs-nav-hubs#readme-hub-per-dir": {
+		"risk": "low",
+		"missing": "assertion"
+	},
+	"docs-nav-hubs#drill-down-navigation": {
+		"risk": "low",
+		"missing": "review"
+	},
+	"pattern-index#registry-generates-index": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"pattern-index#row-docs-code-proof": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"pattern-index#surfaces-agree": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"agent-experience#surfaces-derived": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"agent-experience#errors-carry-recovery": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"agent-experience#negotiation-303-vary": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"agent-experience#text-only-bounded-echo": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"agent-experience#instruction-files-clean": {
+		"risk": "low",
+		"missing": "breadth"
+	},
+	"agent-experience#fragments-resolve": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"agent-skills#progressive-disclosure-limits": {
+		"risk": "low",
+		"missing": "assertion"
+	},
+	"agent-skills#maturity-honest": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"ai-tool-harness#risk-tier-approval": {
+		"risk": "high",
+		"missing": "review",
+		"needed": "Every mounted tool is asserted. Only the reason, that approval fatigue makes flags fail, is left, and that is a cited study, not a test: narrow the claim to the rule."
+	},
+	"ai-tool-harness#single-mutation-door": {
+		"risk": "high",
+		"missing": "breadth",
+		"needed": "Follow imports through other modules when scanning for the desk mutations."
+	},
+	"ai-surfaces#chatbot-no-desk-effects": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "Read a whole chatbot turn's stream and assert it holds no desk effect and stores no proposal."
+	},
+	"deskbot-approval-gate#tool-layer-sentinel": {
+		"risk": "high",
+		"missing": "combination",
+		"needed": "Review the four checks as one group: every gated tool, the single rule, the issued sentinel."
+	},
+	"deskbot-approval-gate#approval-binds-execution": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "Approve a plan and assert that no model is called afterwards."
+	},
+	"deskbot-approval-gate#interrupted-run-fenced": {
+		"risk": "high",
+		"missing": "environment",
+		"needed": "Two PostgreSQL connections: heal the run while the executor holds an open step."
+	},
+	"deskbot-approval-gate#undo-is-compensation": {
+		"risk": "high",
+		"missing": "combination",
+		"needed": "Review the two groups together: order of compensation, and conflicts kept."
+	},
+	"deskbot-approval-gate#undo-outside-tool-surface": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "Assert that no mounted tool's name or schema reaches the undo."
+	},
+	"deskbot-approval-gate#undo-owner-only": {
+		"risk": "high",
+		"missing": "breadth",
+		"needed": "Assert the owner condition on every caller of the claim, or that there is one caller."
+	},
+	"deskbot-approval-gate#approval-single-use": {
+		"risk": "high",
+		"missing": "environment",
+		"needed": "Two PostgreSQL connections approving at the same moment."
+	},
+	"layered-rag#single-tenant-filter": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "Tier 3 on rows of two owners, beside tiers 1 and 2, and a scan that no second owner filter exists."
+	},
+	"layered-rag#tools-bind-user": {
+		"risk": "high",
+		"missing": "citation",
+		"test": "src/lib/server/multi-client-core.test.ts",
+		"needed": "Cite the check that calls every desk tool with a forged owner and compares the id its domain received."
+	},
+	"layered-rag#corpus-map-from-ingest": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"layered-rag#included-not-cited": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"retrieval-endpoints#one-ingest-door": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"retrieval-endpoints#keyed-reingest-idempotent": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"job-scheduling#registry-owns-cadence": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"job-scheduling#registry-order-run-order": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"job-scheduling#standalone-reserved": {
+		"risk": "low",
+		"missing": "review"
+	},
+	"job-scheduling#execution-row-per-run": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"job-scheduling#idempotent-jobs": {
+		"risk": "high",
+		"missing": "breadth",
+		"needed": "Run every registered job twice on the same rows and compare what is stored after each."
+	},
+	"job-scheduling#single-run-per-job": {
+		"risk": "medium",
+		"missing": "environment"
+	},
+	"product-connection-engine#framework-free-core": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"product-connection-engine#caller-supplied-standards": {
+		"risk": "medium",
+		"missing": "combination"
+	},
+	"product-connection-engine#pure-deterministic-operations": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"product-connection-engine#conduit-ends-derived": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"product-connection-engine#mates-hold": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"product-connection-engine#coupling-integrity": {
+		"risk": "medium",
+		"missing": "combination"
+	},
+	"asset-production-engine#same-bytes": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"asset-production-engine#glb-inspection": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"asset-production-engine#findings-no-bytes": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"asset-production-engine#runs-everywhere": {
+		"risk": "medium",
+		"missing": "environment"
+	},
+	"asset-production-pipeline#write-once-owner-scoped-store": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "Assert that no publishing function is reachable from the job, as the modeling tools' import scan does."
+	},
+	"agentic-parametric-modeling#definition-not-code": {
+		"risk": "high",
+		"missing": "breadth",
+		"needed": "Walk the whole definition schema and refuse a code, file or URL value in every field."
+	},
+	"agentic-parametric-modeling#one-engine": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"agentic-parametric-modeling#nothing-stored": {
+		"risk": "high",
+		"missing": "breadth",
+		"needed": "Scan the route's import graph as the tools' is scanned."
+	},
+	"agentic-parametric-modeling#refused-before-kernel": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"agentic-parametric-modeling#never-logged": {
+		"risk": "high",
+		"missing": "environment",
+		"needed": "The route in the test, then a review of what the platform logs of a request body."
+	},
+	"agentic-parametric-modeling#separate-service": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"agentic-parametric-modeling#requires-account": {
+		"risk": "high",
+		"missing": "breadth",
+		"needed": "Send the revoked, expired and wrong-audience tokens through the real endpoint."
+	},
+	"adaptive-spatial-rendering#one-canonical-model": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"adaptive-spatial-rendering#same-picture-both-backends": {
+		"risk": "low",
+		"missing": "breadth"
+	},
+	"adaptive-spatial-rendering#pure-shared-transitions": {
+		"risk": "low",
+		"missing": "breadth"
+	},
+	"adaptive-spatial-rendering#exact-order-at-rest": {
+		"risk": "low",
+		"missing": "breadth"
+	},
+	"scroll-driven-spatial-transformation#narrative-progress-is-state": {
+		"risk": "low",
+		"missing": "combination"
+	},
+	"scroll-driven-spatial-transformation#stable-geometric-identities": {
+		"risk": "low",
+		"missing": "breadth"
+	},
+	"scroll-driven-spatial-transformation#paint-order-along-path": {
+		"risk": "low",
+		"missing": "breadth"
+	},
+	"scroll-driven-spatial-transformation#scroll-never-taken": {
+		"risk": "medium",
+		"missing": "environment"
+	},
+	"scroll-driven-spatial-transformation#bounded-scroll-work": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"desk-workspace#one-focused-panel": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"desk-workspace#schema-field-parity": {
+		"risk": "high",
+		"missing": "breadth",
+		"needed": "Round-trip nested panel and layout fields too: a field lost there loses a stored layout."
+	},
+	"desk-workspace#no-module-state": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"desk-workspace#effect-leaves-visible": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"adaptive-feature-supply#declared-before-code": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"adaptive-feature-supply#edits-outlive-component": {
+		"risk": "high",
+		"missing": "combination",
+		"needed": "Review the four browser checks as one group: between them they cover switching, closing, reopening, a failed load and a reload."
+	},
+	"adaptive-feature-supply#supplied-on-explicit-use": {
+		"risk": "medium",
+		"missing": "combination"
+	},
+	"adaptive-feature-supply#failure-in-place": {
+		"risk": "medium",
+		"missing": "combination"
+	},
+	"adaptive-feature-supply#work-ends-on-close": {
+		"risk": "medium",
+		"missing": "combination"
+	},
+	"adaptive-feature-supply#retained-not-freed": {
+		"risk": "low",
+		"missing": "environment"
+	},
+	"adaptive-feature-supply#judged-against-eager": {
+		"risk": "medium",
+		"missing": "review"
+	},
+	"optimistic-mutation#confirmed-stored-separately": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "Assert what the claim says when a commit returns nothing, or narrow it: today the applied value becomes the confirmed one."
+	},
+	"optimistic-mutation#apply-is-pure": {
+		"risk": "medium",
+		"missing": "review"
+	},
+	"intent-preloading#failures-always-swallowed": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"intent-preloading#speculation-harmless": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"intent-preloading#idle-yields-cancellable": {
+		"risk": "low",
+		"missing": "environment"
+	},
+	"intent-driven-execution#no-run-on-guess": {
+		"risk": "medium",
+		"missing": "combination"
+	},
+	"intent-driven-execution#request-on-signal": {
+		"risk": "medium",
+		"missing": "environment"
+	},
+	"intent-driven-execution#work-ends-itself": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"virtualized-rendering#hidden-items-no-dom": {
+		"risk": "medium",
+		"missing": "environment"
+	},
+	"virtualized-rendering#keyboard-a11y-correct": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"virtualized-rendering#scroll-clamps-past-end": {
+		"risk": "medium",
+		"missing": "environment"
+	},
+	"virtualized-rendering#spacer-full-height": {
+		"risk": "low",
+		"missing": "combination"
+	},
+	"hierarchical-cache#declared-owner-scope": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "Scan that every write to the shared tier takes its key from cacheKey."
+	},
+	"hierarchical-cache#key-encodes-inputs": {
+		"risk": "high",
+		"missing": "review",
+		"needed": "The caller names the inputs: review each policy's key against what its answer depends on."
+	},
+	"hierarchical-cache#freshness-on-policy": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"hierarchical-cache#no-redis-always-miss": {
+		"risk": "medium",
+		"missing": "combination"
+	},
+	"stale-while-revalidate#explicit-stale-window": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"stale-while-revalidate#revalidation-never-blocks": {
+		"risk": "medium",
+		"missing": "environment"
+	},
+	"stale-while-revalidate#stale-not-security-state": {
+		"risk": "high",
+		"missing": "breadth",
+		"needed": "Extend the scan from the security domains to every module that decides access."
+	},
+	"singleflight#equivalent-work-coalesced": {
+		"risk": "high",
+		"missing": "review",
+		"needed": "The caller chooses the key: review each call's key for the owner and the intent."
+	},
+	"singleflight#no-unbounded-waiting": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"no-waterfall-loading#no-accidental-waterfalls": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"no-waterfall-loading#no-hot-path-n-plus-one": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"query-budget#flat-round-trips": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"query-budget#census-free-outside-scope": {
+		"risk": "low",
+		"missing": "assertion"
+	},
+	"critical-rendering-path#first-viewport-no-js": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"heavy-dependency-quarantine#heavy-off-shared-baseline": {
+		"risk": "medium",
+		"missing": "review"
+	},
+	"heavy-dependency-quarantine#review-other-routes-weight": {
+		"risk": "low",
+		"missing": "review"
+	},
+	"side-effect-free-components#bundle-ratchet-holds": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"main-thread-budget#parity-before-speed": {
+		"risk": "medium",
+		"missing": "review"
+	},
+	"resilience-policy#no-retry-storms": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"resilience-policy#mechanisms-observable": {
+		"risk": "medium",
+		"missing": "combination"
+	},
+	"resilience-policy#refusal-not-failure": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"resilience-policy#retry-idempotent-only": {
+		"risk": "high",
+		"missing": "review",
+		"needed": "Review each call that retries: is its work idempotent?"
+	},
+	"bounded-work-coalescing#exact-identity-joins": {
+		"risk": "high",
+		"missing": "review",
+		"needed": "Review each caller's key: every input and the owner."
+	},
+	"data-movement-efficiency#moved-when-used": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"data-movement-efficiency#selected-at-source": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"data-movement-efficiency#every-class-bounded": {
+		"risk": "medium",
+		"missing": "combination"
+	},
+	"data-movement-efficiency#sent-once": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"data-movement-efficiency#declared-type": {
+		"risk": "medium",
+		"missing": "environment"
+	},
+	"data-computation-efficiency#expensive-output-after-limit": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"data-computation-efficiency#plan-before-rewrite": {
+		"risk": "low",
+		"missing": "review"
+	},
+	"data-computation-efficiency#still-when-unchanged": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"resource-entitlement#reading-stays-open": {
+		"risk": "medium",
+		"missing": "combination"
+	},
+	"resource-entitlement#validated-class": {
+		"risk": "high",
+		"missing": "combination",
+		"needed": "Review with the session tests of auth, which own the first half."
+	},
+	"resource-entitlement#allowance-per-class": {
+		"risk": "medium",
+		"missing": "review"
+	},
+	"resource-entitlement#refused-before-spend": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"resource-entitlement#consent-apart": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "Resolve one allowance with consent given, refused and unset and compare; the source scan only shows the word is absent."
+	},
+	"resource-adaptive-architecture#essential-never-reads-pressure": {
+		"risk": "medium",
+		"missing": "combination"
+	},
+	"resource-adaptive-architecture#unknown-is-not-normal": {
+		"risk": "medium",
+		"missing": "combination"
+	},
+	"resource-adaptive-architecture#levels-hold-and-back-off": {
+		"risk": "medium",
+		"missing": "environment"
+	},
+	"resource-adaptive-architecture#optional-prepared-not-dropped": {
+		"risk": "medium",
+		"missing": "combination"
+	},
+	"resource-adaptive-architecture#background-bounded-when-dependency-out": {
+		"risk": "medium",
+		"missing": "environment"
+	},
+	"data-meaning-efficiency#aggregate-first": {
+		"risk": "high",
+		"missing": "breadth",
+		"needed": "List every table that stores an identifier per request, with the purpose that needs it, and fail on one not listed."
+	},
+	"data-meaning-efficiency#declared-measure": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"data-meaning-efficiency#like-with-like": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"data-meaning-efficiency#unknown-not-zero": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"scale-appropriate-architecture#evidence-on-every-number": {
+		"risk": "medium",
+		"missing": "combination"
+	},
+	"scale-appropriate-architecture#reversible-transitions": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"scale-appropriate-architecture#one-model-one-price-engine": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"scale-appropriate-architecture#bounded-local-evaluation": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"asset-delivery-pipeline#fallback-where-measured": {
+		"risk": "low",
+		"missing": "review"
+	},
+	"asset-delivery-pipeline#cdn-media-s-maxage": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"deadline-propagation#every-timeout-bounded": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"deadline-propagation#child-clamped-to-parent": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"deadline-propagation#fallback-per-leaf": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"latency-tracing#span-cost-capped": {
+		"risk": "low",
+		"missing": "assertion"
+	},
+	"performance-budget-ratchet#dev-lab-field-separate": {
+		"risk": "low",
+		"missing": "combination"
+	},
+	"performance-budget-ratchet#non-production-refused": {
+		"risk": "low",
+		"missing": "combination"
+	},
+	"scenario-harness#one-code-path": {
+		"risk": "low",
+		"missing": "assertion"
+	},
+	"scenario-harness#no-shared-cache-tier": {
+		"risk": "low",
+		"missing": "assertion"
+	},
+	"multi-source-aggregation#failure-to-coverage-row": {
+		"risk": "medium",
+		"missing": "combination"
+	},
+	"multi-source-aggregation#manual-link-always": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"multi-source-aggregation#sealed-admin-credentials": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "Read every client route's answer for the envelope, and assert that no environment variable supplies a source credential."
+	},
+	"multi-source-aggregation#quota-breaker-deadline": {
+		"risk": "medium",
+		"missing": "environment"
+	},
+	"name-check#no-legal-verdict": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"name-check#limiter-before-fan-out": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"source-of-truth-gate#one-fact-one-owner": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"source-of-truth-gate#four-copy-kinds": {
+		"risk": "medium",
+		"missing": "review"
+	},
+	"source-of-truth-gate#non-empty-scan": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"source-of-truth-gate#exemptions-shrink": {
+		"risk": "low",
+		"missing": "breadth"
+	},
+	"source-of-truth-gate#owner-read-loud": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"evidence-status-dimensions#distinct-dimension-fields": {
+		"risk": "low",
+		"missing": "assertion"
+	},
+	"evidence-status-dimensions#machine-verifiable-grades": {
+		"risk": "low",
+		"missing": "review"
+	},
+	"evidence-status-dimensions#evidence-not-conclusion-names": {
+		"risk": "low",
+		"missing": "breadth"
+	},
+	"evidence-status-dimensions#confidence-not-acceptance": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"evidence-status-dimensions#missing-coverage-recorded": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"software-assurance#scope-stated": {
+		"risk": "medium",
+		"missing": "review"
+	},
+	"software-assurance#fresh-only": {
+		"risk": "medium",
+		"missing": "review"
+	},
+	"software-assurance#demonstration-not-verification": {
+		"risk": "medium",
+		"missing": "review"
+	},
+	"software-assurance#absence-not-proof": {
+		"risk": "medium",
+		"missing": "review"
+	},
+	"derivation-key#inputs-declared": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"derivation-key#key-with-output": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"derivation-key#missing-means-stale": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"derivation-key#success-only-key": {
+		"risk": "medium",
+		"missing": "combination"
+	},
+	"reproducible-artifact-build#committed-artifact-gated": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"reproducible-artifact-build#check-missing-orphans": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"provenance-record#revision-or-hash": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"provenance-record#ai-human-distinguished": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"provenance-record#evidence-append-only": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "Cite `src/lib/server/db/persistence-constraints.pglite.test.ts` for audit rows and revisions, and assert the same refusal for a turn trace and an AI proposal."
+	},
+	"durable-step-execution#conditional-transitions": {
+		"risk": "high",
+		"missing": "environment",
+		"needed": "Two PostgreSQL connections on the outbox, the proposal and the database operation."
+	},
+	"durable-step-execution#lease-paired-fence": {
+		"risk": "high",
+		"missing": "environment",
+		"needed": "Two PostgreSQL connections: let a lease lapse while its owner still writes."
+	},
+	"durable-step-execution#receipt-same-transaction": {
+		"risk": "high",
+		"missing": "breadth",
+		"needed": "Fail the receipt write for every step tool, not only the rename."
+	},
+	"durable-step-execution#stable-step-identity": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "Retry a plan and assert that each step takes the index it has in the frozen payload."
+	},
+	"durable-step-execution#terminal-answers-from-receipts": {
+		"risk": "medium",
+		"missing": "combination"
+	},
+	"durable-step-execution#external-effects-declared": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "List every external effect with its idempotency key or its at-least-once statement and fail on one not listed."
+	},
+	"versioned-document-session#base-version-cas": {
+		"risk": "high",
+		"missing": "environment",
+		"needed": "Two PostgreSQL connections saving the same base version."
+	},
+	"versioned-document-session#one-unsaved-place": {
+		"risk": "high",
+		"missing": "environment",
+		"needed": "Two tabs of a real browser, one closed with unsaved work."
+	},
+	"versioned-document-session#conflict-user-resolved": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "One test from the autosave queue through the real route to the stored row."
+	},
+	"versioned-document-session#session-outlives-component": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "Close a panel with an edit pending and assert that the edit is saved."
+	},
+	"dynamic-attributes#id-not-label": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"dynamic-attributes#nothing-lost-silently": {
+		"risk": "high",
+		"missing": "combination",
+		"needed": "Review the five checks as one group: each clause has its own."
+	},
+	"dynamic-attributes#no-code-in-data": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "Scan the domain and its controls for evaluation, dynamic import and RegExp built from stored values."
+	},
+	"dynamic-attributes#one-codec-guards-writes": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "Assert that client and server import the same codec, beside the two stores' refusals."
+	},
+	"dynamic-attributes#versioned-stale-save": {
+		"risk": "high",
+		"missing": "combination",
+		"needed": "Review the store and database checks as one group."
+	},
+	"asset-rights-manifest#one-record-per-file": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"asset-rights-manifest#no-second-attribution-copy": {
+		"risk": "low",
+		"missing": "assertion"
+	},
+	"encryption-key-ring#sealed-under-current-key": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "Save a source connection and a provider key through the admin doors under a rotated ring and read the key id of each stored envelope."
+	},
+	"encryption-key-ring#reseal-preserves-secret": {
+		"risk": "high",
+		"missing": "combination",
+		"needed": "Review the job's two tables and the swap's race as one group."
+	},
+	"url-search-state#reading-never-throws": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"url-search-state#no-direct-history": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"form-draft-recovery#offered-never-applied": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"form-draft-recovery#no-credentials-stored": {
+		"risk": "high",
+		"missing": "review",
+		"needed": "Detection goes by the field's name: review each form that keeps drafts for a secret under another name."
+	},
+	"form-draft-recovery#leave-prompt-lossy-only": {
+		"risk": "low",
+		"missing": "assertion"
+	},
+	"untrusted-content-boundary#user-results-escaped": {
+		"risk": "high",
+		"missing": "citation",
+		"test": "src/lib/server/ai/untrusted-results.test.ts",
+		"needed": "Cite the real turn: recorded, forged, thrown and same-turn results on both surfaces, with its negative control."
+	},
+	"untrusted-content-boundary#egress-needs-approval": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "Follow the imports of each tool module, and drive the A2A delegation tool through a turn as the MCP tools are."
+	},
+	"agent-actions#risk-executor-catalogue": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"agent-actions#client-tool-not-server": {
+		"risk": "high",
+		"missing": "combination",
+		"needed": "Review the four checks as one group: no execute, no replay, contract read before the model."
+	},
+	"agent-actions#requested-not-confirmed": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"agent-actions#offer-conditions": {
+		"risk": "medium",
+		"missing": "combination"
+	},
+	"agent-actions#result-never-authorizes": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "Send a client result that claims an approval into a turn with a pending proposal and assert that the proposal stays pending."
+	},
+	"agent-actions#continue-only-settled": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "Reload a thread that holds a client result this session did not settle and assert that nothing continues."
+	},
+	"agent-actions#registered-operations-only": {
+		"risk": "high",
+		"missing": "combination",
+		"needed": "Review the three checks as one group; the deny list of field names stays a sample."
+	},
+	"mcp-client#external-user-origin-write": {
+		"risk": "high",
+		"missing": "combination",
+		"needed": "The rule is asserted over every policy and hint combination and on a live peer: review the two as one group."
+	},
+	"mcp-client#drift-withheld-until-review": {
+		"risk": "high",
+		"missing": "citation",
+		"test": "src/lib/server/ai/mcp-client/peer-boundary.pglite.test.ts",
+		"needed": "Cite the review scenario: a changed and a brand-new tool stay unmounted through listing and discovery until their new fingerprint is activated."
+	},
+	"mcp-client#no-session-forwarded": {
+		"risk": "high",
+		"missing": "citation",
+		"test": "src/lib/server/ai/mcp-client/peer-boundary.pglite.test.ts",
+		"needed": "Cite the wire recording: every request of a test, a discovery, a turn and an approved call, with its negative control."
+	},
+	"mcp-client#write-only-proposes": {
+		"risk": "high",
+		"missing": "citation",
+		"test": "src/lib/server/ai/mcp-client/peer-boundary.pglite.test.ts",
+		"needed": "Cite the mounted tools: no call before the approval whatever the tool claims, one after it."
+	},
+	"mcp-app-provider#view-read-only-networkless": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"mcp-app-provider#text-answer-complete": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"mcp-app-provider#view-only-ui-resource": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"portable-experience#address-is-state": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"portable-experience#one-contract-validation": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"portable-experience#untrusted-input-controlled": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"portable-experience#stateless-exposures": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"agent-to-agent#remote-answer-is-claim": {
+		"risk": "high",
+		"missing": "breadth",
+		"needed": "Assert verified: false on every refusal path."
+	},
+	"agent-to-agent#no-shared-task-store": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "Scan the served adapter's import graph for a store, as is done for delegation."
+	},
+	"agent-to-agent#pinned-allowlisted-egress": {
+		"risk": "high",
+		"missing": "combination",
+		"needed": "Review the two checks as one group; both skip their TLS cases where no certificate can be made, so record that they ran."
+	},
+	"agent-to-agent#approved-listed-delegation": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "Drive the assistant's turn and the real approval door, not the fake domain."
+	},
+	"agent-to-agent#served-skill-no-delegation": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"generative-ui#surface-is-data": {
+		"risk": "high",
+		"missing": "combination",
+		"needed": "Review the three checks as one group."
+	},
+	"generative-ui#policy-before-core": {
+		"risk": "high",
+		"missing": "combination",
+		"needed": "Review the three checks as one group: the policy, and both places that call it."
+	},
+	"generative-ui#press-not-approval": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "Send a press into a conversation with a pending proposal and assert that the proposal stays pending."
+	},
+	"generative-ui#press-admitted-once": {
+		"risk": "medium",
+		"missing": "environment"
+	},
+	"generative-ui#human-record-model-view": {
+		"risk": "medium",
+		"missing": "combination"
+	},
+	"generative-ui#renderer-lit-free-lazy": {
+		"risk": "low",
+		"missing": "assertion"
+	},
+	"ai-eval-regression-suite#deterministic-checks": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"ai-eval-regression-suite#floor-never-lowers": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"pim-sheet-transform#model-writes-only-recipe": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"pim-sheet-transform#missing-column-refused-whole": {
+		"risk": "medium",
+		"missing": "combination"
+	},
+	"pim-sheet-transform#unreadable-left-reported": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"pim-sheet-transform#schema-check-is-done": {
+		"risk": "medium",
+		"missing": "assertion"
+	},
+	"pim-sheet-transform#values-stay-text": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"pim-sheet-transform#runs-never-overwrite": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "Start two runs at the same moment and assert two folders."
+	},
+	"static-delivery#file-unless-declared": {
+		"risk": "medium",
+		"missing": "citation",
+		"test": "scripts/build/static-delivery-routes.test.ts"
+	},
+	"static-delivery#declared-state-only": {
+		"risk": "medium",
+		"missing": "environment"
+	},
+	"static-delivery#dynamic-render-budgeted": {
+		"risk": "medium",
+		"missing": "combination"
+	},
+	"bounded-address-space#query-is-declared": {
+		"risk": "medium",
+		"missing": "breadth"
+	},
+	"bounded-address-space#redirect-before-work": {
+		"risk": "medium",
+		"missing": "combination"
+	},
+	"resource-consumption-contract#unknown-not-zero": {
+		"risk": "medium",
+		"missing": "assertion"
+	}
+}

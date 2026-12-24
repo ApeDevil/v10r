@@ -13,8 +13,8 @@
  * - a removed attribute goes to `removed` with its place, and can be restored from there;
  * - a label change never touches identity, value or order.
  */
-import { isLabel, serializeAttributeRecord } from './codec.ts';
-import { type JsonObject, type JsonValue, jsonEqual, utf8Length } from './json.ts';
+import { isLabel, recordBounds, serializeAttributeRecord } from './codec.ts';
+import { copyBoundedJson, type JsonObject, type JsonValue, jsonEqual, utf8Length } from './json.ts';
 import type { AttributeKind, AttributeKindRegistry } from './kinds.ts';
 import { type AttributeLimits, DEFAULT_ATTRIBUTE_LIMITS } from './limits.ts';
 import { type Attribute, type AttributeRecord, createAttributeId } from './record.ts';
@@ -61,6 +61,11 @@ const refuse = (refusal: AttributeRefusalCode): AttributeOperation => ({ ok: fal
 function done(engine: AttributeEngine, record: AttributeRecord, attributeId: string): AttributeOperation {
 	if (utf8Length(serializeAttributeRecord(record)) > engine.limits.recordBytes) return refuse('too_large');
 	return { ok: true, record, attributeId };
+}
+
+/** The codec's first check, for a kind an application registered with a looser one. */
+function isRecordJson(value: JsonValue, engine: AttributeEngine): boolean {
+	return copyBoundedJson(value, recordBounds(engine.limits)).ok;
 }
 
 function replace(record: AttributeRecord, next: Attribute): AttributeRecord {
@@ -124,7 +129,8 @@ export function setAttributeValue(
 	const kind = engine.kinds.get(attribute.kind);
 	// An unknown kind's value is opaque: kept, shown, never edited by code that cannot check it.
 	if (!kind) return refuse('unknown_kind');
-	if (!kind.accepts(value, attribute.config, engine.limits)) return refuse('invalid_value');
+	if (!kind.accepts(value, attribute.config, engine.limits) || !isRecordJson(value, engine))
+		return refuse('invalid_value');
 	if (jsonEqual(attribute.value, value)) return { ok: true, record, attributeId: id };
 	return done(engine, replace(record, { ...attribute, value }), id);
 }
@@ -142,7 +148,7 @@ export function configureAttribute(
 	const kind = engine.kinds.get(attribute.kind);
 	if (!kind) return refuse('unknown_kind');
 	const parsed = kind.parseConfig(config, engine.limits);
-	if (!parsed) return refuse('invalid_config');
+	if (!parsed || !isRecordJson(parsed, engine)) return refuse('invalid_config');
 	if (!kind.accepts(attribute.value, parsed, engine.limits)) return refuse('invalid_value');
 	return done(engine, replace(record, { ...attribute, config: parsed }), id);
 }

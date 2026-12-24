@@ -3,14 +3,14 @@ import * as m from '#lib/paraglide/messages.js';
 
 export const SUPPLY_BENCHMARK = {
 	trials: 556,
-	startupKb: { eager: 458, adaptive: 442.8 },
-	startupSavedKb: 15.3,
-	startupRequests: { eager: 171, adaptive: 154 },
-	sessionKb: { eager: 458, adaptive: 458.3 },
-	readyMs: { eager: 9403, adaptive: 9086 },
-	firstSheetMs: { eager: 78.8, adaptive: 337 },
-	firstNotesMs: { eager: 52.9, adaptive: 387 },
-	repeatSheetMs: { eager: 3.9, adaptive: 3.8 },
+	startupKb: { eager: 426.2, adaptive: 412.5 },
+	startupSavedKb: 13.6,
+	startupRequests: { eager: 179, adaptive: 166 },
+	sessionKb: { eager: 426.2, adaptive: 426.4 },
+	readyMs: { eager: 9164, adaptive: 8889 },
+	firstSheetMs: { eager: 284, adaptive: 508 },
+	firstNotesMs: { eager: 172, adaptive: 361 },
+	repeatSheetMs: { eager: 7.3, adaptive: 8.3 },
 } as const;
 
 type Pair = { eager: number; adaptive: number };

@@ -51,5 +51,15 @@ as independent. The rule and the procedure: `docs/blueprint/architecture/pattern
 | `local-comprehension/trial.json` | Three reading questions and two change requests about the starting design. Written by the author of the refactor before it, **exposed** since 2026-12-24. |
 | `local-comprehension/results.json` | The 36 recorded runs. Method, findings and decision: `local-comprehension/README.md`. |
 
+## Discovery by intent (#434)
+
+| File | Status |
+|---|---|
+| `intent-holdout.json` | 104 requests: 48 everyday descriptions, 16 synonyms, 20 ambiguous, 20 that nothing covers. Written from record cards alone, committed before the change. **Exposed**: its misses led to corrections. |
+| `intent-holdout2.json` | 144 requests on other records (60, 24, 30, 30), written the same way by another evaluator after those corrections. Scored once, **exposed** since. |
+| `intent-results.json` | Every row of both sets before and after, and what AI agents picked. |
+
+Method, results and limits: `intent-discovery.md`. Run: `bun run patterns:intent-bench --misses`.
+
 A future implementation change that is scored against `composition-fresh-2.json` makes it exposed
 too; independent evidence after that needs a new blind set.

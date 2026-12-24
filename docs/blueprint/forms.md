@@ -65,6 +65,16 @@ Schema definition is skill territory; **where** schemas live in v10r is not:
 
 Export `v.InferInput<typeof schema>` types alongside each schema for reuse.
 
+### One verdict on both sides
+
+The browser and the server run the same schema, but not on the same text: a posted line break
+arrives as CRLF, so a message at its limit passed in the browser and failed on the server. Text
+fields therefore take their rules from `#lib/schemas/text-rules.ts`: `unixLineBreaks()` first in a
+multi-line pipe, a `maxLength`, and `singleLine()` or `textBlock()`, because PostgreSQL `text`
+refuses U+0000 and the write would end as a 500. Every check carries its own message: Valibot's
+default repeats the received value. `input-boundary.test.ts` walks every schema in `#lib/schemas/`
+and fails on a text field without a bound, a control-character rule or a message.
+
 ---
 
 ## Server + Client Wiring

@@ -1,0 +1,850 @@
+{
+	"note": "Written by an independent evaluator from the record cards and the drawn target ids only, without seeing the search code or earlier test sets.",
+	"requests": [
+		{
+			"id": "i01",
+			"stratum": "intent",
+			"request": "our English pages open under both /about and /en/about and Google lists them twice. How should language addresses work?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["locale-routing"],
+			"why": "duplicate language-prefixed URLs"
+		},
+		{
+			"id": "i02",
+			"stratum": "intent",
+			"request": "What should a project expose so coding assistants can consume it well, like plain-text copies of pages and a site map for LLMs?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["agent-experience"],
+			"why": "machine-readable surfaces of a repo"
+		},
+		{
+			"id": "i03",
+			"stratum": "intent",
+			"request": "People type slang, acronyms or German words for our catalogue categories. Map them to the right entry, don't guess if a word has two meanings.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["domain-lexicon"],
+			"why": "word-to-concept lookup keeping ambiguity"
+		},
+		{
+			"id": "i04",
+			"stratum": "intent",
+			"request": "pressing Esc in a confirm popup that was opened from another popup closes both, and keyboard focus ends up nowhere",
+			"expected_outcome": "resolved",
+			"expected_ids": ["modal-layer-stack"],
+			"why": "stacked overlays, Escape and focus"
+		},
+		{
+			"id": "i05",
+			"stratum": "intent",
+			"request": "All tests are green, yet the feature wasn't what customers needed. What can we honestly claim when we say something is verified?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["software-assurance"],
+			"why": "verification versus validation"
+		},
+		{
+			"id": "i06",
+			"stratum": "intent",
+			"request": "When French users add our site to their home screen, the app name and description still show up in English",
+			"expected_outcome": "resolved",
+			"expected_ids": ["web-app-manifest"],
+			"why": "install metadata per language"
+		},
+		{
+			"id": "i07",
+			"stratum": "intent",
+			"request": "I want to move price calculations into a separate Rust server our website calls, without the site breaking when that server is offline",
+			"expected_outcome": "resolved",
+			"expected_ids": ["external-service-runtime"],
+			"why": "separately deployed service"
+		},
+		{
+			"id": "i08",
+			"stratum": "intent",
+			"request": "What's the standard way to build a contact or settings form that checks input on the server and still works without JavaScript?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["schema-validated-forms"],
+			"why": "default form stack"
+		},
+		{
+			"id": "i09",
+			"stratum": "intent",
+			"request": "Where do I put code that has to run on every request before the login check, and in what order should those steps go?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["middleware-hook-chain"],
+			"why": "ordered request interception"
+		},
+		{
+			"id": "i10",
+			"stratum": "intent",
+			"request": "Dashboard numbers may be a minute old, but nobody should sit waiting while they are recalculated. Show the old ones and update in the background.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["stale-while-revalidate"],
+			"why": "serve stale, refresh behind"
+		},
+		{
+			"id": "i11",
+			"stratum": "intent",
+			"request": "The bell icon only updates after a page reload. I want new alerts to pop up live for logged-in users.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["notification-stream"],
+			"why": "real-time in-app notifications"
+		},
+		{
+			"id": "i12",
+			"stratum": "intent",
+			"request": "How do I run Cypher against our Aura instance from a serverless function, where the bolt driver keeps causing connection trouble?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["neo4j-connection"],
+			"why": "driverless graph database access"
+		},
+		{
+			"id": "i13",
+			"stratum": "intent",
+			"request": "A partner's CopilotKit app wants to plug into the assistant backend we already run, using the agent-user interaction protocol. No second backend please.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["ag-ui-endpoint"],
+			"why": "AG-UI spelled out, existing agent"
+		},
+		{
+			"id": "i14",
+			"stratum": "intent",
+			"request": "Can this app be hosted somewhere other than Vercel, say in a Docker container, and what would have to change?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["deployment-target"],
+			"why": "hosting target and adapter"
+		},
+		{
+			"id": "i15",
+			"stratum": "intent",
+			"request": "I need a spinning three.js scene on one of our pages, but server rendering crashes with \"window is not defined\"",
+			"expected_outcome": "resolved",
+			"expected_ids": ["threlte-integration"],
+			"why": "3D canvas in SvelteKit without SSR"
+		},
+		{
+			"id": "i16",
+			"stratum": "intent",
+			"request": "Someone renamed a section title and now half the deep links in our docs jump nowhere. Can the build catch that?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["resource-anchor-integrity"],
+			"why": "checked heading links"
+		},
+		{
+			"id": "i17",
+			"stratum": "intent",
+			"request": "after someone reads the pricing page, where do they click next? I'd like a list of the most common transitions",
+			"expected_outcome": "resolved",
+			"expected_ids": ["user-journeys"],
+			"why": "page-to-page steps"
+		},
+		{
+			"id": "i18",
+			"stratum": "intent",
+			"request": "We have to change the master secret protecting our customers' saved API tokens, without asking everyone to enter them again",
+			"expected_outcome": "resolved",
+			"expected_ids": ["encryption-key-ring"],
+			"why": "rotating the encryption key"
+		},
+		{
+			"id": "i19",
+			"stratum": "intent",
+			"request": "let people ask the assistant for a box with a lid and four screw holes and get back a model they can 3D print",
+			"expected_outcome": "resolved",
+			"expected_ids": ["agentic-parametric-modeling"],
+			"why": "assistant-made solids"
+		},
+		{
+			"id": "i20",
+			"stratum": "intent",
+			"request": "Our AI assistant reads the entire documentation folder every time. How should we organise the folders so it finds the one relevant page?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["docs-nav-hubs"],
+			"why": "index per docs directory"
+		},
+		{
+			"id": "i21",
+			"stratum": "intent",
+			"request": "We only run our MCP tools locally. Now put them online, some open to anybody and some only for callers with a token.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["hosted-mcp"],
+			"why": "MCP over HTTP with trust levels"
+		},
+		{
+			"id": "i22",
+			"stratum": "intent",
+			"request": "There's a new AI protocol every month: A2A, MCP, WebMCP... Which should our product support, and how do we avoid a mess?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["agentic-architecture"],
+			"why": "choosing agentic standards"
+		},
+		{
+			"id": "i23",
+			"stratum": "intent",
+			"request": "filters and page number of the orders table are gone when I refresh or send the link to a colleague",
+			"expected_outcome": "resolved",
+			"expected_ids": ["url-search-state"],
+			"why": "view state in the address"
+		},
+		{
+			"id": "i24",
+			"stratum": "intent",
+			"request": "I'm adding a new button label. How do I get it to show in German as well as English?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["translated-messages"],
+			"why": "UI string translation"
+		},
+		{
+			"id": "i25",
+			"stratum": "intent",
+			"request": "Look over our LLM agent and tell me which part is responsible for step limits, context trimming and permission checks, and what's missing",
+			"expected_outcome": "resolved",
+			"expected_ids": ["agent-harness-lens"],
+			"why": "audit of harness primitives"
+		},
+		{
+			"id": "i26",
+			"stratum": "intent",
+			"request": "Writers should be able to ask for permission to publish, a moderator says yes or no, and forgotten asks lapse by themselves",
+			"expected_outcome": "resolved",
+			"expected_ids": ["grant-requests"],
+			"why": "request and approve a capability"
+		},
+		{
+			"id": "i27",
+			"stratum": "intent",
+			"request": "a request takes 1.8 seconds and I have no clue whether it's the database, redis or our own code eating the time",
+			"expected_outcome": "resolved",
+			"expected_ids": ["latency-tracing"],
+			"why": "decompose a slow response"
+		},
+		{
+			"id": "i28",
+			"stratum": "intent",
+			"request": "The support chat bubble forgets the whole conversation whenever I click a link to another page",
+			"expected_outcome": "resolved",
+			"expected_ids": ["chatbot-session"],
+			"why": "chat survives navigation"
+		},
+		{
+			"id": "i29",
+			"stratum": "intent",
+			"request": "The same \"create invoice\" logic is copy-pasted in the web page, the public API and the nightly script. How should we structure it?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["multi-client-core"],
+			"why": "one operations layer, many callers"
+		},
+		{
+			"id": "i30",
+			"stratum": "intent",
+			"request": "One visitor briefly saw another visitor's cart after server rendering. I suspect a global variable in our Svelte 5 code. Where should shared data live?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["state-management"],
+			"why": "cross-request state leak"
+		},
+		{
+			"id": "i31",
+			"stratum": "intent",
+			"request": "need to show monthly revenue as a bar graph plus a map of customers by country",
+			"expected_outcome": "resolved",
+			"expected_ids": ["data-visualization"],
+			"why": "charts and maps"
+		},
+		{
+			"id": "i32",
+			"stratum": "intent",
+			"request": "customers should snap pipes and fittings together in a 3D configurator, and only parts that actually fit should join",
+			"expected_outcome": "resolved",
+			"expected_ids": ["product-connection-engine"],
+			"why": "assembly with ports"
+		},
+		{
+			"id": "i33",
+			"stratum": "intent",
+			"request": "Normal users can open the back office just by typing the address. Block that, and the JSON API behind it too.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["route-guards"],
+			"why": "authorization on pages and endpoints"
+		},
+		{
+			"id": "i34",
+			"stratum": "intent",
+			"request": "Can we have an Excel-like table with formulas as a document type inside the workspace, one the assistant can edit too?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["desk-spreadsheet-panel"],
+			"why": "sheet file type in the desk"
+		},
+		{
+			"id": "i35",
+			"stratum": "intent",
+			"request": "We send hundreds of product rows as JSON to the model and most of the tokens are repeated keys. Is there a more compact notation?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["toon-context-format"],
+			"why": "compact rows in a prompt"
+		},
+		{
+			"id": "i36",
+			"stratum": "intent",
+			"request": "our raw events table is enormous and the trend charts crawl. Summarise each day overnight and throw away old rows.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["analytics-rollups"],
+			"why": "daily aggregation and cleanup"
+		},
+		{
+			"id": "i37",
+			"stratum": "intent",
+			"request": "Every pane has its own actions. I want the same list in the desktop dropdown and in the phone's bottom sheet without maintaining it twice.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["desk-panel-menus"],
+			"why": "one menu definition, several surfaces"
+		},
+		{
+			"id": "i38",
+			"stratum": "intent",
+			"request": "I'd like an AI helper inside the workspace that can actually create and edit my files, not only answer questions",
+			"expected_outcome": "resolved",
+			"expected_ids": ["ai-deskbot"],
+			"why": "agentic workspace assistant"
+		},
+		{
+			"id": "i39",
+			"stratum": "intent",
+			"request": "The home screen joins seven tables on every load just to show a few counts. Can we keep that ready-made for this page?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["screen-read-model"],
+			"why": "purpose-built projection"
+		},
+		{
+			"id": "i40",
+			"stratum": "intent",
+			"request": "let people log in with their existing GitHub or Google account, and store the tokens we get back safely",
+			"expected_outcome": "resolved",
+			"expected_ids": ["oauth-sign-in"],
+			"why": "social sign-in"
+		},
+		{
+			"id": "i41",
+			"stratum": "intent",
+			"request": "How do I write tests that hit a real Postgres without them stepping on each other or taking forever to start?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["testing-infrastructure"],
+			"why": "isolated database tests"
+		},
+		{
+			"id": "i42",
+			"stratum": "intent",
+			"request": "show a friendly page when there's no internet, but never show anyone an old logged-in page from cache",
+			"expected_outcome": "resolved",
+			"expected_ids": ["service-worker-caching"],
+			"why": "offline shell, no private HTML cached"
+		},
+		{
+			"id": "i43",
+			"stratum": "intent",
+			"request": "Moving the mouse across the reports menu fires a heavy query for every link. Can we be choosier about which pages load ahead?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["intent-preloading"],
+			"why": "preload policy per link"
+		},
+		{
+			"id": "i44",
+			"stratum": "intent",
+			"request": "The MCP spec got a new revision. How do we upgrade our server while older clients keep working?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["mcp-protocol-evolution"],
+			"why": "two protocol generations"
+		},
+		{
+			"id": "i45",
+			"stratum": "intent",
+			"request": "After the bot changes a sheet, its already open pane still shows the old content. Refresh it, and tell me when that fails.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["desk-ai-effects"],
+			"why": "tool result drives workspace UI"
+		},
+		{
+			"id": "i46",
+			"stratum": "intent",
+			"request": "I spent twenty minutes filling in an application and my browser crashed. Users shouldn't have to start over.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["form-draft-recovery"],
+			"why": "restore unsent form input"
+		},
+		{
+			"id": "i47",
+			"stratum": "intent",
+			"request": "When the cached report expires, fifty requests recompute it at the same moment and the database falls over",
+			"expected_outcome": "resolved",
+			"expected_ids": ["singleflight"],
+			"why": "cache stampede"
+		},
+		{
+			"id": "i48",
+			"stratum": "intent",
+			"request": "We need a harmless question-answering bot for visitors and a more powerful one for staff that can change things. One codebase or two?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["ai-surfaces"],
+			"why": "two assistants over one stack"
+		},
+		{
+			"id": "s01",
+			"stratum": "synonym",
+			"request": "confidence levels for findings",
+			"expected_outcome": "resolved",
+			"expected_ids": ["evidence-status-dimensions"],
+			"why": "separate certainty facets"
+		},
+		{
+			"id": "s02",
+			"stratum": "synonym",
+			"request": "hamburger menu",
+			"expected_outcome": "resolved",
+			"expected_ids": ["responsive-sidebar"],
+			"why": "mobile navigation drawer"
+		},
+		{
+			"id": "s03",
+			"stratum": "synonym",
+			"request": "hidden-field spam trap",
+			"expected_outcome": "resolved",
+			"expected_ids": ["honeypot"],
+			"why": "describes the bot trap"
+		},
+		{
+			"id": "s04",
+			"stratum": "synonym",
+			"request": "client-side tool calling",
+			"expected_outcome": "resolved",
+			"expected_ids": ["agent-actions"],
+			"why": "tools executed in the browser"
+		},
+		{
+			"id": "s05",
+			"stratum": "synonym",
+			"request": "attachment upload",
+			"expected_outcome": "resolved",
+			"expected_ids": ["file-uploads"],
+			"why": "everyday word for uploads"
+		},
+		{
+			"id": "s06",
+			"stratum": "synonym",
+			"request": "link my test phone",
+			"expected_outcome": "resolved",
+			"expected_ids": ["debug-pairing"],
+			"why": "phone paired to an admin"
+		},
+		{
+			"id": "s07",
+			"stratum": "synonym",
+			"request": "sudo mode",
+			"expected_outcome": "resolved",
+			"expected_ids": ["step-up-verification"],
+			"why": "industry name for re-verification"
+		},
+		{
+			"id": "s08",
+			"stratum": "synonym",
+			"request": "auto alt text",
+			"expected_outcome": "resolved",
+			"expected_ids": ["image-metadata-reader"],
+			"why": "AI-drafted image descriptions"
+		},
+		{
+			"id": "s09",
+			"stratum": "synonym",
+			"request": "emailed login code",
+			"expected_outcome": "resolved",
+			"expected_ids": ["passwordless-auth", "auth-forms"],
+			"why": "sign-in by email code; the forms record is equally fair"
+		},
+		{
+			"id": "s10",
+			"stratum": "synonym",
+			"request": "procedural mesh generator",
+			"expected_outcome": "resolved",
+			"expected_ids": ["asset-production-engine", "asset-production-pipeline"],
+			"why": "engine, with its pipeline equally fair"
+		},
+		{
+			"id": "s11",
+			"stratum": "synonym",
+			"request": "workspace on a phone",
+			"expected_outcome": "resolved",
+			"expected_ids": ["desk-mobile-chrome"],
+			"why": "phone chrome of the workspace"
+		},
+		{
+			"id": "s12",
+			"stratum": "synonym",
+			"request": "no results placeholder",
+			"expected_outcome": "resolved",
+			"expected_ids": ["empty-states"],
+			"why": "zero-result screen"
+		},
+		{
+			"id": "s13",
+			"stratum": "synonym",
+			"request": "L1/L2 cache",
+			"expected_outcome": "resolved",
+			"expected_ids": ["hierarchical-cache"],
+			"why": "tiered cache"
+		},
+		{
+			"id": "s14",
+			"stratum": "synonym",
+			"request": "site-wide page frame",
+			"expected_outcome": "resolved",
+			"expected_ids": ["app-shell-layout"],
+			"why": "sidebar, content and footer wrapper"
+		},
+		{
+			"id": "s15",
+			"stratum": "synonym",
+			"request": "prompt injection defense",
+			"expected_outcome": "resolved",
+			"expected_ids": ["untrusted-content-boundary"],
+			"why": "industry name for the risk addressed"
+		},
+		{
+			"id": "s16",
+			"stratum": "synonym",
+			"request": "homemade Google Analytics",
+			"expected_outcome": "resolved",
+			"expected_ids": ["pageview-collector"],
+			"why": "first-party pageview logging"
+		},
+		{
+			"id": "a01",
+			"stratum": "ambiguous",
+			"request": "pipeline",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["markdown-pipeline", "asset-production-pipeline", "asset-delivery-pipeline", "graph-rag"],
+			"why": "the wording fits each listed record and names no single one"
+		},
+		{
+			"id": "a02",
+			"stratum": "ambiguous",
+			"request": "budget",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["ai-token-budget", "performance-budget-ratchet", "query-budget", "main-thread-budget"],
+			"why": "the wording fits each listed record and names no single one"
+		},
+		{
+			"id": "a03",
+			"stratum": "ambiguous",
+			"request": "sessions",
+			"expected_outcome": "ambiguous",
+			"expected_ids": [
+				"consent-gated-sessions",
+				"session-lifecycle-ui",
+				"chatbot-session",
+				"versioned-document-session",
+				"passwordless-auth"
+			],
+			"why": "the wording fits each listed record and names no single one"
+		},
+		{
+			"id": "a04",
+			"stratum": "ambiguous",
+			"request": "tracing",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["latency-tracing", "turn-trace", "agent-observability"],
+			"why": "the wording fits each listed record and names no single one"
+		},
+		{
+			"id": "a05",
+			"stratum": "ambiguous",
+			"request": "menu",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["desk-panel-menus", "navigation-structure", "responsive-sidebar", "explosive-discovery"],
+			"why": "the wording fits each listed record and names no single one"
+		},
+		{
+			"id": "a06",
+			"stratum": "ambiguous",
+			"request": "graph",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["graph-modeling", "graph-traversal", "graph-rag", "node-graph-layout", "neo4j-connection"],
+			"why": "the wording fits each listed record and names no single one"
+		},
+		{
+			"id": "a07",
+			"stratum": "ambiguous",
+			"request": "translation",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["translated-messages", "translated-database-content"],
+			"why": "the wording fits each listed record and names no single one"
+		},
+		{
+			"id": "a08",
+			"stratum": "ambiguous",
+			"request": "which cache should I use",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["hierarchical-cache", "service-worker-caching", "stale-while-revalidate"],
+			"why": "the wording fits each listed record and names no single one"
+		},
+		{
+			"id": "a09",
+			"stratum": "ambiguous",
+			"request": "editor",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["markdown-editor", "desk-spreadsheet-panel", "model-viewer-customizer"],
+			"why": "the wording fits each listed record and names no single one"
+		},
+		{
+			"id": "a10",
+			"stratum": "ambiguous",
+			"request": "approval workflow",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["deskbot-approval-gate", "grant-requests"],
+			"why": "the wording fits each listed record and names no single one"
+		},
+		{
+			"id": "a11",
+			"stratum": "ambiguous",
+			"request": "expiry handling",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["session-lifecycle-ui", "data-retention", "grant-requests", "hierarchical-cache"],
+			"why": "the wording fits each listed record and names no single one"
+		},
+		{
+			"id": "a12",
+			"stratum": "ambiguous",
+			"request": "manifest",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["web-app-manifest", "asset-rights-manifest", "ai-tool-harness", "reproducible-artifact-build"],
+			"why": "the wording fits each listed record and names no single one"
+		},
+		{
+			"id": "a13",
+			"stratum": "ambiguous",
+			"request": "undo support",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["toasts", "deskbot-approval-gate", "optimistic-mutation"],
+			"why": "the wording fits each listed record and names no single one"
+		},
+		{
+			"id": "a14",
+			"stratum": "ambiguous",
+			"request": "push",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["web-push", "dev-to-prod-schema-workflow", "notification-stream"],
+			"why": "the wording fits each listed record and names no single one"
+		},
+		{
+			"id": "a15",
+			"stratum": "ambiguous",
+			"request": "verification",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["software-assurance", "formal-verification", "step-up-verification"],
+			"why": "the wording fits each listed record and names no single one"
+		},
+		{
+			"id": "a16",
+			"stratum": "ambiguous",
+			"request": "schema",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["schema-type-inference", "schema-validated-forms", "dev-to-prod-schema-workflow"],
+			"why": "the wording fits each listed record and names no single one"
+		},
+		{
+			"id": "a17",
+			"stratum": "ambiguous",
+			"request": "audit",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["audit-log", "bot-decision-audit", "agent-harness-lens"],
+			"why": "the wording fits each listed record and names no single one"
+		},
+		{
+			"id": "a18",
+			"stratum": "ambiguous",
+			"request": "keep a history of what happened",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["audit-log", "temporal-data-modeling", "turn-trace", "provenance-record"],
+			"why": "the wording fits each listed record and names no single one"
+		},
+		{
+			"id": "a19",
+			"stratum": "ambiguous",
+			"request": "per-user limits",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["rate-limiting", "ai-token-budget", "resource-entitlement"],
+			"why": "the wording fits each listed record and names no single one"
+		},
+		{
+			"id": "a20",
+			"stratum": "ambiguous",
+			"request": "let other people's AI assistants use our app",
+			"expected_outcome": "ambiguous",
+			"expected_ids": [
+				"hosted-mcp",
+				"mcp-authorization",
+				"webmcp",
+				"agent-to-agent",
+				"portable-experience",
+				"ag-ui-endpoint"
+			],
+			"why": "the wording fits each listed record and names no single one"
+		},
+		{
+			"id": "n01",
+			"stratum": "negative",
+			"request": "Charge customers a monthly subscription by credit card and handle failed payments",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no payments record"
+		},
+		{
+			"id": "n02",
+			"stratum": "negative",
+			"request": "Let several people type in the same document at once and see each other's cursors live",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "near miss: document saves refuse conflicts, no live co-editing"
+		},
+		{
+			"id": "n03",
+			"stratum": "negative",
+			"request": "Video calls between two users directly in the browser",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no realtime media record"
+		},
+		{
+			"id": "n04",
+			"stratum": "negative",
+			"request": "Let users dictate their message to the chatbot by voice instead of typing",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "near miss: narration only speaks, no speech recognition"
+		},
+		{
+			"id": "n05",
+			"stratum": "negative",
+			"request": "Send a weekly marketing newsletter to subscribers and track open rates",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "near miss: notifications, not mailing campaigns"
+		},
+		{
+			"id": "n06",
+			"stratum": "negative",
+			"request": "Scan uploaded files for viruses before anyone can download them",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "near miss: uploads check type and size only"
+		},
+		{
+			"id": "n07",
+			"stratum": "negative",
+			"request": "Run an A/B test of two headlines and pick the one that converts better",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "near miss: funnels measure, no experiments"
+		},
+		{
+			"id": "n08",
+			"stratum": "negative",
+			"request": "Switch a new feature on for five percent of users first, then roll it out gradually",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "near miss: grants and lazy features, no feature flags"
+		},
+		{
+			"id": "n09",
+			"stratum": "negative",
+			"request": "SAML single sign-on through Okta with automatic employee provisioning for enterprise customers",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "near miss: social OAuth only"
+		},
+		{
+			"id": "n10",
+			"stratum": "negative",
+			"request": "Record visitors' mouse movements and replay their sessions as a video",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "near miss: pageviews and journeys, no replay"
+		},
+		{
+			"id": "n11",
+			"stratum": "negative",
+			"request": "Give every customer company its own isolated tenant with separate data and seat management",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "near miss: grants and guards are per user, no tenancy"
+		},
+		{
+			"id": "n12",
+			"stratum": "negative",
+			"request": "Forecast next month's sales from past orders with a time-series model",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no forecasting record"
+		},
+		{
+			"id": "n13",
+			"stratum": "negative",
+			"request": "Generate printable PDF invoices from a template",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no PDF record"
+		},
+		{
+			"id": "n14",
+			"stratum": "negative",
+			"request": "Turn-by-turn driving directions between two street addresses",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "near miss: maps display and graph paths, no road routing"
+		},
+		{
+			"id": "n15",
+			"stratum": "negative",
+			"request": "Scan product barcodes with the phone camera",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no scanning record"
+		},
+		{
+			"id": "n16",
+			"stratum": "negative",
+			"request": "Appointment booking calendar with availability slots and reminders",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no booking record"
+		},
+		{
+			"id": "n17",
+			"stratum": "negative",
+			"request": "Shopping cart with coupon codes and stock reservation",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no commerce record"
+		},
+		{
+			"id": "n18",
+			"stratum": "negative",
+			"request": "Build a native iOS app in Swift and publish it to the App Store",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no native app record"
+		},
+		{
+			"id": "n19",
+			"stratum": "negative",
+			"request": "Match imported bank statements against open invoices for bookkeeping",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no accounting record"
+		},
+		{
+			"id": "n20",
+			"stratum": "negative",
+			"request": "Read live heart rate from a Bluetooth chest strap",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no device record"
+		}
+	]
+}

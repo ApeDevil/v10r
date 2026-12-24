@@ -7,6 +7,7 @@
  */
 import * as v from 'valibot';
 import { NAME_SOURCE_VENDORS } from '#lib/types/db-enums.ts';
+import { singleLine } from '../text-rules.ts';
 
 const CLIENT_ID_MAX = 200;
 const SECRET_MAX = 512;
@@ -16,7 +17,12 @@ const vendor = v.picklist(NAME_SOURCE_VENDORS, 'Unknown vendor.');
 
 /** Empty means "keep the stored secret"; the action drops it before it reaches the domain. */
 const secret = v.optional(
-	v.pipe(v.string('Secret must be text.'), v.trim(), v.maxLength(SECRET_MAX, 'Secret is too long.')),
+	v.pipe(
+		v.string('Secret must be text.'),
+		v.trim(),
+		v.maxLength(SECRET_MAX, 'Secret is too long.'),
+		singleLine('Secret must be one line of text.'),
+	),
 );
 
 const clientId = v.optional(
@@ -24,6 +30,7 @@ const clientId = v.optional(
 		v.string('Client id must be text.'),
 		v.trim(),
 		v.maxLength(CLIENT_ID_MAX, `Client id must be at most ${CLIENT_ID_MAX} characters.`),
+		singleLine('Client id must be one line of text.'),
 	),
 );
 
@@ -36,6 +43,7 @@ const httpsUrl = v.optional(
 				v.string('Host must be text.'),
 				v.trim(),
 				v.maxLength(URL_MAX, `Host must be at most ${URL_MAX} characters.`),
+				singleLine('Host must be one line of text.'),
 				v.url('Host must be a full URL.'),
 				v.startsWith('https://', 'Host must start with https://.'),
 			),

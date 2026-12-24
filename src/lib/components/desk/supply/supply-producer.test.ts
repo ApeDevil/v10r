@@ -32,6 +32,15 @@ describe('supply producer', () => {
 		expect(checkSupplyLog(log.snapshot())).toEqual([]);
 	});
 
+	it('hands over a value the page already holds without loading it', () => {
+		const { log, producer } = adaptiveProducer();
+		const load = vi.fn(() => Promise.resolve('Sheet'));
+		expect(producer.reuse(sheet(load))).toBeNull();
+		expect(producer.reuse({ ...sheet(load), held: 'Sheet' })).toBe('Sheet');
+		expect(load).not.toHaveBeenCalled();
+		expect(log.snapshot().map((event) => event.type)).toEqual(['code-started', 'code-settled']);
+	});
+
 	it('reports a failed load as retryable, and a second attempt converges', async () => {
 		const { log, producer } = adaptiveProducer();
 		vi.stubGlobal('navigator', { onLine: true });
