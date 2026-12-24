@@ -96,6 +96,9 @@ Read in the code at `d8a1a64`, not reproduced in the product unless it says so.
 - Its kill-switch check first asked for the update and waited a fixed time. It now visits once and polls, since Chromium looks for the new worker by itself.
 - Six checks were added or made stricter from what the first workers found: a link pressed offline, an offline address three levels deep, `summarise` after
   `collect` with two sweeps, an emptied preview, a change right before a reload, and the note's text after a move. The guides of the second round already name these rules.
+- The review of the pull request found two weak checks. The search now has a time limit of its own, and "build files come from the cache" now
+  fetches the stored files with the server stopped; before, storing them was enough. Both records were measured again, three runs per app, all passed;
+  a worker that stores files but never serves them is caught.
 - After the retest each guide got a last section. The editor's guide was wrong in one place: its sanitize setting broke footnote links. The last sections were not tried by a worker.
 
 ## Limits

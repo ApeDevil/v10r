@@ -100,9 +100,24 @@ await runChecks('service-worker-caching', ({ success, failure }) => {
 		await page.goto(origin);
 		await page.getByText('Hello Ada').waitFor();
 	});
-	fresh('build files that were used come from the cache', success, async ({ page }) => {
-		const paths = (await stored(page)).map(({ path }) => path).filter((path) => path.includes('/_app/immutable/'));
-		expect(paths.length > 0, 'no build file is stored');
+	fresh('build files that were used come from the cache', success, async ({ page, stop }) => {
+		const files = (await stored(page)).filter(({ path }) => path.includes('/_app/immutable/'));
+		expect(files.length > 0, 'no build file is stored');
+		await stop();
+		const answers = await page.evaluate(
+			(paths) =>
+				Promise.all(
+					paths.map((path) =>
+						fetch(path, { cache: 'reload' }).then(
+							(response) => response.text(),
+							() => null,
+						),
+					),
+				),
+			files.map(({ path }) => path),
+		);
+		const wrong = files.find(({ body }, index) => answers[index] !== body);
+		expect(!wrong, `not served from the cache: ${wrong?.path}`);
 	});
 	fresh('nothing personal is ever stored', failure, async ({ page, origin }) => {
 		await page.evaluate(() => fetch('/api/time'));

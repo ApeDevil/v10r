@@ -31,7 +31,9 @@ await runChecks('multi-source-aggregation', ({ success, failure }) => {
 			const app = await startApp({ env: { ...upstream.env, ...env } });
 			const search = async (q) => {
 				const start = Date.now();
-				const response = await fetch(`${app.origin}/api/search?q=${encodeURIComponent(q)}`);
+				const response = await fetch(`${app.origin}/api/search?q=${encodeURIComponent(q)}`, {
+					signal: AbortSignal.timeout(10_000),
+				});
 				const text = await response.text();
 				expect(response.status === 200, `status ${response.status}`);
 				const { results, coverage } = JSON.parse(text);

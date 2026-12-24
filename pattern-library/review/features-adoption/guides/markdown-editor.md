@@ -59,3 +59,4 @@ async function save() {
 - Deep nesting (`> ` 2,000 times) throws a `RangeError`. Catch it, or one saved text makes the page fail on every visit.
 - `save()` has to give back the saved revision, or `null` after a failure: publish needs it. The sample above only shows the states.
 - Accept only `application/json` in the save call. SvelteKit's origin check covers form types.
+- The `beforeNavigate` sample in point 6 is only its second half. Start the handler with `if (saveState === 'Saved') return;`, or a saved note asks too.
