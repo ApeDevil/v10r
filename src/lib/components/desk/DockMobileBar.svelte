@@ -87,18 +87,20 @@ const MENU_ITEM_CLASS =
 					sideOffset={8}
 					collisionPadding={8}
 				>
-					<DropdownMenu.GroupHeading class="px-3 py-1 text-xs text-muted">
-						{m.composites_dock_mobile_open_panels()}
-					</DropdownMenu.GroupHeading>
-					{#each openPanelIds as id (id)}
-						{@const panel = panels[id]}
-						{#if panel}
-							<DropdownMenu.Item class={MENU_ITEM_CLASS} onclick={() => onShowPanel(id)}>
-								{#if panel.icon}<span class="{panel.icon} text-lg" aria-hidden="true"></span>{/if}
-								<span class:font-semibold={id === visibleId}>{panel.label}</span>
-							</DropdownMenu.Item>
-						{/if}
-					{/each}
+					<DropdownMenu.Group>
+						<DropdownMenu.GroupHeading class="px-3 py-1 text-xs text-muted">
+							{m.composites_dock_mobile_open_panels()}
+						</DropdownMenu.GroupHeading>
+						{#each openPanelIds as id (id)}
+							{@const panel = panels[id]}
+							{#if panel}
+								<DropdownMenu.Item class={MENU_ITEM_CLASS} onclick={() => onShowPanel(id)}>
+									{#if panel.icon}<span class="{panel.icon} text-lg" aria-hidden="true"></span>{/if}
+									<span class:font-semibold={id === visibleId}>{panel.label}</span>
+								</DropdownMenu.Item>
+							{/if}
+						{/each}
+					</DropdownMenu.Group>
 
 					<DropdownMenu.Separator class="h-px bg-border my-1" />
 
