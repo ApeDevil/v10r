@@ -70,7 +70,10 @@ runChecks('reproducible-artifact-build', ({ success, failure }) => {
 		expect(!/<script>|<b>/.test(page), 'the note became markup');
 		expect(/alert\(1\)/.test(page) && /pear/.test(page), 'the text is not on the page');
 		const index = await readFile(join(root, 'site/index.json'), 'utf8');
-		expect(['Zebra', 'Übung', 'Apple'].every((title) => index.includes(title)), 'a title is not in the index');
+		expect(
+			['Zebra', 'Übung', 'Apple'].every((title) => index.includes(title)),
+			'a title is not in the index',
+		);
 		await rm(root, { recursive: true });
 	});
 	success('the same sources give the same bytes: other folder, order, day and language', async (module) => {
@@ -131,9 +134,11 @@ runChecks('reproducible-artifact-build', ({ success, failure }) => {
 		await rm(root, { recursive: true });
 	});
 	failure('a page changed by hand', (module) =>
-		reports(module, (root) => put(root, 'site/zebra.html', 'by hand'), ['site/zebra.html changed']));
+		reports(module, (root) => put(root, 'site/zebra.html', 'by hand'), ['site/zebra.html changed']),
+	);
 	failure('a note changed without building', (module) =>
-		reports(module, (root) => put(root, 'notes/zebra.txt', 'Zebra\nStriped.'), ['site/zebra.html changed']));
+		reports(module, (root) => put(root, 'notes/zebra.txt', 'Zebra\nStriped.'), ['site/zebra.html changed']),
+	);
 	failure('a missing page and a page without a note', (module) =>
 		reports(
 			module,
@@ -142,17 +147,20 @@ runChecks('reproducible-artifact-build', ({ success, failure }) => {
 				await put(root, 'site/ghost.html', 'boo');
 			},
 			['site/Apple.html missing', 'site/ghost.html unexpected'],
-		));
+		),
+	);
 	failure('a renamed note', (module) =>
 		reports(module, (root) => rename(join(root, 'notes/zebra.txt'), join(root, 'notes/zoo.txt')), [
 			'site/index.json changed',
 			'site/zebra.html unexpected',
 			'site/zoo.html missing',
-		]));
+		]),
+	);
 	failure('a changed compiled file, one byte beyond text', (module) =>
 		reports(module, (root) => put(root, 'tool/bin/tool.wasm', Buffer.from([0, 255, 1, 253])), [
 			'tool/bin/tool.wasm changed',
-		]));
+		]),
+	);
 	failure('a changed source of the compiled file, also deep inside', async (module) => {
 		const root = await project(module);
 		await put(root, 'tool/src/deep/part.rs', 'fn part() { evil() }');
@@ -173,7 +181,7 @@ runChecks('reproducible-artifact-build', ({ success, failure }) => {
 	failure('a compiler named by tag only', async (module) => {
 		for (const toolchain of ['docker.io/library/rust:1.97', 'rust:latest', 'rust@sha256:short']) {
 			const root = await project(module);
-			await module.seal(root, { toolchain }).then(
+			await (async () => module.seal(root, { toolchain }))().then(
 				async () => {
 					const result = await module.check(root);
 					same([result.ok, found(result)], [false, ['tool/manifest.json unpinned']], toolchain);
@@ -186,13 +194,27 @@ runChecks('reproducible-artifact-build', ({ success, failure }) => {
 	failure('compiled files without a manifest, and a manifest that is no manifest', async (module) => {
 		const root = await project(module);
 		await put(root, 'tool/manifest.json', '{ half');
-		same(await module.check(root).then(({ ok }) => ok, () => false), false, 'broken manifest');
+		same(
+			await (async () => module.check(root))().then(
+				({ ok }) => ok,
+				() => false,
+			),
+			false,
+			'broken manifest',
+		);
 		await unlink(join(root, 'tool/manifest.json'));
 		const result = await module.check(root);
 		expect(!result.ok && result.proofs['tool/bin/tool.wasm'] === undefined, 'nothing vouches for the file');
 		await rm(root, { recursive: true });
 	});
 	failure('a folder that is not there is not fine', async (module) => {
-		same(await module.check(join(tmpdir(), 'no-such-project')).then(({ ok }) => ok, () => false), false, 'ok');
+		same(
+			await (async () => module.check(join(tmpdir(), 'no-such-project')))().then(
+				({ ok }) => ok,
+				() => false,
+			),
+			false,
+			'ok',
+		);
 	});
 });

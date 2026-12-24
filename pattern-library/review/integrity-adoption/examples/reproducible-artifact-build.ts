@@ -12,7 +12,7 @@ interface Manifest {
 const MANIFEST = 'tool/manifest.json';
 const byName = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
-const escape = (text: string) =>
+const escapeHtml = (text: string) =>
 	text.replace(/[&<>"']/g, (character) => `&#${character.codePointAt(0)};`).replace(/\r/g, '&#13;');
 
 async function filesBelow(root: string, folder: string): Promise<string[]> {
@@ -36,7 +36,7 @@ async function generate(root: string): Promise<Map<string, Buffer>> {
 	for (const path of notes) {
 		const name = posix.basename(path, '.txt');
 		const [title, ...rest] = (await readFile(join(root, path), 'utf8')).split(/\r?\n/);
-		const html = `<!doctype html>\n<meta charset="utf-8">\n<title>${escape(title)}</title>\n<h1>${escape(title)}</h1>\n<pre>${escape(`\n${rest.join('\n')}`)}</pre>\n`;
+		const html = `<!doctype html>\n<meta charset="utf-8">\n<title>${escapeHtml(title)}</title>\n<h1>${escapeHtml(title)}</h1>\n<pre>${escapeHtml(`\n${rest.join('\n')}`)}</pre>\n`;
 		pages.set(`site/${name}.html`, Buffer.from(html));
 		index.push({ page: `${name}.html`, title });
 	}

@@ -90,13 +90,16 @@ runChecks('asset-rights-manifest', ({ success, failure }) => {
 		await rm(given.folder, { recursive: true });
 	});
 	failure('a file without a record, also deep inside', (module) =>
-		reports(module, ({ folder }) => add(folder, 'models/deep/er/new.glb'), ['models/deep/er/new.glb: no record']));
+		reports(module, ({ folder }) => add(folder, 'models/deep/er/new.glb'), ['models/deep/er/new.glb: no record']),
+	);
 	failure('a record for a file that is gone', (module) =>
-		reports(module, ({ folder }) => unlink(join(folder, 'photos/moon.jpg')), ['photos/moon.jpg: no file']));
+		reports(module, ({ folder }) => unlink(join(folder, 'photos/moon.jpg')), ['photos/moon.jpg: no file']),
+	);
 	failure('two records for one file, from two modules', (module) =>
 		reports(module, ({ owners: all }) => all[2].assets.push({ ...all[0].assets[0], author: 'Someone else' }), [
 			'models/fox.glb: several records',
-		]));
+		]),
+	);
 	failure('records that cannot be right', async (module) => {
 		for (const wrong of [
 			{ author: '  ' },
@@ -123,7 +126,14 @@ runChecks('asset-rights-manifest', ({ success, failure }) => {
 		const empty = await mkdtemp(join(tmpdir(), 'empty-'));
 		for (const folder of [empty, join(empty, 'nowhere')])
 			for (const all of [owners(), []])
-				same(await check({ folder, owners: all, own: [] }).then(({ ok }) => ok, () => false), false, 'ok');
+				same(
+					await (async () => check({ folder, owners: all, own: [] }))().then(
+						({ ok }) => ok,
+						() => false,
+					),
+					false,
+					'ok',
+				);
 		await rm(empty, { recursive: true });
 	});
 	failure('several faults at once are all named', (module) =>
@@ -135,11 +145,7 @@ runChecks('asset-rights-manifest', ({ success, failure }) => {
 				all[1].assets[1].license = 'whatever';
 				own.push('gone.svg');
 			},
-			[
-				'fonts/read.woff2: no file',
-				'gone.svg: stale exemption',
-				'photos/city.jpg: bad record',
-				'stray.png: no record',
-			],
-		));
+			['fonts/read.woff2: no file', 'gone.svg: stale exemption', 'photos/city.jpg: bad record', 'stray.png: no record'],
+		),
+	);
 });

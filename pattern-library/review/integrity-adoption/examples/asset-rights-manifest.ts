@@ -11,19 +11,15 @@ export interface Owner {
 	module: string;
 	assets: AssetRecord[];
 }
-export type Problem =
-	| 'no record'
-	| 'several records'
-	| 'no file'
-	| 'bad record'
-	| 'stale exemption'
-	| 'second copy';
+export type Problem = 'no record' | 'several records' | 'no file' | 'bad record' | 'stale exemption' | 'second copy';
 
 const PERMISSIVE = ['MIT', 'ISC', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'OFL-1.1', 'Unlicense', '0BSD', 'Zlib'];
 const COPYLEFT = ['GPL-2.0-only', 'GPL-3.0-only', 'GPL-3.0-or-later', 'LGPL-3.0-only', 'MPL-2.0', 'FAL-1.3'];
-const CREATIVE_COMMONS = /^(CC0-1\.0|CC-(BY|BY-SA|BY-ND|BY-NC|BY-NC-SA|BY-NC-ND)-(1\.0|2\.0|2\.5|3\.0|4\.0)(-[A-Z]{2,3})?)$/;
+const CREATIVE_COMMONS =
+	/^(CC0-1\.0|CC-(BY|BY-SA|BY-ND|BY-NC|BY-NC-SA|BY-NC-ND)-(1\.0|2\.0|2\.5|3\.0|4\.0)(-[A-Z]{2,3})?)$/;
 const OWN_TERMS = /^LicenseRef-[A-Za-z0-9.-]+$/;
-const STATES_RIGHTS = /^(credits?|licen[cs]es?|attributions?|authors?|copying|copyright|notice|reuse)([._-].*)?$|\.license$/i;
+const STATES_RIGHTS =
+	/^(credits?|licen[cs]es?|attributions?|authors?|copying|copyright|notice|reuse)([._-].*)?$|\.license$/i;
 
 const byName = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 const isLicense = (license: string) =>

@@ -55,11 +55,7 @@ runChecks('derivation-key', ({ success, failure }) => {
 			'second',
 		);
 		same(transform.runs.length, 3, 'runs');
-		same(
-			await openDigests({ store, transform, settings }).digest(papers()[0]),
-			'digest1[Apples|red|m-2]',
-			'digest',
-		);
+		same(await openDigests({ store, transform, settings }).digest(papers()[0]), 'digest1[Apples|red|m-2]', 'digest');
 	});
 	success('a changed text or title is made again, alone', async ({ openDigests }) => {
 		const [store, transform] = [memory(), maker()];
@@ -176,10 +172,6 @@ runChecks('derivation-key', ({ success, failure }) => {
 	failure('another transform with the same version does not share digests', async ({ openDigests }) => {
 		const store = memory();
 		await openDigests({ store, transform: maker(1, 'digest'), settings }).sync(papers());
-		same(
-			await openDigests({ store, transform: maker(1, 'outline'), settings }).digest(papers()[0]),
-			null,
-			'digest',
-		);
+		same(await openDigests({ store, transform: maker(1, 'outline'), settings }).digest(papers()[0]), null, 'digest');
 	});
 });

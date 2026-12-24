@@ -10,10 +10,10 @@ export type Status = 'loading' | 'saved' | 'unsaved' | 'saving' | 'conflict' | '
 export interface SessionOptions {
 	load(): Promise<Snapshot>;
 	save(snapshot: Snapshot): Promise<Saved>;
-	storage: { length: number; key(index: number): string | null } & Record<
-		'getItem',
-		(key: string) => string | null
-	> & { setItem(key: string, value: string): void; removeItem(key: string): void };
+	storage: { length: number; key(index: number): string | null } & Record<'getItem', (key: string) => string | null> & {
+			setItem(key: string, value: string): void;
+			removeItem(key: string): void;
+		};
 	user: string;
 	document: string;
 	delayMs: number;

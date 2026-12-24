@@ -207,19 +207,20 @@ runChecks('provenance-record', ({ success, failure }) => {
 		await book.close();
 	});
 	failure('inconsistent record: a sheet whose text is not the hashed one', (module) =>
-		refuses(module, ({ sheets }) => Object.assign(sheets[1], { text: 'Cup, 300 ml' }), 'sheet-cup'));
+		refuses(module, ({ sheets }) => Object.assign(sheets[1], { text: 'Cup, 300 ml' }), 'sheet-cup'),
+	);
 	failure('inconsistent record: a revision whose text is not the hashed one', (module) =>
-		refuses(module, ({ revisions }) => Object.assign(revisions[1], { text: 'Our second favourite.' }), 'r-2'));
+		refuses(module, ({ revisions }) => Object.assign(revisions[1], { text: 'Our second favourite.' }), 'r-2'),
+	);
 	failure('inconsistent record: a proposal from a sheet state nobody has', (module) =>
-		refuses(module, ({ proposals }) => Object.assign(proposals[1], { sheetHash: sha256('Cup, 1 l') }), 'p-2'));
+		refuses(module, ({ proposals }) => Object.assign(proposals[1], { sheetHash: sha256('Cup, 1 l') }), 'p-2'),
+	);
 	failure('inconsistent record: a person claims what a model had proposed', (module) =>
-		refuses(
-			module,
-			({ revisions }) => Object.assign(revisions[0], { writtenBy: 'human', proposalId: null }),
-			'r-1',
-		));
+		refuses(module, ({ revisions }) => Object.assign(revisions[0], { writtenBy: 'human', proposalId: null }), 'r-1'),
+	);
 	failure('inconsistent record: a model text without a proposal', (module) =>
-		refuses(module, ({ revisions }) => Object.assign(revisions[0], { proposalId: null }), 'r-1'));
+		refuses(module, ({ revisions }) => Object.assign(revisions[0], { proposalId: null }), 'r-1'),
+	);
 	failure('inconsistent record: a revision older than the proposal it comes from', (module) =>
 		refuses(
 			module,
@@ -231,9 +232,11 @@ runChecks('provenance-record', ({ success, failure }) => {
 					proposalId: 'p-2',
 				}),
 			'r-2',
-		));
+		),
+	);
 	failure('inconsistent record: a proposal made for another product', (module) =>
-		refuses(module, ({ proposals }) => Object.assign(proposals[0], { product: 'mug' }), 'r-1'));
+		refuses(module, ({ proposals }) => Object.assign(proposals[0], { product: 'mug' }), 'r-1'),
+	);
 	failure('inconsistent record: every wrong entry is named, and only those', async ({ open }) => {
 		const book = await open();
 		const record = soundRecord();

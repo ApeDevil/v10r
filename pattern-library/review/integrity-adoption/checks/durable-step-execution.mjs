@@ -176,6 +176,49 @@ runChecks('durable-step-execution', ({ success, failure }) => {
 		same(await effects(), ['invoice', 'reserve'], 'effects');
 		await runner.close();
 	});
+	failure('a slow worker that succeeds while its successor still works changes nothing', async (module) => {
+		const late = Promise.withResolvers();
+		const second = Promise.withResolvers();
+		const { runner, effects, calls } = await shop(module, {
+			leaseMs: 300,
+			charge: (call) => (call === 1 ? late.promise : second.promise),
+		});
+		const id = await runner.enqueue('order-1', { item: 'lamp' });
+		const slow = runner.work();
+		await pause(500);
+		const successor = runner.work();
+		await pause(60);
+		late.resolve('late');
+		await slow;
+		same([names(await runner.status(id)), await effects()], [['reserve'], ['reserve']], 'while the successor works');
+		second.resolve('paid by the second');
+		same(await successor, { id, status: 'done' }, 'successor');
+		same((await runner.status(id)).results[1].result.payment, 'paid by the second', 'result');
+		same([await effects(), calls.invoice], [['invoice', 'reserve'], 1], 'end');
+		await runner.close();
+	});
+	failure('a database step whose result cannot be stored does not count half', async (module) => {
+		const circular = {};
+		circular.self = circular;
+		const { runner, effects } = await shop(module, {
+			steps: [
+				{
+					name: 'write',
+					kind: 'database',
+					async run({ query }) {
+						await query('insert into effect (step, item) values ($1, $2)', ['write', 'lamp']);
+						return circular;
+					},
+				},
+			],
+		});
+		const id = await runner.enqueue('order-1', null);
+		for (let round = 0; round < 3; round++) {
+			await runner.work();
+			same((await effects()).length, names(await runner.status(id)).length, 'effects and finished steps');
+		}
+		await runner.close();
+	});
 	failure('steps that together take longer than the lease keep the run', async (module) => {
 		const slow = (name) => ({ name, kind: 'external', run: () => pause(250).then(() => name) });
 		const { runner } = await shop(module, { leaseMs: 500, steps: ['a', 'b', 'c', 'd'].map(slow) });

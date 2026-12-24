@@ -50,18 +50,15 @@ export async function open({ steps, leaseMs, maxAttempts }: RunnerOptions) {
 			if (rows.length === 0) throw new LostRun();
 		};
 		const inTransaction = <T>(work: (query: Query) => Promise<T>) =>
-			db.transaction((tx) => work(async (text, params) => (await tx.query<Record<string, unknown>>(text, params)).rows));
+			db.transaction((tx) =>
+				work(async (text, params) => (await tx.query<Record<string, unknown>>(text, params)).rows),
+			);
 		const finished = await db.query<{ position: number }>('select position from receipt where run_id = $1', [id]);
 		const done = new Set(finished.rows.map(({ position }) => position));
 		for (const [position, step] of steps.entries()) {
 			if (done.has(position)) continue;
 			const receipt = (query: Query, result: unknown) =>
-				query('insert into receipt values ($1, $2, $3, $4)', [
-					id,
-					position,
-					step.name,
-					JSON.stringify(result ?? null),
-				]);
+				query('insert into receipt values ($1, $2, $3, $4)', [id, position, step.name, JSON.stringify(result ?? null)]);
 			if (step.kind === 'database') {
 				await inTransaction(async (query) => {
 					await stillMine(query);
