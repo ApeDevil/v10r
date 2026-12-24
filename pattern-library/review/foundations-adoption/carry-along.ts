@@ -34,6 +34,12 @@ const TRIALS = new Map([
 	['visitor-style-resolution', 'own trial and retest'],
 	['responsive-sidebar', 'in part, inside app-shell-layout'],
 	['design-tokens', 'in part, inside component-system'],
+	['schema-type-inference', 'own trial and retest, shared with queries-mutations-split'],
+	['queries-mutations-split', 'own trial and retest, shared with schema-type-inference'],
+	['object-storage-adapter', 'own trial and retest'],
+	['temporal-data-modeling', 'own trial and retest'],
+	['polyglot-freshness', 'own trial and retest'],
+	['neo4j-connection', 'own trial and retest'],
 ]);
 
 const isFile = (path: string) => statSync(join(ROOT, path), { throwIfNoEntry: false })?.isFile() ?? false;

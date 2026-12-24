@@ -1,0 +1,393 @@
+{
+	"library_revision": "99810cc",
+	"trials_per_arm": 1,
+	"runs_of_the_checks": 3,
+	"records": [
+		{
+			"need": "neo4j-connection",
+			"ids": ["neo4j-connection"],
+			"checks": 18,
+			"blank_project_passed": 0,
+			"card_only": {
+				"passed": 18,
+				"first_working_try": 1,
+				"seconds": 157,
+				"tokens": 149646,
+				"library_files_opened": 8,
+				"library_kb": 51,
+				"packages": [],
+				"setup_steps": ["none beyond the blank project"],
+				"missing": [
+					"The card has no invariants or emulation notes. The essential promises (send maxExecutionTime, never resend, body cut off = outcome unknown) are only in the evidence claims, the code and its tests.",
+					"Which Neo4j versions accept maxExecutionTime. The code says an unaware server answers 400 Neo.ClientError.Request.Invalid; only a test comment says 2026.x. The docs named by the card say nothing.",
+					"fetch follows redirects by default; a 307/308 would send the statement a second time. redirect: 'manual' is needed.",
+					"Address forms other than neo4j:// and neo4j+s:// (neo4j+ssc, bolt, bolt+s, a :7687 port, a trailing slash) are not converted by the library's regex; plain http to a remote host is not refused.",
+					"btoa throws on a password with characters outside Latin-1; UTF-8 encoding is needed.",
+					"A refused connection, failed DNS lookup or failed certificate check certainly never sent the statement; the library reports all of them as outcome unknown.",
+					"Statements with CALL { } IN TRANSACTIONS can fail after earlier batches were committed, so an error answer does not prove that nothing took effect."
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "docs/blueprint/db/graph.md, Connection Setup",
+						"said": "the request body is { statement, parameters }, and timeouts use AbortSignal.timeout()",
+						"is": "the shipped code also sends maxExecutionTime; following the doc leaves statements running on the server after the client gave up"
+					},
+					{
+						"where": "docs/blueprint/db/graph.md, Query Helpers, Write Operations, Seed Data",
+						"said": "examples use getSession(), session.run() and closeDriver()",
+						"is": "none of these exist in this pattern; the doc marks them illustrative, yet they contradict 'no driver, no session' and make up much of the page"
+					},
+					{
+						"where": "src/lib/server/graph/index.ts, 'malformed' branch",
+						"said": "a 2xx body that is not JSON is raised with answered = true ('the statement is known to have ended')",
+						"is": "ended is not the same as not applied: the write may have been committed. Copied into an outcomeKnown flag it would be wrong; mine says false"
+					},
+					{
+						"where": "src/lib/server/graph/index.ts, error messages",
+						"said": "raises err.message from the server and the raw HTTP body text",
+						"is": "these can quote the statement and parameter values; the evidence claim covers only credentials"
+					}
+				]
+			},
+			"card_and_guide": {
+				"passed": 18,
+				"first_working_try": 1,
+				"seconds": 136,
+				"tokens": 119572,
+				"library_files_opened": 6,
+				"library_kb": 46,
+				"packages": [],
+				"setup_steps": [
+					"none: no package, blank project built as it was",
+					"wrote a stub HTTP server for the tests; no real Neo4j was available, so nothing here ran against a real server"
+				],
+				"missing": [
+					"Which connection failures prove the statement was never sent (refused, DNS, certificate): fetch hides the reason in error.cause.code. The guide says only 'lost answer: unknown', the need wants 'certainly did not take effect'",
+					"What a refusal without a Neo4j code means: redirect, 404, 408, 429, a gateway's 4xx. My choice: no effect, except 408",
+					"Two exceptions to 'a Neo code below 500 means no effect': CALL ... IN TRANSACTIONS commits in batches, and a ...CommitFailed code. Both report outcomeKnown false here",
+					"What the server sends for a write without RETURN (empty fields and values, or no data at all). v10r accepts a missing data as empty; I treat it as malformed",
+					"Values that plain JSON cannot carry: NaN and Infinity silently become null, BigInt throws inside JSON.stringify, integers beyond 2^53 lose precision on the way back",
+					"The bolt port: a url with :7687 must lose it, since HTTPS does not listen there",
+					"Whether the database name 'neo4j' is always right on Aura, or must be read from the console"
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "docs/blueprint/db/graph.md, Client Configuration",
+						"said": "body is { statement }, presented as index.ts",
+						"is": "index.ts also sends maxExecutionTime; copying the doc loses the server-side stop"
+					},
+					{
+						"where": "src/lib/server/graph/index.ts",
+						"said": "an answer that is not JSON has a known outcome (answered: true)",
+						"is": "guide point 4 says an unreadable success is unknown"
+					},
+					{
+						"where": "src/lib/server/graph/index.ts",
+						"said": "error messages take the server's err.message and the gateway's page text; redirects are followed (fetch default)",
+						"is": "guide points 3 and 7 forbid both; the guide names only btoa as a difference from the code"
+					}
+				]
+			}
+		},
+		{
+			"need": "temporal-data-modeling",
+			"ids": ["temporal-data-modeling"],
+			"checks": 9,
+			"blank_project_passed": 0,
+			"card_only": {
+				"passed": 9,
+				"first_working_try": 3,
+				"seconds": 239,
+				"tokens": 114245,
+				"library_files_opened": 5,
+				"library_kb": 55,
+				"packages": ["@electric-sql/pglite"],
+				"setup_steps": [
+					"npm install @electric-sql/pglite",
+					"Load the btree_gist extension into PGlite (import from @electric-sql/pglite/contrib/btree_gist, pass it in PGlite.create({ extensions })), then CREATE EXTENSION btree_gist"
+				],
+				"missing": [
+					"How revision rows are guaranteed for every writer: a trigger that records each change of the current row (also deletes and renames), and triggers that refuse UPDATE, DELETE, TRUNCATE and direct INSERT on the history. revision.ts says 'never modified, only created', but nothing in that schema enforces it.",
+					"The as-of read for transaction time (latest revision at or before the instant). The card's as-of query is for valid time only.",
+					"Which clock stamps a revision. The library's defaultNow() is the transaction's start: two changes in one transaction tie, and a transaction that waited can store an earlier instant than the revision before it. Clock resolution matters too: PGlite's clock has whole milliseconds, so quick changes collide.",
+					"Enforcing the bound convention: the doc says to keep [) everywhere but gives no CHECK for it, nor for 'infinity' or missing lower bounds that another writer can insert",
+					"That PGlite needs btree_gist imported and passed at creation, before CREATE EXTENSION. The doc names the extension only; the loading is shown in the test file."
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "src/lib/server/db/schema/showcase/temporal-record.ts (header comment)",
+						"said": "Mutability pattern: Bi-temporal (valid_from/valid_to + recorded_at)",
+						"is": "Not bitemporal: it keeps no superseded rows, as the card and relational.md say themselves"
+					},
+					{
+						"where": "card, code entry points",
+						"said": "temporal-record.ts is the valid-time example",
+						"is": "It has no entity key and no non-overlap constraint, so it is not the shape the card's summary describes. The working shape is the price table inside the evidence test."
+					},
+					{
+						"where": "card, Needs",
+						"said": "v10r's implementation uses vector-search; assumes multi-client-core",
+						"is": "Neither has any bearing on this pattern"
+					}
+				]
+			},
+			"card_and_guide": {
+				"passed": 9,
+				"first_working_try": 1,
+				"seconds": 107,
+				"tokens": 101728,
+				"library_files_opened": 2,
+				"library_kb": 48,
+				"packages": ["@electric-sql/pglite"],
+				"setup_steps": [
+					"npm i @electric-sql/pglite (0.6.4)",
+					"pass btree_gist from @electric-sql/pglite/contrib/btree_gist to PGlite.create, then create extension btree_gist"
+				],
+				"missing": [
+					"Deleting a description (or changing its key) needs a history entry too. With the guide's insert-or-update trigger, the as-of query keeps returning the old text after a delete.",
+					"The trigger SQL itself. Point 5 only describes it; revision numbering is not shown either.",
+					"Refusing update and delete leaves TRUNCATE and direct inserts of forged revisions open. TRUNCATE needs a statement trigger; direct inserts can be refused with pg_trigger_depth() (0 for a direct insert when read in the trigger's WHEN clause).",
+					"Another program can store a [] or () period; keeping [) needs a check on lower_inc and upper_inc. The guide states the bound rule but its table does not enforce it.",
+					"ISO text without an offset is read in the session time zone, and PostgreSQL also accepts words such as 'now'. Input needs validation and an explicit UTC default.",
+					"The clock can step backwards, so recorded_at should be at least the previous revision's time."
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "card, Code entry points: src/lib/server/db/schema/showcase/temporal-record.ts",
+						"said": "Valid time + recorded_at, offered as a code entry point",
+						"is": "According to GUIDE.md it has neither an entity nor the overlap rule, so it is not a base for a price table; the card does not say so. I did not open the file."
+					}
+				]
+			}
+		},
+		{
+			"need": "typed-queries",
+			"ids": ["schema-type-inference", "queries-mutations-split"],
+			"checks": 11,
+			"blank_project_passed": 0,
+			"card_only": {
+				"passed": 11,
+				"first_working_try": 1,
+				"seconds": 257,
+				"tokens": 171963,
+				"library_files_opened": 21,
+				"library_kb": 218,
+				"packages": [
+					"drizzle-orm@0.45.4",
+					"@electric-sql/pglite@0.6.4",
+					"drizzle-kit (runtime dependency here; npm audit reports 4 moderate findings through its old esbuild)"
+				],
+				"setup_steps": ["npm i drizzle-orm @electric-sql/pglite drizzle-kit"],
+				"missing": [
+					"How to create the tables in a new database from code. The docs only describe drizzle-kit push and generate + migrate; a second hand-written DDL would escape the type check",
+					"What makes a column rename break the build: name every column in select, returning and values. A spread into values(), a bare select() or a name inside a raw sql string lets a rename through",
+					"Stable paging: cursor on (created_at, tiebreak), and timestamps read as text because a JavaScript Date drops microseconds. Library list queries page by offset on updated_at alone, which can skip or repeat rows",
+					"How to pass the database when it is not a module singleton",
+					"Case-insensitive uniqueness (unique index on lower(email))"
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "docs/blueprint/db/relational.md, Error Handling",
+						"said": "mapDbError reads err.code on the caught error",
+						"is": "Drizzle 0.45 wraps the driver error, so the SQLSTATE is on err.cause; the library's own folder-tree.ts walks the causes. By reading, src/lib/server/db/errors.ts classifyDbError has the same gap; not run"
+					},
+					{
+						"where": "docs/blueprint/db/relational.md, Database Client and Transactions",
+						"said": "The Database Client, ID Generation and Migrations sections reflect the real code",
+						"is": "The ID section lacks several real ids and names dbRun where the code has branchOperation; the examples call createId.item() and createId.user(), which exist in neither"
+					},
+					{
+						"where": "docs/blueprint/db/relational.md, Type Inference",
+						"said": "db.query.items.findMany with relations is the example for typed query results",
+						"is": "The same doc says v10r never uses db.query; the real code infers from builder selections"
+					},
+					{
+						"where": "docs/blueprint/db/relational.md, Indexes",
+						"said": "export const itemsUserIdx = index(...).on(...) as a standalone statement",
+						"is": "The same doc says standalone index() statements do not work and must sit in the table callback"
+					},
+					{
+						"where": "docs/stack/data/drizzle.md, Known limitations",
+						"said": "Only query results are typed, invalid queries still compile",
+						"is": "Too broad: a renamed column failed the build in where, order by, values and returning here"
+					}
+				]
+			},
+			"card_and_guide": {
+				"passed": 11,
+				"first_working_try": 1,
+				"seconds": 168,
+				"tokens": 113295,
+				"library_files_opened": 5,
+				"library_kb": 84,
+				"packages": ["drizzle-orm", "@electric-sql/pglite", "drizzle-kit"],
+				"setup_steps": [
+					"npm i drizzle-orm @electric-sql/pglite drizzle-kit (drizzle-kit is a runtime dependency here: open() generates the CREATE statements from the Drizzle schema with drizzle-kit/api)"
+				],
+				"missing": [
+					"The calls for generating tables: generateMigration(generateDrizzleJson({}), generateDrizzleJson(tables)) returns the statements. The guide names drizzle-kit/api only. It must also be a normal dependency, not a dev one, if the program creates its tables itself.",
+					"The type for the 'database as first argument' that accepts both the database and a transaction: PgDatabase<PgliteQueryResultHKT> (v10r's DbHandle, in db/index.ts, is not named in the guide)",
+					"The id type and the tie-break: within one instant the id decides, so only an ascending id (identity) keeps true newest-first order; random ids only keep the order stable",
+					"Validating the cursor text that comes back from a caller, and the limit",
+					"Rule 7 does not say what to index when the owner is on the parent table: an index led by project_id was not used for the sort across an owner's projects. An index on (created_at, id) alone, plus one on project_id, was.",
+					"Postgres date input also takes words such as 'today' and 'infinity', which the string type lets through"
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "GUIDE.md, 'Functions take the database as first argument' next to 'read src/lib/server/db/desk/ as the example'",
+						"said": "database as first argument",
+						"is": "the desk functions I read take an optional last argument (handle: DbHandle = db) or none at all and use the module-level db (listFiles, searchFiles, getFile)"
+					},
+					{
+						"where": "GUIDE.md rules 1 and 4, next to the desk example",
+						"said": "name each column; no offsets",
+						"is": "desk/queries.ts getFile uses a bare select(), listFiles pages by offset, and the mutations use a bare returning()"
+					}
+				]
+			}
+		},
+		{
+			"need": "polyglot-freshness",
+			"ids": ["polyglot-freshness"],
+			"checks": 11,
+			"blank_project_passed": 0,
+			"card_only": {
+				"passed": 11,
+				"first_working_try": 1,
+				"seconds": 297,
+				"tokens": 155337,
+				"library_files_opened": 4,
+				"library_kb": 82,
+				"packages": ["@electric-sql/pglite"],
+				"setup_steps": ["npm install @electric-sql/pglite (0 configuration; the schema is created by open())"],
+				"missing": [
+					"The SQL that carries the pattern (claim a write lease, bump the generation, record the outcome, close at the observed generation) and the columns with their CHECK constraints. retirement.ts only orchestrates it and imports it from #lib/server/db/retrieval/mutations.ts, which the card does not name.",
+					"The add/update direction: how a copy that never arrived is owed, confirmed by read-back and retried. The card and code cover removals; missing copies are only reported as rebuild candidates.",
+					"How to choose the lease and settle margin, and what to do when a write was acknowledged but cannot be read back yet. The value sits in retrieval-shared/graph-write-config, which the card does not name.",
+					"How to recognise a well-formed but incomplete inventory (empty or partial list). The cited plan checks shapes only; I cross-check each missing id with find() and reject on contradiction."
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "docs/blueprint/db/polyglot-freshness.md, Pattern 3 (outbox processor)",
+						"said": "Mark the event completed when the handler returns; after 3 tries mark it failed",
+						"is": "Contradicts the card (close only after an empty read-back), and an outage longer than three runs drops the obligation until someone reprocesses it by hand"
+					},
+					{
+						"where": "docs/blueprint/db/polyglot-freshness.md, Scenario 3",
+						"said": "Events automatically retry when Neo4j recovers",
+						"is": "The same scenario and the snippet mark the event failed after max retries, and the claim query never selects failed rows"
+					},
+					{
+						"where": "docs/blueprint/db/polyglot-freshness.md, Pattern 4 (reconcileOrphans)",
+						"said": "Read both sides and delete orphans",
+						"is": "No check of the inventory answer: an empty R2 list would delete every file record older than an hour. graph-reconciliation.ts fails closed; the doc's snippet does not"
+					},
+					{
+						"where": "docs/blueprint/db/polyglot-freshness.md as the doc to read",
+						"said": "The card calls the docs the explanation",
+						"is": "The doc has a soft delete, but never explains the read-back, generation or lease that the card and code rely on; that explanation is only in the header comments of retirement.ts"
+					}
+				]
+			},
+			"card_and_guide": {
+				"passed": 11,
+				"first_working_try": 1,
+				"seconds": 229,
+				"tokens": 137004,
+				"library_files_opened": 4,
+				"library_kb": 70,
+				"packages": ["@electric-sql/pglite"],
+				"setup_steps": ["npm i @electric-sql/pglite"],
+				"missing": [
+					"A put that lands after a removal was read back as gone and closed. Guide step 2 only helps while the writer is still running and reports back. When put answers early, nothing reopens the debt. The library's write lease covers this, but the guide does not mention it. I look again at notes removed in the last 15 minutes on each settle().",
+					"Guide step 6 (missing from the list but find has it: distrust) gives a false alarm when a note is added, or its debt closed, between the inventory read and the Postgres read. Such notes must be skipped, which needs a marker of when the debt was closed.",
+					"The reverse contradiction: the list names an id that find does not have. No source says whether to repair or refuse. I read the list again and refuse if it still names the id.",
+					"A hanging mirror: no call timeout is mentioned, nor what to do with a call that ends after the timeout",
+					"Where the debt goes for an orphan Postgres never knew, if its removal fails. I insert a retired row for it.",
+					"Copies with the right id but the wrong text or owner: the guide's reconcile only covers missing and orphaned ids. The library reports owner mismatches and never removes them. I overwrite the copy and count it as added."
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "docs/blueprint/db/polyglot-freshness.md, Pattern 3 and failure scenarios 1-3",
+						"said": "give up after 3 retries, status failed, manual review; mark completed after the handler returns",
+						"is": "contradicts the card summary (close only after an empty read-back) and retirement.ts (retry until verified); scenario 3 also says failed events retry automatically, but the processor never selects them. GUIDE.md warns about the first two."
+					},
+					{
+						"where": "docs/blueprint/db/polyglot-freshness.md, Pattern 4",
+						"said": "reconcile trusts the inventory and deletes from it, including Postgres file rows whose object is missing from the list",
+						"is": "an empty or partial list would delete authoritative rows; graph-reconciliation.ts stops on malformed answers"
+					}
+				]
+			}
+		},
+		{
+			"need": "object-storage-adapter",
+			"ids": ["object-storage-adapter"],
+			"checks": 12,
+			"blank_project_passed": 0,
+			"card_only": {
+				"passed": 12,
+				"first_working_try": 2,
+				"seconds": 327,
+				"tokens": 158322,
+				"library_files_opened": 12,
+				"library_kb": 48,
+				"packages": ["@aws-sdk/client-s3", "@aws-sdk/s3-request-presigner"],
+				"setup_steps": [
+					"npm install @aws-sdk/client-s3 @aws-sdk/s3-request-presigner",
+					"for testing only: an S3 server that verifies signatures; built versitygw with `go install` inside the trial folder and deleted it afterwards (test/store.test.mjs needs its path in VERSITYGW)"
+				],
+				"missing": [
+					"Current AWS SDK versions sign x-amz-checksum-crc32 of an EMPTY body into a presigned PUT. requestChecksumCalculation: 'WHEN_REQUIRED' keeps it out; neither the doc nor the library's client sets it.",
+					"forcePathStyle: true for a localhost endpoint; without it the address points at <bucket>.localhost",
+					"Region 'auto' is specific to R2; another S3 server can refuse it ('the region auto is wrong; expecting us-east-1')",
+					"Any time limit: the library's client sets no timeout and passes no abort signal, so a silent store is not bounded by it. Added an 8 s deadline over the whole call, retries and all list pages included.",
+					"Which files hold the upload, head, list and download code. The card names only src/lib/server/store; list and download are in src/lib/server/showcases/store.",
+					"Key hygiene: '.' and '..' segments are resolved by HTTP clients, so a signed address would name another object or bucket",
+					"How to test locally. r2.md points to podman.md for a MinIO setup; my search for 'minio' in that file printed nothing. The npm emulator s3rver accepted an upload with the wrong Content-Type and answered head with a wrong secret as not_found, so it cannot test this pattern.",
+					"Browser uploads need a CORS rule on the bucket; not mentioned in the card or r2.md"
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "docs/stack/data/r2.md",
+						"said": "S3-compatible API — the same SDK code ports to any S3 provider",
+						"is": "The library's client needs a different endpoint, path style and possibly another region first"
+					},
+					{
+						"where": "src/lib/server/store/errors.ts",
+						"said": "classifyS3Error normalizes AWS SDK errors, with an 'unavailable' kind",
+						"is": "By reading: refused, reset or unresolved connections, 429 and 5xx other than the names SlowDown and ServiceUnavailable fall to 'unknown'. A refused HEAD has no body, so a 403 becomes 'credentials' there while the same AccessDenied with a body becomes 'forbidden'."
+					},
+					{
+						"where": "docs/stack/data/r2.md",
+						"said": "../core/podman.md - Local MinIO setup",
+						"is": "A case-insensitive search for 'minio' in that file at this revision returned nothing"
+					}
+				]
+			},
+			"card_and_guide": {
+				"passed": 12,
+				"first_working_try": 2,
+				"seconds": 180,
+				"tokens": 112967,
+				"library_files_opened": 6,
+				"library_kb": 17,
+				"packages": ["@aws-sdk/client-s3", "@aws-sdk/s3-request-presigner"],
+				"setup_steps": ["npm install @aws-sdk/client-s3 @aws-sdk/s3-request-presigner"],
+				"missing": [
+					"Which kind a refused key gets (empty, . or .. segments). I chose limit for uploadUrl and not_found for the other calls.",
+					"Names that also need refusing: over 1,024 UTF-8 bytes, control characters, lone surrogates.",
+					"HEAD on a missing bucket has no body, so NoSuchBucket cannot be told from a missing file: head reports not_found there. The guide names the missing body only for AccessDenied.",
+					"A ready test store that verifies signatures. The guide says one is needed and rules out s3rver, but names no alternative; no Docker daemon was available here."
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "src/lib/server/store/errors.ts",
+						"said": "classifyS3Error covers AccessDenied and SignatureDoesNotMatch as forbidden, and lost connections fall through to unknown",
+						"is": "with an error Code present the 401/403 status is never looked at, so the kind depends on the body; the guide warns about the lost connections only"
+					}
+				]
+			}
+		}
+	]
+}
