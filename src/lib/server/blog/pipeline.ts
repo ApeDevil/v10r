@@ -48,8 +48,8 @@ export interface RenderOptions {
 }
 
 function rehypeResolveLinks() {
-	return (tree: HastRoot, file: { data: { resolveLink?: RenderOptions['resolveLink'] } }) => {
-		const { resolveLink } = file.data;
+	return (tree: HastRoot, file: { data: Record<string, unknown> }) => {
+		const resolveLink = file.data.resolveLink as RenderOptions['resolveLink'];
 		if (!resolveLink) return;
 		visit(tree, 'element', ({ tagName, properties }: Element) => {
 			if (tagName === 'a' && typeof properties.href === 'string') properties.href = resolveLink(properties.href);

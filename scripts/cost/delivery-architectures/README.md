@@ -66,7 +66,7 @@ cannot contain. They save five of eight runs, and 15 of 32 statements, on client
 ## Bounds
 
 - **Address space:** no architecture rendered any of the minted queries.
-- **Privacy:** no file and no cacheable answer held the reader's name, address or session.
+- **Privacy:** no file and no cacheable answer in the journey held the reader's e-mail address.
 - **Right answers:** `file-lookup` fails Atlas search, Atlas perspectives, the custom palette and
   Markdown on request. `rendered` and `declared` pass all four.
 

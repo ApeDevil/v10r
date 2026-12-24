@@ -8,8 +8,11 @@ import { ROOT_DOCS, type RootDoc } from './markdown-urls';
 
 export { getManifest, getEntry };
 
+/** What the page of a document shows of its entry; the rest would travel in every page's data. */
+export type DocHeading = Pick<DocEntry, 'section' | 'slug' | 'title' | 'description'>;
+
 export interface RenderedDoc {
-	entry: DocEntry;
+	entry: DocHeading;
 	html: string;
 	toc: TocEntry[];
 	wholeReading?: string;
@@ -49,7 +52,13 @@ export async function renderDoc(section: DocSection, slug: string): Promise<Rend
 
 	const stripped = withoutTitleHeading(raw);
 	const result = await renderOrFail(stripped, entry.sourcePath);
-	const rendered: RenderedDoc = { entry, html: result.html, toc: result.toc, wholeReading: result.wholeReading };
+	const { title, description } = entry;
+	const rendered: RenderedDoc = {
+		entry: { section, slug, title, description },
+		html: result.html,
+		toc: result.toc,
+		wholeReading: result.wholeReading,
+	};
 	if (import.meta.env.PROD) renderCache.set(entry.sourcePath, rendered);
 	return rendered;
 }
