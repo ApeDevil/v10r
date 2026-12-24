@@ -2742,7 +2742,7 @@
 			"after": {
 				"type": "builds_on"
 			},
-			"why": "loader.ts imports it. Skip if it makes a cycle.. December 2026 review."
+			"why": "Each page renders through the markdown pipeline. December 2026 review."
 		}
 	]
 }
