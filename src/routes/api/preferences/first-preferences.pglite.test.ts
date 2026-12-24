@@ -3,6 +3,7 @@ import { eq } from 'drizzle-orm';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { user } from '#lib/server/db/schema/auth/_better-auth.ts';
 import { userPreferences } from '#lib/server/db/schema/personalization/user-preferences.ts';
+import { generateRandomStyle } from '#lib/styles/random/index.ts';
 
 let testClient: PGlite;
 
@@ -95,7 +96,8 @@ describe('POST /api/preferences for an account without a preferences row', () =>
 	});
 
 	it('keeps a first style choice too', async () => {
-		await saveStyleToDb(OWNER, { paletteId: 'p1', typographyId: 't1', radiusId: 'r1' });
-		expect(await getPreferences(OWNER)).toMatchObject({ paletteId: 'p1', typographyId: 't1', radiusId: 'r1' });
+		const { paletteId, typographyId, radiusId } = generateRandomStyle();
+		await saveStyleToDb(OWNER, { paletteId, typographyId, radiusId });
+		expect(await getPreferences(OWNER)).toMatchObject({ paletteId, typographyId, radiusId });
 	});
 });
