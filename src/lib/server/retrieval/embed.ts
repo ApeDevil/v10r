@@ -10,7 +10,13 @@ import {
 } from '#lib/server/ai/index.ts';
 import { incrEmbeddingCalls } from '#lib/server/ai/provider-usage.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
-import { EMBEDDING_DIMENSIONS, EMBEDDING_MODEL } from './config';
+import { type Deadline, startDeadline } from '#lib/server/http/deadline.ts';
+import {
+	DOCUMENT_EMBEDDING_ATTEMPT_MS,
+	EMBEDDING_DIMENSIONS,
+	EMBEDDING_MODEL,
+	QUERY_EMBEDDING_BUDGET_MS,
+} from './config';
 import { RetrievalError } from './errors';
 
 /**
@@ -45,7 +51,6 @@ export interface EmbedOptions extends EmbeddingBudget {
 	connection?: EmbeddingConnection;
 }
 
-/** Reserve the estimate for `texts`, or throw the budget's refusal. */
 export async function reserveEmbedding(texts: readonly string[], budget: EmbeddingBudget): Promise<TokenReservation> {
 	const estimate = texts.reduce((sum, text) => sum + estimateTextTokens(text), 0);
 	const admission = await reserveTokens(budget.budgetId, estimate, { optional: budget.optional });
@@ -53,7 +58,6 @@ export async function reserveEmbedding(texts: readonly string[], budget: Embeddi
 	return admission.reservation;
 }
 
-/** The tokens an embedding call reported, when the provider reports them. */
 function reportedTokens(result: { usage?: { tokens?: number } }): number | undefined {
 	return result.usage?.tokens;
 }
@@ -69,7 +73,6 @@ const documentEmbeddingOptions = {
 };
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-/** The transient Gemini-quota error family worth retrying (matches the ingest script). */
 const RETRYABLE_EMBED_ERROR = /quota|rate|429|RESOURCE_EXHAUSTED/i;
 
 /** Error class + HTTP status for a log line — never the message (it can echo the request). */
@@ -80,19 +83,12 @@ function describeEmbedError(err: unknown): string {
 }
 
 /**
- * Retry an embedding call on transient quota / rate-limit (429) errors with exponential
- * backoff. Without this a single 429 silently ungrounds an entire chat turn (the one
- * shared embed call funnels every grounding lane of the turn). Only the
- * quota family is retried — anything else (e.g. a missing key) fails fast. Budgets are
- * asymmetric: the interactive query path uses a tight budget so a grounded turn can't
- * hang; the batch ingest path can afford to wait out a longer backoff.
- *
- * Every failed attempt logs its own elapsed time and error class, so a slow grounded turn
- * can be read off the server log as "one 8 s attempt" or "two 1 s attempts + backoff".
+ * Retries only the quota family: a single 429 would otherwise silently unground a whole chat
+ * turn, while anything else (a missing key) fails fast.
  */
 async function withEmbedRetry<T>(
 	fn: () => Promise<T>,
-	{ maxAttempts, baseDelayMs }: { maxAttempts: number; baseDelayMs: number },
+	{ maxAttempts, baseDelayMs, deadline }: { maxAttempts: number; baseDelayMs: number; deadline?: Deadline },
 ): Promise<T> {
 	let lastErr: unknown;
 	for (let attempt = 0; attempt < maxAttempts; attempt++) {
@@ -103,11 +99,12 @@ async function withEmbedRetry<T>(
 			lastErr = err;
 			const elapsed = Math.round(performance.now() - started);
 			const attemptLabel = `attempt ${attempt + 1}/${maxAttempts} failed after ${elapsed}ms (${describeEmbedError(err)})`;
-			if (attempt === maxAttempts - 1 || !RETRYABLE_EMBED_ERROR.test(String(err))) {
+			const delay = baseDelayMs * 2 ** attempt;
+			const outOfTime = deadline !== undefined && delay >= deadline.remainingMs();
+			if (attempt === maxAttempts - 1 || outOfTime || !RETRYABLE_EMBED_ERROR.test(String(err))) {
 				console.warn(`[retrieval:embed] ${attemptLabel} — giving up`);
 				break;
 			}
-			const delay = baseDelayMs * 2 ** attempt;
 			console.warn(`[retrieval:embed] ${attemptLabel} — quota/rate error, retrying in ${delay}ms`);
 			await sleep(delay);
 		}
@@ -115,7 +112,6 @@ async function withEmbedRetry<T>(
 	throw lastErr;
 }
 
-/** Generate a single embedding for a query string. */
 export async function generateEmbedding(text: string, options: EmbedOptions): Promise<number[]> {
 	try {
 		const model = await getEmbeddingModel(options.connection);
@@ -124,9 +120,11 @@ export async function generateEmbedding(text: string, options: EmbedOptions): Pr
 		// `maxRetries: 0`: the SDK would otherwise retry 429s itself (2 attempts, 2 s + 4 s
 		// backoff) underneath this wrapper — invisible to the attempt log and to the turn's
 		// embed timing, and up to 6 s of silent wait on the answer path. One retry layer.
+		const deadline = startDeadline(QUERY_EMBEDDING_BUDGET_MS);
+		const abortSignal = deadline.signal();
 		const result = await withEmbedRetry(
-			() => embed({ model, value: text, providerOptions: queryEmbeddingOptions, maxRetries: 0 }),
-			{ maxAttempts: 2, baseDelayMs: 1000 },
+			() => embed({ model, value: text, providerOptions: queryEmbeddingOptions, maxRetries: 0, abortSignal }),
+			{ maxAttempts: 2, baseDelayMs: 1000, deadline },
 		);
 		// One Gemini API call against the shared Google connection's quota
 		// — invisible to model_call, so count it for the quota board. Counted
@@ -140,7 +138,6 @@ export async function generateEmbedding(text: string, options: EmbedOptions): Pr
 	}
 }
 
-/** Generate embeddings for multiple texts in a single batch. */
 export async function generateEmbeddings(texts: string[], budget: EmbeddingBudget): Promise<number[][]> {
 	if (texts.length === 0) return [];
 
@@ -150,7 +147,14 @@ export async function generateEmbeddings(texts: string[], budget: EmbeddingBudge
 		// Batch / ingest path — generous retry budget; it can afford to wait out a 429.
 		// `maxRetries: 0`: one retry layer, so at most six provider calls, not six times three.
 		const result = await withEmbedRetry(
-			() => embedMany({ model, values: texts, providerOptions: documentEmbeddingOptions, maxRetries: 0 }),
+			() =>
+				embedMany({
+					model,
+					values: texts,
+					providerOptions: documentEmbeddingOptions,
+					maxRetries: 0,
+					abortSignal: AbortSignal.timeout(DOCUMENT_EMBEDDING_ATTEMPT_MS),
+				}),
 			{ maxAttempts: 6, baseDelayMs: 4000 },
 		);
 		// One batch API call against the shared Google key (ingest path). Counted
