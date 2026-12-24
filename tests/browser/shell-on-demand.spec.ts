@@ -6,7 +6,8 @@ test.use({ serviceWorkers: 'block' });
 
 const PAGE = '/impressum';
 const SCRIPTS = '**/_app/immutable/**/*.js';
-const MENU_BUTTON = 'User menu for Ada';
+/** The rail opens under the pointer, and its button then shows the name instead of saying it. */
+const MENU_BUTTON = /^User menu/;
 
 /** Until the scripts warmed at idle are in, so whatever is requested later belongs to the account. */
 const scriptsSettled = (page: Page) =>
