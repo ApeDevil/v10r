@@ -99,10 +99,44 @@ Behavior, compared three ways:
   files listed in another order. Two scoped stylesheets (`RadialGlow`, `WaveDivider`) swap places
   there.
 
-The result that matters is the development one. The bundler already drops the layer from the
-shipped code, so a reader of the site gains nothing. The dev server does not: Vite's
-[performance guide](https://vite.dev/guide/performance) advises against barrel files because every
-file behind one has to be fetched and transformed. Load time in the dev server was not measured.
+The bundler already drops the layer from the shipped code, so a reader of the site gains nothing.
+The dev server does not: Vite's [performance guide](https://vite.dev/guide/performance) advises
+against barrel files because every file behind one has to be fetched and transformed. The next
+section measures what that costs.
+
+## What the layer costs a developer
+
+Read at `c7df1a9` (24 December 2026) on `/showcases/forms/basics/contact`, in three worktrees, each
+with its own `bun install`: the code as it is, the same code again, and the code without the layer
+(again 76 files, 0 changed bindings). Six rounds in rotating order, after one that fills Vite's
+cache. Each cell is the median over the rounds; the second column shows how far two identical
+copies drift apart.
+
+| | With the layer | The same again | Without |
+|---|---|---|---|
+| Start to first answer | 34.0 s | 32.8 s | 31.7 s |
+| Start to working page | 35.3 s | 34.2 s | 35.5 s |
+| Reload to working page | 2.40 s | 2.25 s | 2.20 s |
+| Requests per reload | 596 | 597 | 524 |
+| Save a component, change on the page | 1.02 s | 0.98 s | 0.99 s |
+| Save `typography.ts`, change on the page | 1.20 s | 1.07 s | 1.04 s |
+| Modules refreshed by that save | 15 | 15 | 1 |
+
+**Time.** No difference can be told from noise. In single rounds the identical copies are up to 8 s
+apart at start and 0.4 s at reload, and the copy without the layer stays about within that. A saving
+smaller than this may exist; 72 fewer requests do not turn into one a developer would notice.
+
+**Spread of an edit.** This difference is real, and it does not come from the layer as such. The
+`index.ts` of `typography` also re-exports `typographyVariants`, which the barrel above it does not
+pass on. Through that line an edit of `typography.ts` reaches every loaded component that imports the
+barrel, and they are all refreshed. Deleting that one line, with all 76 files in place, gives the
+same single refresh. Where the barrel does pass the name on, removing the layer helps less: 23 to 15
+modules for `icon-button.ts`, 17 to 16 for `tag.ts`. 19 of the 76 files carry such a line.
+
+```bash
+set -a; . ./.env.placeholder; set +a
+node --experimental-strip-types scripts/perf/dev-loop-probe.ts base=../base twin=../twin lean=../lean
+```
 
 ## Alternatives considered
 
@@ -116,9 +150,16 @@ file behind one has to be fetched and transformed. Load time in the dev server w
 
 ## Decision
 
-The per-component `index.ts` in `primitives/` and `composites/` can disappear. This goal proves it
-and changes no production module. Applying it is a separate change: 76 files go, the importers are
-edited by the command, and the rule "folder per component … + `index.ts` barrel" in
+**Retain.** The per-component `index.ts` in `primitives/` and `composites/` could disappear without
+changing what ships, but no time comes back for it, neither to a reader nor measurably to a developer.
+Against that stand 144 touched files and a rewritten folder rule. No production module was changed.
+
+The cheaper step, if the spread of an edit ever bothers: drop the re-exports of variant modules that
+nobody imports through the folder, in up to 19 files, and keep the folders as they are.
+
+Look again when the layer has grown to several times its size, or when the reload of a dev page is
+dominated by requests. Applying the removal would mean: 76 files go, the importers are edited by the
+command, and the rule "folder per component … + `index.ts` barrel" in
 [components.md](../../../docs/blueprint/design/components.md) and [codebase-organization.md](../../../docs/codebase-organization.md)
 has to change with it, or the layer grows back.
 
@@ -128,6 +169,11 @@ has to change with it, or the layer grows back.
   bundles.
 - Functions that only call another function are not counted, only modules.
 - The 27 % is a count of modules, not a time.
+- The dev server was timed on one page, in a four-core cloud machine with headless Chromium, and
+  with native file watching. The repository's own setting polls once a second, which adds up to a
+  second to every save on both sides.
+- Not timed: the first start with an empty dependency cache, the type check and the test run.
+- The one-line alternative was tried on `typography` only. The 19 were found by reading the files.
 - A path written inside a longer string, or in prose, is not seen. Two paths in
   `docs/blueprint/app-shell/component-organization.md` name removed files.
 - The build comparison is one build per side.
