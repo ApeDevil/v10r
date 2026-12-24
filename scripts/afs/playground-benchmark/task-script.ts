@@ -127,11 +127,12 @@ async function untilSaved(page: Page, before: number) {
 
 async function editCell(page: Page, row: number, col: number, value: string) {
 	const saved = await savedEdits(page);
+	const unchanged = (await sheetCell(page, row, col).innerText()) === value;
 	await sheetCell(page, row, col).dblclick();
 	await page.keyboard.press('ControlOrMeta+A');
 	await page.keyboard.type(value);
 	await page.keyboard.press('Enter');
-	await untilSaved(page, saved);
+	if (!unchanged) await untilSaved(page, saved);
 }
 
 async function closeShownPanel(page: Page, label: string) {
