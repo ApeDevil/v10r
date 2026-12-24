@@ -49,6 +49,16 @@ describe('classifyDbError', () => {
 		expect(err.kind).toBe(expectedKind);
 	});
 
+	it('reads a duplicate key from the cause, whatever the wrapper says', () => {
+		const wrapper = new Error('Failed query: insert … params: timeout', { cause: { code: '23505' } });
+		expect(classifyDbError(wrapper)).toMatchObject({ kind: 'constraint', code: '23505' });
+		expect(classifyDbError(new Error('outer', { cause: wrapper }))).toMatchObject({ kind: 'constraint' });
+	});
+
+	it('takes the SQLSTATE of the error itself before that of its cause', () => {
+		expect(classifyDbError({ code: '40001', cause: { code: '23505' } }).kind).toBe('serialization');
+	});
+
 	it('falls back to unknown for unrecognized errors', () => {
 		const err = classifyDbError(new Error('something weird'));
 		expect(err.kind).toBe('unknown');

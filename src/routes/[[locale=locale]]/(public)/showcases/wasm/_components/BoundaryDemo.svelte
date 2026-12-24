@@ -1,47 +1,43 @@
 <script lang="ts">
-/**
- * The boundary tax, made visible — the deliberate counter-example.
- *
- * One multiply per element over a million floats: almost no compute per byte.
- * Three lanes race on the main thread (each round is milliseconds — no worker
- * needed): plain JS, wasm whose &[f32] argument is copied across the boundary
- * every call, and wasm with the data resident in linear memory. The copied lane
- * losing to plain JS IS the exhibit — do not "fix" it.
- */
 import { onMount } from 'svelte';
 import { Button } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
-import { formatMs, median } from '#lib/wasm/bench.ts';
-import { checksum, makeFloatData, scaleInPlace } from '#lib/wasm/filters.ts';
+import { formatMs } from '#lib/wasm/bench.ts';
+import type { BoundaryLane, BoundaryLaneReport } from '#lib/wasm/boundary-bench.ts';
+import type { BoundaryRequest, BoundaryResponse } from '#lib/wasm/kernel-bench.worker.ts';
 
-const LEN = 1_000_000;
-const WARMUP = 3;
-const ROUNDS = 9;
-const FACTOR = 1.5;
-
-interface Lane {
-	key: 'js' | 'copied' | 'resident';
-	label: () => string;
-	median: number;
-	checksum: string;
-}
+const LABELS: Record<BoundaryLane, () => string> = {
+	js: m.showcase_wasm_boundary_lane_js,
+	copied: m.showcase_wasm_boundary_lane_copied,
+	resident: m.showcase_wasm_boundary_lane_resident,
+};
 
 let running = $state(false);
 let error = $state<string | null>(null);
-let lanes = $state<Lane[] | null>(null);
+let lanes = $state.raw<BoundaryLaneReport[] | null>(null);
+let worker: Worker | null = null;
 
 // SSR must stay neutral: the unsupported verdict only renders after mount,
 // from the client's own capability check.
 let mounted = $state(false);
 onMount(() => {
 	mounted = true;
+	return () => {
+		mounted = false;
+		worker?.terminate();
+	};
 });
 const supported = typeof WebAssembly === 'object';
 const maxMedian = $derived(lanes ? Math.max(...lanes.map((l) => l.median)) : 0);
 const checksumsMatch = $derived(lanes !== null && new Set(lanes.map((l) => l.checksum)).size === 1);
 
-function bytes(data: Float32Array): string {
-	return checksum(new Uint8Array(data.buffer, data.byteOffset, data.byteLength));
+function compare(active: Worker): Promise<BoundaryLaneReport[]> {
+	return new Promise((resolve, reject) => {
+		active.onmessage = ({ data }: MessageEvent<BoundaryResponse>) =>
+			data.type === 'error' ? reject(new Error(data.error)) : resolve(data.lanes);
+		active.onerror = (event) => reject(new Error(event.message || 'Worker failed'));
+		active.postMessage({ id: 0, boundary: true } satisfies BoundaryRequest);
+	});
 }
 
 async function run() {
@@ -51,67 +47,15 @@ async function run() {
 	lanes = null;
 
 	try {
-		const { loadKernel } = await import('#lib/wasm/index.ts');
-		const kernel = await loadKernel();
-
-		const jsData = makeFloatData(LEN);
-		let copiedData = makeFloatData(LEN);
-		const times = { js: [] as number[], copied: [] as number[], resident: [] as number[] };
-
-		const resident = new kernel.mod.FloatKernel(LEN);
-		try {
-			new Float32Array(kernel.memory.buffer, resident.ptr(), LEN).set(makeFloatData(LEN));
-
-			const runners = {
-				js: () => scaleInPlace(jsData, FACTOR),
-				copied: () => {
-					copiedData = kernel.mod.scale_copied(copiedData, FACTOR);
-				},
-				resident: () => resident.scale(FACTOR),
-			};
-			// Counterbalanced, warm-up discarded — same protocol as the filter lab.
-			// The lane order rotates each round so no lane always runs in the same
-			// position; timings are stored by lane, not by position. ROUNDS is a
-			// multiple of 3 so every lane sees every position equally often.
-			const rotations: (keyof typeof runners)[][] = [
-				['js', 'copied', 'resident'],
-				['copied', 'resident', 'js'],
-				['resident', 'js', 'copied'],
-			];
-			for (let i = 0; i < WARMUP + ROUNDS; i++) {
-				for (const key of rotations[i % 3]) {
-					const t0 = performance.now();
-					runners[key]();
-					const elapsed = performance.now() - t0;
-					if (i >= WARMUP) times[key].push(elapsed);
-				}
-				// Yield between rounds so a slow device doesn't see one long main-thread stall.
-				await new Promise((resolve) => setTimeout(resolve, 0));
-			}
-
-			const residentOut = new Float32Array(kernel.memory.buffer, resident.ptr(), LEN).slice();
-
-			lanes = [
-				{ key: 'js', label: m.showcase_wasm_boundary_lane_js, median: median(times.js), checksum: bytes(jsData) },
-				{
-					key: 'copied',
-					label: m.showcase_wasm_boundary_lane_copied,
-					median: median(times.copied),
-					checksum: bytes(copiedData),
-				},
-				{
-					key: 'resident',
-					label: m.showcase_wasm_boundary_lane_resident,
-					median: median(times.resident),
-					checksum: bytes(residentOut),
-				},
-			];
-		} finally {
-			resident.free();
-		}
+		const { default: BenchWorker } = await import('#lib/wasm/kernel-bench.worker.ts?worker');
+		if (!mounted) return;
+		worker = new BenchWorker();
+		lanes = await compare(worker);
 	} catch (err) {
 		error = err instanceof Error ? err.message : String(err);
 	} finally {
+		worker?.terminate();
+		worker = null;
 		running = false;
 	}
 }
@@ -136,7 +80,7 @@ async function run() {
 				{#each lanes as lane (lane.key)}
 					<div class="lane">
 						<div class="lane-head">
-							<span class="lane-label">{lane.label()}</span>
+							<span class="lane-label">{LABELS[lane.key]()}</span>
 							<span class="lane-value">{formatMs(lane.median)} ms</span>
 						</div>
 						<div class="bar-track">
