@@ -2,7 +2,8 @@
 import { T, useTask, useThrelte } from '@threlte/core';
 import { CameraControls, type CameraControlsRef, interactivity, OrbitControls, useGltf } from '@threlte/extras';
 import { tick } from 'svelte';
-import { AnimationClip, AnimationMixer, Box3 } from 'three';
+import { Box3 } from 'three';
+import { type ClipPlayer, createClipPlayer } from '#lib/3d/clip-player.ts';
 import type { Model3D, ResolvedViewportConfig } from '#lib/3d/models.ts';
 import { collectPartMeshes, type PartDef, resolvePartId } from '#lib/3d/parts.ts';
 import { THRELTE_MAKE_DEFAULT } from '#lib/utils/threlte-workarounds.ts';
@@ -39,38 +40,23 @@ if (interactive) interactivity();
 const gltf = useGltf(model.path);
 const { invalidate } = useThrelte();
 
-let mixer: AnimationMixer | undefined;
+let player: ClipPlayer | undefined;
 
 const clipTask = useTask(
 	(delta) => {
-		mixer?.update(delta);
+		player?.update(delta);
 	},
 	{ autoStart: false },
 );
 
-// When the model has morph target customization, strip morph tracks from
-// animations so the mixer doesn't overwrite the customizer's values.
-// svelte-ignore state_referenced_locally
-const hasMorphCustomization = (model.customization?.morphTargetGroups?.length ?? 0) > 0;
-
 $effect(() => {
 	const data = $gltf;
 	if (!data || !model.animations) return;
-	if (!mixer) mixer = new AnimationMixer(data.scene);
-	mixer.stopAllAction();
-	const clip = data.animations.find((c) => c.name === currentAnimation);
-	if (!clip) clipTask.stop();
-	if (clip) {
-		const playClip = hasMorphCustomization
-			? new AnimationClip(
-					clip.name,
-					clip.duration,
-					clip.tracks.filter((t) => !t.name.includes('morphTargetInfluences')),
-				)
-			: clip;
-		mixer.clipAction(playClip).play();
-		clipTask.start();
-	}
+	player ??= createClipPlayer(data.scene, data.animations, {
+		keepMorphs: (model.customization?.morphTargetGroups?.length ?? 0) > 0,
+	});
+	if (player.play(currentAnimation)) clipTask.start();
+	else clipTask.stop();
 });
 
 /** Minimal shape of a Threlte interactivity intersection event we rely on. */

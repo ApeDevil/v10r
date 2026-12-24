@@ -1,12 +1,15 @@
 <script lang="ts">
 import { useScheduler, useThrelte } from '@threlte/core';
 import type { FrameLoopSleep } from '#lib/showcases/3d/static-scene/frame-loop-sleep.ts';
+import { answerDocumentAsRoot } from './release-canvas.ts';
 
 let { made }: { made: { frameLoop?: FrameLoopSleep } } = $props();
 
 const scheduler = useScheduler();
 const { dom, size, renderer, invalidate } = useThrelte();
 const wake = () => made.frameLoop?.wake();
+
+answerDocumentAsRoot(dom);
 
 let invalidated = scheduler.frameInvalidated;
 Object.defineProperty(scheduler, 'frameInvalidated', {
