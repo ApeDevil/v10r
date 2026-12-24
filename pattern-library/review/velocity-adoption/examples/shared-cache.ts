@@ -3,23 +3,23 @@ export interface Store {
 	set(key: string, value: string, options: { expiresInSeconds: number; onlyIfAbsent?: boolean }): Promise<boolean>;
 	delete(key: string): Promise<void>;
 }
-export interface Policy {
+interface Policy {
 	name: string;
 	freshSeconds: number;
 	staleSeconds?: number;
 	belongsTo: 'everyone' | 'owner';
 	computeTimeoutMs?: number;
 }
-export interface Question {
+interface Question {
 	input: unknown;
 	owner?: string;
 }
-export interface Answer<T> {
+interface Answer<T> {
 	value: T;
 	stale: boolean;
 	from: 'memory' | 'store' | 'origin';
 }
-export interface CacheParts {
+interface CacheParts {
 	store: Store | null;
 	now?: () => number;
 	keepAlive?: (promise: Promise<unknown>) => void;

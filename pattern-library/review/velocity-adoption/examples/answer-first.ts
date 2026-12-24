@@ -1,8 +1,8 @@
-export interface Order {
+interface Order {
 	id: string;
 	item: string;
 }
-export interface Parts {
+interface Parts {
 	saveOrder(order: Order): Promise<void>;
 	loadOrder(id: string): Promise<Order | null>;
 	lookups: { name: string; run(id: string): Promise<unknown> }[];

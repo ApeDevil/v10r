@@ -1,11 +1,11 @@
-export interface VendorLimits {
+interface VendorLimits {
 	maxRunning: number;
 	maxWaiting: number;
 	failuresToStop: number;
 	withinMs: number;
 	stopForMs: number;
 }
-export interface CallOptions {
+interface CallOptions {
 	importance: 'needed' | 'optional';
 	repeatable?: boolean;
 	attempts?: number;

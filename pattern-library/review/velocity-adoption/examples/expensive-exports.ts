@@ -1,10 +1,10 @@
-export interface Job {
+interface ExportJob {
 	owner: string;
 	document: string;
 	revision: number;
 	options: object;
 }
-type Render = (job: Job, signal: AbortSignal) => Promise<Uint8Array>;
+type Render = (job: ExportJob, signal: AbortSignal) => Promise<Uint8Array>;
 
 interface Run {
 	result: Promise<Uint8Array>;
@@ -29,7 +29,7 @@ export function openExports({ maxRunning, render }: { maxRunning: number; render
 	const joinable = new Map<string, Run>();
 	let running = 0;
 
-	function start(key: string, job: Job): Run {
+	function start(key: string, job: ExportJob): Run {
 		const { promise: result, resolve } = Promise.withResolvers<Uint8Array>();
 		const run: Run = { result, waiting: 0, stop: new AbortController() };
 		joinable.set(key, run);
@@ -49,7 +49,7 @@ export function openExports({ maxRunning, render }: { maxRunning: number; render
 		get running() {
 			return running;
 		},
-		request(job: Job, signal?: AbortSignal): Promise<Uint8Array> {
+		request(job: ExportJob, signal?: AbortSignal): Promise<Uint8Array> {
 			if (signal?.aborted) return Promise.reject(signal.reason);
 			const key = canonical([job.owner, job.document, job.revision, job.options]);
 			let run = joinable.get(key);
