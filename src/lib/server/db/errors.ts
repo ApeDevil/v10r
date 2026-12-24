@@ -1,3 +1,4 @@
+import { isUniqueViolation, PG_UNIQUE_VIOLATION } from '#lib/server/db/shared/folder-tree.ts';
 import { ServerError } from '#lib/server/errors/index.ts';
 
 export type DbErrorKind =
@@ -79,6 +80,7 @@ export function classifyDbError(err: unknown): DbError {
 	const code = (err as { code?: unknown })?.code;
 
 	if (typeof code === 'string' && SQLSTATE.test(code)) return classified(classifyCode(code), code);
+	if (isUniqueViolation(err)) return classified('constraint', PG_UNIQUE_VIOLATION);
 	if (message.includes('timeout') || message.includes('ETIMEDOUT')) return classified('timeout', 'TIMEOUT');
 	if (message.includes('fetch failed') || message.includes('ECONNREFUSED')) return classified('connection', 'NETWORK');
 	return classified('unknown');

@@ -53,6 +53,7 @@ const config: KnipConfig = {
 		'scripts/db/verify-tx-rollback.ts',
 		'scripts/frontend/control-inventory.ts',
 		'scripts/mcp/claude-code-compat/annotated-server.ts',
+		'scripts/patterns/agent-context-bench.ts',
 		'scripts/patterns/agent-eval.ts',
 		'scripts/patterns/composition-replay.ts',
 		'scripts/perf/browser-compute.ts',
