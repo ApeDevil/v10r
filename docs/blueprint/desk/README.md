@@ -38,7 +38,7 @@ A published `ai:refresh_file` is a request, not a result. The panel showing the 
 
 ### Desk Bot session
 
-The bot panel (`panels/bot/ChatPanel.svelte`) is the view over a `DeskBotSession` (`panels/bot/desk-bot-session.svelte.ts`, registered in `#lib/state/desk-bot-session-registry.ts`) keyed by user, workspace and panel — the same outlive-the-panel pattern as the spreadsheet session, so a layout move loses neither the live stream nor the record of which tool effects were already dispatched. Approval is a **proposal run** on the session (`approving` → the server's status, `unknown` until `GET /api/ai/proposals/[id]` settles a lost response); the server's execution receipt message joins the thread, and no model turn follows an approval. `SessionMonitor` tears every session down on logout.
+The bot panel (`panels/bot/ChatPanel.svelte`) is the view over a `DeskBotSession` (`panels/bot/desk-bot-session.svelte.ts`, registered in `#lib/state/desk-bot-session-registry.ts`) keyed by user, workspace and panel — the same outlive-the-panel pattern as the spreadsheet session, so a layout move loses neither the live stream nor the record of which tool effects were already dispatched. Approval is a **proposal run** on the session (`approving` → the server's status, `unknown` until `GET /api/ai/proposals/[id]` settles a lost response); the server's execution receipt message joins the thread, and no model turn follows an approval. `AppShell` tears every session down when the account leaves or changes.
 
 ### Markdown viewer
 

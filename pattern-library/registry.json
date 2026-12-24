@@ -3424,7 +3424,9 @@
 			"category": "app-shell",
 			"summary": "Defines the app shell's structural layout — a collapsible sidebar for primary navigation, a main content area, and a persistent footer, with no global header.",
 			"when_to_use": "Reach for it when building or modifying the top-level app shell wrapper or its breakpoint/z-index behavior.",
-			"avoid_when": [],
+			"avoid_when": [
+				"A content site with a handful of pages: a plain top navigation needs no rail, drawer or shell state"
+			],
 			"alternatives": [],
 			"needs": [],
 			"capabilities": ["shell layout", "sidebar-first navigation"],
@@ -3468,6 +3470,20 @@
 					"path": "/showcases/shell",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "sidebar-restore",
+					"kind": "unit-test",
+					"path": "src/lib/state/sidebar-restore.test.ts",
+					"tests": ["sidebar restore before hydration"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A stored open sidebar is reserved before hydration"
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
@@ -3481,7 +3497,7 @@
 			"category": "app-shell",
 			"summary": "Implements an asymmetric responsive sidebar — a persistent hover-expanding rail on desktop and an off-canvas thumb-accessible drawer on mobile, triggered by a FAB.",
 			"when_to_use": "Reach for it when adapting primary navigation to different viewport sizes or adjusting sidebar width/expand behavior.",
-			"avoid_when": [],
+			"avoid_when": ["Fewer than about five destinations: a visible row of links costs no extra tap"],
 			"alternatives": [],
 			"needs": [
 				{
@@ -3517,6 +3533,9 @@
 				},
 				{
 					"path": "src/lib/state/sidebar.svelte.ts"
+				},
+				{
+					"path": "src/lib/state/sidebar-width.ts"
 				}
 			],
 			"invariants": [],
@@ -3527,6 +3546,36 @@
 					"path": "/showcases/shell/sidebar",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "drawer-yields",
+					"kind": "browser-test",
+					"path": "tests/browser/frontend-contracts.spec.ts",
+					"tests": ["the mobile drawer yields to a dialog opened from it, and focus comes home"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The mobile drawer yields to a dialog opened from it"
+						}
+					],
+					"environments": ["browser"],
+					"routes": ["/showcases/shell/modals"],
+					"note": "Not run in this review"
+				},
+				{
+					"id": "sidebar-geometry",
+					"kind": "unit-test",
+					"path": "src/lib/state/sidebar-width.test.ts",
+					"tests": ["sidebar width"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The width drawn before hydration is the width the hydrated shell sets"
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
@@ -3538,9 +3587,9 @@
 			"tier": "light",
 			"title": "Navigation structure & progressive disclosure",
 			"category": "app-shell",
-			"summary": "Structures nav items as compound split buttons — a primary click zone that navigates and a dropdown zone that progressively reveals subpages or section anchors.",
+			"summary": "Nav items whose main click always navigates, while subpages or section anchors are revealed progressively: a hover flyout on desktop, a chevron on mobile.",
 			"when_to_use": "Reach for it when adding a new top-level navigation item or deciding how its children should be disclosed.",
-			"avoid_when": [],
+			"avoid_when": ["Actions rather than destinations: use a menu, these are links"],
 			"alternatives": [],
 			"needs": [],
 			"capabilities": ["progressive disclosure", "nav hierarchy"],
@@ -3568,6 +3617,20 @@
 					"path": "/showcases/shell/sidebar",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "nav-registry-complete",
+					"kind": "unit-test",
+					"path": "src/lib/nav/routes.gate.test.ts",
+					"tests": ["every account and admin page is in the nav registry"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Every account and admin page is reachable from the navigation registry"
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
@@ -3581,7 +3644,7 @@
 			"category": "app-shell",
 			"summary": "A central registry of global, navigation, and contextual keyboard shortcuts (e.g. Cmd+K for search, ? for help) surfaced through a discoverable help modal.",
 			"when_to_use": "Reach for it when adding a new keyboard shortcut or needing conflict-free discoverability across the app shell.",
-			"avoid_when": [],
+			"avoid_when": ["WCAG 2.1.4 conformance is required and no setting exists to turn single-character shortcuts off"],
 			"alternatives": [],
 			"needs": [],
 			"capabilities": ["keyboard shortcuts", "shortcut discoverability"],
@@ -3617,6 +3680,20 @@
 					"path": "/showcases/shell/shortcuts",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "keyboard-dispatch",
+					"kind": "unit-test",
+					"path": "src/lib/shortcuts/keyboard.test.ts",
+					"tests": ["keyboard shortcut dispatch"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Shortcuts match the character typed, Ctrl and ⌘ alike, in sequences, and ignore input-method, repeat and autofill events"
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
@@ -3630,8 +3707,13 @@
 			"category": "app-shell",
 			"summary": "Manages a stacked layer of modals and dialogs (quick search, shortcuts help, session expiry) through a shared state module and dialog primitives.",
 			"when_to_use": "Reach for it when opening a new modal that must coexist with, or stack above, other overlays.",
-			"avoid_when": [],
-			"alternatives": [],
+			"avoid_when": ["One dialog at a time from one library: its own Escape handling is enough"],
+			"alternatives": [
+				{
+					"approach": "Native dialog element with showModal()",
+					"prefer_when": "the browser top layer is enough and no hand-rolled layer has to know its place"
+				}
+			],
 			"needs": [],
 			"capabilities": ["modal stack", "overlay management"],
 			"keywords": ["modals", "dialog", "layer stack", "overlay"],
@@ -3651,6 +3733,9 @@
 				{
 					"path": "src/lib/components/primitives/dialog",
 					"kind": "dir"
+				},
+				{
+					"path": "src/lib/state/layer-stack.svelte.ts"
 				}
 			],
 			"invariants": [],
@@ -3661,6 +3746,50 @@
 					"path": "/showcases/shell/modals",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "layer-order",
+					"kind": "unit-test",
+					"path": "src/lib/state/layer-stack.svelte.test.ts",
+					"tests": ["layerStack"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Only the top layer is dismissed, and a layer does not yield to one it opened"
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "app-dialogs-exclusive",
+					"kind": "unit-test",
+					"path": "src/lib/state/modals.svelte.test.ts",
+					"tests": ["app-level dialogs"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Opening one app-level dialog replaces another, and the replaced one cannot close it"
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "overlay-focus-return",
+					"kind": "browser-test",
+					"path": "tests/browser/frontend-contracts.spec.ts",
+					"tests": ["Escape closes an app-level dialog and focus returns to its trigger"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Escape closes the dialog and focus returns to its trigger"
+						}
+					],
+					"environments": ["browser"],
+					"routes": ["/showcases/shell/modals"],
+					"note": "Not run in this review"
 				}
 			],
 			"emulation_notes": [],
@@ -3674,8 +3803,13 @@
 			"category": "app-shell",
 			"summary": "Ephemeral, stacking feedback messages (success/error/warning/info) shown in response to user-initiated actions, distinct from the persistent notification center.",
 			"when_to_use": "Reach for it when giving immediate feedback for a user action such as a save, delete, or copy, optionally with an undo affordance.",
-			"avoid_when": [],
-			"alternatives": [],
+			"avoid_when": ["The message is the only place to learn a fact or fix an error: keep it in the page"],
+			"alternatives": [
+				{
+					"approach": "Inline status next to the control",
+					"prefer_when": "the result belongs to one field or button"
+				}
+			],
 			"needs": [],
 			"capabilities": ["toast notifications", "stacking feedback"],
 			"keywords": ["toast", "undo", "feedback", "notifications", "stacking"],
@@ -3705,6 +3839,20 @@
 					"path": "/showcases/shell/toasts",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "toast-lifetime",
+					"kind": "unit-test",
+					"path": "src/lib/state/toast.svelte.test.ts",
+					"tests": ["toast lifetime"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A toast expires only after it was on screen, and its clock stops while the reader is on it"
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
@@ -3716,9 +3864,9 @@
 			"tier": "light",
 			"title": "Session lifecycle UI",
 			"category": "app-shell",
-			"summary": "Shell-level UI that reacts to authentication session state — showing an expiry warning, a re-authentication modal on expiry, and immediate redirect on revocation.",
+			"summary": "Shell-level UI that reacts to authentication session state — an expiry warning, a sign-in-again dialog on expiry, and the previous account's live state dropped.",
 			"when_to_use": "Reach for it when handling session expiry warnings or re-authentication prompts inside the app shell.",
-			"avoid_when": [],
+			"avoid_when": ["Sessions that never end while a tab is open, or an app without signed-in state in the page"],
 			"alternatives": [],
 			"needs": [],
 			"capabilities": ["session expiry ui", "re-authentication"],
@@ -3754,6 +3902,34 @@
 					"path": "/showcases/shell/session",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "session-state",
+					"kind": "unit-test",
+					"path": "src/lib/state/session.svelte.test.ts",
+					"tests": ["session lifecycle state"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The session warns, expires, renews and forgets the user when the account is lost"
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "account-change-drops-thread",
+					"kind": "unit-test",
+					"path": "src/lib/state/chatbot-conversation.svelte.test.ts",
+					"tests": ["the account behind the thread"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A thread does not outlive the account that owns it"
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
@@ -3767,7 +3943,7 @@
 			"category": "app-shell",
 			"summary": "Defines visual feedback for initial load, navigation, data fetch, action, and streaming states using skeleton screens and a navigation progress bar.",
 			"when_to_use": "Reach for it when a page or component needs perceived-performance feedback while data or a route is loading.",
-			"avoid_when": [],
+			"avoid_when": ["The answer usually arrives within a moment: a placeholder that flashes is worse than none"],
 			"alternatives": [],
 			"needs": [],
 			"capabilities": ["loading skeletons", "navigation progress"],
@@ -3799,6 +3975,20 @@
 					"covers": [],
 					"environments": ["browser"],
 					"note": "Skeleton variants in the data-display section"
+				},
+				{
+					"id": "skeleton-render",
+					"kind": "unit-test",
+					"path": "src/lib/components/primitives/skeleton/skeleton.render.test.ts",
+					"tests": ["skeletons"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Placeholders are hidden from assistive technology and render the same on server and client"
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
@@ -3812,7 +4002,7 @@
 			"category": "app-shell",
 			"summary": "Standardizes the anatomy (icon, title, description, action) for UI shown when there is no data — first-run, zero search results, deleted content, or error recovery.",
 			"when_to_use": "Reach for it when a list, search, or page has no data to render and needs a first-run or zero-result affordance instead of a blank screen.",
-			"avoid_when": [],
+			"avoid_when": ["Loading failed: show an error with a retry, never \"nothing here\""],
 			"alternatives": [],
 			"needs": [],
 			"capabilities": ["empty state ui"],
@@ -3841,6 +4031,20 @@
 					"covers": [],
 					"environments": ["browser"],
 					"note": "EmptyState in the feedback section"
+				},
+				{
+					"id": "empty-state-render",
+					"kind": "unit-test",
+					"path": "src/lib/components/composites/empty-state/empty-state.render.test.ts",
+					"tests": ["EmptyState"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Icon, title, reason and action render, and absent parts leave no box"
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
@@ -3852,9 +4056,9 @@
 			"tier": "light",
 			"title": "Page header",
 			"category": "app-shell",
-			"summary": "A per-page header component (breadcrumbs, title, actions) rendered inside the main content area instead of a global header, keeping page-specific chrome scoped and safe against XSS.",
+			"summary": "A per-page header component (breadcrumbs, title, actions) rendered inside the main content area instead of a global header, keeping page-specific chrome scoped and its text escaped.",
 			"when_to_use": "Reach for it when a page needs a title, breadcrumbs, or action buttons without adding a site-wide header.",
-			"avoid_when": [],
+			"avoid_when": ["A page whose content already starts with its own h1"],
 			"alternatives": [],
 			"needs": [],
 			"capabilities": ["page header", "breadcrumbs"],
@@ -3883,6 +4087,20 @@
 					"covers": [],
 					"environments": ["browser"],
 					"note": "The shell showcase demonstrates the page chrome PageHeader anchors"
+				},
+				{
+					"id": "page-header-render",
+					"kind": "unit-test",
+					"path": "src/lib/components/composites/page-header/page-header.render.test.ts",
+					"tests": ["PageHeader"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Titles and labels render as text; only the last breadcrumb is the current page"
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
@@ -3896,7 +4114,7 @@
 			"category": "app-shell",
 			"summary": "A universal search combining an instant client-side lane with a debounced server-side full-text-search lane, surfaced via a Cmd+K command palette and a dedicated /search page.",
 			"when_to_use": "Reach for it when adding a new searchable surface (page, doc, showcase) or extending the command palette's result grouping.",
-			"avoid_when": [],
+			"avoid_when": ["A small site whose navigation already shows every destination"],
 			"alternatives": [],
 			"needs": [
 				{
@@ -3924,6 +4142,13 @@
 				{
 					"path": "src/lib/server/search",
 					"kind": "dir"
+				},
+				{
+					"path": "src/lib/state/search.svelte.ts"
+				},
+				{
+					"path": "src/lib/search",
+					"kind": "dir"
 				}
 			],
 			"invariants": [],
@@ -3944,6 +4169,34 @@
 					"environments": ["browser"],
 					"appRoute": true,
 					"note": "GET"
+				},
+				{
+					"id": "search-engine",
+					"kind": "unit-test",
+					"path": "src/lib/state/search.svelte.test.ts",
+					"tests": ["createSearchEngine shard loading"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The index loads on first use, and a failure is told apart from an empty answer"
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "docs-lane",
+					"kind": "unit-test",
+					"path": "src/lib/server/search/adapters/docs.test.ts",
+					"tests": ["searchDocs scores only the documents that contain every query token"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The token filter returns what scoring the whole corpus returns"
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],
@@ -9752,8 +10005,13 @@
 			"category": "app-shell",
 			"summary": "Per-visitor palette, typography and radius resolution: a randomizer over pre-validated, WCAG-compliant sets, a manual picker and optional saved custom palettes, kept orthogonal to the dark/light theme and deliberately without a site-wide brand lock.",
 			"when_to_use": "Use when a visitor's own style preference should drive theming instead of a fixed site-wide brand, or when playground surfaces benefit from memorable visual variation without harming accessibility.",
-			"avoid_when": [],
-			"alternatives": [],
+			"avoid_when": ["The brand must look the same to every visitor"],
+			"alternatives": [
+				{
+					"approach": "Light and dark only, from prefers-color-scheme",
+					"prefer_when": "visitors need comfort, not variety"
+				}
+			],
 			"needs": [
 				{
 					"need": "relational-db",
@@ -9852,6 +10110,34 @@
 					"covers": [],
 					"environments": ["browser"],
 					"note": "Decorative ornaments and backgrounds"
+				},
+				{
+					"id": "device-shell",
+					"kind": "unit-test",
+					"path": "src/lib/state/device-shell.test.ts",
+					"tests": ["device shell"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A static page resolves theme, width and style from the cookies the server reads"
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "style-merge",
+					"kind": "unit-test",
+					"path": "src/lib/styles/random/style-config.test.ts",
+					"tests": ["mergeStyleConfig"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Changing one style dimension leaves the others alone"
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [],

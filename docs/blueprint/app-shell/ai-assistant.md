@@ -19,7 +19,7 @@ Three states, owned by a **client-only module singleton** (`src/lib/state/chatbo
 - **Minimize** (never destroys): the `—` button; `Esc` (focus inside the panel); `Ctrl+J`; following one of Vely's same-tab links; another modal opening.
 - **Destroy** (`closed`): the `×` button only.
 - **Restore**: the sidebar "Resume Vely" trigger (desktop), the `VelyMinimizedBubble` (mobile), or `Ctrl+J`.
-- **Teardown**: `SessionMonitor` calls `chatbotConversation.reset()` on logout/expiry (aborts the stream, clears the resume pointer).
+- **Teardown**: `AppShell` calls `chatbotConversation.setUser()`, which resets the thread when the account leaves or changes (aborts the stream, clears the resume pointer).
 
 ---
 

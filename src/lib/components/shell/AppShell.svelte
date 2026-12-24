@@ -9,11 +9,13 @@ import * as m from '#lib/paraglide/messages.js';
 import type { SearchResult } from '#lib/search/types.ts';
 import type { ResolvedAnnouncement } from '#lib/server/admin/announcements.ts';
 import { chatbotConversation } from '#lib/state/chatbot-conversation.svelte.ts';
+import { resetDeskBotSessions } from '#lib/state/desk-bot-session-registry.ts';
 import { getModals } from '#lib/state/modals.svelte.ts';
 import { createSearchEngine } from '#lib/state/search.svelte.ts';
 import { type Session, setSessionContext } from '#lib/state/session.svelte.ts';
 import { getSidebar } from '#lib/state/sidebar.svelte.ts';
 import { getTheme } from '#lib/state/theme.svelte.ts';
+import { getToast } from '#lib/state/toast.svelte.ts';
 import { cn } from '#lib/utils/cn.ts';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
@@ -55,6 +57,16 @@ $effect(() => {
 const modals = getModals();
 const sidebar = getSidebar();
 const theme = getTheme();
+const toast = getToast();
+
+function offerReload(feature: string): void {
+	toast.show({
+		type: 'error',
+		message: feature,
+		duration: 0,
+		action: { label: m.shell_update_reload(), onclick: () => location.reload() },
+	});
+}
 
 // Dynamic Chatbot — loads the chatbot view graph only once the assistant is non-closed.
 // The heavy ai / @ai-sdk/svelte graph itself is pulled lazily inside the chatbot-session
@@ -63,9 +75,16 @@ let ChatbotComponent: typeof import('#lib/components/composites/chatbot/index.ts
 
 $effect(() => {
 	if (chatbotConversation.phase !== 'closed' && !ChatbotComponent) {
-		import('#lib/components/composites/chatbot/index.ts').then((m) => {
-			ChatbotComponent = m.Chatbot;
-		});
+		import('#lib/components/composites/chatbot/index.ts').then(
+			(mod) => {
+				ChatbotComponent = mod.Chatbot;
+			},
+			() => {
+				if (chatbotConversation.phase !== 'open') return;
+				chatbotConversation.minimize();
+				offerReload(m.shell_ai_assistant());
+			},
+		);
 	}
 });
 
@@ -76,10 +95,10 @@ const chatDocked = $derived(chatbotConversation.phase === 'open' && !chatbotConv
 
 // Hand the singleton the live user id (resume pointer + cross-user guard + sign-in
 // gate). Reactive, not onMount-only: client-side logout (signOutAndFlush →
-// refreshAll → goto) updates the session prop WITHOUT remounting this shell, and
-// the gate must flip to 'auth_required' right then.
+// refreshAll → goto) updates the session prop WITHOUT remounting this shell, and the gate
+// must flip to 'auth_required' and the previous account's live threads end right then.
 $effect(() => {
-	chatbotConversation.setUser(session?.user?.id);
+	if (chatbotConversation.setUser(session?.user?.id)) resetDeskBotSessions();
 });
 
 // If this tab had a live thread before a reload, surface the minimized indicator
@@ -101,9 +120,16 @@ let CommandPalette: typeof import('#lib/components/composites/command-palette/Co
 	$state(null);
 function loadCommandPalette(): void {
 	if (CommandPalette) return;
-	import('#lib/components/composites/command-palette/CommandPalette.svelte').then((mod) => {
-		CommandPalette = mod.default;
-	});
+	import('#lib/components/composites/command-palette/CommandPalette.svelte').then(
+		(mod) => {
+			CommandPalette = mod.default;
+		},
+		() => {
+			if (!modals.quickSearchOpen) return;
+			modals.close();
+			offerReload(m.shell_search());
+		},
+	);
 }
 $effect(() => {
 	if (modals.quickSearchOpen) loadCommandPalette();
@@ -171,12 +197,12 @@ const panelSearchItems = $derived(
 		type: 'panel' as const,
 		label: p.label,
 		icon: p.icon ?? 'i-lucide-layout-grid',
-		action: () => goto(`/showcases/desk?open=${p.type}`),
+		action: () => goto(localizeHref(`/showcases/desk?open=${p.type}`)),
 		hint: page.url.pathname !== '/showcases/desk' ? m.shell_opens_in_desk() : undefined,
 		secondary: {
 			icon: 'i-lucide-external-link',
 			label: m.shell_open_panel_in_new_tab({ panel: p.label }),
-			action: () => window.open(`/showcases/desk?open=${p.type}`, '_blank'),
+			action: () => window.open(localizeHref(`/showcases/desk?open=${p.type}`), '_blank'),
 		},
 	})),
 );
@@ -252,6 +278,7 @@ const searchItems = $derived<CommandPaletteItem[]>([
 		items={searchItems}
 		mode="search"
 		loading={search.status === 'loading'}
+		failed={search.status === 'error'}
 	/>
 {/if}
 
@@ -264,6 +291,4 @@ const searchItems = $derived<CommandPaletteItem[]>([
 
 <ShortcutsDialog />
 
-{#if session}
-	<SessionMonitor {session} />
-{/if}
+<SessionMonitor />

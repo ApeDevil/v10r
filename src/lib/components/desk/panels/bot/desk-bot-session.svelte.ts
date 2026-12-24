@@ -7,7 +7,7 @@
  * effects were already dispatched all have to survive that — a remount that replayed a
  * cached "created file" effect opened the file a second time. Keyed by user, workspace
  * and panel so a user switch structurally never sees another user's thread; torn down
- * by `resetDeskBotSessions()` (`desk-bot-session-registry.ts`) from `SessionMonitor` on
+ * by `resetDeskBotSessions()` (`desk-bot-session-registry.ts`) from `AppShell` on
  * logout, beside the chatbot's.
  *
  * Effects need the dock and the bus, which are component context. The mounted panel

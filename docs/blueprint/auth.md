@@ -545,7 +545,7 @@ not call the auth client directly:
    subscription, signs out, and only on success erases that user's draft slots
    (shared-device hygiene where a browser ignores the header) and flushes SW caches.
 
-Forced exits — a revoked session (`SessionMonitor` → `/auth/login?reason=revoked`) or an
+Forced exits — a revoked session (a protected page's guard → `/auth/login`) or an
 expired one — send no sign-out request: no `Clear-Site-Data`, nothing discarded. The drafts
 stay under the user's key and the spreadsheet offers them for recovery after the same user
 signs in again.

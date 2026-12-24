@@ -18,8 +18,8 @@
  *   - every mutator is browser-gated, so the server never writes this state and every
  *     SSR render observes the default → no leak, no hydration mismatch.
  *
- * Teardown is named, not assumed: `reset()` is called by `SessionMonitor` on logout /
- * session-expiry (aborts the stream, drops the instance, clears the resume pointer).
+ * Teardown is named, not assumed: `setUser()` calls `reset()` when the account leaves
+ *  (aborts the stream, drops the instance, clears the resume pointer).
  */
 import type { Chat } from '@ai-sdk/svelte';
 import { untrack } from 'svelte';
@@ -130,10 +130,16 @@ class ChatbotSession {
 		return this.chat?.status === 'submitted' || this.chat?.status === 'streaming';
 	}
 
-	/** AppShell hands us the live session user id (for the resume pointer + guard). */
-	setUser(id: string | undefined): void {
-		const signedIn = !!id && id !== this.#userId;
+	/**
+	 * AppShell hands us the live session user id (for the resume pointer + guard). True when
+	 * another account was here before: its live thread has just been dropped.
+	 */
+	setUser(id: string | undefined): boolean {
+		const previous = this.#userId;
+		const signedIn = !!id && id !== previous;
+		const accountLeft = !!previous && id !== previous;
 		this.#userId = id;
+		if (accountLeft) untrack(() => this.reset());
 		this.gate = id ? 'ok' : 'auth_required';
 		// Login can return via client-side goto (passkey/OTP), so the live instance —
 		// and a stale 401 error on it — can survive sign-in; drop it once, on that
@@ -146,6 +152,7 @@ class ChatbotSession {
 				this.lastError = null;
 			});
 		}
+		return accountLeft;
 	}
 
 	/** Lazily construct the live `Chat` (client-only, idempotent). Pulls the heavy
@@ -337,7 +344,7 @@ class ChatbotSession {
 		this.phase = 'minimized';
 	}
 
-	/** Teardown owner = SessionMonitor on logout/expiry. Aborts the stream cleanly. */
+	/** Ends the thread; `setUser()` calls it when the account leaves. Aborts the stream cleanly. */
 	reset(): void {
 		this.phase = 'closed';
 		this.answerReady = false;

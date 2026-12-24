@@ -1,25 +1,26 @@
 import { browser } from '$app/env';
 import { findShortcutByKeys } from './registry';
 
-let sequenceKeys: string[] = [];
-let sequenceTimeout: ReturnType<typeof setTimeout> | null = null;
 const SEQUENCE_TIMEOUT_MS = 500;
 
 export function initKeyboardHandler(): () => void {
 	if (!browser) return () => {};
 
+	let sequenceStart = '';
+	let sequenceTimeout: ReturnType<typeof setTimeout> | undefined;
+
 	const handleKeydown = (event: KeyboardEvent) => {
 		if (shouldIgnoreEvent(event)) return;
 
-		const keyString = buildKeyString(event);
-		if (!keyString) return;
+		const keys = keyStringOf(event);
+		const shortcut = (sequenceStart && findShortcutByKeys(`${sequenceStart} ${keys}`)) || findShortcutByKeys(keys);
 
-		if (isSequenceStart(keyString)) {
-			handleSequence(keyString, event);
-			return;
-		}
+		clearTimeout(sequenceTimeout);
+		sequenceStart = shortcut ? '' : keys;
+		sequenceTimeout = setTimeout(() => {
+			sequenceStart = '';
+		}, SEQUENCE_TIMEOUT_MS);
 
-		const shortcut = findShortcutByKeys(keyString);
 		if (shortcut?.action) {
 			event.preventDefault();
 			shortcut.action();
@@ -30,81 +31,33 @@ export function initKeyboardHandler(): () => void {
 
 	return () => {
 		window.removeEventListener('keydown', handleKeydown);
-		if (sequenceTimeout) clearTimeout(sequenceTimeout);
+		clearTimeout(sequenceTimeout);
 	};
 }
 
 /**
- * Always allows modifier combos (Ctrl+K, Ctrl+J) and Escape through,
- * even when focused on inputs — only plain keys are ignored.
+ * Modifier combos (Ctrl+K, Ctrl+J) and Escape work even from an input; plain keys do not.
+ * Ignored everywhere: an input method's keystrokes, a held key repeating, and the keyless
+ * keydown a browser sends when it fills a form.
  */
 function shouldIgnoreEvent(event: KeyboardEvent): boolean {
-	if (event.key === 'Escape') return false;
-	if (event.ctrlKey || event.metaKey || event.altKey) return false;
+	if (!event.key || event.isComposing || event.repeat) return true;
+	if (event.key === 'Escape' || event.ctrlKey || event.metaKey || event.altKey) return false;
 
 	const target = event.target as HTMLElement;
-	const tagName = target.tagName.toLowerCase();
-
-	if (tagName === 'input' || tagName === 'textarea') return true;
-	if (target.isContentEditable) return true;
-
-	return false;
+	return target.isContentEditable || /^(input|textarea|select)$/i.test(target.tagName);
 }
 
 /**
- * Examples: 'mod+k', 'shift+/', 'escape', 'g'
+ * Examples: 'mod+k', 'mod+shift+r', '?', 'escape', 'g'. `mod` is Ctrl or ⌘. Shift counts only
+ * with a letter: any other character already is what Shift made of the key, on every layout.
  */
-function buildKeyString(event: KeyboardEvent): string | null {
-	const parts: string[] = [];
-
-	if (event.ctrlKey) parts.push('mod');
-	if (event.altKey) parts.push('alt');
-	if (event.shiftKey && !isSingleShiftKey(event)) parts.push('shift');
-
+function keyStringOf(event: KeyboardEvent): string {
 	const key = event.key.toLowerCase();
-
-	if (key === 'escape') return 'escape';
-
-	if (key.length === 1) {
-		parts.push(key);
-		return parts.join('+');
-	}
-
-	return null;
-}
-
-function isSingleShiftKey(event: KeyboardEvent): boolean {
-	return event.key === 'Shift' && !event.metaKey && !event.ctrlKey && !event.altKey;
-}
-
-function isSequenceStart(keyString: string): boolean {
-	return /^[a-z]$/.test(keyString);
-}
-
-function handleSequence(keyString: string, event: KeyboardEvent) {
-	sequenceKeys.push(keyString);
-
-	if (sequenceTimeout) clearTimeout(sequenceTimeout);
-
-	const sequenceString = sequenceKeys.join(' ');
-	const shortcut = findShortcutByKeys(sequenceString);
-
-	if (shortcut?.action) {
-		event.preventDefault();
-		shortcut.action();
-		resetSequence();
-		return;
-	}
-
-	sequenceTimeout = setTimeout(() => {
-		resetSequence();
-	}, SEQUENCE_TIMEOUT_MS);
-}
-
-function resetSequence() {
-	sequenceKeys = [];
-	if (sequenceTimeout) {
-		clearTimeout(sequenceTimeout);
-		sequenceTimeout = null;
-	}
+	if (key === 'escape') return key;
+	const parts = [key];
+	if (event.shiftKey && key !== key.toUpperCase()) parts.unshift('shift');
+	if (event.altKey) parts.unshift('alt');
+	if (event.ctrlKey || event.metaKey) parts.unshift('mod');
+	return parts.join('+');
 }

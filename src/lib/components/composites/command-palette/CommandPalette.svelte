@@ -35,6 +35,8 @@ interface Props {
 	mode?: 'filter' | 'search';
 	/** Server lane in flight (search mode) — shows a loading row. */
 	loading?: boolean;
+	/** Server lane failed (search mode): an empty list is then not a finding. */
+	failed?: boolean;
 }
 
 let {
@@ -44,6 +46,7 @@ let {
 	placeholder = 'Search pages, docs, blog, panels…',
 	mode = 'filter',
 	loading = false,
+	failed = false,
 }: Props = $props();
 
 // Relative elevation — one rung above the surface this palette was opened from.
@@ -188,7 +191,7 @@ $effect(() => {
 				<CommandPrimitive.List class={cn(commandListVariants(), 'p-2 flex flex-col gap-2')}>
 					{#if hasQuery && total === 0 && !loading}
 						<CommandPrimitive.Empty class={commandEmptyVariants()}>
-							No results found.
+							{failed ? 'Search is unavailable right now.' : 'No results found.'}
 						</CommandPrimitive.Empty>
 					{/if}
 
@@ -228,7 +231,7 @@ $effect(() => {
 {#snippet paletteItem(item: CommandPaletteItem)}
 	<div class="cp-item-row">
 		<CommandPrimitive.Item
-			value="{item.label} {item.hint ?? ''}"
+			value={item.id}
 			class={cn(
 				commandItemVariants(),
 				'flex-1 min-w-0',

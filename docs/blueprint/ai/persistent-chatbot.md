@@ -63,7 +63,7 @@ minimized chat coexists with an open search instead of being evicted):
    │  thread)│        × button only (DESTROY)          │  modal)│
    └────────┘                                          └────────┘
         ▲                                               │   ▲
-        │ × / logout (SessionMonitor)                   │   │ restore
+        │ × / logout (AppShell)                         │   │ restore
         │                                    minimize:  │   │ (trigger /
         │                          nav to new pathname, │   │  bubble /
         │                          — button, Esc, Ctrl+J│   │  Ctrl+J)
@@ -148,8 +148,8 @@ never writes it and never branches on it**:
 ### Teardown owner
 
 A module singleton has no component lifecycle, so teardown is **named, not assumed**:
-`SessionMonitor` (already mounted in `AppShell` with the live `session`) calls
-`session.reset()` on logout / session-expiry → aborts the stream (`chat.stop()`), nulls
+`AppShell` calls `chatbotConversation.setUser(id)` whenever the session's user changes; a user who
+leaves or is replaced resets the thread → aborts the stream (`chat.stop()`), nulls
 the instance, clears the sessionStorage pointer, sets `phase = 'closed'`. This closes a
 **real** same-tab user-switch leak (logout → different login without a full reload).
 
@@ -274,13 +274,12 @@ relying on it; add the userId-stamped pointer guard in `ensureChat` as defense i
 |---|---|
 | `src/lib/state/chatbot-conversation.svelte.ts` | **NEW** singleton — `phase`, `chat`, `conversationId`, transport, `answerReady`, `ensureChat/open/minimize/restore/toggle/close/newChat/submit/adoptConversation/reset`, `hydratePointer` (all browser-gated) |
 | `src/lib/components/composites/chatbot/Chatbot.svelte` | stop `new Chat()` → bind to singleton; non-modal (drop overlay + focus trap → `role="complementary"`); add **—** button; delegated link-click → `minimize()` on the scroll container; desktop dock-as-column |
-| `src/lib/components/shell/AppShell.svelte` | gate the view on `phase !== 'closed'` (not `aiAssistantOpen`); `onMount` → `setUser` + `hydratePointer`; main `md:pr-[28rem]` while open; `SessionMonitor` wires `reset` |
+| `src/lib/components/shell/AppShell.svelte` | gate the view on `phase !== 'closed'` (not `aiAssistantOpen`); `onMount` → `setUser` + `hydratePointer`; main `md:pr-[28rem]` while open; `setUser` again whenever the user changes |
 | `src/lib/components/shell/SidebarTriggers.svelte` | state-aware: open-or-restore + alive/answer-ready indicator |
 | `src/routes/[[locale=locale]]/+layout.svelte` | global minimized **bubble** (reads singleton, AI-SDK-free); `Ctrl+J` toggle moves to `session.toggle` |
 | `src/lib/state/modals.svelte.ts` | remove `aiAssistant` from the modal stack (no longer a mutually-exclusive modal) |
 | `src/app.html` | add `viewport-fit=cover` to the viewport meta (so `env(safe-area-inset-*)` resolves) |
 | `src/lib/styles/tokens.ts` | add `z-panel: 25` |
-| `src/lib/components/shell/session/SessionMonitor.svelte` | call `session.reset()` on logout/expiry |
 
 ## Phased implementation
 
@@ -292,7 +291,7 @@ relying on it; add the userId-stamped pointer guard in `ensureChat` as defense i
    `viewport-fit=cover` + `z-panel`.
 3. **Phase 3 — resume + safety.** sessionStorage pointer + owner-scoped DB rehydration
    with precedence rule; verify/add the `conversations/[id]` owner check; teardown via
-   `SessionMonitor`.
+   `AppShell`.
 
 ## Risks & open items
 
