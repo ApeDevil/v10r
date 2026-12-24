@@ -18,40 +18,15 @@ export const RENDERED_ADDRESSES: readonly string[] = [
 	'/showcases/analytics/overview',
 	'/showcases/analytics/privacy',
 	'/showcases/cycle/*',
-	'/showcases/db/cache/connection',
-	'/showcases/db/cache/ephemeral',
-	'/showcases/db/cache/patterns',
-	'/showcases/db/graph/connection',
-	'/showcases/db/graph/model',
-	'/showcases/db/graph/traversal',
-	'/showcases/db/relational/connection',
-	'/showcases/db/relational/mutability',
-	'/showcases/db/relational/types',
-	'/showcases/db/storage/connection',
-	'/showcases/db/storage/objects',
-	'/showcases/db/storage/transfer',
+	'/showcases/db/[group]/[page]',
 	'/showcases/desk/*',
 	'/showcases/external-service',
-	'/showcases/forms/advanced/confirm',
-	'/showcases/forms/advanced/draft',
-	'/showcases/forms/advanced/edit',
-	'/showcases/forms/advanced/reset',
-	'/showcases/forms/basics/contact',
-	'/showcases/forms/basics/settings',
-	'/showcases/forms/patterns/dependent',
-	'/showcases/forms/patterns/dynamic',
-	'/showcases/forms/patterns/wizard',
-	'/showcases/forms/validation/async',
-	'/showcases/forms/validation/realtime',
-	'/showcases/forms/validation/server',
+	'/showcases/forms/[group]/[page]',
 	'/showcases/jobs',
 	'/showcases/name-check',
-	'/showcases/notifications/channels',
-	'/showcases/notifications/pipeline',
-	'/showcases/notifications/send',
+	'/showcases/notifications/[page]',
 	'/showcases/privacy/retention',
-	'/showcases/toolkits/image-kit',
-	'/showcases/toolkits/image-metadata',
+	'/showcases/toolkits/[page]',
 	'/showcases/workers',
 ];
 
@@ -69,7 +44,7 @@ export const RENDERED_REQUEST_STATE: Readonly<Record<string, RenderedRequestStat
 	'/docs/pattern-library/explorer': { query: ['id', 'view', 'cond', 'q', 'kind', 'maturity', 'group'], cookies: [] },
 };
 
-function addressPattern(address: string): RegExp {
+export function addressPattern(address: string): RegExp {
 	const source = address.replace(/\/(?:\[\[[^\]]+\]\]|\[\.{3}[^\]]+\]|\[[^\]]+\]|\*)/g, (segment) =>
 		segment === '/*' || segment.startsWith('/[...') ? '(?:/.*)?' : segment.startsWith('/[[') ? '(?:/[^/]+)?' : '/[^/]+',
 	);

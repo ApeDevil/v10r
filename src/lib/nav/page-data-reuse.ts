@@ -8,17 +8,13 @@
  */
 import { dataPreloadIsFile } from './preload-policy.ts';
 
-const DATA_SUFFIX = '/__data.json';
-
 function pageOfData(input: RequestInfo | URL): URL | null {
-	const url = new URL(input instanceof Request ? input.url : input, document.baseURI);
-	if (url.origin !== location.origin || !url.pathname.endsWith(DATA_SUFFIX)) return null;
-	url.pathname = url.pathname.slice(0, -DATA_SUFFIX.length) || '/';
-	return url;
+	const [page, query] = String(input).split('/__data.json');
+	return query === undefined || !`${page}/`.startsWith(`${location.origin}/`) ? null : new URL(`${page}/${query}`);
 }
 
-function answeredByFile(response: Response): boolean {
-	return response.ok && !/no-store|private/.test(response.headers.get('cache-control') ?? '');
+function answeredByFile({ ok, headers }: Response): boolean {
+	return ok && !/no-store|private/.test(headers.get('cache-control') ?? '');
 }
 
 export function reusePageData(): () => void {
