@@ -11,7 +11,7 @@ SvelteKit error handling patterns for pages, forms, and API routes.
 | **Expected** | Validation, auth, not found | `error()` helper |
 | **Unexpected** | Bugs, crashes, DB failures | `handleError` hook |
 | **Form** | Action validation failures | `fail()` helper |
-| **API** | Endpoint errors | `Response.json()` with status |
+| **API** | Endpoint errors | `apiError()`, returned |
 
 ---
 
@@ -238,90 +238,30 @@ On the enhanced (`use:enhance`) path, `fail(n)` answers with HTTP status `n`; be
 
 ## API Route Errors
 
-### JSON Error Responses
+An endpoint returns its error, it never throws one: `error()` answers `{ message }`, while every endpoint under `/api` answers `{ error: { code, message, fields? } }` (`src/lib/server/http/response.ts`, held by `error-envelope.gate.test.ts`).
 
 ```typescript
 // src/routes/api/items/+server.ts
-import { error } from '@sveltejs/kit';
+export const POST: RequestHandler = async ({ request, locals }) => {
+  const guard = guardApiUser(locals); // returns the 401
+  if ('error' in guard) return guard.error;
 
-export async function GET({ locals, url }) {
-  if (!locals.user) {
-    error(401, 'Unauthorized');
-  }
+  const body = await readJsonBounded(request, MAX_ITEM_BYTES);
+  if (!body.ok) return apiError(400, body.reason, 'Body is not usable JSON.');
 
-  try {
-    const items = await db.query.items.findMany({
-      where: eq(items.userId, locals.user.id)
-    });
-    return Response.json({ items });
-  } catch (e) {
-    console.error('Failed to fetch items:', e);
-    error(500, 'Failed to fetch items');
-  }
-}
-
-export async function POST({ request, locals }) {
-  if (!locals.user) {
-    error(401, 'Unauthorized');
-  }
-
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    error(400, 'Invalid JSON');
-  }
-
-  const result = v.safeParse(createItemSchema, body);
-  if (!result.success) {
-    return Response.json({
-      error: 'Validation failed',
-      issues: result.issues
-    }, { status: 422 });
-  }
+  const parsed = v.safeParse(createItemSchema, body.value);
+  if (!parsed.success) return apiValidationError(parsed.issues); // 400, one message per field
 
   try {
-    const item = await db.insert(items).values({
-      id: createId.item(),
-      userId: locals.user.id,
-      ...result.output
-    }).returning();
-
-    return Response.json({ item: item[0] }, { status: 201 });
-  } catch (e) {
-    console.error('Failed to create item:', e);
-    error(500, 'Failed to create item');
+    return apiCreated(await createItem(guard.user.id, parsed.output));
+  } catch (err) {
+    const failure = classifyDbError(err);
+    return apiError(failure.toStatus(), failure.kind, safeDbMessage(failure.kind));
   }
-}
+};
 ```
 
-### Consistent API Error Format
-
-```typescript
-// Illustrative — see ServerError in src/lib/server/errors/index.ts
-export function apiError(
-  status: number,
-  code: string,
-  message: string,
-  details?: Record<string, unknown>
-) {
-  return Response.json({
-    error: {
-      code,
-      message,
-      ...(details && { details })
-    }
-  }, { status });
-}
-
-// Usage
-export async function POST({ request }) {
-  // ...
-  return apiError(422, 'VALIDATION_FAILED', 'Invalid input', {
-    fields: { email: 'Invalid email format' }
-  });
-}
-```
+A failure nobody caught still reaches `handleError`, which logs it under an `errorId` and answers `{ message, errorId }`: a client must accept that shape on a 500.
 
 ---
 
@@ -367,42 +307,7 @@ export async function withTransaction<T>(
 
 ## File Upload Errors
 
-```typescript
-// src/routes/api/upload/+server.ts
-import { error } from '@sveltejs/kit';
-
-const MAX_SIZE = 5 * 1024 * 1024; // 5MB
-const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-
-export async function POST({ request, locals }) {
-  if (!locals.user) {
-    error(401, 'Unauthorized');
-  }
-
-  const formData = await request.formData();
-  const file = formData.get('file');
-
-  if (!file || !(file instanceof File)) {
-    error(400, 'No file provided');
-  }
-
-  if (file.size > MAX_SIZE) {
-    error(413, 'File too large. Max size is 5MB');
-  }
-
-  if (!ALLOWED_TYPES.includes(file.type)) {
-    error(415, 'Invalid file type. Allowed: JPEG, PNG, WebP');
-  }
-
-  try {
-    const result = await uploadToR2(file);
-    return Response.json({ url: result.url }, { status: 201 });
-  } catch (e) {
-    console.error('Upload failed:', e);
-    error(500, 'Upload failed. Please try again.');
-  }
-}
-```
+An upload endpoint answers with the same envelope: 400 for a missing file, 413 over the size limit, 415 for a type its magic bytes do not support (`file.type` is the client's claim). Sample: [api.md](./api.md#file-uploads).
 
 ---
 

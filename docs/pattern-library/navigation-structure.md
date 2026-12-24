@@ -1,6 +1,6 @@
 ---
 title: "Navigation structure & progressive disclosure"
-description: "Structures nav items as compound split buttons — a primary click zone that navigates and a dropdown zone that progressively reveals subpages or section anchors."
+description: "Nav items whose main click always navigates, while subpages or section anchors are revealed progressively: a hover flyout on desktop, a chevron on mobile."
 category: "App Shell & Navigation"
 ---
 
@@ -12,15 +12,19 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** App Shell & Navigation · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** low — structural pattern, no external services
+**Category:** App Shell & Navigation · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — structural pattern, no external services
 
-Structures nav items as compound split buttons — a primary click zone that navigates and a dropdown zone that progressively reveals subpages or section anchors.
+Nav items whose main click always navigates, while subpages or section anchors are revealed progressively: a hover flyout on desktop, a chevron on mobile.
 
 **When to use:** Reach for it when adding a new top-level navigation item or deciding how its children should be disclosed.
 
 **Capabilities:** progressive disclosure · nav hierarchy
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/navigation-structure)
+
+## Avoid when
+
+- Actions rather than destinations: use a menu, these are links
 
 ## Docs
 
@@ -29,6 +33,12 @@ Structures nav items as compound split buttons — a primary click zone that nav
 ## Code
 
 - `src/lib/nav/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/nav) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/nav))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/nav/routes.gate.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Every account and admin page is reachable from the navigation registry ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/nav/routes.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/nav/routes.gate.test.ts))
 
 ## Proof
 

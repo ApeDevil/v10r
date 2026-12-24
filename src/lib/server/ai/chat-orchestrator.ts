@@ -471,16 +471,6 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 		void incrProvider429(providerId);
 	}
 
-	/** Classify a stream error and return the `[kind] user-safe message` frame text.
-	 *  The desk branch's only failure door: it logs and cools here. (The chatbot branch cools in
-	 *  the streaming helper's `onAttemptFailure`, which sees every failed attempt exactly once.) */
-	function classifyStreamError(error: unknown): string {
-		const aiErr = classifyAiError(error);
-		console.error(`[ai:chat] stream error ${describeAiFailure(error, { requestId, provider: currentProviderId })}`);
-		coolProvider(currentProviderId, aiErr.kind);
-		return `[${aiErr.kind}] ${safeAiMessage(aiErr.kind)}`;
-	}
-
 	try {
 		// Both rows of the turn — the user message and the empty assistant row the stream backfills
 		// — land in ONE insert before any frame is written: one ownership check, one `updatedAt`
@@ -1130,7 +1120,8 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 				closed = true;
 				recorder.outcome('error', classifyAiError(error).kind);
 				void recorder.persist();
-				return classifyStreamError(error);
+				console.error(`[ai:chat] stream error ${describeAiFailure(error, { requestId, provider: currentProviderId })}`);
+				return aiErrorFrameText(error);
 			},
 		});
 		return createUIMessageStreamResponse({ stream: cancellation.body(stream), headers: responseHeaders });

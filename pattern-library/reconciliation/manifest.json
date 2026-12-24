@@ -36,6 +36,11 @@
 					"field": "summary",
 					"value": "One report from several unreliable upstreams: concurrent per-source deadlines, a breaker, bulkhead and daily quota per source, per-source coverage instead of failure, dependency-free name similarity, and a descriptive conflict signal that never claims legal availability.",
 					"reason": "split: the mechanism half is the summary of multi-source-aggregation, the similarity and conflict-signal half is the summary of name-check (which adds the protected endpoint)"
+				},
+				{
+					"field": "code",
+					"value": "src/lib/server/name-check/check.ts",
+					"reason": "Corrected against the code in the December 2026 review."
 				}
 			],
 			"relationships": [
@@ -2473,7 +2478,18 @@
 				"capabilities": ["timeline rendering"],
 				"keywords": ["timeline", "chronology", "events", "timelines"]
 			},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Timeline visualization components for displaying a sequence of dated events.",
+					"reason": "'timelines of dated events' is false: the only timeline component is Waterfall, spans at millisecond offsets."
+				},
+				{
+					"field": "when_to_use",
+					"value": "Use when presenting chronological events or milestones rather than numeric data.",
+					"reason": "Corrected against the code in the December 2026 review."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "viz-timelines",
@@ -2616,7 +2632,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Describes the ordered SvelteKit hook chain in src/hooks.server.ts — security headers, i18n, auth, CSRF, session, consent, and guards — as the single source of truth for request interception.",
+					"reason": "States the one non-obvious rule; an error thrown in a hook is fatal and handled outside the chain."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "architecture-middleware",
@@ -2677,7 +2699,13 @@
 			"kind": "pattern",
 			"reason": "Taxonomy prefix removed; \"patterns\" in a pattern title said nothing, the record is the API conventions (envelope, pagination, errors). Title: \"REST API patterns\" → \"REST API conventions\".",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Defines the file-based +server.ts convention for REST endpoints, covering Valibot validation, error() status codes, pagination, and response envelopes.",
+					"reason": "The summary says error() status codes, which response.ts forbids and no endpoint under /api uses."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "architecture-rest-api",
@@ -2757,7 +2785,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Classifies errors into expected, unexpected, form, and API categories, each handled by a distinct SvelteKit mechanism (error(), handleError, fail(), Response.json()).",
+					"reason": "Response.json() is no longer the API mechanism."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "architecture-error-handling",
@@ -3030,6 +3064,11 @@
 					"field": "capabilities",
 					"value": "mcp server",
 					"reason": "Slice 4.1 corrections (2026-11-29): generic ownership narrowed to what this record provides — 'pattern registry mcp server'; serving any MCP server is hosted-mcp / the SDK, consuming one is mcp-client."
+				},
+				{
+					"field": "when_to_use",
+					"value": "Reach for it when an agent needs to query or emulate an existing v10r pattern from outside the repo, or when adding a new pattern record.",
+					"reason": "Corrected against the code in the December 2026 review."
 				}
 			],
 			"relationships": [],
@@ -3193,7 +3232,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "emulation_notes",
+					"value": "Before adding Code Mode or tool discovery, extend the benchmark with your own workflows: at v10r's eight tools, discovery only beats direct calls with cached definitions past ~47 tools.",
+					"reason": "Measured on eight tools; the server lists nine and the benchmark crossover moved to 44."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "architecture-mcp-evolution",
@@ -4083,7 +4128,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Structures nav items as compound split buttons — a primary click zone that navigates and a dropdown zone that progressively reveals subpages or section anchors.",
+					"reason": "Desktop has no second click zone; only the mobile drawer has the split button."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "app-shell-navigation",
@@ -4140,7 +4191,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "A central registry of global, navigation, and contextual keyboard shortcuts (e.g. Cmd+K for search, ? for help) surfaced through a discoverable help modal.",
+					"reason": "Corrected against the code in the December 2026 review."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "app-shell-keyboard-shortcuts",
@@ -4202,7 +4259,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Manages a stacked layer of modals and dialogs (quick search, shortcuts help, session expiry) through a shared state module and dialog primitives.",
+					"reason": "Corrected against the code in the December 2026 review."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "app-shell-modals",
@@ -4323,7 +4386,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Shell-level UI that reacts to authentication session state — showing an expiry warning, a re-authentication modal on expiry, and immediate redirect on revocation.",
+					"reason": "The redirect on revocation never ran and is gone; the dialog links to the login page, it does not re-authenticate in place."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "app-shell-session-lifecycle",
@@ -4513,7 +4582,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "A per-page header component (breadcrumbs, title, actions) rendered inside the main content area instead of a global header, keeping page-specific chrome scoped and safe against XSS.",
+					"reason": "Breadcrumb hrefs are not validated, so \"safe against XSS\" claimed more than the component does."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "app-shell-page-header",
@@ -5124,7 +5199,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Centralizes breakpoints, fluid typography/spacing clamp() scales, and z-index values in a single tokens.ts file consumed by the UnoCSS theme so no component hardcodes design values.",
+					"reason": "z-index values live in app.css; the new text is shorter."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "ui-design-tokens",
@@ -5581,7 +5662,33 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "code",
+					"value": "src/lib/server/store",
+					"reason": "Points at the upload path itself."
+				},
+				{
+					"field": "capabilities",
+					"value": "image processing",
+					"reason": "Sharp is used by the image showcases, not by this path."
+				},
+				{
+					"field": "keywords",
+					"value": "sharp",
+					"reason": "Corrected against the code in the December 2026 review."
+				},
+				{
+					"field": "summary",
+					"value": "Server-side file upload handling that processes images with Sharp and persists them to Cloudflare R2, validating file metadata via Valibot rather than the file bytes themselves in-schema.",
+					"reason": "The old text (Sharp, server-side processing) is true of one showcase only."
+				},
+				{
+					"field": "when_to_use",
+					"value": "Use when a form needs to accept file uploads (e.g. images) that are processed and stored server-side.",
+					"reason": "Corrected against the code in the December 2026 review."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "forms-file-uploads",
@@ -5723,7 +5830,23 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "capabilities",
+					"value": "icu messageformat",
+					"reason": "The plugin prints ICU syntax as broken text."
+				},
+				{
+					"field": "keywords",
+					"value": "icu",
+					"reason": "Corrected against the code in the December 2026 review."
+				},
+				{
+					"field": "summary",
+					"value": "Compile-time translated messages via Paraglide JS v2 using ICU MessageFormat, authored as per-language JSON files that compile to typed functions.",
+					"reason": "ICU syntax is not parsed by the installed plugin."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "i18n-messages",
@@ -5785,7 +5908,18 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Locale-explicit date, number, currency, percent, and relative-time formatting helpers built on the native Intl API, decoupled from the translation locale to avoid SSR/CSR hydration mismatches.",
+					"reason": "The hydration-parity claim was false for a regional reader."
+				},
+				{
+					"field": "tests",
+					"value": "src/lib/i18n/plurals.test.ts",
+					"reason": "Corrected against the code in the December 2026 review."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "i18n-formatting",
@@ -5900,7 +6034,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "alternatives",
+					"value": "MCP skills extension (skills/list, skill:// resources)",
+					"reason": "The SDK ships the extension since 2.4.0, so the old condition is met for everyone."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "ai-agent-skills",
@@ -6392,6 +6532,11 @@
 					"field": "code",
 					"value": "src/lib/server/graph/catalog.ts",
 					"reason": "removed in POE Stage 8C (R-6): the Neo4j catalog projection was written but never read, so the code and the claim went with it; the search catalog itself is the per-locale shards"
+				},
+				{
+					"field": "summary",
+					"value": "Documents strategies for keeping references between Postgres and Neo4j valid, since no foreign keys exist across the two stores.",
+					"reason": "The record only \"documents strategies\"; the shipped retirement and reconciliation code does this and is tested."
 				}
 			],
 			"relationships": [],
@@ -6522,7 +6667,18 @@
 			"kind": "workflow",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10). Kind: workflow. A procedure performed on every schema change against an existing database.",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Uses drizzle-kit push for schema changes during development and defers versioned generate/migrate SQL files until production holds real data.",
+					"reason": "v10r is push-only and already applies reviewed diffs to production; the old summary says it defers to generate/migrate files that do not exist."
+				},
+				{
+					"field": "when_to_use",
+					"value": "Follow this while prototyping solo, then switch to generate+migrate before a production database with real user data goes live.",
+					"reason": "Corrected against the code in the December 2026 review."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "db-ops-dev-prod-schema-workflow",
@@ -6665,7 +6821,13 @@
 			"kind": "workflow",
 			"reason": "Taxonomy prefix removed; \"DB\" abbreviation spelled out. Title: \"DB bootstrap & seed\" → \"Database bootstrap and seed\". Kind: workflow. A procedure performed to bring a database to a known state.",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Scripts and seed modules that populate a fresh database with baseline and sample data.",
+					"reason": "States the behaviour now tested."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "db-ops-bootstrap-seed",
@@ -6731,7 +6893,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Session-based authentication through Better Auth using a magic link and OTP code sent together in one email, with no passwords stored.",
+					"reason": "The card says both arrive in one email; the code sends one per request."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "identity-passwordless-auth",
@@ -6796,7 +6964,13 @@
 			"kind": "pattern",
 			"reason": "Taxonomy prefix removed; \"oauth\" alone collides with the OAuth 2.1 authorization server of MCP authorization, the record is social sign-in. Title: \"OAuth\" → \"OAuth sign-in\".",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Sign-in via OAuth 2.0 providers, GitHub and Google, wired through Better Auth's built-in OAuth plugin.",
+					"reason": "There is no OAuth plugin in use; it is the socialProviders option."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "identity-oauth",
@@ -6866,7 +7040,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "when_to_use",
+					"value": "Use on any route or endpoint that must restrict access beyond plain authentication, including the 404-not-403 admin gate.",
+					"reason": "The 404 applies to requireAdmin only; guardApiAdmin answers 401/403."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "identity-route-guards",
@@ -7069,7 +7249,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "A self-hosted proof-of-work captcha where the client solves a CPU-bound puzzle and the server verifies an HMAC-signed payload via altcha-lib.",
+					"reason": "Corrected against the code in the December 2026 review."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "anti-abuse-captcha",
@@ -7364,7 +7550,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "A shared Decision type and audit trail that lets the anti-abuse layers (captcha, honeypot, rate limits) record and explain their bot/allow decisions consistently.",
+					"reason": "'Audit trail' and 'bot/allow decisions' are false: logBlocked writes a console line for denials only, stores nothing, and only the auth gate calls it."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "anti-abuse-bot-decision-audit",
@@ -7580,7 +7772,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Client-side consent state and a consent banner component that gate any cookie or storage write, satisfying ePrivacy/TDDDG consent requirements.",
+					"reason": "Essential cookies (sign-in, the choice itself) are written without consent; and code cannot promise legal compliance."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "admin-privacy-consent-cookies",
@@ -7641,7 +7839,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Scheduled jobs that enforce data-retention policy by purging stale records on a fixed cadence, using the shared backend jobs framework.",
+					"reason": "Corrected against the code in the December 2026 review."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "admin-privacy-data-retention",
@@ -7859,6 +8063,16 @@
 					"field": "summary",
 					"value": "Admin-side systems for recording an audit trail of privileged actions and publishing site announcements, all under the admin server module.",
 					"reason": "rewritten: the summary now describes the audit trail and names the announcements feature as a neighbour in the same module rather than part of the pattern"
+				},
+				{
+					"field": "keywords",
+					"value": "announcements",
+					"reason": "announcements was listed twice and is another feature."
+				},
+				{
+					"field": "when_to_use",
+					"value": "Use when an admin action needs to be logged or a message needs to be broadcast to users.",
+					"reason": "Broadcasting a message is the announcements feature, not this pattern."
 				}
 			],
 			"relationships": [],
@@ -7981,7 +8195,18 @@
 			"kind": "pattern",
 			"reason": "Taxonomy prefix removed; \"provider\" already means the AI model vendor in naming.md.",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Resolver functions pick an active chat, tool-calling, or vision LLM provider per turn and trip a Redis-backed circuit breaker on rate-limited providers.",
+					"reason": "Corrected against the code in the December 2026 review."
+				},
+				{
+					"field": "when_to_use",
+					"value": "Use when an app must route between multiple LLM providers by capability and needs cross-instance cooldown on failures.",
+					"reason": "Corrected against the code in the December 2026 review."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "ai-provider-routing",
@@ -8313,7 +8538,23 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "code",
+					"value": "src/lib/server/ai/context",
+					"reason": "src/lib/server/ai/context holds only history.ts, which has nothing to do with TOON."
+				},
+				{
+					"field": "summary",
+					"value": "A compact, TOON-style serialization packs structured context data for LLM prompts more densely than JSON, currently implemented as a hand-rolled layout rather than the external @toon-format/toon library.",
+					"reason": "The current summary says it is implemented by hand; nothing in the repo encodes it."
+				},
+				{
+					"field": "when_to_use",
+					"value": "Use when prompt context is large structured/tabular data and token budget for the call is tight.",
+					"reason": "Conditions from the measurement and the upstream README."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "ai-toon-format",
@@ -8364,7 +8605,13 @@
 			"kind": "principle",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10). Kind: principle. \"A conceptual audit lens (not a module)\", its own summary: applied when reviewing an agent harness.",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "A conceptual audit lens (not a module) names which slice — loop, context, policy, or tools — owns each agent-harness primitive such as compaction, step caps, and approval gating.",
+					"reason": "The slice list was out of date."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "ai-harness-lens",
@@ -9511,7 +9758,28 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "capabilities",
+					"value": "cookieless sessions",
+					"reason": "No cookieless session is written any more."
+				},
+				{
+					"field": "keywords",
+					"value": "cookieless day-rotating id",
+					"reason": "The collector derives no cookieless id any more."
+				},
+				{
+					"field": "summary",
+					"value": "Session identification switches between a cookie-based id under the analytics consent tier and a cookieless hash(visitorId + UTC day) id under the necessary tier, so both tiers still produce a countable session.",
+					"reason": "The cookieless day-hash session below consent no longer exists in the collector."
+				},
+				{
+					"field": "when_to_use",
+					"value": "Use when session tracking must stay legally gated by consent tier (TDDDG/ePrivacy) while still counting unique sessions at the lowest tier.",
+					"reason": "The old text promised unique sessions at the lowest tier."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "analytics-consent-sessions",
@@ -9572,7 +9840,18 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Page-to-page journeys are computed in Postgres with a LEAD() window function over consecutive pageviews in a session and shown as a ranked table rather than an aggregate flow diagram.",
+					"reason": "Pairs, not whole journeys."
+				},
+				{
+					"field": "when_to_use",
+					"value": "Use when you need real per-visitor navigation paths without merging visitors with different journeys into one misleading diagram.",
+					"reason": "'Real per-visitor paths' is more than the query returns."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "analytics-journeys",
@@ -9629,7 +9908,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Funnel conversion is computed as count(distinct session_id) per step in one grouped query, so a reload mid-funnel is deduped instead of double-counted.",
+					"reason": "The funnel now counts a step only after every earlier one."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "analytics-funnels",
@@ -9693,6 +9978,16 @@
 					"field": "capabilities",
 					"value": "data retention",
 					"reason": "Slice 4.1 (2026-11-29): misleading ownership — the general retention policy is data-retention's; this record enforces analytics-only windows, now 'analytics retention windows', and references data-retention"
+				},
+				{
+					"field": "tests",
+					"value": "src/lib/server/jobs/analytics-rollup.pglite.test.ts",
+					"reason": "Corrected against the code in the December 2026 review."
+				},
+				{
+					"field": "summary",
+					"value": "Two scheduled jobs aggregate yesterday's events into a daily_page_stats table and enforce per-table retention windows (60-180 days) across the analytics tables.",
+					"reason": "The job's windows run from 1 to 395 days, not 60-180."
 				}
 			],
 			"relationships": [],
@@ -9827,7 +10122,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Email (Resend), Telegram (bot API), and Discord (OAuth2) each implement a common provider interface (send/validateConnection/getProviderName) behind their own connection and token-management flow.",
+					"reason": "validateConnection/getProviderName do not exist; there is no token management."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "notifications-channels",
@@ -9973,7 +10274,18 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "code",
+					"value": "src/lib/server/preferences",
+					"reason": "src/lib/server/preferences holds theme and sidebar preferences, not this matrix."
+				},
+				{
+					"field": "showcases",
+					"value": "/account/notifications",
+					"reason": "Corrected against the code in the December 2026 review."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "notifications-settings-matrix",
@@ -10033,7 +10345,28 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "code",
+					"value": "src/lib/server/jobs/index.ts",
+					"reason": "\"execute function, nothing more\" is out of date."
+				},
+				{
+					"field": "code",
+					"value": "src/lib/server/jobs/runner.ts",
+					"reason": "\"execute function, nothing more\" is out of date."
+				},
+				{
+					"field": "invariants",
+					"value": "The registry owns the job and its cadence; the platform owns only the clock. A host change moves the clock, never a job.",
+					"reason": "scheduler.ts ignores cadence; same promise, stated truthfully."
+				},
+				{
+					"field": "invariants",
+					"value": "Every run writes its own `job_execution` row through the one runner, success or failure, so a silent job is visible.",
+					"reason": "scheduler.ts ignores cadence; same promise, stated truthfully."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "jobs-scheduler",
@@ -10328,7 +10661,18 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "code",
+					"value": "src/lib/server/notifications/channels",
+					"reason": "Points at the channel, not at every channel."
+				},
+				{
+					"field": "needs",
+					"value": "email-delivery",
+					"reason": "Only the directory reference brought email in."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "pwa-web-push",
@@ -10517,7 +10861,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Threlte 8 is wired into SvelteKit with SSR and prerendering disabled for the 3D route subtree, plus a static model config registry driving camera, lights, and controls.",
+					"reason": "'prerendering disabled' is false: (public)/+layout.server.ts sets prerender='auto' and 3d/+layout.ts sets only ssr=false."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "3d-threlte-integration",
@@ -10720,6 +11070,11 @@
 					"field": "showcases",
 					"value": "blog",
 					"reason": "Format-6 migration (POE Slice 5): the app route lacked its leading slash, which the evidence schema rejects; it survives otherwise unchanged as the showcase evidence /blog on comments."
+				},
+				{
+					"field": "code",
+					"value": "src/lib/server/blog",
+					"reason": "The whole blog folder hid the pattern."
 				}
 			],
 			"relationships": [],
@@ -10780,7 +11135,18 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "keywords",
+					"value": "wikilinks",
+					"reason": "Corrected against the code in the December 2026 review."
+				},
+				{
+					"field": "summary",
+					"value": "A remark/rehype-based markdown rendering pipeline extended with custom directive syntax for embeds; wikilink cross-references are designed for but not yet implemented.",
+					"reason": "Drops the wikilink plan, which is not in the code, and names the sanitizing step."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "content-markdown-pipeline",
@@ -10852,7 +11218,38 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "capabilities",
+					"value": "codemirror editing",
+					"reason": "Corrected against the code in the December 2026 review."
+				},
+				{
+					"field": "capabilities",
+					"value": "slash commands",
+					"reason": "Corrected against the code in the December 2026 review."
+				},
+				{
+					"field": "keywords",
+					"value": "codemirror",
+					"reason": "Corrected against the code in the December 2026 review."
+				},
+				{
+					"field": "keywords",
+					"value": "slash command",
+					"reason": "Corrected against the code in the December 2026 review."
+				},
+				{
+					"field": "summary",
+					"value": "A CodeMirror-based source markdown editor with a slash-command palette that auto-inserts custom syntax.",
+					"reason": "The editor is a textarea: no CodeMirror, no slash commands."
+				},
+				{
+					"field": "when_to_use",
+					"value": "Use when authoring or editing markdown content that relies on the project's custom directive syntax.",
+					"reason": "Corrected against the code in the December 2026 review."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "content-markdown-editor",
@@ -10911,7 +11308,23 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "capabilities",
+					"value": "self-documenting pages",
+					"reason": "Corrected against the code in the December 2026 review."
+				},
+				{
+					"field": "summary",
+					"value": "A prerendered documentation site where each page both explains and demonstrates the feature it documents.",
+					"reason": "The old text described the showcases."
+				},
+				{
+					"field": "when_to_use",
+					"value": "Use when publishing static, self-verifying documentation pages alongside the live app.",
+					"reason": "Corrected against the code in the December 2026 review."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "content-docs-site",
@@ -11099,7 +11512,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "emulation_notes",
+					"value": "Known gaps in v10r itself: blog body images carry no dimensions or lazy loading, and unhashed static files (/logo, /favicon.svg at 121 KB gz, /models/*.glb) revalidate on every visit.",
+					"reason": "The shell links small PNG icons, not the SVG."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "velocity-asset-delivery",

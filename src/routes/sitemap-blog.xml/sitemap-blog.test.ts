@@ -2,10 +2,14 @@ import { describe, expect, it, vi } from 'vitest';
 
 const feed = vi.hoisted(() => ({ reads: 0, down: false }));
 vi.mock('#lib/server/blog/index.ts', () => ({
-	listPublishedPostsForFeed: async () => {
+	listPublishedPostAddresses: async () => {
 		feed.reads++;
 		if (feed.down) throw new Error('database unreachable');
-		return [{ slug: 'first-post', publishedAt: new Date('2026-12-01T10:00:00Z') }];
+		const lastModified = new Date('2026-12-01T10:00:00Z');
+		return [
+			{ slug: 'first-post', lastModified, locales: ['de', 'en', 'ru'] },
+			{ slug: 'nur-deutsch', lastModified, locales: ['de'] },
+		];
 	},
 }));
 
@@ -38,6 +42,19 @@ describe('the blog sitemap', () => {
 				`<loc>https://www.v10r.dev${prefix}/blog/first-post</loc>\n    <lastmod>2026-12-01</lastmod>`,
 			);
 		}
+	});
+
+	it('names only the addresses a partly translated post answers at', async () => {
+		const xml = await (await call('/sitemap-blog.xml')).text();
+		const block = xml.split('<url>').filter((part) => part.includes('nur-deutsch'));
+		expect(block).toHaveLength(1);
+		const address = 'https://www.v10r.dev/de/blog/nur-deutsch';
+		expect([...block[0].matchAll(/(?:href="|<loc>)([^"<]+)/g)].map((match) => match[1])).toEqual([
+			address,
+			address,
+			address,
+		]);
+		expect(block[0]).toContain('hreflang="x-default"');
 	});
 
 	it('still lists the blog index without its database, cached briefly, and logs once rather than per request', async () => {

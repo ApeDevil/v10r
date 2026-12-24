@@ -13,7 +13,7 @@
  * container rebuild is the stronger, slower check and stays manual.
  */
 import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 
 interface BuildManifest {
@@ -41,6 +41,21 @@ describe('wasm artifact freshness', () => {
 
 	it.each(Object.entries(manifest.outputs))('artifact %s matches what build.sh emitted', async (name, hash) => {
 		await expect(sha256(new URL(name, kernelDir))).resolves.toBe(hash);
+	});
+
+	it('lists every file of the crate as an input and every file of the kernel directory as an output', async () => {
+		const crate = await readdir(new URL('crates/kernel/', repoRoot), { recursive: true, withFileTypes: true });
+		const sources = crate
+			.filter((entry) => entry.isFile())
+			.map((entry) => `${entry.parentPath}/${entry.name}`.replace(/^.*\/crates\/kernel\/+/, 'crates/kernel/'))
+			.filter((path) => !path.startsWith('crates/kernel/target/'));
+		expect(sources.sort()).toEqual(Object.keys(manifest.inputs).sort());
+		expect((await readdir(kernelDir)).sort()).toEqual([...Object.keys(manifest.outputs), 'build-manifest.json'].sort());
+	});
+
+	it('pins its toolchain by digest and carries nothing but the build identity', () => {
+		expect(manifest.image).toMatch(/@sha256:[0-9a-f]{64}$/);
+		expect(Object.keys(manifest).sort()).toEqual(['bindgenVersion', 'image', 'inputs', 'outputs']);
 	});
 
 	it('pins one wasm-bindgen version across Cargo.toml, build.sh and the manifest', async () => {

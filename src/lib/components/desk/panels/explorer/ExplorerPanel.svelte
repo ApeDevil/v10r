@@ -5,6 +5,7 @@ import type { MenuBarMenu } from '#lib/components/composites/menu-bar/types.ts';
 import { filePanelId } from '#lib/components/desk/file-panel.ts';
 import type { PanelDefinition } from '#lib/components/desk/index.ts';
 import { focusPanel, getDeskBus, getDockContext, getPanelMenus } from '#lib/components/desk/index.ts';
+import { readApiData } from '#lib/components/desk/read-api-data.ts';
 import { Button, Spinner } from '#lib/components/primitives/index.ts';
 import { DESK_PANELS } from '#lib/desk/panels.ts';
 import { dataRootNode } from './adapters';
@@ -29,6 +30,11 @@ import { ExplorerUploads } from './explorer-uploads.state.svelte';
 import MoveToDialog from './MoveToDialog.svelte';
 import type { ExplorerNode } from './node';
 import type { AssetListItem, ExplorerPostItem, FileListItem } from './types';
+
+interface CreatedPost {
+	post: { id: string; slug: string; status: ExplorerPostItem['status']; folderId: string | null };
+	revision?: { title: string };
+}
 
 interface Props {
 	/** Panel instance id — menu/AI-context registrations key on it. */
@@ -77,8 +83,7 @@ function openNode(node: ExplorerNode) {
 
 	switch (node.source) {
 		case 'blog-post': {
-			const p = node.sourceData as unknown as ExplorerPostItem;
-			openPost(p);
+			openPost(node.id);
 			break;
 		}
 		case 'blog-asset': {
@@ -205,8 +210,8 @@ const treeCallbacks: ContextMenuCallbacks = {
 	onDelete: handleDelete,
 };
 
-function openPost(p: ExplorerPostItem) {
-	const editorPanelId = `editor-${p.id}`;
+function openPost(postId: string) {
+	const editorPanelId = filePanelId('editor', postId);
 	const panel: PanelDefinition = {
 		id: editorPanelId,
 		type: 'editor',
@@ -215,7 +220,7 @@ function openPost(p: ExplorerPostItem) {
 		closable: true,
 	};
 	dock.addPanel(panel);
-	bus.publish('editor:document', { documentId: p.id, type: 'blog-post' });
+	bus.publish('editor:document', { documentId: postId, type: 'blog-post' });
 }
 
 function selectAsset(a: AssetListItem) {
@@ -280,19 +285,11 @@ async function createNewPost() {
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({ slug, folderId: newPostFolder?.id ?? null }),
 		});
-		const body = await res.json().catch(() => ({}));
-		if (!res.ok) throw new Error(body.message || 'Failed to create post');
+		const body = await readApiData<CreatedPost>(res, 'Failed to create post');
 		slugInput = '';
 		showNewPostForm = false;
 		await data.fetchAll(explorerState);
-		openPost({
-			id: body.post.id,
-			slug: body.post.slug,
-			status: 'draft',
-			title: '(untitled)',
-			folderId: body.post.folderId ?? null,
-			updatedAt: '',
-		});
+		openPost(body.post.id);
 	} catch (e) {
 		data.setError(e instanceof Error ? e.message : 'Failed to create');
 	} finally {
@@ -342,17 +339,9 @@ async function handleImportChange(e: Event) {
 			headers: { 'Content-Type': 'text/markdown' },
 			body: text,
 		});
-		const body = await res.json().catch(() => ({}));
-		if (!res.ok) throw new Error(body.message || 'Import failed');
+		const body = await readApiData<CreatedPost>(res, 'Import failed');
 		await data.fetchAll(explorerState);
-		openPost({
-			id: body.post.id,
-			slug: body.post.slug,
-			status: body.post.status ?? 'draft',
-			title: body.revision?.title ?? '(untitled)',
-			folderId: body.post.folderId ?? null,
-			updatedAt: '',
-		});
+		openPost(body.post.id);
 	} catch (e) {
 		data.setError(e instanceof Error ? e.message : 'Import failed');
 	}

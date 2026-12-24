@@ -72,6 +72,7 @@ export function createOpenRecord(options: OpenRecordOptions) {
 		async merge() {
 			let conflicts: AttributeMergeConflict[] = [];
 			const outcome = await autosave.rebase((base, local, remote) => {
+				if (base === undefined) return null;
 				const merged = mergeAttributeRecords(base, local, remote, engine.limits.removed);
 				conflicts = merged.conflicts;
 				return merged.record;

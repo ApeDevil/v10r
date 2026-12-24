@@ -234,11 +234,9 @@ export async function pushPost(slug: string, options: PushOptions): Promise<Push
 			// Render and create the revision in one transaction (mirrors createRevision behavior).
 			const [hash, render] = await Promise.all([
 				Promise.resolve(fileHash),
-				renderBlogPost(body, { narration: { lang: file.locale } }).catch((err) => {
-					console.warn(`[content/push] render failed for ${ref.slug}/${file.locale}:`, describeFailure(err));
-					return null;
-				}),
+				renderBlogPost(body, { narration: { lang: file.locale } }),
 			]);
+			if (render.failed) throw new Error(`${file.absolutePath}: could not be rendered`);
 
 			const revisionId = createId.revision();
 			await db.transaction(async (tx) => {
@@ -255,8 +253,8 @@ export async function pushPost(slug: string, options: PushOptions): Promise<Push
 					summary: file.parsed.frontmatter.summary ?? null,
 					markdown: body,
 					locale: file.locale,
-					renderedHtml: render?.html ?? null,
-					embedDescriptors: render?.embeds ?? null,
+					renderedHtml: render.html,
+					embedDescriptors: render.embeds,
 					contentHash: hash,
 					sourceContentHash: file.locale === 'en' ? null : (file.parsed.frontmatter.sourceContentHash ?? null),
 					translatedBy: file.locale === 'en' ? null : 'claude-code',

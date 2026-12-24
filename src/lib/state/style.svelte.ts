@@ -74,19 +74,13 @@ export function createStyleState(initial: ResolvedStyle) {
 			rolling = true;
 
 			try {
-				const res = await fetch('/api/style/roll', {
+				const res = await apiFetch('/api/style/roll', {
 					method: 'POST',
-					headers: {
-						'Content-Type': 'application/json',
-						'X-Requested-With': 'sveltekit',
-					},
-					body: JSON.stringify({}),
+					headers: { 'Content-Type': 'application/json' },
+					body: '{}',
 				});
 
-				if (!res.ok) {
-					toast?.info('Could not shuffle style', 4000);
-					return;
-				}
+				if (!res.ok) throw new Error(String(res.status));
 
 				const { data } = await res.json();
 
@@ -104,6 +98,8 @@ export function createStyleState(initial: ResolvedStyle) {
 				rollCount++;
 				announcement = `Style changed to ${data.style.paletteName} palette with ${data.style.typographyName} typography`;
 				toast?.info(`${data.style.paletteName} · ${data.style.typographyName}`, 4000);
+			} catch {
+				toast?.info('Could not shuffle style', 4000);
 			} finally {
 				rolling = false;
 			}

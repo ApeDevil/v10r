@@ -1,5 +1,6 @@
 <script lang="ts">
 import { ToggleGroup as ToggleGroupPrimitive } from 'bits-ui';
+import { enclosingFormField } from '#lib/components/primitives/form-field-context.ts';
 import { cn } from '#lib/utils/cn.ts';
 import { type ToggleGroupItemVariants, toggleGroupItemVariants, toggleGroupVariants } from './toggle-group';
 
@@ -19,6 +20,8 @@ interface Props extends ToggleGroupItemVariants {
 
 let { value = $bindable(''), items, size = 'md', disabled = false, class: className }: Props = $props();
 
+const field = enclosingFormField();
+
 // Border radius by position: the first and last items close the pill.
 function getItemClasses(index: number) {
 	const isFirst = index === 0;
@@ -34,6 +37,7 @@ function getItemClasses(index: number) {
 	{#snippet child({ props })}
 		<div
 			{...props}
+			aria-labelledby={field?.labelId}
 			class={cn('toggle-group', toggleGroupVariants(), className)}
 		>
 			{#each items as item, index}

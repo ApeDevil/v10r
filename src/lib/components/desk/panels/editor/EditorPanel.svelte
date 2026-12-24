@@ -12,16 +12,34 @@ import {
 	updatePanelContext,
 } from '#lib/components/desk/index.ts';
 import PanelEmptyState from '#lib/components/desk/PanelEmptyState.svelte';
+import { readApiData } from '#lib/components/desk/read-api-data.ts';
 import { Button, Spinner } from '#lib/components/primitives/index.ts';
 import { isLocale, localizeHref } from '#lib/i18n/index.ts';
 import type { PostStatus } from '#lib/types/db-enums.ts';
+import { beforeNavigate } from '$app/navigation';
 import MarkdownSource from './MarkdownSource.svelte';
 import MetadataDrawer from './MetadataDrawer.svelte';
 import PublishConfirmStrip from './PublishConfirmStrip.svelte';
 import type { SaveState } from './types';
 
+type EditorBuffer = Record<'title' | 'summary' | 'markdown' | 'locale', string>;
+
 interface Props {
 	panelId: string;
+}
+
+interface LoadedPost {
+	post: { id: string; slug: string; status: PostStatus };
+	latestRevision: {
+		id: string;
+		title: string;
+		summary: string | null;
+		markdown: string;
+		locale: string;
+		createdAt: string;
+	} | null;
+	tags: typeof tags;
+	domain: typeof domain;
 }
 
 let { panelId }: Props = $props();
@@ -66,14 +84,18 @@ let domain = $state<{ id: string; slug: string; name: string; icon: string | nul
 let availableDomains = $state<{ id: string; slug: string; name: string; icon: string | null; color: number | null }[]>(
 	[],
 );
-let revisionId = $state<string | null>(null);
 
 let saveState = $state<SaveState>('saved');
 let lastSavedAt = $state<Date | null>(null);
-let savedMarkdown = $state('');
 let showMetadata = $state(false);
 let confirmingPublish = $state(false);
 let confirmTimer: ReturnType<typeof setTimeout>;
+
+$effect(() => {
+	if (!postId) return;
+	if (saveState === 'saved') dock.unsavedBuffers.delete(panelId);
+	else dock.unsavedBuffers.set(panelId, { title, summary, markdown, locale });
+});
 
 $effect(() => {
 	const indicator = saveState === 'saved' ? undefined : saveState === 'saving' ? 'saving' : 'unsaved';
@@ -91,8 +113,7 @@ async function loadDocument(id: string) {
 	error = '';
 	try {
 		const res = await apiFetch(`/api/blog/posts/${id}`);
-		if (!res.ok) throw new Error('Failed to load post');
-		const data = await res.json();
+		const data = await readApiData<LoadedPost>(res, 'Failed to load post');
 
 		postId = data.post.id;
 		slug = data.post.slug;
@@ -103,21 +124,19 @@ async function loadDocument(id: string) {
 			summary = data.latestRevision.summary ?? '';
 			markdown = data.latestRevision.markdown;
 			locale = data.latestRevision.locale;
-			revisionId = data.latestRevision.id;
-			savedMarkdown = data.latestRevision.markdown;
 			lastSavedAt = new Date(data.latestRevision.createdAt);
 		} else {
 			title = '';
 			summary = '';
 			markdown = '';
-			savedMarkdown = '';
-			revisionId = null;
 			lastSavedAt = null;
 		}
 
 		tags = data.tags ?? [];
 		domain = data.domain ?? null;
-		saveState = 'saved';
+		const buffer = dock.unsavedBuffers.get(panelId);
+		if (buffer) ({ title, summary, markdown, locale } = buffer as EditorBuffer);
+		saveState = buffer ? 'unsaved' : 'saved';
 
 		bus.publish('editor:document', { documentId: postId, type: 'blog-post' });
 		publishContent();
@@ -182,11 +201,7 @@ function publishContent() {
 
 function handleContentChange(value: string) {
 	markdown = value;
-	if (value !== savedMarkdown) {
-		saveState = 'unsaved';
-	} else {
-		saveState = 'saved';
-	}
+	saveState = 'unsaved';
 
 	schedulePublish();
 }
@@ -211,16 +226,10 @@ async function save() {
 			body: JSON.stringify({ title, summary, markdown, locale }),
 		});
 
-		const data = await res.json().catch(() => ({}));
-		if (!res.ok) {
-			throw new Error(data.message || 'Failed to save');
-		}
-
-		const { revision } = data;
-		revisionId = revision.id;
-		savedMarkdown = markdown;
+		await readApiData(res, 'Failed to save');
 		lastSavedAt = new Date();
-		saveState = 'saved';
+		// Text typed while the request ran is not in it and stays unsaved.
+		if (saveState === 'saving') saveState = 'saved';
 	} catch (e) {
 		saveState = 'unsaved';
 		error = e instanceof Error ? e.message : 'Save failed';
@@ -241,11 +250,7 @@ async function publish() {
 			body: JSON.stringify({ locale }),
 		});
 
-		const data = await res.json().catch(() => ({}));
-		if (!res.ok) {
-			throw new Error(data.message || 'Failed to publish');
-		}
-
+		await readApiData(res, 'Failed to publish');
 		status = 'published';
 	} catch (e) {
 		error = e instanceof Error ? e.message : 'Publish failed';
@@ -302,7 +307,7 @@ function cancelPublishConfirm() {
 }
 
 const unsubInsert = bus.subscribe('files:insert-image', (payload) => {
-	if (!postId) return;
+	if (!postId || !isActiveTab) return;
 	const md = `![${payload.altText}](${payload.downloadUrl})`;
 	markdown = markdown ? `${markdown}\n${md}\n` : `${md}\n`;
 	saveState = 'unsaved';
@@ -442,6 +447,11 @@ $effect(() => {
 	void saveState;
 	clearTimeout(contextTimer2);
 	contextTimer2 = setTimeout(pushEditorContext, 800);
+});
+
+beforeNavigate(({ cancel, type, shallow }) => {
+	if (saveState === 'saved' || shallow) return;
+	if (type === 'leave' || !confirm('Leave without saving this post?')) cancel();
 });
 
 onDestroy(() => {

@@ -3,7 +3,6 @@ import type { HierarchyRectangularNode } from 'd3-hierarchy';
 import { onDestroy, onMount } from 'svelte';
 import { Breadcrumb } from '#lib/components/primitives/breadcrumb/index.ts';
 import { cn } from '#lib/utils/cn.ts';
-import { beforeNavigate } from '$app/navigation';
 import { type ChartContainerVariants, chartContainerVariants } from '../../_shared/chart-container';
 import { getVizPalette, vizColor } from '../../_shared/theme-bridge';
 import type { TreemapNode } from './types';
@@ -73,9 +72,6 @@ function cleanup() {
 	d3Mod = undefined;
 }
 
-beforeNavigate(({ shallow }) => {
-	if (!shallow) cleanup();
-});
 onDestroy(cleanup);
 
 onMount(async () => {

@@ -142,12 +142,12 @@ has no utilisation.
   server work is a page-view write and per-reader state).
 - A crawler fetches the document only and runs no script; on v10r that is one file, no ping.
 - Agent tool calls are modelled, not measured (#84 §6).
-- Prices are the CED list (iad1, 2026-12-05) before any allowance or credit. Host-hours and
+- Prices are the CED list (iad1, 2026-12-23) before any allowance or credit. Host-hours and
   database compute-hours are counted; a break-even needs the reader's own hourly prices.
 
 ## What the model shows (illustrative mixes, modelled)
 
-`DEMAND_MIX_EXAMPLES` at the CED list of 2026-12-05; none of these mixes is v10r's traffic.
+`DEMAND_MIX_EXAMPLES` at the CED list of 2026-12-23; none of these mixes is v10r's traffic.
 
 | Mix | Profile | Bottleneck (headroom) | What happens to demand |
 |---|---|---|---|
@@ -178,7 +178,7 @@ One model, three surfaces, the same answer for the same mix:
 The record `scale-appropriate-architecture` (`get_pattern`, `search_patterns` "scalability",
 the `v10r-foundations` agent skill) carries the rules, invariants and evidence.
 
-### One case, a person and an agent (modelled, CED list of 2026-12-05)
+### One case, a person and an agent (modelled, CED list of 2026-12-23)
 
 From a quiet site to a launch, the question is the same: name the demand, read what binds first,
 remove work before adding parts.

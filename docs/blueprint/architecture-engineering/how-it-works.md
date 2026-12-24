@@ -36,8 +36,9 @@ an app route, or a file with its anchor).
 
 A weighted matrix hides its reasoning in the weights, and two matrices disagree for reasons
 nobody can read. An ordered rule table says exactly which fact decided, and a reviewer can
-argue with one rule. The order encodes priority: a hard constraint (offline, sensitive data
-that must not leave the device) is written before a preference.
+argue with one rule. The order encodes priority: a hard constraint (secret, background, offline)
+is written before a preference. Decisions are evaluated apart, so a test holds them together over
+every complete profile: no decision puts secret or background work in the browser.
 
 ### How a rule is evaluated
 
@@ -52,8 +53,9 @@ For each decision, rules are tried in order (`explore.ts`):
 4. With no firing rule, the **fallback**, always the simplest alternative, is chosen with
    `basis: 'fallback'` and labelled a default.
 
-Every alternative not chosen therefore carries a reason: contradicted, reachable with more
-information, or outranked by an earlier rule. Unknown stays unknown; nothing is inferred.
+An alternative not chosen is contradicted, reachable with more information, outranked by an
+earlier rule, or has no rule (a cache, a graph database, distributed services) and shows its
+`prefer_when`. Two requirements that cannot both hold are answered by the first, which says to split.
 
 ### Evidence kinds
 

@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Identity & Access · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** medium — security-critical first-factor credential
+**Category:** Identity & Access · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** medium — security-critical first-factor credential
 
 WebAuthn passkeys as a phishing-resistant first-factor sign-in credential on the passwordless session layer, with every passkey change recorded through one factor-change chokepoint that notifies the account owner.
 
@@ -24,6 +24,11 @@ WebAuthn passkeys as a phishing-resistant first-factor sign-in credential on the
 
 **Needs:** required email-delivery (via passwordless-auth), relational-db
 
+## Avoid when
+
+- A passkey sign-in must count as two factors: user verification is requested, not required
+- The app is served from changing domains: a passkey works only for the domain it was registered on
+
 ## Docs
 
 - [docs/blueprint/auth.md](/docs/blueprint/auth) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/auth.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/auth.md))
@@ -32,6 +37,13 @@ WebAuthn passkeys as a phishing-resistant first-factor sign-in credential on the
 
 - `src/lib/server/auth/index.ts` — passkey plugin and the factor-change hooks ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/index.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/index.ts))
 - `src/lib/server/auth/factor-changes.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/factor-changes.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/factor-changes.ts))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- db-test `src/lib/server/auth/step-up-gate.pglite.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Registering a further passkey without a fresh second-factor proof is refused; the first registration is not gated. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/step-up-gate.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/step-up-gate.pglite.test.ts))
+- unit-test `src/lib/server/auth/factor-changes.test.ts` — supports claims only (passed, current; covers no invariant) · claims: A factor change writes an audit row and emails the owner for notify-worthy actions; a failed email or session revocation does not lose the audit row. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/factor-changes.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/factor-changes.test.ts))
 
 ## Proof
 

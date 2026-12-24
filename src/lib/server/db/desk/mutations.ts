@@ -682,6 +682,8 @@ export async function updateRecordByFileId(
 			.for('update');
 		if (!current) return null;
 		if (current.version !== data.expectedVersion) return { status: 'conflict' as const };
+		const stored = parseRecordDocument(current.document);
+		if (!stored.ok) return { status: 'invalid' as const, problems: stored.problems };
 
 		const revisionId = createId.deskRevision();
 		await tx.insert(fileRevision).values({

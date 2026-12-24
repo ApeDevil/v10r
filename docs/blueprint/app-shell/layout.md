@@ -273,75 +273,9 @@ When modals open/close, focus must be managed:
 
 ### Implementation
 
-```svelte
-<script lang="ts">
-  let triggerRef: HTMLElement;
-  let previousFocus: HTMLElement | null = null;
-
-  function openModal() {
-    previousFocus = document.activeElement as HTMLElement;
-    isOpen = true;
-  }
-
-  function closeModal() {
-    isOpen = false;
-    // Restore focus after DOM update
-    tick().then(() => {
-      previousFocus?.focus();
-      previousFocus = null;
-    });
-  }
-</script>
-```
-
-### Focus Trap for Modals/Drawers
-
-```svelte
-<script lang="ts">
-  import { trapFocus } from '#lib/utils/focus-trap.ts';
-
-  let modalRef: HTMLElement;
-
-  $effect(() => {
-    if (isOpen && modalRef) {
-      const cleanup = trapFocus(modalRef);
-      return cleanup;
-    }
-  });
-</script>
-
-<div bind:this={modalRef} class="modal">
-  <!-- Modal content -->
-</div>
-```
-
-```typescript
-// src/lib/utils/focus-trap.ts
-export function trapFocus(container: HTMLElement): () => void {
-  const focusableSelector = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
-  const focusableElements = container.querySelectorAll<HTMLElement>(focusableSelector);
-  const first = focusableElements[0];
-  const last = focusableElements[focusableElements.length - 1];
-
-  // Focus first element
-  first?.focus();
-
-  function handleKeydown(e: KeyboardEvent) {
-    if (e.key !== 'Tab') return;
-
-    if (e.shiftKey && document.activeElement === first) {
-      e.preventDefault();
-      last?.focus();
-    } else if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault();
-      first?.focus();
-    }
-  }
-
-  container.addEventListener('keydown', handleKeydown);
-  return () => container.removeEventListener('keydown', handleKeydown);
-}
-```
+Dialogs use the `Dialog` primitive, which traps focus and returns it. The mobile drawer is the one
+hand-rolled surface: `src/lib/utils/focus-trap.ts` moves focus in, keeps Tab inside and gives focus
+back when it closes.
 
 ### Skip Link
 

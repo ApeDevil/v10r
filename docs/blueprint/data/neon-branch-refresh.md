@@ -90,7 +90,7 @@ When unconfigured it degrades to `status: 'unavailable'` rather than throwing �
 
 The operate orchestrator. Depends on the read-only `monitoring/` layer; the reverse import (`monitoring → dbops`) is forbidden.
 
-`startOperation`, `advanceRun`, `listRuns`, `cancelRun`, `reapExpiredRuns`. (`advanceRun` is the poll: it settles a finished run as a side effect, which is why there is no read-only `getRun`.)
+`startOperation`, `advanceOperation`, `listOperations`, `cancelOperation`, `reapExpiredOperations`. (`advanceOperation` is the poll: it settles a finished run as a side effect, which is why `dbops/` has no read-only getter.)
 
 **Executor model — lazy-advance-on-poll.** Neon's restore is asynchronous: `restoreBranchFromParent` returns an `operations[]` array, not a finished result. So:
 
@@ -123,7 +123,7 @@ Both reuse the existing `CRON_SECRET` bearer auth and are registered in `#lib/se
 
 | Job | Schedule | Purpose |
 |-----|----------|---------|
-| `dbops-refresh` | daily (`/api/cron/due` sweep, `0 3 * * *`) | Scheduled auto-reset. Drives `advanceRun` to terminal. **Gated by `DBOPS_AUTO_REFRESH_ENABLED`** (default off). |
+| `dbops-refresh` | daily (`/api/cron/due` sweep, `0 3 * * *`) | Scheduled auto-reset. Drives `advanceOperation` to terminal. **Gated by `DBOPS_AUTO_REFRESH_ENABLED`** (default off). |
 | `dbops-reaper` | daily (same sweep) | Sweep stuck runs whose lease expired. |
 
 Both run inside the daily `/api/cron/due` sweep (refresh before reaper, by registry order); `/api/cron/dbops-refresh` and `/api/cron/dbops-reaper` remain callable by slug.
@@ -139,11 +139,11 @@ Current operator-facing behavior. Distinct from [Constraints](#constraints), whi
 
 These are real limits, stated honestly.
 
-- **prod → dev only.** A dev → prod data push is refused. Neon has no native merge, and pushing data upward is an anti-pattern. The only legitimate upward "push" is manual schema promotion via `drizzle-kit push` against the prod DSN — see [drizzle-workflow.md](./drizzle-workflow.md).
+- **prod → dev only.** `resolveTargets` refuses a default, protected or root branch as the one to reset, so swapped ids cannot overwrite production. Neon has no native merge, and pushing data upward is an anti-pattern. The only legitimate upward "push" is manual schema promotion via `drizzle-kit push` against the prod DSN — see [drizzle-workflow.md](./drizzle-workflow.md).
 - **GDPR: a reset copies real prod data into dev.** No anonymization in v1. Neon's anonymized-branch feature *cannot* reset-to-parent, so it is incompatible with this operation. Deferred, not solved.
 - **Scheduled refresh is a footgun.** An auto-reset overwrites everything accumulated in the dev branch since the last refresh. Hence the env gate plus a daily (not hourly) default. Leave it off while developing.
-- **Free tier:** 10 branches, 0.5 GB storage, 6-hour point-in-time restore window.
-- **Reaper cron needs Vercel Pro.** `*/15` (every 15 min) exceeds Hobby's daily-only cron limit.
+- **Free tier:** 10 branches, 6-hour point-in-time restore window; the storage budget is in `src/lib/server/monitoring/index.ts`.
+- **The reaper runs daily.** A run nobody polls can hold the one-in-flight slot until the next sweep.
 
 ## Future (not in v1)
 

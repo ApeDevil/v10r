@@ -83,7 +83,7 @@ import { eraseSubmitterFeedback } from '#lib/server/feedback/index.ts';
 import { deleteUserGraph, graphConfigured } from '#lib/server/graph/index.ts';
 import { ownerGraphFootprintState, withdrawOwnerDocuments } from '#lib/server/retrieval/index.ts';
 import { deleteImagemetaObject } from '#lib/server/store/image.ts';
-import { BUCKET, s3 } from '#lib/server/store/index.ts';
+import { BUCKET, ownAvatarKey, s3 } from '#lib/server/store/index.ts';
 
 /**
  * Erasure stopped before the account row was deleted: the graph could not be swept (or its
@@ -146,9 +146,8 @@ async function sweepUserObjects(userId: string): Promise<{ failed: number; swept
 	// pointer off the user row while it still exists.
 	try {
 		const [row] = await db.select({ image: user.image }).from(user).where(eq(user.id, userId)).limit(1);
-		if (s3 && row?.image?.startsWith('/avatars/')) {
-			await s3.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: row.image.slice(1) }));
-		}
+		const avatarKey = s3 && ownAvatarKey(userId, row?.image);
+		if (s3 && avatarKey) await s3.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: avatarKey }));
 	} catch (err) {
 		failed++;
 		console.error(`[privacy] R2 avatar delete failed ${describeFailure(err)}`);

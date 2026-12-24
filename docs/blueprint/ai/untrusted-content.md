@@ -17,13 +17,13 @@ and knowledge search are all user-controlled text, file names included.
 | Leg | Rule | Where |
 |---|---|---|
 | 1. Untrusted input | Every tool declares `resultOrigin` (`system` · `user`). A `user` result reaches the model as one escaped `<untrusted-content source="…">` element — through AI SDK `toModelOutput`, so the loop's own value (approval sentinels, desk effects, the turn trace) stays raw. Results replayed from earlier turns get the same wrapping, failing closed on any shape (a compacted projection, an error, a multi-part output). Prompt blocks (`<desk-context>`, `<retrieval-context>`) were already escaped | `ai/untrusted-content.ts` (`withUntrustedBoundary` in `composeTurn`, `boundHistoryToolResults` in the orchestrator); `TOOL_MANIFEST` in `types/ai-tools.ts` |
-| 2. Exfiltration | Every tool declares `reach` (`internal` · `external`). An `external` tool must be approval-gated (`requiresApproval(risk)`). None exists today; because the label is self-declared, the gate also scans the tool modules and fails on a fetch, socket or delivery-channel import while every tool says `internal` | `untrusted-content.gate.test.ts` |
+| 2. Exfiltration | Every tool declares `reach` (`internal` · `external`). An `external` tool must be approval-gated (`requiresApproval(risk)`). `delegate_architecture_review` is the one today; because the label is self-declared, the gate also scans the tool modules and fails on a fetch, socket or delivery-channel import outside a tool declared `external` | `untrusted-content.gate.test.ts` |
 | 3. Output channel | Model output renders with no `<img>` (the automatic beacon) and no link to a host outside `TRUSTED_LINK_HOSTS`; only `http`/`https` | `utils/markdown.ts` (`untrusted: true` is the default) |
 
 The data-not-instructions rule (`profile/shared-rules.ts`) names the tag, so the model is told
 what the boundary means. That sentence is guidance; the escaping is the guarantee.
 
-**What is not claimed.** An error the AI SDK raises while running a tool (invalid input) reaches the model as its own `error-text`, outside the boundary; it echoes model-produced input, not stored content. Whether a model obeys text inside the boundary is not testable and
+**What is not claimed.** An error the AI SDK raises while running a tool (invalid input) reaches the model as its own `error-text`, outside the boundary; it echoes model-produced input, not stored content. An execution or undo receipt is an assistant message, not a tool result: the file names in it are replayed unwrapped. Whether a model obeys text inside the boundary is
 not tested. Injection detectors and classifiers are not used: they are probabilistic, and a
 missed detection on a turn with all three legs is the whole incident.
 

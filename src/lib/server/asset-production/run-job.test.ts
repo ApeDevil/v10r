@@ -79,6 +79,22 @@ describe('the store is write-once', () => {
 		expect(other.report.output?.stored).toMatchObject({ kind: 'created', key: expect.stringMatching(/^user-2\//) });
 	});
 
+	test('runs racing for one key on disk: one is kept, equal bytes reuse it, other bytes are a conflict', async () => {
+		const root = await mkdtemp(join(tmpdir(), 'asset-race-'));
+		const store = createDirectoryAssetStore(root);
+		const report = (sha256: string) => JSON.stringify({ output: { sha256 } });
+		const key = assetKey('user-1', 'k');
+		try {
+			const same = await Promise.all([1, 2, 3].map(() => store.put(key, new Uint8Array([1]), 'a', report('a'))));
+			expect(same.map((put) => put.kind).sort()).toEqual(['created', 'reused', 'reused']);
+			expect((await store.put(key, new Uint8Array([2]), 'b', report('b'))).kind).toBe('conflict');
+			expect((await store.get(key))?.glb).toEqual(new Uint8Array([1]));
+			expect(await readdir(join(root, 'user-1'))).toEqual(['k']);
+		} finally {
+			await rm(root, { recursive: true, force: true });
+		}
+	});
+
 	test('different bytes under a kept key are refused and the kept asset is untouched', async () => {
 		const store = createMemoryAssetStore();
 		const first = await runAssetJob(request(), options({ store }));

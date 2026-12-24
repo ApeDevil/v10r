@@ -3,7 +3,7 @@
  *
  * The protocol is the official SDK's (`@modelcontextprotocol/server/stdio`): newline-delimited
  * JSON-RPC, the 2025-era `initialize` handshake and the stateless 2026-07-28 era, chosen per
- * connection by `serveStdio`. This file only wires the eight tools (`tools.ts`) into the shared
+ * connection by `serveStdio`. This file only wires the tools (`tools.ts`) into the shared
  * SDK bridge (`tool-server.ts`, which the hosted transport uses too).
  *
  * Clients never run this file: they run `mcp/server.ts`, which starts the self-contained bundle
@@ -24,9 +24,9 @@ import { createToolServer, type McpServerIdentity, type ToolRegistry } from './t
 import { handleToolCall, TOOLS, type ToolContext } from './tools.ts';
 
 const INSTRUCTIONS =
-	'The v10r-patterns server exposes this repository as a curated pattern library: proven full-stack patterns, ' +
-	'each paired with the docs that explain it, the code that implements it, the tests that pin it, and the showcase ' +
-	'route that proves it. Reach for it before building any feature that resembles something v10r already does — ' +
+	'The v10r-patterns server exposes this repository as a curated pattern library: full-stack patterns, ' +
+	'each paired with the docs that explain it, the code that implements it, the checks behind it with their current ' +
+	'result, and the maturity they support. Reach for it before building any feature that resembles something v10r already does — ' +
 	`auth-adjacent backends, AI tools and surfaces, RAG, design systems, background jobs. ${QUERY_WORKFLOW} It complements ` +
 	'Read and Grep rather than replacing them: use it to discover the blessed pattern and its invariants, then explore freely.';
 
@@ -38,7 +38,7 @@ export const STDIO_IDENTITY: McpServerIdentity = {
 	cacheScope: 'public',
 };
 
-/** The eight tools over the read-only mount, as a registry the SDK bridge serves. */
+/** The tools over the read-only mount, as a registry the SDK bridge serves. */
 export function stdioRegistry(ctx: ToolContext): ToolRegistry {
 	return { tools: TOOLS, dispatch: (name, args) => handleToolCall(name, args, ctx) };
 }

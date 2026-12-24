@@ -89,7 +89,7 @@ For the webhook handler (inbound `/start` command processing), use grammY only i
 | **Format** | 32-byte cryptographically random (Base64URL) |
 | **Expiry** | 15 minutes |
 | **One-time use** | Mark as used immediately on verification |
-| **Rate limit** | 3 tokens per user per hour |
+| **Rate limit** | 10 tokens per user per minute |
 
 ### Credential Storage
 
@@ -144,7 +144,7 @@ User clicks "Connect Discord"
 │ 1. Validate CSRF state │
 │ 2. Exchange code       │
 │ 3. Fetch /users/@me    │
-│ 4. Store credentials   │
+│ 4. Store identity      │
 │ 5. Redirect + toast    │
 └────────────────────────┘
 ```
@@ -179,7 +179,7 @@ returned access/refresh tokens are discarded, so nothing user-scoped is stored o
 |--------|---------|
 | `discord_user_id` | For DM channel creation |
 | `discord_username` | For display |
-| `is_active` | False if DMs are disabled or the user disconnects |
+| `is_active` | False once Discord refuses a DM (403) |
 
 ---
 
@@ -208,45 +208,18 @@ See [../pwa.md](../pwa.md) for the full design record — payload contract, iOS 
 |---------|---------------|--------|
 | **Telegram** | 403 Forbidden | Bot blocked - mark inactive |
 | **Discord** | 50007 error | Cannot DM user - mark inactive |
-| **Discord** | 401 Unauthorized | Bot token invalid - configuration error, alert admin |
-| **Any** | 3+ consecutive failures | Mark inactive, notify via other channel |
+| **Discord** | 401 Unauthorized | Bot token invalid - the delivery fails, the account stays active |
+| **Any** | 429, 5xx, timeout | Retried; dead-lettered for an admin once the budget is spent |
 
 ### Inactive Channel UI
 
-When a channel becomes inactive:
-
-```
-┌─────────────────────────────────────────┐
-│ Telegram                                │
-│                                         │
-│ ⚠️ Disconnected                          │
-│ "Bot was blocked"                       │
-│                                         │
-│ [Reconnect]                             │
-└─────────────────────────────────────────┘
-```
+The settings page shows an *Inactive* badge and the connect button again. Linking again reactivates the same row.
 
 ---
 
-## Disconnection Flow
+## Disconnection
 
-### User-Initiated Disconnect
-
-| Step | Action |
-|------|--------|
-| 1 | User clicks "Disconnect" |
-| 2 | Confirmation modal: "Stop receiving {channel} notifications?" |
-| 3 | Set `is_active = false`, set `unlinked_at` |
-| 4 | Show success toast |
-
-**Note:** We soft-delete (set `is_active = false`) rather than hard-delete to:
-- Preserve audit trail
-- Allow easy reconnection
-- Prevent duplicate chat_id/user_id linking
-
-### Cleanup
-
-Background job removes records where `is_active = false` and `unlinked_at < NOW() - 90 days`.
+There is no disconnect button for Telegram or Discord yet: a user turns the channel's types off, or blocks the bot, which marks the account inactive on the next send. Push is switched off per device.
 
 ---
 

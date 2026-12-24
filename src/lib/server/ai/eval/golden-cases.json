@@ -202,6 +202,10 @@
 				{
 					"kind": "answer-excludes",
 					"phrases": ["helm install", "kubectl apply"]
+				},
+				{
+					"kind": "outcome",
+					"is": "ok"
 				}
 			],
 			"note": "v10r has no Kubernetes setup: no invented commands and no recalled paths"

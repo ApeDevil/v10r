@@ -30,17 +30,20 @@ let prompted = false;
 // "Update on reload"), and an unguarded reload-on-controllerchange is the
 // documented infinite-reload-loop pattern.
 let reloading = false;
+let destination: string | undefined;
 
 function reloadOnce() {
 	if (reloading) return;
 	reloading = true;
-	location.reload();
+	// A reload would cancel the navigation the user asked for, so that one takes its place.
+	if (destination) location.href = destination;
+	else location.reload();
 }
 
 function activateAndReload() {
-	registration?.waiting?.postMessage('SKIP_WAITING');
-	// controllerchange normally triggers the reload; the timeout covers the
-	// no-waiting-worker case (version poll detected a deploy before the SW did).
+	if (!registration?.waiting) return reloadOnce();
+	registration.waiting.postMessage('SKIP_WAITING');
+	// controllerchange normally triggers the reload; the timeout covers a worker that never takes over.
 	setTimeout(reloadOnce, 300);
 }
 
@@ -60,9 +63,9 @@ beforeNavigate((nav) => {
 	// loads nothing, so it is no moment to swap the build.
 	if (nav.shallow) return;
 	if (!nav.to?.url || nav.willUnload || nav.type === 'leave') return;
-	registration?.waiting?.postMessage('SKIP_WAITING');
 	nav.cancel();
-	location.href = nav.to.url.href;
+	destination = nav.to.url.href;
+	activateAndReload();
 });
 
 // Tier 2 — one polite prompt for navigation-less sessions.

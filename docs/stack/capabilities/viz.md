@@ -57,12 +57,12 @@ The `theme-bridge` utility (`#lib/components/viz/_shared/theme-bridge`) reads CS
 
 **Chart.js canvas cleanup:**
 - Canvas elements don't auto-cleanup on component unmount in Svelte 5
-- Each chart wrapper calls `chart.destroy()` in `onDestroy` — required to prevent "canvas already in use" errors on HMR
+- Each chart wrapper calls `chart.destroy()` in `onDestroy`, never in `beforeNavigate`: a same-page navigation keeps the component and would leave it blank
 
 **D3 and Svelte reactivity:**
 - D3 force simulations run outside Svelte's reactivity system
-- Node positions update via direct DOM mutation, not `$state`
-- This is intentional — running a physics simulation through the reactive graph would be extremely slow
+- Each tick reassigns two shallow arrays, so Svelte redraws every node: fine for hundreds, not thousands
+- Bad data stays drawable: an edge to an unknown node is dropped (network, Sankey), a cyclic Sankey says so
 
 **@xyflow/svelte diagram sizing:**
 - `FlowDiagram` and `StateDiagram` require a fixed-height container

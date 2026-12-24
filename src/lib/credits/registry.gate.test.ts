@@ -186,6 +186,35 @@ describe('asset rights', () => {
 		expect(credited).toEqual(shipped);
 	});
 
+	it('leaves no media file outside a credited or a declared first-party directory', () => {
+		const FIRST_PARTY = ['static/showcases/3d', 'static/icons', 'static/logo', 'src/lib/components/primitives/logo'];
+		const FIRST_PARTY_AT_ROOT = /^static\/[^/]+$/;
+		const DRAWN_CARD_PLATES = /^src\/routes\/.+\/[a-z]+-plates\.svg$/;
+		const MEDIA = /\.(png|jpe?g|webp|avif|gif|svg|glb|gltf|hdr|exr|ktx2|mp3|ogg|wav|mp4|webm|woff2?|ttf|otf)$/i;
+		const media = ['static', 'src'].flatMap((root) =>
+			readdirSync(rootUrl(root), { recursive: true, withFileTypes: true })
+				.filter((entry) => entry.isFile() && MEDIA.test(entry.name))
+				.map((entry) => `${entry.parentPath.slice(rootUrl('').length)}/${entry.name}`),
+		);
+		const inside = (dirs: string[], file: string) => dirs.some((dir) => file.startsWith(`${dir}/`));
+		expect(media.filter((file) => inside(ASSET_DIRS, file)).length).toBeGreaterThan(5);
+		for (const dir of FIRST_PARTY)
+			expect(
+				media.some((file) => inside([dir], file)),
+				dir,
+			).toBe(true);
+		expect(media.some((file) => DRAWN_CARD_PLATES.test(file))).toBe(true);
+		expect(
+			media.filter(
+				(file) =>
+					!inside([...ASSET_DIRS, ...FIRST_PARTY], file) &&
+					!FIRST_PARTY_AT_ROOT.test(file) &&
+					!DRAWN_CARD_PLATES.test(file),
+			),
+			'credit the file from the module that uses it, or declare its directory first-party',
+		).toEqual([]);
+	});
+
 	it('gives every asset an SPDX id, and an author plus https source where the license requires attribution', () => {
 		for (const { path, rights } of assetCredits) {
 			expect(rights.license, path).toMatch(SPDX_ID);

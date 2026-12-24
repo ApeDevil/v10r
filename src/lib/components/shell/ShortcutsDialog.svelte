@@ -1,185 +1,44 @@
 <script lang="ts">
-import { IconButton } from '#lib/components/primitives/icon-button/index.ts';
+import { Dialog } from '#lib/components/primitives/dialog/index.ts';
 import { Kbd } from '#lib/components/primitives/kbd/index.ts';
 import { formatShortcut, getShortcutsByCategory } from '#lib/shortcuts/index.ts';
-import { layerStack } from '#lib/state/layer-stack.svelte.ts';
 import { getModals } from '#lib/state/modals.svelte.ts';
-import { cn } from '#lib/utils/cn.ts';
-import { trapFocus } from '#lib/utils/focus-trap.ts';
-
-interface Props {
-	class?: string;
-}
-
-let { class: className }: Props = $props();
 
 const modals = getModals();
 
 // The registry is a plain Map; snapshot it each time the dialog opens so
 // shortcuts registered after mount (the desk's, while the desk is up) are listed.
-const shortcutsByCategory = $derived(modals.isOpen('shortcuts') ? getShortcutsByCategory() : null);
-
-let modalRef: HTMLElement | undefined = $state();
-
-$effect(() => {
-	if (modals.isOpen('shortcuts') && modalRef) {
-		const cleanup = trapFocus(modalRef);
-		return cleanup;
-	}
+const sections = $derived.by(() => {
+	if (!modals.isOpen('shortcuts')) return [];
+	const { global, navigation, desk } = getShortcutsByCategory();
+	return [
+		{ heading: 'Global', shortcuts: global },
+		{ heading: 'Navigation', shortcuts: navigation },
+		{ heading: 'Desk', shortcuts: desk },
+	];
 });
-
-// Register as a dismissal layer while open (Escape peels one layer at a time)
-$effect(() => {
-	if (modals.isOpen('shortcuts')) {
-		layerStack.push('shortcuts-modal');
-		return () => layerStack.pop('shortcuts-modal');
-	}
-});
-
-function handleClose() {
-	modals.close();
-}
-
-function handleBackdropClick(event: MouseEvent) {
-	if (event.target === event.currentTarget && layerStack.wasTop('shortcuts-modal')) {
-		handleClose();
-	}
-}
-
-function handleKeydown(e: KeyboardEvent) {
-	if (e.key === 'Escape' && modals.isOpen('shortcuts') && layerStack.wasTop('shortcuts-modal')) {
-		handleClose();
-	}
-}
 </script>
 
-<svelte:window onkeydown={handleKeydown} />
-
-{#if modals.isOpen('shortcuts') && shortcutsByCategory}
-	<div class="backdrop" onclick={handleBackdropClick} role="presentation">
-		<div
-			bind:this={modalRef}
-			class={cn('modal', className)}
-			role="dialog"
-			aria-labelledby="shortcuts-title"
-			aria-modal="true"
-		>
-			<div class="flex items-center justify-between p-6 border-b border-border">
-				<h2 id="shortcuts-title" class="m-0 text-xl font-semibold text-fg">Keyboard Shortcuts</h2>
-				<IconButton
-					variant="subtle"
-					size="md"
-					class="min-w-[44px] min-h-[44px] rounded-sm"
-					label="Close shortcuts dialog"
-					onclick={handleClose}
-				>
-					<span class="text-2xl leading-none" aria-hidden="true">&times;</span>
-				</IconButton>
-			</div>
-
-			<div class="p-6 overflow-y-auto flex flex-col gap-4">
-				{#if shortcutsByCategory.global.length > 0}
-					<section class="flex flex-col gap-3">
-						<h3 class="text-sm font-semibold uppercase tracking-wider text-muted m-0">Global</h3>
-						<dl class="grid gap-2 m-0">
-							{#each shortcutsByCategory.global as shortcut}
-								<div class="flex items-center justify-between gap-4 p-2 rounded-sm transition-bg duration-normal hover:bg-fg-alpha motion-reduce:transition-none">
-									<dt class="flex-1 m-0 font-normal text-fg">{shortcut.description}</dt>
-									<dd class="m-0">
-										<Kbd keys={formatShortcut(shortcut.keys)} size="md" />
-									</dd>
-								</div>
-							{/each}
-						</dl>
-					</section>
-				{/if}
-
-				{#if shortcutsByCategory.navigation.length > 0}
-					<section class="flex flex-col gap-3">
-						<h3 class="text-sm font-semibold uppercase tracking-wider text-muted m-0">Navigation</h3>
-						<dl class="grid gap-2 m-0">
-							{#each shortcutsByCategory.navigation as shortcut}
-								<div class="flex items-center justify-between gap-4 p-2 rounded-sm transition-bg duration-normal hover:bg-fg-alpha motion-reduce:transition-none">
-									<dt class="flex-1 m-0 font-normal text-fg">{shortcut.description}</dt>
-									<dd class="m-0">
-										<Kbd keys={formatShortcut(shortcut.keys)} size="md" />
-									</dd>
-								</div>
-							{/each}
-						</dl>
-					</section>
-				{/if}
-
-				{#if shortcutsByCategory.desk.length > 0}
-					<section class="flex flex-col gap-3">
-						<h3 class="text-sm font-semibold uppercase tracking-wider text-muted m-0">Desk</h3>
-						<dl class="grid gap-2 m-0">
-							{#each shortcutsByCategory.desk as shortcut}
-								<div class="flex items-center justify-between gap-4 p-2 rounded-sm transition-bg duration-normal hover:bg-fg-alpha motion-reduce:transition-none">
-									<dt class="flex-1 m-0 font-normal text-fg">{shortcut.description}</dt>
-									<dd class="m-0">
-										<Kbd keys={formatShortcut(shortcut.keys)} size="md" />
-									</dd>
-								</div>
-							{/each}
-						</dl>
-					</section>
-				{/if}
-			</div>
-		</div>
-	</div>
-{/if}
-
-<style>
-	.backdrop {
-		position: fixed;
-		inset: 0;
-		background: var(--color-scrim);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		padding: var(--spacing-4);
-		z-index: var(--z-modal);
-		animation: fadeIn var(--duration-normal) ease-out;
-	}
-
-	.modal {
-		background: var(--surface-3);
-		border-radius: var(--radius-lg);
-		box-shadow: var(--shadow-lg);
-		max-width: 600px;
-		width: 100%;
-		max-height: 80vh;
-		overflow: hidden;
-		display: flex;
-		flex-direction: column;
-		animation: slideUp var(--duration-normal) ease-out;
-	}
-
-	@keyframes fadeIn {
-		from {
-			opacity: 0;
-		}
-		to {
-			opacity: 1;
-		}
-	}
-
-	@keyframes slideUp {
-		from {
-			opacity: 0;
-			transform: translateY(1rem);
-		}
-		to {
-			opacity: 1;
-			transform: translateY(0);
-		}
-	}
-
-	@media (max-width: 640px) {
-		.modal {
-			max-width: 100%;
-			max-height: 90vh;
-		}
-	}
-</style>
+<Dialog
+	bind:open={() => modals.isOpen('shortcuts'), (open) => !open && modals.close()}
+	title="Keyboard Shortcuts"
+	class="!max-w-xl"
+>
+	{#each sections as { heading, shortcuts } (heading)}
+		{#if shortcuts.length > 0}
+			<section class="flex flex-col gap-3">
+				<h3 class="text-sm font-semibold uppercase tracking-wider text-muted m-0">{heading}</h3>
+				<dl class="grid gap-2 m-0">
+					{#each shortcuts as shortcut}
+						<div class="flex items-center justify-between gap-4 p-2 rounded-sm transition-bg duration-normal hover:bg-fg-alpha motion-reduce:transition-none">
+							<dt class="flex-1 m-0 font-normal text-fg">{shortcut.description}</dt>
+							<dd class="m-0">
+								<Kbd keys={formatShortcut(shortcut.keys)} size="md" />
+							</dd>
+						</div>
+					{/each}
+				</dl>
+			</section>
+		{/if}
+	{/each}
+</Dialog>

@@ -12,17 +12,25 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** PWA · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** low — UI prompt only, no forced reload
+**Category:** PWA · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** medium — activating an update reloads every open tab, so unsaved input in another tab is lost unless it is stored
 
 A pending service-worker update rides the next client-side navigation silently, or for navigation-less sessions surfaces one persistent reload toast after 30 minutes, and never auto-activates with skipWaiting().
 
-**When to use:** Use when rolling out a new service-worker version without disrupting an in-progress user session.
+**When to use:** Use when releasing a new service-worker version without disrupting an in-progress user session.
 
 **Capabilities:** update prompt · service worker update
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/pwa-update-flow)
 
 **Needs:** required service-worker
+
+## Avoid when
+
+- Pages hold input that does not survive a reload — when one tab activates the new worker, every open tab reloads
+
+## Alternatives
+
+- **skipWaiting() on install** — prefer when the worker caches nothing a page still running the old build could need
 
 ## Docs
 
@@ -31,6 +39,12 @@ A pending service-worker update rides the next client-side navigation silently, 
 ## Code
 
 - `src/lib/components/shell/UpdatePrompt.svelte` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/shell/UpdatePrompt.svelte) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/shell/UpdatePrompt.svelte))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/pwa/service-worker.test.ts` (2 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: A new worker waits after install and takes over only when the page asks. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/pwa/service-worker.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/pwa/service-worker.test.ts))
 
 ## Proof
 

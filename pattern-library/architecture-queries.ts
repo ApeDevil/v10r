@@ -218,7 +218,7 @@ function renderOutcome(outcome: DecisionOutcome): string {
 					entry.reachable_with_more_information ? 'reachable with more information' : '',
 					entry.outranked ? 'possible, but an earlier rule chose another option' : '',
 				].filter((reason) => reason.length > 0);
-				return `\`${entry.alternative.id}\` ${entry.alternative.approach}${reasons.length > 0 ? ` — ${reasons.join('; ')}` : ''}`;
+				return `\`${entry.alternative.id}\` ${entry.alternative.approach} — ${reasons.join('; ') || `no rule chooses it; prefer when ${entry.alternative.prefer_when}`}`;
 			}),
 		)}`,
 		`**Trade-offs:** + ${outcome.chosen.benefits.join('; ')} / − ${outcome.chosen.drawbacks.join('; ')}`,

@@ -222,10 +222,10 @@ copies there (correctness is the same either way).
 
 ## Upstream
 
-`@a2ui/web_core` **0.15.0** and `@a2ui/agent` **0.1.0**, exact pins. 0.16.1 / 0.2.1 exist but
-were inside the repository's 24-hour `minimumReleaseAge` cooldown when this was built; bump
-by changing the pins and re-running the bench. web_core is 0.x and breaks often (0.16 listed
-~20 breaking changes): read every release. No official Svelte renderer exists; the community
+`@a2ui/web_core` **0.15.0** and `@a2ui/agent` **0.1.0**, exact pins; 0.19.0 and 0.4.1
+are current (2026-12-22). 0.19 moves to zod 4 (the dedupe above goes) and aligns with the settled
+v1.0 schemas, behind breaking changes in 0.16–0.19: change the pins, read each release, re-run the
+bench. No official Svelte renderer exists; the community
 `svelte-a2ui` (one author) was not used.
 
 ## In the chatbot

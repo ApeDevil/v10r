@@ -45,6 +45,8 @@ export const recipeOpSchema = v.variant('op', [
 		to: unit,
 		/** The unit a bare number is in; without it a bare number is unresolved. */
 		assume: v.optional(unit),
+		/** The sheet's decimal sign, for amounts that read two ways (`1.200`); without it they are unresolved. */
+		decimal: v.optional(v.picklist([',', '.'])),
 	}),
 	v.object({ op: v.literal('normalize_gtin'), column: columnName }),
 	v.object({
@@ -152,7 +154,7 @@ export function describeOp(op: RecipeOp): string {
 		case 'map_values':
 			return `Map ${Object.keys(op.mapping).length} values in "${op.column}"`;
 		case 'convert_unit':
-			return `Convert "${op.column}" to ${op.to}${op.assume ? ` (bare numbers are ${op.assume})` : ''}`;
+			return `Convert "${op.column}" to ${op.to}${op.assume ? ` (bare numbers are ${op.assume})` : ''}${op.decimal ? ` (decimal sign "${op.decimal}")` : ''}`;
 		case 'normalize_gtin':
 			return `Normalize GTINs in "${op.column}"`;
 		case 'split':
@@ -207,6 +209,16 @@ const UNRESOLVED_LISTED = 50;
 function insertAfter(columns: string[], anchor: string, added: string[]): string[] {
 	const at = columns.indexOf(anchor) + 1;
 	return [...columns.slice(0, at), ...added, ...columns.slice(at)];
+}
+
+const TWO_READINGS = /^(-?[1-9]\d{0,2})([.,])(\d{3})(?![\d.,])/;
+
+/** `value` with its thousands separator removed, or null when it reads two ways and `decimal` does not say which. */
+function withoutThousands(value: string, decimal: ',' | '.' | undefined): string | null {
+	const match = TWO_READINGS.exec(value);
+	if (!match) return value;
+	if (!decimal) return null;
+	return match[2] === decimal ? value : value.replace(TWO_READINGS, '$1$3');
 }
 
 function titleCase(text: string): string {
@@ -285,11 +297,14 @@ export function applyRecipe(sheet: ProductSheet, recipe: TransformRecipe): Recip
 			}
 			case 'convert_unit':
 				eachValue(op.column, (value) => {
-					const measure = parseMeasure(value);
+					const readable = withoutThousands(value.trim(), op.decimal);
+					const measure = readable === null ? null : parseMeasure(readable);
 					const from: MeasureUnit | undefined = measure?.unit ?? op.assume;
 					if (!measure || !from) return null;
 					const amount = convertMeasure(measure.amount, from, op.to);
-					return amount === null ? null : formatMeasure(amount, op.to);
+					if (amount === null) return null;
+					const converted = formatMeasure(amount, op.to);
+					return amount !== 0 && parseMeasure(converted)?.amount === 0 ? null : converted;
 				});
 				break;
 			case 'normalize_gtin':
@@ -298,7 +313,9 @@ export function applyRecipe(sheet: ProductSheet, recipe: TransformRecipe): Recip
 			case 'split':
 				columns = insertAfter(columns, op.column, op.into);
 				for (const row of rows) {
-					const parts = row.values[op.column].split(op.separator);
+					const source = row.values[op.column];
+					const parts = source.split(op.separator);
+					if (source.trim() !== '' && parts.length < op.into.length) unresolved(row, source);
 					const last = op.into.length - 1;
 					op.into.forEach((target, i) => {
 						const part = i < last ? parts[i] : parts.slice(last).join(op.separator);

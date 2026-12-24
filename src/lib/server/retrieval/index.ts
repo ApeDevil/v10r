@@ -57,7 +57,7 @@ function emit(
 export async function retrieve(query: string, options: RetrievalOptions, onEvent?: EmitFn): Promise<RetrievalResult> {
 	const opts = { ...DEFAULT_OPTIONS, ...options };
 	const start = performance.now();
-	const requestedTiers = new Set(opts.tiers);
+	const tiers = [...new Set(opts.tiers)];
 
 	// Reuse a caller-supplied vector when present (lets a chatbot turn embed the user
 	// message ONCE and share it across every lane and tool that retrieves). The
@@ -89,7 +89,7 @@ export async function retrieve(query: string, options: RetrievalOptions, onEvent
 		throw err;
 	}
 
-	const tierPromises = opts.tiers.map(async (tier) => {
+	const tierPromises = tiers.map(async (tier) => {
 		const stepId = `tier-${tier}` as const;
 		const tierStart = performance.now();
 		onEvent && emit(onEvent, stepId, 'active');
@@ -150,7 +150,7 @@ export async function retrieve(query: string, options: RetrievalOptions, onEvent
 	// whichever copy won would otherwise decide this round-trip.
 	const graphChunkIds = new Set(allChunks.filter((c) => c.tier === 3).map((c) => c.chunkId));
 	const entities =
-		requestedTiers.has(3) && chunks.some((c) => graphChunkIds.has(c.chunkId))
+		tiers.includes(3) && chunks.some((c) => graphChunkIds.has(c.chunkId))
 			? await getGraphEntities(
 					chunks.map((c) => c.chunkId),
 					[opts.userId],
@@ -163,7 +163,7 @@ export async function retrieve(query: string, options: RetrievalOptions, onEvent
 				kind: 'rank',
 				inputChunks: allChunks.length,
 				outputChunks: chunks.length,
-				method: opts.tiers.length > 1 ? 'rrf' : 'single',
+				method: tiers.length > 1 ? 'rrf' : 'single',
 			},
 		});
 
@@ -183,7 +183,7 @@ export async function retrieve(query: string, options: RetrievalOptions, onEvent
 	return {
 		chunks,
 		entities,
-		tierUsed: opts.tiers,
+		tierUsed: tiers,
 		durationMs: Math.round(performance.now() - start),
 	};
 }

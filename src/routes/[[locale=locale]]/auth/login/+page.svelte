@@ -359,7 +359,7 @@ onMount(() => {
 
 				<div class="captcha-row">
 					{#key captchaKey}
-						<Altcha onverified={(payload) => (altchaToken = payload)} />
+						<Altcha onverified={(payload) => (altchaToken = payload)} onexpired={() => (altchaToken = null)} />
 					{/key}
 				</div>
 
@@ -560,7 +560,7 @@ onMount(() => {
 		background: var(--color-error-bg);
 		border: 1px solid var(--color-error);
 		border-radius: var(--radius-md);
-		color: var(--color-error);
+		color: var(--color-error-fg);
 		font-size: 0.875rem;
 		margin-bottom: var(--spacing-6);
 	}

@@ -29,6 +29,19 @@ describe('the isolated worker process', () => {
 		expect(isolated.report.measurements.rssBytes).toBeGreaterThan(0);
 	});
 
+	test.each([
+		['odd facets and bays', { detail: 7, bays: 29, bracing: 'x-brace', ringRadius: 17.3, trussDepth: 0.85 }],
+		['every bound at its top', { detail: 16, bays: 64, spokes: 12, modules: 64, ringRadius: 30 }],
+	])('the bytes agree across the two engines: %s', async (_, parameters) => {
+		const varied = { ...request, parameters: { ...STRUCTURAL_RING_DEFAULTS, ...parameters } };
+		const [isolated, local] = await Promise.all([
+			runAssetJob(varied, options({ environment: createIsolatedProcessEnvironment() })),
+			runAssetJob(varied, options({})),
+		]);
+		expect(local.report.output?.sha256).toMatch(/^[0-9a-f]{64}$/);
+		expect(isolated.report.output?.sha256).toBe(local.report.output?.sha256);
+	});
+
 	test('is killed at its deadline, whatever it is doing', async () => {
 		const started = performance.now();
 		const { report } = await runAssetJob(

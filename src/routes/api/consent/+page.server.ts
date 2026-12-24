@@ -1,7 +1,7 @@
 /**
  * Consent form actions — progressive enhancement fallback + audit trail.
- * The banner sets cookies client-side for instant reactivity,
- * then calls these actions via fetch for server-side audit recording.
+ * The consent state sets the cookie client-side for instant reactivity, then calls this action
+ * via fetch for the audit row; that request states the previous tier, which its cookie no longer holds.
  *
  * Rate-limited: this is an unauthenticated write into the consent audit table
  * (the GDPR Art. 7(1) evidence trail, retained ~13 months) — without a limiter
@@ -11,8 +11,8 @@
 
 import { fail } from '@sveltejs/kit';
 import { ipLimitKey } from '#lib/server/abuse/index.ts';
-import { CONSENT_COOKIE, CONSENT_MAX_AGE } from '#lib/server/analytics/config.ts';
-import { parseConsentTier } from '#lib/server/analytics/consent.ts';
+import { CONSENT_COOKIE, CONSENT_MAX_AGE, SESSION_COOKIE } from '#lib/server/analytics/config.ts';
+import { hasConsent, parseConsentTier } from '#lib/server/analytics/consent.ts';
 import { recordConsentEvent } from '#lib/server/db/analytics/consent-mutations.ts';
 import { getClientIp } from '#lib/server/http/client-ip.ts';
 import { createLimiter } from '#lib/server/http/rate-limit.ts';
@@ -34,7 +34,8 @@ export const actions: Actions = {
 
 		const tier = parseConsentTier(raw);
 
-		const previousRaw = cookies.get(CONSENT_COOKIE);
+		const stated = formData.get('previous');
+		const previousRaw = typeof stated === 'string' ? stated : cookies.get(CONSENT_COOKIE);
 		const previousTier = previousRaw ? parseConsentTier(previousRaw) : null;
 		const action = previousTier === null ? 'grant' : 'change';
 
@@ -45,6 +46,8 @@ export const actions: Actions = {
 			sameSite: 'lax',
 			maxAge: CONSENT_MAX_AGE,
 		});
+
+		if (!hasConsent(tier, 'analytics')) cookies.delete(SESSION_COOKIE, { path: '/' });
 
 		// The cookie is the critical work — it is what the visitor's choice actually
 		// changes. The audit-trail row is its tail, and it carries no visitor key.

@@ -8,6 +8,17 @@ export type { ConsentTier };
 
 const CONSENT_CTX = Symbol('consent');
 
+/**
+ * Best effort: the evidence row must never hold up the choice. The previous tier travels in the
+ * body because the cookie sent with this request already holds the new one.
+ */
+function recordChoice(tier: ConsentTier, previous: ConsentTier | null) {
+	const body = new FormData();
+	body.set('tier', tier);
+	body.set('previous', previous ?? '');
+	fetch('/api/consent?/set', { method: 'POST', body, headers: { 'x-requested-with': 'fetch' } }).catch(() => {});
+}
+
 export function createConsentState() {
 	let tier = $state<ConsentTier | null>(null);
 	let resolved = $state(false);
@@ -42,9 +53,11 @@ export function createConsentState() {
 		},
 
 		setTier(newTier: ConsentTier) {
+			const previous = tier;
 			tier = newTier;
 			if (browser) {
 				setCookie(CONSENT_COOKIE, newTier, { maxAge: CONSENT_MAX_AGE, secure: true });
+				recordChoice(newTier, previous);
 			}
 		},
 

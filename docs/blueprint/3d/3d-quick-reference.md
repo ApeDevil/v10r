@@ -1,6 +1,6 @@
 # 3D Quick Reference
 
-Copy-paste starting points for Threlte 8 in v10r. Threlte only — no vanilla Three.js. For the architecture and project decisions, read `docs/blueprint/3d/3d-integration.md`; for Three.js / Threlte fundamentals, use the `3d` skill.
+Copy-paste starting points for Threlte 8 in v10r. Threlte only — no vanilla Three.js. For the architecture and project decisions, read `docs/blueprint/3d/3d-integration.md`; for Three.js / Threlte fundamentals, the [Threlte docs](https://threlte.xyz/docs).
 
 ## Dependencies
 
@@ -13,15 +13,14 @@ Copy-paste starting points for Threlte 8 in v10r. Threlte only — no vanilla Th
 
 ## Page Setup
 
-Disable SSR and prerender once at the `3d/` layout — WebGL needs `window`, and the Three.js bundle is browser-only:
+Disable SSR once at the `3d/` layout — WebGL needs `window`, and the Three.js bundle is browser-only. The page shell may still be prerendered:
 
 ```typescript
 // showcases/3d/+layout.ts
 export const ssr = false;
-export const prerender = false;
 ```
 
-A leaf that breaks out of the layout (`[model]/+page@.svelte`) repeats these flags in its own `+page.ts`.
+A leaf that breaks out of the layout (`[model]/+page@.svelte`) repeats the flag in its own `+page.ts`.
 
 ## Canvas + Scene
 
@@ -176,6 +175,5 @@ src/routes/[[locale=locale]]/(public)/showcases/3d/
 ## References
 
 - `docs/blueprint/3d/3d-integration.md` — architecture, components, config registry
-- `3d` skill — Three.js + Threlte fundamentals, physics, WebGPU
 - `/showcases/3d` — live scenes (also the test spec)
 - Threlte: https://threlte.xyz/docs

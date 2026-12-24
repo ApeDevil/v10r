@@ -18,9 +18,12 @@ let roots = $derived(explorerState.getRoots());
 // Uploading items render at the assets-root level while the root is expanded.
 let assetsExpanded = $derived(explorerState.expanded.has('virtual:assets'));
 
+let treeEl: HTMLDivElement;
+
 // Roving tabindex cursor — keyboard nav operates on visibleNodes.
 function focusNodeById(id: string | null) {
 	explorerState.focusedId = id;
+	treeEl.focus();
 }
 
 function currentIndex(visible: ExplorerNode[]): number {
@@ -29,14 +32,6 @@ function currentIndex(visible: ExplorerNode[]): number {
 }
 
 function handleTreeKeydown(e: KeyboardEvent) {
-	if (e.key === treeKeyOf('rename') && explorerState.selectedId) {
-		const node = explorerState.getNode(explorerState.selectedId);
-		if (node?.capabilities.has('rename')) {
-			e.preventDefault();
-			explorerState.startRename(explorerState.selectedId);
-		}
-		return;
-	}
 	if (e.key === 'Escape') {
 		if (explorerState.renamingId) explorerState.cancelRename();
 		else if (explorerState.deletingId) explorerState.cancelDelete();
@@ -56,6 +51,12 @@ function handleTreeKeydown(e: KeyboardEvent) {
 	const current = visible[idx];
 
 	switch (e.key) {
+		case treeKeyOf('rename'): {
+			if (!current.capabilities.has('rename')) return;
+			e.preventDefault();
+			explorerState.startRename(current.id);
+			return;
+		}
 		case 'ArrowDown': {
 			e.preventDefault();
 			const next = visible[Math.min(idx + 1, visible.length - 1)];
@@ -100,6 +101,8 @@ function handleTreeKeydown(e: KeyboardEvent) {
 		}
 		case 'Enter':
 		case ' ': {
+			// A focused row, menu, pin or confirm button answers its own key.
+			if (e.target !== treeEl) return;
 			e.preventDefault();
 			explorerState.selectedId = current.id;
 			callbacks.onOpen?.(current);
@@ -121,6 +124,7 @@ function handleTreeKeydown(e: KeyboardEvent) {
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div
 	class="explorer-tree"
+	bind:this={treeEl}
 	role="tree"
 	aria-label="Content files"
 	tabindex="0"

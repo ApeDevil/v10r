@@ -42,7 +42,7 @@
  * This is a snapshot, not a rule engine: reordering is allowed, but it has to
  * be a deliberate diff someone reviews rather than an accident.
  */
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -80,6 +80,32 @@ const EXPECTED = [
 	'devRouteGuard',
 	'analyticsCollector',
 ];
+
+const SERVER_ROOT = join(process.cwd(), 'src', 'lib', 'server');
+const HOOK_FILES = [
+	HOOKS,
+	...(readdirSync(SERVER_ROOT, { recursive: true }) as string[])
+		.filter((path) => path.endsWith('.hook.ts'))
+		.map((path) => join(SERVER_ROOT, path)),
+];
+const KIT_ANSWERS_BY_THROWING =
+	/import\s*\{[^}]*(?<![\w$])(?:error|redirect|fail)(?![\w$])[^}]*\}\s*from\s*['"]@sveltejs\/kit['"]/;
+
+describe('a hook that answers a request', () => {
+	it('returns the response, because a throw leaves the chain and loses its security headers', () => {
+		expect(HOOK_FILES.length).toBeGreaterThan(3);
+		expect(HOOK_FILES.filter((path) => KIT_ANSWERS_BY_THROWING.test(readFileSync(path, 'utf8')))).toEqual([]);
+	});
+
+	it.each([
+		["import { error, type RequestEvent } from '@sveltejs/kit';", true],
+		["import { type Handle, redirect } from '@sveltejs/kit';", true],
+		["import type { RequestEvent } from '@sveltejs/kit';", false],
+		["import { apiError } from '#lib/server/http/response.ts';", false],
+	])('reads %s as throwing: %s', (source, throws) => {
+		expect(KIT_ANSWERS_BY_THROWING.test(source)).toBe(throws);
+	});
+});
 
 describe('handle chain', () => {
 	it('matches the reviewed order', () => {

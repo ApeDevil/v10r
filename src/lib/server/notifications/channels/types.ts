@@ -4,6 +4,8 @@ export interface DeliveryPayload {
 	to: string;
 	subject: string;
 	body: string;
+	/** The delivery's own id, repeated on every retry so a provider that deduplicates can drop a second copy. */
+	idempotencyKey?: string;
 	/** Web push only: same-origin, path-only click target. */
 	navigate?: string;
 	/** Web push only: recipient locale for the OS notification. */

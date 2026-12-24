@@ -68,9 +68,11 @@ Vercel: they are served as static files by the CDN. Tracing covers dynamic respo
 - Sensitive data never enters telemetry; span names are sanitized to `Server-Timing` tokens,
   which also stops a raw name injecting a delimiter and corrupting the header.
 - Performance data distinguishes real-user, lab and development contexts (below).
+- Span detail needs a positively identified caller and an unshared response: a request answered
+  before anyone is identified, or one a CDN may store, gets the total alone.
 
-**Implementation.** `src/lib/server/http/request-timing.ts`, `src/hooks.server.ts`,
-tests in `request-timing.test.ts` and `handle-chain.gate.test.ts`.
+**Implementation.** `src/lib/server/http/request-timing.ts` and `request-timing.hook.ts`, each
+with a test; the order in `handle-chain.gate.test.ts`.
 
 ## Field, lab and development — never merged
 
@@ -105,7 +107,7 @@ Two thresholds, two jobs, and keeping them distinct is the whole pattern.
 
 **Targets** (`budgets` in `budgets.json`) are where we want to be. Scored on `/admin/perf`,
 never build-failing. Several are red today and saying so is the point — the heaviest route is
-~511 KB gzipped against a 250 KB target.
+~537 KB gzipped against a 250 KB target.
 
 **A route is what a visitor downloads**: the baseline, every layout above the page, and the
 page. Until 2026-10 the snapshot scored page nodes alone, leaving the intermediate layouts
@@ -121,10 +123,11 @@ A gate wired to the target would have failed on the commit that introduced the n
 been disabled the same day. Ratchets stop the number growing while the target stays visible
 as the thing still to fix.
 
-Ceilings carry ~3% headroom over the measurement on purpose: set exactly at the measured
+Ceilings carry a little headroom over the measurement on purpose: set exactly at the measured
 value, adding one showcase page tripped the gate, and a gate that fails on ordinary work is a
 gate that gets muted. The headroom absorbs a feature; it does not absorb a heavy dependency,
-which is what it is for.
+which is what it is for. Growth inside the headroom passes in silence, so commit the measured
+values beside the ceilings where a slow creep has to show in every diff.
 
 **Bundle weight suits a gate unusually well** — invisible in review (a one-line import can add
 100 KB), deterministic (same source, same number), and only catchable before shipping.

@@ -1,6 +1,6 @@
 /**
  * Seed one active announcement with DE/RU translations in JSONB.
- * Idempotent via onConflictDoUpdate.
+ * Inserted once: a re-run never reactivates or rewrites it.
  */
 import { announcements } from '../schema/admin/announcements';
 import type { SeedDb } from './index';
@@ -25,18 +25,5 @@ export async function seedAnnouncements(db: SeedDb) {
 		},
 	};
 
-	await db
-		.insert(announcements)
-		.values(row)
-		.onConflictDoUpdate({
-			target: announcements.id,
-			set: {
-				title: row.title,
-				body: row.body,
-				severity: row.severity,
-				active: row.active,
-				titleI18n: row.titleI18n,
-				bodyI18n: row.bodyI18n,
-			},
-		});
+	await db.insert(announcements).values(row).onConflictDoNothing();
 }

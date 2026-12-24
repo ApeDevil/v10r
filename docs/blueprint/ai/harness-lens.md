@@ -13,7 +13,7 @@ We use the term as a diagnostic. Asking "does v10r have all the harness primitiv
 | Primitive | Owning slice | File |
 |---|---|---|
 | Tool dispatch & schema-level scope filtering | `ai/profile` + `ai/capabilities` | `profile/profile.ts` — `composeTurn` mounts each active capability's `tools()`; a desk capability activates only when its scope is granted (`capabilities/desk-scope.ts`) |
-| Tool metadata (surface-split) | `ai/tools` | `tools/_types.ts` — surface-neutral `ToolRisk`/`ToolMeta` (chatbot retrieval, no scope) + `DeskToolMeta` (adds `scope`); collections `chatbotToolMeta` / `deskbotToolMeta` / `allToolMeta` in `tools/index.ts` |
+| Tool metadata (surface-split) | `ai/tools` | `tools/_types.ts` — surface-neutral `ToolRisk`/`ToolMeta` (chatbot retrieval, no scope) + `DeskToolMeta` (adds `scope`); collections `chatbotToolMeta` / `deskbotToolMeta` in `tools/index.ts` |
 | Desk-mutation SSOT (one-door rule) | `ai/tools` | `tools/desk-execute.ts` — `executeDeskToolCall`: the proposal-approval replay routes every desk mutation through it; `index.test.ts` drift-guards the replay map against the live tool set |
 | Approval gate (risk → proposal) | `ai/policy` + `ai/tools` | `policy/governor.ts` — `requiresApproval(risk)` (`write`/`destructive` gated); write/destructive tools return a `requiresApproval` sentinel carrying the reviewed baseline (`tools/proposed-target.ts`) instead of mutating |
 | Approval boundary (sentinels → one proposal, loop stop) | `ai/proposals` | `proposals/approval-boundary.ts` — `collectApprovalRequests`, `toCardSteps`, `stoppedAtApproval` |
@@ -42,13 +42,13 @@ We use the term as a diagnostic. Asking "does v10r have all the harness primitiv
 - **Generator-evaluator auto-review** — same-model evaluation "confidently praises regardless of quality" (Anthropic).
 - **Full Mastra adoption** — framework weight without matching payoff at this scope.
 - **Per-tool `needsApproval: true`** — approval fatigue is reproducible; risk-tiered gates are the working pattern.
-- **A `harness/` module** — the seam is emergent across `loop/context/policy/tools`; naming it adds no value.
+- **A `harness/` module** — the seam is emergent across `loop/context/policy/tools`; naming it adds none.
 
 ## Approval gate + plan-before-execute
 
 Two distinct mechanisms govern deskbot mutations.
 
-**The hard gate is at the tool layer.** A deskbot **write or destructive** tool (`desk_update_cells`, `desk_rename_file`, `desk_update_markdown`, `desk_delete_file`) never mutates in the agent loop — its `execute` validates the target and returns a `requiresApproval` sentinel. `requiresApproval(risk)` in `policy/governor.ts` is the single rule: `write`/`destructive` gated, `read`/`create` not (creates are reversible via soft delete, so they mutate in-loop, auto-approved). The orchestrator turns the sentinel into a pending `agent_proposal` (PlanCard); the mutation runs **only** via the approve-route replay through `executeDeskToolCall` (the one-door SSOT), which records a real `approvedBy`/`approvedAt`. Even a single-target overwrite or delete is gated — the old self-serve `confirmed: boolean` two-phase handshake (which the model could satisfy itself) is gone.
+**The hard gate is at the tool layer.** A deskbot **write or destructive** tool (`desk_update_cells`, `desk_rename_file`, `desk_update_markdown`, `desk_edit_markdown`, `desk_delete_file`) never mutates in the agent loop — its `execute` validates the target and returns a `requiresApproval` sentinel. `requiresApproval(risk)` in `policy/governor.ts` is the single rule: `write`/`destructive` gated, `read`/`view`/`create` not (creates are reversible via soft delete, so they mutate in-loop, auto-approved). The orchestrator turns the sentinel into a pending `agent_proposal` (PlanCard); the mutation runs **only** via the approve-route replay through `executeDeskToolCall` (the one-door SSOT), which records a real `approvedBy`/`approvedAt`. Even a single-target overwrite or delete is gated — the old self-serve `confirmed: boolean` two-phase handshake (which the model could satisfy itself) is gone.
 
 **Planning is soft guidance, not the gate.** `shouldRequirePlan({ mutatingScopeGranted, destructiveIntent })` (the `desk-plan` capability's rule) decides only whether to *instruct* the model to plan first — inject the `<planning>` guide so it batches work into one `desk_propose_plan`. It was widened from the old three-condition AND (≥2 tools + ≥2 targets), which let every single-target destructive op skip planning; now any granted-mutating-scope + destructive-intent turn gets the nudge. It no longer decides whether a mutation may run — the `requiresApproval` sentinel does.
 

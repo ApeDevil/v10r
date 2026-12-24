@@ -1,5 +1,6 @@
 import { describeFailure } from '#lib/server/errors/index.ts';
 import { RESEND_API_KEY, RESEND_FROM_EMAIL } from '$app/env/private';
+import { DELIVERY_SEND_TIMEOUT_MS } from '../config';
 import { EMAIL_THEME } from '../email-theme-config';
 import type { DeliveryChannel, DeliveryPayload, DeliveryResult } from './types';
 
@@ -64,7 +65,9 @@ export class EmailChannel implements DeliveryChannel {
 				headers: {
 					Authorization: `Bearer ${apiKey}`,
 					'Content-Type': 'application/json',
+					...(payload.idempotencyKey ? { 'Idempotency-Key': payload.idempotencyKey } : {}),
 				},
+				signal: AbortSignal.timeout(DELIVERY_SEND_TIMEOUT_MS),
 				body: JSON.stringify({
 					from: fromEmail,
 					to: [payload.to],
@@ -79,7 +82,7 @@ export class EmailChannel implements DeliveryChannel {
 			}
 
 			const error = await res.json().catch(() => ({ message: res.statusText }));
-			const retryable = res.status >= 500 || res.status === 429;
+			const retryable = res.status >= 500 || res.status === 429 || error.name === 'concurrent_idempotent_requests';
 
 			return {
 				success: false,

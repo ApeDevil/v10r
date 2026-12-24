@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createSpreadsheetState } from './spreadsheet.state.svelte';
 
 /** Type a value into a cell the way the grid does: select, edit, commit. */
@@ -121,5 +121,25 @@ describe('persisted formulas', () => {
 		const { content } = sheet.serializeContext('Sheet1');
 		expect(content).toContain('| 1 | 9 | 9 |');
 		expect(content).toContain('A1==B1 → 9');
+	});
+});
+
+describe('what an edit stores and shows', () => {
+	it('writes nothing when a cell is opened and closed unchanged', () => {
+		const sheet = createSpreadsheetState();
+		sheet.fromJSON({ A1: { v: 3, f: '=1+2' } });
+		const change = vi.fn();
+		sheet.onChange(change, () => {});
+		type(sheet, 'A1', '=1+2');
+		expect(change).not.toHaveBeenCalled();
+		type(sheet, 'A1', '4');
+		expect(change).toHaveBeenCalledOnce();
+	});
+
+	it('shows every stored row, also those below the initial grid', () => {
+		const sheet = createSpreadsheetState(50, 26);
+		expect(sheet.rows).toBe(50);
+		sheet.fromJSON({ A60: { v: 'assistant wrote this' } });
+		expect(sheet.rows).toBe(60);
 	});
 });

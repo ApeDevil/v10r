@@ -105,6 +105,9 @@ export async function preloadNow(href: string, intent: PreloadIntent = 'code-dat
  */
 export function preloadOnIdle(href: string, intent: PreloadIntent = 'code'): () => void {
 	if (intent === 'none' || typeof window === 'undefined') return () => {};
+	// SvelteKit's link triggers already stay off under Save-Data; `preloadData` called directly does not.
+	const { connection } = window.navigator as Navigator & { connection?: { saveData?: boolean } };
+	if (connection?.saveData) return () => {};
 
 	// requestIdleCallback is still missing in Safari; the timeout fallback is late
 	// rather than never, which is the right failure for work nobody is waiting on.

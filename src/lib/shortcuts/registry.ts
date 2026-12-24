@@ -2,7 +2,7 @@ export type ShortcutCategory = 'global' | 'navigation' | 'desk';
 
 export interface Shortcut {
 	id: string;
-	keys: string; // e.g., 'mod+k', 'g h', 'shift+?'
+	keys: string; // e.g., 'mod+k', 'g h' (two keys), '?'
 	description: string;
 	category: ShortcutCategory;
 	/**

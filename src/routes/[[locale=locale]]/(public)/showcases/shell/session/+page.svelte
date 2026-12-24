@@ -1,11 +1,13 @@
 <script lang="ts">
 import { Button } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
-import { getModals } from '#lib/state/modals.svelte.ts';
+import { accountShellOf } from '#lib/state/account-shell.svelte.ts';
 import { getSession } from '#lib/state/session.svelte.ts';
+import { page } from '$app/state';
 
 const session = getSession();
-const modals = getModals();
+
+$effect(() => () => session.updateSession(accountShellOf(page.data).session));
 
 function simulateWarning() {
 	const expiresAt = new Date(Date.now() + 4 * 60 * 1000);
@@ -17,7 +19,6 @@ function simulateWarning() {
 
 function simulateExpiry() {
 	session.markExpired();
-	modals.open('sessionExpiry');
 }
 
 function resetSession() {
@@ -67,8 +68,8 @@ function resetSession() {
 		<h3>{m.showcase_shell_session_instructions()}</h3>
 		<ol>
 			<li><strong>Warning State:</strong> Click "Simulate Warning" to show the expiry banner (appears when &lt;5 min remain)</li>
-			<li><strong>Expired State:</strong> Click "Simulate Expiry" to show the re-authentication modal</li>
-			<li><strong>OTP Verification:</strong> In the modal, use code <code>123456</code> to restore session</li>
+			<li><strong>Expired State:</strong> Click "Simulate Expiry" to open the sign-in-again dialog; closing it leaves the page and what you typed in reach</li>
+			<li><strong>Signing in again:</strong> "Log In Again" opens the login page and returns here afterwards</li>
 			<li><strong>Reset:</strong> Click "Reset to Valid" to restore a 30-minute session</li>
 		</ol>
 	</div>

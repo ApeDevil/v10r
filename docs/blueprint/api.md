@@ -14,9 +14,9 @@ REST endpoints with SvelteKit +server.ts files.
 |--------|----------|
 | Endpoints | `+server.ts` files |
 | Validation | Valibot schemas |
-| Errors | `error()` helper + status codes |
+| Errors | `apiError()` envelope + status codes, never `error()` |
 | Documentation | OpenAPI (optional) |
-| CORS | hooks.server.ts |
+| CORS | None shipped: same-origin by default |
 
 ---
 
@@ -42,23 +42,14 @@ src/routes/
 ```typescript
 // src/routes/api/items/+server.ts
 import type { RequestHandler } from './$types';
-import { db } from '#lib/server/db/index.ts';
-import { items } from '#lib/server/db/schema/index.ts';
+import { apiPaginated, parsePagination } from '#lib/server/http/pagination.ts';
+import { listItems } from '#lib/server/items/index.ts';
 
 export const GET: RequestHandler = async ({ url }) => {
-  const limit = Number(url.searchParams.get('limit')) || 20;
-  const offset = Number(url.searchParams.get('offset')) || 0;
-
-  const results = await db
-    .select()
-    .from(items)
-    .limit(limit)
-    .offset(offset);
-
-  return Response.json({
-    data: results,
-    meta: { limit, offset },
-  });
+  // Whole numbers within bounds, whatever the query says: a LIMIT or OFFSET of 1.5 fails in Postgres.
+  const params = parsePagination(url);
+  const { items, total } = await listItems(params);
+  return apiPaginated(items, total, params);
 };
 ```
 
@@ -66,100 +57,55 @@ export const GET: RequestHandler = async ({ url }) => {
 
 ```typescript
 // src/routes/api/items/+server.ts
-import { error } from '@sveltejs/kit';
-import type { RequestHandler } from './$types';
-import { db } from '#lib/server/db/index.ts';
-import { items } from '#lib/server/db/schema/index.ts';
 import * as v from 'valibot';
+import type { RequestHandler } from './$types';
+import { payloadTooLargeResponse, readJsonBounded } from '#lib/server/http/body.ts';
+import { guardApiUser } from '#lib/server/http/guards.ts';
+import { apiCreated, apiError, apiValidationError } from '#lib/server/http/response.ts';
+import { createItem } from '#lib/server/items/index.ts';
+
+const MAX_ITEM_BYTES = 16 * 1024;
 
 const CreateItemSchema = v.object({
   name: v.pipe(v.string(), v.minLength(1), v.maxLength(100)),
-  description: v.optional(v.string()),
+  description: v.optional(v.pipe(v.string(), v.maxLength(1000))),
   price: v.pipe(v.number(), v.minValue(0)),
 });
 
-export const POST: RequestHandler = async ({ request }) => {
-  const body = await request.json();
+export const POST: RequestHandler = async ({ request, locals }) => {
+  const guard = guardApiUser(locals); // returns the 401, never throws it
+  if ('error' in guard) return guard.error;
 
-  const result = v.safeParse(CreateItemSchema, body);
-  if (!result.success) {
-    error(400, 'Validation failed', {
-      errors: result.issues.map(i => ({
-        path: i.path?.map(p => p.key).join('.'),
-        message: i.message,
-      })),
-    });
+  const body = await readJsonBounded(request, MAX_ITEM_BYTES);
+  if (!body.ok) {
+    return body.reason === 'too_large'
+      ? payloadTooLargeResponse(MAX_ITEM_BYTES)
+      : apiError(400, 'invalid_json', 'Body is not valid JSON.');
   }
 
-  const [item] = await db
-    .insert(items)
-    .values(result.output)
-    .returning();
+  const parsed = v.safeParse(CreateItemSchema, body.value);
+  if (!parsed.success) return apiValidationError(parsed.issues);
 
-  return Response.json(item, { status: 201 });
+  return apiCreated(await createItem(guard.user.id, parsed.output));
 };
 ```
 
-### PUT Handler
+### PUT and DELETE Handlers
 
 ```typescript
-// src/routes/api/items/[id]/+server.ts
-import { error } from '@sveltejs/kit';
-import type { RequestHandler } from './$types';
-import { db } from '#lib/server/db/index.ts';
-import { items } from '#lib/server/db/schema/index.ts';
-import { eq } from 'drizzle-orm';
-import * as v from 'valibot';
-
-const UpdateItemSchema = v.object({
-  name: v.optional(v.pipe(v.string(), v.minLength(1), v.maxLength(100))),
-  description: v.optional(v.string()),
-  price: v.optional(v.pipe(v.number(), v.minValue(0))),
-});
-
-export const PUT: RequestHandler = async ({ params, request }) => {
-  const body = await request.json();
-
-  const result = v.safeParse(UpdateItemSchema, body);
-  if (!result.success) {
-    error(400, 'Validation failed');
-  }
-
-  const [updated] = await db
-    .update(items)
-    .set({ ...result.output, updatedAt: new Date() })
-    .where(eq(items.id, params.id))
-    .returning();
-
-  if (!updated) {
-    error(404, 'Item not found');
-  }
-
-  return Response.json(updated);
+// src/routes/api/items/[id]/+server.ts — guard and body as in POST
+export const PUT: RequestHandler = async ({ params, request, locals }) => {
+  // …guard, bounded body, UpdateItemSchema = v.partial(CreateItemSchema)
+  const updated = await updateItem(params.id, guard.user.id, parsed.output);
+  // Someone else's item answers the same 404 as a missing one.
+  return updated ? apiOk(updated) : apiError(404, 'not_found', 'Item not found.');
 };
-```
 
-### DELETE Handler
-
-```typescript
-// src/routes/api/items/[id]/+server.ts
-import { error } from '@sveltejs/kit';
-import type { RequestHandler } from './$types';
-import { db } from '#lib/server/db/index.ts';
-import { items } from '#lib/server/db/schema/index.ts';
-import { eq } from 'drizzle-orm';
-
-export const DELETE: RequestHandler = async ({ params }) => {
-  const [deleted] = await db
-    .delete(items)
-    .where(eq(items.id, params.id))
-    .returning();
-
-  if (!deleted) {
-    error(404, 'Item not found');
-  }
-
-  return Response.json({ success: true });
+export const DELETE: RequestHandler = async ({ params, locals }) => {
+  const guard = guardApiUser(locals);
+  if ('error' in guard) return guard.error;
+  const deleted = await deleteItem(params.id, guard.user.id);
+  return deleted ? apiNoContent() : apiError(404, 'not_found', 'Item not found.');
 };
 ```
 
@@ -184,21 +130,15 @@ export const GET: RequestHandler = async ({ params, url }) => {
 
 ### Request Body
 
+A body can be read once, and always within a byte budget:
+
 ```typescript
-export const POST: RequestHandler = async ({ request }) => {
-  // JSON body
-  const json = await request.json();
+// JSON or text: src/lib/server/http/body.ts
+const json = await readJsonBounded(request, MAX_ITEM_BYTES);
+const text = await readTextBounded(request, MAX_ITEM_BYTES);
 
-  // Form data
-  const formData = await request.formData();
-  const name = formData.get('name');
-  const file = formData.get('file') as File;
-
-  // Raw text
-  const text = await request.text();
-
-  // ...
-};
+// Form data: bodySizeFloor in hooks.server.ts refuses a declared size over 4 MB
+const formData = await request.formData();
 ```
 
 ### Headers and Cookies
@@ -254,71 +194,9 @@ export const CreateItemSchema = v.object({
 export const UpdateItemSchema = v.partial(CreateItemSchema);
 ```
 
-### Validation Helper
-
-```typescript
-// Illustrative — the shipped body parser is src/lib/server/http/body.ts
-import { error } from '@sveltejs/kit';
-import * as v from 'valibot';
-
-export function validate<T extends v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>>(
-  schema: T,
-  data: unknown
-): v.InferOutput<T> {
-  const result = v.safeParse(schema, data);
-
-  if (!result.success) {
-    error(400, 'Validation failed', {
-      errors: result.issues.map(issue => ({
-        path: issue.path?.map(p => p.key).join('.') ?? '',
-        message: issue.message,
-      })),
-    });
-  }
-
-  return result.output;
-}
-
-export async function validateBody<T extends v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>>(
-  request: Request,
-  schema: T
-): Promise<v.InferOutput<T>> {
-  try {
-    const body = await request.json();
-    return validate(schema, body);
-  } catch (e) {
-    if (e instanceof SyntaxError) {
-      error(400, 'Invalid JSON');
-    }
-    throw e;
-  }
-}
-
-export function validateQuery<T extends v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>>(
-  url: URL,
-  schema: T
-): v.InferOutput<T> {
-  const params = Object.fromEntries(url.searchParams);
-  return validate(schema, params);
-}
-```
-
 ### Usage
 
-```typescript
-import { validateBody, validateQuery } from '#lib/server/http/validate.ts';
-import { CreateItemSchema, PaginationSchema } from '#lib/server/http/schemas.ts';
-
-export const GET: RequestHandler = async ({ url }) => {
-  const { limit, offset } = validateQuery(url, PaginationSchema);
-  // ...
-};
-
-export const POST: RequestHandler = async ({ request }) => {
-  const data = await validateBody(request, CreateItemSchema);
-  // data is fully typed
-};
-```
+`v.safeParse` in the handler and `apiValidationError(parsed.issues)` for the answer (see [POST Handler](#post-handler)). A helper that throws `error(400)` would leave the envelope. Query numbers go through `parsePagination` / `parseLimit`, or a schema fed with `Number(url.searchParams.get(…))`; `v.number()` alone rejects the raw string.
 
 ---
 
@@ -326,49 +204,14 @@ export const POST: RequestHandler = async ({ request }) => {
 
 ### Expected Errors
 
-```typescript
-import { error } from '@sveltejs/kit';
-
-export const GET: RequestHandler = async ({ params }) => {
-  const item = await db.query.items.findFirst({
-    where: eq(items.id, params.id),
-  });
-
-  if (!item) {
-    // 4xx errors - client's fault
-    error(404, 'Item not found');
-  }
-
-  if (!item.published) {
-    error(403, 'Item not accessible');
-  }
-
-  return Response.json(item);
-};
-```
-
-### Error Response Format
+Every non-2xx answer is `{ error: { code, message, fields? } }`: `code` is what a client branches on, `message` is safe to show, `fields` maps an input path to its problem.
 
 ```typescript
-// Consistent error shape
-interface ApiError {
-  message: string;
-  code?: string;
-  errors?: Array<{
-    path: string;
-    message: string;
-  }>;
-}
-
-// Usage — message second, extra App.Error props third
-error(400, 'Validation failed', {
-  code: 'VALIDATION_ERROR',
-  errors: [
-    { path: 'email', message: 'Invalid email format' },
-    { path: 'password', message: 'Must be at least 8 characters' },
-  ],
-});
+if (!item) return apiError(404, 'not_found', 'Item not found.');
+if (!item.published) return apiError(403, 'forbidden', 'Item not accessible.');
 ```
+
+The exceptions are protocols that define their own body (MCP and OAuth). `error-envelope.gate.test.ts` lists them and fails on any other shape under `/api`.
 
 ### Global Error Handler
 
@@ -395,27 +238,14 @@ export const handleError: HandleServerError = async ({ kind, error, event }) => 
 
 ### Protected Endpoints
 
+`guardApiUser`, `guardApiBlogAuthor` and `guardApiAdmin` (`src/lib/server/http/guards.ts`) return either the session or a ready 401/403 envelope:
+
 ```typescript
-// src/routes/api/items/+server.ts
-import { error } from '@sveltejs/kit';
-import type { RequestHandler } from './$types';
-
-export const POST: RequestHandler = async ({ locals, request }) => {
-  // Check auth from hooks.server.ts
-  if (!locals.user) {
-    error(401, 'Unauthorized');
-  }
-
-  // Check permissions
-  if (!locals.user.canCreateItems) {
-    error(403, 'Forbidden');
-  }
-
-  // Proceed with authenticated request
-  const data = await validateBody(request, CreateItemSchema);
-  // ...
-};
+const guard = guardApiAdmin(locals);
+if ('error' in guard) return guard.error;
 ```
+
+The page guards (`requireAuth`, `requireAdmin`) redirect, which a `fetch` caller follows to a login page and reads as a 200.
 
 ### API Key Authentication
 
@@ -654,46 +484,45 @@ export async function validateFileContent(file: File): Promise<ValidatedFile> {
 
 ```typescript
 // Illustrative — the shipped upload door is src/routes/api/blog/assets/+server.ts (ticket) + .../confirm
-import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { validateFileContent } from '#lib/server/upload/validate.ts';
 import { uploadToR2 } from '#lib/server/storage/index.ts';
+import { apiCreated, apiError } from '#lib/server/http/response.ts';
 
-const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+const MAX_FILE_SIZE = 4 * 1024 * 1024; // bodySizeFloor refuses more; send larger files straight to storage
 
 export const POST: RequestHandler = async ({ request, locals }) => {
-  if (!locals.user) {
-    error(401, 'Unauthorized');
-  }
+  const guard = guardApiUser(locals);
+  if ('error' in guard) return guard.error;
 
   const formData = await request.formData();
   const fileEntry = formData.get('file');
 
   // Validate file exists and is actually a File (not a string)
   if (!fileEntry || typeof fileEntry === 'string') {
-    error(400, 'No file provided');
+    return apiError(400, 'file_missing', 'No file provided.');
   }
 
   const file = fileEntry as File;
 
   if (file.size > MAX_FILE_SIZE) {
-    error(400, 'File too large (max 10MB)');
+    return apiError(413, 'file_too_large', 'File too large.');
   }
 
   // Validate actual file content using magic bytes
   let validated;
   try {
     validated = await validateFileContent(file);
-  } catch (e) {
-    error(400, e instanceof Error ? e.message : 'Invalid file type');
+  } catch {
+    return apiError(415, 'file_type_refused', 'File type not allowed.');
   }
 
   // Generate safe filename (never use client-provided name)
   const safeFilename = `${crypto.randomUUID()}.${validated.extension}`;
 
-  const url = await uploadToR2(validated.buffer, safeFilename, locals.user.id);
+  const url = await uploadToR2(validated.buffer, safeFilename, guard.user.id);
 
-  return Response.json({ url }, { status: 201 });
+  return apiCreated({ url });
 };
 ```
 

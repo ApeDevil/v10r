@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ProductDataError } from './errors';
 import { supplierRecipe, supplierRecipeJson, supplierSheet } from './fixtures/supplier-fixture';
+import { productSheetFromTable } from './product-sheet';
 import { applyRecipe, checkRecipe, parseTransformRecipe, type TransformRecipe } from './transform-recipe';
 
 const COLUMNS = ['Artikelnr', 'EAN', 'Farbe'];
@@ -104,5 +105,41 @@ describe('applyRecipe on the worked example', () => {
 		const broken = supplierRecipeJson() as TransformRecipe;
 		broken.ops.push({ op: 'trim', columns: ['Bezeichnung'] });
 		expect(() => applyRecipe(sheet, broken)).toThrow(/"Bezeichnung" is not a column/);
+	});
+});
+
+describe('convert_unit and split — amounts and parts that read two ways', () => {
+	const weights = (values: string[], op: { decimal?: ',' | '.'; assume?: 'g' } = {}) => {
+		const run = applyRecipe(productSheetFromTable([['weight'], ...values.map((v) => [v])]), {
+			ops: [{ op: 'convert_unit', column: 'weight', to: 'kg', ...op }],
+		});
+		return { cells: run.sheet.rows.map((r) => r.values.weight), unresolved: run.reports[0].unresolved };
+	};
+
+	it('leaves 1.200 g for a person: it is 1200 g on a German sheet and 1.2 g on an English one', () => {
+		expect(weights(['1.200 g', '1,200'], { assume: 'g' })).toEqual({
+			cells: ['1.200 g', '1,200'],
+			unresolved: [
+				{ line: 2, value: '1.200 g' },
+				{ line: 3, value: '1,200' },
+			],
+		});
+	});
+
+	it('reads it once the recipe names the decimal sign', () => {
+		expect(weights(['1.200 g', '1,2 kg', '0.4 kg'], { decimal: ',' }).cells).toEqual(['1.2 kg', '1.2 kg', '0.4 kg']);
+		expect(weights(['1.200.000 g'], { decimal: ',' }).cells).toEqual(['1.200.000 g']);
+		expect(weights(['1.250 kg', '1,250 g'], { decimal: '.' }).cells).toEqual(['1.25 kg', '1.25 kg']);
+	});
+
+	it('never rounds a weight away to zero', () => {
+		expect(weights(['0.3 g', '0 g'])).toEqual({ cells: ['0.3 g', '0 kg'], unresolved: [{ line: 2, value: '0.3 g' }] });
+	});
+
+	it('split lists a value with fewer parts than columns and keeps the source cell', () => {
+		const sheet = productSheetFromTable([['size'], ['30 x 45 x 15'], ['30 x 45'], ['']]);
+		const run = applyRecipe(sheet, { ops: [{ op: 'split', column: 'size', separator: 'x', into: ['w', 'h', 'd'] }] });
+		expect(run.reports[0].unresolved).toEqual([{ line: 3, value: '30 x 45' }]);
+		expect(run.sheet.rows[1].values).toEqual({ size: '30 x 45', w: '30', h: '45', d: '' });
 	});
 });

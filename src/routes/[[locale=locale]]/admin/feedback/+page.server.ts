@@ -27,7 +27,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 	const status = isStatus(statusParam) ? statusParam : undefined;
 	const category = isCategory(categoryParam) ? categoryParam : undefined;
 	const offsetParam = Number(url.searchParams.get('offset') ?? '0');
-	const offset = Number.isInteger(offsetParam) && offsetParam >= 0 ? offsetParam : 0;
+	const offset = Number.isSafeInteger(offsetParam) && offsetParam >= 0 ? offsetParam : 0;
 
 	const [list, counts] = await Promise.all([
 		listFeedback({ status, category, limit: INBOX_PAGE_SIZE, offset }),

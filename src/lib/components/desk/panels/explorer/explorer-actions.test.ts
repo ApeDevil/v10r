@@ -4,7 +4,15 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ExplorerState } from './explorer.state.svelte';
-import { type ActionContext, dispatchMove, dispatchToggleAiContext } from './explorer-actions';
+import {
+	type ActionContext,
+	dispatchDeleteFolder,
+	dispatchDeleteLeaf,
+	dispatchMove,
+	dispatchRename,
+	dispatchToggleAiContext,
+} from './explorer-actions';
+import { ExplorerData } from './explorer-data.state.svelte';
 import type { ExplorerNode } from './node';
 
 const { apiFetch } = vi.hoisted(() => ({ apiFetch: vi.fn<(url: string, init?: RequestInit) => Promise<Response>>() }));
@@ -172,5 +180,54 @@ describe('dispatchToggleAiContext', () => {
 		await pin;
 		expect(state.isAiPinned('f')).toBe(false);
 		expect(setError).toHaveBeenCalledOnce();
+	});
+});
+
+describe('refusals stay on screen', () => {
+	const refused = (status: number, message: string) =>
+		new Response(JSON.stringify({ error: { code: 'refused', message } }), { status });
+
+	it.each([
+		['rename', () => dispatchRename(state, { ...node('f', 'P', 'desk-file'), label: 'taken' }, ctx)],
+		['delete a file', () => dispatchDeleteLeaf(state, node('f', 'P', 'desk-file'), ctx)],
+		['delete a folder', () => dispatchDeleteFolder(state, 'P', ctx)],
+	])('%s: the server message outlives the refresh that clears the banner', async (_name, act) => {
+		let banner = '';
+		refresh.mockImplementation(async () => {
+			banner = '';
+		});
+		setError.mockImplementation((message) => {
+			banner = message;
+		});
+		apiFetch.mockResolvedValueOnce(refused(409, 'That name is taken.'));
+		await act();
+		expect(banner).toBe('That name is taken.');
+	});
+});
+
+describe('ExplorerData.fetchAll', () => {
+	const sources = (postStatus: number) => {
+		apiFetch.mockImplementation(async (url) =>
+			url === '/api/blog/posts'
+				? new Response('{}', { status: postStatus })
+				: new Response(JSON.stringify({ data: { items: [], folders: [] } }), { status: 200 }),
+		);
+	};
+
+	it('a failed source keeps the tree it had and says so', async () => {
+		const data = new ExplorerData();
+		sources(500);
+		await data.fetchAll(state);
+		expect(state.getNode('n')).toBeDefined();
+		expect(data.error).toContain('could not be loaded');
+		expect(data.loading).toBe(false);
+	});
+
+	it('an account without blog access is not an error', async () => {
+		const data = new ExplorerData();
+		sources(403);
+		await data.fetchAll(state);
+		expect(data.error).toBe('');
+		expect(state.getNode('virtual:data')).toBeDefined();
 	});
 });

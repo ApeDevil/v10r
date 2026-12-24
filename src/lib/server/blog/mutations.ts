@@ -1,4 +1,4 @@
-import { and, eq, isNull, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNull, notExists, or, sql } from 'drizzle-orm';
 import type { TranslationMap } from '#lib/i18n/translate.ts';
 import { contentHash } from '#lib/server/db/content-hash.ts';
 import { createId } from '#lib/server/db/id.ts';
@@ -7,8 +7,10 @@ import { localeRegconfig } from '#lib/server/db/regconfig.ts';
 import {
 	asset,
 	assetFolder,
+	comment,
 	domain,
 	post,
+	postAsset,
 	postFolder,
 	postTag,
 	publishedRevision,
@@ -16,7 +18,6 @@ import {
 	tag,
 } from '#lib/server/db/schema/blog/index.ts';
 import { assertOwnedDestination } from '#lib/server/db/shared/folder-tree.ts';
-import { describeFailure } from '#lib/server/errors/index.ts';
 import type { PostStatus } from '#lib/types/db-enums.ts';
 import { narrationFor, renderBlogPost } from './pipeline';
 import type { BlogAsset, BlogDomain, BlogPost, BlogRevision, BlogTag } from './types';
@@ -87,7 +88,7 @@ export async function softDeletePost(postId: string): Promise<boolean> {
 	return !!row;
 }
 
-/** Create an immutable revision. Auto-renders markdown and computes content hash. */
+/** Create an immutable revision. One that could not be rendered keeps its text and cannot be published. */
 export async function createRevision(
 	postId: string,
 	data: {
@@ -100,22 +101,10 @@ export async function createRevision(
 ): Promise<BlogRevision> {
 	const locale = data.locale ?? 'en';
 
-	let hash: string;
-	let renderedHtml: string | null = null;
-	let embedDescriptors: unknown = null;
-
-	try {
-		const [hashResult, renderResult] = await Promise.all([
-			contentHash(data.markdown),
-			renderBlogPost(data.markdown, narrationFor(locale)),
-		]);
-		hash = hashResult;
-		renderedHtml = renderResult.html;
-		embedDescriptors = renderResult.embeds;
-	} catch (error) {
-		console.warn('[blog/mutations] Pipeline failed, saving revision without rendered HTML:', describeFailure(error));
-		hash = await contentHash(data.markdown);
-	}
+	const [hash, rendered] = await Promise.all([
+		contentHash(data.markdown),
+		renderBlogPost(data.markdown, narrationFor(locale)),
+	]);
 
 	const [row] = await db.transaction(async (tx) => {
 		const [maxResult] = await tx
@@ -147,8 +136,8 @@ export async function createRevision(
 				summary: data.summary ?? null,
 				markdown: data.markdown,
 				locale,
-				renderedHtml,
-				embedDescriptors,
+				renderedHtml: rendered.failed ? null : rendered.html,
+				embedDescriptors: rendered.failed ? null : rendered.embeds,
 				contentHash: hash,
 				authorId: data.authorId,
 				searchVector,
@@ -161,17 +150,48 @@ export async function createRevision(
 	return row;
 }
 
+/** The post cannot be published as it stands; the message says what its author has to change. */
+export class PostNotPublishableError extends Error {}
+
+const ASSET_ID = /\/api\/blog\/assets\/(ast_\w+)\/image/g;
+const ASSET_KEY = /blog\/[0-9a-f-]{36}\.\w{1,10}/g;
+
+/** The assets a text shows, of the given owners only: a link makes an asset public with its post. */
+function shownAssets(markdown: string, owners: (string | null)[]) {
+	const ids = [...markdown.matchAll(ASSET_ID)].map((match) => match[1]);
+	const keys = markdown.match(ASSET_KEY) ?? [];
+	const uploaders = owners.filter((owner) => owner !== null);
+	if (ids.length + keys.length === 0 || uploaders.length === 0) return null;
+	return and(inArray(asset.uploaderId, uploaders), or(inArray(asset.id, ids), inArray(asset.storageKey, keys)));
+}
+
 /** Publish a specific revision for a locale. UPSERT on published_revision. */
 export async function publishRevision(postId: string, locale: string, revisionId: string): Promise<void> {
-	const [rev] = await db.select({ postId: revision.postId }).from(revision).where(eq(revision.id, revisionId)).limit(1);
+	const [rev] = await db
+		.select({
+			postId: revision.postId,
+			markdown: revision.markdown,
+			authorId: revision.authorId,
+			rendered: sql<boolean>`${revision.renderedHtml} IS NOT NULL`,
+		})
+		.from(revision)
+		.where(eq(revision.id, revisionId))
+		.limit(1);
 	if (!rev || rev.postId !== postId) {
 		throw new Error('Revision does not belong to post');
 	}
 
-	const [postRow] = await db.select({ domainId: post.domainId }).from(post).where(eq(post.id, postId)).limit(1);
+	if (!rev.rendered) throw new PostNotPublishableError('This revision could not be rendered. Save it again first.');
+
+	const [postRow] = await db
+		.select({ domainId: post.domainId, authorId: post.authorId })
+		.from(post)
+		.where(eq(post.id, postId))
+		.limit(1);
 	if (!postRow?.domainId) {
-		throw new Error('Domain is required to publish a post');
+		throw new PostNotPublishableError('Domain is required to publish a post');
 	}
+	const shown = shownAssets(rev.markdown, [postRow.authorId, rev.authorId]);
 
 	await db.transaction(async (tx) => {
 		await tx
@@ -181,6 +201,16 @@ export async function publishRevision(postId: string, locale: string, revisionId
 				target: [publishedRevision.postId, publishedRevision.locale],
 				set: { revisionId },
 			});
+
+		if (shown) {
+			const assets = await tx.select({ assetId: asset.id }).from(asset).where(shown);
+			if (assets.length > 0) {
+				await tx
+					.insert(postAsset)
+					.values(assets.map(({ assetId }) => ({ postId, assetId })))
+					.onConflictDoNothing();
+			}
+		}
 
 		await tx
 			.update(post)
@@ -193,10 +223,23 @@ export async function publishRevision(postId: string, locale: string, revisionId
 	});
 }
 
-/** Unpublish a post: remove all published_revision rows, set status to archived. */
+/**
+ * Unpublish a post. The status takes it offline; its publish pointers go too, except where a comment
+ * thread hangs on one (a restricting foreign key), so publishing again restores that thread.
+ */
 export async function unpublishPost(postId: string): Promise<void> {
 	await db.transaction(async (tx) => {
-		await tx.delete(publishedRevision).where(eq(publishedRevision.postId, postId));
+		await tx.delete(publishedRevision).where(
+			and(
+				eq(publishedRevision.postId, postId),
+				notExists(
+					tx
+						.select({ id: comment.id })
+						.from(comment)
+						.where(and(eq(comment.postId, publishedRevision.postId), eq(comment.locale, publishedRevision.locale))),
+				),
+			),
+		);
 
 		await tx.update(post).set({ status: 'archived', updatedAt: new Date() }).where(eq(post.id, postId));
 	});
@@ -340,10 +383,8 @@ export async function updateAssetMetadata(
 
 /**
  * Delete an asset's DB row only; fails with FK RESTRICT if still linked to posts.
- * **Caller owns R2 cleanup** — delete the object
- * (`store/blog.deleteBlogObject(asset.storageKey)`) before calling this, or the object is
- * orphaned. Kept DB-only on purpose so the blog domain doesn't depend on the store layer;
- * the sole caller (`DELETE /api/blog/assets/[id]`) removes the object first.
+ * **Caller owns R2 cleanup**, after this returns: an object deleted first is lost to every post
+ * the RESTRICT then protects, while one left behind is swept by `blog-orphan-reaper`.
  */
 export async function deleteAsset(assetId: string): Promise<boolean> {
 	const [row] = await db.delete(asset).where(eq(asset.id, assetId)).returning({ id: asset.id });

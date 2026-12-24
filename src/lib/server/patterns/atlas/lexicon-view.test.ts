@@ -27,6 +27,7 @@ describe('the Lexicon section of Anatomy', () => {
 		expect(shelf('rate-limiting', 'Translations')).toEqual([
 			{ text: 'Ratenbegrenzung', lang: 'de', aside: 'German' },
 			{ text: 'ограничение скорости', lang: 'ru', aside: 'Russian' },
+			{ text: 'ограничение частоты', lang: 'ru', aside: 'Russian' },
 		]);
 		expect(shelf('auth-forms', 'Translations').map((term) => `${term.lang} ${term.text}`)).toEqual(
 			expect.arrayContaining(['de anmelden', 'ru войти']),

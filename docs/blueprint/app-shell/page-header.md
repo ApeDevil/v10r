@@ -51,65 +51,10 @@ Per-page header inside the main content area. **Not a global header** — each p
 
 ## Component
 
-```svelte
-<!-- src/lib/components/composites/page-header/PageHeader.svelte -->
-<script lang="ts">
-  import type { Snippet } from 'svelte';
-  import { cn } from '#lib/utils/cn.ts';
-
-  interface Breadcrumb {
-    label: string;
-    href?: string;
-  }
-
-  interface Props {
-    title: string;
-    description?: string;
-    breadcrumbs?: Breadcrumb[];
-    sticky?: boolean;
-    class?: string;
-    children?: Snippet;
-  }
-
-  let { title, description, breadcrumbs, sticky = false, class: className, children }: Props = $props();
-</script>
-
-<header class={cn('page-header', sticky && 'sticky', className)}>
-  {#if breadcrumbs?.length}
-    <nav class="mb-2 text-sm text-muted" aria-label="Breadcrumb">
-      <ol class="flex items-center gap-1">
-        {#each breadcrumbs as crumb, i}
-          {#if i > 0}
-            <li class="text-muted/50">/</li>
-          {/if}
-          <li>
-            {#if crumb.href}
-              <a href={crumb.href} class="hover:text-fg">{crumb.label}</a>
-            {:else}
-              <span>{crumb.label}</span>
-            {/if}
-          </li>
-        {/each}
-      </ol>
-    </nav>
-  {/if}
-
-  <div class="flex items-center justify-between gap-4">
-    <div>
-      <h1 class="text-2xl font-semibold text-fg">{title}</h1>
-      {#if description}
-        <p class="text-muted">{description}</p>
-      {/if}
-    </div>
-
-    {#if children}
-      <div class="flex items-center gap-2">
-        {@render children()}
-      </div>
-    {/if}
-  </div>
-</header>
-```
+`src/lib/components/composites/page-header/PageHeader.svelte`. Props: `title`, `description`,
+`breadcrumbs` (`{ label, href? }[]`), `compact`, `centered`, and a bindable `headerHeight` for a
+page with sticky parts below it. Actions are the children. The last breadcrumb is the page itself:
+it is never a link and carries `aria-current="page"`.
 
 ---
 
@@ -147,41 +92,8 @@ Per-page header inside the main content area. **Not a global header** — each p
 
 ## Security: Dynamic Content
 
-When title or breadcrumbs come from user-controlled data (e.g., project names), be aware of XSS risks.
-
-### Svelte Auto-Escapes (Safe by Default)
-
-```svelte
-<!-- ✅ SAFE: Svelte escapes {title} automatically -->
-<h1>{title}</h1>
-
-<!-- ✅ SAFE: Svelte escapes {crumb.label} automatically -->
-<span>{crumb.label}</span>
-```
-
-### Never Use {@html} for User Content
-
-```svelte
-<!-- ❌ DANGEROUS: Never do this with user data -->
-<h1>{@html projectName}</h1>
-
-<!-- If you MUST render HTML (e.g., markdown), sanitize first -->
-<script>
-  import DOMPurify from 'dompurify';
-  let safeTitle = DOMPurify.sanitize(projectName);
-</script>
-<h1>{@html safeTitle}</h1>
-```
-
-### Truncation for Long Titles
-
-User-controlled titles can be very long. Truncate to prevent layout breaking:
-
-```svelte
-<h1 class="text-2xl font-semibold truncate max-w-md" title={title}>
-  {title}
-</h1>
-```
+Svelte escapes `title`, `description` and every breadcrumb label, so user text is safe as text. A
+breadcrumb `href` is **not** checked. Never render a title with `{@html}`.
 
 ### Breadcrumb Validation
 

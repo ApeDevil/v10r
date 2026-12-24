@@ -95,7 +95,7 @@ export const containers = {
  * Rule: max ≤ 2.5× min to ensure 200% zoom works.
  */
 export const fontSize = {
-  'fluid-xs': 'clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem)',     // Captions
+  'fluid-xs': 'var(--text-fluid-xs)', // Captions: 14px on phones
   'fluid-sm': 'clamp(0.875rem, 0.8rem + 0.25vw, 1rem)',        // Small text
   'fluid-base': 'clamp(1rem, 0.9rem + 0.5vw, 1.125rem)',       // Body
   'fluid-lg': 'clamp(1.125rem, 1rem + 0.5vw, 1.25rem)',        // Lead
@@ -136,7 +136,8 @@ export const fontFamily = {
 /**
  * Fixed spacing scale (keys 0-8). These REPLACE UnoCSS defaults — values
  * differ from Tailwind (e.g. 1=2px, 7=32px, 8=48px). Use for component
- * padding, gaps, margins.
+ * padding, gaps, margins. On keys 1-5 `p-N` differs from `var(--spacing-N)`
+ * in app.css: p-4 is 0.75rem, var(--spacing-4) is 1rem.
  */
 export const fixedSpacing = {
   '0': '0',
@@ -174,11 +175,6 @@ export const spacing = { ...fixedSpacing, ...fluidSpacing } as const;
  *
  * Single source of truth: src/app.css
  * This file only references CSS variables - actual values live in app.css.
- *
- * WCAG AA contrast ratios (verified in app.css):
- * - fg on bg: 15.3:1 (light), 13.5:1 (dark) ✓
- * - muted on bg: 4.6:1 (light), 4.5:1 (dark) ✓
- * - primary on white: 4.5:1 ✓
  */
 export const colors = {
   bg: 'var(--color-bg)',
@@ -421,14 +417,13 @@ export const borderRadius = {
   lg: 'var(--radius-lg)',
   xl: 'var(--radius-xl)',
   full: 'var(--radius-full)',
+  control: 'var(--radius-control)',
+  card: 'var(--radius-card)',
+  chip: 'var(--radius-chip)',
 } as const;
 
-export const boxShadow = {
-  sm: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
-  md: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
-  lg: '0 10px 15px -3px rgb(0 0 0 / 0.1)',
-  xl: '0 20px 25px -5px rgb(0 0 0 / 0.1)',
-} as const;
+/** References too: sm, md, lg, xl, modal and the glows live in app.css, per theme. */
+export const boxShadow = { sm: 'var(--shadow-sm)' /* … */ } as const;
 ```
 
 ---
@@ -677,13 +672,9 @@ This ensures text scales properly at 200% browser zoom per WCAG 1.4.4.
 
 ### Color Contrast
 
-All color combinations meet WCAG AA (4.5:1 for normal text):
+`src/lib/styles/text-contrast.test.ts` holds, for every palette in both themes: fg, body, heading and muted at 4.5:1 on every surface, field borders at 3:1, `error-fg` on `error-bg` at 4.5:1.
 
-| Combination | Light | Dark |
-|-------------|-------|------|
-| fg on bg | 15.3:1 | 13.5:1 |
-| muted on bg | 4.6:1 | 4.5:1 |
-| primary on white | 4.5:1 | N/A |
+`--color-error` and `--color-primary` are fills and accents, not text on a tint: `--color-error` on `--color-error-bg` is about 2:1 in the light theme. An error message uses `--color-error-fg`.
 
 ---
 

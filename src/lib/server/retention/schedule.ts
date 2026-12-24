@@ -164,6 +164,6 @@ export function retentionDays(id: RetentionRuleId): number {
 /** Cutoff timestamp for one rule: rows older than this are due. */
 export function retentionCutoff(id: RetentionRuleId, now: Date = new Date()): Date {
 	const cutoff = new Date(now);
-	cutoff.setDate(cutoff.getDate() - retentionDays(id));
+	cutoff.setUTCDate(cutoff.getUTCDate() - retentionDays(id));
 	return cutoff;
 }

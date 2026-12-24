@@ -50,7 +50,7 @@ Server-side wasm is deliberately not a runtime pattern here (undici's `fetch` re
 
 All heavy data is **resident in wasm linear memory**; JS reads/writes through `TypedArray` views and calls cross the boundary with scalars only. Two invalidation rules, both encoded in the kernel's doc comments:
 
-1. **Growth detaches.** Any wasm allocation that grows memory detaches every outstanding view over `memory.buffer`. The kernel preallocates all scratch in its constructor so no compute call can grow.
+1. **Growth detaches.** Any wasm allocation that grows memory detaches every outstanding view over `memory.buffer`. The filters allocate only in the constructor, so they never grow it; `scale_copied` can. The kernel checks no size: bound width × height × 4 first (65,536² wraps to an empty buffer, a refused allocation traps).
 2. **Pointers move.** `box_blur` swaps its internal buffers, so `pixels_ptr()` differs between calls. Views are re-taken from a fresh `ptr()` call around every kernel invocation — never cached.
 
 The deliberate counter-example stays in the code: `scale_copied(&[f32]) -> Vec<f32>` makes wasm-bindgen copy the array in and out per call, and the showcase shows it losing to plain JS. Do not "fix" it.

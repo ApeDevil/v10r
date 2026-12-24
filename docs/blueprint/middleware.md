@@ -7,12 +7,14 @@ SvelteKit hooks for request interception, authentication, and cross-cutting conc
 | Hook | Purpose | File |
 |------|---------|------|
 | `handle` | Intercept every request | `hooks.server.ts` |
-| `handleFetch` | Intercept server-side fetches | `hooks.server.ts` |
+| `handleFetch` | Intercept server-side fetches | not used here |
 | `handleError` | Global error handler | `hooks.server.ts` |
 
 This project does not use a `reroute` hook — locale routing lives in the route tree (`[[locale=locale]]` catch-all); see [i18n.md](./i18n.md).
 
-**`handle` sequence order** (`src/hooks.server.ts` is the SSOT): Security Headers (+ client-IP stamp) → strip `/en/` → Load Style → i18n → Auth Captcha Gate → Auth (rate-limit + Better Auth) → CSRF → Session Populate (+ path-gated `grants`) → Consent → Debug-Owner → Dev Route Guard → Analytics. Note the live order: security headers run **first** (to stamp the trusted IP), rate-limiting lives inside the auth handler, and CSRF runs **after** auth.
+**`handle` sequence order** (`src/hooks.server.ts` is the SSOT; `handle-chain.gate.test.ts` holds it): see [Full Example](#full-example). Three recorders wrap the chain, security headers come next (they stamp the trusted IP), rate limiting lives inside the auth handler, and CSRF runs **after** auth.
+
+**A hook answers by returning a `Response`, never by throwing.** `resolve()` does not throw: it turns a route's error into a response. An error thrown by a hook itself is fatal in SvelteKit: it is answered outside the chain, so what an outer handler adds after `resolve` (security headers, `Server-Timing`) is missing. The same gate refuses `error`, `redirect` and `fail` in hook files.
 
 ---
 
@@ -196,29 +198,18 @@ export const handle = sequence(rateLimitHandle, authHandle);
 
 ## Rate Limiting
 
-Limiters are built by the `createLimiter` factory over `@upstash/ratelimit` (sliding window) backed by Upstash Redis. There is no global hook limiter and no cookie secret — the hook applies per-route limiters and fails closed in production. See [abuse/rate-limits.md](./abuse/rate-limits.md) for the factory and the full limiter table; do not redefine limiters here.
+Limiters are built by the `createLimiter` factory over `@upstash/ratelimit` (sliding window) backed by Upstash Redis. There is no global hook limiter: the hook limits `/api/auth/*` only. Without Redis each limiter counts in process memory, so it still limits, per instance. See [abuse/rate-limits.md](./abuse/rate-limits.md) for the factory and the full limiter table; do not redefine limiters here.
 
-The `authHandler` hook rate-limits every `/api/auth/*` request by client IP, then applies a second per-account limiter on the two-factor verify paths:
+The `authHandler` hook picks a limiter per kind of auth request, keys it on the client IP (an IPv6 address by its /64), then applies a second per-account limiter on the two-factor verify paths:
 
 ```typescript
-// src/hooks.server.ts
-import { createLimiter, rateLimitResponse } from '#lib/server/http/rate-limit.ts';
-
-const authRatelimit = createLimiter('ratelimit:auth', RATE_LIMIT_MAX, RATE_LIMIT_WINDOW);
-
-const authHandler: Handle = async ({ event, resolve }) => {
-  const path = event.url.pathname;
-
-  if (path.startsWith('/api/auth/') && event.locals.clientIp) {
-    const { success, reset } = await authRatelimit.limit(event.locals.clientIp);
-    if (!success) return rateLimitResponse(reset);
-  }
-
-  return svelteKitHandler({ event, resolve, auth, building });
-};
+// src/hooks.server.ts (abridged)
+const limiter = authLimiters[authRateLimitBucket(path)];
+const { success, reset } = await limiter.limit(normalizeIpKey(event.locals.clientIp) ?? event.locals.clientIp);
+if (!success) return authRateLimited(event, reset, 'Too many requests. Please try again later.');
 ```
 
-`event.locals.clientIp` is stamped once in the first handler (`securityHeaders`) before any other handler reads it; downstream code reads it rather than re-deriving from attacker-mutable request headers. The per-email and captcha gates run in a separate `authCaptchaGate` handler — see [abuse/rate-limits.md](./abuse/rate-limits.md).
+`event.locals.clientIp` is stamped once, in `securityHeaders`, before any other handler reads it; downstream code reads it rather than re-deriving from attacker-mutable request headers. The per-email and captcha gates run in a separate `authCaptchaGate` handler — see [abuse/rate-limits.md](./abuse/rate-limits.md).
 
 ---
 
@@ -369,14 +360,16 @@ See [error-handling.md](./error-handling.md) for comprehensive error handling pa
 
 ## Scheduler Bootstrap
 
-The in-process job scheduler starts via a bare import at the top of `hooks.server.ts`:
+The in-process job scheduler starts from `hooks.server.ts`, only where the process outlives a request:
 
 ```typescript
 // src/hooks.server.ts
-import '#lib/server/jobs/scheduler.ts';
+if (platform.persistent) {
+  await import('#lib/server/jobs/scheduler.ts');
+}
 ```
 
-The import runs the scheduler module once at startup. The module itself guards against duplicate intervals (HMR) and skips execution during Vite builds. On Vercel (serverless), it detects `platform.persistent = false` and does nothing.
+The module guards against duplicate intervals (HMR). A static import would pull its whole graph into every serverless cold start.
 
 See [deployment.md](./deployment.md#scheduled-jobs) for the full jobs system.
 
@@ -384,181 +377,42 @@ See [deployment.md](./deployment.md#scheduled-jobs) for the full jobs system.
 
 ## Full Example
 
-Complete `hooks.server.ts` with all patterns:
-
-> **Hook Order (live, per `src/hooks.server.ts`):** Security Headers (+ client-IP stamp) → strip `/en/` → Load Style → i18n → Auth Captcha Gate → Auth (rate-limit + Better Auth) → CSRF → Session Populate → Consent → Debug-Owner → Dev Route Guard → Analytics. Key points:
-> 1. Security headers run **first** — they stamp the trusted `x-client-ip` that every later handler reads instead of the attacker-mutable forwarded-for chain (response headers are added post-`resolve`).
-> 2. Style + locale populate render context; both skip `/api` and internal subrequests.
-> 3. Rate-limiting lives **inside the auth handler** — `/api/auth/*` rejects before Better Auth runs.
-> 4. CSRF runs **after** auth, on mutating `/api/*` (custom-header + same-host origin/referer check).
-> 5. Session populate reads the session into `locals` and queries `grants` only on `/blog`/`/showcases/desk` paths.
->
-> **Critical:** Auth routes get stricter rate limits (5/min). The handlers below illustrate individual patterns; the live composition is mirrored at the end of this section.
+The live composition, mirrored from `src/hooks.server.ts`:
 
 ```typescript
-// src/hooks.server.ts
-import { sequence } from '@sveltejs/kit/hooks';
-import { svelteKitHandler } from 'better-auth/svelte-kit';
-import { auth } from '#lib/server/auth/index.ts';
-import { createLimiter, rateLimitResponse } from '#lib/server/http/rate-limit.ts';
-import { ALLOWED_ORIGINS } from '$app/env/private'; // declared in src/env.ts
-import type { Handle, HandleFetch, HandleServerError } from '@sveltejs/kit/hooks';
-import '#lib/server/jobs/scheduler.ts'; // starts in-process scheduler (container only, no-op on Vercel)
-
-const allowedOrigins = new Set(ALLOWED_ORIGINS?.split(',') ?? []);
-const authRatelimit = createLimiter('ratelimit:auth', RATE_LIMIT_MAX, RATE_LIMIT_WINDOW);
-
-// 1. Rate limiting — per-route Upstash limiter, keyed on the stamped client IP.
-const rateLimitHandle: Handle = async ({ event, resolve }) => {
-  if (event.url.pathname.startsWith('/api/auth/') && event.locals.clientIp) {
-    const { success, reset } = await authRatelimit.limit(event.locals.clientIp);
-    if (!success) return rateLimitResponse(reset);
-  }
-  return resolve(event);
-};
-
-// 2. CORS handling
-const corsHandle: Handle = async ({ event, resolve }) => {
-  const origin = event.request.headers.get('origin'); // lowercase per HTTP spec
-
-  // Handle preflight requests
-  if (event.request.method === 'OPTIONS') {
-    if (origin && allowedOrigins.has(origin)) {
-      return new Response(null, {
-        status: 204,
-        headers: {
-          'Access-Control-Allow-Origin': origin,
-          'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, PATCH, OPTIONS',
-          'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-API-Key, X-Requested-With',
-          'Access-Control-Allow-Credentials': 'true', // Required for credentialed requests
-          'Access-Control-Max-Age': '86400',
-        },
-      });
-    }
-    return new Response(null, { status: 403 });
-  }
-
-  const response = await resolve(event);
-
-  // Add CORS headers to API responses
-  if (event.url.pathname.startsWith('/api') && origin && allowedOrigins.has(origin)) {
-    try {
-      response.headers.set('Access-Control-Allow-Origin', origin);
-      response.headers.set('Access-Control-Allow-Credentials', 'true');
-    } catch {
-      // Response headers are immutable (e.g., from redirect), skip CORS headers
-    }
-  }
-
-  return response;
-};
-
-// 3. CSRF protection for JSON APIs (SvelteKit only protects form submissions)
-// Live predicates are extracted to #lib/server/security/csrf.ts
-// (needsCsrf, isSameHost, CSRF_EXEMPT_PREFIXES) and imported by the hook.
-// The live handler checks X-Requested-With AND a same-host Origin/Referer on
-// mutating /api/* requests. Exempt prefixes: /api/auth/, /api/cron/,
-// /api/webhooks/, /api/analytics/journey.
-const csrfHandle: Handle = async ({ event, resolve }) => {
-  // Only check state-changing requests with JSON content type
-  if (
-    event.request.method !== 'GET' &&
-    event.request.method !== 'HEAD' &&
-    event.request.method !== 'OPTIONS' &&
-    event.request.headers.get('content-type')?.includes('application/json')
-  ) {
-    // Require custom header - browsers won't add this cross-origin
-    if (!event.request.headers.get('x-requested-with')) {
-      return new Response('CSRF token required', { status: 403 });
-    }
-  }
-  return resolve(event);
-};
-
-// 4. Security headers (with immutable header protection)
-const securityHandle: Handle = async ({ event, resolve }) => {
-  const response = await resolve(event);
-
-  // Some responses (e.g., redirects) have immutable headers
-  // Wrap in try-catch to avoid crashing on Response.redirect()
-  try {
-    response.headers.set('X-Frame-Options', 'DENY');
-    response.headers.set('X-Content-Type-Options', 'nosniff');
-    response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-    response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-    response.headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
-  } catch {
-    // Headers are immutable, return response as-is
-  }
-
-  return response;
-};
-
-// 5. Authentication + grant population
-const authHandle: Handle = async ({ event, resolve }) => {
-  const authResponse = await svelteKitHandler({ auth, event });
-  if (authResponse) return authResponse;
-
-  const session = await auth.api.getSession({
-    headers: event.request.headers
-  });
-  event.locals.user = session?.user ?? null;
-  event.locals.session = session?.session ?? null;
-
-  // Populate active capability grants — path-gated. Grants are read only by the
-  // blog-author guards (/api/blog/* + blog pages) and the desk, so query them
-  // only on those paths; everywhere else the array stays empty (admins bypass via
-  // isAdmin, so [] is safe). This skips the Neon round-trip on every other request.
-  event.locals.grants =
-    session?.user && (event.url.pathname.includes('/blog') || event.url.pathname.includes('/desk'))
-      ? await listActiveGrantKinds(session.user.id)
-      : [];
-
-  return resolve(event);
-};
-
-// Live composition — mirrors src/hooks.server.ts (SSOT). The handlers above
-// illustrate individual patterns; the real app wires them in this order (security
-// headers FIRST to stamp the IP, rate-limit inside the auth handler, CSRF AFTER auth):
 export const handle = sequence(
+  requestTiming,         // request id + span recorder; wraps everything
+  requestDeadline,       // latency budget
+  queryCensus,           // counts the request's queries, auth included
   securityHeaders,       // client-IP stamp + response security headers
-  bodySizeFloor,         // 413 on oversized bodies before anything reads them
+  crossSiteFormCheck,    // 403 on a cross-site form post
+  bodySizeFloor,         // 413 on a declared oversize, before anything reads it
   stripBaseLocalePrefix, // 308 /en/* → /*
   crawlableAddressOnly,  // 302 crawlers off reader-state addresses
   docsMarkdown,          // agent-facing .md layer over /docs
   loadStyle,             // skips /api/ and internal subrequests
   i18n,                  // Paraglide locale + transformPageChunk
   authCaptchaGate,       // ALTCHA on email-sending auth routes
-  authHandler,           // Upstash rate-limit + Better Auth /api/auth/*
-  csrfProtection,        // mutating /api/* origin/referer check
+  authHandler,           // rate limit + Better Auth; answers /api/auth/* itself
+  csrfProtection,        // mutating /api/*: custom header + same-host Origin/Referer
   sessionPopulate,       // session → locals; path-gated grants
+  dynamicRenderBudget,   // 503 once a page has spent its renders on this instance
   consentLoader,
   debugOwnerLoader,
   devRouteGuard,
   analyticsCollector,
 );
 
-// Server-side fetch interception
-export const handleFetch: HandleFetch = async ({ request, fetch, event }) => {
-  // Forward cookies to same-origin API calls (create new Request to avoid mutation)
-  if (request.url.startsWith(event.url.origin)) {
-    const cookie = event.request.headers.get('cookie');
-    if (cookie) {
-      request = new Request(request, { headers: new Headers(request.headers) });
-      request.headers.set('cookie', cookie);
-    }
-  }
-  return fetch(request);
-};
-
-// Global error handler — live: reportServerError (src/lib/server/http/error-report.ts)
-export const handleError: HandleServerError = async ({ kind, error, event }) => {
-  if (kind !== 'unknown') return; // app errors keep their error() body
-  const errorId = crypto.randomUUID();
-  console.error({ errorId, path: event.url.pathname, error });
-  return { message: 'Internal Server Error', errorId };
-};
+export const handleError = reportServerError; // src/lib/server/http/error-report.ts
 ```
+
+Why the order is what it is:
+
+1. The recorders read nothing from the request before `resolve`, so they may sit above the IP stamp.
+2. `securityHeaders` stamps `locals.clientIp` and `x-client-ip` before any handler that keys on an address; its headers are added after `resolve`.
+3. Whatever refuses cheaply (`crossSiteFormCheck`, `bodySizeFloor`) sits above `authHandler`, which ends `/api/auth/*` without calling `resolve`.
+4. `docsMarkdown` sits above the cookie writers, because a `Set-Cookie` would void its shared caching.
+5. `sessionPopulate` precedes every handler that reads `locals.user`.
 
 ---
 
@@ -572,11 +426,13 @@ import type { GrantKind } from '#lib/server/auth/grants.ts';
 declare global {
   namespace App {
     interface Locals {
+      // abridged — the full list is src/app.d.ts
       user: User | null;
       session: Session | null;
       grants: GrantKind[];   // active capability grants for this user; [] if unauthenticated
       locale: string;
       requestId: string;
+      clientIp: string | null;
     }
     interface Error {
       message: string;

@@ -33,18 +33,9 @@ agent recognises from a task, and per-pattern detail is disclosed on demand.
 
 ## Sizes
 
-| Agent skill | Lines | ~Tokens | References |
-|---|---|---|---|
-| v10r-architecture-selection | 39 | 820 | 1 |
-| v10r-foundations | 130 | 4,367 | 13 |
-| v10r-data | 43 | 1,098 | 0 |
-| v10r-identity-safety | 55 | 1,452 | 1 |
-| v10r-intelligence | 72 | 2,313 | 9 |
-| v10r-features | 103 | 2,769 | 5 |
-| v10r-velocity | 96 | 3,107 | 19 |
-| v10r-integrity | 57 | 1,563 | 8 |
-
-Tokens are chars/4 estimates. Foundations has ~12 % headroom; the gate fails when it outgrows it.
+`skills:validate` prints each body's lines and estimated tokens (characters / 4). The largest is
+`v10r-foundations`, within a few percent of the 5,000-token ceiling (December 2026): the gate fails when
+it outgrows it, and the remedy is to split that group's index into `references/`, not to raise the ceiling.
 
 ## Install
 
@@ -93,8 +84,7 @@ supports).
 | Updates | `skills check` against the source lists the six not yet installed agent skills; a changed archive changes its digest |
 | Use in an external agent | Claude Code 2.1 in a fresh scratch project, after the install: it listed both v10r skills, opened `v10r-intelligence` and answered `mcp-client` for consuming external MCP tools (3 turns) |
 
-The production endpoint is not live until the branch ships; the measurements above are
-against the local dev server.
+The measurements above are against the local dev server.
 
 ## Validation
 
@@ -106,5 +96,7 @@ reported all 8 valid.
 ## Not done
 
 The MCP skills extension (`io.modelcontextprotocol/skills`, SEP-2640: `skills/list`,
-`skills/get`, `skill://` resources) is not served — waiting for SDK support. The generated
+`skills/get`, `skill://` resources) is not served. The official TypeScript SDK ships it since
+2.4.0 (`ext/skills`, wiring still experimental), so what is open is a client that needs it over
+the discovery endpoint above. The generated
 skills are not ingested into the RAG corpus (it reads `docs/` only), so nothing is counted twice.

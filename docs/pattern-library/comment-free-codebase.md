@@ -28,7 +28,7 @@ Source code carries no comments by default: names, structure, types, schemas, co
 
 ## Alternatives
 
-- **A documented commenting convention (explain the why, not the what)** — prefer when a team has no owners for rationale besides the source and accepts comments as its record of decisions
+- **A documented commenting convention (explain the why, not the what)** — prefer when a team has no owners for rationale besides the source and accepts comments as its record of decisions, or its models measurably work better with implementation comments
 - **Literate programming** — prefer when the program is itself an explanation read in order, such as a published algorithm or a teaching text
 
 ## Docs
@@ -47,7 +47,7 @@ Source code carries no comments by default: names, structure, types, schemas, co
 - `alternatives-first` [not verified] A comment is kept only after a canonical name, a smaller function or clearer structure, a type, a schema or constraint, a test or gate, and the owning document have each failed to carry its knowledge, in that order.
 - `never-narrate-or-remember` [not verified] No comment narrates what the code does, restates a rationale owned elsewhere, records history, provenance or a to-do, or holds commented-out code.
 - `knowledge-preserved` [not verified] Pruning loses no essential knowledge: an indispensable comment stays, trimmed of history; a rationale in doubt stays until its owner is found; a comment a gate reads changes only with that gate.
-- `behaviour-preserved` [not verified] A pruning change is comment-only, shown by identical compiled output with comments stripped before and after each changed file.
+- `behaviour-preserved` [not verified] A pruning change is comment-only, shown for each changed file by an identical syntax tree with comments stripped; compiled output alone hides a changed type.
 - `no-count-target` [not verified] No comment count is an objective: neither a removal share nor a remaining total; comprehension or token gains are claimed only when measured.
 
 ## Emulation notes
@@ -55,9 +55,10 @@ Source code carries no comments by default: names, structure, types, schemas, co
 - State the rule once, in one doctrine section with the two tables, and make the agent instructions file point to it in one line; a second copy of the tables drifts like any comment.
 - Give every kind of knowledge an owner before pruning: vocabulary for names, declarations for domain facts, tests for rules, hub-routed documents for decisions.
 - Count comments with the language's parser and exclude generated, vendored, checksum-pinned and separately authorized files before the pass, each with its reason.
-- Judge unit by unit, by area, and record removed, trimmed, transferred and retained; prove each changed file comment-only by comparing compiled output with comments stripped.
+- Judge unit by unit, by area, and record removed, trimmed, transferred and retained; prove each changed file comment-only by comparing its syntax tree with comments stripped, and re-run the type check and linter for directives.
 - Hold the rule in review against the tables; add a gate only where a measurement shows it separates narration from the exceptions. Here a to-do gate would have guarded zero occurrences and a history-note match mixed provenance with protocol versions.
 - Report findings the pass uncovers (a comment that contradicts the code) instead of deleting them.
+- A project that wants a machine check can make each exception declare itself with a marker (`why:`, a licence, a directive) and refuse every other comment by parser. That proves a comment was declared, not that it is worth keeping: review still judges it. v10r does not run such a gate.
 
 ## Relationships
 

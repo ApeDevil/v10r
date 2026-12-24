@@ -1,5 +1,5 @@
 /**
- * The registry query layer: the tool contract and the four registry tools of the Pattern MCP
+ * The registry query layer: the tool contract and the registry tools of the Pattern MCP
  * (search_patterns, get_pattern, trace_capability, recommend_emulation_plan), written ONCE.
  * The two Architecture Engineering tools (explore_architecture, check_architecture) live in
  * `architecture-queries.ts` under the same contract and are merged in here.
@@ -46,7 +46,7 @@ import {
 import { MAX_ARG_CHARS, type NextAction, type QueryDiag, type QueryOutcome, type ToolDef } from './query-contract.ts';
 import type { PatternRecord, Registry, RegRef } from './schema.ts';
 import { ADOPTION_SEMANTICS, maturityOf, type NEED_LEVELS, verificationOf } from './schema.ts';
-import { lexicalResolution, type Scored, scorePatterns } from './search.ts';
+import { lexicalResolution, type Scored, scorePatterns, unreadWords } from './search.ts';
 
 export {
 	MAX_ARG_CHARS,
@@ -93,6 +93,8 @@ const TARGET_INFRA_SCHEMA = {
 const PLAN_DETAILS = ['compact', 'full'] as const;
 /** Above this a full plan is outlined instead (≈8k tokens, under Claude Code's 10k warning). */
 const PLAN_BUDGET_CHARS = 32_000;
+
+const MAX_UNREAD_SHOWN = 5;
 
 /** `search_patterns` query that browses (facets) instead of ranking. */
 const BROWSE_QUERY = '*';
@@ -325,7 +327,7 @@ export const QUERY_TOOLS: ToolDef[] = [
 ];
 
 /**
- * How to use the eight tools, for the `initialize` instructions of BOTH transports — each wraps it
+ * How to use the tools, for the `initialize` instructions of BOTH transports — each wraps it
  * in its own framing. Claude Code loads server instructions upfront (cut at 4,096 characters),
  * so this is the one place the progressive path is taught before any tool is called.
  */
@@ -483,7 +485,7 @@ function noMatchHelp(registry: Registry, what: string): string {
 		.flatMap((pattern) => pattern.capabilities.slice(0, 1))
 		.slice(0, 8)
 		.join('", "');
-	return `No pattern matched ${what}. Available categories: ${categories}. Example capability tags: "${sample}". Try broader terms, or browse with search_patterns query "${BROWSE_QUERY}".`;
+	return `No pattern matched ${what}. Available categories: ${categories}. Example capability tags: "${sample}". The index is English: try broader English terms, or browse with search_patterns query "${BROWSE_QUERY}".`;
 }
 
 /**
@@ -672,7 +674,7 @@ function patternCard(
 		withheld.length > 0
 			? `_Not shown: ${withheld.map(({ section, size }) => `${section} (${size})`).join(', ')}${withheld.some(({ section }) => section === 'invariants') ? ' — the invariants MUST hold when emulating; read them before writing code' : ''}. Request them with sections._`
 			: pattern.tier === 'light'
-				? '_Index record — the docs above are the canonical explanation; deep-tier cards carry invariants and emulation notes._'
+				? '_Index record — its docs are the explanation. This guide does not serve them: read a doc at https://www.v10r.dev/<path without .md>.md and code at https://github.com/ApeDevil/v10r/blob/main/<path>._'
 				: '';
 	return [cardHeader(registry, pattern, needs, graph), ...shown, footer].filter((part) => part.length > 0).join('\n\n');
 }
@@ -693,6 +695,28 @@ function sectionSize(pattern: PatternRecord, section: CardSection): number {
 
 function matchLine(hit: Scored): string {
 	return `${hit.strength}: ${matchedTermsText(hit)}`;
+}
+
+/**
+ * How a request was read: the lexicon's cautions (or, on request, its full reading) and the words of
+ * another language nothing could match, so a ranking over part of the request never passes for the whole.
+ */
+function readingNote(
+	registry: Registry,
+	request: string,
+	resolution = lexicalResolution(request, registry.patterns),
+	detailed = false,
+): string {
+	const unread = unreadWords(request, registry.patterns);
+	const more = unread.length - MAX_UNREAD_SHOWN;
+	return [
+		detailed ? lexicalDetail(resolution) : lexicalNote(resolution),
+		unread.length > 0
+			? `Not read: ${unread.slice(0, MAX_UNREAD_SHOWN).join(', ')}${more > 0 ? `, +${more} more` : ''}. The index is English: ask again in English.`
+			: '',
+	]
+		.filter((note) => note.length > 0)
+		.join('\n\n');
 }
 
 /** One search row at the requested detail. `compact` is what ruling a pattern in or out needs. */
@@ -800,7 +824,7 @@ export function searchPatterns(registry: Registry, args: Record<string, unknown>
 		.filter((hit) => keep(hit.pattern))
 		.slice(0, limit);
 	const resolution = lexicalResolution(query, registry.patterns, category ? [category] : []);
-	const lexical = args.terms === true ? lexicalDetail(resolution) : lexicalNote(resolution);
+	const lexical = readingNote(registry, query, resolution, args.terms === true);
 	if (scored.length === 0 || scored[0].strength === 'weak') {
 		return noMatch(
 			registry,
@@ -923,7 +947,7 @@ export function traceCapability(registry: Registry, args: Record<string, unknown
 	const owns = (candidate: Candidate) =>
 		candidate.complete && (candidate.evidence === 'name' || candidate.evidence === 'capability');
 	const scored = [...candidates.filter(owns), ...candidates.filter((candidate) => !owns(candidate))].slice(0, 3);
-	const lexical = lexicalNote(lexicalResolution(capability, registry.patterns));
+	const lexical = readingNote(registry, capability);
 	if (scored.length === 0) return noMatch(registry, `capability "${capability}"`, all, undefined, lexical);
 	const { byId } = viewOf(registry);
 	const bridged = new Map(all.map((hit) => [hit.pattern.id, bridgedTermsText(hit)]));
@@ -952,7 +976,7 @@ export function traceCapability(registry: Registry, args: Record<string, unknown
 /** `"x"` → a selection's line in the Requested section. */
 function selectionLine(selection: Selection, lexical = ''): string {
 	const line = selectionText(selection);
-	return lexical ? `${line} ${lexical}` : line;
+	return lexical ? `${line} ${lexical.replaceAll('\n\n', ' ')}` : line;
 }
 
 function selectionText(selection: Selection): string {
@@ -1216,28 +1240,14 @@ export function recommendPlan(
 			(selection) => selection.status === 'ambiguous' || selection.status === 'insufficient',
 		);
 		if (ambiguous.length === 0) {
-			const closest: string[] = [];
 			return failure(
 				[
 					`No record matches ${selections.map((selection) => `"${selection.request}"`).join(', ')}.`,
-					...selections.map((selection) =>
-						selectionLine(selection, lexicalNote(lexicalResolution(selection.request, registry.patterns))),
-					),
+					...selections.map((selection) => selectionLine(selection, readingNote(registry, selection.request))),
 					...(unknownIds.length > 0 ? [`Unknown ids: ${unknownIds.join(', ')}.`] : []),
 				].join('\n'),
 				'empty',
-				[
-					...(closest[0]
-						? [
-								{
-									tool: 'get_pattern',
-									args: { id: closest[0] },
-									why: 'the closest candidate — confirm it or rule it out.',
-								},
-							]
-						: []),
-					LIST_EVERYTHING,
-				],
+				[LIST_EVERYTHING],
 			);
 		}
 	}
@@ -1258,9 +1268,7 @@ export function recommendPlan(
 				? `\`${id}\` by id (${byId.get(id)?.kind})${byId.get(id)?.kind === 'principle' ? ' — a principle: it constrains the work below, never a step' : ''}`
 				: `\`${id}\` — **unknown id**: no record has it (retired and renamed ids are not resolved; find the current one with search_patterns).`,
 		),
-		...selections.map((selection) =>
-			selectionLine(selection, lexicalNote(lexicalResolution(selection.request, registry.patterns))),
-		),
+		...selections.map((selection) => selectionLine(selection, readingNote(registry, selection.request))),
 	];
 	const satisfied = plan.adoption.satisfied.map((id) => `\`${id}\` (${reasonTextOf(plan, id)})`);
 	const conflicts = [

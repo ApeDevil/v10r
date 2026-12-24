@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** App Shell & Navigation · **Tier:** light · **Maturity (derived):** implemented (health: 3 unverified-showcase) · **Risk:** low — cosmetic per-visitor theming, no sensitive data involved
+**Category:** App Shell & Navigation · **Tier:** light · **Maturity (derived):** demonstrated (health: 3 unverified-showcase) · **Risk:** low — cosmetic per-visitor theming, no sensitive data involved
 
 Per-visitor palette, typography and radius resolution: a randomizer over pre-validated, WCAG-compliant sets, a manual picker and optional saved custom palettes, kept orthogonal to the dark/light theme and deliberately without a site-wide brand lock.
 
@@ -23,6 +23,14 @@ Per-visitor palette, typography and radius resolution: a randomizer over pre-val
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/visitor-style-resolution)
 
 **Needs:** v10r's implementation uses relational-db
+
+## Avoid when
+
+- The brand must look the same to every visitor
+
+## Alternatives
+
+- **Light and dark only, from prefers-color-scheme** — prefer when visitors need comfort, not variety
 
 ## Docs
 
@@ -37,6 +45,13 @@ Per-visitor palette, typography and radius resolution: a randomizer over pre-val
 - `src/lib/state/theme.svelte.ts` — Settings page ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/theme.svelte.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/theme.svelte.ts))
 - `src/lib/styles/random/` — Style randomizer ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/styles/random) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/styles/random))
 - `src/lib/components/primitives/decorative/` — Decorative ornaments and backgrounds — Decorative primitive components (ornaments, backgrounds) used by the style-randomization system to vary visual flourish without affecting core UI predictability. Use when adding non-functional visual flourish (ornaments, decorative backgrounds) that should stay orthogonal to theme and layout choices. ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/components/primitives/decorative) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/components/primitives/decorative))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/state/device-shell.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: A static page resolves theme, width and style from the cookies the server reads ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/device-shell.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/device-shell.test.ts))
+- unit-test `src/lib/styles/random/style-config.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Changing one style dimension leaves the others alone ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/styles/random/style-config.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/styles/random/style-config.test.ts))
 
 ## Proof
 

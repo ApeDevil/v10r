@@ -61,7 +61,7 @@ Transform an existing codebase into a self-expressive one in bounded, behaviour-
 - Before the first increment in an area, write down its baseline, its boundaries and exclusions, and the open questions about intent; an area without checks starts with characterization tests only.
 - Choose one concept per increment, where friction is real (a commented literal, a second name, a second copy of a fact), and order increments by dependency: characterize, name, move, consolidate, prune, then gate.
 - Rename with the language server without aliasing, then sweep the words it cannot see (documents, contract strings, test titles), then run every gate.
-- Bind a moved rule with one focused test over both consumers and mutate the code once to see it fail; prove a comment-only change by comparing compiled output with comments stripped.
+- Bind a moved rule with one focused test over both consumers and mutate the code once to see it fail; prove a comment-only change by comparing syntax trees with comments stripped.
 - Report each increment as removed, renamed, moved, retained and excluded, with findings listed apart; a review that changes nothing is a finished increment.
 
 ## Relationships

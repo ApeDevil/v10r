@@ -88,14 +88,15 @@ Decisions before anything is published:
 
 ## Tools
 
-1. `search_patterns` — ranked lexical search, hits graded strong/partial/weak (weak-only = not covered); `detail` ids/compact/summary; `category`/`tier`/`maturity` facets; `query: "*"` browses the category map; `terms: true` adds how the Domain Lexicon read each word (bridges and cautions show by default)
+1. `search_patterns` — ranked lexical search over an English index (words of another language nothing could match are named under `Not read`), hits graded strong/partial/weak (weak-only = not covered); `detail` ids/compact/summary; `category`/`tier`/`maturity` facets; `query: "*"` browses the category map; `terms: true` adds how the Domain Lexicon read each word (bridges and cautions show by default)
 2. `get_pattern` — the card by `id`, or up to 5 by `ids`; `sections` returns part of each and names what it withheld
 3. `get_file_excerpt` — bounded line-numbered read of referenced repo files (max 250 lines; secrets denied); `section` (or a `#heading` on the path) reads one heading or declaration
 4. `trace_capability` — concept → docs → code → tests → showcase trail
 5. `recommend_emulation_plan` — deterministic, dependency-ordered plan assembly (no inference); `target_infra` marks steps the target cannot support, `detail: "outline"` drops the per-step depth
-6. `explore_architecture` — the Studio's Architecture Engineering engine: a workload profile and/or an example workload in, per decision record the chosen approach, the rule that chose it and why each alternative lost; `include_cost` adds the same decisions' cost at scale from the Cost-Efficient Design engine (`src/lib/ced/`); `demand` (a monthly demand mix) adds the fit of the six reference architectures from the Scale-Appropriate Architecture model (`src/lib/scalability/`)
-7. `check_architecture` — a Studio architecture model in, the fail-closed parser's static findings out (security apart from design)
-8. `validate_snippet` — checks a Svelte/TS snippet against v10r conventions (runes, component-first, tokens, Valibot); returns line-numbered findings with fixes — call it in a loop until clean
+6. `explore_patterns` — the dependency explorer: one record with its relationships, needs, evidence and adoption plan, or the overview
+7. `explore_architecture` — the Studio's Architecture Engineering engine: a workload profile and/or an example workload in, per decision record the chosen approach, the rule that chose it and why each alternative lost; `include_cost` adds the same decisions' cost at scale from the Cost-Efficient Design engine (`src/lib/ced/`); `demand` (a monthly demand mix) adds the fit of the six reference architectures from the Scale-Appropriate Architecture model (`src/lib/scalability/`)
+8. `check_architecture` — a Studio architecture model in, the fail-closed parser's static findings out (security apart from design)
+9. `validate_snippet` — checks a Svelte/TS snippet against v10r conventions (runes, component-first, tokens, Valibot); returns line-numbered findings with fixes — call it in a loop until clean
 
 ## Registration
 
@@ -128,7 +129,7 @@ After changing anything the stdio server imports, run `bun run mcp:bundle:build`
 
 ## Adding a pattern
 
-Pick a tier first. A **light** record is an index row: pointers to docs/code/showcase, empty `invariants`/`emulation_notes` (the validator rejects depth on light records). A **deep** record is a full emulation card: `invariants` and `emulation_notes` are required — curate them from the pattern's docs; they are the value the raw repo can't provide. Add the record to `registry.json` (copy a same-tier sibling's shape; `category` must be one of the root `categories[]` ids) and grade it honestly: `maturity: "proven"` needs at least one `tests`/`showcases` ref plus a `verifiedAt` date (and ideally `verifiedSha`); no proof surface yet means `"implemented"`, design-only means `"planned"`. Then run `bun run patterns:validate` — it fails on any missing path, unregistered showcase route, malformed field, tier violation, maturity/proof contradiction, or dependency cycle. Finally run `bun run patterns:build` (or the full `vr ref` chain) to regenerate the README Pattern Index and the `docs/pattern-library/` pages, and commit them with the registry change.
+The one procedure, with the decision, the evidence and the refresh order of each operation, is [`../pattern-library/README.md` → Authoring](../pattern-library/README.md#authoring). In short: a **light** record is an index row (`invariants`/`emulation_notes` empty, the validator rejects depth); a **deep** record is a full emulation card and must carry both. Never write a maturity: it is derived from the record's `evidence` entries and their current results in the generated ledger. Declare checks that run, naming the invariants each one covers (`partial` when it shows only part). `bun run patterns:validate` prints `FAIL` lines, then `NEXT` lines saying what to do.
 
 ## Also served over HTTP (read-only)
 

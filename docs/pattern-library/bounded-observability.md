@@ -26,6 +26,10 @@ What the application logs and records for operators grows with time, not with tr
 
 - The event must be recorded individually (an audit event, a security event) — those are records, not logs
 
+## Alternatives
+
+- **A log-deduplication processor in the telemetry collector (OpenTelemetry logdedup)** — prefer when a collector already sits between the application and a metered log store
+
 ## Docs
 
 - [docs/stack/ops/cost-safety.md](/docs/stack/cost-safety) — Rule 7, logging; rule 5, batched dashboard writes ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/stack/ops/cost-safety.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/stack/ops/cost-safety.md))

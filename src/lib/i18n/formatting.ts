@@ -1,14 +1,8 @@
 /**
- * Intl wrappers that accept locale EXPLICITLY so SSR and CSR render the same
- * string (no AsyncLocalStorage / no `navigator.languages` mismatch on hydration).
+ * Intl wrappers that take the locale explicitly: call sites pass `page.data.locale`.
  *
- * Call sites pass `page.data.locale` (set by the root +layout.server.ts) — this
- * keeps the resolved locale consistent across the SvelteKit data graph.
- *
- * On the client, `getFormattingLocale(locale)` upgrades the translation locale
- * (`'de'`) to a regional one (`'de-CH'`) using `navigator.languages` when
- * available — but only after hydration, so the SSR HTML and the first client
- * paint match byte-for-byte.
+ * The browser prefers the reader's own region, already at hydration, so a date or number can
+ * change there once. Text that must equal the server's passes a full tag (`'de-CH'`) to `Intl`.
  */
 
 const LOCALE_DEFAULTS: Record<string, string> = {
@@ -18,16 +12,11 @@ const LOCALE_DEFAULTS: Record<string, string> = {
 };
 
 /**
- * Resolve a regional formatting locale from a translation locale.
- *
- * SSR: returns the LOCALE_DEFAULTS map entry (deterministic).
- * CSR: prefers a `navigator.languages` entry that starts with the translation
- * locale, falling back to the same default. The first render after hydration
- * therefore matches the SSR HTML; subsequent reactive renders may pick up the
- * regional preference.
+ * `de` → the reader's `de-CH` in a browser, the default region on a server. The test is `document`,
+ * not `navigator`: Node has `navigator.languages` too, and there it names the host's locale.
  */
 export function getFormattingLocale(locale: string): string {
-	if (typeof navigator !== 'undefined' && navigator.languages) {
+	if (typeof document !== 'undefined') {
 		const preferred = navigator.languages.find((l) => l.startsWith(locale));
 		if (preferred) return preferred;
 	}

@@ -12,7 +12,11 @@
  *
  * Every registration is withdrawn through one `AbortSignal` when the page leaves.
  */
-import { detectModelContext, type WebMcpModelContext } from '#lib/client-actions/model-context.ts';
+import {
+	detectModelContext,
+	registerModelContextTool,
+	type WebMcpModelContext,
+} from '#lib/client-actions/model-context.ts';
 import type { ExperienceContract } from './experience-contract.ts';
 import { runExperienceAction } from './experience-contract.ts';
 
@@ -33,7 +37,7 @@ export interface SiteToolHost<S> {
 }
 
 export interface SiteToolPublication {
-	/** Tool names registered; empty when the browser has no WebMCP. */
+	/** Tool names registered; empty without WebMCP, and a name the browser refuses is taken out. */
 	published: string[];
 	dispose(): void;
 }
@@ -52,7 +56,8 @@ export function publishSiteTools<S, Snapshot>(
 	const now = options.now ?? Date.now;
 	const calls: number[] = [];
 	const published: string[] = [];
-	if (!context) return { published, dispose: () => lifetime.abort() };
+	const publication = { published, dispose: () => lifetime.abort() };
+	if (!context) return publication;
 
 	const overBudget = () => {
 		const cutoff = now() - 60_000;
@@ -81,7 +86,8 @@ export function publishSiteTools<S, Snapshot>(
 		readOnly: boolean,
 		run: (input: unknown) => Promise<unknown>,
 	) => {
-		context.registerTool(
+		registerModelContextTool(
+			context,
 			{
 				name,
 				description,
@@ -98,7 +104,8 @@ export function publishSiteTools<S, Snapshot>(
 					return run(input);
 				},
 			},
-			{ signal: lifetime.signal },
+			lifetime.signal,
+			() => published.splice(published.indexOf(name), 1),
 		);
 		published.push(name);
 	};
@@ -132,10 +139,5 @@ export function publishSiteTools<S, Snapshot>(
 		},
 	);
 
-	return {
-		published,
-		dispose: () => {
-			if (!lifetime.signal.aborted) lifetime.abort();
-		},
-	};
+	return publication;
 }

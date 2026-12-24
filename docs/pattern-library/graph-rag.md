@@ -24,6 +24,16 @@ Vector-similarity chunk retrieval is combined with Neo4j knowledge-graph travers
 
 **Needs:** required graph-db, llm-provider, relational-db, vector-search
 
+## Avoid when
+
+- Questions are single-hop factual lookups — vector plus keyword retrieval answers them at least as well without a second store
+- No one can pay the model extraction per section that builds the graph, or keep a second store in step with retirement and erasure
+
+## Alternatives
+
+- **Entity and relation tables in Postgres walked by a recursive query** — prefer when traversal is one or two hops and the relational database already holds the chunks
+- **Vector plus full-text retrieval without a graph tier** — prefer when answers do not need facts joined across documents
+
 ## Docs
 
 - [docs/blueprint/ai/graph-rag.md](/docs/blueprint/ai/graph-rag) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/ai/graph-rag.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/ai/graph-rag.md))

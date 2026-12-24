@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Interaction Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 0/4 invariants verified, 3 partial · **Risk:** low — presentational; the data contract is unchanged
+**Category:** Interaction Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 0/4 invariants verified, 4 partial · **Risk:** low — presentational; the data contract is unchanged
 
 A long list costs the size of the viewport instead of the size of the data; the windowing arithmetic lives in a pure module so its edge cases are testable without a browser, while the component owns only the effects.
 
@@ -18,6 +18,8 @@ A long list costs the size of the viewport instead of the size of the data; the 
 
 - The collection stays under roughly 200 rows — windowing adds more complexity than it removes
 - Rows have variable heights — measurement, a resize observer and an offset table are a different pattern, not an option on this one
+- The full height passes the browser's element limit (about 33.5 million px in Chromium and Safari, less in Firefox): later rows cannot be reached
+- People rely on the browser's find in page: it cannot see rows that are not rendered, so the list needs its own search
 
 ## Alternatives
 
@@ -30,13 +32,15 @@ A long list costs the size of the viewport instead of the size of the data; the 
 
 ## Code
 
-- `src/lib/components/primitives/virtual-list/` — Pure `virtual-list.ts` plus the component over it ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/components/primitives/virtual-list) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/components/primitives/virtual-list))
+- `src/lib/components/primitives/virtual-list/virtual-list.ts` — Pure windowing arithmetic ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/primitives/virtual-list/virtual-list.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/primitives/virtual-list/virtual-list.ts))
+- `src/lib/components/primitives/virtual-list/VirtualList.svelte` — The component: scroll, keyboard, listbox semantics ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/primitives/virtual-list/VirtualList.svelte) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/primitives/virtual-list/VirtualList.svelte))
 
 ## Evidence
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
 - unit-test `src/lib/components/primitives/virtual-list/virtual-list.test.ts` — partially verifies (passed, current) · covers hidden-items-no-dom (partly), scroll-clamps-past-end (partly), spacer-full-height (partly) · claims: For every scroll position stepped through a 10,000-row list, the window contains all on-screen rows. Empty lists and an unmeasured (0px) viewport render no rows; offsetForIndex clamps out-of-range indices. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/primitives/virtual-list/virtual-list.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/primitives/virtual-list/virtual-list.test.ts))
+- unit-test `src/lib/components/primitives/virtual-list/virtual-list.render.test.ts` — partially verifies (passed, current) · covers spacer-full-height (partly), keyboard-a11y-correct (partly) · claims: Before its viewport is measured the list renders no rows and names no active one. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/primitives/virtual-list/virtual-list.render.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/primitives/virtual-list/virtual-list.render.test.ts))
 
 ## Proof
 
@@ -45,7 +49,7 @@ _What each check covers and its current result (generated ledger; proven = every
 ## Invariants
 
 - `hidden-items-no-dom` [partially verified] Hidden items create no DOM or layout cost — the saving is layout and hit-testing, not only node count, which is why a long list gets slower to SCROLL and not merely slower to appear.
-- `keyboard-a11y-correct` [not verified] Keyboard navigation and accessibility stay correct: the list owns focus and moves a roving `aria-activedescendant`, because the rows a user would Tab through mostly do not exist.
+- `keyboard-a11y-correct` [partially verified] Keyboard navigation and accessibility stay correct: the list owns focus and moves a roving `aria-activedescendant`, set only while its row is rendered; every row carries `aria-setsize` and `aria-posinset`, or a screen reader counts the window instead of the list.
 - `scroll-clamps-past-end` [partially verified] Scroll position stays stable — a `scrollTop` past the end clamps instead of stranding the user on a blank screen they cannot scroll out of.
 - `spacer-full-height` [partially verified] A spacer carries the full data height so the scrollbar describes the list rather than the rendered window.
 

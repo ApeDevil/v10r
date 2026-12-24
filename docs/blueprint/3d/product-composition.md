@@ -122,7 +122,7 @@ code (`diagnostics.ts`):
 | conduit | `conduit.unresolved`, `conduit.mode`, `conduit.duplicate` | error | validation |
 | passage | `passage.unresolved`, `passage.self` | error | validation |
 | exposed port | `exposed-port.unresolved`, `exposed-port.shared` | error | validation |
-| operation | `id.duplicate`, `occurrence.unresolved`, `waypoint.unresolved` | error | refused operation only |
+| operation | `id.duplicate`, `input.invalid`, `occurrence.unresolved`, `waypoint.unresolved` | error | refused operation only |
 
 ## Rendering and editing
 

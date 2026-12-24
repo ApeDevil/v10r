@@ -4,7 +4,7 @@
 
 **Kind:** workflow — perform it as a procedure against an existing project; nothing builds on it
 
-**Category:** Office Workflows · **Tier:** deep · **Maturity (derived):** demonstrated · 0/6 invariants verified, 5 partial · **Risk:** low — the engine is pure and every run is reproducible from input + recipe; the residual risk is a recipe that runs cleanly but maps a value wrongly (e.g. a colour), which the change log and a person's review are there to catch
+**Category:** Office Workflows · **Tier:** deep · **Maturity (derived):** demonstrated · 0/6 invariants verified, 6 partial · **Risk:** low — the engine is pure and every run is reproducible from input + recipe; the residual risk is a recipe that runs cleanly but maps a value wrongly (e.g. a colour), which the change log and a person's review are there to catch
 
 Supplier Excel/CSV product exports become a target's import sheet without the model touching a row: the agent reads a bounded column profile and proposes a typed transform recipe, a column walk refuses imagined columns, code runs the recipe over every row (unreadable values left unchanged and listed by source line), and a target-schema check over the full output is the definition of done — in a bounded propose → run → check → revise loop, in-app, or from a terminal agent with the `pim` program over plain job folders (no git, no repo; one dated output folder per run).
 
@@ -39,11 +39,12 @@ Supplier Excel/CSV product exports become a target's import sheet without the mo
 - `src/lib/server/pim/recipe-proposal.ts` — proposeRecipe: the bounded agent loop, prompt blocks escaped as data, graded by code each round ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/pim/recipe-proposal.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/pim/recipe-proposal.ts))
 - `src/lib/server/pim/sheet-profile.ts` — The profile: bounded by columns, not rows ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/pim/sheet-profile.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/pim/sheet-profile.ts))
 - `src/lib/server/pim/target-schema.ts` — TargetSchema and checkSheet: every row, every rule, source line per issue ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/pim/target-schema.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/pim/target-schema.ts))
-- `src/lib/server/pim/sheet-workbook.ts` — Text-only .xlsx read/write: stored digits, never a float ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/pim/sheet-workbook.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/pim/sheet-workbook.ts))
+- `src/lib/server/pim/sheet-workbook.ts` — Text-only .xlsx read/write: stored digits, never a float; Java's 4.0E12 and 1001.0 read as plain digits ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/pim/sheet-workbook.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/pim/sheet-workbook.ts))
 - `src/lib/server/pim/gtin.ts` — Check digit; lost leading zeros restored only when the check digit confirms them ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/pim/gtin.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/pim/gtin.ts))
 - `src/lib/server/pim/run-workbook.ts` — The review workbook: products, issues, changes, recipe ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/pim/run-workbook.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/pim/run-workbook.ts))
 - `scripts/pim/sheet.ts` — pim example | profile | check | run over a job folder; dated output folders carry the recipe and target they used ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/pim/sheet.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/pim/sheet.ts))
 - `scripts/pim/build.ts` — bun run pim:build — one self-contained program per OS for machines with no Bun, git or repo ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/pim/build.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/pim/build.ts))
+- `src/lib/server/pim/csv-table.ts` — decodeCsv: UTF-8, UTF-16 and Windows-1252; the locale's separator ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/pim/csv-table.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/pim/csv-table.ts))
 
 ## Evidence
 
@@ -54,6 +55,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - unit-test `src/lib/server/pim/target-schema.test.ts` — partially verifies (passed, current) · covers schema-check-is-done (partly) · claims: targetSchemaSchema refuses an enum without values, a measure without a unit, and a key that is not an attribute; checkSheet reports missing and extra columns. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/pim/target-schema.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/pim/target-schema.test.ts))
 - unit-test `src/lib/server/pim/sheet-workbook.test.ts` — partially verifies (passed, current) · covers values-stay-text (partly) · claims: writeWorkbook writes several sheets and readWorkbookTable reads one by name. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/pim/sheet-workbook.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/pim/sheet-workbook.test.ts))
 - unit-test `src/lib/server/pim/sheet-profile.test.ts` — supports claims only (passed, current; covers no invariant) · claims: profileSheet describes each column by fill, distinct values and shape, its serialised size grows less than 10% from 20 to 20,000 rows, and sample values are capped at PROFILE_VALUE_LENGTH. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/pim/sheet-profile.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/pim/sheet-profile.test.ts))
+- unit-test `src/lib/server/pim/job-folder.test.ts` — partially verifies (passed, current) · covers runs-never-overwrite (partly), missing-column-refused-whole (partly) · claims: An --out file that exists is refused, the export itself included; a Windows-1252 export and a recipe with a byte order mark are read. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/pim/job-folder.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/pim/job-folder.test.ts))
 
 ## Invariants
 
@@ -62,7 +64,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - `unreadable-left-reported` [partially verified] An op never guesses: a value it cannot read is left unchanged and reported with its source line.
 - `schema-check-is-done` [partially verified] Done means the target-schema check over every row passes, not that the model says so.
 - `values-stay-text` [partially verified] Every value stays text from file to file; nothing becomes a number unless an op says so.
-- `runs-never-overwrite` [not verified] A run never overwrites an earlier one; each output folder carries the recipe and target that produced it.
+- `runs-never-overwrite` [partially verified] A run never overwrites an earlier one; each output folder carries the recipe and target that produced it.
 
 ## Emulation notes
 
@@ -72,6 +74,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - Read .xlsx numbers as their stored digits and write every cell as text, or GTINs and article numbers are corrupted on the next save.
 - Hand over a workbook with the issues and the change log beside the output, and keep the recipe per supplier — next month's export is a re-run, not a new conversation.
 - Assume office users have folders and Excel, not git: one job folder per supplier found by file name, a dated output folder per run as the history, and the tool shipped as a single compiled file.
+- A run writes the review workbook even when rows fail, and says so: exit code 1, the failing cells on the issues sheet, and no .csv, which could not carry them. Import only after a clean check. The check knows kinds, required and allowed values, not ranges: a price of 99999 passes.
 
 ## Relationships
 

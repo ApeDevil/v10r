@@ -7,6 +7,7 @@
  * under pglite.
  */
 import type { PGlite } from '@electric-sql/pglite';
+import { sql } from 'drizzle-orm';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { dailyPageStats, events, sessions } from '#lib/server/db/schema/analytics/index.ts';
 
@@ -153,5 +154,80 @@ describe('analyticsRollup', () => {
 		const rows = await db.select().from(dailyPageStats);
 		const pathA = rows.find((r) => r.path === '/a');
 		expect(pathA?.pageviews).toBe(2); // unchanged — the tagged event never reached the CTE
+	});
+
+	it('averages engaged time over sessions, so reloading a page does not weigh a session twice', async () => {
+		await db.insert(sessions).values({
+			id: 's_quick',
+			visitorId: 'v3',
+			pageCount: 1,
+			entryPath: '/a',
+			startedAt: yesterdayAt(13),
+			humanConfirmedAt: yesterdayAt(13),
+		});
+		await db.insert(events).values([
+			{ sessionId: 's_engaged', visitorId: 'v2', eventType: 'pageview', path: '/a', timestamp: yesterdayAt(12) },
+			{ sessionId: 's_quick', visitorId: 'v3', eventType: 'pageview', path: '/a', timestamp: yesterdayAt(13) },
+			{
+				sessionId: 's_quick',
+				visitorId: 'v3',
+				eventType: 'action',
+				path: '/a',
+				metadata: { event: 'engagement', seconds: '15' },
+				timestamp: yesterdayAt(13),
+			},
+		]);
+
+		await analyticsRollup();
+		const pathA = (await db.select().from(dailyPageStats)).find((r) => r.path === '/a');
+		expect(pathA?.pageviews).toBe(4);
+		expect(pathA?.avgDurationMs).toBe(30_000);
+	});
+
+	it.each([
+		'UTC',
+		'America/New_York',
+		'Asia/Tokyo',
+	])('counts exactly the UTC day it is asked for when the database session runs in %s', async (zone) => {
+		await db.execute(sql.raw(`SET TIME ZONE '${zone}'`));
+		try {
+			const at = (iso: string) => ({
+				sessionId: 's_bounce',
+				visitorId: 'v1',
+				eventType: 'pageview' as const,
+				path: '/edge',
+				timestamp: new Date(iso),
+			});
+			await db
+				.insert(events)
+				.values([
+					at('2026-03-07T23:59:59.999Z'),
+					at('2026-03-08T00:00:00.000Z'),
+					at('2026-03-08T23:59:59.999Z'),
+					at('2026-03-09T00:00:00.000Z'),
+				]);
+			await analyticsRollup('2026-03-08');
+			const rows = await db.select().from(dailyPageStats);
+			expect(rows.map((r) => [r.date, r.path, r.pageviews])).toEqual([['2026-03-08', '/edge', 2]]);
+		} finally {
+			await db.execute(sql.raw(`SET TIME ZONE 'UTC'`));
+		}
+	});
+
+	it('recomputes a day that gained late events, and leaves the other days alone', async () => {
+		await analyticsRollup();
+		const late = { sessionId: 's_engaged', visitorId: 'v2', eventType: 'pageview' as const };
+		await db.insert(events).values([
+			{ ...late, path: '/b', timestamp: yesterdayAt(12) },
+			{ ...late, path: '/b', timestamp: new Date('2026-03-08T12:00:00Z') },
+		]);
+		await analyticsRollup();
+		const rows = await db.select().from(dailyPageStats);
+		expect(rows.find((r) => r.path === '/b')?.pageviews).toBe(2);
+		expect(new Set(rows.map((r) => r.date)).size).toBe(1);
+	});
+
+	it('refuses a malformed day before it reaches the database', async () => {
+		await expect(analyticsRollup('2026-3-8')).rejects.toThrow(/invalid day/);
 	});
 });

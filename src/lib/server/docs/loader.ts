@@ -26,6 +26,13 @@ export function withoutTitleHeading(markdown: string): string {
 // Skipped in dev (import.meta.env.PROD === false) so live doc edits still render.
 const renderCache = new Map<string, RenderedDoc>();
 
+/** A page that failed to render stops the build: prerendered, its error notice would be the page. */
+async function renderOrFail(markdown: string, sourcePath: string) {
+	const result = await renderBlogPost(markdown, { narration: { lang: DOCS_LANG, document: true } });
+	if (result.failed) throw new Error(`${sourcePath} did not render`);
+	return result;
+}
+
 export async function renderDoc(section: DocSection, slug: string): Promise<RenderedDoc | null> {
 	const entry = getEntry(section, slug);
 	if (!entry) return null;
@@ -37,7 +44,7 @@ export async function renderDoc(section: DocSection, slug: string): Promise<Rend
 	if (raw === null) return null;
 
 	const stripped = withoutTitleHeading(raw);
-	const result = await renderBlogPost(stripped, { narration: { lang: DOCS_LANG, document: true } });
+	const result = await renderOrFail(stripped, entry.sourcePath);
 	const rendered: RenderedDoc = { entry, html: result.html, toc: result.toc, wholeReading: result.wholeReading };
 	if (import.meta.env.PROD) renderCache.set(entry.sourcePath, rendered);
 	return rendered;
@@ -69,7 +76,7 @@ export async function renderRootDoc(slug: string): Promise<RenderedRootDoc | nul
 	if (raw === null) return null;
 
 	const stripped = withoutTitleHeading(raw);
-	const result = await renderBlogPost(stripped, { narration: { lang: DOCS_LANG, document: true } });
+	const result = await renderOrFail(stripped, doc.sourcePath);
 	const rendered: RenderedRootDoc = { doc, html: result.html, toc: result.toc, wholeReading: result.wholeReading };
 	if (import.meta.env.PROD) rootRenderCache.set(doc.sourcePath, rendered);
 	return rendered;

@@ -50,7 +50,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - `file-unless-declared` [partially verified] A public page is a file unless it is declared dynamic with a reason; a page cannot become a server render silently.
 - `declared-state-only` [partially verified] Only the request state a file-delivered route declares sends its requests to a function; everything else is answered by the file.
 - `request-state-budgeted` [verified] A render for request state spends a per-instance budget; past it the request is sent to the file, or refused when the file would have answered it.
-- `dynamic-render-budgeted` [partially verified] A declared dynamic page renders at most a fixed number of times per minute per instance for visitors who are not signed in; past that it is refused before its load runs.
+- `dynamic-render-budgeted` [partially verified] A declared dynamic page renders at most a fixed number of times per minute per instance for all visitors without an account together, and as often for each account; past that it is refused before its load runs.
 
 ## Emulation notes
 

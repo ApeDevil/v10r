@@ -80,6 +80,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - Build your own catalog over your components; the protocol's basic catalog module pulls in a web-component framework at import time.
 - Measure the catalog prompt, not only the payload: it is the larger token cost.
 - Keep the general section and replace the domain section with your product's own components; give every chart a text alternative by drawing it as data.
+- The policy, limits and action contract are six files that need only a schema library; port those first, then your own catalog and renderer.
 
 ## Relationships
 

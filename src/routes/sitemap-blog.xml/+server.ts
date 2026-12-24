@@ -1,4 +1,4 @@
-import { listPublishedPostsForFeed } from '#lib/server/blog/index.ts';
+import { listPublishedPostAddresses } from '#lib/server/blog/index.ts';
 import { describeFailure, logRepeatedFailure } from '#lib/server/errors/index.ts';
 import { localizedUrlBlocks, SITEMAP_ORIGIN, urlset } from '#lib/utils/sitemap-xml.ts';
 import type { RequestHandler } from './$types';
@@ -30,7 +30,7 @@ export const GET: RequestHandler = async ({ url }) => {
 	// Without the database the sitemap still holds the blog index, cached for a short while: a 500
 	// is not cached, so each crawler fetch during an outage would otherwise be a function run, a
 	// failed query and a log line.
-	const posts = await listPublishedPostsForFeed(500).catch((error: unknown) => {
+	const posts = await listPublishedPostAddresses(500).catch((error: unknown) => {
 		logRepeatedFailure(
 			'sitemap:posts',
 			() => `[sitemap] blog posts unavailable, served without them: ${describeFailure(error)}`,
@@ -41,7 +41,7 @@ export const GET: RequestHandler = async ({ url }) => {
 	const blocks = [
 		localizedUrlBlocks(origin, '/blog', null),
 		...(posts ?? []).map((post) =>
-			localizedUrlBlocks(origin, `/blog/${post.slug}`, post.publishedAt.toISOString().slice(0, 10)),
+			localizedUrlBlocks(origin, `/blog/${post.slug}`, post.lastModified.toISOString().slice(0, 10), [], post.locales),
 		),
 	];
 

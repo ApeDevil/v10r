@@ -18,7 +18,7 @@ A privacy domain (`#lib/server/privacy/`) that is the **single source of truth**
 
 `collectUserData(userId, { currentSessionId })` returns a versioned `PersonalDataReport` — every domain that holds user data, in one object. `deleteUserData(userId)` is the matching Art 17 erasure.
 
-Five surfaces, one definition:
+Four surfaces, one definition:
 
 - `/account/data` page load (streamed)
 - `GET /api/account/data`
@@ -35,15 +35,15 @@ These are enforced in `privacy/report.ts`, not left to callers:
 - **Prior-session IPs are masked** to 2 octets (v4) / 2 groups (v6). A shared device means a historical IP can be a third party's data (Art 15(4)). The **current** session is shown raw — it is the requester's own connection.
 - **Sections degrade independently.** A `settle()` wrapper makes one failed read render that section unavailable; it never 500s the whole report.
 - **Per-domain legal basis + Art 20 `portable` tag.** Portability applies only to consent/contract data; the report marks which sections it covers.
-- **Analytics comes in two lanes, and only one belongs in the report.** The authenticated lane (`analytics.user_events`, keyed by user id) IS included as the `behavior` section — plainly this user's data under Art 15, reported on a legitimate-interest basis and marked portable. The anonymous lane (`analytics.events`, keyed by hashed `visitorId`) is deliberately absent: re-identifying that hash needs a documented Art 6(4) basis that does not exist. Do not add it without one; joining the two lanes would not merely widen this report, it would move the anonymous lane onto a different legal footing entirely. A visitor without an account reaches that lane another way: `/showcases/analytics/my-data` shows (Art 15) and deletes (Art 17) the one analytics session their browser holds, proven by the random `_v10r_sid` cookie, never by a recomputed hash that a shared address would share (`privacy/analytics-session.ts`, [privacy-semantics-assessment.md § 11](../../blueprint/analytics/privacy-semantics-assessment.md#11-rpa2-02b-198-identifiers-rights-retention)). See [blueprint/analytics/two-lane-model.md](../../blueprint/analytics/two-lane-model.md).
+- **Analytics comes in two lanes, and only one belongs in the report.** The authenticated lane (`analytics.user_events`, keyed by user id) IS included as the `behavior` section — plainly this user's data under Art 15, recorded and reported on the basis of analytics consent, and portable. The anonymous lane (`analytics.events`, keyed by hashed `visitorId`) is deliberately absent: re-identifying that hash needs a documented Art 6(4) basis that does not exist. Do not add it without one; joining the two lanes would not merely widen this report, it would move the anonymous lane onto a different legal footing entirely. A visitor without an account reaches that lane another way: `/showcases/analytics/my-data` shows (Art 15) and deletes (Art 17) the one analytics session their browser holds, proven by the random `_v10r_sid` cookie, never by a recomputed hash that a shared address would share (`privacy/analytics-session.ts`, [privacy-semantics-assessment.md § 11](../../blueprint/analytics/privacy-semantics-assessment.md#11-rpa2-02b-198-identifiers-rights-retention)). See [blueprint/analytics/two-lane-model.md](../../blueprint/analytics/two-lane-model.md).
 - **The `security` section is contract, never portable.** It reports `twoFactorEnabled` + passkey display metadata only — never a secret, backup code, public key, credential ID, or raw AAGUID. `REPORT_SCHEMA_VERSION` is bumped (`2026-07-25` today) when section shape changes. Erasure needs no change: passkey/two-factor rows FK-cascade with `auth.user`.
 - **The `images` section reports a `withGpsCount`.** The Image Metadata Reader treats location as opt-in (see [../../blueprint/ai/image-metadata.md](../../blueprint/ai/image-metadata.md)); the aggregator can count persisted-location records because GPS lives in a typed `gps_lat`/`gps_lng` column, never only inside a blob. Stored image derivatives are EXIF-stripped, so no GPS exists outside this opt-in column.
 
 ### Erasure is the FK cascade — plus a Neo4j sweep
 
-`deleteUserData` removes the `auth.user` row. Every user-keyed Postgres table references it `onDelete: 'cascade'` (sessions, accounts, preferences, conversations, desk, notification links, comments, palettes, RAG documents), so the cascade IS the relational erasure. Idempotent — deleting an already-deleted user returns 204. Analytics rows are untouched: they are keyed by hashed `visitorId`, never by user id. The `feedback` table has no `userId` (anonymous by design) and is not part of the user inventory.
+`deleteUserData` removes the `auth.user` row. Every user-keyed Postgres table references it `onDelete: 'cascade'` (sessions, accounts, preferences, conversations, desk, notification links, palettes, RAG documents, `analytics.user_events`), so the cascade IS the relational erasure; the references that do not cascade are listed and handled in `mutations.ts` (comments, feedback, authorship, grants). Idempotent. Anonymous analytics rows are untouched: they are keyed by a hashed `visitorId`, never by user id.
 
-**Neo4j has no foreign keys**, so the cascade cannot reach it. `deleteUserData` therefore also calls `deleteUserGraph(userId)` to sweep the user's per-tenant `:Chunk` and `:Entity` nodes from the RAG graph. The sweep is **best-effort** — wrapped in try/catch so an Aura outage logs and continues rather than blocking the authoritative relational erasure. See [../../blueprint/ai/layered-rag.md](../../blueprint/ai/layered-rag.md#graph-tenancy-neo4j).
+**Neo4j has no foreign keys**, so the cascade cannot reach it. `deleteUserData` therefore also calls `deleteUserGraph(userId)` to sweep the user's per-tenant `:Chunk` and `:Entity` nodes from the RAG graph. If the graph or an object delete fails, erasure stops before the account row goes (`ErasureIncompleteError`, 503) and a retry resumes. See [../../blueprint/ai/layered-rag.md](../../blueprint/ai/layered-rag.md#graph-tenancy-neo4j).
 
 ## The transparency page
 
@@ -82,7 +82,7 @@ Admin-only surfaces (non-admins 404, see guarantees) group into four buckets: **
 
 Some limits are enforced in code; others depend on process outside the app:
 
-- **Technically prevented** — reading a raw IP (never persisted, see the transparency-page masking rules above), reading a password (Argon2id is one-way), erasing the audit log (no UPDATE/DELETE code path), reconstructing a multi-day journey for a visitor who rejected consent (the cookieless session id rotates at UTC midnight and page-to-page journey beacons require the consented cookie — a `necessary`-tier visitor groups within one day only)
+- **Technically prevented** — reading a raw IP (never persisted, see the transparency-page masking rules above), reading a password (Argon2id is one-way), erasing the audit log (no UPDATE/DELETE code path), reconstructing any journey for a visitor who rejected consent (below the `analytics` tier no row is written per visitor)
 - **Process-prevented** — self-promotion to admin. The gate is an env var, not a database row: granting admin needs Vercel project access and a redeploy, which is an operational control, not a code one
 
 ## Consent-gated analytics cookie
@@ -91,12 +91,10 @@ The `_v10r_sid` analytics session cookie writes to terminal equipment and is not
 
 `analytics/collector.hook.ts` enforces this:
 
-- At `analytics` tier or higher → set/read the `_v10r_sid` cookie as before.
-- At `necessary` tier (or no consent) → touch no cookie, actively delete a stale one from a prior grant, and derive the session id with `deriveCookielessSessionId(visitorId)` = `hash(visitorId + UTC day)` (Plausible/Fathom pattern, rotates at UTC midnight).
+- At the `analytics` tier → set/read the `_v10r_sid` cookie.
+- At `necessary` (or no choice yet) → set no cookie, delete a stale one from a prior grant, and write no event, session or visitor hash: the render is only counted, without an identifier.
 
-Session counting still works without writing to the device — page views within one UTC day group into one session.
-
-The **confirmation ping** (`/api/analytics/journey/confirm`) is deliberately outside this gate: its payload is a constant server-issued token and it reads nothing from terminal equipment (no cookie, no storage, no `navigator` probing), which is the DSK's approved counting-pixel shape (OH Digitale Dienste ¶88). It exists so a consent-declining human can still be told apart from a crawler; it must never grow a payload field.
+The browser scripts follow the same gate: below the `analytics` tier no confirmation ping, landing ping, journey or telemetry request is sent, and the endpoints refuse one.
 
 ## Pattern vs. this deployment's policy
 
@@ -115,7 +113,7 @@ change that adds it to the code. A fork replaces `siteOperator` and adapts the p
 | Better Auth | Self-hosted FK cascade IS the erasure; no external deletion request |
 | Drizzle | One typed query layer; secret columns projected out at the query |
 | Neon | EU region available |
-| Cookieless fallback | Analytics works at `necessary` tier with nothing on the device |
+| Consent-free counter | Rendered pages are counted at the `necessary` tier with no identifier |
 
 ## Known limitations
 

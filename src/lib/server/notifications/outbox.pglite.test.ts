@@ -283,6 +283,18 @@ describe('notification outbox', () => {
 			expect((await row(delivery.id)).status).toBe('dead');
 		});
 
+		it('keeps a dead-lettered row terminal when its stalled owner reports late', async () => {
+			const [delivery] = await createDeliveries(notificationId, ['email']);
+			await patch(delivery.id, { attempts: DELIVERY_MAX_ATTEMPTS - 1 });
+			const [claim] = await claimDeliveries(1);
+			await stale(delivery.id, DELIVERY_CLAIM_LEASE_MS + 1000, claim.attempts);
+			await reclaimStaleDeliveries();
+
+			expect(await markSent(claim)).toBe(false);
+			expect(await markFailed(claim, 'SMTP_ERR', 'late', true)).toBeNull();
+			expect(await row(delivery.id)).toMatchObject({ status: 'dead', errorCode: 'CLAIM_EXPIRED' });
+		});
+
 		it('does not bump attempts — the claim already counted them', async () => {
 			const [delivery] = await createDeliveries(notificationId, ['email']);
 			await stale(delivery.id, DELIVERY_CLAIM_LEASE_MS + 1000, 2);

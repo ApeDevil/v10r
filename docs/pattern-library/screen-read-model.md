@@ -24,6 +24,14 @@ Frequently-read views are served from a purpose-built projection instead of rebu
 
 **Needs:** required relational-db
 
+## Avoid when
+
+- The reader must see its own latest write, or nothing can rebuild the projection from its source
+
+## Alternatives
+
+- **A database materialized view refreshed on a schedule** — prefer when the projection is one SQL query over one database and a full refresh is cheap
+
 ## Docs
 
 - [docs/blueprint/velocity/data.md#screen-read-model](/docs/blueprint/velocity/data) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/velocity/data.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/velocity/data.md))

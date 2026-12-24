@@ -77,22 +77,16 @@ export interface RenderMarkdownOptions {
 	untrusted?: boolean;
 }
 
-function isTrustedHref(href: string): boolean {
-	// Relative and same-origin paths are not absolute URLs and never reach here.
-	try {
-		return TRUSTED_LINK_HOSTS.has(new URL(href).hostname.toLowerCase());
-	} catch {
-		return false;
-	}
+/** Parsed as a browser does, not matched by prefix: `http:evil.example` leaves the site too. */
+function absoluteUrl(href: string): URL | null {
+	return URL.canParse(href) ? new URL(href) : null;
 }
 
 function buildOptions(untrusted: boolean): sanitizeHtml.IOptions {
 	return {
 		allowedTags: ALLOWED_TAGS,
-		allowedAttributes: {
-			a: ['href', 'target', 'rel'],
-			'*': ['class'],
-		},
+		// No `class` for untrusted content: the app's own utility classes could lay a box over the page.
+		allowedAttributes: { a: ['href', 'target', 'rel'], ...(untrusted ? {} : { '*': ['class'] }) },
 		// `mailto:` is dropped for untrusted content: a mailto href carries
 		// `?subject=` and `?body=`, which is the same exfiltration shape as an
 		// http query string wearing a different scheme.
@@ -106,13 +100,13 @@ function buildOptions(untrusted: boolean): sanitizeHtml.IOptions {
 			// same tab so SvelteKit client-routes them — and the chatbot can minimize as the
 			// destination page takes over. Only absolute http(s) URLs are treated as external.
 			a: (_tagName, attribs) => {
-				const href = attribs.href ?? '';
-				if (/^https?:\/\//i.test(href)) {
-					if (untrusted && !isTrustedHref(href)) {
-						// Keep the text, drop the link. `span` survives ALLOWED_TAGS, so the
-						// words stay exactly where the author put them.
-						return { tagName: 'span', attribs: {} };
-					}
+				const url = absoluteUrl(attribs.href ?? '');
+				if (untrusted && url && !TRUSTED_LINK_HOSTS.has(url.hostname)) {
+					// Keep the text, drop the link. `span` survives ALLOWED_TAGS, so the
+					// words stay exactly where the author put them.
+					return { tagName: 'span', attribs: {} };
+				}
+				if (url && /^https?:$/.test(url.protocol)) {
 					return {
 						tagName: 'a',
 						attribs: { ...attribs, rel: 'noopener noreferrer', target: '_blank' },
@@ -137,10 +131,9 @@ const AUTHORED_OPTIONS = buildOptions(false);
  * collapsed every list, heading and fenced block into one run-on paragraph, so
  * an assistant's entire answer rendered as a single line of prose.
  *
- * Keeping them does not reopen the bypass. A link destination containing raw
- * whitespace is not a link at all - CommonMark ends the destination at the
- * first space, tab or newline, so the scheme never becomes an href. Pinned by
- * test rather than trusted.
+ * Keeping them does not reopen the bypass: a markdown destination ends at the first
+ * whitespace, and in raw HTML sanitize-html judges the href with the whitespace removed.
+ * Pinned by test rather than trusted.
  */
 // biome-ignore lint/suspicious/noControlCharactersInRegex: intentional - this regex strips control characters before HTML sanitisation
 const CONTROL_CHARS_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;

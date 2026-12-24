@@ -134,7 +134,7 @@ function handleTriggerClick() {
 }
 
 function handleTriggerKeydown(e: KeyboardEvent) {
-	if (e.key === 'ArrowRight' || (e.key === 'Enter' && !isOpen)) {
+	if (e.key === 'ArrowRight') {
 		e.preventDefault();
 		updatePosition();
 		isOpen = true;
@@ -174,12 +174,6 @@ function handleKeydown(e: KeyboardEvent) {
 			e.preventDefault();
 			focusedIndex = (focusedIndex - 1 + items.length) % items.length;
 			focusLink(focusedIndex);
-			break;
-		case 'Enter':
-			if (focusedIndex >= 0 && focusedIndex < items.length) {
-				const link = flyoutEl?.querySelector<HTMLAnchorElement>(`a[data-index="${focusedIndex}"]`);
-				link?.click();
-			}
 			break;
 	}
 }

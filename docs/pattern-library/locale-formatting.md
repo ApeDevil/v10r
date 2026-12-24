@@ -1,6 +1,6 @@
 ---
 title: "Formatting & CLDR plural correctness"
-description: "Locale-explicit date, number, currency, percent, and relative-time formatting helpers built on the native Intl API, decoupled from the translation locale to…"
+description: "Locale-explicit date, number, currency, percent, and relative-time formatting on the native Intl API: the server uses a fixed region per language, the browser…"
 category: "Internationalization (i18n)"
 ---
 
@@ -12,15 +12,19 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Internationalization (i18n) · **Tier:** light · **Maturity (derived):** implemented (health: 1 unscoped · 1 not-run · 1 unverified-showcase) · **Risk:** low — presentation formatting only
+**Category:** Internationalization (i18n) · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — presentation formatting only
 
-Locale-explicit date, number, currency, percent, and relative-time formatting helpers built on the native Intl API, decoupled from the translation locale to avoid SSR/CSR hydration mismatches.
+Locale-explicit date, number, currency, percent, and relative-time formatting on the native Intl API: the server uses a fixed region per language, the browser the reader's own.
 
 **When to use:** Use whenever displaying a date, number, currency, or relative-time value that should format per the visitor's locale.
 
 **Capabilities:** locale formatting · cldr plurals
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/locale-formatting)
+
+## Avoid when
+
+- Text must be identical in the server's HTML and the browser: pass a full locale tag to Intl instead.
 
 ## Docs
 
@@ -34,7 +38,7 @@ Locale-explicit date, number, currency, percent, and relative-time formatting he
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/i18n/plurals.test.ts` — not executed · scope not established ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/i18n/plurals.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/i18n/plurals.test.ts))
+- unit-test `src/lib/i18n/formatting.test.ts` (3 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: Dates, numbers, currency and relative times follow the given language, with Russian day forms and an explicit time zone. A server ignores the host's own languages; a browser uses the reader's region only for the page's language. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/i18n/formatting.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/i18n/formatting.test.ts))
 
 ## Proof
 

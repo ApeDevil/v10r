@@ -107,7 +107,7 @@ src/lib/components/
 | **Singleton** - Only one instance in the app | `Sidebar`, `Footer` |
 | **Layout structure** - Defines app skeleton | `AppShell`, `SidebarRail` |
 | **Always visible** - Present on every page | `UserMenu`, `NavigationProgress` |
-| **Root-level** - Instantiated in root layout | `ToastContainer`, `SessionMonitor` |
+| **Root-level** - Instantiated in root layout | `ToastContainer` |
 
 ---
 
@@ -135,7 +135,7 @@ src/lib/components/shell/
 ├── NavigationProgress.svelte # Page load progress bar
 ├── ShortcutsModal.svelte     # Keyboard shortcuts help
 └── session/
-    ├── SessionMonitor.svelte         # Session expiry detection
+    ├── SessionMonitor.svelte         # Expiry banner and dialog
     ├── SessionWarningBanner.svelte
     └── SessionExpiryModal.svelte
 ```

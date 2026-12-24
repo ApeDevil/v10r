@@ -49,3 +49,55 @@ describe('cypher sends the server-side bound', () => {
 		expect(fetchSpy).toHaveBeenCalledTimes(1);
 	});
 });
+
+describe('cypher separates a lost answer from an empty or malformed one', () => {
+	const interrupted = (reason: Error) =>
+		vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+			new Response(
+				new ReadableStream({
+					start(controller) {
+						controller.enqueue(new TextEncoder().encode('{"data":{"fields":["x"],'));
+						controller.error(reason);
+					},
+				}),
+				{ status: 202 },
+			),
+		);
+
+	it('a body cut off after the headers leaves the outcome unknown', async () => {
+		interrupted(new TypeError('terminated'));
+		await expect(cypher('CREATE (n)')).rejects.toMatchObject({ kind: 'unavailable', answered: false });
+		vi.restoreAllMocks();
+		interrupted(new DOMException('signal timed out', 'TimeoutError'));
+		await expect(cypher('CREATE (n)')).rejects.toMatchObject({ kind: 'timeout', answered: false });
+	});
+
+	it('a complete body that is not JSON is malformed, and a write without data is empty', async () => {
+		vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('<html>', { status: 200 }));
+		await expect(cypher('RETURN 1')).rejects.toMatchObject({ kind: 'malformed' });
+		vi.restoreAllMocks();
+		reply(202, {});
+		expect(await cypher('CREATE (n)')).toEqual([]);
+	});
+
+	it('maps columnar rows to records and never puts the credentials in an error', async () => {
+		reply(202, {
+			data: {
+				fields: ['name', 'hops'],
+				values: [
+					['a', 1],
+					['b', 2],
+				],
+			},
+		});
+		expect(await cypher('MATCH (n) RETURN n')).toEqual([
+			{ name: 'a', hops: 1 },
+			{ name: 'b', hops: 2 },
+		]);
+		vi.restoreAllMocks();
+		vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('connect user:secret@graph.invalid'));
+		const failure = await cypher('RETURN 1').catch((err: Error) => err);
+		expect(failure).toMatchObject({ kind: 'unavailable', answered: false });
+		expect((failure as Error).message).not.toContain('secret');
+	});
+});

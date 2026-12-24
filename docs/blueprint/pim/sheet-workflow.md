@@ -17,7 +17,7 @@ repeated: next month's export starts from zero.
 | Piece | Where | What it does |
 |---|---|---|
 | Product sheet | `product-sheet.ts` | The export as a header and rows of **text**, each row with its source `line`. Refuses a column with values but no header and a repeated header rather than inventing a name |
-| Workbook I/O | `sheet-workbook.ts`, `csv-table.ts` | `.xlsx` via `read-excel-file`/`write-excel-file`, numbers read as their stored digits and every cell written as text; CSV with the locale's separator (`;` in a German Excel) |
+| Workbook I/O | `sheet-workbook.ts`, `csv-table.ts` | `.xlsx` via `read-excel-file`/`write-excel-file`, numbers read as their stored digits and every cell written as text; CSV with the locale's separator (`;` in a German Excel), read as UTF-8, UTF-16 or Windows-1252 |
 | Profile | `sheet-profile.ts` | What the agent reads instead of rows: per column fill, distinct count, commonest values, value shape, plus five clipped sample rows. Its size depends on the number of columns, not rows |
 | Target schema | `target-schema.ts` | What the destination accepts: per attribute a kind (`text`, `integer`, `decimal`, `gtin`, `enum`, `measure`), `required`, `values`, `unit`, `maxLength`, plus the key column. `checkSheet` checks every row and names each issue with its line |
 | Transform recipe | `transform-recipe.ts` | An ordered list of typed ops: `rename`, `drop`, `trim`, `map_values`, `convert_unit`, `normalize_gtin`, `split`, `concat`, `fill_empty`, `change_case`, `dedupe`. `checkRecipe` walks the column set through the ops; `applyRecipe` runs them over every row and returns the output, a per-op report and every changed cell |
@@ -33,9 +33,9 @@ repeated: next month's export starts from zero.
 | `drop` | `columns` | Removes columns |
 | `trim` | `columns` | Trims and collapses inner whitespace |
 | `map_values` | `column`, `mapping` | Replaces listed values (matched ignoring case and surrounding space); others are unresolved |
-| `convert_unit` | `column`, `to`, `assume`? | Converts `mm`/`cm`/`m`, `g`/`kg`, `ml`/`l`; a bare number uses `assume`, or is unresolved |
+| `convert_unit` | `column`, `to`, `assume`?, `decimal`? | Converts `mm`/`cm`/`m`, `g`/`kg`, `ml`/`l`; a bare number uses `assume`, and `1.200` needs `decimal` (`,` or `.`), or is unresolved |
 | `normalize_gtin` | `column` | Removes spaces and hyphens, restores lost leading zeros when the check digit confirms them |
-| `split` | `column`, `separator`, `into` | Writes the parts into new columns after the source; the last takes the rest |
+| `split` | `column`, `separator`, `into` | Writes the parts into new columns after the source; the last takes the rest, and a value with too few parts is reported |
 | `concat` | `columns`, `separator`, `into` | Joins the non-empty values into a new column |
 | `fill_empty` | `column`, `value` | Sets empty cells |
 | `change_case` | `column`, `mode` (`upper`·`lower`·`title`) | Changes case |
@@ -54,14 +54,14 @@ exist at that point, and any op that would overwrite one. A recipe with a proble
 not even its valid first ops, so half-applied recipes cannot happen.
 
 **Why ops never guess.** `convert_unit` reads `850g`, `1,2 kg` and a bare `450` (with
-`assume: "g"`). It does not read `ca. 2kg`. `normalize_gtin` restores lost leading zeros only
+`assume: "g"`). It does not read `ca. 2kg`, nor `1.200 g`, which is 1200 g in a German sheet and 1.2 g in an English one. `normalize_gtin` restores lost leading zeros only
 when the check digit confirms the padded number, and refuses `4.01235E+12` because Excel has
 already thrown those digits away. An unreadable value is left exactly as it was and listed in
 the op's report. The target check then reports it again, on the row where a person can fix it.
 
 **Why text all the way through.** A GTIN is not a number: `0012345678905` turned into a number
 is wrong, and so is a 13-digit value stored as a float. The reader keeps a numeric cell's
-stored digits, the sheet holds only strings, and the writer writes every cell as text, so a
+stored digits (`4.006381333931E12`, as Java exporters store it, reads as `4006381333931`), the sheet holds only strings, and the writer writes every cell as text, so a
 person who opens and re-saves the output cannot damage it again.
 
 **Two lanes, one engine.**

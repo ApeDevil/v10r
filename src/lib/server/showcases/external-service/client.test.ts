@@ -151,6 +151,14 @@ describe('callService — refusals and failures', () => {
 		expect(received).toHaveLength(0);
 	});
 
+	it('refuses a request key the contract does not name, and names the key', async () => {
+		const input = { ...EVALUATION_PRESETS.fulfilled.request, couponCode: 'x' };
+		const call = await callService(target, SERVICE_OPERATIONS.evaluate, input, deadline());
+		expect(call).toMatchObject({ ok: false, kind: 'invalid_request', httpStatus: null });
+		expect(!call.ok && call.message).toContain('couponCode');
+		expect(received).toHaveLength(0);
+	});
+
 	it.each([
 		[401, 'unauthorized'],
 		[413, 'too_large'],
@@ -239,6 +247,25 @@ describe('callService — refusals and failures', () => {
 		const call = await callService(closed, SERVICE_OPERATIONS.status, undefined, deadline());
 		expect(call).toMatchObject({ ok: false, kind: 'unreachable', httpStatus: null });
 		expect(call.timing.attempts).toBe(2);
+	});
+
+	it('draws the retry from the same budget: a slow second attempt ends at the one deadline', async () => {
+		responder = (_, res) => {
+			if (received.length === 1) setTimeout(() => res.destroy(), 150);
+		};
+		const started = performance.now();
+		const call = await callService(target, SERVICE_OPERATIONS.status, undefined, deadline(500));
+		expect(call).toMatchObject({ ok: false, kind: 'timed_out', httpStatus: null });
+		expect(call.timing.attempts).toBe(2);
+		expect(performance.now() - started).toBeLessThan(900);
+	});
+
+	it('sends a non-idempotent request once even when the connection dies after it arrived', async () => {
+		responder = (_, res) => res.destroy();
+		const once = { ...SERVICE_OPERATIONS.evaluate, idempotent: false };
+		const call = await callService(target, once, EVALUATION_PRESETS.fulfilled.request, deadline());
+		expect(call).toMatchObject({ ok: false, kind: 'unreachable', httpStatus: null });
+		expect(received).toHaveLength(1);
 	});
 
 	it('never retries an operation not declared idempotent', async () => {

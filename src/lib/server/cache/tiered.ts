@@ -136,7 +136,8 @@ export function cacheKey(policy: CachePolicy, parts: CacheKeyParts): string {
 	if (policy.scope === 'shared' && parts.owner) {
 		throw new Error(`cache '${policy.namespace}' is shared — an owner here means the scope is wrong, not the key`);
 	}
-	return `cache:${policy.namespace}:${parts.owner ?? '*'}:${parts.id}`;
+	const owner = parts.owner === undefined ? '*' : encodeURIComponent(parts.owner);
+	return `cache:${policy.namespace}:${owner}:${parts.id}`;
 }
 
 function classify<T>(
@@ -165,6 +166,11 @@ export async function readTiered<T>(policy: CachePolicy, key: string): Promise<C
 		}
 	}
 
+	return readShared(policy, key);
+}
+
+/** Read the shared tier alone: what another instance stored may be newer than this one's copy. */
+export async function readShared<T>(policy: CachePolicy, key: string): Promise<CacheHit<T> | null> {
 	if (!redis) return null;
 	const shared = (await redis.get<Envelope<T>>(key).catch(() => null)) ?? null;
 	if (!shared || typeof shared.at !== 'number') return null;

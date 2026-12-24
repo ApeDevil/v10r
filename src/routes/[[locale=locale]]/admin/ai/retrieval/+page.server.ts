@@ -14,6 +14,7 @@ import { describeFailure } from '#lib/server/errors/index.ts';
 import { readCommandFields } from '#lib/server/http/command-form.ts';
 import { safeDeferPromise } from '#lib/server/http/defer.ts';
 import { requireAdmin } from '#lib/server/http/guards.ts';
+import { readPage } from '#lib/server/http/pagination.ts';
 import { SYSTEM_DOCS_USER_ID } from '#lib/server/retrieval/config.ts';
 import { readRetrievalGraphStats } from '#lib/server/retrieval/graph-views.ts';
 import { retireDocumentAsAdmin } from '#lib/server/retrieval/index.ts';
@@ -24,7 +25,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 	const { user } = requireAdmin(locals);
 
 	const status = url.searchParams.get('status') || 'all';
-	const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
+	const page = readPage(url);
 
 	// Neo4j (Aura) is a separate connection — an Aura timeout must never 500 the
 	// Postgres-backed page, so the graph stat degrades to null inside the parallel

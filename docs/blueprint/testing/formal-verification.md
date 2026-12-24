@@ -43,7 +43,7 @@ A formal claim is only as strong as its weakest part, and each part is reported 
 | Example tests and gates | The behaviour has a specification and a few cases or a source scan hold it |
 | Exhaustive checking of a bounded domain | Every input in use can be listed and checked in the build |
 | Property-based testing | The property is easy to state and generated inputs find counterexamples cheaply |
-| Model checking | The state space of a small model can be explored completely, as in a protocol or a state machine |
+| Model checking | The state space of a small model can be explored completely, as in a protocol or a state machine (here: `src/lib/server/payments/attempt-lifecycle.exhaustive.test.ts`) |
 | Runtime enforcement | A constraint, a type or an assertion can refuse the bad state wherever it occurs |
 
 ## Performing it

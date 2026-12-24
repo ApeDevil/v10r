@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, isNull, lte, max, or } from 'drizzle-orm';
+import { and, eq, isNull, max } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import {
 	documentVault,
@@ -142,20 +142,6 @@ export async function appendAuditEntry(data: {
 		})
 		.returning();
 	return entry;
-}
-
-export async function queryTemporalAt(date: string) {
-	const rows = await db
-		.select()
-		.from(temporalRecord)
-		.where(
-			and(
-				lte(temporalRecord.validFrom, new Date(date)),
-				or(isNull(temporalRecord.validTo), gt(temporalRecord.validTo, new Date(date))),
-			),
-		)
-		.orderBy(desc(temporalRecord.validFrom));
-	return rows;
 }
 
 export async function addTemporalRecord(data: { description: string; validFrom: string; validTo?: string }) {

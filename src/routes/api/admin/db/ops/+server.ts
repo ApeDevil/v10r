@@ -67,7 +67,7 @@ export const GET: RequestHandler = async (event) => {
 	const limit = parseLimit(event.url);
 	const raw = parseCursor(event.url);
 	const cursor =
-		raw && typeof raw.createdAt === 'string' && typeof raw.id === 'string'
+		raw && typeof raw.createdAt === 'string' && typeof raw.id === 'string' && !Number.isNaN(Date.parse(raw.createdAt))
 			? { createdAt: raw.createdAt, id: raw.id }
 			: null;
 

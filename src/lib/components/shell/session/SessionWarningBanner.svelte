@@ -1,7 +1,7 @@
 <script lang="ts">
 /**
  * Session expiry warning banner
- * Shows when <5 minutes remain, allows extension or sign out
+ * Shows when <5 minutes remain and offers to extend; a failed attempt leaves it up to try again
  */
 
 import { Button, IconButton } from '#lib/components/primitives/index.ts';
@@ -10,11 +10,10 @@ import * as m from '#lib/paraglide/messages.js';
 type Props = {
 	timeRemaining: number; // seconds
 	onExtend: () => Promise<void>;
-	onSignOut: () => void;
 	onDismiss: () => void;
 };
 
-let { timeRemaining, onExtend, onSignOut, onDismiss }: Props = $props();
+let { timeRemaining, onExtend, onDismiss }: Props = $props();
 
 let extending = $state(false);
 
@@ -28,7 +27,6 @@ async function handleExtend() {
 	extending = true;
 	try {
 		await onExtend();
-		onDismiss();
 	} catch (error) {
 		console.error('Failed to extend session:', error);
 	} finally {
@@ -37,12 +35,12 @@ async function handleExtend() {
 }
 </script>
 
-<div class="session-banner" role="alert" aria-live="polite">
+<div class="session-banner" role="group" aria-label={m.session_warning_title()}>
 	<div class="banner-content">
 		<span class="i-lucide-timer text-2xl leading-none" aria-hidden="true"></span>
 
 		<div class="banner-text">
-			<strong class="banner-title">{m.session_warning_title()}</strong>
+			<strong class="banner-title" role="alert">{m.session_warning_title()}</strong>
 			<span class="banner-time">{m.session_warning_body({ time: formattedTime })}</span>
 		</div>
 
@@ -55,16 +53,6 @@ async function handleExtend() {
 				aria-label={m.session_warning_extend()}
 			>
 				{extending ? m.session_warning_extending() : m.session_warning_extend()}
-			</Button>
-
-			<Button
-				type="button"
-				class="btn-signout"
-				onclick={onSignOut}
-				disabled={extending}
-				aria-label={m.shell_sign_out()}
-			>
-				{m.shell_sign_out()}
 			</Button>
 
 			<IconButton
@@ -128,8 +116,7 @@ async function handleExtend() {
 
 	/* The banner's own buttons on the warning fill: Button and IconButton keep their
 	   semantics and focus ring, the banner keeps its high-contrast on-warning look. */
-	.banner-actions :global(.btn-extend),
-	.banner-actions :global(.btn-signout) {
+	.banner-actions :global(.btn-extend) {
 		height: auto;
 		padding: var(--spacing-2) var(--spacing-4);
 		border-radius: var(--radius-md);
@@ -140,7 +127,7 @@ async function handleExtend() {
 
 	/* Contrast: text on the warning fill is on-warning (AA in both themes). A tint of
 	   on-warning under text would drop the light theme below AA, so the primary action inverts
-	   the pair and the secondary one is outlined, marking hover with an underline, not a tint. */
+	   the pair. */
 	.banner-actions :global(.btn-extend) {
 		background: var(--color-on-warning);
 		color: var(--color-warning);
@@ -153,22 +140,7 @@ async function handleExtend() {
 		translate: 0 -1px;
 	}
 
-	.banner-actions :global(.btn-signout) {
-		background: transparent;
-		color: var(--color-on-warning);
-		border: 1px solid var(--color-on-warning);
-	}
-
-	.banner-actions :global(.btn-signout:hover:not(:disabled)) {
-		background: transparent;
-		color: var(--color-on-warning);
-		text-decoration: underline;
-		box-shadow: none;
-		translate: none;
-	}
-
 	.banner-actions :global(.btn-extend:disabled),
-	.banner-actions :global(.btn-signout:disabled),
 	.banner-actions :global(.btn-dismiss:disabled) {
 		opacity: 0.6;
 		cursor: not-allowed;
@@ -209,8 +181,7 @@ async function handleExtend() {
 			justify-content: space-between;
 		}
 
-		.banner-actions :global(.btn-extend),
-		.banner-actions :global(.btn-signout) {
+		.banner-actions :global(.btn-extend) {
 			flex: 1;
 			padding: var(--spacing-2) var(--spacing-3);
 		}

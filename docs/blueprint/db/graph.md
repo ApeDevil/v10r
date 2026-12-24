@@ -125,7 +125,7 @@ Basic auth comes from `NEO4J_USERNAME`/`NEO4J_PASSWORD`; the HTTPS host is deriv
 ## TypeScript Types
 
 ```typescript
-// src/lib/server/graph/types.ts
+// Example types; the shipped vocabulary is src/lib/server/graph/schema.ts
 export interface PageNode {
   id: string;
   path: string;
@@ -145,7 +145,6 @@ export interface ConceptNode {
   description: string;
 }
 
-// The shipped relationship vocabulary (src/lib/server/graph/types.ts):
 export const RELATIONSHIP_TYPES = [
   'DEPENDS_ON',
   'BELONGS_TO',
@@ -163,7 +162,7 @@ export type RelationshipType = (typeof RELATIONSHIP_TYPES)[number];
 
 ## Query Helpers
 
-> **Illustrative.** The Page/Feature helpers below are a teaching example, not the shipped API. The real graph layer exposes `cypher(statement, parameters?)` (see Connection Setup) and is organized into `graph/{showcase,rag,catalog}`. Rewrite these against `cypher()` rather than `getSession()`/`session.run()`.
+> **Illustrative.** The Page/Feature helpers below are a teaching example, not the shipped API. The real graph layer exposes `cypher(statement, parameters?)` (see Connection Setup) and keeps its queries in `graph/retrieval/` and `showcases/graph/`. Rewrite these against `cypher()` rather than `getSession()`/`session.run()`.
 
 ```typescript
 // Example only — real reads call cypher() over HTTP, not a session.
@@ -522,11 +521,11 @@ NEO4J_DATABASE="neo4j"   # optional, defaults to 'neo4j'
 ```
 src/lib/server/graph/
 ├── index.ts      # cypher() — HTTP Query API client
-├── types.ts      # RELATIONSHIP_TYPES, toKnowledgeData mapper
+├── schema.ts     # labels and relationship types, gated
+├── types.ts      # toKnowledgeData mapper
 ├── errors.ts     # Neo4jError + classifyGraphError
-├── catalog.ts    # catalog graph helpers
-├── showcase/     # showcase queries (verifyConnection → ConnectionInfo)
-└── rag/          # Graph RAG retrieval
+└── retrieval/    # Graph RAG queries and mutations
+src/lib/server/showcases/graph/   # demo graph queries
 ```
 
 ---

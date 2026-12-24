@@ -253,86 +253,12 @@ export function getTheme() {
 
 ### Mutual Exclusion
 
-Only one modal can be open at a time. Opening one closes others.
+Only one of them can be open at a time. Opening one closes the others.
 
-> **SSR Safety:** Modals are client-only state but still use context pattern for consistency and testability.
-
-```typescript
-// src/lib/state/modals.svelte.ts
-import { getContext, setContext } from 'svelte';
-
-type ModalId = 'quickSearch' | 'shortcuts' | 'sessionExpiry' | null;
-
-const MODALS_CTX = Symbol('modals');
-
-export function createModalState() {
-  let activeModal = $state<ModalId>(null);
-  let modalData = $state<Record<string, unknown>>({});
-
-  return {
-    get active() { return activeModal; },
-
-    isOpen(id: ModalId) {
-      return activeModal === id;
-    },
-
-    open(id: ModalId, data?: Record<string, unknown>) {
-      activeModal = id;
-      if (data) modalData = data;
-    },
-
-    close() {
-      activeModal = null;
-      modalData = {};
-    },
-
-    getData<T>(key: string): T | undefined {
-      return modalData[key] as T;
-    },
-  };
-}
-
-// Context helpers for SSR-safe access
-export function setModalsContext() {
-  const modals = createModalState();
-  setContext(MODALS_CTX, modals);
-  return modals;
-}
-
-export function getModals() {
-  return getContext<ReturnType<typeof createModalState>>(MODALS_CTX);
-}
-```
-
-### Focus Restoration
-
-```svelte
-<script lang="ts">
-  import { getModals } from '#lib/state/modals.svelte.ts';
-
-  const modals = getModals(); // Get from context (SSR-safe)
-
-  let triggerRef: HTMLButtonElement;
-  let previousFocus: HTMLElement | null = null;
-
-  function openPalette() {
-    previousFocus = document.activeElement as HTMLElement;
-    modals.open('quickSearch'); // ModalId 'quickSearch' — real shipped identifier
-  }
-
-  $effect(() => {
-    if (!modals.isOpen('quickSearch') && previousFocus) {
-      // Restore focus when modal closes
-      previousFocus.focus();
-      previousFocus = null;
-    }
-  });
-</script>
-
-<button bind:this={triggerRef} onclick={openPalette}>
-  Search
-</button>
-```
+`src/lib/state/modals.svelte.ts` holds the shell's three app-level dialogs (`quickSearch`,
+`shortcuts`, `sessionExpiry`). Every other overlay belongs to the component that opens it. Which
+layer an Escape closes is decided by `src/lib/state/layer-stack.svelte.ts`, and focus returns to the
+trigger through the `Dialog` primitive: [../state.md](../state.md), Overlays.
 
 ---
 
@@ -345,7 +271,7 @@ The Vely chatbot is **not** a modal and **not** a context. Its live thread is ow
 | **Why a singleton, not context/modals** | The `@ai-sdk/svelte` `Chat` + its in-flight stream must outlive the component. It is kept out of the mutually-exclusive `modals` store so a minimized chat coexists with an open quick-search instead of being evicted. |
 | **State** | `phase: 'closed' \| 'open' \| 'minimized'`, `chat` (null until first open), `conversationId`, `answerReady` (unread-reply flag) — all `$state`. |
 | **SSR safety** | Top-level holds only inert primitives; `@ai-sdk/svelte` + `ai` load via `await import()` inside `ensureChat()` behind a `browser` gate; every mutator is browser-gated. No leak, no hydration mismatch. |
-| **Teardown** | Named, not lifecycle-bound: `SessionMonitor` calls `chatbotConversation.reset()` on logout/expiry (aborts the stream, clears the per-tab resume pointer). |
+| **Teardown** | Named, not lifecycle-bound: `AppShell` calls `chatbotConversation.setUser()`, which drops the thread when the account leaves or changes (aborts the stream, clears the per-tab resume pointer). |
 | **Resume** | A per-tab `sessionStorage` pointer `{conversationId, userId}` → owner-scoped `GET /api/ai/conversations/[id]` rehydrates messages with zero model calls. |
 
 Full lifecycle and spatial spec: [../ai/persistent-chatbot.md](../ai/persistent-chatbot.md). App-shell view: [./ai-assistant.md](./ai-assistant.md).

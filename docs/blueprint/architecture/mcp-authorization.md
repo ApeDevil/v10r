@@ -256,7 +256,7 @@ There is no unauthenticated route into the modeling tools.
 
 | Claim | Evidence |
 |---|---|
-| Full flow (DCR and CIMD), audience, scope, refresh rotation, revocation, ban, deletion, every method refused without a token; the authorization page's Allow/Deny through SvelteKit's action pipeline (native and enhanced, external, loopback, tampered, expired, replayed, signed out) | `src/lib/server/auth/mcp-authorization.pglite.test.ts`: 29 cases against the real Better Auth instance and Postgres (PGlite) |
+| Full flow (DCR and CIMD), audience, scope, refresh rotation, revocation, ban, deletion, every method refused without a token; the authorization page's Allow/Deny through SvelteKit's action pipeline (native and enhanced, external, loopback, tampered, expired, replayed, signed out) | `src/lib/server/auth/mcp-authorization.pglite.test.ts`: cases against the real Better Auth instance and Postgres (PGlite) |
 | Which callback the page may redirect to | `callback-destination.test.ts` |
 | Identity labelling, the resume path, the in-flight bound | `application-identity.test.ts`, `authorization-request.test.ts`, `in-flight-limit.test.ts` |
 | Every endpoint classified | `authz-coverage.gate.test.ts` (`oauth-resource` scheme, metadata endpoints allowlisted with reasons) |

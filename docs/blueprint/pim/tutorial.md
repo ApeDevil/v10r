@@ -159,10 +159,14 @@ The review workbook has four sheets:
 
 | Sheet | For |
 |---|---|
-| `products` | The import file: nine rows (the duplicate `A-1002` on line 9 is gone), every cell text, so `0012345678905` keeps its zeros |
+| `products` | The result in the target's columns: nine rows (the duplicate `A-1002` on line 9 is gone), every cell text, so `0012345678905` keeps its zeros |
 | `issues` | The three cells on line 7 that need a person, by source line |
 | `changes` | Every cell the recipe changed, with before, after and op number. Filter it to spot-check a column |
 | `recipe` | The recipe as plain sentences, with each op's counts and its unresolved values |
+
+Do not import while `issues` has a row: line 7 is still in `products`, wrong. `pim run` ends with
+exit code 1 until every row passes, and it refuses to write a `.csv` that would hide the list. Fix
+line 7 in the export with the supplier's answer, run again, and import the clean result.
 
 The job folder is the record: the export, the target, the current `recipe.json`, and one dated
 output folder per run with the exact recipe it used. Zip it, put it on the shared drive, or

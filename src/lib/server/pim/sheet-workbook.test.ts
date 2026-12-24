@@ -1,6 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import writeExcelFile from 'write-excel-file/universal';
-import { readWorkbookTable, writeWorkbook } from './sheet-workbook';
+import { plainDigits, readWorkbookTable, writeWorkbook } from './sheet-workbook';
+
+describe('plainDigits', () => {
+	it.each([
+		['4.006381333931E12', '4006381333931'],
+		['1001.0', '1001'],
+		['1.0E7', '10000000'],
+		['8.5E-4', '0.00085'],
+		['-12.50', '-12.5'],
+		['0.0', '0'],
+		['0.4', '0.4'],
+		['4006381333931', '4006381333931'],
+		['#N/A', '#N/A'],
+	])('writes the stored number %s out as %s', (stored, plain) => {
+		expect(plainDigits(stored)).toBe(plain);
+	});
+});
 
 describe('xlsx round trip', () => {
 	it('keeps digit strings as written: leading zeros, long GTINs, 1E5', async () => {

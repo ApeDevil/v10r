@@ -12,7 +12,15 @@ function requireS3() {
 	return s3;
 }
 
-const ALLOWED_MIME_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/svg+xml', 'model/gltf-binary'];
+/** The extension comes from the accepted type, never from the caller's file name. */
+const EXTENSION_BY_TYPE = new Map([
+	['image/png', 'png'],
+	['image/jpeg', 'jpg'],
+	['image/gif', 'gif'],
+	['image/webp', 'webp'],
+	['image/svg+xml', 'svg'],
+	['model/gltf-binary', 'glb'],
+]);
 
 /**
  * How long a confirmation ticket stays valid.
@@ -67,10 +75,11 @@ export async function generateBlogUploadUrl(
 ): Promise<PresignedUrlResult & { key: string; ticket: string }> {
 	const client = requireS3();
 
-	if (!ALLOWED_MIME_TYPES.includes(mimeType)) {
+	const ext = EXTENSION_BY_TYPE.get(mimeType);
+	if (!ext) {
 		throw new StoreError(
 			'forbidden',
-			`File type "${mimeType}" is not allowed. Allowed: ${ALLOWED_MIME_TYPES.join(', ')}`,
+			`File type "${mimeType}" is not allowed. Allowed: ${[...EXTENSION_BY_TYPE.keys()].join(', ')}`,
 		);
 	}
 
@@ -90,16 +99,21 @@ export async function generateBlogUploadUrl(
 		throw new StoreError('limit', limitMsg);
 	}
 
-	const ext = fileName.includes('.') ? fileName.split('.').pop()?.toLowerCase() : 'bin';
 	const key = `${BLOG_PREFIX}${crypto.randomUUID()}.${ext}`;
 
 	const command = new PutObjectCommand({
 		Bucket: BUCKET,
 		Key: key,
 		ContentType: mimeType,
+		ContentLength: fileSize,
 	});
 
-	const url = await getSignedUrl(client, command, { expiresIn: PRESIGNED_URL_EXPIRY });
+	// The presigner leaves both headers unsigned unless named; signed, the store refuses any
+	// other type or size than the one checked above.
+	const url = await getSignedUrl(client, command, {
+		expiresIn: PRESIGNED_URL_EXPIRY,
+		signableHeaders: new Set(['content-type', 'content-length']),
+	});
 
 	/**
 	 * Bind the issuance to the caller. Nothing else does: the key is a bare UUID
@@ -107,9 +121,7 @@ export async function generateBlogUploadUrl(
 	 *
 	 * A ticket rather than a table, because this needs no DDL and nothing to
 	 * clean up. `maxBytes` rides along because the limit depends on the MIME type
-	 * chosen HERE, and confirm has no other way to learn which one applied — a
-	 * presigned PUT cannot enforce Content-Length at all, so the size check has
-	 * to happen at confirmation against the limit that was in force at issuance.
+	 * chosen HERE, and confirm has no other way to learn which one applied.
 	 */
 	const ticket = signTicket(
 		SUBKEY_PURPOSES.blogUploadTicket,

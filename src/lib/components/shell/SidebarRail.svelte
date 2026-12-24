@@ -1,6 +1,5 @@
 <script lang="ts">
 import { MediaQuery } from 'svelte/reactivity';
-import * as m from '#lib/paraglide/messages.js';
 import { accountShellOf } from '#lib/state/account-shell.svelte.ts';
 import { getSidebar } from '#lib/state/sidebar.svelte.ts';
 import { useSurface } from '#lib/styles/elevation.ts';
@@ -73,8 +72,7 @@ $effect(() => {
 	onmouseenter={handleMouseEnter}
 	onmouseleave={handleMouseLeave}
 	onclick={handleClick}
-	role="navigation"
-	aria-label={m.shell_main_navigation()}
+	role="presentation"
 >
 	<div class="p-2 border-b border-border">
 		<SidebarLogo />

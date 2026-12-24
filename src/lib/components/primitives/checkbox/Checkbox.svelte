@@ -1,5 +1,6 @@
 <script lang="ts">
 import type { HTMLInputAttributes } from 'svelte/elements';
+import { enclosingFormField } from '#lib/components/primitives/form-field-context.ts';
 import { cn } from '#lib/utils/cn.ts';
 
 interface Props extends Omit<HTMLInputAttributes, 'type' | 'checked'> {
@@ -12,7 +13,9 @@ interface Props extends Omit<HTMLInputAttributes, 'type' | 'checked'> {
 
 let { checked = $bindable(false), indeterminate = false, label, class: className, ...restProps }: Props = $props();
 
-const id = crypto.randomUUID();
+const uid = $props.id();
+const field = enclosingFormField();
+const id = field?.fieldId ?? uid;
 
 let input: HTMLInputElement | undefined = $state();
 // `indeterminate` is a DOM property with no attribute; the native mixed state rides on it.
@@ -29,6 +32,7 @@ $effect(() => {
 			bind:checked
 			bind:this={input}
 			class="peer sr-only"
+			aria-describedby={field?.describedBy}
 			{...restProps}
 		/>
 		<label

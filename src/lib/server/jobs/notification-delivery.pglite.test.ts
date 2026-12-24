@@ -5,8 +5,12 @@ import { user } from '#lib/server/db/schema/auth/_better-auth.ts';
 import { notificationDeliveries } from '#lib/server/db/schema/notifications/deliveries.ts';
 import { notifications } from '#lib/server/db/schema/notifications/notifications.ts';
 import { userTelegramAccounts } from '#lib/server/db/schema/notifications/telegram.ts';
-import type { DeliveryResult } from '#lib/server/notifications/channels/types.ts';
-import { DELIVERY_CLAIM_LEASE_MS } from '#lib/server/notifications/config.ts';
+import type { DeliveryPayload, DeliveryResult } from '#lib/server/notifications/channels/types.ts';
+import {
+	DELIVERY_BATCH_SIZE,
+	DELIVERY_CLAIM_LEASE_MS,
+	DELIVERY_DRAIN_BUDGET_MS,
+} from '#lib/server/notifications/config.ts';
 import { makeNotification, makeUser } from '#lib/server/test/fixtures.ts';
 
 let testClient: PGlite;
@@ -24,12 +28,15 @@ let sendImpl: (() => Promise<DeliveryResult>) | null = null;
 let sendCalls = 0;
 let knownChannels = new Set(['email', 'telegram', 'discord', 'push']);
 
+const idempotencyKeys: (string | undefined)[] = [];
+
 vi.mock('#lib/server/notifications/channels/index.ts', () => ({
 	getChannel: (channel: string) =>
 		knownChannels.has(channel)
 			? {
-					send: async () => {
+					send: async (payload: DeliveryPayload) => {
 						sendCalls++;
+						idempotencyKeys.push(payload.idempotencyKey);
 						if (sendImpl) return sendImpl();
 						return nextResult;
 					},
@@ -76,6 +83,7 @@ describe('notificationDelivery worker', () => {
 		nextResult = { success: true, providerMessageId: 'ok-1' };
 		sendImpl = null;
 		sendCalls = 0;
+		idempotencyKeys.length = 0;
 		knownChannels = new Set(['email', 'telegram', 'discord', 'push']);
 	});
 
@@ -93,6 +101,43 @@ describe('notificationDelivery worker', () => {
 	it('returns 0 when the queue is empty', async () => {
 		expect(await notificationDelivery()).toBe(0);
 		expect(sendCalls).toBe(0);
+	});
+
+	it('drains a queue longer than one batch in a single run', async () => {
+		const queued = DELIVERY_BATCH_SIZE * 2 + 1;
+		for (let i = 0; i < queued; i++) await seedDelivery('email', notificationId);
+
+		expect(await notificationDelivery()).toBe(queued);
+		expect(sendCalls).toBe(queued);
+	});
+
+	it('claims no further batch once the drain budget is spent, and the rest stays due', async () => {
+		for (let i = 0; i < DELIVERY_BATCH_SIZE * 2; i++) await seedDelivery('email', notificationId);
+		const clock = vi.spyOn(Date, 'now');
+		const startedAt = Date.now();
+		sendImpl = async () => {
+			clock.mockReturnValue(startedAt + 2 * DELIVERY_DRAIN_BUDGET_MS);
+			return { success: true };
+		};
+
+		try {
+			expect(await notificationDelivery()).toBe(DELIVERY_BATCH_SIZE);
+		} finally {
+			clock.mockRestore();
+		}
+		const waiting = await db.select().from(notificationDeliveries).where(eq(notificationDeliveries.status, 'pending'));
+		expect(waiting).toHaveLength(DELIVERY_BATCH_SIZE);
+		expect(waiting.every((r) => r.attempts === 0)).toBe(true);
+	});
+
+	it('hands the channel the same idempotency key on every retry of a delivery', async () => {
+		const id = await seedDelivery('email', notificationId);
+		nextResult = { success: false, errorCode: 'NETWORK', retryable: true };
+		await notificationDelivery();
+		await db.update(notificationDeliveries).set({ nextAttemptAt: sql`now()` }).where(eq(notificationDeliveries.id, id));
+		await notificationDelivery();
+
+		expect(idempotencyKeys).toEqual([id, id]);
 	});
 
 	it('holds a failed row back until its backoff elapses', async () => {

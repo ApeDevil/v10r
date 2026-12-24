@@ -47,7 +47,7 @@ const LICENSE = 'MIT';
  */
 const DESCRIPTION_MAX = 700;
 const LIGHT_SUMMARY_MAX = 100;
-const DEEP_LINE_MAX = 140;
+const DEEP_LINE_MAX = 130;
 
 const GENERATED_NOTE =
 	'> Generated from `pattern-library/registry.json` by `scripts/agent-skills/build.ts` — do not edit; change the registry and run `bun run skills:build`.';
@@ -55,7 +55,7 @@ const GENERATED_NOTE =
 const PATTERN_MCP_URL = 'https://www.v10r.dev/api/mcp/public';
 
 const MATURITY_LEGEND =
-	'Maturity is evidence, not opinion: **proven** = a linked test or showcase, verified at a recorded date; **implemented** = the code exists but no proof surface is linked; **planned** = design only. Treat implemented and planned rows as unverified.';
+	'Maturity is derived from the evidence, never declared: **proven** = every declared invariant is verified by current evidence; **demonstrated** = part of the record is; **implemented** = code exists, nothing current verifies it; **planned** = no code. Check the reference before relying on anything short of proven.';
 
 export function agentSkillNameFor(groupId: string): string {
 	return `v10r-${groupId}`;
@@ -143,7 +143,7 @@ function renderGroupSkill(registry: Registry, group: RegGroup): string {
 		'',
 		'## When to use',
 		'',
-		`Use this agent skill when a task in a SvelteKit + TypeScript project touches ${categories.map((c) => c.title).join(', ')} and a proven reference implementation would beat inventing one. v10r is a pattern library for *emulation*, not cloning: adapt the shape and keep the invariants; do not copy files wholesale.`,
+		`Use this agent skill when a task in a SvelteKit + TypeScript project touches ${categories.map((c) => c.title).join(', ')} and a reference implementation would beat inventing one. v10r is a pattern library for *emulation*, not cloning: adapt the shape and keep the invariants; do not copy files wholesale.`,
 		'',
 		`To choose among patterns across groups, or to order several, use the \`${SELECTION_AGENT_SKILL}\` agent skill first.`,
 		'',

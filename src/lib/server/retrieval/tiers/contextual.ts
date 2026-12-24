@@ -66,6 +66,7 @@ export async function searchContextual(
 			SELECT c.id, ts_rank_cd(c.search_vector, plainto_tsquery('english', ${query})) AS rank
 			FROM retrieval.chunk c
 			WHERE c.user_id = ${userId}
+			  AND c.embedding IS NOT NULL
 			  AND c.search_vector @@ plainto_tsquery('english', ${query})
 			  ${sourceScope(userId, source)}
 			ORDER BY rank DESC

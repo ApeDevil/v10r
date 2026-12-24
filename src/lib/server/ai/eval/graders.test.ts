@@ -109,6 +109,15 @@ describe('scorecard', () => {
 		});
 	});
 
+	it('names a case that passed at the baseline and now breaks or is gone, whatever the rate says', () => {
+		const card = scorecard([scoreCase(evalCase, turn())]);
+		expect(checkFloor(card, { floor: 1, passing: [evalCase.id] }).ok).toBe(true);
+		expect(checkFloor(card, { floor: 1, passing: [evalCase.id, 'removed-case'] })).toEqual({
+			ok: false,
+			message: 'passed at the baseline, not now: removed-case',
+		});
+	});
+
 	it('a valid surface counts the calls it took, refusals included', () => {
 		const refused = { toolName: 'render_surface', status: 'success', output: { ok: false } };
 		const valid = { toolName: 'render_surface', status: 'success', output: { ok: true } };

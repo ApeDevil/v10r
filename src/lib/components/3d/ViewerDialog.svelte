@@ -64,13 +64,13 @@ function handleWindowKeydown(e: KeyboardEvent) {
 	selectPart(null);
 }
 
-// svelte-ignore state_referenced_locally
-let currentAnimation = $state(model.animations?.defaultClip ?? '');
+const startingClip = () => (!reducedMotion.current && model.animations?.defaultClip) || '';
+let currentAnimation = $state(startingClip());
 
 function handleOpenChange(isOpen: boolean) {
 	open = isOpen;
 	if (!isOpen) {
-		currentAnimation = model.animations?.defaultClip ?? '';
+		currentAnimation = startingClip();
 		selectPart(null);
 		onclose?.();
 	}

@@ -2,12 +2,11 @@
 import type { ForceLink, Simulation, SimulationNodeDatum } from 'd3-force';
 import { onDestroy, onMount } from 'svelte';
 import { cn } from '#lib/utils/cn.ts';
-import { beforeNavigate } from '$app/navigation';
 import type { ChartContainerVariants } from '../../_shared/chart-container';
 import { getVizPalette, vizColor } from '../../_shared/theme-bridge';
 import SvgGraphContainer from '../_shared/SvgGraphContainer.svelte';
 import { arrowMarker } from '../_shared/svg-markers';
-import type { NetworkData, NetworkEdge, NetworkNode } from './types';
+import type { NetworkData, NetworkNode } from './types';
 
 interface Props {
 	data: NetworkData;
@@ -66,9 +65,6 @@ function cleanup() {
 	dragNode = null;
 }
 
-beforeNavigate(({ shallow }) => {
-	if (!shallow) cleanup();
-});
 onDestroy(cleanup);
 
 onMount(async () => {
@@ -90,11 +86,13 @@ function initSimulation(d3Force: typeof import('d3-force')) {
 		.force('charge', d3Force.forceManyBody().strength(-200))
 		.force('x', d3Force.forceX().strength(0.05))
 		.force('y', d3Force.forceY().strength(0.05))
-		.on('tick', () => {
-			// Trigger Svelte reactivity by reassigning the shallow array
-			nodes = [...simNodes];
-			edges = [...simEdges];
-		});
+		.on('tick', publish);
+}
+
+// Trigger Svelte reactivity by reassigning the shallow arrays
+function publish() {
+	nodes = [...simNodes];
+	edges = [...simEdges];
 }
 
 function edgeEndpointId(end: SimNode | string): string {
@@ -108,19 +106,20 @@ function edgeKey(e: { source: SimNode | string; target: SimNode | string }): str
 /**
  * Reconcile sim state with incoming props.
  * Reuses existing SimNode object refs so d3-force preserves x/y/vx/vy.
- * New nodes are seeded near the centroid of their already-positioned neighbors
- * so they slide in rather than springing from the origin.
+ * New nodes start among their already-positioned neighbors, so they slide in. An edge whose
+ * endpoint is not a node is left out: d3-force throws on it, then again on every tick.
  */
 function reconcile(newData: NetworkData) {
 	if (!simulation || !linkForce) return;
 
 	const existingById = new Map(simNodes.map((n) => [n.id, n]));
 	const incomingIds = new Set(newData.nodes.map((n) => n.id));
+	const drawable = newData.edges.filter((e) => incomingIds.has(e.source) && incomingIds.has(e.target));
 
 	// Precompute neighbor elementIds from the incoming edge list so we can
 	// seed new nodes near their connections when they come in together.
 	const neighborIdsByNodeId = new Map<string, string[]>();
-	for (const e of newData.edges as NetworkEdge[]) {
+	for (const e of drawable) {
 		const src = e.source;
 		const tgt = e.target;
 		(neighborIdsByNodeId.get(src) ?? neighborIdsByNodeId.set(src, []).get(src))?.push(tgt);
@@ -138,28 +137,14 @@ function reconcile(newData: NetworkData) {
 			existing.size = incoming.size;
 			nextSimNodes.push(existing);
 		} else {
-			// Seed near centroid of neighbors that are already positioned
-			const neighborIds = neighborIdsByNodeId.get(incoming.id) ?? [];
-			const positioned = neighborIds
+			// Seed at the centroid of positioned neighbors; d3-force separates coincident nodes and
+			// places unseeded ones on its own spiral, so equal data settles into an equal picture.
+			const positioned = (neighborIdsByNodeId.get(incoming.id) ?? [])
 				.map((id) => existingById.get(id))
-				.filter((n): n is SimNode => n !== undefined && n.x !== undefined && n.y !== undefined);
+				.filter((n): n is SimNode => n?.x !== undefined && n.y !== undefined);
+			const mean = (axis: 'x' | 'y') => positioned.reduce((sum, n) => sum + (n[axis] ?? 0), 0) / positioned.length;
 
-			let seedX = 0;
-			let seedY = 0;
-			if (positioned.length > 0) {
-				for (const n of positioned) {
-					seedX += n.x ?? 0;
-					seedY += n.y ?? 0;
-				}
-				seedX /= positioned.length;
-				seedY /= positioned.length;
-			}
-			// Small random jitter to avoid perfect overlap
-			const jitter = positioned.length > 0 ? 20 : 40;
-			seedX += (Math.random() - 0.5) * jitter;
-			seedY += (Math.random() - 0.5) * jitter;
-
-			nextSimNodes.push({ ...incoming, x: seedX, y: seedY });
+			nextSimNodes.push(positioned.length > 0 ? { ...incoming, x: mean('x'), y: mean('y') } : { ...incoming });
 		}
 	}
 
@@ -170,14 +155,10 @@ function reconcile(newData: NetworkData) {
 	// bookkeeping (source/target swapped from string → node ref) persists
 	const existingEdgesByKey = new Map(simEdges.map((e) => [edgeKey(e), e]));
 	const nextSimEdges: SimEdge[] = [];
-	for (const incoming of newData.edges as NetworkEdge[]) {
+	for (const incoming of drawable) {
 		const key = `${incoming.source}→${incoming.target}`;
 		const existing = existingEdgesByKey.get(key);
-		if (
-			existing &&
-			incomingIds.has(edgeEndpointId(existing.source)) &&
-			incomingIds.has(edgeEndpointId(existing.target))
-		) {
+		if (existing) {
 			existing.weight = incoming.weight;
 			nextSimEdges.push(existing);
 		} else {
@@ -193,7 +174,13 @@ function reconcile(newData: NetworkData) {
 	// preserving positions on reused nodes and gently integrating new ones.
 	simulation.nodes(simNodes);
 	linkForce.links(simEdges);
-	simulation.alpha(0.3).restart();
+	simulation.alpha(0.3);
+	if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		simulation.stop().tick(300);
+		publish();
+	} else {
+		simulation.restart();
+	}
 }
 
 // Reconcile whenever data changes (after initial mount)

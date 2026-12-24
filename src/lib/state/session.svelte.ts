@@ -13,6 +13,7 @@ export type Session = {
 type SessionState = {
 	status: SessionStatus;
 	expiresAt: Date | null;
+	user: NonNullable<Session>['user'] | null;
 	timeRemaining: number; // seconds
 	warningDismissed: boolean;
 };
@@ -23,6 +24,7 @@ export function createSessionState(initialSession: Session | null) {
 	const state = $state<SessionState>({
 		status: 'valid',
 		expiresAt,
+		user: initialSession?.user ?? null,
 		timeRemaining: expiresAt ? Math.floor((expiresAt.getTime() - Date.now()) / 1000) : 0,
 		warningDismissed: false,
 	});
@@ -77,6 +79,10 @@ export function createSessionState(initialSession: Session | null) {
 			return state.status;
 		},
 
+		get user() {
+			return state.user;
+		},
+
 		get timeRemaining() {
 			return state.timeRemaining;
 		},
@@ -94,6 +100,7 @@ export function createSessionState(initialSession: Session | null) {
 
 		updateSession(session: Session | null) {
 			stopTimer();
+			state.user = session?.user ?? null;
 
 			if (!session) {
 				state.status = 'revoked';

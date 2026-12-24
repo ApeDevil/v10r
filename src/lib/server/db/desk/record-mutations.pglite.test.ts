@@ -144,4 +144,19 @@ describe('desk record persistence', () => {
 		}
 		expect((await getRecordByFileId(fileId, OWNER.id))?.record.version).toBe(0);
 	});
+
+	it('never overwrites a stored record it cannot parse', async () => {
+		const fileId = await created();
+		const newer = { ...emptyAttributeRecord(), format: 2, folded: true } as never;
+		await db.update(deskRecord).set({ document: newer }).where(eq(deskRecord.fileId, fileId));
+
+		const result = await updateRecordByFileId(fileId, OWNER.id, {
+			document: recordWith('A', 'mine'),
+			expectedVersion: 0,
+		});
+
+		expect(result).toMatchObject({ status: 'invalid', problems: [{ code: 'newer_format' }] });
+		expect(await db.select().from(deskRecord)).toMatchObject([{ document: newer, version: 0 }]);
+		expect(await db.select().from(fileRevision)).toEqual([]);
+	});
 });

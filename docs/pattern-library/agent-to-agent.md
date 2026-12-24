@@ -10,7 +10,7 @@ category: "AI"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unscoped · 2 stale · 1 unverified-showcase) · 0/5 invariants verified, 4 partial · **Risk:** medium — public endpoint, deterministic and stateless; delegation approval-gated and not yet wired to a route
+**Category:** AI · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unscoped · 2 stale · 1 unverified-showcase) · 0/5 invariants verified, 5 partial · **Risk:** medium — public endpoint, deterministic and stateless; delegation is approval-gated and stays off until an operator lists a peer
 
 Serve a specialist agent over A2A 1.0 with the official JS SDK behind a SvelteKit route (agent card, JSON-RPC, SSE) and delegate to independently implemented agents through an allowlisted client on the shared pinned peer egress that types every answer as a claim. Assistant-driven delegation is an approval-gated external operation: operator-listed peers, a disclosure of what is sent to whom, a binding over the agent card, budgets and depth one, cancellation of the remote task on timeout or abort. The served skills run deterministic architecture checks, so tasks cost no model quota and complete inside the request.
 
@@ -58,6 +58,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - unit-test `src/lib/server/http/peer-egress.test.ts` — partially verifies (passed, current) · covers pinned-allowlisted-egress (partly) · claims: The caller's cookie, authorization and proxy-authorization are stripped and only the peer credential is sent. Bodies past the cap are refused (declared) or error mid-stream (streamed), and an already-aborted signal refuses with requestSent false. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/peer-egress.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/peer-egress.test.ts))
 - browser-test `tests/browser/interop-lab.spec.ts` — stale · scope not established ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/interop-lab.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/interop-lab.spec.ts))
 - live-check `https://www.v10r.dev/.well-known/agent-card.json` — passed on a deployment, not current proof for this code · claims: The deployed agent card is served as JSON with a name, a version, an interface URL and at least one skill. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/https://www.v10r.dev/.well-known/agent-card.json) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/https://www.v10r.dev/.well-known/agent-card.json))
+- unit-test `src/lib/server/a2a/http.adapter.test.ts` (1 selected test group) — partially verifies (passed, current) · covers served-skill-no-delegation (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/a2a/http.adapter.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/a2a/http.adapter.test.ts))
 
 ## Proof
 
@@ -69,7 +70,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - `no-shared-task-store` [partially verified] No task store is shared between requests; every served task completes inside its request.
 - `pinned-allowlisted-egress` [partially verified] Every outbound URL, including the interface a card names, passes the allowlist and is connected to by its pinned, validated address; redirects are refused.
 - `approved-listed-delegation` [partially verified] The assistant delegates only to an operator-listed peer, only after a human approves the disclosed operation, at most once per approval, and never from a delegated turn.
-- `served-skill-no-delegation` [not verified] The served skill never delegates further.
+- `served-skill-no-delegation` [partially verified] The served skill never delegates further.
 
 ## Emulation notes
 
