@@ -230,6 +230,10 @@ describe('document autosave lifecycle', () => {
 		expect(f.autosave.draft.content).toEqual(cells('draft'));
 		expect(f.drafts.discard).not.toHaveBeenCalled();
 		expect(f.autosave.snapshot).toMatchObject({ backupFailed: true, unsaved: true, recovery: [orphan] });
+
+		await f.autosave.flush();
+		expect(f.drafts.discard).toHaveBeenCalledExactlyOnceWith('closed-tab');
+		expect(f.autosave.snapshot).toMatchObject({ unsaved: false, recovery: [] });
 	});
 
 	it('sends a failing save once per attempt and never retries by itself', async () => {

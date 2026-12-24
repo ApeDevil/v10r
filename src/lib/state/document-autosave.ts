@@ -56,6 +56,8 @@ export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 	let error = false;
 	let backupFailed = false;
 	let recovery: DocumentDraft<T>[] = [];
+	/** The slot recovered from: it goes once this session has its own copy, or has saved or discarded the work. */
+	let source: DocumentDraft<T> | undefined;
 	let generation = 0;
 	let readSequence = 0;
 	let timer: ReturnType<typeof setTimeout> | undefined;
@@ -72,6 +74,8 @@ export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 			if (draft !== null) options.drafts.write(version, draft);
 			else options.drafts.clear();
 			backupFailed = false;
+			if (source) forget(source);
+			source = undefined;
 		} catch {
 			backupFailed = true;
 		}
@@ -202,11 +206,9 @@ export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 		version = draft.version;
 		if (conflict) confirmed = undefined;
 		unanswered = [];
+		source = draft;
 		options.apply(draft.content);
 		change(draft.content);
-		// The source slot stays the only stored copy when this session's own backup failed.
-		if (!backupFailed) forget(draft);
-		emit();
 	}
 
 	async function discardAndReload() {
