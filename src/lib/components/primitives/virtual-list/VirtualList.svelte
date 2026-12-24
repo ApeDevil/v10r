@@ -1,7 +1,7 @@
 <script lang="ts" generics="T">
 import type { Snippet } from 'svelte';
 import { cn } from '#lib/utils/cn.ts';
-import { computeWindow, DEFAULT_OVERSCAN, offsetForIndex } from './virtual-list';
+import { activeIndexOf, computeWindow, DEFAULT_OVERSCAN, offsetForIndex } from './virtual-list';
 
 interface Props {
 	/** The full dataset. Only the visible window is ever rendered. */
@@ -12,6 +12,8 @@ interface Props {
 	height?: string;
 	/** Rows rendered beyond each edge, to cover a fast flick. */
 	overscan?: number;
+	/** Unique identity of an item. Give it when rows are inserted, removed or reordered: rows and the active row then follow their items. */
+	key?: (item: T) => string | number;
 	/** Accessible name for the list. */
 	label?: string;
 	class?: string;
@@ -23,6 +25,7 @@ let {
 	itemHeight,
 	height = '24rem',
 	overscan = DEFAULT_OVERSCAN,
+	key,
 	label,
 	class: className,
 	row,
@@ -34,11 +37,14 @@ let viewport = $state<HTMLDivElement | null>(null);
 let scrollTop = $state(0);
 let viewportHeight = $state(0);
 let requestedIndex = $state(0);
+let requestedKey = $state<string | number>();
 
 const window_ = $derived(computeWindow({ scrollTop, viewportHeight, itemHeight, count: items.length, overscan }));
-const visible = $derived(items.slice(window_.start, window_.end));
-const activeIndex = $derived(Math.min(requestedIndex, items.length - 1));
-const activeRendered = $derived(activeIndex >= window_.start && activeIndex < window_.end);
+const start = $derived(window_.start);
+const end = $derived(window_.end);
+const visible = $derived(items.slice(start, end));
+const activeIndex = $derived(activeIndexOf({ items, requestedIndex, requestedKey, key }));
+const activeRendered = $derived(activeIndex >= start && activeIndex < end);
 
 function onscroll(event: Event): void {
 	scrollTop = (event.currentTarget as HTMLDivElement).scrollTop;
@@ -66,6 +72,7 @@ function onkeydown(event: KeyboardEvent): void {
 
 	event.preventDefault();
 	requestedIndex = Math.max(0, Math.min(next, items.length - 1));
+	requestedKey = items.length > 0 ? key?.(items[requestedIndex]) : undefined;
 	scrollIntoWindow(requestedIndex);
 }
 
@@ -95,15 +102,16 @@ function scrollIntoWindow(index: number): void {
 	     render. -->
 	<div class="v10r-virtual-spacer" style:height="{window_.totalHeight}px">
 		<div class="v10r-virtual-window" style:transform="translateY({window_.offsetTop}px)">
-			{#each visible as item, offset (window_.start + offset)}
-				{@const index = window_.start + offset}
+			{#each visible as item, offset (key ? key(item) : start + offset)}
+				{@const index = start + offset}
+				{@const active = index === activeIndex}
 				<div
 					id="{listId}-{index}"
 					class="v10r-virtual-row"
-					class:is-active={index === activeIndex}
+					class:is-active={active}
 					style:height="{itemHeight}px"
 					role="option"
-					aria-selected={index === activeIndex}
+					aria-selected={active}
 					aria-setsize={items.length}
 					aria-posinset={index + 1}
 				>

@@ -63,6 +63,8 @@ const config: KnipConfig = {
 		'scripts/perf/external-comparison/run.ts',
 		'scripts/perf/first-load-probe.ts',
 		'scripts/perf/glyph-upload-probe.ts',
+		'scripts/perf/list-render-probe.ts',
+		'scripts/perf/list-render/mount-page.ts',
 		'scripts/perf/minimum-page-probe.ts',
 		'scripts/perf/minimum-page/toast-{island.ts,page.js}',
 		'scripts/perf/readiness-probe.ts',
