@@ -201,7 +201,7 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 	<PageHeader
 		title={anatomy.title}
 		description={anatomy.summary}
-		breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Ontology', href: stage(reader.stage) }, { label: anatomy.title }]}
+		breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Foundation', href: '/foundation' }, { label: 'Ontology', href: stage(reader.stage) }, { label: anatomy.title }]}
 		compact
 	/>
 

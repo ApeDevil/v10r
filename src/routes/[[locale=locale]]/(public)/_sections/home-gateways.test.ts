@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { locales } from '#lib/i18n/index.ts';
-import { DISCIPLINE_HREFS } from '#lib/nav/disciplines.ts';
 import { navItems } from '#lib/nav/nav.ts';
 import { showcases } from '#lib/showcases/catalog/registry.ts';
 import { homeGateways } from './home-gateways.ts';
 
 describe('landing gateways', () => {
-	it('presents every discipline as a main navigation entry, in navigation order', () => {
-		const navOrder = navItems.map((item) => item.href).filter((href) => DISCIPLINE_HREFS.includes(href as never));
+	it('presents the disciplines the Foundation menu lists, in its order', () => {
+		const foundation = navItems.find((item) => item.href === '/foundation');
+		const navOrder = foundation?.children?.map((child) => child.href);
 		expect(homeGateways('en').disciplines.gateways.map((gateway) => gateway.href)).toEqual(navOrder);
 	});
 

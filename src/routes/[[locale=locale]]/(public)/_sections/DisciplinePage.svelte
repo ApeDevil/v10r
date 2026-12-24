@@ -30,7 +30,7 @@ $effect(() => (reading ? attachReadAloud(reading) : undefined));
 			<PageHeader
 				{title}
 				description={slots.summary}
-				breadcrumbs={[{ label: m.nav_home(), href: '/' }, { label: title }]}
+				breadcrumbs={[{ label: m.nav_home(), href: '/' }, { label: m.docs_section_foundation_title(), href: '/foundation' }, { label: title }]}
 				compact
 			>
 				{@render listen()}
@@ -41,5 +41,5 @@ $effect(() => (reading ? attachReadAloud(reading) : undefined));
 		{@render children()}
 	</div>
 
-	<BackLink href="/" label={m.nav_home()} />
+	<BackLink href="/foundation" label={m.docs_section_foundation_title()} />
 </PageContainer>
