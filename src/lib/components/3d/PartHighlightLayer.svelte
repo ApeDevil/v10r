@@ -216,7 +216,7 @@ $effect(() => {
 });
 
 // Restore on unmount and free outline resources. Do NOT dispose the model's own
-// materials — useGltf caches the GLB and the customize route shares them.
+// materials: they are released with the canvas.
 onDestroy(() => {
 	restoreAll();
 	for (const hull of hullCache.values()) hull.dispose();
