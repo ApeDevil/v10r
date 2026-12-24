@@ -23,7 +23,7 @@ independent trial: 16 read-throughs and 12 self-checks by the reviewer. 17 impor
 | Assessed, small modules or a checklist | `agent-observability`, `ai-cost-monitoring`, `agent-harness-lens`, `toon-context-format` (no code) |
 
 Chosen: retrieval and tool contracts (required by the issue), then the records with rules that fail silently: approval, strangers' text, fallback.
-Four of the five needs have 176 to 288 uncited files behind the card, or 20 for `provider-routing`; `ai-tool-harness` has one and shows what that count misses.
+Uncited files behind the cards: 176 to 288 for three of the needs, 20 for `provider-routing`, one for `ai-tool-harness`, which shows what that count misses.
 
 ## Method
 
@@ -70,7 +70,7 @@ Not changed here: they lie outside this directory.
 | `src/lib/utils/markdown.ts` | An unclosed `<textarea>` or `<script>` in an answer hides the rest of it; a removed image takes its alternative text along | Run |
 | `ai/untrusted-content.ts` | Only tool results are bounded. An earlier answer or a tool argument that quotes a stranger is replayed outside the element | Read |
 
-Paths without a start are below `src/lib/server/`. The link rule of `markdown.ts` was tried with eleven hostile addresses; none left the site.
+Paths without a start are below `src/lib/server/`. The link rule of `markdown.ts` was tried with nine hostile addresses; none left the site.
 
 ## Proposed card changes for #445
 
