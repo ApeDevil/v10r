@@ -268,10 +268,11 @@ export const RECOVERY_CANDIDATES = 5;
  * is not what the request asks for. Intent phrases count here, so they can withhold an adoption.
  */
 export const OWNER_SCORE_SHARE = 0.8;
-/** A request of at most this many terms names a topic; every record that carries the topic is a rival. */
-export const TOPIC_TERMS = 2;
-/** The share of the leader's score at which another record carries the same topic. */
-export const TOPIC_RATIO = 0.6;
+/**
+ * A request of one or two terms names a topic. Every unrelated record that carries the topic is a
+ * rival from this share of the leader's score; for a single term, at any score.
+ */
+export const TOPIC_RATIOS: Readonly<Record<number, number | undefined>> = { 1: 0, 2: 0.6 };
 const rankOf = (candidate: Pick<Candidate, 'evidence' | 'complete'>) =>
 	EVIDENCE_ORDER.findIndex(
 		([evidence, complete]) =>
@@ -372,15 +373,17 @@ export function select(registry: Registry, request: string, semantic?: SemanticH
 	}
 	const graph = graphOf(registry);
 	const adopts = (whole: string, part: string) => graph.adopt([whole]).steps.includes(part);
-	const isTopic = new Set(patternTerms(request)).size <= TOPIC_TERMS;
+	const topicRatio = TOPIC_RATIOS[new Set(patternTerms(request)).size];
 	const carriesTopic = (other: Candidate) =>
-		isTopic &&
+		topicRatio !== undefined &&
 		other.declaredStrength === 'strong' &&
-		other.declaredScore >= best.declaredScore * TOPIC_RATIO &&
+		other.declaredScore >= best.declaredScore * topicRatio &&
 		(!best.complete || other.evidence === 'name' || other.evidence === 'capability');
+	const sharesKeyword = (other: Candidate) => best.evidence === 'keyword' && rankOf(other) === rankOf(best);
 	const rivals = rest.filter(
 		(other) =>
 			(carriesTopic(other) ||
+				sharesKeyword(other) ||
 				(other.declaredScore >= best.declaredScore * AMBIGUITY_RATIO && rankOf(other) === rankOf(best))) &&
 			!adopts(best.id, other.id) &&
 			!adopts(other.id, best.id),
@@ -389,7 +392,11 @@ export function select(registry: Registry, request: string, semantic?: SemanticH
 	// what provides it: the request names the part, and the whole would only add what it builds on.
 	if (!best.exact && rivals.length === 0) {
 		const part = rest.find(
-			(other) => rankOf(other) === rankOf(best) && adopts(best.id, other.id) && !adopts(other.id, best.id),
+			(other) =>
+				rankOf(other) === rankOf(best) &&
+				other.declaredScore >= best.declaredScore * AMBIGUITY_RATIO &&
+				adopts(best.id, other.id) &&
+				!adopts(other.id, best.id),
 		);
 		if (part) {
 			return {

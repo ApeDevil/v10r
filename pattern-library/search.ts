@@ -333,8 +333,9 @@ interface SearchIndex {
 	structuredPhrases: Array<Set<string>>;
 	/** Rarity over the declared fields. */
 	idf: (term: string) => number;
-	/** Per record, the terms of its intent phrases. */
+	/** Per record, the terms of its intent phrases, together and phrase by phrase. */
 	intents: Array<Set<string>>;
+	intentPhrases: Array<Set<string>[]>;
 	/** Rarity over the declared fields and the intent phrases together: what ranking weighs with. */
 	askedIdf: (term: string) => number;
 	vocabulary: string[];
@@ -367,7 +368,10 @@ function indexOf(patterns: readonly PatternRecord[]): SearchIndex {
 	const phrases = (texts: readonly string[]) => new Set(texts.map((text) => patternTerms(text).join(' ')));
 	const ownPhrases = patterns.map((pattern) => phrases(namingOf(pattern)));
 	const structuredPhrases = patterns.map((pattern) => phrases([...namingOf(pattern), ...pattern.keywords]));
-	const intents = patterns.map((pattern) => new Set((INTENTS[pattern.id] ?? []).flatMap(patternTerms)));
+	const intentPhrases = patterns.map((pattern) =>
+		(INTENTS[pattern.id] ?? []).map((phrase) => new Set(patternTerms(phrase))),
+	);
+	const intents = intentPhrases.map((phrases) => new Set(phrases.flatMap((phrase) => [...phrase])));
 	const total = patterns.length;
 	// BM25's IDF with Lucene's +1 inside the log: never negative, even for a term in every record.
 	const rarity = (documents: readonly Iterable<string>[]) => {
@@ -391,6 +395,7 @@ function indexOf(patterns: readonly PatternRecord[]): SearchIndex {
 		structuredPhrases,
 		idf: declared.idf,
 		intents,
+		intentPhrases,
 		askedIdf: asked.idf,
 		vocabulary: [...declared.frequency.keys()].sort(),
 	};
@@ -528,6 +533,13 @@ export function scorePatterns(query: string, patterns: readonly PatternRecord[])
 				matchedFields.add(field);
 			}
 		}
+		askedScore += Math.max(
+			0,
+			...index.intentPhrases[position].map((phrase) => {
+				const together = queryTerms.filter(({ term }) => term !== undefined && phrase.has(term));
+				return together.length > 1 ? together.reduce((sum, { askedWeight }) => sum + askedWeight, 0) : 0;
+			}),
+		);
 		const strength = strengthOf((askedCovered - (1 - INTENT_EVIDENCE_SHARE) * intentCovered) / askedQueryWeight);
 		// A stray word shared with an intent phrase alone relates nothing: without declared evidence only a graded hit counts.
 		if (askedScore === 0 || (score === 0 && strength === 'weak')) return;
