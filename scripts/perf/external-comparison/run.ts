@@ -8,6 +8,7 @@ import {
 	type ComparedArm,
 	type ExternalComparison,
 } from '../../../src/lib/server/perf/external-comparison.ts';
+import { comparisonSourcesDigest } from '../../../src/lib/server/perf/external-comparison-sources.ts';
 import { type ArmObservation, REPETITIONS } from './observe-arm.ts';
 
 const FIXTURE = import.meta.dir;
@@ -129,6 +130,7 @@ try {
 	const comparison: ExternalComparison = {
 		recordedAt: new Date().toISOString(),
 		revision: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPOSITORY, encoding: 'utf8' }).trim(),
+		sourcesDigest: comparisonSourcesDigest(REPOSITORY),
 		environment: {
 			node: execFileSync('node', ['--version'], { encoding: 'utf8' }).trim(),
 			platform: `${process.platform}-${process.arch}`,

@@ -308,6 +308,33 @@ export const SHARED_CONTRACTS: readonly SharedContract[] = [
 		},
 	},
 	{
+		id: 'attempt-limit',
+		workload: 'the first attempt hangs past its 40 ms limit, the second answers, 2 s for all of them',
+		required: { originCalls: 2, outcome: 'answered' },
+		async observe(arm) {
+			const guard = arm.retryWithinBudget({
+				budgetMs: 2_000,
+				totalAttempts: 3,
+				attemptMaxMs: 40,
+				baseDelayMs: 5,
+				maxDelayMs: 20,
+			});
+			const held = heldDependency();
+			const giveUpWaiting = setTimeout(held.release, 1_000);
+			let originCalls = 0;
+			const outcome = await settleOutcome(
+				arm,
+				guard(async () => {
+					originCalls++;
+					if (originCalls === 1) await held.released;
+				}),
+			);
+			clearTimeout(giveUpWaiting);
+			held.release();
+			return { originCalls, outcome };
+		},
+	},
+	{
 		id: 'refusal-not-retried',
 		workload: 'a full pool behind a retry of 5 attempts',
 		required: { originCalls: 1, outcome: 'pool-full after 1 attempt' },
@@ -446,6 +473,7 @@ export type ComparedArm = (typeof COMPARED_ARMS)[number];
 export interface ExternalComparison {
 	recordedAt: string;
 	revision: string;
+	sourcesDigest: string;
 	environment: { node: string; platform: string; cpu: string; logicalCpus: number };
 	alternative: { name: string; version: string; license: string; integrity: string };
 	repetitions: { processesPerArm: number; batchesPerProcess: number; callsPerBatch: number; warmupCalls: number };
