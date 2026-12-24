@@ -42,18 +42,25 @@ export interface DeliveryClaimRef {
 	attempts: number;
 }
 
+/** One id per notification and channel, so the primary key refuses a second schedule of the same delivery. */
+function scheduledDeliveryId(notificationId: string, channel: Channel): string {
+	return `${notificationId}:${channel}`;
+}
+
 export async function createDeliveries(notificationId: string, channels: Channel[]) {
 	if (channels.length === 0) return [];
+	const channelsInLockOrder = channels.toSorted();
 
 	return db
 		.insert(notificationDeliveries)
 		.values(
-			channels.map((channel) => ({
-				id: crypto.randomUUID(),
+			channelsInLockOrder.map((channel) => ({
+				id: scheduledDeliveryId(notificationId, channel),
 				notificationId,
 				channel,
 			})),
 		)
+		.onConflictDoNothing({ target: notificationDeliveries.id })
 		.returning();
 }
 
@@ -144,7 +151,8 @@ export async function claimDeliveries(batchSize: number): Promise<ClaimedDeliver
 export async function createDigestDelivery(notificationId: string, channel: Channel, body: string) {
 	const [row] = await db
 		.insert(notificationDeliveries)
-		.values({ id: crypto.randomUUID(), notificationId, channel, bodyOverride: body })
+		.values({ id: scheduledDeliveryId(notificationId, channel), notificationId, channel, bodyOverride: body })
+		.onConflictDoNothing({ target: notificationDeliveries.id })
 		.returning();
 	return row;
 }
