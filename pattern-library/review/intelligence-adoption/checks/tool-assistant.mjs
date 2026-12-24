@@ -221,6 +221,7 @@ await runChecks('tool-assistant', ({ success, failure }) => {
 		expect(hint.test(result), 'the model cannot tell that something is missing');
 	});
 	failure('a model that is down rejects', async (module) => {
+		await turn(module, { play: script() });
 		await rejection(turn(module, { play: () => ({ status: 401, message: 'bad key' }) }), 'ask');
 	});
 });

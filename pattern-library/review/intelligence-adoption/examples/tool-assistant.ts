@@ -130,9 +130,11 @@ export function openAssistant({ baseUrl, stock, approve }: { baseUrl: string; st
 }
 
 function inTime<T>(work: Promise<T>): Promise<T> {
-	const { promise, reject } = Promise.withResolvers<never>();
-	const timer = setTimeout(() => reject(new Error('late')), TOOL_TIME_MS);
-	return Promise.race([work, promise]).finally(() => clearTimeout(timer));
+	let timer: NodeJS.Timeout | undefined;
+	const late = new Promise<never>((_, reject) => {
+		timer = setTimeout(() => reject(new Error('late')), TOOL_TIME_MS);
+	});
+	return Promise.race([work, late]).finally(() => clearTimeout(timer));
 }
 
 function shorten(text: string): string {
