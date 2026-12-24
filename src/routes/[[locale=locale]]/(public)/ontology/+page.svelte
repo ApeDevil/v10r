@@ -205,7 +205,7 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 		<PageHeader
 			title="Ontology Atlas"
 			description={data.description}
-			breadcrumbs={[{ label: m.nav_home(), href: '/' }, { label: m.nav_ontology() }]}
+			breadcrumbs={[{ label: m.nav_home(), href: '/' }, { label: m.docs_section_foundation_title(), href: '/foundation' }, { label: m.nav_ontology() }]}
 			compact
 		>
 			<ReadAloud target={['atlas-intro']} labels={data.readAloudIntro} />
@@ -458,7 +458,7 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 		<span>{view.counts.freeStanding} free-standing</span>
 		<span title="Content identity of the registry drawn: the same registry the MCP tools read">registry <code>{view.registryDigest}</code></span>
 	</footer>
-	<BackLink href="/" label={m.nav_home()} />
+	<BackLink href="/foundation" label={m.docs_section_foundation_title()} />
 </PageContainer>
 
 <style>
