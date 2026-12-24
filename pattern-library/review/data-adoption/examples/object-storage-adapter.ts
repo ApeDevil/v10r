@@ -8,9 +8,9 @@ import {
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
-export type StoreErrorKind = 'not_found' | 'credentials' | 'limit' | 'unavailable' | 'unknown';
+type StoreErrorKind = 'not_found' | 'credentials' | 'limit' | 'unavailable' | 'unknown';
 
-export class StoreError extends Error {
+class StoreError extends Error {
 	constructor(
 		readonly kind: StoreErrorKind,
 		readonly code?: string,

@@ -29,7 +29,7 @@ export async function listTasks(
 	return { items, next: rows.length > limit && last ? `${last.createdAt}~${last.id}` : null };
 }
 
-export function projectSummary(db: Database, ownerId: string) {
+export function taskCountsByProject(db: Database, ownerId: string) {
 	const inState = (state: TaskState) => sql<number>`(count(*) filter (where ${task.state} = ${state}))::int`;
 	return db
 		.select({

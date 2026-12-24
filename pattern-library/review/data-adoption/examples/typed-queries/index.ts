@@ -2,7 +2,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { drizzle } from 'drizzle-orm/pglite';
 import { insertMember } from './people/mutations.js';
 import { insertProject, insertTask, setTaskState } from './work/mutations.js';
-import { listTasks, projectSummary, type TaskState } from './work/queries.js';
+import { listTasks, type TaskState, taskCountsByProject } from './work/queries.js';
 
 export type { Task } from './work/queries.js';
 
@@ -28,7 +28,7 @@ const TABLES = `
 	create index task_project_newest on work.task (project_id, created_at desc, id desc);
 `;
 
-export async function open() {
+async function openTracker() {
 	const client = await PGlite.create();
 	await client.exec(TABLES);
 	const db = drizzle(client);
@@ -38,10 +38,12 @@ export async function open() {
 		addTask: (input: Parameters<typeof insertTask>[1]) => insertTask(db, input),
 		setTaskState: (ownerId: string, taskId: string, state: TaskState) => setTaskState(db, ownerId, taskId, state),
 		listTasks: (ownerId: string, page: Parameters<typeof listTasks>[2]) => listTasks(db, ownerId, page),
-		projectSummary: (ownerId: string) => projectSummary(db, ownerId),
+		projectSummary: (ownerId: string) => taskCountsByProject(db, ownerId),
 		sql: async (text: string) => (await client.query<Record<string, unknown>>(text)).rows,
 		close: () => client.close(),
 	};
 }
 
-export type Tracker = Awaited<ReturnType<typeof open>>;
+export type Tracker = Awaited<ReturnType<typeof openTracker>>;
+
+export { openTracker as open };

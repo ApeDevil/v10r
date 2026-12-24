@@ -34,7 +34,7 @@ interface Obligation {
 	mirror_generation: number;
 }
 
-export async function open(mirror: Mirror) {
+async function openNotes(mirror: Mirror) {
 	const db = await PGlite.create();
 	await db.exec(TABLES);
 
@@ -117,4 +117,6 @@ export async function open(mirror: Mirror) {
 	};
 }
 
-export type Notes = Awaited<ReturnType<typeof open>>;
+export type Notes = Awaited<ReturnType<typeof openNotes>>;
+
+export { openNotes as open };

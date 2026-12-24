@@ -51,7 +51,7 @@ const TABLES = `
 		for each statement execute function refuse_change();
 `;
 
-export async function open() {
+async function openPriceBook() {
 	const db = await PGlite.create({ extensions: { btree_gist } });
 	await db.exec(TABLES);
 
@@ -101,3 +101,7 @@ export async function open() {
 		close: () => db.close(),
 	};
 }
+
+export type PriceBook = Awaited<ReturnType<typeof openPriceBook>>;
+
+export { openPriceBook as open };
