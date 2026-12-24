@@ -23,7 +23,7 @@ export const task = workSchema.table(
 		title: text('title').notNull(),
 		state: taskState('state').notNull().default('open'),
 		dueOn: date('due_on'),
-		createdAt: timestamp('created_at', { withTimezone: true, precision: 3, mode: 'string' }).notNull().defaultNow(),
+		createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).notNull().defaultNow(),
 	},
 	(table) => [
 		index('task_project_newest').on(table.projectId, table.createdAt.desc().nullsFirst(), table.id.desc().nullsFirst()),

@@ -22,11 +22,11 @@ export async function rejection(promise, message) {
 	return outcome.error;
 }
 
-export const within = (promise, ms, message) =>
-	Promise.race([
-		promise,
-		new Promise((_, refuse) => setTimeout(() => refuse(new Error(`${message}: nothing after ${ms} ms`)), ms).unref()),
-	]);
+export function within(promise, ms, message) {
+	const { promise: late, reject } = Promise.withResolvers();
+	const timer = setTimeout(() => reject(new Error(`${message}: nothing after ${ms} ms`)), ms);
+	return Promise.race([promise, late]).finally(() => clearTimeout(timer));
+}
 
 export async function runChecks(title, define) {
 	const checks = [];

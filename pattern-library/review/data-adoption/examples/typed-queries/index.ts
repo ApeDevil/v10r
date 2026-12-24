@@ -23,7 +23,7 @@ const TABLES = `
 		title text not null,
 		state work.task_state not null default 'open',
 		due_on date,
-		created_at timestamptz(3) not null default now()
+		created_at timestamptz not null default now()
 	);
 	create index task_project_newest on work.task (project_id, created_at desc, id desc);
 `;

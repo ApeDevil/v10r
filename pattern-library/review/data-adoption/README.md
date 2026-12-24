@@ -88,6 +88,8 @@ These are light records, which hold no invariants; the sentences fit `summary`, 
 - Storage: the check sent the signed length twice and hung; it now leaves the length to the client, as a browser does.
 - Three checks were added from what the workers found, then run against all modules: no redirect followed, an inventory that leaves out a
   note, a copy that lands after the mirror said yes. All ten modules passed.
+- After the automatic review: a check that never settles now fails instead of ending quietly, and the typed-queries example keeps
+  microseconds, so its paging check has something to lose. All modules and planted faults were scored again with the same result.
 - After the retry the guides got a last section and the examples were tightened. Neither was tried again.
 
 ## Limits
