@@ -2,11 +2,11 @@ import { randomUUID } from 'node:crypto';
 import { PGlite } from '@electric-sql/pglite';
 
 type Query = (text: string, params?: unknown[]) => Promise<Record<string, unknown>[]>;
-export type Step =
+export type RunStep =
 	| { name: string; kind: 'database'; run(given: { query: Query; input: unknown }): Promise<unknown> }
 	| { name: string; kind: 'external'; run(given: { key: string; input: unknown }): Promise<unknown> };
 export interface RunnerOptions {
-	steps: Step[];
+	steps: RunStep[];
 	leaseMs: number;
 	maxAttempts: number;
 }

@@ -5,14 +5,14 @@ export interface SourceDocument {
 	title: string;
 	text: string;
 }
-export interface Row {
+export interface DigestRow {
 	key: string | null;
 	digest: string;
 }
 export interface DigestOptions {
 	store: {
-		get(id: string): Promise<Row | null>;
-		put(id: string, row: Row): Promise<void>;
+		get(id: string): Promise<DigestRow | null>;
+		put(id: string, row: DigestRow): Promise<void>;
 		remove(id: string): Promise<void>;
 		ids(): Promise<string[]>;
 	};

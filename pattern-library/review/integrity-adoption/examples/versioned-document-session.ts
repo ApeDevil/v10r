@@ -1,15 +1,15 @@
 import { randomUUID } from 'node:crypto';
 import { PGlite } from '@electric-sql/pglite';
 
-export interface Snapshot {
+export interface StoredNote {
 	text: string;
 	version: number;
 }
-export type Saved = { status: 'saved'; version: number } | { status: 'conflict' };
+export type SaveAnswer = { status: 'saved'; version: number } | { status: 'conflict' };
 export type SessionStatus = 'loading' | 'saved' | 'unsaved' | 'saving' | 'conflict' | 'failed';
 export interface SessionOptions {
-	load(): Promise<Snapshot>;
-	save(snapshot: Snapshot): Promise<Saved>;
+	load(): Promise<StoredNote>;
+	save(snapshot: StoredNote): Promise<SaveAnswer>;
 	storage: { length: number; key(index: number): string | null } & Record<'getItem', (key: string) => string | null> & {
 			setItem(key: string, value: string): void;
 			removeItem(key: string): void;
@@ -28,12 +28,12 @@ export async function openServer() {
 			await db.query('insert into note (id, text) values ($1, $2)', [id, text]);
 			return { id, version: 1 };
 		},
-		async load(id: string): Promise<Snapshot> {
-			const { rows } = await db.query<Snapshot>('select text, version from note where id = $1', [id]);
+		async load(id: string): Promise<StoredNote> {
+			const { rows } = await db.query<StoredNote>('select text, version from note where id = $1', [id]);
 			if (!rows[0]) throw new Error('No such note');
 			return rows[0];
 		},
-		async save(id: string, { text, version }: Snapshot): Promise<Saved> {
+		async save(id: string, { text, version }: StoredNote): Promise<SaveAnswer> {
 			const { rows } = await db.query<{ version: number }>(
 				'update note set text = $2, version = version + 1 where id = $1 and version = $3 returning version',
 				[id, text, version],
@@ -47,18 +47,18 @@ export async function openServer() {
 export function openSession({ load, save, storage, user, document, delayMs }: SessionOptions) {
 	const prefix = `note-draft:${encodeURIComponent(user)}:${encodeURIComponent(document)}:`;
 	const slot = `${prefix}${randomUUID()}`;
-	let confirmed: Snapshot | null = null;
+	let confirmed: StoredNote | null = null;
 	let shown = '';
 	let pending: string | null = null;
 	let unanswered: string[] = [];
 	let conflicted = false;
 	let failed = false;
-	let theirs: Snapshot | null = null;
+	let theirs: StoredNote | null = null;
 	let adopted: string | null = null;
 	let running: Promise<void> | null = null;
 	let timer: ReturnType<typeof setTimeout> | undefined;
 
-	const read = (key: string): Snapshot | null => {
+	const read = (key: string): StoredNote | null => {
 		try {
 			const draft = JSON.parse(storage.getItem(key) ?? 'null');
 			return draft && typeof draft.text === 'string' && Number.isInteger(draft.version) ? draft : null;
@@ -72,13 +72,13 @@ export function openSession({ load, save, storage, user, document, delayMs }: Se
 		if (adopted) storage.removeItem(adopted);
 		adopted = null;
 	};
-	const confirm = (snapshot: Snapshot) => {
+	const confirm = (snapshot: StoredNote) => {
 		confirmed = snapshot;
 		unanswered = [];
 		conflicted = failed = false;
 		theirs = null;
 	};
-	const show = (snapshot: Snapshot) => {
+	const show = (snapshot: StoredNote) => {
 		confirm(snapshot);
 		shown = snapshot.text;
 		pending = null;

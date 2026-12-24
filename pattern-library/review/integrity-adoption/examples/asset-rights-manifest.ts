@@ -7,11 +7,17 @@ export interface AssetRecord {
 	license: string;
 	source: string;
 }
-export interface Owner {
+export interface AssetOwner {
 	module: string;
 	assets: AssetRecord[];
 }
-export type Problem = 'no record' | 'several records' | 'no file' | 'bad record' | 'stale exemption' | 'second copy';
+export type RightsProblem =
+	| 'no record'
+	| 'several records'
+	| 'no file'
+	| 'bad record'
+	| 'stale exemption'
+	| 'second copy';
 
 const PERMISSIVE = ['MIT', 'ISC', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'OFL-1.1', 'Unlicense', '0BSD', 'Zlib'];
 const COPYLEFT = ['GPL-2.0-only', 'GPL-3.0-only', 'GPL-3.0-or-later', 'LGPL-3.0-only', 'MPL-2.0', 'FAL-1.3'];
@@ -32,7 +38,7 @@ const licenseName = (license: string) => {
 	return license.replace(/^CC-(.+?)-(\d.*)$/, 'CC $1 $2').replace(/^CC0-/, 'CC0 ');
 };
 
-function creditLines(owners: Owner[]) {
+function creditLines(owners: AssetOwner[]) {
 	return owners
 		.flatMap(({ assets }) => assets)
 		.map(({ file, author, license, source }) => ({
@@ -44,7 +50,7 @@ function creditLines(owners: Owner[]) {
 		.sort((a, b) => byName(a.file, b.file));
 }
 
-async function checkRights({ folder, owners, own }: { folder: string; owners: Owner[]; own: string[] }) {
+async function checkRights({ folder, owners, own }: { folder: string; owners: AssetOwner[]; own: string[] }) {
 	const entries = await readdir(folder, { withFileTypes: true, recursive: true });
 	const files = entries
 		.filter((entry) => !entry.isDirectory())
@@ -54,8 +60,8 @@ async function checkRights({ folder, owners, own }: { folder: string; owners: Ow
 		({ file }) => file,
 	);
 	if (files.length === 0) throw new Error(`No assets in ${folder}: is this the right folder?`);
-	const problems: { file: string; problem: Problem }[] = [];
-	const report = (file: string, problem: Problem) => problems.push({ file, problem });
+	const problems: { file: string; problem: RightsProblem }[] = [];
+	const report = (file: string, problem: RightsProblem) => problems.push({ file, problem });
 	const present = new Set(files);
 	const exempt = new Set(own);
 	for (const file of files) {
