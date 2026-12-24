@@ -18,9 +18,9 @@ export interface ParsedFile {
 }
 
 /**
- * Is this doc excluded from a corpus? What neither consumer shows is `#lib/docs/unpublished-docs.ts`; `extra` lets one consumer add its own
- * exclusions (e.g. the retrieval ingester hides planned-but-unbuilt designs that still
- * render for humans at /docs).
+ * Is this doc excluded from a corpus? `#lib/docs/unpublished-docs.ts` lists what no consumer
+ * shows; `extra` lets one consumer add its own exclusions (e.g. the retrieval ingester hides
+ * planned-but-unbuilt designs that still render for humans at /docs).
  */
 export function isBlocked(sourcePath: string, extra?: ReadonlySet<string>): boolean {
 	if (extra?.has(sourcePath)) return true;
