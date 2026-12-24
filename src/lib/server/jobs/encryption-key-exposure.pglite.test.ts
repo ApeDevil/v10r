@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { inspect } from 'node:util';
 import type { PGlite } from '@electric-sql/pglite';
 import { stringify } from 'devalue';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -38,7 +39,6 @@ const pages = {
 	source: await import(`${ADMIN_ROUTES}/name-check/+page.server.ts`),
 };
 
-/** Every spelling a key could take in text: as configured, as raw bytes, or in either base64 alphabet. */
 function spellingsOf(key: string): string[] {
 	const bytes = Buffer.from(key, 'hex');
 	const unpadded = (text: string) => text.replace(/=+$/, '');
@@ -46,6 +46,7 @@ function spellingsOf(key: string): string[] {
 		key,
 		key.toUpperCase(),
 		bytes.toString('latin1'),
+		inspect(bytes).slice('<Buffer '.length, -1),
 		unpadded(bytes.toString('base64')),
 		bytes.toString('base64url'),
 		unpadded(Buffer.from(key).toString('base64')),
@@ -101,13 +102,14 @@ const saveSource = (version: number) =>
 beforeAll(async () => {
 	for (const level of ['log', 'info', 'warn', 'error'] as const) {
 		vi.spyOn(console, level).mockImplementation((...parts) => {
-			logged.push(parts.map((part) => (part instanceof Error ? String(part.stack) : String(part))).join(' '));
+			logged.push(parts.map((part) => (typeof part === 'string' ? part : inspect(part, { depth: null }))).join(' '));
 		});
 	}
 	await db.insert(user).values([ADMIN]);
 });
-afterAll(() => {
+afterAll(async () => {
 	vi.restoreAllMocks();
+	await store.client?.close();
 	for (const [name, value] of [
 		['ENCRYPTION_KEY', before.current],
 		['ENCRYPTION_KEY_PREVIOUS', before.previous],
@@ -147,12 +149,17 @@ describe('the keys of the ring', () => {
 		expect(keysIn(logged.join('\n'))).toEqual([]);
 	});
 
-	it('would be found in any spelling, in any table', async () => {
+	it('would be found in any spelling, in any table and inside a logged object', async () => {
 		for (const key of RING_KEYS) {
 			for (const form of spellingsOf(key)) expect(keysIn(`before ${form} after`)).toEqual([key]);
 		}
 		await db.insert(user).values([makeUser({ id: 'user-planted', name: LOST_KEY })]);
 		expect(keysIn(await wholeDatabase())).toEqual([LOST_KEY]);
+
+		const alreadyLogged = logged.length;
+		console.error('planted', { ring: { current: { bytes: Buffer.from(FIRST_KEY, 'hex') } } });
+		console.error(new Error('planted', { cause: { key: ROTATED_KEY } }));
+		expect(keysIn(logged.slice(alreadyLogged).join('\n'))).toEqual([FIRST_KEY, ROTATED_KEY]);
 	});
 
 	it('are read only by the modules this file runs', () => {
