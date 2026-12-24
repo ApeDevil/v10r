@@ -8,6 +8,10 @@ The desk (`/showcases/desk`) is a full-page immersive workspace built on DockLay
 |------|-------------|
 | **[spreadsheet.md](./spreadsheet.md)** | Spreadsheet as file type, `desk.file` registry table, REST API (`/api/desk/files`), Explorer integration, auto-save, dual-mode panel |
 
+## Visitors: the guest Desk
+
+A signed-out visitor is not sent to sign-in. The layout load returns `deskGuest: true` without touching the database, and the page loads `GuestDesk` (`#lib/components/desk/guest/`) on demand: the same DockLayout with three browser-only panels (notes, budget sheet, a sample assistant conversation), three workflow layouts, an Add panel menu and Reset demo. Everything it keeps sits under the `desk-guest` localStorage keys; it calls no `/api/desk` endpoint. The assistants answer only signed-in readers, so the guest assistant panel links to sign-in with `returnTo` set to the Desk with the bot open. Signed-in readers get the full Desk unchanged. Checked by `tests/browser/desk-guest.spec.ts`.
+
 ## Desk Infrastructure
 
 The origin design for the shared infrastructure (DockLayout, panel registry, activity bar, layout presets) lives in [blog.md](../blog.md) under "Editor: Desk Integration" — the desk was built alongside the blog as the first content type. That section is a design record; the current authoritative structure is this file. Key concepts:
