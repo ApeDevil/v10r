@@ -178,13 +178,28 @@ describe('a list screen over ten times the rows', () => {
 });
 
 describe('a post edited ten times as often', () => {
-	it('costs the admin list the same rows', async () => {
-		await seed(SMALL, 2);
-		const seldom = await costsOf(SCREENS['admin post list']);
-		await seed(SMALL, 20);
-		const often = await costsOf(SCREENS['admin post list']);
-		expect(often.map((cost) => cost.rowsRead)).toEqual(seldom.map((cost) => cost.rowsRead));
+	const EDITED_SCREENS: Record<string, () => Promise<unknown>> = {
+		'admin post list': SCREENS['admin post list'],
+		'admin search': () => listPosts({ pageSize: PAGE, search: 'title 1' }),
+	};
+	const seldom: Record<string, number[]> = {};
+	const often: Record<string, number[]> = {};
+
+	beforeAll(async () => {
+		for (const [edits, rows] of [
+			[2, seldom],
+			[20, often],
+		] as const) {
+			await seed(SMALL, edits);
+			for (const [name, screen] of Object.entries(EDITED_SCREENS)) {
+				rows[name] = (await costsOf(screen)).map((cost) => cost.rowsRead);
+			}
+		}
 	}, 30_000);
+
+	it.each(Object.keys(EDITED_SCREENS))('costs the %s the same rows', (name) => {
+		expect(often[name]).toEqual(seldom[name]);
+	});
 });
 
 describe('pages under a filter', () => {

@@ -28,7 +28,7 @@ const DEFAULT_PAGE_SIZE = 20;
 
 /** The slug, or the title or summary the list shows, contains the text; `strpos` takes `%` and `_` literally. */
 function matchesLatestRevision(text: string) {
-	const latest = latestHeadline();
+	const latest = latestHeadlineOfPost();
 	const contains = (column: AnyColumn) => sql`strpos(lower(${column}), lower(${text})) > 0`;
 	const byHeadline = db
 		.select({ postId: latest.postId })
@@ -44,22 +44,20 @@ const headlineColumns = {
 	locale: revision.locale,
 };
 
-/** `.desc()` indexes are stored NULLS LAST; a plain `ORDER BY … DESC` means NULLS FIRST and cannot use their order. */
-const newestFirst = (column: AnyColumn) => sql`${desc(column)} nulls last`;
+const inDescendingIndexOrder = (column: AnyColumn) => sql`${desc(column)} nulls last`;
 
-/** The newest revision of the `post` row it is correlated with: one index entry, however many edits and locales exist. */
-function latestHeadline() {
+function latestHeadlineOfPost() {
 	return db
 		.select(headlineColumns)
 		.from(revision)
 		.where(eq(revision.postId, post.id))
-		.orderBy(newestFirst(revision.createdAt))
+		.orderBy(inDescendingIndexOrder(revision.createdAt))
 		.limit(1)
 		.as('latest');
 }
 
 function latestHeadlines(postIds: string[]) {
-	const latest = latestHeadline();
+	const latest = latestHeadlineOfPost();
 	return db
 		.select({ postId: latest.postId, title: latest.title, summary: latest.summary, locale: latest.locale })
 		.from(post)
@@ -132,10 +130,10 @@ export async function listPosts(options: ListPostsOptions = {}): Promise<{
 		status: post.status,
 	}[sort];
 	const direction = dir === 'asc' ? asc : desc;
-	// Offered the index order, the planner walks the whole index for a rare tag or domain.
-	const narrowed = Boolean(tagSlug || domainSlug);
-	const followsPublishedIndex = status === 'published' && sort === 'published' && dir === 'desc' && !narrowed;
-	const primaryOrder = followsPublishedIndex ? newestFirst(post.publishedAt) : direction(sortColumn);
+	const narrowedByTagOrDomain = Boolean(tagSlug || domainSlug);
+	const followsPublishedIndex =
+		status === 'published' && sort === 'published' && dir === 'desc' && !narrowedByTagOrDomain;
+	const primaryOrder = followsPublishedIndex ? inDescendingIndexOrder(post.publishedAt) : direction(sortColumn);
 	const offset = (page - 1) * pageSize;
 
 	// Count and first-page fetch are independent — one round-trip wave, not two.
@@ -352,7 +350,7 @@ export async function getLatestRevision(postId: string, locale = 'en') {
 		.select()
 		.from(revision)
 		.where(and(eq(revision.postId, postId), eq(revision.locale, locale)))
-		.orderBy(newestFirst(revision.createdAt))
+		.orderBy(inDescendingIndexOrder(revision.createdAt))
 		.limit(1);
 	return row ?? null;
 }
@@ -497,7 +495,7 @@ export async function listPublishedPostsForFeed(limit = 20): Promise<
 		.from(post)
 		.leftJoin(user, eq(post.authorId, user.id))
 		.where(and(eq(post.status, 'published'), isNull(post.deletedAt)))
-		.orderBy(newestFirst(post.publishedAt), desc(post.id))
+		.orderBy(inDescendingIndexOrder(post.publishedAt), desc(post.id))
 		.limit(limit);
 
 	if (posts.length === 0) return [];
