@@ -191,9 +191,10 @@ export const CAPABILITIES: readonly FootprintCapability[] = [
 		smallest: 'without-redis',
 		async use(visitor) {
 			const signedIn = withHeaders(SCRIPT, { cookie: visitor.session ?? '' });
-			await visitor.ask('/account/settings', signedIn);
 			const saved = await visitor.ask('/api/preferences', signedIn, json({ sidebarWidth: KEPT_WIDTH }));
 			if (saved.status !== 204) return refused(`status ${saved.status}`);
+			const welcome = await visitor.ask('/account/settings', signedIn);
+			if (welcome.status !== 303) return refused(`first visit answered ${welcome.status}, not the welcome redirect`);
 			const settings = await visitor.ask('/account/settings', signedIn);
 			return new RegExp(`sidebarWidth:${KEPT_WIDTH}\\b`).test(settings.body) ? SERVED : refused('nothing was kept');
 		},
