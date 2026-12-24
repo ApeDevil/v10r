@@ -10,16 +10,7 @@
  */
 import { parse as parseYaml } from 'yaml';
 import type { DocSection } from '../../docs/types';
-
-/**
- * Docs hidden from BOTH the /docs routes and the retrieval corpus.
- * Retrieval-only exclusions — docs that render for humans but must not be embedded —
- * are passed per-consumer via the `extra` arg to {@link isBlocked}.
- */
-export const BLOCKLIST = new Set<string>(['docs/blueprint/blog.md', 'docs/stack/vendors.md']);
-
-/** Path prefixes excluded everywhere (process notes, guides). */
-export const BLOCKED_PREFIXES = ['docs/guides/', 'docs/blueprint/desk/'];
+import { isUnpublishedDoc } from '../../docs/unpublished-docs.ts';
 
 export interface ParsedFile {
 	frontmatter: Record<string, unknown>;
@@ -27,15 +18,14 @@ export interface ParsedFile {
 }
 
 /**
- * Is this doc excluded from a corpus? `extra` lets one consumer add its own
+ * Is this doc excluded from a corpus? What neither consumer shows is `#lib/docs/unpublished-docs.ts`; `extra` lets one consumer add its own
  * exclusions (e.g. the retrieval ingester hides planned-but-unbuilt designs that still
  * render for humans at /docs).
  */
 export function isBlocked(sourcePath: string, extra?: ReadonlySet<string>): boolean {
-	if (BLOCKLIST.has(sourcePath)) return true;
 	if (extra?.has(sourcePath)) return true;
 	if (sourcePath.endsWith('/README.md')) return true;
-	return BLOCKED_PREFIXES.some((p) => sourcePath.startsWith(p));
+	return isUnpublishedDoc(sourcePath);
 }
 
 /** The public docs sections, in `/docs/<section>/…` order. */

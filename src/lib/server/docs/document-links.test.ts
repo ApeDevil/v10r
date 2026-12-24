@@ -1,5 +1,6 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { evidenceHref } from '#lib/docs/repository-links.ts';
 import { documentLink } from './document-links';
 import { getManifest, getRawMarkdown } from './manifest';
 import { ROOT_DOCS } from './markdown-urls';
@@ -38,6 +39,23 @@ describe('links between repository files, on the page that renders them', () => 
 	it('leave addresses, fragments and links out of the repository alone', () => {
 		for (const href of ['https://example.org/a', '/showcases/pwa', '#rules', 'mailto:a@example.org', '../../../x.md'])
 			expect(documentLink(href, 'docs/blueprint/i18n.md')).toBe(href);
+	});
+
+	it('reach a page from every document a pattern record names', () => {
+		const registry: { patterns: Record<'docs' | 'code' | 'evidence', { path: string }[] | undefined>[] } = JSON.parse(
+			readFileSync('pattern-library/registry.json', 'utf8'),
+		);
+		const pages = new Set(
+			Object.values(getManifest())
+				.flat()
+				.map(({ section, slug }) => `/docs/${section}/${slug}`),
+		);
+		const linked = registry.patterns
+			.flatMap(({ docs, code, evidence }) => [...(docs ?? []), ...(code ?? []), ...(evidence ?? [])])
+			.map(({ path }) => evidenceHref(path).href.split('#')[0])
+			.filter((href) => href.startsWith('/docs/'));
+		expect(linked.length).toBeGreaterThan(100);
+		expect([...new Set(linked)].filter((href) => !pages.has(href) && !/^\/docs\/[a-z-]+$/.test(href))).toEqual([]);
 	});
 
 	it('lead somewhere from every published document', () => {

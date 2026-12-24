@@ -687,16 +687,17 @@ export type ServiceAnswer = (call: OutboundCall, request: Request) => Promise<Re
 
 /**
  * The build in `outputDir`, routed by its own table; functions run in this process with `fetch`
- * mocked, or answered by `services` when a caller brings local ones.
+ * mocked, or answered by `services` when a caller brings local ones. `routed` changes the table first.
  */
 export function buildOutputSite(
 	outputDir = resolve('.vercel/output'),
 	seed?: CrawlSeed,
 	services?: ServiceAnswer,
+	routed: (config: BuildOutputConfig) => BuildOutputConfig = (config) => config,
 ): CrawlSite {
 	const staticDir = join(outputDir, 'static');
 	const functionsDir = join(outputDir, 'functions');
-	const config = JSON.parse(readFileSync(join(outputDir, 'config.json'), 'utf-8')) as BuildOutputConfig;
+	const config = routed(JSON.parse(readFileSync(join(outputDir, 'config.json'), 'utf-8')) as BuildOutputConfig);
 	if (seed) config.routes = [...seededRoutes(seed), ...(config.routes ?? [])];
 	const servedAt = new Map(Object.entries(config.overrides ?? {}).map(([file, { path }]) => [`/${path}`, file]));
 	const fileAt = (path: string): string | null => {

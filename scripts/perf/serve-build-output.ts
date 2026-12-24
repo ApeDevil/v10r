@@ -48,7 +48,15 @@ export interface RoutedRequest {
 	headers: Headers;
 }
 
-const anchored = (source: string) => new RegExp(`^(?:${source.replace(/^\^/, '').replace(/\$$/, '')})$`);
+const patterns = new Map<string, RegExp>();
+function anchored(source: string): RegExp {
+	let pattern = patterns.get(source);
+	if (!pattern) {
+		pattern = new RegExp(`^(?:${source.replace(/^\^/, '').replace(/\$$/, '')})$`);
+		patterns.set(source, pattern);
+	}
+	return pattern;
+}
 
 function cookieValue(headers: Headers, name: string): string | null {
 	for (const pair of (headers.get('cookie') ?? '').split(';')) {
