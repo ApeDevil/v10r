@@ -68,7 +68,8 @@ the edge ignores priorities: the lighter start pays for the later download.
 **Compiled messages.** Splitting alone made the whole site 5.6 KB larger, because small files compress
 worse. Paraglide gives each message a function per language and its own choice between them;
 `scripts/build/compact-messages.ts` rewrites that at build time to one call with the texts. It takes
-80 KB off the site's client JavaScript and about 3 KB off each start. Its test compares all messages in all
+80 KB off the site's client JavaScript, about 3 KB off each start and most of the 15 MB by which the five
+server function bundles shrank (238.8 to 223.8 MB; ceiling lowered from 240 to 228). Its test compares all messages in all
 languages with what Paraglide compiled.
 
 `tests/browser/shell-on-demand.spec.ts` covers hydration and the fallbacks on the production build:
