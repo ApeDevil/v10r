@@ -9,7 +9,7 @@ package covers all four mechanisms: bulkhead, circuit breaker, retry and timeout
 
 Keep the in-house policy and do not add the dependency. Cockatiel is a sound alternative, not a worse one.
 
-- Both meet all ten shared contracts.
+- Both meet all eleven shared contracts.
 - Cockatiel adds less time on the circuit, the time limit and calls that combine them. The gap is a few
   microseconds per call, which matters little beside a network call.
 - The in-house breaker can share its state between instances through Redis, and the in-house retry never
@@ -27,14 +27,15 @@ bun scripts/perf/external-comparison/run.ts --processes 14 --write  # re-records
 The install fetches one package from the npm registry. After it, nothing leaves the machine. The
 library is not a dependency of the application: it lives in this folder's own `package.json` and
 lockfile. `external-comparison.gate.test.ts` runs in `validate` without it: it re-checks Velociraptor
-and the unprotected control live, and Cockatiel through the recorded result.
+and the unprotected control live, and Cockatiel through the recorded result. The record carries a digest of the
+comparison's sources, so changing an arm or a contract fails the gate until it is recorded again.
 
 ## What makes it fair
 
 | Risk ([Raasveldt et al., 2018](https://mytherin.github.io/papers/2018-dbtest.pdf)) | Answer here |
 |---|---|
-| Different functionality | Ten shared contracts, written as required origin calls and outcome, not taken from either arm's output. Behaviour only one side offers is left out or listed as a difference |
-| Checks that cannot fail | An `unprotected` control arm must fail all ten |
+| Different functionality | Eleven shared contracts, written as required origin calls and outcome, not taken from either arm's output. Behaviour only one side offers is left out or listed as a difference |
+| Checks that cannot fail | An `unprotected` control arm must fail all eleven |
 | One side badly configured | Same limits on both. Cockatiel gets full jitter, a filter that does not retry refusals, a time limit on each attempt and on the whole call, and `abortOnReturn: false`, because Velociraptor does the same. Its default aborts the signal after every success and cost it two to three times as much here |
 | Different toolchains | Both arms bundled by the same tool, unminified, run by the same Node |
 | Warm and cold runs mixed | 20,000 warm-up calls, then 30 batches of 2,000. Cold start is not measured |
@@ -45,7 +46,7 @@ and the unprotected control live, and Cockatiel through the recorded result.
 Recorded 2026-12-24 on Node 22.24.0, linux-x64, 4 vCPU (shared cloud host), 14 processes per arm.
 Source, with intervals per arm: [`external-comparison.json`](../../../src/lib/server/perf/external-comparison.json).
 
-Shared contracts met: Velociraptor 10 of 10, Cockatiel 10 of 10, unprotected 0 of 10.
+Shared contracts met: Velociraptor 11 of 11, Cockatiel 11 of 11, unprotected 0 of 11.
 
 Median nanoseconds per call around work that does nothing. The ratio compares *added* time (the
 unprotected time is subtracted from both), Velociraptor divided by Cockatiel: below 1 means
@@ -53,16 +54,16 @@ Velociraptor adds less.
 
 | Path | Unprotected | Velociraptor | Cockatiel | Added-cost ratio (95 % interval) | Reading |
 |---|---|---|---|---|---|
-| pool | 92 | 173 | 252 | 0.51 (0.31 to 0.76) | Velociraptor adds less |
-| circuit | 102 | 838 | 334 | 3.17 (2.12 to 4.46) | Cockatiel adds less |
-| time limit | 73 | 6,997 | 1,803 | 4.00 (2.77 to 4.71) | Cockatiel adds less |
-| retry within a budget | 68 | 8,668 | 4,384 | 1.99 (1.00 to 2.33) | leans to Cockatiel |
-| circuit around pool around retry | 66 | 11,418 | 6,380 | 1.80 (1.03 to 2.64) | Cockatiel adds less |
-| refusal by an open circuit | 98 | 5,274 | 4,264 | 1.24 (0.77 to 1.40) | no clear difference |
+| pool | 87 | 176 | 203 | 0.76 (0.58 to 1.32) | leans to Velociraptor |
+| circuit | 87 | 819 | 301 | 3.42 (2.70 to 3.88) | Cockatiel adds less |
+| time limit | 70 | 4,843 | 1,781 | 2.79 (2.50 to 3.01) | Cockatiel adds less |
+| retry within a budget | 65 | 5,701 | 4,191 | 1.37 (1.31 to 1.42) | leans to Cockatiel |
+| circuit around pool around retry | 68 | 7,802 | 4,605 | 1.70 (1.65 to 2.11) | Cockatiel adds less |
+| refusal by an open circuit | 97 | 2,929 | 3,958 | 0.73 (0.56 to 0.77) | leans to Velociraptor |
 
-Medians move by up to 75 % between whole runs on this shared host, so read the direction, not the digits.
-An immediate second run agreed on the first five rows and put refusals in Velociraptor's favour,
-which is one more reason to call that row undecided.
+"Leans" marks a row whose interval includes 1 in this run or in the second run made straight after it.
+The second run put every ratio on the same side of 1. Medians still moved by up to 76 % between the two on this
+shared host, so read the direction, not the digits.
 
 ## Known differences
 
