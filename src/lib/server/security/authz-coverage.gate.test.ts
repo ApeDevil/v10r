@@ -17,10 +17,9 @@
  * endpoints alone cannot see them. The two scans keep separate allowlists
  * because their keys are relative to different roots.
  *
- * This proves a symbol is *mentioned*, not that it is called on every code path,
- * before the sensitive work, or with the right arguments. It is a regression net
- * for the "somebody forgot entirely" failure, which is the one that actually
- * happens — not a substitute for reading the endpoint.
+ * The scans prove a symbol is *mentioned*. The last block runs every handler, one
+ * method and one form action at a time, as a caller who lacks the right, and proves
+ * the refusal comes before any database statement or outbound request.
  *
  * `+server.ts` files are classified per exported method, so a guarded `GET`
  * beside an unguarded `DELETE` does not pass on the strength of its
@@ -28,14 +27,12 @@
  * in that file, because a shared helper defined at module scope is the normal
  * way to write this and flagging it would be a false positive.
  *
- * Form actions are classified per FILE, not per action. A file with a guarded
- * `save` and an unguarded `delete` still passes. Closing that needs a real parse
- * of the `actions` object literal; it is recorded here as a known gap rather
- * than half-implemented.
+ * The scan classifies form actions per FILE; the run below covers each action.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import type { RequestEvent } from '@sveltejs/kit';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 const ROUTES_DIR = join(process.cwd(), 'src', 'routes');
 const API_DIR = join(ROUTES_DIR, 'api');
@@ -535,4 +532,211 @@ describe('authz coverage — the gate itself', () => {
 		expect(classify('const detail = await getObjectDetail(key);')).toBeNull();
 		expect(classify('assertShowcaseKey(key);\nconst detail = await getObjectDetail(key);')).toBe('namespace-guard');
 	});
+});
+
+/** `credential` is a bearer secret, access token or pairing cookie: no session stands in for it. */
+type Role = 'signed-in' | 'blog-author' | 'admin' | 'credential';
+type Caller = 'anonymous' | 'member' | 'blog-author' | 'admin';
+
+interface ProtectedHandler {
+	name: string;
+	method: string;
+	role: Role;
+	run: (event: RequestEvent) => unknown;
+}
+
+const LOCALE_ROOT = '[[locale=locale]]';
+const ADMIN_AREAS = [`${LOCALE_ROOT}/admin/`, 'api/admin/'];
+const PRIVATE_PAGES = [`${LOCALE_ROOT}/account/`, ...ADMIN_AREAS];
+const BLOG_AUTHORING = 'api/blog/';
+const CREDENTIAL_AREAS = ['api/cron/', 'api/mcp/', 'api/webhooks/', 'api/pair/'];
+
+/** Handlers whose required role is not the one their location implies. */
+const ROLE_EXCEPTIONS: Record<string, Role> = {
+	[`${LOCALE_ROOT}/(public)/showcases/analytics/overview/+page.server.ts ?/reseed`]: 'admin',
+	[`${LOCALE_ROOT}/(public)/showcases/db/graph/model/+page.server.ts ?/reseed`]: 'admin',
+	[`${LOCALE_ROOT}/(public)/showcases/db/graph/traversal/+page.server.ts ?/repl`]: 'admin',
+	'api/blog/posts/[id]/comments/+server.ts POST': 'signed-in',
+	'api/blog/comments/[id]/+server.ts PATCH': 'signed-in',
+	'api/blog/comments/[id]/+server.ts DELETE': 'signed-in',
+	'api/blog/comments/[id]/hide/+server.ts POST': 'admin',
+	'api/blog/comments/[id]/remove/+server.ts POST': 'admin',
+	'api/blog/comments/[id]/unhide/+server.ts POST': 'admin',
+};
+
+/** Loads in a private area that answer without a refusal and hold no data: an empty list, two redirects to a guarded page. */
+const DATA_FREE_LOADS = new Set([
+	`${LOCALE_ROOT}/account/notifications/+page.server.ts load`,
+	`${LOCALE_ROOT}/admin/analytics/+page.server.ts load`,
+	`${LOCALE_ROOT}/admin/db/+page.server.ts load`,
+]);
+
+const PERMITTED: Record<Role, readonly Caller[]> = {
+	'signed-in': ['member', 'blog-author', 'admin'],
+	'blog-author': ['blog-author', 'admin'],
+	admin: ['admin'],
+	credential: [],
+};
+
+/** An effect is recorded and never answers, so a handler that reaches one stops there. */
+const effects = vi.hoisted(() => {
+	const unanswered: unknown = new Proxy(() => {}, {
+		get: (_target, property) => (property === 'then' ? () => {} : unanswered),
+		apply: () => unanswered,
+	});
+	return {
+		reached: [] as string[],
+		onReach: () => {},
+		record(name: string): unknown {
+			this.reached.push(name);
+			this.onReach();
+			return unanswered;
+		},
+	};
+});
+vi.mock('$app/env', () => ({ dev: false, building: false, browser: false, version: 'test' }));
+vi.mock('#lib/server/db/index.ts', () => ({
+	db: new Proxy({}, { get: (_target, property) => effects.record(`db.${String(property)}`) }),
+}));
+
+const HANDLER_MODULES = import.meta.glob([
+	'/src/routes/**/+server.ts',
+	'/src/routes/**/+page.server.ts',
+	'/src/routes/**/+layout.server.ts',
+]);
+
+function requiredRole(relative: string, unit: string): Role | null {
+	const name = `${relative} ${unit}`;
+	if (ROLE_EXCEPTIONS[name]) return ROLE_EXCEPTIONS[name];
+	if (ADMIN_AREAS.some((area) => relative.startsWith(area))) return 'admin';
+	if (unit === 'load') return PRIVATE_PAGES.some((area) => relative.startsWith(area)) ? 'signed-in' : null;
+	const listed = relative.startsWith('api/') && relative.slice('api/'.length) in PUBLIC_ENDPOINTS;
+	if (listed || relative in PUBLIC_SURFACES) return null;
+	if (CREDENTIAL_AREAS.some((area) => relative.startsWith(area))) return 'credential';
+	return relative.startsWith(BLOG_AUTHORING) ? 'blog-author' : 'signed-in';
+}
+
+async function protectedHandlers(): Promise<ProtectedHandler[]> {
+	const handlers: ProtectedHandler[] = [];
+	for (const [path, load] of Object.entries(HANDLER_MODULES)) {
+		const relative = path.slice('/src/routes/'.length);
+		const module = (await load()) as Record<string, unknown>;
+		const units: Array<[string, string, unknown]> = [
+			...['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].map((method): [string, string, unknown] => [
+				method,
+				method,
+				module[method],
+			]),
+			['load', 'GET', module.load],
+			...Object.entries(module.actions ?? {}).map(([action, run]): [string, string, unknown] => [
+				`?/${action}`,
+				'POST',
+				run,
+			]),
+		];
+		for (const [unit, method, run] of units) {
+			const role = typeof run === 'function' ? requiredRole(relative, unit) : null;
+			if (role) handlers.push({ name: `${relative} ${unit}`, method, role, run: run as ProtectedHandler['run'] });
+		}
+	}
+	return handlers;
+}
+
+function requestFrom(caller: Caller, method: string): RequestEvent {
+	const url = new URL('https://www.v10r.test/');
+	const user = caller === 'anonymous' ? null : { id: `usr_${caller}`, email: `${caller}@v10r.test`, name: caller };
+	return {
+		url,
+		params: { id: 'missing' },
+		route: { id: '/' },
+		request: new Request(url, method === 'GET' ? {} : { method, body: new URLSearchParams() }),
+		locals: {
+			user,
+			session: user && { id: `ses_${caller}`, token: 'token', userId: user.id, createdAt: new Date() },
+			grants: caller === 'blog-author' ? ['blog-author'] : [],
+			locale: 'en',
+			clientIp: '203.0.113.7',
+			consentTier: 'necessary',
+		},
+		cookies: { get: () => undefined, getAll: () => [], set: () => {}, delete: () => {} },
+		getClientAddress: () => '203.0.113.7',
+		setHeaders: () => {},
+		depends: () => {},
+		untrack: (read: () => unknown) => read(),
+		parent: async () => ({}),
+		fetch: () => effects.record('fetch'),
+	} as unknown as RequestEvent;
+}
+
+const REFUSALS = new Set([303, 401, 403, 404, 405]);
+
+async function outcome(handler: ProtectedHandler, caller: Caller): Promise<{ refused: boolean; effects: string[] }> {
+	effects.reached = [];
+	const stoppedAtEffect = new Promise<null>((resolve) => {
+		effects.onReach = () => resolve(null);
+	});
+	const answered = Promise.resolve()
+		.then(() => handler.run(requestFrom(caller, handler.method)))
+		.catch((thrown: unknown) => (thrown instanceof Error ? null : thrown));
+	const answer = await Promise.race([answered, stoppedAtEffect]);
+	const status = (answer as { status?: unknown } | null | undefined)?.status;
+	return { refused: typeof status === 'number' && REFUSALS.has(status), effects: [...effects.reached] };
+}
+
+describe('authz boundary — every protected handler, run by a caller without the right', () => {
+	let handlers: ProtectedHandler[];
+
+	beforeAll(async () => {
+		vi.stubEnv('ADMIN_USER_ID', 'usr_admin');
+		vi.stubEnv('ENCRYPTION_KEY', 'fa'.repeat(32));
+		vi.stubEnv('BETTER_AUTH_URL', 'https://www.v10r.test');
+		vi.stubEnv('TELEGRAM_BOT_TOKEN', 'synthetic');
+		vi.stubEnv('TELEGRAM_WEBHOOK_SECRET', 'synthetic');
+		for (const provider of ['GITHUB', 'GOOGLE']) {
+			vi.stubEnv(`${provider}_CLIENT_ID`, 'test');
+			vi.stubEnv(`${provider}_CLIENT_SECRET`, 'test');
+		}
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		vi.spyOn(console, 'warn').mockImplementation(() => {});
+		handlers = await protectedHandlers();
+		return () => {
+			vi.unstubAllEnvs();
+			vi.restoreAllMocks();
+		};
+	}, 600_000);
+
+	it('runs handlers of every role, and every exception names one', () => {
+		const names = new Set(handlers.map(({ name }) => name));
+		expect(handlers.length).toBeGreaterThan(200);
+		for (const role of Object.keys(PERMITTED)) {
+			expect(handlers.filter((handler) => handler.role === role).length, role).toBeGreaterThan(5);
+		}
+		expect([...Object.keys(ROLE_EXCEPTIONS), ...DATA_FREE_LOADS].filter((name) => !names.has(name))).toEqual([]);
+	});
+
+	it.each([
+		'anonymous',
+		'member',
+		'blog-author',
+		'admin',
+	] as const)('refuses %s, before any effect, wherever the role is not enough', async (caller) => {
+		const admitted: string[] = [];
+		for (const handler of handlers) {
+			if (PERMITTED[handler.role].includes(caller)) continue;
+			const { refused, effects: reached } = await outcome(handler, caller);
+			const answered = !refused && !DATA_FREE_LOADS.has(handler.name);
+			if (answered || reached.length > 0) admitted.push(`${handler.name} (${reached.join(', ') || 'no refusal'})`);
+		}
+		expect(admitted).toEqual([]);
+	}, 120_000);
+
+	it('lets a caller with the right past the guard, so the refusals above are about the role', async () => {
+		const permitted = handlers.filter(({ role }) => PERMITTED[role].length > 0);
+		const stopped: string[] = [];
+		for (const handler of permitted) {
+			const { refused } = await outcome(handler, PERMITTED[handler.role][0]);
+			if (refused) stopped.push(handler.name);
+		}
+		expect(stopped.length, stopped.join('\n')).toBeLessThan(permitted.length / 10);
+	}, 120_000);
 });
