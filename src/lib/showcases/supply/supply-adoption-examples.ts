@@ -61,13 +61,13 @@ const DESK_UNITS: SupplyGroup = {
 	name: 'Desk playground units',
 	units: 3,
 	usageProbability: 1,
-	codeKb: [4.3, 6.7],
+	codeKb: [3, 6.6],
 	firstUseRoundTrips: [1, 2],
 	repeatUses: 1,
-	activationOverheadMs: [0, 15],
+	activationOverheadMs: [0, 36],
 	initializationMs: null,
 	memoryMb: null,
-	regressions: ['M4', 'M5'],
+	regressions: ['M5'],
 };
 
 export const PATIENT: SupplyConditions = { ...SLOW_PHONE, firstUseBudgetMs: 1000 };

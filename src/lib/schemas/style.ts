@@ -3,16 +3,16 @@ import { PALETTE_IDS } from '#lib/styles/random/palette-registry.ts';
 import { RADIUS_IDS } from '#lib/styles/random/radius-registry.ts';
 import { TYPOGRAPHY_IDS } from '#lib/styles/random/typography-registry.ts';
 
-export const PaletteIdSchema = v.picklist(PALETTE_IDS);
-export const TypographyIdSchema = v.picklist(TYPOGRAPHY_IDS);
-export const RadiusIdSchema = v.picklist(RADIUS_IDS);
+export const PaletteIdSchema = v.picklist(PALETTE_IDS, 'Unknown palette');
+export const TypographyIdSchema = v.picklist(TYPOGRAPHY_IDS, 'Unknown typography');
+export const RadiusIdSchema = v.picklist(RADIUS_IDS, 'Unknown radius');
 
 /**
  * Custom palette id shape — mirrors createId.palette() (`CP_` + 12 hex chars).
  * Checking the shape here bounds the input before any DB lookup, so a forged
  * cookie or request body cannot be used to probe with arbitrary-length strings.
  */
-export const CustomPaletteIdSchema = v.pipe(v.string(), v.regex(/^CP_[0-9a-f]{12}$/));
+export const CustomPaletteIdSchema = v.pipe(v.string(), v.regex(/^CP_[0-9a-f]{12}$/, 'Unknown palette'));
 
 /**
  * A partial style pick. Every field is optional and merges onto the visitor's
@@ -21,7 +21,7 @@ export const CustomPaletteIdSchema = v.pipe(v.string(), v.regex(/^CP_[0-9a-f]{12
  */
 export const StylePickSchema = v.pipe(
 	v.object({
-		paletteId: v.optional(v.union([PaletteIdSchema, CustomPaletteIdSchema])),
+		paletteId: v.optional(v.union([PaletteIdSchema, CustomPaletteIdSchema], 'Unknown palette')),
 		typographyId: v.optional(TypographyIdSchema),
 		radiusId: v.optional(RadiusIdSchema),
 	}),
