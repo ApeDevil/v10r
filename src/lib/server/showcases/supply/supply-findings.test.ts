@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SUPPLY_BENCHMARK, supplyFindings } from './index.ts';
 
-const report = readFileSync('scripts/afs/playground-benchmark/results/d9d1f00/report.md', 'utf8');
+const report = readFileSync('scripts/afs/playground-benchmark/results/3c2388c/report.md', 'utf8');
 
 function row(section: string, start: string, text = report): string[] {
 	const lines = text.split('\n');
@@ -46,7 +46,7 @@ describe('supply findings', () => {
 		};
 		expect(SUPPLY_BENCHMARK.readyMs).toEqual(times(phone, 'shell ready'));
 		expect(SUPPLY_BENCHMARK.firstSheetMs).toEqual(times(phone, 'first activation P1'));
-		expect(SUPPLY_BENCHMARK.firstNotesMs).toEqual(times(phone, 'first activation P2'));
+		expect(SUPPLY_BENCHMARK.firstNotesMs).toEqual(times(phone, 'first activation P2 with its preview'));
 		expect(SUPPLY_BENCHMARK.repeatSheetMs).toEqual(times('### N0 · 1440x900 · C0', 'repeat activation P1 (S9)'));
 	});
 
@@ -56,6 +56,6 @@ describe('supply findings', () => {
 			expect(findings.measures.every((measure) => measure.basis.length > 0)).toBe(true);
 			expect(findings.rules).toHaveLength(5);
 		}
-		expect(supplyFindings('en').verdict).toContain('15.3 kB');
+		expect(supplyFindings('en').verdict).toContain('13.6 kB');
 	});
 });

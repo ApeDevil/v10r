@@ -287,7 +287,7 @@ playground, can fail on it. AFS-04 and AFS-05 cite them by id.
 |---|---|---|
 | `declared-before-requested` | Every `requested` unit, and its parent, has a prior `declared` (tools included). Nothing is reachable only after its code loads. | log test |
 | `commands-without-code` | Every command and chord of an unloaded panel or tool appears in the kebab, mobile sheet and `?` dialog from the catalog alone. | browser test |
-| `initial-excludes-unopened` | In the adaptive run, before any `requested`, no `code-settled` names a panel or tool module. | log test + resource timing |
+| `initial-excludes-unopened` | In the adaptive run, before any `requested`, no `code-settled` names a module the catalog supplies on use. A part declared as startup code, like the Notes editor (#440), is no violation; its preview is. | log test + resource timing |
 | `one-settle-per-start` | Every `code-started` and `data-started` has exactly one matching settle. | log test |
 | `failure-is-visible` | Every `failed` leaves a visible error with a retry when `retryable`, and the panel's other units keep working. | browser test |
 | `retry-converges` | After a transient failure, one `retried` followed by `ok` leads to `mounted` with no duplicate mount. | log test |

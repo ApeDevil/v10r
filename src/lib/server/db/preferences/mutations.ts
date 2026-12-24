@@ -54,15 +54,16 @@ export async function consumeTransparencyMarker(userId: string): Promise<boolean
 	return rows.length > 0;
 }
 
-/** Update user preferences (partial update, auto-set updatedAt) */
+/** Store the named fields and leave the others as they are. The account's first save creates its row. */
 export async function updatePreferences(
 	userId: string,
 	data: Partial<Omit<typeof userPreferences.$inferInsert, 'userId'>>,
 ) {
+	const saved = { ...data, updatedAt: new Date() };
 	const [row] = await db
-		.update(userPreferences)
-		.set({ ...data, updatedAt: new Date() })
-		.where(eq(userPreferences.userId, userId))
+		.insert(userPreferences)
+		.values({ ...saved, userId })
+		.onConflictDoUpdate({ target: userPreferences.userId, set: saved })
 		.returning();
 	return row;
 }

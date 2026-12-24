@@ -15,7 +15,7 @@
  * `boundHistoryToolResults` for results replayed from earlier turns, which the orchestrator
  * rebuilds from stored messages without the tool set (so no `toModelOutput` runs for them).
  */
-import type { ModelMessage, ToolSet } from 'ai';
+import type { ModelMessage, ToolExecutionOptions, ToolSet } from 'ai';
 import { TOOL_MANIFEST, type ToolResultOrigin } from '#lib/types/ai-tools.ts';
 import { escapeXmlAttr, escapeXmlText } from '#lib/utils/xml.ts';
 
@@ -48,6 +48,7 @@ export function withUntrustedBoundary(tools: ToolSet): ToolSet {
 			resultOriginOf(name) === 'user'
 				? {
 						...toolDef,
+						...(toolDef.execute ? { execute: boundThrownError(name, toolDef.execute) } : {}),
 						toModelOutput: ({ output }: { output: unknown }) => ({
 							type: 'text' as const,
 							value: wrapUntrusted(name, typeof output === 'string' ? output : JSON.stringify(output ?? null)),
@@ -56,6 +57,20 @@ export function withUntrustedBoundary(tools: ToolSet): ToolSet {
 				: toolDef;
 	}
 	return bounded as ToolSet;
+}
+
+/** The AI SDK answers a thrown error with its message as `error-text`, past `toModelOutput`. */
+function boundThrownError(toolName: string, execute: NonNullable<ToolSet[string]['execute']>) {
+	return async (input: unknown, options: ToolExecutionOptions<unknown>) => {
+		try {
+			return await execute(input as never, options as never);
+		} catch (error) {
+			if (options.abortSignal?.aborted) throw error;
+			throw new Error(wrapUntrusted(toolName, error instanceof Error ? error.message : String(error)), {
+				cause: error,
+			});
+		}
+	};
 }
 
 /**
