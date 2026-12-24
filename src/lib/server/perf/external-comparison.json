@@ -1,0 +1,434 @@
+{
+	"recordedAt": "2026-12-24T09:29:30.913Z",
+	"revision": "8ca8bff5c4924828cf265863a7eb8c4d43c6d970",
+	"sourcesDigest": "254d9041e534c5e4df1ec94093cc5e02bfe7ff2649be4e2621dbfee96cd65829",
+	"environment": {
+		"node": "v22.24.0",
+		"platform": "linux-x64",
+		"cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+		"logicalCpus": 4
+	},
+	"alternative": {
+		"name": "cockatiel",
+		"version": "4.0.0",
+		"license": "MIT",
+		"integrity": "sha512-XpUZJnogsd03BGB19T9sv7Xb8SwvD8JddZV2Tlp0LNspopZ6Idv24ZwCl8vAGJ6JwODZ0zLRYVj3NWvmRcUDqA=="
+	},
+	"repetitions": {
+		"processesPerArm": 14,
+		"batchesPerProcess": 30,
+		"callsPerBatch": 2000,
+		"warmupCalls": 20000
+	},
+	"contracts": {
+		"unprotected": [
+			{
+				"id": "pool-overflow",
+				"originCalls": 20,
+				"outcome": "answered 20, pool-full 0, peak 20",
+				"met": false
+			},
+			{
+				"id": "pool-slot-after-failure",
+				"originCalls": 3,
+				"outcome": "dependency down, answered, answered",
+				"met": false
+			},
+			{
+				"id": "circuit-opens",
+				"originCalls": 12,
+				"outcome": "dependency down 12, circuit-open 0",
+				"met": false
+			},
+			{
+				"id": "circuit-recovers",
+				"originCalls": 8,
+				"outcome": "answered, then answered, then answered",
+				"met": false
+			},
+			{
+				"id": "circuit-reopens",
+				"originCalls": 5,
+				"outcome": "dependency down, then dependency down",
+				"met": false
+			},
+			{
+				"id": "time-limit",
+				"originCalls": 1,
+				"outcome": "answered, signal untouched",
+				"met": false
+			},
+			{
+				"id": "retry-recovers",
+				"originCalls": 1,
+				"outcome": "dependency down",
+				"met": false
+			},
+			{
+				"id": "retry-gives-up",
+				"originCalls": 1,
+				"outcome": "dependency down",
+				"met": false
+			},
+			{
+				"id": "retry-within-budget",
+				"originCalls": 1,
+				"outcome": "answered",
+				"met": false
+			},
+			{
+				"id": "attempt-limit",
+				"originCalls": 1,
+				"outcome": "answered",
+				"met": false
+			},
+			{
+				"id": "refusal-not-retried",
+				"originCalls": 2,
+				"outcome": "answered after 1 attempt",
+				"met": false
+			}
+		],
+		"velociraptor": [
+			{
+				"id": "pool-overflow",
+				"originCalls": 8,
+				"outcome": "answered 8, pool-full 12, peak 4",
+				"met": true
+			},
+			{
+				"id": "pool-slot-after-failure",
+				"originCalls": 2,
+				"outcome": "dependency down, answered, pool-full",
+				"met": true
+			},
+			{
+				"id": "circuit-opens",
+				"originCalls": 3,
+				"outcome": "dependency down 3, circuit-open 9",
+				"met": true
+			},
+			{
+				"id": "circuit-recovers",
+				"originCalls": 7,
+				"outcome": "circuit-open, then answered, then answered",
+				"met": true
+			},
+			{
+				"id": "circuit-reopens",
+				"originCalls": 4,
+				"outcome": "dependency down, then circuit-open",
+				"met": true
+			},
+			{
+				"id": "time-limit",
+				"originCalls": 1,
+				"outcome": "timed-out, signal aborted",
+				"met": true
+			},
+			{
+				"id": "retry-recovers",
+				"originCalls": 3,
+				"outcome": "answered",
+				"met": true
+			},
+			{
+				"id": "retry-gives-up",
+				"originCalls": 4,
+				"outcome": "dependency down",
+				"met": true
+			},
+			{
+				"id": "retry-within-budget",
+				"originCalls": 1,
+				"outcome": "timed-out",
+				"met": true
+			},
+			{
+				"id": "attempt-limit",
+				"originCalls": 2,
+				"outcome": "answered",
+				"met": true
+			},
+			{
+				"id": "refusal-not-retried",
+				"originCalls": 1,
+				"outcome": "pool-full after 1 attempt",
+				"met": true
+			}
+		],
+		"cockatiel": [
+			{
+				"id": "pool-overflow",
+				"originCalls": 8,
+				"outcome": "answered 8, pool-full 12, peak 4",
+				"met": true
+			},
+			{
+				"id": "pool-slot-after-failure",
+				"originCalls": 2,
+				"outcome": "dependency down, answered, pool-full",
+				"met": true
+			},
+			{
+				"id": "circuit-opens",
+				"originCalls": 3,
+				"outcome": "dependency down 3, circuit-open 9",
+				"met": true
+			},
+			{
+				"id": "circuit-recovers",
+				"originCalls": 7,
+				"outcome": "circuit-open, then answered, then answered",
+				"met": true
+			},
+			{
+				"id": "circuit-reopens",
+				"originCalls": 4,
+				"outcome": "dependency down, then circuit-open",
+				"met": true
+			},
+			{
+				"id": "time-limit",
+				"originCalls": 1,
+				"outcome": "timed-out, signal aborted",
+				"met": true
+			},
+			{
+				"id": "retry-recovers",
+				"originCalls": 3,
+				"outcome": "answered",
+				"met": true
+			},
+			{
+				"id": "retry-gives-up",
+				"originCalls": 4,
+				"outcome": "dependency down",
+				"met": true
+			},
+			{
+				"id": "retry-within-budget",
+				"originCalls": 1,
+				"outcome": "timed-out",
+				"met": true
+			},
+			{
+				"id": "attempt-limit",
+				"originCalls": 2,
+				"outcome": "answered",
+				"met": true
+			},
+			{
+				"id": "refusal-not-retried",
+				"originCalls": 1,
+				"outcome": "pool-full after 1 attempt",
+				"met": true
+			}
+		]
+	},
+	"differences": {
+		"unprotected": [
+			{
+				"id": "recovery-burst",
+				"originCalls": 10,
+				"outcome": "10 of 10 reached the failing dependency"
+			},
+			{
+				"id": "abandoned-while-waiting",
+				"originCalls": 2,
+				"outcome": "answered, work ran for nobody"
+			},
+			{
+				"id": "late-attempt",
+				"originCalls": 1,
+				"outcome": "0 calls after the caller was refused"
+			}
+		],
+		"velociraptor": [
+			{
+				"id": "recovery-burst",
+				"originCalls": 10,
+				"outcome": "10 of 10 reached the failing dependency"
+			},
+			{
+				"id": "abandoned-while-waiting",
+				"originCalls": 2,
+				"outcome": "timed-out, work ran for nobody"
+			},
+			{
+				"id": "late-attempt",
+				"originCalls": 1,
+				"outcome": "0 calls after the caller was refused"
+			}
+		],
+		"cockatiel": [
+			{
+				"id": "recovery-burst",
+				"originCalls": 1,
+				"outcome": "1 of 10 reached the failing dependency"
+			},
+			{
+				"id": "abandoned-while-waiting",
+				"originCalls": 1,
+				"outcome": "timed-out, work dropped"
+			},
+			{
+				"id": "late-attempt",
+				"originCalls": 2,
+				"outcome": "1 calls after the caller was refused"
+			}
+		]
+	},
+	"nanosecondsPerCall": [
+		{
+			"path": "pool",
+			"arms": {
+				"unprotected": {
+					"median": 87,
+					"low": 81,
+					"high": 116
+				},
+				"velociraptor": {
+					"median": 176,
+					"low": 171,
+					"high": 244
+				},
+				"cockatiel": {
+					"median": 203,
+					"low": 195,
+					"high": 227
+				}
+			},
+			"addedCostRatio": {
+				"ratio": 0.76,
+				"low": 0.58,
+				"high": 1.32
+			}
+		},
+		{
+			"path": "circuit",
+			"arms": {
+				"unprotected": {
+					"median": 87,
+					"low": 83,
+					"high": 116
+				},
+				"velociraptor": {
+					"median": 819,
+					"low": 714,
+					"high": 848
+				},
+				"cockatiel": {
+					"median": 301,
+					"low": 286,
+					"high": 343
+				}
+			},
+			"addedCostRatio": {
+				"ratio": 3.42,
+				"low": 2.7,
+				"high": 3.88
+			}
+		},
+		{
+			"path": "time limit",
+			"arms": {
+				"unprotected": {
+					"median": 70,
+					"low": 67,
+					"high": 108
+				},
+				"velociraptor": {
+					"median": 4843,
+					"low": 4637,
+					"high": 5180
+				},
+				"cockatiel": {
+					"median": 1781,
+					"low": 1734,
+					"high": 1955
+				}
+			},
+			"addedCostRatio": {
+				"ratio": 2.79,
+				"low": 2.5,
+				"high": 3.01
+			}
+		},
+		{
+			"path": "retry within a budget",
+			"arms": {
+				"unprotected": {
+					"median": 65,
+					"low": 62,
+					"high": 111
+				},
+				"velociraptor": {
+					"median": 5701,
+					"low": 5599,
+					"high": 5915
+				},
+				"cockatiel": {
+					"median": 4191,
+					"low": 4057,
+					"high": 4329
+				}
+			},
+			"addedCostRatio": {
+				"ratio": 1.37,
+				"low": 1.31,
+				"high": 1.42
+			}
+		},
+		{
+			"path": "circuit around pool around retry",
+			"arms": {
+				"unprotected": {
+					"median": 68,
+					"low": 63,
+					"high": 91
+				},
+				"velociraptor": {
+					"median": 7802,
+					"low": 7632,
+					"high": 9637
+				},
+				"cockatiel": {
+					"median": 4605,
+					"low": 4494,
+					"high": 4716
+				}
+			},
+			"addedCostRatio": {
+				"ratio": 1.7,
+				"low": 1.65,
+				"high": 2.11
+			}
+		},
+		{
+			"path": "refusal by an open circuit",
+			"arms": {
+				"unprotected": {
+					"median": 97,
+					"low": 96,
+					"high": 135
+				},
+				"velociraptor": {
+					"median": 2929,
+					"low": 2882,
+					"high": 3044
+				},
+				"cockatiel": {
+					"median": 3958,
+					"low": 3886,
+					"high": 5199
+				}
+			},
+			"addedCostRatio": {
+				"ratio": 0.73,
+				"low": 0.56,
+				"high": 0.77
+			}
+		}
+	]
+}
