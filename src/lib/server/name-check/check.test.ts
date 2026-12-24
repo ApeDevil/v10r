@@ -178,6 +178,25 @@ describe('checkName', () => {
 		expect(search).toHaveBeenCalledTimes(1);
 	});
 
+	it('does not cache the domain rows of a search everyone stopped waiting for', async () => {
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		const answering = async () => Response.json({ status: ['active'] });
+		const hanging = ((_url: string, init: RequestInit) =>
+			new Promise((_, reject) => {
+				if (init.signal?.aborted) reject(init.signal.reason);
+				init.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+			})) as unknown as typeof fetch;
+		const run = (budgetMs: number, fetch: typeof globalThis.fetch) =>
+			checkName(query, { ...options(), fetch, deadline: startDeadline(budgetMs), sources: [rdapSource] });
+
+		expect((await run(20, hanging)).coverage[0]?.status).toBe('timed_out');
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		const later = await run(2_000, answering as unknown as typeof fetch);
+
+		expect(later.coverage[0]).toMatchObject({ status: 'complete', cached: false });
+		expect(later.matches.find((match) => match.label === 'velora.com')).toMatchObject({ registration: 'registered' });
+	});
+
 	it('counts one failed upstream call once, however many identical checks waited for it', async () => {
 		vi.spyOn(console, 'error').mockImplementation(() => {});
 		let calls = 0;

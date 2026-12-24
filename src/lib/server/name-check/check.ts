@@ -183,10 +183,10 @@ async function askUpstream(
 					throw new NameSourceError('quota_exhausted', `${source.id} spent its daily quota`);
 				}
 				const signal = AbortSignal.any([expired, abandoned]);
-				return {
-					retrievedAt: base.now().toISOString(),
-					matches: await source.search(query, { ...base, deadline: ceiling, signal }),
-				};
+				const retrievedAt = base.now().toISOString();
+				const matches = await source.search(query, { ...base, deadline: ceiling, signal });
+				abandoned.throwIfAborted();
+				return { retrievedAt, matches };
 			});
 		});
 		await breaker.recordSuccess(source.id);

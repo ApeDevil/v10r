@@ -74,6 +74,8 @@ export async function readThrough<T>(
 			key,
 			async (abandoned) => {
 				const value = await compute(abandoned);
+				// Work that swallowed its cancellation may answer with less than it was asked for.
+				abandoned.throwIfAborted();
 				await writeTiered(policy, key, value);
 				return value;
 			},
