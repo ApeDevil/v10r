@@ -50,7 +50,6 @@ export interface EmbedOptions extends EmbeddingBudget {
 	connection?: EmbeddingConnection;
 }
 
-/** Reserve the estimate for `texts`, or throw the budget's refusal. */
 export async function reserveEmbedding(texts: readonly string[], budget: EmbeddingBudget): Promise<TokenReservation> {
 	const estimate = texts.reduce((sum, text) => sum + estimateTextTokens(text), 0);
 	const admission = await reserveTokens(budget.budgetId, estimate, { optional: budget.optional });
@@ -58,7 +57,6 @@ export async function reserveEmbedding(texts: readonly string[], budget: Embeddi
 	return admission.reservation;
 }
 
-/** The tokens an embedding call reported, when the provider reports them. */
 function reportedTokens(result: { usage?: { tokens?: number } }): number | undefined {
 	return result.usage?.tokens;
 }
@@ -74,7 +72,6 @@ const documentEmbeddingOptions = {
 };
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-/** The transient Gemini-quota error family worth retrying (matches the ingest script). */
 const RETRYABLE_EMBED_ERROR = /quota|rate|429|RESOURCE_EXHAUSTED/i;
 
 /** Error class + HTTP status for a log line — never the message (it can echo the request). */
@@ -85,15 +82,8 @@ function describeEmbedError(err: unknown): string {
 }
 
 /**
- * Retry an embedding call on transient quota / rate-limit (429) errors with exponential
- * backoff. Without this a single 429 silently ungrounds an entire chat turn (the one
- * shared embed call funnels every grounding lane of the turn). Only the
- * quota family is retried — anything else (e.g. a missing key) fails fast. Budgets are
- * asymmetric: the interactive query path uses a tight budget so a grounded turn can't
- * hang; the batch ingest path can afford to wait out a longer backoff.
- *
- * Every failed attempt logs its own elapsed time and error class, so a slow grounded turn
- * can be read off the server log as "one 8 s attempt" or "two 1 s attempts + backoff".
+ * Retries only the quota family: a single 429 would otherwise silently unground a whole chat
+ * turn, while anything else (a missing key) fails fast.
  */
 async function withEmbedRetry<T>(
 	fn: () => Promise<T>,
@@ -120,7 +110,6 @@ async function withEmbedRetry<T>(
 	throw lastErr;
 }
 
-/** Generate a single embedding for a query string. */
 export async function generateEmbedding(text: string, options: EmbedOptions): Promise<number[]> {
 	try {
 		const model = await getEmbeddingModel(options.connection);
@@ -146,7 +135,6 @@ export async function generateEmbedding(text: string, options: EmbedOptions): Pr
 	}
 }
 
-/** Generate embeddings for multiple texts in a single batch. */
 export async function generateEmbeddings(texts: string[], budget: EmbeddingBudget): Promise<number[][]> {
 	if (texts.length === 0) return [];
 
