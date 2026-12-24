@@ -98,21 +98,30 @@ export function dataPreloadIsFile(url: URL, cookies = ''): boolean {
 	return true;
 }
 
-function holdDataUntilNavigation(event: Event): void {
+/** A guess here takes the bandwidth of the page the reader does ask for. Safari and Firefox report nothing. */
+function connectionIsSlow(): boolean {
+	const { connection } = navigator as Navigator & { connection?: { effectiveType?: string } };
+	return /2g/.test(connection?.effectiveType ?? '');
+}
+
+function narrowPreload(event: Event): void {
 	const link = (event.target as Element | null)?.closest?.('a');
 	if (!link || link.closest('[data-sveltekit-preload-data]') !== document.body) return;
 	const url = new URL(link instanceof SVGAElement ? link.href.baseVal : link.href, document.baseURI);
-	if (url.origin !== location.origin || dataPreloadIsFile(url, document.cookie)) return;
-	link.setAttribute('data-sveltekit-preload-data', 'false');
-	if (!link.closest('[data-sveltekit-preload-code]')) link.setAttribute('data-sveltekit-preload-code', 'hover');
+	if (url.origin !== location.origin) return;
+	const file = dataPreloadIsFile(url, document.cookie);
+	const slow = connectionIsSlow();
+	if (file && !slow) return;
+	link.setAttribute('data-sveltekit-preload-data', file ? 'tap' : 'false');
+	if (!link.closest('[data-sveltekit-preload-code]'))
+		link.setAttribute('data-sveltekit-preload-code', slow ? 'tap' : 'hover');
 }
 
 const INTENT_EVENTS = ['mouseover', 'mousedown', 'touchstart'] as const;
 
 export function governPreloads(): () => void {
-	for (const type of INTENT_EVENTS)
-		document.addEventListener(type, holdDataUntilNavigation, { capture: true, passive: true });
+	for (const type of INTENT_EVENTS) document.addEventListener(type, narrowPreload, { capture: true, passive: true });
 	return () => {
-		for (const type of INTENT_EVENTS) document.removeEventListener(type, holdDataUntilNavigation, { capture: true });
+		for (const type of INTENT_EVENTS) document.removeEventListener(type, narrowPreload, { capture: true });
 	};
 }
