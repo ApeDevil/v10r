@@ -275,7 +275,7 @@ Entry point into all 19 showcase cards, grouped into five domain sections derive
 **Page content:**
 - Sticky `PageHeader` (title + description), height bound for anchor scroll-margin
 - Jump-nav linking to each domain section's anchor
-- One `<section>` per domain, cards rendered as `LinkCard`s (icon, title, description, sublinks) in a `NavGrid`
+- One `<section>` per domain, cards rendered as `LinkCard`s (plate, title, description, sublinks) in a `NavGrid`. A plate is a line drawing of the demo: one `<symbol>` per card in the page's `showcase-plates.svg`, named by the last part of the card's address and drawn with theme tokens. The Workflows, Docs and Studio hubs work the same way; `hub-plates.test.ts` holds the drawings and the cards equal
 
 **Domains (registry order):**
 

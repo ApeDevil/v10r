@@ -41,6 +41,7 @@ const entries = $derived(resolveShowcaseDocs(deLocalizeHref(page.url.pathname)))
 <style>
 	.showcase-docs {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--spacing-2);
 	}

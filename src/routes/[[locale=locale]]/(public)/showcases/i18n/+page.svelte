@@ -365,6 +365,11 @@ const sections = $derived([
 			gap: var(--spacing-1);
 		}
 
+		.demo-label {
+			max-width: 100%;
+			overflow-wrap: anywhere;
+		}
+
 		.demo-value {
 			text-align: left;
 		}

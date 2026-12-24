@@ -1,4 +1,5 @@
 import { and, asc, count, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { baseLocale } from '#lib/i18n/index.ts';
 import { db } from '#lib/server/db/index.ts';
 import { localeRegconfig } from '#lib/server/db/regconfig.ts';
 import { user } from '#lib/server/db/schema/auth/index.ts';
@@ -25,6 +26,37 @@ import type {
 
 const DEFAULT_PAGE_SIZE = 20;
 
+const headlineColumns = {
+	postId: revision.postId,
+	title: revision.title,
+	summary: revision.summary,
+	locale: revision.locale,
+};
+
+/** One row per post, straight from `blog_revision_post_created_idx`, however many edits and locales exist. */
+function latestHeadlines(postIds: string[]) {
+	return db
+		.selectDistinctOn([revision.postId], headlineColumns)
+		.from(revision)
+		.where(inArray(revision.postId, postIds))
+		.orderBy(revision.postId, desc(revision.createdAt));
+}
+
+/** One published revision per post: the reader's locale, else English, else the first other one. */
+function publishedHeadlines(postIds: string[], locale: string) {
+	return db
+		.selectDistinctOn([publishedRevision.postId], headlineColumns)
+		.from(publishedRevision)
+		.innerJoin(revision, eq(revision.id, publishedRevision.revisionId))
+		.where(inArray(publishedRevision.postId, postIds))
+		.orderBy(
+			publishedRevision.postId,
+			desc(eq(publishedRevision.locale, locale)),
+			desc(eq(publishedRevision.locale, baseLocale)),
+			publishedRevision.locale,
+		);
+}
+
 export async function listPosts(options: ListPostsOptions = {}): Promise<{
 	items: PostListItem[];
 	total: number;
@@ -35,6 +67,7 @@ export async function listPosts(options: ListPostsOptions = {}): Promise<{
 		domainSlug,
 		tagSlug,
 		search,
+		locale,
 		page = 1,
 		pageSize = DEFAULT_PAGE_SIZE,
 		sort = 'created',
@@ -110,20 +143,8 @@ export async function listPosts(options: ListPostsOptions = {}): Promise<{
 	const postIds = posts.map((p) => p.id);
 	const domainIds = [...new Set(posts.map((p) => p.domainId).filter(Boolean))] as string[];
 
-	const [latestRevisions, postTagRows, domainRows] = await Promise.all([
-		// LATEST revision title/summary per post. DISTINCT ON (post_id) + ORDER BY
-		// (post_id, created_at DESC) returns one row per post straight from the
-		// blog_revision_post_created_idx composite index — instead of reading every
-		// revision of every post and de-duplicating in JS (unbounded in edits × locales).
-		db
-			.selectDistinctOn([revision.postId], {
-				postId: revision.postId,
-				title: revision.title,
-				summary: revision.summary,
-			})
-			.from(revision)
-			.where(inArray(revision.postId, postIds))
-			.orderBy(revision.postId, desc(revision.createdAt)),
+	const [headlines, postTagRows, domainRows] = await Promise.all([
+		locale ? publishedHeadlines(postIds, locale) : latestHeadlines(postIds),
 		db
 			.select({
 				postId: postTag.postId,
@@ -148,10 +169,7 @@ export async function listPosts(options: ListPostsOptions = {}): Promise<{
 				),
 	]);
 
-	const revisionMap = new Map<string, { title: string; summary: string | null }>();
-	for (const r of latestRevisions) {
-		revisionMap.set(r.postId, { title: r.title, summary: r.summary });
-	}
+	const headlineByPost = new Map(headlines.map((headline) => [headline.postId, headline]));
 
 	const tagMap = new Map<string, PostListItem['tags']>();
 	for (const row of postTagRows) {
@@ -177,11 +195,12 @@ export async function listPosts(options: ListPostsOptions = {}): Promise<{
 	}
 
 	let items: PostListItem[] = posts.map((p) => {
-		const rev = revisionMap.get(p.id);
+		const headline = headlineByPost.get(p.id);
 		return {
 			...p,
-			title: rev?.title ?? '(untitled)',
-			summary: rev?.summary ?? null,
+			title: headline?.title ?? '(untitled)',
+			summary: headline?.summary ?? null,
+			locale: headline?.locale ?? null,
 			domain: p.domainId ? (domainMap.get(p.domainId) ?? null) : null,
 			tags: tagMap.get(p.id) ?? [],
 		};
@@ -443,6 +462,7 @@ export async function listPublishedPostsForFeed(limit = 20): Promise<
 		slug: string;
 		title: string;
 		summary: string | null;
+		locale: string | null;
 		publishedAt: Date;
 		authorName: string | null;
 	}[]
@@ -466,31 +486,18 @@ export async function listPublishedPostsForFeed(limit = 20): Promise<
 	const postRows = await db.select({ id: post.id, slug: post.slug }).from(post).where(inArray(post.slug, postSlugs));
 
 	const slugToId = new Map(postRows.map((p) => [p.slug, p.id]));
-	const postIds = [...slugToId.values()];
 
-	// One row per post via DISTINCT ON + the composite index.
-	const latestRevisions = await db
-		.selectDistinctOn([revision.postId], {
-			postId: revision.postId,
-			title: revision.title,
-			summary: revision.summary,
-		})
-		.from(revision)
-		.where(inArray(revision.postId, postIds))
-		.orderBy(revision.postId, desc(revision.createdAt));
-
-	const revisionMap = new Map<string, { title: string; summary: string | null }>();
-	for (const r of latestRevisions) {
-		revisionMap.set(r.postId, { title: r.title, summary: r.summary });
-	}
+	const headlines = await publishedHeadlines([...slugToId.values()], baseLocale);
+	const headlineByPost = new Map(headlines.map((headline) => [headline.postId, headline]));
 
 	return posts.map((p) => {
 		const postId = slugToId.get(p.slug);
-		const rev = postId ? revisionMap.get(postId) : undefined;
+		const headline = postId ? headlineByPost.get(postId) : undefined;
 		return {
 			slug: p.slug,
-			title: rev?.title ?? '(untitled)',
-			summary: rev?.summary ?? null,
+			title: headline?.title ?? '(untitled)',
+			summary: headline?.summary ?? null,
+			locale: headline?.locale ?? null,
 			publishedAt: p.publishedAt ?? new Date(),
 			authorName: p.authorName,
 		};

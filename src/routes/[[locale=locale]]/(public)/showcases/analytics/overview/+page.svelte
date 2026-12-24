@@ -202,7 +202,7 @@ const countryData: ChartData<'bar'> = $derived({
 
 <div class="reseed-section">
 	<Button variant="outline" onclick={() => (resetDialogOpen = true)}>
-		<span class="i-lucide-refresh-cw text-icon-sm" aria-hidden="true"></span>
+		<span class="i-lucide-refresh-cw text-icon-sm mr-2" aria-hidden="true"></span>
 		{m.showcase_analytics_overview_btn_reset()}
 	</Button>
 </div>

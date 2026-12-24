@@ -21,7 +21,12 @@
  * `scripts/build/static-delivery-routes.ts` writes the last two into the deployment's routing table;
  * `static-delivery.gate.test.ts` holds these declarations and the route files equal.
  */
-import { ATLAS_PERSPECTIVE_COOKIE, ATLAS_PERSPECTIVES, STAGE_PERSPECTIVES } from '#lib/ontology/atlas-layout.ts';
+import {
+	ATLAS_PERSPECTIVE_COOKIE,
+	ATLAS_PERSPECTIVES,
+	OPENING_PERSPECTIVE,
+	STAGE_PERSPECTIVES,
+} from '#lib/ontology/atlas-layout.ts';
 import { LEGAL_PAGE_HEADERS } from '#lib/server/legal/index.ts';
 import { PUBLIC_ROUTE_PREFIX } from './crawlable-address.ts';
 
@@ -181,7 +186,7 @@ export const REQUEST_STATE: Readonly<Record<string, RequestState>> = {
 		files: {
 			query: 'perspective',
 			values: ATLAS_PERSPECTIVES,
-			pageDefault: 'strata',
+			pageDefault: OPENING_PERSPECTIVE,
 			remembered: { cookie: ATLAS_PERSPECTIVE_COOKIE, values: STAGE_PERSPECTIVES },
 		},
 	},

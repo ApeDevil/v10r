@@ -161,6 +161,15 @@ $effect(() => {
 		font-size: 0.9em;
 	}
 
+	@media (max-width: 899px) {
+		.markdown-prose :global(table) {
+			display: block;
+			width: max-content;
+			max-width: 100%;
+			overflow-x: auto;
+		}
+	}
+
 	.markdown-prose :global(th),
 	.markdown-prose :global(td) {
 		border: 1px solid var(--color-border);

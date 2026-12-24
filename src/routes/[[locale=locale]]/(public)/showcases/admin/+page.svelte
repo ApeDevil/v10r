@@ -216,6 +216,7 @@ const sections = $derived([
 
 	.section-head {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--spacing-3);
 		margin-bottom: var(--spacing-4);

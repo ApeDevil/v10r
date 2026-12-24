@@ -44,11 +44,7 @@ $effect(() => {
 });
 const reader = $derived(
 	inBrowser
-		? anatomyReaderState(
-				page.url.searchParams,
-				{ remembered: getCookie(ATLAS_PERSPECTIVE_COOKIE), compact: /Mobi|Android/i.test(navigator.userAgent) },
-				data.narrowable,
-			)
+		? anatomyReaderState(page.url.searchParams, { remembered: getCookie(ATLAS_PERSPECTIVE_COOKIE) }, data.narrowable)
 		: { view: reading.perspective, stage: data.stage, narrowing: data.narrowing },
 );
 /** The conditions the address settles: asked of the server (`settle`), or carried by a link (`cond`). */
@@ -211,7 +207,7 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 
 	<div class="controls">
 		<Button href={stage(reader.stage)} variant="outline" size="sm">
-			<span class="i-lucide-arrow-left" aria-hidden="true"></span>
+			<span class="i-lucide-arrow-left mr-2" aria-hidden="true"></span>
 			Back to {stageLabel}
 		</Button>
 		<AtlasPerspectives
@@ -340,7 +336,7 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 			</ul>
 			<p class="muted">
 				{anatomy.checks.executed} of {anatomy.checks.total} checks executed, {anatomy.checks.verifying} verifying,
-				{anatomy.checks.demonstrating} demonstrating. <a href={read({ view: 'evidence' })} data-sveltekit-noscroll>Read the evidence</a>
+				{anatomy.checks.demonstrating} demonstrating. <a href={read({ view: 'evidence' })} data-sveltekit-reset="false">Read the evidence</a>
 			</p>
 		</section>
 		<section aria-labelledby="implementation-heading">
@@ -388,7 +384,7 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 		{/if}
 		<nav class="readings" aria-label="Explorer perspectives">
 			{#each reading.perspectives as perspective (perspective.id)}
-				<a href={read({ view: perspective.id })} data-sveltekit-noscroll aria-current={reader.view === perspective.id ? 'page' : undefined}
+				<a href={read({ view: perspective.id })} data-sveltekit-reset="false" aria-current={reader.view === perspective.id ? 'page' : undefined}
 					>{perspective.label}</a
 				>
 			{/each}
@@ -560,7 +556,7 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 						{@const fields = carried(others)}
 						<li>
 							<code>{condition.id}</code> — {condition.when} · <strong>{condition.state}</strong>
-							<form class="settle" method="get" action={localizeHref(anatomyHref(anatomy.id))} data-sveltekit-noscroll>
+							<form class="settle" method="get" action={localizeHref(anatomyHref(anatomy.id))} data-sveltekit-reset="false">
 								{#each fields as [name, value], index (index)}<input type="hidden" {name} {value} />{/each}
 								<Button type="submit" variant="link" size="inline" name="settle" value={`${condition.id}:satisfied`}>satisfied</Button>
 								<Button type="submit" variant="link" size="inline" name="settle" value={`${condition.id}:unsatisfied`}>unsatisfied</Button>
@@ -627,7 +623,7 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 		margin: 0 0 var(--spacing-2);
 	}
 	.count {
-		opacity: 0.7;
+		color: var(--color-muted);
 		letter-spacing: 0;
 	}
 	.badges {

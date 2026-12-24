@@ -58,7 +58,7 @@ const hasContent = $derived(
 			<div class="controls-header">
 				<h2 class="controls-title">Customize</h2>
 				<Button variant="ghost" size="sm" class="reset-btn" onclick={onreset}>
-					<span class="i-lucide-rotate-ccw" aria-hidden="true"></span>
+					<span class="i-lucide-rotate-ccw mr-2" aria-hidden="true"></span>
 					Reset
 				</Button>
 			</div>

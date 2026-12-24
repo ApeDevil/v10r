@@ -482,6 +482,8 @@ const LADDER_ROWS: { stage: Stage; grayscale: boolean; label: () => string }[] =
 
 <style>
 	.page {
+		width: 100%;
+		box-sizing: border-box;
 		max-width: var(--layout-max-width);
 		margin: 0 auto;
 		padding: var(--spacing-7) var(--spacing-4);
@@ -514,6 +516,8 @@ const LADDER_ROWS: { stage: Stage; grayscale: boolean; label: () => string }[] =
 	}
 
 	.control {
+		min-width: 0;
+		max-width: 100%;
 		display: flex;
 		flex-direction: column;
 		gap: var(--spacing-1);

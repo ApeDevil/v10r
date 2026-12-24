@@ -14,12 +14,14 @@ interface Props extends HTMLAttributes<HTMLDivElement> {
 	title: string;
 	description?: string;
 	icon?: string;
+	/** `<sprite url>#<symbol>` of a 200 × 88 drawing, shown in place of the icon. */
+	plate?: string;
 	sublinks?: Sublink[];
 	children?: Snippet;
 	class?: string;
 }
 
-let { href, title, description, icon, sublinks, children, class: className, ...rest }: Props = $props();
+let { href, title, description, icon, plate, sublinks, children, class: className, ...rest }: Props = $props();
 </script>
 
 <div
@@ -32,9 +34,12 @@ let { href, title, description, icon, sublinks, children, class: className, ...r
 		'transition-all duration-fast',
 		className
 	)}
+	data-plate={plate ? '' : undefined}
 	{...rest}
 >
-	{#if icon}
+	{#if plate}
+		<svg class="plate" viewBox="0 0 200 88" aria-hidden="true"><use href={plate} /></svg>
+	{:else if icon}
 		<span class="{icon} text-3xl text-primary shrink-0" aria-hidden="true"></span>
 	{/if}
 
@@ -61,6 +66,26 @@ let { href, title, description, icon, sublinks, children, class: className, ...r
 </div>
 
 <style>
+	.plate {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 200 / 88;
+	}
+
+	@media (max-width: 640px) {
+		.card-wrapper[data-plate] {
+			display: block;
+			contain: layout;
+		}
+
+		.plate {
+			float: left;
+			width: 42%;
+			margin: 0 var(--spacing-3) var(--spacing-2) 0;
+		}
+	}
+
 	/* Stretched link: title anchor covers the entire card */
 	.card-link::after {
 		content: '';

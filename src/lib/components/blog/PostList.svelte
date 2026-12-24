@@ -1,6 +1,7 @@
 <script lang="ts">
 import { Pagination } from '#lib/components/composites/index.ts';
 import { Stack } from '#lib/components/layout/index.ts';
+import { localizeHref } from '#lib/i18n/index.ts';
 import type { PostListItem } from '#lib/server/blog/types.ts';
 import { goto } from '$app/navigation';
 import PostCard from './PostCard.svelte';
@@ -16,7 +17,7 @@ let { posts, page, totalPages, basePath = '/blog' }: Props = $props();
 
 function handlePageChange(newPage: number) {
 	const url = newPage === 1 ? basePath : `${basePath}?page=${newPage}`;
-	goto(url);
+	goto(localizeHref(url));
 }
 </script>
 

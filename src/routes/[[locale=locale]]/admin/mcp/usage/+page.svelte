@@ -73,7 +73,7 @@ const totalCalls = $derived(data.unavailable ? 0 : data.health.external + data.h
 			{#snippet header()}
 				<Cluster justify="between" align="center">
 					<div>
-						<h3 class="text-fluid-md font-semibold">Capability gaps</h3>
+						<h3 class="text-fluid-base font-semibold">Capability gaps</h3>
 						<p class="text-fluid-xs text-muted">
 							Queries that matched nothing — each names something a consumer wanted and the registry
 							does not have. Shown once at least {data.minDistinctClients} distinct callers have asked.
@@ -134,7 +134,7 @@ const totalCalls = $derived(data.unavailable ? 0 : data.health.external + data.h
 			<Card>
 				{#snippet header()}
 					<div>
-						<h3 class="text-fluid-md font-semibold">Private lane</h3>
+						<h3 class="text-fluid-base font-semibold">Private lane</h3>
 						<p class="text-fluid-xs text-muted">
 							Rows from /api/mcp/private — bearer-gated, so every row here is you. Never counted as
 							external adoption.
@@ -248,7 +248,7 @@ const totalCalls = $derived(data.unavailable ? 0 : data.health.external + data.h
 			<Card>
 				{#snippet header()}
 					<div>
-						<h3 class="text-fluid-md font-semibold">Unanswered questions (private)</h3>
+						<h3 class="text-fluid-base font-semibold">Unanswered questions (private)</h3>
 						<p class="text-fluid-xs text-muted">
 							Your own queries that matched nothing, verbatim. No distinct-caller threshold applies
 							here — that threshold protects third-party text and blocks poisoning, and on a
@@ -316,7 +316,7 @@ const totalCalls = $derived(data.unavailable ? 0 : data.health.external + data.h
 		{#if data.tools.some((t) => t.empty + t.invalidArgs + t.notFound + t.threw > 0)}
 			<Card>
 				{#snippet header()}
-					<h3 class="text-fluid-md font-semibold">Tool outcomes</h3>
+					<h3 class="text-fluid-base font-semibold">Tool outcomes</h3>
 				{/snippet}
 				<div class="table-wrap" tabindex="0" aria-label="Tool outcomes">
 					<table class="data-table">
@@ -345,7 +345,7 @@ const totalCalls = $derived(data.unavailable ? 0 : data.health.external + data.h
 		<Card>
 			{#snippet header()}
 				<div>
-					<h3 class="text-fluid-md font-semibold">Call volume by stage</h3>
+					<h3 class="text-fluid-base font-semibold">Call volume by stage</h3>
 					<p class="text-fluid-xs text-muted">
 						Independent counts over the window, not a journey — there is no session key, so these
 						cannot say the same caller moved between stages.
@@ -375,7 +375,7 @@ const totalCalls = $derived(data.unavailable ? 0 : data.health.external + data.h
 		<!-- CARD 4 — latency, split so the rate limiter cannot be mistaken for slow tools. -->
 		<Card>
 			{#snippet header()}
-				<h3 class="text-fluid-md font-semibold">Latency</h3>
+				<h3 class="text-fluid-base font-semibold">Latency</h3>
 			{/snippet}
 			<Stack gap="3">
 				{#if data.health.failOpen > 0}
@@ -420,7 +420,7 @@ const totalCalls = $derived(data.unavailable ? 0 : data.health.external + data.h
 		     "what should I change", so it must not outrank the gap list. -->
 		<Card>
 			{#snippet header()}
-				<h3 class="text-fluid-md font-semibold">Traffic</h3>
+				<h3 class="text-fluid-base font-semibold">Traffic</h3>
 			{/snippet}
 			<Stack gap="3">
 				<Cluster gap="4">

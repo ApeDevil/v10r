@@ -248,7 +248,8 @@ const isNear = (candidate: LexicalCandidate) => NEAR_KINDS.has(candidate.kind);
 	}
 
 	.evidence table {
-		inline-size: 100%;
+		display: block;
+		overflow-x: auto;
 		border-collapse: collapse;
 	}
 

@@ -58,6 +58,8 @@ interface Props {
 	guided?: boolean;
 	/** Where a first look starts: marked while the pace leads. */
 	landmarks?: string[];
+	/** The stage moves to the selected record, and rests when none is selected. */
+	touring?: boolean;
 	recordHref: (id: string) => string;
 	/** Opens a record (a double click on its mark). */
 	onopen?: (id: string) => void;
@@ -76,6 +78,7 @@ let {
 	tiers = null,
 	guided = false,
 	landmarks = [],
+	touring = false,
 	recordHref,
 	onopen,
 	label,
@@ -176,6 +179,18 @@ $effect(() => {
 	zoom = rest;
 });
 
+let gliding = $state(false);
+$effect(() => {
+	if (!touring) return;
+	const at = selected ? layout.records[selected] : undefined;
+	const k = untrack(() => home.k) * 1.9;
+	gliding = true;
+	zoom = at ? { x: STAGE.width / 2 - at.x * k, y: STAGE.height / 2 - at.y * k, k } : untrack(() => home);
+	return () => {
+		zoom = home;
+	};
+});
+
 function zoomAt(x: number, y: number, k: number) {
 	const next = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, k));
 	if (next === MIN_ZOOM) {
@@ -189,6 +204,7 @@ function onwheel(event: WheelEvent) {
 	// A plain wheel scrolls the page; zooming takes Ctrl or ⌘ (a trackpad pinch arrives that way).
 	if (!event.ctrlKey && !event.metaKey) return;
 	event.preventDefault();
+	gliding = false;
 	const point = stagePoint(event);
 	zoomAt(point.x, point.y, zoom.k * Math.exp(-event.deltaY * 0.01));
 }
@@ -198,6 +214,7 @@ let dragged = false;
 let pinch = 0;
 
 function onpointerdown(event: PointerEvent) {
+	gliding = false;
 	pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
 	dragged = false;
 	if (pointers.size === 2) {
@@ -272,6 +289,8 @@ const step = (factor: number) => zoomAt(STAGE.width / 2, STAGE.height / 2, zoom.
 		class:panning={zoom.k > 1}
 		class:free={zoom.k > home.k + 0.01}
 		class:travelled={travels > 0}
+		class:gliding
+		class:touring
 		data-perspective={layout.perspective}
 		viewBox="0 0 {STAGE.width} {STAGE.height}"
 		preserveAspectRatio="xMidYMid meet"
@@ -349,8 +368,7 @@ const step = (factor: number) => zoomAt(STAGE.width / 2, STAGE.height / 2, zoom.
 						aria-label="{record.title}, {record.kind}, {record.maturity}"
 						aria-current={record.id === selected ? 'true' : undefined}
 						data-id={record.id}
-						data-sveltekit-noscroll
-						data-sveltekit-keepfocus
+						data-sveltekit-reset="false"
 						style:transform="translate({placed.x}px, {placed.y}px)"
 						style:--delay="{(groupIndex.get(record.group) ?? 0) * 45}ms"
 						onpointerenter={() => (hovered = record.id)}
@@ -422,6 +440,9 @@ const step = (factor: number) => zoomAt(STAGE.width / 2, STAGE.height / 2, zoom.
 		height: 100%;
 		user-select: none;
 		touch-action: pan-y;
+	}
+	.stage.gliding > g {
+		transition: transform 800ms cubic-bezier(0.5, 0, 0.15, 1);
 	}
 	.stage.panning {
 		cursor: grab;
@@ -643,6 +664,12 @@ const step = (factor: number) => zoomAt(STAGE.width / 2, STAGE.height / 2, zoom.
 		stroke: var(--color-primary);
 		stroke-width: 1.2;
 	}
+	.stage.touring .record.selected .label {
+		paint-order: stroke;
+		stroke: var(--surface-1);
+		stroke-width: 4px;
+	}
+	.stage.touring .record.selected .label,
 	.stage.guided .record.landmark .label {
 		font-size: calc(var(--size) * var(--label-scale, 1) * 1.45);
 	}
@@ -782,6 +809,7 @@ const step = (factor: number) => zoomAt(STAGE.width / 2, STAGE.height / 2, zoom.
 	}
 
 	@media (prefers-reduced-motion: reduce) {
+		.stage.gliding > g,
 		.record,
 		.mark,
 		.relationship,

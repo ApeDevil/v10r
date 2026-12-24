@@ -243,6 +243,7 @@ const sections = $derived([
 	.steps li,
 	.handlers li {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--spacing-3);
 		padding: var(--spacing-2) var(--spacing-3);
@@ -272,6 +273,8 @@ const sections = $derived([
 	}
 	.h-role {
 		flex: 1;
+		min-width: 0;
+		overflow-wrap: anywhere;
 		color: var(--color-muted);
 	}
 	.how {
