@@ -93,7 +93,7 @@ each named in the bound's `enforcedBy`. A test fails if a named file stops readi
 
 The table above has no row for the MCP surfaces. An authorized Pattern MCP (`mcp:patterns:read`,
 off by default) admits an account through an application it consented to, under application,
-account and site bounds charged in one Redis command, with no larger tier and no administrator
+account and site bounds charged by one Redis script, with no larger tier and no administrator
 bypass. Which caller reaches which surface, and what is implemented, tested and deployed:
 [access-guarantees.md](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/abuse/access-guarantees.md). The mechanism:
 [authorized-pattern-mcp.md](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/architecture/authorized-pattern-mcp.md).
@@ -128,11 +128,17 @@ work (assistant steps) is bounded by `OUTAGE_INSTANCE_TOKEN_CAP` × N
 
 Work that holds a function for long is bounded by how much runs at once. `createSharedInFlightLimit`
 (`http/shared-in-flight-limit.ts`) keeps that count for every instance in one Redis sorted set:
-one script drops expired leases, sums the weights held and adds the new lease only within the
-capacity. A lease is released on leave or expires at `holdMs`; leaving twice changes nothing.
+one script drops expired leases, sums the weights others hold and adds the new lease only within
+the capacity, so a resent request keeps the lease it already took. A lease is released on leave or expires at `holdMs`; leaving twice changes nothing.
 When Redis cannot be read it refuses, never counting per instance. One `EVAL` to enter, one
 `ZREM` to leave. Used by the External Service Lab's wake check: 12 at once, what the site-wide
 wake rate can hold; while Redis is unreadable, wake checks are refused and ordinary checks run.
+
+## Checked under pressure
+
+`bun run test:redis` runs these bounds on a real local Redis with four instances: bursts at each
+limit, refused, silent and lost replies, and recovery (`admission-pressure.redis.test.ts`). It
+needs `redis-server` and is not part of `validate`.
 
 ## Resource pressure and criticality
 

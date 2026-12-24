@@ -7,44 +7,10 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const fake = vi.hoisted(() => {
-	const counts = new Map<string, number>();
-	const ops: Array<() => unknown> = [];
-	const state = { down: false };
-	const chain = {
-		incrby: vi.fn((key: string, n: number) => {
-			ops.push(() => {
-				const v = (counts.get(key) ?? 0) + n;
-				counts.set(key, v);
-				return v;
-			});
-			return chain;
-		}),
-		decrby: vi.fn((key: string, n: number) => {
-			ops.push(() => {
-				const v = (counts.get(key) ?? 0) - n;
-				counts.set(key, v);
-				return v;
-			});
-			return chain;
-		}),
-		expire: vi.fn(() => {
-			ops.push(() => 1);
-			return chain;
-		}),
-		exec: vi.fn(async () => {
-			const queued = ops.splice(0);
-			if (state.down) throw new Error('ERR max requests limit exceeded');
-			return queued.map((op) => op());
-		}),
-	};
-	return {
-		counts,
-		state,
-		redis: { mget: vi.fn(async () => []), pipeline: vi.fn(() => chain) },
-		embed: vi.fn(async () => ({ embedding: [0.1, 0.2], usage: { tokens: 3 } })),
-	};
-});
+const fake = await vi.hoisted(async () => ({
+	...(await import('#lib/server/ai/budget-store.fixture.ts')).createBudgetStore(),
+	embed: vi.fn(async () => ({ embedding: [0.1, 0.2], usage: { tokens: 3 } })),
+}));
 
 vi.mock('$app/env', () => ({ dev: false }));
 vi.mock('#lib/server/cache/index.ts', () => ({ redis: fake.redis }));
@@ -76,14 +42,13 @@ beforeEach(() => {
 	vi.clearAllMocks();
 	vi.spyOn(console, 'error').mockImplementation(() => {});
 	vi.spyOn(console, 'warn').mockImplementation(() => {});
-	fake.counts.clear();
-	fake.state.down = false;
+	fake.reset();
 	clearLocalSpend();
 });
 
 describe('the anonymous showcase query embedding', () => {
 	it('is refused with zero provider calls when the shared budget cannot be read', async () => {
-		fake.state.down = true;
+		fake.setDown(true);
 		await expect(retrieve('what is a heat pump?', { ...showcase, tiers: [1] })).rejects.toBeInstanceOf(RetrievalError);
 		expect(fake.embed).not.toHaveBeenCalled();
 
@@ -98,7 +63,7 @@ describe('the anonymous showcase query embedding', () => {
 	});
 
 	it('leaves required retrieval (a chat turn) running on the outage allowance', async () => {
-		fake.state.down = true;
+		fake.setDown(true);
 		await retrieve('what is a heat pump?', { userId: 'user-1', budgetId: 'user-1', tiers: [1] });
 		expect(fake.embed).toHaveBeenCalledTimes(1);
 	});

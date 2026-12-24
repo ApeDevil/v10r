@@ -48,6 +48,7 @@
 		"test": "vitest run",
 		"test:mcp": "bun run scripts/patterns/bun-evidence.ts",
 		"test:neo4j": "V10R_NEO4J_LANE=1 vitest run --project neo4j",
+		"test:redis": "V10R_REDIS_LANE=1 vitest run --project redis",
 		"a2a:interop": "bun run scripts/a2a/interop.ts",
 		"interop:scenario": "V10R_WRITE_SCENARIO=1 bunx vitest run src/lib/showcases/interop/cross-protocol-scenario.test.ts",
 		"test:browser": "playwright test",
