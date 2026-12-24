@@ -432,7 +432,7 @@ Recurring background work runs differently per platform. The same job registry s
 | Vercel | HTTP cron via `vercel.json` | `GET /api/cron/due` once a day (everything due, in registry order); `GET /api/cron/[job]` for `standalone` jobs |
 | Container | `setInterval` in `hooks.server.ts` | Direct function call |
 
-**Platform detection** — `src/lib/server/platform/index.ts` reads `VERCEL`, `FLY_APP_NAME` and `RAILWAY_ENVIRONMENT` from `$app/env/private` (declared in `src/env.ts`). If `VERCEL` is set, `platform.persistent = false` and the scheduler is a no-op. `FLY_APP_NAME` and `RAILWAY_ENVIRONMENT` map to persistent platforms (`fly`, `railway`). Otherwise it falls through to the default `{ id: 'container', persistent: true }` and the scheduler starts — persistence is the default, not a marker variable.
+**Platform detection** — `src/lib/server/platform/index.ts` reads `VERCEL`, `FLY_APP_NAME` and `RAILWAY_ENVIRONMENT` from `$app/env/private` (declared in `src/env.ts`). If `VERCEL` is set, `platform.persistent = false` and the scheduler is a no-op. `FLY_APP_NAME` and `RAILWAY_ENVIRONMENT` map to persistent platforms (`fly`, `railway`). Otherwise it falls through to the default `{ id: 'container', persistent: true }` and the scheduler starts — persistence is the default, not a marker variable. A build for the Vercel adapter leaves the scheduler modules out altogether (`PERSISTENT_HOST_BUILD` in `vite.config.ts`, read from the adapter's name); a build for any other adapter keeps them.
 
 **Job registry** — `src/lib/server/jobs/index.ts` maps slugs to `execute()` functions plus a `cadence`. Both trigger paths call the same registry; `jobsDueOn(date)` is what the daily sweep runs.
 

@@ -1,5 +1,6 @@
 declare global {
 	const PROVISIONING_STAGE: import('#lib/showcases/read-aloud/provisioning-release.ts').ProvisioningStage;
+	const PERSISTENT_HOST_BUILD: boolean;
 
 	namespace App {
 		interface Error {
