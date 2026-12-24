@@ -22,22 +22,29 @@ interface Props {
 	icon: string;
 	label: LabelFn;
 	children?: NavChild[];
+	menu?: NavChild[];
 	forceExpanded?: boolean;
 	useFlyout?: boolean;
 	class?: string;
 }
 
-let { href, icon, label, children = [], forceExpanded = false, useFlyout = true, class: className }: Props = $props();
+let {
+	href,
+	icon,
+	label,
+	children = [],
+	menu = children,
+	forceExpanded = false,
+	useFlyout = true,
+	class: className,
+}: Props = $props();
 
 let isDropdownOpen = $state(false);
 
 const isActive = $derived.by(() => {
 	const path = deLocalizeHref(page.url.pathname);
-	if (path === href) return true;
-	if (children.length > 0) {
-		return children.some((child) => path === child.href || path.startsWith(`${child.href}/`));
-	}
-	return false;
+	const covers = (root: string) => path === root || (root !== '/' && path.startsWith(`${root}/`));
+	return covers(href) || children.some((child) => covers(child.href));
 });
 
 function toggleDropdown(e: MouseEvent) {
@@ -57,8 +64,8 @@ $effect(() => {
 	}); // untracked: mutation only, no dependency
 });
 
-const hasFlyoutChildren = $derived(children.length > 0 && useFlyout);
-const hasDropdownChildren = $derived(children.length > 0 && !useFlyout);
+const hasFlyoutChildren = $derived(menu.length > 0 && useFlyout);
+const hasDropdownChildren = $derived(menu.length > 0 && !useFlyout);
 </script>
 
 {#snippet navLink()}
@@ -83,7 +90,7 @@ const hasDropdownChildren = $derived(children.length > 0 && !useFlyout);
 
 <div class={cn('relative', className)}>
 	{#if hasFlyoutChildren}
-		<NavFlyout items={children} {label} {forceExpanded}>
+		<NavFlyout items={menu} {label} {forceExpanded}>
 			<div class="flex items-center gap-0 relative">
 				{@render navLink()}
 			</div>
@@ -117,7 +124,7 @@ const hasDropdownChildren = $derived(children.length > 0 && !useFlyout);
 		</div>
 
 		{#if hasDropdownChildren && forceExpanded}
-			<NavAccordion items={children} open={isDropdownOpen} onClose={closeDropdown} />
+			<NavAccordion items={menu} open={isDropdownOpen} onClose={closeDropdown} />
 		{/if}
 	{/if}
 </div>

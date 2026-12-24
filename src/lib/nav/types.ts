@@ -13,6 +13,8 @@ export interface NavChild {
 	group?: LabelFn;
 	/** Search terms a reader uses that the label does not carry (product names like "PowerPoint"). */
 	keywords?: readonly string[];
+	/** Its own icon where the entry is shown outside its parent's menu; the parent's otherwise. */
+	icon?: string;
 }
 
 export interface NavItem {
@@ -22,9 +24,10 @@ export interface NavItem {
 	icon: string;
 	/** Search terms a reader uses that the label does not carry. */
 	keywords?: readonly string[];
+	/** Every page under the entry: what search, the assistant and the highlight read. */
 	children?: NavChild[];
-	/** The menu group the entry opens or continues: consecutive entries sharing it read as one group. */
-	group: LabelFn;
+	/** The rows its menu shows where `children` is too long to scan. */
+	menu?: NavChild[];
 }
 
 /**
