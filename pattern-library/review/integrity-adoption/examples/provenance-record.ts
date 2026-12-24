@@ -95,7 +95,7 @@ function contradictions({ sheets, proposals, revisions }: HistoryRecord): Contra
 	return found;
 }
 
-export async function open() {
+async function openHistory() {
 	const db = await PGlite.create();
 	await db.exec(SCHEMA);
 	return {
@@ -191,3 +191,5 @@ export async function open() {
 		close: () => db.close(),
 	};
 }
+
+export { openHistory as open };

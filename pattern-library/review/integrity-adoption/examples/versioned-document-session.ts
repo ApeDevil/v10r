@@ -6,7 +6,7 @@ export interface Snapshot {
 	version: number;
 }
 export type Saved = { status: 'saved'; version: number } | { status: 'conflict' };
-export type Status = 'loading' | 'saved' | 'unsaved' | 'saving' | 'conflict' | 'failed';
+export type SessionStatus = 'loading' | 'saved' | 'unsaved' | 'saving' | 'conflict' | 'failed';
 export interface SessionOptions {
 	load(): Promise<Snapshot>;
 	save(snapshot: Snapshot): Promise<Saved>;
@@ -129,7 +129,7 @@ export function openSession({ load, save, storage, user, document, delayMs }: Se
 
 	return {
 		ready,
-		state(): { status: Status; text: string } {
+		state(): { status: SessionStatus; text: string } {
 			const status = conflicted
 				? 'conflict'
 				: running

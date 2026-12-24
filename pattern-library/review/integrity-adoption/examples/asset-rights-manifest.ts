@@ -32,7 +32,7 @@ const licenseName = (license: string) => {
 	return license.replace(/^CC-(.+?)-(\d.*)$/, 'CC $1 $2').replace(/^CC0-/, 'CC0 ');
 };
 
-export function credits(owners: Owner[]) {
+function creditLines(owners: Owner[]) {
 	return owners
 		.flatMap(({ assets }) => assets)
 		.map(({ file, author, license, source }) => ({
@@ -44,7 +44,7 @@ export function credits(owners: Owner[]) {
 		.sort((a, b) => byName(a.file, b.file));
 }
 
-export async function check({ folder, owners, own }: { folder: string; owners: Owner[]; own: string[] }) {
+async function checkRights({ folder, owners, own }: { folder: string; owners: Owner[]; own: string[] }) {
 	const entries = await readdir(folder, { withFileTypes: true, recursive: true });
 	const files = entries
 		.filter((entry) => !entry.isDirectory())
@@ -71,3 +71,5 @@ export async function check({ folder, owners, own }: { folder: string; owners: O
 	for (const file of exempt) if (!present.has(file) || records.has(file)) report(file, 'stale exemption');
 	return { ok: problems.length === 0, problems: problems.sort((a, b) => byName(a.file, b.file)) };
 }
+
+export { creditLines as credits, checkRights as check };

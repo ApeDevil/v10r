@@ -76,7 +76,7 @@ const readManifest = async (root: string): Promise<Manifest | null> => {
 	}
 };
 
-export async function check(root: string) {
+async function checkArtifacts(root: string) {
 	await access(root);
 	const problems: Problem[] = [];
 	const proofs: Record<string, 'rebuilt' | 'recorded'> = {};
@@ -111,3 +111,5 @@ export async function check(root: string) {
 	problems.sort((a, b) => byName(a.path, b.path));
 	return { ok: problems.length === 0, problems, proofs };
 }
+
+export { checkArtifacts as check };

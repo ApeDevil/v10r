@@ -23,7 +23,7 @@ create table receipt (
 
 class LostRun extends Error {}
 
-export async function open({ steps, leaseMs, maxAttempts }: RunnerOptions) {
+async function openRunner({ steps, leaseMs, maxAttempts }: RunnerOptions) {
 	const db = await PGlite.create();
 	await db.exec(SCHEMA);
 	const expired = `seen_at < clock_timestamp() - ${Number(leaseMs)} * interval '1 millisecond'`;
@@ -128,3 +128,5 @@ export async function open({ steps, leaseMs, maxAttempts }: RunnerOptions) {
 		close: () => db.close(),
 	};
 }
+
+export { openRunner as open };
