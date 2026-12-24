@@ -1,5 +1,4 @@
 <script lang="ts">
-import { onDestroy } from 'svelte';
 import { Button } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { accountShellOf } from '#lib/state/account-shell.svelte.ts';
@@ -8,7 +7,7 @@ import { page } from '$app/state';
 
 const session = getSession();
 
-onDestroy(() => session.updateSession(accountShellOf(page.data).session));
+$effect(() => () => session.updateSession(accountShellOf(page.data).session));
 
 function simulateWarning() {
 	const expiresAt = new Date(Date.now() + 4 * 60 * 1000);
