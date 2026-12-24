@@ -132,6 +132,16 @@ async function editCell(page: Page, row: number, col: number, value: string) {
 	await untilSaved(page, saved);
 }
 
+async function closeShownPanel(page: Page, label: string) {
+	if (phone(page)) {
+		await page.getByRole('button', { name: 'More panel actions' }).click();
+		await page.getByRole('menuitem', { name: 'Close current panel', exact: true }).click();
+		await page.getByRole('menu').waitFor({ state: 'detached', ...WAIT });
+	} else {
+		await page.getByRole('button', { name: `Close ${label}` }).click();
+	}
+}
+
 async function showPanel(page: Page, label: string) {
 	if (phone(page)) await catalogButton(page, label).click();
 	else await page.getByRole('tab', { name: label }).click();
@@ -208,7 +218,6 @@ function within(tasks: LongTask[], from: number, to: number) {
 export async function deskTask(task: DeskTask): Promise<{ record: TaskRecord; problems: string[] }> {
 	const { page } = task;
 	const problems: string[] = [];
-	const skipped: string[] = [];
 	const windows: Array<{ name: string; from: number; to: number; work: WorkReading }> = [];
 	const activations: Record<string, ActivationReading> = {};
 	const idle: Record<string, IdleWindowReading> = {};
@@ -324,33 +333,25 @@ export async function deskTask(task: DeskTask): Promise<{ record: TaskRecord; pr
 	await activate('P1-back', 'panel:sheet:', false, () => showPanel(page, SHEET));
 	digests.S7 = await visibleSheet(page);
 
-	let disposed: TaskRecord['disposed'] = null;
-	let closedPanelStacks: string[] | null = null;
-	if (phone(page)) {
-		skipped.push('S8 close P1 and S9 reopen: the phone bar has no working close action (its panel menu fails to open)');
-		await rest('S8');
-	} else {
-		task.mark('S8');
-		const sheetUnit = (await supplyLog(page)).findLast((event) => event.unit.id.startsWith('panel:sheet:'))?.unit.id;
-		await page.getByRole('button', { name: `Close ${SHEET}` }).click();
-		await page.getByTestId('supply-sheet').waitFor({ state: 'detached', ...WAIT });
-		await twoFrames(page);
-		const reading = await rest('S8', true);
-		closedPanelStacks = reading?.stacks ?? null;
-		const log = await supplyLog(page);
-		const own = log.filter((event) => event.unit.id === sheetUnit);
-		const last = own.findLast((event) => event.type === 'disposed');
-		disposed = {
-			openWork: typeof last?.detail.openWork === 'number' ? last.detail.openWork : null,
-			workAfterDispose: own.filter((event) => event.type === 'work-started' && event.seq > (last?.seq ?? Infinity))
-				.length,
-			started: own.filter((event) => event.type === 'work-started').length,
-			stopped: own.filter((event) => event.type === 'work-stopped').length,
-		};
-		await activate('P1-repeat', 'panel:sheet:', true, () => catalogButton(page, SHEET).click());
-		await activate('T1-repeat', 'tool:column-summary:', true, () => toolButton.click());
-		digests.S9 = await visibleSheet(page);
-	}
+	task.mark('S8');
+	const sheetUnit = (await supplyLog(page)).findLast((event) => event.unit.id.startsWith('panel:sheet:'))?.unit.id;
+	await closeShownPanel(page, SHEET);
+	await page.getByTestId('supply-sheet').waitFor({ state: 'detached', ...WAIT });
+	await twoFrames(page);
+	const reading = await rest('S8', true);
+	const closedPanelStacks = reading?.stacks ?? null;
+	const own = (await supplyLog(page)).filter((event) => event.unit.id === sheetUnit);
+	const last = own.findLast((event) => event.type === 'disposed');
+	const disposed: TaskRecord['disposed'] = {
+		openWork: typeof last?.detail.openWork === 'number' ? last.detail.openWork : null,
+		workAfterDispose: own.filter((event) => event.type === 'work-started' && event.seq > (last?.seq ?? Infinity))
+			.length,
+		started: own.filter((event) => event.type === 'work-started').length,
+		stopped: own.filter((event) => event.type === 'work-stopped').length,
+	};
+	await activate('P1-repeat', 'panel:sheet:', true, () => catalogButton(page, SHEET).click());
+	await activate('T1-repeat', 'tool:column-summary:', true, () => toolButton.click());
+	digests.S9 = await visibleSheet(page);
 
 	await rest('S10');
 	task.mark('after');
@@ -387,7 +388,6 @@ export async function deskTask(task: DeskTask): Promise<{ record: TaskRecord; pr
 						? { files: serverEnd.files - serverStart.files, functions: serverEnd.functions - serverStart.functions }
 						: null,
 			},
-			skipped,
 		},
 		problems,
 	};
@@ -534,7 +534,6 @@ export async function rapidSwitchTask(page: Page, url: string, network: NetworkV
 }
 
 export async function closeBeforeArrival(page: Page, url: string) {
-	if (phone(page)) return { skipped: 'the phone bar has no working close action' };
 	const errors: string[] = [];
 	page.on('pageerror', (error) => errors.push(error.message.slice(0, 200)));
 	await openShell(page, url);
@@ -554,7 +553,7 @@ export async function closeBeforeArrival(page: Page, url: string) {
 			() => true,
 			() => false,
 		);
-	await page.getByRole('button', { name: `Close ${NOTES}` }).click();
+	await closeShownPanel(page, NOTES);
 	await sleep(2500);
 	slow = false;
 	const first = await supplyLog(page);
