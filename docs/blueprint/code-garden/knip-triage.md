@@ -47,6 +47,7 @@ which Knip would have counted as an entry. Each is now listed one by one in `ent
 | `scripts/frontend/control-inventory.ts` | manual inventory | `stage-8d-inventory/README.md`; `src/lib/native-controls.ts` |
 | `scripts/mcp/claude-code-compat/annotated-server.ts` | shell script | `scripts/mcp/claude-code-compat/check.sh`; `mcp-evolution/claude-code-compat.md` |
 | `scripts/patterns/agent-eval.ts` | manual evaluation | `pattern-ontology-engineering/slice-4-1.md`; `pattern-library/bench/README.md` |
+| `scripts/architecture/layer-map.ts` | manual analysis | `pattern-library/architecture-engineering/dependency-analysis/README.md` |
 | `scripts/patterns/composition-replay.ts` | manual replay | `pattern-library/README.md`; `HISTORY` in `pattern-graph.gate.test.ts` |
 | `scripts/perf/browser-compute.ts` | manual probe | `scripts/perf/README.md` |
 | `scripts/perf/crawl-cost.ts` | manual probe | `docs/stack/ops/cost-safety.md`; `docs/foundation/cost-efficient-design.md` |
