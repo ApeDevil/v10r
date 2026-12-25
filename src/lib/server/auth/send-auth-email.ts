@@ -1,4 +1,5 @@
 import { RESEND_API_KEY, RESEND_FROM_EMAIL } from '$app/env/private';
+import { DELIVERY_SEND_TIMEOUT_MS } from '../notifications/config';
 import { EMAIL_THEME } from '../notifications/email-theme-config';
 
 interface AuthEmailParams {
@@ -21,6 +22,7 @@ export async function sendAuthEmail({ to, subject, html }: AuthEmailParams): Pro
 			Authorization: `Bearer ${apiKey}`,
 			'Content-Type': 'application/json',
 		},
+		signal: AbortSignal.timeout(DELIVERY_SEND_TIMEOUT_MS),
 		body: JSON.stringify({ from, to: [to], subject, html }),
 	});
 
