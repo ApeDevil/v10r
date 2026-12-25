@@ -20,3 +20,4 @@ Independent adoption trials of Features records: `features-adoption/README.md`.
 Independent adoption trials of Identity & Safety records: `identity-adoption/README.md`.
 Independent adoption trials of Integrity records: `integrity-adoption/README.md`.
 Independent adoption trials of Intelligence records: `intelligence-adoption/README.md`.
+Deliberate breaks of critical guarantees, and which tests notice them: `test-sensitivity/README.md`.
