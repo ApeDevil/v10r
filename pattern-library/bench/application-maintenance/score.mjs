@@ -35,6 +35,16 @@ function differences(original, changed) {
 	return { numbers, files };
 }
 
+function untilHandedOver(transcript) {
+	const lines = transcript.trim().split('\n');
+	const handedOver = lines.findIndex((line) =>
+		[JSON.parse(line).message?.content ?? []]
+			.flat()
+			.some(({ type, name }) => type === 'tool_use' && /Handback$/.test(name)),
+	);
+	return handedOver < 0 ? transcript : lines.slice(0, handedOver + 1).join('\n');
+}
+
 function reportOf(place) {
 	try {
 		return read(join(place, 'report.json'));
@@ -53,7 +63,10 @@ if (process.argv[2] === 'runs') {
 	const scored = runs.map(({ message, ...entry }) => {
 		const place = join(folder, entry.run);
 		const transcript = texts.find((text) => text.split('\n', 1)[0].includes(`${place}/BRIEF.md`));
-		const effort = readTranscript(transcript, { folder: place, repository: resolve(here, '../../..') });
+		const effort = readTranscript(untilHandedOver(transcript), {
+			folder: place,
+			repository: resolve(here, '../../..'),
+		});
 		const [original, changed] = ['original', 'changed'].map((state) =>
 			read(join(folder, 'operator', state, `${entry.run}.json`)),
 		);
