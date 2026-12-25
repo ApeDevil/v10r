@@ -108,6 +108,11 @@ $effect(() => {
 	mesh.frustumCulled = false;
 	scene.add(mesh);
 	const linear = new Color();
+	/** The kernel states sRGB; three wants vertex colours in its linear working space. */
+	const inWorkingSpace = ([r, g, b]: Vec3): Vec3 => {
+		linear.setRGB(r, g, b, SRGBColorSpace);
+		return [linear.r, linear.g, linear.b];
+	};
 	/** Each frame is written here; the geometry keeps copies equal to what the GPU buffers hold. */
 	let vertices: GlyphVertices | undefined;
 	let frames = 0;
@@ -142,14 +147,7 @@ $effect(() => {
 			Vec3
 		>;
 		const palette = { tones, shade: channels(GLYPH_SHADE_TOKEN), wash: channels(GLYPH_WASH_TOKEN) };
-		const written = glyphVertices(pose, palette, look, vertices);
-		// The kernel states sRGB; three wants vertex colours in its linear working space.
-		for (let at = 0; at < written.triangles * 12; at += 4) {
-			linear.setRGB(written.colors[at], written.colors[at + 1], written.colors[at + 2], SRGBColorSpace);
-			written.colors[at] = linear.r;
-			written.colors[at + 1] = linear.g;
-			written.colors[at + 2] = linear.b;
-		}
+		const written = glyphVertices(pose, palette, look, vertices, inWorkingSpace);
 		if (written.positions !== vertices?.positions) {
 			// Outgrown (or first frame): release the old GPU buffers, then hand over larger ones.
 			geometry.dispose();
