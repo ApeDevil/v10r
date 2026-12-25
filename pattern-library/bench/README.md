@@ -119,8 +119,11 @@ Protocol, calibration and limits: `application-delivery/README.md`.
 |---|---|
 | `application-delivery-asset-list/operator/runs.json` | The 18 counted runs of the small application (#538). The checks of `asset-list` count as **exposed** since 2026-12-25. |
 | `application-delivery-asset-list/applications.json` | The first attempt of every run. |
+| `application-delivery-asset-workspace/operator/runs.json` | The 18 counted runs of the large application (#539). The checks of `asset-workspace` count as **exposed** since 2026-12-25. |
+| `application-delivery-asset-workspace/repeats.json` | The second scoring, with one mistake of the checks corrected. |
+| `application-delivery-asset-workspace/applications.json` | The first attempt of every run. |
 
-Findings, failures and decision: `application-delivery-asset-list/README.md`.
+Findings, failures and decision: `application-delivery-asset-list/README.md` and `application-delivery-asset-workspace/README.md`.
 
 ## Implementation accuracy (#436)
 
