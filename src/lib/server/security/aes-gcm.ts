@@ -2,10 +2,12 @@
  * Authenticated encryption for stored credentials — AES-256-GCM via Web Crypto, under a key
  * ring so `ENCRYPTION_KEY` can be rotated without losing a single stored secret.
  *
- * Storage format: `v2:<kid>:base64(nonce):base64(ciphertext‖tag)` with a 12-byte random
+ * Storage format: `v3:<kid>:base64(nonce):base64(ciphertext‖tag)` with a 12-byte random
  * nonce. `kid` is the first 8 hex chars of SHA-256(key) — derived, so no operator names a
- * key and a deployment cannot mislabel one. Envelopes written before the ring carry no kid
- * (`base64(nonce):base64(ciphertext‖tag)`); they still open, by trying each key of the ring.
+ * key and a deployment cannot mislabel one. The credential's location is authenticated as
+ * GCM additional data and never stored: an envelope copied to another record does not open.
+ * Two older formats are bound to no record and still open, always as stale: `v2:<kid>:…`,
+ * and `base64(nonce):base64(ciphertext‖tag)` from before the ring, by trying each key.
  * Two tables hold envelopes — AI provider API keys (`ai.provider_connection`) and name-check
  * vendor secrets (`name_check.source_connection`) — so the format is a stored contract.
  *
@@ -39,11 +41,22 @@ export interface EncryptionKeyRing {
 	readonly previous: readonly string[];
 }
 
+/**
+ * The record a credential belongs to. Both parts are authenticated into every envelope, so
+ * changing how a stored credential is located makes it undecryptable. The caller names the
+ * record it asked for; a location is never read from the envelope.
+ */
+export interface CredentialLocation {
+	readonly column: string;
+	readonly row: string;
+}
+
 /** Obvious non-secrets that must never be used as a real key. */
 const DUMMY_KEY_PATTERNS = [/^0+$/, /^(?:de)?adbeef/i, /^64-char/i, /^changeme/i, /^replace/i];
 
 const NONCE_BYTES = 12;
-const ENVELOPE_VERSION = 'v2';
+const BOUND_ENVELOPE_VERSION = 'v3';
+const UNBOUND_ENVELOPE_VERSION = 'v2';
 
 /**
  * Validate a 64-hex-char (32-byte) key and return its bytes. Rejects placeholders
@@ -120,31 +133,49 @@ function fromBase64(text: string): Uint8Array<ArrayBuffer> {
 	return Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
 }
 
-/** Seal a plaintext string under the ring's current key. Returns `v2:<kid>:nonce:ciphertext`. */
-export async function encryptAesGcm(plaintext: string, ring: EncryptionKeyRing): Promise<string> {
+function additionalDataOf({ column, row }: CredentialLocation): Uint8Array<ArrayBuffer> {
+	return new TextEncoder().encode(JSON.stringify([column, row]));
+}
+
+async function sealBytes(
+	plaintext: Uint8Array<ArrayBuffer>,
+	ring: EncryptionKeyRing,
+	location: CredentialLocation,
+): Promise<string> {
 	const key = await importKey(ring.current);
 	const nonce = crypto.getRandomValues(new Uint8Array(NONCE_BYTES));
 	const ciphertext = await crypto.subtle.encrypt(
-		{ name: 'AES-GCM', iv: nonce },
+		{ name: 'AES-GCM', iv: nonce, additionalData: additionalDataOf(location) },
 		key,
-		new TextEncoder().encode(plaintext),
+		plaintext,
 	);
-	return `${ENVELOPE_VERSION}:${await keyIdOf(ring.current)}:${toBase64(nonce)}:${toBase64(new Uint8Array(ciphertext))}`;
+	return `${BOUND_ENVELOPE_VERSION}:${await keyIdOf(ring.current)}:${toBase64(nonce)}:${toBase64(new Uint8Array(ciphertext))}`;
+}
+
+/** Seal a plaintext string for one record under the ring's current key. Returns `v3:<kid>:nonce:ciphertext`. */
+export function encryptAesGcm(
+	plaintext: string,
+	ring: EncryptionKeyRing,
+	location: CredentialLocation,
+): Promise<string> {
+	return sealBytes(new TextEncoder().encode(plaintext), ring, location);
 }
 
 interface ParsedEnvelope {
 	/** null for an envelope written before the ring — no kid, so every key is a candidate. */
 	kid: string | null;
+	bound: boolean;
 	nonce: Uint8Array<ArrayBuffer>;
 	ciphertext: Uint8Array<ArrayBuffer>;
 }
 
 function parseEnvelope(stored: string): ParsedEnvelope {
 	const parts = stored.split(':');
+	const bound = parts[0] === BOUND_ENVELOPE_VERSION;
 	let kid: string | null = null;
 	let nonceB64: string | undefined;
 	let ctB64: string | undefined;
-	if (parts.length === 4 && parts[0] === ENVELOPE_VERSION) {
+	if (parts.length === 4 && (bound || parts[0] === UNBOUND_ENVELOPE_VERSION)) {
 		[, kid, nonceB64, ctB64] = parts;
 		if (!/^[0-9a-f]{8}$/.test(kid ?? '')) {
 			throw new EncryptionError('malformed_ciphertext', 'Stored ciphertext names a malformed key id.');
@@ -153,7 +184,7 @@ function parseEnvelope(stored: string): ParsedEnvelope {
 		[nonceB64, ctB64] = parts;
 	}
 	if (!nonceB64 || !ctB64) {
-		throw new EncryptionError('malformed_ciphertext', 'Stored ciphertext is not a v2:kid:nonce:ciphertext envelope.');
+		throw new EncryptionError('malformed_ciphertext', 'Stored ciphertext is not a v3:kid:nonce:ciphertext envelope.');
 	}
 
 	let nonce: Uint8Array<ArrayBuffer>;
@@ -167,43 +198,61 @@ function parseEnvelope(stored: string): ParsedEnvelope {
 	if (nonce.length !== NONCE_BYTES) {
 		throw new EncryptionError('malformed_ciphertext', 'Stored ciphertext carries a nonce of the wrong length.');
 	}
-	return { kid, nonce, ciphertext };
+	return { kid, bound, nonce, ciphertext };
 }
 
-async function tryOpen(envelope: ParsedEnvelope, keyHex: string): Promise<string | null> {
+async function tryOpen(
+	envelope: ParsedEnvelope,
+	keyHex: string,
+	location: CredentialLocation,
+): Promise<Uint8Array<ArrayBuffer> | null> {
 	try {
 		const key = await importKey(keyHex);
-		const plaintext = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: envelope.nonce }, key, envelope.ciphertext);
-		return new TextDecoder().decode(plaintext);
+		const algorithm = {
+			name: 'AES-GCM',
+			iv: envelope.nonce,
+			...(envelope.bound ? { additionalData: additionalDataOf(location) } : {}),
+		};
+		return new Uint8Array(await crypto.subtle.decrypt(algorithm, key, envelope.ciphertext));
 	} catch {
-		// Web Crypto reports a wrong key and a tampered envelope identically (OperationError),
-		// which is the property we want: neither case yields a byte of plaintext.
+		// Web Crypto reports a wrong key, a tampered envelope and another record's envelope
+		// identically (OperationError), which is the property we want: no case yields a byte of plaintext.
 		return null;
 	}
 }
 
-/**
- * Open an envelope with the ring. `stale` says the envelope is not sealed under the current
- * key — opened by a previous key, or written before the ring — so the re-seal sweep should
- * move it.
- */
-export async function openEnvelope(
+async function openBytes(
 	stored: string,
 	ring: EncryptionKeyRing,
-): Promise<{ plaintext: string; stale: boolean }> {
+	location: CredentialLocation,
+): Promise<{ plaintext: Uint8Array<ArrayBuffer>; stale: boolean }> {
 	const envelope = parseEnvelope(stored);
 	const keys = [ring.current, ...ring.previous];
 	const candidates = envelope.kid === null ? keys : await keysWithId(keys, envelope.kid);
 	for (const keyHex of candidates) {
-		const plaintext = await tryOpen(envelope, keyHex);
-		if (plaintext !== null) return { plaintext, stale: envelope.kid === null || keyHex !== ring.current };
+		const plaintext = await tryOpen(envelope, keyHex, location);
+		if (plaintext !== null) return { plaintext, stale: !envelope.bound || keyHex !== ring.current };
 	}
 	throw new EncryptionError(
 		'decrypt_failed',
 		envelope.kid !== null && candidates.length === 0
 			? `Stored ciphertext was sealed with key ${envelope.kid}, which is not in this deployment's key ring.`
-			: 'Stored ciphertext could not be decrypted with any key of the ring.',
+			: 'Stored ciphertext could not be decrypted for this record with any key of the ring.',
 	);
+}
+
+/**
+ * Open an envelope with the ring, for the record it was read from. `stale` says the envelope
+ * is not sealed for that record under the current key — opened by a previous key, or written
+ * before envelopes were bound — so the re-seal sweep should move it.
+ */
+export async function openEnvelope(
+	stored: string,
+	ring: EncryptionKeyRing,
+	location: CredentialLocation,
+): Promise<{ plaintext: string; stale: boolean }> {
+	const { plaintext, stale } = await openBytes(stored, ring, location);
+	return { plaintext: new TextDecoder('utf-8', { ignoreBOM: true }).decode(plaintext), stale };
 }
 
 async function keysWithId(keys: readonly string[], kid: string): Promise<string[]> {
@@ -211,20 +260,28 @@ async function keysWithId(keys: readonly string[], kid: string): Promise<string[
 	return keys.filter((_, i) => ids[i] === kid);
 }
 
-export async function decryptAesGcm(stored: string, ring: EncryptionKeyRing): Promise<string> {
-	return (await openEnvelope(stored, ring)).plaintext;
+export async function decryptAesGcm(
+	stored: string,
+	ring: EncryptionKeyRing,
+	location: CredentialLocation,
+): Promise<string> {
+	return (await openEnvelope(stored, ring, location)).plaintext;
 }
 
 /**
- * The envelope re-sealed under the current key, or null when it already is. Throws like
+ * The envelope re-sealed for the same record under the current key, or null when it already is. Throws like
  * `openEnvelope` when no key of the ring opens it — the sweep leaves such a row alone.
  */
-export async function resealEnvelope(stored: string, ring: EncryptionKeyRing): Promise<string | null> {
-	const { plaintext, stale } = await openEnvelope(stored, ring);
-	return stale ? encryptAesGcm(plaintext, ring) : null;
+export async function resealEnvelope(
+	stored: string,
+	ring: EncryptionKeyRing,
+	location: CredentialLocation,
+): Promise<string | null> {
+	const { plaintext, stale } = await openBytes(stored, ring, location);
+	return stale ? sealBytes(plaintext, ring, location) : null;
 }
 
-/** Where a stored secret stands: `undecryptable` means an envelope exists but no key of the ring opens it. */
+/** Where a stored secret stands: `undecryptable` means an envelope exists but no key of the ring opens it for that record. */
 export type KeyStatus = 'none' | 'ready' | 'undecryptable';
 
 /**
@@ -237,11 +294,12 @@ export type KeyStatus = 'none' | 'ready' | 'undecryptable';
 export async function openSecret(
 	ciphertext: string | null | undefined,
 	ring: EncryptionKeyRing | null,
+	location: CredentialLocation,
 ): Promise<{ plaintext: string | null; status: KeyStatus; stale: boolean }> {
 	if (!ciphertext) return { plaintext: null, status: 'none', stale: false };
 	if (!ring) return { plaintext: null, status: 'undecryptable', stale: false };
 	try {
-		const { plaintext, stale } = await openEnvelope(ciphertext, ring);
+		const { plaintext, stale } = await openEnvelope(ciphertext, ring, location);
 		return { plaintext, status: 'ready', stale };
 	} catch {
 		return { plaintext: null, status: 'undecryptable', stale: false };

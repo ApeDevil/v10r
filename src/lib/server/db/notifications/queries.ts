@@ -1,4 +1,4 @@
-import { and, count, desc, eq, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, sql } from 'drizzle-orm';
 import { db } from '../index';
 import { userDiscordAccounts } from '../schema/notifications/discord';
 import { notifications } from '../schema/notifications/notifications';
@@ -11,7 +11,7 @@ export async function getNotifications(userId: string, limit: number, offset: nu
 		.select()
 		.from(notifications)
 		.where(and(eq(notifications.userId, userId), sql`${notifications.archivedAt} IS NULL`))
-		.orderBy(desc(notifications.createdAt))
+		.orderBy(sql`${desc(notifications.createdAt)} nulls last`, desc(notifications.id))
 		.limit(limit)
 		.offset(offset);
 }
@@ -51,7 +51,7 @@ export async function getNotificationsSince(userId: string, since: Date, limit: 
 				sql`${notifications.archivedAt} IS NULL`,
 			),
 		)
-		.orderBy(notifications.createdAt)
+		.orderBy(sql`${asc(notifications.createdAt)} nulls first`, asc(notifications.id))
 		.limit(limit);
 }
 

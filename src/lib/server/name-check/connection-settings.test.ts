@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { parseKeyRing } from '#lib/server/security/aes-gcm.ts';
-import type { NameSourceConnection, NameSourceConnections } from './connections';
+import { decryptAesGcm, parseKeyRing } from '#lib/server/security/aes-gcm.ts';
+import { type NameSourceConnection, type NameSourceConnections, sourceSecretLocation } from './connections';
 
 const KEY = parseKeyRing('3f9c2a1b7e4d5c6f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f');
 const PLAINTEXT = 'tvly-brand-new-secret-value';
@@ -85,7 +85,8 @@ describe('saveNameSourceConnectionSettings', () => {
 		expect(result).toEqual({ ok: true, version: 3, auditRecorded: true });
 
 		const write = dbAccess.saveNameSourceConnection.mock.calls[0]?.[1];
-		expect(write.secretCiphertext).toBeDefined();
+		await expect(decryptAesGcm(write.secretCiphertext, KEY, sourceSecretLocation('tavily'))).resolves.toBe(PLAINTEXT);
+		await expect(decryptAesGcm(write.secretCiphertext, KEY, sourceSecretLocation('brave'))).rejects.toThrow();
 		expect(write.secretCiphertext).not.toContain(PLAINTEXT);
 		expect(write).toMatchObject({ clientId: null, apiBase: null, tokenUrl: null, updatedBy: 'admin-1' });
 

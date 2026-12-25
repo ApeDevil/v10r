@@ -1,0 +1,60 @@
+{
+	"version": "2026-12-25",
+	"sources": {
+		"pro": "https://vercel.com/docs/plans/pro-plan",
+		"flatRateCdn": "https://vercel.com/docs/pricing/flat-rate-cdn",
+		"region": "https://vercel.com/docs/pricing/regional-pricing/fra1",
+		"neon": "https://neon.com/pricing",
+		"upstash": "https://upstash.com/pricing/redis.md",
+		"daily": "scripts/cost/daily-rates.json (unit prices, per-run averages, settled factor, retention)",
+		"access": "bun run cost:access on 721d1d1 (service calls of one warm request)",
+		"walk": "scripts/cost/delivery-architectures/README.md (#441: 202 function runs in a walk of 10,304 addresses, 10,293 when pages are rendered)"
+	},
+	"daysPerMonth": 30,
+	"dailyAmbitionEur": 0.01,
+	"fixedUsdPerMonth": { "Vercel Pro": 20, "Neon Free": 0, "Upstash Free": 0 },
+	"vercelCreditUsd": 20,
+	"cdn": {
+		"includedRequests": 1000000,
+		"includedGb": 1000,
+		"nextTierUsd": 20,
+		"onDemandUsdPerMillionRequests": 2.6,
+		"onDemandUsdPerGb": 0.15
+	},
+	"neon": { "computeUnitHours": 100, "computeUnits": 0.25, "suspendAfterMinutes": 5 },
+	"upstash": { "commands": 500000 },
+	"crawlerFunctionShareIfRendered": 0.9989,
+	"crawlerDatabaseShare": 0.3,
+	"classWork": {
+		"scanner probe": { "database": 0, "redis": 0, "basis": "measured (access)" },
+		"unknown docs page": { "database": 0, "redis": 0, "basis": "as the scanner probe" },
+		"Atlas search": { "database": 0, "redis": 1, "basis": "counted in #416" },
+		"settled condition": { "database": 0, "redis": 0, "basis": "read in code" },
+		"consent choice": { "database": 1, "redis": 1, "basis": "measured (access)" },
+		"journey beacon": { "database": 1, "redis": 1, "basis": "read in code: one limiter command, then the page view" },
+		"blog": { "database": 1, "redis": 0, "basis": "measured (access)" },
+		"MCP keep-alive": { "database": 0, "redis": 1, "basis": "measured (access); pings are folded (#316)" },
+		"cron job": { "database": 1, "redis": 0, "basis": "counted in #416" }
+	},
+	"ranges": {
+		"usdPerEur": { "low": 1.2, "central": 1.07, "high": 1 },
+		"visitorFactor": { "low": 0.5, "central": 1, "high": 2 },
+		"crawlerFactor": { "low": 0.5, "central": 1, "high": 3 },
+		"crawlerFunctionShare": { "low": 0, "central": 0.0196, "high": 0.04 },
+		"runFactor": { "low": 1, "central": 5.4, "high": 5.4 },
+		"releasesPerWeek": { "low": 1, "central": 2, "high": 11.2 },
+		"deploymentStorageBound": { "low": 0, "central": 0.5, "high": 1 },
+		"compressedShare": { "low": 0.15, "central": 0.25, "high": 1 },
+		"visitingHours": { "low": 8, "central": 16, "high": 24 },
+		"redisCommandsPerCall": { "low": 1, "central": 1, "high": 3 }
+	},
+	"notes": [
+		"ranges: low is the cheap end of each assumption and high the expensive one.",
+		"usdPerEur: rounded from the European Central Bank reference rate of 24 December 2026 (about 1.07, read through a page summary and not checked against the table); the range covers a wrong or moving rate.",
+		"runFactor: 5.4 is the one settled whole day (#319), before sign-in code loaded lazily (#377). It is the central value because nothing newer is settled, and there is no evidence for a higher one.",
+		"compressedShare: assumed, not measured. The build's files are counted uncompressed.",
+		"crawlerDatabaseShare: 104 of the 344 function requests in the access walk reached the database; crawlers may choose differently.",
+		"The Neon compute is assumed to stay at its smallest size and to suspend after five idle minutes. Storage and transfer quotas are not modeled.",
+		"What each provider does past a free quota: Neon suspends the compute until the next month (documented); the Upstash pages read do not say, and this project has seen commands refused (#253)."
+	]
+}

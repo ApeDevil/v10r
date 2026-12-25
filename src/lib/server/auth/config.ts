@@ -48,6 +48,9 @@ export const SIGN_IN_CEREMONY_RATE_LIMIT_WINDOW = '60 s';
 /** Issuer label shown in authenticator apps for TOTP enrollment */
 export const TWO_FACTOR_ISSUER = 'Velociraptor';
 
+/** How long an accepted TOTP code stays recorded as spent (milliseconds); the library accepts a code for at most 90 seconds. */
+export const SPENT_TOTP_CODE_TTL_MS = 5 * 60 * 1000;
+
 /** Step-up freshness window: a TOTP/backup-code check satisfies gated actions for this long (seconds) */
 export const STEPUP_TTL = 600;
 

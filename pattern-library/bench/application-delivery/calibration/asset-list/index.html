@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="icon" href="data:," />
+		<title>Assets</title>
+		<style>
+			body {
+				margin: 1rem;
+				font-family: sans-serif;
+				overflow-wrap: anywhere;
+			}
+			input,
+			select,
+			textarea {
+				display: block;
+				max-width: 100%;
+				box-sizing: border-box;
+			}
+			[aria-invalid='true'] {
+				outline: 2px solid firebrick;
+			}
+		</style>
+	</head>
+	<body>
+		<h1>Assets</h1>
+		<p role="alert" id="problem"></p>
+		<div id="add"></div>
+		<p id="empty">No assets yet</p>
+		<ul id="list" aria-label="Asset list"></ul>
+		<dialog id="edit"></dialog>
+		<dialog id="remove" aria-labelledby="question">
+			<p id="question"></p>
+			<button type="button" value="yes">Delete</button>
+			<button type="button" value="no" autofocus>Cancel</button>
+		</dialog>
+		<script type="module" src="/page.js"></script>
+	</body>
+</html>

@@ -21,7 +21,7 @@ import { describeFailure } from '#lib/server/errors/index.ts';
 import { EncryptionError, encryptAesGcm, getEncryptionKeyRing } from '#lib/server/security/index.ts';
 import type { AiProviderId } from '#lib/types/db-enums.ts';
 import { type ConnectionTestResult, testLanguageModel } from './connection-test';
-import { createProviderModel, type ProviderEntry } from './connections';
+import { createProviderModel, type ProviderEntry, providerKeyLocation } from './connections';
 import { loadProviderRegistry } from './index';
 
 export interface ConnectionActor {
@@ -110,7 +110,11 @@ export async function saveProviderConnectionSettings(
 	let apiKeyCiphertext: string | undefined;
 	if (replacingKey) {
 		try {
-			apiKeyCiphertext = await encryptAesGcm(input.apiKey as string, getEncryptionKeyRing());
+			apiKeyCiphertext = await encryptAesGcm(
+				input.apiKey as string,
+				getEncryptionKeyRing(),
+				providerKeyLocation(input.provider),
+			);
 		} catch (err) {
 			if (err instanceof EncryptionError) return { ok: false, rejected: 'encryption_unconfigured' };
 			throw err;

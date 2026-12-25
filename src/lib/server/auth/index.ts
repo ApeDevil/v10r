@@ -55,6 +55,7 @@ import {
 	resourceIdentifier,
 } from './protected-mcp-services';
 import { magicLinkTemplate, otpTemplate, sendAuthEmail } from './send-auth-email';
+import { singleUseTotp } from './single-use-totp';
 import { resolveSiteUrl } from './site-url';
 import { isStepUpFresh, recordAuthentication } from './step-up';
 
@@ -431,6 +432,7 @@ export const auth = betterAuth({
 			allowPasswordless: true,
 			skipVerificationOnEnable: false,
 		}),
+		singleUseTotp,
 		/**
 		 * Velociraptor as an OAuth 2.1 authorization server for external applications (MCP
 		 * hosts) acting on behalf of a signed-in user — docs/blueprint/architecture/mcp-authorization.md.

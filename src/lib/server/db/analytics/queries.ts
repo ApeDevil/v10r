@@ -35,7 +35,7 @@ export async function getSessionTimeline(opts: { from?: Date; to?: Date; limit?:
 		})
 		.from(sessions)
 		.where(conditions.length > 0 ? and(...conditions) : undefined)
-		.orderBy(desc(sessions.startedAt))
+		.orderBy(sql`${desc(sessions.startedAt)} nulls last`, desc(sessions.id))
 		.limit(opts.limit ?? 50);
 }
 
