@@ -145,6 +145,8 @@ function resampledChange(pairs: [before: number, after: number][]): string {
 	return `${change(pairs).toFixed(1)} % (${draws[125].toFixed(1)} to ${draws[4_874].toFixed(1)})`;
 }
 
+const readMemory = ({ steps }: TrialResult) => steps.some(({ addedBytes }) => addedBytes.memoryPage);
+
 const SOURCES: AddedSource[] = ['connectorGuides', 'memoryPage', 'repository', 'brief', 'otherTools', 'notices'];
 
 function report(results: TrialResult[]): void {
@@ -155,14 +157,16 @@ function report(results: TrialResult[]): void {
 	console.log(`first call with a task: ${rounded(Math.min(...starts))} to ${rounded(Math.max(...starts))} tokens`);
 	console.log('start, bytes by source:', worked[0].startBytes);
 	const measures = {
-		repositoryBytes: (run: TrialResult) =>
-			mean([run.steps.reduce((sum, step) => sum + (step.addedBytes.repository ?? 0), 0)]),
+		repositoryBytes: (run: TrialResult) => run.steps.reduce((sum, step) => sum + (step.addedBytes.repository ?? 0), 0),
 		repositoryTokens: (run: TrialResult) => tokenShares(run.steps).atTheEnd.added.repository ?? 0,
 		copyBytes: (run: TrialResult) => run.copyBytes,
 		endTokens: (run: TrialResult) => run.steps[run.steps.length - 1].contextTokens,
 		endWithoutMemory: (run: TrialResult) =>
 			run.steps[run.steps.length - 1].contextTokens - (tokenShares(run.steps).atTheEnd.added.memoryPage ?? 0),
 		processed: (run: TrialResult) => run.steps.reduce((sum, step) => sum + step.contextTokens, 0),
+		processedWithoutMemory: (run: TrialResult) =>
+			run.steps.reduce((sum, step) => sum + step.contextTokens, 0) -
+			(tokenShares(run.steps).resent.added.memoryPage ?? 0),
 		turns: (run: TrialResult) => run.steps.length,
 		seconds: (run: TrialResult) => run.seconds,
 	};
@@ -172,7 +176,7 @@ function report(results: TrialResult[]): void {
 			if (group.length === 0) continue;
 			const cells = Object.entries(measures).map(([name, of]) => `${name} ${rounded(mean(group.map(of)))}`);
 			console.log(
-				`\n${set} ${tree}: ${group.filter(({ pass }) => pass).length}/${group.length} correct; ${cells.join('; ')}`,
+				`\n${set} ${tree}: ${group.filter(({ pass }) => pass).length}/${group.length} correct; ${group.filter(readMemory).length} read the memory page; ${cells.join('; ')}`,
 			);
 			for (const view of ['atTheEnd', 'resent'] as const) {
 				const shares = group.map((run) => tokenShares(run.steps)[view]);
