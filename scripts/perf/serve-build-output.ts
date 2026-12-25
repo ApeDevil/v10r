@@ -6,10 +6,12 @@
  * A response says so (`x-answered-by: file | function | route`), and `/__build-output/stats`
  * counts both kinds, the bytes sent and the CPU the functions used.
  *
- *   bun run build && node --experimental-strip-types scripts/perf/serve-build-output.ts [--port 4180] [--conditional]
+ *   bun run build && node --experimental-strip-types scripts/perf/serve-build-output.ts [--port 4180] [--conditional] [--files-only]
  *
  * `--conditional` gives every file an ETag and answers a matching `If-None-Match` with 304, as the
  * platform does for a file; off by default, so the byte counts of the existing probes do not move.
+ *
+ * `--files-only` leaves the functions out, as a host without functions would.
  *
  * It runs under Node, like the functions do on the platform.
  *
@@ -139,7 +141,8 @@ if (process.argv[1]?.endsWith('serve-build-output.ts')) {
 		if (!candidate.startsWith(STATIC)) return null;
 		return existsSync(candidate) && statSync(candidate).isFile() ? bare.slice(1) : null;
 	};
-	const functionAt = (path: string) => existsSync(join(FUNCTIONS, `${path}.func`));
+	const filesOnly = process.argv.includes('--files-only');
+	const functionAt = (path: string) => !filesOnly && existsSync(join(FUNCTIONS, `${path}.func`));
 
 	const handlers = new Map<string, { fetch: (request: Request) => Promise<Response> }>();
 	async function functionFor(path: string) {
@@ -168,6 +171,7 @@ if (process.argv[1]?.endsWith('serve-build-output.ts')) {
 		txt: 'text/plain; charset=utf-8',
 		xml: 'application/xml',
 		webmanifest: 'application/manifest+json',
+		wasm: 'application/wasm',
 	};
 
 	async function answer(incoming: Request): Promise<Response> {

@@ -1006,11 +1006,6 @@
 		"missing": "assertion",
 		"needed": "Save a source connection and a provider key through the admin doors under a rotated ring and read the key id of each stored envelope."
 	},
-	"encryption-key-ring#reseal-preserves-secret": {
-		"risk": "high",
-		"missing": "combination",
-		"needed": "Review the job's two tables and the swap's race as one group."
-	},
 	"url-search-state#reading-never-throws": {
 		"risk": "medium",
 		"missing": "breadth"

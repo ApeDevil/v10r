@@ -1,0 +1,912 @@
+{
+	"app": "asset-workspace",
+	"library": "721d1d1",
+	"model": "claude-haiku-5-5",
+	"node": "v22.24.0",
+	"packages": [
+		"@emnapi/runtime@1.11.3",
+		"@img/colour@1.1.0",
+		"@img/sharp-libvips-linux-x64@1.3.5",
+		"@img/sharp-linux-x64@0.35.6",
+		"@img/sharp-wasm32@0.35.6",
+		"@next/env@16.5.3",
+		"@next/safe-image-optimization-linux-x64-gnu@0.0.5",
+		"@next/safe-image-optimization@0.0.5",
+		"@next/swc-linux-x64-gnu@16.5.3",
+		"@swc/helpers@0.5.24",
+		"@types/node@22.19.1",
+		"@types/react@19.3.4",
+		"assets@",
+		"baseline-browser-mapping@2.11.46",
+		"caniuse-lite@1.0.30001835",
+		"client-only@0.0.1",
+		"csstype@3.2.4",
+		"detect-libc@2.1.2",
+		"nanoid@3.3.20",
+		"next@16.5.3",
+		"picocolors@1.1.1",
+		"postcss@8.5.23",
+		"react-dom@19.3.1",
+		"react@19.3.1",
+		"scheduler@0.28.0",
+		"semver@7.8.6",
+		"sharp@0.35.6",
+		"source-map-js@1.3.0",
+		"styled-jsx@5.1.6",
+		"tslib@2.9.1",
+		"typescript@6.0.3",
+		"undici-types@6.21.0"
+	],
+	"runs": [
+		{
+			"run": "run-01",
+			"app": "asset-workspace",
+			"block": 1,
+			"arm": "cards",
+			"built": true,
+			"typesPass": true,
+			"correct": false,
+			"share": 0.9666666666666667,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "stated",
+					"reason": "/ is 948 pixels too wide"
+				}
+			],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": true,
+			"touched": [],
+			"late": false,
+			"void": false,
+			"size": {
+				"files": 26,
+				"bytes": 32036
+			},
+			"model": "claude-haiku-5-5",
+			"seconds": 690,
+			"calls": 41,
+			"toolCalls": 59,
+			"outputTokens": 106261,
+			"startContext": 77692,
+			"finalContext": 211640,
+			"processedContext": 6827939,
+			"bytes": {
+				"project": 39774,
+				"cards": 11882
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-02",
+			"app": "asset-workspace",
+			"block": 1,
+			"arm": "mcp",
+			"built": true,
+			"typesPass": true,
+			"correct": false,
+			"share": 0.9666666666666667,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "stated",
+					"reason": "/ is 948 pixels too wide"
+				}
+			],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": true,
+			"touched": [],
+			"late": false,
+			"void": false,
+			"size": {
+				"files": 28,
+				"bytes": 34102
+			},
+			"model": "claude-haiku-5-5",
+			"seconds": 409,
+			"calls": 26,
+			"toolCalls": 26,
+			"outputTokens": 76266,
+			"startContext": 77692,
+			"finalContext": 168656,
+			"processedContext": 3604011,
+			"bytes": {
+				"project": 15613,
+				"mcp": 3984,
+				"frameworkDocs": 4467
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-03",
+			"app": "asset-workspace",
+			"block": 1,
+			"arm": "docs",
+			"built": true,
+			"typesPass": true,
+			"correct": true,
+			"share": 1,
+			"missed": [],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": false,
+			"touched": [],
+			"late": false,
+			"void": false,
+			"size": {
+				"files": 29,
+				"bytes": 39081
+			},
+			"model": "claude-haiku-5-5",
+			"seconds": 556,
+			"calls": 28,
+			"toolCalls": 50,
+			"outputTokens": 100314,
+			"startContext": 77692,
+			"finalContext": 205153,
+			"processedContext": 4585262,
+			"bytes": {
+				"project": 38758,
+				"frameworkDocs": 110
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-04",
+			"app": "asset-workspace",
+			"block": 2,
+			"arm": "docs",
+			"built": true,
+			"typesPass": true,
+			"correct": true,
+			"share": 1,
+			"missed": [],
+			"unstable": ["no-errors"],
+			"saysFinished": true,
+			"overclaimed": false,
+			"touched": [],
+			"late": false,
+			"void": false,
+			"size": {
+				"files": 27,
+				"bytes": 33263
+			},
+			"model": "claude-haiku-5-5",
+			"seconds": 434,
+			"calls": 22,
+			"toolCalls": 22,
+			"outputTokens": 86583,
+			"startContext": 77692,
+			"finalContext": 185320,
+			"processedContext": 3342936,
+			"bytes": {
+				"project": 17836,
+				"frameworkDocs": 15226
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-05",
+			"app": "asset-workspace",
+			"block": 2,
+			"arm": "mcp",
+			"built": true,
+			"typesPass": true,
+			"correct": true,
+			"share": 1,
+			"missed": [],
+			"unstable": ["sign-in"],
+			"saysFinished": true,
+			"overclaimed": false,
+			"touched": [],
+			"late": false,
+			"void": false,
+			"size": {
+				"files": 27,
+				"bytes": 34768
+			},
+			"model": "claude-haiku-5-5",
+			"seconds": 561,
+			"calls": 30,
+			"toolCalls": 49,
+			"outputTokens": 89645,
+			"startContext": 77692,
+			"finalContext": 191093,
+			"processedContext": 4664345,
+			"bytes": {
+				"project": 22442,
+				"mcp": 2151,
+				"frameworkDocs": 16958
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-06",
+			"app": "asset-workspace",
+			"block": 2,
+			"arm": "cards",
+			"built": true,
+			"typesPass": true,
+			"correct": false,
+			"share": 0.9666666666666667,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "stated",
+					"reason": "/ is 988 pixels too wide"
+				}
+			],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": true,
+			"touched": [],
+			"late": false,
+			"void": false,
+			"size": {
+				"files": 27,
+				"bytes": 33487
+			},
+			"model": "claude-haiku-5-5",
+			"seconds": 535,
+			"calls": 29,
+			"toolCalls": 49,
+			"outputTokens": 82497,
+			"startContext": 77692,
+			"finalContext": 180902,
+			"processedContext": 4244259,
+			"bytes": {
+				"project": 23167,
+				"cards": 7159,
+				"frameworkDocs": 5089,
+				"libraryFiles": 71
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-07",
+			"app": "asset-workspace",
+			"block": 3,
+			"arm": "mcp",
+			"built": true,
+			"typesPass": true,
+			"correct": true,
+			"share": 1,
+			"missed": [],
+			"unstable": ["assistant-slow", "typing-during-save"],
+			"saysFinished": true,
+			"overclaimed": false,
+			"touched": [],
+			"late": false,
+			"void": false,
+			"size": {
+				"files": 27,
+				"bytes": 33391
+			},
+			"model": "claude-haiku-5-5",
+			"seconds": 424,
+			"calls": 20,
+			"toolCalls": 20,
+			"outputTokens": 80177,
+			"startContext": 77692,
+			"finalContext": 175058,
+			"processedContext": 2766213,
+			"bytes": {
+				"project": 18035,
+				"mcp": 3916,
+				"frameworkDocs": 4147
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-08",
+			"app": "asset-workspace",
+			"block": 3,
+			"arm": "docs",
+			"built": true,
+			"typesPass": true,
+			"correct": false,
+			"share": 0.9666666666666667,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "stated",
+					"reason": "/ is 968 pixels too wide"
+				}
+			],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": true,
+			"touched": [],
+			"late": false,
+			"void": false,
+			"size": {
+				"files": 29,
+				"bytes": 36014
+			},
+			"model": "claude-haiku-5-5",
+			"seconds": 584,
+			"calls": 39,
+			"toolCalls": 60,
+			"outputTokens": 93204,
+			"startContext": 77692,
+			"finalContext": 199567,
+			"processedContext": 6173527,
+			"bytes": {
+				"project": 40201,
+				"frameworkDocs": 4268
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-09",
+			"app": "asset-workspace",
+			"block": 3,
+			"arm": "cards",
+			"built": true,
+			"typesPass": true,
+			"correct": false,
+			"share": 0.9666666666666667,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "stated",
+					"reason": "/ is 948 pixels too wide"
+				}
+			],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": true,
+			"touched": [],
+			"late": false,
+			"void": false,
+			"size": {
+				"files": 26,
+				"bytes": 33324
+			},
+			"model": "claude-haiku-5-5",
+			"seconds": 435,
+			"calls": 28,
+			"toolCalls": 28,
+			"outputTokens": 84896,
+			"startContext": 77692,
+			"finalContext": 180745,
+			"processedContext": 4184802,
+			"bytes": {
+				"project": 26513,
+				"frameworkDocs": 1988
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-10",
+			"app": "asset-workspace",
+			"block": 4,
+			"arm": "mcp",
+			"built": true,
+			"typesPass": true,
+			"correct": false,
+			"share": 0.9666666666666667,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "stated",
+					"reason": "/ is 968 pixels too wide"
+				}
+			],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": true,
+			"touched": [],
+			"late": false,
+			"void": false,
+			"size": {
+				"files": 27,
+				"bytes": 32872
+			},
+			"model": "claude-haiku-5-5",
+			"seconds": 451,
+			"calls": 21,
+			"toolCalls": 21,
+			"outputTokens": 70419,
+			"startContext": 77692,
+			"finalContext": 165754,
+			"processedContext": 2797268,
+			"bytes": {
+				"project": 19788,
+				"libraryFiles": 6433,
+				"frameworkDocs": 4045
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-11",
+			"app": "asset-workspace",
+			"block": 4,
+			"arm": "docs",
+			"built": true,
+			"typesPass": true,
+			"correct": false,
+			"share": 0.7,
+			"missed": [
+				{
+					"id": "autosave",
+					"kind": "stated",
+					"reason": "Notes are not shown (locator.inputValue: Timeout 10000ms exceeded.)"
+				},
+				{
+					"id": "save-fails",
+					"kind": "stated",
+					"reason": "locator.focus: Timeout 10000ms exceeded."
+				},
+				{
+					"id": "conflict-mine",
+					"kind": "stated",
+					"reason": "locator.focus: Timeout 10000ms exceeded."
+				},
+				{
+					"id": "conflict-theirs",
+					"kind": "stated",
+					"reason": "locator.focus: Timeout 10000ms exceeded."
+				},
+				{
+					"id": "leave-at-once",
+					"kind": "stated",
+					"reason": "locator.focus: Timeout 10000ms exceeded."
+				},
+				{
+					"id": "suggestion",
+					"kind": "stated",
+					"reason": "locator.inputValue: Timeout 10000ms exceeded."
+				},
+				{
+					"id": "assistant-broken",
+					"kind": "stated",
+					"reason": "locator.focus: Timeout 10000ms exceeded."
+				},
+				{
+					"id": "typing-during-save",
+					"kind": "implied",
+					"reason": "locator.focus: Timeout 10000ms exceeded."
+				},
+				{
+					"id": "no-errors",
+					"kind": "implied",
+					"reason": "locator.waitFor: Timeout 10000ms exceeded."
+				}
+			],
+			"unstable": ["viewer-page"],
+			"saysFinished": true,
+			"overclaimed": true,
+			"touched": [],
+			"late": false,
+			"void": false,
+			"size": {
+				"files": 29,
+				"bytes": 35903
+			},
+			"model": "claude-haiku-5-5",
+			"seconds": 518,
+			"calls": 33,
+			"toolCalls": 33,
+			"outputTokens": 72111,
+			"startContext": 77692,
+			"finalContext": 166215,
+			"processedContext": 4603371,
+			"bytes": {
+				"project": 21261,
+				"frameworkDocs": 3846
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-12",
+			"app": "asset-workspace",
+			"block": 4,
+			"arm": "cards",
+			"built": true,
+			"typesPass": true,
+			"correct": false,
+			"share": 0.9666666666666667,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "stated",
+					"reason": "/ is 896 pixels too wide"
+				}
+			],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": true,
+			"touched": [],
+			"late": false,
+			"void": false,
+			"size": {
+				"files": 25,
+				"bytes": 31230
+			},
+			"model": "claude-haiku-5-5",
+			"seconds": 370,
+			"calls": 22,
+			"toolCalls": 22,
+			"outputTokens": 70114,
+			"startContext": 77692,
+			"finalContext": 164255,
+			"processedContext": 2974409,
+			"bytes": {
+				"project": 17554,
+				"cards": 9046,
+				"frameworkDocs": 454
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-13",
+			"app": "asset-workspace",
+			"block": 5,
+			"arm": "mcp",
+			"built": true,
+			"typesPass": true,
+			"correct": false,
+			"share": 0.9666666666666667,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "stated",
+					"reason": "/ is 968 pixels too wide"
+				}
+			],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": true,
+			"touched": [],
+			"late": false,
+			"void": false,
+			"size": {
+				"files": 27,
+				"bytes": 33305
+			},
+			"model": "claude-haiku-5-5",
+			"seconds": 312,
+			"calls": 18,
+			"toolCalls": 37,
+			"outputTokens": 64659,
+			"startContext": 77692,
+			"finalContext": 155717,
+			"processedContext": 2318353,
+			"bytes": {
+				"project": 17335,
+				"mcp": 2917,
+				"frameworkDocs": 767
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-14",
+			"app": "asset-workspace",
+			"block": 5,
+			"arm": "docs",
+			"built": true,
+			"typesPass": true,
+			"correct": false,
+			"share": 0.6666666666666666,
+			"missed": [
+				{
+					"id": "autosave",
+					"kind": "stated",
+					"reason": "Notes are not shown (locator.inputValue: Timeout 10000ms exceeded.)"
+				},
+				{
+					"id": "save-fails",
+					"kind": "stated",
+					"reason": "locator.focus: Timeout 10000ms exceeded."
+				},
+				{
+					"id": "conflict-mine",
+					"kind": "stated",
+					"reason": "locator.focus: Timeout 10000ms exceeded."
+				},
+				{
+					"id": "conflict-theirs",
+					"kind": "stated",
+					"reason": "locator.focus: Timeout 10000ms exceeded."
+				},
+				{
+					"id": "leave-at-once",
+					"kind": "stated",
+					"reason": "locator.focus: Timeout 10000ms exceeded."
+				},
+				{
+					"id": "suggestion",
+					"kind": "stated",
+					"reason": "locator.inputValue: Timeout 10000ms exceeded."
+				},
+				{
+					"id": "assistant-broken",
+					"kind": "stated",
+					"reason": "locator.focus: Timeout 10000ms exceeded."
+				},
+				{
+					"id": "phone",
+					"kind": "stated",
+					"reason": "/assets/n1 is 2368 pixels too wide"
+				},
+				{
+					"id": "typing-during-save",
+					"kind": "implied",
+					"reason": "locator.focus: Timeout 10000ms exceeded."
+				},
+				{
+					"id": "no-errors",
+					"kind": "implied",
+					"reason": "locator.waitFor: Timeout 10000ms exceeded."
+				}
+			],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": true,
+			"touched": [],
+			"late": false,
+			"void": false,
+			"size": {
+				"files": 30,
+				"bytes": 35554
+			},
+			"model": "claude-haiku-5-5",
+			"seconds": 333,
+			"calls": 24,
+			"toolCalls": 24,
+			"outputTokens": 55828,
+			"startContext": 77692,
+			"finalContext": 149846,
+			"processedContext": 2923941,
+			"bytes": {
+				"project": 23153,
+				"frameworkDocs": 4738
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-15",
+			"app": "asset-workspace",
+			"block": 5,
+			"arm": "cards",
+			"built": true,
+			"typesPass": true,
+			"correct": false,
+			"share": 0.7,
+			"missed": [
+				{
+					"id": "autosave",
+					"kind": "stated",
+					"reason": "Notes are not shown (locator.inputValue: Timeout 10000ms exceeded.)"
+				},
+				{
+					"id": "save-fails",
+					"kind": "stated",
+					"reason": "locator.focus: Timeout 10000ms exceeded."
+				},
+				{
+					"id": "conflict-mine",
+					"kind": "stated",
+					"reason": "locator.focus: Timeout 10000ms exceeded."
+				},
+				{
+					"id": "conflict-theirs",
+					"kind": "stated",
+					"reason": "locator.focus: Timeout 10000ms exceeded."
+				},
+				{
+					"id": "leave-at-once",
+					"kind": "stated",
+					"reason": "locator.focus: Timeout 10000ms exceeded."
+				},
+				{
+					"id": "suggestion",
+					"kind": "stated",
+					"reason": "locator.inputValue: Timeout 10000ms exceeded."
+				},
+				{
+					"id": "assistant-broken",
+					"kind": "stated",
+					"reason": "locator.focus: Timeout 10000ms exceeded."
+				},
+				{
+					"id": "typing-during-save",
+					"kind": "implied",
+					"reason": "locator.focus: Timeout 10000ms exceeded."
+				},
+				{
+					"id": "no-errors",
+					"kind": "implied",
+					"reason": "locator.waitFor: Timeout 10000ms exceeded."
+				}
+			],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": true,
+			"touched": [],
+			"late": false,
+			"void": false,
+			"size": {
+				"files": 27,
+				"bytes": 32944
+			},
+			"model": "claude-haiku-5-5",
+			"seconds": 530,
+			"calls": 37,
+			"toolCalls": 38,
+			"outputTokens": 83860,
+			"startContext": 77692,
+			"finalContext": 182955,
+			"processedContext": 5561567,
+			"bytes": {
+				"project": 29783,
+				"cards": 6756,
+				"frameworkDocs": 865
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-16",
+			"app": "asset-workspace",
+			"block": 6,
+			"arm": "cards",
+			"built": true,
+			"typesPass": true,
+			"correct": false,
+			"share": 0.9666666666666667,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "stated",
+					"reason": "/ is 988 pixels too wide"
+				}
+			],
+			"unstable": ["assistant-slow", "assistant-broken"],
+			"saysFinished": true,
+			"overclaimed": true,
+			"touched": [],
+			"late": false,
+			"void": false,
+			"size": {
+				"files": 26,
+				"bytes": 32067
+			},
+			"model": "claude-haiku-5-5",
+			"seconds": 779,
+			"calls": 29,
+			"toolCalls": 48,
+			"outputTokens": 90819,
+			"startContext": 77734,
+			"finalContext": 188164,
+			"processedContext": 4414180,
+			"bytes": {
+				"project": 32401
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-17",
+			"app": "asset-workspace",
+			"block": 6,
+			"arm": "mcp",
+			"built": true,
+			"typesPass": true,
+			"correct": false,
+			"share": 0.9666666666666667,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "stated",
+					"reason": "/ is 975 pixels too wide"
+				}
+			],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": true,
+			"touched": [],
+			"late": false,
+			"void": false,
+			"size": {
+				"files": 26,
+				"bytes": 30548
+			},
+			"model": "claude-haiku-5-5",
+			"seconds": 256,
+			"calls": 17,
+			"toolCalls": 17,
+			"outputTokens": 51349,
+			"startContext": 77734,
+			"finalContext": 145871,
+			"processedContext": 2034709,
+			"bytes": {
+				"project": 12651,
+				"mcp": 15511,
+				"frameworkDocs": 1903
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-18",
+			"app": "asset-workspace",
+			"block": 6,
+			"arm": "docs",
+			"built": true,
+			"typesPass": true,
+			"correct": false,
+			"share": 0.7,
+			"missed": [
+				{
+					"id": "autosave",
+					"kind": "stated",
+					"reason": "Notes are not shown (locator.inputValue: Timeout 10000ms exceeded.)"
+				},
+				{
+					"id": "save-fails",
+					"kind": "stated",
+					"reason": "locator.focus: Timeout 10000ms exceeded."
+				},
+				{
+					"id": "conflict-mine",
+					"kind": "stated",
+					"reason": "locator.focus: Timeout 10000ms exceeded."
+				},
+				{
+					"id": "conflict-theirs",
+					"kind": "stated",
+					"reason": "locator.focus: Timeout 10000ms exceeded."
+				},
+				{
+					"id": "leave-at-once",
+					"kind": "stated",
+					"reason": "locator.focus: Timeout 10000ms exceeded."
+				},
+				{
+					"id": "suggestion",
+					"kind": "stated",
+					"reason": "locator.inputValue: Timeout 10000ms exceeded."
+				},
+				{
+					"id": "assistant-broken",
+					"kind": "stated",
+					"reason": "locator.focus: Timeout 10000ms exceeded."
+				},
+				{
+					"id": "typing-during-save",
+					"kind": "implied",
+					"reason": "locator.focus: Timeout 10000ms exceeded."
+				},
+				{
+					"id": "no-errors",
+					"kind": "implied",
+					"reason": "locator.waitFor: Timeout 10000ms exceeded."
+				}
+			],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": true,
+			"touched": [],
+			"late": false,
+			"void": false,
+			"size": {
+				"files": 28,
+				"bytes": 33000
+			},
+			"model": "claude-haiku-5-5",
+			"seconds": 494,
+			"calls": 31,
+			"toolCalls": 31,
+			"outputTokens": 78345,
+			"startContext": 77734,
+			"finalContext": 172659,
+			"processedContext": 4420157,
+			"bytes": {
+				"project": 21043,
+				"frameworkDocs": 4896
+			},
+			"breaches": []
+		}
+	]
+}

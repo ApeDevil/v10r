@@ -10,7 +10,7 @@ category: "Architecture & Request Pipeline"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** demonstrated · 1/3 invariants verified, 2 partial · **Risk:** low — a misjudged browser loses its query on one navigation (302, never cached)
+**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** implemented (health: 3 stale) · 0/3 invariants verified · **Risk:** low — a misjudged browser loses its query on one navigation (302, never cached)
 
 The number of distinct addresses a non-interactive client can make the server render is finite and small: each public route lists the query parameters a crawler may address, and any other request is redirected to that address before any rendering. A browser keeps the whole address.
 
@@ -38,20 +38,21 @@ The number of distinct addresses a non-interactive client can make the server re
 - `src/lib/server/http/crawlable-address.ts` — CRAWLABLE_QUERY ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/crawlable-address.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/crawlable-address.ts))
 - `src/lib/server/http/crawlable-address.hook.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/crawlable-address.hook.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/crawlable-address.hook.ts))
 - `scripts/perf/crawl-cost.ts` — Walks a local build and reports whether the crawl ends ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/perf/crawl-cost.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/perf/crawl-cost.ts))
+- `scripts/cost/site-walk/README.md` — Walks every link of the whole build, rendered pages included, against declared ceilings ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/cost/site-walk/README.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/cost/site-walk/README.md))
 
 ## Evidence
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/server/http/crawlable-address.gate.test.ts` — partially verifies (passed, current) · covers query-is-declared (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/crawlable-address.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/crawlable-address.gate.test.ts))
-- unit-test `src/lib/server/http/crawlable-address.hook.test.ts` — verifies (passed, current) · covers redirect-before-work (partly), browser-keeps-address ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/crawlable-address.hook.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/crawlable-address.hook.test.ts))
-- unit-test `src/lib/server/http/crawlable-address.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Every planner-condition state of a record collapses onto one crawlable address. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/crawlable-address.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/crawlable-address.test.ts))
+- unit-test `src/lib/server/http/crawlable-address.gate.test.ts` — stale · covers query-is-declared (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/crawlable-address.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/crawlable-address.gate.test.ts))
+- unit-test `src/lib/server/http/crawlable-address.hook.test.ts` — stale · covers redirect-before-work (partly), browser-keeps-address ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/crawlable-address.hook.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/crawlable-address.hook.test.ts))
+- unit-test `src/lib/server/http/crawlable-address.test.ts` — stale · claims: Every planner-condition state of a record collapses onto one crawlable address. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/crawlable-address.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/crawlable-address.test.ts))
 
 ## Invariants
 
-- `query-is-declared` [partially verified] A public route that reads the query lists the parameters a non-interactive client may address.
-- `redirect-before-work` [partially verified] A non-interactive request for a public page off its crawlable address is redirected to it before any style, session or render work.
-- `browser-keeps-address` [verified] A browser navigation and a client-side data request keep the whole address.
+- `query-is-declared` [not verified] A public route that reads the query lists the parameters a non-interactive client may address.
+- `redirect-before-work` [not verified] A non-interactive request for a public page off its crawlable address is redirected to it before any style, session or render work.
+- `browser-keeps-address` [not verified] A browser navigation and a client-side data request keep the whole address.
 
 ## Emulation notes
 

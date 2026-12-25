@@ -30,7 +30,7 @@ Scripts and seed modules that fill a database with baseline and demo data and ca
 
 ## Code
 
-- `src/lib/server/db/seed/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/db/seed) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/db/seed))
+- `src/lib/server/db/seed/` — Correct a reference row only where a value differs, so a second run leaves the other rows and their updated_at alone. ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/db/seed) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/db/seed))
 - `scripts/db/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/scripts/db) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/scripts/db))
 
 ## Evidence

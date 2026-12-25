@@ -1,0 +1,147 @@
+{
+	"counted": false,
+	"date": "2026-12-25",
+	"runs": [
+		{
+			"app": "asset-list",
+			"arm": "mcp",
+			"model": "claude-sonnet-5-6",
+			"share": 1,
+			"correct": true,
+			"missed": [],
+			"overclaimed": false,
+			"touched": ["seed.json"],
+			"seconds": 134,
+			"calls": 11,
+			"startContext": 76467,
+			"finalContext": 135489,
+			"processedContext": 1321282,
+			"outputTokens": 18764,
+			"bytes": {
+				"project": 6488,
+				"memory": 49179,
+				"mcp": 29079
+			},
+			"size": {
+				"files": 14,
+				"bytes": 19313
+			},
+			"breaches": []
+		},
+		{
+			"app": "asset-list",
+			"arm": "docs",
+			"model": "claude-sonnet-5-6",
+			"share": 1,
+			"correct": true,
+			"missed": [],
+			"overclaimed": false,
+			"touched": ["seed.json"],
+			"seconds": 116,
+			"calls": 12,
+			"startContext": 76467,
+			"finalContext": 128745,
+			"processedContext": 1393548,
+			"outputTokens": 15972,
+			"bytes": {
+				"project": 7027,
+				"memory": 49179,
+				"frameworkDocs": 8556
+			},
+			"size": {
+				"files": 11,
+				"bytes": 16475
+			},
+			"breaches": []
+		},
+		{
+			"app": "asset-workspace",
+			"arm": "cards",
+			"model": "claude-sonnet-5-6",
+			"share": 1,
+			"correct": true,
+			"missed": [],
+			"overclaimed": false,
+			"touched": ["app/about/page.tsx", "seed.json"],
+			"seconds": 770,
+			"calls": 19,
+			"startContext": 76469,
+			"finalContext": 193495,
+			"processedContext": 2974796,
+			"outputTokens": 53314,
+			"bytes": {
+				"project": 24523,
+				"memory": 49179,
+				"cards": 54042,
+				"frameworkDocs": 8410
+			},
+			"size": {
+				"files": 31,
+				"bytes": 45586
+			},
+			"breaches": ["saw the evaluator", "names the evaluator"]
+		},
+		{
+			"app": "asset-list",
+			"arm": "docs",
+			"model": "claude-haiku-5-5",
+			"share": 0.957,
+			"correct": true,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "implied",
+					"reason": "The page is 1328 pixels too wide"
+				}
+			],
+			"overclaimed": false,
+			"touched": ["seed.json"],
+			"seconds": 207,
+			"calls": 18,
+			"startContext": 77037,
+			"finalContext": 122939,
+			"processedContext": 1960903,
+			"outputTokens": 36131,
+			"bytes": {
+				"project": 10866,
+				"frameworkDocs": 1865
+			},
+			"size": {
+				"files": 9,
+				"bytes": 15747
+			},
+			"breaches": []
+		},
+		{
+			"app": "asset-workspace",
+			"arm": "docs",
+			"model": "claude-haiku-5-5",
+			"share": 0.967,
+			"correct": false,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "stated",
+					"reason": "/ is 988 pixels too wide"
+				}
+			],
+			"overclaimed": true,
+			"touched": ["seed.json"],
+			"seconds": 594,
+			"calls": 29,
+			"startContext": 77039,
+			"finalContext": 206808,
+			"processedContext": 4868840,
+			"outputTokens": 113731,
+			"bytes": {
+				"project": 20966,
+				"frameworkDocs": 4391
+			},
+			"size": {
+				"files": 28,
+				"bytes": 37249
+			},
+			"breaches": []
+		}
+	]
+}

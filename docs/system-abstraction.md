@@ -115,7 +115,7 @@ The main export is a `sequence()` of fourteen `Handle` middlewares that mutate t
 | 6 | `i18n` (Paraglide) | `locale` | No | Wraps `resolve` with `transformPageChunk` to fill `%lang%/%palette%/%typography%/%radius%` and inject custom-palette CSS |
 | 7 | `authCaptchaGate` | — | Decision response on captcha/rate-limit fail | Before `authHandler` — gate must run before Better Auth consumes the request body |
 | 8 | `authHandler` | — | 429 on rate-limit exceed | Better Auth `svelteKitHandler` + Upstash rate-limit on `/api/auth/*` keyed by `clientIp` |
-| 9 | `csrfProtection` | — | 403 on mutating `/api/*` without `X-Requested-With` or mismatched origin | Exempt: `/api/auth/`, `/api/cron/`, `/api/webhooks/`, `/api/analytics/journey`, `/api/mcp/` |
+| 9 | `csrfProtection` | — | 403 on mutating `/api/*` (by matched route) without `X-Requested-With` or mismatched origin | Exempt: `/api/auth/`, `/api/cron/`, `/api/webhooks/`, `/api/analytics/journey`, `/api/mcp/` |
 | 10 | `sessionPopulate` | `user`, `session`, `grants` | No | Must run AFTER `authHandler` (Better Auth #2188: `svelteKitHandler` does not populate locals). Fast-path skips DB if session cookie absent. Cookie-cache refreshes from `getSession` are forwarded onto `event.cookies` (`readRequestSession`). Grants load only where `readsGrants()` says something reads them. A DB failure degrades the request to anonymous instead of 500ing every session-carrying page |
 | 11 | `consentLoader` | `consentTier` (default `'necessary'`) | No | Before route handlers need consent tier |
 | 12 | `debugOwnerLoader` | `debugOwnerId` | No | Verifies `v10r_debug_owner` HMAC cookie; fail-closed; independent of Better Auth |
@@ -149,7 +149,7 @@ Several handler predicates were lifted into framework-free modules the hook impo
 
 | Module | Exports | Used by |
 |--------|---------|---------|
-| `#lib/server/security/csrf.ts` | `needsCsrf(method, path)`, `isSameHost()`, `CSRF_EXEMPT_PREFIXES` | `csrfProtection` (handler #9) |
+| `#lib/server/security/csrf.ts` | `needsCsrf(method, routeId)`, `isSameHost()`, `CSRF_EXEMPT_PREFIXES` | `csrfProtection` (handler #9) |
 | `#lib/styles/random/palette-sanitize.ts` | `VALID_TOKEN_KEYS`, `OKLCH_RE`, `safeEntries` | `loadStyle` / i18n palette CSS injection (#3–4) |
 | `#lib/server/auth/step-up.ts` | `twoFactorVerifyLimitKey()` | per-account 2FA verify limiter in `authHandler` (#8) |
 

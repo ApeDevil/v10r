@@ -562,6 +562,20 @@
 					],
 					"environments": ["node"],
 					"note": "Source scan; a plain throw of another error is not seen."
+				},
+				{
+					"id": "api-write-any-spelling",
+					"kind": "db-test",
+					"path": "src/lib/server/auth/authorization-boundary.pglite.test.ts",
+					"tests": ["a write to an API route"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "A write to an API route needs the request header however its address is percent-encoded, and its answer is never stored by a shared cache: the hooks read the matched route."
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [],
@@ -914,6 +928,10 @@
 				{
 					"path": "scripts/cost/infrastructure-footprint/README.md",
 					"note": "Which capability needs which service, on one local build"
+				},
+				{
+					"path": "scripts/cost/infrastructure-footprint/APPLICATIONS.md",
+					"note": "The least services for four kinds of application, and what still works in an outage"
 				}
 			],
 			"invariants": [],
@@ -8670,7 +8688,8 @@
 			"code": [
 				{
 					"path": "src/lib/server/db/seed",
-					"kind": "dir"
+					"kind": "dir",
+					"note": "Correct a reference row only where a value differs, so a second run leaves the other rows and their updated_at alone."
 				},
 				{
 					"path": "scripts/db",
@@ -8974,7 +8993,7 @@
 				},
 				{
 					"path": "src/lib/server/auth/grant-requests.ts",
-					"note": "Decision, right, audit rows and session deletion share one transaction; let the deciding UPDATE check the age too"
+					"note": "Decision, right, audit rows and session deletion share one transaction; the deciding UPDATE checks the age, so expiry never waits for the cleanup"
 				}
 			],
 			"invariants": [],
@@ -9007,6 +9026,10 @@
 						{
 							"scope": "capability",
 							"claim": "One pending request per user and capability; approval creates the grant, denial does not, and a request resolves once; requests older than 14 days expire while resolved ones never do."
+						},
+						{
+							"scope": "security",
+							"claim": "A request older than 14 days can be neither approved nor denied, whether or not the cleanup has run; the refusal leaves no right, audit row or sign-out."
 						},
 						{
 							"scope": "security",
@@ -23077,6 +23100,10 @@
 				{
 					"path": "scripts/cost/infrastructure-footprint/README.md",
 					"note": "The smallest configuration for each capability, measured"
+				},
+				{
+					"path": "scripts/cost/infrastructure-footprint/APPLICATIONS.md",
+					"note": "The least services for four kinds of application, and what still works in an outage"
 				}
 			],
 			"invariants": [
@@ -27465,6 +27492,10 @@
 						{
 							"scope": "capability",
 							"claim": "resealEnvelope returns null for a current envelope, and the sweep counts a lost race (swap returning false) as not re-sealed."
+						},
+						{
+							"scope": "capability",
+							"claim": "Every byte of a secret survives a rotation and back, a leading byte order mark and bytes that are no text included."
 						}
 					],
 					"environments": ["node"]
@@ -27521,8 +27552,7 @@
 							"partial": "every envelope the sweep moved names the new key id; the admin save paths are not exercised"
 						},
 						{
-							"invariant": "reseal-preserves-secret",
-							"partial": "plaintext, version and updatedAt survive in both tables; the concurrent-write race is shown by source-connections-reseal"
+							"invariant": "reseal-preserves-secret"
 						},
 						{
 							"invariant": "undecryptable-reported-kept"
@@ -27532,6 +27562,10 @@
 						{
 							"scope": "capability",
 							"claim": "After one sweep the new key alone opens every secret; with a key dropped too early the job fails, still moves the rest, and recovers once the key returns."
+						},
+						{
+							"scope": "capability",
+							"claim": "A credential whose write fails stays as it was, and the next run moves it."
 						}
 					],
 					"environments": ["node", "pglite"]
@@ -30812,7 +30846,8 @@
 				"Run evals through the app's real endpoints as a signed-in user, so the graded turn is exactly what a user's turn records.",
 				"Start the floor at the first honest run and log every raise; a floor set by hope fails the first time and gets ignored.",
 				"Store the ids that passed beside the floor: a rate hides one case breaking while another starts to pass, and a deleted failing case raises it.",
-				"Give every case a fact that silence fails, such as the outcome; forbidden tools and phrases alone pass on an empty answer."
+				"Give every case a fact that silence fails, such as the outcome; forbidden tools and phrases alone pass on an empty answer.",
+				"Refuse an empty question set and a repeated case id when the set is loaded: each can hide a failing case."
 			],
 			"risk": "low — the suite is advisory until the floor is raised; a flaky phrase check shows as a named failing fact, not a vague score"
 		},
@@ -31497,6 +31532,10 @@
 				{
 					"path": "scripts/perf/crawl-cost.ts",
 					"note": "Walks a local build and reports whether the crawl ends"
+				},
+				{
+					"path": "scripts/cost/site-walk/README.md",
+					"note": "Walks every link of the whole build, rendered pages included, against declared ceilings"
 				}
 			],
 			"invariants": [

@@ -495,7 +495,7 @@
 			"adoption": "data-adoption",
 			"reading": "read-through",
 			"trial": "none",
-			"corrected": []
+			"corrected": ["code"]
 		},
 		{
 			"id": "passwordless-auth",
@@ -1519,7 +1519,7 @@
 			"adoption": "intelligence-adoption",
 			"reading": "self-check",
 			"trial": "none",
-			"corrected": ["evidence"]
+			"corrected": ["emulation_notes", "evidence"]
 		},
 		{
 			"id": "pim-sheet-transform",
@@ -1551,7 +1551,7 @@
 			"adoption": "foundations-adoption",
 			"reading": "self-check",
 			"trial": "none",
-			"corrected": ["emulation_notes"]
+			"corrected": ["code", "emulation_notes"]
 		},
 		{
 			"id": "resource-consumption-contract",

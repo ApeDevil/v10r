@@ -1,23 +1,19 @@
-import { type Payload, solveChallenge } from 'altcha-lib';
-import { deriveKey } from 'altcha-lib/algorithms/pbkdf2';
-import { BROWSER_CLIENT, type CrawlClient, type SiteAnswer, type SiteRequest } from '../crawl-regression.ts';
 import { type ConfigurationName, CRON_SECRET } from './configurations.ts';
-
-export type Outcome = 'served' | 'degraded' | 'refused' | 'unsupported';
-
-export interface CapabilityOutcome {
-	outcome: Outcome;
-	/** What the visitor got, when it is not the whole thing. */
-	loss?: string;
-}
-
-export interface Visitor {
-	ask(address: string, client?: CrawlClient, request?: SiteRequest): Promise<SiteAnswer>;
-	/** The body of the last mail the local mail provider accepted. */
-	lastMail(): string | undefined;
-	/** The `Cookie` header of the session this run signed in, once it has one. */
-	session?: string;
-}
+import {
+	type CapabilityOutcome,
+	degraded,
+	FORM,
+	fields,
+	json,
+	MCP_HOST,
+	refused,
+	SCRIPT,
+	SERVED,
+	signInByMail,
+	type Visitor,
+	whole,
+	withHeaders,
+} from './visitor-requests.ts';
 
 export interface FootprintCapability {
 	name: string;
@@ -29,59 +25,6 @@ export interface FootprintCapability {
 /** Object storage has no local stand-in here, in any configuration. */
 const NEEDS_OBJECT_STORAGE = ['blog-orphan-reaper'];
 const KEPT_WIDTH = 317;
-
-const SERVED: CapabilityOutcome = { outcome: 'served' };
-const refused = (loss: string): CapabilityOutcome => ({ outcome: 'refused', loss });
-const degraded = (loss: string): CapabilityOutcome => ({ outcome: 'degraded', loss });
-
-const SCRIPT: CrawlClient = {
-	name: 'page script',
-	headers: {
-		'user-agent': BROWSER_CLIENT.headers['user-agent'],
-		accept: 'application/json',
-		'content-type': 'application/json',
-		'sec-fetch-mode': 'cors',
-		'sec-fetch-dest': 'empty',
-		'x-requested-with': 'fetch',
-		origin: 'http://localhost',
-	},
-};
-const FORM: CrawlClient = {
-	name: 'form',
-	headers: {
-		...BROWSER_CLIENT.headers,
-		'content-type': 'application/x-www-form-urlencoded',
-		origin: 'http://localhost',
-	},
-};
-const MCP_HOST: CrawlClient = {
-	name: 'MCP host',
-	headers: {
-		'user-agent': 'mcp-host/1.0',
-		accept: 'application/json, text/event-stream',
-		'content-type': 'application/json',
-	},
-};
-const withHeaders = (client: CrawlClient, headers: Record<string, string>): CrawlClient => ({
-	name: client.name,
-	headers: { ...client.headers, ...headers },
-});
-const json = (body: unknown): SiteRequest => ({ method: 'POST', body: JSON.stringify(body) });
-const fields = (values: Record<string, string>): SiteRequest => ({
-	method: 'POST',
-	body: new URLSearchParams(values).toString(),
-});
-
-const whole = (answer: SiteAnswer, mark: string | RegExp): CapabilityOutcome =>
-	answer.status === 200 && answer.body.search(mark) !== -1 ? SERVED : refused(`status ${answer.status}`);
-
-async function solvedCaptcha(visitor: Visitor): Promise<string | null> {
-	const answer = await visitor.ask('/api/captcha/challenge', SCRIPT);
-	if (answer.status !== 200) return null;
-	const challenge = JSON.parse(answer.body) as Payload['challenge'];
-	const solution = await solveChallenge({ challenge, deriveKey });
-	return Buffer.from(JSON.stringify({ challenge, solution })).toString('base64');
-}
 
 export const CAPABILITIES: readonly FootprintCapability[] = [
 	{
@@ -171,19 +114,9 @@ export const CAPABILITIES: readonly FootprintCapability[] = [
 		name: 'Sign in with an e-mailed code',
 		smallest: 'without-redis',
 		async use(visitor) {
-			const email = 'reader@example.test';
-			const token = await solvedCaptcha(visitor);
-			if (!token) return refused('no captcha challenge');
-			const sent = await visitor.ask(
-				'/api/auth/email-otp/send-verification-otp',
-				withHeaders(SCRIPT, { 'x-altcha-token': token }),
-				json({ email, type: 'sign-in' }),
-			);
-			const otp = />(\d{6})</.exec(visitor.lastMail() ?? '')?.[1];
-			if (sent.status !== 200 || !otp) return refused(`status ${sent.status}, no code sent`);
-			const entered = await visitor.ask('/api/auth/sign-in/email-otp', SCRIPT, json({ email, otp }));
-			visitor.session = /(?:__Secure-)?better-auth\.session_token=[^;]+/.exec(entered.headers['set-cookie'] ?? '')?.[0];
-			return visitor.session ? SERVED : refused(`status ${entered.status}, no session`);
+			const { session, missing } = await signInByMail(visitor, 'reader@example.test');
+			visitor.session = session;
+			return session ? SERVED : refused(missing ?? 'no session');
 		},
 	},
 	{

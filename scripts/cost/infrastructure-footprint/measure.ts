@@ -1,18 +1,12 @@
 import { readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { publishedAddresses } from '../access-cost.ts';
-import {
-	BROWSER_CLIENT,
-	buildOutputSite,
-	type CrawlSite,
-	type OutboundCall,
-	type SiteAnswer,
-} from '../crawl-regression.ts';
+import { BROWSER_CLIENT, type CrawlSite, type OutboundCall, type SiteAnswer } from '../crawl-regression.ts';
 import { readable } from '../request-replay.ts';
-import { CAPABILITIES, type CapabilityOutcome, type Visitor } from './capabilities.ts';
-import { CONFIGURATIONS, type ConfigurationName } from './configurations.ts';
-import { startPostgres } from './local-postgres.ts';
-import { answerRedis } from './redis-process.ts';
+import { CAPABILITIES } from './capabilities.ts';
+import type { ConfigurationName } from './configurations.ts';
+import { openSite, tally, visitorOf } from './local-site.ts';
+import type { CapabilityOutcome } from './visitor-requests.ts';
 
 export interface PageResult {
 	answeredBy: SiteAnswer['answeredBy'];
@@ -42,45 +36,8 @@ export interface Measurement {
 	unanswered: Record<string, number>;
 }
 
-const DEFERRED_WORK_MS = 25;
 const LANGUAGES = ['/', '/de', '/ru'];
 const LIMITED = { address: '/api/captcha/challenge', requests: 30 };
-const tally = (calls: readonly OutboundCall[]) => {
-	const counts: Partial<Record<OutboundCall['service'], number>> = {};
-	for (const { service } of calls) counts[service] = (counts[service] ?? 0) + 1;
-	return counts;
-};
-
-async function openSite(name: ConfigurationName, workDirectory: string) {
-	const configuration = CONFIGURATIONS.find((candidate) => candidate.name === name);
-	if (!configuration) throw new Error(`unknown configuration ${name}`);
-	const { functions, services } = configuration;
-	const postgres = services.includes('postgres')
-		? await startPostgres(
-				join(workDirectory, 'database.tar'),
-				readFileSync(join(workDirectory, 'search-path.txt'), 'utf-8'),
-			)
-		: null;
-	const mails: string[] = [];
-	const unanswered: Record<string, number> = {};
-	globalThis.WebSocket = class {
-		constructor(url: string) {
-			throw new Error(`footprint: no local stand-in for the socket ${url}`);
-		}
-	} as unknown as typeof WebSocket;
-	const site = buildOutputSite(resolve('.vercel/output'), undefined, async (call, request) => {
-		if (call.service === 'database' && postgres) return postgres(request);
-		if (call.service === 'redis' && services.includes('redis'))
-			return answerRedis(join(workDirectory, 'redis.sock'), request);
-		if (call.host === 'api.resend.com' && services.includes('mail')) {
-			mails.push(((await request.json()) as { html: string }).html);
-			return Response.json({ id: 'local' });
-		}
-		unanswered[call.host] = (unanswered[call.host] ?? 0) + 1;
-		throw new TypeError('fetch failed');
-	});
-	return { site, functions, mails, unanswered };
-}
 
 async function limitOfOneInstance(site: CrawlSite, requests: number): Promise<number> {
 	let status = 0;
@@ -90,23 +47,15 @@ async function limitOfOneInstance(site: CrawlSite, requests: number): Promise<nu
 }
 
 async function measure(name: ConfigurationName, workDirectory: string): Promise<Measurement> {
-	const { site, functions, mails, unanswered } = await openSite(name, workDirectory);
-	let sent: SiteAnswer[] = [];
-	const visitor: Visitor = {
-		async ask(address, client = BROWSER_CLIENT, request) {
-			const routed = await site.answer(address, client, functions, request);
-			const answer = routed.answeredBy === 'function' && !functions ? { ...routed, status: 404 } : routed;
-			if (answer.answeredBy === 'function') await new Promise((done) => setTimeout(done, DEFERRED_WORK_MS));
-			sent.push(answer);
-			return answer;
-		},
-		lastMail: () => mails.at(-1),
-	};
+	const local = await openSite(name, workDirectory);
+	const { site, functions, unanswered } = local;
+	const { visitor, received, forget } = visitorOf(local);
 
 	const capabilities: CapabilityResult[] = [];
 	for (const { name: capability, use } of CAPABILITIES) {
-		sent = [];
+		forget();
 		let verdict = await use(visitor);
+		const sent = received();
 		if (!functions && sent.some(({ answeredBy }) => answeredBy === 'function')) verdict = { outcome: 'unsupported' };
 		capabilities.push({
 			name: capability,

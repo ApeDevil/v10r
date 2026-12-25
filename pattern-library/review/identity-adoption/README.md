@@ -93,14 +93,14 @@ They lie outside this directory; most are in protected paths. `bun pattern-libra
 
 | Where | Finding | Checked |
 |---|---|---|
-| `src/lib/server/auth/grant-requests.ts`, `approveRequest` | Three separate commits. When the audit row fails, the right exists without a record; when the right fails, the request stays "approved" without it and cannot be approved again | Run |
-| the same | Approves a request older than 14 days until the nightly job has expired it | Run |
+| `src/lib/server/auth/grant-requests.ts`, `approveRequest` | Three separate commits. When the audit row fails, the right exists without a record; when the right fails, the request stays "approved" without it and cannot be approved again. Fixed since (#507): the script now prints no right and a pending request | Run |
+| the same | Approves a request older than 14 days until the nightly job has expired it. Fixed since (#508): the script now prints `rejected` | Run |
 | `src/lib/server/security/aes-gcm.ts` | An envelope copied to another row opens there: someone who can write to the table can swap credentials. Fixed since (#509): the script now prints `refused` | Run |
-| the same, `resealEnvelope` | Drops a leading byte order mark, so the key change alters such a secret | Run |
-| `src/lib/server/privacy/report.ts`, `maskIp` | An IPv4-mapped address shows nothing useful; a word that is no address comes out whole | Run |
+| the same, `resealEnvelope` | Drops a leading byte order mark, so the key change alters such a secret. Fixed since (#510): the script now prints the same length twice | Run |
+| `src/lib/server/privacy/report.ts`, `maskIp` | An IPv4-mapped address shows nothing useful; a word that is no address comes out whole. Fixed since (#512): the script now prints both masked | Run |
 | `src/lib/server/abuse/ip-bucket.ts` | An IPv4-mapped address in hexadecimal lands in one bucket with every other. Matters only where the platform hands addresses over like that | Run |
-| `src/lib/server/retention/coverage.gate.test.ts` | Accepts a cascade over a column that may be null. Four tables pass only that way: `feedback.feedback`, `auth.device_sign_in`, `auth.oauth_client`, `showcase.cross_device_challenge`. Other code deletes sign-in rows, challenges and, when an admin asks, closed feedback; the gate does not know that | Run |
-| Second factor (`better-auth` 1.7.28) | Keeps no used time step, so a code can work twice within its window; RFC 6238 forbids it | Read |
+| `src/lib/server/retention/coverage.gate.test.ts` | Accepts a cascade over a column that may be null. Four tables pass only that way: `feedback.feedback`, `auth.device_sign_in`, `auth.oauth_client`, `showcase.cross_device_challenge`. Other code deletes sign-in rows, challenges and, when an admin asks, closed feedback; the gate does not know that. Fixed since (#513): the gate counts a cascade only when every row has the parent | Run |
+| Second factor (`better-auth` 1.7.28) | Keeps no used time step, so a code can work twice within its window; RFC 6238 forbids it. Fixed since (#511) | Read |
 | `src/lib/server/auth/step-up.ts` | No time limit for a store that never answers, and nothing ends a proof at sign-out. Harmless while the session itself ends, as it does in v10r | Read |
 | `docs/blueprint/security/key-ring.md`, "Why compare-and-swap" | Says a row that was saved meanwhile is on the current key. A server with the old setting may have saved it | Read |
 | `docs/blueprint/auth.md` | Calls the return address `redirect`; the code calls it `returnTo` | Read |

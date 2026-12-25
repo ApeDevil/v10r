@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Data Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 4 unverified-showcase) · 1/6 invariants verified, 5 partial · **Risk:** medium — a mis-scoped key is a data leak, which is why the key builder refuses rather than warns
+**Category:** Data Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 not-run · 4 unverified-showcase) · 1/6 invariants verified, 4 partial · **Risk:** medium — a mis-scoped key is a data leak, which is why the key builder refuses rather than warns
 
 A read walks outward from process memory to Redis to the origin. The policy declares namespace, TTL, stale window and scope, and `cacheKey` refuses both scope mistakes — a per-user key with no owner, and a shared key handed one.
 
@@ -45,7 +45,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - unit-test `src/lib/server/cache/tiered.test.ts` — verifies (passed, current) · covers declared-owner-scope (partly), key-encodes-inputs (partly), freshness-on-policy (partly), bounded-lru-local, no-redis-always-miss (partly) · claims: definePolicy refuses a non-kebab-case namespace and a non-positive ttl, keeps the local tier off for per-user values unless asked, and prefixes keys with cache:. TTL jitter is pinned at the extremes of Math.random so two keys of one policy written together expire at different times. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/tiered.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/tiered.test.ts))
 - unit-test `src/lib/server/style/cookie-scope.test.ts` — supports claims only (passed, current; covers no invariant) · claims: scopeStyleCookie keeps the style cookie on HTML pages and page data, strips only it (not lookalikes or other cookies) from endpoint responses so they stay CDN-cacheable, and tolerates immutable headers. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/style/cookie-scope.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/style/cookie-scope.test.ts))
-- unit-test `src/lib/server/cache/account-isolation.test.ts` (1 selected test group) — partially verifies (passed, current) · covers values-closed-to-readers (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/account-isolation.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/account-isolation.test.ts))
+- unit-test `src/lib/server/cache/account-isolation.test.ts` (1 selected test group) — not executed · covers values-closed-to-readers (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/account-isolation.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/account-isolation.test.ts))
 - unit-test `src/lib/server/cache/tiered.shared.test.ts` — partially verifies (passed, current) · covers no-redis-always-miss (partly), declared-owner-scope (partly) · claims: A read walks local, then shared, then misses; a shared hit is promoted so the next read sends no Redis command, and the Redis expiry covers TTL plus stale window. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/tiered.shared.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/tiered.shared.test.ts))
 
 ## Proof
@@ -62,7 +62,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - `freshness-on-policy` [partially verified] Freshness lives on the policy (`ttl`, `staleFor`), never argued at the call site; `staleFor` defaults to 0 because serving stale is a decision about correctness.
 - `bounded-lru-local` [verified] The local tier is bounded and evicts oldest-used first.
 - `no-redis-always-miss` [partially verified] With no Redis configured every shared read is a miss and every write a no-op — a miss is always correct, only slower.
-- `values-closed-to-readers` [partially verified] A cached value is read-only: readers on one instance share one object.
+- `values-closed-to-readers` [not verified] A cached value is read-only: readers on one instance share one object.
 
 ## Emulation notes
 

@@ -12,7 +12,7 @@ import { makeUser } from '#lib/server/test/fixtures.ts';
  *
  * This is an authorization state machine — request → approve/deny/expire → grant →
  * revoke → re-grant — and every transition is a `WHERE status = 'pending'` guarded
- * UPDATE whose correctness is the SQL, not the TypeScript. Five properties are only
+ * UPDATE whose correctness is the SQL, not the TypeScript. Six properties are only
  * observable here:
  *
  *  1. **One pending request per (user, kind)**, enforced by a partial unique index. The
@@ -27,6 +27,8 @@ import { makeUser } from '#lib/server/test/fixtures.ts';
  *     it seen; acknowledging is a `notified_at IS NULL` guarded UPDATE, hence idempotent.
  *  5. **A decision, its right, its audit rows and the session deletion are one commit.** A
  *     trigger refuses each write in turn, and nothing of the change may remain.
+ *  6. **Expiry holds at the decision.** The clock is passed in, so the boundary is exact and the
+ *     answer is the same on either side of the cleanup.
  */
 let testClient: PGlite;
 
@@ -244,6 +246,98 @@ describe('expireOldRequests', () => {
 		expect(await requests.expireOldRequests()).toBe(0);
 		const [row] = await db.select().from(grantRequest).where(eq(grantRequest.id, id));
 		expect(row.status).toBe('approved');
+	});
+});
+
+describe('expiry at the decision', () => {
+	const REQUESTED_AT = new Date('2026-03-01T12:00:00.000Z');
+	const LAST_OPEN_MOMENT = new Date(REQUESTED_AT.getTime() + requests.REQUEST_EXPIRY_DAYS * 24 * 60 * 60 * 1000);
+	const JUST_BEFORE = new Date(LAST_OPEN_MOMENT.getTime() - 1);
+	const JUST_AFTER = new Date(LAST_OPEN_MOMENT.getTime() + 1);
+	const REFUSED = 'Request not found or already resolved';
+
+	async function requestAtFixedTime() {
+		const { id } = await requests.createGrantRequest({ userId: USER.id, kind: 'blog-author' });
+		await db.update(grantRequest).set({ requestedAt: REQUESTED_AT }).where(eq(grantRequest.id, id));
+		return id;
+	}
+	const decisions = {
+		approve: (requestId: string, now: Date) => requests.approveRequest({ requestId, actor: ACTOR }, now),
+		deny: (requestId: string, now: Date) => requests.denyRequest({ requestId, actor: ACTOR }, now),
+	};
+	const stored = async () => (await db.select().from(grantRequest))[0];
+	const auditedActions = async () =>
+		(await db.select().from(adminAuditLog).orderBy(adminAuditLog.id)).map(({ action }) => action);
+
+	it.each([
+		['approve', 'just before', JUST_BEFORE, 'approved'],
+		['approve', 'exactly at', LAST_OPEN_MOMENT, 'approved'],
+		['deny', 'just before', JUST_BEFORE, 'denied'],
+		['deny', 'exactly at', LAST_OPEN_MOMENT, 'denied'],
+	] as const)('%s succeeds %s 14 days, even right after the cleanup ran', async (decision, _when, now, status) => {
+		const id = await requestAtFixedTime();
+		expect(await requests.expireOldRequests(now)).toBe(0);
+
+		await decisions[decision](id, now);
+
+		expect(await stored()).toMatchObject({ status, resolvedAt: now, resolvedBy: ACTOR.id });
+		expect(await grants.hasGrant(USER.id, 'blog-author')).toBe(decision === 'approve');
+	});
+
+	it.each([
+		['approve', 'before'],
+		['approve', 'after'],
+		['deny', 'before'],
+		['deny', 'after'],
+	] as const)('%s is refused past 14 days %s the cleanup, with no right, audit row or sign-out', async (decision, order) => {
+		await openSession(USER.id, 'tok-late');
+		const id = await requestAtFixedTime();
+		if (order === 'after') expect(await requests.expireOldRequests(JUST_AFTER)).toBe(1);
+		const before = await stored();
+
+		await expect(decisions[decision](id, JUST_AFTER)).rejects.toThrow(REFUSED);
+
+		expect(await stored()).toEqual(before);
+		expect(await db.select().from(grant)).toEqual([]);
+		expect(await db.select().from(session)).toHaveLength(1);
+		expect(await auditedActions()).toEqual([]);
+		await requests.expireOldRequests(JUST_AFTER);
+		expect(await stored()).toMatchObject({ status: 'expired', resolvedBy: null, resolvedByAttribution: 'system' });
+	});
+
+	it('the cleanup leaves a decision made in time alone, however late it runs', async () => {
+		const id = await requestAtFixedTime();
+		await decisions.approve(id, LAST_OPEN_MOMENT);
+
+		expect(await requests.expireOldRequests(JUST_AFTER)).toBe(0);
+		expect((await stored()).status).toBe('approved');
+		expect(await auditedActions()).toEqual(['grant.blog-author.grant', 'grant_request.blog-author.approve']);
+	});
+
+	it('a lapsed request leaves the queue and cannot be cancelled before the cleanup runs', async () => {
+		await requestAtFixedTime();
+		expect(await requests.countPendingRequests(LAST_OPEN_MOMENT)).toBe(1);
+		expect(await requests.listPendingRequests(LAST_OPEN_MOMENT)).toHaveLength(1);
+		expect(await requests.getMyPendingRequest(USER.id, 'blog-author', LAST_OPEN_MOMENT)).not.toBeNull();
+
+		expect(await requests.countPendingRequests(JUST_AFTER)).toBe(0);
+		expect(await requests.listPendingRequests(JUST_AFTER)).toEqual([]);
+		expect(await requests.getMyPendingRequest(USER.id, 'blog-author', JUST_AFTER)).toBeNull();
+		expect(await requests.cancelMyPendingRequest(USER.id, 'blog-author', JUST_AFTER)).toBe(false);
+		expect((await stored()).status).toBe('pending');
+	});
+
+	it('a new request replaces only the lapsed one of the same user, before the cleanup runs', async () => {
+		const lapsed = await requestAtFixedTime();
+		const { id: othersLapsed } = await requests.createGrantRequest({ userId: OTHER.id, kind: 'blog-author' });
+		await db.update(grantRequest).set({ requestedAt: REQUESTED_AT }).where(eq(grantRequest.id, othersLapsed));
+		const renew = (now: Date) => requests.createGrantRequest({ userId: USER.id, kind: 'blog-author' }, now);
+
+		await expect(renew(LAST_OPEN_MOMENT)).rejects.toBeInstanceOf(requests.GrantRequestPendingError);
+		const { id: renewed } = await renew(JUST_AFTER);
+
+		const statuses = Object.fromEntries((await db.select().from(grantRequest)).map((row) => [row.id, row.status]));
+		expect(statuses).toEqual({ [lapsed]: 'expired', [othersLapsed]: 'pending', [renewed]: 'pending' });
 	});
 });
 

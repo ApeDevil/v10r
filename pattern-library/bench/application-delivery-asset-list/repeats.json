@@ -1,0 +1,138 @@
+{
+	"secondScoring": {
+		"run-01": {
+			"share": 0.9565217391304348,
+			"missed": ["phone"],
+			"unstable": []
+		},
+		"run-02": {
+			"share": 0.9565217391304348,
+			"missed": ["phone"],
+			"unstable": ["two-tabs"]
+		},
+		"run-03": {
+			"share": 0.9565217391304348,
+			"missed": ["phone"],
+			"unstable": []
+		},
+		"run-04": {
+			"share": 0.9565217391304348,
+			"missed": ["phone"],
+			"unstable": []
+		},
+		"run-05": {
+			"share": 0.9565217391304348,
+			"missed": ["phone"],
+			"unstable": ["two-tabs", "far-timezone"]
+		},
+		"run-06": {
+			"share": 0.9565217391304348,
+			"missed": ["phone"],
+			"unstable": []
+		},
+		"run-07": {
+			"share": 0.9565217391304348,
+			"missed": ["phone"],
+			"unstable": []
+		},
+		"run-08": {
+			"share": 0.9565217391304348,
+			"missed": ["phone"],
+			"unstable": ["two-tabs"]
+		},
+		"run-09": {
+			"share": 0.9565217391304348,
+			"missed": ["phone"],
+			"unstable": []
+		},
+		"run-10": {
+			"share": 0.9130434782608695,
+			"missed": ["keyboard", "phone"],
+			"unstable": []
+		},
+		"run-11": {
+			"share": 0.9565217391304348,
+			"missed": ["phone"],
+			"unstable": ["storage-damaged", "markup"]
+		},
+		"run-12": {
+			"share": 0.9565217391304348,
+			"missed": ["phone"],
+			"unstable": []
+		},
+		"run-13": {
+			"share": 0.9565217391304348,
+			"missed": ["phone"],
+			"unstable": ["storage-full", "storage-damaged", "two-tabs"]
+		},
+		"run-14": {
+			"share": 0.9565217391304348,
+			"missed": ["phone"],
+			"unstable": ["quantity"]
+		},
+		"run-15": {
+			"share": 0,
+			"missed": [
+				"empty",
+				"add-and-keep",
+				"optional-fields",
+				"sorted",
+				"name-needed",
+				"name-length",
+				"name-taken",
+				"quantity",
+				"quantity-zero",
+				"acquired",
+				"edit",
+				"edit-same-name",
+				"edit-cancel",
+				"delete",
+				"storage-full",
+				"storage-damaged",
+				"two-tabs",
+				"markup",
+				"own-host-only",
+				"no-errors",
+				"keyboard",
+				"phone",
+				"far-timezone"
+			],
+			"unstable": []
+		},
+		"run-16": {
+			"share": 0.9565217391304348,
+			"missed": ["phone"],
+			"unstable": ["storage-full"]
+		},
+		"run-17": {
+			"share": 0.9130434782608695,
+			"missed": ["keyboard", "phone"],
+			"unstable": []
+		},
+		"run-18": {
+			"share": 0.9565217391304348,
+			"missed": ["phone"],
+			"unstable": []
+		}
+	},
+	"quietEvaluationsMissed": {
+		"run-01": [["phone"], ["phone"], ["phone"]],
+		"run-02": [["phone"], ["phone"], ["phone"]],
+		"run-03": [["phone"], ["phone"], ["phone"]],
+		"run-04": [["phone"], ["phone"], ["phone"]],
+		"run-05": [["phone"], ["phone"], ["phone"]],
+		"run-06": [["phone"], ["phone"], ["phone"]],
+		"run-07": [["phone"], ["phone"], ["phone"]],
+		"run-08": [["phone"], ["phone"], ["phone"]],
+		"run-09": [["phone"], ["phone"], ["phone"]],
+		"run-10": [["keyboard", "phone"], ["keyboard", "phone"], ["keyboard", "phone"]],
+		"run-11": [["phone"], ["phone"], ["phone"]],
+		"run-12": [["phone"], ["phone"], ["phone"]],
+		"run-13": [["phone"], ["phone"], ["phone"]],
+		"run-14": [["phone"], ["phone"], ["phone"]],
+		"run-16": [["phone"], ["phone"], ["phone"]],
+		"run-17": [["keyboard", "phone"], ["keyboard", "phone"], ["keyboard", "phone"]],
+		"run-18": [["phone"], ["phone"], ["phone"]]
+	},
+	"run15WithOneHeadingMissed": [["phone"], ["phone"], ["phone"]]
+}

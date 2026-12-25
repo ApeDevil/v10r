@@ -11,6 +11,7 @@ const TABLE: BuildOutputConfig = {
 	version: 3,
 	routes: [
 		{ src: '^/form$', missing: [{ type: 'cookie', key: 'palette' }], dest: '/form/_form.html' },
+		{ src: '^/chatbot$', missing: [{ type: 'cookie', key: 'session' }], dest: '/chatbot/_signed-out.html' },
 		{
 			src: '^/send$',
 			missing: [{ type: 'cookie', key: 'session' }],
@@ -27,9 +28,16 @@ const TABLE: BuildOutputConfig = {
 		{ src: '^/ontology/?(?:/__data\\.json)?$', dest: PAGE },
 		{ src: '^/form/?$', dest: FORM },
 		{ src: '^/send/?$', dest: FORM },
+		{ src: '^/chatbot/?$', dest: FORM },
 	],
 };
-const FILES = ['/ontology', '/form/_form.html', '/ontology/_perspective/wheel.html', '/ontology.png'];
+const FILES = [
+	'/ontology',
+	'/form/_form.html',
+	'/chatbot/_signed-out.html',
+	'/ontology/_perspective/wheel.html',
+	'/ontology.png',
+];
 
 function answeredBy(name: ArchitectureName, address: string) {
 	const url = new URL(address, 'https://v10r.test');
@@ -65,6 +73,11 @@ describe('delivery architectures', () => {
 		expect(answers('without-state-files')).toEqual(['/ontology', '/form/_form.html', 'route 303']);
 		expect(answers('without-form-files')).toEqual(['/ontology/_perspective/wheel.html', FORM, 'route 303']);
 		expect(answers('without-sign-in-rule')).toEqual(['/ontology/_perspective/wheel.html', '/form/_form.html', FORM]);
+	});
+
+	it('leave out the pages of a reader without an account', () => {
+		expect(answeredBy('declared', '/chatbot')).toBe('/chatbot/_signed-out.html');
+		expect(answeredBy('without-signed-out-files', '/chatbot')).toBe(FORM);
 	});
 
 	it('refuse a table without the rule they leave out', () => {

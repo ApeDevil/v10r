@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Data Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 4/6 invariants verified, 2 partial · **Risk:** low — degrades to duplicate work, never to a stall
+**Category:** Data Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 not-run · 1 unverified-showcase) · 3/6 invariants verified, 2 partial · **Risk:** low — degrades to duplicate work, never to a stall
 
 Concurrent callers for one key share one execution, and across instances a refresh claim stops N instances refreshing the same stale key N times — but a cold caller never blocks on a lock, so a failed leader can never become an outage.
 
@@ -41,7 +41,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - unit-test `src/lib/server/cache/singleflight.test.ts` (1 selected test group) — verifies (passed, current) · covers equivalent-work-coalesced (partly), dedupe-not-memoize · claims: 100 concurrent coalesce calls on one key run the work once and all receive the same value. A synchronously throwing work function still releases its in-flight key (inFlightCount returns to 0). ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/singleflight.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/singleflight.test.ts))
 - unit-test `src/lib/server/cache/singleflight.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: With Redis mocked to null, claimRefresh resolves true so every caller may refresh. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/singleflight.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/singleflight.test.ts))
-- unit-test `src/lib/server/cache/singleflight.test.ts` (1 selected test group) — verifies (passed, current) · covers caller-leaves-alone ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/singleflight.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/singleflight.test.ts))
+- unit-test `src/lib/server/cache/singleflight.test.ts` (1 selected test group) — not executed · covers caller-leaves-alone ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/singleflight.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/singleflight.test.ts))
 - unit-test `src/lib/server/cache/singleflight.shared.test.ts` — verifies (passed, current) · covers lock-carries-expiry, redis-failure-proceeds, no-unbounded-waiting (partly) · claims: Of two instances on one simulated Redis, one wins the claim, sent as one SET with NX and EX; a dead holder's claim is granted again at its expiry and not a second before. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/singleflight.shared.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/singleflight.shared.test.ts))
 
 ## Proof
@@ -55,7 +55,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - `lock-carries-expiry` [verified] Every distributed lock carries an expiry, so a leader that dies blocks the next refresh for a bounded time rather than forever.
 - `redis-failure-proceeds` [verified] A Redis failure lets the refresh proceed — the alternative is a value ageing with nobody allowed to renew it.
 - `dedupe-not-memoize` [verified] Coalescing deduplicates, it does not memoize: entries drop on settle.
-- `caller-leaves-alone` [verified] A caller's cancellation ends only that caller's wait; the shared work stops when the last caller leaves, and an abandoned run is neither joined nor cached.
+- `caller-leaves-alone` [not verified] A caller's cancellation ends only that caller's wait; the shared work stops when the last caller leaves, and an abandoned run is neither joined nor cached.
 
 ## Emulation notes
 

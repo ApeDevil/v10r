@@ -10,7 +10,7 @@ category: "Architecture & Request Pipeline"
 
 **Kind:** principle — apply it to the work; it builds nothing and is never a step to build first
 
-**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** demonstrated · 0/5 invariants verified, 5 partial · **Risk:** low — a review lens with one census reader; the records it references carry the delivery code
+**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 not-run) · 0/5 invariants verified, 5 partial · **Risk:** low — a review lens with one census reader; the records it references carry the delivery code
 
 Cost-Efficient Design read for the bytes that cross a boundary (browser and CDN, function and database, process and service, build and deployment): counted per useful operation, decoded and encoded apart, per class of bytes. Data moves only when the operation that uses it runs, is selected and limited where it lives, crosses once, and every class of bytes is held by a ceiling on the built output. Judged with Data Computation Efficiency on the whole operation: moving less often computes more.
 
@@ -55,7 +55,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - db-test `src/lib/server/retrieval/tiers/contextual.pglite.test.ts` (1 selected test group) — partially verifies (passed, current) · covers selected-at-source (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/tiers/contextual.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/tiers/contextual.pglite.test.ts))
 - unit-test `src/lib/server/ai/trace/snapshot-frames.test.ts` (1 selected test group) — partially verifies (passed, current) · covers sent-once (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/trace/snapshot-frames.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/trace/snapshot-frames.test.ts))
 - unit-test `src/lib/glyphs/upload-ranges.test.ts` (1 selected test group) — partially verifies (passed, current) · covers sent-once (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/glyphs/upload-ranges.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/glyphs/upload-ranges.test.ts))
-- unit-test `src/lib/server/cache/concurrent-reads.test.ts` (1 selected test group) — partially verifies (passed, current) · covers sent-once (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/concurrent-reads.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/concurrent-reads.test.ts))
+- unit-test `src/lib/server/cache/concurrent-reads.test.ts` (1 selected test group) — not executed · covers sent-once (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/concurrent-reads.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/concurrent-reads.test.ts))
 
 ## Invariants
 

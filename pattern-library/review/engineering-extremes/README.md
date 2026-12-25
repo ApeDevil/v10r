@@ -5,12 +5,12 @@ showed why the present design stays. This is the reconciled result. Per-goal rep
 data are on the issues; the lab code is in the directories named below.
 
 **Base:** `71805ea0`, the first revision that holds every goal. **Tested:** the commit that adds this file, on top of
-`6f1070bf`.
+`f69b7008`.
 
 ## Decision
 
 Keep the library's 196 records and its architecture. Take over the measured improvements, which are already on
-`main`; correct 101 cards where a trial, a measurement or a test showed a wrong, missing or repeated statement; hold
+`main`; correct 102 cards where a trial, a measurement or a test showed a wrong, missing or repeated statement; hold
 29 results with a gate, check 7 by hand and leave 10 as advice (`scripts/perf/held-results/README.md`). Reject the rest, with the
 reason beside each. Nothing here claims to be better than other libraries: only #409 compared one, on resilience.
 
@@ -29,14 +29,14 @@ goal read the card, its trial, and the parts of the card that this goal changed.
 
 | Group | Records | Read through by the reviewer | Self-checked by the reviewer | In a trial | Corrected now |
 |---|---|---|---|---|---|
-| Data | 12 | 11 | 1 | 6 | 6 |
+| Data | 12 | 11 | 1 | 6 | 7 |
 | Features | 39 | 24 | 15 | 8 | 18 |
 | Foundations | 60 | 34 | 26 | 8 | 31 |
 | Identity | 20 | 14 | 6 | 11 | 12 |
 | Integrity | 13 | 7 | 6 | 7 | 7 |
 | Intelligence | 28 | 16 | 12 | 6 | 8 |
 | Velocity | 24 | 13 | 11 | 12 | 19 |
-| **All** | 196 | 119 | 77 | 58 | 101 |
+| **All** | 196 | 119 | 77 | 58 | 102 |
 
 The prior review left 169 records improved and 27 retained. Every live id is in it and in exactly one adoption
 goal; none is missing on either side. Both kinds of reading are the reviewer's own work, not
@@ -104,8 +104,21 @@ agent opened by 41 to 61 %; it did not raise correctness.
   blur took 170 ms where a better JavaScript algorithm took 29.
 - **#419, #423, #428 to #433, #444** Correctness and trial results; their findings are in the cards or below.
 
-Results of the next program (#506) count only where they were on `main` when this landed: #507, #509, #511, #512,
-#513 and #526. Repairs from this program's findings are there too: #466, #468, #469, #472 and #473.
+Repairs from this program's findings are on `main` too: #466, #468, #469, #472 and #473.
+
+## Results of program #506 that were on `main` when this landed
+
+| Goal | What it changes here |
+|---|---|
+| #507, #508 | A decision on a permission request, its right and its audit rows are stored together, and no request older than 14 days can be approved or denied. The card claims both |
+| #509, #510 | A stored credential opens only for its own record, and a key rotation keeps every byte of it. Both are verified guarantees now |
+| #511, #512, #513 | One-time codes work once; the card and its evidence say so. #512 and #513 needed no further card change |
+| #520, #521, #522, #524, #525 | Drawing each glyph as one group cut the median main-thread time of an unfold picture by 23 to 28 % on three simulated profiles. On the slowest, 68 % of the pictures still take more than 16.7 ms. No phone and no energy was measured |
+| #526, #529 | The card alone is enough by default: 24 of 28 pattern tasks right with the card, 25 with excerpts and 25 with everything. Context stays mostly outside this library |
+| #527, #528 | The right record comes first for 28 of 40 German and 26 of 40 Russian questions, from 5 each. Of 310 unclear requests 16 were still adopted silently on first runs, from 26; 16 more of 208 clear ones get a question |
+| #531, #534, #535 | No modeled month costs only €0.01 a day. Bundles stay as they are. Two services are the least for an editor with accounts |
+| #532, #533 | The crawl of #441 runs 193 functions, from 202. It read no links on pages that functions draw. A walk that does counts 773 with 40 posts, and the build now holds that |
+| #537, #538, #539 | 36 applications built with and without the library: no difference that can be shown, because one of the 24 agents that were offered it opened a card |
 
 ## Corrections in this goal
 
@@ -147,7 +160,9 @@ Faults found and not repaired here, because each needs its own change:
 - The Desk layout in the browser is not kept per account (#418). The feedback form and admin tags are outside the
   shared input check (#419).
 - Search text typed on `/ontology` before its scripts start is lost (#439).
-- German and Russian questions find the right record first in 7 of 20 cases (#434, was 8).
+- German and Russian word tables were not checked by a native speaker (#527), and some unclear English requests are
+  still adopted silently (#528).
+- A blog post causes six function runs per crawl, half of them sign-in pages linked from its comments (#533).
 - The publish question in the editor closes after 10 s, which some people cannot answer in time.
 - `desk-mobile-bar.spec.ts` failed 4 of 9 runs of its keyboard step, probably because a key pressed
   while the menu still moves focus is lost. At a slower pace 8 of 8 passed. Neither the component nor the test was changed here.
@@ -160,7 +175,8 @@ Decisions for the owner:
 - Serve the 60 product browser class pages as files, for about 1 MB (#414)?
 - Remove the index files (#475)?
 
-Proposed and not taken: a scope for the interop lab checks (needs its own assertions), a Redis lane as evidence
+Proposed and not taken: a rule that every question set has a check that silence fails (#529), because v10r's own set
+does not enforce it, so it stays advice on the card; a scope for the interop lab checks (needs its own assertions), a Redis lane as evidence
 for `resource-entitlement` (no Redis in the test run), and further references that would repeat a cited one.
 
 ## Reproduce

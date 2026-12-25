@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Interaction Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 0/4 invariants verified, 4 partial · **Risk:** low — presentational; the data contract is unchanged
+**Category:** Interaction Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 not-run · 1 unverified-showcase) · 0/4 invariants verified, 4 partial · **Risk:** low — presentational; the data contract is unchanged
 
 A long list costs the size of the viewport instead of the size of the data; the windowing arithmetic lives in a pure module so its edge cases are testable without a browser, while the component owns only the effects.
 
@@ -40,7 +40,7 @@ A long list costs the size of the viewport instead of the size of the data; the 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
 - unit-test `src/lib/components/primitives/virtual-list/virtual-list.test.ts` — partially verifies (passed, current) · covers hidden-items-no-dom (partly), scroll-clamps-past-end (partly), spacer-full-height (partly) · claims: For every scroll position stepped through a 10,000-row list, the window contains all on-screen rows. Empty lists and an unmeasured (0px) viewport render no rows; offsetForIndex clamps out-of-range indices. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/primitives/virtual-list/virtual-list.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/primitives/virtual-list/virtual-list.test.ts))
-- browser-test `tests/browser/virtual-list.spec.ts` — partially verifies (passed, current) · covers keyboard-a11y-correct (partly), scroll-clamps-past-end (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/virtual-list.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/virtual-list.spec.ts))
+- browser-test `tests/browser/virtual-list.spec.ts` — not executed · covers keyboard-a11y-correct (partly), scroll-clamps-past-end (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/virtual-list.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/virtual-list.spec.ts))
 - unit-test `src/lib/components/primitives/virtual-list/virtual-list.render.test.ts` — partially verifies (passed, current) · covers spacer-full-height (partly), keyboard-a11y-correct (partly) · claims: Before its viewport is measured the list renders no rows and names no active one. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/primitives/virtual-list/virtual-list.render.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/primitives/virtual-list/virtual-list.render.test.ts))
 
 ## Proof

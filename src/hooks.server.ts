@@ -51,7 +51,7 @@ import { apiError } from '#lib/server/http/response.ts';
 import { SESSION_COOKIE_PATTERN } from '#lib/server/http/static-delivery.ts';
 import { clearOwnerCookie, PAIRING_COOKIE, verifyOwnerCookie } from '#lib/server/pairing/cookie.ts';
 import { platform } from '#lib/server/platform/index.ts';
-import { isCrossSiteFormSubmission, isSameHost, needsCsrf } from '#lib/server/security/csrf.ts';
+import { isApiRoute, isCrossSiteFormSubmission, isSameHost, needsCsrf } from '#lib/server/security/csrf.ts';
 import { PAGE_SECURITY_HEADERS } from '#lib/server/security/page-security-headers.ts';
 import { getCustomPaletteById, scopeStyleCookie } from '#lib/server/style/index.ts';
 import { deriveAccentTokens } from '#lib/styles/random/accent.ts';
@@ -241,7 +241,7 @@ export const securityHeaders: Handle = async ({ event, resolve }) => {
 		// Never cache user-specific or API responses on shared/intermediary caches.
 		// The !has() guard preserves explicit Cache-Control set by a load/endpoint
 		// (e.g. the data page's no-store, the blog-image proxy's public max-age).
-		const isApi = event.url.pathname.startsWith('/api/');
+		const isApi = isApiRoute(event.route.id) || event.url.pathname.startsWith('/api/');
 		if ((event.locals.user || isApi) && !response.headers.has('Cache-Control')) {
 			response.headers.set('Cache-Control', 'no-store, private');
 		}
@@ -330,7 +330,7 @@ const loadStyle: Handle = async ({ event, resolve }) => {
 	// locals.style is consumed only by HTML rendering. Skip the cookie parse + custom
 	// palette lookup on API routes (never render HTML) and SSR subrequests (internal
 	// fetches that don't produce the app shell) — saves work on every such request.
-	if (event.url.pathname.startsWith('/api/') || event.isSubRequest) {
+	if (isApiRoute(event.route.id) || event.url.pathname.startsWith('/api/') || event.isSubRequest) {
 		return resolve(event);
 	}
 
@@ -754,7 +754,7 @@ const sessionPopulate: Handle = async ({ event, resolve }) => {
  *    to fire during integration.
  */
 const csrfProtection: Handle = async ({ event, resolve }) => {
-	if (needsCsrf(event.request.method, event.url.pathname)) {
+	if (needsCsrf(event.request.method, event.route.id)) {
 		if (!event.request.headers.get('x-requested-with')) {
 			return apiError(403, 'csrf_failed', 'Request rejected.');
 		}

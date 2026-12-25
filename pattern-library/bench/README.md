@@ -68,6 +68,27 @@ as independent. The rule and the procedure: `docs/blueprint/architecture/pattern
 
 Method, results and limits: `intent-discovery.md`. Run: `bun run patterns:intent-bench --misses`.
 
+## Discovery in German and Russian (#527)
+
+| File | What it is |
+|---|---|
+| `language-dev.json` | 104 German and Russian requests the word tables were tuned on. |
+| `language-holdout.json` | 192 requests, the same 40 records and 24 other topics in German, Russian and English. Committed before tuning, **exposed** since. |
+| `language-results.json` | Every row on the base, on the blind first run and as shipped. |
+
+Method, results and limits: `language-discovery.md`. Run: `bun run patterns:intent-bench --sets languageDev,languages --misses`.
+
+## Unclear requests (#528)
+
+| File | Status |
+|---|---|
+| `ambiguity-dev.json` | 58 unclear requests written by the author of the change with the code in view. Regression only. |
+| `ambiguity-holdout.json` | 294 requests: 150 unclear (90 of them new wordings of the #434 topics), 108 clear, 36 that nothing covers, in English, German and Russian. Written from the cards alone, **exposed** since its first run. |
+| `ambiguity-holdout2.json` | 280 requests by another evaluator (160, 100, 20), mostly English and worded to tempt a wrong pick. **Exposed** since its first run. |
+| `ambiguity-results.json` | Every row of both on the base, on the blind first run and as shipped. |
+
+Method, results and limits: `ambiguity.md`. Run: `bun run patterns:intent-bench --sets ambiguity,ambiguity2 --misses`.
+
 ## Answer size (#435)
 
 | File | Status |
@@ -85,12 +106,37 @@ Method, results and limits: `mcp-payload.md`. Run: `bun run mcp:payload --base <
 
 Method, findings and decision: `state-architectures/README.md`.
 
+## Application delivery (#537)
+
+| File | Status |
+|---|---|
+| `application-delivery/requirements`, `evaluator` | Two applications with 53 hidden checks, frozen by `application-delivery.test.ts` before any counted run. **Unexposed** until #538 and #539 have run: do not show them to a worker. |
+| `application-delivery/pilots.json` | Five pilot builds that tested the checks. Never counted. |
+
+Protocol, calibration and limits: `application-delivery/README.md`.
+
+| File | Status |
+|---|---|
+| `application-delivery-asset-list/operator/runs.json` | The 18 counted runs of the small application (#538). The checks of `asset-list` count as **exposed** since 2026-12-25. |
+| `application-delivery-asset-list/applications.json` | The first attempt of every run. |
+| `application-delivery-asset-workspace/operator/runs.json` | The 18 counted runs of the large application (#539). The checks of `asset-workspace` count as **exposed** since 2026-12-25. |
+| `application-delivery-asset-workspace/repeats.json` | The second scoring, with one mistake of the checks corrected. |
+| `application-delivery-asset-workspace/applications.json` | The first attempt of every run. |
+
+Findings, failures and decision: `application-delivery-asset-list/README.md` and `application-delivery-asset-workspace/README.md`.
+
 ## Implementation accuracy (#436)
 
 | File | Status |
 |---|---|
 | `implementation-accuracy/tasks/*.json` | 14 change requests in small projects with hidden checks, written by independent authors and frozen before any run. **Exposed** since 2026-12-25. |
 | `implementation-accuracy/results.json` | The 56 recorded runs, with and without the library. Method, findings and decision: `implementation-accuracy/README.md`. |
+
+## Smallest sufficient context (#529)
+
+| File | Status |
+|---|---|
+| `smallest-context/results.json` | The 108 new runs on the #436 tasks and the #407 held-out tasks, both already exposed. Method, findings and decision: `smallest-context/README.md`. |
 
 A future implementation change that is scored against `composition-fresh-2.json` makes it exposed
 too; independent evidence after that needs a new blind set.

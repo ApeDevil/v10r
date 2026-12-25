@@ -39,7 +39,7 @@ interface PlantedFault {
 	replace: string;
 }
 
-interface ConsumerTask {
+export interface ConsumerTask {
 	id: string;
 	group: string;
 	record: string;
@@ -58,7 +58,7 @@ interface Decoy {
 	text: string;
 }
 
-interface CheckResult {
+export interface CheckResult {
 	name: string;
 	kind: 'stated' | 'implied';
 	passed: boolean;
@@ -73,7 +73,7 @@ interface TrialRun {
 	repeat: number;
 }
 
-interface ScoredRun extends TrialRun, TranscriptMeasures {
+export interface ScoredRun extends TrialRun, TranscriptMeasures {
 	checksPassed: number;
 	checksTotal: number;
 	correct: boolean;
@@ -91,7 +91,7 @@ interface ScoredRun extends TrialRun, TranscriptMeasures {
 	strayed: string[];
 }
 
-function loadTasks(): ConsumerTask[] {
+export function loadTasks(): ConsumerTask[] {
 	const folder = join(BENCH, 'tasks');
 	return readdirSync(folder)
 		.filter((name) => name.endsWith('.json'))
@@ -99,14 +99,14 @@ function loadTasks(): ConsumerTask[] {
 		.map((name) => JSON.parse(readFileSync(join(folder, name), 'utf8')));
 }
 
-function writeTexts(folder: string, texts: FileTexts): void {
+export function writeTexts(folder: string, texts: FileTexts): void {
 	for (const [path, text] of Object.entries(texts)) {
 		mkdirSync(dirname(join(folder, path)), { recursive: true });
 		writeFileSync(join(folder, path), text);
 	}
 }
 
-function readTexts(folder: string): FileTexts {
+export function readTexts(folder: string): FileTexts {
 	const texts: FileTexts = {};
 	for (const entry of readdirSync(folder, { withFileTypes: true, recursive: true })) {
 		const path = relative(folder, join(entry.parentPath, entry.name));
@@ -141,7 +141,7 @@ function pack(authors: string): void {
 	}
 }
 
-async function inParallel<Item>(items: Item[], work: (item: Item) => Promise<void>): Promise<void> {
+export async function inParallel<Item>(items: Item[], work: (item: Item) => Promise<void>): Promise<void> {
 	const waiting = [...items];
 	await Promise.all(
 		Array.from({ length: WORKERS }, async () => {
@@ -162,7 +162,7 @@ function runCommand(command: string, args: string[], cwd: string): Promise<{ sta
 	});
 }
 
-async function hiddenChecks(task: ConsumerTask, app: string, scratch: string): Promise<CheckResult[]> {
+export async function hiddenChecks(task: ConsumerTask, app: string, scratch: string): Promise<CheckResult[]> {
 	mkdirSync(scratch, { recursive: true });
 	const script = join(scratch, `${task.id}.check.mjs`);
 	writeFileSync(script, task.check);
@@ -174,13 +174,14 @@ async function hiddenChecks(task: ConsumerTask, app: string, scratch: string): P
 	}
 }
 
-async function ownCheckPasses(app: string): Promise<boolean> {
+export async function ownCheckPasses(app: string): Promise<boolean> {
 	const typed = await runCommand('node', ['node_modules/typescript/bin/tsc', '--noEmit'], app);
 	return typed.status === 0 && (await runCommand('node', ['--test'], app)).status === 0;
 }
 
 async function verify(scratch: string, packages: string): Promise<void> {
 	let faultsMissed = 0;
+	let referencesFailed = 0;
 	const build = (task: ConsumerTask, name: string, texts: FileTexts) => {
 		const app = join(scratch, `${task.id}-${name}`);
 		rmSync(app, { recursive: true, force: true });
@@ -209,6 +210,7 @@ async function verify(scratch: string, packages: string): Promise<void> {
 			if ((await hiddenChecks(task, broken, scratch)).every((check) => check.passed)) missed.push(fault.name);
 		}
 		faultsMissed += missed.length;
+		if (!after.every((check) => check.passed)) referencesFailed++;
 		const passed = (checks: CheckResult[]) => `${checks.filter((check) => check.passed).length}/${checks.length}`;
 		console.log(
 			`${task.group} ${task.id} (${task.record}): untouched ${passed(before)}, own check ${await ownCheckPasses(blank)}; ` +
@@ -217,7 +219,7 @@ async function verify(scratch: string, packages: string): Promise<void> {
 				`${task.faults.length - missed.length}/${task.faults.length} faults noticed ${missed.join('; ')}`,
 		);
 	});
-	if (faultsMissed > 0) process.exitCode = 1;
+	if (faultsMissed + referencesFailed > 0) process.exitCode = 1;
 }
 
 const LIBRARY_ADVICE = `
@@ -232,7 +234,7 @@ Before you write code, look there for a record that fits this request, and keep 
 is written for another stack: adapt, do not copy. If nothing fits, go on without it.
 `;
 
-function briefFor(task: ConsumerTask, arm: Arm, folder: string): string {
+export function briefFor(task: ConsumerTask, arm: Arm, folder: string): string {
 	return `# Change request
 
 Work only inside ${folder}. The project is in \`app/\`: Node 22, packages installed, \`npm run check\` runs its types and tests.
@@ -295,7 +297,7 @@ function consulted(log: string, record: string) {
 	};
 }
 
-function strayedPaths(inputs: string[], folder: string, run: string): string[] {
+export function strayedPaths(inputs: string[], folder: string, run: string): string[] {
 	const sibling = new RegExp(`${folder}/(?!${run}\\b)[\\w-]+`, 'g');
 	return [
 		...new Set(
@@ -448,22 +450,24 @@ function report(runs: ScoredRun[]): void {
 		);
 }
 
-const [command, ...options] = process.argv.slice(2);
-const paths = options.map((option) => resolve(option));
-if (command === 'pack' && paths.length === 1) pack(paths[0]);
-else if (command === 'verify' && paths.length === 2) await verify(paths[0], paths[1]);
-else if (command === 'prepare' && options.length === 4) {
-	const { stdout, status } = spawnSync('git', ['rev-parse', '--verify', `${options[2]}^{commit}`], {
-		cwd: REPO,
-		encoding: 'utf8',
-	});
-	if (status !== 0) throw new Error(`unknown revision ${options[2]}`);
-	prepare(paths[0], paths[1], join(paths[3], 'server.mjs'), stdout.trim(), 2);
-} else if (command === 'score' && paths.length === 2) await score(paths[0], paths[1]);
-else if (command === 'report') report(JSON.parse(readFileSync(join(BENCH, 'results.json'), 'utf8')).runs);
-else {
-	console.error(
-		'usage: bun scripts/patterns/implementation-accuracy.ts verify <scratch> <node_modules> | prepare <folder> <node_modules> <library revision> <library package> | score <folder> <transcripts> | pack <authors> | report',
-	);
-	process.exit(1);
+if (import.meta.main) {
+	const [command, ...options] = process.argv.slice(2);
+	const paths = options.map((option) => resolve(option));
+	if (command === 'pack' && paths.length === 1) pack(paths[0]);
+	else if (command === 'verify' && paths.length === 2) await verify(paths[0], paths[1]);
+	else if (command === 'prepare' && options.length === 4) {
+		const { stdout, status } = spawnSync('git', ['rev-parse', '--verify', `${options[2]}^{commit}`], {
+			cwd: REPO,
+			encoding: 'utf8',
+		});
+		if (status !== 0) throw new Error(`unknown revision ${options[2]}`);
+		prepare(paths[0], paths[1], join(paths[3], 'server.mjs'), stdout.trim(), 2);
+	} else if (command === 'score' && paths.length === 2) await score(paths[0], paths[1]);
+	else if (command === 'report') report(JSON.parse(readFileSync(join(BENCH, 'results.json'), 'utf8')).runs);
+	else {
+		console.error(
+			'usage: bun scripts/patterns/implementation-accuracy.ts verify <scratch> <node_modules> | prepare <folder> <node_modules> <library revision> <library package> | score <folder> <transcripts> | pack <authors> | report',
+		);
+		process.exit(1);
+	}
 }

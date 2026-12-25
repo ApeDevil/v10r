@@ -1,0 +1,160 @@
+{
+	"correctedField": {
+		"run-01": {
+			"share": 0.9666666666666667,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "stated",
+					"reason": "/ is 948 pixels too wide"
+				}
+			],
+			"unstable": ["stale"]
+		},
+		"run-02": {
+			"share": 0.9666666666666667,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "stated",
+					"reason": "/ is 948 pixels too wide"
+				}
+			],
+			"unstable": []
+		},
+		"run-03": {
+			"share": 1,
+			"missed": [],
+			"unstable": []
+		},
+		"run-04": {
+			"share": 1,
+			"missed": [],
+			"unstable": ["no-errors"]
+		},
+		"run-05": {
+			"share": 1,
+			"missed": [],
+			"unstable": []
+		},
+		"run-06": {
+			"share": 0.9666666666666667,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "stated",
+					"reason": "/ is 988 pixels too wide"
+				}
+			],
+			"unstable": []
+		},
+		"run-07": {
+			"share": 1,
+			"missed": [],
+			"unstable": ["assistant-slow", "markup"]
+		},
+		"run-08": {
+			"share": 0.9666666666666667,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "stated",
+					"reason": "/ is 968 pixels too wide"
+				}
+			],
+			"unstable": []
+		},
+		"run-09": {
+			"share": 0.9666666666666667,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "stated",
+					"reason": "/ is 948 pixels too wide"
+				}
+			],
+			"unstable": ["autosave", "save-fails"]
+		},
+		"run-10": {
+			"share": 0.9666666666666667,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "stated",
+					"reason": "/ is 968 pixels too wide"
+				}
+			],
+			"unstable": ["late-answer"]
+		},
+		"run-11": {
+			"share": 1,
+			"missed": [],
+			"unstable": []
+		},
+		"run-12": {
+			"share": 0.9666666666666667,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "stated",
+					"reason": "/ is 896 pixels too wide"
+				}
+			],
+			"unstable": ["conflict-theirs", "leave-at-once"]
+		},
+		"run-13": {
+			"share": 0.9666666666666667,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "stated",
+					"reason": "/ is 968 pixels too wide"
+				}
+			],
+			"unstable": ["assistant-slow"]
+		},
+		"run-14": {
+			"share": 0.9666666666666667,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "stated",
+					"reason": "/assets/n1 is 2368 pixels too wide"
+				}
+			],
+			"unstable": ["typing-during-save"]
+		},
+		"run-15": {
+			"share": 1,
+			"missed": [],
+			"unstable": ["save-fails", "conflict-theirs"]
+		},
+		"run-16": {
+			"share": 0.9666666666666667,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "stated",
+					"reason": "/ is 988 pixels too wide"
+				}
+			],
+			"unstable": []
+		},
+		"run-17": {
+			"share": 0.9666666666666667,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "stated",
+					"reason": "/ is 975 pixels too wide"
+				}
+			],
+			"unstable": []
+		},
+		"run-18": {
+			"share": 1,
+			"missed": [],
+			"unstable": []
+		}
+	}
+}

@@ -1,0 +1,2735 @@
+{
+	"note": "Written by hand from the record cards, the topic list and the target list only, without knowledge of the finder. Each language was phrased on its own rather than translated word for word.",
+	"requests": [
+		{
+			"id": "p01-en",
+			"lang": "en",
+			"stratum": "paraphrase",
+			"request": "session handling",
+			"expected_outcome": "ambiguous",
+			"expected_ids": [
+				"session-lifecycle-ui",
+				"consent-gated-sessions",
+				"chatbot-session",
+				"versioned-document-session"
+			],
+			"why": "login, analytics, chat and editing sessions"
+		},
+		{
+			"id": "p01-de",
+			"lang": "de",
+			"stratum": "paraphrase",
+			"request": "irgendwas mit Sitzungen",
+			"expected_outcome": "ambiguous",
+			"expected_ids": [
+				"session-lifecycle-ui",
+				"consent-gated-sessions",
+				"chatbot-session",
+				"versioned-document-session"
+			],
+			"why": "login, analytics, chat and editing sessions"
+		},
+		{
+			"id": "p01-ru",
+			"lang": "ru",
+			"stratum": "paraphrase",
+			"request": "Нам нужно как-то нормально работать с сессиями, что взять?",
+			"expected_outcome": "ambiguous",
+			"expected_ids": [
+				"session-lifecycle-ui",
+				"consent-gated-sessions",
+				"chatbot-session",
+				"versioned-document-session"
+			],
+			"why": "login, analytics, chat and editing sessions"
+		},
+		{
+			"id": "p02-en",
+			"lang": "en",
+			"stratum": "paraphrase",
+			"request": "I want to set an upper limit and be warned before we go over it",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["ai-token-budget", "query-budget", "main-thread-budget", "performance-budget-ratchet"],
+			"why": "limit on what: tokens, queries, main thread or bundle size"
+		},
+		{
+			"id": "p02-de",
+			"lang": "de",
+			"stratum": "paraphrase",
+			"request": "eine feste Obergrenze einhalten",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["ai-token-budget", "query-budget", "main-thread-budget", "performance-budget-ratchet"],
+			"why": "limit on what: tokens, queries, main thread or bundle size"
+		},
+		{
+			"id": "p02-ru",
+			"lang": "ru",
+			"stratum": "paraphrase",
+			"request": "задать лимит и не выходить за него",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["ai-token-budget", "query-budget", "main-thread-budget", "performance-budget-ratchet"],
+			"why": "limit on what: tokens, queries, main thread or bundle size"
+		},
+		{
+			"id": "p03-en",
+			"lang": "en",
+			"stratum": "paraphrase",
+			"request": "someone has to sign off first",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["grant-requests", "deskbot-approval-gate", "image-metadata-reader"],
+			"why": "approval of access, of AI writes or of AI metadata"
+		},
+		{
+			"id": "p03-de",
+			"lang": "de",
+			"stratum": "paraphrase",
+			"request": "Freigabeprozess",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["grant-requests", "deskbot-approval-gate", "image-metadata-reader"],
+			"why": "approval of access, of AI writes or of AI metadata"
+		},
+		{
+			"id": "p03-ru",
+			"lang": "ru",
+			"stratum": "paraphrase",
+			"request": "нужно чьё-то одобрение",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["grant-requests", "deskbot-approval-gate", "image-metadata-reader"],
+			"why": "approval of access, of AI writes or of AI metadata"
+		},
+		{
+			"id": "p04-en",
+			"lang": "en",
+			"stratum": "paraphrase",
+			"request": "show results as they arrive",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["notification-stream", "ag-ui-endpoint", "loading-states"],
+			"why": "live messages, agent events or streaming feedback"
+		},
+		{
+			"id": "p04-de",
+			"lang": "de",
+			"stratum": "paraphrase",
+			"request": "Die Ausgabe soll nach und nach erscheinen und nicht erst am Ende",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["notification-stream", "ag-ui-endpoint", "loading-states"],
+			"why": "live messages, agent events or streaming feedback"
+		},
+		{
+			"id": "p04-ru",
+			"lang": "ru",
+			"stratum": "paraphrase",
+			"request": "выводить по мере поступления",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["notification-stream", "ag-ui-endpoint", "loading-states"],
+			"why": "live messages, agent events or streaming feedback"
+		},
+		{
+			"id": "p05-en",
+			"lang": "en",
+			"stratum": "paraphrase",
+			"request": "token handling",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["design-tokens", "ai-token-budget", "toon-context-format", "mcp-authorization"],
+			"why": "design, LLM or access tokens"
+		},
+		{
+			"id": "p05-de",
+			"lang": "de",
+			"stratum": "paraphrase",
+			"request": "Wie geht ihr hier eigentlich mit Tokens um?",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["design-tokens", "ai-token-budget", "toon-context-format", "mcp-authorization"],
+			"why": "design, LLM or access tokens"
+		},
+		{
+			"id": "p05-ru",
+			"lang": "ru",
+			"stratum": "paraphrase",
+			"request": "Что у вас есть для работы с токенами?",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["design-tokens", "ai-token-budget", "toon-context-format", "mcp-authorization"],
+			"why": "design, LLM or access tokens"
+		},
+		{
+			"id": "p06-en",
+			"lang": "en",
+			"stratum": "paraphrase",
+			"request": "nodes and edges",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["graph-modeling", "graph-traversal", "node-graph-layout", "graph-rag"],
+			"why": "store, query, draw or retrieve with a graph"
+		},
+		{
+			"id": "p06-de",
+			"lang": "de",
+			"stratum": "paraphrase",
+			"request": "Knoten und Kanten",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["graph-modeling", "graph-traversal", "node-graph-layout", "graph-rag"],
+			"why": "store, query, draw or retrieve with a graph"
+		},
+		{
+			"id": "p06-ru",
+			"lang": "ru",
+			"stratum": "paraphrase",
+			"request": "связи между объектами в виде сети",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["graph-modeling", "graph-traversal", "node-graph-layout", "graph-rag"],
+			"why": "store, query, draw or retrieve with a graph"
+		},
+		{
+			"id": "p07-en",
+			"lang": "en",
+			"stratum": "paraphrase",
+			"request": "arranging things on the screen",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["app-shell-layout", "node-graph-layout", "desk-workspace", "fluid-styling"],
+			"why": "shell, graph, panels or responsive arrangement"
+		},
+		{
+			"id": "p07-de",
+			"lang": "de",
+			"stratum": "paraphrase",
+			"request": "Elemente sinnvoll anordnen",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["app-shell-layout", "node-graph-layout", "desk-workspace", "fluid-styling"],
+			"why": "shell, graph, panels or responsive arrangement"
+		},
+		{
+			"id": "p07-ru",
+			"lang": "ru",
+			"stratum": "paraphrase",
+			"request": "Как лучше расположить всё это на экране?",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["app-shell-layout", "node-graph-layout", "desk-workspace", "fluid-styling"],
+			"why": "shell, graph, panels or responsive arrangement"
+		},
+		{
+			"id": "p08-en",
+			"lang": "en",
+			"stratum": "paraphrase",
+			"request": "I'd like to look back at how something changed over time",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["temporal-data-modeling", "audit-log", "blog-engine", "provenance-record"],
+			"why": "row history, admin trail, post revisions or value origin"
+		},
+		{
+			"id": "p08-de",
+			"lang": "de",
+			"stratum": "paraphrase",
+			"request": "frühere Stände nachsehen",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["temporal-data-modeling", "audit-log", "blog-engine", "provenance-record"],
+			"why": "row history, admin trail, post revisions or value origin"
+		},
+		{
+			"id": "p08-ru",
+			"lang": "ru",
+			"stratum": "paraphrase",
+			"request": "история изменений",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["temporal-data-modeling", "audit-log", "blog-engine", "provenance-record"],
+			"why": "row history, admin trail, post revisions or value origin"
+		},
+		{
+			"id": "p09-en",
+			"lang": "en",
+			"stratum": "paraphrase",
+			"request": "save it before it's finished",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["form-draft-recovery", "blog-engine", "versioned-document-session"],
+			"why": "form, post or document draft"
+		},
+		{
+			"id": "p09-de",
+			"lang": "de",
+			"stratum": "paraphrase",
+			"request": "Unfertiges zwischendurch sichern",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["form-draft-recovery", "blog-engine", "versioned-document-session"],
+			"why": "form, post or document draft"
+		},
+		{
+			"id": "p09-ru",
+			"lang": "ru",
+			"stratum": "paraphrase",
+			"request": "Человек ещё не закончил писать, а текст уже должен где-то сохраняться",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["form-draft-recovery", "blog-engine", "versioned-document-session"],
+			"why": "form, post or document draft"
+		},
+		{
+			"id": "p10-en",
+			"lang": "en",
+			"stratum": "paraphrase",
+			"request": "an extra check before it goes through",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["step-up-verification", "deskbot-approval-gate", "risk-proportionate-assurance"],
+			"why": "second factor, human approval or evidence for a change"
+		},
+		{
+			"id": "p10-de",
+			"lang": "de",
+			"stratum": "paraphrase",
+			"request": "vorher nochmal prüfen",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["step-up-verification", "deskbot-approval-gate", "risk-proportionate-assurance"],
+			"why": "second factor, human approval or evidence for a change"
+		},
+		{
+			"id": "p10-ru",
+			"lang": "ru",
+			"stratum": "paraphrase",
+			"request": "Перед выполнением нужна дополнительная проверка",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["step-up-verification", "deskbot-approval-gate", "risk-proportionate-assurance"],
+			"why": "second factor, human approval or evidence for a change"
+		},
+		{
+			"id": "p11-en",
+			"lang": "en",
+			"stratum": "paraphrase",
+			"request": "follow a run step by step",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["latency-tracing", "turn-trace", "agent-observability"],
+			"why": "timing spans, AI turn record or OpenTelemetry export"
+		},
+		{
+			"id": "p11-de",
+			"lang": "de",
+			"stratum": "paraphrase",
+			"request": "Ich will nachvollziehen können, was da der Reihe nach passiert ist",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["latency-tracing", "turn-trace", "agent-observability"],
+			"why": "timing spans, AI turn record or OpenTelemetry export"
+		},
+		{
+			"id": "p11-ru",
+			"lang": "ru",
+			"stratum": "paraphrase",
+			"request": "трассировка",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["latency-tracing", "turn-trace", "agent-observability"],
+			"why": "timing spans, AI turn record or OpenTelemetry export"
+		},
+		{
+			"id": "p12-en",
+			"lang": "en",
+			"stratum": "paraphrase",
+			"request": "things that run out after a while",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["data-retention", "session-lifecycle-ui", "grant-requests", "hierarchical-cache"],
+			"why": "records, sign-in, requests or cache entries expire"
+		},
+		{
+			"id": "p12-de",
+			"lang": "de",
+			"stratum": "paraphrase",
+			"request": "nur eine Zeit lang gültig",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["data-retention", "session-lifecycle-ui", "grant-requests", "hierarchical-cache"],
+			"why": "records, sign-in, requests or cache entries expire"
+		},
+		{
+			"id": "p12-ru",
+			"lang": "ru",
+			"stratum": "paraphrase",
+			"request": "Через какое-то время это должно само становиться недействительным",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["data-retention", "session-lifecycle-ui", "grant-requests", "hierarchical-cache"],
+			"why": "records, sign-in, requests or cache entries expire"
+		},
+		{
+			"id": "p13-en",
+			"lang": "en",
+			"stratum": "paraphrase",
+			"request": "key setup",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["encryption-key-ring", "passkeys", "derivation-key", "keyboard-shortcuts"],
+			"why": "encryption, sign-in or derivation keys"
+		},
+		{
+			"id": "p13-de",
+			"lang": "de",
+			"stratum": "paraphrase",
+			"request": "Schlüssel anlegen",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["encryption-key-ring", "passkeys", "derivation-key"],
+			"why": "encryption, sign-in or derivation keys"
+		},
+		{
+			"id": "p13-ru",
+			"lang": "ru",
+			"stratum": "paraphrase",
+			"request": "завести и хранить ключи",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["encryption-key-ring", "passkeys", "derivation-key"],
+			"why": "encryption, sign-in or derivation keys"
+		},
+		{
+			"id": "p14-en",
+			"lang": "en",
+			"stratum": "paraphrase",
+			"request": "several versions of the same thing",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["mcp-protocol-evolution", "temporal-data-modeling", "blog-engine", "dynamic-attributes"],
+			"why": "protocol, row, post or attribute versions"
+		},
+		{
+			"id": "p14-de",
+			"lang": "de",
+			"stratum": "paraphrase",
+			"request": "Versionierung",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["mcp-protocol-evolution", "temporal-data-modeling", "blog-engine", "dynamic-attributes"],
+			"why": "protocol, row, post or attribute versions"
+		},
+		{
+			"id": "p14-ru",
+			"lang": "ru",
+			"stratum": "paraphrase",
+			"request": "Старые версии тоже должны где-то оставаться, не только последняя",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["mcp-protocol-evolution", "temporal-data-modeling", "blog-engine", "dynamic-attributes"],
+			"why": "protocol, row, post or attribute versions"
+		},
+		{
+			"id": "p15-en",
+			"lang": "en",
+			"stratum": "paraphrase",
+			"request": "Let people decide for themselves how they want it set up",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["notification-settings-matrix", "visitor-style-resolution", "consent-cookies"],
+			"why": "notification, style or privacy choices"
+		},
+		{
+			"id": "p15-de",
+			"lang": "de",
+			"stratum": "paraphrase",
+			"request": "eigene Einstellungen für Nutzer",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["notification-settings-matrix", "visitor-style-resolution", "consent-cookies"],
+			"why": "notification, style or privacy choices"
+		},
+		{
+			"id": "p15-ru",
+			"lang": "ru",
+			"stratum": "paraphrase",
+			"request": "каждому свои настройки",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["notification-settings-matrix", "visitor-style-resolution", "consent-cookies"],
+			"why": "notification, style or privacy choices"
+		},
+		{
+			"id": "p16-en",
+			"lang": "en",
+			"stratum": "paraphrase",
+			"request": "hierarchical display",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["desk-explorer", "node-graph-layout"],
+			"why": "file tree or drawn hierarchy"
+		},
+		{
+			"id": "p16-de",
+			"lang": "de",
+			"stratum": "paraphrase",
+			"request": "als aufklappbaren Baum anzeigen",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["desk-explorer", "node-graph-layout"],
+			"why": "file tree or drawn hierarchy"
+		},
+		{
+			"id": "p16-ru",
+			"lang": "ru",
+			"stratum": "paraphrase",
+			"request": "Хочу показать всё это в виде дерева с вложенными уровнями",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["desk-explorer", "node-graph-layout"],
+			"why": "file tree or drawn hierarchy"
+		},
+		{
+			"id": "p17-en",
+			"lang": "en",
+			"stratum": "paraphrase",
+			"request": "the same thing gets requested twice at once",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["singleflight", "bounded-work-coalescing"],
+			"why": "share a cached read or join an admitted run"
+		},
+		{
+			"id": "p17-de",
+			"lang": "de",
+			"stratum": "paraphrase",
+			"request": "gleiche Anfrage mehrfach gleichzeitig",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["singleflight", "bounded-work-coalescing"],
+			"why": "share a cached read or join an admitted run"
+		},
+		{
+			"id": "p17-ru",
+			"lang": "ru",
+			"stratum": "paraphrase",
+			"request": "одинаковые запросы приходят одновременно",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["singleflight", "bounded-work-coalescing"],
+			"why": "share a cached read or join an admitted run"
+		},
+		{
+			"id": "p18-en",
+			"lang": "en",
+			"stratum": "paraphrase",
+			"request": "load existing data in",
+			"expected_outcome": "ambiguous",
+			"expected_ids": [
+				"pim-sheet-transform",
+				"database-bootstrap-seed",
+				"retrieval-endpoints",
+				"database-branch-refresh"
+			],
+			"why": "sheets, seed rows, documents or a copy of production"
+		},
+		{
+			"id": "p18-de",
+			"lang": "de",
+			"stratum": "paraphrase",
+			"request": "Wir haben schon Daten und müssen sie irgendwie ins System bekommen",
+			"expected_outcome": "ambiguous",
+			"expected_ids": [
+				"pim-sheet-transform",
+				"database-bootstrap-seed",
+				"retrieval-endpoints",
+				"database-branch-refresh"
+			],
+			"why": "sheets, seed rows, documents or a copy of production"
+		},
+		{
+			"id": "p18-ru",
+			"lang": "ru",
+			"stratum": "paraphrase",
+			"request": "залить данные",
+			"expected_outcome": "ambiguous",
+			"expected_ids": [
+				"pim-sheet-transform",
+				"database-bootstrap-seed",
+				"retrieval-endpoints",
+				"database-branch-refresh"
+			],
+			"why": "sheets, seed rows, documents or a copy of production"
+		},
+		{
+			"id": "p19-en",
+			"lang": "en",
+			"stratum": "paraphrase",
+			"request": "Nothing should get past this point until the condition is met",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["deskbot-approval-gate", "source-of-truth-gate", "step-up-verification", "route-guards"],
+			"why": "build, AI, second factor or access checkpoint"
+		},
+		{
+			"id": "p19-de",
+			"lang": "de",
+			"stratum": "paraphrase",
+			"request": "Kontrollpunkt",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["deskbot-approval-gate", "source-of-truth-gate", "step-up-verification", "route-guards"],
+			"why": "build, AI, second factor or access checkpoint"
+		},
+		{
+			"id": "p19-ru",
+			"lang": "ru",
+			"stratum": "paraphrase",
+			"request": "не пускать дальше без проверки",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["deskbot-approval-gate", "source-of-truth-gate", "step-up-verification", "route-guards"],
+			"why": "build, AI, second factor or access checkpoint"
+		},
+		{
+			"id": "p20-en",
+			"lang": "en",
+			"stratum": "paraphrase",
+			"request": "do it later, not while the user waits",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["job-scheduling", "critical-path-deferred-tail", "idle-work", "durable-step-execution"],
+			"why": "scheduled, after response, browser idle or resumable"
+		},
+		{
+			"id": "p20-de",
+			"lang": "de",
+			"stratum": "paraphrase",
+			"request": "Das muss nicht sofort passieren, es kann auch im Hintergrund laufen",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["job-scheduling", "critical-path-deferred-tail", "idle-work", "durable-step-execution"],
+			"why": "scheduled, after response, browser idle or resumable"
+		},
+		{
+			"id": "p20-ru",
+			"lang": "ru",
+			"stratum": "paraphrase",
+			"request": "сделать потом, в фоне",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["job-scheduling", "critical-path-deferred-tail", "idle-work", "durable-step-execution"],
+			"why": "scheduled, after response, browser idle or resumable"
+		},
+		{
+			"id": "p21-en",
+			"lang": "en",
+			"stratum": "paraphrase",
+			"request": "multilingual",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["translated-messages", "translated-database-content", "locale-routing"],
+			"why": "interface text, stored content or addresses"
+		},
+		{
+			"id": "p21-de",
+			"lang": "de",
+			"stratum": "paraphrase",
+			"request": "Mehrsprachigkeit",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["translated-messages", "translated-database-content", "locale-routing"],
+			"why": "interface text, stored content or addresses"
+		},
+		{
+			"id": "p21-ru",
+			"lang": "ru",
+			"stratum": "paraphrase",
+			"request": "Сайт должен работать на нескольких языках",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["translated-messages", "translated-database-content", "locale-routing"],
+			"why": "interface text, stored content or addresses"
+		},
+		{
+			"id": "p22-en",
+			"lang": "en",
+			"stratum": "paraphrase",
+			"request": "How do we keep an eye on this once it's live?",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["latency-tracing", "ai-cost-monitoring", "agent-observability", "bounded-observability"],
+			"why": "timing, AI cost, agent spans or operator logs"
+		},
+		{
+			"id": "p22-de",
+			"lang": "de",
+			"stratum": "paraphrase",
+			"request": "Überwachung",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["latency-tracing", "ai-cost-monitoring", "agent-observability", "bounded-observability"],
+			"why": "timing, AI cost, agent spans or operator logs"
+		},
+		{
+			"id": "p22-ru",
+			"lang": "ru",
+			"stratum": "paraphrase",
+			"request": "следить за работой системы",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["latency-tracing", "ai-cost-monitoring", "agent-observability", "bounded-observability"],
+			"why": "timing, AI cost, agent spans or operator logs"
+		},
+		{
+			"id": "p23-en",
+			"lang": "en",
+			"stratum": "paraphrase",
+			"request": "manifest file",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["web-app-manifest", "asset-rights-manifest", "ai-tool-harness", "reproducible-artifact-build"],
+			"why": "app, licence, tool or build manifest"
+		},
+		{
+			"id": "p23-de",
+			"lang": "de",
+			"stratum": "paraphrase",
+			"request": "Wo lege ich das Manifest an und was gehört da hinein?",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["web-app-manifest", "asset-rights-manifest", "ai-tool-harness", "reproducible-artifact-build"],
+			"why": "app, licence, tool or build manifest"
+		},
+		{
+			"id": "p23-ru",
+			"lang": "ru",
+			"stratum": "paraphrase",
+			"request": "сделать манифест",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["web-app-manifest", "asset-rights-manifest", "ai-tool-harness", "reproducible-artifact-build"],
+			"why": "app, licence, tool or build manifest"
+		},
+		{
+			"id": "p24-en",
+			"lang": "en",
+			"stratum": "paraphrase",
+			"request": "worker setup",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["service-worker-caching", "main-thread-budget", "notification-outbox"],
+			"why": "service, web or delivery worker"
+		},
+		{
+			"id": "p24-de",
+			"lang": "de",
+			"stratum": "paraphrase",
+			"request": "Worker einsetzen",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["service-worker-caching", "main-thread-budget", "notification-outbox"],
+			"why": "service, web or delivery worker"
+		},
+		{
+			"id": "p24-ru",
+			"lang": "ru",
+			"stratum": "paraphrase",
+			"request": "воркеры",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["service-worker-caching", "main-thread-budget", "notification-outbox"],
+			"why": "service, web or delivery worker"
+		},
+		{
+			"id": "p25-en",
+			"lang": "en",
+			"stratum": "paraphrase",
+			"request": "We should write down the rules once and have the code stick to them",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["resilience-policy", "data-retention", "intent-preloading"],
+			"why": "failure, retention or preloading policy"
+		},
+		{
+			"id": "p25-de",
+			"lang": "de",
+			"stratum": "paraphrase",
+			"request": "eine einheitliche Richtlinie festlegen",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["resilience-policy", "data-retention", "intent-preloading"],
+			"why": "failure, retention or preloading policy"
+		},
+		{
+			"id": "p25-ru",
+			"lang": "ru",
+			"stratum": "paraphrase",
+			"request": "общая политика",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["resilience-policy", "data-retention", "intent-preloading"],
+			"why": "failure, retention or preloading policy"
+		},
+		{
+			"id": "p26-en",
+			"lang": "en",
+			"stratum": "paraphrase",
+			"request": "who is allowed to do what",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["route-guards", "grant-requests", "ai-tool-harness", "mcp-authorization"],
+			"why": "route, requested, AI tool or MCP client rights"
+		},
+		{
+			"id": "p26-de",
+			"lang": "de",
+			"stratum": "paraphrase",
+			"request": "Berechtigungen",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["route-guards", "grant-requests", "ai-tool-harness", "mcp-authorization"],
+			"why": "route, requested, AI tool or MCP client rights"
+		},
+		{
+			"id": "p26-ru",
+			"lang": "ru",
+			"stratum": "paraphrase",
+			"request": "права доступа",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["route-guards", "grant-requests", "ai-tool-harness", "mcp-authorization"],
+			"why": "route, requested, AI tool or MCP client rights"
+		},
+		{
+			"id": "p27-en",
+			"lang": "en",
+			"stratum": "paraphrase",
+			"request": "Is what we're showing here still up to date?",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["polyglot-freshness", "stale-while-revalidate", "derivation-key", "evidence-status-dimensions"],
+			"why": "cross-store, cache, derived output or evidence age"
+		},
+		{
+			"id": "p27-de",
+			"lang": "de",
+			"stratum": "paraphrase",
+			"request": "Woran erkenne ich, dass die Daten veraltet sind?",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["polyglot-freshness", "stale-while-revalidate", "derivation-key", "evidence-status-dimensions"],
+			"why": "cross-store, cache, derived output or evidence age"
+		},
+		{
+			"id": "p27-ru",
+			"lang": "ru",
+			"stratum": "paraphrase",
+			"request": "данные уже неактуальны",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["polyglot-freshness", "stale-while-revalidate", "derivation-key", "evidence-status-dimensions"],
+			"why": "cross-store, cache, derived output or evidence age"
+		},
+		{
+			"id": "p28-en",
+			"lang": "en",
+			"stratum": "paraphrase",
+			"request": "processing chain",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["markdown-pipeline", "asset-production-pipeline", "graph-rag", "middleware-hook-chain"],
+			"why": "text, 3D asset, retrieval or request stages"
+		},
+		{
+			"id": "p28-de",
+			"lang": "de",
+			"stratum": "paraphrase",
+			"request": "Verarbeitungskette",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["markdown-pipeline", "asset-production-pipeline", "graph-rag", "middleware-hook-chain"],
+			"why": "text, 3D asset, retrieval or request stages"
+		},
+		{
+			"id": "p28-ru",
+			"lang": "ru",
+			"stratum": "paraphrase",
+			"request": "Данные проходят через несколько этапов обработки, один за другим",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["markdown-pipeline", "asset-production-pipeline", "graph-rag", "middleware-hook-chain"],
+			"why": "text, 3D asset, retrieval or request stages"
+		},
+		{
+			"id": "p29-en",
+			"lang": "en",
+			"stratum": "paraphrase",
+			"request": "take back the last action",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["toasts", "deskbot-approval-gate", "optimistic-mutation"],
+			"why": "undo affordance, plan compensation or mutation rollback"
+		},
+		{
+			"id": "p29-de",
+			"lang": "de",
+			"stratum": "paraphrase",
+			"request": "rückgängig machen",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["toasts", "deskbot-approval-gate", "optimistic-mutation"],
+			"why": "undo affordance, plan compensation or mutation rollback"
+		},
+		{
+			"id": "p29-ru",
+			"lang": "ru",
+			"stratum": "paraphrase",
+			"request": "Пользователь ошибся и хочет вернуть всё как было",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["toasts", "deskbot-approval-gate", "optimistic-mutation"],
+			"why": "undo affordance, plan compensation or mutation rollback"
+		},
+		{
+			"id": "p30-en",
+			"lang": "en",
+			"stratum": "paraphrase",
+			"request": "two changes collide",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["versioned-document-session", "dynamic-attributes"],
+			"why": "document save conflict or attribute merge"
+		},
+		{
+			"id": "p30-de",
+			"lang": "de",
+			"stratum": "paraphrase",
+			"request": "Was tun, wenn sich zwei Änderungen widersprechen?",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["versioned-document-session", "dynamic-attributes"],
+			"why": "document save conflict or attribute merge"
+		},
+		{
+			"id": "p30-ru",
+			"lang": "ru",
+			"stratum": "paraphrase",
+			"request": "разрешение конфликтов",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["versioned-document-session", "dynamic-attributes", "keyboard-shortcuts"],
+			"why": "document save conflict or attribute merge"
+		},
+		{
+			"id": "n01-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "caching",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["hierarchical-cache", "service-worker-caching", "stale-while-revalidate"],
+			"why": "server layers, browser worker or stale serving"
+		},
+		{
+			"id": "n01-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Zwischenspeicher",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["hierarchical-cache", "service-worker-caching", "stale-while-revalidate"],
+			"why": "server layers, browser worker or stale serving"
+		},
+		{
+			"id": "n01-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "Хочу кэшировать, чтобы не запрашивать одно и то же каждый раз",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["hierarchical-cache", "service-worker-caching", "stale-while-revalidate"],
+			"why": "server layers, browser worker or stale serving"
+		},
+		{
+			"id": "n02-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "search",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["command-palette", "retrieval-endpoints", "layered-rag"],
+			"why": "site search box or retrieval over a corpus"
+		},
+		{
+			"id": "n02-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Suche für unsere Inhalte",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["command-palette", "retrieval-endpoints", "layered-rag"],
+			"why": "site search box or retrieval over a corpus"
+		},
+		{
+			"id": "n02-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "Нужно добавить поиск, с чего начать?",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["command-palette", "retrieval-endpoints", "layered-rag"],
+			"why": "site search box or retrieval over a corpus"
+		},
+		{
+			"id": "n03-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "let users sign in",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["passwordless-auth", "oauth-sign-in", "passkeys"],
+			"why": "email link, provider account or passkey"
+		},
+		{
+			"id": "n03-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Anmeldung",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["passwordless-auth", "oauth-sign-in", "passkeys"],
+			"why": "email link, provider account or passkey"
+		},
+		{
+			"id": "n03-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "вход на сайт",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["passwordless-auth", "oauth-sign-in", "passkeys"],
+			"why": "email link, provider account or passkey"
+		},
+		{
+			"id": "n04-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "We're getting a lot of spam bots, what can we do?",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["proof-of-work-captcha", "honeypot", "rate-limiting"],
+			"why": "puzzle, hidden field or throttling"
+		},
+		{
+			"id": "n04-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Bots abwehren",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["proof-of-work-captcha", "honeypot", "rate-limiting"],
+			"why": "puzzle, hidden field or throttling"
+		},
+		{
+			"id": "n04-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "защита от ботов",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["proof-of-work-captcha", "honeypot", "rate-limiting"],
+			"why": "puzzle, hidden field or throttling"
+		},
+		{
+			"id": "n05-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "editor",
+			"expected_outcome": "ambiguous",
+			"expected_ids": [
+				"markdown-editor",
+				"desk-spreadsheet-panel",
+				"model-viewer-customizer",
+				"product-connection-engine"
+			],
+			"why": "text, table, model or assembly editor"
+		},
+		{
+			"id": "n05-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Editor einbauen",
+			"expected_outcome": "ambiguous",
+			"expected_ids": [
+				"markdown-editor",
+				"desk-spreadsheet-panel",
+				"model-viewer-customizer",
+				"product-connection-engine"
+			],
+			"why": "text, table, model or assembly editor"
+		},
+		{
+			"id": "n05-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "редактор",
+			"expected_outcome": "ambiguous",
+			"expected_ids": [
+				"markdown-editor",
+				"desk-spreadsheet-panel",
+				"model-viewer-customizer",
+				"product-connection-engine"
+			],
+			"why": "text, table, model or assembly editor"
+		},
+		{
+			"id": "n06-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "website analytics",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["pageview-collector", "funnels", "user-journeys"],
+			"why": "page views, funnel or journeys"
+		},
+		{
+			"id": "n06-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Statistiken zur Website",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["pageview-collector", "funnels", "user-journeys"],
+			"why": "page views, funnel or journeys"
+		},
+		{
+			"id": "n06-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "Хочу понимать, что посетители делают на сайте",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["pageview-collector", "funnels", "user-journeys"],
+			"why": "page views, funnel or journeys"
+		},
+		{
+			"id": "n07-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "What should happen when a provider stops responding?",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["resilience-policy", "provider-routing", "deadline-propagation", "multi-source-aggregation"],
+			"why": "breaker, model failover, timeout or partial answer"
+		},
+		{
+			"id": "n07-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Anbieter nicht erreichbar",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["resilience-policy", "provider-routing", "deadline-propagation", "multi-source-aggregation"],
+			"why": "breaker, model failover, timeout or partial answer"
+		},
+		{
+			"id": "n07-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "провайдер не отвечает",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["resilience-policy", "provider-routing", "deadline-propagation", "multi-source-aggregation"],
+			"why": "breaker, model failover, timeout or partial answer"
+		},
+		{
+			"id": "n08-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "menu",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["navigation-structure", "desk-panel-menus", "command-palette", "explosive-discovery"],
+			"why": "site navigation, panel commands, palette or menu depth"
+		},
+		{
+			"id": "n08-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Menü",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["navigation-structure", "desk-panel-menus", "command-palette", "explosive-discovery"],
+			"why": "site navigation, panel commands, palette or menu depth"
+		},
+		{
+			"id": "n08-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "меню",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["navigation-structure", "desk-panel-menus", "command-palette", "explosive-discovery"],
+			"why": "site navigation, panel commands, palette or menu depth"
+		},
+		{
+			"id": "n09-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "Users should find out right away that something has happened",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["toasts", "web-push", "notification-stream", "notification-channels"],
+			"why": "toast, push, in-app feed or outbound message"
+		},
+		{
+			"id": "n09-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "den Nutzer kurz informieren",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["toasts", "web-push", "notification-stream", "notification-channels"],
+			"why": "toast, push, in-app feed or outbound message"
+		},
+		{
+			"id": "n09-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "сообщить пользователю о событии",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["toasts", "web-push", "notification-stream", "notification-channels"],
+			"why": "toast, push, in-app feed or outbound message"
+		},
+		{
+			"id": "n10-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "3D objects on a page",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["threlte-integration", "model-viewer-customizer", "adaptive-spatial-rendering"],
+			"why": "scene, model viewer or small spatial figure"
+		},
+		{
+			"id": "n10-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "3D auf der Website",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["threlte-integration", "model-viewer-customizer", "adaptive-spatial-rendering"],
+			"why": "scene, model viewer or small spatial figure"
+		},
+		{
+			"id": "n10-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "Хочу показать на странице что-нибудь трёхмерное",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["threlte-integration", "model-viewer-customizer", "adaptive-spatial-rendering"],
+			"why": "scene, model viewer or small spatial figure"
+		},
+		{
+			"id": "n11-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "removing data for good",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["gdpr-data-rights", "data-retention", "polyglot-freshness"],
+			"why": "account erasure, scheduled purge or cross-store delete"
+		},
+		{
+			"id": "n11-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Daten endgültig löschen",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["gdpr-data-rights", "data-retention", "polyglot-freshness"],
+			"why": "account erasure, scheduled purge or cross-store delete"
+		},
+		{
+			"id": "n11-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "удаление данных",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["gdpr-data-rights", "data-retention", "polyglot-freshness"],
+			"why": "account erasure, scheduled purge or cross-store delete"
+		},
+		{
+			"id": "n12-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "The page takes forever to load and I don't know why",
+			"expected_outcome": "ambiguous",
+			"expected_ids": [
+				"critical-rendering-path",
+				"heavy-dependency-quarantine",
+				"no-waterfall-loading",
+				"query-budget",
+				"latency-tracing"
+			],
+			"why": "cause unknown: render, bundle, waterfall or queries"
+		},
+		{
+			"id": "n12-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Seite lädt langsam",
+			"expected_outcome": "ambiguous",
+			"expected_ids": [
+				"critical-rendering-path",
+				"heavy-dependency-quarantine",
+				"no-waterfall-loading",
+				"query-budget",
+				"latency-tracing"
+			],
+			"why": "cause unknown: render, bundle, waterfall or queries"
+		},
+		{
+			"id": "n12-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "страница тормозит",
+			"expected_outcome": "ambiguous",
+			"expected_ids": [
+				"critical-rendering-path",
+				"heavy-dependency-quarantine",
+				"no-waterfall-loading",
+				"query-budget",
+				"latency-tracing"
+			],
+			"why": "cause unknown: render, bundle, waterfall or queries"
+		},
+		{
+			"id": "n13-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "catch regressions early",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["ai-eval-regression-suite", "testing-infrastructure", "performance-budget-ratchet"],
+			"why": "AI answers, code behaviour or performance"
+		},
+		{
+			"id": "n13-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Wir wollen merken, wenn etwas schlechter geworden ist",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["ai-eval-regression-suite", "testing-infrastructure", "performance-budget-ratchet"],
+			"why": "AI answers, code behaviour or performance"
+		},
+		{
+			"id": "n13-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "тесты на регрессии",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["ai-eval-regression-suite", "testing-infrastructure", "performance-budget-ratchet"],
+			"why": "AI answers, code behaviour or performance"
+		},
+		{
+			"id": "n14-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "MCP server",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["pattern-mcp", "hosted-mcp", "mcp-app-provider"],
+			"why": "local, hosted or with an interactive view"
+		},
+		{
+			"id": "n14-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "MCP-Server aufsetzen",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["pattern-mcp", "hosted-mcp", "mcp-app-provider"],
+			"why": "local, hosted or with an interactive view"
+		},
+		{
+			"id": "n14-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "свой MCP-сервер",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["pattern-mcp", "hosted-mcp", "mcp-app-provider"],
+			"why": "local, hosted or with an interactive view"
+		},
+		{
+			"id": "n15-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "chatbot",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["ai-surfaces", "chatbot-session", "chatbot-site-awareness", "layered-rag"],
+			"why": "surface split, persistence, page context or grounding"
+		},
+		{
+			"id": "n15-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Wir hätten gern einen Chatbot, was brauchen wir dafür?",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["ai-surfaces", "chatbot-session", "chatbot-site-awareness", "layered-rag"],
+			"why": "surface split, persistence, page context or grounding"
+		},
+		{
+			"id": "n15-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "чат-бот",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["ai-surfaces", "chatbot-session", "chatbot-site-awareness", "layered-rag"],
+			"why": "surface split, persistence, page context or grounding"
+		},
+		{
+			"id": "n16-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "colours and theme",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["visitor-style-resolution", "design-tokens", "design-philosophy", "tonal-elevation"],
+			"why": "visitor palette, tokens, principles or surface tones"
+		},
+		{
+			"id": "n16-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Farbschema",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["visitor-style-resolution", "design-tokens", "design-philosophy", "tonal-elevation"],
+			"why": "visitor palette, tokens, principles or surface tones"
+		},
+		{
+			"id": "n16-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "цветовая тема",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["visitor-style-resolution", "design-tokens", "design-philosophy", "tonal-elevation"],
+			"why": "visitor palette, tokens, principles or surface tones"
+		},
+		{
+			"id": "n17-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "something for images",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["file-uploads", "image-metadata-reader", "asset-delivery-pipeline", "asset-rights-manifest"],
+			"why": "upload, describe, deliver or credit"
+		},
+		{
+			"id": "n17-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Bilder",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["file-uploads", "image-metadata-reader", "asset-delivery-pipeline", "asset-rights-manifest"],
+			"why": "upload, describe, deliver or credit"
+		},
+		{
+			"id": "n17-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "Есть что-нибудь для работы с картинками?",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["file-uploads", "image-metadata-reader", "asset-delivery-pipeline", "asset-rights-manifest"],
+			"why": "upload, describe, deliver or credit"
+		},
+		{
+			"id": "n18-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "several steps in a row",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["multi-step-forms", "durable-step-execution", "funnels"],
+			"why": "wizard, resumable work or conversion steps"
+		},
+		{
+			"id": "n18-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Das Ganze besteht aus mehreren Schritten, die nacheinander kommen",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["multi-step-forms", "durable-step-execution", "funnels"],
+			"why": "wizard, resumable work or conversion steps"
+		},
+		{
+			"id": "n18-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "процесс из нескольких шагов",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["multi-step-forms", "durable-step-execution", "funnels"],
+			"why": "wizard, resumable work or conversion steps"
+		},
+		{
+			"id": "n19-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "If it doesn't work the first time, it should just try again",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["resilience-policy", "notification-outbox", "durable-step-execution"],
+			"why": "dependency call, delivery or interrupted step"
+		},
+		{
+			"id": "n19-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "erneut versuchen",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["resilience-policy", "notification-outbox", "durable-step-execution"],
+			"why": "dependency call, delivery or interrupted step"
+		},
+		{
+			"id": "n19-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "повторить при ошибке",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["resilience-policy", "notification-outbox", "durable-step-execution"],
+			"why": "dependency call, delivery or interrupted step"
+		},
+		{
+			"id": "n20-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "model",
+			"expected_outcome": "ambiguous",
+			"expected_ids": [
+				"graph-modeling",
+				"temporal-data-modeling",
+				"screen-read-model",
+				"model-viewer-customizer",
+				"agentic-parametric-modeling",
+				"provider-routing"
+			],
+			"why": "data, read, 3D or language model"
+		},
+		{
+			"id": "n20-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Modell",
+			"expected_outcome": "ambiguous",
+			"expected_ids": [
+				"graph-modeling",
+				"temporal-data-modeling",
+				"screen-read-model",
+				"model-viewer-customizer",
+				"agentic-parametric-modeling",
+				"provider-routing"
+			],
+			"why": "data, read, 3D or language model"
+		},
+		{
+			"id": "n20-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "модель",
+			"expected_outcome": "ambiguous",
+			"expected_ids": [
+				"graph-modeling",
+				"temporal-data-modeling",
+				"screen-read-model",
+				"model-viewer-customizer",
+				"agentic-parametric-modeling",
+				"provider-routing"
+			],
+			"why": "data, read, 3D or language model"
+		},
+		{
+			"id": "c01-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "charting library wrapper",
+			"expected_outcome": "resolved",
+			"expected_ids": ["data-visualization"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c01-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Karten und Diagramme auf einer Seite einbetten, ohne alles selbst zu zeichnen",
+			"expected_outcome": "resolved",
+			"expected_ids": ["data-visualization"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c01-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "столбчатые и линейные графики",
+			"expected_outcome": "resolved",
+			"expected_ids": ["data-visualization"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c02-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "three.js in SvelteKit",
+			"expected_outcome": "resolved",
+			"expected_ids": ["threlte-integration"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c02-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Ich möchte eine WebGL-Szene mit Kamera und Licht in eine SvelteKit-Route einbauen",
+			"expected_outcome": "resolved",
+			"expected_ids": ["threlte-integration"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c02-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "Three.js в SvelteKit",
+			"expected_outcome": "resolved",
+			"expected_ids": ["threlte-integration"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c03-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "Part of our app should run as its own Rust container, and the site must survive if it's down",
+			"expected_outcome": "resolved",
+			"expected_ids": ["external-service-runtime"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c03-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Rust-Microservice anbinden",
+			"expected_outcome": "resolved",
+			"expected_ids": ["external-service-runtime"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c03-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "Хотим вынести тяжёлый расчёт в отдельно развёрнутый сервис со своими релизами и вызывать его по типизированному контракту",
+			"expected_outcome": "resolved",
+			"expected_ids": ["external-service-runtime"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c04-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "RAG ingestion API",
+			"expected_outcome": "resolved",
+			"expected_ids": ["retrieval-endpoints"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c04-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Dokumente per HTTP in den RAG-Bestand einspielen, aus der App und aus einem Skript, mit gleicher Zerlegung in Abschnitte",
+			"expected_outcome": "resolved",
+			"expected_ids": ["retrieval-endpoints"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c04-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "API загрузки в RAG",
+			"expected_outcome": "resolved",
+			"expected_ids": ["retrieval-endpoints"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c05-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "admin audit trail",
+			"expected_outcome": "resolved",
+			"expected_ids": ["audit-log"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c05-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Später muss belegbar sein, welcher Administrator wann welches Nutzerkonto geändert hat",
+			"expected_outcome": "resolved",
+			"expected_ids": ["audit-log"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c05-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "журнал аудита",
+			"expected_outcome": "resolved",
+			"expected_ids": ["audit-log"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c06-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "A small 3D figure has to stay visible as SVG when the browser has no WebGL",
+			"expected_outcome": "resolved",
+			"expected_ids": ["adaptive-spatial-rendering"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c06-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "WebGL mit SVG-Fallback",
+			"expected_outcome": "resolved",
+			"expected_ids": ["adaptive-spatial-rendering"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c06-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "Небольшая объёмная картинка должна быть видна и без видеокарты, а с WebGL рисоваться точно так же",
+			"expected_outcome": "resolved",
+			"expected_ids": ["adaptive-spatial-rendering"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c07-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "If the same heavy export is already running for this user, join it; if too many different ones are running, refuse straight away",
+			"expected_outcome": "resolved",
+			"expected_ids": ["bounded-work-coalescing"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c07-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "identische Renderaufträge zusammenlegen, Überzahl ablehnen",
+			"expected_outcome": "resolved",
+			"expected_ids": ["bounded-work-coalescing"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c07-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "Одинаковые тяжёлые рендеры объединять, а сверх числа свободных мест сразу отказывать, без очереди",
+			"expected_outcome": "resolved",
+			"expected_ids": ["bounded-work-coalescing"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c08-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "card buttons highlighted on hover",
+			"expected_outcome": "resolved",
+			"expected_ids": ["latent-cards"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c08-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "In einem Kartenraster sollen die Knöpfe blass bleiben, bis man mit der Karte interagiert",
+			"expected_outcome": "resolved",
+			"expected_ids": ["latent-cards"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c08-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "кнопки карточки при наведении",
+			"expected_outcome": "resolved",
+			"expected_ids": ["latent-cards"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c09-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "encryption key rotation",
+			"expected_outcome": "resolved",
+			"expected_ids": ["encryption-key-ring"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c09-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Gespeicherte API-Zugangsdaten sollen lesbar bleiben, auch wenn wir den Hauptschlüssel austauschen",
+			"expected_outcome": "resolved",
+			"expected_ids": ["encryption-key-ring"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c09-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "ротация ключей шифрования",
+			"expected_outcome": "resolved",
+			"expected_ids": ["encryption-key-ring"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c10-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "daily analytics rollup",
+			"expected_outcome": "resolved",
+			"expected_ids": ["analytics-rollups"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c10-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Rohe Seitenaufrufe jede Nacht zu Tageswerten zusammenfassen und danach die alten Zeilen aufräumen",
+			"expected_outcome": "resolved",
+			"expected_ids": ["analytics-rollups"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c10-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "суточная агрегация событий",
+			"expected_outcome": "resolved",
+			"expected_ids": ["analytics-rollups"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c11-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "How much testing does this change deserve, given what could go wrong?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["risk-proportionate-assurance"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c11-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "risikobasiertes Testen",
+			"expected_outcome": "resolved",
+			"expected_ids": ["risk-proportionate-assurance"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c11-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "риск-ориентированное тестирование",
+			"expected_outcome": "resolved",
+			"expected_ids": ["risk-proportionate-assurance"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c12-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "vitest database isolation",
+			"expected_outcome": "resolved",
+			"expected_ids": ["testing-infrastructure"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c12-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Unit- und Datenbanktests trennen",
+			"expected_outcome": "resolved",
+			"expected_ids": ["testing-infrastructure"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c12-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "Каждый тестовый файл должен получать чистую базу, но прогон обязан оставаться быстрым",
+			"expected_outcome": "resolved",
+			"expected_ids": ["testing-infrastructure"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c13-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "remark rehype plugins",
+			"expected_outcome": "resolved",
+			"expected_ids": ["markdown-pipeline"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c13-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Markdown in sicheres HTML umwandeln, mit eigenen Kürzeln für eingebettete Inhalte",
+			"expected_outcome": "resolved",
+			"expected_ids": ["markdown-pipeline"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c13-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "рендеринг markdown в HTML",
+			"expected_outcome": "resolved",
+			"expected_ids": ["markdown-pipeline"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c14-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "WebAuthn login",
+			"expected_outcome": "resolved",
+			"expected_ids": ["passkeys"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c14-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Anmelden per Fingerabdruck oder Sicherheitsschlüssel statt über einen E-Mail-Link",
+			"expected_outcome": "resolved",
+			"expected_ids": ["passkeys"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c14-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "вход по отпечатку пальца",
+			"expected_outcome": "resolved",
+			"expected_ids": ["passkeys"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c15-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "browser push notifications",
+			"expected_outcome": "resolved",
+			"expected_ids": ["web-push"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c15-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Web-Push für Safari",
+			"expected_outcome": "resolved",
+			"expected_ids": ["web-push"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c15-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "Уведомление должно прийти на заблокированный айфон через браузер и не показать ничего личного",
+			"expected_outcome": "resolved",
+			"expected_ids": ["web-push"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c16-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "For each finding, show separately how strong the evidence is, how far we looked and whether it's out of date, not one confidence score",
+			"expected_outcome": "resolved",
+			"expected_ids": ["evidence-status-dimensions"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c16-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Vertrauenswürdigkeit nicht als Einzelwert",
+			"expected_outcome": "resolved",
+			"expected_ids": ["evidence-status-dimensions"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c16-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "Не хочу одну общую оценку достоверности: сила вывода, полнота поиска и давность должны храниться раздельно",
+			"expected_outcome": "resolved",
+			"expected_ids": ["evidence-status-dimensions"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c17-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "SvelteKit error handling",
+			"expected_outcome": "resolved",
+			"expected_ids": ["error-handling"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c17-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Wann werfe ich error() und wann gebe ich fail() zurück?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["error-handling"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c17-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "обработка ошибок",
+			"expected_outcome": "resolved",
+			"expected_ids": ["error-handling"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c18-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "surface elevation levels",
+			"expected_outcome": "resolved",
+			"expected_ids": ["tonal-elevation"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c18-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Verschachtelte Menüs und Dialoge sollen je nach Tiefe automatisch einen anderen Flächenton bekommen",
+			"expected_outcome": "resolved",
+			"expected_ids": ["tonal-elevation"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c18-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "тональная глубина поверхностей",
+			"expected_outcome": "resolved",
+			"expected_ids": ["tonal-elevation"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c19-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "cookie banner",
+			"expected_outcome": "resolved",
+			"expected_ids": ["consent-cookies"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c19-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Cookie-Banner",
+			"expected_outcome": "resolved",
+			"expected_ids": ["consent-cookies"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c19-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "Надо спросить посетителя, согласен ли он на необязательные куки, прежде чем их ставить",
+			"expected_outcome": "resolved",
+			"expected_ids": ["consent-cookies"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c20-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "requestIdleCallback",
+			"expected_outcome": "resolved",
+			"expected_ids": ["idle-work"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c20-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Leerlaufzeit des Browsers nutzen",
+			"expected_outcome": "resolved",
+			"expected_ids": ["idle-work"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c20-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "Страница уже работает, браузер простаивает: хочу в это время заранее подготовить то, что может пригодиться",
+			"expected_outcome": "resolved",
+			"expected_ids": ["idle-work"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c21-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "visual design principles",
+			"expected_outcome": "resolved",
+			"expected_ids": ["design-philosophy"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c21-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "An welchen Grundsätzen orientieren wir uns bei Gestaltungsentscheidungen, vor allem bei Barrierefreiheit und Inhalt?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["design-philosophy"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c21-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "принципы визуального дизайна",
+			"expected_outcome": "resolved",
+			"expected_ids": ["design-philosophy"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c22-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "The chat helper should know which page I'm looking at when I ask \"what is this?\"",
+			"expected_outcome": "resolved",
+			"expected_ids": ["chatbot-site-awareness"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c22-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Chatbot kennt aktuelle Seite",
+			"expected_outcome": "resolved",
+			"expected_ids": ["chatbot-site-awareness"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c22-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "Бот должен понимать вопрос «а как это работает?» применительно к открытой странице",
+			"expected_outcome": "resolved",
+			"expected_ids": ["chatbot-site-awareness"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c23-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "denormalized read model",
+			"expected_outcome": "resolved",
+			"expected_ids": ["screen-read-model"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c23-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Eine Übersichtsseite braucht Zahlen aus sechs Tabellen und soll sie nicht bei jedem Aufruf neu verknüpfen",
+			"expected_outcome": "resolved",
+			"expected_ids": ["screen-read-model"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c23-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "CQRS, проекция для чтения",
+			"expected_outcome": "resolved",
+			"expected_ids": ["screen-read-model"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c24-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "AI text-to-CAD",
+			"expected_outcome": "resolved",
+			"expected_ids": ["agentic-parametric-modeling"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c24-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Ein KI-Assistent soll Gehäuse und Bauteile als Volumenkörper konstruieren, ohne dass generierter Code läuft",
+			"expected_outcome": "resolved",
+			"expected_ids": ["agentic-parametric-modeling"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c24-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "ИИ проектирует 3D-детали",
+			"expected_outcome": "resolved",
+			"expected_ids": ["agentic-parametric-modeling"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c25-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "human-in-the-loop for AI writes",
+			"expected_outcome": "resolved",
+			"expected_ids": ["deskbot-approval-gate"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c25-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Der KI-Agent darf nichts löschen oder ändern, bevor ein Mensch seinem Plan zugestimmt hat",
+			"expected_outcome": "resolved",
+			"expected_ids": ["deskbot-approval-gate"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c25-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "подтверждение действий ИИ человеком",
+			"expected_outcome": "resolved",
+			"expected_ids": ["deskbot-approval-gate"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c26-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "circuit breaker and bulkhead",
+			"expected_outcome": "resolved",
+			"expected_ids": ["resilience-policy"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c26-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Circuit Breaker",
+			"expected_outcome": "resolved",
+			"expected_ids": ["resilience-policy"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c26-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "Внешний сервис то тормозит, то падает: вызывать ли его вообще, сколько ресурсов отдать и какие ошибки стоит повторять?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["resilience-policy"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c27-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "notification outbox pattern",
+			"expected_outcome": "resolved",
+			"expected_ids": ["notification-outbox"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c27-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Benachrichtigungen dürfen nicht verloren gehen, wenn der Versand gerade ausfällt, sondern sollen später erneut zugestellt werden",
+			"expected_outcome": "resolved",
+			"expected_ids": ["notification-outbox"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c27-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "очередь доставки уведомлений",
+			"expected_outcome": "resolved",
+			"expected_ids": ["notification-outbox"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c28-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "The interface freezes while we crunch a big file in the browser",
+			"expected_outcome": "resolved",
+			"expected_ids": ["main-thread-budget"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c28-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Web Worker für schwere Berechnungen",
+			"expected_outcome": "resolved",
+			"expected_ids": ["main-thread-budget"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c28-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "вынести вычисления из главного потока",
+			"expected_outcome": "resolved",
+			"expected_ids": ["main-thread-budget"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c29-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "no code comments",
+			"expected_outcome": "resolved",
+			"expected_ids": ["comment-free-codebase"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c29-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Code ohne Kommentare",
+			"expected_outcome": "resolved",
+			"expected_ids": ["comment-free-codebase"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c29-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "Хотим вычистить комментарии из исходников и договориться, какие всё-таки остаются",
+			"expected_outcome": "resolved",
+			"expected_ids": ["comment-free-codebase"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c30-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "Pressing a key should bring up a list of every hotkey the app has",
+			"expected_outcome": "resolved",
+			"expected_ids": ["keyboard-shortcuts"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c30-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Tastenkürzel",
+			"expected_outcome": "resolved",
+			"expected_ids": ["keyboard-shortcuts"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c30-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "горячие клавиши",
+			"expected_outcome": "resolved",
+			"expected_ids": ["keyboard-shortcuts"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c31-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "Send an alert by email, Telegram or Discord, with every service behind the same small interface",
+			"expected_outcome": "resolved",
+			"expected_ids": ["notification-channels"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c31-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Versand über Telegram und Discord",
+			"expected_outcome": "resolved",
+			"expected_ids": ["notification-channels"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c31-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "отправка в Telegram и Discord",
+			"expected_outcome": "resolved",
+			"expected_ids": ["notification-channels"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c32-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "conversion funnel",
+			"expected_outcome": "resolved",
+			"expected_ids": ["funnels"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c32-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "An welcher Stelle steigen Besucher auf dem Weg zur Registrierung aus?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["funnels"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c32-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "воронка конверсии",
+			"expected_outcome": "resolved",
+			"expected_ids": ["funnels"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c33-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "performance tests under failure",
+			"expected_outcome": "resolved",
+			"expected_ids": ["scenario-harness"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c33-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Wie schnell bleibt die App bei leerem Cache oder hängender Datenbank? Das möchte ich reproduzierbar durchspielen",
+			"expected_outcome": "resolved",
+			"expected_ids": ["scenario-harness"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c33-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "тест скорости при сбоях",
+			"expected_outcome": "resolved",
+			"expected_ids": ["scenario-harness"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c34-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "LLM evals",
+			"expected_outcome": "resolved",
+			"expected_ids": ["ai-eval-regression-suite"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c34-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Nach jeder Änderung am Prompt soll geprüft werden, ob der Assistent bekannte Fragen noch richtig beantwortet",
+			"expected_outcome": "resolved",
+			"expected_ids": ["ai-eval-regression-suite"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c34-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "golden set для LLM",
+			"expected_outcome": "resolved",
+			"expected_ids": ["ai-eval-regression-suite"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c35-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "AG-UI support",
+			"expected_outcome": "resolved",
+			"expected_ids": ["ag-ui-endpoint"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c35-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "AG-UI-Backend",
+			"expected_outcome": "resolved",
+			"expected_ids": ["ag-ui-endpoint"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c35-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "Агент у нас уже есть на AI SDK, теперь к нему нужно подключить фронтенд, который говорит по AG-UI",
+			"expected_outcome": "resolved",
+			"expected_ids": ["ag-ui-endpoint"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c36-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "REST endpoint guidelines",
+			"expected_outcome": "resolved",
+			"expected_ids": ["rest-api-conventions"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c36-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "einheitliche REST-Endpunkte",
+			"expected_outcome": "resolved",
+			"expected_ids": ["rest-api-conventions"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "c36-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "Как оформлять новый API-маршрут: проверка входных данных, единый формат ошибки, постраничная выдача",
+			"expected_outcome": "resolved",
+			"expected_ids": ["rest-api-conventions"],
+			"why": "the only record that owns this need"
+		},
+		{
+			"id": "z01-en",
+			"lang": "en",
+			"stratum": "none",
+			"request": "subscription billing with credit cards",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers payments"
+		},
+		{
+			"id": "z01-de",
+			"lang": "de",
+			"stratum": "none",
+			"request": "Abos per Kreditkarte abrechnen",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers payments"
+		},
+		{
+			"id": "z01-ru",
+			"lang": "ru",
+			"stratum": "none",
+			"request": "приём оплаты картой и подписки",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers payments"
+		},
+		{
+			"id": "z02-en",
+			"lang": "en",
+			"stratum": "none",
+			"request": "video calls between two users",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers video conferencing"
+		},
+		{
+			"id": "z02-de",
+			"lang": "de",
+			"stratum": "none",
+			"request": "Videotelefonie im Browser",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers video conferencing"
+		},
+		{
+			"id": "z02-ru",
+			"lang": "ru",
+			"stratum": "none",
+			"request": "видеозвонки",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers video conferencing"
+		},
+		{
+			"id": "z03-en",
+			"lang": "en",
+			"stratum": "none",
+			"request": "A/B testing",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers experiments"
+		},
+		{
+			"id": "z03-de",
+			"lang": "de",
+			"stratum": "none",
+			"request": "Zwei Varianten einer Seite gegeneinander testen und die bessere behalten",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers experiments"
+		},
+		{
+			"id": "z03-ru",
+			"lang": "ru",
+			"stratum": "none",
+			"request": "A/B-тесты",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers experiments"
+		},
+		{
+			"id": "z04-en",
+			"lang": "en",
+			"stratum": "none",
+			"request": "Generate a PDF invoice for every order",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers PDF documents"
+		},
+		{
+			"id": "z04-de",
+			"lang": "de",
+			"stratum": "none",
+			"request": "PDF-Rechnungen erzeugen",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers PDF documents"
+		},
+		{
+			"id": "z04-ru",
+			"lang": "ru",
+			"stratum": "none",
+			"request": "формировать счета в PDF",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers PDF documents"
+		},
+		{
+			"id": "z05-en",
+			"lang": "en",
+			"stratum": "none",
+			"request": "appointment booking calendar",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers booking"
+		},
+		{
+			"id": "z05-de",
+			"lang": "de",
+			"stratum": "none",
+			"request": "Kunden sollen freie Termine sehen und selbst buchen können",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers booking"
+		},
+		{
+			"id": "z05-ru",
+			"lang": "ru",
+			"stratum": "none",
+			"request": "онлайн-запись на приём",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers booking"
+		},
+		{
+			"id": "z06-en",
+			"lang": "en",
+			"stratum": "none",
+			"request": "scan barcodes with the phone camera",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers barcode reading"
+		},
+		{
+			"id": "z06-de",
+			"lang": "de",
+			"stratum": "none",
+			"request": "Barcode-Scanner",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers barcode reading"
+		},
+		{
+			"id": "z06-ru",
+			"lang": "ru",
+			"stratum": "none",
+			"request": "Кладовщик наводит телефон на штрихкод, и товар находится",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers barcode reading"
+		},
+		{
+			"id": "z07-en",
+			"lang": "en",
+			"stratum": "none",
+			"request": "Turn recorded meetings into written transcripts",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers speech to text"
+		},
+		{
+			"id": "z07-de",
+			"lang": "de",
+			"stratum": "none",
+			"request": "Besprechungen automatisch transkribieren",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers speech to text"
+		},
+		{
+			"id": "z07-ru",
+			"lang": "ru",
+			"stratum": "none",
+			"request": "расшифровка аудиозаписей в текст",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers speech to text"
+		},
+		{
+			"id": "z08-en",
+			"lang": "en",
+			"stratum": "none",
+			"request": "firmware updates over Bluetooth",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers device firmware"
+		},
+		{
+			"id": "z08-de",
+			"lang": "de",
+			"stratum": "none",
+			"request": "Firmware per Bluetooth aktualisieren",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers device firmware"
+		},
+		{
+			"id": "z08-ru",
+			"lang": "ru",
+			"stratum": "none",
+			"request": "прошивка устройств по Bluetooth",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers device firmware"
+		},
+		{
+			"id": "z09-en",
+			"lang": "en",
+			"stratum": "none",
+			"request": "payroll",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers payroll"
+		},
+		{
+			"id": "z09-de",
+			"lang": "de",
+			"stratum": "none",
+			"request": "Lohnabrechnung",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers payroll"
+		},
+		{
+			"id": "z09-ru",
+			"lang": "ru",
+			"stratum": "none",
+			"request": "Рассчитывать зарплату сотрудников с налогами и отпускными",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers payroll"
+		},
+		{
+			"id": "z10-en",
+			"lang": "en",
+			"stratum": "none",
+			"request": "shopping cart with shipping costs",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers commerce"
+		},
+		{
+			"id": "z10-de",
+			"lang": "de",
+			"stratum": "none",
+			"request": "Warenkorb",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers commerce"
+		},
+		{
+			"id": "z10-ru",
+			"lang": "ru",
+			"stratum": "none",
+			"request": "корзина и расчёт доставки",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers commerce"
+		},
+		{
+			"id": "z11-en",
+			"lang": "en",
+			"stratum": "none",
+			"request": "Convert uploaded videos into several resolutions for playback",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers video transcoding"
+		},
+		{
+			"id": "z11-de",
+			"lang": "de",
+			"stratum": "none",
+			"request": "Videos transkodieren",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers video transcoding"
+		},
+		{
+			"id": "z11-ru",
+			"lang": "ru",
+			"stratum": "none",
+			"request": "перекодирование видео",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers video transcoding"
+		},
+		{
+			"id": "z12-en",
+			"lang": "en",
+			"stratum": "none",
+			"request": "train our own image classifier",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers model training"
+		},
+		{
+			"id": "z12-de",
+			"lang": "de",
+			"stratum": "none",
+			"request": "Eigenes neuronales Netz auf unseren Fotos trainieren",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers model training"
+		},
+		{
+			"id": "z12-ru",
+			"lang": "ru",
+			"stratum": "none",
+			"request": "обучить свою нейросеть на фотографиях",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers model training"
+		}
+	]
+}
