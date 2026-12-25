@@ -44,6 +44,13 @@ as independent. The rule and the procedure: `docs/blueprint/architecture/pattern
 | `agent-context/holdout.json` | Six change requests written blind, frozen after the excerpt script. Scored on 2026-12-24, **exposed** since. |
 | `agent-context/results.json` | The 48 recorded runs. Method, findings and decision: `agent-context/README.md`. |
 
+## Fixed context overhead (#526)
+
+| File | Status |
+|---|---|
+| `context-overhead/copies.json` | Generated copies and old records hidden in one arm, frozen before the runs. |
+| `context-overhead/results.json` | The 35 recorded runs on the #407 tasks, sizes and grades only. Method, findings and decision: `context-overhead/README.md`. |
+
 ## Local comprehension (#424)
 
 | File | Status |
