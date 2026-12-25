@@ -6,7 +6,7 @@ category: "UI Components & Design System"
 
 # Explosive Discovery — nested depth for dense menus and pages
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** principle — apply it to the work; it builds nothing and is never a step to build first
 
@@ -49,7 +49,7 @@ A review heuristic, not a rule: when a menu, toolbar or page offers more than ~5
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/components/desk/compose-menus.test.ts` — stale · covers same-set-every-projection (partly), expert-path-beside-item (partly), context-promotion-temporary (partly) · claims: The Panel floor menu always carries Close Panel (Ctrl+W) for a closable panel, places About <title> last only when help is given, and drops empty registered menus and Close for closable:false panels. Separators are normalised once for every projection, and Close Other Instances is destructive and closes all siblings in one batch call. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/compose-menus.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/compose-menus.test.ts))
 - unit-test `src/lib/components/desk/panels/explorer/context-menu-items.test.ts` (1 selected test group) — stale · covers expert-path-beside-item (partly), availability-not-visibility (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/panels/explorer/context-menu-items.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/panels/explorer/context-menu-items.test.ts))

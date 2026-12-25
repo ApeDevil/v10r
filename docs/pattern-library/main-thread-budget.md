@@ -6,7 +6,7 @@ category: "Runtime Velocity"
 
 # Main-thread budget
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -46,7 +46,7 @@ Expensive browser work moves off the main thread only where measurement justifie
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/wasm/kernel-parity.test.ts` — stale · covers parity-before-speed (partly) · claims: The vendored kernel_bg.wasm compiles from bytes and runs under Node. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/wasm/kernel-parity.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/wasm/kernel-parity.test.ts))
 - unit-test `src/lib/wasm/filters.test.ts` — stale · claims: The JavaScript reference filters give known values, and the benchmark statistics are tested as pure functions. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/wasm/filters.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/wasm/filters.test.ts))

@@ -6,7 +6,7 @@ category: "Truth & Evidence"
 
 # Source-of-truth gate
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -47,7 +47,7 @@ Every fact has exactly one owner; every other copy is typed, imported, generated
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/types/db-enums.drift.test.ts` — partially verifies (passed, current) · covers one-fact-one-owner (partly), four-copy-kinds (partly), non-empty-scan (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/types/db-enums.drift.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/types/db-enums.drift.test.ts))
 - unit-test `src/lib/server/db/schema-filter.gate.test.ts` — partially verifies (passed, current) · covers one-fact-one-owner (partly), non-empty-scan (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/schema-filter.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/schema-filter.gate.test.ts))

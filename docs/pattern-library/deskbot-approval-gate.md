@@ -6,7 +6,7 @@ category: "AI"
 
 # Deskbot approval gate
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -50,7 +50,7 @@ Write/destructive desk tools never mutate inside the agent loop; they return a r
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/ai/tools/desk-gated.test.ts` (5 selected test groups) — stale · covers tool-layer-sentinel (partly) · claims: Gated tools check ownership with the closure userId and return errors for missing or wrong-type targets. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tools/desk-gated.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tools/desk-gated.test.ts))
 - unit-test `src/lib/server/ai/tools/desk-gated.test.ts` (3 selected test groups) — stale · claims: desk_get_open_panels maps the injected layout, a long-document rewrite is redirected to desk_edit_markdown, and desk_propose_plan steps require args and carry no risk field. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tools/desk-gated.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tools/desk-gated.test.ts))

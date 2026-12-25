@@ -43,7 +43,7 @@ An architecture is appropriate when it serves the demand it actually has, within
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/scalability/scale-evaluation.test.ts` (5 selected test groups) — stale · covers served-not-offered, binding-constraint-named, evidence-on-every-number (partly), no-user-count, reversible-transitions (partly), one-model-one-price-engine (partly), bounded-local-evaluation (partly) · claims: On the six reference architectures, offered demand is split into served, refused, degraded and unsupported; v10r's background floor is named as its first binding limit; bundling, batching, an edge cache, hosts and cores move the limits in the expected direction. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/scalability/scale-evaluation.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/scalability/scale-evaluation.test.ts))
 - unit-test `src/lib/scalability/scale-comparison.test.ts` (1 selected test group) — stale · covers one-model-one-price-engine (partly) · claims: All six profiles evaluate under one mix; a break-even is found, refused or reported as never, and a profile that cannot do the work is not compared. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/scalability/scale-comparison.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/scalability/scale-comparison.test.ts))

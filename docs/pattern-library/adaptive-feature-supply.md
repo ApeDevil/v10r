@@ -6,7 +6,7 @@ category: "Desk Workspace"
 
 # Adaptive feature supply
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -49,7 +49,7 @@ A workspace declares every panel and nested tool up front and supplies each one'
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/components/desk/supply/supply-producer.test.ts` — stale · covers supplied-on-explicit-use (partly), failure-in-place (partly), work-ends-on-close (partly), retained-not-freed (partly) · claims: The producer loads a unit only when it is supplied, reports a failed load as retryable, counts open work down to zero, and labels retained code as inferred with an unknown transfer size. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/supply/supply-producer.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/supply/supply-producer.test.ts))
 - unit-test `src/lib/server/showcases/supply/supply-findings.test.ts` — partially verifies (passed, current) · covers judged-against-eager (partly) · claims: The published eager and adaptive figures equal those of the generated benchmark report, and each says whether it was observed, calculated or simulated. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/showcases/supply/supply-findings.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/showcases/supply/supply-findings.test.ts))

@@ -6,7 +6,7 @@ category: "Runtime Velocity"
 
 # Critical path / deferred tail
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -45,7 +45,7 @@ Only work the caller's intent depends on runs before the response; analytics, in
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/platform/after-response.test.ts` — verifies (passed, current) · covers catch-before-handoff, logged-never-rethrown · claims: deferAfterResponse hands the work promise to a mocked waitUntil and the work runs. The caller returns while the work is still pending, and failed work is not run again. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/platform/after-response.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/platform/after-response.test.ts))
 - unit-test `src/lib/server/cache/swr.test.ts` (2 selected test groups) — not executed · covers deferred-not-needed (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/swr.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/swr.test.ts))

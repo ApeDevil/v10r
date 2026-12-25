@@ -6,7 +6,7 @@ category: "Jobs & Scheduling"
 
 # Jobs and scheduling
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -53,7 +53,7 @@ A slug → {execute, cadence} job registry with a unified runner. The registry o
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/jobs/index.test.ts` — stale · covers registry-owns-cadence (partly), registry-order-run-order (partly), standalone-reserved (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/index.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/index.test.ts))
 - db-test `src/lib/server/jobs/retention.pglite.test.ts` (2 selected test groups) — stale · covers idempotent-jobs (partly) · claims: aiTelemetryRetention nulls turn bodies past the redact window, deletes past the row window and leaves conversation and message rows. mcpTelemetryRetention nulls caller text and trace ids at the short window while keeping dimensional columns, exempts private rows from that pass, and deletes rows whole at the long window. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/retention.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/retention.pglite.test.ts))

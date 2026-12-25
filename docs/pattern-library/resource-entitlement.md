@@ -6,7 +6,7 @@ category: "Anti-Abuse"
 
 # Resource Entitlement
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** principle — apply it to the work; it builds nothing and is never a step to build first
 
@@ -44,7 +44,7 @@ Cost-Efficient Design read for who may spend a scarce resource. Public knowledge
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/entitlement/caller.test.ts` (1 selected test group) — partially verifies (passed, current) · covers validated-class (partly) · claims: A validated session resolves to an account class; a user without a session, a session naming another user and an empty user agent resolve to public; a self-declared crawler without an account resolves to crawler. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/entitlement/caller.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/entitlement/caller.test.ts))
 - unit-test `src/lib/server/entitlement/resource-allowances.test.ts` (1 selected test group) — partially verifies (passed, current) · covers allowance-per-class (partly), reading-stays-open (partly), consent-apart (partly) · claims: Every operation has an allowance for every caller class, public reading is open to all of them, and the entitlement domain reads nothing about analytics consent. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/entitlement/resource-allowances.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/entitlement/resource-allowances.test.ts))

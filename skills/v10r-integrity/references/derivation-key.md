@@ -42,7 +42,7 @@ A derived output stores derivationKey(transform@version, inputs) beside itself a
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/db/content-hash.test.ts` (1 selected test group) — stale · covers inputs-declared (partly) · claims: derivationKey is stable for identical transform and inputs, changes when only the transform version changes, when any input changes or reorders, keeps input boundaries distinct, and differs from the content hash of the input. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/content-hash.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/content-hash.test.ts))
 - unit-test `src/lib/server/retrieval/plan.test.ts` (1 selected test group) — stale · covers inputs-declared (partly) · claims: The planChunks output for a fixed fixture hashes to the fingerprint pinned beside CHUNKER_VERSION 1. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/plan.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/plan.test.ts))

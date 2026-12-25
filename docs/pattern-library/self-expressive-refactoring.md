@@ -6,7 +6,7 @@ category: "Truth & Evidence"
 
 # Self-Expressive Refactoring
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** workflow — perform it as a procedure against an existing project; nothing builds on it
 

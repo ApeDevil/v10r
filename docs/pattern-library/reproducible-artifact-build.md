@@ -6,7 +6,7 @@ category: "Derivation & Provenance"
 
 # Reproducible artifact build
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -44,7 +44,7 @@ Committed generated artifacts are proven current by the gate: regenerate-and-dif
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/wasm/kernel-manifest.test.ts` — verifies (passed, current) · covers committed-artifact-gated (partly), check-missing-orphans (partly), toolchain-digest-pinned · claims: The sha256 of every input and output listed in build-manifest.json equals the recorded hash, and the bindgen version and RUST_IMAGE string agree across Cargo.toml, build.sh and the manifest. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/wasm/kernel-manifest.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/wasm/kernel-manifest.test.ts))
 - unit-test `src/lib/server/perf/snapshot.gate.test.ts` (1 selected test group) — stale · covers committed-artifact-gated (partly) · claims: Every lab-snapshot metric stays within its accepted ceiling, every ceiling names a measured metric, and every target metric is scored against a defined budget. snapshot.json must come from a production build and carry a generatedAt timestamp and a gitSha; an unparseable timestamp counts as infinitely stale. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/snapshot.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/snapshot.gate.test.ts))

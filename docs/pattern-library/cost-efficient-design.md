@@ -6,9 +6,9 @@ category: "Architecture & Request Pipeline"
 
 # Cost-Efficient Design
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** principle — apply it to the work; it builds nothing and is never a step to build first
 

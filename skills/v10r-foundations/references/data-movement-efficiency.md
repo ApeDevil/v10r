@@ -37,7 +37,7 @@ Cost-Efficient Design read for the bytes that cross a boundary (browser and CDN,
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/ced/movement-census.test.ts` (1 selected test group) — partially verifies (passed, current) · covers moved-when-used (partly), every-class-bounded (partly) · claims: A census with a transfer needed by an interaction, and classes outside the declared ceilings, reports both; an unobserved encoding stays unknown and the encoded total is marked incomplete. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/ced/movement-census.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/ced/movement-census.test.ts))
 - db-test `src/lib/server/blog/queries.pglite.test.ts` (1 selected test group) — partially verifies (passed, current) · covers selected-at-source (partly) · claims: The statement listPosts sends for the latest revisions selects no body column and returns over ten times fewer bytes than the same rows with every column. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/blog/queries.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/blog/queries.pglite.test.ts))

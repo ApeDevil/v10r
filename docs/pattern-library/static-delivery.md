@@ -6,7 +6,7 @@ category: "Architecture & Request Pipeline"
 
 # Static delivery
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -46,7 +46,7 @@ Every public page is a file on the CDN unless a typed declaration says why it mu
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/http/static-delivery.gate.test.ts` — stale · covers file-unless-declared (partly), request-state-budgeted (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/static-delivery.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/static-delivery.gate.test.ts))
 - unit-test `scripts/build/static-delivery-routes.test.ts` — stale · covers declared-state-only (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/build/static-delivery-routes.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/build/static-delivery-routes.test.ts))

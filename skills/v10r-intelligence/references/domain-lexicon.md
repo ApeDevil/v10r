@@ -45,7 +45,7 @@ One reviewed file says which words, in which language and as which kind of label
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `pattern-library/lexicon.test.ts` — verifies (passed, current) · covers registry-owns-concepts (partly), typed-labels, strict-identifiers (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/pattern-library/lexicon.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/pattern-library/lexicon.test.ts))
 - unit-test `pattern-library/lexicon-resolver.test.ts` — stale · covers explicit-outcomes, ambiguity-stays-open (partly), strict-identifiers (partly), bounded-deterministic · claims: Adversarial input at the bounds resolves in under 50 ms against the shipped lexicon. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/pattern-library/lexicon-resolver.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/pattern-library/lexicon-resolver.test.ts))

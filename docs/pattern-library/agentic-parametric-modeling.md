@@ -6,7 +6,7 @@ category: "3D"
 
 # Agentic parametric modeling
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -55,7 +55,7 @@ An assistant describes a solid as a typed feature graph — parameters, operatio
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/asset-production/modeling/modeling.test.ts` (1 selected test group) — partially verifies (passed, current) · covers definition-not-code (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/asset-production/modeling/modeling.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/asset-production/modeling/modeling.test.ts))
 - unit-test `src/lib/asset-production/modeling/modeling.test.ts` (1 selected test group) — stale · covers definition-not-code (partly), refused-before-kernel (partly), asset-production-engine#strict-request (partly), asset-production-engine#budget-before-build (partly) · claims: Edge operations (tapers to and through a point, bends past a turn, self-crossing outlines, a surface below its base, zero scale) end as a closed solid or a finding, never a throw. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/asset-production/modeling/modeling.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/asset-production/modeling/modeling.test.ts))

@@ -6,7 +6,7 @@ category: "Durable Execution"
 
 # Durable step execution
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -45,7 +45,7 @@ Multi-step work that can be killed halfway survives without a workflow engine: a
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - db-test `src/lib/server/notifications/outbox.pglite.test.ts` — partially verifies (passed, current) · covers conditional-transitions (partly), lease-paired-fence (partly) · claims: A failed delivery is requeued with a backoff inside +/-15% of backoffMs, dead-lettered once the attempt budget is spent, and marked failed when the channel says it is not retryable. claimDeliveries honours the batch size, orders by most overdue, returns nothing for a non-positive size, and returns the joined notification fields under camelCase aliases. reclaimStaleDeliveries requeues a lapsed claim with CLAIM_EXPIRED and a future next attempt, leaves a row inside its lease and rows in any other status alone, and does not bump attempts. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/outbox.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/outbox.pglite.test.ts))
 - db-test `src/lib/server/db/ai/proposals.pglite.test.ts` — partially verifies (passed, current) · covers conditional-transitions (partly), lease-paired-fence (partly), stable-step-identity (partly), terminal-answers-from-receipts (partly) · claims: approveProposal refuses an expired proposal without stamping an approver, markExecuting refuses a proposal that expired after approval, and getProposalWithExpiry reports expiry from the database clock. A source-shape assertion pins that both granting statements bound expiry with sql`now()` through one notExpired() helper and never with new Date(). ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/ai/proposals.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/ai/proposals.pglite.test.ts))

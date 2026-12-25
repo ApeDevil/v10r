@@ -6,7 +6,7 @@ category: "Velocity Measurement"
 
 # Latency tracing
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -45,7 +45,7 @@ Every layer records spans into a request-scoped recorder stamped by the outermos
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/http/request-timing.test.ts` — verifies (passed, current) · covers span-cost-capped (partly), unattributed-is-floor, detail-only-insiders (partly), span-names-sanitized · claims: span() returns the work result and records a span, including when the work throws. readServerTimingMetric parses dur values tolerantly, rejects negative or malformed values, and reads back what toServerTimingHeader writes. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/request-timing.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/request-timing.test.ts))
 - unit-test `src/lib/server/security/handle-chain.gate.test.ts` (3 selected test groups) — stale · claims: A source scan of hooks.server.ts asserts requestTiming is first in the sequence() chain and only requestTiming, requestDeadline and queryCensus sit above securityHeaders. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/security/handle-chain.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/security/handle-chain.gate.test.ts))

@@ -6,9 +6,9 @@ category: "Internationalization (i18n)"
 
 # Formatting & CLDR plural correctness
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -36,7 +36,7 @@ Locale-explicit date, number, currency, percent, and relative-time formatting on
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/i18n/formatting.test.ts` (3 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: Dates, numbers, currency and relative times follow the given language, with Russian day forms and an explicit time zone. A server ignores the host's own languages; a browser uses the reader's region only for the page's language. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/i18n/formatting.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/i18n/formatting.test.ts))
 

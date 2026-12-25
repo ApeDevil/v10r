@@ -6,9 +6,9 @@ category: "Content & Blog"
 
 # Markdown pipeline and custom syntax
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -37,7 +37,7 @@ A remark/rehype-based markdown rendering pipeline that sanitizes its output and 
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/blog/pipeline.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: renderBlogPost emits heading ids that equal the extracted TOC ids (depth >= 2, non-empty text), never prefixes them with user-content-, and slugs punctuation-heavy headings to the expected ids. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/blog/pipeline.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/blog/pipeline.test.ts))
 - unit-test `src/lib/server/blog/hostile-markdown.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Seventeen hostile inputs (script, event handlers, svg, encoded and reference javascript: links, code languages, directive attributes, footnotes) leave no running tag, handler, unsafe address or style in the output. A failed highlighter start marks that render as failed and is retried by the next one. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/blog/hostile-markdown.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/blog/hostile-markdown.test.ts))

@@ -6,7 +6,7 @@ category: "Docs & Agent Experience"
 
 # Pattern Index
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -48,7 +48,7 @@ A generated table in README.md mapping every repo pattern to the doc that explai
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/patterns/render.test.ts` — stale · covers registry-generates-index (partly), row-docs-code-proof (partly) · claims: renderReadmeIndex wraps its output in the exact PATTERN-INDEX markers, renders the grouped TOC with GitHub anchors, bolds deep rows, links every pattern to its page, badges only non-proven rows and omits empty categories. renderPatternPage, renderPatternsHub and renderPatternReference emit frontmatter, deep sections, maturity attestations, published-vs-unpublished doc links, GitHub/GitLab source links and portable reference links for fixture records. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/patterns/render.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/patterns/render.test.ts))
 - unit-test `src/lib/server/patterns/links.gate.test.ts` — stale · covers row-docs-code-proof (partly) · claims: Every registry pattern has at least one docs ref, and every non-dir, non-blocked docs ref resolves to a published /docs manifest entry for that exact source file (README.md is the only allowed non-docs ref). The Velocity coverage matrix names only registry ids and places every Velocity-group record. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/patterns/links.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/patterns/links.gate.test.ts))

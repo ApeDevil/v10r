@@ -6,9 +6,9 @@ category: "UI Components & Design System"
 
 # Design tokens
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -40,7 +40,7 @@ Centralizes breakpoints, fluid typography/spacing clamp() scales and z-index nam
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/styles/tokens.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Every fluid size has a rem term and a maximum within 2.5 times its minimum; every named layer resolves to a number, with panel, overlay, modal and tooltip in order. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/styles/tokens.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/styles/tokens.test.ts))
 - unit-test `src/lib/color-token.gate.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: A colour literal in source fails unless it is a listed data source or exception. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/color-token.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/color-token.gate.test.ts))

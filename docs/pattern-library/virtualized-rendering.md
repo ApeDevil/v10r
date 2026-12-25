@@ -6,7 +6,7 @@ category: "Interaction Velocity"
 
 # Virtualized rendering
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -43,7 +43,7 @@ A long list costs the size of the viewport instead of the size of the data; the 
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/components/primitives/virtual-list/virtual-list.test.ts` — partially verifies (passed, current) · covers hidden-items-no-dom (partly), scroll-clamps-past-end (partly), spacer-full-height (partly) · claims: For every scroll position stepped through a 10,000-row list, the window contains all on-screen rows. Empty lists and an unmeasured (0px) viewport render no rows; offsetForIndex clamps out-of-range indices. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/primitives/virtual-list/virtual-list.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/primitives/virtual-list/virtual-list.test.ts))
 - browser-test `tests/browser/virtual-list.spec.ts` — not executed · covers keyboard-a11y-correct (partly), scroll-clamps-past-end (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/virtual-list.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/virtual-list.spec.ts))

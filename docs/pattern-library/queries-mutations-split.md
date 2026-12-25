@@ -6,9 +6,9 @@ category: "Databases & Storage"
 
 # Queries/mutations split
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -39,7 +39,7 @@ Splits each domain's database access into separate queries.ts (reads) and mutati
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/db/reads-writes.gate.test.ts` — stale · claims: No queries module under src/lib/server contains a write (insert, update or delete); the scan is checked to find the modules and to recognise a write. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/reads-writes.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/reads-writes.gate.test.ts))
 

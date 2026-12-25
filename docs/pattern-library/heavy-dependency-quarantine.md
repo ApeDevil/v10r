@@ -6,7 +6,7 @@ category: "Runtime Velocity"
 
 # Heavy dependency quarantine
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -43,7 +43,7 @@ Optional heavyweight capabilities load behind dynamic-import boundaries, and the
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/perf/snapshot.gate.test.ts` (1 selected test group) — stale · covers heavy-off-shared-baseline (partly), review-other-routes-weight (partly) · claims: The committed snapshot's baseline_js_kb, route_js_kb, median, total and doc HTML metrics are at or below their ceilings. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/snapshot.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/snapshot.gate.test.ts))
 

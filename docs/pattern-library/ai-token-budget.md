@@ -6,9 +6,9 @@ category: "Anti-Abuse"
 
 # AI daily token budget
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -35,7 +35,7 @@ A per-user daily token cap, under a site-wide one, that prevents a single authen
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/ai/budget.test.ts` (4 selected test groups) — stale · claims: Tokens are reserved before the call and settled to actual usage; parallel reservations pass only up to the cap. A site-wide cap bounds all accounts together. When Redis fails, optional work is refused and required work runs up to a per-instance outage allowance. Spend during an outage is added to the shared totals once, before anything is admitted after recovery. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/budget.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/budget.test.ts))
 - unit-test `src/lib/server/ai/metered-calls.gate.test.ts` (1 selected test group) — stale · claims: Every model call site found by the source scan is listed and shows how it is paid for; an unlisted one fails the gate. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/metered-calls.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/metered-calls.gate.test.ts))

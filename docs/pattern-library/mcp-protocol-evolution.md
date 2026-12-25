@@ -6,7 +6,7 @@ category: "Architecture & Request Pipeline"
 
 # MCP protocol evolution
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -52,7 +52,7 @@ One endpoint serves both MCP generations — the 2025 initialize handshake and t
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/mcp/sdk-interop.test.ts` (2 selected test groups) — stale · covers throw-generic-error (partly), one-factory-both-eras (partly) · claims: A real v1 MCP SDK client initializes over HTTP against respondToMcpPost, negotiates a 2025 revision, lists exactly nine read-only pattern tools and gets text content from five real tool calls without isError. An admin mutation tool submitted to the public endpoint is the protocol error -32602, and the internal diag field never reaches the client. Unknown record, missing or wrongly typed argument and a path outside the allowlist answer in-band isError with a message. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/mcp/sdk-interop.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/mcp/sdk-interop.test.ts))
 - unit-test `src/lib/server/mcp/sdk-interop.test.ts` (1 selected test group) — partially verifies (passed, current) · covers one-factory-both-eras (partly) · claims: The v2 client's auto mode succeeds on server/discover without initialize or fallback, pin mode connects at exactly 2026-07-28 and reads the server's instructions, and pinning an unoffered revision fails. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/mcp/sdk-interop.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/mcp/sdk-interop.test.ts))

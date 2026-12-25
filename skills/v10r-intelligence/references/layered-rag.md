@@ -46,7 +46,7 @@ One shared retrieve() kernel (embed → tiers → RRF fusion) under a single use
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/retrieval/index.test.ts` (1 selected test group) — stale · covers single-tenant-filter (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/index.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/index.test.ts))
 - unit-test `src/lib/server/retrieval/index.test.ts` (5 selected test groups) — stale · claims: retrieve reuses a supplied embedding, looks up graph entities only when the graph tier contributed, survives a failed tier, and emits step events; formatContextForPrompt numbers chunks with titles. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/index.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/index.test.ts))

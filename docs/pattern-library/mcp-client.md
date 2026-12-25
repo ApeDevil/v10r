@@ -6,7 +6,7 @@ category: "AI"
 
 # MCP client
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -47,7 +47,7 @@ Consume external MCP servers with the official TypeScript client: an SSRF-guarde
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/ai/mcp-client/mcp-client.gate.test.ts` (2 selected test groups) — verifies (passed, current) · covers external-user-origin-write (partly), annotations-only-raise · claims: Over every combination of listed/pinned policy and readOnlyHint/destructiveHint/title hints, peerToolRisk never returns view or create and returns read only for a listed and pinned tool. Projected names are unique, match ^mcp_[A-Za-z0-9_]+$, fit MAX_TOOL_NAME_CHARS and never equal a TOOL_MANIFEST name; descriptions start with the external-peer sentence and quote the peer inside an untrusted-content boundary. A tool absent from the operator's allowTools is not projected and is withheld as not_allowed. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/mcp-client/mcp-client.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/mcp-client/mcp-client.gate.test.ts))
 - unit-test `src/lib/server/ai/mcp-client/mcp-client.gate.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers write-only-proposes (partly) · claims: Every projected tool requires approval unless its risk is read, and a read tool's fingerprint equals the pinned one; with no pins every tool requires approval. resultOriginOf reads every mcp_ projected name as user origin. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/mcp-client/mcp-client.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/mcp-client/mcp-client.gate.test.ts))

@@ -6,9 +6,9 @@ category: "UI Components & Design System"
 
 # Fluid responsive styling
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -38,7 +38,7 @@ A UnoCSS-driven mobile-first strategy combining clamp()-based fluid typography/s
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/styles/tokens.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Every fluid type size has a rem term and a maximum within 2.5 times its minimum. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/styles/tokens.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/styles/tokens.test.ts))
 

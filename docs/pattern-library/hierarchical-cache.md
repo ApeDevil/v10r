@@ -6,7 +6,7 @@ category: "Data Velocity"
 
 # Hierarchical cache
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -47,7 +47,7 @@ A read walks outward from process memory to Redis to the origin. The policy decl
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/cache/tiered.test.ts` — verifies (passed, current) · covers declared-owner-scope (partly), key-encodes-inputs (partly), freshness-on-policy (partly), bounded-lru-local, no-redis-always-miss (partly) · claims: definePolicy refuses a non-kebab-case namespace and a non-positive ttl, keeps the local tier off for per-user values unless asked, and prefixes keys with cache:. TTL jitter is pinned at the extremes of Math.random so two keys of one policy written together expire at different times. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/tiered.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/tiered.test.ts))
 - unit-test `src/lib/server/style/cookie-scope.test.ts` — supports claims only (passed, current; covers no invariant) · claims: scopeStyleCookie keeps the style cookie on HTML pages and page data, strips only it (not lookalikes or other cookies) from endpoint responses so they stay CDN-cacheable, and tolerates immutable headers. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/style/cookie-scope.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/style/cookie-scope.test.ts))

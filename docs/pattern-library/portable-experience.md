@@ -6,7 +6,7 @@ category: "AI"
 
 # Portable interactive experience
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -46,7 +46,7 @@ One interactive experience (a picture, a form, a calculator, a 3D browser) decla
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/experiences/experience-address.test.ts` — partially verifies (passed, current) · covers address-is-state (partly), untrusted-input-controlled (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/experiences/experience-address.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/experiences/experience-address.test.ts))
 - unit-test `src/lib/experiences/parameter-experience.test.ts` — partially verifies (passed, current) · covers one-contract-validation (partly) · claims: Five parameter experiences derive their state schema, actions, addressing and description from field declarations; a form shows its result only once submitted and an edit reopens it. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/experiences/parameter-experience.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/experiences/parameter-experience.test.ts))

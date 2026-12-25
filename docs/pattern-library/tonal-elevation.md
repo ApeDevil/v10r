@@ -6,9 +6,9 @@ category: "UI Components & Design System"
 
 # Tonal elevation engine
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -34,7 +34,7 @@ A pure, SSR-safe TypeScript engine that computes each surface's relative depth (
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/styles/elevation.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Depth is parent + 1 unless a level is given; the attribute is clamped at 4 and omitted at level 0. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/styles/elevation.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/styles/elevation.test.ts))
 - unit-test `src/lib/styles/surface-nesting.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Nested Surface components climb one rung each up to 4, and siblings share a rung. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/styles/surface-nesting.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/styles/surface-nesting.test.ts))

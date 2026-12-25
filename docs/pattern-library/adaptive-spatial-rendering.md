@@ -6,7 +6,7 @@ category: "3D"
 
 # Adaptive spatial rendering
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -47,7 +47,7 @@ One canonical spatial model (small solids as plain data) and one state are drawn
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/glyphs/glyph-transition.test.ts` — partially verifies (passed, current) · covers pure-shared-transitions (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/glyphs/glyph-transition.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/glyphs/glyph-transition.test.ts))
 - unit-test `src/lib/glyphs/glyph-vertices.test.ts` — partially verifies (passed, current) · covers same-picture-both-backends (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/glyphs/glyph-vertices.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/glyphs/glyph-vertices.test.ts))

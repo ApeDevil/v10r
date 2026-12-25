@@ -60,7 +60,7 @@ A separately deployed service — reference: the Rust/Axum runtime lab, an order
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/showcases/external-service/client.test.ts` (1 selected test group) — partially verifies (passed, current) · covers service-checked-bearer (partly), mirrors-pinned-to-spec (partly) · claims: callService sends a caller's well-formed request id and replaces a hostile one (space, CRLF, 65 chars) with a generated id that is what it sends. callService splits the service's Server-Timing app duration from round trip and client time, and posts the validated request body as JSON. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/showcases/external-service/client.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/showcases/external-service/client.test.ts))
 - unit-test `src/lib/server/showcases/external-service/client.test.ts` (1 selected test group) — stale · covers deadline-one-failure-kind (partly), mirrors-pinned-to-spec (partly) · claims: Classified HTTP errors carry a fixed message that does not echo upstream detail, a 400 validation message is passed on bounded to 240 chars, and a redirect is not followed with the credential. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/showcases/external-service/client.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/showcases/external-service/client.test.ts))

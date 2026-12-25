@@ -6,9 +6,9 @@ category: "AI"
 
 # Turn trace and turn graph
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -46,7 +46,7 @@ Every chatbot and deskbot turn records what was available, considered, included 
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/ai/trace/recorder.test.ts` — supports claims only (passed, current; covers no invariant) · claims: The streamed snapshot carries every trace key with block text, tool input/output and tool definitions withheld, while the full trace keeps them, and every change notifies the subscriber. Model calls join the middleware's request with the step hook's response per attempt in order, open themselves when no middleware reported, and close as errors when an attempt fails. Tool executions merge hook timing with step status by tool call id in execution order, and oversized model-facing results are capped to a preview with any reported compaction recorded. Cited grounding items are marked on their sources, a tool-surfaced item keeps its call and place, and a source recorded twice is replaced rather than appended. The history outline sizes every part and names compacted tool results by ref without quoting text. persist writes the trace once (repeated persist calls save once) with a profile version hashed from stable blocks only, and a save failure is logged and resolves without throwing. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/trace/recorder.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/trace/recorder.test.ts))
 - unit-test `src/lib/showcases/ai/inspector.test.ts` — supports claims only (passed, current; covers no invariant) · claims: inspectorTree walks the states in order, lists the profile under AVAILABLE, grounding items with citations under CONSIDERED, prompt blocks then history, nests executions under their issuing call, resolves citations, and gives only deskbot turns a proposal group. visibleNodes yields unique row ids with depth and parent and names the ancestors a selection must expand; timelineRows lays out lanes, calls with nested executions and finalize stages after the last call. spineOf lights chatbot and deskbot bands from recorded facts only, profileDrifted reports changed identity, guidance or tool definitions and makes no claim from absent bodies, and scrubTurn renames ids consistently, leaves no UUID and is idempotent. The chatbot and deskbot demo fixtures carry demo ids only, sizes matching their bodies, stable-first blocks, manifest-known tools, and citations and receipts that refer to recorded items and steps. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/showcases/ai/inspector.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/showcases/ai/inspector.test.ts))

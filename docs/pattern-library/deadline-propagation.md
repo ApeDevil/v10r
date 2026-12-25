@@ -6,7 +6,7 @@ category: "Runtime Velocity"
 
 # Deadline propagation
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -43,7 +43,7 @@ A latency budget stamped once at the edge, from which every downstream operation
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/http/deadline.test.ts` — verifies (passed, current) · covers every-timeout-bounded (partly), child-clamped-to-parent (partly), bounds-wait-not-work · claims: remainingMs only shrinks and floors at zero; an expired or zero budget refuses to start work. run() aborts the signal it handed the work with a DeadlineExceededError reason and mints AbortSignal.timeout with whole milliseconds. With timers firing 8ms early, run() does not reject before the deadline has expired. DeadlineExceededError maps to status 504. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/deadline.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/deadline.test.ts))
 - unit-test `src/lib/server/store/storage-outage.test.ts` (1 selected test group) — not executed · covers retry-shares-budget (partly), every-timeout-bounded (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/store/storage-outage.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/store/storage-outage.test.ts))

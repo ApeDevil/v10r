@@ -6,7 +6,7 @@ category: "Runtime Velocity"
 
 # Resilience policy
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -48,7 +48,7 @@ Four separate decisions about an unhealthy dependency — should we call it, how
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/resilience/breaker.test.ts` — stale · covers mechanisms-observable (partly) · claims: trip opens a breaker immediately, per subject and per breaker name, and it closes when the open window lapses with no half-open state. recordFailure opens at the threshold, forgets failures older than the window, a success resets the count but does not close an open breaker, and reset clears both. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/resilience/breaker.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/resilience/breaker.test.ts))
 - unit-test `src/lib/server/resilience/retry.test.ts` — stale · covers no-retry-storms (partly), refusal-not-failure (partly), retry-idempotent-only (partly) · claims: retryWithin returns the first success, retries up to the configured attempts, rethrows the last failure and passes the attempt index. Backoff caps double per attempt up to maxDelayMs, and attemptMaxMs bounds each attempt. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/resilience/retry.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/resilience/retry.test.ts))

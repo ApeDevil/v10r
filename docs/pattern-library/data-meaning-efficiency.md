@@ -6,7 +6,7 @@ category: "Analytics"
 
 # Data Meaning Efficiency
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** principle — apply it to the work; it builds nothing and is never a step to build first
 
@@ -42,7 +42,7 @@ Cost-Efficient Design read for what a kept datum is for. A count that serves a d
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/analytics/measure-comparison.test.ts` (3 selected test groups) — partially verifies (passed, current) · covers declared-measure (partly), like-with-like (partly), unknown-not-zero (partly) · claims: The comparison keeps six kinds apart in one UTC window, gives no share over a zero denominator or across populations, and reports missing or unflushed data as unknown instead of zero. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/analytics/measure-comparison.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/analytics/measure-comparison.test.ts))
 - db-test `src/lib/server/analytics/page-request-buffer.pglite.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers aggregate-first (partly) · claims: Rendered requests fold into day, route and country counters with no identifier, written once per interval and summed on flush; bot readers sum hits instead of counting rows. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/analytics/page-request-buffer.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/analytics/page-request-buffer.pglite.test.ts))

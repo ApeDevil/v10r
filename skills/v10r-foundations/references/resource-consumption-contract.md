@@ -38,7 +38,7 @@ A claim about what an operation costs ("this page runs no function", "this route
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/ced/workload-cost.test.ts` (1 selected test group) — verifies (passed, current) · covers unknown-not-zero (partly), units-kept-apart ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/ced/workload-cost.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/ced/workload-cost.test.ts))
 

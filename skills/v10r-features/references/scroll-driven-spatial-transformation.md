@@ -42,7 +42,7 @@ The reader's scroll position, read as one rounded progress along a path of poses
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/glyphs/glyph-narrative.test.ts` — partially verifies (passed, current) · covers narrative-progress-is-state (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/glyphs/glyph-narrative.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/glyphs/glyph-narrative.test.ts))
 - unit-test `src/lib/showcases/3d/adaptive-spatial-rendering/intention-to-architecture-glyphs.test.ts` — partially verifies (passed, current) · covers stable-geometric-identities (partly), paint-order-along-path (partly), bounded-scroll-work (partly) · claims: A seven-chapter narrative with eight interludes validates clean, keeps every station within the glyph transfer budget and its busiest frame within 64 solids and 2,500 triangles, drawn by the unchanged kernel. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/showcases/3d/adaptive-spatial-rendering/intention-to-architecture-glyphs.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/showcases/3d/adaptive-spatial-rendering/intention-to-architecture-glyphs.test.ts))

@@ -6,9 +6,9 @@ category: "AI"
 
 # Agent-harness audit lens
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** principle — apply it to the work; it builds nothing and is never a step to build first
 
@@ -41,7 +41,7 @@ A conceptual audit lens (not a module): for each agent-harness primitive (step c
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/ai/loop/compact.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Oversized tool results are replaced inside a compaction context by a ref projection with a bounded summary, and resolveRef returns the stored full value. Compaction is a no-op outside a context and under budget, refs are scoped to their top-level run (nested runs reuse the outer one), and the message walker compacts only oversized tool-result parts. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/loop/compact.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/loop/compact.test.ts))
 - unit-test `src/lib/server/ai/policy/governor.test.ts` — supports claims only (passed, current; covers no invariant) · claims: requiresApproval is true for write and destructive and false for read and create. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/policy/governor.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/policy/governor.test.ts))

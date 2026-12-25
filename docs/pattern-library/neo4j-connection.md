@@ -6,9 +6,9 @@ category: "Databases & Storage"
 
 # Neo4j connection
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -41,7 +41,7 @@ Connects to a managed Neo4j Aura database over its HTTP Query API via fetch, wit
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/graph/index.test.ts` — stale · claims: Every request carries a server-side execution bound and is never resent without it. With a stubbed fetch, a body cut off after the headers is reported as unanswered, so the caller treats a write as uncertain; a complete body that is not JSON is malformed. Credentials never appear in a raised error. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/graph/index.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/graph/index.test.ts))
 

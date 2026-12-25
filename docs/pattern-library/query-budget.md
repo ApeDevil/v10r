@@ -6,7 +6,7 @@ category: "Data Velocity"
 
 # Query budget and N+1 proof
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -44,7 +44,7 @@ Database round trips counted per request by the driver's own logger, and per ope
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - db-test `src/lib/server/db/query-budget.gate.pglite.test.ts` — stale · covers n-plus-one-is-scaling, flat-round-trips (partly), budget-is-measured · claims: The gate drives exactly the set of registered budgeted operations, through the same census logger the production db wires up. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/query-budget.gate.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/query-budget.gate.pglite.test.ts))
 - unit-test `src/lib/server/db/query-census.test.ts` — partially verifies (passed, current) · covers census-free-outside-scope (partly), n-plus-one-is-scaling (partly) · claims: The census counts every statement in its scope at any async depth, including through queryCensusLogger.logQuery, reports the most repeated shape, and keeps counting after it stops recording shapes at MAX_OBSERVED_SHAPES. queryShape normalises whitespace, literals and numbers, keeps different statements apart and bounds the shape to 300 characters. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/query-census.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/query-census.test.ts))

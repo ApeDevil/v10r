@@ -6,9 +6,9 @@ category: "AI"
 
 # Provider registry & routing
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -47,7 +47,7 @@ Picks a chat, tool-calling or vision provider per turn, pauses a rate-limited on
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/ai/providers.test.ts` (5 selected test groups) — stale · claims: User provider preferences are stored per user and can be cleared. resolveActiveProvider honours a configured preference, then the project default, then registry order, skipping entries whose key did not decrypt, and returns null when nothing is configured. getFallbackProviders excludes the active provider and unconfigured entries. resolveToolProvider and resolveVisionProvider return only tool-capable or vision-capable recognized models, ignoring a preference or default that lacks the capability, and return null when none qualifies. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/providers.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/providers.test.ts))
 - unit-test `src/lib/server/ai/providers.test.ts` (1 selected test group) — stale · claims: With Redis mocked away, markCooldown makes isCooledDown true and getCooldownResumeAt return a future ISO timestamp, and an uncooled provider returns null. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/providers.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/providers.test.ts))

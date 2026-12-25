@@ -6,9 +6,9 @@ category: "Content & Blog"
 
 # Comments
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -38,7 +38,7 @@ A flat, per-locale comment system with a short author edit window and admin mode
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - db-test `src/lib/server/blog/comments/moderation.pglite.test.ts` (3 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: A removed comment stays removed through hide, unhide and an edit already in flight; only the author edits or deletes a comment, inside the window. A hidden comment is seen by its author only, and an unpublished post shows and accepts no comments. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/blog/comments/moderation.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/blog/comments/moderation.pglite.test.ts))
 

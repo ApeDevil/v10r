@@ -6,9 +6,9 @@ category: "Data Viz"
 
 # Node graphs
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -43,7 +43,7 @@ D3-powered network, tree, DAG, Sankey, and knowledge-graph layout components, re
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/components/viz/graph/dag/dag-layout.test.ts` — supports claims only (passed, current; covers no invariant) · claims: The DAG layout places every node, isolated ones included, ends on cycles, two-way pairs and self-loops with every other edge drawn, gives the same data the same picture, and switches to a cheap crossing pass above 150 edges. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/viz/graph/dag/dag-layout.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/viz/graph/dag/dag-layout.test.ts))
 

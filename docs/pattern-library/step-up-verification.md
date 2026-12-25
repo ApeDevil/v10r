@@ -6,9 +6,9 @@ category: "Identity & Access"
 
 # Step-up verification
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -42,7 +42,7 @@ TOTP or a backup code re-verifies the signed-in user right before a sensitive ac
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/auth/step-up.test.ts` — stale · claims: isStepUpFresh is false before and true after stampStepUp for that session only (key stepup:session:<id> with an expiry), and another session of the same account stays unverified; in production with Redis unconfigured or throwing it neither throws nor passes without a stamp, answering from this instance's own stamps; it passes in dev without Redis. requireStepUp passes users without TOTP enrolled without touching Redis and requires a fresh stamp for enrolled users. twoFactorVerifyLimitKey keys on the pending user id across IPs, then on the client IP, then on the constant anon. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/step-up.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/step-up.test.ts))
 - db-test `src/lib/server/auth/single-use-totp.pglite.test.ts` (2 selected test groups) — not executed · claims: An accepted code is refused for every other session until it expires, one of several simultaneous uses succeeds, and a claim that cannot be stored refuses the code. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/single-use-totp.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/single-use-totp.pglite.test.ts))

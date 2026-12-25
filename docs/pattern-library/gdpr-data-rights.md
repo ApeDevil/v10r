@@ -6,9 +6,9 @@ category: "Admin & Privacy"
 
 # GDPR data rights
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -44,7 +44,7 @@ One report of the personal data the app holds about a user, and erasure of the a
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - db-test `src/lib/server/privacy/privacy.pglite.test.ts` (3 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: The report carries no token values or earlier full addresses and no other user's events. Deleting the user removes sessions, accounts and the signed-in behaviour rows, and can be repeated. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/privacy/privacy.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/privacy/privacy.pglite.test.ts))
 - db-test `src/lib/server/privacy/report-coverage.gate.pglite.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Every user-owned table is read by the report or listed with the reason it is not; a new unlisted table fails the gate. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/privacy/report-coverage.gate.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/privacy/report-coverage.gate.pglite.test.ts))

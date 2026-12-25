@@ -6,7 +6,7 @@ category: "External Integrations"
 
 # Name check
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -44,7 +44,7 @@ Checks a proposed name against trademark registries, company registers and domai
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/name-check/similarity.test.ts` — partially verifies (passed, current) · covers no-legal-verdict (partly) · claims: levenshtein, bigram Dice, token Jaccard and Kölner Phonetik return the textbook values; scoreSimilarity follows the exact/normalized/spelling/phonetic/token/loose ladder with fixed scores, handles legal forms, affixes and multi-word names, drops unrelated names below the floor, and bestSimilarity takes the strongest alias. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/name-check/similarity.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/name-check/similarity.test.ts))
 - unit-test `src/lib/server/name-check/signal.test.ts` — partially verifies (passed, current) · covers no-legal-verdict (partly) · claims: conflictSignal grades strong, potential, similar and none from trademark, company, domain and web matches with reason codes, recommends manual review when a trademark source in scope was not searched, and ignores non-trademark gaps. territoryRelevance and categoryRelevance map jurisdictions and Nice classes to same/overlapping/other/possibly/unrelated/unknown. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/name-check/signal.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/name-check/signal.test.ts))

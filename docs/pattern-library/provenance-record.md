@@ -6,7 +6,7 @@ category: "Derivation & Provenance"
 
 # Provenance record
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -47,7 +47,7 @@ Where a value came from is recorded with the W3C PROV-DM core only: the entity p
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/schemas/image-metadata.test.ts` — stale · claims: imageMetadataSaveSchema requires a title and alt text, rejects unknown categories, over 25 keywords and out-of-range GPS, and defaults caption and includeLocation; imageAnalysisSchema accepts null AI fields but requires a confidence bucket per field; analysisIsEmpty and emptyImageMetadata behave as named. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/schemas/image-metadata.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/schemas/image-metadata.test.ts))
 - unit-test `src/lib/server/ai/trace/recorder.test.ts` — stale · covers revision-or-hash (partly), evidence-append-only (partly) · claims: The recorder snapshot carries every trace key while withholding block text, tool I/O and tool definitions; model calls join request and response per attempt; tool executions merge by call id with caps and compaction; citations mark grounded items; history outlines never quote text. persist writes the trace once with a profileVersion hashed from stable blocks only, and a write failure is logged without rejecting. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/trace/recorder.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/trace/recorder.test.ts))

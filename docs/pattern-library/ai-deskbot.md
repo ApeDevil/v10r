@@ -6,9 +6,9 @@ category: "AI"
 
 # Deskbot
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -43,7 +43,7 @@ An agentic AI surface embedded in the desk workspace calls desk-mutating tools, 
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/ai/chat-orchestrator.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: With a fake provider, a desk turn opens one message, writes the proposal card from a gated request, rotates a 429 before content, and stops at the approval. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/chat-orchestrator.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/chat-orchestrator.test.ts))
 - unit-test `src/lib/server/ai/deskbot-retrieval.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Retrieval asks for the user’s desk corpus only, and a re-ingest keeps the previous copy until the new one exists. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/deskbot-retrieval.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/deskbot-retrieval.test.ts))

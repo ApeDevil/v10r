@@ -39,7 +39,7 @@ Representative paths driven under one adverse condition at a time — cold cache
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/perf/scenarios.gate.test.ts` — stale · covers deterministic-columns-compared, one-code-path (partly), no-shared-cache-tier (partly) · claims: Every declared scenario runs and has a committed result. The slow-dependency scenario ends deadline-exceeded in under 200ms. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/scenarios.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/scenarios.gate.test.ts))
 

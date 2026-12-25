@@ -37,7 +37,7 @@ Data Computation Efficiency read for when work starts. Work a reader may never n
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/nav/preload-policy.test.ts` (1 selected test group) — partially verifies (passed, current) · covers no-run-on-guess (partly) · claims: Data of pages served as files is preloaded; data a function would answer, including file pages carrying server-only request state, is held back. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/nav/preload-policy.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/nav/preload-policy.test.ts))
 - unit-test `src/lib/state/account-shell.svelte.test.ts` (1 selected test group) — partially verifies (passed, current) · covers request-on-signal (partly) · claims: A file page asks the account endpoint only with a remembered or pending sign-in, once per document, and forgets a sign-in the server refuses. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/account-shell.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/account-shell.svelte.test.ts))

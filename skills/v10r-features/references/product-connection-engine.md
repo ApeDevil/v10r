@@ -40,7 +40,7 @@ Reusable 3D products with typed connection ports join into an editable assembly:
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/product-composition/frame.test.ts` — partially verifies (passed, current) · covers pure-deterministic-operations (partly), mates-hold (partly) · claims: invertFrame composed with a frame returns identity within 1e-8. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/product-composition/frame.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/product-composition/frame.test.ts))
 - unit-test `src/lib/product-composition/standards.test.ts` — partially verifies (passed, current) · covers caller-supplied-standards (partly) · claims: portMismatches reports every broken rule in a fixed order, treats a missing match parameter as a mismatch, and applies gender only to mated ports. A registry with a duplicate standard id throws. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/product-composition/standards.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/product-composition/standards.test.ts))

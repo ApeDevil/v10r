@@ -39,7 +39,7 @@ Every AI tool declares where its result comes from and whether it can send data 
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/ai/untrusted-content.gate.test.ts` (1 selected test group) — verifies (passed, current) · covers origin-reach-declared, user-results-escaped (partly) · claims: Every TOOL_MANIFEST tool declares resultOrigin system|user and reach internal|external, and resultOrigin is user exactly for deskbot and external-reach tools. resultOriginOf treats an undeclared tool name and resolve_ref as user origin. wrapUntrusted escapes every < and > in the payload so it carries exactly one closing boundary tag. A system-origin result (search_catalog) reaches the model unwrapped, and the loop's own step output keeps the raw user-origin value. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/untrusted-content.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/untrusted-content.gate.test.ts))
 - unit-test `src/lib/server/ai/untrusted-content.gate.test.ts` (1 selected test group) — stale · covers user-results-escaped (partly) · claims: boundHistoryToolResults leaves system-origin tool results and non-tool messages unchanged. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/untrusted-content.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/untrusted-content.gate.test.ts))

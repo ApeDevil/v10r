@@ -231,6 +231,14 @@ describe('renderPatternPage', () => {
 		expect(page).not.toContain('## Emulation notes');
 		expect(page).not.toContain('## Avoid when');
 	});
+	it('explains what proven means only on a page that carries the grade', () => {
+		const meaning = 'proven = every declared invariant';
+		expect(renderPatternPage(DEEP, REGISTRY, ALL_PUBLISHED)).toContain(meaning);
+		const withCheck = { ...LIGHT, evidence: DEEP.evidence.map((entry) => ({ ...entry, covers: [] })) };
+		const unverified = renderPatternPage(withCheck, REGISTRY, ALL_PUBLISHED);
+		expect(unverified).toContain('_What each check covers and its current result (generated ledger)._');
+		expect(unverified).not.toContain(meaning);
+	});
 	it('renders the derived maturity with its coverage on the metadata line, and invariant statuses', () => {
 		const proven = renderPatternPage(DEEP, REGISTRY, ALL_PUBLISHED);
 		expect(proven).toContain('**Maturity (derived):** proven · 1/1 invariants verified ·');

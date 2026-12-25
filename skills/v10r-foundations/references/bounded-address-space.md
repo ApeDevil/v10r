@@ -36,7 +36,7 @@ The number of distinct addresses a non-interactive client can make the server re
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/http/crawlable-address.gate.test.ts` — stale · covers query-is-declared (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/crawlable-address.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/crawlable-address.gate.test.ts))
 - unit-test `src/lib/server/http/crawlable-address.hook.test.ts` — stale · covers redirect-before-work (partly), browser-keeps-address ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/crawlable-address.hook.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/crawlable-address.hook.test.ts))

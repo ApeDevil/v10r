@@ -6,7 +6,7 @@ category: "Desk Workspace"
 
 # Desk workspace
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -50,7 +50,7 @@ A full-page multi-panel workspace on a binary split-tree dock: resizable panes, 
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/components/desk/dock.state.svelte.test.ts` (3 selected test groups) — stale · covers one-focused-panel (partly) · claims: createDockState derives a single focusedLeafId/focusedPanelId: first non-empty leaf by default, a restored persisted leaf, a fallback when the stored leaf leaves the tree, and null only when no panel is open. addPanel and ensurePanelType move focus to the inserted or existing panel; focusPanel activates and focuses idempotently and reports presence; openOrCycle cycles instances and creates one when absent. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/dock.state.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/dock.state.svelte.test.ts))
 - unit-test `src/lib/components/desk/dock.state.svelte.test.ts` (1 selected test group) — stale · covers effect-leaves-visible (partly) · claims: focusSeq increments on every setFocusedLeaf call, repeats included. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/dock.state.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/dock.state.svelte.test.ts))

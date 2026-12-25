@@ -6,7 +6,7 @@ category: "Forms & Validation"
 
 # Dynamic attributes
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -56,7 +56,7 @@ A record that starts almost empty and grows labelled, typed attributes its user 
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/dynamic-attributes/codec.test.ts` — partially verifies (passed, current) · covers nothing-lost-silently (partly), no-code-in-data (partly), one-codec-guards-writes (partly) · claims: The codec serialises to canonical key-ordered bytes and round-trips them, accepts an empty record, and returns a record sharing no objects with its input. The codec refuses prototype-pollution keys, malformed and hostile payloads (with a problem code, never by throwing), payloads over the attribute-count and byte bounds, and a regex pattern in config; applications can register kinds and a duplicate id is refused. Older formats are upgraded through ordered upcasters; a newer format is refused with newer_format. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/dynamic-attributes/codec.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/dynamic-attributes/codec.test.ts))
 - unit-test `src/lib/dynamic-attributes/operations.test.ts` — partially verifies (passed, current) · covers id-not-label (partly), nothing-lost-silently (partly) · claims: Engine operations never mutate input, keep duplicate and arbitrary Unicode labels (flagged softly), refuse wrongly typed values and unknown attributes, reorder, remove and restore to the original index, and forget only the oldest removal past the bound. Kind changes convert exactly when the value reads the same, keep the original value as previous through lossy (including reformatting) changes until restored or discarded, and turn lines into list items and select options. Attribute, label, value and size bounds are enforced; an unknown kind like script is refused on add. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/dynamic-attributes/operations.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/dynamic-attributes/operations.test.ts))

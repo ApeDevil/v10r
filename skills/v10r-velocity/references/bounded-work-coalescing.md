@@ -38,7 +38,7 @@ Expensive work is admitted in one step: a request whose whole identity (every ou
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/resilience/work-coalescing.test.ts` (1 selected test group) — stale · covers exact-identity-joins (partly), admission-atomic, refuse-not-queue, shared-outcome-not-memoized, leave-without-cancelling · claims: Three concurrent requests for one identity start the work once; a third distinct request at a budget of two is refused with bulkhead_full before its work starts. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/resilience/work-coalescing.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/resilience/work-coalescing.test.ts))
 

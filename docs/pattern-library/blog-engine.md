@@ -6,9 +6,9 @@ category: "Content & Blog"
 
 # Blog engine
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -35,7 +35,7 @@ A DB-backed blog system with posts, immutable revisions, and locale-aware publis
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - db-test `src/lib/server/blog/publication.pglite.test.ts` (3 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: Readers get the published revision of their locale; a later draft stays out of the post page. A revision that could not be rendered is refused, publishing makes the post's own images public and no other author's, and a commented post can be unpublished. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/blog/publication.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/blog/publication.pglite.test.ts))
 

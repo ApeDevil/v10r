@@ -4007,7 +4007,7 @@
 			"tier": "light",
 			"title": "Session lifecycle UI",
 			"category": "app-shell",
-			"summary": "Shell-level UI that reacts to authentication session state — an expiry warning, a sign-in-again dialog on expiry, and the previous account's live state dropped: a document serves one account.",
+			"summary": "Shell-level UI that reacts to authentication session state: an expiry warning, a sign-in-again dialog on expiry, and a document that serves one account only.",
 			"when_to_use": "Reach for it when handling session expiry warnings or re-authentication prompts inside the app shell.",
 			"avoid_when": ["Sessions that never end while a tab is open, or an app without signed-in state in the page"],
 			"alternatives": [],

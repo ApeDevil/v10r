@@ -6,9 +6,9 @@ category: "Database Operations"
 
 # Database bootstrap and seed
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** workflow — perform it as a procedure against an existing project; nothing builds on it
 
@@ -35,7 +35,7 @@ Scripts and seed modules that fill a database with baseline and demo data and ca
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - db-test `src/lib/server/db/seed/run-seed.pglite.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Against PGlite, the seed fills an empty database, and a second run neither reverts an administrator’s later changes to the demo post and announcement, revives a trashed post, nor writes into a post someone else wrote under the same slug. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/seed/run-seed.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/seed/run-seed.pglite.test.ts))
 

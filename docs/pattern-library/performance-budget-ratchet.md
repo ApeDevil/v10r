@@ -6,7 +6,7 @@ category: "Velocity Measurement"
 
 # Performance budget and ratchet
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -43,7 +43,7 @@ Two thresholds with different jobs: targets are where we want to be and never fa
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/perf/snapshot.gate.test.ts` — stale · covers targets-distinct-from-gates, dev-lab-field-separate (partly), non-production-refused (partly) · claims: Every metric with a ceiling in budgets.json is at or below that ceiling in the committed snapshot.json. Every ceiling names a numeric metric the snapshot emits, and the snapshot carries an ISO timestamp and a git SHA. An unparseable generatedAt is treated as infinitely stale. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/snapshot.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/snapshot.gate.test.ts))
 - unit-test `src/lib/server/perf/budgets.test.ts` — stale · covers dev-lab-field-separate (partly) · claims: scoreBudget passes at or below warn, warns up to and including fail, fails above, and throws on an unknown key. Every Web Vitals field metric maps to a field-kind budget, unknown metrics map to null, and hasEnoughSamples gates at MIN_SAMPLES_FOR_P75. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/budgets.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/budgets.test.ts))

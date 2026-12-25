@@ -6,7 +6,7 @@ category: "Office Workflows"
 
 # PIM sheet transform with AI agents
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** workflow — perform it as a procedure against an existing project; nothing builds on it
 
@@ -54,7 +54,7 @@ Supplier Excel/CSV product exports become a target's import sheet without the mo
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/pim/recipe-proposal.test.ts` — partially verifies (passed, current) · covers model-writes-only-recipe (partly), missing-column-refused-whole (partly), schema-check-is-done (partly) · claims: Supplier text reaches the prompt HTML-escaped inside the data block, so a closing </sheet-profile> tag appears exactly once. Remaining failures are fed back grouped by column and rule with row counts, usage is summed across rounds, and a model call failure is returned as reason 'error' rather than thrown. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/pim/recipe-proposal.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/pim/recipe-proposal.test.ts))
 - unit-test `src/lib/server/pim/transform-recipe.test.ts` — partially verifies (passed, current) · covers missing-column-refused-whole (partly), unreadable-left-reported (partly), model-writes-only-recipe (partly), values-stay-text (partly) · claims: The worked recipe yields the target columns in a stable order, removes the duplicate row and names line 9, logs every changed cell with line and op index, leaves its input untouched and is deterministic. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/pim/transform-recipe.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/pim/transform-recipe.test.ts))

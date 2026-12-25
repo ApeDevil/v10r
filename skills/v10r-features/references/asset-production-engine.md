@@ -37,7 +37,7 @@ One untrusted structured request in, one checked GLB or the reasons there is non
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/asset-production/engine.test.ts` (1 selected test group) — verifies (passed, current) · covers strict-request · claims: Unknown generators, extra fields and out-of-bound parameters are refused by the strict schema before any geometry exists. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/asset-production/engine.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/asset-production/engine.test.ts))
 - unit-test `src/lib/asset-production/engine.test.ts` (3 selected test groups) — stale · covers budget-before-build ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/asset-production/engine.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/asset-production/engine.test.ts))

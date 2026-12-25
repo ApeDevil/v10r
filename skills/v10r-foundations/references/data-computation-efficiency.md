@@ -36,7 +36,7 @@ Cost-Efficient Design read for the work done on data (in the browser, the build,
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - db-test `src/lib/server/blog/queries.pglite.test.ts` (1 selected test group) — partially verifies (passed, current) · covers expensive-output-after-limit (partly), plan-before-rewrite (partly) · claims: On a fixture matching more rows than the limit, the ranked search computes ts_headline above its sort, and a CTE that moves the headline after the limit returns identical rows. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/blog/queries.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/blog/queries.pglite.test.ts))
 - unit-test `src/lib/server/search/adapters/docs.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers plan-before-rewrite (partly) · claims: Scoring only the documents that contain every query token returns the same results, badges and scores as scoring the whole corpus. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/search/adapters/docs.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/search/adapters/docs.test.ts))

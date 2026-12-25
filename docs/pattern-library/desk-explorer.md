@@ -6,9 +6,9 @@ category: "Desk Workspace"
 
 # Explorer panel
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -45,7 +45,7 @@ One recursive tree over heterogeneous content APIs: adapters normalize every sou
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/components/desk/panels/explorer/explorer-actions.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Moves and pins show at once and roll back exactly; a refused rename or delete keeps the server's message on screen; a source that fails to load keeps the current tree and says so. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/panels/explorer/explorer-actions.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/panels/explorer/explorer-actions.test.ts))
 - unit-test `src/lib/components/desk/panels/explorer/explorer-intents.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Pending changes are applied over the confirmed tree and settled one by one. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/panels/explorer/explorer-intents.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/panels/explorer/explorer-intents.test.ts))

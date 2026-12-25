@@ -6,7 +6,7 @@ category: "Runtime Velocity"
 
 # Critical rendering path
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -43,7 +43,7 @@ What the first viewport needs paints from the server HTML and its render-blockin
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/components/primitives/logo/logo-hero.render.test.ts` — stale · covers first-viewport-no-js (partly) · claims: The server document holds the drawing itself, not the mask placeholder. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/primitives/logo/logo-hero.render.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/primitives/logo/logo-hero.render.test.ts))
 - unit-test `src/routes/[[locale=locale]]/(public)/_components/fadeIn.test.ts` — stale · covers first-viewport-no-js (partly) · claims: A node that starts below the viewport is revealed when any part of it enters. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/[[locale=locale]]/(public)/_components/fadeIn.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/[[locale=locale]]/(public)/_components/fadeIn.test.ts))

@@ -6,9 +6,9 @@ category: "Architecture & Request Pipeline"
 
 # WebAssembly compute kernel
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -51,7 +51,7 @@ Rust crate compiled to wasm in an ephemeral container, artifacts vendored into s
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/wasm/kernel-parity.test.ts` (1 selected test group) — stale · claims: The committed kernel_bg.wasm, compiled from bytes read off disk under Node, produces byte-identical output to the JS twins for grayscale, box blur at radii 1, 3 and 7, and five rounds of scaling on both the copied and the resident lane. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/wasm/kernel-parity.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/wasm/kernel-parity.test.ts))
 - unit-test `src/lib/wasm/kernel-manifest.test.ts` (1 selected test group) — stale · claims: The sha256 of every input and output listed in build-manifest.json equals the recorded hash, and the wasm-bindgen version and rust image string agree between Cargo.toml, build.sh and the manifest. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/wasm/kernel-manifest.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/wasm/kernel-manifest.test.ts))

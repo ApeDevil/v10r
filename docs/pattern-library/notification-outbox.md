@@ -6,9 +6,9 @@ category: "Notifications"
 
 # Notification router, outbox and delivery worker
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -48,7 +48,7 @@ sendNotification() writes an in-app record, evaluates the settings matrix per ch
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - db-test `src/lib/server/notifications/outbox.pglite.test.ts` — supports claims only (passed, current; covers no invariant) · claims: createDeliveries writes one immediately-due pending row per channel; claimDeliveries moves due pending rows to processing with attempts incremented and never hands one row to two sequential claimers. markSent and markFailed apply only under a matching attempts fence; failures requeue with backoff, dead-letter at the budget, or fail when not retryable. reclaimStaleDeliveries requeues lapsed processing rows with CLAIM_EXPIRED, without bumping attempts, and leaves every other status alone. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/outbox.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/outbox.pglite.test.ts))
 - db-test `src/lib/server/jobs/notification-delivery.pglite.test.ts` — stale · claims: The delivery worker sends a pending row and marks it sent, holds a failed row until its backoff elapses, and fails rows with no channel (NO_CHANNEL) or no recipient (NO_RECIPIENT) while counting the attempt. A throwing provider is contained to its own row as WORKER_ERROR, a Telegram 403 deactivates the account, a lapsed claim is reclaimed before draining, and overlapping drains in one process do not stack. One run drains several batches, stops claiming once its time budget is spent and leaves the rest due; every retry of a delivery carries the same idempotency key. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/notification-delivery.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/notification-delivery.pglite.test.ts))

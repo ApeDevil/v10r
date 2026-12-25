@@ -45,7 +45,7 @@ A specialized MCP service that needs a user account becomes an OAuth protected r
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - db-test `src/lib/server/auth/mcp-authorization.pglite.test.ts` (5 selected test groups) — verifies (passed, current) · covers bearer-challenge, json-refusals (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts))
 - db-test `src/lib/server/auth/mcp-authorization.pglite.test.ts` (1 selected test group) — stale · covers insufficient-scope, json-refusals (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts))

@@ -6,7 +6,7 @@ category: "Data Velocity"
 
 # Singleflight stampede protection
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -43,7 +43,7 @@ Concurrent callers for one key share one execution, and across instances a refre
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/cache/singleflight.test.ts` (1 selected test group) — verifies (passed, current) · covers equivalent-work-coalesced (partly), dedupe-not-memoize · claims: 100 concurrent coalesce calls on one key run the work once and all receive the same value. A synchronously throwing work function still releases its in-flight key (inFlightCount returns to 0). ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/singleflight.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/singleflight.test.ts))
 - unit-test `src/lib/server/cache/singleflight.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: With Redis mocked to null, claimRefresh resolves true so every caller may refresh. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/singleflight.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/singleflight.test.ts))

@@ -6,7 +6,7 @@ category: "Admin & Privacy"
 
 # Encryption key ring
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -47,7 +47,7 @@ Stored credentials are AES-256-GCM envelopes that name the key sealing them (a d
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/security/aes-gcm.test.ts` (1 selected test group) — invalid observation · covers sealed-under-current-key (partly), undecryptable-reported-kept (partly), opens-for-its-record · claims: A pre-ring legacy vector opens with the ring and is reported stale; an envelope whose named key left the ring never yields plaintext; a tampered ciphertext is refused. parseEncryptionKey and parseKeyRing reject short, non-hex, placeholder and repeated keys. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/security/aes-gcm.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/security/aes-gcm.test.ts))
 - unit-test `src/lib/server/security/aes-gcm.test.ts` (1 selected test group) — stale · covers sealed-under-current-key (partly), reseal-preserves-secret (partly), undecryptable-reported-kept (partly) · claims: resealEnvelope returns null for a current envelope, and the sweep counts a lost race (swap returning false) as not re-sealed. Every byte of a secret survives a rotation and back, a leading byte order mark and bytes that are no text included. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/security/aes-gcm.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/security/aes-gcm.test.ts))

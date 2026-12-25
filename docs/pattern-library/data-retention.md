@@ -6,9 +6,9 @@ category: "Admin & Privacy"
 
 # Data retention policy & purge jobs
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -41,7 +41,7 @@ One schedule states how long each kind of record is kept; the jobs that delete, 
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/retention/schedule.gate.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Every window lives in one schedule, names a job that exists and reads it; a hard-coded window fails. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retention/schedule.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retention/schedule.gate.test.ts))
 - unit-test `src/lib/server/retention/coverage.gate.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Every table is scheduled, bound to a parent by cascade, or has a declared ending. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retention/coverage.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retention/coverage.gate.test.ts))

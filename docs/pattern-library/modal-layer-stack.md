@@ -6,9 +6,9 @@ category: "App Shell & Navigation"
 
 # Modals & layer stack
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -42,7 +42,7 @@ One shared stack for dialogs, menus and other overlays: Escape closes only the t
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/state/layer-stack.svelte.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Only the top layer is dismissed, and a layer does not yield to one it opened ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/layer-stack.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/layer-stack.svelte.test.ts))
 - unit-test `src/lib/state/modals.svelte.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Opening one app-level dialog replaces another, and the replaced one cannot close it ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/modals.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/modals.svelte.test.ts))

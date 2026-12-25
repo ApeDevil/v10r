@@ -6,7 +6,7 @@ category: "UI Components & Design System"
 
 # Latent Cards — actions that rest neutral and wake on intent
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -45,7 +45,7 @@ A card whose actions sit in their final place, neutral but enabled, and take the
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/components/composites/latent-card/latent-card.test.ts` — partially verifies (passed, current) · covers one-centered-card (partly) · claims: A touch or pen tap on the card surface toggles the pin, a mouse click or a tap on a control does not count as a surface tap, and an outside tap or Escape releases the pin and never sets it. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/composites/latent-card/latent-card.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/composites/latent-card/latent-card.test.ts))
 - unit-test `src/lib/components/composites/latent-card/latent-card.render.test.ts` (1 selected test group) — not executed · covers hover-never-opens-depth (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/composites/latent-card/latent-card.render.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/composites/latent-card/latent-card.render.test.ts))

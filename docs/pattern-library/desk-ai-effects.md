@@ -6,9 +6,9 @@ category: "Desk Workspace"
 
 # AI desk effects
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -43,7 +43,7 @@ AI tool results dispatch typed desk effects (open or focus a file's panel, refre
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/components/desk/dispatch-desk-effect.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: desk:open_panel adds a panel with id <type>-<fileId> when no panel shows the file, and focuses the existing instance (whatever id it carries) instead of adding when one does. desk:refresh_file and desk:refresh_explorer publish ai:refresh_file / ai:refresh_explorer on the bus; desk:tab_indicator sets ai-modified for modified and clears it otherwise, and reports applied with no open panel. An unknown effect type, null or undefined returns false (not applied) without throwing or calling any action. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/dispatch-desk-effect.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/dispatch-desk-effect.test.ts))
 - unit-test `src/lib/components/desk/dispatch-desk-effect.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: On a real dock, an open effect focuses the file's panel once whatever its id, reopens it when it was closed first, and a tab mark for a closed panel changes nothing. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/dispatch-desk-effect.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/dispatch-desk-effect.test.ts))
