@@ -97,7 +97,7 @@ export const INCORRECT_BEHAVIORS: readonly IncorrectBehavior[] = [
 		from: `				eq(oauthConsent.clientId, query.clientId),
 				arrayContains(oauthConsent.scopes, [query.scope]),`,
 		to: '				arrayContains(oauthConsent.scopes, [query.scope]),',
-		uncitedTests: ['src/routes/api/mcp/3d/withdrawn-access.pglite.test.ts'],
+		uncitedTests: ['src/lib/server/mcp/pattern-read/pattern-read.pglite.test.ts'],
 	},
 	{
 		id: 'access-liveness-fails-open',
@@ -112,7 +112,7 @@ export const INCORRECT_BEHAVIORS: readonly IncorrectBehavior[] = [
 		liveness = 'live';
 	}
 	if (liveness`,
-		uncitedTests: ['src/routes/api/mcp/3d/withdrawn-access.pglite.test.ts'],
+		uncitedTests: ['src/lib/server/mcp/pattern-read/pattern-read.pglite.test.ts'],
 	},
 	{
 		id: 'caller-session-of-another-user',
