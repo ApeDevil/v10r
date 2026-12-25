@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { providerKeyLocation } from '#lib/server/ai/connections.ts';
 import type { NameSourceConnectionRow } from '#lib/server/db/schema/name-check/source-connection.ts';
 import { parseKeyRing } from '#lib/server/security/aes-gcm.ts';
 import { encryptAesGcm } from '#lib/server/security/index.ts';
-import { publicNameSourceConnection, resolveNameSourceConnections } from './connections';
+import { publicNameSourceConnection, resolveNameSourceConnections, sourceSecretLocation } from './connections';
 import { EUIPO_DEFAULT_API_BASE, EUIPO_DEFAULT_TOKEN_URL } from './sources/euipo';
 
 const KEY = parseKeyRing('3f9c2a1b7e4d5c6f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f');
@@ -33,8 +34,15 @@ describe('resolveNameSourceConnections', () => {
 
 	it('opens the secret only into the closure and only for a configured vendor', async () => {
 		const rows = [
-			row({ vendor: 'tavily', secretCiphertext: await encryptAesGcm('tvly-live', KEY) }),
-			row({ vendor: 'brave', enabled: false, secretCiphertext: await encryptAesGcm('brave-off', KEY) }),
+			row({
+				vendor: 'tavily',
+				secretCiphertext: await encryptAesGcm('tvly-live', KEY, sourceSecretLocation('tavily')),
+			}),
+			row({
+				vendor: 'brave',
+				enabled: false,
+				secretCiphertext: await encryptAesGcm('brave-off', KEY, sourceSecretLocation('brave')),
+			}),
 		];
 		const connections = await resolveNameSourceConnections(rows, KEY);
 		const tavily = connections.entries.find((e) => e.vendor === 'tavily');
@@ -47,7 +55,7 @@ describe('resolveNameSourceConnections', () => {
 	});
 
 	it('needs a client id beside the secret before EUIPO counts as configured, and fills in the default hosts', async () => {
-		const secret = await encryptAesGcm('euipo-secret', KEY);
+		const secret = await encryptAesGcm('euipo-secret', KEY, sourceSecretLocation('euipo'));
 		const without = await resolveNameSourceConnections([row({ vendor: 'euipo', secretCiphertext: secret })], KEY);
 		expect(without.entries[0]).toMatchObject({ keyStatus: 'ready', configured: false });
 		expect(without.credentials().euipo).toBeNull();
@@ -82,7 +90,12 @@ describe('resolveNameSourceConnections', () => {
 	});
 
 	it('marks a secret the current key cannot open as undecryptable and the set as degraded', async () => {
-		const rows = [row({ vendor: 'tavily', secretCiphertext: await encryptAesGcm('tvly-old', OTHER_KEY) })];
+		const rows = [
+			row({
+				vendor: 'tavily',
+				secretCiphertext: await encryptAesGcm('tvly-old', OTHER_KEY, sourceSecretLocation('tavily')),
+			}),
+		];
 		const withWrongKey = await resolveNameSourceConnections(rows, KEY);
 		expect(withWrongKey.entries.find((e) => e.vendor === 'tavily')).toMatchObject({
 			keyStatus: 'undecryptable',
@@ -94,11 +107,33 @@ describe('resolveNameSourceConnections', () => {
 		const withNoKey = await resolveNameSourceConnections(rows, null);
 		expect(withNoKey.degraded).toBe(true);
 	});
+
+	it('refuses a secret copied from another vendor or from an AI provider and leaves the others usable', async () => {
+		const tavilySecret = await encryptAesGcm('tvly-live', KEY, sourceSecretLocation('tavily'));
+		const rows = [
+			row({ vendor: 'tavily', secretCiphertext: tavilySecret }),
+			row({ vendor: 'brave', secretCiphertext: tavilySecret }),
+			row({
+				vendor: 'euipo',
+				clientId: 'app-1',
+				secretCiphertext: await encryptAesGcm('gsk-live', KEY, providerKeyLocation('groq')),
+			}),
+		];
+		const connections = await resolveNameSourceConnections(rows, KEY);
+		expect(connections.credentials()).toEqual({ euipo: null, tavilyApiKey: 'tvly-live', braveApiKey: null });
+		expect(connections.secretOf('brave')).toBeNull();
+		expect(connections.degraded).toBe(true);
+	});
 });
 
 describe('publicNameSourceConnection', () => {
 	it('carries no secret, ciphertext or closure', async () => {
-		const rows = [row({ vendor: 'tavily', secretCiphertext: await encryptAesGcm('tvly-live', KEY) })];
+		const rows = [
+			row({
+				vendor: 'tavily',
+				secretCiphertext: await encryptAesGcm('tvly-live', KEY, sourceSecretLocation('tavily')),
+			}),
+		];
 		const { entries } = await resolveNameSourceConnections(rows, KEY);
 		const projected = publicNameSourceConnection(entries.find((e) => e.vendor === 'tavily') as never);
 		expect(projected).toEqual({

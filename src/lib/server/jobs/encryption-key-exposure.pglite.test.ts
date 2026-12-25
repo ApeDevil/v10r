@@ -140,7 +140,7 @@ describe('the keys of the ring', () => {
 		await openPages();
 
 		const database = await wholeDatabase();
-		expect(database).toContain('v2:');
+		expect(database).toContain('v3:');
 		expect(database).toContain('ai.provider.save');
 		expect(responses).toHaveLength(14);
 		expect(responses.join('\n')).toContain('undecryptable');
