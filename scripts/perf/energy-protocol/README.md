@@ -49,9 +49,9 @@ The functions need the placeholder environment (`.env.placeholder`). Use an othe
 nothing beside it. The two sides alternate. Before trusting a comparison, repeat the three checks:
 
 ```bash
-node --experimental-strip-types scripts/perf/energy-protocol-probe.ts --against http://localhost:4180                  # one build against itself: no difference
-node --experimental-strip-types scripts/perf/energy-protocol-probe.ts --only idle-scene --plant busy                   # 5 ms of work, ten times a second: found
-node --experimental-strip-types scripts/perf/energy-protocol-probe.ts --only idle-scene --plant timer                  # an empty timer, 50 times a second: found
+node --experimental-strip-types scripts/perf/energy-protocol-probe.ts --against http://localhost:4180 # one build against itself: no difference
+node --experimental-strip-types scripts/perf/energy-protocol-probe.ts --only idle-scene --plant busy # 5 ms of work, ten times a second: found
+node --experimental-strip-types scripts/perf/energy-protocol-probe.ts --only idle-scene --plant timer # an empty timer, 50 times a second: found
 ```
 
 A difference counts only when no window of one side reaches the range of the other, with at least five
@@ -143,4 +143,7 @@ measured".
   sleeps ended, not for processor cores leaving an idle state.
 - Closed threads and processes take their last counts with them, so a window with many short workers reads
   low.
+- `--gpu` and the live sensor readings were not run: this machine has no display, graphics chip or sensor. The
+  counter arithmetic is tested on prepared files only (`windows.test.ts`). The phone steps come from the
+  documents linked there and were not rehearsed.
 - Display, radio and memory power have no proxy here. Firefox, Safari and phones were not run.
