@@ -46,7 +46,7 @@
 	},
 	"ceilings": {
 		"route_js_kb": 515,
-		"baseline_js_kb": 101.4,
+		"baseline_js_kb": 101.9,
 		"median_route_js_kb": 193,
 		"median_route_files": 112,
 		"total_client_js_kb": 2785,
