@@ -71,6 +71,13 @@ describe('defineWorkCoalescing', () => {
 		expect(results).toEqual(["owner-a's master", "owner-b's master"]);
 	});
 
+	it('never joins two owners whose id and work would spell the same text', async () => {
+		const pool = defineWorkCoalescing({ name: 'render', maxConcurrent: 2 });
+		const first = pool.run(render('2-song', 'owner-1'), async () => 'owner-1');
+		const second = pool.run(render('-song', 'owner-12'), async () => 'owner-12');
+		await expect(Promise.all([first, second])).resolves.toEqual(['owner-1', 'owner-12']);
+	});
+
 	it('hands every participant the same rejection, then forgets it: the next request starts fresh', async () => {
 		const pool = defineWorkCoalescing({ name: 'render', maxConcurrent: 1 });
 		const held = gate();
