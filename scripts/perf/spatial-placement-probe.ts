@@ -22,7 +22,13 @@ import { build } from 'vite';
 import { percentile } from './frame-bottleneck/frame-trace.ts';
 import { comparePictures, type PictureDifference } from './spatial-placement/compare-pictures.ts';
 import { PASS_FORMS } from './spatial-placement/placement-page.ts';
-import { PICTURES, PLACEMENT_NAMES, type Placement, usesCanvas, type Waiting } from './spatial-placement/placements.ts';
+import {
+	PICTURES,
+	PLACEMENT_NAMES,
+	usesCanvas,
+	type Waiting,
+	type WorkPlacement,
+} from './spatial-placement/placements.ts';
 
 const args = process.argv.slice(2);
 const option = (name: string) => {
@@ -103,7 +109,7 @@ async function served(dir: string) {
 }
 
 interface Opening {
-	placement: Placement;
+	placement: WorkPlacement;
 	profile: ProfileName;
 	onePixel?: boolean;
 	dark?: boolean;
@@ -148,7 +154,7 @@ async function inTurns<T>(rows: readonly T[], visit: (row: T) => Promise<void>) 
 	for (let run = 0; run < RUNS; run++) for (const row of run % 2 ? [...rows].reverse() : rows) await visit(row);
 }
 
-const pixelsOf = (placement: Placement) => {
+const pixelsOf = (placement: WorkPlacement) => {
 	if (!usesCanvas(placement)) return [false];
 	return [false, true];
 };
@@ -256,7 +262,7 @@ async function transfer(browser: Browser, origin: string, profile: ProfileName) 
 	};
 }
 
-const CHANGES: [Placement, Waiting][] = [
+const CHANGES: [WorkPlacement, Waiting][] = [
 	['svg', 'newest-wins'],
 	['gl-page', 'newest-wins'],
 	['gl-gpu-faces', 'newest-wins'],
@@ -307,7 +313,7 @@ async function memoryOf(page: Page) {
 
 /** One measurement waits up to 20 seconds for a collection, and none is timed, so the pages wait together. */
 async function memory(browser: Browser, origin: string, profile: ProfileName) {
-	const visit = async (placement: Placement) => {
+	const visit = async (placement: WorkPlacement) => {
 		const { page, close } = await opened(browser, origin, {
 			placement,
 			profile,
@@ -348,7 +354,7 @@ async function memory(browser: Browser, origin: string, profile: ProfileName) {
 }
 
 /** `gl-page` is what the other GL placements must repeat; `webgl` and `svg` tie it to the library's own drawings. */
-const MATCHES: [Placement, Placement][] = [
+const MATCHES: [WorkPlacement, WorkPlacement][] = [
 	['webgl', 'gl-page'],
 	['gl-page', 'gl-gpu-faces'],
 	['gl-page', 'gl-worker-vertices'],
@@ -362,7 +368,7 @@ async function pictures(browser: Browser, origin: string, profile: ProfileName) 
 	const rows: Rows = {};
 	const judge = await (await browser.newContext()).newPage();
 	for (const dark of [false, true]) {
-		const shots = new Map<Placement, string[]>();
+		const shots = new Map<WorkPlacement, string[]>();
 		for (const placement of new Set(MATCHES.flat())) {
 			const { page, close } = await opened(browser, origin, { placement, profile, dark, unslowed: true });
 			await page.evaluate(() => window.placementPage.start());

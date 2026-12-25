@@ -18,15 +18,23 @@ import EchoWorker from './echo.worker.ts?worker';
 import { FaceCanvas } from './face-canvas.ts';
 import { GpuFaceDrawing } from './gpu-face-drawing.ts';
 import PathPicture from './PathPicture.svelte';
-import type { WorkerAnswer, WorkerAsk, WorkerStart } from './picture.worker.ts';
+import type { PictureAnswer, PictureAsk, WorkerStart } from './picture.worker.ts';
 import PictureWorker from './picture.worker.ts?worker';
 import { canvasScale } from './picture-size.ts';
 import type { ChangeReport, MotionReport, PassForm } from './placement-page.ts';
-import { MOTION_MS, PICTURES, PLACEMENTS, type Placement, usesCanvas, usesWorker, type Waiting } from './placements.ts';
+import {
+	MOTION_MS,
+	PICTURES,
+	PLACEMENTS,
+	usesCanvas,
+	usesWorker,
+	type Waiting,
+	type WorkPlacement,
+} from './placements.ts';
 import { VertexDrawing } from './vertex-drawing.ts';
 
 const query = new URLSearchParams(location.search);
-const placement = (query.get('placement') ?? 'svg') as Placement;
+const placement = (query.get('placement') ?? 'svg') as WorkPlacement;
 const slowdown = Number(query.get('slowdown') ?? 1);
 const { place, draws } = PLACEMENTS[placement];
 if (query.has('dark')) document.documentElement.classList.add('dark');
@@ -110,7 +118,7 @@ function startHere() {
 }
 
 /** What the page does with an answer: nothing but its frame when the worker drew the picture itself. */
-function take(answer: WorkerAnswer) {
+function take(answer: PictureAnswer) {
 	flushSync(() => {
 		aspect = answer.aspect;
 		viewBox = answer.viewBox;
@@ -123,14 +131,14 @@ function take(answer: WorkerAnswer) {
 	spare = answer.vertices;
 }
 
-function ask(t: number): Promise<WorkerAnswer> {
+function ask(t: number): Promise<PictureAnswer> {
 	const target = worker as Worker;
 	const id = ++lastId;
-	const message: WorkerAsk = { id, t, spare };
+	const message: PictureAsk = { id, t, spare };
 	const given = spare;
 	spare = undefined;
 	return new Promise((resolve) => {
-		const answered = ({ data }: MessageEvent<WorkerAnswer>) => {
+		const answered = ({ data }: MessageEvent<PictureAnswer>) => {
 			if (data.id !== id) return;
 			target.removeEventListener('message', answered);
 			resolve(data);

@@ -14,11 +14,11 @@ export const PLACEMENTS = {
 	'canvas-page': { place: 'page', draws: '2d' },
 	'canvas-worker': { place: 'worker', draws: '2d-in-worker' },
 } as const;
-export type Placement = keyof typeof PLACEMENTS;
-export const PLACEMENT_NAMES = Object.keys(PLACEMENTS) as Placement[];
+export type WorkPlacement = keyof typeof PLACEMENTS;
+export const PLACEMENT_NAMES = Object.keys(PLACEMENTS) as WorkPlacement[];
 
-export const usesWorker = (placement: Placement): boolean => PLACEMENTS[placement].place === 'worker';
-export const usesCanvas = (placement: Placement): boolean => /gl|2d/.test(PLACEMENTS[placement].draws);
+export const usesWorker = (placement: WorkPlacement): boolean => PLACEMENTS[placement].place === 'worker';
+export const usesCanvas = (placement: WorkPlacement): boolean => /gl|2d/.test(PLACEMENTS[placement].draws);
 
 /** What happens to asks a worker has not answered when a newer one arrives. */
 export type Waiting = 'newest-wins' | 'every-ask' | 'restart';

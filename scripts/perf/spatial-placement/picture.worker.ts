@@ -16,13 +16,13 @@ export interface WorkerStart {
 	slowdown: number;
 	canvas?: OffscreenCanvas;
 }
-export interface WorkerAsk {
+export interface PictureAsk {
 	id: number;
 	t: number;
 	/** Arrays of an earlier answer, handed back so that no picture allocates new ones. */
 	spare?: GlyphVertices;
 }
-export interface WorkerAnswer {
+export interface PictureAnswer {
 	id: number;
 	aspect: number;
 	viewBox: string;
@@ -32,7 +32,7 @@ export interface WorkerAnswer {
 	vertices?: GlyphVertices;
 }
 
-let work: ((picture: Picture, ask: WorkerAsk) => Partial<WorkerAnswer>) | undefined;
+let work: ((picture: Picture, ask: PictureAsk) => Partial<PictureAnswer>) | undefined;
 let pictureAt: (t: number) => Picture;
 let slowdown = 1;
 /** The page is held back by the pixels of the pictures before; a worker is not, and would report pictures nobody has seen. */
@@ -61,7 +61,7 @@ function starts({ start, stage, palette, scale, canvas }: WorkerStart): NonNulla
 	};
 }
 
-self.onmessage = async ({ data }: MessageEvent<WorkerStart | WorkerAsk>) => {
+self.onmessage = async ({ data }: MessageEvent<WorkerStart | PictureAsk>) => {
 	if ('start' in data) {
 		slowdown = data.slowdown;
 		work = slowedBy(slowdown, () => starts(data)).result;
@@ -73,7 +73,7 @@ self.onmessage = async ({ data }: MessageEvent<WorkerStart | WorkerAsk>) => {
 	});
 	if (!result.paths && !result.vertices) await pixelsFilled();
 	const { vertices } = result;
-	self.postMessage({ id: data.id, workMs: ms, ...result } satisfies WorkerAnswer, {
+	self.postMessage({ id: data.id, workMs: ms, ...result } satisfies PictureAnswer, {
 		transfer: vertices ? [vertices.positions.buffer, vertices.colors.buffer] : [],
 	});
 };
