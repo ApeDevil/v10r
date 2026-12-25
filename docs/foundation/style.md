@@ -1,6 +1,6 @@
 # Style Randomization
 
-A visual discovery pattern that randomizes decorative styling on the first visit and keeps it until the visitor rolls again, creating memorable first impressions while maintaining usability and accessibility.
+Randomizes decorative styling on the first visit and keeps it until the visitor rolls again, while maintaining usability and accessibility.
 
 ---
 
