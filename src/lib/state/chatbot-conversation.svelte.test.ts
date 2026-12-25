@@ -95,6 +95,31 @@ describe('the account behind the thread', () => {
 	});
 });
 
+describe('an account that leaves while its request is on the way', () => {
+	it.each([undefined, 'user_2'])('never shows its stored conversation to %s', async (next) => {
+		let arrive!: (response: Response) => void;
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(() => new Promise<Response>((resolve) => (arrive = resolve))),
+		);
+		await chatbotConversation.open();
+		const adopting = chatbotConversation.adoptConversation('conv_1');
+		chatbotConversation.setUser(next);
+		arrive(Response.json({ data: { messages: [{ id: 'm1', role: 'user', content: 'private' }] } }));
+
+		await expect(adopting).resolves.toBe(false);
+		expect(chatbotConversation.conversationId).toBeUndefined();
+		expect(chatbotConversation.chat?.messages ?? []).toEqual([]);
+	});
+
+	it.each([undefined, 'user_2'])('never sends its question as %s', async (next) => {
+		const asking = chatbotConversation.submit('private question');
+		chatbotConversation.setUser(next);
+		await asking;
+		expect(sendMessage).not.toHaveBeenCalled();
+	});
+});
+
 describe('resuming a stored thread', () => {
 	it.each([
 		{ status: 404, kept: false },

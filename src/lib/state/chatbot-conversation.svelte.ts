@@ -266,10 +266,11 @@ class ChatbotSession {
 	async submit(text: string, routeId?: string): Promise<void> {
 		if (!browser) return;
 		const route = routeId; // frozen by the caller; never re-read across the await below
+		const sender = this.#userId;
 		const chat = await this.ensureChat();
 		// One turn in flight: the composer stays typeable while an answer streams, so the
 		// refusal lives here, not in a disabled textarea.
-		if (!chat || this.isStreaming) return;
+		if (!chat || this.isStreaming || this.#userId !== sender) return;
 		this.lastError = null;
 		const body: Record<string, unknown> = {};
 		if (this.conversationId) body.conversationId = this.conversationId;
@@ -320,14 +321,19 @@ class ChatbotSession {
 		void this.chat?.stop();
 	}
 
-	/** Adopt an existing conversation from the history list. */
-	async adoptConversation(id: string, conversation: StoredConversation): Promise<void> {
+	/** Adopt an existing conversation from the history list. False when it is not shown. */
+	async adoptConversation(id: string): Promise<boolean> {
+		const asker = this.#userId;
+		const res = await fetch(`/api/ai/conversations/${id}`);
+		if (!res.ok) return false;
+		const conversation: StoredConversation = (await res.json()).data;
 		const chat = await this.ensureChat();
-		if (!chat) return;
+		if (!chat || this.#userId !== asker) return false;
 		this.conversationId = id;
 		chat.messages = toUiMessages(conversation);
 		this.answerReady = false;
 		this.#persistPointer();
+		return true;
 	}
 
 	/** Cheap, AI-SDK-free: on (re)mount, if this tab had a live thread before reload,
@@ -366,6 +372,7 @@ class ChatbotSession {
 		if (!this.conversationId || chat.messages.length) return;
 		try {
 			const res = await fetch(`/api/ai/conversations/${this.conversationId}`);
+			if (this.chat !== chat) return;
 			if (!res.ok) {
 				const threadIsGone = res.status < 500 && res.status !== 429;
 				if (threadIsGone) {
