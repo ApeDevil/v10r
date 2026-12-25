@@ -1,4 +1,4 @@
-import type { TranscriptBlock, TranscriptLine } from './agent-context-bench.ts';
+import type { TranscriptBlock, TranscriptLine } from './agent-transcript.ts';
 
 export const START_SOURCES = {
 	cowork_memory_context: 'memoryListing',
