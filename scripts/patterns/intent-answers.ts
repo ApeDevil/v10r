@@ -23,6 +23,7 @@ interface SearchQuery {
 }
 interface LexiconRequest {
 	id: string;
+	lang?: string;
 	stratum: string;
 	request: string;
 	expected_outcome: string;
@@ -46,7 +47,7 @@ const searchSet = (file: string): IntentCase[] =>
 const lexiconSet = (file: string): IntentCase[] =>
 	(read(file).requests as LexiconRequest[]).map((entry) => ({
 		id: entry.id,
-		stratum: entry.stratum,
+		stratum: entry.lang ? `${entry.lang} ${entry.stratum}` : entry.stratum,
 		request: entry.request,
 		outcome:
 			entry.expected_outcome === 'resolved' || entry.expected_outcome === 'ambiguous' ? entry.expected_outcome : 'none',
@@ -70,6 +71,8 @@ export const INTENT_SETS: Record<string, () => IntentCase[]> = {
 	fresh2: () => compositionSet('composition-fresh-2.json'),
 	intent: () => lexiconSet('intent-holdout.json'),
 	intent2: () => lexiconSet('intent-holdout2.json'),
+	languageDev: () => lexiconSet('language-dev.json'),
+	languages: () => lexiconSet('language-holdout.json'),
 };
 
 export function answerIntent(library: Registry, entry: IntentCase) {
