@@ -6,7 +6,7 @@ category: "3D"
 
 # Agentic parametric modeling
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -55,7 +55,7 @@ An assistant describes a solid as a typed feature graph — parameters, operatio
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/asset-production/modeling/modeling.test.ts` (1 selected test group) — partially verifies (passed, current) · covers definition-not-code (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/asset-production/modeling/modeling.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/asset-production/modeling/modeling.test.ts))
 - unit-test `src/lib/asset-production/modeling/modeling.test.ts` (1 selected test group) — partially verifies (passed, current) · covers definition-not-code (partly), refused-before-kernel (partly), asset-production-engine#strict-request (partly), asset-production-engine#budget-before-build (partly) · claims: Edge operations (tapers to and through a point, bends past a turn, self-crossing outlines, a surface below its base, zero scale) end as a closed solid or a finding, never a throw. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/asset-production/modeling/modeling.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/asset-production/modeling/modeling.test.ts))
@@ -70,7 +70,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - unit-test `src/lib/server/mcp/modeling/tools.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: The committed View is self-contained, makes no network or storage call and compiles no WebAssembly. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/mcp/modeling/tools.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/mcp/modeling/tools.test.ts))
 - db-test `src/lib/server/auth/mcp-authorization.pglite.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers requires-account (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts))
 - unit-test `src/lib/asset-production/engine.test.ts` (1 selected test group) — verifies (passed, current) · covers asset-production-engine#framework-free-core ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/asset-production/engine.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/asset-production/engine.test.ts))
-- live-check `https://www.v10r.dev/api/mcp/3d` — passed on a deployment, not current proof for this code · claims: The deployed 3D endpoint refuses an unauthenticated initialize with 401 and a Bearer challenge naming its protected-resource metadata and the mcp:3d:use scope, and that metadata resolves. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/https://www.v10r.dev/api/mcp/3d) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/https://www.v10r.dev/api/mcp/3d))
+- live-check `https://www.v10r.dev/api/mcp/3d` — passed on a deployment, not current proof for this code · claims: The deployed 3D endpoint refuses an unauthenticated initialize with 401 and a Bearer challenge naming its protected-resource metadata and the mcp:3d:use scope, and that metadata resolves. ([live](https://www.v10r.dev/api/mcp/3d))
 - unit-test `src/lib/server/mcp/modeling/tools.test.ts` (1 selected test group) — partially verifies (passed, current) · covers never-logged (partly), nothing-stored (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/mcp/modeling/tools.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/mcp/modeling/tools.test.ts))
 
 ## Proof
@@ -126,8 +126,8 @@ Inherited from [Asset production engine](/docs/pattern-library/asset-production-
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
-- [Component-first UI system](/docs/pattern-library/component-system) — UI records are built from the layered component system (component-first); they assume it rather than build it.
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
+- [Component-first UI system](/docs/pattern-library/component-system) — UI records are built from the layered component system (component-first).
 
 
 ---

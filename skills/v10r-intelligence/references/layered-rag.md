@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 0/4 invariants verified, 4 partial · **Risk:** medium — external embedding/LLM providers with quota limits
+**Category:** AI · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 1/4 invariants verified, 3 partial · **Risk:** medium — external embedding/LLM providers with quota limits
 
 One shared retrieve() kernel (embed → tiers → RRF fusion) under a single user_id tenant filter, composed per turn by the chatbot profile: a deterministic corpus map anchors every turn, a relevance-gated docs lane and the catalog lane ground the prompt, and a post-stream verifier ties each path the answer names to what the turn surfaced.
 
@@ -41,10 +41,12 @@ One shared retrieve() kernel (embed → tiers → RRF fusion) under a single use
 - `src/lib/server/ai/capabilities/project-map.ts` — The corpus map as the prompt anchor ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/capabilities/project-map.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/capabilities/project-map.ts))
 - `src/lib/server/ai/capabilities/project-docs.ts` — Relevance-gated docs lane + search_project_docs ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/capabilities/project-docs.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/capabilities/project-docs.ts))
 - `src/lib/server/db/schema/retrieval/corpus-map.ts` — retrieval.corpus_map — built at ingest, never by a model ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/schema/retrieval/corpus-map.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/schema/retrieval/corpus-map.ts))
+- `src/lib/server/retrieval/markdown-split.ts` — The splitter ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/markdown-split.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/markdown-split.ts))
+- `src/lib/server/ai/catalog-citations.ts` — The verifier: each path an answer names against the catalog ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/catalog-citations.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/catalog-citations.ts))
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/retrieval/index.test.ts` (1 selected test group) — partially verifies (passed, current) · covers single-tenant-filter (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/index.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/index.test.ts))
 - unit-test `src/lib/server/retrieval/index.test.ts` (5 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: retrieve reuses a supplied embedding, looks up graph entities only when the graph tier contributed, survives a failed tier, and emits step events; formatContextForPrompt numbers chunks with titles. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/index.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/index.test.ts))
@@ -53,9 +55,11 @@ _What each check covers and its current result (generated ledger; proven = every
 - unit-test `src/lib/server/ai/capabilities/project-map.test.ts` — partially verifies (passed, current) · covers corpus-map-from-ingest (partly) · claims: loadProjectMap returns null without a map, the body whole under budget, and a cut with an ellipsis and truncatedAt over budget. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/capabilities/project-map.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/capabilities/project-map.test.ts))
 - unit-test `src/lib/server/ai/profile/chatbot.test.ts` (3 selected test groups) — partially verifies (passed, current) · covers included-not-cited (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/profile/chatbot.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/profile/chatbot.test.ts))
 - unit-test `src/lib/server/ai/profile/chatbot.test.ts` (3 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: The chatbot embeds the user message once per turn (nothing on a trivial turn), shares the vector with the docs lane and reuses the request connection. Lane timings are recorded without query text, and the docs retrieval is handed to search_project_docs as its seed, empty results included. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/profile/chatbot.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/profile/chatbot.test.ts))
+- db-test `src/lib/server/retrieval/tiers/graph.pglite.test.ts` (1 selected test group) — partially verifies (passed, current) · covers single-tenant-filter (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/tiers/graph.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/tiers/graph.pglite.test.ts))
+- unit-test `src/lib/server/multi-client-core.test.ts` (1 selected test group) — verifies (passed, current) · covers tools-bind-user (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/multi-client-core.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/multi-client-core.test.ts))
 - db-test `src/lib/server/retrieval/tiers/contextual.pglite.test.ts` (1 selected test group) — partially verifies (passed, current) · covers single-tenant-filter (partly) · claims: Tier 1 returns only the asking owner’s chunks ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/tiers/contextual.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/tiers/contextual.pglite.test.ts))
 - db-test `src/lib/server/retrieval/tiers/source-scope.pglite.test.ts` (1 selected test group) — partially verifies (passed, current) · covers single-tenant-filter (partly) · claims: The corpus boundary holds in the tier 1 and 2 SQL ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/tiers/source-scope.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/tiers/source-scope.pglite.test.ts))
-- unit-test `src/lib/server/ai/profile/profile.test.ts` (1 selected test group) — partially verifies (passed, current) · covers tools-bind-user (partly) · claims: The model cannot name whose data a tool reads ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/profile/profile.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/profile/profile.test.ts))
+- unit-test `src/lib/server/ai/profile/profile.test.ts` (1 selected test group) — verifies (passed, current) · covers tools-bind-user (partly) · claims: The model cannot name whose data a tool reads ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/profile/profile.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/profile/profile.test.ts))
 
 ## Proof
 
@@ -63,8 +67,8 @@ _What each check covers and its current result (generated ledger; proven = every
 
 ## Invariants
 
-- `single-tenant-filter` [partially verified] The kernel is never forked — a single user_id tenant filter at the chunk level is the corpus boundary; a duplicated filter would be a cross-tenant leak.
-- `tools-bind-user` [partially verified] Retrieval tools close over the turn's userId when their capability mounts them — the model cannot forge identity.
+- `single-tenant-filter` [partially verified] The kernel is never forked: every lane of the one kernel carries the user_id condition at the chunk level, and that is the corpus boundary.
+- `tools-bind-user` [verified] Retrieval tools close over the turn's userId when their capability mounts them — the model cannot forge identity.
 - `corpus-map-from-ingest` [partially verified] The corpus map is built from the documents at ingest, never compiled by a model: the prompt anchor cannot drift from the corpus it describes.
 - `included-not-cited` [partially verified] Inclusion never claims influence — a chunk in the prompt is `included`; only a path the answer names against a surfaced row is `cited`.
 
@@ -74,6 +78,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - Build the chunk layer and the ingest-built map first; an LLM-compiled summary layer was tried here and retired — it had no writer and every fresh user started empty.
 - Vector search nearly always returns something, and fused rank scores say nothing about relevance. To say that nothing fits, set a distance limit measured on your own questions; v10r relies on the model and the verifier here.
 - The verifier checks the paths an answer names, not its sentences: a claim without a citation passes.
+- Search fails when the embedding fails, although the word lane could answer; that lane needs every word of the question in one chunk. With HNSW an owner of few rows needs `hnsw.iterative_scan`.
 
 ## Relationships
 
@@ -83,7 +88,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+- [Multi-client core](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 **Built on by**
 

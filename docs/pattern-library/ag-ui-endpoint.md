@@ -6,9 +6,9 @@ category: "AI"
 
 # AG-UI endpoint over the turn stream
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -47,7 +47,7 @@ Serves an existing AI SDK agent to AG-UI clients without a second runtime: RunAg
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/ai/ag-ui/ui-stream-to-ag-ui.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Every projected event passes the official @ag-ui/core EventSchema under both the open and the default export policy, and the schema rejects invented events. The run is framed RUN_STARTED ... RUN_FINISHED, tool arguments stream once, a client action becomes START/ARGS/END with no result, abort becomes RUN_ERROR and later chunks are dropped and counted, and tool results are bounded. The default policy omits reasoning, tool arguments and results, the turn trace and unlisted data parts, and reports errors as a generic run_failed with no internal error text. The projected order passes @ag-ui/client verifyEvents for a whole turn and for a tool call whose input the SDK refused, streamed or whole; the refusal text is withheld. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/ag-ui/ui-stream-to-ag-ui.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/ag-ui/ui-stream-to-ag-ui.test.ts))
 - unit-test `src/lib/server/ai/ag-ui/serve-run.test.ts` — supports claims only (passed, current; covers no invariant) · claims: A pre-stream refusal Response passes through unchanged; a streamed run adds v10r.thread and v10r.proposal CUSTOM events without the proposal goal and stays schema-valid. Each tool result carries a ticket that checks valid for its user and invalid for another user. A cancelled turn ends RUN_ERROR cancelled, a truncated stream is closed with RUN_ERROR, and cancelling the AG-UI body cancels the source body. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/ag-ui/serve-run.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/ag-ui/serve-run.test.ts))
@@ -66,7 +66,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 **Part of**
 

@@ -1,0 +1,1573 @@
+{
+	"base": "71805ea0",
+	"records": [
+		{
+			"id": "multi-client-core",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": ["evidence"]
+		},
+		{
+			"id": "middleware-hook-chain",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "read-through",
+			"trial": "own trial and retest",
+			"corrected": ["avoid_when", "evidence"]
+		},
+		{
+			"id": "rest-api-conventions",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": ["evidence"]
+		},
+		{
+			"id": "error-handling",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "state-management",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": ["code"]
+		},
+		{
+			"id": "deployment-target",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": ["code"]
+		},
+		{
+			"id": "testing-infrastructure",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "pattern-mcp",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "hosted-mcp",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "mcp-protocol-evolution",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": ["evidence"]
+		},
+		{
+			"id": "mcp-authorization",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": ["evidence"]
+		},
+		{
+			"id": "agentic-architecture",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "wasm-compute-kernel",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": ["alternatives", "avoid_when", "code", "evidence"]
+		},
+		{
+			"id": "external-service-runtime",
+			"review": "verified retained",
+			"adoption": "foundations-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": ["evidence"]
+		},
+		{
+			"id": "architecture-engineering",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": ["code", "evidence"]
+		},
+		{
+			"id": "app-shell-layout",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "read-through",
+			"trial": "own trial and retest",
+			"corrected": ["code"]
+		},
+		{
+			"id": "responsive-sidebar",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "read-through",
+			"trial": "in part, inside app-shell-layout",
+			"corrected": ["evidence"]
+		},
+		{
+			"id": "navigation-structure",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "keyboard-shortcuts",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "modal-layer-stack",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": ["evidence"]
+		},
+		{
+			"id": "toasts",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "session-lifecycle-ui",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": ["evidence", "summary"]
+		},
+		{
+			"id": "loading-states",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "empty-states",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "page-header",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "command-palette",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "component-system",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "read-through",
+			"trial": "own trial and retest",
+			"corrected": ["code", "evidence"]
+		},
+		{
+			"id": "design-philosophy",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "explosive-discovery",
+			"review": "verified retained",
+			"adoption": "foundations-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "latent-cards",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": ["evidence"]
+		},
+		{
+			"id": "read-aloud",
+			"review": "verified retained",
+			"adoption": "foundations-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": ["evidence"]
+		},
+		{
+			"id": "design-tokens",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "self-check",
+			"trial": "in part, inside component-system",
+			"corrected": []
+		},
+		{
+			"id": "tonal-elevation",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "fluid-styling",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "schema-validated-forms",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": ["evidence"]
+		},
+		{
+			"id": "validation-timing",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "multi-step-forms",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "auth-forms",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "file-uploads",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "read-through",
+			"trial": "own trial and retest",
+			"corrected": ["code", "docs"]
+		},
+		{
+			"id": "locale-routing",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "read-through",
+			"trial": "own trial and retest",
+			"corrected": ["code"]
+		},
+		{
+			"id": "translated-messages",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "locale-formatting",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "translated-database-content",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "docs-nav-hubs",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": ["evidence"]
+		},
+		{
+			"id": "pattern-index",
+			"review": "verified retained",
+			"adoption": "foundations-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": ["code", "emulation_notes", "evidence"]
+		},
+		{
+			"id": "agent-experience",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": ["emulation_notes"]
+		},
+		{
+			"id": "resource-anchor-integrity",
+			"review": "verified improved",
+			"adoption": "integrity-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "agent-skills",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "comment-free-codebase",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "self-expressive-refactoring",
+			"review": "verified improved",
+			"adoption": "integrity-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": ["emulation_notes"]
+		},
+		{
+			"id": "postgres-connection",
+			"review": "verified improved",
+			"adoption": "data-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "schema-type-inference",
+			"review": "verified retained",
+			"adoption": "data-adoption",
+			"reading": "read-through",
+			"trial": "own trial and retest, shared with queries-mutations-split",
+			"corrected": ["avoid_when", "code"]
+		},
+		{
+			"id": "queries-mutations-split",
+			"review": "verified improved",
+			"adoption": "data-adoption",
+			"reading": "read-through",
+			"trial": "own trial and retest, shared with schema-type-inference",
+			"corrected": ["code"]
+		},
+		{
+			"id": "neo4j-connection",
+			"review": "verified improved",
+			"adoption": "data-adoption",
+			"reading": "read-through",
+			"trial": "own trial and retest",
+			"corrected": ["code"]
+		},
+		{
+			"id": "graph-modeling",
+			"review": "verified improved",
+			"adoption": "data-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "graph-traversal",
+			"review": "verified improved",
+			"adoption": "data-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "polyglot-freshness",
+			"review": "verified improved",
+			"adoption": "data-adoption",
+			"reading": "self-check",
+			"trial": "own trial and retest",
+			"corrected": ["code", "docs"]
+		},
+		{
+			"id": "object-storage-adapter",
+			"review": "verified improved",
+			"adoption": "data-adoption",
+			"reading": "read-through",
+			"trial": "own trial and retest",
+			"corrected": ["avoid_when", "code"]
+		},
+		{
+			"id": "temporal-data-modeling",
+			"review": "verified improved",
+			"adoption": "data-adoption",
+			"reading": "read-through",
+			"trial": "own trial and retest",
+			"corrected": ["code"]
+		},
+		{
+			"id": "dev-to-prod-schema-workflow",
+			"review": "verified retained",
+			"adoption": "data-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "database-branch-refresh",
+			"review": "verified improved",
+			"adoption": "data-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "database-bootstrap-seed",
+			"review": "verified improved",
+			"adoption": "data-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": ["code"]
+		},
+		{
+			"id": "passwordless-auth",
+			"review": "verified improved",
+			"adoption": "identity-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "oauth-sign-in",
+			"review": "verified improved",
+			"adoption": "identity-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "route-guards",
+			"review": "verified improved",
+			"adoption": "identity-adoption",
+			"reading": "read-through",
+			"trial": "guarded-site",
+			"corrected": ["avoid_when", "evidence"]
+		},
+		{
+			"id": "grant-requests",
+			"review": "verified retained",
+			"adoption": "identity-adoption",
+			"reading": "read-through",
+			"trial": "guarded-site",
+			"corrected": ["code", "evidence"]
+		},
+		{
+			"id": "passkeys",
+			"review": "verified improved",
+			"adoption": "identity-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "step-up-verification",
+			"review": "verified improved",
+			"adoption": "identity-adoption",
+			"reading": "read-through",
+			"trial": "step-up",
+			"corrected": ["code", "evidence", "summary"]
+		},
+		{
+			"id": "proof-of-work-captcha",
+			"review": "verified improved",
+			"adoption": "identity-adoption",
+			"reading": "self-check",
+			"trial": "public-form",
+			"corrected": ["code", "summary"]
+		},
+		{
+			"id": "honeypot",
+			"review": "verified improved",
+			"adoption": "identity-adoption",
+			"reading": "self-check",
+			"trial": "public-form",
+			"corrected": ["avoid_when"]
+		},
+		{
+			"id": "rate-limiting",
+			"review": "verified improved",
+			"adoption": "identity-adoption",
+			"reading": "self-check",
+			"trial": "public-form",
+			"corrected": ["code"]
+		},
+		{
+			"id": "ai-token-budget",
+			"review": "verified improved",
+			"adoption": "identity-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": ["code"]
+		},
+		{
+			"id": "bot-decision-audit",
+			"review": "verified improved",
+			"adoption": "identity-adoption",
+			"reading": "read-through",
+			"trial": "public-form",
+			"corrected": []
+		},
+		{
+			"id": "admin-area",
+			"review": "verified improved",
+			"adoption": "identity-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": ["evidence"]
+		},
+		{
+			"id": "gdpr-data-rights",
+			"review": "verified improved",
+			"adoption": "identity-adoption",
+			"reading": "read-through",
+			"trial": "data-rights",
+			"corrected": ["code"]
+		},
+		{
+			"id": "consent-cookies",
+			"review": "verified improved",
+			"adoption": "identity-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "data-retention",
+			"review": "verified improved",
+			"adoption": "identity-adoption",
+			"reading": "read-through",
+			"trial": "data-rights",
+			"corrected": ["code"]
+		},
+		{
+			"id": "debug-pairing",
+			"review": "verified improved",
+			"adoption": "identity-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "visitor-style-resolution",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "read-through",
+			"trial": "own trial and retest",
+			"corrected": ["code"]
+		},
+		{
+			"id": "audit-log",
+			"review": "verified improved",
+			"adoption": "identity-adoption",
+			"reading": "read-through",
+			"trial": "guarded-site",
+			"corrected": ["code"]
+		},
+		{
+			"id": "ai-tool-harness",
+			"review": "verified improved",
+			"adoption": "intelligence-adoption",
+			"reading": "read-through",
+			"trial": "own trial and retest",
+			"corrected": ["code", "emulation_notes", "evidence", "needs"]
+		},
+		{
+			"id": "ai-surfaces",
+			"review": "verified improved",
+			"adoption": "intelligence-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "deskbot-approval-gate",
+			"review": "verified improved",
+			"adoption": "intelligence-adoption",
+			"reading": "read-through",
+			"trial": "own trial and retest",
+			"corrected": ["code", "emulation_notes", "evidence"]
+		},
+		{
+			"id": "layered-rag",
+			"review": "verified improved",
+			"adoption": "intelligence-adoption",
+			"reading": "read-through",
+			"trial": "own trial and retest",
+			"corrected": ["code", "emulation_notes", "evidence", "invariants"]
+		},
+		{
+			"id": "retrieval-endpoints",
+			"review": "verified improved",
+			"adoption": "intelligence-adoption",
+			"reading": "read-through",
+			"trial": "own trial and retest",
+			"corrected": ["emulation_notes"]
+		},
+		{
+			"id": "domain-lexicon",
+			"review": "verified retained",
+			"adoption": "intelligence-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "chatbot-session",
+			"review": "verified retained",
+			"adoption": "intelligence-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "provider-routing",
+			"review": "verified improved",
+			"adoption": "intelligence-adoption",
+			"reading": "read-through",
+			"trial": "own trial and retest",
+			"corrected": ["avoid_when", "code", "needs"]
+		},
+		{
+			"id": "chatbot-site-awareness",
+			"review": "verified improved",
+			"adoption": "intelligence-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "graph-rag",
+			"review": "verified retained",
+			"adoption": "intelligence-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "turn-trace",
+			"review": "verified retained",
+			"adoption": "intelligence-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "image-metadata-reader",
+			"review": "verified improved",
+			"adoption": "intelligence-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "ai-cost-monitoring",
+			"review": "verified improved",
+			"adoption": "intelligence-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "toon-context-format",
+			"review": "verified improved",
+			"adoption": "intelligence-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "ai-deskbot",
+			"review": "verified improved",
+			"adoption": "intelligence-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "agent-harness-lens",
+			"review": "verified improved",
+			"adoption": "intelligence-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "pageview-collector",
+			"review": "verified improved",
+			"adoption": "features-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "consent-gated-sessions",
+			"review": "verified improved",
+			"adoption": "features-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "user-journeys",
+			"review": "verified improved",
+			"adoption": "features-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "funnels",
+			"review": "verified improved",
+			"adoption": "features-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "analytics-rollups",
+			"review": "verified improved",
+			"adoption": "features-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "notification-outbox",
+			"review": "verified improved",
+			"adoption": "features-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": ["evidence"]
+		},
+		{
+			"id": "notification-channels",
+			"review": "verified improved",
+			"adoption": "features-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "notification-stream",
+			"review": "verified improved",
+			"adoption": "features-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "notification-settings-matrix",
+			"review": "verified improved",
+			"adoption": "features-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "job-scheduling",
+			"review": "verified improved",
+			"adoption": "features-adoption",
+			"reading": "read-through",
+			"trial": "own trial and retest",
+			"corrected": ["code", "emulation_notes", "invariants"]
+		},
+		{
+			"id": "web-app-manifest",
+			"review": "verified improved",
+			"adoption": "features-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "service-worker-caching",
+			"review": "verified improved",
+			"adoption": "features-adoption",
+			"reading": "read-through",
+			"trial": "own trial and retest",
+			"corrected": ["code"]
+		},
+		{
+			"id": "pwa-update-flow",
+			"review": "verified improved",
+			"adoption": "features-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "web-push",
+			"review": "verified improved",
+			"adoption": "features-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "data-visualization",
+			"review": "verified improved",
+			"adoption": "features-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "node-graph-layout",
+			"review": "verified improved",
+			"adoption": "features-adoption",
+			"reading": "self-check",
+			"trial": "own trial and retest",
+			"corrected": ["avoid_when", "code"]
+		},
+		{
+			"id": "threlte-integration",
+			"review": "verified improved",
+			"adoption": "features-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": ["code", "evidence"]
+		},
+		{
+			"id": "model-viewer-customizer",
+			"review": "verified improved",
+			"adoption": "features-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": ["evidence"]
+		},
+		{
+			"id": "product-connection-engine",
+			"review": "verified improved",
+			"adoption": "features-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": ["evidence"]
+		},
+		{
+			"id": "asset-production-engine",
+			"review": "verified improved",
+			"adoption": "features-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": ["evidence"]
+		},
+		{
+			"id": "asset-production-pipeline",
+			"review": "verified improved",
+			"adoption": "features-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": ["evidence"]
+		},
+		{
+			"id": "agentic-parametric-modeling",
+			"review": "verified improved",
+			"adoption": "features-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": ["evidence"]
+		},
+		{
+			"id": "adaptive-spatial-rendering",
+			"review": "verified retained",
+			"adoption": "features-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": ["avoid_when"]
+		},
+		{
+			"id": "scroll-driven-spatial-transformation",
+			"review": "verified retained",
+			"adoption": "features-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "blog-engine",
+			"review": "verified improved",
+			"adoption": "features-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "comments",
+			"review": "verified improved",
+			"adoption": "features-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "markdown-pipeline",
+			"review": "verified improved",
+			"adoption": "features-adoption",
+			"reading": "self-check",
+			"trial": "in part, inside markdown-editor",
+			"corrected": []
+		},
+		{
+			"id": "markdown-editor",
+			"review": "verified improved",
+			"adoption": "features-adoption",
+			"reading": "read-through",
+			"trial": "own trial and retest",
+			"corrected": ["avoid_when", "code"]
+		},
+		{
+			"id": "prerendered-docs-site",
+			"review": "verified improved",
+			"adoption": "features-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "desk-workspace",
+			"review": "verified improved",
+			"adoption": "features-adoption",
+			"reading": "self-check",
+			"trial": "own trial and retest",
+			"corrected": ["code", "emulation_notes", "evidence", "invariants", "needs"]
+		},
+		{
+			"id": "desk-spreadsheet-panel",
+			"review": "verified improved",
+			"adoption": "features-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": ["evidence"]
+		},
+		{
+			"id": "desk-mobile-chrome",
+			"review": "verified improved",
+			"adoption": "features-adoption",
+			"reading": "self-check",
+			"trial": "in part, inside desk-workspace",
+			"corrected": []
+		},
+		{
+			"id": "desk-panel-menus",
+			"review": "verified improved",
+			"adoption": "features-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": ["summary"]
+		},
+		{
+			"id": "desk-ai-effects",
+			"review": "verified improved",
+			"adoption": "features-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "desk-explorer",
+			"review": "verified improved",
+			"adoption": "features-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "adaptive-feature-supply",
+			"review": "verified improved",
+			"adoption": "features-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": ["emulation_notes", "evidence", "invariants"]
+		},
+		{
+			"id": "optimistic-mutation",
+			"review": "verified improved",
+			"adoption": "velocity-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": ["emulation_notes", "evidence"]
+		},
+		{
+			"id": "intent-preloading",
+			"review": "verified improved",
+			"adoption": "velocity-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": ["code", "emulation_notes", "evidence"]
+		},
+		{
+			"id": "intent-driven-execution",
+			"review": "verified retained",
+			"adoption": "velocity-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "virtualized-rendering",
+			"review": "verified improved",
+			"adoption": "velocity-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": ["emulation_notes", "evidence"]
+		},
+		{
+			"id": "idle-work",
+			"review": "verified improved",
+			"adoption": "velocity-adoption",
+			"reading": "read-through",
+			"trial": "own trial and retest, shared with main-thread-budget",
+			"corrected": ["code"]
+		},
+		{
+			"id": "hierarchical-cache",
+			"review": "verified improved",
+			"adoption": "velocity-adoption",
+			"reading": "self-check",
+			"trial": "own trial and retest, shared with stale-while-revalidate and singleflight",
+			"corrected": ["docs", "emulation_notes", "evidence", "invariants"]
+		},
+		{
+			"id": "stale-while-revalidate",
+			"review": "verified improved",
+			"adoption": "velocity-adoption",
+			"reading": "self-check",
+			"trial": "own trial and retest, shared with hierarchical-cache and singleflight",
+			"corrected": ["emulation_notes"]
+		},
+		{
+			"id": "singleflight",
+			"review": "verified improved",
+			"adoption": "velocity-adoption",
+			"reading": "self-check",
+			"trial": "own trial and retest, shared with hierarchical-cache and stale-while-revalidate",
+			"corrected": ["emulation_notes", "evidence", "invariants"]
+		},
+		{
+			"id": "no-waterfall-loading",
+			"review": "verified retained",
+			"adoption": "velocity-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "screen-read-model",
+			"review": "verified retained",
+			"adoption": "velocity-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": ["code"]
+		},
+		{
+			"id": "query-budget",
+			"review": "verified improved",
+			"adoption": "velocity-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": ["emulation_notes", "evidence"]
+		},
+		{
+			"id": "critical-path-deferred-tail",
+			"review": "verified improved",
+			"adoption": "velocity-adoption",
+			"reading": "read-through",
+			"trial": "own trial and retest, shared with latency-tracing",
+			"corrected": ["emulation_notes", "evidence"]
+		},
+		{
+			"id": "critical-rendering-path",
+			"review": "verified improved",
+			"adoption": "velocity-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": ["code", "emulation_notes"]
+		},
+		{
+			"id": "heavy-dependency-quarantine",
+			"review": "verified improved",
+			"adoption": "velocity-adoption",
+			"reading": "read-through",
+			"trial": "own trial and retest, shared with performance-budget-ratchet",
+			"corrected": ["code", "emulation_notes"]
+		},
+		{
+			"id": "side-effect-free-components",
+			"review": "verified retained",
+			"adoption": "velocity-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "main-thread-budget",
+			"review": "verified retained",
+			"adoption": "velocity-adoption",
+			"reading": "read-through",
+			"trial": "own trial and retest, shared with idle-work",
+			"corrected": ["code", "emulation_notes"]
+		},
+		{
+			"id": "resilience-policy",
+			"review": "verified improved",
+			"adoption": "velocity-adoption",
+			"reading": "self-check",
+			"trial": "own trial and retest, shared with deadline-propagation",
+			"corrected": ["code", "emulation_notes", "evidence"]
+		},
+		{
+			"id": "bounded-work-coalescing",
+			"review": "verified improved",
+			"adoption": "velocity-adoption",
+			"reading": "self-check",
+			"trial": "own trial and retest",
+			"corrected": ["code", "emulation_notes"]
+		},
+		{
+			"id": "data-movement-efficiency",
+			"review": "verified retained",
+			"adoption": "foundations-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": ["evidence"]
+		},
+		{
+			"id": "data-computation-efficiency",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "resource-entitlement",
+			"review": "verified improved",
+			"adoption": "identity-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "resource-adaptive-architecture",
+			"review": "verified retained",
+			"adoption": "identity-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "data-meaning-efficiency",
+			"review": "verified retained",
+			"adoption": "features-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "scale-appropriate-architecture",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": ["code"]
+		},
+		{
+			"id": "asset-delivery-pipeline",
+			"review": "verified improved",
+			"adoption": "velocity-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "compute-locality",
+			"review": "verified retained",
+			"adoption": "velocity-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "deadline-propagation",
+			"review": "verified improved",
+			"adoption": "velocity-adoption",
+			"reading": "self-check",
+			"trial": "own trial and retest, shared with resilience-policy",
+			"corrected": ["emulation_notes", "evidence"]
+		},
+		{
+			"id": "latency-tracing",
+			"review": "verified improved",
+			"adoption": "velocity-adoption",
+			"reading": "self-check",
+			"trial": "own trial and retest, shared with critical-path-deferred-tail",
+			"corrected": ["emulation_notes", "evidence"]
+		},
+		{
+			"id": "performance-budget-ratchet",
+			"review": "verified improved",
+			"adoption": "velocity-adoption",
+			"reading": "read-through",
+			"trial": "own trial and retest, shared with heavy-dependency-quarantine",
+			"corrected": ["code", "emulation_notes", "evidence"]
+		},
+		{
+			"id": "scenario-harness",
+			"review": "verified retained",
+			"adoption": "velocity-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": ["code"]
+		},
+		{
+			"id": "multi-source-aggregation",
+			"review": "verified improved",
+			"adoption": "features-adoption",
+			"reading": "read-through",
+			"trial": "own trial and retest",
+			"corrected": ["code"]
+		},
+		{
+			"id": "name-check",
+			"review": "verified improved",
+			"adoption": "features-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": ["evidence"]
+		},
+		{
+			"id": "source-of-truth-gate",
+			"review": "verified improved",
+			"adoption": "integrity-adoption",
+			"reading": "read-through",
+			"trial": "in part, inside asset-rights-manifest and reproducible-artifact-build",
+			"corrected": []
+		},
+		{
+			"id": "evidence-status-dimensions",
+			"review": "verified improved",
+			"adoption": "integrity-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "software-assurance",
+			"review": "verified retained",
+			"adoption": "integrity-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "risk-proportionate-assurance",
+			"review": "verified retained",
+			"adoption": "integrity-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "formal-verification",
+			"review": "verified improved",
+			"adoption": "integrity-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "derivation-key",
+			"review": "verified improved",
+			"adoption": "integrity-adoption",
+			"reading": "self-check",
+			"trial": "own trial and retest",
+			"corrected": ["code", "emulation_notes", "evidence"]
+		},
+		{
+			"id": "reproducible-artifact-build",
+			"review": "verified improved",
+			"adoption": "integrity-adoption",
+			"reading": "read-through",
+			"trial": "own trial and retest",
+			"corrected": ["code"]
+		},
+		{
+			"id": "provenance-record",
+			"review": "verified improved",
+			"adoption": "integrity-adoption",
+			"reading": "self-check",
+			"trial": "own trial and retest",
+			"corrected": ["code", "evidence"]
+		},
+		{
+			"id": "durable-step-execution",
+			"review": "verified improved",
+			"adoption": "integrity-adoption",
+			"reading": "read-through",
+			"trial": "own trial and retest",
+			"corrected": ["emulation_notes"]
+		},
+		{
+			"id": "versioned-document-session",
+			"review": "verified improved",
+			"adoption": "integrity-adoption",
+			"reading": "self-check",
+			"trial": "own trial and retest",
+			"corrected": ["alternatives", "code", "emulation_notes", "evidence"]
+		},
+		{
+			"id": "dynamic-attributes",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": ["evidence"]
+		},
+		{
+			"id": "asset-rights-manifest",
+			"review": "verified improved",
+			"adoption": "integrity-adoption",
+			"reading": "self-check",
+			"trial": "own trial and retest",
+			"corrected": ["code"]
+		},
+		{
+			"id": "encryption-key-ring",
+			"review": "verified improved",
+			"adoption": "identity-adoption",
+			"reading": "self-check",
+			"trial": "key-rotation",
+			"corrected": ["code", "emulation_notes", "evidence", "invariants"]
+		},
+		{
+			"id": "url-search-state",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": ["evidence"]
+		},
+		{
+			"id": "form-draft-recovery",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": ["code", "emulation_notes", "evidence", "invariants"]
+		},
+		{
+			"id": "untrusted-content-boundary",
+			"review": "verified improved",
+			"adoption": "intelligence-adoption",
+			"reading": "self-check",
+			"trial": "own trial and retest",
+			"corrected": ["emulation_notes", "evidence", "invariants"]
+		},
+		{
+			"id": "agent-actions",
+			"review": "verified improved",
+			"adoption": "intelligence-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "mcp-client",
+			"review": "verified improved",
+			"adoption": "intelligence-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": ["evidence", "invariants"]
+		},
+		{
+			"id": "mcp-app-provider",
+			"review": "verified improved",
+			"adoption": "intelligence-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "portable-experience",
+			"review": "verified improved",
+			"adoption": "intelligence-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "agent-to-agent",
+			"review": "verified improved",
+			"adoption": "intelligence-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "generative-ui",
+			"review": "verified improved",
+			"adoption": "intelligence-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "webmcp",
+			"review": "verified improved",
+			"adoption": "intelligence-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "ag-ui-endpoint",
+			"review": "verified improved",
+			"adoption": "intelligence-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "agent-observability",
+			"review": "verified improved",
+			"adoption": "intelligence-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "ai-eval-regression-suite",
+			"review": "verified improved",
+			"adoption": "intelligence-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": ["emulation_notes", "evidence"]
+		},
+		{
+			"id": "pim-sheet-transform",
+			"review": "verified improved",
+			"adoption": "intelligence-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "cost-efficient-design",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "static-delivery",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "read-through",
+			"trial": "none",
+			"corrected": ["code", "emulation_notes"]
+		},
+		{
+			"id": "bounded-address-space",
+			"review": "verified retained",
+			"adoption": "foundations-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": ["code", "emulation_notes"]
+		},
+		{
+			"id": "resource-consumption-contract",
+			"review": "verified retained",
+			"adoption": "foundations-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": []
+		},
+		{
+			"id": "bounded-observability",
+			"review": "verified improved",
+			"adoption": "foundations-adoption",
+			"reading": "self-check",
+			"trial": "none",
+			"corrected": []
+		}
+	]
+}

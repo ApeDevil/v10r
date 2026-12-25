@@ -6,9 +6,9 @@ category: "Truth & Evidence"
 
 # Resource anchor integrity
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -37,7 +37,7 @@ Every #fragment a registry doc ref names must be a heading the page renders, che
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/docs/heading-anchors.test.ts` — supports claims only (passed, current; covers no invariant) · claims: headingAnchors returns github-slugger ids for one fixture, including underscores, non-ASCII letters, slash runs, -1 de-duplication, and skipping a heading inside a code fence; every registry fragment names a heading left once the page moves its title line to the header, and a renamed heading or a link to the title is reported. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/docs/heading-anchors.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/docs/heading-anchors.test.ts))
 - unit-test `src/lib/agent-instructions.gate.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Every backticked repo path in AGENTS.md, CLAUDE.md and .claude/skills markdown resolves to an existing file or directory, after a non-empty-scan control of at least 3 files and more than 50 mentions. The instruction files carry no zero-width, bidi-override or Unicode tag characters, and the detector is shown to flag U+202E and U+E0041. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/agent-instructions.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/agent-instructions.gate.test.ts))

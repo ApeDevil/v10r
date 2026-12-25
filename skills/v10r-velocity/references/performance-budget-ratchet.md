@@ -33,13 +33,15 @@ Two thresholds with different jobs: targets are where we want to be and never fa
 - `src/lib/server/perf/budgets.json` — The single source of truth for both kinds of threshold ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/budgets.json) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/budgets.json))
 - `src/lib/server/perf/budgets.ts` — Scoring, and why lab and field budgets cannot be shared ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/budgets.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/budgets.ts))
 - `scripts/perf/snapshot.ts` — routeNodes(): each route's layout chain from the generated client app ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/perf/snapshot.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/perf/snapshot.ts))
+- `scripts/perf/held-results/` — The guards that hold each accepted improvement; removing or skipping one fails the tests ([GitHub](https://github.com/ApeDevil/v10r/tree/main/scripts/perf/held-results) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/scripts/perf/held-results))
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/perf/snapshot.gate.test.ts` — verifies (passed, current) · covers targets-distinct-from-gates, dev-lab-field-separate (partly), non-production-refused (partly) · claims: Every metric with a ceiling in budgets.json is at or below that ceiling in the committed snapshot.json. Every ceiling names a numeric metric the snapshot emits, and the snapshot carries an ISO timestamp and a git SHA. An unparseable generatedAt is treated as infinitely stale. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/snapshot.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/snapshot.gate.test.ts))
 - unit-test `src/lib/server/perf/budgets.test.ts` — partially verifies (passed, current) · covers dev-lab-field-separate (partly) · claims: scoreBudget passes at or below warn, warns up to and including fail, fails above, and throws on an unknown key. Every Web Vitals field metric maps to a field-kind budget, unknown metrics map to null, and hasEnoughSamples gates at MIN_SAMPLES_FOR_P75. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/budgets.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/budgets.test.ts))
+- unit-test `scripts/perf/held-results/held-results.test.ts` (3 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: Every recorded result names a guard that exists and runs, and the counts of this tree stay under their limits. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/perf/held-results/held-results.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/perf/held-results/held-results.test.ts))
 
 ## Proof
 
@@ -57,7 +59,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 ## Emulation notes
 
-- Give ceilings a few percent of headroom over the measurement. Set exactly at the measured value, one ordinary feature trips the gate — and a gate that fails on ordinary work is a gate that gets muted. The headroom absorbs a feature and deliberately not a heavy dependency.
+- Place a ceiling between ordinary work and the smallest library it must catch, a few percent over the measurement. Set exactly at the measured value, one ordinary feature trips the gate — and a gate that fails on ordinary work is a gate that gets muted. The headroom absorbs a feature and deliberately not a heavy dependency.
 - Keep the thresholds in ONE file that both the application and the shell probes read. Two copies drift, and the copy that drifts is always the one the gate uses.
 - Field and lab budgets for the same metric name are different numbers. Scoring a real-user p75 against a warm-preview budget reports a failure on every healthy deployment.
 - Derive the chain from the build, not from file paths: v10r parses the route dictionary in the generated client app.js. Scoring page nodes only had under-reported the median route by 81 KB gz, because the public shell layout alone was ~160 KB.
@@ -67,7 +69,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+- [Multi-client core](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 **Built on by**
 

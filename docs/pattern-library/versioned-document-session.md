@@ -6,7 +6,7 @@ category: "Durable Execution"
 
 # Versioned document session
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -31,6 +31,7 @@ A browser-edited document stays server-authoritative: debounced serialised saves
 
 - **A CRDT (Yjs, Automerge) or sync engine** — prefer when concurrent rich-text co-editing is the product, and per-document authorisation can be scoped
 - **Pessimistic save (button, no autosave)** — prefer when edits are rare and a lost tab costs nothing
+- **Keep only the changed parts, each with the value it was based on** — prefer when the document consists of independent named parts and people edit different ones at the same time
 
 ## Docs
 
@@ -43,15 +44,20 @@ A browser-edited document stays server-authoritative: debounced serialised saves
 - `src/lib/components/desk/panels/spreadsheet/spreadsheet-session.svelte.ts` — PUT with expectedVersion ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/panels/spreadsheet/spreadsheet-session.svelte.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/panels/spreadsheet/spreadsheet-session.svelte.ts))
 - `src/routes/api/desk/files/[id]/+server.ts` — 409 version_conflict on a stale base ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/desk/files/[id]/+server.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/desk/files/[id]/+server.ts))
 - `src/lib/server/db/desk/mutations.ts` — The compare-and-swap itself: UPDATE … WHERE version = expected ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/desk/mutations.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/desk/mutations.ts))
+- `pattern-library/bench/state-architectures/README.md` — Whole document, one value or only the changes: losses, conflicts, time and code compared ([GitHub](https://github.com/ApeDevil/v10r/blob/main/pattern-library/bench/state-architectures/README.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/pattern-library/bench/state-architectures/README.md))
+- `pattern-library/bench/state-architectures/keyed-changes.ts` — The alternative that keeps only changed parts ([GitHub](https://github.com/ApeDevil/v10r/blob/main/pattern-library/bench/state-architectures/keyed-changes.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/pattern-library/bench/state-architectures/keyed-changes.ts))
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/state/document-autosave.test.ts` — partially verifies (passed, current) · covers base-version-cas (partly), one-unsaved-place (partly), conflict-user-resolved (partly), session-outlives-component (partly) · claims: Rapid edits are backed up immediately and debounced into one save of the latest snapshot, and saves are serialised so the second carries the first's returned version. A failed initial load leaves the document uneditable and never saves an empty replacement; out-of-order reads and reads racing a local edit are ignored. A failed draft backup sets backupFailed without blocking editing or the server save, and staged uncommitted input stays unsaved after an earlier save succeeds. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/document-autosave.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/document-autosave.test.ts))
 - unit-test `src/routes/api/desk/files/[id]/server.test.ts` — partially verifies (passed, current) · covers base-version-cas (partly), conflict-user-resolved (partly) · claims: PUT refuses mixed metadata operations and records mixed with other changes with 400 before calling any mutation. The spreadsheet PUT accepts the persisted cell shape, rejects unaddressable keys or a formula without a value, and returns the new version in the data envelope. An invalid record document maps to 422 with per-path field errors, and an oversized body is refused with 413 before parsing. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/desk/files/[id]/server.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/desk/files/[id]/server.test.ts))
 - unit-test `src/lib/state/document-drafts.test.ts` — partially verifies (passed, current) · covers one-unsaved-place (partly) · claims: Sign-out erasure removes exactly one user’s slots, also for identifiers containing the separator. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/document-drafts.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/document-drafts.test.ts))
 - db-test `src/lib/server/db/desk/mutations.pglite.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers base-version-cas (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/desk/mutations.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/desk/mutations.pglite.test.ts))
+- unit-test `src/lib/state/concurrent-writers.test.ts` (1 selected test group) — partially verifies (passed, current) · covers base-version-cas (partly), conflict-user-resolved (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/concurrent-writers.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/concurrent-writers.test.ts))
+- unit-test `src/lib/state/interrupted-work.test.ts` (1 selected test group) — partially verifies (passed, current) · covers one-unsaved-place (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/interrupted-work.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/interrupted-work.test.ts))
+- db-test `src/routes/api/desk/files/[id]/two-editors.pglite.test.ts` (1 selected test group) — partially verifies (passed, current) · covers base-version-cas (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/desk/files/[id]/two-editors.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/desk/files/[id]/two-editors.pglite.test.ts))
 
 ## Invariants
 
@@ -67,6 +73,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - Make reload fetch-then-replace: a reload that clears first turns an offline moment into data loss.
 - A conflict screen shows both texts and offers mine, theirs or a merge; save the choice on the version that was shown, so a third write is a new conflict. A stale recovered draft has no base: a merge cannot run, keeping mine can.
 - Compare unsaved content with null, never by truthiness: an emptied note is a change to save.
+- document-autosave.ts and document-drafts.ts are enough to start from. After a lost answer a stale version may be your own save: keep every text sent without an answer, and compare the stored content with them, ignoring key order, before you report a conflict.
 
 ## Relationships
 
@@ -76,8 +83,8 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
-- [Component-first UI system](/docs/pattern-library/component-system) — UI records are built from the layered component system (component-first); they assume it rather than build it.
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
+- [Component-first UI system](/docs/pattern-library/component-system) — UI records are built from the layered component system (component-first).
 
 **Part of**
 

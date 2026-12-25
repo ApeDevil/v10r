@@ -36,7 +36,7 @@ Knowing, with stated confidence, that software does what it is specified to do (
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `pattern-library/evidence/derive-maturity.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers scope-stated (partly), fresh-only (partly), demonstration-not-verification (partly), absence-not-proof (partly) · claims: The registry's derived maturity counts only applicable evidence: fresh, passed, scoped, observed in its declared environments; demonstrations never verify, and a record with no invariants is never proven. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/pattern-library/evidence/derive-maturity.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/pattern-library/evidence/derive-maturity.test.ts))
 

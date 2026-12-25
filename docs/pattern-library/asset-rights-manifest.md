@@ -6,7 +6,7 @@ category: "Truth & Evidence"
 
 # Asset rights manifest
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -40,10 +40,11 @@ Every third-party file the app ships carries one AssetRights record (author, SPD
 - `src/lib/3d/models.ts` — Owner: Model3D.rights ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/3d/models.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/3d/models.ts))
 - `src/lib/3d/parts.ts` — Owner: PartPhoto.rights ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/3d/parts.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/3d/parts.ts))
 - `src/lib/credits/registry.ts` — assetCredits derived from the owners ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/credits/registry.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/credits/registry.ts))
+- `src/lib/credits/registry.gate.test.ts` — The folder comparison; checks the form of a license id, not the SPDX list ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/credits/registry.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/credits/registry.gate.test.ts))
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/credits/registry.gate.test.ts` (1 selected test group) — partially verifies (passed, current) · covers one-record-per-file (partly), no-second-attribution-copy (partly), source-of-truth-gate#one-fact-one-owner (partly), source-of-truth-gate#non-empty-scan (partly) · claims: Every asset credit has an SPDX-shaped license (case-exact for Creative Commons ids) and an https source, and attribution licenses carry a non-empty author. requiresAttribution is true for CC-BY-4.0 and CC-BY-SA-2.0, false for CC0-1.0 and LicenseRef-PublicDomain, and at least one shipped asset requires attribution. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/credits/registry.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/credits/registry.gate.test.ts))
 

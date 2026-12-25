@@ -125,6 +125,14 @@ Protocol, calibration and limits: `application-delivery/README.md`.
 
 Findings, failures and decision: `application-delivery-asset-list/README.md` and `application-delivery-asset-workspace/README.md`.
 
+| File | Status |
+|---|---|
+| `application-outcomes/operator/runs.json` | 16 further runs of the large application with fitting cards printed in the brief (#540), checks corrected. |
+| `application-outcomes/operator/runs-frozen-checks.json` | The same runs with the frozen checks. |
+| `application-outcomes/applications.json` | The first attempt of every run. |
+
+Outcome over all 52 runs and decision: `application-outcomes/README.md`.
+
 ## Application maintenance (#541)
 
 | File | Status |
@@ -136,18 +144,3 @@ Findings, failures and decision: `application-delivery-asset-list/README.md` and
 
 Method, findings, limits and decision: `application-maintenance/README.md`.
 
-## Implementation accuracy (#436)
-
-| File | Status |
-|---|---|
-| `implementation-accuracy/tasks/*.json` | 14 change requests in small projects with hidden checks, written by independent authors and frozen before any run. **Exposed** since 2026-12-25. |
-| `implementation-accuracy/results.json` | The 56 recorded runs, with and without the library. Method, findings and decision: `implementation-accuracy/README.md`. |
-
-## Smallest sufficient context (#529)
-
-| File | Status |
-|---|---|
-| `smallest-context/results.json` | The 108 new runs on the #436 tasks and the #407 held-out tasks, both already exposed. Method, findings and decision: `smallest-context/README.md`. |
-
-A future implementation change that is scored against `composition-fresh-2.json` makes it exposed
-too; independent evidence after that needs a new blind set.

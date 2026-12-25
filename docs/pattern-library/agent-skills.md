@@ -6,7 +6,7 @@ category: "Docs & Agent Experience"
 
 # Agent Skills generated from the pattern registry
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -41,7 +41,7 @@ The canonical pattern registry is projected into spec-valid Agent Skills (one pe
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/patterns/agent-skills.test.ts` (1 selected test group) — verifies (passed, current) · covers skills-generated-gated, progressive-disclosure-limits (partly) · claims: The committed skills/ tree has exactly the generated file set (no missing or extra paths), byte-identical content, and passes validateAgentSkillTree. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/patterns/agent-skills.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/patterns/agent-skills.test.ts))
 - unit-test `src/lib/server/patterns/agent-skills.test.ts` (1 selected test group) — partially verifies (passed, current) · covers progressive-disclosure-limits (partly), maturity-honest (partly) · claims: renderAgentSkills is deterministic and spec-valid, renders one skill per registry group plus the selection skill, ships a reference for every deep record and none for light ones, and lists each pattern in exactly one group index. Every generated SKILL.md carries license MIT and metadata with the registry digest and no timestamp; references contain no in-app /docs or /showcases links. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/patterns/agent-skills.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/patterns/agent-skills.test.ts))
@@ -71,7 +71,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 **Part of**
 

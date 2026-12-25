@@ -1,0 +1,3119 @@
+{
+	"software": {
+		"environment": {
+			"revision": "43c422e",
+			"browser": "159.0.8154.112",
+			"cpu": "4 x Intel(R) Xeon(R) Processor @ 2.10GHz",
+			"renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+			"slowdownReaches": {
+				"pageMs": 68.27,
+				"workerMs": 11.1
+			}
+		},
+		"motion · low-phone": {
+			"nothing": {
+				"pageBusyPerMotion": {
+					"median": 40.41,
+					"min": 28.65,
+					"max": 52.26
+				},
+				"picturesPerMotion": {
+					"median": 34,
+					"min": 34,
+					"max": 34
+				},
+				"gapP50PerRun": {
+					"median": 16.67,
+					"min": 16.59,
+					"max": 16.75
+				},
+				"gapP95": 18.45,
+				"latencyP50": 0.9,
+				"latencyP95": 1.86,
+				"pageFrameP95": 16.67,
+				"workP50": 0,
+				"workP95": 0
+			},
+			"svg": {
+				"pageBusyPerMotion": {
+					"median": 541.62,
+					"min": 516.09,
+					"max": 558.11
+				},
+				"picturesPerMotion": {
+					"median": 19.83,
+					"min": 18.33,
+					"max": 20.67
+				},
+				"gapP50PerRun": {
+					"median": 21.66,
+					"min": 20.23,
+					"max": 24.68
+				},
+				"gapP95": 58.5,
+				"latencyP50": 16.79,
+				"latencyP95": 53.02,
+				"pageFrameP95": 50.01,
+				"workP50": 0,
+				"workP95": 0
+			},
+			"svg-one-pose": {
+				"pageBusyPerMotion": {
+					"median": 590.11,
+					"min": 573.29,
+					"max": 607.76
+				},
+				"picturesPerMotion": {
+					"median": 11.17,
+					"min": 10.5,
+					"max": 11.83
+				},
+				"gapP50PerRun": {
+					"median": 50.99,
+					"min": 48.56,
+					"max": 54.77
+				},
+				"gapP95": 93.2,
+				"latencyP50": 48.16,
+				"latencyP95": 85.92,
+				"pageFrameP95": 83.34,
+				"workP50": 0,
+				"workP95": 0
+			},
+			"svg-worker-paths": {
+				"pageBusyPerMotion": {
+					"median": 619.74,
+					"min": 594.42,
+					"max": 625.15
+				},
+				"picturesPerMotion": {
+					"median": 14.33,
+					"min": 13.33,
+					"max": 15.33
+				},
+				"gapP50PerRun": {
+					"median": 42.26,
+					"min": 38.56,
+					"max": 44.91
+				},
+				"gapP95": 74.54,
+				"latencyP50": 62.45,
+				"latencyP95": 107.64,
+				"pageFrameP95": 66.66,
+				"workP50": 10.35,
+				"workP95": 15.58
+			},
+			"webgl": {
+				"pageBusyPerMotion": {
+					"median": 497.39,
+					"min": 467.54,
+					"max": 501.42
+				},
+				"picturesPerMotion": {
+					"median": 18.17,
+					"min": 17,
+					"max": 19.17
+				},
+				"gapP50PerRun": {
+					"median": 31.53,
+					"min": 29.29,
+					"max": 33.15
+				},
+				"gapP95": 44.04,
+				"latencyP50": 25.63,
+				"latencyP95": 34.81,
+				"pageFrameP95": 50,
+				"workP50": 0,
+				"workP95": 0
+			},
+			"gl-page": {
+				"pageBusyPerMotion": {
+					"median": 439.37,
+					"min": 424.58,
+					"max": 455.6
+				},
+				"picturesPerMotion": {
+					"median": 23.33,
+					"min": 20.5,
+					"max": 24.5
+				},
+				"gapP50PerRun": {
+					"median": 25.1,
+					"min": 19.18,
+					"max": 28.4
+				},
+				"gapP95": 37.14,
+				"latencyP50": 18.26,
+				"latencyP95": 25.16,
+				"pageFrameP95": 33.34,
+				"workP50": 0,
+				"workP95": 0
+			},
+			"gl-page · one pixel": {
+				"pageBusyPerMotion": {
+					"median": 370.14,
+					"min": 316.61,
+					"max": 395.55
+				},
+				"picturesPerMotion": {
+					"median": 33,
+					"min": 31.67,
+					"max": 34
+				},
+				"gapP50PerRun": {
+					"median": 16.67,
+					"min": 16.53,
+					"max": 17.04
+				},
+				"gapP95": 24.2,
+				"latencyP50": 9.71,
+				"latencyP95": 15.86,
+				"pageFrameP95": 16.67,
+				"workP50": 0,
+				"workP95": 0
+			},
+			"gl-gpu-faces": {
+				"pageBusyPerMotion": {
+					"median": 437.58,
+					"min": 418.55,
+					"max": 449.16
+				},
+				"picturesPerMotion": {
+					"median": 24.33,
+					"min": 20.83,
+					"max": 28.67
+				},
+				"gapP50PerRun": {
+					"median": 20.46,
+					"min": 17.7,
+					"max": 29.48
+				},
+				"gapP95": 35.84,
+				"latencyP50": 16.35,
+				"latencyP95": 22.6,
+				"pageFrameP95": 33.34,
+				"workP50": 0,
+				"workP95": 0
+			},
+			"gl-gpu-faces · one pixel": {
+				"pageBusyPerMotion": {
+					"median": 288.13,
+					"min": 268.53,
+					"max": 315.71
+				},
+				"picturesPerMotion": {
+					"median": 34,
+					"min": 33.67,
+					"max": 34
+				},
+				"gapP50PerRun": {
+					"median": 16.56,
+					"min": 16.45,
+					"max": 16.81
+				},
+				"gapP95": 20.58,
+				"latencyP50": 7.49,
+				"latencyP95": 11.43,
+				"pageFrameP95": 16.67,
+				"workP50": 0,
+				"workP95": 0
+			},
+			"gl-worker-vertices": {
+				"pageBusyPerMotion": {
+					"median": 465.3,
+					"min": 388.66,
+					"max": 496.39
+				},
+				"picturesPerMotion": {
+					"median": 33.67,
+					"min": 33.17,
+					"max": 34
+				},
+				"gapP50PerRun": {
+					"median": 16.6,
+					"min": 16.39,
+					"max": 17
+				},
+				"gapP95": 23.78,
+				"latencyP50": 28.11,
+				"latencyP95": 34.52,
+				"pageFrameP95": 16.67,
+				"workP50": 6.27,
+				"workP95": 10.55
+			},
+			"gl-worker-vertices · one pixel": {
+				"pageBusyPerMotion": {
+					"median": 140.62,
+					"min": 126.35,
+					"max": 163.7
+				},
+				"picturesPerMotion": {
+					"median": 33.83,
+					"min": 33.33,
+					"max": 34
+				},
+				"gapP50PerRun": {
+					"median": 16.69,
+					"min": 16.53,
+					"max": 16.81
+				},
+				"gapP95": 20.08,
+				"latencyP50": 19.83,
+				"latencyP95": 22.68,
+				"pageFrameP95": 16.67,
+				"workP50": 6.08,
+				"workP95": 9.41
+			},
+			"gl-worker": {
+				"pageBusyPerMotion": {
+					"median": 33.9,
+					"min": 29.27,
+					"max": 40.53
+				},
+				"picturesPerMotion": {
+					"median": 23.83,
+					"min": 21,
+					"max": 25.67
+				},
+				"gapP50PerRun": {
+					"median": 23.58,
+					"min": 20.52,
+					"max": 26.32
+				},
+				"gapP95": 35.75,
+				"latencyP50": 16.68,
+				"latencyP95": 25.15,
+				"pageFrameP95": 16.67,
+				"workP50": 8.17,
+				"workP95": 11.53
+			},
+			"gl-worker · one pixel": {
+				"pageBusyPerMotion": {
+					"median": 33.48,
+					"min": 27.05,
+					"max": 44.04
+				},
+				"picturesPerMotion": {
+					"median": 33.33,
+					"min": 33.17,
+					"max": 33.67
+				},
+				"gapP50PerRun": {
+					"median": 16.75,
+					"min": 16.52,
+					"max": 17
+				},
+				"gapP95": 22.28,
+				"latencyP50": 10.54,
+				"latencyP95": 14.85,
+				"pageFrameP95": 16.67,
+				"workP50": 7.69,
+				"workP95": 10.55
+			},
+			"canvas-page": {
+				"pageBusyPerMotion": {
+					"median": 503.85,
+					"min": 497.33,
+					"max": 511.66
+				},
+				"picturesPerMotion": {
+					"median": 16.33,
+					"min": 13.83,
+					"max": 18.33
+				},
+				"gapP50PerRun": {
+					"median": 33.5,
+					"min": 30.36,
+					"max": 39.48
+				},
+				"gapP95": 53.83,
+				"latencyP50": 28.73,
+				"latencyP95": 47.47,
+				"pageFrameP95": 50,
+				"workP50": 0,
+				"workP95": 0
+			},
+			"canvas-page · one pixel": {
+				"pageBusyPerMotion": {
+					"median": 453.82,
+					"min": 445.57,
+					"max": 455.44
+				},
+				"picturesPerMotion": {
+					"median": 28.67,
+					"min": 21.83,
+					"max": 32
+				},
+				"gapP50PerRun": {
+					"median": 17.94,
+					"min": 16.68,
+					"max": 25.28
+				},
+				"gapP95": 35.02,
+				"latencyP50": 14.86,
+				"latencyP95": 28.05,
+				"pageFrameP95": 33.34,
+				"workP50": 0,
+				"workP95": 0
+			},
+			"canvas-worker": {
+				"pageBusyPerMotion": {
+					"median": 33.9,
+					"min": 22.33,
+					"max": 40.08
+				},
+				"picturesPerMotion": {
+					"median": 23.83,
+					"min": 22,
+					"max": 27.17
+				},
+				"gapP50PerRun": {
+					"median": 23.34,
+					"min": 19.09,
+					"max": 25.41
+				},
+				"gapP95": 36.09,
+				"latencyP50": 15.61,
+				"latencyP95": 22.61,
+				"pageFrameP95": 16.67,
+				"workP50": 12.27,
+				"workP95": 18.47
+			},
+			"canvas-worker · one pixel": {
+				"pageBusyPerMotion": {
+					"median": 30.15,
+					"min": 22.1,
+					"max": 44.27
+				},
+				"picturesPerMotion": {
+					"median": 25.83,
+					"min": 23.33,
+					"max": 28.83
+				},
+				"gapP50PerRun": {
+					"median": 21.25,
+					"min": 17.95,
+					"max": 23.33
+				},
+				"gapP95": 34.45,
+				"latencyP50": 14.11,
+				"latencyP95": 20.77,
+				"pageFrameP95": 16.67,
+				"workP50": 12.41,
+				"workP95": 18.49
+			}
+		},
+		"first · low-phone": {
+			"svg": {
+				"first": {
+					"median": 137.56,
+					"min": 129.63,
+					"max": 267.23
+				},
+				"second": {
+					"median": 108.65,
+					"min": 98.13,
+					"max": 150.16
+				},
+				"extraGzipBytes": 0
+			},
+			"svg-one-pose": {
+				"first": {
+					"median": 173.75,
+					"min": 151.44,
+					"max": 278.65
+				},
+				"second": {
+					"median": 136.28,
+					"min": 104.66,
+					"max": 195.94
+				},
+				"extraGzipBytes": 0
+			},
+			"svg-worker-paths": {
+				"first": {
+					"median": 180.02,
+					"min": 161.08,
+					"max": 197.08
+				},
+				"second": {
+					"median": 143.37,
+					"min": 119.38,
+					"max": 192.02
+				},
+				"extraGzipBytes": 13249
+			},
+			"webgl": {
+				"first": {
+					"median": 434.26,
+					"min": 400.56,
+					"max": 514.31
+				},
+				"second": {
+					"median": 66.36,
+					"min": 26.55,
+					"max": 120.02
+				},
+				"extraGzipBytes": 0
+			},
+			"gl-page": {
+				"first": {
+					"median": 185,
+					"min": 177.09,
+					"max": 208.08
+				},
+				"second": {
+					"median": 51.32,
+					"min": 42.46,
+					"max": 61.18
+				},
+				"extraGzipBytes": 0
+			},
+			"gl-gpu-faces": {
+				"first": {
+					"median": 194.94,
+					"min": 172.82,
+					"max": 211.77
+				},
+				"second": {
+					"median": 36.64,
+					"min": 28.15,
+					"max": 72.73
+				},
+				"extraGzipBytes": 0
+			},
+			"gl-worker-vertices": {
+				"first": {
+					"median": 237.35,
+					"min": 214.19,
+					"max": 273.06
+				},
+				"second": {
+					"median": 72.27,
+					"min": 62.68,
+					"max": 78.67
+				},
+				"extraGzipBytes": 13249
+			},
+			"gl-worker": {
+				"first": {
+					"median": 252.67,
+					"min": 245.71,
+					"max": 319.94
+				},
+				"second": {
+					"median": 69.08,
+					"min": 59.9,
+					"max": 76.75
+				},
+				"extraGzipBytes": 13249
+			},
+			"canvas-page": {
+				"first": {
+					"median": 80.47,
+					"min": 69.61,
+					"max": 113.56
+				},
+				"second": {
+					"median": 58.02,
+					"min": 46.42,
+					"max": 93.35
+				},
+				"extraGzipBytes": 0
+			},
+			"canvas-worker": {
+				"first": {
+					"median": 112.71,
+					"min": 90.65,
+					"max": 121.41
+				},
+				"second": {
+					"median": 53.54,
+					"min": 45.18,
+					"max": 63.75
+				},
+				"extraGzipBytes": 13249
+			}
+		},
+		"transfer · low-phone": {
+			"sendingTheLayout": "DataCloneError",
+			"moment": {
+				"bytes": 8,
+				"pageMsThereAndBack": {
+					"median": 0.22,
+					"min": 0.18,
+					"max": 0.28
+				}
+			},
+			"pose": {
+				"bytes": 56293,
+				"pageMsThereAndBack": {
+					"median": 2.79,
+					"min": 2.58,
+					"max": 3.14
+				}
+			},
+			"paths": {
+				"bytes": 115888,
+				"pageMsThereAndBack": {
+					"median": 3.92,
+					"min": 3.7,
+					"max": 4.31
+				}
+			},
+			"vertices-copied": {
+				"bytes": 300720,
+				"pageMsThereAndBack": {
+					"median": 1.37,
+					"min": 1.19,
+					"max": 1.54
+				}
+			},
+			"vertices-transferred": {
+				"bytes": 300720,
+				"pageMsThereAndBack": {
+					"median": 0.38,
+					"min": 0.31,
+					"max": 0.5
+				}
+			}
+		},
+		"change · low-phone": {
+			"svg · newest-wins": {
+				"answered": {
+					"median": 25.34,
+					"min": 21.19,
+					"max": 51.94
+				},
+				"answeredP95": 47.38,
+				"stalePictures": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				}
+			},
+			"svg-one-pose · newest-wins": {
+				"answered": {
+					"median": 32.2,
+					"min": 23.64,
+					"max": 65.98
+				},
+				"answeredP95": 62.72,
+				"stalePictures": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				}
+			},
+			"gl-page · newest-wins": {
+				"answered": {
+					"median": 8.78,
+					"min": 6.4,
+					"max": 12.86
+				},
+				"answeredP95": 11.81,
+				"stalePictures": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				}
+			},
+			"gl-gpu-faces · newest-wins": {
+				"answered": {
+					"median": 7.4,
+					"min": 4.54,
+					"max": 12.18
+				},
+				"answeredP95": 11.93,
+				"stalePictures": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				}
+			},
+			"svg-worker-paths · newest-wins": {
+				"answered": {
+					"median": 43.34,
+					"min": 29.19,
+					"max": 96.83
+				},
+				"answeredP95": 71.4,
+				"stalePictures": {
+					"median": 1,
+					"min": 1,
+					"max": 1
+				}
+			},
+			"gl-worker-vertices · newest-wins": {
+				"answered": {
+					"median": 19.88,
+					"min": 17.61,
+					"max": 24.6
+				},
+				"answeredP95": 22.46,
+				"stalePictures": {
+					"median": 1,
+					"min": 1,
+					"max": 1
+				}
+			},
+			"gl-worker-vertices · every-ask": {
+				"answered": {
+					"median": 19.96,
+					"min": 17.5,
+					"max": 23
+				},
+				"answeredP95": 22.15,
+				"stalePictures": {
+					"median": 1,
+					"min": 1,
+					"max": 1
+				}
+			},
+			"gl-worker-vertices · restart": {
+				"answered": {
+					"median": 106.05,
+					"min": 84.71,
+					"max": 137.96
+				},
+				"answeredP95": 136.92,
+				"stalePictures": {
+					"median": 1,
+					"min": 1,
+					"max": 1
+				}
+			},
+			"gl-worker · newest-wins": {
+				"answered": {
+					"median": 8.36,
+					"min": 5.72,
+					"max": 13.28
+				},
+				"answeredP95": 11.83,
+				"stalePictures": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				}
+			},
+			"gl-worker · every-ask": {
+				"answered": {
+					"median": 8.38,
+					"min": 5.33,
+					"max": 11.17
+				},
+				"answeredP95": 11.16,
+				"stalePictures": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				}
+			},
+			"gl-worker · restart": {
+				"answered": {
+					"median": 259.65,
+					"min": 204.68,
+					"max": 312.86
+				},
+				"answeredP95": 311.15,
+				"stalePictures": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				}
+			}
+		},
+		"motion · mid-phone": {
+			"nothing": {
+				"pageBusyPerMotion": {
+					"median": 28.73,
+					"min": 26.29,
+					"max": 31.17
+				},
+				"picturesPerMotion": {
+					"median": 34,
+					"min": 34,
+					"max": 34
+				},
+				"gapP50PerRun": {
+					"median": 16.65,
+					"min": 16.6,
+					"max": 16.69
+				},
+				"gapP95": 17.79,
+				"latencyP50": 0.62,
+				"latencyP95": 1.15,
+				"pageFrameP95": 16.67,
+				"workP50": 0,
+				"workP95": 0
+			},
+			"svg": {
+				"pageBusyPerMotion": {
+					"median": 499.68,
+					"min": 476.55,
+					"max": 535.39
+				},
+				"picturesPerMotion": {
+					"median": 25.33,
+					"min": 22.17,
+					"max": 26.67
+				},
+				"gapP50PerRun": {
+					"median": 19.8,
+					"min": 18.86,
+					"max": 21.33
+				},
+				"gapP95": 45.51,
+				"latencyP50": 14.88,
+				"latencyP95": 43.17,
+				"pageFrameP95": 49.99,
+				"workP50": 0,
+				"workP95": 0
+			},
+			"svg-one-pose": {
+				"pageBusyPerMotion": {
+					"median": 582.43,
+					"min": 572.6,
+					"max": 599.73
+				},
+				"picturesPerMotion": {
+					"median": 16.33,
+					"min": 13.67,
+					"max": 18.5
+				},
+				"gapP50PerRun": {
+					"median": 33.76,
+					"min": 31.29,
+					"max": 39.86
+				},
+				"gapP95": 63.85,
+				"latencyP50": 31.45,
+				"latencyP95": 60.75,
+				"pageFrameP95": 66.66,
+				"workP50": 0,
+				"workP95": 0
+			},
+			"svg-worker-paths": {
+				"pageBusyPerMotion": {
+					"median": 597.28,
+					"min": 573.89,
+					"max": 607.91
+				},
+				"picturesPerMotion": {
+					"median": 19.67,
+					"min": 16,
+					"max": 22.83
+				},
+				"gapP50PerRun": {
+					"median": 28.77,
+					"min": 24.13,
+					"max": 35.19
+				},
+				"gapP95": 53.35,
+				"latencyP50": 42.06,
+				"latencyP95": 78.89,
+				"pageFrameP95": 50,
+				"workP50": 6.94,
+				"workP95": 10.48
+			},
+			"webgl": {
+				"pageBusyPerMotion": {
+					"median": 471.82,
+					"min": 458.39,
+					"max": 482.89
+				},
+				"picturesPerMotion": {
+					"median": 20,
+					"min": 19,
+					"max": 21.17
+				},
+				"gapP50PerRun": {
+					"median": 29.37,
+					"min": 26.51,
+					"max": 31.27
+				},
+				"gapP95": 39.13,
+				"latencyP50": 22.62,
+				"latencyP95": 28.89,
+				"pageFrameP95": 50,
+				"workP50": 0,
+				"workP95": 0
+			},
+			"gl-page": {
+				"pageBusyPerMotion": {
+					"median": 428.41,
+					"min": 416.82,
+					"max": 445.53
+				},
+				"picturesPerMotion": {
+					"median": 23.83,
+					"min": 20.5,
+					"max": 27.67
+				},
+				"gapP50PerRun": {
+					"median": 21.66,
+					"min": 18.02,
+					"max": 29.47
+				},
+				"gapP95": 35.94,
+				"latencyP50": 16.83,
+				"latencyP95": 22.56,
+				"pageFrameP95": 33.34,
+				"workP50": 0,
+				"workP95": 0
+			},
+			"gl-page · one pixel": {
+				"pageBusyPerMotion": {
+					"median": 289.04,
+					"min": 244.93,
+					"max": 315.54
+				},
+				"picturesPerMotion": {
+					"median": 34,
+					"min": 33.83,
+					"max": 34
+				},
+				"gapP50PerRun": {
+					"median": 16.55,
+					"min": 16.45,
+					"max": 16.91
+				},
+				"gapP95": 20.5,
+				"latencyP50": 7.34,
+				"latencyP95": 10.97,
+				"pageFrameP95": 16.67,
+				"workP50": 0,
+				"workP95": 0
+			},
+			"gl-gpu-faces": {
+				"pageBusyPerMotion": {
+					"median": 439.3,
+					"min": 398.38,
+					"max": 449.57
+				},
+				"picturesPerMotion": {
+					"median": 29.17,
+					"min": 21.83,
+					"max": 33
+				},
+				"gapP50PerRun": {
+					"median": 17.37,
+					"min": 16.69,
+					"max": 27.46
+				},
+				"gapP95": 33.27,
+				"latencyP50": 14.5,
+				"latencyP95": 19.19,
+				"pageFrameP95": 33.34,
+				"workP50": 0,
+				"workP95": 0
+			},
+			"gl-gpu-faces · one pixel": {
+				"pageBusyPerMotion": {
+					"median": 227.94,
+					"min": 207.32,
+					"max": 256.35
+				},
+				"picturesPerMotion": {
+					"median": 34,
+					"min": 33.83,
+					"max": 34
+				},
+				"gapP50PerRun": {
+					"median": 16.69,
+					"min": 16.55,
+					"max": 16.78
+				},
+				"gapP95": 19.32,
+				"latencyP50": 6,
+				"latencyP95": 8.14,
+				"pageFrameP95": 16.67,
+				"workP50": 0,
+				"workP95": 0
+			},
+			"gl-worker-vertices": {
+				"pageBusyPerMotion": {
+					"median": 430.3,
+					"min": 377.09,
+					"max": 457.45
+				},
+				"picturesPerMotion": {
+					"median": 34,
+					"min": 33.67,
+					"max": 34
+				},
+				"gapP50PerRun": {
+					"median": 16.69,
+					"min": 16.52,
+					"max": 16.81
+				},
+				"gapP95": 21.53,
+				"latencyP50": 27.92,
+				"latencyP95": 32.34,
+				"pageFrameP95": 16.67,
+				"workP50": 5,
+				"workP95": 7.04
+			},
+			"gl-worker-vertices · one pixel": {
+				"pageBusyPerMotion": {
+					"median": 110.21,
+					"min": 101.79,
+					"max": 118.14
+				},
+				"picturesPerMotion": {
+					"median": 34,
+					"min": 34,
+					"max": 34
+				},
+				"gapP50PerRun": {
+					"median": 16.7,
+					"min": 16.63,
+					"max": 16.73
+				},
+				"gapP95": 18.95,
+				"latencyP50": 19.11,
+				"latencyP95": 20.95,
+				"pageFrameP95": 16.67,
+				"workP50": 4.67,
+				"workP95": 6.44
+			},
+			"gl-worker": {
+				"pageBusyPerMotion": {
+					"median": 24.64,
+					"min": 22.68,
+					"max": 26.85
+				},
+				"picturesPerMotion": {
+					"median": 26.5,
+					"min": 24.33,
+					"max": 27.83
+				},
+				"gapP50PerRun": {
+					"median": 19.72,
+					"min": 18.44,
+					"max": 22.27
+				},
+				"gapP95": 33.97,
+				"latencyP50": 14.58,
+				"latencyP95": 24.93,
+				"pageFrameP95": 16.67,
+				"workP50": 5.28,
+				"workP95": 8.1
+			},
+			"gl-worker · one pixel": {
+				"pageBusyPerMotion": {
+					"median": 27.13,
+					"min": 24.51,
+					"max": 29.81
+				},
+				"picturesPerMotion": {
+					"median": 34,
+					"min": 33.83,
+					"max": 34
+				},
+				"gapP50PerRun": {
+					"median": 16.59,
+					"min": 16.44,
+					"max": 16.79
+				},
+				"gapP95": 20.11,
+				"latencyP50": 7.93,
+				"latencyP95": 10.64,
+				"pageFrameP95": 16.67,
+				"workP50": 5.47,
+				"workP95": 7.18
+			},
+			"canvas-page": {
+				"pageBusyPerMotion": {
+					"median": 447.25,
+					"min": 427.26,
+					"max": 463
+				},
+				"picturesPerMotion": {
+					"median": 21.83,
+					"min": 19,
+					"max": 22.33
+				},
+				"gapP50PerRun": {
+					"median": 25.51,
+					"min": 23.54,
+					"max": 29.66
+				},
+				"gapP95": 41.5,
+				"latencyP50": 19.33,
+				"latencyP95": 31.82,
+				"pageFrameP95": 33.34,
+				"workP50": 0,
+				"workP95": 0
+			},
+			"canvas-page · one pixel": {
+				"pageBusyPerMotion": {
+					"median": 385.78,
+					"min": 354.76,
+					"max": 393.35
+				},
+				"picturesPerMotion": {
+					"median": 31.33,
+					"min": 28.33,
+					"max": 32.67
+				},
+				"gapP50PerRun": {
+					"median": 17.01,
+					"min": 16.82,
+					"max": 18.28
+				},
+				"gapP95": 27.59,
+				"latencyP50": 10.78,
+				"latencyP95": 18.77,
+				"pageFrameP95": 33.33,
+				"workP50": 0,
+				"workP95": 0
+			},
+			"canvas-worker": {
+				"pageBusyPerMotion": {
+					"median": 26.39,
+					"min": 22.25,
+					"max": 29.67
+				},
+				"picturesPerMotion": {
+					"median": 32.5,
+					"min": 31.83,
+					"max": 33.17
+				},
+				"gapP50PerRun": {
+					"median": 16.9,
+					"min": 16.52,
+					"max": 17.34
+				},
+				"gapP95": 25.23,
+				"latencyP50": 11.82,
+				"latencyP95": 16.84,
+				"pageFrameP95": 16.67,
+				"workP50": 8.81,
+				"workP95": 12.54
+			},
+			"canvas-worker · one pixel": {
+				"pageBusyPerMotion": {
+					"median": 26.73,
+					"min": 23.39,
+					"max": 27.28
+				},
+				"picturesPerMotion": {
+					"median": 33.83,
+					"min": 33.33,
+					"max": 34
+				},
+				"gapP50PerRun": {
+					"median": 16.62,
+					"min": 16.53,
+					"max": 16.74
+				},
+				"gapP95": 21.58,
+				"latencyP50": 10.19,
+				"latencyP95": 14.02,
+				"pageFrameP95": 16.67,
+				"workP50": 8.8,
+				"workP95": 12.19
+			}
+		},
+		"first · mid-phone": {
+			"svg": {
+				"first": {
+					"median": 91.79,
+					"min": 83.52,
+					"max": 105.93
+				},
+				"second": {
+					"median": 70.8,
+					"min": 64.17,
+					"max": 77.61
+				},
+				"extraGzipBytes": 0
+			},
+			"svg-one-pose": {
+				"first": {
+					"median": 108.84,
+					"min": 95.55,
+					"max": 154.71
+				},
+				"second": {
+					"median": 70.63,
+					"min": 64.58,
+					"max": 82.42
+				},
+				"extraGzipBytes": 0
+			},
+			"svg-worker-paths": {
+				"first": {
+					"median": 141.58,
+					"min": 106.23,
+					"max": 164.78
+				},
+				"second": {
+					"median": 96.26,
+					"min": 81.14,
+					"max": 146
+				},
+				"extraGzipBytes": 13249
+			},
+			"webgl": {
+				"first": {
+					"median": 339.12,
+					"min": 311.93,
+					"max": 378.42
+				},
+				"second": {
+					"median": 47.49,
+					"min": 28.25,
+					"max": 49.64
+				},
+				"extraGzipBytes": 0
+			},
+			"gl-page": {
+				"first": {
+					"median": 149.3,
+					"min": 136.11,
+					"max": 170.42
+				},
+				"second": {
+					"median": 32.66,
+					"min": 30.47,
+					"max": 41.03
+				},
+				"extraGzipBytes": 0
+			},
+			"gl-gpu-faces": {
+				"first": {
+					"median": 160.89,
+					"min": 153.56,
+					"max": 182.76
+				},
+				"second": {
+					"median": 28.19,
+					"min": 25.06,
+					"max": 41.21
+				},
+				"extraGzipBytes": 0
+			},
+			"gl-worker-vertices": {
+				"first": {
+					"median": 193.17,
+					"min": 176.32,
+					"max": 219.53
+				},
+				"second": {
+					"median": 52.71,
+					"min": 45.85,
+					"max": 57.75
+				},
+				"extraGzipBytes": 13249
+			},
+			"gl-worker": {
+				"first": {
+					"median": 198.84,
+					"min": 190.39,
+					"max": 241.56
+				},
+				"second": {
+					"median": 45.92,
+					"min": 41.43,
+					"max": 52.67
+				},
+				"extraGzipBytes": 13249
+			},
+			"canvas-page": {
+				"first": {
+					"median": 59.54,
+					"min": 44.75,
+					"max": 77.13
+				},
+				"second": {
+					"median": 31.94,
+					"min": 26.08,
+					"max": 55.42
+				},
+				"extraGzipBytes": 0
+			},
+			"canvas-worker": {
+				"first": {
+					"median": 80.73,
+					"min": 67.99,
+					"max": 91.09
+				},
+				"second": {
+					"median": 30.98,
+					"min": 29.15,
+					"max": 42.24
+				},
+				"extraGzipBytes": 13249
+			}
+		},
+		"transfer · mid-phone": {
+			"sendingTheLayout": "DataCloneError",
+			"moment": {
+				"bytes": 8,
+				"pageMsThereAndBack": {
+					"median": 0.14,
+					"min": 0.12,
+					"max": 0.24
+				}
+			},
+			"pose": {
+				"bytes": 56293,
+				"pageMsThereAndBack": {
+					"median": 2.22,
+					"min": 1.99,
+					"max": 2.77
+				}
+			},
+			"paths": {
+				"bytes": 115888,
+				"pageMsThereAndBack": {
+					"median": 2.88,
+					"min": 2.72,
+					"max": 2.99
+				}
+			},
+			"vertices-copied": {
+				"bytes": 300720,
+				"pageMsThereAndBack": {
+					"median": 1.06,
+					"min": 0.99,
+					"max": 1.13
+				}
+			},
+			"vertices-transferred": {
+				"bytes": 300720,
+				"pageMsThereAndBack": {
+					"median": 0.27,
+					"min": 0.19,
+					"max": 0.3
+				}
+			}
+		},
+		"change · mid-phone": {
+			"svg · newest-wins": {
+				"answered": {
+					"median": 18.17,
+					"min": 9.98,
+					"max": 31.22
+				},
+				"answeredP95": 29.94,
+				"stalePictures": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				}
+			},
+			"svg-one-pose · newest-wins": {
+				"answered": {
+					"median": 22.78,
+					"min": 16.92,
+					"max": 72.08
+				},
+				"answeredP95": 51.27,
+				"stalePictures": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				}
+			},
+			"gl-page · newest-wins": {
+				"answered": {
+					"median": 6.5,
+					"min": 4.47,
+					"max": 10
+				},
+				"answeredP95": 9.12,
+				"stalePictures": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				}
+			},
+			"gl-gpu-faces · newest-wins": {
+				"answered": {
+					"median": 5.32,
+					"min": 3.96,
+					"max": 7.17
+				},
+				"answeredP95": 6.94,
+				"stalePictures": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				}
+			},
+			"svg-worker-paths · newest-wins": {
+				"answered": {
+					"median": 37.45,
+					"min": 22.88,
+					"max": 82.54
+				},
+				"answeredP95": 57.17,
+				"stalePictures": {
+					"median": 1,
+					"min": 1,
+					"max": 1
+				}
+			},
+			"gl-worker-vertices · newest-wins": {
+				"answered": {
+					"median": 19.22,
+					"min": 17.38,
+					"max": 21.76
+				},
+				"answeredP95": 21.21,
+				"stalePictures": {
+					"median": 1,
+					"min": 1,
+					"max": 1
+				}
+			},
+			"gl-worker-vertices · every-ask": {
+				"answered": {
+					"median": 19.46,
+					"min": 16.2,
+					"max": 22.11
+				},
+				"answeredP95": 21.73,
+				"stalePictures": {
+					"median": 1,
+					"min": 1,
+					"max": 1
+				}
+			},
+			"gl-worker-vertices · restart": {
+				"answered": {
+					"median": 85.62,
+					"min": 67.79,
+					"max": 104.05
+				},
+				"answeredP95": 97.69,
+				"stalePictures": {
+					"median": 1,
+					"min": 1,
+					"max": 1
+				}
+			},
+			"gl-worker · newest-wins": {
+				"answered": {
+					"median": 6.55,
+					"min": 4.69,
+					"max": 13.56
+				},
+				"answeredP95": 11.62,
+				"stalePictures": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				}
+			},
+			"gl-worker · every-ask": {
+				"answered": {
+					"median": 6.34,
+					"min": 4.82,
+					"max": 10.42
+				},
+				"answeredP95": 9.63,
+				"stalePictures": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				}
+			},
+			"gl-worker · restart": {
+				"answered": {
+					"median": 212.58,
+					"min": 163.34,
+					"max": 269.51
+				},
+				"answeredP95": 253.93,
+				"stalePictures": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				}
+			}
+		},
+		"motion · desktop": {
+			"nothing": {
+				"pageBusyPerMotion": {
+					"median": 10.4,
+					"min": 9.26,
+					"max": 10.64
+				},
+				"picturesPerMotion": {
+					"median": 34,
+					"min": 34,
+					"max": 34
+				},
+				"gapP50PerRun": {
+					"median": 16.66,
+					"min": 16.65,
+					"max": 16.66
+				},
+				"gapP95": 16.85,
+				"latencyP50": 0.2,
+				"latencyP95": 0.26,
+				"pageFrameP95": 16.67,
+				"workP50": 0,
+				"workP95": 0
+			},
+			"svg": {
+				"pageBusyPerMotion": {
+					"median": 178.82,
+					"min": 172.45,
+					"max": 190.67
+				},
+				"picturesPerMotion": {
+					"median": 34,
+					"min": 34,
+					"max": 34
+				},
+				"gapP50PerRun": {
+					"median": 16.61,
+					"min": 16.55,
+					"max": 16.69
+				},
+				"gapP95": 19.96,
+				"latencyP50": 5.2,
+				"latencyP95": 8.92,
+				"pageFrameP95": 16.67,
+				"workP50": 0,
+				"workP95": 0
+			},
+			"svg-one-pose": {
+				"pageBusyPerMotion": {
+					"median": 278.08,
+					"min": 261.42,
+					"max": 315.79
+				},
+				"picturesPerMotion": {
+					"median": 34,
+					"min": 33.83,
+					"max": 34
+				},
+				"gapP50PerRun": {
+					"median": 16.57,
+					"min": 16.4,
+					"max": 16.69
+				},
+				"gapP95": 21.24,
+				"latencyP50": 7.01,
+				"latencyP95": 11.71,
+				"pageFrameP95": 16.67,
+				"workP50": 0,
+				"workP95": 0
+			},
+			"svg-worker-paths": {
+				"pageBusyPerMotion": {
+					"median": 246.08,
+					"min": 214.27,
+					"max": 281.58
+				},
+				"picturesPerMotion": {
+					"median": 34,
+					"min": 33.83,
+					"max": 34
+				},
+				"gapP50PerRun": {
+					"median": 16.67,
+					"min": 16.6,
+					"max": 16.72
+				},
+				"gapP95": 19.01,
+				"latencyP50": 19.88,
+				"latencyP95": 22.29,
+				"pageFrameP95": 16.67,
+				"workP50": 1.58,
+				"workP95": 2.14
+			},
+			"webgl": {
+				"pageBusyPerMotion": {
+					"median": 542.3,
+					"min": 540.23,
+					"max": 547.66
+				},
+				"picturesPerMotion": {
+					"median": 16.33,
+					"min": 15,
+					"max": 17.5
+				},
+				"gapP50PerRun": {
+					"median": 36.03,
+					"min": 30.16,
+					"max": 39.51
+				},
+				"gapP95": 52.63,
+				"latencyP50": 31.69,
+				"latencyP95": 46.22,
+				"pageFrameP95": 50.01,
+				"workP50": 0,
+				"workP95": 0
+			},
+			"gl-page": {
+				"pageBusyPerMotion": {
+					"median": 505.02,
+					"min": 495.53,
+					"max": 510.58
+				},
+				"picturesPerMotion": {
+					"median": 16.67,
+					"min": 15.33,
+					"max": 17.67
+				},
+				"gapP50PerRun": {
+					"median": 34.42,
+					"min": 31.69,
+					"max": 38.42
+				},
+				"gapP95": 52.32,
+				"latencyP50": 28.65,
+				"latencyP95": 43.47,
+				"pageFrameP95": 50,
+				"workP50": 0,
+				"workP95": 0
+			},
+			"gl-page · one pixel": {
+				"pageBusyPerMotion": {
+					"median": 116.86,
+					"min": 111.26,
+					"max": 125.62
+				},
+				"picturesPerMotion": {
+					"median": 34,
+					"min": 34,
+					"max": 34
+				},
+				"gapP50PerRun": {
+					"median": 16.67,
+					"min": 16.6,
+					"max": 16.7
+				},
+				"gapP95": 17.68,
+				"latencyP50": 3.2,
+				"latencyP95": 4.02,
+				"pageFrameP95": 16.67,
+				"workP50": 0,
+				"workP95": 0
+			},
+			"gl-gpu-faces": {
+				"pageBusyPerMotion": {
+					"median": 501.98,
+					"min": 498.91,
+					"max": 505.69
+				},
+				"picturesPerMotion": {
+					"median": 16.83,
+					"min": 15,
+					"max": 17.67
+				},
+				"gapP50PerRun": {
+					"median": 34.54,
+					"min": 32.73,
+					"max": 39.08
+				},
+				"gapP95": 52.12,
+				"latencyP50": 28.16,
+				"latencyP95": 43.47,
+				"pageFrameP95": 50,
+				"workP50": 0,
+				"workP95": 0
+			},
+			"gl-gpu-faces · one pixel": {
+				"pageBusyPerMotion": {
+					"median": 110.12,
+					"min": 95.52,
+					"max": 113.89
+				},
+				"picturesPerMotion": {
+					"median": 34,
+					"min": 34,
+					"max": 34
+				},
+				"gapP50PerRun": {
+					"median": 16.66,
+					"min": 16.63,
+					"max": 16.68
+				},
+				"gapP95": 17.46,
+				"latencyP50": 2.92,
+				"latencyP95": 3.64,
+				"pageFrameP95": 16.67,
+				"workP50": 0,
+				"workP95": 0
+			},
+			"gl-worker-vertices": {
+				"pageBusyPerMotion": {
+					"median": 597.96,
+					"min": 595.67,
+					"max": 605.84
+				},
+				"picturesPerMotion": {
+					"median": 21.33,
+					"min": 19.83,
+					"max": 21.83
+				},
+				"gapP50PerRun": {
+					"median": 26.89,
+					"min": 25.32,
+					"max": 28.42
+				},
+				"gapP95": 41.86,
+				"latencyP50": 40.86,
+				"latencyP95": 64.01,
+				"pageFrameP95": 49.99,
+				"workP50": 1.26,
+				"workP95": 1.87
+			},
+			"gl-worker-vertices · one pixel": {
+				"pageBusyPerMotion": {
+					"median": 74.81,
+					"min": 72.97,
+					"max": 78.38
+				},
+				"picturesPerMotion": {
+					"median": 34,
+					"min": 34,
+					"max": 34
+				},
+				"gapP50PerRun": {
+					"median": 16.67,
+					"min": 16.65,
+					"max": 16.69
+				},
+				"gapP95": 17.35,
+				"latencyP50": 18.52,
+				"latencyP95": 19,
+				"pageFrameP95": 16.67,
+				"workP50": 1.09,
+				"workP95": 1.68
+			},
+			"gl-worker": {
+				"pageBusyPerMotion": {
+					"median": 16.39,
+					"min": 15.8,
+					"max": 17.57
+				},
+				"picturesPerMotion": {
+					"median": 14,
+					"min": 13.67,
+					"max": 14.5
+				},
+				"gapP50PerRun": {
+					"median": 38.22,
+					"min": 37.03,
+					"max": 45.06
+				},
+				"gapP95": 56.8,
+				"latencyP50": 32.17,
+				"latencyP95": 48.08,
+				"pageFrameP95": 16.67,
+				"workP50": 13.2,
+				"workP95": 19.16
+			},
+			"gl-worker · one pixel": {
+				"pageBusyPerMotion": {
+					"median": 20.53,
+					"min": 17.65,
+					"max": 24.63
+				},
+				"picturesPerMotion": {
+					"median": 34,
+					"min": 34,
+					"max": 34
+				},
+				"gapP50PerRun": {
+					"median": 16.72,
+					"min": 16.64,
+					"max": 16.72
+				},
+				"gapP95": 18.3,
+				"latencyP50": 3.46,
+				"latencyP95": 5.13,
+				"pageFrameP95": 16.67,
+				"workP50": 1.29,
+				"workP95": 1.8
+			},
+			"canvas-page": {
+				"pageBusyPerMotion": {
+					"median": 301.76,
+					"min": 266.58,
+					"max": 352.08
+				},
+				"picturesPerMotion": {
+					"median": 34,
+					"min": 34,
+					"max": 34
+				},
+				"gapP50PerRun": {
+					"median": 16.66,
+					"min": 16.61,
+					"max": 16.8
+				},
+				"gapP95": 19.27,
+				"latencyP50": 8.49,
+				"latencyP95": 11.72,
+				"pageFrameP95": 16.67,
+				"workP50": 0,
+				"workP95": 0
+			},
+			"canvas-page · one pixel": {
+				"pageBusyPerMotion": {
+					"median": 114.11,
+					"min": 102.73,
+					"max": 131.11
+				},
+				"picturesPerMotion": {
+					"median": 34,
+					"min": 34,
+					"max": 34
+				},
+				"gapP50PerRun": {
+					"median": 16.63,
+					"min": 16.58,
+					"max": 16.71
+				},
+				"gapP95": 18.13,
+				"latencyP50": 2.94,
+				"latencyP95": 4.46,
+				"pageFrameP95": 16.67,
+				"workP50": 0,
+				"workP95": 0
+			},
+			"canvas-worker": {
+				"pageBusyPerMotion": {
+					"median": 24.34,
+					"min": 20.52,
+					"max": 25.46
+				},
+				"picturesPerMotion": {
+					"median": 34,
+					"min": 34,
+					"max": 34
+				},
+				"gapP50PerRun": {
+					"median": 16.67,
+					"min": 16.54,
+					"max": 16.71
+				},
+				"gapP95": 19.77,
+				"latencyP50": 8.64,
+				"latencyP95": 12.09,
+				"pageFrameP95": 16.67,
+				"workP50": 2.96,
+				"workP95": 4.28
+			},
+			"canvas-worker · one pixel": {
+				"pageBusyPerMotion": {
+					"median": 20.53,
+					"min": 18.11,
+					"max": 22.44
+				},
+				"picturesPerMotion": {
+					"median": 34,
+					"min": 34,
+					"max": 34
+				},
+				"gapP50PerRun": {
+					"median": 16.67,
+					"min": 16.63,
+					"max": 16.68
+				},
+				"gapP95": 18.07,
+				"latencyP50": 2.98,
+				"latencyP95": 4.32,
+				"pageFrameP95": 16.67,
+				"workP50": 1.98,
+				"workP95": 2.91
+			}
+		},
+		"first · desktop": {
+			"svg": {
+				"first": {
+					"median": 23.43,
+					"min": 20.19,
+					"max": 25.25
+				},
+				"second": {
+					"median": 16.31,
+					"min": 12.88,
+					"max": 21.63
+				},
+				"extraGzipBytes": 0
+			},
+			"svg-one-pose": {
+				"first": {
+					"median": 27.56,
+					"min": 23.71,
+					"max": 33.36
+				},
+				"second": {
+					"median": 10.58,
+					"min": 10.26,
+					"max": 15.66
+				},
+				"extraGzipBytes": 0
+			},
+			"svg-worker-paths": {
+				"first": {
+					"median": 45.63,
+					"min": 38.4,
+					"max": 48.33
+				},
+				"second": {
+					"median": 20.54,
+					"min": 20.24,
+					"max": 25.74
+				},
+				"extraGzipBytes": 13249
+			},
+			"webgl": {
+				"first": {
+					"median": 152.1,
+					"min": 147.83,
+					"max": 176.67
+				},
+				"second": {
+					"median": 9.53,
+					"min": 8.65,
+					"max": 9.81
+				},
+				"extraGzipBytes": 0
+			},
+			"gl-page": {
+				"first": {
+					"median": 91.44,
+					"min": 84.71,
+					"max": 114.03
+				},
+				"second": {
+					"median": 9.83,
+					"min": 8.44,
+					"max": 11.64
+				},
+				"extraGzipBytes": 0
+			},
+			"gl-gpu-faces": {
+				"first": {
+					"median": 111.44,
+					"min": 100.99,
+					"max": 118.23
+				},
+				"second": {
+					"median": 5.63,
+					"min": 5.1,
+					"max": 7.28
+				},
+				"extraGzipBytes": 0
+			},
+			"gl-worker-vertices": {
+				"first": {
+					"median": 107.04,
+					"min": 100.41,
+					"max": 117.5
+				},
+				"second": {
+					"median": 15.83,
+					"min": 15.57,
+					"max": 16.29
+				},
+				"extraGzipBytes": 13249
+			},
+			"gl-worker": {
+				"first": {
+					"median": 96.55,
+					"min": 95.46,
+					"max": 103.37
+				},
+				"second": {
+					"median": 11.67,
+					"min": 9.91,
+					"max": 14.44
+				},
+				"extraGzipBytes": 13249
+			},
+			"canvas-page": {
+				"first": {
+					"median": 16.19,
+					"min": 13.78,
+					"max": 20.57
+				},
+				"second": {
+					"median": 7.61,
+					"min": 6.96,
+					"max": 10.04
+				},
+				"extraGzipBytes": 0
+			},
+			"canvas-worker": {
+				"first": {
+					"median": 26.17,
+					"min": 25.42,
+					"max": 30.77
+				},
+				"second": {
+					"median": 8.13,
+					"min": 7.03,
+					"max": 10.84
+				},
+				"extraGzipBytes": 13249
+			}
+		},
+		"transfer · desktop": {
+			"sendingTheLayout": "DataCloneError",
+			"moment": {
+				"bytes": 8,
+				"pageMsThereAndBack": {
+					"median": 0.03,
+					"min": 0.03,
+					"max": 0.04
+				}
+			},
+			"pose": {
+				"bytes": 58979,
+				"pageMsThereAndBack": {
+					"median": 0.68,
+					"min": 0.66,
+					"max": 0.73
+				}
+			},
+			"paths": {
+				"bytes": 118496,
+				"pageMsThereAndBack": {
+					"median": 0.79,
+					"min": 0.76,
+					"max": 0.86
+				}
+			},
+			"vertices-copied": {
+				"bytes": 304080,
+				"pageMsThereAndBack": {
+					"median": 0.37,
+					"min": 0.34,
+					"max": 0.4
+				}
+			},
+			"vertices-transferred": {
+				"bytes": 304080,
+				"pageMsThereAndBack": {
+					"median": 0.06,
+					"min": 0.05,
+					"max": 0.08
+				}
+			}
+		},
+		"change · desktop": {
+			"svg · newest-wins": {
+				"answered": {
+					"median": 3.5,
+					"min": 3.05,
+					"max": 5.31
+				},
+				"answeredP95": 4.76,
+				"stalePictures": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				}
+			},
+			"svg-one-pose · newest-wins": {
+				"answered": {
+					"median": 4.52,
+					"min": 4,
+					"max": 7.69
+				},
+				"answeredP95": 7.42,
+				"stalePictures": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				}
+			},
+			"gl-page · newest-wins": {
+				"answered": {
+					"median": 2.76,
+					"min": 2.18,
+					"max": 3.22
+				},
+				"answeredP95": 3.13,
+				"stalePictures": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				}
+			},
+			"gl-gpu-faces · newest-wins": {
+				"answered": {
+					"median": 2.51,
+					"min": 1.95,
+					"max": 3.19
+				},
+				"answeredP95": 3.02,
+				"stalePictures": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				}
+			},
+			"svg-worker-paths · newest-wins": {
+				"answered": {
+					"median": 18.74,
+					"min": 18.38,
+					"max": 19.67
+				},
+				"answeredP95": 19.58,
+				"stalePictures": {
+					"median": 1,
+					"min": 1,
+					"max": 1
+				}
+			},
+			"gl-worker-vertices · newest-wins": {
+				"answered": {
+					"median": 18.29,
+					"min": 17.99,
+					"max": 18.68
+				},
+				"answeredP95": 18.67,
+				"stalePictures": {
+					"median": 1,
+					"min": 1,
+					"max": 1
+				}
+			},
+			"gl-worker-vertices · every-ask": {
+				"answered": {
+					"median": 18.22,
+					"min": 17.94,
+					"max": 18.79
+				},
+				"answeredP95": 18.53,
+				"stalePictures": {
+					"median": 1,
+					"min": 1,
+					"max": 1
+				}
+			},
+			"gl-worker-vertices · restart": {
+				"answered": {
+					"median": 34.97,
+					"min": 34.4,
+					"max": 68.54
+				},
+				"answeredP95": 51.75,
+				"stalePictures": {
+					"median": 1,
+					"min": 1,
+					"max": 1
+				}
+			},
+			"gl-worker · newest-wins": {
+				"answered": {
+					"median": 2.79,
+					"min": 2.13,
+					"max": 7.79
+				},
+				"answeredP95": 5.25,
+				"stalePictures": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				}
+			},
+			"gl-worker · every-ask": {
+				"answered": {
+					"median": 2.79,
+					"min": 2.31,
+					"max": 5.44
+				},
+				"answeredP95": 5.35,
+				"stalePictures": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				}
+			},
+			"gl-worker · restart": {
+				"answered": {
+					"median": 108.02,
+					"min": 94.42,
+					"max": 139.7
+				},
+				"answeredP95": 137.5,
+				"stalePictures": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				}
+			}
+		},
+		"memory · desktop": {
+			"nothing": {
+				"pageKb": {
+					"median": 51.9,
+					"min": 47.94,
+					"max": 59.97
+				},
+				"workerKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"graphicsKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"leftKb": {
+					"median": 76.99,
+					"min": 71.88,
+					"max": 80.51
+				}
+			},
+			"svg": {
+				"pageKb": {
+					"median": 1728.31,
+					"min": 1718.1,
+					"max": 1729.48
+				},
+				"workerKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"graphicsKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"leftKb": {
+					"median": 816.02,
+					"min": 811.93,
+					"max": 901
+				}
+			},
+			"svg-one-pose": {
+				"pageKb": {
+					"median": 1737.91,
+					"min": 1722.79,
+					"max": 1740.3
+				},
+				"workerKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"graphicsKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"leftKb": {
+					"median": 759.74,
+					"min": 752.74,
+					"max": 771.01
+				}
+			},
+			"svg-worker-paths": {
+				"pageKb": {
+					"median": 1287.95,
+					"min": 1284.43,
+					"max": 1295.39
+				},
+				"workerKb": {
+					"median": 1040.57,
+					"min": 1033.94,
+					"max": 1041.39
+				},
+				"graphicsKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"leftKb": {
+					"median": 428.9,
+					"min": 426.16,
+					"max": 448.89
+				}
+			},
+			"webgl": {
+				"pageKb": {
+					"median": 49008.93,
+					"min": 48998.35,
+					"max": 49013.43
+				},
+				"workerKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"graphicsKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"leftKb": {
+					"median": 1285.43,
+					"min": 1275.48,
+					"max": 1294.37
+				}
+			},
+			"gl-page": {
+				"pageKb": {
+					"median": 47595.22,
+					"min": 47587.6,
+					"max": 47598.91
+				},
+				"workerKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"graphicsKb": {
+					"median": 540.42,
+					"min": 540.42,
+					"max": 540.42
+				},
+				"leftKb": {
+					"median": 550.18,
+					"min": 549.12,
+					"max": 559.41
+				}
+			},
+			"gl-gpu-faces": {
+				"pageKb": {
+					"median": 47360.31,
+					"min": 47337.8,
+					"max": 47367.02
+				},
+				"workerKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"graphicsKb": {
+					"median": 221.2,
+					"min": 221.2,
+					"max": 221.2
+				},
+				"leftKb": {
+					"median": 625.62,
+					"min": 624.92,
+					"max": 629.89
+				}
+			},
+			"gl-worker-vertices": {
+				"pageKb": {
+					"median": 47320.29,
+					"min": 47319.03,
+					"max": 47321.2
+				},
+				"workerKb": {
+					"median": 976.34,
+					"min": 975.9,
+					"max": 977.35
+				},
+				"graphicsKb": {
+					"median": 540.42,
+					"min": 540.42,
+					"max": 540.42
+				},
+				"leftKb": {
+					"median": 309.78,
+					"min": 308.62,
+					"max": 314.31
+				}
+			},
+			"gl-worker": {
+				"pageKb": {
+					"median": 155.95,
+					"min": 152.98,
+					"max": 160.68
+				},
+				"workerKb": {
+					"median": 1673.17,
+					"min": 1673.08,
+					"max": 1676.44
+				},
+				"graphicsKb": {
+					"median": 540.42,
+					"min": 540.42,
+					"max": 540.42
+				},
+				"leftKb": {
+					"median": 171.83,
+					"min": 166.88,
+					"max": 174.55
+				}
+			},
+			"canvas-page": {
+				"pageKb": {
+					"median": 5635.53,
+					"min": 5631.39,
+					"max": 5661
+				},
+				"workerKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"graphicsKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"leftKb": {
+					"median": 475.45,
+					"min": 463.67,
+					"max": 477.35
+				}
+			},
+			"canvas-worker": {
+				"pageKb": {
+					"median": 159.44,
+					"min": 149.77,
+					"max": 160.11
+				},
+				"workerKb": {
+					"median": 1035.04,
+					"min": 1027.24,
+					"max": 1038.37
+				},
+				"graphicsKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"leftKb": {
+					"median": 166.22,
+					"min": 163.6,
+					"max": 171.23
+				}
+			}
+		},
+		"pictures · desktop": {
+			"worker vertices, byte by byte": {
+				"moments": 35,
+				"differing": 0
+			},
+			"webgl against gl-page": {
+				"moments": 24,
+				"pixels": 22522880,
+				"drawn": 2684358,
+				"changed": 225703,
+				"over32": 53,
+				"offEdge": 0,
+				"largest": 57
+			},
+			"gl-page against gl-gpu-faces": {
+				"moments": 24,
+				"pixels": 22522880,
+				"drawn": 2684354,
+				"changed": 4448,
+				"over32": 8,
+				"offEdge": 0,
+				"largest": 36
+			},
+			"gl-page against gl-worker-vertices": {
+				"moments": 24,
+				"pixels": 22522880,
+				"drawn": 2684354,
+				"changed": 0,
+				"over32": 0,
+				"offEdge": 0,
+				"largest": 0
+			},
+			"gl-page against gl-worker": {
+				"moments": 24,
+				"pixels": 22522880,
+				"drawn": 2684354,
+				"changed": 7249,
+				"over32": 0,
+				"offEdge": 0,
+				"largest": 13
+			},
+			"svg against svg-one-pose": {
+				"moments": 24,
+				"pixels": 22522880,
+				"drawn": 2697065,
+				"changed": 350807,
+				"over32": 4488,
+				"offEdge": 0,
+				"largest": 87
+			},
+			"svg-one-pose against svg-worker-paths": {
+				"moments": 24,
+				"pixels": 22522880,
+				"drawn": 2697051,
+				"changed": 0,
+				"over32": 0,
+				"offEdge": 0,
+				"largest": 0
+			},
+			"svg-one-pose against canvas-page": {
+				"moments": 24,
+				"pixels": 22522880,
+				"drawn": 2697051,
+				"changed": 915384,
+				"over32": 23051,
+				"offEdge": 103,
+				"largest": 198
+			},
+			"canvas-page against canvas-worker": {
+				"moments": 24,
+				"pixels": 22522880,
+				"drawn": 2699332,
+				"changed": 0,
+				"over32": 0,
+				"offEdge": 0,
+				"largest": 0
+			}
+		},
+		"memory · mid-phone": {
+			"nothing": {
+				"pageKb": {
+					"median": 52.76,
+					"min": 44.68,
+					"max": 54.13
+				},
+				"workerKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"graphicsKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"leftKb": {
+					"median": 76.44,
+					"min": 69.15,
+					"max": 78.9
+				}
+			},
+			"svg": {
+				"pageKb": {
+					"median": 1673.9,
+					"min": 1671.95,
+					"max": 1677.8
+				},
+				"workerKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"graphicsKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"leftKb": {
+					"median": 798.22,
+					"min": 794.06,
+					"max": 801.6
+				}
+			},
+			"svg-one-pose": {
+				"pageKb": {
+					"median": 1648.79,
+					"min": 1646.4,
+					"max": 1650.9
+				},
+				"workerKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"graphicsKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"leftKb": {
+					"median": 753.19,
+					"min": 741.83,
+					"max": 754.38
+				}
+			},
+			"svg-worker-paths": {
+				"pageKb": {
+					"median": 1238.55,
+					"min": 1232.37,
+					"max": 1239.65
+				},
+				"workerKb": {
+					"median": 1036.2,
+					"min": 1036.17,
+					"max": 1036.58
+				},
+				"graphicsKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"leftKb": {
+					"median": 420.97,
+					"min": 415.18,
+					"max": 429.7
+				}
+			},
+			"webgl": {
+				"pageKb": {
+					"median": 23137.71,
+					"min": 23126.7,
+					"max": 25190.71
+				},
+				"workerKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"graphicsKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"leftKb": {
+					"median": 1194.84,
+					"min": 1185.29,
+					"max": 1205.62
+				}
+			},
+			"gl-page": {
+				"pageKb": {
+					"median": 19694.6,
+					"min": 19684.27,
+					"max": 19696.94
+				},
+				"workerKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"graphicsKb": {
+					"median": 535.5,
+					"min": 535.5,
+					"max": 535.5
+				},
+				"leftKb": {
+					"median": 545.68,
+					"min": 527.67,
+					"max": 545.75
+				}
+			},
+			"gl-gpu-faces": {
+				"pageKb": {
+					"median": 19468.27,
+					"min": 19466.93,
+					"max": 19468.79
+				},
+				"workerKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"graphicsKb": {
+					"median": 220.5,
+					"min": 220.5,
+					"max": 220.5
+				},
+				"leftKb": {
+					"median": 612.76,
+					"min": 609.68,
+					"max": 617.42
+				}
+			},
+			"gl-worker-vertices": {
+				"pageKb": {
+					"median": 19402.42,
+					"min": 19394.19,
+					"max": 19402.59
+				},
+				"workerKb": {
+					"median": 976.12,
+					"min": 974.99,
+					"max": 976.85
+				},
+				"graphicsKb": {
+					"median": 535.5,
+					"min": 535.5,
+					"max": 535.5
+				},
+				"leftKb": {
+					"median": 264.71,
+					"min": 264.67,
+					"max": 265.5
+				}
+			},
+			"gl-worker": {
+				"pageKb": {
+					"median": 97.97,
+					"min": 94.92,
+					"max": 101.71
+				},
+				"workerKb": {
+					"median": 1669.68,
+					"min": 1669.46,
+					"max": 1670.42
+				},
+				"graphicsKb": {
+					"median": 535.5,
+					"min": 535.5,
+					"max": 535.5
+				},
+				"leftKb": {
+					"median": 127.07,
+					"min": 125.34,
+					"max": 130.13
+				}
+			},
+			"canvas-page": {
+				"pageKb": {
+					"median": 2504.19,
+					"min": 2488.02,
+					"max": 2505.68
+				},
+				"workerKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"graphicsKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"leftKb": {
+					"median": 430.88,
+					"min": 425.05,
+					"max": 454.04
+				}
+			},
+			"canvas-worker": {
+				"pageKb": {
+					"median": 97.87,
+					"min": 91.63,
+					"max": 105.15
+				},
+				"workerKb": {
+					"median": 1034.34,
+					"min": 1025.79,
+					"max": 1035.52
+				},
+				"graphicsKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"leftKb": {
+					"median": 121.83,
+					"min": 115.98,
+					"max": 121.85
+				}
+			}
+		},
+		"pictures · mid-phone": {
+			"worker vertices, byte by byte": {
+				"moments": 35,
+				"differing": 0
+			},
+			"webgl against gl-page": {
+				"moments": 24,
+				"pixels": 39003936,
+				"drawn": 6099543,
+				"changed": 1733121,
+				"over32": 22232,
+				"offEdge": 1,
+				"largest": 103
+			},
+			"gl-page against gl-gpu-faces": {
+				"moments": 24,
+				"pixels": 39003936,
+				"drawn": 6095671,
+				"changed": 7966,
+				"over32": 2,
+				"offEdge": 0,
+				"largest": 39
+			},
+			"gl-page against gl-worker-vertices": {
+				"moments": 24,
+				"pixels": 39003936,
+				"drawn": 6095671,
+				"changed": 0,
+				"over32": 0,
+				"offEdge": 0,
+				"largest": 0
+			},
+			"gl-page against gl-worker": {
+				"moments": 24,
+				"pixels": 39003936,
+				"drawn": 6095671,
+				"changed": 1010126,
+				"over32": 0,
+				"offEdge": 0,
+				"largest": 27
+			},
+			"svg against svg-one-pose": {
+				"moments": 24,
+				"pixels": 39003936,
+				"drawn": 5964749,
+				"changed": 417887,
+				"over32": 13974,
+				"offEdge": 31,
+				"largest": 119
+			},
+			"svg-one-pose against svg-worker-paths": {
+				"moments": 24,
+				"pixels": 39003936,
+				"drawn": 5965270,
+				"changed": 0,
+				"over32": 0,
+				"offEdge": 0,
+				"largest": 0
+			},
+			"svg-one-pose against canvas-page": {
+				"moments": 24,
+				"pixels": 39003936,
+				"drawn": 5965270,
+				"changed": 2801279,
+				"over32": 214964,
+				"offEdge": 5694,
+				"largest": 177
+			},
+			"canvas-page against canvas-worker": {
+				"moments": 24,
+				"pixels": 39003936,
+				"drawn": 6115640,
+				"changed": 0,
+				"over32": 0,
+				"offEdge": 0,
+				"largest": 0
+			}
+		},
+		"memory · low-phone": {
+			"nothing": {
+				"pageKb": {
+					"median": 53.68,
+					"min": 51.82,
+					"max": 57.3
+				},
+				"workerKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"graphicsKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"leftKb": {
+					"median": 76.28,
+					"min": 76.23,
+					"max": 76.53
+				}
+			},
+			"svg": {
+				"pageKb": {
+					"median": 1668.67,
+					"min": 1660.35,
+					"max": 1672.85
+				},
+				"workerKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"graphicsKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"leftKb": {
+					"median": 795.98,
+					"min": 789.52,
+					"max": 857.77
+				}
+			},
+			"svg-one-pose": {
+				"pageKb": {
+					"median": 1637.67,
+					"min": 1630.36,
+					"max": 1642.63
+				},
+				"workerKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"graphicsKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"leftKb": {
+					"median": 752.25,
+					"min": 745.12,
+					"max": 752.8
+				}
+			},
+			"svg-worker-paths": {
+				"pageKb": {
+					"median": 1237,
+					"min": 1233.87,
+					"max": 1241.11
+				},
+				"workerKb": {
+					"median": 1034.74,
+					"min": 1032.23,
+					"max": 1037.76
+				},
+				"graphicsKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"leftKb": {
+					"median": 420.59,
+					"min": 404.39,
+					"max": 429.86
+				}
+			},
+			"webgl": {
+				"pageKb": {
+					"median": 19814.07,
+					"min": 18234.87,
+					"max": 19821.35
+				},
+				"workerKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"graphicsKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"leftKb": {
+					"median": 1193.24,
+					"min": 1192.63,
+					"max": 1194.05
+				}
+			},
+			"gl-page": {
+				"pageKb": {
+					"median": 15301.9,
+					"min": 15290.25,
+					"max": 15313.15
+				},
+				"workerKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"graphicsKb": {
+					"median": 535.5,
+					"min": 535.5,
+					"max": 535.5
+				},
+				"leftKb": {
+					"median": 536.11,
+					"min": 527.95,
+					"max": 553.44
+				}
+			},
+			"gl-gpu-faces": {
+				"pageKb": {
+					"median": 15071.71,
+					"min": 15067.43,
+					"max": 15073.51
+				},
+				"workerKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"graphicsKb": {
+					"median": 220.5,
+					"min": 220.5,
+					"max": 220.5
+				},
+				"leftKb": {
+					"median": 610.53,
+					"min": 609.39,
+					"max": 617.41
+				}
+			},
+			"gl-worker-vertices": {
+				"pageKb": {
+					"median": 14999.54,
+					"min": 14997.89,
+					"max": 15002.63
+				},
+				"workerKb": {
+					"median": 975.77,
+					"min": 975.62,
+					"max": 976.26
+				},
+				"graphicsKb": {
+					"median": 535.5,
+					"min": 535.5,
+					"max": 535.5
+				},
+				"leftKb": {
+					"median": 264.42,
+					"min": 261.16,
+					"max": 264.97
+				}
+			},
+			"gl-worker": {
+				"pageKb": {
+					"median": 101.62,
+					"min": 100.6,
+					"max": 101.78
+				},
+				"workerKb": {
+					"median": 1670.14,
+					"min": 1667.92,
+					"max": 1670.28
+				},
+				"graphicsKb": {
+					"median": 535.5,
+					"min": 535.5,
+					"max": 535.5
+				},
+				"leftKb": {
+					"median": 122.82,
+					"min": 121.87,
+					"max": 130.26
+				}
+			},
+			"canvas-page": {
+				"pageKb": {
+					"median": 2018.08,
+					"min": 2016.92,
+					"max": 2053.03
+				},
+				"workerKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"graphicsKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"leftKb": {
+					"median": 449.57,
+					"min": 447.38,
+					"max": 450.09
+				}
+			},
+			"canvas-worker": {
+				"pageKb": {
+					"median": 103.55,
+					"min": 103.12,
+					"max": 105.61
+				},
+				"workerKb": {
+					"median": 1038.82,
+					"min": 1024.28,
+					"max": 1040.28
+				},
+				"graphicsKb": {
+					"median": 0,
+					"min": 0,
+					"max": 0
+				},
+				"leftKb": {
+					"median": 121.58,
+					"min": 119.71,
+					"max": 123.18
+				}
+			}
+		},
+		"pictures · low-phone": {
+			"worker vertices, byte by byte": {
+				"moments": 35,
+				"differing": 0
+			},
+			"webgl against gl-page": {
+				"moments": 24,
+				"pixels": 17280000,
+				"drawn": 2718845,
+				"changed": 838735,
+				"over32": 11639,
+				"offEdge": 3,
+				"largest": 98
+			},
+			"gl-page against gl-gpu-faces": {
+				"moments": 24,
+				"pixels": 17280000,
+				"drawn": 2715996,
+				"changed": 5432,
+				"over32": 0,
+				"offEdge": 0,
+				"largest": 16
+			},
+			"gl-page against gl-worker-vertices": {
+				"moments": 24,
+				"pixels": 17280000,
+				"drawn": 2715996,
+				"changed": 0,
+				"over32": 0,
+				"offEdge": 0,
+				"largest": 0
+			},
+			"gl-page against gl-worker": {
+				"moments": 24,
+				"pixels": 17280000,
+				"drawn": 2715996,
+				"changed": 510540,
+				"over32": 0,
+				"offEdge": 0,
+				"largest": 27
+			},
+			"svg against svg-one-pose": {
+				"moments": 24,
+				"pixels": 17280000,
+				"drawn": 2656047,
+				"changed": 242707,
+				"over32": 3897,
+				"offEdge": 5,
+				"largest": 79
+			},
+			"svg-one-pose against svg-worker-paths": {
+				"moments": 24,
+				"pixels": 17280000,
+				"drawn": 2655919,
+				"changed": 0,
+				"over32": 0,
+				"offEdge": 0,
+				"largest": 0
+			},
+			"svg-one-pose against canvas-page": {
+				"moments": 24,
+				"pixels": 17280000,
+				"drawn": 2655919,
+				"changed": 1311453,
+				"over32": 113834,
+				"offEdge": 1935,
+				"largest": 180
+			},
+			"canvas-page against canvas-worker": {
+				"moments": 24,
+				"pixels": 17280000,
+				"drawn": 2725304,
+				"changed": 0,
+				"over32": 0,
+				"offEdge": 0,
+				"largest": 0
+			}
+		}
+	}
+}

@@ -231,6 +231,14 @@ describe('renderPatternPage', () => {
 		expect(page).not.toContain('## Emulation notes');
 		expect(page).not.toContain('## Avoid when');
 	});
+	it('explains what proven means only on a page that carries the grade', () => {
+		const meaning = 'proven = every declared invariant';
+		expect(renderPatternPage(DEEP, REGISTRY, ALL_PUBLISHED)).toContain(meaning);
+		const withCheck = { ...LIGHT, evidence: DEEP.evidence.map((entry) => ({ ...entry, covers: [] })) };
+		const unverified = renderPatternPage(withCheck, REGISTRY, ALL_PUBLISHED);
+		expect(unverified).toContain('_What each check covers and its current result (generated ledger)._');
+		expect(unverified).not.toContain(meaning);
+	});
 	it('renders the derived maturity with its coverage on the metadata line, and invariant statuses', () => {
 		const proven = renderPatternPage(DEEP, REGISTRY, ALL_PUBLISHED);
 		expect(proven).toContain('**Maturity (derived):** proven · 1/1 invariants verified ·');
@@ -262,6 +270,22 @@ describe('renderPatternPage', () => {
 			'([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/alpha/alpha.test.ts) · ' +
 				'[GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/alpha/alpha.test.ts))',
 		);
+	});
+	it('links a live address as it is and a parameterized route not at all', () => {
+		const live = renderPatternPage(
+			makePattern({
+				id: 'live',
+				docs: [{ path: 'https://www.v10r.dev/api/alpha' }],
+				evidence: [
+					{ id: 'route', kind: 'showcase', path: '/alpha/[id]', covers: [], environments: ['browser'], appRoute: true },
+				],
+			}),
+			REGISTRY,
+			NONE_PUBLISHED,
+		);
+		expect(live).toContain('([live](https://www.v10r.dev/api/alpha))');
+		expect(live).not.toContain('main/https:');
+		expect(live).toContain('- `/alpha/[id]` (app route, no showcase)');
 	});
 	it('drops #fragments from host links but keeps them in the shown label', () => {
 		const fragmented = makePattern({

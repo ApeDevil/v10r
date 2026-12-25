@@ -6,9 +6,9 @@ category: "Data Viz"
 
 # Node graphs
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -26,6 +26,7 @@ D3-powered network, tree, DAG, Sankey, and knowledge-graph layout components, re
 
 - The graph has thousands of nodes: every mark is an SVG element and layout runs on the main thread
 - The user edits the graph by dragging and connecting nodes: use the @xyflow diagrams of data-visualization
+- The graph can hold a cycle, or must run in another direction than left to right: the layered layout does neither
 
 ## Alternatives
 
@@ -38,10 +39,11 @@ D3-powered network, tree, DAG, Sankey, and knowledge-graph layout components, re
 ## Code
 
 - `src/lib/components/viz/graph/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/components/viz/graph) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/components/viz/graph))
+- `src/lib/components/viz/graph/dag/dag-layout.ts` — Imports d3-dag lazily: a static import fails the build ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/viz/graph/dag/dag-layout.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/viz/graph/dag/dag-layout.ts))
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/components/viz/graph/dag/dag-layout.test.ts` — supports claims only (passed, current; covers no invariant) · claims: The DAG layout places every node, isolated ones included, ends on cycles, two-way pairs and self-loops with every other edge drawn, gives the same data the same picture, and switches to a cheap crossing pass above 150 edges. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/viz/graph/dag/dag-layout.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/viz/graph/dag/dag-layout.test.ts))
 
@@ -57,7 +59,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Component-first UI system](/docs/pattern-library/component-system) — UI records are built from the layered component system (component-first); they assume it rather than build it.
+- [Component-first UI system](/docs/pattern-library/component-system) — UI records are built from the layered component system (component-first).
 
 
 ---

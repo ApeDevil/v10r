@@ -6,9 +6,9 @@ category: "UI Components & Design System"
 
 # Design philosophy & three-tier theming
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** principle — apply it to the work; it builds nothing and is never a step to build first
 
@@ -37,7 +37,7 @@ Five content-first, accessibility-driven design principles paired with a three-t
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/styles/text-contrast.test.ts` — supports claims only (passed, current; covers no invariant) · claims: In every shipped palette and both themes, body, heading, foreground and muted text reach 4.5:1 on every surface, and field borders reach 3:1. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/styles/text-contrast.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/styles/text-contrast.test.ts))
 

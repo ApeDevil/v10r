@@ -6,9 +6,9 @@ category: "Desk Workspace"
 
 # Desk mobile chrome
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -22,7 +22,7 @@ Phone chrome for the dock workspace: a scrollable top tab strip of open panel in
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/desk-mobile-chrome)
 
-**Needs:** required relational-db (via desk-workspace)
+**Needs:** conditional relational-db (when layouts follow a signed-in user across devices; in one browser local storage holds them; via desk-workspace)
 
 ## Avoid when
 
@@ -46,7 +46,7 @@ Phone chrome for the dock workspace: a scrollable top tab strip of open panel in
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/state/visual-viewport.svelte.test.ts` — supports claims only (passed, current; covers no invariant) · claims: computeKeyboardState stays closed up to 150px, opens above it, stays open down to 100px once open, closes below 100px, and rounds fractional insets. Outside a browser the visualViewportWatcher attach is a no-op that reports closed with a zero inset. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/visual-viewport.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/visual-viewport.svelte.test.ts))
 - unit-test `src/lib/components/desk/dock-mobile.state.svelte.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Opening the drawer or the sheet closes the other, a late close does not close the current one, and two docks do not share a surface. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/dock-mobile.state.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/dock-mobile.state.svelte.test.ts))
@@ -68,7 +68,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Component-first UI system](/docs/pattern-library/component-system) — UI records are built from the layered component system (component-first); they assume it rather than build it.
+- [Component-first UI system](/docs/pattern-library/component-system) — UI records are built from the layered component system (component-first).
 
 
 ---

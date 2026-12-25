@@ -6,7 +6,7 @@ category: "Architecture & Request Pipeline"
 
 # Architecture Engineering
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -50,10 +50,11 @@ A deterministic decision discipline for where code runs, how parts talk, where d
 - `pattern-library/architecture-queries.ts` — explore_architecture and check_architecture for both MCP transports ([GitHub](https://github.com/ApeDevil/v10r/blob/main/pattern-library/architecture-queries.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/pattern-library/architecture-queries.ts))
 - `src/routes/[[locale=locale]]/(public)/studio/architecture/_state/architecture-studio.state.svelte.ts` — Studio state: undo/redo with coalescing, working copy, drafts, variants ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/[[locale=locale]]/(public)/studio/architecture/_state/architecture-studio.state.svelte.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/[[locale=locale]]/(public)/studio/architecture/_state/architecture-studio.state.svelte.ts))
 - `src/routes/[[locale=locale]]/(public)/studio/architecture/_state/architecture-drafts.ts` — Local-first drafts; every read goes through the parser ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/[[locale=locale]]/(public)/studio/architecture/_state/architecture-drafts.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/[[locale=locale]]/(public)/studio/architecture/_state/architecture-drafts.ts))
+- `pattern-library/architecture-engineering/dependency-analysis/pass-through-modules.ts` — Which re-export-only modules earn their place, and a removal that keeps every binding ([GitHub](https://github.com/ApeDevil/v10r/blob/main/pattern-library/architecture-engineering/dependency-analysis/pass-through-modules.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/pattern-library/architecture-engineering/dependency-analysis/pass-through-modules.ts))
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `pattern-library/architecture-engineering/explore.test.ts` (1 selected test group) — partially verifies (passed, current) · covers references-resolve (partly), evidence-kind-conditions (partly) · claims: decisions.json parses without errors and covers every engineering domain. The catalogue parser refuses a rule naming an unknown alternative, factor or value, and a rule that matches on 'unknown'. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/pattern-library/architecture-engineering/explore.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/pattern-library/architecture-engineering/explore.test.ts))
 - unit-test `pattern-library/architecture-engineering/explore.test.ts` (3 selected test groups) — partially verifies (passed, current) · covers recommendation-names-rule (partly), unknowns-never-guessed (partly), deterministic-ordered-rules (partly) · claims: A secret sensitivity keeps compute on the server even with device data and heavy compute, and Rust/Wasm is chosen only for heavy device-side media work. Each of the ten workload examples yields its expected alternative for the listed decisions, and the realtime example reports websocket and sse as what missing infrastructure would choose. parseWorkloadProfile fills absent factors with unknown and refuses unknown keys and values. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/pattern-library/architecture-engineering/explore.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/pattern-library/architecture-engineering/explore.test.ts))

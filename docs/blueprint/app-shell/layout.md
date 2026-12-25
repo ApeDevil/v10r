@@ -246,7 +246,7 @@ What happens when viewport resizes across breakpoints:
   $effect(() => {
     if (!isDesktop.current && sidebar.pinned) {
       // Leaving desktop: unpin to prevent stuck expanded state
-      sidebar.unpin();
+      sidebar.togglePin();
       sidebar.collapse();
     }
   });

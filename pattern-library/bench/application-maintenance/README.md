@@ -7,8 +7,8 @@ only (`docs`), or with the pattern library offered as files (`cards`) or through
 
 **Decision: no claim that v10r makes applications easier, safer or cheaper to maintain.** None of the 24 workers who had the library opened a
 single pattern, so this trial measures the offer, not the patterns. All 36 changes work, nothing that worked before broke, and the ways differ in no
-measured outcome by more than chance explains. The harness is worth keeping. Repeating it unchanged is not: a next trial has to put the fitting patterns in front of the worker and use a
-harder change.
+measured outcome by more than chance explains. The harness is worth keeping, repeating it unchanged is not: a next trial has to put
+fitting patterns in front of the worker and use a harder change. For building, [#540](../application-outcomes/README.md) did hand fitting cards over, and showed no effect either.
 
 ## Result
 

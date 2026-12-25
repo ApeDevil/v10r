@@ -184,14 +184,14 @@
 			"applies_to": {
 				"code_under": ["src/lib/server/"]
 			},
-			"why": "Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it."
+			"why": "Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs)."
 		},
 		{
 			"id": "component-system",
 			"applies_to": {
 				"code_under": ["src/lib/components/"]
 			},
-			"why": "UI records are built from the layered component system (component-first); they assume it rather than build it."
+			"why": "UI records are built from the layered component system (component-first)."
 		},
 		{
 			"id": "design-philosophy",
@@ -388,7 +388,7 @@
 						}
 					],
 					"environments": ["node"],
-					"note": "Pins the hook order of the multi-client wiring; none of the four invariants (framework-free domains, returned tool errors, fail-closed manifest, closure-captured userId) is asserted. Format-5 note: Middleware-order contract of the multi-client wiring; validate gate — runs on every bun run validate; pins the middleware order the layer model describes"
+					"note": "Pins the hook order of the multi-client wiring; none of the four invariants (framework-free domains, returned tool errors, fail-closed manifest, closure-captured userId) is asserted."
 				},
 				{
 					"id": "csrf-transport-gate",
@@ -402,7 +402,7 @@
 						}
 					],
 					"environments": ["node"],
-					"note": "About the HTTP adapter's CSRF transport, not the record's invariants; only string-literal URLs are visible to the scan (its header says so). Format-5 note: Adapter-boundary gate: client code reaches /api only through apiFetch"
+					"note": "About the HTTP adapter's CSRF transport, not the record's invariants; only string-literal URLs are visible to the scan (its header says so)."
 				},
 				{
 					"id": "architecture-gate-framework-free",
@@ -499,7 +499,8 @@
 			"summary": "The ordered SvelteKit hook chain in src/hooks.server.ts (recorders, security headers, cheap refusals, i18n, auth, CSRF, session, consent, guards) is the single source of truth for request interception. A hook answers by returning a Response: a throw leaves the chain and loses the outer hooks' headers.",
 			"when_to_use": "Reach for it when adding or reordering cross-cutting request handling such as auth, CSRF, or security headers.",
 			"avoid_when": [
-				"Only one route needs the check: put it in that load or endpoint, where error() and redirect() work as intended"
+				"Only one route needs the check: put it in that load or endpoint, where error() and redirect() work as intended",
+				"The chain must see everything: SvelteKit's own form check answers before any hook, and a file on the CDN never reaches one"
 			],
 			"alternatives": [],
 			"needs": [],
@@ -545,7 +546,7 @@
 						}
 					],
 					"environments": ["node"],
-					"note": "A static text parse of hooks.server.ts; it pins the order, not the runtime behaviour of any handler (e.g. that authHandler terminates /api/auth/*). Format-5 note: Pins middleware presence and load-bearing order"
+					"note": "A static text parse of hooks.server.ts; it pins the order, not the runtime behaviour of any handler (e.g. that authHandler terminates /api/auth/*)."
 				},
 				{
 					"id": "hook-answers-by-returning",
@@ -561,6 +562,20 @@
 					],
 					"environments": ["node"],
 					"note": "Source scan; a plain throw of another error is not seen."
+				},
+				{
+					"id": "api-write-any-spelling",
+					"kind": "db-test",
+					"path": "src/lib/server/auth/authorization-boundary.pglite.test.ts",
+					"tests": ["a write to an API route"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "A write to an API route needs the request header however its address is percent-encoded, and its answer is never stored by a shared cache: the hooks read the matched route."
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [],
@@ -626,7 +641,7 @@
 						}
 					],
 					"environments": ["node"],
-					"note": "Static scan; variable URLs and methods are invisible to it. Format-5 note: Client fetches to /api must ride apiFetch (CSRF header)"
+					"note": "Static scan; variable URLs and methods are invisible to it."
 				},
 				{
 					"id": "bounded-body",
@@ -821,6 +836,10 @@
 				{
 					"path": "src/lib/state",
 					"kind": "dir"
+				},
+				{
+					"path": "pattern-library/bench/state-architectures/README.md",
+					"note": "How to hold a document people edit"
 				}
 			],
 			"invariants": [],
@@ -905,6 +924,14 @@
 				},
 				{
 					"path": "vercel.json"
+				},
+				{
+					"path": "scripts/cost/infrastructure-footprint/README.md",
+					"note": "Which capability needs which service, on one local build"
+				},
+				{
+					"path": "scripts/cost/infrastructure-footprint/APPLICATIONS.md",
+					"note": "The least services for four kinds of application, and what still works in an outage"
 				}
 			],
 			"invariants": [],
@@ -1417,7 +1444,7 @@
 						}
 					],
 					"environments": ["node"],
-					"note": "The per-tool fixture tests have titles built in a loop; they are selected through their describe. Format-5 note: SDK v1 and v2 clients (legacy, auto, pin) against HTTP, stdio source and the stdio bundle; validate gate"
+					"note": "The per-tool fixture tests have titles built in a loop; they are selected through their describe."
 				},
 				{
 					"id": "sdk-v2-http",
@@ -1457,7 +1484,7 @@
 						}
 					],
 					"environments": ["node", "bun"],
-					"note": "Tests run in Vitest but spawn bun child processes; titles are built in a loop, so the describe is selected. Format-5 note: SDK v1 and v2 clients (legacy, auto, pin) against HTTP, stdio source and the stdio bundle; validate gate"
+					"note": "Tests run in Vitest but spawn bun child processes; titles are built in a loop, so the describe is selected."
 				},
 				{
 					"id": "http-adapter-legacy",
@@ -1516,8 +1543,7 @@
 							"claim": "The legacy tools/list response stays byte-identical: no resultType, caching hints or header rules."
 						}
 					],
-					"environments": ["node"],
-					"note": "Both eras through the production adapter: admission errors, caching hints, unknown tool -32602, Accept rule"
+					"environments": ["node"]
 				},
 				{
 					"id": "stdio-server-bun",
@@ -1550,7 +1576,7 @@
 						}
 					],
 					"environments": ["bun"],
-					"note": "bun:test (run by bun run test:mcp inside validate), not Vitest. The legacy tools/list test title says 'eight tool definitions' while it compares with TOOLS, which the HTTP/stdio interop tests count as nine. Format-5 note: The stdio server over SDK in-memory connections, both eras; tool list byte-identical to the registry"
+					"note": "bun:test (run by bun run test:mcp inside validate), not Vitest. The legacy tools/list test title says 'eight tool definitions' while it compares with TOOLS, which the HTTP/stdio interop tests count as nine."
 				},
 				{
 					"id": "stdio-tools-and-security",
@@ -1595,6 +1621,35 @@
 						}
 					],
 					"environments": ["bun"]
+				},
+				{
+					"id": "import-boundary",
+					"kind": "unit-test",
+					"path": "src/lib/server/mcp/http.boundary.gate.test.ts",
+					"tests": [
+						"MCP protocol layer import boundary > never mints or reads an Mcp-Session-Id",
+						"MCP protocol layer import boundary > keeps the SDK bridge free of the app: it imports only the SDKs and the pattern-library contract"
+					],
+					"covers": [
+						{
+							"invariant": "sdk-owns-protocol",
+							"partial": "Imports and session ids; hand-written framing or version rules are not scanned."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "fixture-equivalents",
+					"kind": "unit-test",
+					"path": "src/lib/server/mcp/sdk-interop.test.ts",
+					"tests": ["conformance fixture equivalents on real tools (2025-11-25 era)"],
+					"covers": [
+						{
+							"invariant": "baselines-not-failures",
+							"partial": "Two baselined scenarios on real tools; the other baseline entries are not compared with what the server advertises."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [
@@ -1796,8 +1851,7 @@
 						}
 					],
 					"environments": ["node", "pglite"],
-					"packages": ["better-auth"],
-					"note": "Full flow against the real Better Auth instance and Postgres: discovery, DCR and CIMD, PKCE + resource, audience and scope refusals, refresh rotation, revocation, ban, deletion, every method refused without a token"
+					"packages": ["better-auth"]
 				},
 				{
 					"id": "revocation",
@@ -1810,8 +1864,7 @@
 						}
 					],
 					"environments": ["node", "pglite"],
-					"packages": ["better-auth"],
-					"note": "Full flow against the real Better Auth instance and Postgres: discovery, DCR and CIMD, PKCE + resource, audience and scope refusals, refresh rotation, revocation, ban, deletion, every method refused without a token"
+					"packages": ["better-auth"]
 				},
 				{
 					"id": "client-identity",
@@ -1839,8 +1892,7 @@
 						}
 					],
 					"environments": ["node", "pglite"],
-					"packages": ["better-auth"],
-					"note": "Full flow against the real Better Auth instance and Postgres: discovery, DCR and CIMD, PKCE + resource, audience and scope refusals, refresh rotation, revocation, ban, deletion, every method refused without a token"
+					"packages": ["better-auth"]
 				},
 				{
 					"id": "flows",
@@ -1861,8 +1913,7 @@
 						}
 					],
 					"environments": ["node", "pglite"],
-					"packages": ["better-auth"],
-					"note": "Full flow against the real Better Auth instance and Postgres: discovery, DCR and CIMD, PKCE + resource, audience and scope refusals, refresh rotation, revocation, ban, deletion, every method refused without a token"
+					"packages": ["better-auth"]
 				},
 				{
 					"id": "authorization-page",
@@ -1877,8 +1928,7 @@
 						}
 					],
 					"environments": ["node", "pglite"],
-					"packages": ["better-auth"],
-					"note": "Full flow against the real Better Auth instance and Postgres: discovery, DCR and CIMD, PKCE + resource, audience and scope refusals, refresh rotation, revocation, ban, deletion, every method refused without a token"
+					"packages": ["better-auth"]
 				},
 				{
 					"id": "resume-path",
@@ -1943,6 +1993,18 @@
 					],
 					"environments": ["node"],
 					"note": "The limiter store and token verification are fakes; the test shows the key, not the counting."
+				},
+				{
+					"id": "pattern-read-revocation",
+					"kind": "db-test",
+					"path": "src/lib/server/mcp/pattern-read/pattern-read.pglite.test.ts",
+					"tests": ["revocation and suspension take effect on the next call"],
+					"covers": [
+						{
+							"invariant": "revocation-next-request"
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [
@@ -2265,7 +2327,8 @@
 			"when_to_use": "Reach for it when a browser workload is compute-dense over typed data (convolution, physics, hashing) and the data can stay resident in wasm linear memory — and to see why string-heavy or per-call-copy workloads should stay in JS.",
 			"avoid_when": [
 				"The work is one cheap operation per element: copying in and out costs more than it saves",
-				"Sizes come from untrusted input and nothing bounds them first: the kernel checks none, and an overflowing size is silently empty"
+				"Sizes come from untrusted input and nothing bounds them first: the kernel checks none, and an overflowing size is silently empty",
+				"The module stays loaded on the page: its memory never shrinks, so large buffers belong in a worker that can be stopped"
 			],
 			"alternatives": [
 				{
@@ -2275,6 +2338,10 @@
 				{
 					"approach": "A WebGPU compute shader",
 					"prefer_when": "the same arithmetic runs over millions of elements in parallel and WebGPU is available"
+				},
+				{
+					"approach": "A better algorithm in plain JavaScript",
+					"prefer_when": "the work per element can stop growing with the window, as running sums do for a blur: 29 ms against 170 ms for the vendored kernel"
 				}
 			],
 			"needs": [
@@ -2324,6 +2391,10 @@
 				{
 					"path": "scripts/wasm/build.sh",
 					"note": "Ephemeral rust: container build; digest-pinned image + rust-toolchain.toml + Cargo.lock + bindgen version; emits the freshness manifest."
+				},
+				{
+					"path": "scripts/perf/compute-location/README.md",
+					"note": "Where the work belongs: algorithm, then page, worker, WebAssembly, by size"
 				}
 			],
 			"invariants": [],
@@ -2375,6 +2446,20 @@
 						{
 							"scope": "performance",
 							"claim": "The bench statistics helpers compute median (odd, even, empty), min/median/max summaries and per-round stage totals."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "compute-location",
+					"kind": "unit-test",
+					"path": "scripts/perf/compute-location/compute-location.test.ts",
+					"tests": ["every compared engine draws the picture of the vendored twin"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Every engine compared draws the same picture."
 						}
 					],
 					"environments": ["node"]
@@ -2686,7 +2771,7 @@
 						}
 					],
 					"environments": ["node"],
-					"note": "The status-classification and malformed-response cases are it.each with runtime titles; they are selected through their describe. Format-5 note: Service client over a real socket: every failure kind, retry policy, request ids, no secrets in results or logs"
+					"note": "The status-classification and malformed-response cases are it.each with runtime titles; they are selected through their describe."
 				},
 				{
 					"id": "client-secrets",
@@ -2699,8 +2784,7 @@
 							"partial": "asserts results and console.warn lines of 200/401/500/refused calls contain neither the token, the origin nor 127.0.0.1; thrown errors and the service's own logs are not checked here, nor the one-module and private-host clauses"
 						}
 					],
-					"environments": ["node"],
-					"note": "Service client over a real socket: every failure kind, retry policy, request ids, no secrets in results or logs"
+					"environments": ["node"]
 				},
 				{
 					"id": "contract-mirrors",
@@ -2740,7 +2824,7 @@
 						}
 					],
 					"environments": ["node"],
-					"note": "Proves the files passed check.sh when it last ran, not that they would pass again (the file says so). Format-5 note: Generated types and check-manifest current; release record consistent (and its two failure cases caught); stamped checks = check.sh's; one Rust builder pin"
+					"note": "Proves the files passed check.sh when it last ran, not that they would pass again (the file says so)."
 				},
 				{
 					"id": "contract-skew",
@@ -2780,7 +2864,7 @@
 						}
 					],
 					"environments": ["rust"],
-					"note": "Rust #[cfg(test)] tests run by cargo test (via scripts/external-service/check.sh), not by Vitest or bun run validate; 'rust' is outside the brief's environment vocabulary. Format-5 note: Rust tests: a blocking writer never blocks emit and every loss is counted; a failing writer never panics; order kept"
+					"note": "Rust #[cfg(test)] tests run by cargo test (via scripts/external-service/check.sh), not by Vitest or bun run validate; 'rust' is outside the brief's environment vocabulary."
 				},
 				{
 					"id": "showcase-failure-reporting",
@@ -2799,7 +2883,7 @@
 						}
 					],
 					"environments": ["browser"],
-					"note": "Action responses are intercepted with page.route; no service is needed. Not part of bun run validate. Format-5 note: A platform error page and a failed fetch are reported, spinner cleared, history kept (Playwright; not in validate)"
+					"note": "Action responses are intercepted with page.route; no service is needed. Not part of bun run validate."
 				},
 				{
 					"id": "isolation-gate",
@@ -2822,7 +2906,7 @@
 						}
 					],
 					"environments": ["node"],
-					"note": "The import scan's allowed directories include src/lib/components/showcases/external-service/, so it does not by itself prove the browser cannot reach the server-only client. Format-5 note: Only the showcase imports the client; env names in one module"
+					"note": "The import scan's allowed directories include src/lib/components/showcases/external-service/, so it does not by itself prove the browser cannot reach the server-only client."
 				},
 				{
 					"id": "target-rules",
@@ -2880,7 +2964,7 @@
 						}
 					],
 					"environments": ["container"],
-					"note": "Bash script run by hand against a built image (podman/docker); not in bun run validate. 'container' is outside the brief's environment vocabulary. Format-5 note: Container lifecycle over a real socket, read-only and capability-free: auth incl. rotation, bounds incl. 431, slowloris, SIGTERM (not in validate)"
+					"note": "Bash script run by hand against a built image (podman/docker); not in bun run validate. 'container' is outside the brief's environment vocabulary."
 				},
 				{
 					"id": "live-verify",
@@ -2907,7 +2991,7 @@
 						}
 					],
 					"environments": ["bun"],
-					"note": "A Bun script run by hand against a running target; not in bun run validate. The file header says the hosted run is still to be recorded. Format-5 note: Real client against a running service: skew, negative paths, presets, lanes, idle gaps, measurements — run locally and under bench.sh; the hosted run is still to record (not in validate)"
+					"note": "A Bun script run by hand against a running target; not in bun run validate. The file header says the hosted run is still to be recorded."
 				},
 				{
 					"id": "free-tier-bench",
@@ -2921,7 +3005,7 @@
 						}
 					],
 					"environments": ["container"],
-					"note": "unscoped beyond verify.ts: a measurement harness that asserts nothing of its own; not in bun run validate. Format-5 note: The image under the free-tier envelope (--cpus 0.1 --memory 512m) — controlled-lab figures (not in validate)"
+					"note": "unscoped beyond verify.ts: a measurement harness that asserts nothing of its own; not in bun run validate."
 				},
 				{
 					"id": "supply-chain-audit",
@@ -2935,7 +3019,36 @@
 						}
 					],
 					"environments": ["container"],
-					"note": "Needs the network and a container (or host cargo-deny); not in bun run validate. Format-5 note: cargo-deny against deny.toml (needs the network; not in validate, like bun run audit)"
+					"note": "Needs the network and a container (or host cargo-deny); not in bun run validate."
+				},
+				{
+					"id": "service-outage",
+					"kind": "unit-test",
+					"path": "src/lib/server/showcases/external-service/service-outage.test.ts",
+					"tests": ["external service outage"],
+					"covers": [
+						{
+							"invariant": "deadline-one-failure-kind",
+							"partial": "A service that hangs, refuses or resets over a real socket; which operations are idempotent is the caller's declaration."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "one-importer",
+					"kind": "unit-test",
+					"path": "src/lib/server/showcases/external-service/isolation.gate.test.ts",
+					"tests": [
+						"external service isolation > is imported only by the showcase that owns it",
+						"external service isolation > names its environment variables in one server-only module"
+					],
+					"covers": [
+						{
+							"invariant": "browser-never-calls",
+							"partial": "Imports and names in source; request origins in a browser and the closed id lists are not checked."
+						}
+					],
+					"environments": ["node"]
 				},
 				{
 					"id": "showcase-showcases-external-service",
@@ -3086,6 +3199,10 @@
 				{
 					"path": "src/routes/[[locale=locale]]/(public)/studio/architecture/_state/architecture-drafts.ts",
 					"note": "Local-first drafts; every read goes through the parser"
+				},
+				{
+					"path": "pattern-library/architecture-engineering/dependency-analysis/pass-through-modules.ts",
+					"note": "Which re-export-only modules earn their place, and a removal that keeps every binding"
 				}
 			],
 			"invariants": [
@@ -3188,8 +3305,7 @@
 							"claim": "parseWorkloadProfile fills absent factors with unknown and refuses unknown keys and values."
 						}
 					],
-					"environments": ["node"],
-					"note": "Determinism, unknown handling, every decision reachable, catalogue integrity"
+					"environments": ["node"]
 				},
 				{
 					"id": "model-operations-and-parser",
@@ -3245,7 +3361,7 @@
 						}
 					],
 					"environments": ["node"],
-					"note": "The per-example 'produces a valid model' tests under 'transfer from Explore' have runtime titles and are not selected here. Format-5 note: Parser bounds and integrity, operations, refusals, canonical round trip"
+					"note": "The per-example 'produces a valid model' tests under 'transfer from Explore' have runtime titles and are not selected here."
 				},
 				{
 					"id": "engineering-checks",
@@ -3460,6 +3576,14 @@
 			"code": [
 				{
 					"path": "src/lib/components/shell/AppShell.svelte"
+				},
+				{
+					"path": "src/lib/state/sidebar.svelte.ts",
+					"note": "Rail, drawer and pinned state, kept across visits"
+				},
+				{
+					"path": "src/app.html",
+					"note": "Restores the sidebar before first paint"
 				}
 			],
 			"invariants": [],
@@ -3551,7 +3675,7 @@
 					"id": "drawer-yields",
 					"kind": "browser-test",
 					"path": "tests/browser/frontend-contracts.spec.ts",
-					"tests": ["the mobile drawer yields to a dialog opened from it, and focus comes home"],
+					"tests": ["overlays > the mobile drawer yields to a dialog opened from it, and focus comes home"],
 					"covers": [],
 					"claims": [
 						{
@@ -3560,8 +3684,7 @@
 						}
 					],
 					"environments": ["browser"],
-					"routes": ["/showcases/shell/modals"],
-					"note": "Not run in this review"
+					"routes": ["/showcases/shell/modals"]
 				},
 				{
 					"id": "sidebar-geometry",
@@ -3800,7 +3923,7 @@
 					"id": "overlay-focus-return",
 					"kind": "browser-test",
 					"path": "tests/browser/frontend-contracts.spec.ts",
-					"tests": ["Escape closes an app-level dialog and focus returns to its trigger"],
+					"tests": ["overlays > Escape closes an app-level dialog and focus returns to its trigger"],
 					"covers": [],
 					"claims": [
 						{
@@ -3809,8 +3932,7 @@
 						}
 					],
 					"environments": ["browser"],
-					"routes": ["/showcases/shell/modals"],
-					"note": "Not run in this review"
+					"routes": ["/showcases/shell/modals"]
 				}
 			],
 			"emulation_notes": [],
@@ -3885,7 +4007,7 @@
 			"tier": "light",
 			"title": "Session lifecycle UI",
 			"category": "app-shell",
-			"summary": "Shell-level UI that reacts to authentication session state — an expiry warning, a sign-in-again dialog on expiry, and the previous account's live state dropped.",
+			"summary": "Shell-level UI for authentication session state: an expiry warning, a sign-in-again dialog, and one account per document.",
 			"when_to_use": "Reach for it when handling session expiry warnings or re-authentication prompts inside the app shell.",
 			"avoid_when": ["Sessions that never end while a tab is open, or an app without signed-in state in the page"],
 			"alternatives": [],
@@ -3917,6 +4039,24 @@
 			],
 			"invariants": [],
 			"evidence": [
+				{
+					"id": "account-switch",
+					"kind": "unit-test",
+					"path": "src/lib/state/account-switch.svelte.test.ts",
+					"tests": [
+						"an account answer that arrives late",
+						"a tab left open while the account changes in another one",
+						"a document serves one account"
+					],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "A late answer never shows the previous account, and another account signing in starts a new document."
+						}
+					],
+					"environments": ["node"]
+				},
 				{
 					"id": "showcase-showcases-shell-session",
 					"kind": "showcase",
@@ -4377,6 +4517,14 @@
 				{
 					"path": "src/lib/components/primitives/form-field-context.ts",
 					"note": "How FormField names and describes a control that is not a native input"
+				},
+				{
+					"path": "src/app.css",
+					"note": "The token values behind both themes"
+				},
+				{
+					"path": "src/lib/utils/cn.ts",
+					"note": "Joins classes, the caller last"
 				}
 			],
 			"invariants": [
@@ -4394,14 +4542,6 @@
 				}
 			],
 			"evidence": [
-				{
-					"id": "dock-state-example",
-					"kind": "unit-test",
-					"path": "src/lib/components/desk/dock.state.svelte.test.ts",
-					"covers": [],
-					"environments": ["node"],
-					"note": "unscoped: the file tests dock layout algebra, the dock reducer and focus derivation; none of its assertions concern raw elements, the CVA/UnoCSS/token pipeline or margins, and the registry lists it only as an example of a co-located test. Format-5 note: Example colocated component test"
-				},
 				{
 					"id": "showcase-showcases-ui-components",
 					"kind": "showcase",
@@ -4490,8 +4630,7 @@
 						}
 					],
 					"claims": [],
-					"environments": ["node"],
-					"note": "Repository gate"
+					"environments": ["node"]
 				},
 				{
 					"id": "form-field-wiring",
@@ -4889,6 +5028,19 @@
 						{
 							"scope": "capability",
 							"claim": "A touch or pen tap on the card surface toggles the pin, a mouse click or a tap on a control does not count as a surface tap, and an outside tap or Escape releases the pin and never sets it."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "hover-emphasis",
+					"kind": "unit-test",
+					"path": "src/lib/components/composites/latent-card/latent-card.render.test.ts",
+					"tests": ["engaging a latent card > changes emphasis only, so nothing moves and nothing appears"],
+					"covers": [
+						{
+							"invariant": "hover-never-opens-depth",
+							"partial": "Hover styles only; no browser shows that no script opens depth on hover."
 						}
 					],
 					"environments": ["node"]
@@ -5337,7 +5489,8 @@
 							"claim": "In Chromium, with speech synthesis mocked, /code-garden's eight controls, the landing page's reading, /ced's perspective and section controls, and the automatically placed section and whole-document controls of docs and workflow pages read only their own prose with on-device voices per language, sit beside their headings or before their text without overflow at phone and desktop widths, and are 44 px on touch screens; actual audio is not verified. Voice Assistance opens only on a reader's need, reports the mocked browser's conditions and keeps a per-language voice choice in that browser; real voices, engines and platform setup steps are not verified."
 						}
 					],
-					"environments": ["browser"]
+					"environments": ["browser"],
+					"dependsOn": ["tests/browser/speech-recorder.ts"]
 				},
 				{
 					"id": "voice-assistance-browser",
@@ -5364,7 +5517,8 @@
 							"claim": "In Chromium, with speech synthesis mocked, a section reading's Change voice plays and stops one sample per voice and keeps a choice; I hear nothing opens the checks; the optional download contacts nothing before agreement and refuses a model that is not the pinned one. Actual audio, a real download, reuse and deletion of the downloaded voice are not verified."
 						}
 					],
-					"environments": ["browser"]
+					"environments": ["browser"],
+					"dependsOn": ["tests/browser/speech-recorder.ts"]
 				},
 				{
 					"id": "voice-condition",
@@ -5832,6 +5986,20 @@
 			"invariants": [],
 			"evidence": [
 				{
+					"id": "input-boundary",
+					"kind": "unit-test",
+					"path": "src/lib/schemas/input-boundary.test.ts",
+					"tests": ["every text field a form or route accepts"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "Every text field has a limit and refuses what PostgreSQL text cannot hold."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
 					"id": "showcase-showcases-forms",
 					"kind": "showcase",
 					"path": "/showcases/forms",
@@ -6140,16 +6308,14 @@
 			"references": [],
 			"docs": [
 				{
-					"path": "docs/blueprint/forms.md"
-				},
-				{
 					"path": "docs/stack/data/r2.md"
 				}
 			],
 			"code": [
 				{
 					"path": "src/lib/server/store/blog",
-					"kind": "dir"
+					"kind": "dir",
+					"note": "mutations.ts signs the one-object address and the ticket; guards.ts holds the limits"
 				},
 				{
 					"path": "src/routes/api/blog/assets",
@@ -6246,6 +6412,10 @@
 			"code": [
 				{
 					"path": "src/params.ts"
+				},
+				{
+					"path": "src/lib/utils/safe-path.ts",
+					"note": "Refuses a return address outside the site"
 				}
 			],
 			"invariants": [],
@@ -6556,7 +6726,7 @@
 						}
 					],
 					"environments": ["node"],
-					"note": "The NO-DEAD-WEIGHT check compares arrays with === (node.docsSeq === nearest.docsSeq), which is never true for two distinct arrays, so that test cannot fail. Format-5 note: Every showcase docs button must resolve to a published hub entry"
+					"note": "The NO-DEAD-WEIGHT check compares arrays with === (node.docsSeq === nearest.docsSeq), which is never true for two distinct arrays, so that test cannot fail."
 				},
 				{
 					"id": "directory-hubs",
@@ -6657,8 +6827,8 @@
 					"note": "Pure renderers (testable, Vite-free)"
 				},
 				{
-					"path": "src/lib/showcases/catalog/registry.ts",
-					"note": "Showcase-route cells are validated against this registry's hrefs"
+					"path": "src/lib/showcases/catalog/directory.ts",
+					"note": "Showcase-route cells are validated against these addresses"
 				},
 				{
 					"path": "pattern-library/explorer-perspectives.ts",
@@ -6800,11 +6970,23 @@
 						}
 					],
 					"environments": ["browser"]
+				},
+				{
+					"id": "stale-page-fails",
+					"kind": "unit-test",
+					"path": "src/lib/server/patterns/surface-consistency.gate.test.ts",
+					"covers": [
+						{
+							"invariant": "stale-index-blocked",
+							"partial": "A page with stale maturity, category, needs or relationships; other stale text is patterns:check itself."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [
 				"Anchor the human-readable index to a machine-readable registry and GENERATE it — a hand-maintained twin drifts (this one did: its own row-count claim went stale before the generator existed).",
-				"Showcase-route cells are validated by pattern-library/validate.ts against src/lib/showcases/catalog/registry.ts membership, not mere directory existence."
+				"Showcase-route cells are validated by pattern-library/validate.ts against src/lib/showcases/catalog/directory.ts membership, not mere directory existence."
 			],
 			"risk": "low — documentation artifact"
 		},
@@ -7096,7 +7278,8 @@
 			],
 			"emulation_notes": [
 				"Start with AGENTS.md and llms.txt — the standards that won adoption — and advertise them in-page/headers; an unadvertised llms.txt is dead weight.",
-				"Make recovery hints structural (a required parameter on the error constructor), not a style guideline reviewers must remember."
+				"Make recovery hints structural (a required parameter on the error constructor), not a style guideline reviewers must remember.",
+				"Excerpts save an agent reading but can hide a second place that needs the same change: name the related files beside them."
 			],
 			"risk": "low — read-only derived surfaces; no new state"
 		},
@@ -7633,7 +7816,8 @@
 				"Choose one concept per increment, where friction is real (a commented literal, a second name, a second copy of a fact), and order increments by dependency: characterize, name, move, consolidate, prune, then gate.",
 				"Rename with the language server without aliasing, then sweep the words it cannot see (documents, contract strings, test titles), then run every gate.",
 				"Bind a moved rule with one focused test over both consumers and mutate the code once to see it fail; prove a comment-only change by comparing syntax trees with comments stripped.",
-				"Report each increment as removed, renamed, moved, retained and excluded, with findings listed apart; a review that changes nothing is a finished increment."
+				"Report each increment as removed, renamed, moved, retained and excluded, with findings listed apart; a review that changes nothing is a finished increment.",
+				"Do not take a lower complexity score for easier reading: in one trial (#424) splitting a function took it from 29 to 6 and fresh readers were neither more accurate nor faster, because what they needed lay in other files. Count the files a change needs first."
 			],
 			"risk": "medium — a behaviour-preserving discipline; a careless rename or move can change public semantics, which the entry conditions, the behaviour check and the stop criteria guard against"
 		},
@@ -7702,7 +7886,9 @@
 			"category": "databases",
 			"summary": "Drizzle table definitions split across pgSchema() namespaces, one per domain, and re-exported from a single schema index for compile-time type inference.",
 			"when_to_use": "Use when adding or changing database tables and query results need to stay type-safe end to end.",
-			"avoid_when": [],
+			"avoid_when": [
+				"The types alone are the guard: name each column in select, returning and values, or a rename gets past the type check"
+			],
 			"alternatives": [],
 			"needs": [
 				"relational-db",
@@ -7728,8 +7914,9 @@
 			],
 			"code": [
 				{
-					"path": "src/lib/server/db/schema",
-					"kind": "dir"
+					"path": "src/lib/server/db/schema/desk",
+					"kind": "dir",
+					"note": "One small namespace to copy from"
 				}
 			],
 			"invariants": [],
@@ -7791,8 +7978,13 @@
 			],
 			"code": [
 				{
-					"path": "src/lib/server/db",
-					"kind": "dir"
+					"path": "src/lib/server/db/desk",
+					"kind": "dir",
+					"note": "One domain split in two; the owner check is part of each statement"
+				},
+				{
+					"path": "src/lib/server/db/reads-writes.gate.test.ts",
+					"note": "Fails when a queries.ts writes"
 				}
 			],
 			"invariants": [],
@@ -7860,8 +8052,14 @@
 			],
 			"code": [
 				{
-					"path": "src/lib/server/graph",
-					"kind": "dir"
+					"path": "src/lib/server/graph/index.ts",
+					"note": "cypher(): sends maxExecutionTime and never sends twice; after a lost answer the outcome is unknown"
+				},
+				{
+					"path": "src/lib/server/graph/errors.ts"
+				},
+				{
+					"path": "src/lib/server/graph/config.ts"
 				}
 			],
 			"invariants": [],
@@ -8062,7 +8260,8 @@
 			"references": [],
 			"docs": [
 				{
-					"path": "docs/blueprint/db/polyglot-freshness.md"
+					"path": "docs/blueprint/db/polyglot-freshness.md",
+					"note": "An illustrative design; its outbox gives up after three tries, the code never does"
 				}
 			],
 			"code": [
@@ -8073,6 +8272,10 @@
 				{
 					"path": "src/lib/server/retrieval/retirement.ts",
 					"note": "Tombstone plus a fenced cleanup obligation that a late write reopens"
+				},
+				{
+					"path": "src/lib/server/db/retrieval/mutations.ts",
+					"note": "Closes a debt only for the generation seen before the work"
 				}
 			],
 			"invariants": [],
@@ -8115,7 +8318,9 @@
 			"category": "databases",
 			"summary": "S3-compatible object storage on Cloudflare R2, accessed via @aws-sdk/client-s3 with presigned URLs for direct client uploads and downloads.",
 			"when_to_use": "Use when the app needs to store or serve user files without routing large payloads through the server.",
-			"avoid_when": [],
+			"avoid_when": [
+				"The store is not R2: set endpoint, path style and region, and requestChecksumCalculation 'WHEN_REQUIRED'"
+			],
 			"alternatives": [],
 			"needs": [
 				"object-storage",
@@ -8140,6 +8345,14 @@
 				{
 					"path": "src/lib/server/store",
 					"kind": "dir"
+				},
+				{
+					"path": "src/lib/server/showcases/store/mutations.ts",
+					"note": "Signs type and length into an upload address"
+				},
+				{
+					"path": "src/lib/server/showcases/store/queries.ts",
+					"note": "Signs downloads"
 				}
 			],
 			"invariants": [],
@@ -8241,8 +8454,12 @@
 			],
 			"code": [
 				{
+					"path": "src/lib/server/db/showcase/temporal.pglite.test.ts",
+					"note": "Start here: periods, the overlap rule and the as-of query, run"
+				},
+				{
 					"path": "src/lib/server/db/schema/showcase/temporal-record.ts",
-					"note": "Valid time + recorded_at"
+					"note": "Valid time + recorded_at; has neither an entity nor the overlap rule"
 				},
 				{
 					"path": "src/lib/server/db/showcase/queries.ts",
@@ -8471,7 +8688,8 @@
 			"code": [
 				{
 					"path": "src/lib/server/db/seed",
-					"kind": "dir"
+					"kind": "dir",
+					"note": "Correct a reference row only where a value differs, so a second run leaves the other rows and their updated_at alone."
 				},
 				{
 					"path": "scripts/db",
@@ -8663,7 +8881,8 @@
 			"summary": "Server-side guard functions that check a user's capability grants or admin status before allowing access to a route or API endpoint.",
 			"when_to_use": "Use on any route or endpoint that must restrict access beyond plain authentication: admin pages answer 404 to non-admins, JSON endpoints answer 401 or 403.",
 			"avoid_when": [
-				"A layout load is the only guard: it runs before neither endpoints nor form actions, so guard each of those itself"
+				"A layout load is the only guard: it runs before neither endpoints nor form actions, so guard each of those itself",
+				"The return address is checked only when written: check it against your own origin again after sign-in, or it is an open redirect"
 			],
 			"alternatives": [],
 			"needs": [],
@@ -8685,6 +8904,20 @@
 			],
 			"invariants": [],
 			"evidence": [
+				{
+					"id": "authorization-boundary",
+					"kind": "db-test",
+					"path": "src/lib/server/auth/authorization-boundary.pglite.test.ts",
+					"tests": ["role and ownership matrix through the request pipeline", "a revoked session"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "Protected handlers refuse a session without the right, and a revoked one also with Redis down."
+						}
+					],
+					"environments": ["node", "pglite"]
+				},
 				{
 					"id": "showcase-showcases-auth-authz",
 					"kind": "showcase",
@@ -8717,7 +8950,7 @@
 						}
 					],
 					"environments": ["node"],
-					"note": "Source scan; form actions are classified per file."
+					"note": "Source scan; authorization-boundary runs the protected handlers."
 				}
 			],
 			"emulation_notes": [],
@@ -8759,7 +8992,8 @@
 					"path": "src/lib/server/auth/grants.ts"
 				},
 				{
-					"path": "src/lib/server/auth/grant-requests.ts"
+					"path": "src/lib/server/auth/grant-requests.ts",
+					"note": "Decision, right, audit rows and session deletion share one transaction; the deciding UPDATE checks the age, so expiry never waits for the cleanup"
 				}
 			],
 			"invariants": [],
@@ -8781,7 +9015,7 @@
 						}
 					],
 					"environments": ["node"],
-					"note": "Tests the consumer side of grants in src/lib/server/http/guards.ts, not the record's grants.ts / grant-requests.ts. Format-5 note: Covers grant-based capability checks"
+					"note": "Tests the consumer side of grants in src/lib/server/http/guards.ts, not the record's grants.ts / grant-requests.ts."
 				},
 				{
 					"id": "grant-lifecycle",
@@ -8795,7 +9029,15 @@
 						},
 						{
 							"scope": "security",
+							"claim": "A request older than 14 days can be neither approved nor denied, whether or not the cleanup has run; the refusal leaves no right, audit row or sign-out."
+						},
+						{
+							"scope": "security",
 							"claim": "Granting and revoking delete the user's sessions; revoked grants stay as history."
+						},
+						{
+							"scope": "capability",
+							"claim": "A decision, its right, its audit rows and the session deletion are stored together or not at all."
 						}
 					],
 					"environments": ["node", "pglite"]
@@ -8899,7 +9141,7 @@
 			"tier": "light",
 			"title": "Step-up verification",
 			"category": "identity",
-			"summary": "TOTP or a backup code re-verifies the signed-in user right before a sensitive action; success stamps a short-lived proof for that session only, in a shared key-value store (Redis) and in process memory, and gated actions refuse without it. With the store unavailable the gate reads only this instance's copy, so another instance asks again.",
+			"summary": "TOTP or a backup code re-verifies the signed-in user right before a sensitive action; success stamps a short-lived proof for that session only, in a shared key-value store (Redis) and in process memory, and gated actions refuse without it. Better Auth checks the factor; this is the freshness gate. The copy in memory counts too, and stands alone while the store is unavailable, so another instance asks again.",
 			"when_to_use": "Use when sensitive actions (disabling a factor, changing credentials) must require a recent second-factor verification, not just a valid session.",
 			"avoid_when": [
 				"Every user must be challenged: accounts without TOTP enrolled pass the gate, so require enrolment first",
@@ -8956,6 +9198,10 @@
 				{
 					"path": "src/lib/server/auth/index.ts",
 					"note": "STEP_UP_REQUIRED_PATHS: the library endpoints the gate covers, the one returning the TOTP secret included"
+				},
+				{
+					"path": "src/lib/server/auth/single-use-totp.ts",
+					"note": "Better Auth accepts a code again while its window lasts; this claims it first"
 				}
 			],
 			"invariants": [],
@@ -8980,6 +9226,20 @@
 						}
 					],
 					"environments": ["node"]
+				},
+				{
+					"id": "single-use-code",
+					"kind": "db-test",
+					"path": "src/lib/server/auth/single-use-totp.pglite.test.ts",
+					"tests": ["an authenticator code works once", "a code that cannot be claimed proves nothing"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "An accepted code is refused for every other session until it expires, one of several simultaneous uses succeeds, and a claim that cannot be stored refuses the code."
+						}
+					],
+					"environments": ["node", "pglite"]
 				},
 				{
 					"id": "showcase-account-security",
@@ -9014,7 +9274,7 @@
 			"tier": "light",
 			"title": "ALTCHA proof-of-work captcha",
 			"category": "anti-abuse",
-			"summary": "A self-hosted proof-of-work captcha where the client solves a CPU-bound puzzle and the server verifies the signed challenge via altcha-lib, checks that the answer meets the required prefix (the library does not in random mode), and accepts it once within five minutes.",
+			"summary": "A self-hosted proof-of-work captcha where the client solves a CPU-bound puzzle and the server verifies the signed challenge via altcha-lib, checks that the answer meets the required prefix (altcha-lib 2.0 does not in random mode, later releases do), and accepts it once within five minutes.",
 			"when_to_use": "Reach for it on public forms that need bot resistance without third-party captcha services or extra user interaction.",
 			"avoid_when": [
 				"The attacker can pay for CPU time: proof of work prices each submission, it does not tell a person from a program"
@@ -9040,7 +9300,8 @@
 			],
 			"code": [
 				{
-					"path": "src/lib/server/abuse/altcha.ts"
+					"path": "src/lib/server/abuse/altcha.ts",
+					"note": "Without the widget: createChallenge, solveChallenge and verifySolution of altcha-lib"
 				},
 				{
 					"path": "src/lib/components/composites/altcha",
@@ -9114,7 +9375,7 @@
 			"summary": "A no-interaction bot check combining a hidden form field bots tend to fill with a minimum elapsed-time threshold between render and submit.",
 			"when_to_use": "Use on forms where adding a visible captcha would hurt conversion but basic bot filtering is still needed.",
 			"avoid_when": [
-				"As the only defence: the render time comes from the client and can be forged, so pair it with a rate limit"
+				"As the only defence: the render time comes from the client and can be forged, so pair it with a rate limit, or put it into the captcha's signed data"
 			],
 			"alternatives": [],
 			"needs": [
@@ -9230,6 +9491,10 @@
 				},
 				{
 					"path": "src/lib/server/http/rate-limit.ts"
+				},
+				{
+					"path": "src/lib/server/abuse/ip-bucket.ts",
+					"note": "One key per IPv6 network, not per address"
 				}
 			],
 			"invariants": [],
@@ -9333,6 +9598,10 @@
 			"code": [
 				{
 					"path": "src/lib/server/ai/budget.ts"
+				},
+				{
+					"path": "src/lib/server/http/allowance-ledger.ts",
+					"note": "Charges all bounds in one script, or none"
 				}
 			],
 			"invariants": [],
@@ -9548,7 +9817,7 @@
 						}
 					],
 					"environments": ["node"],
-					"note": "A source scan. Page load functions are outside it."
+					"note": "A source scan; the authorization boundary test of route-guards runs the handlers."
 				}
 			],
 			"emulation_notes": [],
@@ -9622,6 +9891,14 @@
 				{
 					"path": "src/lib/server/privacy",
 					"kind": "dir"
+				},
+				{
+					"path": "src/lib/server/privacy/mutations.ts",
+					"note": "Erasure: list, delete outside copies, lock the account and look again, account last"
+				},
+				{
+					"path": "src/lib/server/privacy/report.ts",
+					"note": "The report"
 				},
 				{
 					"path": "src/routes/api/account",
@@ -9886,6 +10163,14 @@
 					"path": "src/lib/server/retention",
 					"kind": "dir",
 					"note": "The schedule the jobs, the privacy page and the gates read"
+				},
+				{
+					"path": "src/lib/server/retention/schedule.ts",
+					"note": "How long each kind is kept"
+				},
+				{
+					"path": "src/lib/server/retention/coverage.ts",
+					"note": "The declared ending of each table; a cascade counts only where every row has the parent"
 				}
 			],
 			"invariants": [],
@@ -10128,6 +10413,10 @@
 					"path": "src/lib/components/primitives/decorative",
 					"kind": "dir",
 					"note": "Decorative ornaments and backgrounds — Decorative primitive components (ornaments, backgrounds) used by the style-randomization system to vary visual flourish without affecting core UI predictability. Use when adding non-functional visual flourish (ornaments, decorative backgrounds) that should stay orthogonal to theme and layout choices."
+				},
+				{
+					"path": "src/lib/state/style.svelte.ts",
+					"note": "The picked style in the browser"
 				}
 			],
 			"invariants": [],
@@ -10221,6 +10510,10 @@
 				{
 					"path": "src/lib/server/db/supplements.sql",
 					"note": "The trigger that refuses UPDATE; the Drizzle schema alone does not"
+				},
+				{
+					"path": "src/lib/server/admin/audit.ts",
+					"note": "recordAuditEvent takes the transaction"
 				}
 			],
 			"invariants": [],
@@ -10298,7 +10591,14 @@
 					"prefer_when": "there are only one or two mutating tools, so approval fatigue has no room to build up"
 				}
 			],
-			"needs": ["llm-provider"],
+			"needs": [
+				"llm-provider",
+				{
+					"need": "relational-db",
+					"level": "implementation",
+					"why": "v10r's mutation door writes Desk files in Postgres"
+				}
+			],
 			"capabilities": [
 				"ai tools",
 				"tool calling",
@@ -10342,8 +10642,8 @@
 					"note": "chatbotToolMeta/deskbotToolMeta, derived from TOOL_MANIFEST"
 				},
 				{
-					"path": "src/lib/server/ai/tools/_types.ts",
-					"note": "Risk vocabulary: ToolRisk = read|view|create|write|destructive; ToolMeta"
+					"path": "src/lib/types/ai-tools.ts",
+					"note": "TOOL_MANIFEST: risk, surface, origin and reach per tool"
 				},
 				{
 					"path": "src/lib/server/ai/policy/governor.ts",
@@ -10360,6 +10660,10 @@
 				{
 					"path": "src/lib/server/ai/policy/step-budget.ts",
 					"note": "answerOnLastStep(): the last allowed step runs without tools"
+				},
+				{
+					"path": "src/lib/server/ai/tools/desk-execute.ts",
+					"note": "executeDeskToolCall: the one mutation door"
 				}
 			],
 			"invariants": [
@@ -10393,7 +10697,7 @@
 						}
 					],
 					"environments": ["node"],
-					"note": "The registry note says this drift-guards the replay map, but the test compares the per-surface meta maps with TOOL_MANIFEST. Format-5 note: Drift-guards the replay map against the live tool set"
+					"note": "The registry note says this drift-guards the replay map, but the test compares the per-surface meta maps with TOOL_MANIFEST."
 				},
 				{
 					"id": "governor",
@@ -10488,7 +10792,7 @@
 				}
 			],
 			"emulation_notes": [
-				"The manifest is not a single file: meta maps in tools/index.ts + risk vocab in tools/_types.ts + the approval rule in policy/governor.ts together form it.",
+				"Check a call in this order: surface, input, approval, time limit, then shorten the result.",
 				"Write the drift-guard test early — it is what keeps the manifest honest as tools accumulate.",
 				"Withhold tools on the last step by listing none as active; forbidding them through toolChoice makes ai 7 throw when a model calls one anyway.",
 				"Steps are only one budget: bound time too, as v10r does per model call with a deadline. Return a failed or timed-out tool to the model as a short result without the raw error, or one bad tool ends the turn.",
@@ -10889,6 +11193,10 @@
 				{
 					"path": "src/routes/api/ai/proposals/[id]/revert/+server.ts",
 					"note": "Undo route — one revert per proposal"
+				},
+				{
+					"path": "src/lib/server/ai/proposals/lifecycle.ts",
+					"note": "Approve, reject, read and undo, each for the owner only"
 				}
 			],
 			"invariants": [
@@ -11227,6 +11535,38 @@
 						}
 					],
 					"environments": ["node"]
+				},
+				{
+					"id": "approval-model",
+					"kind": "db-test",
+					"path": "src/lib/server/ai/proposals/approval-model.pglite.test.ts",
+					"tests": [
+						"every decision in every reachable state has the modelled effect: at most one write, only the owner’s"
+					],
+					"covers": [
+						{
+							"invariant": "approval-single-use",
+							"partial": "Every reachable state of one proposal, one decision after another; PGlite runs one connection."
+						},
+						{
+							"invariant": "undo-owner-only",
+							"partial": "The same model; a plan without recovery points is not in it."
+						}
+					],
+					"environments": ["node", "pglite"]
+				},
+				{
+					"id": "planning-decision",
+					"kind": "unit-test",
+					"path": "src/lib/server/ai/capabilities/desk-plan.test.ts",
+					"tests": ["shouldRequirePlan", "PLANNING_GUIDE"],
+					"covers": [
+						{
+							"invariant": "planning-is-soft",
+							"partial": "The decision and the instruction only, not a turn without a plan at the gate."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [
@@ -11236,7 +11576,8 @@
 				"Key the revert receipt by the forward step it undoes, with a foreign key onto that receipt: a revert of a step that never ran, or a second undo of one step, then cannot be written at all.",
 				"When one plan has two steps on the same file, chain the reviewed baseline on what the earlier step left. Comparing both with the original version makes the plan conflict with itself; dropping the check hides a real edit by the user.",
 				"Recognise an approval request by the identity of the object the gate issued, not by its shape: stored content relayed by a tool can have the same shape.",
-				"A gate for one change at a time needs neither durable steps nor undo: claim, change and approval record fit one transaction. Show the person the stored arguments, not only a description the model wrote."
+				"A gate for one change at a time needs neither durable steps nor undo: claim, change and approval record fit one transaction. Show the person the stored arguments, not only a description the model wrote.",
+				"Start work that follows a stored change only after the commit: started earlier it still sees the old state. Undo compares revisions, not texts."
 			],
 			"risk": "high — the safety boundary for AI mutation"
 		},
@@ -11346,16 +11687,28 @@
 				{
 					"path": "src/lib/server/db/schema/retrieval/corpus-map.ts",
 					"note": "retrieval.corpus_map — built at ingest, never by a model"
+				},
+				{
+					"path": "src/lib/server/retrieval/markdown-split.ts",
+					"note": "The splitter"
+				},
+				{
+					"path": "src/lib/server/ai/catalog-citations.ts",
+					"note": "The verifier: each path an answer names against the catalog"
 				}
 			],
 			"invariants": [
 				{
 					"key": "single-tenant-filter",
-					"text": "The kernel is never forked — a single user_id tenant filter at the chunk level is the corpus boundary; a duplicated filter would be a cross-tenant leak."
+					"text": "The kernel is never forked: every lane of the one kernel carries the user_id condition at the chunk level, and that is the corpus boundary."
 				},
 				{
 					"key": "tools-bind-user",
-					"text": "Retrieval tools close over the turn's userId when their capability mounts them — the model cannot forge identity."
+					"text": "Retrieval tools close over the turn's userId when their capability mounts them — the model cannot forge identity.",
+					"combined": {
+						"evidence": ["tools-owner", "tools-forged-owner"],
+						"why": "tools-owner shows no tool takes an owner argument and that the capability passes the turn’s user; tools-forged-owner shows every domain call uses that user though the input names another."
+					}
 				},
 				{
 					"key": "corpus-map-from-ingest",
@@ -11485,6 +11838,32 @@
 					"environments": ["node"]
 				},
 				{
+					"id": "graph-seed-owner",
+					"kind": "db-test",
+					"path": "src/lib/server/retrieval/tiers/graph.pglite.test.ts",
+					"tests": ["graph tier seed query (#107)"],
+					"covers": [
+						{
+							"invariant": "single-tenant-filter",
+							"partial": "The seed query of the graph lane."
+						}
+					],
+					"environments": ["node", "pglite"]
+				},
+				{
+					"id": "tools-forged-owner",
+					"kind": "unit-test",
+					"path": "src/lib/server/multi-client-core.test.ts",
+					"tests": ["multi-client core: the AI tool adapter"],
+					"covers": [
+						{
+							"invariant": "tools-bind-user",
+							"partial": "Every desk tool that calls a domain, called with a forged owner, passes the factory’s user id; that the capability builds the tools with the turn’s user is tools-owner’s."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
 					"id": "showcase-showcases-ai-chatbot",
 					"kind": "showcase",
 					"path": "/showcases/ai/chatbot",
@@ -11555,7 +11934,8 @@
 				"'nRAG' in docs is a concept name only — the code identifier is retrieval/retrieve(); do not search for an nRAG module.",
 				"Build the chunk layer and the ingest-built map first; an LLM-compiled summary layer was tried here and retired — it had no writer and every fresh user started empty.",
 				"Vector search nearly always returns something, and fused rank scores say nothing about relevance. To say that nothing fits, set a distance limit measured on your own questions; v10r relies on the model and the verifier here.",
-				"The verifier checks the paths an answer names, not its sentences: a claim without a citation passes."
+				"The verifier checks the paths an answer names, not its sentences: a claim without a citation passes.",
+				"Search fails when the embedding fails, although the word lane could answer; that lane needs every word of the question in one chunk. With HNSW an owner of few rows needs `hnsw.iterative_scan`."
 			],
 			"risk": "medium — external embedding/LLM providers with quota limits"
 		},
@@ -11780,7 +12160,8 @@
 			],
 			"emulation_notes": [
 				"Keep the chunker pure (no I/O) — that is what makes the door shareable across runtimes.",
-				"Mind embedding-provider daily quotas when re-ingesting a whole corpus."
+				"Mind embedding-provider daily quotas when re-ingesting a whole corpus.",
+				"Embed first, then replace the copy in one transaction. A document keeps at most 50 chunks here; the rest is dropped without a word."
 			],
 			"risk": "medium — writes to the corpus store; provider quotas apply"
 		},
@@ -12164,7 +12545,7 @@
 			"avoid_when": [
 				"There is one provider: a retry with back-off and a clear error is enough",
 				"The SDK's own retries stay on — set them to 0, or each pause is preceded by several calls to the limited provider",
-				"A daily quota is the usual limit — without a Retry-After header the pause is one minute, so a spent provider is asked again all day; store the reset time instead"
+				"A daily quota is the usual limit — the pause is one minute and Retry-After is not read, so a spent provider is asked again all day; store the reset time instead"
 			],
 			"alternatives": [
 				{
@@ -12172,7 +12553,14 @@
 					"prefer_when": "one more hop, vendor and place for the keys is acceptable, and fallback need not depend on what the client has already seen"
 				}
 			],
-			"needs": ["llm-provider"],
+			"needs": [
+				"llm-provider",
+				{
+					"need": "key-value-store",
+					"level": "conditional",
+					"when": "more than one instance serves: only the shared store lets one instance see a pause another one set"
+				}
+			],
 			"capabilities": ["provider routing", "circuit breaker"],
 			"keywords": [
 				"provider registry",
@@ -12210,6 +12598,10 @@
 				{
 					"path": "src/lib/server/ai/errors.ts",
 					"note": "Status-based classification; provider prose never reaches a log or client"
+				},
+				{
+					"path": "src/lib/server/resilience/breaker.ts",
+					"note": "The shared pause; a sign-in or unknown error does not move on"
 				}
 			],
 			"invariants": [],
@@ -13550,8 +13942,7 @@
 							"claim": "One run drains several batches, stops claiming once its time budget is spent and leaves the rest due; every retry of a delivery carries the same idempotency key."
 						}
 					],
-					"environments": ["node", "pglite"],
-					"note": "Schema & delivery log"
+					"environments": ["node", "pglite"]
 				},
 				{
 					"id": "showcase-showcases-notifications-pipeline",
@@ -13980,6 +14371,10 @@
 					"path": "src/lib/server/jobs",
 					"kind": "dir",
 					"note": "Registered jobs — The concrete job implementations — retention sweeps, cleanup, external sync, and delivery — are idempotent slug-keyed functions run by the shared runner and manageable from an admin UI. Use this catalog as the template when adding a new retention, cleanup, sync, or delivery job to the registry."
+				},
+				{
+					"path": "src/hooks.server.ts",
+					"note": "Starts the persistent scheduler, only on a host that stays up"
 				}
 			],
 			"invariants": [
@@ -13989,7 +14384,7 @@
 				},
 				{
 					"key": "registry-order-run-order",
-					"text": "Registry insertion order IS the sweep's run order — producers before consumers (digest before delivery, rollup before cleanup)."
+					"text": "Registry insertion order IS the run order of one sweep — producers before consumers (digest before delivery, rollup before cleanup); `runsAfter` holds it when sweeps overlap."
 				},
 				{
 					"key": "standalone-reserved",
@@ -14147,7 +14542,8 @@
 				"Jobs are a client of domain modules (multi-client core): a job body should call the same domain functions the UI calls.",
 				"Vercel Hobby rejects sub-daily cron schedules at deploy time, so the serverless clock is one daily wake that asks the registry what is due — not one cron entry per job.",
 				"Weekly retention sweeps filter on absolute age, so a skipped Sunday is repaired by the next one instead of leaving a gap.",
-				"For work that must happen once per period, not only never overlap, commit a receipt keyed by (job, period) in the same transaction as the effect, and derive the period from the schedule, not from the arrival time of a late fire."
+				"For work that must happen once per period, not only never overlap, commit a receipt keyed by (job, period) in the same transaction as the effect, and derive the period from the schedule, not from the arrival time of a late fire.",
+				"Drop the persistent scheduler's import from a serverless build with a build-time constant (`PERSISTENT_HOST_BUILD` in hooks.server.ts): function tracing follows an import whether or not its branch can run."
 			],
 			"risk": "medium — touches deploy config and background execution"
 		},
@@ -14254,6 +14650,11 @@
 				{
 					"path": "src/lib/pwa/sw-policy.ts",
 					"note": "offlineShellAssets: what install precaches"
+				},
+				{
+					"path": "src/routes/offline",
+					"note": "The offline page: links inside the app need their own answer offline",
+					"kind": "dir"
 				}
 			],
 			"invariants": [],
@@ -14632,7 +15033,8 @@
 			"when_to_use": "Use when visualizing relationships, hierarchies, or flow volumes between entities as a node graph.",
 			"avoid_when": [
 				"The graph has thousands of nodes: every mark is an SVG element and layout runs on the main thread",
-				"The user edits the graph by dragging and connecting nodes: use the @xyflow diagrams of data-visualization"
+				"The user edits the graph by dragging and connecting nodes: use the @xyflow diagrams of data-visualization",
+				"The graph can hold a cycle, or must run in another direction than left to right: the layered layout does neither"
 			],
 			"alternatives": [
 				{
@@ -14656,6 +15058,10 @@
 				{
 					"path": "src/lib/components/viz/graph",
 					"kind": "dir"
+				},
+				{
+					"path": "src/lib/components/viz/graph/dag/dag-layout.ts",
+					"note": "Imports d3-dag lazily: a static import fails the build"
 				}
 			],
 			"invariants": [],
@@ -14747,10 +15153,32 @@
 					"path": "src/lib/components/composites/demand-canvas",
 					"kind": "dir",
 					"note": "DemandCanvas — Threlte's Canvas with a frame loop that sleeps when nothing draws or it is off screen, and draws again after a lost GPU context returns."
+				},
+				{
+					"path": "src/lib/components/composites/demand-canvas/release-canvas.ts",
+					"note": "Gives the GPU context back when the canvas goes"
+				},
+				{
+					"path": "src/lib/3d/clip-player.ts",
+					"note": "Animation clips without a mixer that outlives its model"
 				}
 			],
 			"invariants": [],
 			"evidence": [
+				{
+					"id": "release-canvas",
+					"kind": "unit-test",
+					"path": "src/lib/components/composites/demand-canvas/release-canvas.test.ts",
+					"tests": ["releaseOnDispose"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "infrastructure",
+							"claim": "A disposed renderer releases its GPU context."
+						}
+					],
+					"environments": ["node"]
+				},
 				{
 					"id": "showcase-showcases-3d",
 					"kind": "showcase",
@@ -14838,6 +15266,20 @@
 			],
 			"invariants": [],
 			"evidence": [
+				{
+					"id": "viewer-lifecycle",
+					"kind": "browser-test",
+					"path": "tests/browser/viewer-lifecycle.spec.ts",
+					"tests": ["model viewer lifecycle"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "infrastructure",
+							"claim": "Opening viewers again and again leaves the gallery its pictures; one closed before its model arrives raises nothing."
+						}
+					],
+					"environments": ["browser"]
+				},
 				{
 					"id": "showcase-showcases-3d-model",
 					"kind": "showcase",
@@ -15143,8 +15585,7 @@
 							"partial": "Rigid cluster move and rotation, 200 moves with no mate.misaligned finding, and a ring that closes only where its mate already holds (1 mm off is refused); the spanning-tree mechanism is not observed and drift is judged by the validator tolerance."
 						}
 					],
-					"environments": ["node"],
-					"note": "Connect/refuse rules, a mated snap moving the whole cluster, drift-free moves, a consistent ring of mates, the remove cascade"
+					"environments": ["node"]
 				},
 				{
 					"id": "operations-remove",
@@ -15157,8 +15598,7 @@
 							"partial": "Covers the remove cascade only (couplings and conduits of the removed occurrence disappear)."
 						}
 					],
-					"environments": ["node"],
-					"note": "Connect/refuse rules, a mated snap moving the whole cluster, drift-free moves, a consistent ring of mates, the remove cascade"
+					"environments": ["node"]
 				},
 				{
 					"id": "operations-edit",
@@ -15181,8 +15621,7 @@
 							"claim": "addOccurrence copies a definition with its nested definitions from the catalogue and refuses a duplicate id or a missing definition."
 						}
 					],
-					"environments": ["node"],
-					"note": "Connect/refuse rules, a mated snap moving the whole cluster, drift-free moves, a consistent ring of mates, the remove cascade"
+					"environments": ["node"]
 				},
 				{
 					"id": "conduit",
@@ -15227,8 +15666,7 @@
 							"partial": "The gate half: heating/shelving words are absent from the comment-stripped code of the core and its schema; that compatibility comes from caller data is not asserted here."
 						}
 					],
-					"environments": ["node"],
-					"note": "Both fixtures valid on the unchanged core; the domain-neutrality and boundary gates; the six-step scenario on the core alone"
+					"environments": ["node"]
 				},
 				{
 					"id": "compose-scenario",
@@ -15255,8 +15693,7 @@
 							"claim": "The heating and shelving fixtures parse, round-trip byte-equal, have no error findings, and heating leaves exactly five intended ports open."
 						}
 					],
-					"environments": ["node"],
-					"note": "Both fixtures valid on the unchanged core; the domain-neutrality and boundary gates; the six-step scenario on the core alone"
+					"environments": ["node"]
 				},
 				{
 					"id": "editor-state",
@@ -15316,7 +15753,7 @@
 						}
 					],
 					"environments": ["browser"],
-					"note": "Runs via bun run test:browser, outside validate; asserts through the page's Export JSON. Format-5 note: Playwright: the scenario by keyboard plus a gizmo drag, asserted through Export JSON — bun run test:browser, outside validate"
+					"note": "Runs via bun run test:browser, outside validate; asserts through the page's Export JSON."
 				},
 				{
 					"id": "showcase-showcases-3d-compose",
@@ -15519,8 +15956,7 @@
 							"invariant": "budget-before-build"
 						}
 					],
-					"environments": ["node"],
-					"note": "Determinism, exact estimates at the bounds, sixteen refusals, cancellation and deadline, the boundary gate"
+					"environments": ["node"]
 				},
 				{
 					"id": "determinism",
@@ -15533,8 +15969,7 @@
 							"partial": "two runs in one Node process; the worker, the second JavaScript engine and the label are asserted in the pipeline's tests"
 						}
 					],
-					"environments": ["node"],
-					"note": "Determinism, exact estimates at the bounds, sixteen refusals, cancellation and deadline, the boundary gate"
+					"environments": ["node"]
 				},
 				{
 					"id": "glb-validity",
@@ -15574,8 +16009,7 @@
 							"partial": "no bytes on refusal, failed inspection, cancellation and deadline, and every code's severity comes from one table"
 						}
 					],
-					"environments": ["node"],
-					"note": "Determinism, exact estimates at the bounds, sixteen refusals, cancellation and deadline, the boundary gate"
+					"environments": ["node"]
 				},
 				{
 					"id": "core-boundary",
@@ -15588,7 +16022,7 @@
 						}
 					],
 					"environments": ["node"],
-					"note": "A static import scan of every non-test module under src/lib/asset-production. It verifies the boundary, not execution in any environment. Format-5 note: Determinism, exact estimates at the bounds, sixteen refusals, cancellation and deadline, the boundary gate"
+					"note": "A static import scan of every non-test module under src/lib/asset-production. It verifies the boundary, not execution in any environment."
 				},
 				{
 					"id": "determinism-two-engines",
@@ -15813,8 +16247,7 @@
 							"claim": "Job status moves only forward, terminal states have no exit, and a run cancelled before start reports no output."
 						}
 					],
-					"environments": ["node"],
-					"note": "Report and provenance, label-independent derivation, write-once stores, lifecycle"
+					"environments": ["node"]
 				},
 				{
 					"id": "isolated-process",
@@ -15836,7 +16269,7 @@
 						}
 					],
 					"environments": ["node", "bun"],
-					"note": "The test runs under Vitest on Node and spawns a Bun child process as the worker; the kill cases use stand-in `bun -e` commands, not scripts/asset-production/worker.ts. Format-5 note: Same bytes on Bun and Node; worker killed at deadline, on cancel and past its output cap"
+					"note": "The test runs under Vitest on Node and spawns a Bun child process as the worker; the kill cases use stand-in `bun -e` commands, not scripts/asset-production/worker.ts."
 				},
 				{
 					"id": "mcp-tools",
@@ -15882,7 +16315,7 @@
 						}
 					],
 					"environments": ["browser"],
-					"note": "Runs via bun run test:browser, outside validate. Its \"conflict\" is a parameter.conflict refusal, not the store conflict of the invariant. Format-5 note: Playwright: generate, see the model and the report, refuse a conflict — bun run test:browser, outside validate"
+					"note": "Runs via bun run test:browser, outside validate. Its \"conflict\" is a parameter.conflict refusal, not the store conflict of the invariant."
 				},
 				{
 					"id": "showcase-showcases-3d-produce",
@@ -16140,7 +16573,6 @@
 					"environments": ["node"],
 					"dependsOn": ["src/lib/asset-production"],
 					"packages": ["manifold-3d"],
-					"note": "Expressions and refusals, analytic volume and genus, all examples closed, determinism, GLB/STL, preview, budget, deadline, patches, links and the compression bomb",
 					"claims": [
 						{
 							"scope": "capability",
@@ -16185,8 +16617,7 @@
 					],
 					"environments": ["node"],
 					"dependsOn": ["src/lib/asset-production"],
-					"packages": ["manifold-3d"],
-					"note": "Expressions and refusals, analytic volume and genus, all examples closed, determinism, GLB/STL, preview, budget, deadline, patches, links and the compression bomb"
+					"packages": ["manifold-3d"]
 				},
 				{
 					"id": "link-compatibility",
@@ -16216,8 +16647,7 @@
 					],
 					"environments": ["node"],
 					"dependsOn": ["src/lib/asset-production"],
-					"packages": ["manifold-3d"],
-					"note": "Expressions and refusals, analytic volume and genus, all examples closed, determinism, GLB/STL, preview, budget, deadline, patches, links and the compression bomb"
+					"packages": ["manifold-3d"]
 				},
 				{
 					"id": "modify-returns-model",
@@ -16232,8 +16662,7 @@
 					],
 					"environments": ["node"],
 					"dependsOn": ["src/lib/asset-production"],
-					"packages": ["@modelcontextprotocol/sdk", "manifold-3d"],
-					"note": "Catalogue separation from the Pattern MCP, App wiring and app-only visibility, answers, refusals, patches, exact downloads"
+					"packages": ["@modelcontextprotocol/sdk", "manifold-3d"]
 				},
 				{
 					"id": "limits",
@@ -16252,8 +16681,7 @@
 					],
 					"environments": ["node"],
 					"dependsOn": ["src/lib/asset-production"],
-					"packages": ["manifold-3d"],
-					"note": "Expressions and refusals, analytic volume and genus, all examples closed, determinism, GLB/STL, preview, budget, deadline, patches, links and the compression bomb"
+					"packages": ["manifold-3d"]
 				},
 				{
 					"id": "glb-readback",
@@ -16271,8 +16699,7 @@
 					],
 					"environments": ["node"],
 					"dependsOn": ["src/lib/asset-production"],
-					"packages": ["manifold-3d"],
-					"note": "Expressions and refusals, analytic volume and genus, all examples closed, determinism, GLB/STL, preview, budget, deadline, patches, links and the compression bomb"
+					"packages": ["manifold-3d"]
 				},
 				{
 					"id": "service-separation",
@@ -16288,8 +16715,7 @@
 						}
 					],
 					"environments": ["node"],
-					"packages": ["@modelcontextprotocol/sdk"],
-					"note": "Catalogue separation from the Pattern MCP, App wiring and app-only visibility, answers, refusals, patches, exact downloads"
+					"packages": ["@modelcontextprotocol/sdk"]
 				},
 				{
 					"id": "view-is-static",
@@ -16303,8 +16729,7 @@
 							"claim": "The committed View is self-contained, makes no network or storage call and compiles no WebAssembly."
 						}
 					],
-					"environments": ["node"],
-					"note": "Catalogue separation from the Pattern MCP, App wiring and app-only visibility, answers, refusals, patches, exact downloads"
+					"environments": ["node"]
 				},
 				{
 					"id": "requires-account",
@@ -16404,7 +16829,8 @@
 				"The subject needs free meshes, curved surfaces, textures or real lighting: that is a scene with assets, not a picture of a few solids",
 				"The reader must orbit or walk around the subject: the SVG baseline is one fixed isometric view",
 				"The pictures never change state and never need 3D: a plain SVG file is cheaper",
-				"Solids pass through each other at rest: the exact paint order holds only for solids that touch at most"
+				"Solids pass through each other at rest: the exact paint order holds only for solids that touch at most",
+				"Many solids must move at 60 frames a second in SVG on a low-end phone: an unfold of about 180 solids took about 120 ms a frame on a simulated one"
 			],
 			"alternatives": [
 				{
@@ -17241,7 +17667,7 @@
 			"category": "content",
 			"summary": "A plain-text markdown editor panel with immutable saves, a publish confirmation and a live server-rendered preview.",
 			"when_to_use": "Use when authors edit markdown posts inside the desk and need to see the published rendering.",
-			"avoid_when": ["You need syntax highlighting, completion or an editor outside the desk workspace."],
+			"avoid_when": ["You need syntax highlighting or completion."],
 			"alternatives": [],
 			"needs": [],
 			"capabilities": ["source editing", "live preview"],
@@ -17264,6 +17690,18 @@
 				{
 					"path": "src/lib/components/desk/panels/editor",
 					"kind": "dir"
+				},
+				{
+					"path": "src/lib/components/desk/panels/preview/PreviewPanel.svelte",
+					"note": "The preview"
+				},
+				{
+					"path": "src/routes/api/blog/preview/+server.ts",
+					"note": "Renders it on the server"
+				},
+				{
+					"path": "src/lib/server/blog/pipeline.ts",
+					"note": "The shared pipeline; bound the text, parsing can grow with its square"
 				}
 			],
 			"invariants": [],
@@ -17379,7 +17817,13 @@
 					"prefer_when": "the workspace is one section of a page rather than the whole viewport"
 				}
 			],
-			"needs": ["relational-db"],
+			"needs": [
+				{
+					"need": "relational-db",
+					"level": "conditional",
+					"when": "layouts follow a signed-in user across devices; in one browser local storage holds them"
+				}
+			],
 			"capabilities": [
 				"dock layout panels",
 				"workspace persistence",
@@ -17446,6 +17890,10 @@
 					"path": "src/lib/server/desk",
 					"kind": "dir",
 					"note": "File registry domain module + DockLayoutState valibot schemas"
+				},
+				{
+					"path": "src/lib/components/desk/compose-menus.ts",
+					"note": "The one composer of panel menus"
 				}
 			],
 			"invariants": [
@@ -17467,7 +17915,11 @@
 				},
 				{
 					"key": "same-menu-array",
-					"text": "Desktop panel kebab and mobile commands sheet render the same composePanelMenus() array — a difference between them is a bug."
+					"text": "The desktop panel kebab and the mobile commands sheet offer the same panel actions, composed once by composePanelMenus(). The one exception is the dock-level View menu: the sheet leaves it out, because on a phone the panels drawer opens panels and preferences and nothing splits.",
+					"combined": {
+						"evidence": ["menu-composition", "menu-parity"],
+						"why": "The composer test covers every kind of item and the browser test shows that both surfaces render what it returns."
+					}
 				},
 				{
 					"key": "effect-leaves-visible",
@@ -17516,8 +17968,7 @@
 							"claim": "focusSeq increments on every setFocusedLeaf call, repeats included."
 						}
 					],
-					"environments": ["node"],
-					"note": "Tree-op purity"
+					"environments": ["node"]
 				},
 				{
 					"id": "dock-algebra",
@@ -17551,8 +18002,7 @@
 							"claim": "The dock reducer activates, closes, moves (center = tab, edge = split, MAX_DEPTH falls back to tab), reorders and drags panels; the unsaved-close guard holds unsaved panels behind one confirm per batch; onPanelClosed fires on every close path; duplicatePanel mints a twin naming the same file."
 						}
 					],
-					"environments": ["node"],
-					"note": "Tree-op purity"
+					"environments": ["node"]
 				},
 				{
 					"id": "schema-parity",
@@ -17572,6 +18022,32 @@
 					],
 					"environments": ["node"],
 					"note": "Gates DockLayoutState ↔ valibot schema key parity"
+				},
+				{
+					"id": "menu-composition",
+					"kind": "unit-test",
+					"path": "src/lib/components/desk/compose-menus.test.ts",
+					"tests": ["composePanelMenus > gives the desktop kebab and the mobile sheet the same actions, View aside"],
+					"covers": [
+						{
+							"invariant": "same-menu-array",
+							"partial": "The composer: same items, order and effect with registered menus, siblings and help. Nothing is rendered."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "menu-parity",
+					"kind": "browser-test",
+					"path": "tests/browser/desk-menu-parity.spec.ts",
+					"tests": ["a panel offers the same commands on a phone as on a desktop, except the View menu"],
+					"covers": [
+						{
+							"invariant": "same-menu-array",
+							"partial": "The rows both menus render, for the signed-out Notes panel, whose menu holds Close Panel."
+						}
+					],
+					"environments": ["browser"]
 				},
 				{
 					"id": "showcase-showcases-desk",
@@ -17677,7 +18153,8 @@
 				"Vitest's node environment compiles Svelte in SERVER mode: factory-scoped $derived evaluates once and freezes. Any derived state you want to unit-test must be a plain function reading $state sources.",
 				"Make focus total, not optional: the stored focusedLeafId if it still resolves, else the first non-empty leaf. Consumers never handle a 'nothing focused' state while panels exist.",
 				"Bump a monotonic focusSeq on every focus write, repeats included — overlays close by watching it, which makes 'AI focused the already-visible panel' still dismiss the drawer.",
-				"Keep closed panels in the panels registry (only the tree entry is removed) — that is what makes close-undo a cheap re-attach instead of a state reconstruction."
+				"Keep closed panels in the panels registry (only the tree entry is removed) — that is what makes close-undo a cheap re-attach instead of a state reconstruction.",
+				"Keep a panel's content outside the panel component: moving a tab mounts it again. The workspace renders in the browser only."
 			],
 			"risk": "medium — persists workspace layout locally and via the file registry; browser storage outlives a session, so its keys must carry the user"
 		},
@@ -17772,19 +18249,6 @@
 					],
 					"environments": ["node", "pglite"],
 					"note": "AI writes an input of a stored formula → desk_read_file reads the recomputed total"
-				},
-				{
-					"id": "ai-write-path-markdown",
-					"kind": "db-test",
-					"path": "src/lib/server/ai/tools/desk-execute.pglite.test.ts",
-					"tests": [
-						"AI write path stores a sheet the grid would agree with > bumps the markdown version on an approved overwrite and refuses the next stale one",
-						"AI write path stores a sheet the grid would agree with > applies targeted markdown edits on the reviewed version and leaves the rest untouched",
-						"AI write path stores a sheet the grid would agree with > refuses a whole-document rewrite of a document longer than one read shows"
-					],
-					"covers": [],
-					"environments": ["node", "pglite"],
-					"note": "unscoped: these tests exercise the markdown write tools, not the spreadsheet file type. Format-5 note: AI writes an input of a stored formula → desk_read_file reads the recomputed total"
 				},
 				{
 					"id": "showcase-showcases-desk",
@@ -17937,7 +18401,7 @@
 			"tier": "light",
 			"title": "Composed panel menus",
 			"category": "desk",
-			"summary": "A context-scoped registry where each panel instance registers its command menus, composed with a dock-supplied Panel floor menu and View menu into one array that the desktop kebab and the mobile commands sheet both render.",
+			"summary": "A context-scoped registry where each panel instance registers its command menus, composed with a dock-supplied Panel floor menu and View menu into one array for the desktop kebab; the mobile commands sheet renders the same array without View.",
 			"when_to_use": "Use when per-panel commands must appear identically on multiple surfaces (desktop menus, mobile sheets, shortcut handlers) without each surface maintaining its own copy.",
 			"avoid_when": ["Commands appear on one surface only: pass the array to that component"],
 			"alternatives": [
@@ -18363,7 +18827,7 @@
 				},
 				{
 					"key": "supplied-on-explicit-use",
-					"text": "A unit's code is requested only by an explicit action or by saved state that brings the unit back, never by a guess, and the page's startup carries none of it."
+					"text": "A unit's code is requested only by an explicit action or by saved state that brings the unit back, never by a guess; startup carries only the parts the catalog declares as startup code."
 				},
 				{
 					"key": "failure-in-place",
@@ -18558,7 +19022,7 @@
 						}
 					],
 					"environments": ["browser"],
-					"note": "Runs via bun run test:browser against a production build, outside validate. Read, not run, in this review."
+					"note": "Runs via bun run test:browser against a production build, outside validate."
 				},
 				{
 					"id": "repeat-activation-browser",
@@ -18586,7 +19050,7 @@
 						}
 					],
 					"environments": ["browser"],
-					"note": "Runs via bun run test:browser against a production build, outside validate. Read, not run, in this review."
+					"note": "Runs via bun run test:browser against a production build, outside validate."
 				}
 			],
 			"emulation_notes": [
@@ -18595,7 +19059,7 @@
 				"Register a panel's commands from the catalog, not from its mounted component, or a tool disappears from menus until its code has loaded.",
 				"Fix the bounds before measuring and include repeat openings: here the startup target was met, and the first opening after a reload was still slower in every comparison.",
 				"Hand loaded code back at once instead of awaiting `import()` again: the promise settles after the click, and a Loading frame is drawn before a panel whose code is already there.",
-				"Count requests per first use, not only bytes. Units of 4 to 7 KB that each need 4 to 7 requests lost to eager on a slow connection."
+				"Count requests per first use, not only bytes. Units of 4 to 7 KB that each need 4 to 7 requests lost to eager on a slow connection. Join a unit's files first, and send a small usable part with the page."
 			],
 			"risk": "low — a wrong choice costs waiting time, not data, as long as edits live outside the component"
 		},
@@ -18721,6 +19185,19 @@
 					"environments": ["node"]
 				},
 				{
+					"id": "concurrent-writers",
+					"kind": "unit-test",
+					"path": "src/lib/state/concurrent-writers.test.ts",
+					"tests": ["two changes to one optimistic value"],
+					"covers": [
+						{
+							"invariant": "confirmed-stored-separately",
+							"partial": "Every order of two changes, their answers and reads against an in-memory server."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
 					"id": "showcase-showcases-velocity-interaction",
 					"kind": "showcase",
 					"path": "/showcases/velocity/interaction",
@@ -18733,7 +19210,8 @@
 				"The mutation key is not an idempotency header: that one must be unique per request, so send a UUID. Where two writes to one row can overlap, give both the same `target`: they are sent one at a time, so the server ends on the last click, and on → off → on keeps its third click.",
 				"`mutate` resolves with an outcome object instead of throwing: a fire-and-forget caller that ignores the promise must not produce an unhandled rejection.",
 				"`$effect` never runs under vitest's node environment — unit-test the state machine and prove the reactive wiring in a browser.",
-				"A failed answer is not a failed save: after a timeout or a dropped connection the write may have landed, so re-read and `reconcile` instead of trusting the rollback."
+				"A failed answer is not a failed save: after a timeout or a dropped connection the write may have landed, so re-read and `reconcile` instead of trusting the rollback.",
+				"An answer or a read can predate a change confirmed after it was sent. Do not adopt it: accept the intent, mark the outcome stale and read again."
 			],
 			"risk": "low — client-side state; the server contract is unchanged"
 		},
@@ -18788,6 +19266,14 @@
 				{
 					"path": "src/app.html",
 					"note": "The app-wide hover default this layers over"
+				},
+				{
+					"path": "src/lib/nav/page-data-reuse.ts",
+					"note": "Answers returns to a file page from the HTTP cache"
+				},
+				{
+					"path": "src/lib/nav/preload-policy.ts",
+					"note": "Keeps a hover from preloading data that only a function can render"
 				}
 			],
 			"invariants": [
@@ -18847,6 +19333,34 @@
 					"environments": ["node"]
 				},
 				{
+					"id": "page-data-reuse",
+					"kind": "unit-test",
+					"path": "src/lib/nav/page-data-reuse.test.ts",
+					"tests": ["reusePageData"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "performance",
+							"claim": "A return to a page served as a file reads its data from the HTTP cache."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "intent-preload-browser",
+					"kind": "browser-test",
+					"path": "tests/browser/intent-preload.spec.ts",
+					"tests": ["returning to a page"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "performance",
+							"claim": "Back, Forward and the keyboard download a file page once; a rendered page is asked for on every return."
+						}
+					],
+					"environments": ["browser"]
+				},
+				{
 					"id": "showcase-showcases-velocity-interaction",
 					"kind": "showcase",
 					"path": "/showcases/velocity/interaction",
@@ -18856,7 +19370,8 @@
 			],
 			"emulation_notes": [
 				"The expensive level is `data` — it runs the route's real `load`. `code` is a CDN chunk and costs the server nothing, which is why an uncertain-but-heavy route gets code only.",
-				"`requestIdleCallback` is still missing in Safari; the timeout fallback is late rather than never, which is the right failure for work nobody is waiting on."
+				"`requestIdleCallback` is still missing in Safari; the timeout fallback is late rather than never, which is the right failure for work nobody is waiting on.",
+				"Preloading helps only where a pointer comes first. Back, Forward and Enter have no hover; reuse of downloaded data made Back 84 → 34 ms (lab, 50 ms latency)."
 			],
 			"risk": "low — speculative only, never on a correctness path"
 		},
@@ -19135,6 +19650,22 @@
 					"environments": ["node"]
 				},
 				{
+					"id": "virtual-list-browser",
+					"kind": "browser-test",
+					"path": "tests/browser/virtual-list.spec.ts",
+					"covers": [
+						{
+							"invariant": "keyboard-a11y-correct",
+							"partial": "Chromium's accessibility tree, not a real screen reader."
+						},
+						{
+							"invariant": "scroll-clamps-past-end",
+							"partial": "The component in Chromium only."
+						}
+					],
+					"environments": ["browser"]
+				},
+				{
 					"id": "showcase-showcases-velocity-interaction",
 					"kind": "showcase",
 					"path": "/showcases/velocity/interaction",
@@ -19166,7 +19697,8 @@
 			],
 			"emulation_notes": [
 				"Uniform row height only, on purpose. Variable heights need measurement, a resize observer and a running offset table, and every one of those is a source of scroll jump. A list that needs them is a different pattern, not an option on this one.",
-				"Split the arithmetic from the component: the maths has the edge cases worth pinning and can be tested in a node environment, where the component's effects never run."
+				"Split the arithmetic from the component: the maths has the edge cases worth pinning and can be tested in a node environment, where the component's effects never run.",
+				"Give rows a `key` when the data changes: without one a row's own state and the active row stay with the position, not the item."
 			],
 			"risk": "low — presentational; the data contract is unchanged"
 		},
@@ -19212,8 +19744,8 @@
 					"note": "Hydrates on intersection rather than on load"
 				},
 				{
-					"path": "src/lib/components/shell/AppShell.svelte",
-					"note": "Warms the command palette with requestIdleCallback and a timer fallback"
+					"path": "src/lib/utils/when-idle.ts",
+					"note": "requestIdleCallback with a latest time, a timer where it is missing"
 				}
 			],
 			"invariants": [],
@@ -19284,14 +19816,6 @@
 				{
 					"path": "docs/blueprint/velocity/data.md#hierarchical-cache",
 					"note": "The tiers, and key identity as a security boundary"
-				},
-				{
-					"path": "docs/stack/data/redis.md",
-					"note": "Redis cache client — In-memory key-value store on Upstash Redis, reached over HTTP REST, used for rate limiting, the circuit breaker, and other ephemeral counters. Use when a feature needs fast, short-lived state, such as counters or locks, without Postgres's durability guarantees."
-				},
-				{
-					"path": "docs/stack/ops/caching.md",
-					"note": "Redis cache client"
 				}
 			],
 			"code": [
@@ -19333,6 +19857,10 @@
 				{
 					"key": "no-redis-always-miss",
 					"text": "With no Redis configured every shared read is a miss and every write a no-op — a miss is always correct, only slower."
+				},
+				{
+					"key": "values-closed-to-readers",
+					"text": "A cached value is read-only: readers on one instance share one object."
 				}
 			],
 			"evidence": [
@@ -19382,6 +19910,19 @@
 						{
 							"scope": "capability",
 							"claim": "scopeStyleCookie keeps the style cookie on HTML pages and page data, strips only it (not lookalikes or other cookies) from endpoint responses so they stay CDN-cacheable, and tolerates immutable headers."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "account-isolation",
+					"kind": "unit-test",
+					"path": "src/lib/server/cache/account-isolation.test.ts",
+					"tests": ["a shared answer that reached this process from another instance"],
+					"covers": [
+						{
+							"invariant": "values-closed-to-readers",
+							"partial": "A value that came from the shared store."
 						}
 					],
 					"environments": ["node"]
@@ -19444,7 +19985,7 @@
 			"emulation_notes": [
 				"Store the freshness horizon INSIDE the envelope rather than relying on Redis TTL: Redis expiry is a floor that reclaims memory, and the envelope has to survive a read from the local tier where no Redis TTL exists.",
 				"Jitter the per-key TTL. Keys written together otherwise expire together, and synchronised expiry is how a cache becomes a stampede.",
-				"Default per-user policies to skipping the local tier: the tier is correct there, but a warm serverless instance accumulates one entry per user it happened to serve.",
+				"Skip the local tier for per-user policies only while the shared store is reliable: it saves one entry per user on a warm instance, and without the store every read is a miss. Give each store call a time limit.",
 				"The CDN is a tier with its own admission rules: Vercel caches a function response only with s-maxage (max-age alone is the browser's) and never one that sets a cookie. v10r's crawler endpoints carried s-maxage and were never cached, because every cookieless crawler was handed a style cookie; the cookie is now kept only on app-shell responses.",
 				"Invalidate by expiry or by putting a revision in the key id. A delete in the shared tier cannot reach the local copies other instances hold, so with the local tier on, the TTL is the real staleness bound."
 			],
@@ -19614,7 +20155,7 @@
 			],
 			"emulation_notes": [
 				"Send the background refresh through the platform's after-response mechanism, not a dangling promise: on a serverless host the instance can be frozen the moment the response returns, and a refresh killed halfway leaves the value stale forever with clean logs.",
-				"Only one instance should refresh a shared stale key: read the shared tier first (another instance may have refreshed it already), then take a refresh claim held no longer than the TTL. Losing the claim means 'keep serving stale', never 'wait'.",
+				"Only one instance should refresh a shared stale key: read the shared tier first (another instance may have refreshed it already), then take a refresh claim held as long as the calculation may take, and read the store again after winning it. Losing the claim means 'keep serving stale', never 'wait'.",
 				"Who may read a cached value is decided by the cache key, not here: see hierarchical-cache (declared-owner-scope, key-encodes-inputs) before caching anything that differs per account.",
 				"The stale window is also the outage tolerance: past it a dead origin is an error. Give the refresh its own time limit, or one hung refresh holds back every later one for that key."
 			],
@@ -19705,6 +20246,10 @@
 				{
 					"key": "dedupe-not-memoize",
 					"text": "Coalescing deduplicates, it does not memoize: entries drop on settle."
+				},
+				{
+					"key": "caller-leaves-alone",
+					"text": "A caller's cancellation ends only that caller's wait; the shared work stops when the last caller leaves, and an abandoned run is neither joined nor cached."
 				}
 			],
 			"evidence": [
@@ -19749,6 +20294,18 @@
 					"environments": ["node"]
 				},
 				{
+					"id": "callers-leave",
+					"kind": "unit-test",
+					"path": "src/lib/server/cache/singleflight.test.ts",
+					"tests": ["coalesce with callers that leave"],
+					"covers": [
+						{
+							"invariant": "caller-leaves-alone"
+						}
+					],
+					"environments": ["node"]
+				},
+				{
 					"id": "showcase-showcases-velocity-data",
 					"kind": "showcase",
 					"path": "/showcases/velocity/data",
@@ -19785,7 +20342,7 @@
 				"The thousand-to-one collapse happens in-process, because a burst lands on an instance rather than on a cluster. The cross-instance claim is the smaller, second-order win.",
 				"Reserve the distributed claim for the refresh path. A lock a cold caller waits on turns a slow dependency into a queue.",
 				"TTL jitter belongs with this pattern even though it lives in the cache module: desynchronising expiry prevents the stampede that coalescing then has to absorb.",
-				"A follower waits exactly as long as the leader's work, so give that work its own deadline: one hung leader otherwise holds its key for the life of the process."
+				"Give the shared work its own deadline; `coalesce` sets none, and one hung leader holds its key. Work that captures the first caller's deadline or signal hands its cancellation to everyone who joined."
 			],
 			"risk": "low — degrades to duplicate work, never to a stall"
 		},
@@ -19956,6 +20513,10 @@
 				{
 					"path": "src/routes/api/search-index/[locale]/+server.ts",
 					"note": "The per-locale prerendered search shard"
+				},
+				{
+					"path": "src/lib/server/perf/screen-read-growth.pglite.test.ts",
+					"note": "Counts the rows each screen reads at two table sizes"
 				}
 			],
 			"invariants": [],
@@ -20080,7 +20641,7 @@
 						}
 					],
 					"environments": ["node", "pglite"],
-					"note": "Per-operation test titles are built by it.each, so the whole file is selected. Format-5 note: Two data sizes per operation, plus a deliberately N+1 control"
+					"note": "Per-operation test titles are built by it.each, so the whole file is selected."
 				},
 				{
 					"id": "query-census",
@@ -20107,6 +20668,24 @@
 						}
 					],
 					"environments": ["node"]
+				},
+				{
+					"id": "screen-read-growth",
+					"kind": "db-test",
+					"path": "src/lib/server/perf/screen-read-growth.pglite.test.ts",
+					"tests": [
+						"a list screen over ten times the rows",
+						"a post edited ten times as often",
+						"pages under a filter"
+					],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "infrastructure",
+							"claim": "Each listed screen sends the same statements and reads a bounded number of rows at 200 and 2,000 rows; exact totals are left out."
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [
@@ -20116,7 +20695,8 @@
 				"Put the gate's control inside the gate. A detector that has never caught a failure is not known to work: include one deliberately N+1 access pattern and require the census to catch it.",
 				"Wrap the counter ABOVE authentication in the middleware chain. Auth is the request's least visible query, and a counter that starts below it reports every request as cheaper than it was.",
 				"Keep the per-request ceiling generous. It is a tripwire for the request that suddenly makes ninety queries, not a budget anyone is held to — those are per-operation and asserted where they can be proved.",
-				"Trace amplification across service boundaries, not only inside one: a page that calls a backend may repeat session or deployment lookups at every hop. Tell N+1 (grows with data) from a repeated legitimate call (constant but duplicated); an adopting project found both and recorded them as open findings with tests to write, not as fixed."
+				"Trace amplification across service boundaries, not only inside one: a page that calls a backend may repeat session or deployment lookups at every hop. Tell N+1 (grows with data) from a repeated legitimate call (constant but duplicated); an adopting project found both and recorded them as open findings with tests to write, not as fixed.",
+				"A flat statement count can still read the whole table. Count rows at two sizes too, and make `ORDER BY` match the index's null order."
 			],
 			"risk": "low — measurement and gating only; the runtime census changes no behaviour"
 		},
@@ -20235,6 +20815,35 @@
 					"note": "waitUntil is mocked; the Vercel runtime is not exercised."
 				},
 				{
+					"id": "stale-first",
+					"kind": "unit-test",
+					"path": "src/lib/server/cache/swr.test.ts",
+					"tests": [
+						"readThrough > returns a stale value IMMEDIATELY and refreshes behind the response",
+						"readThrough > keeps serving stale when the refresh fails — stale beats a 500"
+					],
+					"covers": [
+						{
+							"invariant": "deferred-not-needed",
+							"partial": "The deferred cache refresh only; the other deferred calls have no such assertion."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "routing-twice",
+					"kind": "db-test",
+					"path": "src/lib/server/notifications/scheduling.pglite.test.ts",
+					"tests": ["delivery scheduling > schedules once per channel when the deferred routing runs twice"],
+					"covers": [
+						{
+							"invariant": "deferred-idempotent",
+							"partial": "Notification routing only."
+						}
+					],
+					"environments": ["node", "pglite"]
+				},
+				{
 					"id": "showcase-showcases-velocity-data",
 					"kind": "showcase",
 					"path": "/showcases/velocity/data",
@@ -20245,7 +20854,8 @@
 			"emulation_notes": [
 				"On Vercel the execution environment FREEZES when the response returns: a bare un-awaited promise is not merely unordered, it is not guaranteed to run at all. Off-platform the same wrapper degrades to plain fire-and-forget, which is correct there.",
 				"Keep this separate from streaming deferral (`safeDeferPromise`), which keeps a promise alive INSIDE a response body. Two lifetimes, two files — one file holding both is how buckets start.",
-				"Name the deferred work for the effect (`analytics:pageview`), not the mechanism: the label is what someone reads in a failure log at 3am."
+				"Name the deferred work for the effect (`analytics:pageview`), not the mechanism: the label is what someone reads in a failure log at 3am.",
+				"The wrapper starts the work at once: its first synchronous part still delays the answer, so begin a heavy one in a later turn."
 			],
 			"risk": "medium — work moved off the response must be genuinely optional to it"
 		},
@@ -20310,6 +20920,10 @@
 				{
 					"path": "src/routes/[[locale=locale]]/(public)/_components/fadeIn.ts",
 					"note": "Hides only nodes still below the fold, so painted content never blinks out"
+				},
+				{
+					"path": "scripts/perf/minimum-page-probe.ts",
+					"note": "Derives the least document that shows the same first screen and fails when it differs"
 				}
 			],
 			"invariants": [
@@ -20368,7 +20982,9 @@
 				"Chrome does not count an opacity:0 element as LCP. Revealing the hero in a hydration $effect made v10r's mobile LCP wait for ~245 KB gz of JavaScript, and with failed JavaScript the hero never appeared.",
 				"{@html} hydration decides the trick: for a non-empty client value that differs from the server's, Svelte keeps the server nodes (warning hydration_html_changed, suppressed in place); an EMPTY client value discards them. Give the client a one-element placeholder, never ''.",
 				"Inlining on both sides ships the string twice (+42 KB gz of JavaScript in v10r's case). Branch on import.meta.env.SSR so the client build tree-shakes the markup out.",
-				"Measured in the lab only (Slow 4G, 4x CPU, n=5): mobile home LCP 4,276 -> 1,624 ms, reproduced 4,344 -> 1,632; desktop at parity. The document grew 8 -> 50 KB; doc_html_kb holds only the largest prerendered document, so it does not guard this page. Confirm in field data before calling it a win."
+				"Measured in the lab only (Slow 4G, 4x CPU, n=5): mobile home LCP 4,276 -> 1,624 ms, reproduced 4,344 -> 1,632; desktop at parity. The document grew 8 -> 50 KB; doc_html_kb holds only the largest prerendered document, so it does not guard this page. Confirm in field data before calling it a win.",
+				"Measure a page against its own lower bound: the home page needed 83 KB and 4 requests for its first screen and moved 337 KB and 130 (lab, before the start scripts were trimmed).",
+				"Module preloads can delay first paint: over 100 of them shared a slow link with the stylesheets. Without them first paint fell from 2,700 to 732 ms and the first answered press came 0.3 s later (lab, slow 4G, 4x CPU, n=5). Check on the real platform before you drop them."
 			],
 			"risk": "low — rendering only; the cost is document weight on one page"
 		},
@@ -20437,6 +21053,10 @@
 				{
 					"path": "src/lib/components/shell/AppShell.svelte",
 					"note": "Command palette imported on first open, warmed at idle"
+				},
+				{
+					"path": "src/lib/components/shell/UserMenu.svelte",
+					"note": "A stand-in button that hands the press and the focus to the menu it loads"
 				}
 			],
 			"invariants": [
@@ -20488,7 +21108,9 @@
 			"emulation_notes": [
 				"A barrel of Svelte components keeps every component it re-exports unless the component tree is declared side-effect free — see side-effect-free-components. Barrels of plain modules still need care: v10r imports `CodeBlock` directly because the composites barrel would pull the markdown sanitizer along.",
 				"The bundle gate must run a PRODUCTION build; a dev-mode build compiles both halves differently and inflates client JS ~9%. Note that v10r's `validate` has no build step — bundle regressions are only caught by `validate:build`.",
-				"A closed-by-default surface in a layout every route shares (a command palette, a dialog, an auth client used by one button) is a heavy capability too. Import it on first intent and warm it at idle; the cost is a network wait on first open if idle never came. v10r's palette and better-auth client moved the median route 241.9 -> 231.1 KB gz."
+				"A closed-by-default surface in a layout every route shares (a command palette, a dialog, an auth client used by one button) is a heavy capability too. Import it on first intent and warm it at idle; warming trades bytes for waiting, so leave it out when unused bytes are the problem. v10r's palette and better-auth client moved the median route 241.9 -> 231.1 KB gz.",
+				"Rank a dependency by the packages that leave with it, not by its own folder: a package another dependency still needs frees nothing.",
+				"Measure the whole site too: many small chunks compress worse, so a split can shrink every page and still grow the total. Say what the page shows when the import fails."
 			],
 			"risk": "medium — the gate fails a build, which is the point"
 		},
@@ -20673,9 +21295,8 @@
 			],
 			"code": [
 				{
-					"path": "src/lib/workers",
-					"kind": "dir",
-					"note": "Image analysis off the main thread"
+					"path": "src/lib/workers/model-evaluator.ts",
+					"note": "A worker behind one promise per job, cancelled with terminate()"
 				},
 				{
 					"path": "src/lib/wasm",
@@ -20751,7 +21372,8 @@
 			],
 			"emulation_notes": [
 				"Pin the worker output format explicitly (`worker.format: 'es'`); a dev/prod format difference is a trap that only appears in the production build.",
-				"Vendor WASM artifacts rather than building them at install time: the toolchain is a much larger dependency than the output, and the build can run in an ephemeral container instead."
+				"Vendor WASM artifacts rather than building them at install time: the toolchain is a much larger dependency than the output, and the build can run in an ephemeral container instead.",
+				"Cancel with `terminate()`, and give a silent worker a time limit: neither an endless loop nor a lost message reports itself."
 			],
 			"risk": "medium — a worker boundary is a serialization contract"
 		},
@@ -20842,8 +21464,8 @@
 					"note": "Backoff with full jitter, drawn from the request's budget"
 				},
 				{
-					"path": "src/lib/server/ai/providers.ts",
-					"note": "The AI domain's use of the breaker — policy and vocabulary here, mechanism in resilience/"
+					"path": "src/lib/server/resilience/errors.ts",
+					"note": "ResilienceError: the refusal, apart from a failure"
 				},
 				{
 					"path": "src/lib/server/resilience/shedding.ts",
@@ -20931,6 +21553,41 @@
 					"environments": ["node"]
 				},
 				{
+					"id": "exhaustion",
+					"kind": "unit-test",
+					"path": "src/lib/server/resilience/exhaustion.test.ts",
+					"tests": [
+						"a service that stops answering while callers keep coming",
+						"work that ignores its signal",
+						"one crowded pool shared by optional and critical work",
+						"a critical write with nothing left to spend"
+					],
+					"covers": [
+						{
+							"invariant": "bulkhead-isolates-failure",
+							"partial": "One stalled service beside a healthy one, in one process."
+						},
+						{
+							"invariant": "refusal-not-failure",
+							"partial": "A full pool and a spent budget refuse a critical write before it starts."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "privileges-with-stores-down",
+					"kind": "db-test",
+					"path": "src/lib/server/auth/authorization-boundary.pglite.test.ts",
+					"tests": ["a revoked session", "a session nobody revoked"],
+					"covers": [
+						{
+							"invariant": "fallback-drops-privileges",
+							"partial": "Sessions only: a revoked one stays refused with Redis down, and one neither store can confirm counts as signed out."
+						}
+					],
+					"environments": ["node", "pglite"]
+				},
+				{
 					"id": "showcase-showcases-velocity-runtime",
 					"kind": "showcase",
 					"path": "/showcases/velocity/runtime",
@@ -21008,7 +21665,8 @@
 				"Size the queue as a burst absorber, not a backlog. An unbounded queue is latency the caller cannot see and a slower way to exhaust memory.",
 				"Shed by priority against pressure that rises BEFORE capacity is reached. Dropping optional work at half load is how the pool avoids being full for the work that is not optional; critical work is never shed for load alone.",
 				"Fail-open and fail-closed are both wrong somewhere, so make each call site declare which — `http/rate-limit.ts` splits 'slow' from 'down' for exactly this reason.",
-				"Count towards the breaker only failures of the dependency itself. A 4xx caused by the request, a caller's abort or a timeout after a leftover sliver of budget would open it for every other caller."
+				"Count towards the breaker only failures of the dependency itself. A 4xx caused by the request, a caller's abort or a timeout after a leftover sliver of budget would open it for every other caller.",
+				"Put the deadline around the pool and pass its signal on; a caller that gave up is not a failure of the dependency. One success clears the breaker's count, so a dependency that fails every second call never opens it."
 			],
 			"risk": "medium — fail-open and fail-closed are both wrong somewhere"
 		},
@@ -21090,6 +21748,10 @@
 				{
 					"path": "src/lib/server/resilience/work-coalescing.ts",
 					"note": "defineWorkCoalescing: in-process reference implementation and fixture"
+				},
+				{
+					"path": "src/lib/server/resilience/errors.ts",
+					"note": "The refusal a caller receives"
 				}
 			],
 			"invariants": [
@@ -21148,7 +21810,7 @@
 				}
 			],
 			"emulation_notes": [
-				"Build the identity from the derivation inputs (source revision, parameters, toolchain) and the owner scope, then hash it; never from the request URL alone. An adopting audio renderer joined concurrent render and audition requests this way: three workers became one, and the master stayed sample-identical.",
+				"Build the identity from the derivation inputs (source revision, parameters, toolchain) and the owner scope, then hash it; never from the request URL alone. Identity and work read one private copy of the job, the shared result is read-only, and an invalid budget is refused. An adopting audio renderer joined concurrent render and audition requests this way: three workers became one, and the master stayed sample-identical.",
 				"Set the budget from what one run measurably holds (workers, peak memory), and refuse with a status the caller can act on. A queue in front of the budget is a backlog nobody can see.",
 				"In-process this bounds one instance. Across processes the same rule needs a shared claim with an expiry and a lock around admission, and stale claims must be reclaimable after a crash."
 			],
@@ -21450,6 +22112,19 @@
 						}
 					],
 					"claims": [],
+					"environments": ["node"]
+				},
+				{
+					"id": "concurrent-reads",
+					"kind": "unit-test",
+					"path": "src/lib/server/cache/concurrent-reads.test.ts",
+					"tests": ["concurrent reads across the network"],
+					"covers": [
+						{
+							"invariant": "sent-once",
+							"partial": "Reads through the shared cache only."
+						}
+					],
 					"environments": ["node"]
 				}
 			],
@@ -22421,6 +23096,14 @@
 				{
 					"path": "pattern-library/architecture-queries.ts",
 					"note": "explore_architecture with demand: the architecture fit for agents, both MCP transports"
+				},
+				{
+					"path": "scripts/cost/infrastructure-footprint/README.md",
+					"note": "The smallest configuration for each capability, measured"
+				},
+				{
+					"path": "scripts/cost/infrastructure-footprint/APPLICATIONS.md",
+					"note": "The least services for four kinds of application, and what still works in an outage"
 				}
 			],
 			"invariants": [
@@ -23036,6 +23719,36 @@
 					"environments": ["node"]
 				},
 				{
+					"id": "storage-outage",
+					"kind": "unit-test",
+					"path": "src/lib/server/store/storage-outage.test.ts",
+					"tests": ["object storage outage > spends less than one request budget on all its attempts"],
+					"covers": [
+						{
+							"invariant": "retry-shares-budget",
+							"partial": "Object storage only: all attempts together stay under one request budget."
+						},
+						{
+							"invariant": "every-timeout-bounded",
+							"partial": "The object storage client only."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "embedding-outage",
+					"kind": "unit-test",
+					"path": "src/lib/server/retrieval/embedding-outage.test.ts",
+					"tests": ["embedding provider outage"],
+					"covers": [
+						{
+							"invariant": "every-timeout-bounded",
+							"partial": "The embedding client only."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
 					"id": "showcase-showcases-velocity-runtime",
 					"kind": "showcase",
 					"path": "/showcases/velocity/runtime",
@@ -23080,7 +23793,8 @@
 				"`reserveMs` is what stops a leaf from finishing its dependency call with no budget left to use the result. Reserve for the work that happens AFTER the child, not for safety margin.",
 				"Every leaf needs a minimum useful budget. Without one, 'the budget ran out' is a boundary condition — the last call starts with a fraction of a millisecond and is abandoned before it can return.",
 				"Attach the catch to the abandoned work BEFORE racing it. Once the race rejects nothing is listening, and on Vercel an unhandled rejection can take the process down (SvelteKit #9785).",
-				"Adoption is per leaf and incremental. Stamping the budget is cheap; nothing is actually bounded until a leaf takes a child and honours it, so record which leaves have rather than implying coverage."
+				"Adoption is per leaf and incremental. Stamping the budget is cheap; nothing is actually bounded until a leaf takes a child and honours it, so record which leaves have rather than implying coverage.",
+				"Build the timeout error after the await, not before the call and not in the timer. Inside a bulkhead the place must follow the work, not the wait: put the deadline around the pool and pass its signal on."
 			],
 			"risk": "medium — a wrong deadline turns a slow success into a failure"
 		},
@@ -23223,7 +23937,7 @@
 						}
 					],
 					"environments": ["node"],
-					"note": "Static text scan of the sequence() call; it verifies order, not runtime behaviour. Format-5 note: Pins the tracer outermost and the IP stamp above everything that consumes it"
+					"note": "Static text scan of the sequence() call; it verifies order, not runtime behaviour."
 				},
 				{
 					"id": "showcase-showcases-observability-overview",
@@ -23254,7 +23968,7 @@
 			"emulation_notes": [
 				"Own the tracing API and put the vendor behind it. Domain code depends on the shape, so swapping `Server-Timing` for an OpenTelemetry exporter is one adapter, not a migration — and no dependency is needed to start.",
 				"The tracer must be the OUTERMOST middleware or `total` measures a subset, and every 'unattributed' figure derived from it is understated. Where a security handler must be first for its own reasons, prove the ordering in a gate rather than arguing it in a comment.",
-				"Round durations coarsely. Finer resolution is noise at request scale and a sharper clock is a sharper side channel.",
+				"Never put the breakdown into an answer a shared cache stores. Round durations coarsely. Finer resolution is noise at request scale and a sharper clock is a sharper side channel.",
 				"Treat an unset identity as nobody. v10r compared a paired-device id with `!== null`; requests answered before that id was read had `undefined` and received full detail."
 			],
 			"risk": "medium — it sits on every request, and the header is client-readable"
@@ -23318,6 +24032,11 @@
 				{
 					"path": "scripts/perf/snapshot.ts",
 					"note": "routeNodes(): each route's layout chain from the generated client app"
+				},
+				{
+					"path": "scripts/perf/held-results",
+					"note": "The guards that hold each accepted improvement; removing or skipping one fails the tests",
+					"kind": "dir"
 				}
 			],
 			"invariants": [
@@ -23404,6 +24123,20 @@
 					"environments": ["node"]
 				},
 				{
+					"id": "held-results",
+					"kind": "unit-test",
+					"path": "scripts/perf/held-results/held-results.test.ts",
+					"tests": ["a count limit", "the measured counts of this tree", "the results of Engineering Extremes"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "infrastructure",
+							"claim": "Every recorded result names a guard that exists and runs, and the counts of this tree stay under their limits."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
 					"id": "showcase-showcases-observability-budgets",
 					"kind": "showcase",
 					"path": "/showcases/observability/budgets",
@@ -23419,7 +24152,7 @@
 				}
 			],
 			"emulation_notes": [
-				"Give ceilings a few percent of headroom over the measurement. Set exactly at the measured value, one ordinary feature trips the gate — and a gate that fails on ordinary work is a gate that gets muted. The headroom absorbs a feature and deliberately not a heavy dependency.",
+				"Place a ceiling between ordinary work and the smallest library it must catch, a few percent over the measurement. Set exactly at the measured value, one ordinary feature trips the gate — and a gate that fails on ordinary work is a gate that gets muted. The headroom absorbs a feature and deliberately not a heavy dependency.",
 				"Keep the thresholds in ONE file that both the application and the shell probes read. Two copies drift, and the copy that drifts is always the one the gate uses.",
 				"Field and lab budgets for the same metric name are different numbers. Scoring a real-user p75 against a warm-preview budget reports a failure on every healthy deployment.",
 				"Derive the chain from the build, not from file paths: v10r parses the route dictionary in the generated client app.js. Scoring page nodes only had under-reported the median route by 81 KB gz, because the public shell layout alone was ~160 KB.",
@@ -23501,6 +24234,10 @@
 				{
 					"path": "scripts/perf/scenarios.ts",
 					"note": "The door: spawns the gate in write mode, because the harness needs Vite to resolve $app/env"
+				},
+				{
+					"path": "scripts/perf/external-comparison/README.md",
+					"note": "The in-house resilience code beside Cockatiel, on the same scenarios"
 				}
 			],
 			"invariants": [
@@ -23657,6 +24394,14 @@
 				{
 					"path": "src/lib/server/name-check/connections.ts",
 					"note": "Saved source connections → the credentials closure; configured decided once, secrets never on a field"
+				},
+				{
+					"path": "src/lib/server/name-check/quota.ts",
+					"note": "The daily quota per source"
+				},
+				{
+					"path": "src/lib/server/name-check/errors.ts",
+					"note": "The error classes behind the coverage statuses"
 				}
 			],
 			"invariants": [
@@ -23906,6 +24651,19 @@
 					],
 					"environments": ["node"],
 					"note": "Each level's predicate and the manual-review rule"
+				},
+				{
+					"id": "name-out-of-logs",
+					"kind": "unit-test",
+					"path": "src/lib/server/name-check/check.test.ts",
+					"tests": ["checkName > never writes the submitted name to the log", "checkName > does not cache a failure"],
+					"covers": [
+						{
+							"invariant": "name-never-logged",
+							"partial": "The log of a failing source and the cache of failures; cache keys and tables are not searched for the name."
+						}
+					],
+					"environments": ["node"]
 				},
 				{
 					"id": "showcase-showcases-name-check",
@@ -24897,6 +25655,10 @@
 				{
 					"path": "src/lib/desk/formula.ts",
 					"note": "The graph case: per-pass memoised resolver, cycles reported as #CIRC!"
+				},
+				{
+					"path": "src/lib/utils/canonical-json.ts",
+					"note": "One text for equal settings, whatever their key order"
 				}
 			],
 			"invariants": [
@@ -24977,8 +25739,7 @@
 							"claim": "plan.ts, markdown-split.ts and embed-config.ts import no #lib or $app module and use no import.meta."
 						}
 					],
-					"environments": ["node"],
-					"note": "Pins the chunker's output fingerprint next to CHUNKER_VERSION"
+					"environments": ["node"]
 				},
 				{
 					"id": "deskbot-sync",
@@ -25056,7 +25817,7 @@
 				"Make the bulk re-derive resumable by construction: process per item and write each key with its output, so a run cut short leaves the rest keyed stale and the next run continues.",
 				"When a skip leaves an output untouched, re-stamp its index time if readers compare it with the source's edit time — otherwise the verified-current copy reports itself stale.",
 				"The same key decides reuse in builds and tests: a derivation computed once per run, a test group selected by the inputs it depends on. Count the saving only after showing the outcome equal: the same tests discovered, the same outputs written.",
-				"Turn a settings object into text with sorted keys (src/lib/utils/canonical-json.ts) before it becomes an input: plain JSON.stringify makes a reordered object look changed.",
+				"Turn a settings object into text with sorted keys before it becomes an input: plain JSON.stringify makes a reordered object look changed.",
 				"Compute the key from the inputs you read for this run, not from a second read before the write: a source edited meanwhile must leave the output stale. Two readers that find it stale together both pay unless the work is joined (bounded-work-coalescing)."
 			],
 			"risk": "medium — an undeclared input silently serves stale output; the fingerprint test is the guard"
@@ -25126,7 +25887,7 @@
 			"code": [
 				{
 					"path": "scripts/patterns/build-derived.ts",
-					"note": "Regenerate-and-diff with orphan detection"
+					"note": "Regenerate-and-diff; finds orphans among the *.md files of one folder"
 				},
 				{
 					"path": "scripts/mcp/build-public-excerpts.ts",
@@ -25139,6 +25900,10 @@
 				{
 					"path": "src/lib/wasm/kernel/build-manifest.json",
 					"note": "Image digest, bindgen version, input and output sha256"
+				},
+				{
+					"path": "src/lib/wasm/kernel-manifest.test.ts",
+					"note": "Checks the manifest where the generator cannot run"
 				}
 			],
 			"invariants": [
@@ -25342,6 +26107,10 @@
 				{
 					"path": "src/lib/server/imagemeta/field-provenance.ts",
 					"note": "Attribution derived from the stored proposals, not from the form"
+				},
+				{
+					"path": "src/lib/server/db/supplements.sql",
+					"note": "Refuses updates; deletion stays allowed for retention"
 				}
 			],
 			"invariants": [
@@ -25439,6 +26208,19 @@
 						}
 					],
 					"environments": ["node", "pglite"]
+				},
+				{
+					"id": "soft-references",
+					"kind": "unit-test",
+					"path": "src/lib/server/db/soft-references.gate.test.ts",
+					"tests": ["soft references"],
+					"covers": [
+						{
+							"invariant": "erasure-decision-stated",
+							"partial": "Id columns without a foreign key; the rule of columns with one is not checked."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [
@@ -25695,8 +26477,8 @@
 				}
 			],
 			"emulation_notes": [
-				"Take lease time from the database clock (`now()`), the same clock the claim predicate reads; an instance's Date.now() is a second, skewable opinion.",
-				"Put the fence in the data, not in the platform: Vercel's maxDuration happens to kill a stalled run, a persistent host does not — lock the run row inside each step's transaction and refuse unless it is still yours.",
+				"Take lease time from the database clock, the same clock the claim predicate reads (`clock_timestamp()` inside a transaction, where `now()` stands still); an instance's Date.now() is a second, skewable opinion.",
+				"Put the fence in the data, not in the platform: Vercel's maxDuration happens to kill a stalled run, a persistent host does not — lock the run row inside each step's transaction and refuse unless it is still yours. A fence on the status alone is safe only for runs that never start again; with retries compare the attempt.",
 				"Never re-issue an external call you cannot key idempotently; poll the operation you started instead (dbops), or accept duplicates explicitly (notifications). If the starting call itself times out there is nothing to poll: mark it as sent before the call, then treat the outcome as unknown, look it up by your own reference, repeat under the same key while the service still honours it, or stop for a person.",
 				"Heal lazily on read where nothing else needs the slot — a dead run discovered on the next status request needs no extra cron.",
 				"Give every external call its own time limit, shorter than the lease: one hanging send otherwise stops the worker, and its late report meets the fence."
@@ -25724,6 +26506,10 @@
 				{
 					"approach": "Pessimistic save (button, no autosave)",
 					"prefer_when": "edits are rare and a lost tab costs nothing"
+				},
+				{
+					"approach": "Keep only the changed parts, each with the value it was based on",
+					"prefer_when": "the document consists of independent named parts and people edit different ones at the same time"
 				}
 			],
 			"needs": ["relational-db"],
@@ -25784,6 +26570,14 @@
 				{
 					"path": "src/lib/server/db/desk/mutations.ts",
 					"note": "The compare-and-swap itself: UPDATE … WHERE version = expected"
+				},
+				{
+					"path": "pattern-library/bench/state-architectures/README.md",
+					"note": "Whole document, one value or only the changes: losses, conflicts, time and code compared"
+				},
+				{
+					"path": "pattern-library/bench/state-architectures/keyed-changes.ts",
+					"note": "The alternative that keeps only changed parts"
 				}
 			],
 			"invariants": [
@@ -25907,6 +26701,49 @@
 					],
 					"claims": [],
 					"environments": ["node", "pglite"]
+				},
+				{
+					"id": "concurrent-editors",
+					"kind": "unit-test",
+					"path": "src/lib/state/concurrent-writers.test.ts",
+					"tests": ["two editors of one document"],
+					"covers": [
+						{
+							"invariant": "base-version-cas",
+							"partial": "Every order of two editors against an in-memory server."
+						},
+						{
+							"invariant": "conflict-user-resolved",
+							"partial": "The same orders."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "interrupted-document",
+					"kind": "unit-test",
+					"path": "src/lib/state/interrupted-work.test.ts",
+					"tests": ["a document interrupted at any point"],
+					"covers": [
+						{
+							"invariant": "one-unsaved-place",
+							"partial": "Reload, crash, lost answer and offline in every order, with stand-ins for storage and server."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "two-editors-route",
+					"kind": "db-test",
+					"path": "src/routes/api/desk/files/[id]/two-editors.pglite.test.ts",
+					"tests": ["two browser tabs editing one stored sheet"],
+					"covers": [
+						{
+							"invariant": "base-version-cas",
+							"partial": "The sheet route on PGlite, one connection."
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [
@@ -25914,7 +26751,8 @@
 				"Name draft slots by user, document and writer: one shared slot per document lets tab B silently erase tab A's only copy.",
 				"Make reload fetch-then-replace: a reload that clears first turns an offline moment into data loss.",
 				"A conflict screen shows both texts and offers mine, theirs or a merge; save the choice on the version that was shown, so a third write is a new conflict. A stale recovered draft has no base: a merge cannot run, keeping mine can.",
-				"Compare unsaved content with null, never by truthiness: an emptied note is a change to save."
+				"Compare unsaved content with null, never by truthiness: an emptied note is a change to save.",
+				"document-autosave.ts and document-drafts.ts are enough to start from. After a lost answer a stale version may be your own save: keep every text sent without an answer, and compare the stored content with them, ignoring key order, before you report a conflict."
 			],
 			"risk": "low — the failure mode is a silent overwrite, which the version check turns into a visible conflict"
 		},
@@ -26303,13 +27141,30 @@
 					"environments": ["node"]
 				},
 				{
-					"id": "http-contract-spreadsheet",
+					"id": "one-verdict",
 					"kind": "unit-test",
-					"path": "src/routes/api/desk/files/[id]/server.test.ts",
-					"tests": ["spreadsheet write HTTP contract"],
-					"covers": [],
-					"environments": ["node"],
-					"note": "unscoped: these tests cover the spreadsheet write contract, not attribute records."
+					"path": "src/lib/dynamic-attributes/input-boundary.test.ts",
+					"tests": ["the editor and the server give one verdict"],
+					"covers": [
+						{
+							"invariant": "one-codec-guards-writes",
+							"partial": "Every core kind, config and label: editor and server agree; the stored row is record-storage."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "record-storage",
+					"kind": "db-test",
+					"path": "src/routes/api/desk/files/[id]/record-storage.pglite.test.ts",
+					"tests": ["a record request against the real database"],
+					"covers": [
+						{
+							"invariant": "one-codec-guards-writes",
+							"partial": "The record route on PGlite."
+						}
+					],
+					"environments": ["node", "pglite"]
 				},
 				{
 					"id": "showcase-showcases-dynamic-attributes",
@@ -26399,6 +27254,10 @@
 				{
 					"path": "src/lib/credits/registry.ts",
 					"note": "assetCredits derived from the owners"
+				},
+				{
+					"path": "src/lib/credits/registry.gate.test.ts",
+					"note": "The folder comparison; checks the form of a license id, not the SPDX list"
 				}
 			],
 			"invariants": [
@@ -26537,7 +27396,7 @@
 			"code": [
 				{
 					"path": "src/lib/server/security/aes-gcm.ts",
-					"note": "v2:<kid> envelope, parseKeyRing, openEnvelope (stale), resealEnvelope, openSecret"
+					"note": "v3:<kid> envelope bound to its record, parseKeyRing, openEnvelope (stale), resealEnvelope, openSecret"
 				},
 				{
 					"path": "src/lib/server/security/encryption-key.ts",
@@ -26572,6 +27431,10 @@
 				{
 					"key": "undecryptable-reported-kept",
 					"text": "An envelope no key opens is reported as undecryptable, never overwritten or deleted."
+				},
+				{
+					"key": "opens-for-its-record",
+					"text": "A bound envelope opens only for the record it was sealed for."
 				}
 			],
 			"evidence": [
@@ -26583,11 +27446,14 @@
 					"covers": [
 						{
 							"invariant": "sealed-under-current-key",
-							"partial": "encryptAesGcm emits v2:<kid> with kid = keyIdOf(current) for a single-key ring and opens stale:false under a rotated ring, and keyIdOf is stable and distinct per key; sealing call sites outside encryptAesGcm are not exercised."
+							"partial": "encryptAesGcm emits v3:<kid> with kid = keyIdOf(current) for a single-key ring and opens stale:false under a rotated ring, and keyIdOf is stable and distinct per key; sealing call sites outside encryptAesGcm are not exercised."
 						},
 						{
 							"invariant": "undecryptable-reported-kept",
 							"partial": "openSecret answers undecryptable (not a throw) for a key outside the ring, a null ring or a malformed envelope; the never-overwritten-or-deleted half is not exercised here."
+						},
+						{
+							"invariant": "opens-for-its-record"
 						}
 					],
 					"claims": [
@@ -26626,10 +27492,13 @@
 						{
 							"scope": "capability",
 							"claim": "resealEnvelope returns null for a current envelope, and the sweep counts a lost race (swap returning false) as not re-sealed."
+						},
+						{
+							"scope": "capability",
+							"claim": "Every byte of a secret survives a rotation and back, a leading byte order mark and bytes that are no text included."
 						}
 					],
-					"environments": ["node"],
-					"note": "Legacy vector, kid routing, stale after rotation, unknown kid, tamper, ring parsing, re-seal loop"
+					"environments": ["node"]
 				},
 				{
 					"id": "source-connections-reseal",
@@ -26671,8 +27540,7 @@
 							"claim": "CHECK constraints (23514) refuse EUIPO-only fields on another vendor and a plain-http EUIPO host."
 						}
 					],
-					"environments": ["node", "pglite"],
-					"note": "Envelope swap keeps version and updatedAt, and loses to a concurrent write"
+					"environments": ["node", "pglite"]
 				},
 				{
 					"id": "reseal-job",
@@ -26684,8 +27552,7 @@
 							"partial": "every envelope the sweep moved names the new key id; the admin save paths are not exercised"
 						},
 						{
-							"invariant": "reseal-preserves-secret",
-							"partial": "plaintext, version and updatedAt survive in both tables; the concurrent-write race is shown by source-connections-reseal"
+							"invariant": "reseal-preserves-secret"
 						},
 						{
 							"invariant": "undecryptable-reported-kept"
@@ -26695,6 +27562,23 @@
 						{
 							"scope": "capability",
 							"claim": "After one sweep the new key alone opens every secret; with a key dropped too early the job fails, still moves the rest, and recovers once the key returns."
+						},
+						{
+							"scope": "capability",
+							"claim": "A credential whose write fails stays as it was, and the next run moves it."
+						}
+					],
+					"environments": ["node", "pglite"]
+				},
+				{
+					"id": "key-exposure",
+					"kind": "db-test",
+					"path": "src/lib/server/jobs/encryption-key-exposure.pglite.test.ts",
+					"tests": ["the keys of the ring"],
+					"covers": [
+						{
+							"invariant": "keys-never-persisted",
+							"partial": "Save, page load, rotation, a dropped and a malformed key: no spelling of a ring key in any table, admin response or log line. The built client bundle, the connection test and the ingest scripts are not searched."
 						}
 					],
 					"environments": ["node", "pglite"]
@@ -26704,7 +27588,8 @@
 				"Derive the key id from the key (a truncated hash) instead of letting operators name keys — a mislabelled key is then impossible.",
 				"Keep reading the pre-ring envelope format by trying every key, and count it as stale so the sweep migrates it.",
 				"Make the sweep fail after re-sealing what it can when some envelope opens under no key: that failed run is the signal not to drop the previous key yet.",
-				"AES-GCM with random IVs allows about 2^32 encryptions per key: far more than stored credentials reach, a rotation schedule for anything that seals per request."
+				"AES-GCM with random IVs allows about 2^32 encryptions per key: far more than stored credentials reach, a rotation schedule for anything that seals per request.",
+				"Pass the table column and row key as additional authenticated data: a copied envelope then opens nowhere else. It does not notice an older envelope of the same row put back."
 			],
 			"risk": "medium — dropping a previous key before the sweep ran makes the secrets it sealed undecryptable; the failed sweep and the admin pages' undecryptable status say so"
 		},
@@ -26840,7 +27725,7 @@
 						}
 					],
 					"environments": ["node"],
-					"note": "$app/navigation, $app/state and window are mocked. Format-5 note: navigate writes via goto, shallow via replaceState with page.state, debounce"
+					"note": "$app/navigation, $app/state and window are mocked."
 				},
 				{
 					"id": "showcase-showcases-ui-typography",
@@ -26956,7 +27841,7 @@
 				},
 				{
 					"path": "src/lib/state/form-draft.svelte.ts",
-					"note": "createFormDraft: Superforms binding, offer, clear on submit"
+					"note": "createFormDraft: the Superforms binding; pass `submission` to use:enhance"
 				},
 				{
 					"path": "src/lib/state/leave-guard.svelte.ts",
@@ -26965,6 +27850,10 @@
 				{
 					"path": "src/lib/components/composites/draft-recovery-notice/DraftRecoveryNotice.svelte",
 					"note": "Restore or discard"
+				},
+				{
+					"path": "src/lib/state/form-draft-recovery.ts",
+					"note": "The rules of offer, restore and submit, without Svelte"
 				}
 			],
 			"invariants": [
@@ -26983,6 +27872,10 @@
 				{
 					"key": "leave-prompt-lossy-only",
 					"text": "The leave prompt fires only for work that could not be kept."
+				},
+				{
+					"key": "newer-value-kept",
+					"text": "Restoring a draft never replaces a newer value on its own: the person sees both and chooses."
 				}
 			],
 			"evidence": [
@@ -27038,6 +27931,36 @@
 					"note": "No prompt when clean; native prompt on leave; confirm in-app"
 				},
 				{
+					"id": "interrupted-form",
+					"kind": "unit-test",
+					"path": "src/lib/state/interrupted-work.test.ts",
+					"tests": ["a form interrupted at any point"],
+					"covers": [
+						{
+							"invariant": "newer-value-kept"
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "interrupted-form-browser",
+					"kind": "browser-test",
+					"path": "tests/browser/interrupted-work.spec.ts",
+					"covers": [
+						{
+							"invariant": "newer-value-kept",
+							"partial": "One form in Chromium."
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A crash while typing, a refused submit and a second tab lose nothing typed."
+						}
+					],
+					"environments": ["browser"]
+				},
+				{
 					"id": "showcase-showcases-forms-advanced-draft",
 					"kind": "showcase",
 					"path": "/showcases/forms/advanced/draft",
@@ -27050,8 +27973,8 @@
 				"Validate a stored draft against the form's own initial data, not a schema of its own — a form change then drops stale fields without a migration.",
 				"Touch storage only after mount; reading it during initialisation makes the server and client renders disagree.",
 				"Let the router own the unload prompt (cancel on type 'leave') instead of adding a beforeunload listener per form.",
-				"Store only the fields that differ from the loaded data, compared with a snapshot (Superforms mutates its store in place), so a restore leaves untouched fields at their newer server value. A field the person did change goes back over a newer save from another device: keep the loaded value beside it and show the conflict, or check a version on save.",
-				"Merge new typing over a draft still on offer; writing the form alone destroys the draft the person has not answered yet",
+				"Store only the fields that differ from the loaded data, compared with a snapshot (Superforms mutates its store in place), so a restore leaves untouched fields at their newer server value.",
+				"Give every page load its own slot and store on every change, without a pause. Form libraries write the server's answer over the form: keep what was typed since",
 				"Put the record into the form id when one form edits many (`product:42`), or one record's draft is offered on another. Everyone signed out in one browser shares the `anon` draft: give a public form that asks for personal data no draft.",
 				"Sign-out must erase the drafts (here `Clear-Site-Data: \"storage\"`); without it the text stays readable on a shared computer. Drafts here do not expire."
 			],
@@ -27148,7 +28071,11 @@
 				},
 				{
 					"key": "user-results-escaped",
-					"text": "No user-origin tool result reaches the model unescaped, in the turn that ran it or a later one."
+					"text": "No user-origin tool result reaches the model unescaped, in the turn that ran it or a later one.",
+					"combined": {
+						"evidence": ["leg1-composed-turn", "real-turn"],
+						"why": "leg1-composed-turn runs every user-origin tool of a composed turn and reads what the model gets; real-turn runs the orchestrator over earlier results of every such tool, later steps and thrown errors. Together they cover the turn that ran a tool and every later one."
+					}
 				},
 				{
 					"key": "egress-needs-approval",
@@ -27212,8 +28139,7 @@
 							"claim": "boundHistoryToolResults leaves system-origin tool results and non-tool messages unchanged."
 						}
 					],
-					"environments": ["node"],
-					"note": "Through the real streamText loop: wrapped for the model, raw for the loop; history; external reach gated; renderer"
+					"environments": ["node"]
 				},
 				{
 					"id": "leg2-egress-gated",
@@ -27226,8 +28152,7 @@
 							"partial": "asserts every external-reach manifest tool has a risk for which requiresApproval is true, and (per module, with a positive control) that every tool module importing an egress door or calling the network implements external tools only; it does not exercise the runtime proposal/approval path, the scan reads each module's own imports (not transitive ones), and the model and embedding providers are outside its scope"
 						}
 					],
-					"environments": ["node"],
-					"note": "Through the real streamText loop: wrapped for the model, raw for the loop; history; external reach gated; renderer"
+					"environments": ["node"]
 				},
 				{
 					"id": "leg3-renderer",
@@ -27240,8 +28165,7 @@
 							"partial": "one input with a markdown image, a markdown link and a raw <img> to one unlisted host; reference-style images, other URL forms and the listed-host case are not asserted"
 						}
 					],
-					"environments": ["node"],
-					"note": "Through the real streamText loop: wrapped for the model, raw for the loop; history; external reach gated; renderer"
+					"environments": ["node"]
 				},
 				{
 					"id": "prompt-delimiter-escaping",
@@ -27259,7 +28183,7 @@
 						}
 					],
 					"environments": ["node"],
-					"note": "Prompt-block escaping, not the tool-result boundary; it supports but does not cover the record's invariants. Format-5 note: Prompt-block delimiter escaping and the data rule on both surfaces"
+					"note": "Prompt-block escaping, not the tool-result boundary; it supports but does not cover the record's invariants."
 				},
 				{
 					"id": "leg1-composed-turn",
@@ -27285,6 +28209,19 @@
 						}
 					],
 					"environments": ["node"]
+				},
+				{
+					"id": "real-turn",
+					"kind": "unit-test",
+					"path": "src/lib/server/ai/untrusted-results.test.ts",
+					"tests": ["user content reaches the model of a real turn only inside the untrusted boundary"],
+					"covers": [
+						{
+							"invariant": "user-results-escaped",
+							"partial": "Through orchestrateChat with a recording model: every user-origin tool’s earlier result, error and oversized result on both surfaces, later steps and a thrown error; the running turn’s other results are leg1-composed-turn’s."
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [
@@ -27292,7 +28229,8 @@
 				"Remember replayed history: results rebuilt from stored messages skip toModelOutput and need the same wrapping.",
 				"Gate the legs you removed, not only the wrapper: a test that fails when an external tool appears ungated is what keeps the trifecta open.",
 				"Decide links on the parsed URL, never on a text prefix: browsers read http:evil.example and https:\\\\evil.example as absolute.",
-				"Rendering can be adopted alone: sanitize with no images, no class attribute (the app's own utility classes can lay a box over the page) and links only to hosts whose content you trust; a relative link is trusted, so keep open redirects and state-changing GETs out of the app."
+				"Rendering can be adopted alone: sanitize with no images, no class attribute (the app's own utility classes can lay a box over the page) and links only to hosts whose content you trust; a relative link is trusted, so keep open redirects and state-changing GETs out of the app.",
+				"The model's own replayed words can quote a stranger and are not wrapped. Without the AI SDK, wrap when the tool message is stored."
 			],
 			"risk": "medium — the wrapper lowers but cannot remove the chance a model follows embedded text; the guarantee comes from leg 2 and leg 3 staying closed, which the gate holds"
 		},
@@ -27807,11 +28745,19 @@
 				},
 				{
 					"key": "no-session-forwarded",
-					"text": "No user session or token is forwarded; the only credential sent is the peer's own, by secret reference."
+					"text": "No user session or token is forwarded; the only credential sent is the peer's own, by secret reference.",
+					"combined": {
+						"evidence": ["endpoint-guard", "peer-wire"],
+						"why": "endpoint-guard shows the one door to a peer drops a caller’s cookie and credentials and adds the bearer by reference; peer-wire records everything the application sends through that door, from the connection test to the approved call."
+					}
 				},
 				{
 					"key": "write-only-proposes",
-					"text": "Write-risk external tools never contact the peer from the agent loop; they only propose."
+					"text": "Write-risk external tools never contact the peer from the agent loop; they only propose.",
+					"combined": {
+						"evidence": ["gate-approval-and-origin", "peer-proposes"],
+						"why": "The gate shows every projected write-risk tool requires approval; peer-proposes shows a mounted tool, whatever it claims, sends no call until that approval and one after it."
+					}
 				},
 				{
 					"key": "egress-pinned",
@@ -28115,6 +29061,44 @@
 					"covers": [],
 					"environments": ["browser"],
 					"note": "unscoped: exercises the /showcases/interop showcase this record is demonstrated on; no invariant of this record is asserted by it"
+				},
+				{
+					"id": "peer-wire",
+					"kind": "db-test",
+					"path": "src/lib/server/ai/mcp-client/peer-boundary.pglite.test.ts",
+					"tests": ["what an outside peer receives from the assistant"],
+					"covers": [
+						{
+							"invariant": "no-session-forwarded",
+							"partial": "Every request of a connection test, a discovery, a deskbot turn and an approved call to one loopback SDK peer: the peer’s own bearer, a fixed set of header names, and none of thirteen planted markers; that the guarded fetch drops a caller’s own headers is endpoint-guard’s."
+						}
+					],
+					"environments": ["node", "pglite"]
+				},
+				{
+					"id": "peer-proposes",
+					"kind": "db-test",
+					"path": "src/lib/server/ai/mcp-client/peer-boundary.pglite.test.ts",
+					"tests": ["a mounted peer tool only proposes"],
+					"covers": [
+						{
+							"invariant": "write-only-proposes",
+							"partial": "Three mounted tools whose hints claim read-only, destructive and nothing: no call before the approval, one after it; that every projected tool needs one is gate-approval-and-origin’s."
+						}
+					],
+					"environments": ["node", "pglite"]
+				},
+				{
+					"id": "peer-review",
+					"kind": "db-test",
+					"path": "src/lib/server/ai/mcp-client/peer-boundary.pglite.test.ts",
+					"tests": ["a changed or new peer tool waits for the operator’s review"],
+					"covers": [
+						{
+							"invariant": "drift-withheld-until-review"
+						}
+					],
+					"environments": ["node", "pglite"]
 				},
 				{
 					"id": "showcase-showcases-interop",
@@ -29780,8 +30764,7 @@
 							"claim": "A case passes only when every expectation passes, and the scorecard records provider/model pairs from the trace."
 						}
 					],
-					"environments": ["node"],
-					"note": "Graders over the committed turn fixtures and synthetic failures; scorecard and floor"
+					"environments": ["node"]
 				},
 				{
 					"id": "golden-cases",
@@ -29837,8 +30820,7 @@
 							"claim": "A scripted follow-up presses the Button the thread shows, grades each turn on its own, and resends the identical press body to grade the refusal."
 						}
 					],
-					"environments": ["node"],
-					"note": "The runner against a stand-in HTTP server: cookie, CSRF header, envelopes, failed cases"
+					"environments": ["node"]
 				},
 				{
 					"id": "run-eval-continues",
@@ -29864,7 +30846,8 @@
 				"Run evals through the app's real endpoints as a signed-in user, so the graded turn is exactly what a user's turn records.",
 				"Start the floor at the first honest run and log every raise; a floor set by hope fails the first time and gets ignored.",
 				"Store the ids that passed beside the floor: a rate hides one case breaking while another starts to pass, and a deleted failing case raises it.",
-				"Give every case a fact that silence fails, such as the outcome; forbidden tools and phrases alone pass on an empty answer."
+				"Give every case a fact that silence fails, such as the outcome; forbidden tools and phrases alone pass on an empty answer.",
+				"Refuse an empty question set and a repeated case id when the set is loaded: each can hide a failing case."
 			],
 			"risk": "low — the suite is advisory until the floor is raised; a flaky phrase check shows as a named failing fact, not a vague score"
 		},
@@ -30371,7 +31354,7 @@
 			"code": [
 				{
 					"path": "src/lib/server/http/static-delivery.ts",
-					"note": "DYNAMIC_PUBLIC_ROUTES, REQUEST_STATE, VISITOR_COOKIE_PATTERN"
+					"note": "DYNAMIC_PUBLIC_ROUTES, REQUEST_STATE, FORM_PAGE_FILES, SIGN_IN_FIRST_PAGES"
 				},
 				{
 					"path": "src/lib/server/http/render-budget.ts",
@@ -30383,6 +31366,14 @@
 				{
 					"path": "scripts/build/static-delivery-routes.ts",
 					"note": "Writes the declarations into the deployment routing table"
+				},
+				{
+					"path": "scripts/build/form-page-files.ts",
+					"note": "Writes the blank form of a page with actions as a file"
+				},
+				{
+					"path": "scripts/cost/delivery-architectures/README.md",
+					"note": "Function runs and bytes of the delivery choices, replayed over every address"
 				}
 			],
 			"invariants": [
@@ -30468,7 +31459,8 @@
 				"Make the file the default and the render the declared exception, with a gate on both directions; a list of static pages drifts the other way.",
 				"Apply what differs per visitor (theme, style, sign-in state in the shell) in the browser, or the page cannot be a file.",
 				"A budget counted in the process is per instance: it bounds work per instance, not requests, and never needs a metered shared counter.",
-				"Two adopting projects moved invariant pages and robots.txt to files independently and removed every function run for them; what stayed dynamic was declared with its reason. Security headers and personalized data must survive the move, and a redirect is still an invocation."
+				"Two adopting projects moved invariant pages and robots.txt to files independently and removed every function run for them; what stayed dynamic was declared with its reason. Security headers and personalized data must survive the move, and a redirect is still an invocation.",
+				"A file saves a signed-in reader a function run on client navigations, not on full page loads."
 			],
 			"risk": "medium — a page that reads the request but is not declared serves a stale or generic file; the gates exist to catch that"
 		},
@@ -30540,6 +31532,10 @@
 				{
 					"path": "scripts/perf/crawl-cost.ts",
 					"note": "Walks a local build and reports whether the crawl ends"
+				},
+				{
+					"path": "scripts/cost/site-walk/README.md",
+					"note": "Walks every link of the whole build, rendered pages included, against declared ceilings"
 				}
 			],
 			"invariants": [
@@ -30603,7 +31599,8 @@
 			"emulation_notes": [
 				"Give every listed parameter a small closed set of values, or no link that varies it.",
 				"Measure with a crawl of a local production build: it must end.",
-				"An adopting media archive bounded minted addresses the same way: loader runs fell from one per minted address to one per declared address in its local measurement. Production routing and CDN behavior were not yet observed."
+				"An adopting media archive bounded minted addresses the same way: loader runs fell from one per minted address to one per declared address in its local measurement. Production routing and CDN behavior were not yet observed.",
+				"Check that published links are answered: a dead link costs a function run on every crawl."
 			],
 			"risk": "low — a misjudged browser loses its query on one navigation (302, never cached)"
 		},

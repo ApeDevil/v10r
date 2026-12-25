@@ -75,7 +75,7 @@ The `theme-bridge` utility (`#lib/components/viz/_shared/theme-bridge`) reads CS
 
 **d3-dag bundle size:**
 - `d3-dag` adds ~80KB (minified) for the Sugiyama algorithm
-- Only import `DagGraph` on pages that need it; don't include it in a shared barrel export loaded globally
+- `DagGraph` imports it on demand; the layout function takes the module, so it also runs on the server
 
 ## Related
 
