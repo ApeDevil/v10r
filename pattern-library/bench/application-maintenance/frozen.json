@@ -1,0 +1,15 @@
+{
+	"sha256": {
+		"calibration/lending.mjs": "e21aac45e0023df413395e37372a2a4cda63d0f739bf800c6a808a18fc93b3e2",
+		"changes/asset-list.md": "8b725e11dbf3987b8f16bd37f557877c174268f77f675a9427d4bacc9a0ceaae",
+		"changes/asset-workspace.md": "59a6a2291ec21d6c540cade89441ff0272e0aeab84f7570e6d63d1ef6b365944",
+		"evaluate.mjs": "3eebc62a3def7b291b9f6efea840486eb5d6404ea4369fbc4e321437839b53ce",
+		"evaluator/asset-list.mjs": "9899b6cf453e66a175992b6b99d92e31e83132efa60af19a81ed42d0ac385631",
+		"evaluator/asset-workspace.mjs": "ba310c57a00a03e57c948d2b573ac0d7a52d3dcc8b858e10155abe81c62750be",
+		"evaluator/corrected.mjs": "17bba71ecb989a28c26cf40ec976ad01e6d53b5d0c38c19aadb873bd6e82f359",
+		"kit/brief.md": "31f2f4fee77dfbc1c93b3c8936875af40b01ff7861179bdd1ddad343d4748804",
+		"outcomes.mjs": "dcb3bfad9148ec4510d7e00a2217bee175c0a91792117864e6aa01aa0772a0aa",
+		"prepare.mjs": "203a6dd7e76e0896da5cd98e1e21af596b746ebb4f8335e0917ecc41e5da69f1",
+		"protocol.json": "a2d453f5e9ba9f2abbb36fdf874bb028074b90dbf7586fb6099db411531ea9c2"
+	}
+}
