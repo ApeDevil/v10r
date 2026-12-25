@@ -1,6 +1,6 @@
 {
 	"sha256": {
-		"calibration/lending.mjs": "e21aac45e0023df413395e37372a2a4cda63d0f739bf800c6a808a18fc93b3e2",
+		"calibration/lending.mjs": "151e337fed1f816f5cf2e07c619b8b8ff85855e3c7f483d77ba8cb7f539bb728",
 		"changes/asset-list.md": "8b725e11dbf3987b8f16bd37f557877c174268f77f675a9427d4bacc9a0ceaae",
 		"changes/asset-workspace.md": "59a6a2291ec21d6c540cade89441ff0272e0aeab84f7570e6d63d1ef6b365944",
 		"evaluate.mjs": "3eebc62a3def7b291b9f6efea840486eb5d6404ea4369fbc4e321437839b53ce",

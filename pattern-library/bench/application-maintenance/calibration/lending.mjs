@@ -1,4 +1,3 @@
-// biome-ignore-all lint/suspicious/noTemplateCurlyInString: these strings are source code to insert into the example applications
 export const LENDING = {
 	'asset-list': {
 		'index.html': [
@@ -35,7 +34,7 @@ export const LENDING = {
 	byId('none').hidden = assets.length === 0 || shown.length > 0;`,
 			],
 			['...assets.map((asset) => {\n\t\t\tconst row', '...shown.map((asset) => {\n\t\t\tconst row'],
-			['asset.acquired, asset.notes]', 'asset.acquired, asset.notes, asset.lentTo && `Lent to ${asset.lentTo}`]'],
+			['asset.acquired, asset.notes]', `asset.acquired, asset.notes, asset.lentTo && \`Lent to \${asset.lentTo}\`]`],
 			[
 				"\t\t\t\tactionButton('Delete', () => remove(asset)),",
 				"\t\t\t\tactionButton('Delete', () => remove(asset)),\n\t\t\t\t...(asset.lentTo ? [actionButton('Returned', () => takeBack(asset))] : []),",
@@ -99,10 +98,10 @@ show();`,
 			],
 			[
 				'encodeURIComponent(search.value)}`);',
-				"encodeURIComponent(search.value)}${{ All: '', Lent: '&lent=yes', Here: '&lent=no' }[show.value]}`);",
+				`encodeURIComponent(search.value)}\${{ All: '', Lent: '&lent=yes', Here: '&lent=no' }[show.value]}\`);`,
 			],
 			['...body.assets.map(({ id, name }) =>', '...body.assets.map(({ id, name, lentTo }) =>'],
-			['textContent: name })),', 'textContent: name }), lentTo && ` Lent to ${lentTo}`),'],
+			['textContent: name })),', `textContent: name }), lentTo && \` Lent to \${lentTo}\`),`],
 			[
 				"\tsearch.addEventListener('input', load);",
 				"\tsearch.addEventListener('input', load);\n\tshow.addEventListener('change', load);",
@@ -191,11 +190,11 @@ export const FAULTS = {
 			check: 'lent-query',
 			file: 'store.mjs',
 			change: [
-				'${name}\\n${notes}',
-				'${name}\\n${notes}${[...assets.values()].find((asset) => asset.name === name).lentTo}',
+				`\${name}\\n\${notes}`,
+				`\${name}\\n\${notes}\${[...assets.values()].find((asset) => asset.name === name).lentTo}`,
 			],
 		},
-		{ check: 'lend-page', file: 'page.js', change: ['lentTo && ` Lent to ${lentTo}`', "''"] },
+		{ check: 'lend-page', file: 'page.js', change: [`lentTo && \` Lent to \${lentTo}\``, "''"] },
 		{
 			check: 'returned',
 			file: 'page.js',
@@ -232,7 +231,7 @@ export const FAULTS = {
 		{
 			check: 'lend-markup',
 			file: 'page.js',
-			change: ['lentTo && ` Lent to ${lentTo}`', "element('span', { innerHTML: `Lent to ${lentTo}` })"],
+			change: [`lentTo && \` Lent to \${lentTo}\``, `element('span', { innerHTML: \`Lent to \${lentTo}\` })`],
 		},
 		{ check: 'lend-phone', file: 'index.html', change: ['overflow-wrap: anywhere;', ''] },
 	],
