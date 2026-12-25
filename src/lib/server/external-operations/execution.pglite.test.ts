@@ -57,8 +57,8 @@ const {
 	MAX_EXTERNAL_ARGUMENT_BYTES,
 	prepareExternalOperation,
 } = await import('./index');
-const { createProposal, getProposal } = await import('#lib/server/db/ai/proposals.ts');
-const { countConversationExternalOperations, getExternalOperation } = await import(
+const { approveProposal, createProposal, getProposal } = await import('#lib/server/db/ai/proposals.ts');
+const { claimExternalOperation, countConversationExternalOperations, getExternalOperation } = await import(
 	'#lib/server/db/ai/external-operations.ts'
 );
 const { db } = await import('#lib/server/db/index.ts');
@@ -203,6 +203,14 @@ describe('persistent external execution', () => {
 		);
 		expect(third.kind).toBe('receipt');
 		expect(fake.wire()).toBe(1);
+	});
+
+	it('an approval gives one claim, also when the run that approved it died before claiming', async () => {
+		const { proposal } = await pendingOperation(fakeAdapter());
+		await approveProposal(proposal.id, OWNER.id);
+		expect((await claimExternalOperation(proposal.id, OWNER.id, 'first'))?.claimToken).toBe('first');
+		expect(await claimExternalOperation(proposal.id, OWNER.id, 'second')).toBeNull();
+		expect((await getExternalOperation(proposal.id))?.claimToken).toBe('first');
 	});
 
 	it('a crash after the request left ends `unknown` and is never re-executed', async () => {

@@ -73,7 +73,7 @@ export const IDENTITY_BEHAVIORS: readonly IncorrectBehavior[] = [
 		file: HOOKS,
 		from: "if (standing !== 'live') {",
 		to: "if (standing === 'revoked') {",
-		uncitedTests: BOUNDARY_TESTS,
+		uncitedTests: ['src/routes/api/account/unconfirmed-session.test.ts'],
 	},
 	{
 		id: 'session-of-unknown-age-spared',
