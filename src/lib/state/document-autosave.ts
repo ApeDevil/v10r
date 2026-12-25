@@ -12,7 +12,8 @@
  *   caller-supplied merge of base, local and remote;
  * - a failed load never enables editing; a failed save keeps the draft and retries on demand;
  * - a save whose answer was lost may have landed: a stale version whose stored content is that
- *   save is this session's own work, not a conflict.
+ *   save is this session's own work, not a conflict. A draft the server already holds is dropped,
+ *   not offered.
  */
 import { canonicalJson } from '#lib/utils/canonical-json.ts';
 import type { DocumentDraft, DocumentDrafts } from './document-drafts.ts';
@@ -48,6 +49,7 @@ export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 	let confirmed: T | undefined;
 	/** The first and the last save without an answer since the last confirmed one. */
 	let unanswered: T[] = [];
+	let sending: T | undefined;
 	let pending: T | null = null;
 	let preview: T | null = null;
 	let loaded = false;
@@ -65,12 +67,14 @@ export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 	const emit = () => {
 		for (const listener of listeners) listener();
 	};
+	const same = (a: T | undefined, b: T) => canonicalJson(a) === canonicalJson(b);
 	const unsaved = () => pending !== null || preview !== null;
 
 	function persist() {
 		try {
 			const draft = preview ?? pending;
-			if (draft !== null) options.drafts.write(version, draft);
+			const sent = [...unanswered, ...(sending === undefined ? [] : [sending])].filter((state) => state !== draft);
+			if (draft !== null) options.drafts.write(version, draft, ...(sent.length > 0 ? [sent] : []));
 			else options.drafts.clear();
 			backupFailed = false;
 			if (source) forget(source);
@@ -101,7 +105,7 @@ export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 	}
 
 	function adoptOwnSave(remote: DocumentSnapshot<T>): boolean {
-		const own = unanswered.find((sent) => canonicalJson(sent) === canonicalJson(remote.content));
+		const own = unanswered.find((sent) => same(sent, remote.content));
 		if (own === undefined) return false;
 		saved(own, remote.version);
 		return true;
@@ -122,7 +126,11 @@ export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 			}
 			error = false;
 			try {
-				recovery = options.drafts.list();
+				recovery = options.drafts.list().filter((draft) => {
+					if (!same(draft.content, remote.content)) return true;
+					options.drafts.discard(draft.key);
+					return false;
+				});
 			} catch {
 				backupFailed = true;
 			}
@@ -169,8 +177,10 @@ export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 			.then(async () => {
 				while (pending !== null && !conflict) {
 					const sent = pending;
+					sending = sent;
 					try {
 						const result = await options.save({ content: sent, version });
+						sending = undefined;
 						generation++;
 						if (result.status === 'conflict') {
 							if (unanswered[0] !== undefined && adoptOwnSave(await options.load())) continue;
@@ -179,6 +189,7 @@ export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 						}
 						saved(sent, result.version);
 					} catch {
+						sending = undefined;
 						unanswered = [unanswered[0] ?? sent, sent];
 						error = true;
 						break;
@@ -205,9 +216,12 @@ export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 
 	function recover(draft: DocumentDraft<T>) {
 		if (!loaded || unsaved() || saving) return;
-		conflict = draft.version !== version;
-		// Never silently rebase a stale draft onto the latest server version.
-		startFrom(draft.version, conflict ? undefined : confirmed);
+		// The page that left the draft may have sent it on closing, and earlier states before.
+		const own = [draft.content, ...(draft.sent ?? [])];
+		conflict = draft.version !== version && !own.some((sent) => same(confirmed, sent));
+		// Never silently rebase a draft onto a version somebody else wrote.
+		if (conflict) startFrom(draft.version, undefined);
+		unanswered = own;
 		source = draft;
 		options.apply(draft.content);
 		change(draft.content);

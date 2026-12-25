@@ -1,122 +1,70 @@
 /**
- * A Superforms form bound to a browser draft (`form-draft.ts`): every change while the form is
- * tainted is written after a short debounce, a stored draft that differs from the form is
- * OFFERED — never applied on its own — and a valid submit clears it.
+ * A Superforms form bound to its browser drafts: `form-draft-recovery.ts` as component state.
  *
- * Call during component initialisation, after `superForm(...)`. Everything that touches storage
- * runs in `$effect`, so the server render and the first client render agree (no draft on
- * either), and the offer appears once the page is interactive. A write still waiting out its
- * debounce is flushed on `pagehide` and when the component goes, so closing the tab right
- * after typing loses nothing.
+ * Call during component initialisation, after `superForm(...)`, and pass `submission` to the form's
+ * `enhance`. Storage is touched only in `$effect`, so the server render and the first client render
+ * agree (no draft on either), and the offer appears once the page is interactive.
  *
  * ```ts
- * const sf = superForm(data.form, {
- *   validators: valibotClient(schema),
- *   onUpdated: ({ form }) => { if (form.valid) draft.clear(); },
- * });
+ * const sf = superForm(data.form, { validators: valibotClient(schema) });
  * const draft = createFormDraft(sf, { formId: 'profile', owner: data.user?.id ?? null });
+ * // <form method="POST" use:enhance={draft.submission}>
  * ```
  */
 import { untrack } from 'svelte';
-import type { SuperFormData } from 'sveltekit-superforms/client';
 import { browser } from '$app/env';
-import { createFormDraftStore, draftDiffers, type FormDraft } from './form-draft';
-
-/** The two parts of a `superForm()` result a draft needs. */
-export interface DraftableForm<T extends Record<string, unknown>> {
-	form: SuperFormData<T>;
-	isTainted: () => boolean;
-}
+import { createFormDraftStore } from './form-draft';
+import {
+	createFormDraftRecovery,
+	type DraftableForm,
+	type DraftOffer,
+	type DraftSubmissionEvents,
+} from './form-draft-recovery';
 
 export interface FormDraftOptions<T> {
+	/** Names the record too when one form edits many (`product:42`), inside a `{#key}` for that record. */
 	formId: string;
 	owner: string | null;
 	version?: number;
 	exclude?: readonly (keyof T & string)[];
-	debounceMs?: number;
 	storage?: () => Storage | null;
 }
 
 export interface FormDraftBinding {
 	/** A stored draft that differs from the form, waiting for the person to decide. */
-	readonly offer: { savedAt: number } | null;
+	readonly offer: DraftOffer | null;
 	/** True when the last write could not keep every change — the only case where leaving loses work. */
 	readonly saveFailed: boolean;
-	restore(): void;
+	/** For the form's `use:enhance`: ends the draft on an accepted submit and keeps later typing. */
+	readonly submission: DraftSubmissionEvents;
+	/** Put the draft back; `replaceNewer` also into the contested fields. */
+	restore(replaceNewer?: boolean): void;
 	discard(): void;
-	/** Forget the draft — call it once a submit succeeded. */
+	/** Forget what is on the form — for an accepted submit that redirects, and for a reset button. */
 	clear(): void;
 }
-
-const DEFAULT_DEBOUNCE_MS = 500;
 
 export function createFormDraft<T extends Record<string, unknown>>(
 	sf: DraftableForm<T>,
 	options: FormDraftOptions<T>,
 ): FormDraftBinding {
-	let current = readCurrent(sf.form);
-	// `$form.field = …` edits the store's object in place, so the baseline has to be a copy.
-	let base = $state.snapshot(current) as T;
+	let template!: T;
+	sf.form.subscribe((data) => {
+		template = $state.snapshot(data) as T;
+	})();
 	const store = createFormDraftStore<T>({
-		formId: options.formId,
-		owner: options.owner,
-		version: options.version,
-		exclude: options.exclude,
-		template: base,
+		...options,
+		template,
 		storage: options.storage ?? (() => (browser ? window.localStorage : null)),
 	});
-
-	let pendingDraft: FormDraft<T> | null = null;
-	let offer = $state<{ savedAt: number } | null>(null);
-	let saveFailed = $state(false);
-	let timer: ReturnType<typeof setTimeout> | undefined;
-
-	/** Write the form now: its data while tainted; otherwise forget the draft — unless one is on offer. */
-	function persist(): void {
-		clearTimeout(timer);
-		timer = undefined;
-		if (sf.isTainted()) saveFailed = !store.write(current, base, pendingDraft?.data);
-		else if (!offer) store.clear();
-	}
-
-	function schedule(): void {
-		clearTimeout(timer);
-		timer = setTimeout(persist, options.debounceMs ?? DEFAULT_DEBOUNCE_MS);
-	}
-
-	/** A write still waiting out its debounce lands now — on leaving the page or the component. */
-	function flush(): void {
-		if (timer !== undefined) persist();
-	}
-
-	$effect(() => {
-		const stored = store.read();
-		if (stored && draftDiffers(stored.data, current)) {
-			pendingDraft = stored;
-			offer = { savedAt: stored.savedAt };
-		}
-
-		// The store calls back synchronously once on subscribe; untracked, so the effect does not
-		// re-run (and re-read storage) every time the offer changes. Typing while an offer is open
-		// is written over the offered draft field by field, so neither is lost to a closed tab.
-		const unsubscribe = sf.form.subscribe((data) =>
-			untrack(() => {
-				current = data;
-				schedule();
-			}),
-		);
-		window.addEventListener('pagehide', flush);
-		return () => {
-			flush();
-			window.removeEventListener('pagehide', flush);
-			unsubscribe();
-		};
+	const recovery = createFormDraftRecovery(sf, store, () => {
+		offer = recovery.offer;
+		saveFailed = recovery.saveFailed;
 	});
+	let offer = $state.raw<DraftOffer | null>(null);
+	let saveFailed = $state(false);
 
-	function closeOffer(): void {
-		pendingDraft = null;
-		offer = null;
-	}
+	$effect(() => untrack(() => recovery.open()));
 
 	return {
 		get offer() {
@@ -125,32 +73,9 @@ export function createFormDraft<T extends Record<string, unknown>>(
 		get saveFailed() {
 			return saveFailed;
 		},
-		restore() {
-			const draft = pendingDraft;
-			closeOffer();
-			if (draft) sf.form.set({ ...current, ...draft.data }, { taint: true });
-		},
-		discard() {
-			store.clear();
-			closeOffer();
-			// Work typed while the offer was open is still worth keeping.
-			schedule();
-		},
-		clear() {
-			clearTimeout(timer);
-			timer = undefined;
-			store.clear();
-			closeOffer();
-			base = $state.snapshot(current) as T;
-			saveFailed = false;
-		},
+		submission: recovery.submission,
+		restore: recovery.restore,
+		discard: recovery.discard,
+		clear: recovery.clear,
 	};
-}
-
-function readCurrent<T extends Record<string, unknown>>(form: SuperFormData<T>): T {
-	let value!: T;
-	form.subscribe((data) => {
-		value = data;
-	})();
-	return value;
 }

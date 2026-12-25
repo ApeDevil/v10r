@@ -15,6 +15,8 @@ export interface DocumentDraft<T> {
 	version: number;
 	content: T;
 	updatedAt: number;
+	/** Earlier states whose saves had no answer when the draft was written: any may be what the server holds. */
+	sent?: T[];
 }
 
 export interface DocumentDraftSlot<T> {
@@ -57,8 +59,8 @@ export function createDocumentDrafts<T>(storage: () => Storage, slot: DocumentDr
 	const prefix = `${userDraftPrefix(slot.namespace, slot.userId)}${encodeURIComponent(slot.fileId)}:`;
 	const key = `${prefix}${slot.writerId}`;
 	return {
-		write(version: number, content: T) {
-			storage().setItem(key, JSON.stringify({ version, content, updatedAt: Date.now() }));
+		write(version: number, content: T, sent?: T[]) {
+			storage().setItem(key, JSON.stringify({ version, content, updatedAt: Date.now(), sent }));
 		},
 		clear() {
 			storage().removeItem(key);
@@ -84,7 +86,9 @@ export function createDocumentDrafts<T>(storage: () => Storage, slot: DocumentDr
 						!slot.accepts(draft.content)
 					)
 						continue;
-					drafts.push({ version: draft.version, content: draft.content, updatedAt: draft.updatedAt, key: candidate });
+					const sent = Array.isArray(draft.sent) ? { sent: draft.sent.filter(slot.accepts) } : {};
+					const { version, content, updatedAt } = draft;
+					drafts.push({ version, content, updatedAt, key: candidate, ...sent });
 				} catch {
 					// A malformed slot must not hide other recoverable drafts.
 				}

@@ -87,7 +87,10 @@ for sheets, `record-session.svelte.ts` for [dynamic-attribute records](../dynami
   result against the stored version (records merge by attribute id; sheets do not merge).
 - **Per-writer drafts.** Every unsaved snapshot is written to its own localStorage slot
   (`v10r:spreadsheet-draft:{user}:{file}:{writerId}`), so one tab never erases another's
-  draft. On load, sibling drafts are offered to adopt or discard, never applied silently.
+  draft. On load, sibling drafts are offered to adopt or discard, never applied silently. A
+  draft whose content the server already holds is dropped, not offered: the page closed before
+  the answer of its last save. A draft written while a save was under way also names the content
+  that was sent, so recovering it does not meet that save as somebody else's change.
 - **Stale-read guard.** Out-of-order reads, and reads that raced a local edit, are dropped
   using a read sequence and a generation counter.
 - **Reload that cannot destroy work.** `discardAndReload()` fetches first and replaces
