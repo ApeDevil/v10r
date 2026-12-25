@@ -9,7 +9,7 @@ export const SCENE_NAMES = [
 	'narrative-svg',
 	'narrative-svg-reduced-motion',
 ] as const;
-export type SceneName = (typeof SCENE_NAMES)[number];
+export type AcceptanceScene = (typeof SCENE_NAMES)[number];
 
 export const CHECK_NAMES = [
 	'screen-reader-names-links',
@@ -75,7 +75,7 @@ export interface TraceProvenance {
 	file: string;
 	sha256: string;
 	bytes: number;
-	scene: SceneName;
+	scene: AcceptanceScene;
 	capturedAt: string;
 	browser: string;
 	hardware: Hardware;
@@ -87,7 +87,7 @@ export interface TraceProvenance {
 export interface DeviceRecord {
 	stated: StatedFacts;
 	read: ReadFacts | null;
-	scenes: Record<SceneName, SceneResult | 'unavailable' | null>;
+	scenes: Record<AcceptanceScene, SceneResult | 'unavailable' | null>;
 	fallback: FallbackResult | 'unavailable' | null;
 	trace: TraceProvenance | null;
 	checks: Record<CheckName, 'pass' | 'fail' | null>;
@@ -162,8 +162,13 @@ function contradictionsIn({ read, stated, scenes, trace, fallback }: DeviceRecor
 }
 
 function failuresOf({ read, scenes, fallback, checks }: DeviceRecord): string[] {
-	const usual: SceneName = read?.drawingChosen === 'webgl' ? 'unfold-webgl' : 'unfold-svg';
-	const judged: SceneName[] = [usual, 'narrative-svg', 'unfold-svg-reduced-motion', 'narrative-svg-reduced-motion'];
+	const usual: AcceptanceScene = read?.drawingChosen === 'webgl' ? 'unfold-webgl' : 'unfold-svg';
+	const judged: AcceptanceScene[] = [
+		usual,
+		'narrative-svg',
+		'unfold-svg-reduced-motion',
+		'narrative-svg-reduced-motion',
+	];
 	const failed = judged
 		.filter((name) => {
 			const scene = scenes[name];
