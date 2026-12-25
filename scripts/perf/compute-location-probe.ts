@@ -16,7 +16,7 @@ import { extname, join, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { type Browser, chromium, type Page } from 'playwright';
 import { build } from 'vite';
-import type { EngineName, Job } from './compute-location/engines.ts';
+import type { EngineName, FilterJob } from './compute-location/engines.ts';
 import type { Place, Stop } from './compute-location/page.ts';
 
 const args = process.argv.slice(2);
@@ -41,7 +41,7 @@ const PICTURES = [
 	{ name: 'blur 7', filter: 'blur', radius: 7 },
 ] as const;
 type Arm = [Place, EngineName];
-const armsFor = (filter: Job['filter']): Arm[] => {
+const armsFor = (filter: FilterJob['filter']): Arm[] => {
 	const engines: EngineName[] =
 		filter === 'blur'
 			? ['js-direct', 'js-sliding', 'wasm-direct', 'wasm-sliding', 'wasm-sliding-simd']
@@ -55,7 +55,7 @@ const armsFor = (filter: Job['filter']): Arm[] => {
 		['main', 'canvas-filter'],
 	];
 };
-const jobOf = (picture: (typeof PICTURES)[number], side: number): Job => ({
+const jobOf = (picture: (typeof PICTURES)[number], side: number): FilterJob => ({
 	filter: picture.filter,
 	radius: picture.radius,
 	width: side,

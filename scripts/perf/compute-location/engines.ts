@@ -4,7 +4,7 @@ import scalarUrl from './kernels.scalar.wasm?url';
 import simdUrl from './kernels.simd.wasm?url';
 import { slidingBlur } from './sliding-blur.ts';
 
-export interface Job {
+export interface FilterJob {
 	filter: 'grayscale' | 'blur';
 	width: number;
 	height: number;
@@ -12,7 +12,7 @@ export interface Job {
 }
 
 export type Pixels = Uint8ClampedArray<ArrayBuffer>;
-export type RunJob = (source: Pixels, job: Job) => Pixels;
+export type RunJob = (source: Pixels, job: FilterJob) => Pixels;
 
 export interface RawKernels {
 	memory: WebAssembly.Memory;

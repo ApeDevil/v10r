@@ -1,11 +1,11 @@
-import { ENGINES, type EngineName, type Job, type Pixels, type RunJob, wasmBytesHeld } from './engines.ts';
+import { ENGINES, type EngineName, type FilterJob, type Pixels, type RunJob, wasmBytesHeld } from './engines.ts';
 import { nextTask } from './next-task.ts';
 import { slidingBlurInBands } from './sliding-blur.ts';
 
 export interface WorkerAsk {
 	id: number;
 	engine: EngineName;
-	job: Job;
+	job: FilterJob;
 	pixels: Pixels;
 	rowsPerBand?: number;
 }

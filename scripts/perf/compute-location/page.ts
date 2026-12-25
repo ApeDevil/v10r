@@ -1,7 +1,7 @@
 import { makeTestImage } from '#lib/wasm/filters.ts';
 import type { WorkerAnswer, WorkerAsk } from './compute.worker.ts';
 import ComputeWorker from './compute.worker.ts?worker';
-import { ENGINES, type EngineName, type Job, type Pixels, type RunJob, wasmBytesHeld } from './engines.ts';
+import { ENGINES, type EngineName, type FilterJob, type Pixels, type RunJob, wasmBytesHeld } from './engines.ts';
 import { nextTask } from './next-task.ts';
 import { slidingBlurInBands } from './sliding-blur.ts';
 
@@ -32,7 +32,7 @@ function ask(message: Omit<WorkerAsk, 'id'>, giveAway = false): Promise<WorkerAn
 	});
 }
 
-async function compute(place: Place, engine: EngineName, job: Job, input: Pixels): Promise<Pixels> {
+async function compute(place: Place, engine: EngineName, job: FilterJob, input: Pixels): Promise<Pixels> {
 	if (place !== 'main') {
 		const answer = await ask({ engine, job, pixels: input }, place === 'worker-transfer');
 		if ('stopped' in answer) throw new Error('nobody stopped this job');
@@ -56,10 +56,10 @@ function difference(result: Pixels): { bytes: number; largest: number } {
 }
 
 const lab = {
-	paint(job: Job) {
+	paint(job: FilterJob) {
 		source = makeTestImage(job.width, job.height);
 	},
-	async prepare(job: Job, referenceEngine: EngineName = 'js-direct') {
+	async prepare(job: FilterJob, referenceEngine: EngineName = 'js-direct') {
 		lab.paint(job);
 		reference = (await ENGINES[referenceEngine]())(source, job);
 	},
@@ -67,7 +67,7 @@ const lab = {
 	layOut(place: Place) {
 		spare = place === 'worker-transfer' ? source.slice() : null;
 	},
-	async once(place: Place, engine: EngineName, job: Job) {
+	async once(place: Place, engine: EngineName, job: FilterJob) {
 		const input = place === 'worker-transfer' ? (spare ?? source.slice()) : source;
 		spare = null;
 		const started = performance.now();
@@ -75,14 +75,14 @@ const lab = {
 		const ms = performance.now() - started;
 		return { ms, result };
 	},
-	async measured(place: Place, engine: EngineName, job: Job) {
+	async measured(place: Place, engine: EngineName, job: FilterJob) {
 		return (await lab.once(place, engine, job)).ms;
 	},
-	async compared(place: Place, engine: EngineName, job: Job) {
+	async compared(place: Place, engine: EngineName, job: FilterJob) {
 		return difference((await lab.once(place, engine, job)).result);
 	},
 	/** Starts a job, wants it gone `after` ms later and asks for another: when was that noticed, and when was the new picture there? */
-	async superseded(stop: Stop, engine: EngineName, job: Job, after: number) {
+	async superseded(stop: Stop, engine: EngineName, job: FilterJob, after: number) {
 		let current = 0;
 		const inBands = async () => {
 			const mine = ++current;
