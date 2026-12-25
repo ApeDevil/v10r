@@ -360,6 +360,8 @@
 	"composites_draft_found_title": "Неотправленный черновик",
 	"composites_draft_found_description": "Вы начали заполнять эту форму {saved} и не отправили её. Продолжить с того места?",
 	"composites_draft_restore": "Восстановить черновик",
+	"composites_draft_contested": "В этих полях более новые значения. Они останутся, если вы их не замените. В вашем черновике:",
+	"composites_draft_replace": "Заменить моим черновиком",
 	"composites_draft_discard": "Удалить",
 	"composites_confirm_dialog_cancel": "Отмена",
 	"composites_dialog_close": "Закрыть",
