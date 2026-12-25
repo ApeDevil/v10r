@@ -85,6 +85,15 @@ Method, results and limits: `mcp-payload.md`. Run: `bun run mcp:payload --base <
 
 Method, findings and decision: `state-architectures/README.md`.
 
+## Application delivery (#537)
+
+| File | Status |
+|---|---|
+| `application-delivery/requirements`, `evaluator` | Two applications with 53 hidden checks, frozen by `application-delivery.test.ts` before any counted run. **Unexposed** until #538 and #539 have run: do not show them to a worker. |
+| `application-delivery/pilots.json` | Five pilot builds that tested the checks. Never counted. |
+
+Protocol, calibration and limits: `application-delivery/README.md`.
+
 ## Implementation accuracy (#436)
 
 | File | Status |
