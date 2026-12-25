@@ -93,10 +93,10 @@ export interface DeviceRecord {
 	checks: Record<CheckName, 'pass' | 'fail' | null>;
 }
 
-export type Verdict = 'rehearsal' | 'incomplete' | 'not accepted' | 'accepted';
+export type Acceptance = 'rehearsal' | 'incomplete' | 'not accepted' | 'accepted';
 
 export interface Judgement {
-	verdict: Verdict;
+	verdict: Acceptance;
 	missing: string[];
 	failed: string[];
 }
