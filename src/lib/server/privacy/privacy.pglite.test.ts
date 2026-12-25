@@ -77,6 +77,28 @@ beforeEach(async () => {
 	await db.delete(user); // cascades sessions/accounts/preferences
 });
 
+const NOT_PLAIN_ADDRESSES = [
+	'',
+	' ',
+	'unknown',
+	'privacy@example.com',
+	'198.51',
+	'198.51.100.7:443',
+	'198.51.100.7, 10.0.0.1',
+	' 198.51.100.7',
+	'198.51.100.7\n',
+	'198.51.100.256',
+	'198.051.100.007',
+	'198.51.100.7.example.com',
+	'[2001:db8::7348]:443',
+	'2001:db8:7348',
+	'2001:db8::1::7348',
+	'2001:db8::zz',
+	'::ffff:198.51.100.256',
+	'2001:db8::7348/64',
+	'host:name',
+];
+
 describe('maskIp', () => {
 	it('keeps first two IPv4 octets only', () => {
 		expect(maskIp('198.51.100.7')).toBe('198.51.xxx.xxx');
@@ -84,6 +106,33 @@ describe('maskIp', () => {
 
 	it('keeps first two IPv6 groups only', () => {
 		expect(maskIp('2001:db8:85a3:8d3:1319:8a2e:370:7348')).toBe('2001:db8:xxxx:xxxx:xxxx:xxxx');
+	});
+
+	it.each([
+		['2001:db8::7348', '2001:db8:xxxx:xxxx:xxxx:xxxx'],
+		['2001:0DB8::7348', '2001:db8:xxxx:xxxx:xxxx:xxxx'],
+		['2001:db8:0:0:0:0:0:7348', '2001:db8:xxxx:xxxx:xxxx:xxxx'],
+		['2001::7348', '2001:0:xxxx:xxxx:xxxx:xxxx'],
+		['fe80::7348%eth0', 'fe80:0:xxxx:xxxx:xxxx:xxxx'],
+		['::1', '0:0:xxxx:xxxx:xxxx:xxxx'],
+		['::', '0:0:xxxx:xxxx:xxxx:xxxx'],
+		['::198.51.100.7', '0:0:xxxx:xxxx:xxxx:xxxx'],
+	])('masks the IPv6 spelling %s by its first two groups', (address, masked) => {
+		expect(maskIp(address)).toBe(masked);
+	});
+
+	it.each([
+		'::ffff:198.51.100.7',
+		'::FFFF:198.51.100.7',
+		'::ffff:c633:6407',
+		'0:0:0:0:0:ffff:c633:6407',
+		'::ffff:198.51.100.7%eth0',
+	])('masks the IPv4-mapped %s like the IPv4 address it carries', (address) => {
+		expect(maskIp(address)).toBe(maskIp('198.51.100.7'));
+	});
+
+	it.each(NOT_PLAIN_ADDRESSES)('masks %j whole', (text) => {
+		expect(maskIp(text)).toBe('xxxx');
 	});
 });
 
@@ -109,6 +158,25 @@ describe('collectUserData — no secrets cross out', () => {
 		expect(report.sessions.data?.current?.isCurrent).toBe(true);
 		expect(report.sessions.data?.prior).toHaveLength(1);
 		expect(report.sessions.data?.prior[0]?.ipAddress).toBe('198.51.xxx.xxx');
+	});
+
+	it('masks every stored prior address, whatever text it holds', async () => {
+		await seedUser();
+		const stored = ['::ffff:198.51.100.7', '::ffff:c633:6407', '2001:db8::7348', ...NOT_PLAIN_ADDRESSES];
+		await db.insert(session).values(
+			stored.map((ipAddress, index) => ({
+				id: `ses_spelling_${index}`,
+				token: `tok_spelling_${index}`,
+				userId: USER_ID,
+				expiresAt: new Date(Date.now() + 86_400_000),
+				ipAddress,
+			})),
+		);
+
+		const report = await collectUserData(USER_ID, { currentSessionId: CURRENT_SESSION });
+
+		const shown = new Set(report.sessions.data?.prior.map((entry) => entry.ipAddress));
+		expect(shown).toEqual(new Set(['198.51.xxx.xxx', '2001:db8:xxxx:xxxx:xxxx:xxxx', 'xxxx', null]));
 	});
 
 	it('OAuth tokens reduce to presence booleans + scope', async () => {
