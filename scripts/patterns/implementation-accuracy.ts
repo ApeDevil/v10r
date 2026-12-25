@@ -181,6 +181,7 @@ export async function ownCheckPasses(app: string): Promise<boolean> {
 
 async function verify(scratch: string, packages: string): Promise<void> {
 	let faultsMissed = 0;
+	let referencesFailed = 0;
 	const build = (task: ConsumerTask, name: string, texts: FileTexts) => {
 		const app = join(scratch, `${task.id}-${name}`);
 		rmSync(app, { recursive: true, force: true });
@@ -209,6 +210,7 @@ async function verify(scratch: string, packages: string): Promise<void> {
 			if ((await hiddenChecks(task, broken, scratch)).every((check) => check.passed)) missed.push(fault.name);
 		}
 		faultsMissed += missed.length;
+		if (!after.every((check) => check.passed)) referencesFailed++;
 		const passed = (checks: CheckResult[]) => `${checks.filter((check) => check.passed).length}/${checks.length}`;
 		console.log(
 			`${task.group} ${task.id} (${task.record}): untouched ${passed(before)}, own check ${await ownCheckPasses(blank)}; ` +
@@ -217,7 +219,7 @@ async function verify(scratch: string, packages: string): Promise<void> {
 				`${task.faults.length - missed.length}/${task.faults.length} faults noticed ${missed.join('; ')}`,
 		);
 	});
-	if (faultsMissed > 0) process.exitCode = 1;
+	if (faultsMissed + referencesFailed > 0) process.exitCode = 1;
 }
 
 const LIBRARY_ADVICE = `

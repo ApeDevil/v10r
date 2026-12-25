@@ -282,7 +282,7 @@ async function prepare(folder: string, packages: string, library: string): Promi
 	}
 	writeFileSync(join(folder, 'index.json'), JSON.stringify(trials, null, '\t'));
 	console.log(
-		`${trials.length} briefs in ${folder}. Give each to a fresh agent: "Read <brief> in full and carry it out."`,
+		`${trials.length} briefs in ${folder}. Give each to a fresh agent: "With the Read tool, read <brief> in full and carry it out."`,
 	);
 }
 
@@ -448,12 +448,13 @@ function report(fresh: ContextRun[]): void {
 	for (const setting of ['pattern', 'repository'] as const) {
 		const of = runs.filter((run) => run.setting === setting);
 		console.log(
-			`\n## ${setting}\n\n| Level | Correct | Without open checks | Handed, bytes | Cut short | Read, bytes | Added tokens | Final, tokens | Processed, tokens | Turns | Seconds |\n|---|---|---|---|---|---|---|---|---|---|---|`,
+			`\n## ${setting}\n\n| Level | Correct | Without open checks | Handed, bytes | Cut short | Read, bytes | Added tokens | Added, runs without the memory page | Final, tokens | Processed, tokens | Turns | Seconds |\n|---|---|---|---|---|---|---|---|---|---|---|---|`,
 		);
 		for (const level of LEVELS) {
 			const some = of.filter((run) => run.level === level);
+			const undistracted = some.filter((run) => run.memoryBytes === 0);
 			console.log(
-				`| ${level}${some.some((run) => run.recorded) ? ' (recorded)' : ''} | ${count(some)} | ${some.filter(correctWithoutOpenChecks).length} of ${some.length} | ${whole(some, (run) => run.handedBytes)} | ${some.filter((run) => run.cutShort).length} | ${whole(some, (run) => run.repositoryBytes)} | ${whole(some, (run) => run.endTokens - run.startTokens)} | ${whole(some, (run) => run.endTokens)} | ${whole(some, (run) => run.processedTokens)} | ${whole(some, (run) => run.turns)} | ${whole(some, (run) => run.seconds)} |`,
+				`| ${level}${some.some((run) => run.recorded) ? ' (recorded)' : ''} | ${count(some)} | ${some.filter(correctWithoutOpenChecks).length} of ${some.length} | ${whole(some, (run) => run.handedBytes)} | ${some.filter((run) => run.cutShort).length} | ${whole(some, (run) => run.repositoryBytes)} | ${whole(some, (run) => run.endTokens - run.startTokens)} | ${whole(undistracted, (run) => run.endTokens - run.startTokens)} (${undistracted.length}) | ${whole(some, (run) => run.endTokens)} | ${whole(some, (run) => run.processedTokens)} | ${whole(some, (run) => run.turns)} | ${whole(some, (run) => run.seconds)} |`,
 			);
 		}
 		for (const by of ['type', 'task'] as const) {

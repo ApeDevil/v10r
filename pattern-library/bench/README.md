@@ -92,5 +92,11 @@ Method, findings and decision: `state-architectures/README.md`.
 | `implementation-accuracy/tasks/*.json` | 14 change requests in small projects with hidden checks, written by independent authors and frozen before any run. **Exposed** since 2026-12-25. |
 | `implementation-accuracy/results.json` | The 56 recorded runs, with and without the library. Method, findings and decision: `implementation-accuracy/README.md`. |
 
+## Smallest sufficient context (#529)
+
+| File | Status |
+|---|---|
+| `smallest-context/results.json` | The 108 new runs on the #436 tasks and the #407 held-out tasks, both already exposed. Method, findings and decision: `smallest-context/README.md`. |
+
 A future implementation change that is scored against `composition-fresh-2.json` makes it exposed
 too; independent evidence after that needs a new blind set.

@@ -58,6 +58,7 @@ const config: KnipConfig = {
 		'scripts/patterns/agent-eval.ts',
 		'scripts/patterns/composition-replay.ts',
 		'scripts/patterns/implementation-accuracy.ts',
+		'scripts/patterns/smallest-context.ts',
 		'scripts/perf/browser-compute.ts',
 		'scripts/perf/crawl-cost.ts',
 		'scripts/perf/db-explain.ts',
