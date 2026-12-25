@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** App Shell & Navigation · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — structural pattern, no external services
+**Category:** App Shell & Navigation · **Tier:** light · **Maturity (derived):** demonstrated · **Risk:** low — structural pattern, no external services
 
 Standardizes the anatomy (icon, title, description, action) for UI shown when there is no data — first-run, zero search results, deleted content, or error recovery.
 
@@ -38,6 +38,7 @@ Standardizes the anatomy (icon, title, description, action) for UI shown when th
 
 _What each check covers and its current result (generated ledger)._
 
+- browser-test `tests/browser/ui-showcases.spec.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: The empty state names what is missing. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/ui-showcases.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/ui-showcases.spec.ts))
 - unit-test `src/lib/components/composites/empty-state/empty-state.render.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Icon, title, reason and action render, and absent parts leave no box ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/composites/empty-state/empty-state.render.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/composites/empty-state/empty-state.render.test.ts))
 
 ## Proof

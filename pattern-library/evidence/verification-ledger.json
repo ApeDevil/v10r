@@ -2279,7 +2279,7 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T01:23:53.190Z",
+			"executedAt": "2026-12-25T20:43:11.071Z",
 			"contentIdentity": "aad9d6922eb9965b87783ccb9825158e",
 			"packages": {},
 			"invariantDigests": {
@@ -2290,7 +2290,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "6aacafa5-a1d1-47c3-b7c4-b0b2da153719"
+			"run": "436e1a68-e7b1-4177-9d18-e45eefe462aa"
 		},
 		{
 			"evidence": "agent-skills/renderer",
@@ -7288,6 +7288,45 @@
 			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
 		},
 		{
+			"evidence": "component-system/ui-showcases",
+			"record": "component-system",
+			"kind": "browser-test",
+			"lane": "playwright",
+			"result": "passed",
+			"counts": {
+				"passed": 8,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [],
+			"declaredEnvironments": [
+				"browser"
+			],
+			"observed": {
+				"runner": "playwright 1.56.1",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"browser",
+					"chromium"
+				]
+			},
+			"executedAt": "2026-12-25T21:03:53.248Z",
+			"contentIdentity": "d2c2a7f3c7e53f84b1c00aeb56a69d40",
+			"packages": {},
+			"invariantDigests": {},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "0bf7c83c-77d4-485c-bf6d-1698f4dec8d7"
+		},
+		{
 			"evidence": "compute-locality/locality-unit",
 			"record": "compute-locality",
 			"kind": "unit-test",
@@ -9586,6 +9625,45 @@
 			"run": "428202e9-108c-4a49-a244-267107bef904"
 		},
 		{
+			"evidence": "design-philosophy/ui-showcases",
+			"record": "design-philosophy",
+			"kind": "browser-test",
+			"lane": "playwright",
+			"result": "passed",
+			"counts": {
+				"passed": 1,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [],
+			"declaredEnvironments": [
+				"browser"
+			],
+			"observed": {
+				"runner": "playwright 1.56.1",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"browser",
+					"chromium"
+				]
+			},
+			"executedAt": "2026-12-25T21:03:53.248Z",
+			"contentIdentity": "6f8435b9d91546d1d0a88948819e5ec0",
+			"packages": {},
+			"invariantDigests": {},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "0bf7c83c-77d4-485c-bf6d-1698f4dec8d7"
+		},
+		{
 			"evidence": "design-tokens/color-token-gate",
 			"record": "design-tokens",
 			"kind": "unit-test",
@@ -9660,6 +9738,45 @@
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
 			"run": "428202e9-108c-4a49-a244-267107bef904"
+		},
+		{
+			"evidence": "design-tokens/ui-showcases",
+			"record": "design-tokens",
+			"kind": "browser-test",
+			"lane": "playwright",
+			"result": "passed",
+			"counts": {
+				"passed": 3,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [],
+			"declaredEnvironments": [
+				"browser"
+			],
+			"observed": {
+				"runner": "playwright 1.56.1",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"browser",
+					"chromium"
+				]
+			},
+			"executedAt": "2026-12-25T21:03:53.248Z",
+			"contentIdentity": "12a17806bf578460c98372b13f4eef05",
+			"packages": {},
+			"invariantDigests": {},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "0bf7c83c-77d4-485c-bf6d-1698f4dec8d7"
 		},
 		{
 			"evidence": "desk-ai-effects/dispatcher",
@@ -10634,6 +10751,45 @@
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
 			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
+		},
+		{
+			"evidence": "desk-workspace/ui-showcases",
+			"record": "desk-workspace",
+			"kind": "browser-test",
+			"lane": "playwright",
+			"result": "passed",
+			"counts": {
+				"passed": 1,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [],
+			"declaredEnvironments": [
+				"browser"
+			],
+			"observed": {
+				"runner": "playwright 1.56.1",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"browser",
+					"chromium"
+				]
+			},
+			"executedAt": "2026-12-25T21:03:53.248Z",
+			"contentIdentity": "6690e63a48a400d7ea11521c4590ea83",
+			"packages": {},
+			"invariantDigests": {},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "0bf7c83c-77d4-485c-bf6d-1698f4dec8d7"
 		},
 		{
 			"evidence": "deskbot-approval-gate/approval-follows-tier",
@@ -12801,6 +12957,45 @@
 			"run": "4c67a718-f266-481d-a3e9-97576af40413"
 		},
 		{
+			"evidence": "empty-states/ui-showcases",
+			"record": "empty-states",
+			"kind": "browser-test",
+			"lane": "playwright",
+			"result": "passed",
+			"counts": {
+				"passed": 1,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [],
+			"declaredEnvironments": [
+				"browser"
+			],
+			"observed": {
+				"runner": "playwright 1.56.1",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"browser",
+					"chromium"
+				]
+			},
+			"executedAt": "2026-12-25T21:03:53.248Z",
+			"contentIdentity": "97e6de421e20198e683104a5ed8e9539",
+			"packages": {},
+			"invariantDigests": {},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "0bf7c83c-77d4-485c-bf6d-1698f4dec8d7"
+		},
+		{
 			"evidence": "encryption-key-ring/aes-gcm-envelopes",
 			"record": "encryption-key-ring",
 			"kind": "unit-test",
@@ -13575,6 +13770,45 @@
 			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
 		},
 		{
+			"evidence": "explosive-discovery/ui-showcases",
+			"record": "explosive-discovery",
+			"kind": "browser-test",
+			"lane": "playwright",
+			"result": "passed",
+			"counts": {
+				"passed": 2,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [],
+			"declaredEnvironments": [
+				"browser"
+			],
+			"observed": {
+				"runner": "playwright 1.56.1",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"browser",
+					"chromium"
+				]
+			},
+			"executedAt": "2026-12-25T21:03:53.248Z",
+			"contentIdentity": "28749d2a7367724979124f882e74d8de",
+			"packages": {},
+			"invariantDigests": {},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "0bf7c83c-77d4-485c-bf6d-1698f4dec8d7"
+		},
+		{
 			"evidence": "external-service-runtime/client-failures",
 			"record": "external-service-runtime",
 			"kind": "unit-test",
@@ -14272,6 +14506,45 @@
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
 			"run": "4c67a718-f266-481d-a3e9-97576af40413"
+		},
+		{
+			"evidence": "fluid-styling/ui-showcases",
+			"record": "fluid-styling",
+			"kind": "browser-test",
+			"lane": "playwright",
+			"result": "passed",
+			"counts": {
+				"passed": 1,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [],
+			"declaredEnvironments": [
+				"browser"
+			],
+			"observed": {
+				"runner": "playwright 1.56.1",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"browser",
+					"chromium"
+				]
+			},
+			"executedAt": "2026-12-25T21:03:53.248Z",
+			"contentIdentity": "a6fbe9ce6941539963c4541c37ed112f",
+			"packages": {},
+			"invariantDigests": {},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "0bf7c83c-77d4-485c-bf6d-1698f4dec8d7"
 		},
 		{
 			"evidence": "form-draft-recovery/draft-store",
@@ -16947,6 +17220,45 @@
 			"run": "4c67a718-f266-481d-a3e9-97576af40413"
 		},
 		{
+			"evidence": "latent-cards/ui-showcases",
+			"record": "latent-cards",
+			"kind": "browser-test",
+			"lane": "playwright",
+			"result": "passed",
+			"counts": {
+				"passed": 2,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [],
+			"declaredEnvironments": [
+				"browser"
+			],
+			"observed": {
+				"runner": "playwright 1.56.1",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"browser",
+					"chromium"
+				]
+			},
+			"executedAt": "2026-12-25T21:03:53.248Z",
+			"contentIdentity": "740eee6bb3d7b51272fedb3058d0eac1",
+			"packages": {},
+			"invariantDigests": {},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "0bf7c83c-77d4-485c-bf6d-1698f4dec8d7"
+		},
+		{
 			"evidence": "layered-rag/chatbot-citation-states",
 			"record": "layered-rag",
 			"kind": "unit-test",
@@ -17510,6 +17822,45 @@
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
 			"run": "4c67a718-f266-481d-a3e9-97576af40413"
+		},
+		{
+			"evidence": "loading-states/ui-showcases",
+			"record": "loading-states",
+			"kind": "browser-test",
+			"lane": "playwright",
+			"result": "passed",
+			"counts": {
+				"passed": 2,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [],
+			"declaredEnvironments": [
+				"browser"
+			],
+			"observed": {
+				"runner": "playwright 1.56.1",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"browser",
+					"chromium"
+				]
+			},
+			"executedAt": "2026-12-25T21:03:53.248Z",
+			"contentIdentity": "a0abecf1122a93ce68dba4b2ed0070ec",
+			"packages": {},
+			"invariantDigests": {},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "0bf7c83c-77d4-485c-bf6d-1698f4dec8d7"
 		},
 		{
 			"evidence": "locale-formatting/intl-formatting",
@@ -21760,7 +22111,7 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T19:25:10.459Z",
+			"executedAt": "2026-12-25T20:43:11.071Z",
 			"contentIdentity": "d3a3805f9e82247341c322130165f155",
 			"packages": {},
 			"invariantDigests": {
@@ -21770,7 +22121,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
+			"run": "436e1a68-e7b1-4177-9d18-e45eefe462aa"
 		},
 		{
 			"evidence": "pattern-index/surface-consistency",
@@ -21805,7 +22156,7 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T19:25:10.459Z",
+			"executedAt": "2026-12-25T20:43:11.071Z",
 			"contentIdentity": "7d053112824b15435642edd5d13bb9ba",
 			"packages": {},
 			"invariantDigests": {
@@ -21815,7 +22166,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
+			"run": "436e1a68-e7b1-4177-9d18-e45eefe462aa"
 		},
 		{
 			"evidence": "pattern-mcp/stdio-tools-and-security",
@@ -29545,6 +29896,45 @@
 			"run": "428202e9-108c-4a49-a244-267107bef904"
 		},
 		{
+			"evidence": "tonal-elevation/ui-showcases",
+			"record": "tonal-elevation",
+			"kind": "browser-test",
+			"lane": "playwright",
+			"result": "passed",
+			"counts": {
+				"passed": 1,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [],
+			"declaredEnvironments": [
+				"browser"
+			],
+			"observed": {
+				"runner": "playwright 1.56.1",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"browser",
+					"chromium"
+				]
+			},
+			"executedAt": "2026-12-25T21:03:53.248Z",
+			"contentIdentity": "e433ef621cb1be90cc35c261e5126c90",
+			"packages": {},
+			"invariantDigests": {},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "0bf7c83c-77d4-485c-bf6d-1698f4dec8d7"
+		},
+		{
 			"evidence": "translated-database-content/tc-fallback",
 			"record": "translated-database-content",
 			"kind": "unit-test",
@@ -30203,6 +30593,45 @@
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
 			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
+		},
+		{
+			"evidence": "url-search-state/ui-showcases",
+			"record": "url-search-state",
+			"kind": "browser-test",
+			"lane": "playwright",
+			"result": "passed",
+			"counts": {
+				"passed": 1,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [],
+			"declaredEnvironments": [
+				"browser"
+			],
+			"observed": {
+				"runner": "playwright 1.56.1",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"browser",
+					"chromium"
+				]
+			},
+			"executedAt": "2026-12-25T21:03:53.248Z",
+			"contentIdentity": "e00fa0c9cd92e0f66ec46666d1cf13e8",
+			"packages": {},
+			"invariantDigests": {},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "0bf7c83c-77d4-485c-bf6d-1698f4dec8d7"
 		},
 		{
 			"evidence": "url-search-state/url-history-gate",
@@ -31010,6 +31439,45 @@
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
 			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
+		},
+		{
+			"evidence": "visitor-style-resolution/ui-showcases",
+			"record": "visitor-style-resolution",
+			"kind": "browser-test",
+			"lane": "playwright",
+			"result": "passed",
+			"counts": {
+				"passed": 1,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [],
+			"declaredEnvironments": [
+				"browser"
+			],
+			"observed": {
+				"runner": "playwright 1.56.1",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"browser",
+					"chromium"
+				]
+			},
+			"executedAt": "2026-12-25T21:03:53.248Z",
+			"contentIdentity": "069cd7fa74a643ea6770afbc44e69c0a",
+			"packages": {},
+			"invariantDigests": {},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "0bf7c83c-77d4-485c-bf6d-1698f4dec8d7"
 		},
 		{
 			"evidence": "wasm-compute-kernel/compute-location",
