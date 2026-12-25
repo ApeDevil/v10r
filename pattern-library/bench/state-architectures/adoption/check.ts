@@ -8,8 +8,8 @@ import { everyOrder } from '../every-order.ts';
 import {
 	type EditorStatus,
 	evaluated,
-	type SaveAnswer,
 	type SheetEditorFactory,
+	type SheetSaveAnswer,
 	type Texts,
 	textsOf,
 } from '../sheet-editor.ts';
@@ -38,7 +38,7 @@ const packingList: SheetEditorFactory = ({ load, save, storage, user, file }) =>
 			const { cells, version } = await load();
 			return { slots: textsOf(cells), version };
 		},
-		save: (sent: ListSave): Promise<SaveAnswer> =>
+		save: (sent: ListSave): Promise<SheetSaveAnswer> =>
 			save(
 				'slots' in sent
 					? { version: sent.version, cells: evaluated((label) => sent.slots[label], Object.keys(sent.slots)) }

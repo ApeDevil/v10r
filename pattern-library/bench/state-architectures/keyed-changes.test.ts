@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { DocumentDraft } from '#lib/state/document-drafts.ts';
-import { type Changes, createKeyedChanges, isChanges, type Part } from './keyed-changes.ts';
+import { type Changes, createKeyedChanges, isChanges, type KeyedPart } from './keyed-changes.ts';
 
 function listOf(parts: Record<string, string>, offered: DocumentDraft<Changes>[] = []) {
 	const shown = new Map<string, string>();
@@ -18,14 +18,14 @@ function listOf(parts: Record<string, string>, offered: DocumentDraft<Changes>[]
 		drafts,
 		read: (key) => shown.get(key) ?? null,
 		keys: () => shown.keys(),
-		write(changed: Map<string, Part>) {
+		write(changed: Map<string, KeyedPart>) {
 			for (const [key, part] of changed) {
 				if (part === null) shown.delete(key);
 				else shown.set(key, part);
 			}
 		},
 	});
-	const change = (key: string, part: Part) => {
+	const change = (key: string, part: KeyedPart) => {
 		list.type(key, part);
 		list.commit();
 	};

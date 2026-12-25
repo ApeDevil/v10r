@@ -1,25 +1,25 @@
 import type { DocumentDraft, DocumentDrafts } from '#lib/state/document-drafts.ts';
 
 /** A part of a document, or `null` where the document has no such part. */
-export type Part = string | null;
+export type KeyedPart = string | null;
 
 /** `seen` lists what the server may hold there without anybody else having written: the text edited from, and those sent. */
 export interface Change {
-	now: Part;
-	seen: Part[];
+	now: KeyedPart;
+	seen: KeyedPart[];
 }
 export type Changes = Record<string, Change>;
 
 export interface KeyedChangesPorts {
 	load(): Promise<{ parts: Record<string, string>; version: number }>;
 	save(
-		changed: Record<string, Part>,
+		changed: Record<string, KeyedPart>,
 		version: number,
 	): Promise<{ status: 'saved'; version: number } | { status: 'conflict' }>;
 	drafts: DocumentDrafts<Changes>;
-	read(key: string): Part;
+	read(key: string): KeyedPart;
 	keys(): Iterable<string>;
-	write(parts: Map<string, Part>): void;
+	write(parts: Map<string, KeyedPart>): void;
 }
 
 export function isChanges(content: unknown): content is Changes {
@@ -36,7 +36,7 @@ export function isChanges(content: unknown): content is Changes {
 export function createKeyedChanges({ load, save, drafts, read, keys, write }: KeyedChangesPorts) {
 	const changes = new Map<string, Change>();
 	/** What another writer stored in a part this person changed too. */
-	const contested = new Map<string, Part>();
+	const contested = new Map<string, KeyedPart>();
 	let typing: (Change & { key: string }) | null = null;
 	let version = -1;
 	let backupFailed = false;
@@ -68,7 +68,7 @@ export function createKeyedChanges({ load, save, drafts, read, keys, write }: Ke
 	function join(remote: { parts: Record<string, string>; version: number }) {
 		if (remote.version < version) return;
 		version = remote.version;
-		const shown = new Map<string, Part>();
+		const shown = new Map<string, KeyedPart>();
 		for (const key of new Set([...keys(), ...Object.keys(remote.parts), ...changes.keys()])) {
 			const stored = remote.parts[key] ?? null;
 			const change = changes.get(key);
@@ -131,7 +131,7 @@ export function createKeyedChanges({ load, save, drafts, read, keys, write }: Ke
 	return {
 		refresh,
 		flush,
-		type(key: string, now: Part) {
+		type(key: string, now: KeyedPart) {
 			if (version < 0) return;
 			typing = { key, now, seen: typing?.key === key ? typing.seen : (changes.get(key)?.seen ?? [read(key)]) };
 			backUp();

@@ -4,7 +4,7 @@ import { everyOrder, type Situation } from './every-order.ts';
 import { incrementalEditor } from './incremental-editor.svelte.ts';
 import { type Cost, runTrace } from './interaction-trace.ts';
 import type { SheetEditorFactory } from './sheet-editor.ts';
-import { memoryStorage } from './sheet-server.ts';
+import { sheetStorage } from './sheet-server.ts';
 
 const INTERRUPTED: Situation = { steps: 4, tabs: 1, interruptions: true };
 const TWO_TABS: Situation = { steps: 3, tabs: 2, interruptions: false };
@@ -43,7 +43,7 @@ describe('ownership and conflicts in every order of events', () => {
 		'current',
 		'incremental',
 	] as const)('%s: recovering keeps what the other tab typed meanwhile', async (name) => {
-		const storage = memoryStorage();
+		const storage = sheetStorage();
 		const open = async () => {
 			const editor = EDITORS[name]({
 				load: async () => ({ cells: {}, version: 1 }),
@@ -90,7 +90,7 @@ describe('ownership and conflicts in every order of events', () => {
 		{
 			fault: 'the device keeps no draft',
 			found: 'lost',
-			create: (ports) => incremental({ ...ports, storage: { ...memoryStorage(), setItem() {} } }),
+			create: (ports) => incremental({ ...ports, storage: { ...sheetStorage(), setItem() {} } }),
 		},
 		{
 			fault: 'drafts are not kept apart by person',
@@ -127,7 +127,7 @@ describe('ownership and conflicts in every order of events', () => {
 
 describe('the same edits through each editor', () => {
 	const total = async (create: SheetEditorFactory) => {
-		const steps = await runTrace(create, { cells: 1300, storage: memoryStorage() });
+		const steps = await runTrace(create, { cells: 1300, storage: sheetStorage() });
 		const sum = (key: keyof Cost) => steps.reduce((all, { cost }) => all + cost[key], 0);
 		return { sent: sum('sent'), backedUp: sum('backedUp'), decisions: sum('decisions'), retyped: sum('retyped') };
 	};

@@ -15,11 +15,11 @@ export type SheetSave = { version: number } & (
 	| { changed: Record<string, string | null> }
 );
 
-export type SaveAnswer = { status: 'saved'; version: number } | { status: 'conflict' };
+export type SheetSaveAnswer = { status: 'saved'; version: number } | { status: 'conflict' };
 
 export interface SheetPorts {
 	load(): Promise<StoredSheet>;
-	save(save: SheetSave): Promise<SaveAnswer>;
+	save(save: SheetSave): Promise<SheetSaveAnswer>;
 	storage: Storage;
 	user: string;
 	file: string;

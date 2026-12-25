@@ -1,5 +1,5 @@
 import { evaluated, type SheetEditorFactory } from './sheet-editor.ts';
-import { createSheetServer, memoryStorage } from './sheet-server.ts';
+import { createSheetServer, sheetStorage } from './sheet-server.ts';
 
 const CELLS = ['A1', 'B1', 'C1'];
 
@@ -42,7 +42,7 @@ interface Request {
 function createWorld(create: SheetEditorFactory, { tabs, interruptions }: Situation) {
 	const start = Object.fromEntries(CELLS.map((label) => [label, `start ${label}`]));
 	const server = createSheetServer(evaluated((label) => start[label], CELLS));
-	const storage = memoryStorage();
+	const storage = sheetStorage();
 	const everStored = new Set<string>();
 	const foreign = new Set<string>();
 	const owed = new Map<string, string>();

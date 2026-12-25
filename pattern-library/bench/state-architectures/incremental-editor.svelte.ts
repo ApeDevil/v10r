@@ -1,7 +1,7 @@
 import { SvelteMap } from 'svelte/reactivity';
 import type { CellValue } from '#lib/desk/formula.ts';
 import { createDocumentDrafts } from '#lib/state/document-drafts.ts';
-import { type Changes, createKeyedChanges, isChanges, type Part } from './keyed-changes.ts';
+import { type Changes, createKeyedChanges, isChanges, type KeyedPart } from './keyed-changes.ts';
 import { type EditorStatus, evaluated, type SheetEditorFactory, textsOf } from './sheet-editor.ts';
 
 /** `wire` says what a save carries: the changed cells, or the whole sheet as the Desk's endpoint expects it. */
@@ -31,7 +31,7 @@ export const incrementalEditor =
 			}),
 			read: (label) => textAt(label) ?? null,
 			keys: () => cells.keys(),
-			write(parts: Map<string, Part>) {
+			write(parts: Map<string, KeyedPart>) {
 				for (const [label, text] of parts) {
 					if (text === null) cells.delete(label);
 					else cells.set(label, { text, value: null });

@@ -1,5 +1,12 @@
 import type { SpreadsheetCells } from '#lib/desk/spreadsheet-cells.ts';
-import { evaluated, type SaveAnswer, type SheetSave, type StoredSheet, type Texts, textsOf } from './sheet-editor.ts';
+import {
+	evaluated,
+	type SheetSave,
+	type SheetSaveAnswer,
+	type StoredSheet,
+	type Texts,
+	textsOf,
+} from './sheet-editor.ts';
 
 /** A server that compares versions and takes a whole sheet or only its changed cells. */
 export function createSheetServer(cells: SpreadsheetCells) {
@@ -7,7 +14,7 @@ export function createSheetServer(cells: SpreadsheetCells) {
 
 	return {
 		load: (): StoredSheet => structuredClone(stored),
-		save(save: SheetSave): SaveAnswer {
+		save(save: SheetSave): SheetSaveAnswer {
 			if (save.version !== stored.version) return { status: 'conflict' };
 			const texts: Texts = 'cells' in save ? textsOf(save.cells) : textsOf(stored.cells);
 			if ('changed' in save) {
@@ -25,7 +32,7 @@ export function createSheetServer(cells: SpreadsheetCells) {
 
 export type SheetServer = ReturnType<typeof createSheetServer>;
 
-export function memoryStorage(): Storage {
+export function sheetStorage(): Storage {
 	const entries = new Map<string, string>();
 	return {
 		get length() {
