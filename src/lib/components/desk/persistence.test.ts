@@ -168,3 +168,27 @@ describe('workspace persistence', () => {
 		}
 	});
 });
+
+describe('what the server holds of a workspace', () => {
+	const layout = (activeTab: string) => ({ version: 1 as const, root: leaf('l1', ['p1', 'p2'], activeTab), panels });
+	const reordered = { panels, root: { activeTab: 'p1', tabs: ['p1', 'p2'], id: 'l1', type: 'leaf' }, version: 1 };
+	const record = () => workspace.createServerWorkspaceRecord([{ id: 'a', layout: reordered }], 'a');
+
+	it('is the loaded layout, whatever order its keys come back in', () => {
+		expect(record().holds('a', layout('p1'))).toBe(true);
+		expect(record().holds('a', layout('p2'))).toBe(false);
+	});
+
+	it('changes only when a save is confirmed', () => {
+		const server = record();
+		server.confirm('a', { id: 'a', layout: layout('p2') });
+		expect(server.holds('a', layout('p2'))).toBe(true);
+		expect(server.holds('a', layout('p1'))).toBe(false);
+	});
+
+	it('lacks the active workspace after a copy became active on the server', () => {
+		const server = record();
+		server.confirm('copy', { id: 'copy', layout: layout('p1') });
+		expect(server.holds('a', layout('p1'))).toBe(false);
+	});
+});
