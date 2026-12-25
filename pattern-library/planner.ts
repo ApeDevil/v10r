@@ -271,6 +271,7 @@ export const OWNER_SCORE_SHARE = 0.8;
  * rival from this share of the leader's score; for a single term, at any score.
  */
 export const TOPIC_RATIOS: Readonly<Record<number, number | undefined>> = { 1: 0, 2: 0.6 };
+const GRADES: readonly Scored['strength'][] = ['weak', 'partial', 'strong'];
 const rankOf = (candidate: Pick<Candidate, 'evidence' | 'complete'>) =>
 	EVIDENCE_ORDER.findIndex(
 		([evidence, complete]) =>
@@ -370,7 +371,8 @@ export function select(registry: Registry, request: string, semantic?: SemanticH
 	}
 	const graph = graphOf(registry);
 	const adopts = (whole: string, part: string) => graph.adopt([whole]).steps.includes(part);
-	const topicRatio = TOPIC_RATIOS[new Set(patternTerms(request)).size];
+	const asked = new Set(patternTerms(request));
+	const topicRatio = TOPIC_RATIOS[asked.size];
 	const carriesTopic = (other: Candidate) =>
 		topicRatio !== undefined &&
 		other.declaredStrength === 'strong' &&
@@ -382,14 +384,25 @@ export function select(registry: Registry, request: string, semantic?: SemanticH
 		best.evidence === 'keyword' &&
 		rankOf(other) === rankOf(best) &&
 		keywordOf(other) === keywordOf(best);
-	const rivals = rest.filter(
+	const said = new Set(best.matched.flatMap(patternTerms));
+	const saysWholeRequest = best.complete && (asked.size <= 1 || [...asked].every((term) => said.has(term)));
+	const fitsAsWell = (other: Candidate) =>
+		other.score > 0 &&
+		(asked.size === 1 || GRADES.indexOf(other.strength) >= GRADES.indexOf(best.strength)) &&
+		(other.score > best.score ||
+			(!saysWholeRequest && topicRatio !== undefined && other.score >= best.score * topicRatio));
+	const unrelated = (other: Candidate) => !adopts(best.id, other.id) && !adopts(other.id, best.id);
+	const owningRivals = rest.filter(
 		(other) =>
 			(carriesTopic(other) ||
 				sharesKeyword(other) ||
 				(other.declaredScore >= best.declaredScore * AMBIGUITY_RATIO && rankOf(other) === rankOf(best))) &&
-			!adopts(best.id, other.id) &&
-			!adopts(other.id, best.id),
+			unrelated(other),
 	);
+	const fittingRivals = all.filter(
+		(other) => other !== best && !owningRivals.includes(other) && fitsAsWell(other) && !adopts(best.id, other.id),
+	);
+	const rivals = [...owningRivals, ...fittingRivals];
 	// When the leader stands on another record that declares the same evidence, that record is
 	// what provides it: the request names the part, and the whole would only add what it builds on.
 	if (!best.exact && rivals.length === 0) {
@@ -419,14 +432,18 @@ export function select(registry: Registry, request: string, semantic?: SemanticH
 				: `${evidenceText(best)} matches, and no other record matches with evidence as strong`,
 		};
 	}
+	const named = [best, ...rivals]
+		.slice(0, RECOVERY_CANDIDATES)
+		.map((candidate) => `${candidate.id}: ${candidate.evidence}`)
+		.join(', ');
 	return {
 		request,
 		status: 'ambiguous',
 		candidates: [best, ...rivals].slice(0, RECOVERY_CANDIDATES),
-		reason: `${rivals.length + 1} records match about equally (${[best, ...rivals]
-			.slice(0, RECOVERY_CANDIDATES)
-			.map((candidate) => `${candidate.id}: ${candidate.evidence}`)
-			.join(', ')}) and none adopts another`,
+		reason:
+			owningRivals.length > 0
+				? `${rivals.length + 1} records match about equally (${named}) and none adopts another`
+				: `\`${best.id}\` has the strongest evidence, but the request fits other records as well (${named})`,
 	};
 }
 
