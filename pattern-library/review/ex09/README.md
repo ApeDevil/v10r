@@ -90,7 +90,7 @@ fixed before this result.
 | Start with a short credential, one with a space, a short old one, and an old one equal to the new | Refused each time, exit 2 | Both credentials follow the same rules |
 | Approval race: 60 rounds, 8 callers, strangers mixed in | One write per plan, one undo per plan, always the owner's; no write after a run was stopped | The approval is used once and a stopped run stays stopped |
 | Two writers: 100 rounds, 8 saves of one version | One saved, seven told of a conflict. Without the lock more than one was told "saved" in 100 of 100 | Base versions hold on a real database |
-| Read-aloud and voice browser specs | 77 of 77 cases, over two servers | No request leaves for another origin and no network voice is used, with a stand-in for the speech engine |
+| Read-aloud and voice browser specs | 77 of 77 cases, over two servers | No request leaves for another origin before the reader agrees, and no network voice is used, with a stand-in for the speech engine |
 | Outbox race: 200 rounds, 8 callers | 600 rows for 600 deliveries | One delivery per channel |
 
 The three races ran on PostgreSQL 16 with 16 to 24 connections. PGlite has one connection and cannot show them. The scripts come from #420, #425 and #466.
