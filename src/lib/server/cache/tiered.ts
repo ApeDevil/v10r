@@ -87,6 +87,19 @@ interface Envelope<T> {
 /** Insertion-ordered, so the oldest key is always the first one `keys()` yields. */
 const localTier = new Map<string, Envelope<unknown>>();
 
+/**
+ * Close a value to every reader before the first one gets it.
+ *
+ * Readers on one instance receive the same object, not copies: a handler that annotates it for its
+ * own visitor would hand that to the next one. Frozen once per write, so a hit costs nothing more.
+ */
+function closeToReaders<T>(value: T): T {
+	if (value === null || typeof value !== 'object' || ArrayBuffer.isView(value) || Object.isFrozen(value)) return value;
+	Object.freeze(value);
+	for (const part of Object.values(value)) closeToReaders(part);
+	return value;
+}
+
 /** Test seam. Nothing in the request path clears the whole tier. */
 export function clearLocalCache(): void {
 	localTier.clear();
@@ -207,6 +220,7 @@ export async function readShared<T>(policy: CachePolicy, key: string): Promise<C
 	if (!redis) return null;
 	const shared = (await askShared(redis, key).catch(() => null)) as Envelope<T> | null;
 	if (!shared || typeof shared.at !== 'number') return null;
+	closeToReaders(shared.v);
 
 	const hit = classify(policy, shared, 'shared');
 	// Promote into the local tier even when stale: `swr` still wants to serve it, and
@@ -228,7 +242,7 @@ function rememberLocally<T>(key: string, envelope: Envelope<T>): void {
 export async function writeTiered<T>(policy: CachePolicy, key: string, value: T): Promise<void> {
 	const spread = policy.ttl * policy.jitter;
 	const envelope: Envelope<T> = {
-		v: value,
+		v: closeToReaders(value),
 		at: Date.now(),
 		ttl: Math.max(1, Math.round(policy.ttl - spread / 2 + Math.random() * spread)),
 	};

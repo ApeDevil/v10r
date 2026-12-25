@@ -400,6 +400,23 @@ describe('evidence decisions', () => {
 		expect(d).toMatchObject({ decision: 'partially-verifies', observed: ['node'], unobserved: ['browser'] });
 	});
 
+	it('a check of one part still partially verifies what another check verifies whole', () => {
+		const whole = evidence('whole', ['a']);
+		const part = evidence('part', []);
+		part.covers = [{ invariant: 'a', partial: 'one input' }];
+		const derived = deriveMaturity(input([whole, part], [ran(whole), ran(part)]));
+		expect(derived.invariants.find((entry) => entry.invariant === 'r#a')).toMatchObject({
+			status: 'verified',
+			by: ['r/whole'],
+		});
+		expect(decision(derived, 'r/part')).toMatchObject({
+			decision: 'partially-verifies',
+			counts: true,
+			verifies: [],
+			partial: ['r#a'],
+		});
+	});
+
 	it('a passing check with claims and no invariant coverage supports claims only', () => {
 		const claim = evidence('claim', [], { claims: [{ claim: 'renders', scope: 'capability' }] });
 		expect(decision(deriveMaturity(input([claim], [ran(claim)])), 'r/claim')?.decision).toBe('supports-claims');

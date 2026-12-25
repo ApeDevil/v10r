@@ -19,8 +19,25 @@ vi.mock('#lib/server/db/index.ts', async () => {
 	const { createTestDb } = await import('#lib/server/test/db.ts');
 	const { db, client } = await createTestDb();
 	testClient = client;
+	const transaction = db.transaction.bind(db);
+	db.transaction = async (...args) => {
+		const result = await transaction(...args);
+		events.push('committed');
+		if (loseNextCommitAnswer) {
+			loseNextCommitAnswer = false;
+			throw new Error('connection lost');
+		}
+		return result;
+	};
 	return { db };
 });
+
+let events: string[] = [];
+let loseNextCommitAnswer = false;
+vi.mock('../deskbot-retrieval', () => ({
+	followAiContextChange: (_userId: string, _fileId: string, _type: string, pinned: boolean) =>
+		events.push(pinned ? 'search copy wanted' : 'search copy unwanted'),
+}));
 
 /** The real receipt writer, with one seam: a test can make the next call throw. */
 let failNextReceipt = false;
@@ -58,7 +75,9 @@ const {
 	markInterruptedIfStale,
 	recordProposalStep,
 } = await import('#lib/server/db/ai/proposals.ts');
-const { createSpreadsheetFile, updateSpreadsheetByFileId } = await import('#lib/server/db/desk/mutations.ts');
+const { createSpreadsheetFile, toggleFileAiContext, updateSpreadsheetByFileId } = await import(
+	'#lib/server/db/desk/mutations.ts'
+);
 const { getFile, getSpreadsheetByFileId, listFiles } = await import('#lib/server/db/desk/queries.ts');
 const { readProposedTarget } = await import('../tools/proposed-target');
 const { db } = await import('#lib/server/db/index.ts');
@@ -393,5 +412,49 @@ describe('executeProposal', () => {
 
 		expect(outcome).toMatchObject({ status: 'failed', failureMessage: 'conflict' });
 		expect(await db.select().from(file).where(eq(file.name, 'After a failure'))).toHaveLength(0);
+	});
+
+	const approvedDeleteOfPinnedSheet = async (name: string) => {
+		const { file: sheet } = await createSpreadsheetFile(USER.id, name, { A1: { v: 1 } });
+		await toggleFileAiContext(sheet.id, USER.id, true);
+		const target = (await readProposedTarget(USER.id, sheet.id)) ?? undefined;
+		const proposal = await claimed([
+			{ toolName: 'desk_delete_file', args: { file_id: sheet.id }, action: `Delete "${name}"`, target },
+		]);
+		events = [];
+		return { sheet, proposal };
+	};
+
+	it('drops the search copy of a deleted file only once the deletion is committed', async () => {
+		const { proposal } = await approvedDeleteOfPinnedSheet('Pinned');
+
+		expect((await executeProposal(proposal, USER.id)).status).toBe('executed');
+
+		expect(events.slice(0, 2)).toEqual(['committed', 'search copy unwanted']);
+	});
+
+	it('keeps the search copy of a file whose deletion rolled back', async () => {
+		const { sheet, proposal } = await approvedDeleteOfPinnedSheet('Kept');
+		failNextReceipt = true;
+
+		expect((await executeProposal(proposal, USER.id)).status).toBe('failed');
+
+		expect(await getFile(sheet.id, USER.id)).not.toBeNull();
+		expect(events).not.toContain('search copy unwanted');
+	});
+
+	it('reports a step as done when its commit arrived but the answer to it was lost', async () => {
+		const proposal = await claimed([
+			{ toolName: 'desk_create_markdown', args: { name: 'Unanswered', content: 'x' }, action: 'Create first' },
+			{ toolName: 'desk_create_markdown', args: { name: 'Behind it', content: 'x' }, action: 'Create second' },
+		]);
+		loseNextCommitAnswer = true;
+
+		const outcome = await executeProposal(proposal, USER.id);
+
+		expect(outcome.steps.map((s) => s.kind)).toEqual(['ok', 'ok']);
+		expect(outcome.status).toBe('executed');
+		expect(await db.select().from(file).where(eq(file.name, 'Unanswered'))).toHaveLength(1);
+		expect(await db.select().from(file).where(eq(file.name, 'Behind it'))).toHaveLength(1);
 	});
 });
