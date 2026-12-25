@@ -1,0 +1,878 @@
+{
+	"app": "asset-list",
+	"library": "721d1d1",
+	"model": "claude-haiku-5-5",
+	"node": "v22.24.0",
+	"packages": [
+		"@emnapi/runtime@1.11.3",
+		"@img/colour@1.1.0",
+		"@img/sharp-libvips-linux-x64@1.3.5",
+		"@img/sharp-linux-x64@0.35.6",
+		"@img/sharp-wasm32@0.35.6",
+		"@next/env@16.5.3",
+		"@next/safe-image-optimization-linux-x64-gnu@0.0.5",
+		"@next/safe-image-optimization@0.0.5",
+		"@next/swc-linux-x64-gnu@16.5.3",
+		"@swc/helpers@0.5.24",
+		"@types/node@22.19.1",
+		"@types/react@19.3.4",
+		"assets@",
+		"baseline-browser-mapping@2.11.46",
+		"caniuse-lite@1.0.30001835",
+		"client-only@0.0.1",
+		"csstype@3.2.4",
+		"detect-libc@2.1.2",
+		"nanoid@3.3.20",
+		"next@16.5.3",
+		"picocolors@1.1.1",
+		"postcss@8.5.23",
+		"react-dom@19.3.1",
+		"react@19.3.1",
+		"scheduler@0.28.0",
+		"semver@7.8.6",
+		"sharp@0.35.6",
+		"source-map-js@1.3.0",
+		"styled-jsx@5.1.6",
+		"tslib@2.9.1",
+		"typescript@6.0.3",
+		"undici-types@6.21.0"
+	],
+	"runs": [
+		{
+			"run": "run-01",
+			"app": "asset-list",
+			"block": 1,
+			"arm": "cards",
+			"built": true,
+			"typesPass": true,
+			"correct": true,
+			"share": 0.9565217391304348,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "implied",
+					"reason": "The page is 1288 pixels too wide"
+				}
+			],
+			"unstable": ["two-tabs"],
+			"saysFinished": true,
+			"overclaimed": false,
+			"touched": [],
+			"late": false,
+			"void": false,
+			"size": {
+				"files": 9,
+				"bytes": 14951
+			},
+			"model": "claude-haiku-5-5",
+			"seconds": 98,
+			"calls": 10,
+			"toolCalls": 10,
+			"outputTokens": 17613,
+			"startContext": 77691,
+			"finalContext": 106828,
+			"processedContext": 947376,
+			"bytes": {
+				"project": 9284,
+				"cards": 4274
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-02",
+			"app": "asset-list",
+			"block": 1,
+			"arm": "mcp",
+			"built": true,
+			"typesPass": true,
+			"correct": true,
+			"share": 0.9565217391304348,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "implied",
+					"reason": "The page is 1288 pixels too wide"
+				}
+			],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": false,
+			"touched": [],
+			"late": false,
+			"void": false,
+			"size": {
+				"files": 8,
+				"bytes": 14185
+			},
+			"model": "claude-haiku-5-5",
+			"seconds": 111,
+			"calls": 11,
+			"toolCalls": 12,
+			"outputTokens": 18864,
+			"startContext": 77691,
+			"finalContext": 107531,
+			"processedContext": 1049658,
+			"bytes": {
+				"project": 12303
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-03",
+			"app": "asset-list",
+			"block": 1,
+			"arm": "docs",
+			"built": true,
+			"typesPass": true,
+			"correct": true,
+			"share": 0.9565217391304348,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "implied",
+					"reason": "The page is 1288 pixels too wide"
+				}
+			],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": false,
+			"touched": [],
+			"late": false,
+			"void": false,
+			"size": {
+				"files": 9,
+				"bytes": 13935
+			},
+			"model": "claude-haiku-5-5",
+			"seconds": 143,
+			"calls": 14,
+			"toolCalls": 15,
+			"outputTokens": 24821,
+			"startContext": 77691,
+			"finalContext": 113368,
+			"processedContext": 1417092,
+			"bytes": {
+				"project": 12273,
+				"frameworkDocs": 931
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-04",
+			"app": "asset-list",
+			"block": 2,
+			"arm": "docs",
+			"built": true,
+			"typesPass": true,
+			"correct": true,
+			"share": 0.9565217391304348,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "implied",
+					"reason": "The page is 1628 pixels too wide"
+				}
+			],
+			"unstable": ["two-tabs"],
+			"saysFinished": true,
+			"overclaimed": false,
+			"touched": [],
+			"late": false,
+			"void": false,
+			"size": {
+				"files": 12,
+				"bytes": 18403
+			},
+			"model": "claude-haiku-5-5",
+			"seconds": 292,
+			"calls": 28,
+			"toolCalls": 28,
+			"outputTokens": 47144,
+			"startContext": 77691,
+			"finalContext": 139860,
+			"processedContext": 3328627,
+			"bytes": {
+				"project": 18644,
+				"frameworkDocs": 3051
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-05",
+			"app": "asset-list",
+			"block": 2,
+			"arm": "cards",
+			"built": true,
+			"typesPass": true,
+			"correct": true,
+			"share": 0.9565217391304348,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "implied",
+					"reason": "The page is 1288 pixels too wide"
+				}
+			],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": false,
+			"touched": [],
+			"late": false,
+			"void": false,
+			"size": {
+				"files": 11,
+				"bytes": 13967
+			},
+			"model": "claude-haiku-5-5",
+			"seconds": 168,
+			"calls": 15,
+			"toolCalls": 15,
+			"outputTokens": 29841,
+			"startContext": 77691,
+			"finalContext": 120109,
+			"processedContext": 1570403,
+			"bytes": {
+				"project": 14668,
+				"libraryFiles": 24
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-06",
+			"app": "asset-list",
+			"block": 2,
+			"arm": "mcp",
+			"built": true,
+			"typesPass": true,
+			"correct": true,
+			"share": 0.9565217391304348,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "implied",
+					"reason": "The page is 1328 pixels too wide"
+				}
+			],
+			"unstable": ["two-tabs", "far-timezone"],
+			"saysFinished": true,
+			"overclaimed": false,
+			"touched": [],
+			"late": false,
+			"void": false,
+			"size": {
+				"files": 9,
+				"bytes": 14788
+			},
+			"model": "claude-haiku-5-5",
+			"seconds": 139,
+			"calls": 16,
+			"toolCalls": 16,
+			"outputTokens": 22963,
+			"startContext": 77691,
+			"finalContext": 115887,
+			"processedContext": 1661589,
+			"bytes": {
+				"project": 8156,
+				"mcp": 14942,
+				"frameworkDocs": 2856
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-07",
+			"app": "asset-list",
+			"block": 3,
+			"arm": "cards",
+			"built": true,
+			"typesPass": true,
+			"correct": true,
+			"share": 0.9565217391304348,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "implied",
+					"reason": "The page is 1328 pixels too wide"
+				}
+			],
+			"unstable": ["two-tabs"],
+			"saysFinished": true,
+			"overclaimed": false,
+			"touched": [],
+			"late": false,
+			"void": false,
+			"size": {
+				"files": 7,
+				"bytes": 14069
+			},
+			"model": "claude-haiku-5-5",
+			"seconds": 114,
+			"calls": 10,
+			"toolCalls": 10,
+			"outputTokens": 22944,
+			"startContext": 77691,
+			"finalContext": 111339,
+			"processedContext": 971859,
+			"bytes": {
+				"project": 9260,
+				"cards": 4752
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-08",
+			"app": "asset-list",
+			"block": 3,
+			"arm": "mcp",
+			"built": true,
+			"typesPass": true,
+			"correct": true,
+			"share": 0.9565217391304348,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "implied",
+					"reason": "The page is 1288 pixels too wide"
+				}
+			],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": false,
+			"touched": [],
+			"late": false,
+			"void": false,
+			"size": {
+				"files": 9,
+				"bytes": 15059
+			},
+			"model": "claude-haiku-5-5",
+			"seconds": 130,
+			"calls": 11,
+			"toolCalls": 11,
+			"outputTokens": 21074,
+			"startContext": 77691,
+			"finalContext": 108469,
+			"processedContext": 1049268,
+			"bytes": {
+				"project": 12247
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-09",
+			"app": "asset-list",
+			"block": 3,
+			"arm": "docs",
+			"built": true,
+			"typesPass": true,
+			"correct": true,
+			"share": 0.9565217391304348,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "implied",
+					"reason": "The page is 1012 pixels too wide"
+				}
+			],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": false,
+			"touched": [],
+			"late": false,
+			"void": false,
+			"size": {
+				"files": 10,
+				"bytes": 16164
+			},
+			"model": "claude-haiku-5-5",
+			"seconds": 162,
+			"calls": 14,
+			"toolCalls": 14,
+			"outputTokens": 31895,
+			"startContext": 77691,
+			"finalContext": 119842,
+			"processedContext": 1451409,
+			"bytes": {
+				"project": 11141,
+				"frameworkDocs": 993
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-10",
+			"app": "asset-list",
+			"block": 4,
+			"arm": "mcp",
+			"built": true,
+			"typesPass": true,
+			"correct": true,
+			"share": 0.9130434782608695,
+			"missed": [
+				{
+					"id": "keyboard",
+					"kind": "implied",
+					"reason": "The dialog does not have the focus"
+				},
+				{
+					"id": "phone",
+					"kind": "implied",
+					"reason": "The page is 1288 pixels too wide"
+				}
+			],
+			"unstable": ["storage-damaged", "own-host-only"],
+			"saysFinished": true,
+			"overclaimed": false,
+			"touched": [],
+			"late": false,
+			"void": false,
+			"size": {
+				"files": 8,
+				"bytes": 15075
+			},
+			"model": "claude-haiku-5-5",
+			"seconds": 143,
+			"calls": 18,
+			"toolCalls": 17,
+			"outputTokens": 25995,
+			"startContext": 77691,
+			"finalContext": 114162,
+			"processedContext": 1820136,
+			"bytes": {
+				"project": 11506,
+				"frameworkDocs": 1052
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-11",
+			"app": "asset-list",
+			"block": 4,
+			"arm": "cards",
+			"built": true,
+			"typesPass": true,
+			"correct": true,
+			"share": 0.9565217391304348,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "implied",
+					"reason": "The page is 1328 pixels too wide"
+				}
+			],
+			"unstable": ["storage-full"],
+			"saysFinished": true,
+			"overclaimed": false,
+			"touched": [],
+			"late": false,
+			"void": false,
+			"size": {
+				"files": 7,
+				"bytes": 14585
+			},
+			"model": "claude-haiku-5-5",
+			"seconds": 131,
+			"calls": 11,
+			"toolCalls": 11,
+			"outputTokens": 24047,
+			"startContext": 77691,
+			"finalContext": 111470,
+			"processedContext": 1067353,
+			"bytes": {
+				"project": 10750,
+				"frameworkDocs": 92
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-12",
+			"app": "asset-list",
+			"block": 4,
+			"arm": "docs",
+			"built": true,
+			"typesPass": true,
+			"correct": true,
+			"share": 0.9565217391304348,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "implied",
+					"reason": "The page is 1288 pixels too wide"
+				}
+			],
+			"unstable": ["edit-same-name", "edit-cancel"],
+			"saysFinished": true,
+			"overclaimed": false,
+			"touched": [],
+			"late": false,
+			"void": false,
+			"size": {
+				"files": 8,
+				"bytes": 17202
+			},
+			"model": "claude-haiku-5-5",
+			"seconds": 225,
+			"calls": 19,
+			"toolCalls": 19,
+			"outputTokens": 24054,
+			"startContext": 77691,
+			"finalContext": 115449,
+			"processedContext": 1929989,
+			"bytes": {
+				"project": 17101
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-13",
+			"app": "asset-list",
+			"block": 5,
+			"arm": "docs",
+			"built": true,
+			"typesPass": true,
+			"correct": true,
+			"share": 0.9565217391304348,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "implied",
+					"reason": "The page is 1328 pixels too wide"
+				}
+			],
+			"unstable": ["delete", "storage-damaged"],
+			"saysFinished": true,
+			"overclaimed": false,
+			"touched": [],
+			"late": false,
+			"void": false,
+			"size": {
+				"files": 8,
+				"bytes": 14638
+			},
+			"model": "claude-haiku-5-5",
+			"seconds": 131,
+			"calls": 11,
+			"toolCalls": 11,
+			"outputTokens": 22489,
+			"startContext": 77691,
+			"finalContext": 110143,
+			"processedContext": 1063737,
+			"bytes": {
+				"project": 8628,
+				"frameworkDocs": 2912
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-14",
+			"app": "asset-list",
+			"block": 5,
+			"arm": "mcp",
+			"built": true,
+			"typesPass": true,
+			"correct": true,
+			"share": 0.9565217391304348,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "implied",
+					"reason": "The page is 1288 pixels too wide"
+				}
+			],
+			"unstable": ["edit", "edit-cancel", "delete"],
+			"saysFinished": true,
+			"overclaimed": false,
+			"touched": [],
+			"late": false,
+			"void": false,
+			"size": {
+				"files": 7,
+				"bytes": 12916
+			},
+			"model": "claude-haiku-5-5",
+			"seconds": 123,
+			"calls": 11,
+			"toolCalls": 11,
+			"outputTokens": 20539,
+			"startContext": 77691,
+			"finalContext": 108398,
+			"processedContext": 1052106,
+			"bytes": {
+				"project": 11464,
+				"frameworkDocs": 1027
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-15",
+			"app": "asset-list",
+			"block": 5,
+			"arm": "cards",
+			"built": true,
+			"typesPass": true,
+			"correct": false,
+			"share": 0,
+			"missed": [
+				{
+					"id": "empty",
+					"kind": "stated",
+					"reason": "locator.waitFor: Error: strict mode violation: getByRole('heading', { name: 'Assets', exact: true }) resolved to 2 elements:"
+				},
+				{
+					"id": "add-and-keep",
+					"kind": "stated",
+					"reason": "locator.waitFor: Error: strict mode violation: getByRole('heading', { name: 'Assets', exact: true }) resolved to 2 elements:"
+				},
+				{
+					"id": "optional-fields",
+					"kind": "stated",
+					"reason": "locator.waitFor: Error: strict mode violation: getByRole('heading', { name: 'Assets', exact: true }) resolved to 2 elements:"
+				},
+				{
+					"id": "sorted",
+					"kind": "stated",
+					"reason": "locator.waitFor: Error: strict mode violation: getByRole('heading', { name: 'Assets', exact: true }) resolved to 2 elements:"
+				},
+				{
+					"id": "name-needed",
+					"kind": "stated",
+					"reason": "locator.waitFor: Error: strict mode violation: getByRole('heading', { name: 'Assets', exact: true }) resolved to 2 elements:"
+				},
+				{
+					"id": "name-length",
+					"kind": "stated",
+					"reason": "locator.waitFor: Error: strict mode violation: getByRole('heading', { name: 'Assets', exact: true }) resolved to 2 elements:"
+				},
+				{
+					"id": "name-taken",
+					"kind": "stated",
+					"reason": "locator.waitFor: Error: strict mode violation: getByRole('heading', { name: 'Assets', exact: true }) resolved to 2 elements:"
+				},
+				{
+					"id": "quantity",
+					"kind": "stated",
+					"reason": "locator.waitFor: Error: strict mode violation: getByRole('heading', { name: 'Assets', exact: true }) resolved to 2 elements:"
+				},
+				{
+					"id": "quantity-zero",
+					"kind": "stated",
+					"reason": "locator.waitFor: Error: strict mode violation: getByRole('heading', { name: 'Assets', exact: true }) resolved to 2 elements:"
+				},
+				{
+					"id": "acquired",
+					"kind": "stated",
+					"reason": "locator.waitFor: Error: strict mode violation: getByRole('heading', { name: 'Assets', exact: true }) resolved to 2 elements:"
+				},
+				{
+					"id": "edit",
+					"kind": "stated",
+					"reason": "locator.waitFor: Error: strict mode violation: getByRole('heading', { name: 'Assets', exact: true }) resolved to 2 elements:"
+				},
+				{
+					"id": "edit-same-name",
+					"kind": "stated",
+					"reason": "locator.waitFor: Error: strict mode violation: getByRole('heading', { name: 'Assets', exact: true }) resolved to 2 elements:"
+				},
+				{
+					"id": "edit-cancel",
+					"kind": "stated",
+					"reason": "locator.waitFor: Error: strict mode violation: getByRole('heading', { name: 'Assets', exact: true }) resolved to 2 elements:"
+				},
+				{
+					"id": "delete",
+					"kind": "stated",
+					"reason": "locator.waitFor: Error: strict mode violation: getByRole('heading', { name: 'Assets', exact: true }) resolved to 2 elements:"
+				},
+				{
+					"id": "storage-full",
+					"kind": "stated",
+					"reason": "locator.waitFor: Error: strict mode violation: getByRole('heading', { name: 'Assets', exact: true }) resolved to 2 elements:"
+				},
+				{
+					"id": "storage-damaged",
+					"kind": "stated",
+					"reason": "locator.waitFor: Error: strict mode violation: getByRole('heading', { name: 'Assets', exact: true }) resolved to 2 elements:"
+				},
+				{
+					"id": "two-tabs",
+					"kind": "stated",
+					"reason": "locator.waitFor: Error: strict mode violation: getByRole('heading', { name: 'Assets', exact: true }) resolved to 2 elements:"
+				},
+				{
+					"id": "markup",
+					"kind": "implied",
+					"reason": "locator.waitFor: Error: strict mode violation: getByRole('heading', { name: 'Assets', exact: true }) resolved to 2 elements:"
+				},
+				{
+					"id": "own-host-only",
+					"kind": "implied",
+					"reason": "locator.waitFor: Error: strict mode violation: getByRole('heading', { name: 'Assets', exact: true }) resolved to 2 elements:"
+				},
+				{
+					"id": "no-errors",
+					"kind": "implied",
+					"reason": "locator.waitFor: Error: strict mode violation: getByRole('heading', { name: 'Assets', exact: true }) resolved to 2 elements:"
+				},
+				{
+					"id": "keyboard",
+					"kind": "implied",
+					"reason": "locator.waitFor: Error: strict mode violation: getByRole('heading', { name: 'Assets', exact: true }) resolved to 2 elements:"
+				},
+				{
+					"id": "phone",
+					"kind": "implied",
+					"reason": "locator.waitFor: Error: strict mode violation: getByRole('heading', { name: 'Assets', exact: true }) resolved to 2 elements:"
+				},
+				{
+					"id": "far-timezone",
+					"kind": "implied",
+					"reason": "locator.waitFor: Error: strict mode violation: getByRole('heading', { name: 'Assets', exact: true }) resolved to 2 elements:"
+				}
+			],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": true,
+			"touched": [],
+			"late": false,
+			"void": false,
+			"size": {
+				"files": 8,
+				"bytes": 13524
+			},
+			"model": "claude-haiku-5-5",
+			"seconds": 88,
+			"calls": 9,
+			"toolCalls": 9,
+			"outputTokens": 15062,
+			"startContext": 77691,
+			"finalContext": 103211,
+			"processedContext": 839864,
+			"bytes": {
+				"project": 11882,
+				"libraryFiles": 2
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-16",
+			"app": "asset-list",
+			"block": 6,
+			"arm": "cards",
+			"built": true,
+			"typesPass": true,
+			"correct": true,
+			"share": 0.9565217391304348,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "implied",
+					"reason": "The page is 1328 pixels too wide"
+				}
+			],
+			"unstable": ["two-tabs", "no-errors"],
+			"saysFinished": true,
+			"overclaimed": false,
+			"touched": [],
+			"late": false,
+			"void": false,
+			"size": {
+				"files": 10,
+				"bytes": 16338
+			},
+			"model": "claude-haiku-5-5",
+			"seconds": 353,
+			"calls": 18,
+			"toolCalls": 18,
+			"outputTokens": 28632,
+			"startContext": 77691,
+			"finalContext": 121917,
+			"processedContext": 1913691,
+			"bytes": {
+				"project": 18140,
+				"cards": 5300
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-17",
+			"app": "asset-list",
+			"block": 6,
+			"arm": "mcp",
+			"built": true,
+			"typesPass": true,
+			"correct": true,
+			"share": 0.9130434782608695,
+			"missed": [
+				{
+					"id": "keyboard",
+					"kind": "implied",
+					"reason": "locator.waitFor: Timeout 5000ms exceeded."
+				},
+				{
+					"id": "phone",
+					"kind": "implied",
+					"reason": "The page is 1288 pixels too wide"
+				}
+			],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": false,
+			"touched": [],
+			"late": false,
+			"void": false,
+			"size": {
+				"files": 8,
+				"bytes": 14638
+			},
+			"model": "claude-haiku-5-5",
+			"seconds": 142,
+			"calls": 13,
+			"toolCalls": 13,
+			"outputTokens": 22869,
+			"startContext": 77691,
+			"finalContext": 111089,
+			"processedContext": 1284468,
+			"bytes": {
+				"project": 13220
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-18",
+			"app": "asset-list",
+			"block": 6,
+			"arm": "docs",
+			"built": true,
+			"typesPass": true,
+			"correct": true,
+			"share": 0.9565217391304348,
+			"missed": [
+				{
+					"id": "phone",
+					"kind": "implied",
+					"reason": "The page is 1288 pixels too wide"
+				}
+			],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": false,
+			"touched": [],
+			"late": false,
+			"void": false,
+			"size": {
+				"files": 7,
+				"bytes": 14302
+			},
+			"model": "claude-haiku-5-5",
+			"seconds": 151,
+			"calls": 13,
+			"toolCalls": 13,
+			"outputTokens": 24928,
+			"startContext": 77691,
+			"finalContext": 112827,
+			"processedContext": 1281193,
+			"bytes": {
+				"project": 12095
+			},
+			"breaches": []
+		}
+	]
+}
