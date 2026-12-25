@@ -2972,7 +2972,7 @@
 	"admin_perf_ratchet_col_metric": "Metric",
 	"admin_perf_ratchet_col_value": "Current",
 	"admin_perf_ratchet_col_ceiling": "Ceiling",
-	"admin_perf_ratchet_col_slack": "Slack (KB)",
+	"admin_perf_ratchet_col_slack": "Slack",
 	"admin_perf_ratchet_exceeded": "over",
 	"admin_perf_panel_hotpaths_title": "Hot paths",
 	"admin_perf_panel_hotpaths_desc": "Server-rendered pageviews per route, beside crawler hits on the same route. Client-side navigations never reach the origin and are excluded.",

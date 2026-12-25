@@ -421,7 +421,7 @@ async function main() {
 		const over = checks.filter((c) => c.exceeds);
 		for (const c of over) {
 			console.error(
-				`[validate:build] ${c.metric} = ${c.value} exceeds the accepted ceiling ${c.ceiling} (${-c.slackKb} KB over).`,
+				`[validate:build] ${c.metric} = ${c.value} exceeds the accepted ceiling ${c.ceiling} (${-c.slackKb} over).`,
 			);
 		}
 		if (over.length > 0) {

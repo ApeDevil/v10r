@@ -2972,7 +2972,7 @@
 	"admin_perf_ratchet_col_metric": "Metrik",
 	"admin_perf_ratchet_col_value": "Aktuell",
 	"admin_perf_ratchet_col_ceiling": "Obergrenze",
-	"admin_perf_ratchet_col_slack": "Spielraum (KB)",
+	"admin_perf_ratchet_col_slack": "Spielraum",
 	"admin_perf_ratchet_exceeded": "über",
 	"admin_perf_panel_hotpaths_title": "Heiße Pfade",
 	"admin_perf_panel_hotpaths_desc": "Serverseitig gerenderte Seitenaufrufe pro Route, daneben Crawler-Zugriffe auf dieselbe Route. Clientseitige Navigationen erreichen den Server nie und bleiben außen vor.",
