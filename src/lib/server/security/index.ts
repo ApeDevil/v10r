@@ -20,6 +20,7 @@
  *    no cross-domain surface to publish.
  */
 export {
+	type CredentialLocation,
 	decryptAesGcm,
 	EncryptionError,
 	type EncryptionErrorKind,

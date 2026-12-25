@@ -61,8 +61,10 @@ async function approval(requestId: string, brokenTable: string | null, ageDays =
 
 const ring = parseKeyRing('1f'.repeat(32));
 const rotated = parseKeyRing('2e'.repeat(32), '1f'.repeat(32));
+const rowOne = { column: 'connection.key', row: 'one' };
+const rowTwo = { ...rowOne, row: 'two' };
 const marked = '\uFEFFsecret';
-const resealed = await resealEnvelope(await encryptAesGcm(marked, ring), rotated);
+const resealed = await resealEnvelope(await encryptAesGcm(marked, ring, rowOne), rotated, rowOne);
 
 const settled = new Set<string>([...retentionSchedule.map(({ dataset }) => dataset), ...Object.keys(tableEndings)]);
 const boundOnlyByOptionalParents = (Object.values(schema) as unknown[])
@@ -82,10 +84,14 @@ console.log(
 			'approval whose audit row is refused': await approval('request-1', 'admin.audit_log'),
 			'approval whose right is refused': await approval('request-2', 'auth."grant"'),
 			'approval of a request 15 days old': await approval('request-3', null, 15),
-			'envelope of one row opened for another': await openEnvelope(await encryptAesGcm('of row one', ring), ring),
+			'envelope of one row opened for another': await openEnvelope(
+				await encryptAesGcm('of row one', ring, rowOne),
+				ring,
+				rowTwo,
+			).catch(() => 'refused'),
 			'characters of a secret with a byte order mark, before and after the re-seal': [
 				marked.length,
-				resealed ? (await openEnvelope(resealed, rotated)).plaintext.length : null,
+				resealed ? (await openEnvelope(resealed, rotated, rowOne)).plaintext.length : null,
 			],
 			'masked IPv4-mapped address': maskIp('::ffff:203.0.113.7'),
 			'masked word that is no address': maskIp('unknown'),
