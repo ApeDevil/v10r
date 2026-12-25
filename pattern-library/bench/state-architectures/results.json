@@ -1,0 +1,2178 @@
+{
+	"environment": {
+		"chromium": "159.0.8154.112",
+		"processor": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+		"throttle": 4,
+		"runs": 5
+	},
+	"codeBytes": {
+		"current": 4189,
+		"minimal": 810,
+		"incremental": 2180
+	},
+	"report": [
+		{
+			"editor": "current",
+			"cells": 130,
+			"keyMs": {
+				"median": 0.42,
+				"min": 0.38,
+				"max": 0.63
+			},
+			"commitMs": {
+				"median": 1.3,
+				"min": 1,
+				"max": 1.5
+			},
+			"foreignChangeMs": {
+				"median": 2.2,
+				"min": 1.7,
+				"max": 2.9
+			},
+			"heapKbPerSheet": {
+				"median": 98.06,
+				"min": 98.05,
+				"max": 98.63
+			},
+			"draftCharacters": 2121,
+			"trace": [
+				{
+					"name": "open",
+					"cost": {
+						"sent": 0,
+						"backedUp": 0,
+						"saves": 0,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 130,
+					"textsWritten": 0
+				},
+				{
+					"name": "type 12 characters into a cell",
+					"cost": {
+						"sent": 0,
+						"backedUp": 26116,
+						"saves": 0,
+						"backups": 13,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 1,
+					"textsWritten": 1
+				},
+				{
+					"name": "save it",
+					"cost": {
+						"sent": 1986,
+						"backedUp": 0,
+						"saves": 1,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 0,
+					"textsWritten": 0
+				},
+				{
+					"name": "edit ten cells and save",
+					"cost": {
+						"sent": 2039,
+						"backedUp": 142783,
+						"saves": 1,
+						"backups": 70,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 10,
+					"textsWritten": 10
+				},
+				{
+					"name": "take in a cell somebody else changed",
+					"cost": {
+						"sent": 0,
+						"backedUp": 0,
+						"saves": 0,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 130,
+					"textsWritten": 1
+				},
+				{
+					"name": "save after somebody else changed a different cell",
+					"cost": {
+						"sent": 4099,
+						"backedUp": 20763,
+						"saves": 2,
+						"backups": 10,
+						"decisions": 1,
+						"retyped": 1
+					},
+					"cellsRead": 132,
+					"textsWritten": 4
+				},
+				{
+					"name": "save after somebody else changed the same cell",
+					"cost": {
+						"sent": 4110,
+						"backedUp": 20818,
+						"saves": 2,
+						"backups": 10,
+						"decisions": 1,
+						"retyped": 1
+					},
+					"cellsRead": 132,
+					"textsWritten": 3
+				},
+				{
+					"name": "crash with three edits, somebody else changes a cell, reopen",
+					"cost": {
+						"sent": 2068,
+						"backedUp": 60597,
+						"saves": 1,
+						"backups": 29,
+						"decisions": 2,
+						"retyped": 3
+					},
+					"cellsRead": 396,
+					"textsWritten": 14
+				}
+			]
+		},
+		{
+			"editor": "current, joining cells",
+			"cells": 130,
+			"keyMs": {
+				"median": 0.53,
+				"min": 0.42,
+				"max": 0.87
+			},
+			"commitMs": {
+				"median": 1.2,
+				"min": 1,
+				"max": 1.9
+			},
+			"foreignChangeMs": {
+				"median": 2.4,
+				"min": 2.1,
+				"max": 3.4
+			},
+			"heapKbPerSheet": {
+				"median": 98.06,
+				"min": 98.06,
+				"max": 98.06
+			},
+			"draftCharacters": 2121,
+			"trace": [
+				{
+					"name": "open",
+					"cost": {
+						"sent": 0,
+						"backedUp": 0,
+						"saves": 0,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 130,
+					"textsWritten": 0
+				},
+				{
+					"name": "type 12 characters into a cell",
+					"cost": {
+						"sent": 0,
+						"backedUp": 26116,
+						"saves": 0,
+						"backups": 13,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 1,
+					"textsWritten": 1
+				},
+				{
+					"name": "save it",
+					"cost": {
+						"sent": 1986,
+						"backedUp": 0,
+						"saves": 1,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 0,
+					"textsWritten": 0
+				},
+				{
+					"name": "edit ten cells and save",
+					"cost": {
+						"sent": 2039,
+						"backedUp": 142783,
+						"saves": 1,
+						"backups": 70,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 10,
+					"textsWritten": 10
+				},
+				{
+					"name": "take in a cell somebody else changed",
+					"cost": {
+						"sent": 0,
+						"backedUp": 0,
+						"saves": 0,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 130,
+					"textsWritten": 1
+				},
+				{
+					"name": "save after somebody else changed a different cell",
+					"cost": {
+						"sent": 4099,
+						"backedUp": 12449,
+						"saves": 2,
+						"backups": 6,
+						"decisions": 1,
+						"retyped": 0
+					},
+					"cellsRead": 131,
+					"textsWritten": 2
+				},
+				{
+					"name": "save after somebody else changed the same cell",
+					"cost": {
+						"sent": 4110,
+						"backedUp": 12492,
+						"saves": 2,
+						"backups": 6,
+						"decisions": 1,
+						"retyped": 0
+					},
+					"cellsRead": 131,
+					"textsWritten": 1
+				},
+				{
+					"name": "crash with three edits, somebody else changes a cell, reopen",
+					"cost": {
+						"sent": 2068,
+						"backedUp": 60597,
+						"saves": 1,
+						"backups": 29,
+						"decisions": 2,
+						"retyped": 3
+					},
+					"cellsRead": 396,
+					"textsWritten": 14
+				}
+			]
+		},
+		{
+			"editor": "minimal",
+			"cells": 130,
+			"keyMs": {
+				"median": 1.02,
+				"min": 0.77,
+				"max": 1.3
+			},
+			"commitMs": {
+				"median": 0,
+				"min": 0,
+				"max": 0
+			},
+			"foreignChangeMs": {
+				"median": 1,
+				"min": 0.8,
+				"max": 1.2
+			},
+			"heapKbPerSheet": {
+				"median": 41.38,
+				"min": 41.38,
+				"max": 41.38
+			},
+			"draftCharacters": 1497,
+			"trace": [
+				{
+					"name": "open",
+					"cost": {
+						"sent": 0,
+						"backedUp": 0,
+						"saves": 0,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 130,
+					"textsWritten": 0
+				},
+				{
+					"name": "type 12 characters into a cell",
+					"cost": {
+						"sent": 0,
+						"backedUp": 17358,
+						"saves": 0,
+						"backups": 12,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 130,
+					"textsWritten": 1
+				},
+				{
+					"name": "save it",
+					"cost": {
+						"sent": 1986,
+						"backedUp": 0,
+						"saves": 1,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 0,
+					"textsWritten": 0
+				},
+				{
+					"name": "edit ten cells and save",
+					"cost": {
+						"sent": 2039,
+						"backedUp": 87984,
+						"saves": 1,
+						"backups": 60,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 130,
+					"textsWritten": 10
+				},
+				{
+					"name": "take in a cell somebody else changed",
+					"cost": {
+						"sent": 0,
+						"backedUp": 0,
+						"saves": 0,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 130,
+					"textsWritten": 1
+				},
+				{
+					"name": "save after somebody else changed a different cell",
+					"cost": {
+						"sent": 4099,
+						"backedUp": 11912,
+						"saves": 2,
+						"backups": 8,
+						"decisions": 1,
+						"retyped": 1
+					},
+					"cellsRead": 390,
+					"textsWritten": 4
+				},
+				{
+					"name": "save after somebody else changed the same cell",
+					"cost": {
+						"sent": 4110,
+						"backedUp": 11932,
+						"saves": 2,
+						"backups": 8,
+						"decisions": 1,
+						"retyped": 1
+					},
+					"cellsRead": 390,
+					"textsWritten": 3
+				},
+				{
+					"name": "crash with three edits, somebody else changes a cell, reopen",
+					"cost": {
+						"sent": 2068,
+						"backedUp": 32867,
+						"saves": 1,
+						"backups": 22,
+						"decisions": 2,
+						"retyped": 3
+					},
+					"cellsRead": 650,
+					"textsWritten": 14
+				}
+			]
+		},
+		{
+			"editor": "incremental",
+			"cells": 130,
+			"keyMs": {
+				"median": 0.06,
+				"min": 0.01,
+				"max": 0.06
+			},
+			"commitMs": {
+				"median": 1,
+				"min": 0.9,
+				"max": 1.4
+			},
+			"foreignChangeMs": {
+				"median": 1,
+				"min": 0.9,
+				"max": 1.4
+			},
+			"heapKbPerSheet": {
+				"median": 68.26,
+				"min": 68.26,
+				"max": 68.26
+			},
+			"draftCharacters": 331,
+			"trace": [
+				{
+					"name": "open",
+					"cost": {
+						"sent": 0,
+						"backedUp": 0,
+						"saves": 0,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 130,
+					"textsWritten": 0
+				},
+				{
+					"name": "type 12 characters into a cell",
+					"cost": {
+						"sent": 0,
+						"backedUp": 1154,
+						"saves": 0,
+						"backups": 13,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 1,
+					"textsWritten": 1
+				},
+				{
+					"name": "save it",
+					"cost": {
+						"sent": 45,
+						"backedUp": 0,
+						"saves": 1,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 0,
+					"textsWritten": 0
+				},
+				{
+					"name": "edit ten cells and save",
+					"cost": {
+						"sent": 165,
+						"backedUp": 17627,
+						"saves": 1,
+						"backups": 70,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 10,
+					"textsWritten": 10
+				},
+				{
+					"name": "take in a cell somebody else changed",
+					"cost": {
+						"sent": 0,
+						"backedUp": 0,
+						"saves": 0,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 1,
+					"textsWritten": 1
+				},
+				{
+					"name": "save after somebody else changed a different cell",
+					"cost": {
+						"sent": 74,
+						"backedUp": 510,
+						"saves": 2,
+						"backups": 6,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 2,
+					"textsWritten": 2
+				},
+				{
+					"name": "save after somebody else changed the same cell",
+					"cost": {
+						"sent": 74,
+						"backedUp": 605,
+						"saves": 2,
+						"backups": 7,
+						"decisions": 1,
+						"retyped": 0
+					},
+					"cellsRead": 1,
+					"textsWritten": 1
+				},
+				{
+					"name": "crash with three edits, somebody else changes a cell, reopen",
+					"cost": {
+						"sent": 60,
+						"backedUp": 1885,
+						"saves": 1,
+						"backups": 15,
+						"decisions": 1,
+						"retyped": 0
+					},
+					"cellsRead": 136,
+					"textsWritten": 6
+				}
+			]
+		},
+		{
+			"editor": "incremental, whole saves",
+			"cells": 130,
+			"keyMs": {
+				"median": 0.06,
+				"min": 0.01,
+				"max": 0.08
+			},
+			"commitMs": {
+				"median": 1,
+				"min": 0.5,
+				"max": 1.1
+			},
+			"foreignChangeMs": {
+				"median": 1.3,
+				"min": 0.7,
+				"max": 1.8
+			},
+			"heapKbPerSheet": {
+				"median": 68.26,
+				"min": 68.26,
+				"max": 68.26
+			},
+			"draftCharacters": 331,
+			"trace": [
+				{
+					"name": "open",
+					"cost": {
+						"sent": 0,
+						"backedUp": 0,
+						"saves": 0,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 130,
+					"textsWritten": 0
+				},
+				{
+					"name": "type 12 characters into a cell",
+					"cost": {
+						"sent": 0,
+						"backedUp": 1154,
+						"saves": 0,
+						"backups": 13,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 1,
+					"textsWritten": 1
+				},
+				{
+					"name": "save it",
+					"cost": {
+						"sent": 1986,
+						"backedUp": 0,
+						"saves": 1,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 0,
+					"textsWritten": 0
+				},
+				{
+					"name": "edit ten cells and save",
+					"cost": {
+						"sent": 2039,
+						"backedUp": 17627,
+						"saves": 1,
+						"backups": 70,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 10,
+					"textsWritten": 10
+				},
+				{
+					"name": "take in a cell somebody else changed",
+					"cost": {
+						"sent": 0,
+						"backedUp": 0,
+						"saves": 0,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 1,
+					"textsWritten": 1
+				},
+				{
+					"name": "save after somebody else changed a different cell",
+					"cost": {
+						"sent": 4099,
+						"backedUp": 510,
+						"saves": 2,
+						"backups": 6,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 2,
+					"textsWritten": 2
+				},
+				{
+					"name": "save after somebody else changed the same cell",
+					"cost": {
+						"sent": 4110,
+						"backedUp": 605,
+						"saves": 2,
+						"backups": 7,
+						"decisions": 1,
+						"retyped": 0
+					},
+					"cellsRead": 1,
+					"textsWritten": 1
+				},
+				{
+					"name": "crash with three edits, somebody else changes a cell, reopen",
+					"cost": {
+						"sent": 2068,
+						"backedUp": 1885,
+						"saves": 1,
+						"backups": 15,
+						"decisions": 1,
+						"retyped": 0
+					},
+					"cellsRead": 136,
+					"textsWritten": 6
+				}
+			]
+		},
+		{
+			"editor": "current",
+			"cells": 1300,
+			"keyMs": {
+				"median": 4.84,
+				"min": 4.67,
+				"max": 8.01
+			},
+			"commitMs": {
+				"median": 10.2,
+				"min": 7.4,
+				"max": 14.3
+			},
+			"foreignChangeMs": {
+				"median": 15.6,
+				"min": 15.1,
+				"max": 33.1
+			},
+			"heapKbPerSheet": {
+				"median": 335.97,
+				"min": 335.97,
+				"max": 336.05
+			},
+			"draftCharacters": 20698,
+			"trace": [
+				{
+					"name": "open",
+					"cost": {
+						"sent": 0,
+						"backedUp": 0,
+						"saves": 0,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 1300,
+					"textsWritten": 0
+				},
+				{
+					"name": "type 12 characters into a cell",
+					"cost": {
+						"sent": 0,
+						"backedUp": 267617,
+						"saves": 0,
+						"backups": 13,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 1,
+					"textsWritten": 1
+				},
+				{
+					"name": "save it",
+					"cost": {
+						"sent": 20563,
+						"backedUp": 0,
+						"saves": 1,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 0,
+					"textsWritten": 0
+				},
+				{
+					"name": "edit ten cells and save",
+					"cost": {
+						"sent": 20616,
+						"backedUp": 1443173,
+						"saves": 1,
+						"backups": 70,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 10,
+					"textsWritten": 10
+				},
+				{
+					"name": "take in a cell somebody else changed",
+					"cost": {
+						"sent": 0,
+						"backedUp": 0,
+						"saves": 0,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 1300,
+					"textsWritten": 1
+				},
+				{
+					"name": "save after somebody else changed a different cell",
+					"cost": {
+						"sent": 41253,
+						"backedUp": 206533,
+						"saves": 2,
+						"backups": 10,
+						"decisions": 1,
+						"retyped": 1
+					},
+					"cellsRead": 1302,
+					"textsWritten": 4
+				},
+				{
+					"name": "save after somebody else changed the same cell",
+					"cost": {
+						"sent": 41264,
+						"backedUp": 206588,
+						"saves": 2,
+						"backups": 10,
+						"decisions": 1,
+						"retyped": 1
+					},
+					"cellsRead": 1302,
+					"textsWritten": 3
+				},
+				{
+					"name": "crash with three edits, somebody else changes a cell, reopen",
+					"cost": {
+						"sent": 20645,
+						"backedUp": 599330,
+						"saves": 1,
+						"backups": 29,
+						"decisions": 2,
+						"retyped": 3
+					},
+					"cellsRead": 3906,
+					"textsWritten": 14
+				}
+			]
+		},
+		{
+			"editor": "current, joining cells",
+			"cells": 1300,
+			"keyMs": {
+				"median": 7.56,
+				"min": 4.98,
+				"max": 7.73
+			},
+			"commitMs": {
+				"median": 11.6,
+				"min": 8.7,
+				"max": 12.7
+			},
+			"foreignChangeMs": {
+				"median": 30.1,
+				"min": 15,
+				"max": 32.1
+			},
+			"heapKbPerSheet": {
+				"median": 335.97,
+				"min": 335.97,
+				"max": 336
+			},
+			"draftCharacters": 20698,
+			"trace": [
+				{
+					"name": "open",
+					"cost": {
+						"sent": 0,
+						"backedUp": 0,
+						"saves": 0,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 1300,
+					"textsWritten": 0
+				},
+				{
+					"name": "type 12 characters into a cell",
+					"cost": {
+						"sent": 0,
+						"backedUp": 267617,
+						"saves": 0,
+						"backups": 13,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 1,
+					"textsWritten": 1
+				},
+				{
+					"name": "save it",
+					"cost": {
+						"sent": 20563,
+						"backedUp": 0,
+						"saves": 1,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 0,
+					"textsWritten": 0
+				},
+				{
+					"name": "edit ten cells and save",
+					"cost": {
+						"sent": 20616,
+						"backedUp": 1443173,
+						"saves": 1,
+						"backups": 70,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 10,
+					"textsWritten": 10
+				},
+				{
+					"name": "take in a cell somebody else changed",
+					"cost": {
+						"sent": 0,
+						"backedUp": 0,
+						"saves": 0,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 1300,
+					"textsWritten": 1
+				},
+				{
+					"name": "save after somebody else changed a different cell",
+					"cost": {
+						"sent": 41253,
+						"backedUp": 123911,
+						"saves": 2,
+						"backups": 6,
+						"decisions": 1,
+						"retyped": 0
+					},
+					"cellsRead": 1301,
+					"textsWritten": 2
+				},
+				{
+					"name": "save after somebody else changed the same cell",
+					"cost": {
+						"sent": 41264,
+						"backedUp": 123954,
+						"saves": 2,
+						"backups": 6,
+						"decisions": 1,
+						"retyped": 0
+					},
+					"cellsRead": 1301,
+					"textsWritten": 1
+				},
+				{
+					"name": "crash with three edits, somebody else changes a cell, reopen",
+					"cost": {
+						"sent": 20645,
+						"backedUp": 599330,
+						"saves": 1,
+						"backups": 29,
+						"decisions": 2,
+						"retyped": 3
+					},
+					"cellsRead": 3906,
+					"textsWritten": 14
+				}
+			]
+		},
+		{
+			"editor": "minimal",
+			"cells": 1300,
+			"keyMs": {
+				"median": 12.23,
+				"min": 9.77,
+				"max": 18.71
+			},
+			"commitMs": {
+				"median": 0,
+				"min": 0,
+				"max": 0
+			},
+			"foreignChangeMs": {
+				"median": 12.1,
+				"min": 8.8,
+				"max": 17.1
+			},
+			"heapKbPerSheet": {
+				"median": 94.56,
+				"min": 94.56,
+				"max": 94.62
+			},
+			"draftCharacters": 15346,
+			"trace": [
+				{
+					"name": "open",
+					"cost": {
+						"sent": 0,
+						"backedUp": 0,
+						"saves": 0,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 1300,
+					"textsWritten": 0
+				},
+				{
+					"name": "type 12 characters into a cell",
+					"cost": {
+						"sent": 0,
+						"backedUp": 183546,
+						"saves": 0,
+						"backups": 12,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 1300,
+					"textsWritten": 1
+				},
+				{
+					"name": "save it",
+					"cost": {
+						"sent": 20563,
+						"backedUp": 0,
+						"saves": 1,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 0,
+					"textsWritten": 0
+				},
+				{
+					"name": "edit ten cells and save",
+					"cost": {
+						"sent": 20616,
+						"backedUp": 918924,
+						"saves": 1,
+						"backups": 60,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 1300,
+					"textsWritten": 10
+				},
+				{
+					"name": "take in a cell somebody else changed",
+					"cost": {
+						"sent": 0,
+						"backedUp": 0,
+						"saves": 0,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 1300,
+					"textsWritten": 1
+				},
+				{
+					"name": "save after somebody else changed a different cell",
+					"cost": {
+						"sent": 41253,
+						"backedUp": 122704,
+						"saves": 2,
+						"backups": 8,
+						"decisions": 1,
+						"retyped": 1
+					},
+					"cellsRead": 3900,
+					"textsWritten": 4
+				},
+				{
+					"name": "save after somebody else changed the same cell",
+					"cost": {
+						"sent": 41264,
+						"backedUp": 122724,
+						"saves": 2,
+						"backups": 8,
+						"decisions": 1,
+						"retyped": 1
+					},
+					"cellsRead": 3900,
+					"textsWritten": 3
+				},
+				{
+					"name": "crash with three edits, somebody else changes a cell, reopen",
+					"cost": {
+						"sent": 20645,
+						"backedUp": 337545,
+						"saves": 1,
+						"backups": 22,
+						"decisions": 2,
+						"retyped": 3
+					},
+					"cellsRead": 6500,
+					"textsWritten": 14
+				}
+			]
+		},
+		{
+			"editor": "incremental",
+			"cells": 1300,
+			"keyMs": {
+				"median": 0.07,
+				"min": 0.05,
+				"max": 0.08
+			},
+			"commitMs": {
+				"median": 6.4,
+				"min": 6.2,
+				"max": 9.8
+			},
+			"foreignChangeMs": {
+				"median": 11.9,
+				"min": 10.3,
+				"max": 13
+			},
+			"heapKbPerSheet": {
+				"median": 193.19,
+				"min": 193.18,
+				"max": 193.2
+			},
+			"draftCharacters": 331,
+			"trace": [
+				{
+					"name": "open",
+					"cost": {
+						"sent": 0,
+						"backedUp": 0,
+						"saves": 0,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 1300,
+					"textsWritten": 0
+				},
+				{
+					"name": "type 12 characters into a cell",
+					"cost": {
+						"sent": 0,
+						"backedUp": 1154,
+						"saves": 0,
+						"backups": 13,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 1,
+					"textsWritten": 1
+				},
+				{
+					"name": "save it",
+					"cost": {
+						"sent": 45,
+						"backedUp": 0,
+						"saves": 1,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 0,
+					"textsWritten": 0
+				},
+				{
+					"name": "edit ten cells and save",
+					"cost": {
+						"sent": 165,
+						"backedUp": 17627,
+						"saves": 1,
+						"backups": 70,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 10,
+					"textsWritten": 10
+				},
+				{
+					"name": "take in a cell somebody else changed",
+					"cost": {
+						"sent": 0,
+						"backedUp": 0,
+						"saves": 0,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 1,
+					"textsWritten": 1
+				},
+				{
+					"name": "save after somebody else changed a different cell",
+					"cost": {
+						"sent": 74,
+						"backedUp": 510,
+						"saves": 2,
+						"backups": 6,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 2,
+					"textsWritten": 2
+				},
+				{
+					"name": "save after somebody else changed the same cell",
+					"cost": {
+						"sent": 74,
+						"backedUp": 605,
+						"saves": 2,
+						"backups": 7,
+						"decisions": 1,
+						"retyped": 0
+					},
+					"cellsRead": 1,
+					"textsWritten": 1
+				},
+				{
+					"name": "crash with three edits, somebody else changes a cell, reopen",
+					"cost": {
+						"sent": 60,
+						"backedUp": 1885,
+						"saves": 1,
+						"backups": 15,
+						"decisions": 1,
+						"retyped": 0
+					},
+					"cellsRead": 1306,
+					"textsWritten": 6
+				}
+			]
+		},
+		{
+			"editor": "incremental, whole saves",
+			"cells": 1300,
+			"keyMs": {
+				"median": 0.02,
+				"min": 0.02,
+				"max": 0.04
+			},
+			"commitMs": {
+				"median": 6.9,
+				"min": 5.8,
+				"max": 7.7
+			},
+			"foreignChangeMs": {
+				"median": 10.1,
+				"min": 8.9,
+				"max": 10.7
+			},
+			"heapKbPerSheet": {
+				"median": 193.19,
+				"min": 193.18,
+				"max": 193.19
+			},
+			"draftCharacters": 331,
+			"trace": [
+				{
+					"name": "open",
+					"cost": {
+						"sent": 0,
+						"backedUp": 0,
+						"saves": 0,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 1300,
+					"textsWritten": 0
+				},
+				{
+					"name": "type 12 characters into a cell",
+					"cost": {
+						"sent": 0,
+						"backedUp": 1154,
+						"saves": 0,
+						"backups": 13,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 1,
+					"textsWritten": 1
+				},
+				{
+					"name": "save it",
+					"cost": {
+						"sent": 20563,
+						"backedUp": 0,
+						"saves": 1,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 0,
+					"textsWritten": 0
+				},
+				{
+					"name": "edit ten cells and save",
+					"cost": {
+						"sent": 20616,
+						"backedUp": 17627,
+						"saves": 1,
+						"backups": 70,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 10,
+					"textsWritten": 10
+				},
+				{
+					"name": "take in a cell somebody else changed",
+					"cost": {
+						"sent": 0,
+						"backedUp": 0,
+						"saves": 0,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 1,
+					"textsWritten": 1
+				},
+				{
+					"name": "save after somebody else changed a different cell",
+					"cost": {
+						"sent": 41253,
+						"backedUp": 510,
+						"saves": 2,
+						"backups": 6,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 2,
+					"textsWritten": 2
+				},
+				{
+					"name": "save after somebody else changed the same cell",
+					"cost": {
+						"sent": 41264,
+						"backedUp": 605,
+						"saves": 2,
+						"backups": 7,
+						"decisions": 1,
+						"retyped": 0
+					},
+					"cellsRead": 1,
+					"textsWritten": 1
+				},
+				{
+					"name": "crash with three edits, somebody else changes a cell, reopen",
+					"cost": {
+						"sent": 20645,
+						"backedUp": 1885,
+						"saves": 1,
+						"backups": 15,
+						"decisions": 1,
+						"retyped": 0
+					},
+					"cellsRead": 1306,
+					"textsWritten": 6
+				}
+			]
+		},
+		{
+			"editor": "current",
+			"cells": 10000,
+			"keyMs": {
+				"median": 32.69,
+				"min": 30.16,
+				"max": 33.65
+			},
+			"commitMs": {
+				"median": 62,
+				"min": 56.7,
+				"max": 68.3
+			},
+			"foreignChangeMs": {
+				"median": 145.7,
+				"min": 132.4,
+				"max": 163.7
+			},
+			"heapKbPerSheet": {
+				"median": 2020.83,
+				"min": 2020.64,
+				"max": 2021.22
+			},
+			"draftCharacters": 167178,
+			"trace": [
+				{
+					"name": "open",
+					"cost": {
+						"sent": 0,
+						"backedUp": 0,
+						"saves": 0,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 10010,
+					"textsWritten": 0
+				},
+				{
+					"name": "type 12 characters into a cell",
+					"cost": {
+						"sent": 0,
+						"backedUp": 2171857,
+						"saves": 0,
+						"backups": 13,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 11,
+					"textsWritten": 1
+				},
+				{
+					"name": "save it",
+					"cost": {
+						"sent": 167043,
+						"backedUp": 0,
+						"saves": 1,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 0,
+					"textsWritten": 0
+				},
+				{
+					"name": "edit ten cells and save",
+					"cost": {
+						"sent": 167096,
+						"backedUp": 11696773,
+						"saves": 1,
+						"backups": 70,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 20,
+					"textsWritten": 10
+				},
+				{
+					"name": "take in a cell somebody else changed",
+					"cost": {
+						"sent": 0,
+						"backedUp": 0,
+						"saves": 0,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 10010,
+					"textsWritten": 1
+				},
+				{
+					"name": "save after somebody else changed a different cell",
+					"cost": {
+						"sent": 334213,
+						"backedUp": 1671333,
+						"saves": 2,
+						"backups": 10,
+						"decisions": 1,
+						"retyped": 1
+					},
+					"cellsRead": 10032,
+					"textsWritten": 4
+				},
+				{
+					"name": "save after somebody else changed the same cell",
+					"cost": {
+						"sent": 334224,
+						"backedUp": 1671388,
+						"saves": 2,
+						"backups": 10,
+						"decisions": 1,
+						"retyped": 1
+					},
+					"cellsRead": 10032,
+					"textsWritten": 3
+				},
+				{
+					"name": "crash with three edits, somebody else changes a cell, reopen",
+					"cost": {
+						"sent": 167125,
+						"backedUp": 4847250,
+						"saves": 1,
+						"backups": 29,
+						"decisions": 2,
+						"retyped": 3
+					},
+					"cellsRead": 30056,
+					"textsWritten": 14
+				}
+			]
+		},
+		{
+			"editor": "current, joining cells",
+			"cells": 10000,
+			"keyMs": {
+				"median": 34.13,
+				"min": 31.54,
+				"max": 44.36
+			},
+			"commitMs": {
+				"median": 62.2,
+				"min": 55.4,
+				"max": 72.6
+			},
+			"foreignChangeMs": {
+				"median": 147.2,
+				"min": 132.8,
+				"max": 167.4
+			},
+			"heapKbPerSheet": {
+				"median": 2020.97,
+				"min": 2020.78,
+				"max": 2021.23
+			},
+			"draftCharacters": 167178,
+			"trace": [
+				{
+					"name": "open",
+					"cost": {
+						"sent": 0,
+						"backedUp": 0,
+						"saves": 0,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 10010,
+					"textsWritten": 0
+				},
+				{
+					"name": "type 12 characters into a cell",
+					"cost": {
+						"sent": 0,
+						"backedUp": 2171857,
+						"saves": 0,
+						"backups": 13,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 11,
+					"textsWritten": 1
+				},
+				{
+					"name": "save it",
+					"cost": {
+						"sent": 167043,
+						"backedUp": 0,
+						"saves": 1,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 0,
+					"textsWritten": 0
+				},
+				{
+					"name": "edit ten cells and save",
+					"cost": {
+						"sent": 167096,
+						"backedUp": 11696773,
+						"saves": 1,
+						"backups": 70,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 20,
+					"textsWritten": 10
+				},
+				{
+					"name": "take in a cell somebody else changed",
+					"cost": {
+						"sent": 0,
+						"backedUp": 0,
+						"saves": 0,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 10010,
+					"textsWritten": 1
+				},
+				{
+					"name": "save after somebody else changed a different cell",
+					"cost": {
+						"sent": 334213,
+						"backedUp": 1002791,
+						"saves": 2,
+						"backups": 6,
+						"decisions": 1,
+						"retyped": 0
+					},
+					"cellsRead": 10021,
+					"textsWritten": 2
+				},
+				{
+					"name": "save after somebody else changed the same cell",
+					"cost": {
+						"sent": 334224,
+						"backedUp": 1002834,
+						"saves": 2,
+						"backups": 6,
+						"decisions": 1,
+						"retyped": 0
+					},
+					"cellsRead": 10021,
+					"textsWritten": 1
+				},
+				{
+					"name": "crash with three edits, somebody else changes a cell, reopen",
+					"cost": {
+						"sent": 167125,
+						"backedUp": 4847250,
+						"saves": 1,
+						"backups": 29,
+						"decisions": 2,
+						"retyped": 3
+					},
+					"cellsRead": 30056,
+					"textsWritten": 14
+				}
+			]
+		},
+		{
+			"editor": "minimal",
+			"cells": 10000,
+			"keyMs": {
+				"median": 83.13,
+				"min": 77.27,
+				"max": 93.71
+			},
+			"commitMs": {
+				"median": 0,
+				"min": 0,
+				"max": 0
+			},
+			"foreignChangeMs": {
+				"median": 57.9,
+				"min": 53.9,
+				"max": 66.7
+			},
+			"heapKbPerSheet": {
+				"median": 469.34,
+				"min": 469.34,
+				"max": 469.34
+			},
+			"draftCharacters": 126618,
+			"trace": [
+				{
+					"name": "open",
+					"cost": {
+						"sent": 0,
+						"backedUp": 0,
+						"saves": 0,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 10010,
+					"textsWritten": 0
+				},
+				{
+					"name": "type 12 characters into a cell",
+					"cost": {
+						"sent": 0,
+						"backedUp": 1518810,
+						"saves": 0,
+						"backups": 12,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 10010,
+					"textsWritten": 1
+				},
+				{
+					"name": "save it",
+					"cost": {
+						"sent": 167043,
+						"backedUp": 0,
+						"saves": 1,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 0,
+					"textsWritten": 0
+				},
+				{
+					"name": "edit ten cells and save",
+					"cost": {
+						"sent": 167096,
+						"backedUp": 7595244,
+						"saves": 1,
+						"backups": 60,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 10010,
+					"textsWritten": 10
+				},
+				{
+					"name": "take in a cell somebody else changed",
+					"cost": {
+						"sent": 0,
+						"backedUp": 0,
+						"saves": 0,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 10010,
+					"textsWritten": 1
+				},
+				{
+					"name": "save after somebody else changed a different cell",
+					"cost": {
+						"sent": 334213,
+						"backedUp": 1012880,
+						"saves": 2,
+						"backups": 8,
+						"decisions": 1,
+						"retyped": 1
+					},
+					"cellsRead": 30030,
+					"textsWritten": 4
+				},
+				{
+					"name": "save after somebody else changed the same cell",
+					"cost": {
+						"sent": 334224,
+						"backedUp": 1012900,
+						"saves": 2,
+						"backups": 8,
+						"decisions": 1,
+						"retyped": 1
+					},
+					"cellsRead": 30030,
+					"textsWritten": 3
+				},
+				{
+					"name": "crash with three edits, somebody else changes a cell, reopen",
+					"cost": {
+						"sent": 167125,
+						"backedUp": 2785529,
+						"saves": 1,
+						"backups": 22,
+						"decisions": 2,
+						"retyped": 3
+					},
+					"cellsRead": 50050,
+					"textsWritten": 14
+				}
+			]
+		},
+		{
+			"editor": "incremental",
+			"cells": 10000,
+			"keyMs": {
+				"median": 0.05,
+				"min": 0.02,
+				"max": 0.11
+			},
+			"commitMs": {
+				"median": 43,
+				"min": 38.4,
+				"max": 61.6
+			},
+			"foreignChangeMs": {
+				"median": 75.3,
+				"min": 66.7,
+				"max": 93.8
+			},
+			"heapKbPerSheet": {
+				"median": 1098.46,
+				"min": 1097.51,
+				"max": 1098.5
+			},
+			"draftCharacters": 331,
+			"trace": [
+				{
+					"name": "open",
+					"cost": {
+						"sent": 0,
+						"backedUp": 0,
+						"saves": 0,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 10010,
+					"textsWritten": 0
+				},
+				{
+					"name": "type 12 characters into a cell",
+					"cost": {
+						"sent": 0,
+						"backedUp": 1154,
+						"saves": 0,
+						"backups": 13,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 11,
+					"textsWritten": 1
+				},
+				{
+					"name": "save it",
+					"cost": {
+						"sent": 45,
+						"backedUp": 0,
+						"saves": 1,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 0,
+					"textsWritten": 0
+				},
+				{
+					"name": "edit ten cells and save",
+					"cost": {
+						"sent": 165,
+						"backedUp": 17627,
+						"saves": 1,
+						"backups": 70,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 20,
+					"textsWritten": 10
+				},
+				{
+					"name": "take in a cell somebody else changed",
+					"cost": {
+						"sent": 0,
+						"backedUp": 0,
+						"saves": 0,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 11,
+					"textsWritten": 1
+				},
+				{
+					"name": "save after somebody else changed a different cell",
+					"cost": {
+						"sent": 74,
+						"backedUp": 510,
+						"saves": 2,
+						"backups": 6,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 22,
+					"textsWritten": 2
+				},
+				{
+					"name": "save after somebody else changed the same cell",
+					"cost": {
+						"sent": 74,
+						"backedUp": 605,
+						"saves": 2,
+						"backups": 7,
+						"decisions": 1,
+						"retyped": 0
+					},
+					"cellsRead": 11,
+					"textsWritten": 1
+				},
+				{
+					"name": "crash with three edits, somebody else changes a cell, reopen",
+					"cost": {
+						"sent": 60,
+						"backedUp": 1885,
+						"saves": 1,
+						"backups": 15,
+						"decisions": 1,
+						"retyped": 0
+					},
+					"cellsRead": 10036,
+					"textsWritten": 6
+				}
+			]
+		},
+		{
+			"editor": "incremental, whole saves",
+			"cells": 10000,
+			"keyMs": {
+				"median": 0.05,
+				"min": 0.01,
+				"max": 0.07
+			},
+			"commitMs": {
+				"median": 39.5,
+				"min": 34.7,
+				"max": 47.9
+			},
+			"foreignChangeMs": {
+				"median": 72,
+				"min": 65.3,
+				"max": 82.6
+			},
+			"heapKbPerSheet": {
+				"median": 1098.44,
+				"min": 1098.08,
+				"max": 1098.46
+			},
+			"draftCharacters": 331,
+			"trace": [
+				{
+					"name": "open",
+					"cost": {
+						"sent": 0,
+						"backedUp": 0,
+						"saves": 0,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 10010,
+					"textsWritten": 0
+				},
+				{
+					"name": "type 12 characters into a cell",
+					"cost": {
+						"sent": 0,
+						"backedUp": 1154,
+						"saves": 0,
+						"backups": 13,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 11,
+					"textsWritten": 1
+				},
+				{
+					"name": "save it",
+					"cost": {
+						"sent": 167043,
+						"backedUp": 0,
+						"saves": 1,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 0,
+					"textsWritten": 0
+				},
+				{
+					"name": "edit ten cells and save",
+					"cost": {
+						"sent": 167096,
+						"backedUp": 17627,
+						"saves": 1,
+						"backups": 70,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 20,
+					"textsWritten": 10
+				},
+				{
+					"name": "take in a cell somebody else changed",
+					"cost": {
+						"sent": 0,
+						"backedUp": 0,
+						"saves": 0,
+						"backups": 0,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 11,
+					"textsWritten": 1
+				},
+				{
+					"name": "save after somebody else changed a different cell",
+					"cost": {
+						"sent": 334213,
+						"backedUp": 510,
+						"saves": 2,
+						"backups": 6,
+						"decisions": 0,
+						"retyped": 0
+					},
+					"cellsRead": 22,
+					"textsWritten": 2
+				},
+				{
+					"name": "save after somebody else changed the same cell",
+					"cost": {
+						"sent": 334224,
+						"backedUp": 605,
+						"saves": 2,
+						"backups": 7,
+						"decisions": 1,
+						"retyped": 0
+					},
+					"cellsRead": 11,
+					"textsWritten": 1
+				},
+				{
+					"name": "crash with three edits, somebody else changes a cell, reopen",
+					"cost": {
+						"sent": 167125,
+						"backedUp": 1885,
+						"saves": 1,
+						"backups": 15,
+						"decisions": 1,
+						"retyped": 0
+					},
+					"cellsRead": 10036,
+					"textsWritten": 6
+				}
+			]
+		}
+	],
+	"orders": [
+		{
+			"editor": "current",
+			"interrupted": {
+				"orders": 14451,
+				"lost": 0,
+				"overruled": 0,
+				"replacedUnseen": 0,
+				"conflictWithNobody": 0,
+				"conflictWithoutOverlap": 5038,
+				"offeredToStrangers": 0,
+				"stuck": 0,
+				"shortest": {
+					"conflictWithoutOverlap": "types A1, then bob changes B1"
+				}
+			},
+			"twoTabs": {
+				"orders": 50629,
+				"lost": 0,
+				"overruled": 0,
+				"replacedUnseen": 0,
+				"conflictWithNobody": 0,
+				"conflictWithoutOverlap": 0,
+				"offeredToStrangers": 0,
+				"stuck": 0,
+				"shortest": {}
+			},
+			"delayed": {
+				"orders": 54139,
+				"lost": 0,
+				"overruled": 0,
+				"replacedUnseen": 0,
+				"conflictWithNobody": 0,
+				"conflictWithoutOverlap": 0,
+				"offeredToStrangers": 0,
+				"stuck": 0,
+				"shortest": {}
+			}
+		},
+		{
+			"editor": "current, joining cells",
+			"interrupted": {
+				"orders": 14443,
+				"lost": 0,
+				"overruled": 0,
+				"replacedUnseen": 0,
+				"conflictWithNobody": 0,
+				"conflictWithoutOverlap": 4912,
+				"offeredToStrangers": 0,
+				"stuck": 0,
+				"shortest": {
+					"conflictWithoutOverlap": "types A1, then bob changes B1"
+				}
+			},
+			"twoTabs": {
+				"orders": 50605,
+				"lost": 0,
+				"overruled": 0,
+				"replacedUnseen": 0,
+				"conflictWithNobody": 0,
+				"conflictWithoutOverlap": 0,
+				"offeredToStrangers": 0,
+				"stuck": 0,
+				"shortest": {}
+			},
+			"delayed": {
+				"orders": 54271,
+				"lost": 0,
+				"overruled": 173,
+				"replacedUnseen": 0,
+				"conflictWithNobody": 0,
+				"conflictWithoutOverlap": 0,
+				"offeredToStrangers": 0,
+				"stuck": 0,
+				"shortest": {
+					"overruled": "types B1, then saves, then turns B1 back, then has its save landed, then stops waiting, then bob changes B1"
+				}
+			}
+		},
+		{
+			"editor": "minimal",
+			"interrupted": {
+				"orders": 14095,
+				"lost": 604,
+				"overruled": 0,
+				"replacedUnseen": 0,
+				"conflictWithNobody": 222,
+				"conflictWithoutOverlap": 4929,
+				"offeredToStrangers": 0,
+				"stuck": 0,
+				"shortest": {
+					"conflictWithoutOverlap": "types A1, then bob changes B1",
+					"conflictWithNobody": "types A1, then saves, then loses the answer",
+					"lost": "types A1, then crashes, then types B1"
+				}
+			},
+			"twoTabs": {
+				"orders": 48947,
+				"lost": 976,
+				"overruled": 0,
+				"replacedUnseen": 0,
+				"conflictWithNobody": 0,
+				"conflictWithoutOverlap": 0,
+				"offeredToStrangers": 0,
+				"stuck": 0,
+				"shortest": {
+					"lost": "tab 1 types A1, then tab 2 types A1, then tab 2 crashes"
+				}
+			},
+			"delayed": {
+				"orders": 43084,
+				"lost": 1,
+				"overruled": 6276,
+				"replacedUnseen": 0,
+				"conflictWithNobody": 62,
+				"conflictWithoutOverlap": 0,
+				"offeredToStrangers": 0,
+				"stuck": 0,
+				"shortest": {
+					"overruled": "refreshes, then types B1",
+					"conflictWithNobody": "types B1, then saves, then has its save landed, then stops waiting, then saves, then is answered",
+					"lost": "refreshes, then types B1, then saves, then types B1, then gets what it read, then is answered, then is answered"
+				}
+			}
+		},
+		{
+			"editor": "incremental",
+			"interrupted": {
+				"orders": 14170,
+				"lost": 0,
+				"overruled": 0,
+				"replacedUnseen": 0,
+				"conflictWithNobody": 0,
+				"conflictWithoutOverlap": 0,
+				"offeredToStrangers": 0,
+				"stuck": 0,
+				"shortest": {}
+			},
+			"twoTabs": {
+				"orders": 49985,
+				"lost": 0,
+				"overruled": 0,
+				"replacedUnseen": 0,
+				"conflictWithNobody": 0,
+				"conflictWithoutOverlap": 0,
+				"offeredToStrangers": 0,
+				"stuck": 0,
+				"shortest": {}
+			},
+			"delayed": {
+				"orders": 54401,
+				"lost": 0,
+				"overruled": 0,
+				"replacedUnseen": 0,
+				"conflictWithNobody": 0,
+				"conflictWithoutOverlap": 0,
+				"offeredToStrangers": 0,
+				"stuck": 0,
+				"shortest": {}
+			}
+		},
+		{
+			"editor": "incremental, whole saves",
+			"interrupted": {
+				"orders": 14170,
+				"lost": 0,
+				"overruled": 0,
+				"replacedUnseen": 0,
+				"conflictWithNobody": 0,
+				"conflictWithoutOverlap": 0,
+				"offeredToStrangers": 0,
+				"stuck": 0,
+				"shortest": {}
+			},
+			"twoTabs": {
+				"orders": 49985,
+				"lost": 0,
+				"overruled": 0,
+				"replacedUnseen": 0,
+				"conflictWithNobody": 0,
+				"conflictWithoutOverlap": 0,
+				"offeredToStrangers": 0,
+				"stuck": 0,
+				"shortest": {}
+			},
+			"delayed": {
+				"orders": 54401,
+				"lost": 0,
+				"overruled": 0,
+				"replacedUnseen": 0,
+				"conflictWithNobody": 0,
+				"conflictWithoutOverlap": 0,
+				"offeredToStrangers": 0,
+				"stuck": 0,
+				"shortest": {}
+			}
+		}
+	]
+}
