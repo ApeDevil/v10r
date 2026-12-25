@@ -31,6 +31,7 @@ export interface Judgment {
 
 const AUTHORITY_TEST = 'src/routes/api/ai/approval-authority.pglite.test.ts';
 const RACE = 'approval race on PostgreSQL 16';
+const VOICE_SPECS = 'tests/browser/read-aloud.spec.ts and read-aloud-showcase.spec.ts, run again';
 const CONTAINER = 'scripts/external-service/smoke.sh';
 
 const proved = (group: Judgment['group']): Judgment => ({ group });
@@ -256,6 +257,7 @@ export const JUDGMENTS: Record<string, Judgment> = {
 		'traces',
 		'real device',
 		'A network voice receives the text a person is reading.',
+		rehearsed(VOICE_SPECS, 'One real browser with a network voice installed: no request leaves while it reads.'),
 	),
 	'read-aloud#nothing-leaves-the-device': open(
 		'traces',
@@ -264,8 +266,9 @@ export const JUDGMENTS: Record<string, Judgment> = {
 	),
 	'read-aloud#verified-provisioning': open(
 		'traces',
-		'browser',
+		'review',
 		'A changed voice file is run, or fetched before the reader agrees.',
+		rehearsed(VOICE_SPECS, 'Review the six checks as one group.'),
 	),
 	'data-meaning-efficiency#aggregate-first': open(
 		'traces',

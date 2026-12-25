@@ -54,10 +54,7 @@
 			"group": "approval",
 			"status": "partial",
 			"outcome": "asserted",
-			"proof": [
-				"src/lib/server/ai/tool-approval.gate.test.ts",
-				"src/routes/api/ai/approval-authority.pglite.test.ts"
-			],
+			"proof": ["src/lib/server/ai/tool-approval.gate.test.ts", "src/routes/api/ai/approval-authority.pglite.test.ts"],
 			"risk": "The model undoes a change its owner approved."
 		},
 		{
@@ -65,10 +62,7 @@
 			"group": "approval",
 			"status": "partial",
 			"outcome": "asserted",
-			"proof": [
-				"src/lib/server/a2a/external-adapter.test.ts",
-				"src/routes/api/ai/approval-authority.pglite.test.ts"
-			],
+			"proof": ["src/lib/server/a2a/external-adapter.test.ts", "src/routes/api/ai/approval-authority.pglite.test.ts"],
 			"risk": "The owner's model goes to another organisation before they agree."
 		},
 		{
@@ -158,10 +152,7 @@
 			"group": "approval",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/server/ai/policy/governor.test.ts",
-				"src/lib/server/ai/tool-approval.gate.test.ts"
-			],
+			"proof": ["src/lib/server/ai/policy/governor.test.ts", "src/lib/server/ai/tool-approval.gate.test.ts"],
 			"risk": "A destructive tool is treated as a harmless one.",
 			"gap": "Every mounted tool is asserted. Only the reason, that approval fatigue makes flags fail, is left, and that is a cited study, not a test: narrow the claim to the rule.",
 			"closes": "review"
@@ -171,9 +162,7 @@
 			"group": "approval",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/server/ai/tool-approval.gate.test.ts"
-			],
+			"proof": ["src/lib/server/ai/tool-approval.gate.test.ts"],
 			"risk": "A tool reaches a desk write past the scope and approval check.",
 			"gap": "Follow imports through other modules when scanning for the desk mutations.",
 			"closes": "test"
@@ -197,9 +186,7 @@
 			"group": "approval",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/components/desk/panels/bot/desk-bot-session.svelte.test.ts"
-			],
+			"proof": ["src/lib/components/desk/panels/bot/desk-bot-session.svelte.test.ts"],
 			"risk": "Reopening a chat lets the assistant go on past a waiting plan.",
 			"gap": "Reload a thread that holds a client result this session did not settle and assert that nothing continues.",
 			"closes": "test"
@@ -222,10 +209,7 @@
 			"group": "approval",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/server/a2a/delegate.test.ts",
-				"src/lib/server/a2a/external-adapter.test.ts"
-			],
+			"proof": ["src/lib/server/a2a/delegate.test.ts", "src/lib/server/a2a/external-adapter.test.ts"],
 			"risk": "A refused or broken review is reported as a checked one.",
 			"gap": "Assert verified: false on every refusal path.",
 			"closes": "test"
@@ -235,10 +219,7 @@
 			"group": "access",
 			"status": "partial",
 			"outcome": "asserted",
-			"proof": [
-				"src/lib/server/multi-client-core.test.ts",
-				"src/routes/api/ai/approval-authority.pglite.test.ts"
-			],
+			"proof": ["src/lib/server/multi-client-core.test.ts", "src/routes/api/ai/approval-authority.pglite.test.ts"],
 			"risk": "A visitor without a session gets desk tools."
 		},
 		{
@@ -246,9 +227,7 @@
 			"group": "access",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/server/ai/profile/profile.test.ts"
-			],
+			"proof": ["src/lib/server/ai/profile/profile.test.ts"],
 			"risk": "An assistant may do more than the person it works for.",
 			"gap": "Assert that the scopes a session may grant an AI turn are a strict subset of what its own doors allow the user.",
 			"closes": "test"
@@ -258,10 +237,7 @@
 			"group": "authority",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/server/ai/mcp-client/mcp-client.gate.test.ts",
-				"src/lib/client-actions/webmcp.test.ts"
-			],
+			"proof": ["src/lib/server/ai/mcp-client/mcp-client.gate.test.ts", "src/lib/client-actions/webmcp.test.ts"],
 			"risk": "A peer labels a destructive skill as harmless and the approval is skipped.",
 			"gap": "Run the MCP matrix for the other hints: skill tags, buttons and frontend-tool declarations.",
 			"closes": "test"
@@ -271,10 +247,7 @@
 			"group": "hostile",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/server/ai/client-actions.gate.test.ts",
-				"src/lib/client-actions/runner.test.ts"
-			],
+			"proof": ["src/lib/server/ai/client-actions.gate.test.ts", "src/lib/client-actions/runner.test.ts"],
 			"risk": "The model sends a script or selector that the browser runs.",
 			"gap": "Review the three checks as one group; the deny list of field names stays a sample.",
 			"closes": "review"
@@ -284,10 +257,7 @@
 			"group": "authority",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/server/a2a/delegate.test.ts",
-				"src/lib/server/http/peer-egress.test.ts"
-			],
+			"proof": ["src/lib/server/a2a/delegate.test.ts", "src/lib/server/http/peer-egress.test.ts"],
 			"risk": "A peer card points the server at an address inside the network.",
 			"gap": "Review the two checks as one group; both skip their TLS cases where no certificate can be made, so record that they ran.",
 			"closes": "review"
@@ -297,9 +267,7 @@
 			"group": "crossing",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/server/a2a/http.adapter.test.ts"
-			],
+			"proof": ["src/lib/server/a2a/http.adapter.test.ts"],
 			"risk": "One caller reads another caller's task.",
 			"gap": "Scan the served adapter's import graph for a store, as is done for delegation.",
 			"closes": "test"
@@ -309,9 +277,7 @@
 			"group": "access",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/server/auth/mcp-authorization.pglite.test.ts"
-			],
+			"proof": ["src/lib/server/auth/mcp-authorization.pglite.test.ts"],
 			"risk": "A revoked or foreign token still reaches the modelling service.",
 			"gap": "Send the revoked, expired and wrong-audience tokens through the real endpoint.",
 			"closes": "test"
@@ -321,10 +287,7 @@
 			"group": "hostile",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/asset-production/modeling/modeling.test.ts",
-				"src/lib/server/mcp/modeling/tools.test.ts"
-			],
+			"proof": ["src/lib/asset-production/modeling/modeling.test.ts", "src/lib/server/mcp/modeling/tools.test.ts"],
 			"risk": "A model definition carries a script or file path into the engine.",
 			"gap": "Walk the whole definition schema and refuse a code, file or URL value in every field.",
 			"closes": "test"
@@ -348,9 +311,7 @@
 			"group": "traces",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/server/mcp/modeling/tools.test.ts"
-			],
+			"proof": ["src/lib/server/mcp/modeling/tools.test.ts"],
 			"risk": "A private design is readable in a log.",
 			"gap": "The route in the test, then a review of what the platform logs of a request body.",
 			"closes": "platform logs"
@@ -360,9 +321,7 @@
 			"group": "access",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/server/entitlement/caller.test.ts"
-			],
+			"proof": ["src/lib/server/entitlement/caller.test.ts"],
 			"risk": "An unconfirmed session receives the allowance of an account.",
 			"gap": "Review with the session tests of auth, which own the first half.",
 			"closes": "review"
@@ -372,9 +331,7 @@
 			"group": "access",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/server/entitlement/resource-allowances.test.ts"
-			],
+			"proof": ["src/lib/server/entitlement/resource-allowances.test.ts"],
 			"risk": "A person who refuses analytics loses part of the service.",
 			"gap": "Resolve one allowance with consent given, refused and unset and compare; the source scan only shows the word is absent.",
 			"closes": "test"
@@ -384,9 +341,7 @@
 			"group": "access",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/server/auth/authorization-boundary.pglite.test.ts"
-			],
+			"proof": ["src/lib/server/auth/authorization-boundary.pglite.test.ts"],
 			"risk": "An outage opens what is closed while everything works.",
 			"gap": "Each other fallback asserted to grant no more than the path it replaces.",
 			"closes": "test"
@@ -396,9 +351,7 @@
 			"group": "access",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/server/cache/stale-window.gate.test.ts"
-			],
+			"proof": ["src/lib/server/cache/stale-window.gate.test.ts"],
 			"risk": "A withdrawn right works until a cache ends.",
 			"gap": "Extend the scan from the security domains to every module that decides access.",
 			"closes": "test"
@@ -418,11 +371,7 @@
 			"group": "secrets",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/server/mcp/sdk-interop.test.ts",
-				"src/lib/server/mcp/http.test.ts",
-				"mcp/server.test.ts"
-			],
+			"proof": ["src/lib/server/mcp/sdk-interop.test.ts", "src/lib/server/mcp/http.test.ts", "mcp/server.test.ts"],
 			"risk": "An error text with internal detail reaches an outside client.",
 			"gap": "On both eras and both transports: a throwing tool answers within a fixed length, without the exception's text, and the server log receives the exception.",
 			"closes": "test"
@@ -432,9 +381,7 @@
 			"group": "secrets",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/server/auth/mcp-authorization.pglite.test.ts"
-			],
+			"proof": ["src/lib/server/auth/mcp-authorization.pglite.test.ts"],
 			"risk": "Whoever reads the logs can use a code, verifier or client secret.",
 			"gap": "Capture the console over a whole authorization-code exchange and assert that the PKCE verifier and a client secret never appear. The platform's request logs need a review.",
 			"closes": "platform logs"
@@ -444,9 +391,7 @@
 			"group": "secrets",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/server/showcases/external-service/isolation.gate.test.ts"
-			],
+			"proof": ["src/lib/server/showcases/external-service/isolation.gate.test.ts"],
 			"risk": "A page needs, and so shows, the credential or address of the service.",
 			"gap": "Request origins of the showcase in a browser, and the closed id lists.",
 			"closes": "browser"
@@ -470,9 +415,7 @@
 			"group": "access",
 			"status": "unverified",
 			"outcome": "rehearsed",
-			"proof": [
-				"scripts/external-service/smoke.sh"
-			],
+			"proof": ["scripts/external-service/smoke.sh"],
 			"risk": "Changing the credential locks the site out, or the old one never ends.",
 			"gap": "Requests sent without a pause while the credential changes.",
 			"closes": "test"
@@ -497,9 +440,7 @@
 			"group": "secrets",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/server/name-check/connections.test.ts"
-			],
+			"proof": ["src/lib/server/name-check/connections.test.ts"],
 			"risk": "A vendor credential reaches a browser.",
 			"gap": "Read every client route's answer for the envelope, and assert that no environment variable supplies a source credential.",
 			"closes": "test"
@@ -509,10 +450,7 @@
 			"group": "secrets",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/server/security/aes-gcm.test.ts",
-				"src/lib/server/jobs/encryption-reseal.pglite.test.ts"
-			],
+			"proof": ["src/lib/server/security/aes-gcm.test.ts", "src/lib/server/jobs/encryption-reseal.pglite.test.ts"],
 			"risk": "A secret saved after a rotation still depends on the old, exposed key.",
 			"gap": "Save a source connection and a provider key through the admin doors under a rotated ring and read the key id of each stored envelope.",
 			"closes": "test"
@@ -522,9 +460,7 @@
 			"group": "secrets",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/server/jobs/encryption-key-exposure.pglite.test.ts"
-			],
+			"proof": ["src/lib/server/jobs/encryption-key-exposure.pglite.test.ts"],
 			"risk": "The key lies beside the data it protects.",
 			"gap": "A search of the built client bundle, the connection test and the ingest scripts for a ring key.",
 			"closes": "test"
@@ -534,9 +470,7 @@
 			"group": "secrets",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/state/form-draft.test.ts"
-			],
+			"proof": ["src/lib/state/form-draft.test.ts"],
 			"risk": "A password stays readable in the storage of a shared browser.",
 			"gap": "Detection goes by the field's name: review each form that keeps drafts for a secret under another name.",
 			"closes": "review"
@@ -561,10 +495,7 @@
 			"group": "crossing",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/server/cache/tiered.test.ts",
-				"src/lib/server/cache/tiered.shared.test.ts"
-			],
+			"proof": ["src/lib/server/cache/tiered.test.ts", "src/lib/server/cache/tiered.shared.test.ts"],
 			"risk": "A personal value is kept where everyone reads.",
 			"gap": "Scan that every write to the shared tier takes its key from cacheKey.",
 			"closes": "test"
@@ -574,9 +505,7 @@
 			"group": "crossing",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/server/cache/tiered.test.ts"
-			],
+			"proof": ["src/lib/server/cache/tiered.test.ts"],
 			"risk": "One person's answer is served to the next.",
 			"gap": "The caller names the inputs: review each policy's key against what its answer depends on.",
 			"closes": "review"
@@ -586,9 +515,7 @@
 			"group": "crossing",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/server/cache/singleflight.test.ts"
-			],
+			"proof": ["src/lib/server/cache/singleflight.test.ts"],
 			"risk": "Two people asking at the same moment share one person's answer.",
 			"gap": "The caller chooses the key: review each call's key for the owner and the intent.",
 			"closes": "review"
@@ -598,9 +525,7 @@
 			"group": "crossing",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/server/resilience/work-coalescing.test.ts"
-			],
+			"proof": ["src/lib/server/resilience/work-coalescing.test.ts"],
 			"risk": "A request joins work that was started with other rights.",
 			"gap": "Review each caller's key: every input and the owner.",
 			"closes": "review"
@@ -609,13 +534,14 @@
 			"id": "read-aloud#on-device-voice-only",
 			"group": "traces",
 			"status": "partial",
-			"outcome": "gap",
+			"outcome": "rehearsed",
 			"proof": [
 				"src/lib/read-aloud/local-voice.test.ts",
-				"tests/browser/read-aloud.spec.ts"
+				"tests/browser/read-aloud.spec.ts",
+				"tests/browser/read-aloud.spec.ts and read-aloud-showcase.spec.ts, run again"
 			],
 			"risk": "A network voice receives the text a person is reading.",
-			"gap": "Run the browser specs again, then one real browser with a network voice installed: no request leaves while it reads.",
+			"gap": "One real browser with a network voice installed: no request leaves while it reads.",
 			"closes": "real device"
 		},
 		{
@@ -623,10 +549,7 @@
 			"group": "traces",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"tests/browser/read-aloud.spec.ts",
-				"tests/browser/voice-assistance.spec.ts"
-			],
+			"proof": ["tests/browser/read-aloud.spec.ts", "tests/browser/voice-assistance.spec.ts"],
 			"risk": "What a person listens to is visible to a third party.",
 			"gap": "The traffic of a real speech engine while a local voice reads, and a real voice download.",
 			"closes": "real device"
@@ -635,26 +558,25 @@
 			"id": "read-aloud#verified-provisioning",
 			"group": "traces",
 			"status": "partial",
-			"outcome": "gap",
+			"outcome": "rehearsed",
 			"proof": [
 				"src/lib/showcases/read-aloud/provisioning.test.ts",
 				"src/lib/showcases/read-aloud/source-availability.test.ts",
 				"src/lib/showcases/read-aloud/runtime-store.test.ts",
 				"src/lib/server/perf/opt-in-capabilities.test.ts",
-				"tests/browser/read-aloud-showcase.spec.ts"
+				"tests/browser/read-aloud-showcase.spec.ts",
+				"tests/browser/read-aloud.spec.ts and read-aloud-showcase.spec.ts, run again"
 			],
 			"risk": "A changed voice file is run, or fetched before the reader agrees.",
-			"gap": "Run the browser spec again, then review the six checks as one group.",
-			"closes": "browser"
+			"gap": "Review the six checks as one group.",
+			"closes": "review"
 		},
 		{
 			"id": "data-meaning-efficiency#aggregate-first",
 			"group": "traces",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/server/analytics/page-request-buffer.pglite.test.ts"
-			],
+			"proof": ["src/lib/server/analytics/page-request-buffer.pglite.test.ts"],
 			"risk": "A counter that needs no identity keeps a trail of each person.",
 			"gap": "List every table that stores an identifier per request, with the purpose that needs it, and fail on one not listed.",
 			"closes": "test"
@@ -664,9 +586,7 @@
 			"group": "traces",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/server/name-check/check.test.ts"
-			],
+			"proof": ["src/lib/server/name-check/check.test.ts"],
 			"risk": "An unpublished product name is readable in logs or tables.",
 			"gap": "A search of cache keys and tables for the submitted name.",
 			"closes": "test"
@@ -676,9 +596,7 @@
 			"group": "traces",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/server/db/soft-references.gate.test.ts"
-			],
+			"proof": ["src/lib/server/db/soft-references.gate.test.ts"],
 			"risk": "Erasing an account leaves its traces behind.",
 			"gap": "The erasure rule of every id column that has a foreign key.",
 			"closes": "test"
@@ -688,9 +606,7 @@
 			"group": "effects",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/server/ai/trace/recorder.test.ts"
-			],
+			"proof": ["src/lib/server/ai/trace/recorder.test.ts"],
 			"risk": "The record of who approved a change can be rewritten.",
 			"gap": "Cite `src/lib/server/db/persistence-constraints.pglite.test.ts` for audit rows and revisions, and assert the same refusal for a turn trace and an AI proposal.",
 			"closes": "test"
@@ -710,9 +626,7 @@
 			"group": "work",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/server/desk/schemas.parity.test.ts"
-			],
+			"proof": ["src/lib/server/desk/schemas.parity.test.ts"],
 			"risk": "A saved layout silently loses a part.",
 			"gap": "Round-trip nested panel and layout fields too: a field lost there loses a stored layout.",
 			"closes": "test"
@@ -737,10 +651,7 @@
 			"group": "work",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/state/optimistic.svelte.test.ts",
-				"src/lib/state/concurrent-writers.test.ts"
-			],
+			"proof": ["src/lib/state/optimistic.svelte.test.ts", "src/lib/state/concurrent-writers.test.ts"],
 			"risk": "A page shows a value as saved that the server never confirmed.",
 			"gap": "Assert what the claim says when a commit returns nothing, or narrow it: today the applied value becomes the confirmed one.",
 			"closes": "test"
@@ -750,10 +661,7 @@
 			"group": "work",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/server/asset-production/run-job.test.ts",
-				"src/lib/server/asset-production/tools.test.ts"
-			],
+			"proof": ["src/lib/server/asset-production/run-job.test.ts", "src/lib/server/asset-production/tools.test.ts"],
 			"risk": "A job replaces a kept file, or publishes one by itself.",
 			"gap": "Assert that no publishing function is reachable from the job, as the modeling tools' import scan does.",
 			"closes": "test"
@@ -763,9 +671,7 @@
 			"group": "work",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/server/pim/job-folder.test.ts"
-			],
+			"proof": ["src/lib/server/pim/job-folder.test.ts"],
 			"risk": "Two runs at the same moment write into one folder.",
 			"gap": "Start two runs at the same moment and assert two folders.",
 			"closes": "test"
@@ -818,9 +724,7 @@
 			"group": "work",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/state/document-autosave.test.ts"
-			],
+			"proof": ["src/lib/state/document-autosave.test.ts"],
 			"risk": "Closing a panel drops the last edit.",
 			"gap": "Close a panel with an edit pending and assert that the edit is saved.",
 			"closes": "test"
@@ -846,10 +750,7 @@
 			"group": "hostile",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/dynamic-attributes/codec.test.ts",
-				"src/lib/dynamic-attributes/projection.test.ts"
-			],
+			"proof": ["src/lib/dynamic-attributes/codec.test.ts", "src/lib/dynamic-attributes/projection.test.ts"],
 			"risk": "A stored field definition is evaluated.",
 			"gap": "Scan the domain and its controls for evaluation, dynamic import and RegExp built from stored values.",
 			"closes": "test"
@@ -903,10 +804,7 @@
 			"group": "hostile",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/generative-ui/generative-ui.gate.test.ts",
-				"src/lib/generative-ui/policy.test.ts"
-			],
+			"proof": ["src/lib/generative-ui/generative-ui.gate.test.ts", "src/lib/generative-ui/policy.test.ts"],
 			"risk": "A model puts a script into the page.",
 			"gap": "Review the three checks as one group.",
 			"closes": "review"
@@ -930,10 +828,7 @@
 			"group": "effects",
 			"status": "partial",
 			"outcome": "rehearsed",
-			"proof": [
-				"src/lib/server/ai/proposals/execute-proposal.pglite.test.ts",
-				"approval race on PostgreSQL 16"
-			],
+			"proof": ["src/lib/server/ai/proposals/execute-proposal.pglite.test.ts", "approval race on PostgreSQL 16"],
 			"risk": "A run reported as stopped goes on changing files."
 		},
 		{
@@ -954,9 +849,7 @@
 			"group": "effects",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/server/jobs/retention.pglite.test.ts"
-			],
+			"proof": ["src/lib/server/jobs/retention.pglite.test.ts"],
 			"risk": "A job delivered twice deletes or sends twice.",
 			"gap": "Run every registered job twice on the same rows and compare what is stored after each.",
 			"closes": "test"
@@ -966,9 +859,7 @@
 			"group": "effects",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/server/notifications/scheduling.pglite.test.ts"
-			],
+			"proof": ["src/lib/server/notifications/scheduling.pglite.test.ts"],
 			"risk": "Deferred work that is cut off or repeated leaves wrong rows.",
 			"gap": "Every other deferred call run twice, and not at all, with valid stored state after both.",
 			"closes": "test"
@@ -988,9 +879,7 @@
 			"group": "effects",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/server/resilience/retry.test.ts"
-			],
+			"proof": ["src/lib/server/resilience/retry.test.ts"],
 			"risk": "A retry repeats an act that already happened.",
 			"gap": "Review each call that retries: is its work idempotent?",
 			"closes": "review"
@@ -1030,9 +919,7 @@
 			"group": "effects",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/server/ai/proposals/execute-proposal.pglite.test.ts"
-			],
+			"proof": ["src/lib/server/ai/proposals/execute-proposal.pglite.test.ts"],
 			"risk": "A change happens without a receipt and cannot be undone.",
 			"gap": "Fail the receipt write for every step tool, not only the rename.",
 			"closes": "test"
@@ -1055,9 +942,7 @@
 			"group": "effects",
 			"status": "partial",
 			"outcome": "gap",
-			"proof": [
-				"src/lib/server/dbops/operations.pglite.test.ts"
-			],
+			"proof": ["src/lib/server/dbops/operations.pglite.test.ts"],
 			"risk": "A message or payment is sent twice and nobody expected it.",
 			"gap": "List every external effect with its idempotency key or its at-least-once statement and fail on one not listed.",
 			"closes": "test"
@@ -1067,18 +952,14 @@
 			"group": "access",
 			"status": "verified",
 			"outcome": "proved",
-			"proof": [
-				"src/lib/server/auth/mcp-authorization.pglite.test.ts"
-			]
+			"proof": ["src/lib/server/auth/mcp-authorization.pglite.test.ts"]
 		},
 		{
 			"id": "mcp-authorization#insufficient-scope",
 			"group": "access",
 			"status": "verified",
 			"outcome": "proved",
-			"proof": [
-				"src/lib/server/auth/mcp-authorization.pglite.test.ts"
-			]
+			"proof": ["src/lib/server/auth/mcp-authorization.pglite.test.ts"]
 		},
 		{
 			"id": "mcp-authorization#revocation-next-request",
@@ -1105,38 +986,28 @@
 			"group": "authority",
 			"status": "verified",
 			"outcome": "proved",
-			"proof": [
-				"src/lib/server/ai/profile/profile.test.ts",
-				"src/lib/server/ai/tools/index.test.ts"
-			]
+			"proof": ["src/lib/server/ai/profile/profile.test.ts", "src/lib/server/ai/tools/index.test.ts"]
 		},
 		{
 			"id": "ai-surfaces#route-decides-surface",
 			"group": "authority",
 			"status": "verified",
 			"outcome": "proved",
-			"proof": [
-				"src/lib/server/ai/chat-orchestrator.test.ts"
-			]
+			"proof": ["src/lib/server/ai/chat-orchestrator.test.ts"]
 		},
 		{
 			"id": "layered-rag#tools-bind-user",
 			"group": "crossing",
 			"status": "verified",
 			"outcome": "proved",
-			"proof": [
-				"src/lib/server/multi-client-core.test.ts",
-				"src/lib/server/ai/profile/profile.test.ts"
-			]
+			"proof": ["src/lib/server/multi-client-core.test.ts", "src/lib/server/ai/profile/profile.test.ts"]
 		},
 		{
 			"id": "asset-production-engine#strict-request",
 			"group": "hostile",
 			"status": "verified",
 			"outcome": "proved",
-			"proof": [
-				"src/lib/asset-production/engine.test.ts"
-			]
+			"proof": ["src/lib/asset-production/engine.test.ts"]
 		},
 		{
 			"id": "encryption-key-ring#reseal-preserves-secret",
@@ -1154,47 +1025,35 @@
 			"group": "secrets",
 			"status": "verified",
 			"outcome": "proved",
-			"proof": [
-				"src/lib/server/security/aes-gcm.test.ts",
-				"src/lib/server/jobs/encryption-reseal.pglite.test.ts"
-			]
+			"proof": ["src/lib/server/security/aes-gcm.test.ts", "src/lib/server/jobs/encryption-reseal.pglite.test.ts"]
 		},
 		{
 			"id": "encryption-key-ring#opens-for-its-record",
 			"group": "secrets",
 			"status": "verified",
 			"outcome": "proved",
-			"proof": [
-				"src/lib/server/security/aes-gcm.test.ts"
-			]
+			"proof": ["src/lib/server/security/aes-gcm.test.ts"]
 		},
 		{
 			"id": "form-draft-recovery#per-account-keys",
 			"group": "crossing",
 			"status": "verified",
 			"outcome": "proved",
-			"proof": [
-				"src/lib/state/form-draft.test.ts"
-			]
+			"proof": ["src/lib/state/form-draft.test.ts"]
 		},
 		{
 			"id": "form-draft-recovery#newer-value-kept",
 			"group": "work",
 			"status": "verified",
 			"outcome": "proved",
-			"proof": [
-				"src/lib/state/interrupted-work.test.ts",
-				"tests/browser/interrupted-work.spec.ts"
-			]
+			"proof": ["src/lib/state/interrupted-work.test.ts", "tests/browser/interrupted-work.spec.ts"]
 		},
 		{
 			"id": "untrusted-content-boundary#origin-reach-declared",
 			"group": "authority",
 			"status": "verified",
 			"outcome": "proved",
-			"proof": [
-				"src/lib/server/ai/untrusted-content.gate.test.ts"
-			]
+			"proof": ["src/lib/server/ai/untrusted-content.gate.test.ts"]
 		},
 		{
 			"id": "untrusted-content-boundary#user-results-escaped",
@@ -1212,10 +1071,7 @@
 			"group": "traces",
 			"status": "verified",
 			"outcome": "proved",
-			"proof": [
-				"src/lib/server/ai/untrusted-content.gate.test.ts",
-				"src/lib/utils/markdown.test.ts"
-			]
+			"proof": ["src/lib/server/ai/untrusted-content.gate.test.ts", "src/lib/utils/markdown.test.ts"]
 		},
 		{
 			"id": "mcp-client#annotations-only-raise",
@@ -1265,9 +1121,7 @@
 			"group": "authority",
 			"status": "verified",
 			"outcome": "proved",
-			"proof": [
-				"src/lib/server/ai/mcp-client/endpoint-guard.test.ts"
-			]
+			"proof": ["src/lib/server/ai/mcp-client/endpoint-guard.test.ts"]
 		}
 	]
 }

@@ -30,14 +30,14 @@ close it. `judgments.ts` holds the part written by hand; `matrix.ts` joins it wi
 | **access**: someone acts as an account without the right to | 4 | 1 | 0 | 2 | 7 |
 | **crossing**: one person receives what belongs to another | 2 | 0 | 0 | 0 | 6 |
 | **secrets**: a credential can be read | 4 | 0 | 0 | 1 | 7 |
-| **traces**: what a person did is kept or sent without them knowing | 1 | 0 | 0 | 0 | 8 |
+| **traces**: what a person did is kept or sent without them knowing | 1 | 0 | 0 | 2 | 6 |
 | **work**: saved or unsaved work disappears | 1 | 0 | 0 | 1 | 12 |
 | **effects**: a step runs twice, or a stale run writes | 0 | 0 | 0 | 3 | 9 |
 | **hostile**: outside data runs as code or markup | 1 | 0 | 0 | 0 | 6 |
-| **All 103** | 21 | 7 | 2 | 9 | 64 |
+| **All 103** | 21 | 7 | 2 | 11 | 62 |
 
 *Closed* means a test in the suite now asserts the part that was missing. *Rehearsed* means a run of this goal showed it on a real
-PostgreSQL or in a real container, and nothing in the gate repeats that run.
+PostgreSQL, in a real container or browser, and nothing in the gate repeats that run.
 
 ## The group that was tested
 
@@ -90,15 +90,17 @@ fixed before this result.
 | Start with a short credential, one with a space, a short old one, and an old one equal to the new | Refused each time, exit 2 | Both credentials follow the same rules |
 | Approval race: 60 rounds, 8 callers, strangers mixed in | One write per plan, one undo per plan, always the owner's; no write after a run was stopped | The approval is used once and a stopped run stays stopped |
 | Two writers: 100 rounds, 8 saves of one version | One saved, seven told of a conflict. Without the lock more than one was told "saved" in 100 of 100 | Base versions hold on a real database |
+| Read-aloud and voice browser specs | 77 of 77 cases, over two servers | No request leaves for another origin and no network voice is used, with a stand-in for the speech engine |
 | Outbox race: 200 rounds, 8 callers | 600 rows for 600 deliveries | One delivery per channel |
 
 The three races ran on PostgreSQL 16 with 16 to 24 connections. PGlite has one connection and cannot show them. The scripts come from #420, #425 and #466.
 
-VOICE_PENDING
+The browser specs need both servers. On the development server 73 passed. Three of the other four expect the file addresses of a production build and passed on one. The last failed while the
+server was still compiling the page, which reloaded it, and passed on the second run of a fresh server. The production build could not be used for that one: the case did not finish there.
 
 ## What stays open
 
-`matrix.json` names each gap. By what would close it: a local test 43, a review 18, a browser 5, a PostgreSQL rehearsal 2, a real device 2, platform logs 2.
+`matrix.json` names each gap. By what would close it: a local test 43, a review 19, a browser 4, a PostgreSQL rehearsal 2, a real device 2, platform logs 2.
 
 - **No live evidence exists** for four claims: what a real speech engine sends while it reads (`read-aloud`, 2 claims), and what the hosting platform keeps of a
   request (`mcp-authorization#no-secret-logging`, `agentic-parametric-modeling#never-logged`).

@@ -83,10 +83,9 @@ export function deriveMatrix(): MatrixRow[] {
 
 if (import.meta.main) {
 	const rows = deriveMatrix();
-	writeFileSync(
-		join(import.meta.dirname, 'matrix.json'),
-		`${JSON.stringify({ base: BASE, groups: GROUPS, rows }, null, '\t')}\n`,
-	);
+	const file = join(import.meta.dirname, 'matrix.json');
+	writeFileSync(file, JSON.stringify({ base: BASE, groups: GROUPS, rows }));
+	execFileSync('bunx', ['biome', 'format', '--write', file]);
 	const count = (group: string, outcome: string, whole?: boolean) =>
 		rows.filter((row) => row.group === group && row.outcome === outcome && (whole === undefined || whole === !row.gap))
 			.length;
