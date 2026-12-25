@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import {
+	type AcceptanceScene,
 	type DeviceRecord,
 	type FallbackResult,
 	FRAME_TARGET_MS,
@@ -13,7 +14,6 @@ import {
 	MISSED_FRAME_MS,
 	type ReadFacts,
 	SCENE_NAMES,
-	type SceneName,
 	type SceneResult,
 	unmeasuredRecord,
 } from './device-record.ts';
@@ -57,7 +57,7 @@ interface Scene {
 	motion: 'unfold' | 'scroll';
 	reducedMotion: boolean;
 }
-const SCENES: Record<SceneName, Scene> = {
+const SCENES: Record<AcceptanceScene, Scene> = {
 	'unfold-svg': { path: PRODUCT_BROWSER, drawing: 'svg', motion: 'unfold', reducedMotion: false },
 	'unfold-webgl': { path: PRODUCT_BROWSER, drawing: '3d', motion: 'unfold', reducedMotion: false },
 	'unfold-svg-reduced-motion': { path: PRODUCT_BROWSER, drawing: 'svg', motion: 'unfold', reducedMotion: true },
@@ -328,7 +328,7 @@ interface TraceEvent {
 }
 
 async function recordTrace(page: DevtoolsPage, read: ReadFacts, file: string) {
-	const name: SceneName = read.drawingChosen === 'webgl' ? 'unfold-webgl' : 'unfold-svg';
+	const name: AcceptanceScene = read.drawingChosen === 'webgl' ? 'unfold-webgl' : 'unfold-svg';
 	const scene = SCENES[name];
 	await openScene(page, scene.path, scene.drawing);
 	await move(page, scene);
