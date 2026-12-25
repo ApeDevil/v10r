@@ -31,13 +31,16 @@ describe('adaptive cylinder sides', () => {
 		for (const moment of MOMENTS) {
 			const full = scene.poseAt(moment);
 			const drawn = draw(full);
-			full.solids.forEach((solid, index) => {
-				if (solid.shape !== 'cylinder') return expect(drawn.solids[index]).toBe(solid);
+			for (const [index, solid] of full.solids.entries()) {
+				if (solid.shape !== 'cylinder') {
+					expect(drawn.solids[index]).toBe(solid);
+					continue;
+				}
 				for (const turn of TURNS) {
 					const [own, other] = [solid, drawn.solids[index]].map((at) => pictureOutline(at, scene.pixelsPerCell, turn));
 					expect(outlineDistance(own, other)).toBeLessThanOrEqual(TOLERANCE);
 				}
-			});
+			}
 		}
 	});
 

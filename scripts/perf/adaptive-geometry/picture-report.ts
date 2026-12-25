@@ -20,7 +20,7 @@ const ROUND = 128;
 /** Bytes a vertex takes in the WebGL buffers: three floats of place and four of colour. */
 const VERTEX_BYTES = 28;
 
-const momentsOf = (scene: Scene, count: number) => Array.from({ length: count + 1 }, (_, index) => index / count);
+const momentsOf = (count: number) => Array.from({ length: count + 1 }, (_, index) => index / count);
 const round = (value: number, digits = 2) => Math.round(value * 10 ** digits) / 10 ** digits;
 const asRound = (solid: PoseSolid): PoseSolid => ({ ...solid, shape: 'prism', profile: outlineOf(ROUND) });
 
@@ -59,7 +59,7 @@ function amounts(scene: Scene, arm: Arm) {
 function outlines(scene: Scene, arm: Arm) {
 	const draw = drawnBy(arm, scene);
 	const result = { furthest: 0, 'full from round': 0, 'arm from round': 0, 'least area': 1, cylinders: 0, over: 0 };
-	for (const t of momentsOf(scene, scene.frames)) {
+	for (const t of momentsOf(scene.frames)) {
 		const full = scene.poseAt(t);
 		const drawn = draw(full);
 		full.solids.forEach((solid, index) => {
