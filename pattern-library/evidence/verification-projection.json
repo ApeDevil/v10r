@@ -4,80 +4,69 @@
 	"registry": "03e1368175bd1656",
 	"summary": {
 		"maturity": {
-			"planned": 6,
-			"implemented": 14,
-			"demonstrated": 175,
+			"planned": 5,
+			"implemented": 8,
+			"demonstrated": 182,
 			"proven": 1
 		},
 		"health": {
-			"not-run": 8,
-			"stale": 71,
+			"failed": 2,
+			"incomplete": 2,
+			"not-run": 5,
+			"stale": 4,
 			"unscoped": 12,
-			"unverified-showcase": 187
+			"unverified-showcase": 179
 		},
 		"invariants": {
-			"verified": 62,
-			"partial": 260,
-			"unverified": 111,
-			"failing": 0
+			"verified": 64,
+			"partial": 299,
+			"unverified": 67,
+			"failing": 3
 		}
 	},
 	"records": {
 		"multi-client-core": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 4 of 4 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "multi-client-core#domains-framework-free",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"multi-client-core/architecture-gate-framework-free"
+					],
+					"gap": "Static import scan (static and dynamic specifiers) of src/lib/server: no @sveltejs/kit (any entry point) or $app/ import outside the adapter shapes (server/http/**, *.hook.ts, *.adapter.ts), with an empty ratchet and planted violations. $app/env variable reads are ratcheted separately (26 recorded) and the dev/building flags are allowed, so the literal 'nothing from $app/' is not asserted; a re-export through a non-domain module is not followed."
 				},
 				{
 					"invariant": "multi-client-core#tools-return-errors",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"multi-client-core/multi-client-tool-adapter"
+					],
+					"gap": "Every manifest tool that calls a domain is run with that domain rejecting: all return { error } without the driver text. Tools that reach no domain are not run."
 				},
 				{
 					"invariant": "multi-client-core#manifest-fail-closed",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"multi-client-core/profile-manifest-equivalence"
+					],
+					"gap": "Each profile, fully granted, mounts exactly the TOOL_MANIFEST tools of its surface (infrastructure tools set aside), so a tool absent from the manifest is not mounted; that AI tools get a narrower permission set than the human UI is not asserted."
 				},
 				{
 					"invariant": "multi-client-core#userid-by-closure",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"multi-client-core/multi-client-tool-adapter"
+					],
+					"gap": "Every desk tool calls its domain with the factory's user id even when the input carries a forged one; that the factory is only reached after authentication is not asserted here."
 				}
 			],
 			"health": [
-				{
-					"evidence": "multi-client-core/handle-chain-order",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/csrf-transport-gate",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/architecture-gate-framework-free",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/profile-manifest-equivalence",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/multi-client-tool-adapter",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "multi-client-core/showcase-showcases-cycle-form",
 					"state": "unverified-showcase",
@@ -98,45 +87,57 @@
 				{
 					"evidence": "multi-client-core/handle-chain-order",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/csrf-transport-gate",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/architecture-gate-framework-free",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"multi-client-core#domains-framework-free"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/profile-manifest-equivalence",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"multi-client-core#manifest-fail-closed"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -175,12 +176,17 @@
 				{
 					"evidence": "multi-client-core/multi-client-tool-adapter",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"multi-client-core#tools-return-errors",
+						"multi-client-core#userid-by-closure"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
@@ -1066,14 +1072,9 @@
 					"detail": "unscoped: exercises the /showcases/interop showcase this record is demonstrated on; no invariant of this record is asserted by it"
 				},
 				{
-					"evidence": "agentic-architecture/browser-interop-lab",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
 					"evidence": "agentic-architecture/showcase-showcases-interop",
 					"state": "unverified-showcase",
-					"detail": "its check agentic-architecture/browser-interop-lab has no applicable passing result"
+					"detail": "its check agentic-architecture/browser-interop-lab passed but declares no scope (no covers, no claims), so it shows nothing about the route"
 				}
 			],
 			"evidence": [
@@ -1126,12 +1127,15 @@
 				{
 					"evidence": "agentic-architecture/browser-interop-lab",
 					"kind": "browser-test",
-					"decision": "stale",
+					"decision": "unscoped",
 					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
@@ -1142,7 +1146,7 @@
 					"result": "none",
 					"via": {
 						"evidence": "agentic-architecture/browser-interop-lab",
-						"decision": "stale"
+						"decision": "unscoped"
 					},
 					"verifies": [],
 					"partial": [],
@@ -1272,26 +1276,40 @@
 				{
 					"invariant": "external-service-runtime#wire-types-authority",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"external-service-runtime/contract-freshness"
+					],
+					"gap": "asserts contract.generated.ts equals what openapi.json generates and that openapi.json's hash matches what check.sh recorded after its Rust tests passed; that openapi.json is generated from the Rust wire types and the serializer round trip in both directions run only in cargo tests not listed here, trusted via the manifest"
 				},
 				{
 					"invariant": "external-service-runtime#mirrors-pinned-to-spec",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"external-service-runtime/client-success",
+						"external-service-runtime/client-failures",
+						"external-service-runtime/contract-mirrors"
+					],
+					"gap": "only the 'responses open' clause: an extra response field is ignored by the tolerant reader; only 'requests validate closed': an invalid request and an unknown request key are refused before anything is sent; asserts the valibot mirrors match openapi.json, fourteen realistic mutations (including an unmodelled allOf keyword and a reopened request) are reported at their path, and each operation's path, method, auth, request/response component and declared error statuses match the spec; the compile-time pin to the generated types is a typecheck, not this test, and the mutations are examples, not every modelled keyword"
 				},
 				{
 					"invariant": "external-service-runtime#service-checked-bearer",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"external-service-runtime/client-success"
+					],
+					"gap": "client side only: the credential is sent to /v1/status and not to /health/live; nothing here checks the service enforces it"
 				},
 				{
 					"invariant": "external-service-runtime#deadline-one-failure-kind",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"external-service-runtime/client-failures"
+					],
+					"gap": "over a real loopback socket: a slow answer times out with one attempt, oversized/non-JSON/wrong-shape 2xx bodies are malformed_response, each listed status maps to one kind, a refused connection is retried once only for an idempotent operation, a retry shares the first attempt's deadline, a non-idempotent request reset after arrival is sent once, and a body cut mid-stream is not retried"
 				},
 				{
 					"invariant": "external-service-runtime#service-bounds-callers",
@@ -1314,72 +1332,39 @@
 				{
 					"invariant": "external-service-runtime#release-names-contract",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"external-service-runtime/contract-freshness",
+						"external-service-runtime/contract-skew"
+					],
+					"gap": "asserts the committed release record is consistent, a contract change under a recorded release and a patch release that changes the contract are refused, minor/major bumps are accepted and the digest ignores prose and key order; the skew-as-diagnosis clause is not here; asserts contractSkew's classification for ten version pairs (patch none, 0.x minor breaking, additive service_ahead/service_behind, major breaking, pre-release unknown); that skew is only reported and never gates a call is not asserted"
 				},
 				{
 					"invariant": "external-service-runtime#no-secret-in-output",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"external-service-runtime/client-secrets",
+						"external-service-runtime/isolation-gate",
+						"external-service-runtime/target-rules"
+					],
+					"gap": "asserts results and console.warn lines of 200/401/500/refused calls contain neither the token, the origin nor 127.0.0.1; thrown errors and the service's own logs are not checked here, nor the one-module and private-host clauses; only the 'environment read in one server-only module' clause: the EXTERNAL_SERVICE_* names appear only in src/env.ts, targets.adapter.ts and the vitest setup; only the 'plain http carries the credential only to private hosts' clause: remote requires https, local accepts http only to private/loopback/single-label hosts, and isPrivateHost classifies twelve hosts"
 				},
 				{
 					"invariant": "external-service-runtime#service-optional",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"external-service-runtime/isolation-gate"
+					],
+					"gap": "asserts only files in the showcase's own four directories import a showcases/external-service module; 'configuration resolved per call', 'no network work on page load' and 'no fault-injection switches' are not asserted"
 				}
 			],
 			"health": [
 				{
-					"evidence": "external-service-runtime/client-success",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "external-service-runtime/client-failures",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "external-service-runtime/client-secrets",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "external-service-runtime/contract-mirrors",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "external-service-runtime/contract-freshness",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "external-service-runtime/contract-skew",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "external-service-runtime/lab-limiter-policy",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
 					"evidence": "external-service-runtime/log-writer-rust",
 					"state": "not-run",
 					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "external-service-runtime/isolation-gate",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "external-service-runtime/target-rules",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
 				},
 				{
 					"evidence": "external-service-runtime/container-smoke",
@@ -1406,78 +1391,107 @@
 				{
 					"evidence": "external-service-runtime/client-success",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"external-service-runtime#mirrors-pinned-to-spec",
+						"external-service-runtime#service-checked-bearer"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "external-service-runtime/client-failures",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"external-service-runtime#mirrors-pinned-to-spec",
+						"external-service-runtime#deadline-one-failure-kind"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "external-service-runtime/client-secrets",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"external-service-runtime#no-secret-in-output"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "external-service-runtime/contract-mirrors",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"external-service-runtime#mirrors-pinned-to-spec"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "external-service-runtime/contract-freshness",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"external-service-runtime#wire-types-authority",
+						"external-service-runtime#release-names-contract"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "external-service-runtime/contract-skew",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"external-service-runtime#release-names-contract"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "external-service-runtime/lab-limiter-policy",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -1508,23 +1522,32 @@
 				{
 					"evidence": "external-service-runtime/isolation-gate",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"external-service-runtime#no-secret-in-output",
+						"external-service-runtime#service-optional"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "external-service-runtime/target-rules",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"external-service-runtime#no-secret-in-output"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -1927,8 +1950,8 @@
 			"health": [
 				{
 					"evidence": "responsive-sidebar/drawer-yields",
-					"state": "not-run",
-					"detail": "no recorded execution"
+					"state": "incomplete",
+					"detail": "did not run: the mobile drawer yields to a dialog opened from it, and focus comes home"
 				},
 				{
 					"evidence": "responsive-sidebar/showcase-showcases-shell-sidebar",
@@ -1951,9 +1974,9 @@
 				{
 					"evidence": "responsive-sidebar/drawer-yields",
 					"kind": "browser-test",
-					"decision": "not-run",
+					"decision": "incomplete",
 					"counts": false,
-					"result": "none",
+					"result": "incomplete",
 					"verifies": [],
 					"partial": [],
 					"observed": [],
@@ -2057,8 +2080,8 @@
 			"health": [
 				{
 					"evidence": "modal-layer-stack/overlay-focus-return",
-					"state": "not-run",
-					"detail": "no recorded execution"
+					"state": "incomplete",
+					"detail": "did not run: Escape closes an app-level dialog and focus returns to its trigger"
 				},
 				{
 					"evidence": "modal-layer-stack/showcase-showcases-shell-modals",
@@ -2107,9 +2130,9 @@
 				{
 					"evidence": "modal-layer-stack/overlay-focus-return",
 					"kind": "browser-test",
-					"decision": "not-run",
+					"decision": "incomplete",
 					"counts": false,
-					"result": "none",
+					"result": "incomplete",
 					"verifies": [],
 					"partial": [],
 					"observed": [],
@@ -2388,20 +2411,26 @@
 			]
 		},
 		"component-system": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 3 of 3 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "component-system#no-raw-elements",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"component-system/component-first-gate"
+					],
+					"gap": "Every native control outside the primitive layer must be a listed disposition; the list allows named exceptions."
 				},
 				{
 					"invariant": "component-system#token-styling-pipeline",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"component-system/color-token-gate"
+					],
+					"gap": "Colour literals only, with listed data sources and exceptions; spacing literals are not checked."
 				},
 				{
 					"invariant": "component-system#zero-margin-gap-layout",
@@ -2415,26 +2444,6 @@
 					"evidence": "component-system/dock-state-example",
 					"state": "unscoped",
 					"detail": "unscoped: the file tests dock layout algebra, the dock reducer and focus derivation; none of its assertions concern raw elements, the CVA/UnoCSS/token pipeline or margins, and the registry lists it only as an example of a co-located test. Format-5 note: Example colocated component test"
-				},
-				{
-					"evidence": "component-system/dock-state-example",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "component-system/component-first-gate",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "component-system/color-token-gate",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "component-system/form-field-wiring",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
 				},
 				{
 					"evidence": "component-system/showcase-showcases-ui-components",
@@ -2481,12 +2490,14 @@
 				{
 					"evidence": "component-system/dock-state-example",
 					"kind": "unit-test",
-					"decision": "stale",
+					"decision": "unscoped",
 					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -2580,34 +2591,44 @@
 				{
 					"evidence": "component-system/component-first-gate",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"component-system#no-raw-elements"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "component-system/color-token-gate",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"component-system#token-styling-pipeline"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "component-system/form-field-wiring",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
@@ -2921,45 +2942,58 @@
 					"by": [
 						"read-aloud/eligibility-policy",
 						"read-aloud/pipeline-narration",
-						"read-aloud/composed-narration"
+						"read-aloud/composed-narration",
+						"read-aloud/read-aloud-browser"
 					],
-					"gap": "the policy itself: the threshold boundary, sums of blocks, language weighing for de and ru, link-only blocks, overrides and determinism; on synthetic blocks; rendered markdown: one control per substantial section at the boundary, subsections read with their section, the highest rank as section rank, code/tables/link lists not counted, the lead without a control, author overrides, a newly added section inheriting, no change without narration; build-rendered markup: sections drawn in their own <section> decided by the policy, a newly added composed section inheriting, tables/code/skipped parts not counted, heading overrides, per-language template; the markup written back unchanged; on synthetic fragments"
+					"gap": "the policy itself: the threshold boundary, sums of blocks, language weighing for de and ru, link-only blocks, overrides and determinism; on synthetic blocks; rendered markdown: one control per substantial section at the boundary, subsections read with their section, the highest rank as section rank, code/tables/link lists not counted, the lead without a control, author overrides, a newly added section inheriting, no change without narration; build-rendered markup: sections drawn in their own <section> decided by the policy, a newly added composed section inheriting, tables/code/skipped parts not counted, heading overrides, per-language template; the markup written back unchanged; on synthetic fragments; a built docs page shows one control per substantial h2 beside its heading, none on a short section or a subsection, no duplicates; /ced shows controls decided from its drawn perspectives; mocked speech, Chromium only"
 				},
 				{
 					"invariant": "read-aloud#whole-reading",
 					"inherited": false,
 					"status": "partial",
 					"by": [
-						"read-aloud/composed-narration"
+						"read-aloud/composed-narration",
+						"read-aloud/read-aloud-browser"
 					],
-					"gap": "a whole-document place before the lead with two template models, offered where every section is short and not on a document of code, never sections marked skipped, a document marked never without one; a region reading named by its label; on synthetic documents"
+					"gap": "a whole-document place before the lead with two template models, offered where every section is short and not on a document of code, never sections marked skipped, a document marked never without one; a region reading named by its label; on synthetic documents; a built docs page reads title, description, every section and the last one in order, no table cell or code listing, no block twice in a row, each section block once; switching with section controls and pagehide; a document of short sections; English on /ru, German words for a German tutorial; 44 px and no overflow on a phone; absent without script; mocked speech, Chromium only"
 				},
 				{
 					"invariant": "read-aloud#reader-starts-reading",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"read-aloud/read-aloud-browser"
+					],
+					"gap": "start, Stop, switching between controls, a perspective change and client-side route changes, including one between two documents that re-wires the new one; with speechSynthesis mocked, in Chromium only; a /ced perspective switch stops its reading"
 				},
 				{
 					"invariant": "read-aloud#on-device-voice-only",
 					"inherited": false,
 					"status": "partial",
 					"by": [
-						"read-aloud/local-voice-choice"
+						"read-aloud/local-voice-choice",
+						"read-aloud/read-aloud-browser"
 					],
-					"gap": "the choice itself: only localService voices, exact tag before language, null when none; a chosen voice honoured only while listed, on-device and of its language; on synthetic voice lists"
+					"gap": "the choice itself: only localService voices, exact tag before language, null when none; a chosen voice honoured only while listed, on-device and of its language; on synthetic voice lists; a network-only voice list speaks nothing and offers Voice setup, recovering on voiceschanged; a chosen voice is honoured and a stale, foreign or unreadable choice falls back; mocked voices"
 				},
 				{
 					"invariant": "read-aloud#rendered-prose-only",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"read-aloud/read-aloud-browser"
+					],
+					"gap": "the Code Garden introduction in German and English blocks in reading order without breadcrumbs, control or label; a docs section read with its subsection and stopping before the next, in English on /de; a German tutorial with German voices; mocked playback; a /ced perspective read whole without other perspectives' text or code names; the landing page's heading, line and explanation without its cards in en, de and ru"
 				},
 				{
 					"invariant": "read-aloud#nothing-leaves-the-device",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"read-aloud/read-aloud-browser",
+						"read-aloud/voice-assistance-browser"
+					],
+					"gap": "no request after activation except same-origin scripts, and with Voice Assistance open only its same-origin guidance file; nothing requested and no voice listed before a reader asks; with speechSynthesis mocked, so a real engine's own traffic is not observed; reading and Voice Assistance contact no other origin; declining the download offer sends nothing and keeps nothing; after agreement only api.github.com and huggingface.co are contacted, and a model that is not the pinned one is refused and not kept (stand-in responses, no real download)"
 				},
 				{
 					"invariant": "read-aloud#reading-without-it",
@@ -2968,31 +3002,40 @@
 					"by": [
 						"read-aloud/garden-inventory",
 						"read-aloud/pipeline-narration",
-						"read-aloud/composed-narration"
+						"read-aloud/composed-narration",
+						"read-aloud/read-aloud-browser"
 					],
-					"gap": "every control in the built /code-garden HTML starts hidden, and the controls match the inventory exactly in en, de and ru; pipeline controls start hidden and carry no hydration markers; author raw HTML never survives sanitizing; whole and section places start hidden"
+					"gap": "every control in the built /code-garden HTML starts hidden, and the controls match the inventory exactly in en, de and ru; pipeline controls start hidden and carry no hydration markers; author raw HTML never survives sanitizing; whole and section places start hidden; no visible control and fragment navigation intact without script; Voice setup without speechSynthesis"
 				},
 				{
 					"invariant": "read-aloud#state-never-stuck",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"read-aloud/read-aloud-browser"
+					],
+					"gap": "completion, an utterance failure (reported in Voice Assistance with its code), cancellation and a late voice list return the control to a true state and name"
 				},
 				{
 					"invariant": "read-aloud#reading-controls-in-place",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"read-aloud/read-aloud-browser"
+					],
+					"gap": "no group on a quiet page, one beside the reading control; pause speaks nothing, resume speaks the rest of the block from the reported word, twice in a row, and from the block's start without boundaries; each speed step re-speaks from that word at the new rate, none while paused, back to 1x after four, kept for the next reading; Stop, another control, completion with focus return and navigation remove it; keyboard; words in en, de and ru on docs, a tutorial, /code-garden, the landing page and /ced; 44 px and no overflow on phones; absent without speech synthesis; boundaries and playback mocked, Chromium only"
 				},
 				{
 					"invariant": "read-aloud#voice-assistance",
 					"inherited": false,
 					"status": "partial",
 					"by": [
+						"read-aloud/read-aloud-browser",
+						"read-aloud/voice-assistance-browser",
 						"read-aloud/voice-condition",
 						"read-aloud/voice-assistance-markup"
 					],
-					"gap": "the reported condition from what the browser lists: unsupported, pending, empty, network-only, missing languages of a mixed-language target, error, ready; counts; on synthetic voice lists; the build-drawn dialog in en, de and ru: one modal dialog with its own styles, every condition, view and platform, no script; Linux commands the reader runs and official and upstream links; previews in their own language"
+					"gap": "a network-only, empty, late or mixed-language voice list and an absent API open one dialog with the matching condition and missing languages in the page's language; setup opened on the platform the user agent names, another chosen by hand; Check voices again waits for a late list and returns the control without reading; Escape and Back to reading return focus; a failed utterance; fits a 360 px phone with 44 px targets in ru; mocked speech, Chromium only; a section reading's Change voice opens the shared dialog, and I hear nothing in it shows the checks, while the browser reports speech; a missing German voice offers setup and the optional download; mocked voices; the reported condition from what the browser lists: unsupported, pending, empty, network-only, missing languages of a mixed-language target, error, ready; counts; on synthetic voice lists; the build-drawn dialog in en, de and ru: one modal dialog with its own styles, every condition, view and platform, no script; Linux commands the reader runs and official and upstream links; previews in their own language"
 				},
 				{
 					"invariant": "read-aloud#voice-choice",
@@ -3000,9 +3043,11 @@
 					"status": "partial",
 					"by": [
 						"read-aloud/local-voice-choice",
+						"read-aloud/read-aloud-browser",
+						"read-aloud/voice-assistance-browser",
 						"read-aloud/voice-choice-storage"
 					],
-					"gap": "a stale, network or foreign chosen voice falls back to the automatic choice; on synthetic voice lists; a choice per language kept, returned to automatic and forgotten; unreadable entries and missing storage read as no choice and never throw; storage stubbed"
+					"gap": "a stale, network or foreign chosen voice falls back to the automatic choice; on synthetic voice lists; the reading controls' settings pause the reading and open Voices; a chosen on-device voice previews its fixed sentence, applies on resume, persists across a reload and resets to automatic; network voices are never offered; mocked speech, Chromium only; the same sample played and stopped with each voice, a chosen voice kept and used by the next reading; mocked voices; a choice per language kept, returned to automatic and forgotten; unreadable entries and missing storage read as no choice and never throw; storage stubbed"
 				},
 				{
 					"invariant": "read-aloud#verified-provisioning",
@@ -3012,33 +3057,13 @@
 						"read-aloud/voice-provisioning",
 						"read-aloud/runtime-source-check",
 						"read-aloud/runtime-kept-once",
-						"read-aloud/opt-in-capability-contract"
+						"read-aloud/opt-in-capability-contract",
+						"read-aloud/read-aloud-showcase-browser"
 					],
-					"gap": "configuration then model fetched directly with anonymous options, kept with their digests only on a pin match; caps, 429/5xx, redirect and configuration refusals keep nothing; cancel; a storage refusal clears what was written; a kept model that no longer matches is detected; injected fetch, real SHA-256; every pinned upstream commit confirmed anonymously before any download; a removed commit stops it and is told apart from a blocked, rate-limited or unexpected answer; cancel; injected fetch; a runtime file fetched once from this site and read from the voice cache after that; over-cap or failed fetches keep nothing; a removed file told from a blocked one by a bodiless check; earlier versions pruned; in-memory Cache Storage; the runtime files are declared as an opt-in capability that no ordinary page loads, and the edge rule path matches every runtime file and nothing else"
+					"gap": "configuration then model fetched directly with anonymous options, kept with their digests only on a pin match; caps, 429/5xx, redirect and configuration refusals keep nothing; cancel; a storage refusal clears what was written; a kept model that no longer matches is detected; injected fetch, real SHA-256; every pinned upstream commit confirmed anonymously before any download; a removed commit stops it and is told apart from a blocked, rate-limited or unexpected answer; cancel; injected fetch; a runtime file fetched once from this site and read from the voice cache after that; over-cap or failed fetches keep nothing; a removed file told from a blocked one by a bodiless check; earlier versions pruned; in-memory Cache Storage; the runtime files are declared as an opt-in capability that no ordinary page loads, and the edge rule path matches every runtime file and nothing else; nothing requested before agreement or on opening the offer; the source check before a direct GET without body or cookie; a model that is not the pinned one refused and nothing kept; cancel; removed and blocked sources and runtime files told apart before any download; a corrupted kept voice deleted without a request; a second start after a reload transfers none of the runtime; upstream answered by stand-ins, Chromium on the dev server only"
 				}
 			],
-			"health": [
-				{
-					"evidence": "read-aloud/read-aloud-browser",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "read-aloud/voice-assistance-browser",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "read-aloud/read-aloud-showcase-browser",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "read-aloud/read-aloud-showcase",
-					"state": "unverified-showcase",
-					"detail": "its check read-aloud/read-aloud-showcase-browser has no applicable passing result"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "read-aloud/local-voice-choice",
@@ -3122,23 +3147,45 @@
 				{
 					"evidence": "read-aloud/read-aloud-browser",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"read-aloud#section-eligibility",
+						"read-aloud#whole-reading",
+						"read-aloud#reader-starts-reading",
+						"read-aloud#on-device-voice-only",
+						"read-aloud#rendered-prose-only",
+						"read-aloud#nothing-leaves-the-device",
+						"read-aloud#reading-without-it",
+						"read-aloud#state-never-stuck",
+						"read-aloud#reading-controls-in-place",
+						"read-aloud#voice-assistance",
+						"read-aloud#voice-choice"
+					],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "read-aloud/voice-assistance-browser",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"read-aloud#nothing-leaves-the-device",
+						"read-aloud#voice-assistance",
+						"read-aloud#voice-choice"
+					],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
@@ -3262,23 +3309,28 @@
 				{
 					"evidence": "read-aloud/read-aloud-showcase-browser",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"read-aloud#verified-provisioning"
+					],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "read-aloud/read-aloud-showcase",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "read-aloud/read-aloud-showcase-browser",
-						"decision": "stale"
+						"decision": "partially-verifies"
 					},
 					"verifies": [],
 					"partial": [],
@@ -4052,23 +4104,17 @@
 				{
 					"invariant": "pattern-index#surfaces-agree",
 					"inherited": false,
-					"status": "partial",
+					"status": "failing",
 					"by": [
 						"pattern-index/surface-consistency"
-					],
-					"gap": "Compares the data each surface renders from (catalog rows, explorer JSON, committed pages and skill references, get_pattern text, Vely rows, showcase links); the rendered HTML of the catalog, the explorer and the MCP App View is not compared."
+					]
 				}
 			],
 			"health": [
 				{
-					"evidence": "pattern-index/explorer-browser",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "pattern-index/atlas-browser",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
+					"evidence": "pattern-index/surface-consistency",
+					"state": "failed",
+					"detail": "multi-client-core reads the same on every surface > maturity and health: expected '---\\ntitle: \"Multi-client core\"\\ndesc…' to contain '**Maturity (derived):** implemented (…'; pattern-mcp reads the same on every surface > maturity and health: expected '---\\ntitle: \"Pattern MCP\"\\ndescriptio…' to contain '**Maturity (derived):** implemented (…'; external-service-runtime reads the same on every surface > maturity and health: expected '---\\ntitle: \"External service runtime…' to contain '**Maturity (derived):** implemented (…'; component-system reads the same on every surface > maturity and health: expected '---\\ntitle: \"Component-first UI syste…' to contain '**Maturity (derived):** implemented (…'; database-bootstrap-seed reads the same on every surface > maturity and health: expected '---\\ntitle: \"Database bootstrap and s…' to contain '**Maturity (derived):** implemented (…'; asset-production-engine reads the same on every surface > maturity and health: expected '---\\ntitle: \"Asset production engine\"…' to contain '**Maturity (derived):** implemented (…'; agentic-parametric-modeling reads the same on every surface > maturity and health: expected '---\\ntitle: \"Agentic parametric model…' to contain '**Maturity (derived):** implemented (…'; main-thread-budget reads the same on every surface > maturity and health: expected '---\\ntitle: \"Main-thread budget\"\\ndes…' to contain '**Maturity (derived):** implemented (…'; software-assurance reads the same on every surface > maturity and health: expected '---\\ntitle: \"Software Assurance\"\\ndes…' to contain '**Maturity (derived):** planned (heal…'"
 				}
 			],
 			"evidence": [
@@ -4106,38 +4152,40 @@
 				{
 					"evidence": "pattern-index/surface-consistency",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
-					"result": "passed",
+					"decision": "failed",
+					"counts": false,
+					"result": "failed",
 					"verifies": [],
-					"partial": [
-						"pattern-index#surfaces-agree"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "pattern-index/explorer-browser",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "pattern-index/atlas-browser",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				}
 			]
@@ -4424,12 +4472,12 @@
 		},
 		"agent-skills": {
 			"maturity": "demonstrated",
-			"reason": "shown working; 2 of 3 invariants not verified",
+			"reason": "shown working; 3 of 3 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "agent-skills#skills-generated-gated",
 					"inherited": false,
-					"status": "verified",
+					"status": "failing",
 					"by": [
 						"agent-skills/committed-tree"
 					]
@@ -4437,13 +4485,10 @@
 				{
 					"invariant": "agent-skills#progressive-disclosure-limits",
 					"inherited": false,
-					"status": "partial",
+					"status": "failing",
 					"by": [
-						"agent-skills/committed-tree",
-						"agent-skills/renderer",
-						"agent-skills/spec-validator"
-					],
-					"gap": "Runs the validator over the committed tree, whose body check allows exactly 500 lines and 5,000 tokens (> not >=) against the invariant's \"under\", and counts tokens as characters/4; that detail lives in references/ is not asserted.; Validates the generated tree with the same validator (500-line / 5,000-token ceiling inclusive, chars/4 estimate); placement of detail in references/ is inferred from deep records having reference files, not asserted.; Shows bodies of 501 lines or 5,001 estimated tokens are rejected; bodies of exactly 500 lines / 5,000 tokens are accepted, which is not \"under\", and tokens are estimated as chars/4."
+						"agent-skills/committed-tree"
+					]
 				},
 				{
 					"invariant": "agent-skills#maturity-honest",
@@ -4457,37 +4502,31 @@
 			],
 			"health": [
 				{
+					"evidence": "agent-skills/committed-tree",
+					"state": "failed",
+					"detail": "committed skills/ tree > matches the registry (run bun run skills:build) and is spec-valid: v10r-foundations/SKILL.md: expected '---\\nname: v10r-foundations\\ndescript…' to be '---\\nname: v10r-foundations\\ndescript…' // Object.is equality"
+				},
+				{
 					"evidence": "agent-skills/browser-interop-lab",
 					"state": "unscoped",
 					"detail": "unscoped: exercises the /showcases/interop showcase this record is demonstrated on; no invariant of this record is asserted by it"
 				},
 				{
-					"evidence": "agent-skills/browser-interop-lab",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
 					"evidence": "agent-skills/showcase-showcases-interop",
 					"state": "unverified-showcase",
-					"detail": "its check agent-skills/browser-interop-lab has no applicable passing result"
+					"detail": "its check agent-skills/browser-interop-lab passed but declares no scope (no covers, no claims), so it shows nothing about the route"
 				}
 			],
 			"evidence": [
 				{
 					"evidence": "agent-skills/committed-tree",
 					"kind": "unit-test",
-					"decision": "verifies",
-					"counts": true,
-					"result": "passed",
-					"verifies": [
-						"agent-skills#skills-generated-gated"
-					],
-					"partial": [
-						"agent-skills#progressive-disclosure-limits"
-					],
-					"observed": [
-						"node"
-					],
+					"decision": "failed",
+					"counts": false,
+					"result": "failed",
+					"verifies": [],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
@@ -4498,7 +4537,6 @@
 					"result": "passed",
 					"verifies": [],
 					"partial": [
-						"agent-skills#progressive-disclosure-limits",
 						"agent-skills#maturity-honest"
 					],
 					"observed": [
@@ -4509,13 +4547,11 @@
 				{
 					"evidence": "agent-skills/spec-validator",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
+					"decision": "supports-claims",
 					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"agent-skills#progressive-disclosure-limits"
-					],
+					"partial": [],
 					"observed": [
 						"node"
 					],
@@ -4524,12 +4560,15 @@
 				{
 					"evidence": "agent-skills/browser-interop-lab",
 					"kind": "browser-test",
-					"decision": "stale",
+					"decision": "unscoped",
 					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
@@ -4540,7 +4579,7 @@
 					"result": "none",
 					"via": {
 						"evidence": "agent-skills/browser-interop-lab",
-						"decision": "stale"
+						"decision": "unscoped"
 					},
 					"verifies": [],
 					"partial": [],
@@ -5087,26 +5126,23 @@
 			]
 		},
 		"database-bootstrap-seed": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
 			"invariants": [],
-			"health": [
-				{
-					"evidence": "database-bootstrap-seed/seed-rerun",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "database-bootstrap-seed/seed-rerun",
 					"kind": "db-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				}
 			]
@@ -7281,18 +7317,7 @@
 					]
 				}
 			],
-			"health": [
-				{
-					"evidence": "domain-lexicon/lexicon-showcase-browser",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "domain-lexicon/lexicon-showcase",
-					"state": "unverified-showcase",
-					"detail": "its check domain-lexicon/lexicon-showcase-browser has no applicable passing result"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "domain-lexicon/lexicon-integrity",
@@ -7382,23 +7407,29 @@
 				{
 					"evidence": "domain-lexicon/lexicon-showcase-browser",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"domain-lexicon#explicit-outcomes",
+						"domain-lexicon#ambiguity-stays-open"
+					],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "domain-lexicon/lexicon-showcase",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "domain-lexicon/lexicon-showcase-browser",
-						"decision": "stale"
+						"decision": "partially-verifies"
 					},
 					"verifies": [],
 					"partial": [],
@@ -9001,9 +9032,10 @@
 						"product-connection-engine/operations-connect",
 						"product-connection-engine/operations-cluster",
 						"product-connection-engine/compose-scenario",
+						"product-connection-engine/compose-browser",
 						"product-connection-engine/random-edits"
 					],
-					"gap": "The matedPlacement / framesMate primitives only (face-to-face placement, fixed vs free clocking); cluster snapping, moves and rings are not exercised here.; A mated connect moves the other side's whole cluster face to face (positions asserted) and leaves no error findings.; Rigid cluster move and rotation, 200 moves with no mate.misaligned finding, and a ring that closes only where its mate already holds (1 mm off is refused); the spanning-tree mechanism is not observed and drift is judged by the validator tolerance.; Moving the boiler carries the mated hydraulic unit by the same delta, and the shelving ring moves as one piece without errors.; no random edit leaves a mate that does not hold, on two fixtures"
+					"gap": "The matedPlacement / framesMate primitives only (face-to-face placement, fixed vs free clocking); cluster snapping, moves and rings are not exercised here.; A mated connect moves the other side's whole cluster face to face (positions asserted) and leaves no error findings.; Rigid cluster move and rotation, 200 moves with no mate.misaligned finding, and a ring that closes only where its mate already holds (1 mm off is refused); the spanning-tree mechanism is not observed and drift is judged by the validator tolerance.; Moving the boiler carries the mated hydraulic unit by the same delta, and the shelving ring moves as one piece without errors.; In Chromium, three keyboard nudges and a gizmo drag move the mated hydraulic unit by the boiler's delta; rings and refusal of misaligned mates are not exercised.; no random edit leaves a mate that does not hold, on two fixtures"
 				},
 				{
 					"invariant": "product-connection-engine#coupling-integrity",
@@ -9025,18 +9057,7 @@
 					"by": []
 				}
 			],
-			"health": [
-				{
-					"evidence": "product-connection-engine/compose-browser",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "product-connection-engine/showcase-showcases-3d-compose",
-					"state": "unverified-showcase",
-					"detail": "its check product-connection-engine/compose-browser has no applicable passing result"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "product-connection-engine/frame",
@@ -9278,23 +9299,28 @@
 				{
 					"evidence": "product-connection-engine/compose-browser",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"product-connection-engine#mates-hold"
+					],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "product-connection-engine/showcase-showcases-3d-compose",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "product-connection-engine/compose-browser",
-						"decision": "stale"
+						"decision": "partially-verifies"
 					},
 					"verifies": [],
 					"partial": [],
@@ -9352,213 +9378,227 @@
 			]
 		},
 		"asset-production-engine": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 4 of 7 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "asset-production-engine#strict-request",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"asset-production-engine/request-refusals"
+					]
 				},
 				{
 					"invariant": "asset-production-engine#budget-before-build",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"asset-production-engine/budget"
+					]
 				},
 				{
 					"invariant": "asset-production-engine#same-bytes",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"asset-production-engine/determinism",
+						"asset-production-engine/determinism-two-engines",
+						"asset-production-engine/label-exclusion"
+					],
+					"gap": "two runs in one Node process; the worker, the second JavaScript engine and the label are asserted in the pipeline's tests; three parameter sets of one generator, in-process on Node (V8) and in a Bun (JavaScriptCore) worker; parametric models are not compared; declared bun not observed; only the label clause: it changes neither the derivation key nor the bytes"
 				},
 				{
 					"invariant": "asset-production-engine#glb-inspection",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"asset-production-engine/glb-validity",
+						"asset-production-engine/mesh-inspection",
+						"asset-production-engine/inspection-withholds"
+					],
+					"gap": "the Khronos validator (zero errors and warnings) and the read-back gate on two parameter sets of one generator; every defect class (open, inconsistently wound, undeclared or inverted shell, non-finite value, envelope, degenerate) is a finding; the GLB read-back is glb.test; an open shell and geometry past its envelope end the run before encoding, with no bytes returned"
 				},
 				{
 					"invariant": "asset-production-engine#findings-no-bytes",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"asset-production-engine/failures-keep-nothing"
+					],
+					"gap": "no bytes on refusal, failed inspection, cancellation and deadline, and every code's severity comes from one table"
 				},
 				{
 					"invariant": "asset-production-engine#framework-free-core",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"asset-production-engine/core-boundary"
+					]
 				},
 				{
 					"invariant": "asset-production-engine#runs-everywhere",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"asset-production-engine/determinism-two-engines"
+					],
+					"gap": "a Node process and a Bun worker process; no browser and no deployed function; declared bun not observed"
 				}
 			],
-			"health": [
-				{
-					"evidence": "asset-production-engine/request-refusals",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "asset-production-engine/budget",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "asset-production-engine/determinism",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "asset-production-engine/glb-validity",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "asset-production-engine/mesh-inspection",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "asset-production-engine/failures-keep-nothing",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "asset-production-engine/core-boundary",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "asset-production-engine/determinism-two-engines",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "asset-production-engine/label-exclusion",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "asset-production-engine/inspection-withholds",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "asset-production-engine/request-refusals",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"asset-production-engine#strict-request"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "asset-production-engine/budget",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"asset-production-engine#budget-before-build"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "asset-production-engine/determinism",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"asset-production-engine#same-bytes"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "asset-production-engine/glb-validity",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"asset-production-engine#glb-inspection"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "asset-production-engine/mesh-inspection",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"asset-production-engine#glb-inspection"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "asset-production-engine/failures-keep-nothing",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"asset-production-engine#findings-no-bytes"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "asset-production-engine/core-boundary",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"asset-production-engine#framework-free-core"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "asset-production-engine/determinism-two-engines",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
-					"unobserved": []
+					"partial": [
+						"asset-production-engine#same-bytes",
+						"asset-production-engine#runs-everywhere"
+					],
+					"observed": [
+						"node"
+					],
+					"unobserved": [
+						"bun"
+					]
 				},
 				{
 					"evidence": "asset-production-engine/label-exclusion",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"asset-production-engine#same-bytes"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "asset-production-engine/inspection-withholds",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"asset-production-engine#glb-inspection"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
@@ -9579,18 +9619,7 @@
 					"gap": "Repeat-run reuse (memory and directory stores), a separate key for another owner, keys that cannot escape their owner, and a store.conflict refusal that leaves the kept asset untouched; that conflict uses a forged sha256 on the memory store. 'A job never publishes' is not asserted.; Only the produce_asset result text is checked (\"Kept as a draft: user-1/<sha> (created); nothing was published\"); no assertion that no publish operation exists or ran.; directory store: of three racing writes one is created and two reuse it, different bytes are a conflict, the kept bytes stay and no staging directory is left; 'never publishes' is not asserted"
 				}
 			],
-			"health": [
-				{
-					"evidence": "asset-production-pipeline/produce-browser",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "asset-production-pipeline/showcase-showcases-3d-produce",
-					"state": "unverified-showcase",
-					"detail": "its check asset-production-pipeline/produce-browser has no applicable passing result"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "asset-production-pipeline/run-job-store",
@@ -9653,23 +9682,26 @@
 				{
 					"evidence": "asset-production-pipeline/produce-browser",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "asset-production-pipeline/showcase-showcases-3d-produce",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "asset-production-pipeline/produce-browser",
-						"decision": "stale"
+						"decision": "supports-claims"
 					},
 					"verifies": [],
 					"partial": [],
@@ -9694,86 +9726,129 @@
 			]
 		},
 		"agentic-parametric-modeling": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 13 of 14 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "agentic-parametric-modeling#definition-not-code",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"agentic-parametric-modeling/expression-language",
+						"agentic-parametric-modeling/definition-refusals",
+						"agentic-parametric-modeling/tool-refusals"
+					],
+					"gap": "the expression evaluator only; field- and operation-level refusals are the refusal checks; an unknown operation, an unknown key and a field naming a URL or a file are refused; through the MCP tools: code and unknown operations refused with the path; a URL or file-naming field is not a case"
 				},
 				{
 					"invariant": "agentic-parametric-modeling#one-engine",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"agentic-parametric-modeling/determinism"
+					],
+					"gap": "same bytes within one Node process; Bun and the browser are not exercised, and that every surface calls runParametricModel is not asserted"
 				},
 				{
 					"invariant": "agentic-parametric-modeling#nothing-stored",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"agentic-parametric-modeling/link-compatibility",
+						"agentic-parametric-modeling/stateless-modification",
+						"agentic-parametric-modeling/modify-returns-model",
+						"agentic-parametric-modeling/definitions-not-recorded"
+					],
+					"gap": "every example carried by an m1 link keeps its geometry; that the service stores nothing is not asserted; a patch regenerates from the supplied model and links round-trip in the fragment; no assertion checks that the service writes nothing to a store, database, cache or log; modify_model returns the whole new model; absence of persistence is not asserted; the tools' run-time import graph reaches no database, cache, telemetry or file-system module; the route is not scanned"
 				},
 				{
 					"invariant": "agentic-parametric-modeling#refused-before-kernel",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"agentic-parametric-modeling/definition-refusals"
+					],
+					"gap": "refusal before the generate stage, the field path for a bad size, and a stop on the real triangle count of an operation the estimate let through; only one oversized shape"
 				},
 				{
 					"invariant": "agentic-parametric-modeling#never-logged",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"agentic-parametric-modeling/definitions-not-recorded"
+					],
+					"gap": "a marker in the model never reaches console, stdout or stderr when built, patched, exported or refused; the route and the platform's own request logs are not covered"
 				},
 				{
 					"invariant": "agentic-parametric-modeling#separate-service",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"agentic-parametric-modeling/service-separation"
+					],
+					"gap": "catalogue separation only; separate identity, App and limits are not asserted"
 				},
 				{
 					"invariant": "agentic-parametric-modeling#requires-account",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"agentic-parametric-modeling/requires-account"
+					],
+					"gap": "through the real endpoint: every method without a token is refused and an authorized call is served; invalid, revoked and wrong-audience tokens are only checked on the shared resource-access function (mcp-authorization), not through this endpoint"
 				},
 				{
 					"invariant": "asset-production-engine#strict-request",
 					"inherited": true,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"agentic-parametric-modeling/definition-refusals"
+					],
+					"gap": "the model is this implementation's engine request: unknown operations and keys are refused; a script-naming engine flag is not a case"
 				},
 				{
 					"invariant": "asset-production-engine#budget-before-build",
 					"inherited": true,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"agentic-parametric-modeling/definition-refusals"
+					],
+					"gap": "an estimate over budget is refused at check, and a built mesh over budget fails without bytes"
 				},
 				{
 					"invariant": "asset-production-engine#same-bytes",
 					"inherited": true,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"agentic-parametric-modeling/determinism"
+					],
+					"gap": "one Node process only"
 				},
 				{
 					"invariant": "asset-production-engine#glb-inspection",
 					"inherited": true,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"agentic-parametric-modeling/glb-readback"
+					],
+					"gap": "read-back and closed manifold examples; the modeling output is not run through the Khronos validator"
 				},
 				{
 					"invariant": "asset-production-engine#findings-no-bytes",
 					"inherited": true,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"agentic-parametric-modeling/limits"
+					],
+					"gap": "deadline keeps nothing and an empty result is a finding; fixed severity per code is not asserted"
 				},
 				{
 					"invariant": "asset-production-engine#framework-free-core",
 					"inherited": true,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"agentic-parametric-modeling/core-boundary"
+					]
 				},
 				{
 					"invariant": "asset-production-engine#runs-everywhere",
@@ -9784,79 +9859,9 @@
 			],
 			"health": [
 				{
-					"evidence": "agentic-parametric-modeling/expression-language",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "agentic-parametric-modeling/definition-refusals",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "agentic-parametric-modeling/tool-refusals",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "agentic-parametric-modeling/determinism",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "agentic-parametric-modeling/link-compatibility",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "agentic-parametric-modeling/stateless-modification",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "agentic-parametric-modeling/modify-returns-model",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "agentic-parametric-modeling/limits",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "agentic-parametric-modeling/glb-readback",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "agentic-parametric-modeling/service-separation",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "agentic-parametric-modeling/view-is-static",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "agentic-parametric-modeling/requires-account",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "agentic-parametric-modeling/core-boundary",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
 					"evidence": "agentic-parametric-modeling/live-3d-account",
 					"state": "stale",
 					"detail": "observed against https://www.v10r.dev/api/mcp/3d (production, origin/main 5720c963 at the time of the check (x-vercel-id iad1::fra1::d5kts-1795954002495-da7fd3e16051)): a deployment's result does not verify these files"
-				},
-				{
-					"evidence": "agentic-parametric-modeling/definitions-not-recorded",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
 				},
 				{
 					"evidence": "agentic-parametric-modeling/showcase-showcases-3d-mcp",
@@ -9868,144 +9873,199 @@
 				{
 					"evidence": "agentic-parametric-modeling/expression-language",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"agentic-parametric-modeling#definition-not-code"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "agentic-parametric-modeling/definition-refusals",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"agentic-parametric-modeling#definition-not-code",
+						"agentic-parametric-modeling#refused-before-kernel",
+						"asset-production-engine#strict-request",
+						"asset-production-engine#budget-before-build"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "agentic-parametric-modeling/tool-refusals",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"agentic-parametric-modeling#definition-not-code"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "agentic-parametric-modeling/determinism",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"agentic-parametric-modeling#one-engine",
+						"asset-production-engine#same-bytes"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "agentic-parametric-modeling/link-compatibility",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"agentic-parametric-modeling#nothing-stored"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "agentic-parametric-modeling/stateless-modification",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"agentic-parametric-modeling#nothing-stored"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "agentic-parametric-modeling/modify-returns-model",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"agentic-parametric-modeling#nothing-stored"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "agentic-parametric-modeling/limits",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"asset-production-engine#findings-no-bytes"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "agentic-parametric-modeling/glb-readback",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"asset-production-engine#glb-inspection"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "agentic-parametric-modeling/service-separation",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"agentic-parametric-modeling#separate-service"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "agentic-parametric-modeling/view-is-static",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "agentic-parametric-modeling/requires-account",
 					"kind": "db-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"agentic-parametric-modeling#requires-account"
+					],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "agentic-parametric-modeling/core-boundary",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"asset-production-engine#framework-free-core"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -10033,12 +10093,17 @@
 				{
 					"evidence": "agentic-parametric-modeling/definitions-not-recorded",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"agentic-parametric-modeling#nothing-stored",
+						"agentic-parametric-modeling#never-logged"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
@@ -10060,14 +10125,23 @@
 				{
 					"invariant": "adaptive-spatial-rendering#svg-baseline-first",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"adaptive-spatial-rendering/product-browser-browser",
+						"adaptive-spatial-rendering/spatial-narrative-browser"
+					],
+					"gap": "the stage's SVG is in the document with JavaScript disabled and navigation works through its links; in Chromium only; the first frame and every chapter's still picture are in the document, and with JavaScript disabled the stills carry the narrative; in Chromium only"
 				},
 				{
 					"invariant": "adaptive-spatial-rendering#capability-probed",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"adaptive-spatial-rendering/product-browser-browser",
+						"adaptive-spatial-rendering/spatial-demo-browser",
+						"adaptive-spatial-rendering/spatial-narrative-browser"
+					],
+					"gap": "the SVG preference never defines window.__THREE__ and a page without WebGL stays on SVG; the probe's software-renderer refusal is not exercised on real hardware; without WebGL the demonstration draws SVG alone and makes no canvas; the hub's own model cards load three.js anyway, so the engine's absence is asserted on the product browser, not here; without WebGL no three.js or canvas module is requested and asking for 3D says it is not available"
 				},
 				{
 					"invariant": "adaptive-spatial-rendering#same-picture-both-backends",
@@ -10075,9 +10149,10 @@
 					"status": "partial",
 					"by": [
 						"adaptive-spatial-rendering/kernel-vertices",
+						"adaptive-spatial-rendering/product-browser-browser",
 						"adaptive-spatial-rendering/same-colour-both-backends"
 					],
-					"gap": "asserts the WebGL buffer layout, flat indicators and solid-before-see-through ordering; that SVG and WebGL use the same light and look is by construction (one faceLight, one faceAppearance), not compared here; along one family's path, moves and see-through faces included, each SVG fill matches a WebGL vertex colour within one percent; WebGL does not round a transition's tone share, SVG does"
+					"gap": "asserts the WebGL buffer layout, flat indicators and solid-before-see-through ordering; that SVG and WebGL use the same light and look is by construction (one faceLight, one faceAppearance), not compared here; screenshots of the SVG and WebGL stages differ in under 1 % of pixels for two classes, on SwiftShader; along one family's path, moves and see-through faces included, each SVG fill matches a WebGL vertex colour within one percent; WebGL does not round a transition's tone share, SVG does"
 				},
 				{
 					"invariant": "adaptive-spatial-rendering#pure-shared-transitions",
@@ -10104,48 +10179,27 @@
 				{
 					"invariant": "adaptive-spatial-rendering#fallback-keeps-state",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"adaptive-spatial-rendering/product-browser-browser",
+						"adaptive-spatial-rendering/spatial-demo-browser",
+						"adaptive-spatial-rendering/spatial-narrative-browser"
+					],
+					"gap": "a lost WebGL context shows the same class in SVG, navigation continues, and restoring returns to WebGL; after a lost context the step still changes and the SVG keeps the picture; after a lost context the SVG draws the same progress and scrolling carries on"
 				},
 				{
 					"invariant": "adaptive-spatial-rendering#no-idle-rendering",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"adaptive-spatial-rendering/product-browser-browser",
+						"adaptive-spatial-rendering/spatial-demo-browser",
+						"adaptive-spatial-rendering/spatial-narrative-browser"
+					],
+					"gap": "the canvas frame count holds still at rest, and 100 navigation cycles keep one geometry; on SwiftShader, not a phone; the canvas frame count holds still at rest and grows only across a step change; the canvas frame count holds still while the progress does not change, and choosing still pictures releases the canvas and stops reading the scroll; on SwiftShader"
 				}
 			],
-			"health": [
-				{
-					"evidence": "adaptive-spatial-rendering/product-browser-browser",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "adaptive-spatial-rendering/spatial-demo-browser",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "adaptive-spatial-rendering/spatial-narrative-browser",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "adaptive-spatial-rendering/showcase-showcases-3d-product-browser",
-					"state": "unverified-showcase",
-					"detail": "its check adaptive-spatial-rendering/product-browser-browser has no applicable passing result"
-				},
-				{
-					"evidence": "adaptive-spatial-rendering/showcase-showcases-3d",
-					"state": "unverified-showcase",
-					"detail": "its check adaptive-spatial-rendering/spatial-demo-browser has no applicable passing result"
-				},
-				{
-					"evidence": "adaptive-spatial-rendering/showcase-showcases-3d-intention-to-architecture",
-					"state": "unverified-showcase",
-					"detail": "its check adaptive-spatial-rendering/spatial-narrative-browser has no applicable passing result"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "adaptive-spatial-rendering/kernel-transitions",
@@ -10212,34 +10266,50 @@
 				{
 					"evidence": "adaptive-spatial-rendering/product-browser-browser",
 					"kind": "browser-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "partially-verifies",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"adaptive-spatial-rendering#svg-baseline-first",
+						"adaptive-spatial-rendering#capability-probed",
+						"adaptive-spatial-rendering#same-picture-both-backends",
+						"adaptive-spatial-rendering#fallback-keeps-state",
+						"adaptive-spatial-rendering#no-idle-rendering"
+					],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "adaptive-spatial-rendering/spatial-demo-browser",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"adaptive-spatial-rendering#capability-probed",
+						"adaptive-spatial-rendering#fallback-keeps-state",
+						"adaptive-spatial-rendering#no-idle-rendering"
+					],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "adaptive-spatial-rendering/showcase-showcases-3d-product-browser",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "adaptive-spatial-rendering/product-browser-browser",
-						"decision": "not-run"
+						"decision": "partially-verifies"
 					},
 					"verifies": [],
 					"partial": [],
@@ -10249,12 +10319,12 @@
 				{
 					"evidence": "adaptive-spatial-rendering/showcase-showcases-3d",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "adaptive-spatial-rendering/spatial-demo-browser",
-						"decision": "stale"
+						"decision": "partially-verifies"
 					},
 					"verifies": [],
 					"partial": [],
@@ -10264,12 +10334,12 @@
 				{
 					"evidence": "adaptive-spatial-rendering/showcase-showcases-3d-intention-to-architecture",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "adaptive-spatial-rendering/spatial-narrative-browser",
-						"decision": "stale"
+						"decision": "partially-verifies"
 					},
 					"verifies": [],
 					"partial": [],
@@ -10310,12 +10380,20 @@
 				{
 					"evidence": "adaptive-spatial-rendering/spatial-narrative-browser",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"adaptive-spatial-rendering#svg-baseline-first",
+						"adaptive-spatial-rendering#capability-probed",
+						"adaptive-spatial-rendering#fallback-keeps-state",
+						"adaptive-spatial-rendering#no-idle-rendering"
+					],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
@@ -10344,9 +10422,10 @@
 					"inherited": false,
 					"status": "partial",
 					"by": [
-						"scroll-driven-spatial-transformation/kernel-narrative"
+						"scroll-driven-spatial-transformation/kernel-narrative",
+						"scroll-driven-spatial-transformation/spatial-narrative-browser"
 					],
-					"gap": "progress from a reading line is clamped and monotonic, each chapter holds its own pose, and sampling forward, backward or out of order gives the same pose with no jump; on synthetic poses"
+					"gap": "progress from a reading line is clamped and monotonic, each chapter holds its own pose, and sampling forward, backward or out of order gives the same pose with no jump; on synthetic poses; forward and back return to the identical first frame, the same scroll place reached two ways draws the same frame, and a chapter reached by scroll or by the chapter list equals its still; reduced motion shows chapter poses only"
 				},
 				{
 					"invariant": "scroll-driven-spatial-transformation#stable-geometric-identities",
@@ -10369,8 +10448,11 @@
 				{
 					"invariant": "scroll-driven-spatial-transformation#narrative-without-motion",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"scroll-driven-spatial-transformation/spatial-narrative-browser"
+					],
+					"gap": "without scripts every chapter and its still picture are in the document, reduced motion shows chapter poses only, and still pictures replace the moving one and can be left again; in Chromium only"
 				},
 				{
 					"invariant": "scroll-driven-spatial-transformation#scroll-never-taken",
@@ -10386,9 +10468,10 @@
 					"inherited": false,
 					"status": "partial",
 					"by": [
-						"scroll-driven-spatial-transformation/intention-to-architecture-family"
+						"scroll-driven-spatial-transformation/intention-to-architecture-family",
+						"scroll-driven-spatial-transformation/spatial-narrative-browser"
 					],
-					"gap": "the busiest frame of the whole path stays a G3 glyph (64 solids, 2,500 triangles) and every station fits the glyph transfer budget"
+					"gap": "the busiest frame of the whole path stays a G3 glyph (64 solids, 2,500 triangles) and every station fits the glyph transfer budget; with still pictures nothing listens to the scroll or draws, and the canvas draws only while the progress changes; on SwiftShader, not a phone"
 				},
 				{
 					"invariant": "adaptive-spatial-rendering#one-canonical-model",
@@ -10439,28 +10522,17 @@
 					"by": []
 				}
 			],
-			"health": [
-				{
-					"evidence": "scroll-driven-spatial-transformation/spatial-narrative-browser",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "scroll-driven-spatial-transformation/showcase-showcases-3d-intention-to-architecture",
-					"state": "unverified-showcase",
-					"detail": "its check scroll-driven-spatial-transformation/spatial-narrative-browser has no applicable passing result"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "scroll-driven-spatial-transformation/showcase-showcases-3d-intention-to-architecture",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "scroll-driven-spatial-transformation/spatial-narrative-browser",
-						"decision": "stale"
+						"decision": "partially-verifies"
 					},
 					"verifies": [],
 					"partial": [],
@@ -10502,12 +10574,19 @@
 				{
 					"evidence": "scroll-driven-spatial-transformation/spatial-narrative-browser",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"scroll-driven-spatial-transformation#narrative-progress-is-state",
+						"scroll-driven-spatial-transformation#narrative-without-motion",
+						"scroll-driven-spatial-transformation#bounded-scroll-work"
+					],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
@@ -12716,8 +12795,8 @@
 			]
 		},
 		"main-thread-budget": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 4 of 4 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "main-thread-budget#compute-not-blocking-input",
@@ -12740,21 +12819,14 @@
 				{
 					"invariant": "main-thread-budget#parity-before-speed",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"main-thread-budget/kernel-parity-unit"
+					],
+					"gap": "asserts byte-identical WASM/JS output for grayscale, three box-blur radii and five scale rounds on one fixed 96x64 image and 4096 floats; that parity is established before any speed claim is not checked, and other inputs are not exercised"
 				}
 			],
 			"health": [
-				{
-					"evidence": "main-thread-budget/kernel-parity-unit",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "main-thread-budget/reference-filters-unit",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "main-thread-budget/showcase-showcases-workers",
 					"state": "unverified-showcase",
@@ -12770,12 +12842,16 @@
 				{
 					"evidence": "main-thread-budget/kernel-parity-unit",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"main-thread-budget#parity-before-speed"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -12803,12 +12879,14 @@
 				{
 					"evidence": "main-thread-budget/reference-filters-unit",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
@@ -14986,51 +15064,64 @@
 			]
 		},
 		"software-assurance": {
-			"maturity": "planned",
-			"reason": "stated; no applicable conformance evidence",
+			"maturity": "demonstrated",
+			"reason": "conformance evidence shows an implementation following it; a principle is applied, never \"implemented\" or \"proven\"",
 			"invariants": [
 				{
 					"invariant": "software-assurance#scope-stated",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"software-assurance/derived-maturity-unit"
+					],
+					"gap": "asserts the registry's evidence model on fixtures: unscoped results, partial coverage and unobserved environments count for less than the whole; claims made outside the registry (issue reports, pages) are held by review"
 				},
 				{
 					"invariant": "software-assurance#fresh-only",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"software-assurance/derived-maturity-unit"
+					],
+					"gap": "asserts that changed files and a changed invariant text make results stale in the registry's evidence model; other evidence here carries no content identity"
 				},
 				{
 					"invariant": "software-assurance#demonstration-not-verification",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"software-assurance/derived-maturity-unit"
+					],
+					"gap": "asserts it for showcases, measurements and live checks in the registry's evidence model"
 				},
 				{
 					"invariant": "software-assurance#absence-not-proof",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"software-assurance/derived-maturity-unit"
+					],
+					"gap": "asserts it for declared checks with no observation and records without invariants in the registry's evidence model"
 				}
 			],
-			"health": [
-				{
-					"evidence": "software-assurance/derived-maturity-unit",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "software-assurance/derived-maturity-unit",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"software-assurance#scope-stated",
+						"software-assurance#fresh-only",
+						"software-assurance#demonstration-not-verification",
+						"software-assurance#absence-not-proof"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
@@ -16848,14 +16939,9 @@
 					"detail": "unscoped: exercises the /showcases/interop showcase this record is demonstrated on; no invariant of this record is asserted by it"
 				},
 				{
-					"evidence": "mcp-client/browser-interop-lab",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
 					"evidence": "mcp-client/showcase-showcases-interop",
 					"state": "unverified-showcase",
-					"detail": "its check mcp-client/browser-interop-lab has no applicable passing result"
+					"detail": "its check mcp-client/browser-interop-lab passed but declares no scope (no covers, no claims), so it shows nothing about the route"
 				}
 			],
 			"evidence": [
@@ -17013,12 +17099,15 @@
 				{
 					"evidence": "mcp-client/browser-interop-lab",
 					"kind": "browser-test",
-					"decision": "stale",
+					"decision": "unscoped",
 					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
@@ -17029,7 +17118,7 @@
 					"result": "none",
 					"via": {
 						"evidence": "mcp-client/browser-interop-lab",
-						"decision": "stale"
+						"decision": "unscoped"
 					},
 					"verifies": [],
 					"partial": [],
@@ -17084,14 +17173,9 @@
 					"detail": "unscoped: exercises the /showcases/interop showcase this record is demonstrated on; no invariant of this record is asserted by it"
 				},
 				{
-					"evidence": "mcp-app-provider/browser-interop-lab",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
 					"evidence": "mcp-app-provider/showcase-showcases-interop",
 					"state": "unverified-showcase",
-					"detail": "its check mcp-app-provider/browser-interop-lab has no applicable passing result"
+					"detail": "its check mcp-app-provider/browser-interop-lab passed but declares no scope (no covers, no claims), so it shows nothing about the route"
 				}
 			],
 			"evidence": [
@@ -17144,12 +17228,15 @@
 				{
 					"evidence": "mcp-app-provider/browser-interop-lab",
 					"kind": "browser-test",
-					"decision": "stale",
+					"decision": "unscoped",
 					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
@@ -17160,7 +17247,7 @@
 					"result": "none",
 					"via": {
 						"evidence": "mcp-app-provider/browser-interop-lab",
-						"decision": "stale"
+						"decision": "unscoped"
 					},
 					"verifies": [],
 					"partial": [],
@@ -17188,9 +17275,10 @@
 					"status": "partial",
 					"by": [
 						"portable-experience/parameter-contract",
+						"portable-experience/reference-experiences-browser",
 						"portable-experience/site-tools"
 					],
-					"gap": "asserts the contract's set and submit refuse with field issues; that every exposure calls these actions is asserted by the tool and browser tests, not here; a site tool moves the page through the contract and a contract refusal leaves the page unmoved; one experience, fake model context"
+					"gap": "asserts the contract's set and submit refuse with field issues; that every exposure calls these actions is asserted by the tool and browser tests, not here; a site-tool refusal leaves the page unchanged and a person's edit is read by the agent; in an SDK test host, not ChatGPT or Claude; a site tool moves the page through the contract and a contract refusal leaves the page unmoved; one experience, fake model context"
 				},
 				{
 					"invariant": "portable-experience#untrusted-input-controlled",
@@ -17214,23 +17302,23 @@
 				{
 					"invariant": "portable-experience#mechanisms-isolated",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"portable-experience/reference-experiences-browser"
+					],
+					"gap": "asserts site tools, JSON-LD and the MCP handoff per round R0–R4 on one experience, in Chromium with WebMCP; not in any AI host"
 				},
 				{
 					"invariant": "portable-experience#fallback-same-picture",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"portable-experience/reference-experiences-browser"
+					],
+					"gap": "asserts WebGL on SwiftShader, the SVG fallback with WebGL switched off and when forced, with the path reported to the page and to site tools; pixel identity of the two paths is not compared"
 				}
 			],
-			"health": [
-				{
-					"evidence": "portable-experience/reference-experiences-browser",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "portable-experience/address-round-trips",
@@ -17295,12 +17383,19 @@
 				{
 					"evidence": "portable-experience/reference-experiences-browser",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"portable-experience#one-contract-validation",
+						"portable-experience#mechanisms-isolated",
+						"portable-experience#fallback-same-picture"
+					],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
@@ -17381,11 +17476,6 @@
 					"detail": "unscoped: exercises the /showcases/interop showcase this record is demonstrated on; no invariant of this record is asserted by it"
 				},
 				{
-					"evidence": "agent-to-agent/browser-interop-lab",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
 					"evidence": "agent-to-agent/live-agent-card",
 					"state": "stale",
 					"detail": "observed against https://www.v10r.dev/.well-known/agent-card.json (production, origin/main 5720c963 at the time of the check (x-vercel-id iad1::fra1::nxjhk-1795954003091-a7091e8813c6)): a deployment's result does not verify these files"
@@ -17393,7 +17483,7 @@
 				{
 					"evidence": "agent-to-agent/showcase-showcases-interop",
 					"state": "unverified-showcase",
-					"detail": "its check agent-to-agent/browser-interop-lab has no applicable passing result"
+					"detail": "its check agent-to-agent/browser-interop-lab passed but declares no scope (no covers, no claims), so it shows nothing about the route"
 				}
 			],
 			"evidence": [
@@ -17532,12 +17622,15 @@
 				{
 					"evidence": "agent-to-agent/browser-interop-lab",
 					"kind": "browser-test",
-					"decision": "stale",
+					"decision": "unscoped",
 					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
@@ -17548,7 +17641,7 @@
 					"result": "none",
 					"via": {
 						"evidence": "agent-to-agent/browser-interop-lab",
-						"decision": "stale"
+						"decision": "unscoped"
 					},
 					"verifies": [],
 					"partial": [],
@@ -17656,14 +17749,9 @@
 					"detail": "unscoped: exercises the /showcases/interop showcase this record is demonstrated on; no invariant of this record is asserted by it"
 				},
 				{
-					"evidence": "generative-ui/browser-interop-lab",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
 					"evidence": "generative-ui/showcase-showcases-interop",
 					"state": "unverified-showcase",
-					"detail": "its check generative-ui/browser-interop-lab has no applicable passing result"
+					"detail": "its check generative-ui/browser-interop-lab passed but declares no scope (no covers, no claims), so it shows nothing about the route"
 				}
 			],
 			"evidence": [
@@ -17877,12 +17965,15 @@
 				{
 					"evidence": "generative-ui/browser-interop-lab",
 					"kind": "browser-test",
-					"decision": "stale",
+					"decision": "unscoped",
 					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
@@ -17893,7 +17984,7 @@
 					"result": "none",
 					"via": {
 						"evidence": "generative-ui/browser-interop-lab",
-						"decision": "stale"
+						"decision": "unscoped"
 					},
 					"verifies": [],
 					"partial": [],
@@ -17913,14 +18004,9 @@
 					"detail": "unscoped: exercises the /showcases/interop showcase this record is demonstrated on; no invariant of this record is asserted by it"
 				},
 				{
-					"evidence": "webmcp/browser-interop-lab",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
 					"evidence": "webmcp/showcase-showcases-interop",
 					"state": "unverified-showcase",
-					"detail": "its check webmcp/browser-interop-lab has no applicable passing result"
+					"detail": "its check webmcp/browser-interop-lab passed but declares no scope (no covers, no claims), so it shows nothing about the route"
 				}
 			],
 			"evidence": [
@@ -17940,12 +18026,15 @@
 				{
 					"evidence": "webmcp/browser-interop-lab",
 					"kind": "browser-test",
-					"decision": "stale",
+					"decision": "unscoped",
 					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
@@ -17956,7 +18045,7 @@
 					"result": "none",
 					"via": {
 						"evidence": "webmcp/browser-interop-lab",
-						"decision": "stale"
+						"decision": "unscoped"
 					},
 					"verifies": [],
 					"partial": [],
@@ -17976,14 +18065,9 @@
 					"detail": "unscoped: exercises the /showcases/interop showcase this record is demonstrated on; no invariant of this record is asserted by it"
 				},
 				{
-					"evidence": "ag-ui-endpoint/browser-interop-lab",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
 					"evidence": "ag-ui-endpoint/showcase-showcases-interop",
 					"state": "unverified-showcase",
-					"detail": "its check ag-ui-endpoint/browser-interop-lab has no applicable passing result"
+					"detail": "its check ag-ui-endpoint/browser-interop-lab passed but declares no scope (no covers, no claims), so it shows nothing about the route"
 				}
 			],
 			"evidence": [
@@ -18029,12 +18113,15 @@
 				{
 					"evidence": "ag-ui-endpoint/browser-interop-lab",
 					"kind": "browser-test",
-					"decision": "stale",
+					"decision": "unscoped",
 					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
@@ -18045,7 +18132,7 @@
 					"result": "none",
 					"via": {
 						"evidence": "ag-ui-endpoint/browser-interop-lab",
-						"decision": "stale"
+						"decision": "unscoped"
 					},
 					"verifies": [],
 					"partial": [],
@@ -18065,14 +18152,9 @@
 					"detail": "unscoped: exercises the /showcases/interop showcase this record is demonstrated on; no invariant of this record is asserted by it"
 				},
 				{
-					"evidence": "agent-observability/browser-interop-lab",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
 					"evidence": "agent-observability/showcase-showcases-interop",
 					"state": "unverified-showcase",
-					"detail": "its check agent-observability/browser-interop-lab has no applicable passing result"
+					"detail": "its check agent-observability/browser-interop-lab passed but declares no scope (no covers, no claims), so it shows nothing about the route"
 				}
 			],
 			"evidence": [
@@ -18092,12 +18174,15 @@
 				{
 					"evidence": "agent-observability/browser-interop-lab",
 					"kind": "browser-test",
-					"decision": "stale",
+					"decision": "unscoped",
 					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
@@ -18108,7 +18193,7 @@
 					"result": "none",
 					"via": {
 						"evidence": "agent-observability/browser-interop-lab",
-						"decision": "stale"
+						"decision": "unscoped"
 					},
 					"verifies": [],
 					"partial": [],
