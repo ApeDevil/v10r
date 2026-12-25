@@ -11470,8 +11470,8 @@
 					"chromium"
 				]
 			},
-			"executedAt": "2026-12-25T00:50:00.139Z",
-			"contentIdentity": "a9c3733f17a78a23fe4aae0e3511dc61",
+			"executedAt": "2026-12-25T12:15:59.760Z",
+			"contentIdentity": "3bcf9180e991eba6a679cf3d06cb675b",
 			"packages": {},
 			"invariantDigests": {
 				"domain-lexicon#ambiguity-stays-open": "12321f74f37165f4",
@@ -11481,7 +11481,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "2690ceb4-20ef-44cf-9c99-54a33b6b49fd"
+			"run": "78e54624-a9a1-466f-a818-9ef146e67500"
 		},
 		{
 			"evidence": "domain-lexicon/mcp-lexical-evidence",
