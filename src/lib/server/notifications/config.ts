@@ -29,7 +29,7 @@ export const DELIVERY_MAX_ATTEMPTS = 5;
 /** Deliveries claimed at a time; a drain keeps claiming until the queue is empty or its budget is spent. */
 export const DELIVERY_BATCH_SIZE = 5;
 
-/** Upper bound on one provider send. A send cut off here is retried, so its outcome may be unknown. */
+/** Upper bound on one provider send. The outcome of a send cut off here is unknown: the provider may still deliver it. */
 export const DELIVERY_SEND_TIMEOUT_MS = 5_000;
 
 /** After this long a drain claims no further batch: the daily sweep shares one 60 s function with every other job. */
