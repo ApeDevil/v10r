@@ -105,6 +105,14 @@ describe('requireAdmin', () => {
 		expect(result.user).toBe(user);
 	});
 
+	it('compares whole ids: a part of an admin id, or two of them joined, is no admin', () => {
+		admin.id = `${ADMIN_ID},usr_second`;
+		for (const id of ['usr_', 'admin', 'n,usr_second', admin.id]) {
+			expect(() => requireAdmin(makeLocals({ id, email: 'x@y.z' }, { id: 's1' }))).toThrow();
+			expect(guardApiAdmin(makeLocals({ id, email: 'x@y.z' }, { id: 's1' })).error?.status).toBe(403);
+		}
+	});
+
 	it('throws error(404) for non-admin (hides route existence)', () => {
 		admin.id = ADMIN_ID;
 		const user = { id: 'u1', email: 'other@test.com' };
