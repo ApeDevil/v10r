@@ -1,0 +1,383 @@
+[
+	{
+		"goal": 398,
+		"discipline": "First load and delivery",
+		"result": "The lower bound of a public page, 83 KB in 4 requests",
+		"heldBy": "advisory",
+		"guards": ["scripts/perf/minimum-page-probe.ts"],
+		"reason": "A target no page has reached; it needs a browser"
+	},
+	{
+		"goal": 410,
+		"discipline": "First load and delivery",
+		"result": "About 40 % less script at the start",
+		"heldBy": "gate",
+		"guards": [
+			"scripts/perf/snapshot.ts",
+			"src/lib/server/perf/snapshot.gate.test.ts",
+			"src/lib/nav/menu-weight.gate.test.ts",
+			"scripts/build/compact-messages.test.ts"
+		]
+	},
+	{
+		"goal": 441,
+		"discipline": "First load and delivery",
+		"result": "Documentation links lead to a page or to GitHub",
+		"heldBy": "gate",
+		"guards": [
+			"src/lib/server/docs/document-links.test.ts",
+			"src/lib/docs/repository-links.test.ts",
+			"scripts/cost/access-cost.ts"
+		]
+	},
+	{
+		"goal": 399,
+		"discipline": "Interaction and rendering",
+		"result": "The boundary comparison runs in a worker",
+		"heldBy": "on demand",
+		"guards": ["tests/browser/wasm-boundary.spec.ts"],
+		"reason": "Needs a browser; its key delays are timing"
+	},
+	{
+		"goal": 411,
+		"discipline": "Interaction and rendering",
+		"result": "Returns to a page make no data request",
+		"heldBy": "gate",
+		"guards": ["src/lib/nav/page-data-reuse.test.ts", "src/lib/nav/preload-policy.gate.test.ts"]
+	},
+	{
+		"goal": 412,
+		"discipline": "Interaction and rendering",
+		"result": "An inserted row renders one row with a key",
+		"heldBy": "on demand",
+		"guards": ["tests/browser/virtual-list.spec.ts"],
+		"reason": "The counts need a browser; the window arithmetic is a unit test"
+	},
+	{
+		"goal": 413,
+		"discipline": "Interaction and rendering",
+		"result": "Glyph frames draw the same picture with less work",
+		"heldBy": "gate",
+		"guards": ["src/lib/glyphs/svg-backend.test.ts", "src/lib/components/3d/glyphs/glyph-svg.render.test.ts"]
+	},
+	{
+		"goal": 440,
+		"discipline": "Interaction and rendering",
+		"result": "Notes opens at once in the adaptive playground",
+		"heldBy": "on demand",
+		"guards": ["tests/browser/supply-desk.spec.ts"],
+		"reason": "Timing on a simulated phone"
+	},
+	{
+		"goal": 442,
+		"discipline": "Interaction and rendering",
+		"result": "Where browser work should run",
+		"heldBy": "gate",
+		"guards": ["scripts/perf/compute-location/compute-location.test.ts"]
+	},
+	{
+		"goal": 400,
+		"discipline": "Server work, data and network",
+		"result": "List screens read about one page of rows",
+		"heldBy": "gate",
+		"guards": ["src/lib/server/perf/screen-read-growth.pglite.test.ts"]
+	},
+	{
+		"goal": 401,
+		"discipline": "Server work, data and network",
+		"result": "Repeated viewers release contexts and clips",
+		"heldBy": "gate",
+		"guards": ["src/lib/components/composites/demand-canvas/release-canvas.test.ts", "src/lib/3d/clip-player.test.ts"]
+	},
+	{
+		"goal": 414,
+		"discipline": "Server work, data and network",
+		"result": "Blank forms and sign-in redirects run no function",
+		"heldBy": "gate",
+		"guards": [
+			"src/lib/server/http/static-delivery.gate.test.ts",
+			"scripts/build/form-page-files.test.ts",
+			"scripts/cost/access-cost.ts"
+		]
+	},
+	{
+		"goal": 415,
+		"discipline": "Server work, data and network",
+		"result": "50 equal readers send one request",
+		"heldBy": "gate",
+		"guards": ["src/lib/server/cache/concurrent-reads.test.ts"]
+	},
+	{
+		"goal": 402,
+		"discipline": "Infrastructure footprint",
+		"result": "Smaller function bundles",
+		"heldBy": "gate",
+		"guards": [
+			"scripts/cost/daily-cost.ts",
+			"scripts/cost/function-bundles.test.ts",
+			"scripts/build/persistent-host-build.test.ts"
+		]
+	},
+	{
+		"goal": 404,
+		"discipline": "Infrastructure footprint",
+		"result": "What each dependency adds to the build",
+		"heldBy": "on demand",
+		"guards": ["scripts/cost/dependency-footprint/census.ts"],
+		"reason": "A ranking, not an improvement; the build ceilings hold its effect"
+	},
+	{
+		"goal": 416,
+		"discipline": "Infrastructure footprint",
+		"result": "Which capability needs which service",
+		"heldBy": "on demand",
+		"guards": ["scripts/cost/infrastructure-footprint/run.ts"],
+		"reason": "Needs a build, Redis and about 25 s; it changed nothing"
+	},
+	{
+		"goal": 417,
+		"discipline": "Security and privacy",
+		"result": "An unconfirmed session counts as signed out",
+		"heldBy": "gate",
+		"guards": [
+			"src/lib/server/auth/authorization-boundary.pglite.test.ts",
+			"src/lib/server/auth/revocation.test.ts",
+			"src/lib/server/security/authz-coverage.gate.test.ts"
+		]
+	},
+	{
+		"goal": 418,
+		"discipline": "Security and privacy",
+		"result": "Two accounts in one browser stay apart",
+		"heldBy": "gate",
+		"guards": ["src/lib/server/cache/account-isolation.test.ts", "src/lib/state/account-switch.svelte.test.ts"]
+	},
+	{
+		"goal": 419,
+		"discipline": "Security and privacy",
+		"result": "One verdict on input in browser and server",
+		"heldBy": "gate",
+		"guards": ["src/lib/schemas/input-boundary.test.ts", "src/lib/dynamic-attributes/input-boundary.test.ts"]
+	},
+	{
+		"goal": 420,
+		"discipline": "Security and privacy",
+		"result": "Assistant changes wait for approval and run once",
+		"heldBy": "gate",
+		"guards": ["src/lib/server/ai/proposals/approval-model.pglite.test.ts"]
+	},
+	{
+		"goal": 405,
+		"discipline": "Correct work under failure",
+		"result": "Provider calls end during an outage",
+		"heldBy": "gate",
+		"guards": [
+			"src/lib/server/store/storage-outage.test.ts",
+			"src/lib/server/cache/cache-outage.test.ts",
+			"src/lib/server/retrieval/embedding-outage.test.ts"
+		]
+	},
+	{
+		"goal": 421,
+		"discipline": "Correct work under failure",
+		"result": "Shared allowances hold under concurrency",
+		"heldBy": "gate",
+		"guards": [
+			"src/lib/server/ai/budget.test.ts",
+			"src/lib/server/ai/step-admission.test.ts",
+			"src/lib/server/retrieval/optional-admission.test.ts"
+		]
+	},
+	{
+		"goal": 425,
+		"discipline": "Correct work under failure",
+		"result": "Concurrent writes are kept or reported",
+		"heldBy": "gate",
+		"guards": ["src/lib/state/concurrent-writers.test.ts", "src/routes/api/desk/files/[id]/two-editors.pglite.test.ts"]
+	},
+	{
+		"goal": 426,
+		"discipline": "Correct work under failure",
+		"result": "Typed work survives an interruption",
+		"heldBy": "gate",
+		"guards": ["src/lib/state/interrupted-work.test.ts", "src/lib/state/form-draft.test.ts"]
+	},
+	{
+		"goal": 427,
+		"discipline": "Correct work under failure",
+		"result": "Bounded answers when a pool is full",
+		"heldBy": "gate",
+		"guards": ["src/lib/server/resilience/exhaustion.test.ts", "src/lib/server/resilience/bulkhead.test.ts"]
+	},
+	{
+		"goal": 443,
+		"discipline": "Correct work under failure",
+		"result": "Autosave keeps newer and unsent work",
+		"heldBy": "gate",
+		"guards": [
+			"src/lib/state/document-drafts.test.ts",
+			"pattern-library/bench/state-architectures/state-architectures.test.ts"
+		]
+	},
+	{
+		"goal": 403,
+		"discipline": "Architecture and clarity",
+		"result": "Which re-export layers could go",
+		"heldBy": "on demand",
+		"guards": ["scripts/architecture/layer-map.ts"],
+		"reason": "No layer was removed from the live code"
+	},
+	{
+		"goal": 422,
+		"discipline": "Architecture and clarity",
+		"result": "The decision engine reads each rule once",
+		"heldBy": "gate",
+		"guards": ["biome.json", "pattern-library/architecture-engineering/explore.test.ts"]
+	},
+	{
+		"goal": 423,
+		"discipline": "Architecture and clarity",
+		"result": "Exception counts have one owner",
+		"heldBy": "gate",
+		"guards": ["src/lib/architecture.gate.test.ts"]
+	},
+	{
+		"goal": 424,
+		"discipline": "Architecture and clarity",
+		"result": "The starting-design module states what it does silently",
+		"heldBy": "gate",
+		"guards": ["pattern-library/architecture-engineering/architecture-model.test.ts"]
+	},
+	{
+		"goal": 406,
+		"discipline": "Independent adoption",
+		"result": "Foundations records adopted from the card alone",
+		"heldBy": "advisory",
+		"guards": ["pattern-library/review/foundations-adoption/README.md"],
+		"reason": "Trials with AI workers do not repeat exactly"
+	},
+	{
+		"goal": 428,
+		"discipline": "Independent adoption",
+		"result": "Data records adopted from the card alone",
+		"heldBy": "advisory",
+		"guards": ["pattern-library/review/data-adoption/README.md"],
+		"reason": "Trials with AI workers do not repeat exactly"
+	},
+	{
+		"goal": 429,
+		"discipline": "Independent adoption",
+		"result": "Identity records adopted from the card alone",
+		"heldBy": "advisory",
+		"guards": ["pattern-library/review/identity-adoption/README.md"],
+		"reason": "Trials with AI workers do not repeat exactly"
+	},
+	{
+		"goal": 430,
+		"discipline": "Independent adoption",
+		"result": "Intelligence records adopted from the card alone",
+		"heldBy": "advisory",
+		"guards": ["pattern-library/review/intelligence-adoption/README.md"],
+		"reason": "Trials with AI workers do not repeat exactly"
+	},
+	{
+		"goal": 431,
+		"discipline": "Independent adoption",
+		"result": "Features records adopted from the card alone",
+		"heldBy": "advisory",
+		"guards": ["pattern-library/review/features-adoption/README.md"],
+		"reason": "Trials with AI workers do not repeat exactly"
+	},
+	{
+		"goal": 432,
+		"discipline": "Independent adoption",
+		"result": "Velocity records adopted from the card alone",
+		"heldBy": "advisory",
+		"guards": ["pattern-library/review/velocity-adoption/README.md"],
+		"reason": "Trials with AI workers do not repeat exactly"
+	},
+	{
+		"goal": 433,
+		"discipline": "Independent adoption",
+		"result": "Integrity records adopted from the card alone",
+		"heldBy": "advisory",
+		"guards": ["pattern-library/review/integrity-adoption/README.md"],
+		"reason": "Trials with AI workers do not repeat exactly"
+	},
+	{
+		"goal": 407,
+		"discipline": "Discovery and AI use",
+		"result": "What an agent reads for a routine change",
+		"heldBy": "advisory",
+		"guards": ["pattern-library/bench/agent-context/README.md"],
+		"reason": "Runs of an AI model do not repeat exactly"
+	},
+	{
+		"goal": 434,
+		"discipline": "Discovery and AI use",
+		"result": "The right record comes first",
+		"heldBy": "gate",
+		"guards": ["scripts/perf/held-results/held-results.test.ts", "pattern-library/intents.test.ts"]
+	},
+	{
+		"goal": 435,
+		"discipline": "Discovery and AI use",
+		"result": "Smaller Pattern MCP answers",
+		"heldBy": "gate",
+		"guards": ["scripts/perf/held-results/held-results.test.ts", "src/lib/server/mcp/patterns/smaller-answers.test.ts"]
+	},
+	{
+		"goal": 436,
+		"discipline": "Discovery and AI use",
+		"result": "No accuracy gain from the library was shown",
+		"heldBy": "advisory",
+		"guards": ["pattern-library/bench/implementation-accuracy/README.md"],
+		"reason": "Runs of an AI model do not repeat exactly"
+	},
+	{
+		"goal": 408,
+		"discipline": "Assurance",
+		"result": "Every unverified guarantee is listed",
+		"heldBy": "gate",
+		"guards": [
+			"pattern-library/evidence/verification-gaps.test.ts",
+			"src/lib/server/jobs/encryption-key-exposure.pglite.test.ts"
+		]
+	},
+	{
+		"goal": 409,
+		"discipline": "Assurance",
+		"result": "The in-house resilience policy meets every shared contract",
+		"heldBy": "gate",
+		"guards": ["src/lib/server/perf/external-comparison.gate.test.ts"]
+	},
+	{
+		"goal": 437,
+		"discipline": "Assurance",
+		"result": "Partial guarantees are classified by the proof they lack",
+		"heldBy": "gate",
+		"guards": [
+			"pattern-library/evidence/partial-guarantees.test.ts",
+			"src/lib/server/ai/mcp-client/peer-boundary.pglite.test.ts"
+		]
+	},
+	{
+		"goal": 438,
+		"discipline": "Assurance",
+		"result": "Tests notice deliberate breaks",
+		"heldBy": "on demand",
+		"guards": ["pattern-library/review/test-sensitivity/run.ts"],
+		"reason": "Its own decision: a tool, no mutation gate and no score"
+	},
+	{
+		"goal": 439,
+		"discipline": "Assurance",
+		"result": "A changed file makes its recorded result stale",
+		"heldBy": "gate",
+		"guards": [
+			"pattern-library/evidence/content-identity.test.ts",
+			"pattern-library/evidence/evidence-freshness.test.ts",
+			"scripts/patterns/verify-evidence.ts"
+		]
+	}
+]

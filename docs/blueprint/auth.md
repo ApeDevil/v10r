@@ -598,7 +598,7 @@ Partial UNIQUE on `(user_id, kind) WHERE status = 'pending'` — one pending req
 
 `hooks.server.ts` `sessionPopulate` sets `event.locals.grants: GrantKind[]` (single PK-indexed query) only where something reads it: `readsGrants()` in `#lib/server/http/guards.ts` admits `/api/blog/*`, the home of every `guardApiBlogAuthor` caller. Everywhere else the array is empty — the desk layout asks `hasGrant()` directly — and `guards.test.ts` fails if a grant reader appears outside the predicate. `App.Locals` has a `grants: GrantKind[]` field.
 
-On grant/revoke: the mutation deletes all sessions for the affected user. Next sign-in re-populates grants.
+On grant/revoke: the mutation deletes all sessions for the affected user. Next sign-in re-populates grants. The decision, the right, the audit rows and that deletion share one transaction.
 
 ### Guards
 
@@ -820,6 +820,12 @@ twoFactor({
 Proofs are bound to the session that made them: a verification on the phone never vouches for the laptop, and a session issued by a device sign-in starts with none.
 
 The gate reads Redis, **not** the session — freshness must never ride the 300s session `cookieCache`. Every stamp is also kept in process memory with the same expiry; when Redis is unconfigured or unavailable the gate reads that copy, so a stamp still only exists after a real verification. A request on another instance is asked to re-verify (the safe direction). Dev without Redis passes with a warning.
+
+### An authenticator code works once
+
+RFC 6238 §5.2 forbids accepting a code twice. Better Auth keeps no record of used codes: it accepts one again for as long as its window lasts, up to 90 seconds. `auth/single-use-totp.ts` adds the record as a plugin hook on `/two-factor/verify-totp`: it reserves the code for that account in `auth.verification` before the library checks it, and gives it back only when the library answers `INVALID_CODE`. A reused code gets the same `INVALID_CODE`, on every session and instance; the person waits for the next code or uses a backup code. A reservation that cannot be stored refuses the verification.
+
+Remove the plugin once the installed Better Auth passes `single-use-totp.pglite.test.ts` without it.
 
 ### Factor-change side effects
 
