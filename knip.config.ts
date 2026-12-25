@@ -37,6 +37,7 @@ const config: KnipConfig = {
 		'src/lib/server/mcp/apps/view/*.ts',
 		'pattern-library/*.ts',
 		'scripts/architecture/layer-map.ts',
+		'scripts/architecture/comprehension-trial.ts',
 		'scripts/architecture/engine-equivalence.ts',
 		'scripts/asset-production/modeling-bench.ts',
 		'scripts/asset-production/modeling-tokens.ts',
