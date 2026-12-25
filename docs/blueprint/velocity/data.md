@@ -84,6 +84,8 @@ style or an admin-only `Server-Timing` detail disqualifies it.
 - Every cache entry has a declared owner and scope.
 - Cache keys represent all inputs affecting the result.
 - Sensitive user data never crosses a cache scope.
+- A cached value is read-only. Readers on one instance get the same object, so it is frozen when it
+  is stored: a handler that adds its visitor's data to it throws instead of showing it to the next.
 - Invalidation is expiry or a changed key: no delete reaches another instance's local tier.
 - The local tier is bounded (`LOCAL_MAX_ENTRIES`), oldest-used evicted first.
 

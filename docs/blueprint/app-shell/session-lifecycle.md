@@ -54,6 +54,20 @@ previous account's thread and its resume pointer, and `resetDeskBotSessions()`. 
 `AppShell`, not in a component that is mounted only while a session exists: such a component is
 destroyed by the very change it should react to, and its cleanup never runs.
 
+**A document serves one account.** Clearing by name covers what somebody remembered to list. So when
+a second account appears in the same document, also after a time signed out,
+`state/account-shell.svelte.ts` reloads the page: module state, open requests and preloaded data
+end with the document that made them. The same account signing in again keeps its page.
+
+**Another tab.** Every tab shares the cookie, so a sign-out or switch in one changes the account of
+all. On wake a tab compares the expiry this browser remembers with the one it last heard, which
+costs no request. Only when they differ does it ask `GET /api/account/shell`: nobody signed in
+refreshes the page's data, another account starts a new document, and the same account with a later
+expiry changes nothing. If the server cannot be reached, the tab asks again on the next wake.
+
+**Late answers.** An answer that left with the previous account is dropped when it arrives after a
+sign-out or switch. This holds for the account itself and for Vely's stored conversations.
+
 ---
 
 ## Sensitive Actions
