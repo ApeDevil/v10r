@@ -47,6 +47,7 @@ const config: KnipConfig = {
 		'scripts/cost/dependency-footprint/census.ts',
 		'scripts/cost/dependency-footprint/compare-object-store.ts',
 		'scripts/cost/dependency-footprint/record-client-modules.ts',
+		'scripts/cost/historical-reconciliation/run.ts',
 		'scripts/cost/workload-cost.ts',
 		'scripts/db/changes/poe-stage-8/a2a-audience.preflight.ts',
 		'scripts/db/neo4j-reconcile.ts',
