@@ -76,7 +76,7 @@ weaker than the race itself, and it is the only new test that looks at a stateme
 
 ## Compared with a generic tool
 
-StrykerJS 10.2 on the two smallest modules, `work-coalescing.ts` and `cache/tiered.ts`, with every unit test beside them, one worker:
+StrykerJS 10.2 on two small modules, `work-coalescing.ts` and `cache/tiered.ts`, with every unit test beside them, one worker:
 
 | | Chosen breaks | StrykerJS |
 |---|---|---|
@@ -85,7 +85,7 @@ StrykerJS 10.2 on the two smallest modules, `work-coalescing.ts` and `cache/tier
 | Left unnoticed | 1 | 43 |
 | Worth a test | 1 | 6, for 3 behaviors |
 
-The two found different things. No generic change produces a glued key. In return the chosen breaks had missed the three behaviors in the last row of the gap table, which came from this
+The two found different things. None of the 226 changes produced a glued key. In return the chosen breaks had missed the three behaviors in the last row of the gap table, which came from this
 trial. The other 37 were log texts, exact boundary seconds, second defences and memory bookkeeping. The score itself said nothing:
 with only the module's own test file it was 63 %, with the neighbouring files 81 %, for the same code. StrykerJS stays out of the dependencies. Running it once on a small module without I/O is worth
 the time when that module is written or changed.
