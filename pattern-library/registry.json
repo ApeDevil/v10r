@@ -8974,7 +8974,7 @@
 				},
 				{
 					"path": "src/lib/server/auth/grant-requests.ts",
-					"note": "Commits decision, right and audit row one after another: use one transaction, and let the deciding UPDATE check the age"
+					"note": "Decision, right, audit rows and session deletion share one transaction; let the deciding UPDATE check the age too"
 				}
 			],
 			"invariants": [],
@@ -9011,6 +9011,10 @@
 						{
 							"scope": "security",
 							"claim": "Granting and revoking delete the user's sessions; revoked grants stay as history."
+						},
+						{
+							"scope": "capability",
+							"claim": "A decision, its right, its audit rows and the session deletion are stored together or not at all."
 						}
 					],
 					"environments": ["node", "pglite"]
@@ -9171,6 +9175,10 @@
 				{
 					"path": "src/lib/server/auth/index.ts",
 					"note": "STEP_UP_REQUIRED_PATHS: the library endpoints the gate covers, the one returning the TOTP secret included"
+				},
+				{
+					"path": "src/lib/server/auth/single-use-totp.ts",
+					"note": "Better Auth accepts a code again while its window lasts; this claims it first"
 				}
 			],
 			"invariants": [],
@@ -9195,6 +9203,20 @@
 						}
 					],
 					"environments": ["node"]
+				},
+				{
+					"id": "single-use-code",
+					"kind": "db-test",
+					"path": "src/lib/server/auth/single-use-totp.pglite.test.ts",
+					"tests": ["an authenticator code works once", "a code that cannot be claimed proves nothing"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "An accepted code is refused for every other session until it expires, one of several simultaneous uses succeeds, and a claim that cannot be stored refuses the code."
+						}
+					],
+					"environments": ["node", "pglite"]
 				},
 				{
 					"id": "showcase-account-security",
@@ -27347,7 +27369,7 @@
 			"code": [
 				{
 					"path": "src/lib/server/security/aes-gcm.ts",
-					"note": "v2:<kid> envelope, parseKeyRing, openEnvelope (stale), resealEnvelope, openSecret"
+					"note": "v3:<kid> envelope bound to its record, parseKeyRing, openEnvelope (stale), resealEnvelope, openSecret"
 				},
 				{
 					"path": "src/lib/server/security/encryption-key.ts",
@@ -27382,6 +27404,10 @@
 				{
 					"key": "undecryptable-reported-kept",
 					"text": "An envelope no key opens is reported as undecryptable, never overwritten or deleted."
+				},
+				{
+					"key": "opens-for-its-record",
+					"text": "A bound envelope opens only for the record it was sealed for."
 				}
 			],
 			"evidence": [
@@ -27393,11 +27419,14 @@
 					"covers": [
 						{
 							"invariant": "sealed-under-current-key",
-							"partial": "encryptAesGcm emits v2:<kid> with kid = keyIdOf(current) for a single-key ring and opens stale:false under a rotated ring, and keyIdOf is stable and distinct per key; sealing call sites outside encryptAesGcm are not exercised."
+							"partial": "encryptAesGcm emits v3:<kid> with kid = keyIdOf(current) for a single-key ring and opens stale:false under a rotated ring, and keyIdOf is stable and distinct per key; sealing call sites outside encryptAesGcm are not exercised."
 						},
 						{
 							"invariant": "undecryptable-reported-kept",
 							"partial": "openSecret answers undecryptable (not a throw) for a key outside the ring, a null ring or a malformed envelope; the never-overwritten-or-deleted half is not exercised here."
+						},
+						{
+							"invariant": "opens-for-its-record"
 						}
 					],
 					"claims": [
@@ -27526,7 +27555,7 @@
 				"Keep reading the pre-ring envelope format by trying every key, and count it as stale so the sweep migrates it.",
 				"Make the sweep fail after re-sealing what it can when some envelope opens under no key: that failed run is the signal not to drop the previous key yet.",
 				"AES-GCM with random IVs allows about 2^32 encryptions per key: far more than stored credentials reach, a rotation schedule for anything that seals per request.",
-				"An envelope opens in any row: where someone else can write to the table, bind it to its row with additional authenticated data."
+				"Pass the table column and row key as additional authenticated data: a copied envelope then opens nowhere else. It does not notice an older envelope of the same row put back."
 			],
 			"risk": "medium — dropping a previous key before the sweep ran makes the secrets it sealed undecryptable; the failed sweep and the admin pages' undecryptable status say so"
 		},

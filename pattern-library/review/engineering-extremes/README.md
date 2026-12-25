@@ -5,7 +5,7 @@ showed why the present design stays. This is the reconciled result. Per-goal rep
 data are on the issues; the lab code is in the directories named below.
 
 **Base:** `71805ea0`, the first revision that holds every goal. **Tested:** the commit that adds this file, on top of
-`38813d75`.
+`6f1070bf`.
 
 ## Decision
 
@@ -104,17 +104,17 @@ agent opened by 41 to 61 %; it did not raise correctness.
   blur took 170 ms where a better JavaScript algorithm took 29.
 - **#419, #423, #428 to #433, #444** Correctness and trial results; their findings are in the cards or below.
 
-Results of the next program (#506) count only where they were on the base revision: #511, #512, #513 and #526.
-Repairs from this program's findings are there too: #466, #468, #469,
-#472 and #473.
+Results of the next program (#506) count only where they were on `main` when this landed: #507, #509, #511, #512,
+#513 and #526. Repairs from this program's findings are there too: #466, #468, #469, #472 and #473.
 
 ## Corrections in this goal
 
 - **Desk menus.** The card promised one identical menu on phone and desktop. It now promises shared actions with one
   exception: the View menu stays on the desktop. `compose-menus.test.ts` compares every kind of item and its effect;
   `desk-menu-parity.spec.ts` compares what both devices show.
-- **Three new guarantees**: a caller that gives up ends only its own wait (`singleflight`), a cached value is read-only
-  (`hierarchical-cache`), and a newer value is never replaced by an older draft (`form-draft-recovery`).
+- **Four new guarantees**: a caller that gives up ends only its own wait (`singleflight`), a cached value is read-only
+  (`hierarchical-cache`), a newer value is never replaced by an older draft (`form-draft-recovery`),
+  and a stored credential opens only for its own record (`encryption-key-ring`).
 - **Checks that existed but were not cited** are cited, and three citations of another record's test are gone.
 - **History notes and repeated remarks** are gone from the cards; `../../reconciliation/manifest.json` lists what
   was dropped and why.
@@ -124,7 +124,7 @@ Repairs from this program's findings are there too: #466, #468, #469,
 
 ## Guarantees
 
-The library declares 436 guarantees, three more than before. 73 are verified (from 65), 309 partly (from 301), 54 not
+The library declares 437 guarantees, four more than before. 74 are verified (from 65), 309 partly (from 301), 54 not
 at all (from 67), and none fails. Most of the gain is tests that existed and are now cited or run again, not new behaviour. Three
 of the 54 need the service's container, which did not run here.
 
@@ -140,7 +140,7 @@ of the 54 need the service's container, which did not run here.
 
 Faults found and not repaired here, because each needs its own change:
 
-- `approveRequest` writes in three commits (#429); `classifyDbError` answers 500, not 409, for a duplicate key (#428).
+- `classifyDbError` answers 500, not 409, for a duplicate key (#428).
 - Exact totals, deep pages and the delivery log without a filter still read more as data grows (#400, #473).
 - A create form needs an idempotency key, and drafts never expire (#426). Three or more lost answers in a row can
   still make a client conflict with itself (#425).
@@ -149,8 +149,8 @@ Faults found and not repaired here, because each needs its own change:
 - Search text typed on `/ontology` before its scripts start is lost (#439).
 - German and Russian questions find the right record first in 7 of 20 cases (#434, was 8).
 - The publish question in the editor closes after 10 s, which some people cannot answer in time.
-- `desk-mobile-bar.spec.ts` failed 3 of 8 runs of its keyboard step: a key pressed
-  while the menu still moves focus is lost. Neither the component nor the test was changed here.
+- `desk-mobile-bar.spec.ts` failed 4 of 9 runs of its keyboard step, probably because a key pressed
+  while the menu still moves focus is lost. At a slower pace 8 of 8 passed. Neither the component nor the test was changed here.
 - Nine browser checks of the interop lab state no scope and count for nothing.
 
 Decisions for the owner:

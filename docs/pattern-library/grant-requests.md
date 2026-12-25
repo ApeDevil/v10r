@@ -35,14 +35,14 @@ A request-approve-expire workflow where users request a named capability, an adm
 ## Code
 
 - `src/lib/server/auth/grants.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/grants.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/grants.ts))
-- `src/lib/server/auth/grant-requests.ts` — Commits decision, right and audit row one after another: use one transaction, and let the deciding UPDATE check the age ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/grant-requests.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/grant-requests.ts))
+- `src/lib/server/auth/grant-requests.ts` — Decision, right, audit rows and session deletion share one transaction; let the deciding UPDATE check the age too ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/grant-requests.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/grant-requests.ts))
 
 ## Evidence
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
 - unit-test `src/lib/server/http/guards.test.ts` (2 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: guardApiBlogAuthor returns the user for a blog-author grant or an admin, 401 when unauthenticated and 403 for a signed-in user without the grant. readsGrants loads grants only for /api/blog/* paths, and a source scan finds no reader of locals.grants or importer of guardApiBlogAuthor outside that predicate. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/guards.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/guards.test.ts))
-- db-test `src/lib/server/auth/grants.pglite.test.ts` — supports claims only (passed, current; covers no invariant) · claims: One pending request per user and capability; approval creates the grant, denial does not, and a request resolves once; requests older than 14 days expire while resolved ones never do. Granting and revoking delete the user's sessions; revoked grants stay as history. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/grants.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/grants.pglite.test.ts))
+- db-test `src/lib/server/auth/grants.pglite.test.ts` — supports claims only (passed, current; covers no invariant) · claims: One pending request per user and capability; approval creates the grant, denial does not, and a request resolves once; requests older than 14 days expire while resolved ones never do. Granting and revoking delete the user's sessions; revoked grants stay as history. A decision, its right, its audit rows and the session deletion are stored together or not at all. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/grants.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/grants.pglite.test.ts))
 
 ## Relationships
 

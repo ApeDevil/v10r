@@ -543,7 +543,7 @@
 			"adoption": "identity-adoption",
 			"reading": "read-through",
 			"trial": "step-up",
-			"corrected": ["summary"]
+			"corrected": ["code", "evidence", "summary"]
 		},
 		{
 			"id": "proof-of-work-captcha",
@@ -1415,7 +1415,7 @@
 			"adoption": "identity-adoption",
 			"reading": "self-check",
 			"trial": "key-rotation",
-			"corrected": ["emulation_notes", "evidence"]
+			"corrected": ["code", "emulation_notes", "evidence", "invariants"]
 		},
 		{
 			"id": "url-search-state",
