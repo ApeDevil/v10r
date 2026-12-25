@@ -5,10 +5,10 @@
  * from /admin/access/requests. Approval cascades to grantCapability().
  * A decision, the right it creates and their audit rows commit or roll back together.
  *
- * Auto-expiry: expireOldRequests() expires (status `expired`, attributed to the system) any
- * pending request older than 14 days. Runs every 6 hours via the existing job scheduler.
+ * A pending request older than 14 days has lapsed. It can no longer be approved, denied or
+ * cancelled, whether or not the daily expireOldRequests() job has recorded it as `expired` yet.
  */
-import { and, desc, eq, lt, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, lt, type SQL, sql } from 'drizzle-orm';
 import { recordAuditEvent } from '#lib/server/admin/audit.ts';
 import { createId } from '#lib/server/db/id.ts';
 import { db } from '#lib/server/db/index.ts';
@@ -17,6 +17,23 @@ import { grantRequest } from '#lib/server/db/schema/auth/grant-request.ts';
 import { type GrantKind, grantCapability } from './grants';
 
 export const REQUEST_EXPIRY_DAYS = 14;
+
+const oldestOpenAt = (now: Date) => new Date(now.getTime() - REQUEST_EXPIRY_DAYS * 24 * 60 * 60 * 1000);
+
+const isOpen = (now: Date) => and(eq(grantRequest.status, 'pending'), gte(grantRequest.requestedAt, oldestOpenAt(now)));
+
+const hasLapsed = (now: Date) =>
+	and(eq(grantRequest.status, 'pending'), lt(grantRequest.requestedAt, oldestOpenAt(now)));
+
+/** Nobody resolved a lapsed request and it was not denied: status `expired`, attribution `system`. */
+async function recordExpiry(lapsed: SQL | undefined, now: Date): Promise<number> {
+	const expired = await db
+		.update(grantRequest)
+		.set({ status: 'expired', resolvedAt: now, resolvedBy: null, resolvedByAttribution: 'system' })
+		.where(lapsed)
+		.returning({ id: grantRequest.id });
+	return expired.length;
+}
 
 interface CreateRequestParams {
 	userId: string;
@@ -31,8 +48,10 @@ export class GrantRequestPendingError extends Error {
 	}
 }
 
-export async function createGrantRequest(params: CreateRequestParams): Promise<{ id: string }> {
+export async function createGrantRequest(params: CreateRequestParams, now = new Date()): Promise<{ id: string }> {
 	const { userId, kind, message } = params;
+
+	await recordExpiry(and(eq(grantRequest.userId, userId), eq(grantRequest.kind, kind), hasLapsed(now)), now);
 
 	try {
 		const [inserted] = await db
@@ -82,11 +101,11 @@ function isPgUniqueViolation(err: unknown, constraintName: string): boolean {
 	return codes.includes('23505') && names.includes(constraintName);
 }
 
-export async function getMyPendingRequest(userId: string, kind: GrantKind) {
+export async function getMyPendingRequest(userId: string, kind: GrantKind, now = new Date()) {
 	const rows = await db
 		.select()
 		.from(grantRequest)
-		.where(and(eq(grantRequest.userId, userId), eq(grantRequest.kind, kind), eq(grantRequest.status, 'pending')))
+		.where(and(eq(grantRequest.userId, userId), eq(grantRequest.kind, kind), isOpen(now)))
 		.limit(1);
 	return rows[0] ?? null;
 }
@@ -100,10 +119,10 @@ export async function listMyRequests(userId: string) {
 		.limit(50);
 }
 
-export async function cancelMyPendingRequest(userId: string, kind: GrantKind): Promise<boolean> {
+export async function cancelMyPendingRequest(userId: string, kind: GrantKind, now = new Date()): Promise<boolean> {
 	const updated = await db
 		.delete(grantRequest)
-		.where(and(eq(grantRequest.userId, userId), eq(grantRequest.kind, kind), eq(grantRequest.status, 'pending')))
+		.where(and(eq(grantRequest.userId, userId), eq(grantRequest.kind, kind), isOpen(now)))
 		.returning({ id: grantRequest.id });
 	return updated.length > 0;
 }
@@ -113,7 +132,7 @@ interface AdminActor {
 	email: string;
 }
 
-export async function listPendingRequests() {
+export async function listPendingRequests(now = new Date()) {
 	return db
 		.select({
 			id: grantRequest.id,
@@ -126,7 +145,7 @@ export async function listPendingRequests() {
 		})
 		.from(grantRequest)
 		.innerJoin(userTable, eq(grantRequest.userId, userTable.id))
-		.where(eq(grantRequest.status, 'pending'))
+		.where(isOpen(now))
 		.orderBy(grantRequest.requestedAt);
 }
 
@@ -136,14 +155,14 @@ interface ResolveParams {
 	ipAddress?: string | null;
 }
 
-export async function approveRequest(params: ResolveParams): Promise<void> {
+export async function approveRequest(params: ResolveParams, now = new Date()): Promise<void> {
 	const { requestId, actor, ipAddress } = params;
 
 	await db.transaction(async (tx) => {
 		const rows = await tx
 			.update(grantRequest)
-			.set({ status: 'approved', resolvedAt: new Date(), resolvedBy: actor.id, resolvedByAttribution: 'known' })
-			.where(and(eq(grantRequest.id, requestId), eq(grantRequest.status, 'pending')))
+			.set({ status: 'approved', resolvedAt: now, resolvedBy: actor.id, resolvedByAttribution: 'known' })
+			.where(and(eq(grantRequest.id, requestId), isOpen(now)))
 			.returning({ userId: grantRequest.userId, kind: grantRequest.kind });
 
 		const req = rows[0];
@@ -167,14 +186,14 @@ export async function approveRequest(params: ResolveParams): Promise<void> {
 	});
 }
 
-export async function denyRequest(params: ResolveParams & { reason?: string }): Promise<void> {
+export async function denyRequest(params: ResolveParams & { reason?: string }, now = new Date()): Promise<void> {
 	const { requestId, actor, ipAddress, reason } = params;
 
 	await db.transaction(async (tx) => {
 		const rows = await tx
 			.update(grantRequest)
-			.set({ status: 'denied', resolvedAt: new Date(), resolvedBy: actor.id, resolvedByAttribution: 'known' })
-			.where(and(eq(grantRequest.id, requestId), eq(grantRequest.status, 'pending')))
+			.set({ status: 'denied', resolvedAt: now, resolvedBy: actor.id, resolvedByAttribution: 'known' })
+			.where(and(eq(grantRequest.id, requestId), isOpen(now)))
 			.returning({ userId: grantRequest.userId, kind: grantRequest.kind });
 
 		const req = rows[0];
@@ -197,26 +216,11 @@ export async function denyRequest(params: ResolveParams & { reason?: string }): 
 	});
 }
 
-/**
- * Cron-driven: expire any pending request older than REQUEST_EXPIRY_DAYS. Expiry is not a
- * denial and no person resolved it: status `expired`, attribution `system`.
- */
-export async function expireOldRequests(): Promise<number> {
-	const cutoff = new Date(Date.now() - REQUEST_EXPIRY_DAYS * 24 * 60 * 60 * 1000);
-
-	const expired = await db
-		.update(grantRequest)
-		.set({ status: 'expired', resolvedAt: new Date(), resolvedBy: null, resolvedByAttribution: 'system' })
-		.where(and(eq(grantRequest.status, 'pending'), lt(grantRequest.requestedAt, cutoff)))
-		.returning({ id: grantRequest.id });
-
-	return expired.length;
+export async function expireOldRequests(now = new Date()): Promise<number> {
+	return recordExpiry(hasLapsed(now), now);
 }
 
-export async function countPendingRequests(): Promise<number> {
-	const rows = await db
-		.select({ count: sql<number>`count(*)::int` })
-		.from(grantRequest)
-		.where(eq(grantRequest.status, 'pending'));
+export async function countPendingRequests(now = new Date()): Promise<number> {
+	const rows = await db.select({ count: sql<number>`count(*)::int` }).from(grantRequest).where(isOpen(now));
 	return rows[0]?.count ?? 0;
 }
