@@ -44,7 +44,7 @@ export const TOOL_CARDS: ToolCard[] = [
 		name: 'get_file_excerpt',
 		icon: 'i-lucide-file-code',
 		summary:
-			'Read a bounded, line-numbered excerpt of a referenced repo file. Secret paths and traversal are rejected.',
+			'Read a bounded excerpt of a referenced repo file, with its line range. Secret paths and traversal are rejected.',
 		params: [
 			{ name: 'path', detail: 'repo-relative path (required); a #heading suffix reads that section' },
 			{ name: 'section', detail: 'one markdown heading or code declaration instead of a line range' },
