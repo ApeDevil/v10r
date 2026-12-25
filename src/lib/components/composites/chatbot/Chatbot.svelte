@@ -102,11 +102,7 @@ async function loadConversations() {
 
 async function loadConversation(conv: Conversation) {
 	try {
-		const res = await fetch(`/api/ai/conversations/${conv.id}`);
-		if (!res.ok) return;
-		const { data } = await res.json();
-		await session.adoptConversation(conv.id, data);
-		showSidebar = false;
+		if (await session.adoptConversation(conv.id)) showSidebar = false;
 	} catch {
 		// silently fail
 	}

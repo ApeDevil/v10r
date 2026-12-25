@@ -17,7 +17,8 @@ Admin authority is the `ADMIN_USER_ID` environment list and nothing else — no
 database column confers it, which is why the Better Auth `admin()` plugin is not
 enabled. Session authority is a Better Auth cookie, checked in `sessionPopulate`
 against a Redis revocation epoch so that revoking or banning bites immediately
-rather than after the 5-minute cookie cache. Endpoint authority is per-route:
+rather than after the 5-minute cookie cache; when Redis cannot answer, the session
+row decides, and a session neither store confirms counts as signed out. Endpoint authority is per-route:
 SvelteKit cannot gate a `+server.ts` by folder position, so every endpoint calls
 a `guardApi*` itself and a gate test asserts that each one either does, or is
 allowlisted with a written reason.

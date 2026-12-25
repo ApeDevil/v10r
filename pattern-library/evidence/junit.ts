@@ -16,6 +16,9 @@ import type { ReportedModule, ReportedTest } from './aggregate.ts';
 export const EXPECTED_FAILURE_UNREADABLE =
 	"bun's JUnit report does not mark test.failing: an expected failure cannot be told from a pass, so this file is not recorded as passing";
 
+export const FOCUSED_TESTS_UNREADABLE =
+	"bun's JUnit report leaves out the tests that .only did not pick, so this file is not recorded as passing";
+
 const decode = (text: string) =>
 	text
 		.replace(/&lt;/g, '<')

@@ -17,7 +17,11 @@ const COS_30 = Math.cos(Math.PI / 6);
 const SIN_30 = 0.5;
 
 /** A point in the cell → the picture plane: x to the right, y down. */
-export const projectPoint = ([x, y, z]: Vec3): [number, number] => [(x - z) * COS_30, (x + z) * SIN_30 - y];
+export const projectPoint = (point: Vec3): [number, number] => [pictureX(point), pictureY(point)];
+
+/** `projectPoint`'s two halves, for a caller that projects thousands of points a frame and keeps no pair. */
+export const pictureX = (point: Vec3): number => (point[0] - point[2]) * COS_30;
+export const pictureY = (point: Vec3): number => (point[0] + point[2]) * SIN_30 - point[1];
 
 /** Whether a face with this outward normal looks at the camera. */
 export const facesCamera = (normal: Vec3): boolean => normal[0] + normal[1] + normal[2] > 1e-9;
@@ -40,22 +44,16 @@ export const boundsIntersect = (a: PoseBounds, b: PoseBounds): boolean =>
 	[0, 1, 2].every((axis) => a.min[axis] < b.max[axis] - TOUCH && b.min[axis] < a.max[axis] - TOUCH);
 
 /** A ends before B begins on some axis, so A is behind B from the fixed view. */
-const endsBefore = (a: PoseBounds, b: PoseBounds): boolean =>
-	[0, 1, 2].some((axis) => a.max[axis] <= b.min[axis] + TOUCH);
+const endsBefore = ({ max }: PoseBounds, { min }: PoseBounds): boolean =>
+	max[0] <= min[0] + TOUCH || max[1] <= min[1] + TOUCH || max[2] <= min[2] + TOUCH;
 
 /** The picture box of a solid's bounds: left, top, right, bottom. */
-export function pictureBox(bounds: PoseBounds): [number, number, number, number] {
-	const xs: number[] = [];
-	const ys: number[] = [];
-	for (const x of [bounds.min[0], bounds.max[0]])
-		for (const y of [bounds.min[1], bounds.max[1]])
-			for (const z of [bounds.min[2], bounds.max[2]]) {
-				const [px, py] = projectPoint([x, y, z]);
-				xs.push(px);
-				ys.push(py);
-			}
-	return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
-}
+export const pictureBox = ({ min, max }: PoseBounds): [number, number, number, number] => [
+	(min[0] - max[2]) * COS_30,
+	(min[0] + min[2]) * SIN_30 - max[1],
+	(max[0] - min[2]) * COS_30,
+	(max[0] + max[2]) * SIN_30 - min[1],
+];
 
 export interface PaintOrder {
 	/** Indices into the pose's solids, back to front. */
@@ -70,8 +68,9 @@ export function paintOrder(pose: GlyphPose): PaintOrder {
 	const behind: number[][] = pose.solids.map(() => []);
 	let unordered = 0;
 	for (let a = 0; a < bounds.length; a++) {
+		const p = boxes[a];
 		for (let b = a + 1; b < bounds.length; b++) {
-			const [p, q] = [boxes[a], boxes[b]];
+			const q = boxes[b];
 			if (p[0] >= q[2] || q[0] >= p[2] || p[1] >= q[3] || q[1] >= p[3]) continue;
 			const aFirst = endsBefore(bounds[a], bounds[b]);
 			const bFirst = endsBefore(bounds[b], bounds[a]);
