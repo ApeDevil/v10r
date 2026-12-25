@@ -539,6 +539,22 @@ export const INCORRECT_BEHAVIORS: readonly IncorrectBehavior[] = [
 		to: '`${identity.scope}${identity.work}`',
 	},
 	{
+		id: 'work-starts-for-nobody',
+		guarantee: 'bounded-work-coalescing#leave-without-cancelling',
+		behavior: 'A caller that already gave up still starts the expensive work.',
+		file: COALESCING,
+		from: '			if (signal?.aborted) return Promise.reject(signal.reason);\n',
+		to: '',
+	},
+	{
+		id: 'work-gone-caller-counted',
+		guarantee: 'bounded-work-coalescing#leave-without-cancelling',
+		behavior: 'A caller that already gave up counts as waiting, so the run is not stopped when the others leave.',
+		file: COALESCING,
+		from: '		if (signal.aborted) {',
+		to: '		if (false as boolean) {',
+	},
+	{
 		id: 'work-one-over-budget',
 		guarantee: 'bounded-work-coalescing#admission-atomic',
 		behavior: 'One run more than declared is admitted.',

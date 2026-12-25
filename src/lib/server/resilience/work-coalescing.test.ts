@@ -148,6 +148,28 @@ describe('defineWorkCoalescing', () => {
 		expect(pool.running).toBe(0);
 	});
 
+	it('starts nothing for a caller already gone, and does not count it in a run of others', async () => {
+		const pool = defineWorkCoalescing({ name: 'render', maxConcurrent: 1 });
+		const gone = AbortSignal.abort('gone');
+		const held = gate();
+		let starts = 0;
+		const work = () => {
+			starts++;
+			return held.opened;
+		};
+		const alone = pool.run(render('song'), work, gone);
+		expect(starts).toBe(0);
+		expect(pool.running).toBe(0);
+		await expect(alone).rejects.toBe('gone');
+
+		const waiting = pool.run(render('song'), work);
+		const late = pool.run(render('song'), work, gone);
+		expect(pool.participants(render('song'))).toBe(1);
+		await expect(late).rejects.toBe('gone');
+		held.open('song');
+		await expect(waiting).resolves.toBe('song');
+	});
+
 	it('starts fresh instead of joining a run its last participant abandoned, within the budget', async () => {
 		const pool = defineWorkCoalescing({ name: 'render', maxConcurrent: 2 });
 		const stopping = gate();
