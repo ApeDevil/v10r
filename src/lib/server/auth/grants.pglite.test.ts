@@ -1,6 +1,7 @@
 import type { PGlite } from '@electric-sql/pglite';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { adminAuditLog } from '#lib/server/db/schema/admin/index.ts';
 import { session, user } from '#lib/server/db/schema/auth/_better-auth.ts';
 import { grant } from '#lib/server/db/schema/auth/grant.ts';
 import { grantRequest } from '#lib/server/db/schema/auth/grant-request.ts';
@@ -11,7 +12,7 @@ import { makeUser } from '#lib/server/test/fixtures.ts';
  *
  * This is an authorization state machine — request → approve/deny/expire → grant →
  * revoke → re-grant — and every transition is a `WHERE status = 'pending'` guarded
- * UPDATE whose correctness is the SQL, not the TypeScript. Four properties are only
+ * UPDATE whose correctness is the SQL, not the TypeScript. Five properties are only
  * observable here:
  *
  *  1. **One pending request per (user, kind)**, enforced by a partial unique index. The
@@ -24,9 +25,8 @@ import { makeUser } from '#lib/server/test/fixtures.ts';
  *  4. **The grant notification is read and acknowledged separately.** The /desk layout
  *     load reads it and may run speculatively (hover preload), so reading must not mark
  *     it seen; acknowledging is a `notified_at IS NULL` guarded UPDATE, hence idempotent.
- *
- * `recordAuditEvent` is mocked: it writes to a different domain, and what matters here is
- * that the grant transitions happen, not that the audit row is shaped correctly.
+ *  5. **A decision, its right, its audit rows and the session deletion are one commit.** A
+ *     trigger refuses each write in turn, and nothing of the change may remain.
  */
 let testClient: PGlite;
 
@@ -36,12 +36,6 @@ vi.mock('#lib/server/db/index.ts', async () => {
 	testClient = client;
 	return { db };
 });
-const audit = vi.hoisted(() => ({ events: [] as { action: string; targetId?: string }[] }));
-vi.mock('#lib/server/admin/audit.ts', () => ({
-	recordAuditEvent: vi.fn(async (e: { action: string; targetId?: string }) => {
-		audit.events.push(e);
-	}),
-}));
 
 const grants = await import('./grants');
 const requests = await import('./grant-requests');
@@ -57,7 +51,7 @@ beforeEach(async () => {
 	await db.delete(session);
 	await db.delete(user);
 	await db.insert(user).values([USER, OTHER, makeUser({ id: ACTOR.id, email: ACTOR.email })]);
-	audit.events.length = 0;
+	await db.delete(adminAuditLog);
 });
 
 afterAll(async () => {
@@ -131,9 +125,8 @@ describe('revokeCapability', () => {
 	});
 
 	it('is a no-op with no audit event when there is nothing active to revoke', async () => {
-		audit.events.length = 0;
 		await grants.revokeCapability({ userId: USER.id, kind: 'blog-author', actor: ACTOR });
-		expect(audit.events).toEqual([]);
+		expect(await db.select().from(adminAuditLog)).toEqual([]);
 	});
 });
 
@@ -307,5 +300,163 @@ describe('grant notifications', () => {
 		await grantBlogAuthor(USER.id);
 
 		expect(await grants.listPendingGrantNotifications(USER.id)).toEqual(['blog-author']);
+	});
+});
+
+describe('one commit per permission change', () => {
+	const REASON = 'private reason';
+	const IP = '203.0.113.0';
+
+	async function refuse(table: string, event: 'insert' | 'delete', condition = 'true') {
+		await testClient.exec(`
+			create or replace function public.refuse_write() returns trigger language plpgsql as $$ begin raise exception 'write refused'; end $$;
+			create trigger refuse_write before ${event} on ${table} for each row when (${condition}) execute function public.refuse_write();`);
+		return () => testClient.exec(`drop trigger refuse_write on ${table}`);
+	}
+
+	const everything = async () => ({
+		requests: await db.select().from(grantRequest),
+		grants: await db.select().from(grant),
+		sessions: await db.select().from(session),
+		audit: await db.select().from(adminAuditLog),
+	});
+
+	const auditActions = async () =>
+		(await db.select().from(adminAuditLog).orderBy(adminAuditLog.id)).map(({ action }) => action);
+
+	const RIGHT_REFUSED = ['the right', 'auth."grant"', 'insert', 'true'] as const;
+	const SESSION_REFUSED = ['the session deletion', 'auth.session', 'delete', 'true'] as const;
+	const auditRefused = (action: string) =>
+		[`the ${action} audit row`, 'admin.audit_log', 'insert', `new.action = '${action}'`] as const;
+
+	it.each([
+		RIGHT_REFUSED,
+		auditRefused('grant.blog-author.grant'),
+		SESSION_REFUSED,
+		auditRefused('grant_request.blog-author.approve'),
+	])('an approval that loses %s leaves nothing behind and can be repeated', async (_what, table, event, condition) => {
+		await openSession(USER.id, 'tok-approve');
+		const { id } = await requests.createGrantRequest({ userId: USER.id, kind: 'blog-author' });
+		const before = await everything();
+
+		const restore = await refuse(table, event, condition);
+		try {
+			await expect(requests.approveRequest({ requestId: id, actor: ACTOR })).rejects.toThrow();
+		} finally {
+			await restore();
+		}
+		expect(await everything()).toEqual(before);
+
+		await requests.approveRequest({ requestId: id, actor: ACTOR });
+		expect(await grants.hasGrant(USER.id, 'blog-author')).toBe(true);
+		expect(await db.select().from(session)).toEqual([]);
+		expect(await auditActions()).toEqual(['grant.blog-author.grant', 'grant_request.blog-author.approve']);
+	});
+
+	it('a denial that loses its audit row stays pending and can be repeated', async () => {
+		const { id } = await requests.createGrantRequest({ userId: USER.id, kind: 'blog-author' });
+		const before = await everything();
+
+		const restore = await refuse('admin.audit_log', 'insert');
+		try {
+			await expect(requests.denyRequest({ requestId: id, actor: ACTOR })).rejects.toThrow();
+		} finally {
+			await restore();
+		}
+		expect(await everything()).toEqual(before);
+
+		await requests.denyRequest({ requestId: id, actor: ACTOR });
+		expect(await auditActions()).toEqual(['grant_request.blog-author.deny']);
+	});
+
+	it.each([
+		RIGHT_REFUSED,
+		auditRefused('grant.blog-author.grant'),
+		SESSION_REFUSED,
+	])('a direct grant that loses %s leaves nothing behind', async (_what, table, event, condition) => {
+		await openSession(USER.id, 'tok-grant');
+		const before = await everything();
+
+		const restore = await refuse(table, event, condition);
+		try {
+			await expect(grants.grantCapability({ userId: USER.id, kind: 'blog-author', actor: ACTOR })).rejects.toThrow();
+		} finally {
+			await restore();
+		}
+		expect(await everything()).toEqual(before);
+	});
+
+	it.each([
+		auditRefused('grant.blog-author.revoke'),
+		SESSION_REFUSED,
+	])('a revocation that loses %s keeps the right and can be repeated', async (_what, table, event, condition) => {
+		await grants.grantCapability({ userId: USER.id, kind: 'blog-author', actor: ACTOR });
+		await openSession(USER.id, 'tok-revoke');
+		const before = await everything();
+
+		const restore = await refuse(table, event, condition);
+		try {
+			await expect(grants.revokeCapability({ userId: USER.id, kind: 'blog-author', actor: ACTOR })).rejects.toThrow();
+		} finally {
+			await restore();
+		}
+		expect(await everything()).toEqual(before);
+
+		await grants.revokeCapability({ userId: USER.id, kind: 'blog-author', actor: ACTOR });
+		expect(await grants.hasGrant(USER.id, 'blog-author')).toBe(false);
+		expect(await db.select().from(session)).toEqual([]);
+	});
+
+	it('approving a request of a user who already holds the right keeps the first grant', async () => {
+		await grants.grantCapability({ userId: USER.id, kind: 'blog-author', actor: ACTOR });
+		const [held] = await db.select().from(grant);
+		const { id } = await requests.createGrantRequest({ userId: USER.id, kind: 'blog-author' });
+
+		await requests.approveRequest({ requestId: id, actor: ACTOR });
+
+		expect(await db.select().from(grant)).toEqual([held]);
+		const [row] = await db.select().from(grantRequest);
+		expect(row.status).toBe('approved');
+	});
+
+	it('the audit rows name the actor, the target and the given reason, never the request message', async () => {
+		const first = await requests.createGrantRequest({
+			userId: USER.id,
+			kind: 'blog-author',
+			message: 'private message',
+		});
+		await requests.denyRequest({ requestId: first.id, actor: ACTOR, reason: REASON, ipAddress: IP });
+		const second = await requests.createGrantRequest({
+			userId: USER.id,
+			kind: 'blog-author',
+			message: 'private message',
+		});
+		await requests.approveRequest({ requestId: second.id, actor: ACTOR, ipAddress: IP });
+
+		const rows = await db.select().from(adminAuditLog).orderBy(adminAuditLog.id);
+		const shared = { actorId: ACTOR.id, actorEmail: ACTOR.email, ipAddress: IP };
+		expect(rows.map(({ id: _id, occurredAt: _occurredAt, ...row }) => row)).toEqual([
+			{
+				...shared,
+				action: 'grant_request.blog-author.deny',
+				targetType: 'auth.grant_request',
+				targetId: first.id,
+				detail: { reason: REASON },
+			},
+			{
+				...shared,
+				action: 'grant.blog-author.grant',
+				targetType: 'auth.user',
+				targetId: USER.id,
+				detail: null,
+			},
+			{
+				...shared,
+				action: 'grant_request.blog-author.approve',
+				targetType: 'auth.grant_request',
+				targetId: second.id,
+				detail: null,
+			},
+		]);
 	});
 });

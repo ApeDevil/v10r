@@ -6,12 +6,13 @@
  * the user's sessions so the next request is unauthenticated → next sign-in
  * picks up fresh grants via populateGrants.
  *
- * Audit: every grant/revoke writes one admin.audit_log row via recordAuditEvent.
+ * Audit: every grant/revoke writes one admin.audit_log row via recordAuditEvent. The right, its
+ * audit row and the session deletion commit or roll back together.
  */
 import { and, eq, inArray, isNull } from 'drizzle-orm';
 import { recordAuditEvent } from '#lib/server/admin/audit.ts';
 import { createId } from '#lib/server/db/id.ts';
-import { db } from '#lib/server/db/index.ts';
+import { type DbHandle, db } from '#lib/server/db/index.ts';
 import { session } from '#lib/server/db/schema/auth/_better-auth.ts';
 import { grant } from '#lib/server/db/schema/auth/grant.ts';
 
@@ -42,40 +43,39 @@ interface GrantParams {
 }
 
 /**
- * Grant a capability to a user. If an active grant exists, no-op (idempotent). Otherwise a NEW
+ * Grant a capability to a user. If an active grant exists, it stays as it is (idempotent) and is
+ * locked until this commits, so a concurrent revocation cannot overtake it. Otherwise a NEW
  * grant row is written: a revoked grant is history (who granted it, who revoked it) and is never
  * rewritten — re-granting is a new act by a new grantor.
  * Force-revokes the user's sessions so the new grant takes effect on the next sign-in.
  */
-export async function grantCapability(params: GrantParams): Promise<void> {
+export async function grantCapability(params: GrantParams, handle: DbHandle = db): Promise<void> {
 	const { userId, kind, actor, ipAddress } = params;
 
-	await db.transaction(async (tx) => {
-		const active = await tx
-			.select({ id: grant.id })
-			.from(grant)
-			.where(and(eq(grant.userId, userId), eq(grant.kind, kind), isNull(grant.revokedAt)))
-			.limit(1);
-		if (active[0]) return;
+	await handle.transaction(async (tx) => {
+		await tx
+			.insert(grant)
+			.values({ id: createId.grant(), userId, kind, grantedBy: actor.id })
+			.onConflictDoUpdate({
+				target: [grant.userId, grant.kind],
+				targetWhere: isNull(grant.revokedAt),
+				set: { kind },
+			});
 
-		await tx.insert(grant).values({
-			id: createId.grant(),
-			userId,
-			kind,
-			grantedBy: actor.id,
-		});
+		await recordAuditEvent(
+			{
+				actorId: actor.id,
+				actorEmail: actor.email,
+				action: `grant.${kind}.grant`,
+				targetType: 'auth.user',
+				targetId: userId,
+				ipAddress: ipAddress ?? undefined,
+			},
+			tx,
+		);
+
+		await tx.delete(session).where(eq(session.userId, userId));
 	});
-
-	await recordAuditEvent({
-		actorId: actor.id,
-		actorEmail: actor.email,
-		action: `grant.${kind}.grant`,
-		targetType: 'auth.user',
-		targetId: userId,
-		ipAddress: ipAddress ?? undefined,
-	});
-
-	await db.delete(session).where(eq(session.userId, userId));
 }
 
 interface RevokeParams {
@@ -92,24 +92,29 @@ interface RevokeParams {
 export async function revokeCapability(params: RevokeParams): Promise<void> {
 	const { userId, kind, actor, ipAddress } = params;
 
-	const updated = await db
-		.update(grant)
-		.set({ revokedAt: new Date(), revokedBy: actor.id, revokedByAttribution: 'known' })
-		.where(and(eq(grant.userId, userId), eq(grant.kind, kind), isNull(grant.revokedAt)))
-		.returning({ id: grant.id });
+	await db.transaction(async (tx) => {
+		const revoked = await tx
+			.update(grant)
+			.set({ revokedAt: new Date(), revokedBy: actor.id, revokedByAttribution: 'known' })
+			.where(and(eq(grant.userId, userId), eq(grant.kind, kind), isNull(grant.revokedAt)))
+			.returning({ id: grant.id });
 
-	if (updated.length === 0) return;
+		if (revoked.length === 0) return;
 
-	await recordAuditEvent({
-		actorId: actor.id,
-		actorEmail: actor.email,
-		action: `grant.${kind}.revoke`,
-		targetType: 'auth.user',
-		targetId: userId,
-		ipAddress: ipAddress ?? undefined,
+		await recordAuditEvent(
+			{
+				actorId: actor.id,
+				actorEmail: actor.email,
+				action: `grant.${kind}.revoke`,
+				targetType: 'auth.user',
+				targetId: userId,
+				ipAddress: ipAddress ?? undefined,
+			},
+			tx,
+		);
+
+		await tx.delete(session).where(eq(session.userId, userId));
 	});
-
-	await db.delete(session).where(eq(session.userId, userId));
 }
 
 export async function hasGrant(userId: string, kind: GrantKind): Promise<boolean> {

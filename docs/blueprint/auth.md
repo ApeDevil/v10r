@@ -598,7 +598,7 @@ Partial UNIQUE on `(user_id, kind) WHERE status = 'pending'` — one pending req
 
 `hooks.server.ts` `sessionPopulate` sets `event.locals.grants: GrantKind[]` (single PK-indexed query) only where something reads it: `readsGrants()` in `#lib/server/http/guards.ts` admits `/api/blog/*`, the home of every `guardApiBlogAuthor` caller. Everywhere else the array is empty — the desk layout asks `hasGrant()` directly — and `guards.test.ts` fails if a grant reader appears outside the predicate. `App.Locals` has a `grants: GrantKind[]` field.
 
-On grant/revoke: the mutation deletes all sessions for the affected user. Next sign-in re-populates grants.
+On grant/revoke: the mutation deletes all sessions for the affected user. Next sign-in re-populates grants. The decision, the right, the audit rows and that deletion share one transaction.
 
 ### Guards
 
