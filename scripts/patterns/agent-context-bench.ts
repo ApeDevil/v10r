@@ -18,7 +18,7 @@ interface FileCheck {
 	mustNotMatch?: string[];
 }
 
-interface ChangeTask {
+export interface ChangeTask {
 	id: string;
 	kind: string;
 	request: string;
@@ -37,7 +37,7 @@ interface PreparedRun {
 	contextMs: number;
 }
 
-interface MeasuredRun extends PreparedRun {
+export interface MeasuredRun extends PreparedRun {
 	model: string;
 	turns: number;
 	startTokens: number;
@@ -53,14 +53,14 @@ interface MeasuredRun extends PreparedRun {
 	outside: string[];
 }
 
-function tasksIn(file: string): { base: string; tasks: ChangeTask[] } {
+export function tasksIn(file: string): { base: string; tasks: ChangeTask[] } {
 	return JSON.parse(readFileSync(join(FIXTURES, file), 'utf8'));
 }
 
 const RANGES_ADVICE =
 	'\nHow to look things up: search first (a search that lists matching lines with their numbers), then read only the line range you need, at most 80 lines at a time. Do not read whole files over 150 lines. Before finishing, run one search for other places that state the old behaviour.\n';
 
-function briefFor(task: ChangeTask, arm: Arm, tree: string, context: string): string {
+export function briefFor(task: ChangeTask, arm: Arm, tree: string, context: string): string {
 	const common = `# Change request\n\nWork only inside ${tree}, a full copy of the repository. Every path you read, search or edit must be under it.\n\nThe maintainer asks:\n\n> ${task.request}\n\nMake the complete change, including anything the repository's tests, contracts, docs or languages need so that nothing it says becomes false. Do not run tests, builds, installs or git commands that change anything; they are run after you finish. Do not start other agents and do not read project memory. When done, answer with one short sentence of at most 15 words.\n`;
 	if (arm === 'ranges') return common + RANGES_ADVICE;
 	if (arm === 'ordinary') return common;
@@ -102,7 +102,10 @@ function testsPass(tests: string[], tree: string): Promise<boolean> {
 	});
 }
 
-async function grade(task: ChangeTask, tree: string): Promise<Pick<MeasuredRun, 'pass' | 'failures' | 'outside'>> {
+export async function grade(
+	task: ChangeTask,
+	tree: string,
+): Promise<Pick<MeasuredRun, 'pass' | 'failures' | 'outside'>> {
 	const failures: string[] = [];
 	for (const check of task.checks) {
 		const path = join(tree, check.file);
@@ -134,7 +137,7 @@ async function grade(task: ChangeTask, tree: string): Promise<Pick<MeasuredRun, 
 	};
 }
 
-interface TranscriptLine {
+export interface TranscriptLine {
 	type?: string;
 	timestamp: string;
 	message?: {
@@ -145,7 +148,7 @@ interface TranscriptLine {
 	};
 }
 
-interface TranscriptBlock {
+export interface TranscriptBlock {
 	type: string;
 	id?: string;
 	name?: string;
@@ -155,7 +158,7 @@ interface TranscriptBlock {
 }
 
 const EDITING_TOOLS = new Set(['Edit', 'Write', 'SubagentHandback']);
-const REPOSITORY_PATH =
+export const REPOSITORY_PATH =
 	/(?:src|docs|scripts|messages|mcp|pattern-library|tests)\/[^\s"'|;*\\]+\.(?:ts|md|json|svelte|js|css)/g;
 
 function readTranscript(lines: TranscriptLine[]) {
@@ -256,13 +259,15 @@ function report(runs: MeasuredRun[]): void {
 	}
 }
 
-const [command, folder, option] = process.argv.slice(2);
-if (command === 'prepare' && folder) prepare(resolve(folder), Number(option ?? 1));
-else if (command === 'score' && folder && option) await score(resolve(folder), resolve(option));
-else if (command === 'report') report(JSON.parse(readFileSync(join(FIXTURES, 'results.json'), 'utf8')).runs);
-else {
-	console.error(
-		'usage: bun scripts/patterns/agent-context-bench.ts prepare <folder> [repeat] | score <folder> <transcripts> | report',
-	);
-	process.exit(1);
+if (import.meta.main) {
+	const [command, folder, option] = process.argv.slice(2);
+	if (command === 'prepare' && folder) prepare(resolve(folder), Number(option ?? 1));
+	else if (command === 'score' && folder && option) await score(resolve(folder), resolve(option));
+	else if (command === 'report') report(JSON.parse(readFileSync(join(FIXTURES, 'results.json'), 'utf8')).runs);
+	else {
+		console.error(
+			'usage: bun scripts/patterns/agent-context-bench.ts prepare <folder> [repeat] | score <folder> <transcripts> | report',
+		);
+		process.exit(1);
+	}
 }
