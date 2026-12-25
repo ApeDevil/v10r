@@ -46,7 +46,7 @@ Against `docs`. Ratio below 1 means less than `docs`. Lowest adjusted p: the sma
 | Build, offered | `cards` | 0.48 | 0.95 (0.71–1.27) | 0.88 (0.66–1.16) | −50 (−77 to +4) |
 | | `mcp` | 0.09 | 0.78 (0.64–0.95) | 0.74 (0.57–0.96) | −33 (−67 to +19) |
 | Build, handed over | `handed` | 1.00 | 0.94 (0.71–1.27) | 0.95 (0.71–1.26) | −25 (−59 to +20) |
-| Later change, offered | `cards` | 0.48 | 1.16 (0.93–1.44) | 0.99 (0.76–1.29) | −67 (−86 to −11) |
+| Later change, offered | `cards` | 0.48 | 1.16 (0.93–1.44) | 1.00 (0.76–1.29) | −67 (−86 to −11) |
 | | `mcp` | 1.00 | 0.90 (0.69–1.17) | 0.81 (0.61–1.08) | −50 (−77 to +4) |
 
 The p values belong to the tests fixed beforehand, on the difference of the means in checks passed, context and regressions. The intervals use ratios and the share of
