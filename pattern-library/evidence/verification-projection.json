@@ -12,14 +12,14 @@
 		"health": {
 			"incomplete": 2,
 			"not-run": 5,
-			"stale": 3,
+			"stale": 6,
 			"unscoped": 12,
-			"unverified-showcase": 179
+			"unverified-showcase": 182
 		},
 		"invariants": {
 			"verified": 65,
-			"partial": 301,
-			"unverified": 67,
+			"partial": 297,
+			"unverified": 71,
 			"failing": 0
 		}
 	},
@@ -10127,23 +10127,14 @@
 				{
 					"invariant": "adaptive-spatial-rendering#svg-baseline-first",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"adaptive-spatial-rendering/product-browser-browser",
-						"adaptive-spatial-rendering/spatial-narrative-browser"
-					],
-					"gap": "the stage's SVG is in the document with JavaScript disabled and navigation works through its links; in Chromium only; the first frame and every chapter's still picture are in the document, and with JavaScript disabled the stills carry the narrative; in Chromium only"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "adaptive-spatial-rendering#capability-probed",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"adaptive-spatial-rendering/product-browser-browser",
-						"adaptive-spatial-rendering/spatial-demo-browser",
-						"adaptive-spatial-rendering/spatial-narrative-browser"
-					],
-					"gap": "the SVG preference never defines window.__THREE__ and a page without WebGL stays on SVG; the probe's software-renderer refusal is not exercised on real hardware; without WebGL the demonstration draws SVG alone and makes no canvas; the hub's own model cards load three.js anyway, so the engine's absence is asserted on the product browser, not here; without WebGL no three.js or canvas module is requested and asking for 3D says it is not available"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "adaptive-spatial-rendering#same-picture-both-backends",
@@ -10151,10 +10142,9 @@
 					"status": "partial",
 					"by": [
 						"adaptive-spatial-rendering/kernel-vertices",
-						"adaptive-spatial-rendering/product-browser-browser",
 						"adaptive-spatial-rendering/same-colour-both-backends"
 					],
-					"gap": "asserts the WebGL buffer layout, flat indicators and solid-before-see-through ordering; that SVG and WebGL use the same light and look is by construction (one faceLight, one faceAppearance), not compared here; screenshots of the SVG and WebGL stages differ in under 1 % of pixels for two classes, on SwiftShader; along one family's path, moves and see-through faces included, each SVG fill matches a WebGL vertex colour within one percent; WebGL does not round a transition's tone share, SVG does"
+					"gap": "asserts the WebGL buffer layout, flat indicators and solid-before-see-through ordering; that SVG and WebGL use the same light and look is by construction (one faceLight, one faceAppearance), not compared here; along one family's path, moves and see-through faces included, each SVG fill matches a WebGL vertex colour within one percent; WebGL does not round a transition's tone share, SVG does"
 				},
 				{
 					"invariant": "adaptive-spatial-rendering#pure-shared-transitions",
@@ -10181,27 +10171,48 @@
 				{
 					"invariant": "adaptive-spatial-rendering#fallback-keeps-state",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"adaptive-spatial-rendering/product-browser-browser",
-						"adaptive-spatial-rendering/spatial-demo-browser",
-						"adaptive-spatial-rendering/spatial-narrative-browser"
-					],
-					"gap": "a lost WebGL context shows the same class in SVG, navigation continues, and restoring returns to WebGL; after a lost context the step still changes and the SVG keeps the picture; after a lost context the SVG draws the same progress and scrolling carries on"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "adaptive-spatial-rendering#no-idle-rendering",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"adaptive-spatial-rendering/product-browser-browser",
-						"adaptive-spatial-rendering/spatial-demo-browser",
-						"adaptive-spatial-rendering/spatial-narrative-browser"
-					],
-					"gap": "the canvas frame count holds still at rest, and 100 navigation cycles keep one geometry; on SwiftShader, not a phone; the canvas frame count holds still at rest and grows only across a step change; the canvas frame count holds still while the progress does not change, and choosing still pictures releases the canvas and stops reading the scroll; on SwiftShader"
+					"status": "unverified",
+					"by": []
 				}
 			],
-			"health": [],
+			"health": [
+				{
+					"evidence": "adaptive-spatial-rendering/product-browser-browser",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "adaptive-spatial-rendering/spatial-demo-browser",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "adaptive-spatial-rendering/spatial-narrative-browser",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "adaptive-spatial-rendering/showcase-showcases-3d-product-browser",
+					"state": "unverified-showcase",
+					"detail": "its check adaptive-spatial-rendering/product-browser-browser has no applicable passing result"
+				},
+				{
+					"evidence": "adaptive-spatial-rendering/showcase-showcases-3d",
+					"state": "unverified-showcase",
+					"detail": "its check adaptive-spatial-rendering/spatial-demo-browser has no applicable passing result"
+				},
+				{
+					"evidence": "adaptive-spatial-rendering/showcase-showcases-3d-intention-to-architecture",
+					"state": "unverified-showcase",
+					"detail": "its check adaptive-spatial-rendering/spatial-narrative-browser has no applicable passing result"
+				}
+			],
 			"evidence": [
 				{
 					"evidence": "adaptive-spatial-rendering/kernel-transitions",
@@ -10268,50 +10279,34 @@
 				{
 					"evidence": "adaptive-spatial-rendering/product-browser-browser",
 					"kind": "browser-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"adaptive-spatial-rendering#svg-baseline-first",
-						"adaptive-spatial-rendering#capability-probed",
-						"adaptive-spatial-rendering#same-picture-both-backends",
-						"adaptive-spatial-rendering#fallback-keeps-state",
-						"adaptive-spatial-rendering#no-idle-rendering"
-					],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "adaptive-spatial-rendering/spatial-demo-browser",
 					"kind": "browser-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"adaptive-spatial-rendering#capability-probed",
-						"adaptive-spatial-rendering#fallback-keeps-state",
-						"adaptive-spatial-rendering#no-idle-rendering"
-					],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "adaptive-spatial-rendering/showcase-showcases-3d-product-browser",
 					"kind": "showcase",
-					"decision": "demonstrates",
-					"counts": true,
+					"decision": "unverified-showcase",
+					"counts": false,
 					"result": "none",
 					"via": {
 						"evidence": "adaptive-spatial-rendering/product-browser-browser",
-						"decision": "partially-verifies"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -10321,12 +10316,12 @@
 				{
 					"evidence": "adaptive-spatial-rendering/showcase-showcases-3d",
 					"kind": "showcase",
-					"decision": "demonstrates",
-					"counts": true,
+					"decision": "unverified-showcase",
+					"counts": false,
 					"result": "none",
 					"via": {
 						"evidence": "adaptive-spatial-rendering/spatial-demo-browser",
-						"decision": "partially-verifies"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -10336,12 +10331,12 @@
 				{
 					"evidence": "adaptive-spatial-rendering/showcase-showcases-3d-intention-to-architecture",
 					"kind": "showcase",
-					"decision": "demonstrates",
-					"counts": true,
+					"decision": "unverified-showcase",
+					"counts": false,
 					"result": "none",
 					"via": {
 						"evidence": "adaptive-spatial-rendering/spatial-narrative-browser",
-						"decision": "partially-verifies"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -10382,20 +10377,12 @@
 				{
 					"evidence": "adaptive-spatial-rendering/spatial-narrative-browser",
 					"kind": "browser-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"adaptive-spatial-rendering#svg-baseline-first",
-						"adaptive-spatial-rendering#capability-probed",
-						"adaptive-spatial-rendering#fallback-keeps-state",
-						"adaptive-spatial-rendering#no-idle-rendering"
-					],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
