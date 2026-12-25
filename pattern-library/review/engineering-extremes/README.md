@@ -116,7 +116,7 @@ Repairs from this program's findings are on `main` too: #466, #468, #469, #472 a
 | #520, #521, #522, #524, #525 | Drawing each glyph as one group cut the median main-thread time of an unfold picture by 23 to 28 % on three simulated profiles. On the slowest, 68 % of the pictures still take more than 16.7 ms. No phone and no energy was measured |
 | #526, #529 | The card alone is enough by default: 24 of 28 pattern tasks right with the card, 25 with excerpts and 25 with everything. Context stays mostly outside this library |
 | #527, #528 | The right record comes first for 28 of 40 German and 26 of 40 Russian questions, from 5 each. Of 310 unclear requests 16 were still adopted silently on first runs, from 26; 16 more of 208 clear ones get a question |
-| #531, #534, #535 | No modeled month costs only €0.01 a day. Bundles stay as they are. Two services are the least for an editor with accounts |
+| #531, #534, #535, #536 | No modeled month costs only €0.01 a day. The model's cost of a run fits the billed days up to 5,000 runs a day and is too high above that. Bundles stay as they are. Two services are the least for an editor with accounts |
 | #532, #533 | The crawl of #441 runs 193 functions, from 202. It read no links on pages that functions draw. A walk that does counts 773 with 40 posts, and the build now holds that |
 | #537, #538, #539 | 36 applications built with and without the library: no difference that can be shown, because one of the 24 agents that were offered it opened a card |
 
@@ -134,6 +134,9 @@ Repairs from this program's findings are on `main` too: #466, #468, #469, #472 a
 - **Guides**: button variants, alternates of translated pages, sidebar pin, cron limit, publish question, style
   memory, d3-dag and the cost of a Redis script match the code. Generated pages no longer link a live address through
   GitHub.
+- **Record pages.** Opening a record with a guarantee that no check covers drew the whole page a second time: 35 of the
+  196 pages on `main`, 57 with the corrected cards. The page now stays as sent, and `pattern-explorer.spec.ts` checks it.
+- **Repeated text** on the generated pages is shorter, so the corrections fit under the size limits as they were.
 
 ## Guarantees
 
@@ -164,8 +167,8 @@ Faults found and not repaired here, because each needs its own change:
   still adopted silently (#528).
 - A blog post causes six function runs per crawl, half of them sign-in pages linked from its comments (#533).
 - The publish question in the editor closes after 10 s, which some people cannot answer in time.
-- `desk-mobile-bar.spec.ts` failed 4 of 9 runs of its keyboard step, probably because a key pressed
-  while the menu still moves focus is lost. At a slower pace 8 of 8 passed. Neither the component nor the test was changed here.
+- `desk-mobile-bar.spec.ts` is not steady: its keyboard step failed 4 of 9 repeats on the base and 2 of 9 on this branch, probably
+  because a key pressed while the menu still moves focus is lost. A whole run passed. Neither the component nor the test was changed here.
 - Nine browser checks of the interop lab state no scope and count for nothing.
 
 Decisions for the owner:
