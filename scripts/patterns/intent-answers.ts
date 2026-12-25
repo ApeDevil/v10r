@@ -75,6 +75,7 @@ export const INTENT_SETS: Record<string, () => IntentCase[]> = {
 	languages: () => lexiconSet('language-holdout.json'),
 	ambiguityDev: () => lexiconSet('ambiguity-dev.json'),
 	ambiguity: () => lexiconSet('ambiguity-holdout.json'),
+	ambiguity2: () => lexiconSet('ambiguity-holdout2.json'),
 };
 
 export function answerIntent(library: Registry, entry: IntentCase) {
