@@ -1,0 +1,1273 @@
+{
+	"base": "cf249e8",
+	"groups": {
+		"approval": "An assistant changes, deletes or sends stored work without the decision of its owner.",
+		"authority": "Text from a document, a peer or a model gains a tool, a scope or trust it was never given.",
+		"access": "Someone without the right session or token acts as an account, or more is granted than was decided.",
+		"crossing": "One person receives an answer, a draft or a row that belongs to another.",
+		"secrets": "A credential or key can be read from a log, a page, an error or the database.",
+		"traces": "What a person typed, heard or did is kept or sent without them knowing.",
+		"work": "Saved or unsaved work of a person is overwritten or disappears.",
+		"effects": "A step runs twice, or a stale run writes behind a finished one.",
+		"hostile": "Data from outside is run as code or drawn as markup."
+	},
+	"rows": [
+		{
+			"id": "agent-actions#result-never-authorizes",
+			"group": "approval",
+			"status": "partial",
+			"outcome": "asserted",
+			"proof": [
+				"src/lib/server/ai/client-actions.gate.test.ts",
+				"src/lib/server/ai/chat-orchestrator.test.ts",
+				"src/routes/api/ai/approval-authority.pglite.test.ts"
+			],
+			"risk": "A forged browser result deletes a file."
+		},
+		{
+			"id": "generative-ui#press-not-approval",
+			"group": "approval",
+			"status": "partial",
+			"outcome": "asserted",
+			"proof": [
+				"src/lib/generative-ui/policy.test.ts",
+				"src/lib/server/ai/generative-ui/surface-action-door.test.ts",
+				"src/routes/api/ai/approval-authority.pglite.test.ts"
+			],
+			"risk": "A button the model drew runs a waiting plan."
+		},
+		{
+			"id": "deskbot-approval-gate#approval-binds-execution",
+			"group": "approval",
+			"status": "partial",
+			"outcome": "asserted",
+			"proof": [
+				"src/lib/server/ai/tools/desk-execute.test.ts",
+				"src/lib/server/ai/proposals/execute-proposal.pglite.test.ts",
+				"src/lib/server/ai/proposals/lifecycle.pglite.test.ts",
+				"src/routes/api/ai/approval-authority.pglite.test.ts"
+			],
+			"risk": "After the yes, the model decides again and does something else."
+		},
+		{
+			"id": "deskbot-approval-gate#undo-outside-tool-surface",
+			"group": "approval",
+			"status": "partial",
+			"outcome": "asserted",
+			"proof": [
+				"src/lib/server/ai/tool-approval.gate.test.ts",
+				"src/routes/api/ai/approval-authority.pglite.test.ts"
+			],
+			"risk": "The model undoes a change its owner approved."
+		},
+		{
+			"id": "agent-to-agent#approved-listed-delegation",
+			"group": "approval",
+			"status": "partial",
+			"outcome": "asserted",
+			"proof": [
+				"src/lib/server/a2a/external-adapter.test.ts",
+				"src/routes/api/ai/approval-authority.pglite.test.ts"
+			],
+			"risk": "The owner's model goes to another organisation before they agree."
+		},
+		{
+			"id": "ai-surfaces#chatbot-no-desk-effects",
+			"group": "approval",
+			"status": "partial",
+			"outcome": "asserted",
+			"proof": [
+				"src/lib/server/ai/chat-orchestrator.test.ts",
+				"src/lib/server/ai/profile/profile.test.ts",
+				"src/lib/server/ai/tool-approval.gate.test.ts",
+				"src/routes/api/ai/approval-authority.pglite.test.ts"
+			],
+			"risk": "The public chatbot changes desk files."
+		},
+		{
+			"id": "untrusted-content-boundary#egress-needs-approval",
+			"group": "approval",
+			"status": "partial",
+			"outcome": "asserted",
+			"proof": [
+				"src/lib/server/ai/untrusted-content.gate.test.ts",
+				"src/routes/api/ai/approval-authority.pglite.test.ts"
+			],
+			"risk": "A tool sends private text out on the word of a document.",
+			"gap": "Follow the imports of each tool module, so that a new tool with its own network call is found.",
+			"closes": "test"
+		},
+		{
+			"id": "agentic-architecture#remote-answer-is-claim",
+			"group": "approval",
+			"status": "partial",
+			"outcome": "asserted",
+			"proof": [
+				"src/lib/server/ai/mcp-client/mcp-client.gate.test.ts",
+				"src/lib/server/a2a/external-adapter.test.ts",
+				"src/routes/api/ai/approval-authority.pglite.test.ts"
+			],
+			"risk": "A peer writes \"approved\" and is believed.",
+			"gap": "That the page never shows an MCP answer as verified.",
+			"closes": "browser"
+		},
+		{
+			"id": "deskbot-approval-gate#approval-single-use",
+			"group": "approval",
+			"status": "partial",
+			"outcome": "rehearsed",
+			"proof": [
+				"src/lib/server/ai/proposals/lifecycle.pglite.test.ts",
+				"src/lib/server/ai/proposals/approval-model.pglite.test.ts",
+				"approval race on PostgreSQL 16"
+			],
+			"risk": "Two clicks at once run one plan twice."
+		},
+		{
+			"id": "deskbot-approval-gate#tool-layer-sentinel",
+			"group": "approval",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/ai/tools/desk-gated.test.ts",
+				"src/lib/server/ai/policy/governor.test.ts",
+				"src/lib/server/ai/proposals/approval-boundary.test.ts",
+				"src/lib/server/ai/tool-approval.gate.test.ts"
+			],
+			"risk": "One write tool without the gate changes a file at once.",
+			"gap": "Review the four checks as one group: every gated tool, the single rule, the issued sentinel.",
+			"closes": "review"
+		},
+		{
+			"id": "deskbot-approval-gate#undo-owner-only",
+			"group": "approval",
+			"status": "partial",
+			"outcome": "rehearsed",
+			"proof": [
+				"src/lib/server/ai/proposals/revert-proposal.pglite.test.ts",
+				"src/lib/server/ai/proposals/lifecycle.pglite.test.ts",
+				"src/lib/server/ai/proposals/approval-model.pglite.test.ts",
+				"approval race on PostgreSQL 16"
+			],
+			"risk": "A stranger spends the only undo of a plan.",
+			"gap": "Assert the owner condition on every caller of the claim, or that there is one caller.",
+			"closes": "test"
+		},
+		{
+			"id": "ai-tool-harness#risk-tier-approval",
+			"group": "approval",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/ai/policy/governor.test.ts",
+				"src/lib/server/ai/tool-approval.gate.test.ts"
+			],
+			"risk": "A destructive tool is treated as a harmless one.",
+			"gap": "Every mounted tool is asserted. Only the reason, that approval fatigue makes flags fail, is left, and that is a cited study, not a test: narrow the claim to the rule.",
+			"closes": "review"
+		},
+		{
+			"id": "ai-tool-harness#single-mutation-door",
+			"group": "approval",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/ai/tool-approval.gate.test.ts"
+			],
+			"risk": "A tool reaches a desk write past the scope and approval check.",
+			"gap": "Follow imports through other modules when scanning for the desk mutations.",
+			"closes": "test"
+		},
+		{
+			"id": "agent-actions#client-tool-not-server",
+			"group": "approval",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/ai/client-actions.gate.test.ts",
+				"src/lib/server/ai/client-action-results.test.ts",
+				"src/lib/server/ai/chat-orchestrator.test.ts"
+			],
+			"risk": "A browser action is replayed as a server write.",
+			"gap": "Review the four checks as one group: no execute, no replay, contract read before the model.",
+			"closes": "review"
+		},
+		{
+			"id": "agent-actions#continue-only-settled",
+			"group": "approval",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/components/desk/panels/bot/desk-bot-session.svelte.test.ts"
+			],
+			"risk": "Reopening a chat lets the assistant go on past a waiting plan.",
+			"gap": "Reload a thread that holds a client result this session did not settle and assert that nothing continues.",
+			"closes": "test"
+		},
+		{
+			"id": "mcp-client#external-user-origin-write",
+			"group": "approval",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/ai/mcp-client/mcp-client.gate.test.ts",
+				"src/lib/server/ai/mcp-client/peer-interop.test.ts"
+			],
+			"risk": "An outside tool that writes is run as a reading one.",
+			"gap": "The rule is asserted over every policy and hint combination and on a live peer: review the two as one group.",
+			"closes": "review"
+		},
+		{
+			"id": "agent-to-agent#remote-answer-is-claim",
+			"group": "approval",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/a2a/delegate.test.ts",
+				"src/lib/server/a2a/external-adapter.test.ts"
+			],
+			"risk": "A refused or broken review is reported as a checked one.",
+			"gap": "Assert verified: false on every refusal path.",
+			"closes": "test"
+		},
+		{
+			"id": "multi-client-core#userid-by-closure",
+			"group": "access",
+			"status": "partial",
+			"outcome": "asserted",
+			"proof": [
+				"src/lib/server/multi-client-core.test.ts",
+				"src/routes/api/ai/approval-authority.pglite.test.ts"
+			],
+			"risk": "A visitor without a session gets desk tools."
+		},
+		{
+			"id": "multi-client-core#manifest-fail-closed",
+			"group": "access",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/ai/profile/profile.test.ts"
+			],
+			"risk": "An assistant may do more than the person it works for.",
+			"gap": "Assert that the scopes a session may grant an AI turn are a strict subset of what its own doors allow the user.",
+			"closes": "test"
+		},
+		{
+			"id": "agentic-architecture#hints-only-raise-risk",
+			"group": "authority",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/ai/mcp-client/mcp-client.gate.test.ts",
+				"src/lib/client-actions/webmcp.test.ts"
+			],
+			"risk": "A peer labels a destructive skill as harmless and the approval is skipped.",
+			"gap": "Run the MCP matrix for the other hints: skill tags, buttons and frontend-tool declarations.",
+			"closes": "test"
+		},
+		{
+			"id": "agent-actions#registered-operations-only",
+			"group": "hostile",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/ai/client-actions.gate.test.ts",
+				"src/lib/client-actions/runner.test.ts"
+			],
+			"risk": "The model sends a script or selector that the browser runs.",
+			"gap": "Review the three checks as one group; the deny list of field names stays a sample.",
+			"closes": "review"
+		},
+		{
+			"id": "agent-to-agent#pinned-allowlisted-egress",
+			"group": "authority",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/a2a/delegate.test.ts",
+				"src/lib/server/http/peer-egress.test.ts"
+			],
+			"risk": "A peer card points the server at an address inside the network.",
+			"gap": "Review the two checks as one group; both skip their TLS cases where no certificate can be made, so record that they ran.",
+			"closes": "review"
+		},
+		{
+			"id": "agent-to-agent#no-shared-task-store",
+			"group": "crossing",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/a2a/http.adapter.test.ts"
+			],
+			"risk": "One caller reads another caller's task.",
+			"gap": "Scan the served adapter's import graph for a store, as is done for delegation.",
+			"closes": "test"
+		},
+		{
+			"id": "agentic-parametric-modeling#requires-account",
+			"group": "access",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/auth/mcp-authorization.pglite.test.ts"
+			],
+			"risk": "A revoked or foreign token still reaches the modelling service.",
+			"gap": "Send the revoked, expired and wrong-audience tokens through the real endpoint.",
+			"closes": "test"
+		},
+		{
+			"id": "agentic-parametric-modeling#definition-not-code",
+			"group": "hostile",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/asset-production/modeling/modeling.test.ts",
+				"src/lib/server/mcp/modeling/tools.test.ts"
+			],
+			"risk": "A model definition carries a script or file path into the engine.",
+			"gap": "Walk the whole definition schema and refuse a code, file or URL value in every field.",
+			"closes": "test"
+		},
+		{
+			"id": "agentic-parametric-modeling#nothing-stored",
+			"group": "traces",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/asset-production/modeling/link-compatibility.test.ts",
+				"src/lib/asset-production/modeling/modeling.test.ts",
+				"src/lib/server/mcp/modeling/tools.test.ts"
+			],
+			"risk": "A private design is kept on the server.",
+			"gap": "Scan the route's import graph as the tools' is scanned.",
+			"closes": "test"
+		},
+		{
+			"id": "agentic-parametric-modeling#never-logged",
+			"group": "traces",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/mcp/modeling/tools.test.ts"
+			],
+			"risk": "A private design is readable in a log.",
+			"gap": "The route in the test, then a review of what the platform logs of a request body.",
+			"closes": "platform logs"
+		},
+		{
+			"id": "resource-entitlement#validated-class",
+			"group": "access",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/entitlement/caller.test.ts"
+			],
+			"risk": "An unconfirmed session receives the allowance of an account.",
+			"gap": "Review with the session tests of auth, which own the first half.",
+			"closes": "review"
+		},
+		{
+			"id": "resource-entitlement#consent-apart",
+			"group": "access",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/entitlement/resource-allowances.test.ts"
+			],
+			"risk": "A person who refuses analytics loses part of the service.",
+			"gap": "Resolve one allowance with consent given, refused and unset and compare; the source scan only shows the word is absent.",
+			"closes": "test"
+		},
+		{
+			"id": "resilience-policy#fallback-drops-privileges",
+			"group": "access",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/auth/authorization-boundary.pglite.test.ts"
+			],
+			"risk": "An outage opens what is closed while everything works.",
+			"gap": "Each other fallback asserted to grant no more than the path it replaces.",
+			"closes": "test"
+		},
+		{
+			"id": "stale-while-revalidate#stale-not-security-state",
+			"group": "access",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/cache/stale-window.gate.test.ts"
+			],
+			"risk": "A withdrawn right works until a cache ends.",
+			"gap": "Extend the scan from the security domains to every module that decides access.",
+			"closes": "test"
+		},
+		{
+			"id": "optimistic-mutation#security-never-optimistic",
+			"group": "access",
+			"status": "unverified",
+			"outcome": "gap",
+			"proof": [],
+			"risk": "A page shows a right as granted or withdrawn before the server decided.",
+			"gap": "A scan that finds no optimistic value on a grant, role, session or approval, with a planted violation.",
+			"closes": "test"
+		},
+		{
+			"id": "mcp-protocol-evolution#throw-generic-error",
+			"group": "secrets",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/mcp/sdk-interop.test.ts",
+				"src/lib/server/mcp/http.test.ts",
+				"mcp/server.test.ts"
+			],
+			"risk": "An error text with internal detail reaches an outside client.",
+			"gap": "On both eras and both transports: a throwing tool answers within a fixed length, without the exception's text, and the server log receives the exception.",
+			"closes": "test"
+		},
+		{
+			"id": "mcp-authorization#no-secret-logging",
+			"group": "secrets",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/auth/mcp-authorization.pglite.test.ts"
+			],
+			"risk": "Whoever reads the logs can use a code, verifier or client secret.",
+			"gap": "Capture the console over a whole authorization-code exchange and assert that the PKCE verifier and a client secret never appear. The platform's request logs need a review.",
+			"closes": "platform logs"
+		},
+		{
+			"id": "external-service-runtime#browser-never-calls",
+			"group": "secrets",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/showcases/external-service/isolation.gate.test.ts"
+			],
+			"risk": "A page needs, and so shows, the credential or address of the service.",
+			"gap": "Request origins of the showcase in a browser, and the closed id lists.",
+			"closes": "browser"
+		},
+		{
+			"id": "external-service-runtime#service-checked-bearer",
+			"group": "access",
+			"status": "partial",
+			"outcome": "rehearsed",
+			"proof": [
+				"src/lib/server/showcases/external-service/client.test.ts",
+				"scripts/external-service/smoke.sh",
+				"scripts/external-service/verify.ts"
+			],
+			"risk": "Anyone who finds the address can use the service.",
+			"gap": "A review of the constant-time comparison; no gate runs the container.",
+			"closes": "review"
+		},
+		{
+			"id": "external-service-runtime#rotation-without-gap",
+			"group": "access",
+			"status": "unverified",
+			"outcome": "rehearsed",
+			"proof": [
+				"scripts/external-service/smoke.sh"
+			],
+			"risk": "Changing the credential locks the site out, or the old one never ends.",
+			"gap": "Requests sent without a pause while the credential changes.",
+			"closes": "test"
+		},
+		{
+			"id": "external-service-runtime#no-secret-in-output",
+			"group": "secrets",
+			"status": "partial",
+			"outcome": "rehearsed",
+			"proof": [
+				"src/lib/server/showcases/external-service/client.test.ts",
+				"src/lib/server/showcases/external-service/isolation.gate.test.ts",
+				"src/lib/server/showcases/external-service/targets.test.ts",
+				"scripts/external-service/smoke.sh"
+			],
+			"risk": "The credential is readable in a log or an error.",
+			"gap": "Assert that a thrown error carries neither credential nor origin.",
+			"closes": "test"
+		},
+		{
+			"id": "multi-source-aggregation#sealed-admin-credentials",
+			"group": "secrets",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/name-check/connections.test.ts"
+			],
+			"risk": "A vendor credential reaches a browser.",
+			"gap": "Read every client route's answer for the envelope, and assert that no environment variable supplies a source credential.",
+			"closes": "test"
+		},
+		{
+			"id": "encryption-key-ring#sealed-under-current-key",
+			"group": "secrets",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/security/aes-gcm.test.ts",
+				"src/lib/server/jobs/encryption-reseal.pglite.test.ts"
+			],
+			"risk": "A secret saved after a rotation still depends on the old, exposed key.",
+			"gap": "Save a source connection and a provider key through the admin doors under a rotated ring and read the key id of each stored envelope.",
+			"closes": "test"
+		},
+		{
+			"id": "encryption-key-ring#keys-never-persisted",
+			"group": "secrets",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/jobs/encryption-key-exposure.pglite.test.ts"
+			],
+			"risk": "The key lies beside the data it protects.",
+			"gap": "A search of the built client bundle, the connection test and the ingest scripts for a ring key.",
+			"closes": "test"
+		},
+		{
+			"id": "form-draft-recovery#no-credentials-stored",
+			"group": "secrets",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/state/form-draft.test.ts"
+			],
+			"risk": "A password stays readable in the storage of a shared browser.",
+			"gap": "Detection goes by the field's name: review each form that keeps drafts for a secret under another name.",
+			"closes": "review"
+		},
+		{
+			"id": "layered-rag#single-tenant-filter",
+			"group": "crossing",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/retrieval/index.test.ts",
+				"src/lib/server/retrieval/tiers/graph.pglite.test.ts",
+				"src/lib/server/retrieval/tiers/contextual.pglite.test.ts",
+				"src/lib/server/retrieval/tiers/source-scope.pglite.test.ts"
+			],
+			"risk": "An answer quotes another person's documents.",
+			"gap": "Tier 3 on rows of two owners, beside tiers 1 and 2, and a scan that no second owner filter exists.",
+			"closes": "test"
+		},
+		{
+			"id": "hierarchical-cache#declared-owner-scope",
+			"group": "crossing",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/cache/tiered.test.ts",
+				"src/lib/server/cache/tiered.shared.test.ts"
+			],
+			"risk": "A personal value is kept where everyone reads.",
+			"gap": "Scan that every write to the shared tier takes its key from cacheKey.",
+			"closes": "test"
+		},
+		{
+			"id": "hierarchical-cache#key-encodes-inputs",
+			"group": "crossing",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/cache/tiered.test.ts"
+			],
+			"risk": "One person's answer is served to the next.",
+			"gap": "The caller names the inputs: review each policy's key against what its answer depends on.",
+			"closes": "review"
+		},
+		{
+			"id": "singleflight#equivalent-work-coalesced",
+			"group": "crossing",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/cache/singleflight.test.ts"
+			],
+			"risk": "Two people asking at the same moment share one person's answer.",
+			"gap": "The caller chooses the key: review each call's key for the owner and the intent.",
+			"closes": "review"
+		},
+		{
+			"id": "bounded-work-coalescing#exact-identity-joins",
+			"group": "crossing",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/resilience/work-coalescing.test.ts"
+			],
+			"risk": "A request joins work that was started with other rights.",
+			"gap": "Review each caller's key: every input and the owner.",
+			"closes": "review"
+		},
+		{
+			"id": "read-aloud#on-device-voice-only",
+			"group": "traces",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/read-aloud/local-voice.test.ts",
+				"tests/browser/read-aloud.spec.ts"
+			],
+			"risk": "A network voice receives the text a person is reading.",
+			"gap": "Run the browser specs again, then one real browser with a network voice installed: no request leaves while it reads.",
+			"closes": "real device"
+		},
+		{
+			"id": "read-aloud#nothing-leaves-the-device",
+			"group": "traces",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"tests/browser/read-aloud.spec.ts",
+				"tests/browser/voice-assistance.spec.ts"
+			],
+			"risk": "What a person listens to is visible to a third party.",
+			"gap": "The traffic of a real speech engine while a local voice reads, and a real voice download.",
+			"closes": "real device"
+		},
+		{
+			"id": "read-aloud#verified-provisioning",
+			"group": "traces",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/showcases/read-aloud/provisioning.test.ts",
+				"src/lib/showcases/read-aloud/source-availability.test.ts",
+				"src/lib/showcases/read-aloud/runtime-store.test.ts",
+				"src/lib/server/perf/opt-in-capabilities.test.ts",
+				"tests/browser/read-aloud-showcase.spec.ts"
+			],
+			"risk": "A changed voice file is run, or fetched before the reader agrees.",
+			"gap": "Run the browser spec again, then review the six checks as one group.",
+			"closes": "browser"
+		},
+		{
+			"id": "data-meaning-efficiency#aggregate-first",
+			"group": "traces",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/analytics/page-request-buffer.pglite.test.ts"
+			],
+			"risk": "A counter that needs no identity keeps a trail of each person.",
+			"gap": "List every table that stores an identifier per request, with the purpose that needs it, and fail on one not listed.",
+			"closes": "test"
+		},
+		{
+			"id": "name-check#name-never-logged",
+			"group": "traces",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/name-check/check.test.ts"
+			],
+			"risk": "An unpublished product name is readable in logs or tables.",
+			"gap": "A search of cache keys and tables for the submitted name.",
+			"closes": "test"
+		},
+		{
+			"id": "provenance-record#erasure-decision-stated",
+			"group": "traces",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/db/soft-references.gate.test.ts"
+			],
+			"risk": "Erasing an account leaves its traces behind.",
+			"gap": "The erasure rule of every id column that has a foreign key.",
+			"closes": "test"
+		},
+		{
+			"id": "provenance-record#evidence-append-only",
+			"group": "effects",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/ai/trace/recorder.test.ts"
+			],
+			"risk": "The record of who approved a change can be rewritten.",
+			"gap": "Cite `src/lib/server/db/persistence-constraints.pglite.test.ts` for audit rows and revisions, and assert the same refusal for a turn trace and an AI proposal.",
+			"closes": "test"
+		},
+		{
+			"id": "desk-workspace#desktop-tree-persisted",
+			"group": "work",
+			"status": "unverified",
+			"outcome": "gap",
+			"proof": [],
+			"risk": "Opening the desk on a phone destroys the saved layout.",
+			"gap": "A test that focuses, opens and closes panels on the mobile surface and compares the persisted desktop tree.",
+			"closes": "test"
+		},
+		{
+			"id": "desk-workspace#schema-field-parity",
+			"group": "work",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/desk/schemas.parity.test.ts"
+			],
+			"risk": "A saved layout silently loses a part.",
+			"gap": "Round-trip nested panel and layout fields too: a field lost there loses a stored layout.",
+			"closes": "test"
+		},
+		{
+			"id": "adaptive-feature-supply#edits-outlive-component",
+			"group": "work",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"tests/browser/supply-desk.spec.ts",
+				"tests/browser/supply-scenarios.spec.ts",
+				"tests/browser/desk-mobile-bar.spec.ts",
+				"tests/browser/supply-repeat-activation.spec.ts"
+			],
+			"risk": "Edits vanish when a panel is reopened.",
+			"gap": "A signed-in Desk: switch, close, reopen, failed load and reload against the server store.",
+			"closes": "browser"
+		},
+		{
+			"id": "optimistic-mutation#confirmed-stored-separately",
+			"group": "work",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/state/optimistic.svelte.test.ts",
+				"src/lib/state/concurrent-writers.test.ts"
+			],
+			"risk": "A page shows a value as saved that the server never confirmed.",
+			"gap": "Assert what the claim says when a commit returns nothing, or narrow it: today the applied value becomes the confirmed one.",
+			"closes": "test"
+		},
+		{
+			"id": "asset-production-pipeline#write-once-owner-scoped-store",
+			"group": "work",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/asset-production/run-job.test.ts",
+				"src/lib/server/asset-production/tools.test.ts"
+			],
+			"risk": "A job replaces a kept file, or publishes one by itself.",
+			"gap": "Assert that no publishing function is reachable from the job, as the modeling tools' import scan does.",
+			"closes": "test"
+		},
+		{
+			"id": "pim-sheet-transform#runs-never-overwrite",
+			"group": "work",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/pim/job-folder.test.ts"
+			],
+			"risk": "Two runs at the same moment write into one folder.",
+			"gap": "Start two runs at the same moment and assert two folders.",
+			"closes": "test"
+		},
+		{
+			"id": "versioned-document-session#base-version-cas",
+			"group": "work",
+			"status": "partial",
+			"outcome": "rehearsed",
+			"proof": [
+				"src/lib/state/document-autosave.test.ts",
+				"src/routes/api/desk/files/[id]/server.test.ts",
+				"src/lib/server/db/desk/mutations.pglite.test.ts",
+				"src/lib/state/concurrent-writers.test.ts",
+				"src/routes/api/desk/files/[id]/two-editors.pglite.test.ts",
+				"two-writer rehearsal on PostgreSQL 16"
+			],
+			"risk": "Two saves of one version both succeed and one is lost."
+		},
+		{
+			"id": "versioned-document-session#one-unsaved-place",
+			"group": "work",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/state/document-autosave.test.ts",
+				"src/lib/state/document-drafts.test.ts",
+				"src/lib/state/interrupted-work.test.ts"
+			],
+			"risk": "Closing one of two tabs loses unsaved work.",
+			"gap": "Two tabs of a real browser, one closed with unsaved work.",
+			"closes": "browser"
+		},
+		{
+			"id": "versioned-document-session#conflict-user-resolved",
+			"group": "work",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/state/document-autosave.test.ts",
+				"src/routes/api/desk/files/[id]/server.test.ts",
+				"src/lib/state/concurrent-writers.test.ts"
+			],
+			"risk": "The last save silently wins over the work of another tab.",
+			"gap": "One test from the autosave queue through the real route to the stored row.",
+			"closes": "test"
+		},
+		{
+			"id": "versioned-document-session#session-outlives-component",
+			"group": "work",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/state/document-autosave.test.ts"
+			],
+			"risk": "Closing a panel drops the last edit.",
+			"gap": "Close a panel with an edit pending and assert that the edit is saved.",
+			"closes": "test"
+		},
+		{
+			"id": "dynamic-attributes#nothing-lost-silently",
+			"group": "work",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/dynamic-attributes/codec.test.ts",
+				"src/lib/dynamic-attributes/operations.test.ts",
+				"src/lib/dynamic-attributes/merge.test.ts",
+				"src/lib/dynamic-attributes/dictionary.test.ts",
+				"src/lib/server/db/desk/record-mutations.pglite.test.ts"
+			],
+			"risk": "Changing a field type deletes its values.",
+			"gap": "Review the five checks as one group: each clause has its own.",
+			"closes": "review"
+		},
+		{
+			"id": "dynamic-attributes#no-code-in-data",
+			"group": "hostile",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/dynamic-attributes/codec.test.ts",
+				"src/lib/dynamic-attributes/projection.test.ts"
+			],
+			"risk": "A stored field definition is evaluated.",
+			"gap": "Scan the domain and its controls for evaluation, dynamic import and RegExp built from stored values.",
+			"closes": "test"
+		},
+		{
+			"id": "dynamic-attributes#one-codec-guards-writes",
+			"group": "work",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/dynamic-attributes/codec.test.ts",
+				"src/lib/dynamic-attributes/stores.test.ts",
+				"src/lib/server/db/desk/record-mutations.pglite.test.ts",
+				"src/lib/dynamic-attributes/input-boundary.test.ts",
+				"src/routes/api/desk/files/[id]/record-storage.pglite.test.ts"
+			],
+			"risk": "A record the reader cannot parse is overwritten.",
+			"gap": "Assert that client and server import the same codec, beside the two stores' refusals.",
+			"closes": "test"
+		},
+		{
+			"id": "dynamic-attributes#versioned-stale-save",
+			"group": "work",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/dynamic-attributes/stores.test.ts",
+				"src/lib/server/db/desk/record-mutations.pglite.test.ts",
+				"src/routes/api/desk/files/[id]/server.test.ts"
+			],
+			"risk": "A stale save replaces newer values.",
+			"gap": "Review the store and database checks as one group.",
+			"closes": "review"
+		},
+		{
+			"id": "architecture-engineering#models-untrusted-fail-closed",
+			"group": "hostile",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"pattern-library/architecture-engineering/architecture-model.test.ts",
+				"pattern-library/architecture-queries.test.ts",
+				"src/routes/[[locale=locale]]/(public)/studio/architecture/_state/architecture-studio.state.svelte.test.ts"
+			],
+			"risk": "A shared model runs markup in the page of whoever opens it.",
+			"gap": "Feed the hostile models to the stored-draft reader, and render a model whose labels hold markup and assert it arrives as text.",
+			"closes": "test"
+		},
+		{
+			"id": "generative-ui#surface-is-data",
+			"group": "hostile",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/generative-ui/generative-ui.gate.test.ts",
+				"src/lib/generative-ui/policy.test.ts"
+			],
+			"risk": "A model puts a script into the page.",
+			"gap": "Review the three checks as one group.",
+			"closes": "review"
+		},
+		{
+			"id": "generative-ui#policy-before-core",
+			"group": "hostile",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/generative-ui/policy.test.ts",
+				"src/lib/components/composites/generative-surface/rendered-surface.state.svelte.test.ts",
+				"src/lib/server/ai/generative-ui/compile-surface.test.ts"
+			],
+			"risk": "A crafted surface reaches the renderer unchecked and stalls the page.",
+			"gap": "Review the three checks as one group: the policy, and both places that call it.",
+			"closes": "review"
+		},
+		{
+			"id": "deskbot-approval-gate#interrupted-run-fenced",
+			"group": "effects",
+			"status": "partial",
+			"outcome": "rehearsed",
+			"proof": [
+				"src/lib/server/ai/proposals/execute-proposal.pglite.test.ts",
+				"approval race on PostgreSQL 16"
+			],
+			"risk": "A run reported as stopped goes on changing files."
+		},
+		{
+			"id": "deskbot-approval-gate#undo-is-compensation",
+			"group": "effects",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/ai/proposals/revert-proposal.pglite.test.ts",
+				"src/lib/server/ai/proposals/execute-proposal.pglite.test.ts"
+			],
+			"risk": "Undo overwrites what the user did since.",
+			"gap": "Review the two groups together: order of compensation, and conflicts kept.",
+			"closes": "review"
+		},
+		{
+			"id": "job-scheduling#idempotent-jobs",
+			"group": "effects",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/jobs/retention.pglite.test.ts"
+			],
+			"risk": "A job delivered twice deletes or sends twice.",
+			"gap": "Run every registered job twice on the same rows and compare what is stored after each.",
+			"closes": "test"
+		},
+		{
+			"id": "critical-path-deferred-tail#deferred-idempotent",
+			"group": "effects",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/notifications/scheduling.pglite.test.ts"
+			],
+			"risk": "Deferred work that is cut off or repeated leaves wrong rows.",
+			"gap": "Every other deferred call run twice, and not at all, with valid stored state after both.",
+			"closes": "test"
+		},
+		{
+			"id": "critical-path-deferred-tail#acked-writes-critical",
+			"group": "effects",
+			"status": "unverified",
+			"outcome": "gap",
+			"proof": [],
+			"risk": "The page says \"saved\" and the write is lost with the function.",
+			"gap": "A scan of deferred callbacks for durable writes the response acknowledges.",
+			"closes": "test"
+		},
+		{
+			"id": "resilience-policy#retry-idempotent-only",
+			"group": "effects",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/resilience/retry.test.ts"
+			],
+			"risk": "A retry repeats an act that already happened.",
+			"gap": "Review each call that retries: is its work idempotent?",
+			"closes": "review"
+		},
+		{
+			"id": "durable-step-execution#conditional-transitions",
+			"group": "effects",
+			"status": "partial",
+			"outcome": "rehearsed",
+			"proof": [
+				"src/lib/server/notifications/outbox.pglite.test.ts",
+				"src/lib/server/db/ai/proposals.pglite.test.ts",
+				"src/lib/server/dbops/operations.pglite.test.ts",
+				"approval race on PostgreSQL 16; outbox race on PostgreSQL 16"
+			],
+			"risk": "Two workers move one row through the same step.",
+			"gap": "The delivery states of the outbox and the database operation.",
+			"closes": "PostgreSQL rehearsal"
+		},
+		{
+			"id": "durable-step-execution#lease-paired-fence",
+			"group": "effects",
+			"status": "partial",
+			"outcome": "rehearsed",
+			"proof": [
+				"src/lib/server/notifications/outbox.pglite.test.ts",
+				"src/lib/server/db/ai/proposals.pglite.test.ts",
+				"src/lib/server/ai/proposals/execute-proposal.pglite.test.ts",
+				"approval race on PostgreSQL 16"
+			],
+			"risk": "A stalled worker writes behind the one that replaced it.",
+			"gap": "The leases other than the one of a plan run.",
+			"closes": "PostgreSQL rehearsal"
+		},
+		{
+			"id": "durable-step-execution#receipt-same-transaction",
+			"group": "effects",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/ai/proposals/execute-proposal.pglite.test.ts"
+			],
+			"risk": "A change happens without a receipt and cannot be undone.",
+			"gap": "Fail the receipt write for every step tool, not only the rename.",
+			"closes": "test"
+		},
+		{
+			"id": "durable-step-execution#stable-step-identity",
+			"group": "effects",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/db/ai/proposals.pglite.test.ts",
+				"src/lib/server/ai/proposals/execute-proposal.pglite.test.ts"
+			],
+			"risk": "A retry repeats a step it takes for a new one.",
+			"gap": "Retry a plan and assert that each step takes the index it has in the frozen payload.",
+			"closes": "test"
+		},
+		{
+			"id": "durable-step-execution#external-effects-declared",
+			"group": "effects",
+			"status": "partial",
+			"outcome": "gap",
+			"proof": [
+				"src/lib/server/dbops/operations.pglite.test.ts"
+			],
+			"risk": "A message or payment is sent twice and nobody expected it.",
+			"gap": "List every external effect with its idempotency key or its at-least-once statement and fail on one not listed.",
+			"closes": "test"
+		},
+		{
+			"id": "mcp-authorization#bearer-challenge",
+			"group": "access",
+			"status": "verified",
+			"outcome": "proved",
+			"proof": [
+				"src/lib/server/auth/mcp-authorization.pglite.test.ts"
+			]
+		},
+		{
+			"id": "mcp-authorization#insufficient-scope",
+			"group": "access",
+			"status": "verified",
+			"outcome": "proved",
+			"proof": [
+				"src/lib/server/auth/mcp-authorization.pglite.test.ts"
+			]
+		},
+		{
+			"id": "mcp-authorization#revocation-next-request",
+			"group": "access",
+			"status": "verified",
+			"outcome": "proved",
+			"proof": [
+				"src/lib/server/auth/mcp-authorization.pglite.test.ts",
+				"src/lib/server/mcp/pattern-read/pattern-read.pglite.test.ts"
+			]
+		},
+		{
+			"id": "mcp-authorization#unverified-names",
+			"group": "access",
+			"status": "verified",
+			"outcome": "proved",
+			"proof": [
+				"src/lib/server/auth/application-identity.test.ts",
+				"src/lib/server/auth/mcp-authorization.pglite.test.ts"
+			]
+		},
+		{
+			"id": "ai-surfaces#scope-follows-surface",
+			"group": "authority",
+			"status": "verified",
+			"outcome": "proved",
+			"proof": [
+				"src/lib/server/ai/profile/profile.test.ts",
+				"src/lib/server/ai/tools/index.test.ts"
+			]
+		},
+		{
+			"id": "ai-surfaces#route-decides-surface",
+			"group": "authority",
+			"status": "verified",
+			"outcome": "proved",
+			"proof": [
+				"src/lib/server/ai/chat-orchestrator.test.ts"
+			]
+		},
+		{
+			"id": "layered-rag#tools-bind-user",
+			"group": "crossing",
+			"status": "verified",
+			"outcome": "proved",
+			"proof": [
+				"src/lib/server/multi-client-core.test.ts",
+				"src/lib/server/ai/profile/profile.test.ts"
+			]
+		},
+		{
+			"id": "asset-production-engine#strict-request",
+			"group": "hostile",
+			"status": "verified",
+			"outcome": "proved",
+			"proof": [
+				"src/lib/asset-production/engine.test.ts"
+			]
+		},
+		{
+			"id": "encryption-key-ring#reseal-preserves-secret",
+			"group": "secrets",
+			"status": "verified",
+			"outcome": "proved",
+			"proof": [
+				"src/lib/server/security/aes-gcm.test.ts",
+				"src/lib/server/db/name-check/source-connections.pglite.test.ts",
+				"src/lib/server/jobs/encryption-reseal.pglite.test.ts"
+			]
+		},
+		{
+			"id": "encryption-key-ring#undecryptable-reported-kept",
+			"group": "secrets",
+			"status": "verified",
+			"outcome": "proved",
+			"proof": [
+				"src/lib/server/security/aes-gcm.test.ts",
+				"src/lib/server/jobs/encryption-reseal.pglite.test.ts"
+			]
+		},
+		{
+			"id": "encryption-key-ring#opens-for-its-record",
+			"group": "secrets",
+			"status": "verified",
+			"outcome": "proved",
+			"proof": [
+				"src/lib/server/security/aes-gcm.test.ts"
+			]
+		},
+		{
+			"id": "form-draft-recovery#per-account-keys",
+			"group": "crossing",
+			"status": "verified",
+			"outcome": "proved",
+			"proof": [
+				"src/lib/state/form-draft.test.ts"
+			]
+		},
+		{
+			"id": "form-draft-recovery#newer-value-kept",
+			"group": "work",
+			"status": "verified",
+			"outcome": "proved",
+			"proof": [
+				"src/lib/state/interrupted-work.test.ts",
+				"tests/browser/interrupted-work.spec.ts"
+			]
+		},
+		{
+			"id": "untrusted-content-boundary#origin-reach-declared",
+			"group": "authority",
+			"status": "verified",
+			"outcome": "proved",
+			"proof": [
+				"src/lib/server/ai/untrusted-content.gate.test.ts"
+			]
+		},
+		{
+			"id": "untrusted-content-boundary#user-results-escaped",
+			"group": "authority",
+			"status": "verified",
+			"outcome": "proved",
+			"proof": [
+				"src/lib/server/ai/untrusted-content.gate.test.ts",
+				"src/lib/server/ai/tool-approval.gate.test.ts",
+				"src/lib/server/ai/untrusted-results.test.ts"
+			]
+		},
+		{
+			"id": "untrusted-content-boundary#no-image-unlisted-link",
+			"group": "traces",
+			"status": "verified",
+			"outcome": "proved",
+			"proof": [
+				"src/lib/server/ai/untrusted-content.gate.test.ts",
+				"src/lib/utils/markdown.test.ts"
+			]
+		},
+		{
+			"id": "mcp-client#annotations-only-raise",
+			"group": "authority",
+			"status": "verified",
+			"outcome": "proved",
+			"proof": [
+				"src/lib/server/ai/mcp-client/mcp-client.gate.test.ts",
+				"src/lib/server/ai/mcp-client/peer-interop.test.ts"
+			]
+		},
+		{
+			"id": "mcp-client#drift-withheld-until-review",
+			"group": "authority",
+			"status": "verified",
+			"outcome": "proved",
+			"proof": [
+				"src/lib/server/ai/mcp-client/peer-interop.test.ts",
+				"src/lib/server/ai/mcp-client/python-peer.pglite.test.ts",
+				"src/lib/server/ai/mcp-client/peer-boundary.pglite.test.ts"
+			]
+		},
+		{
+			"id": "mcp-client#no-session-forwarded",
+			"group": "secrets",
+			"status": "verified",
+			"outcome": "proved",
+			"proof": [
+				"src/lib/server/ai/mcp-client/endpoint-guard.test.ts",
+				"src/lib/server/ai/mcp-client/approved-call.test.ts",
+				"src/lib/server/ai/mcp-client/peer-boundary.pglite.test.ts"
+			]
+		},
+		{
+			"id": "mcp-client#write-only-proposes",
+			"group": "approval",
+			"status": "verified",
+			"outcome": "proved",
+			"proof": [
+				"src/lib/server/ai/mcp-client/mcp-client.gate.test.ts",
+				"src/lib/server/ai/mcp-client/python-peer.pglite.test.ts",
+				"src/lib/server/ai/mcp-client/peer-boundary.pglite.test.ts"
+			]
+		},
+		{
+			"id": "mcp-client#egress-pinned",
+			"group": "authority",
+			"status": "verified",
+			"outcome": "proved",
+			"proof": [
+				"src/lib/server/ai/mcp-client/endpoint-guard.test.ts"
+			]
+		}
+	]
+}
