@@ -22,7 +22,11 @@ A span written in a script the scorer's ASCII tokenizer cannot read (German umla
 blanked from the literal text and stands in the request as one concept of its own, weighted like any
 word absent from the registry. This is how `ограничение скорости` finds `rate-limiting` and `Übersetzung`
 finds `translated-messages`, where both found nothing before (defect D1, for words the lexicon knows).
-Unknown words in any script still find nothing.
+
+Words the lexicon does not list are translated one by one through `pattern-library/word-translations.json` (#527).
+That table is not vocabulary: it names English search terms, not concepts, so it ranks hits and never completes
+a name or capability. Measured in `pattern-library/bench/language-discovery.md`. A word nothing translates still
+finds nothing, and it weighs against an adoption.
 
 Record titles and capability phrases are not added as alternatives: measured, `signup → auth form`
 let a request about bots on a sign-up form adopt the auth forms (fresh-2 G24).

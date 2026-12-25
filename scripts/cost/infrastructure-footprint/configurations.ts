@@ -1,11 +1,18 @@
 export const CRON_SECRET = 'footprint-cron-secret-not-for-any-deployment';
 
-export type ConfigurationName = 'static-only' | 'minimal-dynamic' | 'without-redis' | 'full-service';
+export type ConfigurationName =
+	| 'static-only'
+	| 'minimal-dynamic'
+	| 'postgres-only'
+	| 'mail-only'
+	| 'without-redis'
+	| 'full-service';
+export type Service = 'postgres' | 'redis' | 'mail';
 
 export interface Configuration {
 	name: ConfigurationName;
 	functions: boolean;
-	services: readonly ('postgres' | 'redis' | 'mail')[];
+	services: readonly Service[];
 	/** Every variable the configuration sets by hand; nothing else reaches the functions. */
 	variables: Readonly<Record<string, string>>;
 }
@@ -48,6 +55,31 @@ export const CONFIGURATIONS: readonly Configuration[] = [
 		variables: { ...REQUIRED_VARIABLES, ...ACCOUNTS, ...REDIS },
 	},
 ];
+
+const without = (variables: Readonly<Record<string, string>>, left: string) =>
+	Object.fromEntries(Object.entries(variables).filter(([variable]) => variable !== left));
+
+/** `without-redis` with one more service left out: what each of its services is needed for. */
+export const PARTIAL_CONFIGURATIONS: readonly Configuration[] = [
+	{
+		name: 'postgres-only',
+		functions: true,
+		services: ['postgres'],
+		variables: { ...REQUIRED_VARIABLES, ...without(ACCOUNTS, 'RESEND_API_KEY') },
+	},
+	{
+		name: 'mail-only',
+		functions: true,
+		services: ['mail'],
+		variables: { ...REQUIRED_VARIABLES, ...without(ACCOUNTS, 'NEON_DATABASE_URL_PROD') },
+	},
+];
+
+export function configurationNamed(name: ConfigurationName): Configuration {
+	const found = [...CONFIGURATIONS, ...PARTIAL_CONFIGURATIONS].find((candidate) => candidate.name === name);
+	if (!found) throw new Error(`unknown configuration ${name}`);
+	return found;
+}
 
 /** What the platform sets by itself. */
 export const PLATFORM_VARIABLES = { NODE_ENV: 'production', VERCEL: '1', VERCEL_ENV: 'production' };

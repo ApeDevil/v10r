@@ -37,7 +37,8 @@ save that lands first makes the swap match nothing, and that row is already on t
 - A bound envelope opens only for the record it was sealed for. Another record's envelope is
   `undecryptable`, like one whose key is missing.
 - No key of the ring is ever stored in the database or sent to a client.
-- The sweep never changes a secret's plaintext, `version` or `updatedAt`.
+- The sweep never changes a byte of a secret, nor its `version` or `updatedAt`: it seals the
+  opened bytes again and never decodes them.
 - An envelope no key opens is reported (`undecryptable`, a failed sweep run), never
   overwritten or deleted.
 
