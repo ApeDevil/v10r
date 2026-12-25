@@ -96,7 +96,7 @@ They lie outside this directory; most are in protected paths. `bun pattern-libra
 | `src/lib/server/auth/grant-requests.ts`, `approveRequest` | Three separate commits. When the audit row fails, the right exists without a record; when the right fails, the request stays "approved" without it and cannot be approved again | Run |
 | the same | Approves a request older than 14 days until the nightly job has expired it | Run |
 | `src/lib/server/security/aes-gcm.ts` | An envelope copied to another row opens there: someone who can write to the table can swap credentials. Fixed since (#509): the script now prints `refused` | Run |
-| the same, `resealEnvelope` | Drops a leading byte order mark, so the key change alters such a secret | Run |
+| the same, `resealEnvelope` | Drops a leading byte order mark, so the key change alters such a secret. Fixed since (#510): the script now prints the same length twice | Run |
 | `src/lib/server/privacy/report.ts`, `maskIp` | An IPv4-mapped address shows nothing useful; a word that is no address comes out whole | Run |
 | `src/lib/server/abuse/ip-bucket.ts` | An IPv4-mapped address in hexadecimal lands in one bucket with every other. Matters only where the platform hands addresses over like that | Run |
 | `src/lib/server/retention/coverage.gate.test.ts` | Accepts a cascade over a column that may be null. Four tables pass only that way: `feedback.feedback`, `auth.device_sign_in`, `auth.oauth_client`, `showcase.cross_device_challenge`. Other code deletes sign-in rows, challenges and, when an admin asks, closed feedback; the gate does not know that | Run |
