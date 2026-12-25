@@ -70,7 +70,7 @@ _What each check covers and its current result (generated ledger)._
 - [`/showcases/ui/layouts`](/showcases/ui/layouts)
 - [`/showcases/ui/tokens`](/showcases/ui/tokens)
 - [`/showcases/ui/components/primitives`](/showcases/ui/components/primitives) — UI primitives
-- [`/showcases/ui/components/composites`](/showcases/ui/components/composites) — Composites — components built from several primitives, with behavior of their own
+- [`/showcases/ui/components/composites`](/showcases/ui/components/composites) — Composites — Higher-level components (Card, FormField, CommandPalette, Chatbot, Dock, etc.) composed from primitives that add business logic and feature behavior. Use when a UI need spans more than one primitive and carries app-specific behavior or layout.
 - [`/showcases/ui/tables`](/showcases/ui/tables) — Tables
 - [`/showcases/ui/menus`](/showcases/ui/menus) — Menus
 - [`/showcases/ui/splits`](/showcases/ui/splits) — Split panes

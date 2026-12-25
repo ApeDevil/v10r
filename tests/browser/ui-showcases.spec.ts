@@ -25,7 +25,7 @@ const restPointer = (page: Page) => page.mouse.move(1430, 500);
 const check = (scope: Page | Locator, name: string) => scope.getByRole('checkbox', { name }).dispatchEvent('click');
 
 test.describe('components', () => {
-	test('the primitives page answers input: a tag, a switch, an exclusive toggle and a list', async ({ page }) => {
+	test('primitives answer input', async ({ page }) => {
 		await open(page, '/showcases/ui/components');
 		await expect(page).toHaveURL(/\/showcases\/ui\/components\/primitives$/);
 
@@ -49,7 +49,7 @@ test.describe('components', () => {
 		await expect(framework).toHaveValue('SolidJS');
 	});
 
-	test('an action in flight is disabled and announced, then offered again', async ({ page }) => {
+	test('a running action is disabled', async ({ page }) => {
 		await open(page, '/showcases/ui/components/primitives');
 		const loading = demo(page, 'Loading States');
 		await loading.getByRole('button', { name: 'Save changes' }).click();
@@ -60,7 +60,7 @@ test.describe('components', () => {
 		await expect(loading.getByRole('status')).toHaveCount(0);
 	});
 
-	test('skeletons hold the shape of what is loading and are announced', async ({ page }) => {
+	test('skeletons take space', async ({ page }) => {
 		await open(page, '/showcases/ui/components/primitives');
 		const skeletons = demo(page, 'Skeleton');
 		await skeletons.scrollIntoViewIfNeeded();
@@ -75,7 +75,7 @@ test.describe('components', () => {
 		await expect(skeletons.locator('.animate-pulse').first()).toHaveAttribute('aria-hidden', 'true');
 	});
 
-	test('the empty state says what is missing', async ({ page }) => {
+	test('empty state', async ({ page }) => {
 		await open(page, '/showcases/ui/components/composites');
 		const empty = demo(page, 'Empty State').getByRole('status');
 		await expect(empty.getByRole('heading', { name: 'No items' })).toBeVisible();
@@ -83,7 +83,7 @@ test.describe('components', () => {
 		await expect(empty.locator('.empty-icon')).toHaveAttribute('aria-hidden', 'true');
 	});
 
-	test('the composites page gives feedback: a dismissed alert goes, a toast comes', async ({ page }) => {
+	test('alerts and toasts', async ({ page }) => {
 		await open(page, '/showcases/ui/components/composites');
 		const alert = demo(page, 'Closable Alert');
 		await expect(alert.getByText('You can close this alert.')).toBeVisible();
@@ -96,7 +96,7 @@ test.describe('components', () => {
 });
 
 test.describe('layouts', () => {
-	test('stacks space their children by the token they name, and children add no margin', async ({ page }) => {
+	test('stack spacing', async ({ page }) => {
 		await open(page, '/showcases/ui/layouts');
 		const gaps: number[] = [];
 		for (const step of ['2', '4', '6'] as const) {
@@ -122,7 +122,7 @@ test.describe('layouts', () => {
 		expect(new Set(gaps).size).toBe(3);
 	});
 
-	test('each nested surface is one level above its parent, with its own rim', async ({ page }) => {
+	test('surface levels', async ({ page }) => {
 		await open(page, '/showcases/ui/layouts');
 		const bands = page.locator('.rel-demo .rel-band');
 		await expect(bands).toHaveCount(4);
@@ -141,8 +141,8 @@ test.describe('layouts', () => {
 	});
 });
 
-test.describe('tokens and type', () => {
-	test('every colour swatch paints its token, and the theme button changes the value behind it', async ({ page }) => {
+test.describe('tokens', () => {
+	test('colour swatches', async ({ page }) => {
 		await open(page, '/showcases/ui/tokens');
 		const swatches = page.locator('#tok-colors .color-swatch');
 		const painted = () =>
@@ -172,7 +172,7 @@ test.describe('tokens and type', () => {
 		expect([...after.keys()]).toEqual([...before.keys()]);
 	});
 
-	test('the printed type scale is the drawn one, smallest to largest', async ({ page }) => {
+	test('type scale', async ({ page }) => {
 		await open(page, '/showcases/ui/tokens');
 		const drawn = await page.locator('#tok-typography .type-sample').evaluateAll((samples) =>
 			samples.map((sample) => {
@@ -190,7 +190,7 @@ test.describe('tokens and type', () => {
 		expect(sizes).toEqual([...sizes].sort((a, b) => a - b));
 	});
 
-	test('headings grow with the window and keep their order at both ends', async ({ page }) => {
+	test('headings', async ({ page }) => {
 		const sizes = async () => {
 			const all: number[] = [];
 			for (const text of ['Heading 1', 'Heading 2', 'Heading 3', 'Heading 4'])
@@ -207,10 +207,7 @@ test.describe('tokens and type', () => {
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 	});
 
-	test('a font pick is in the address without a load, survives a reload and leaves with the default', async ({
-		page,
-		outsideRequests,
-	}) => {
+	test('font pick', async ({ page, outsideRequests }) => {
 		await page.goto('/showcases/ui/typography?from=elsewhere', { waitUntil: 'networkidle' });
 		const loads: string[] = [];
 		page.on('request', (request) => {
@@ -234,7 +231,7 @@ test.describe('tokens and type', () => {
 		expect(outsideRequests.every((url) => url.startsWith('https://fonts.googleapis.com/'))).toBe(true);
 	});
 
-	test('ornaments take their colour from the palette the visitor holds', async ({ page, context, baseURL }) => {
+	test('ornaments', async ({ page, context, baseURL }) => {
 		const mark = demo(page, 'Theme Colors').locator('svg').first();
 		const colors: string[] = [];
 		for (const palette of ['P1', 'P3'] as const) {
@@ -264,8 +261,8 @@ test.describe('tokens and type', () => {
 	});
 });
 
-test.describe('tables, menus and splits', () => {
-	test('a table header sorts its rows up, down and back to the given order', async ({ page }) => {
+test.describe('controls', () => {
+	test('table sorting', async ({ page }) => {
 		await open(page, '/showcases/ui/tables');
 		const ledger = page.locator('#tbl-ledger');
 		const header = ledger.locator('th').filter({ hasText: 'Department' });
@@ -285,7 +282,7 @@ test.describe('tables, menus and splits', () => {
 		}
 	});
 
-	test('each menu form opens its actions: overflow, right click, menu bar and palette', async ({ page }) => {
+	test('menu forms', async ({ page }) => {
 		await open(page, '/showcases/ui/menus');
 		const items = page.getByRole('menu').getByRole('menuitem');
 
@@ -314,7 +311,7 @@ test.describe('tables, menus and splits', () => {
 		await expect(palette).toHaveCount(0);
 	});
 
-	test('the selection bar exists only while something is selected', async ({ page }) => {
+	test('selection bar', async ({ page }) => {
 		await open(page, '/showcases/ui/menus');
 		const bar = page.getByRole('toolbar', { name: /selected$/ });
 		await expect(bar).toHaveCount(0);
@@ -328,7 +325,7 @@ test.describe('tables, menus and splits', () => {
 		await expect(bar).toHaveCount(0);
 	});
 
-	test('a divider moves with the keyboard inside its limits and its place survives a reload', async ({ page }) => {
+	test('split divider', async ({ page }) => {
 		await open(page, '/showcases/ui/splits');
 		await expect(page).toHaveURL(/\/showcases\/ui\/splits\/resizable$/);
 		const bounded = page.locator('#splits-resizable-horizontal').getByRole('separator');
@@ -353,7 +350,7 @@ test.describe('tables, menus and splits', () => {
 test.describe('latent cards', () => {
 	const atlas = (page: Page) => demo(page, 'Footer actions').getByRole('article', { name: 'Atlas' });
 
-	test('actions rest neutral but work, and hover only recolours them', async ({ page }) => {
+	test('resting actions', async ({ page }) => {
 		await open(page, '/showcases/ui/cards');
 		const card = atlas(page);
 		await card.scrollIntoViewIfNeeded();
@@ -377,7 +374,7 @@ test.describe('latent cards', () => {
 		await expect(page.getByText('Last action: Archive Atlas')).toBeVisible();
 	});
 
-	test('keyboard focus engages a card, and hover never opens its depth', async ({ page }) => {
+	test('focus and depth', async ({ page }) => {
 		await open(page, '/showcases/ui/cards');
 		const card = atlas(page);
 		await restPointer(page);
@@ -397,7 +394,7 @@ test.describe('latent cards', () => {
 	});
 });
 
-test('the dock works inside a card: tabs, activity bar and a layout that survives a reload', async ({ page }) => {
+test('dock in a card', async ({ page }) => {
 	await open(page, '/showcases/ui/dock');
 	const dock = page.locator('.dock-container');
 	const tab = (name: string) => dock.getByRole('tab', { name, exact: true });
