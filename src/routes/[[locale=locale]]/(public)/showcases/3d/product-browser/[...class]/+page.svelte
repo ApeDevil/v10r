@@ -11,8 +11,7 @@ import { Badge, Button, Dialog, IconButton } from '#lib/components/primitives/in
 import { EXPLAINED, EXPLAINER_SHOWN, subjectToken } from '#lib/explainers/explainer-address.ts';
 import type { GlyphDefinition } from '#lib/glyphs/glyph-definition.ts';
 import type { GlyphDetail } from '#lib/glyphs/glyph-detail.ts';
-import type { GlyphPose } from '#lib/glyphs/glyph-pose.ts';
-import { layoutFrame, layoutPose } from '#lib/glyphs/glyph-transition.ts';
+import { layoutGlyphs, layoutGlyphsBetween, type PlacedGlyph, posedTogether } from '#lib/glyphs/glyph-transition.ts';
 import { layoutInMotion, MOTION_POLICY, movesUnder } from '#lib/glyphs/motion-schedule.ts';
 import { GLYPH_VIEW_BOX } from '#lib/glyphs/svg-backend.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
@@ -199,8 +198,7 @@ const sized = (view: ClassView, at: StageWidth): ClassStage =>
 	});
 
 interface Drawn {
-	stage: ClassStage;
-	pose: GlyphPose;
+	glyphs: readonly PlacedGlyph[];
 	viewBox: string;
 	aspect: number;
 }
@@ -229,8 +227,7 @@ const live = $derived.by<Drawn | undefined>(() => {
 	if (!toStage) return undefined;
 	if (!fromStage) {
 		return {
-			stage: toStage,
-			pose: layoutPose(layoutInMotion(toStage.layout, motion.beats, MOTION_POLICY)),
+			glyphs: layoutGlyphs(layoutInMotion(toStage.layout, motion.beats, MOTION_POLICY)),
 			viewBox: stageViewBox(toStage.box),
 			aspect: toStage.box[2] / toStage.box[3],
 		};
@@ -241,8 +238,7 @@ const live = $derived.by<Drawn | undefined>(() => {
 		(value, index) => fromStage.box[index] + (value - fromStage.box[index]) * eased,
 	) as ClassStage['box'];
 	return {
-		stage: toStage,
-		pose: layoutFrame(fromStage.layout, toStage.layout, t),
+		glyphs: layoutGlyphsBetween(fromStage.layout, toStage.layout, t),
 		viewBox: stageViewBox(box),
 		aspect: box[2] / box[3],
 	};
@@ -269,7 +265,7 @@ const eitherStyle = (key: (stage: ClassStage) => StageBox | undefined) => {
 	]).join(';');
 };
 type Placed = (kind: 'trail' | 'shown', id: string) => string;
-const placedLive: Placed = (kind, id) => boxStyle(live?.stage[kind].get(id));
+const placedLive: Placed = (kind, id) => boxStyle(toStage?.[kind].get(id));
 const placedEither: Placed = (kind, id) => eitherStyle((stage) => stage[kind].get(id));
 
 /** A trail entry opens that ancestor; the last one, the class unfolded right now, collapses it. */
@@ -568,12 +564,12 @@ afterNavigate(async (navigation) => {
 {#snippet picture(drawn: Drawn)}
 	<div class="picture">
 		{#if !drawing3d}
-			<GlyphSvg pose={drawn.pose} viewBox={drawn.viewBox} />
+			<GlyphSvg pose={drawn.glyphs} viewBox={drawn.viewBox} />
 		{/if}
 		{#if wants3d && Canvas}
 			<div class="canvas">
 				<Canvas
-					pose={drawn.pose}
+					pose={posedTogether(drawn.glyphs)}
 					viewBox={drawn.viewBox}
 					{turn}
 					label={announcement}

@@ -18,12 +18,13 @@
  *  - `VISITOR_COOKIE_PATTERN`: a visitor whose shell only the server can draw (the owner's debug
  *    pairing, a custom palette), so their requests for any public page go to the function.
  *
- * Two groups of those dynamic routes still answer most page requests without a function:
+ * Three groups of those dynamic routes still answer most page requests without a function:
  *
  *  - `FORM_PAGE_FILES`: the blank form is a file; its posts and data requests run the function.
+ *  - `SIGNED_OUT_PAGE_FILES`: the page a reader without a session gets is a file.
  *  - `SIGN_IN_FIRST_PAGES`: a request without a session is sent to sign-in by the routing table.
  *
- * `scripts/build/static-delivery-routes.ts` writes the last four into the deployment's routing table;
+ * `scripts/build/static-delivery-routes.ts` writes the last five into the deployment's routing table;
  * `static-delivery.gate.test.ts` holds these declarations and the route files equal.
  */
 import {
@@ -56,7 +57,7 @@ export const DYNAMIC_PUBLIC_ROUTES: Readonly<Record<string, DynamicReason>> = {
 	'/showcases/3d/product-browser/[...class]': 'request',
 	'/showcases/3d/product-browser/glyphs': 'request',
 	'/showcases/experiences/[[experience]]': 'request',
-	// The conversation to open is named by the address.
+	// A signed-in reader's own conversations; the address names the one to open.
 	'/showcases/ai/chatbot': 'request',
 	'/showcases/ai/deskbot': 'request',
 	'/showcases/abuse/ai-budget': 'live',
@@ -126,6 +127,17 @@ export const FORM_PAGE_FILES: readonly string[] = [
 
 /** Where the file of a form page is published: under a name no page address can have. */
 export const formPageFile = (pagePath: string) => `${pagePath}/_form.html`;
+
+/**
+ * Pages that differ between readers only by their account, so everyone without a session gets one
+ * document per language (`scripts/build/signed-out-page-files.ts`). A request whose cookie has the
+ * shape of a session still reaches the function: these components read the account while they
+ * render, and a file would show a signed-in reader the signed-out page.
+ */
+export const SIGNED_OUT_PAGE_FILES: readonly string[] = ['/showcases/ai/chatbot', '/showcases/forms/advanced/draft'];
+
+/** Where the signed-out file of a page is published: under a name no page address can have. */
+export const signedOutPageFile = (pagePath: string) => `${pagePath}/_signed-out.html`;
 
 /**
  * Pages whose load does nothing for a visitor without an account but send them to sign-in. The

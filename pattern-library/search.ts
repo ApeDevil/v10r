@@ -405,6 +405,17 @@ function indexOf(patterns: readonly PatternRecord[]): SearchIndex {
 	return index;
 }
 
+/** Whether two of the request's terms stand together in one phrase the record declares or is asked for with. */
+export function meetsAPhrase(terms: ReadonlySet<string>, pattern: PatternRecord): boolean {
+	return [
+		pattern.id.replace(/-/g, ' '),
+		pattern.title,
+		...pattern.capabilities,
+		...pattern.keywords,
+		...(INTENTS[pattern.id] ?? []),
+	].some((phrase) => new Set(patternTerms(phrase).filter((term) => terms.has(term))).size >= Math.min(2, terms.size));
+}
+
 interface AskedWord {
 	said: string;
 	terms: string[];

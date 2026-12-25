@@ -1,0 +1,532 @@
+{
+	"note": "Development set for ambiguous requests, written by the author of the selection change with the code in view. Exposed; it proves nothing.",
+	"requests": [
+		{
+			"id": "m01",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "rate limits for expensive AI calls",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["rate-limiting", "ai-token-budget"],
+			"why": "limits"
+		},
+		{
+			"id": "m02",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Limit pro Nutzer",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["rate-limiting", "ai-token-budget", "resource-entitlement"],
+			"why": "limits"
+		},
+		{
+			"id": "m03",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "лимиты для пользователей",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["rate-limiting", "ai-token-budget", "resource-entitlement"],
+			"why": "limits"
+		},
+		{
+			"id": "m04",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "someone has to approve it first",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["deskbot-approval-gate", "grant-requests"],
+			"why": "approval"
+		},
+		{
+			"id": "m05",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Genehmigung durch einen Admin",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["deskbot-approval-gate", "grant-requests"],
+			"why": "approval"
+		},
+		{
+			"id": "m06",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "нужно одобрение администратора",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["deskbot-approval-gate", "grant-requests"],
+			"why": "approval"
+		},
+		{
+			"id": "m07",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "keep working when the network is down",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["service-worker-caching", "form-draft-recovery", "stale-while-revalidate"],
+			"why": "offline"
+		},
+		{
+			"id": "m08",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "offline verfügbar",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["service-worker-caching", "form-draft-recovery"],
+			"why": "offline"
+		},
+		{
+			"id": "m09",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "работа без интернета",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["service-worker-caching", "form-draft-recovery"],
+			"why": "offline"
+		},
+		{
+			"id": "m10",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "login page",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["auth-forms", "oauth-sign-in", "passwordless-auth", "passkeys"],
+			"why": "login"
+		},
+		{
+			"id": "m11",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Anmeldung",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["auth-forms", "oauth-sign-in", "passwordless-auth", "passkeys"],
+			"why": "login"
+		},
+		{
+			"id": "m12",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "вход в систему",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["auth-forms", "oauth-sign-in", "passwordless-auth", "passkeys"],
+			"why": "login"
+		},
+		{
+			"id": "m13",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "notification settings and channels",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["notification-settings-matrix", "notification-channels"],
+			"why": "notif"
+		},
+		{
+			"id": "m14",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Benachrichtigungen verschicken",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["notification-channels", "notification-outbox", "web-push"],
+			"why": "notif"
+		},
+		{
+			"id": "m15",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "уведомления",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["notification-channels", "notification-outbox", "web-push", "notification-stream"],
+			"why": "notif"
+		},
+		{
+			"id": "m16",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "stop bots",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["proof-of-work-captcha", "honeypot", "rate-limiting"],
+			"why": "bots"
+		},
+		{
+			"id": "m17",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Schutz vor Bots",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["proof-of-work-captcha", "honeypot", "rate-limiting"],
+			"why": "bots"
+		},
+		{
+			"id": "m18",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "защита от ботов",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["proof-of-work-captcha", "honeypot", "rate-limiting"],
+			"why": "bots"
+		},
+		{
+			"id": "m19",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "audit trail",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["audit-log", "provenance-record", "bot-decision-audit"],
+			"why": "audit"
+		},
+		{
+			"id": "m20",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "nachvollziehen, wer was geändert hat",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["audit-log", "provenance-record"],
+			"why": "audit"
+		},
+		{
+			"id": "m21",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "кто что изменил",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["audit-log", "provenance-record"],
+			"why": "audit"
+		},
+		{
+			"id": "m22",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "keep cloud costs down",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["cost-efficient-design", "ai-cost-monitoring", "resource-consumption-contract"],
+			"why": "cost"
+		},
+		{
+			"id": "m23",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Kosten überwachen",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["cost-efficient-design", "ai-cost-monitoring", "resource-consumption-contract"],
+			"why": "cost"
+		},
+		{
+			"id": "m24",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "контроль расходов",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["cost-efficient-design", "ai-cost-monitoring", "resource-consumption-contract"],
+			"why": "cost"
+		},
+		{
+			"id": "m25",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "regression gate in CI",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["ai-eval-regression-suite", "performance-budget-ratchet", "source-of-truth-gate"],
+			"why": "tests"
+		},
+		{
+			"id": "m26",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Regressionstest",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["ai-eval-regression-suite", "performance-budget-ratchet", "testing-infrastructure"],
+			"why": "tests"
+		},
+		{
+			"id": "m27",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "3d scene",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["threlte-integration", "model-viewer-customizer", "adaptive-spatial-rendering"],
+			"why": "3d"
+		},
+		{
+			"id": "m28",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "3D-Ansicht",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["threlte-integration", "model-viewer-customizer", "adaptive-spatial-rendering"],
+			"why": "3d"
+		},
+		{
+			"id": "m29",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "3d модель",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["threlte-integration", "model-viewer-customizer", "asset-production-engine"],
+			"why": "3d"
+		},
+		{
+			"id": "m30",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "retry failed work",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["resilience-policy", "durable-step-execution", "notification-outbox"],
+			"why": "retry"
+		},
+		{
+			"id": "m31",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "erneut versuchen bei Fehlern",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["resilience-policy", "durable-step-execution", "notification-outbox"],
+			"why": "retry"
+		},
+		{
+			"id": "m32",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "повторные попытки",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["resilience-policy", "durable-step-execution", "notification-outbox"],
+			"why": "retry"
+		},
+		{
+			"id": "m33",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "search box",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["command-palette", "layered-rag", "retrieval-endpoints"],
+			"why": "search"
+		},
+		{
+			"id": "m34",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Suche einbauen",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["command-palette", "layered-rag", "retrieval-endpoints"],
+			"why": "search"
+		},
+		{
+			"id": "m35",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "поиск по сайту",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["command-palette", "layered-rag", "retrieval-endpoints"],
+			"why": "search"
+		},
+		{
+			"id": "m36",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "delete old data",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["data-retention", "gdpr-data-rights"],
+			"why": "cleanup"
+		},
+		{
+			"id": "m37",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "alte Daten löschen",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["data-retention", "gdpr-data-rights"],
+			"why": "cleanup"
+		},
+		{
+			"id": "m38",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "удаление данных",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["data-retention", "gdpr-data-rights"],
+			"why": "cleanup"
+		},
+		{
+			"id": "m39",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "stale content",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["stale-while-revalidate", "polyglot-freshness", "hierarchical-cache"],
+			"why": "stale"
+		},
+		{
+			"id": "m40",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "health check endpoint",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["latency-tracing", "external-service-runtime"],
+			"why": "health"
+		},
+		{
+			"id": "m41",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "dark mode tokens",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["design-tokens", "visitor-style-resolution"],
+			"why": "theme"
+		},
+		{
+			"id": "m42",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "upload pictures",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["file-uploads", "image-metadata-reader", "object-storage-adapter"],
+			"why": "upload"
+		},
+		{
+			"id": "m43",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Bilder hochladen",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["file-uploads", "image-metadata-reader", "object-storage-adapter"],
+			"why": "upload"
+		},
+		{
+			"id": "m44",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "access control for admins",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["route-guards", "admin-area", "grant-requests"],
+			"why": "permission"
+		},
+		{
+			"id": "m45",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Zugriffsrechte verwalten",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["route-guards", "grant-requests", "mcp-authorization"],
+			"why": "permission"
+		},
+		{
+			"id": "m46",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "live updates",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["notification-stream", "ag-ui-endpoint", "optimistic-mutation"],
+			"why": "realtime"
+		},
+		{
+			"id": "m47",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "agent",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["agentic-architecture", "ai-deskbot", "agent-actions"],
+			"why": "agent"
+		},
+		{
+			"id": "m48",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "agent memory between chats",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["chatbot-session", "agentic-architecture"],
+			"why": "agent"
+		},
+		{
+			"id": "m49",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "page is slow",
+			"expected_outcome": "ambiguous",
+			"expected_ids": [
+				"critical-rendering-path",
+				"main-thread-budget",
+				"no-waterfall-loading",
+				"performance-budget-ratchet"
+			],
+			"why": "slow"
+		},
+		{
+			"id": "m50",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Seite lädt langsam",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["critical-rendering-path", "main-thread-budget", "no-waterfall-loading"],
+			"why": "slow"
+		},
+		{
+			"id": "m51",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "страница медленно загружается",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["critical-rendering-path", "main-thread-budget", "no-waterfall-loading"],
+			"why": "slow"
+		},
+		{
+			"id": "m52",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "avoid duplicate submissions",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["optimistic-mutation", "singleflight", "durable-step-execution"],
+			"why": "idem"
+		},
+		{
+			"id": "m53",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "user consent",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["consent-cookies", "consent-gated-sessions", "mcp-authorization"],
+			"why": "consent"
+		},
+		{
+			"id": "m54",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Einwilligung",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["consent-cookies", "consent-gated-sessions"],
+			"why": "consent"
+		},
+		{
+			"id": "m55",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "согласие пользователя",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["consent-cookies", "consent-gated-sessions"],
+			"why": "consent"
+		},
+		{
+			"id": "m56",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "validate input",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["schema-validated-forms", "validation-timing", "rest-api-conventions"],
+			"why": "validation"
+		},
+		{
+			"id": "m57",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Formular prüfen",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["schema-validated-forms", "validation-timing"],
+			"why": "validation"
+		},
+		{
+			"id": "m58",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "проверка формы",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["schema-validated-forms", "validation-timing"],
+			"why": "validation"
+		}
+	]
+}

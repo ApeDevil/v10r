@@ -9,67 +9,16 @@
  * `capabilities.ts` declares upwards, when a limit is shared without Redis or not shared with it,
  * when a required variable is not required, or when a page fails with every service present. Needs `bun` and `redis-server` on the PATH. Method and result: README.md.
  */
-import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { CAPABILITIES } from './capabilities.ts';
-import {
-	CONFIGURATIONS,
-	type Configuration,
-	type ConfigurationName,
-	PLATFORM_VARIABLES,
-	REQUIRED_VARIABLES,
-} from './configurations.ts';
+import { buildDatabase, measured, measureWith } from './configuration-process.ts';
+import { CONFIGURATIONS, REQUIRED_VARIABLES } from './configurations.ts';
 import type { Measurement, PageResult } from './measure.ts';
 import { startRedis } from './redis-process.ts';
 
-const MEASURE = resolve('scripts/cost/infrastructure-footprint/measure.ts');
-const SCHEMA_DUMP = resolve('scripts/cost/infrastructure-footprint/schema-dump.ts');
-
-interface Ended {
-	code: number;
-	out: string;
-	errors: string;
-}
-
-function run(command: string, args: string[], environment: NodeJS.ProcessEnv): Promise<Ended> {
-	return new Promise((done, fail) => {
-		const child = spawn(command, args, { env: environment, stdio: ['ignore', 'pipe', 'pipe'] });
-		const out: Buffer[] = [];
-		const errors: Buffer[] = [];
-		child.stdout.on('data', (chunk: Buffer) => out.push(chunk));
-		child.stderr.on('data', (chunk: Buffer) => errors.push(chunk));
-		child.once('error', fail);
-		child.once('close', (code) =>
-			done({
-				code: code ?? 1,
-				out: Buffer.concat(out).toString('utf-8'),
-				errors: Buffer.concat(errors).toString('utf-8').slice(-4000),
-			}),
-		);
-	});
-}
-
-const measureWith = (
-	variables: Readonly<Record<string, string>>,
-	name: ConfigurationName,
-	workDirectory: string,
-	...mode: string[]
-) =>
-	run(process.execPath, ['--experimental-strip-types', MEASURE, name, workDirectory, ...mode], {
-		PATH: process.env.PATH,
-		HOME: workDirectory,
-		...PLATFORM_VARIABLES,
-		...variables,
-	});
-
-async function measured<Result>(configuration: Configuration, workDirectory: string, ...mode: string[]) {
-	const { code, out, errors } = await measureWith(configuration.variables, configuration.name, workDirectory, ...mode);
-	if (code !== 0) throw new Error(`${configuration.name} ${mode.join(' ')} ended with code ${code}\n${errors}`);
-	return JSON.parse(out) as Result;
-}
-
+const MEASURE = 'measure.ts';
 const UUID = /[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}/g;
 const withoutMeasurements = (words: string) => words.replace(UUID, 'id').replace(/\d+(?:\.\d+)?/g, '0');
 
@@ -87,23 +36,22 @@ const workDirectory = mkdtempSync(join(tmpdir(), 'v10r-footprint-'));
 const redis = await startRedis(workDirectory);
 const failures: string[] = [];
 try {
-	const dump = await run('bun', [SCHEMA_DUMP, workDirectory], process.env);
-	if (dump.code !== 0) throw new Error(`the local database could not be built: ${dump.errors}`);
+	await buildDatabase(workDirectory);
 
 	const measurements = await Promise.all(
-		CONFIGURATIONS.map((configuration) => measured<Measurement>(configuration, workDirectory)),
+		CONFIGURATIONS.map((configuration) => measured<Measurement>(MEASURE, configuration, workDirectory)),
 	);
 	const secondInstance = await Promise.all(
 		CONFIGURATIONS.filter(({ functions }) => functions).map(async (configuration) => ({
 			name: configuration.name,
 			services: configuration.services,
-			status: await measured<number>(configuration, workDirectory, 'second-instance'),
+			status: await measured<number>(MEASURE, configuration, workDirectory, 'second-instance'),
 		})),
 	);
 	const startsWithout = await Promise.all(
 		Object.keys(REQUIRED_VARIABLES).map(async (missing) => {
 			const rest = Object.fromEntries(Object.entries(REQUIRED_VARIABLES).filter(([variable]) => variable !== missing));
-			return { missing, starts: (await measureWith(rest, 'minimal-dynamic', workDirectory)).code === 0 };
+			return { missing, starts: (await measureWith(MEASURE, rest, 'minimal-dynamic', workDirectory)).code === 0 };
 		}),
 	);
 

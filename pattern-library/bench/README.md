@@ -78,6 +78,17 @@ Method, results and limits: `intent-discovery.md`. Run: `bun run patterns:intent
 
 Method, results and limits: `language-discovery.md`. Run: `bun run patterns:intent-bench --sets languageDev,languages --misses`.
 
+## Unclear requests (#528)
+
+| File | Status |
+|---|---|
+| `ambiguity-dev.json` | 58 unclear requests written by the author of the change with the code in view. Regression only. |
+| `ambiguity-holdout.json` | 294 requests: 150 unclear (90 of them new wordings of the #434 topics), 108 clear, 36 that nothing covers, in English, German and Russian. Written from the cards alone, **exposed** since its first run. |
+| `ambiguity-holdout2.json` | 280 requests by another evaluator (160, 100, 20), mostly English and worded to tempt a wrong pick. **Exposed** since its first run. |
+| `ambiguity-results.json` | Every row of both on the base, on the blind first run and as shipped. |
+
+Method, results and limits: `ambiguity.md`. Run: `bun run patterns:intent-bench --sets ambiguity,ambiguity2 --misses`.
+
 ## Answer size (#435)
 
 | File | Status |

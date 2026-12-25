@@ -21,6 +21,10 @@ export const CSRF_EXEMPT_PREFIXES = [
 	'/api/mcp/',
 ] as const;
 
+export function isApiRoute(routeId: string | null): routeId is string {
+	return routeId?.startsWith('/api/') ?? false;
+}
+
 /**
  * Matched as "the entry itself, or anything below it" rather than as a raw
  * string prefix. `/api/analytics/journey` has no trailing slash — it must
@@ -32,20 +36,25 @@ export const CSRF_EXEMPT_PREFIXES = [
  * Entries written WITH a trailing slash keep their meaning exactly, since the
  * segment boundary is already part of the string.
  */
-function isExempt(path: string): boolean {
+function isExempt(routeId: string): boolean {
 	return CSRF_EXEMPT_PREFIXES.some(
 		(prefix) =>
-			path === prefix ||
-			path.startsWith(prefix.endsWith('/') ? prefix : `${prefix}/`) ||
+			routeId === prefix ||
+			routeId.startsWith(prefix.endsWith('/') ? prefix : `${prefix}/`) ||
 			// A trailing-slash entry should still exempt the bare collection path.
-			(prefix.endsWith('/') && path === prefix.slice(0, -1)),
+			(prefix.endsWith('/') && routeId === prefix.slice(0, -1)),
 	);
 }
 
-/** True when a request must pass the CSRF check (mutating /api/* outside the exempt set). */
-export function needsCsrf(method: string, path: string): boolean {
+/**
+ * True when a request must pass the CSRF check (mutating /api/* outside the exempt set).
+ *
+ * Takes the matched route, never the address: the router decodes an address before matching, so
+ * one route answers to several spellings. No matched route means nothing to protect.
+ */
+export function needsCsrf(method: string, routeId: string | null): boolean {
 	const isMutating = method === 'POST' || method === 'PUT' || method === 'PATCH' || method === 'DELETE';
-	return isMutating && path.startsWith('/api/') && !isExempt(path);
+	return isMutating && isApiRoute(routeId) && !isExempt(routeId);
 }
 
 /** True when the URL in `headerValue` has the same host as `expectedHost`. */

@@ -81,6 +81,8 @@ interface Call {
 	operation?: Operation;
 	body?: BodyInit;
 	contentType?: string;
+	routeId?: string;
+	requestedWith?: string | null;
 }
 
 async function answer(operation: Operation, event: RequestEvent): Promise<Response> {
@@ -105,8 +107,18 @@ class Browser {
 		else this.jar.delete(name);
 	}
 
-	async call({ path, method = 'GET', params = {}, operation, body, contentType }: Call): Promise<Response> {
-		const headers = new Headers({ origin: ORIGIN, 'x-requested-with': 'fetch' });
+	async call({
+		path,
+		method = 'GET',
+		params = {},
+		operation,
+		body,
+		contentType,
+		routeId = path,
+		requestedWith = 'fetch',
+	}: Call): Promise<Response> {
+		const headers = new Headers({ origin: ORIGIN });
+		if (requestedWith) headers.set('x-requested-with', requestedWith);
 		if (this.jar.size > 0) headers.set('cookie', [...this.jar].map(([name, value]) => `${name}=${value}`).join('; '));
 		if (body !== undefined) headers.set('content-type', contentType ?? 'application/json');
 		const url = new URL(path, ORIGIN);
@@ -114,7 +126,7 @@ class Browser {
 			url,
 			params,
 			request: new Request(url, { method, headers, body }),
-			route: { id: path },
+			route: { id: routeId },
 			locals: {},
 			cookies: {
 				get: (name: string) => (this.jar.has(name) ? decodeURIComponent(this.jar.get(name) ?? '') : undefined),
@@ -286,6 +298,33 @@ describe('role and ownership matrix through the request pipeline', () => {
 
 const secureAccount = (userId: string) =>
 	onFactorChanged({ userId, userEmail: `${userId}@boundary.test`, action: '2fa.disabled', revokeSiblings: true });
+
+describe('a write to an API route', () => {
+	const write = (path: string, requestedWith: string | null): Call => ({
+		path,
+		routeId: '/api/blog/posts/[id]',
+		method: 'PATCH',
+		operation: () => new Response('reached'),
+		body: '{}',
+		requestedWith,
+	});
+
+	it.each([
+		'/api/blog/posts/1',
+		'/%61pi/blog/posts/1',
+		'/ap%69/blog/posts/1',
+	])('at %s needs the request header, however the address is spelled', async (path) => {
+		const refused = await new Browser().call(write(path, null));
+		expect(refused.status).toBe(403);
+		expect(await refused.json()).toMatchObject({ error: { code: 'csrf_failed' } });
+		expect((await new Browser().call(write(path, 'fetch'))).status).toBe(200);
+	});
+
+	it('is never stored by a shared cache, however the address is spelled', async () => {
+		const response = await new Browser().call({ path: '/%61pi/blog/posts/1', routeId: '/api/blog/posts/[id]' });
+		expect(response.headers.get('cache-control')).toBe('no-store, private');
+	});
+});
 
 describe('a revoked session', () => {
 	it.each([

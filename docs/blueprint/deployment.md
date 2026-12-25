@@ -119,7 +119,8 @@ for a manual `vercel deploy`).
 start. With those two and no service the files, Atlas search, form validation and the public Pattern
 MCP work. Postgres adds the blog, accounts, feedback, jobs and live showcases; Redis adds limits
 shared between instances and the cache showcase. `bun run cost:footprint` checks this on a local
-build.
+build. A static reference and compute in the visitor's browser need files only; an editor with accounts
+needs Postgres and mail. `bun run cost:footprint:applications` checks that, with each service failing once.
 
 Set by hand in Vercel → Settings → Environment Variables:
 

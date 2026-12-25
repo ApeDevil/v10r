@@ -8,6 +8,7 @@ import {
 	FORM_PAGE_FILES,
 	REQUEST_STATE,
 	SIGN_IN_FIRST_PAGES,
+	SIGNED_OUT_PAGE_FILES,
 } from './static-delivery.ts';
 
 /**
@@ -100,6 +101,19 @@ describe('static delivery gate', () => {
 			expect(pageComponent(route), `${route}: a file has no account`).not.toMatch(
 				/page\.data|data\.(?:session|isAdmin)/,
 			);
+			expect(readingLayouts(route), `${route}: a layout load reads the visitor`).toEqual([]);
+		}
+	});
+
+	it('a page with a signed-out file differs between readers by the session alone (#532)', () => {
+		for (const route of SIGNED_OUT_PAGE_FILES) {
+			expect(FORM_PAGE_FILES, route).not.toContain(route);
+			expect(dynamicPublicRoute(route), route).toBe(route);
+			const server = existsSync(join(PUBLIC_DIR, route, '+page.server.ts')) ? pageServer(route) : '';
+			if (server) expect(server, route).toMatch(/export const load: PageServerLoad = async \(\) => \{/);
+			expect(server, route).not.toMatch(/Date\.now|new Date|Math\.random|randomUUID|getRequestEvent/);
+			const account = pageComponent(route).match(/(?:page\.data|\bdata)\.(?!form\b)\w+/g);
+			expect(new Set(account?.map((read) => read.split('.').at(-1))), route).toEqual(new Set(['session']));
 			expect(readingLayouts(route), `${route}: a layout load reads the visitor`).toEqual([]);
 		}
 	});

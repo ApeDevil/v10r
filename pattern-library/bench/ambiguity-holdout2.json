@@ -1,0 +1,2560 @@
+{
+	"note": "Written by hand from the record cards and the target list only; the finder's code, its word lists and earlier sets were not opened. Ambiguous requests list the plausible readings; clear requests have one intended record.",
+	"requests": [
+		{
+			"id": "q001-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "cache",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["service-worker-caching", "hierarchical-cache", "stale-while-revalidate"],
+			"why": "browser, server or freshness caching"
+		},
+		{
+			"id": "q002-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "session",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["chatbot-session", "session-lifecycle-ui", "consent-gated-sessions", "passwordless-auth"],
+			"why": "chat, sign-in, analytics session"
+		},
+		{
+			"id": "q003-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "tokens",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["design-tokens", "ai-token-budget", "toon-context-format"],
+			"why": "styling values or model tokens"
+		},
+		{
+			"id": "q004-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "drafts",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["form-draft-recovery", "versioned-document-session", "blog-engine"],
+			"why": "form input, document autosave or unpublished posts"
+		},
+		{
+			"id": "q005-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "budget",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["performance-budget-ratchet", "query-budget", "main-thread-budget", "ai-token-budget"],
+			"why": "which resource is budgeted is open"
+		},
+		{
+			"id": "q006-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "routing",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["locale-routing", "provider-routing", "notification-outbox"],
+			"why": "URLs, model providers or messages"
+		},
+		{
+			"id": "q007-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "registry",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["ai-tool-harness", "pattern-index", "keyboard-shortcuts", "job-scheduling"],
+			"why": "tools, patterns, shortcuts and jobs all have one"
+		},
+		{
+			"id": "q008-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "audit",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["audit-log", "bot-decision-audit", "agent-harness-lens"],
+			"why": "admin actions, blocked bots or an agent product review"
+		},
+		{
+			"id": "q009-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "approval",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["deskbot-approval-gate", "grant-requests"],
+			"why": "approving an AI write or an access request"
+		},
+		{
+			"id": "q010-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "search",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["command-palette", "layered-rag", "retrieval-endpoints", "url-search-state"],
+			"why": "UI search, retrieval or search params"
+		},
+		{
+			"id": "q011-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "monitoring",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["ai-cost-monitoring", "agent-observability", "latency-tracing", "bounded-observability"],
+			"why": "cost, agent runs, latency or logs"
+		},
+		{
+			"id": "q012-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "editor",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["markdown-editor", "desk-spreadsheet-panel", "product-connection-engine"],
+			"why": "text, sheet or 3D assembly editing"
+		},
+		{
+			"id": "q013-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "undo",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["deskbot-approval-gate", "optimistic-mutation", "toasts"],
+			"why": "reverting a plan, rolling back a mutation or an undo toast"
+		},
+		{
+			"id": "q014-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "mobile layout",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["desk-mobile-chrome", "responsive-sidebar", "fluid-styling"],
+			"why": "desk, navigation or general responsiveness"
+		},
+		{
+			"id": "q015-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "graph",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["graph-modeling", "node-graph-layout", "turn-trace", "graph-rag"],
+			"why": "stored graph, drawn graph, turn graph or retrieval"
+		},
+		{
+			"id": "q016-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "history",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["temporal-data-modeling", "audit-log", "blog-engine"],
+			"why": "row history, admin trail or post revisions"
+		},
+		{
+			"id": "q017-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "localization",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["locale-routing", "translated-messages", "locale-formatting", "translated-database-content"],
+			"why": "four separate i18n records"
+		},
+		{
+			"id": "q018-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "timeouts",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["deadline-propagation", "resilience-policy", "session-lifecycle-ui"],
+			"why": "request budget, dependency policy or session timeout"
+		},
+		{
+			"id": "q019-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "theming",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["design-philosophy", "visitor-style-resolution", "design-tokens"],
+			"why": "token tiers, visitor choice or shared values"
+		},
+		{
+			"id": "q020-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "queue",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["notification-outbox", "durable-step-execution", "job-scheduling"],
+			"why": "message delivery, interruptible work or recurring jobs"
+		},
+		{
+			"id": "q021-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "versioning",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["versioned-document-session", "temporal-data-modeling", "derivation-key", "dynamic-attributes"],
+			"why": "documents, rows, derived output or attributes"
+		},
+		{
+			"id": "q022-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "cleanup",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["data-retention", "analytics-rollups", "polyglot-freshness", "comment-free-codebase"],
+			"why": "old rows, raw events, graph leftovers or comments"
+		},
+		{
+			"id": "q023-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "permissions",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["route-guards", "grant-requests", "ai-tool-harness"],
+			"why": "route access, requested capabilities or tool permissions"
+		},
+		{
+			"id": "q024-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "streaming",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["notification-stream", "ag-ui-endpoint", "loading-states"],
+			"why": "notifications, agent events or streaming feedback"
+		},
+		{
+			"id": "q025-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "images",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["asset-delivery-pipeline", "image-metadata-reader", "file-uploads"],
+			"why": "serving, describing or uploading"
+		},
+		{
+			"id": "q026-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "lazy loading",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["heavy-dependency-quarantine", "adaptive-feature-supply", "idle-work"],
+			"why": "dependencies, workspace panels or idle preparation"
+		},
+		{
+			"id": "q027-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "quota",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["ai-token-budget", "rate-limiting", "resource-entitlement", "resource-adaptive-architecture"],
+			"why": "per user, per caller, by class or under scarcity"
+		},
+		{
+			"id": "q028-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "version upgrade",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["mcp-protocol-evolution", "pwa-update-flow"],
+			"why": "protocol revision or service worker release"
+		},
+		{
+			"id": "q029-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "consent",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["consent-cookies", "consent-gated-sessions", "mcp-authorization"],
+			"why": "cookie banner, session tracking or OAuth consent"
+		},
+		{
+			"id": "q030-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "deduplication",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["singleflight", "bounded-work-coalescing", "optimistic-mutation"],
+			"why": "cache rebuilds, heavy runs or repeated intents"
+		},
+		{
+			"id": "q031-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "attribution",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["asset-rights-manifest", "provenance-record", "debug-pairing"],
+			"why": "licence credit, origin of a value or pageview attribution"
+		},
+		{
+			"id": "q032-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "menu",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["desk-panel-menus", "navigation-structure", "explosive-discovery", "command-palette"],
+			"why": "panel, navigation, design heuristic or palette"
+		},
+		{
+			"id": "q033-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "refresh",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["stale-while-revalidate", "database-branch-refresh", "pwa-update-flow"],
+			"why": "cached value, dev database or app version"
+		},
+		{
+			"id": "q034-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "background work",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["job-scheduling", "critical-path-deferred-tail", "idle-work", "main-thread-budget"],
+			"why": "scheduled, after response, idle browser or worker"
+		},
+		{
+			"id": "q035-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "3D rendering",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["threlte-integration", "adaptive-spatial-rendering", "model-viewer-customizer"],
+			"why": "scene setup, dual backends or viewer"
+		},
+		{
+			"id": "q036-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "error messages",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["error-handling", "toasts", "rest-api-conventions"],
+			"why": "classification, toast or API envelope"
+		},
+		{
+			"id": "q037-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "fallback",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["provider-routing", "resilience-policy", "adaptive-spatial-rendering"],
+			"why": "model provider, dependency or WebGL fallback"
+		},
+		{
+			"id": "q038-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "data grid",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["admin-area", "desk-spreadsheet-panel", "virtualized-rendering"],
+			"why": "admin table, spreadsheet or long list"
+		},
+		{
+			"id": "q039-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "verification",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["software-assurance", "formal-verification", "step-up-verification"],
+			"why": "assurance, proof or second factor"
+		},
+		{
+			"id": "q040-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "pipeline",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["asset-production-pipeline", "markdown-pipeline", "asset-delivery-pipeline", "graph-rag"],
+			"why": "several records are pipelines"
+		},
+		{
+			"id": "q041-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "login form with email code",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["auth-forms", "passwordless-auth"],
+			"why": "the form or the auth method"
+		},
+		{
+			"id": "q042-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "connect an MCP server",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["mcp-client", "hosted-mcp", "mcp-authorization"],
+			"why": "consume, serve or authorize"
+		},
+		{
+			"id": "q043-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "visualize user flow",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["user-journeys", "funnels", "node-graph-layout", "data-visualization"],
+			"why": "journey table, funnel or flow drawing"
+		},
+		{
+			"id": "q044-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "generate documentation pages",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["prerendered-docs-site", "pattern-index", "agent-experience"],
+			"why": "docs site, index or agent surfaces"
+		},
+		{
+			"id": "q045-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "database connection setup",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["postgres-connection", "neo4j-connection"],
+			"why": "two databases"
+		},
+		{
+			"id": "q046-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "stop spam submissions",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["honeypot", "proof-of-work-captcha", "rate-limiting"],
+			"why": "three alternative defences"
+		},
+		{
+			"id": "q047-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "reduce bundle size",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["heavy-dependency-quarantine", "side-effect-free-components", "adaptive-feature-supply"],
+			"why": "split heavy code, drop unused or supply on opening"
+		},
+		{
+			"id": "q048-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "assistant controls the interface",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["agent-actions", "desk-ai-effects", "webmcp"],
+			"why": "in-app client actions, desk effects or browser agent"
+		},
+		{
+			"id": "q049-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "share state through link",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["url-search-state", "portable-experience"],
+			"why": "page params or portable experience"
+		},
+		{
+			"id": "q050-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "notify users instantly",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["notification-stream", "web-push", "toasts"],
+			"why": "live stream, push or toast"
+		},
+		{
+			"id": "q051-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "trace AI calls",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["turn-trace", "agent-observability", "ai-cost-monitoring"],
+			"why": "own trace, OpenTelemetry or usage"
+		},
+		{
+			"id": "q052-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "form with changing fields",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["multi-step-forms", "dynamic-attributes", "generative-ui"],
+			"why": "dependent fields, user attributes or model-composed"
+		},
+		{
+			"id": "q053-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "fast dashboard queries",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["screen-read-model", "analytics-rollups", "stale-while-revalidate", "query-budget"],
+			"why": "projection, rollup, cache or query count"
+		},
+		{
+			"id": "q054-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "speed up heavy computation",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["wasm-compute-kernel", "main-thread-budget", "data-computation-efficiency"],
+			"why": "wasm, worker or less work"
+		},
+		{
+			"id": "q055-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "export 3D model file",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["asset-production-engine", "asset-production-pipeline", "agentic-parametric-modeling"],
+			"why": "generation engine, job around it or assistant modelling"
+		},
+		{
+			"id": "q056-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "product configurator in browser",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["product-connection-engine", "model-viewer-customizer"],
+			"why": "assembling parts or changing materials"
+		},
+		{
+			"id": "q057-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "architecture decision guidance",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["architecture-engineering", "scale-appropriate-architecture", "agentic-architecture"],
+			"why": "decision engine, scale or agent standards"
+		},
+		{
+			"id": "q058-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "lower the hosting bill",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["cost-efficient-design", "static-delivery", "bounded-address-space", "data-movement-efficiency"],
+			"why": "principle, files, crawler addresses or bytes"
+		},
+		{
+			"id": "q059-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "store user files",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["file-uploads", "object-storage-adapter"],
+			"why": "upload flow or storage access"
+		},
+		{
+			"id": "q060-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "keyboard friendly overlays",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["modal-layer-stack", "keyboard-shortcuts", "command-palette"],
+			"why": "dialog stack, shortcuts or palette"
+		},
+		{
+			"id": "q061-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "compile time type safety",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["schema-type-inference", "translated-messages", "external-service-runtime"],
+			"why": "tables, messages or generated service types"
+		},
+		{
+			"id": "q062-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "agents read our docs",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["docs-nav-hubs", "agent-experience", "pattern-mcp", "agent-skills"],
+			"why": "hubs, derived surfaces, MCP or skills"
+		},
+		{
+			"id": "q063-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "check for broken references",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["resource-anchor-integrity", "polyglot-freshness", "evidence-status-dimensions"],
+			"why": "doc anchors, cross-store refs or cited sources"
+		},
+		{
+			"id": "q064-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "detect outdated generated output",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["derivation-key", "reproducible-artifact-build"],
+			"why": "stored derived values or committed artifacts"
+		},
+		{
+			"id": "q065-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "reset development database",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["database-branch-refresh", "database-bootstrap-seed"],
+			"why": "copy of production or seed state"
+		},
+		{
+			"id": "q066-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "validate input before saving",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["schema-validated-forms", "rest-api-conventions", "validation-timing"],
+			"why": "form, endpoint or timing"
+		},
+		{
+			"id": "q067-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "stronger account security",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["passkeys", "step-up-verification"],
+			"why": "sign-in factor or re-verification"
+		},
+		{
+			"id": "q068-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "consistent naming across codebase",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["self-expressive-refactoring", "domain-lexicon", "source-of-truth-gate"],
+			"why": "refactor names, vocabulary file or one owner"
+		},
+		{
+			"id": "q069-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "render large trees",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["virtualized-rendering", "node-graph-layout", "desk-explorer"],
+			"why": "windowed list, tree drawing or file tree"
+		},
+		{
+			"id": "q070-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "load next page faster",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["intent-preloading", "idle-work", "no-waterfall-loading"],
+			"why": "preload, idle warmup or parallel loads"
+		},
+		{
+			"id": "q071-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "API error responses",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["rest-api-conventions", "error-handling"],
+			"why": "endpoint convention or failure classification"
+		},
+		{
+			"id": "q072-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "spacing and font sizes",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["design-tokens", "fluid-styling"],
+			"why": "shared scale or fluid behaviour"
+		},
+		{
+			"id": "q073-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "show actions on demand",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["latent-cards", "explosive-discovery", "navigation-structure"],
+			"why": "cards, menus or nav children"
+		},
+		{
+			"id": "q074-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "log every request",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["pageview-collector", "bot-decision-audit", "latency-tracing", "bounded-observability"],
+			"why": "pageviews, blocked requests, spans or operator logs"
+		},
+		{
+			"id": "q075-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "header and footer layout",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["app-shell-layout", "page-header"],
+			"why": "shell or per-page header"
+		},
+		{
+			"id": "q076-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "run in a container",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["deployment-target", "external-service-runtime"],
+			"why": "the whole app or one separate service"
+		},
+		{
+			"id": "q077-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "interactive AI answers",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["generative-ui", "mcp-app-provider", "portable-experience"],
+			"why": "composed UI, MCP View or shared experience"
+		},
+		{
+			"id": "q078-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "browser storage for preferences",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["visitor-style-resolution", "consent-cookies"],
+			"why": "style preference or consent for storage"
+		},
+		{
+			"id": "q079-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "protect admin pages",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["route-guards", "admin-area"],
+			"why": "guard functions or the admin architecture"
+		},
+		{
+			"id": "q080-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "measure page performance",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["performance-budget-ratchet", "scenario-harness", "latency-tracing"],
+			"why": "ceilings, adverse scenarios or spans"
+		},
+		{
+			"id": "q081-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "We have the same information in two places and it keeps drifting apart.",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["source-of-truth-gate", "polyglot-freshness", "derivation-key"],
+			"why": "duplicate facts, two databases or stale derived data"
+		},
+		{
+			"id": "q082-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "Personal data should disappear from our systems when it is no longer wanted.",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["gdpr-data-rights", "data-retention"],
+			"why": "erasure on request or expiry"
+		},
+		{
+			"id": "q083-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "A partner company has something useful that our assistant should be able to call.",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["mcp-client", "agent-to-agent"],
+			"why": "partner tools or partner agent"
+		},
+		{
+			"id": "q084-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "The page must still be useful if scripts never run.",
+			"expected_outcome": "ambiguous",
+			"expected_ids": [
+				"adaptive-spatial-rendering",
+				"critical-rendering-path",
+				"schema-validated-forms",
+				"scroll-driven-spatial-transformation"
+			],
+			"why": "pictures, first paint, forms or narrative"
+		},
+		{
+			"id": "q085-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "How do I know this change has been checked enough?",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["risk-proportionate-assurance", "software-assurance", "testing-infrastructure"],
+			"why": "proportion, principle or test setup"
+		},
+		{
+			"id": "q086-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "I would like a cleaner way to organise our server-side code.",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["multi-client-core", "queries-mutations-split", "middleware-hook-chain"],
+			"why": "domain layer, read/write split or hook chain"
+		},
+		{
+			"id": "q087-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "How can I make sure the model does nothing it is not supposed to do?",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["ai-tool-harness", "untrusted-content-boundary", "deskbot-approval-gate"],
+			"why": "tool policy, injection boundary or approval"
+		},
+		{
+			"id": "q088-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "Our endpoint takes far too long to answer.",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["no-waterfall-loading", "critical-path-deferred-tail", "compute-locality", "hierarchical-cache"],
+			"why": "several different remedies"
+		},
+		{
+			"id": "q089-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "What should we show when we simply do not know the value?",
+			"expected_outcome": "ambiguous",
+			"expected_ids": [
+				"data-meaning-efficiency",
+				"evidence-status-dimensions",
+				"multi-source-aggregation",
+				"empty-states"
+			],
+			"why": "metrics, findings, source coverage or empty UI"
+		},
+		{
+			"id": "q090-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "Something is remembered on one server but the others know nothing about it.",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["hierarchical-cache", "rate-limiting", "notification-stream", "singleflight"],
+			"why": "cache, limits, live events or refresh claims"
+		},
+		{
+			"id": "q091-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "How do we safely display text that came from someone else?",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["markdown-pipeline", "untrusted-content-boundary", "comments"],
+			"why": "sanitised markdown, AI boundary or comments"
+		},
+		{
+			"id": "q092-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "Our AI feature is getting expensive and I want a grip on it.",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["ai-cost-monitoring", "ai-token-budget", "toon-context-format"],
+			"why": "observe, cap or shrink"
+		},
+		{
+			"id": "q093-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "Work sometimes dies in the middle and nobody picks it up again.",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["durable-step-execution", "notification-outbox", "job-scheduling"],
+			"why": "steps, deliveries or jobs"
+		},
+		{
+			"id": "q094-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "The screen looks broken for a moment while everything is still arriving.",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["loading-states", "asset-delivery-pipeline", "critical-rendering-path"],
+			"why": "feedback, layout shift or first paint"
+		},
+		{
+			"id": "q095-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "Support staff can change customer accounts and we need some control over that.",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["audit-log", "route-guards", "grant-requests", "step-up-verification"],
+			"why": "trail, guard, grant or re-verification"
+		},
+		{
+			"id": "q096-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "The assistant should know more about what is in our app.",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["chatbot-site-awareness", "layered-rag", "graph-rag"],
+			"why": "current page, corpus or knowledge graph"
+		},
+		{
+			"id": "q097-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "Nobody understands our old code any more, please help us tidy it.",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["self-expressive-refactoring", "comment-free-codebase"],
+			"why": "refactor meaning or prune comments"
+		},
+		{
+			"id": "q098-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "Every user should be able to adjust things to their own taste.",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["visitor-style-resolution", "notification-settings-matrix", "dynamic-attributes"],
+			"why": "look, notifications or own fields"
+		},
+		{
+			"id": "q099-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "We want to work with the relationships between customers and products.",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["graph-modeling", "graph-traversal", "node-graph-layout"],
+			"why": "model, query or draw"
+		},
+		{
+			"id": "q100-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "Robots are visiting us all day, what should we put in place?",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["bounded-address-space", "proof-of-work-captcha", "honeypot", "rate-limiting"],
+			"why": "crawl space, captcha, trap or throttle"
+		},
+		{
+			"id": "r01-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Zwischenspeicher",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["hierarchical-cache", "service-worker-caching", "stale-while-revalidate"],
+			"why": "Server, Browser oder Frische"
+		},
+		{
+			"id": "r02-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Formulare",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["schema-validated-forms", "multi-step-forms", "auth-forms"],
+			"why": "Art des Formulars offen"
+		},
+		{
+			"id": "r03-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Benachrichtigungen",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["notification-outbox", "notification-stream", "toasts", "web-push"],
+			"why": "Versand, Stream, Toast oder Push"
+		},
+		{
+			"id": "r04-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Diagramme",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["data-visualization", "node-graph-layout"],
+			"why": "Charts oder Knotengraphen"
+		},
+		{
+			"id": "r05-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Anmeldung",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["passwordless-auth", "oauth-sign-in", "passkeys", "auth-forms"],
+			"why": "Methode oder Formular offen"
+		},
+		{
+			"id": "r06-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Nachweise",
+			"expected_outcome": "ambiguous",
+			"expected_ids": [
+				"software-assurance",
+				"risk-proportionate-assurance",
+				"evidence-status-dimensions",
+				"provenance-record"
+			],
+			"why": "Prüfung, Evidenzfelder oder Herkunft"
+		},
+		{
+			"id": "r07-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Panel",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["desk-workspace", "desk-panel-menus", "desk-spreadsheet-panel", "desk-explorer"],
+			"why": "welches Panel-Thema ist offen"
+		},
+		{
+			"id": "r08-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Kostenkontrolle",
+			"expected_outcome": "ambiguous",
+			"expected_ids": [
+				"cost-efficient-design",
+				"ai-cost-monitoring",
+				"resource-consumption-contract",
+				"ai-token-budget"
+			],
+			"why": "Prinzip, Anzeige, Vertrag oder Limit"
+		},
+		{
+			"id": "r09-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Abfrageparameter",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["url-search-state", "bounded-address-space"],
+			"why": "Zustand in der URL oder Crawler-Adressen"
+		},
+		{
+			"id": "r10-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Navigation",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["navigation-structure", "responsive-sidebar", "docs-nav-hubs"],
+			"why": "Menü, Sidebar oder Doku"
+		},
+		{
+			"id": "r11-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Wiederherstellung",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["form-draft-recovery", "durable-step-execution", "service-worker-caching"],
+			"why": "Eingaben, Arbeitsschritte oder defekter Worker"
+		},
+		{
+			"id": "r12-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Protokollierung",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["audit-log", "bounded-observability", "bot-decision-audit", "pageview-collector"],
+			"why": "Admin, Betrieb, Missbrauch oder Aufrufe"
+		},
+		{
+			"id": "r13-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "externe KI-Agenten anbinden",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["agent-to-agent", "webmcp", "ag-ui-endpoint", "hosted-mcp"],
+			"why": "Delegation, Browser, Frontend oder MCP"
+		},
+		{
+			"id": "r14-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "mit Excel-Tabellen arbeiten",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["pim-sheet-transform", "desk-spreadsheet-panel"],
+			"why": "Import umformen oder Tabelle bearbeiten"
+		},
+		{
+			"id": "r15-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Übersetzungen richtig speichern",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["translated-messages", "translated-database-content"],
+			"why": "UI-Texte oder Datenbankfelder"
+		},
+		{
+			"id": "r16-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Rechte an Nutzer vergeben",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["grant-requests", "route-guards", "resource-entitlement"],
+			"why": "Antrag, Prüfung oder Ressourcenanspruch"
+		},
+		{
+			"id": "r17-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Daten zwischen Systemen abgleichen",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["polyglot-freshness", "multi-source-aggregation", "source-of-truth-gate"],
+			"why": "zwei Datenbanken, viele Quellen oder Kopien"
+		},
+		{
+			"id": "r18-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Startzeit der Seite verbessern",
+			"expected_outcome": "ambiguous",
+			"expected_ids": [
+				"critical-rendering-path",
+				"heavy-dependency-quarantine",
+				"asset-delivery-pipeline",
+				"side-effect-free-components"
+			],
+			"why": "Rendern, Code oder Medien"
+		},
+		{
+			"id": "r19-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Änderungen rückgängig machen",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["deskbot-approval-gate", "optimistic-mutation", "toasts", "temporal-data-modeling"],
+			"why": "Plan, Mutation, Toast oder Historie"
+		},
+		{
+			"id": "r20-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "3D-Modelle aus Parametern erzeugen",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["asset-production-engine", "asset-production-pipeline", "agentic-parametric-modeling"],
+			"why": "Engine, Pipeline oder Assistent"
+		},
+		{
+			"id": "r21-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Bots vom Formular fernhalten",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["honeypot", "proof-of-work-captcha"],
+			"why": "zwei gleichwertige Mittel"
+		},
+		{
+			"id": "r22-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Antworten der KI überprüfen",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["ai-eval-regression-suite", "layered-rag", "turn-trace"],
+			"why": "Testsatz, Quellenprüfung oder Nachvollzug"
+		},
+		{
+			"id": "r23-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Wissen für Agenten bereitstellen",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["pattern-mcp", "agent-skills", "agent-experience", "docs-nav-hubs"],
+			"why": "MCP, Skills oder Doku"
+		},
+		{
+			"id": "r24-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Leistung messen und begrenzen",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["performance-budget-ratchet", "query-budget", "scenario-harness"],
+			"why": "Budget, Abfragen oder Szenarien"
+		},
+		{
+			"id": "r25-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Unsere Liste ist viel zu langsam, was können wir tun?",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["virtualized-rendering", "query-budget", "screen-read-model"],
+			"why": "Darstellung oder Datenbank"
+		},
+		{
+			"id": "r26-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Wenn ein fremder Dienst ausfällt, soll die App trotzdem weiterlaufen.",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["resilience-policy", "external-service-runtime", "provider-routing", "multi-source-aggregation"],
+			"why": "Art des Dienstes offen"
+		},
+		{
+			"id": "r27-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Wir möchten wissen, was die Besucher auf unserer Seite machen.",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["user-journeys", "funnels", "pageview-collector", "analytics-rollups"],
+			"why": "Wege, Trichter, Erfassung oder Trends"
+		},
+		{
+			"id": "r28-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Der Chat soll wissen, worum es gerade geht.",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["chatbot-session", "chatbot-site-awareness"],
+			"why": "Verlauf oder aktuelle Seite"
+		},
+		{
+			"id": "r29-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Bevor so etwas passiert, muss erst jemand zustimmen.",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["deskbot-approval-gate", "grant-requests", "consent-cookies"],
+			"why": "KI-Aktion, Zugriff oder Cookies"
+		},
+		{
+			"id": "r30-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Auf dem Handy sieht das alles noch nicht gut aus.",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["desk-mobile-chrome", "fluid-styling", "responsive-sidebar"],
+			"why": "Arbeitsfläche, Stil oder Navigation"
+		},
+		{
+			"id": "u01-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "лимиты",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["rate-limiting", "ai-token-budget", "performance-budget-ratchet", "bounded-work-coalescing"],
+			"why": "запросы, токены, размер или параллельная работа"
+		},
+		{
+			"id": "u02-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "синхронизация",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["polyglot-freshness", "versioned-document-session", "source-of-truth-gate"],
+			"why": "базы, документ или копии факта"
+		},
+		{
+			"id": "u03-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "токены",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["design-tokens", "ai-token-budget", "toon-context-format"],
+			"why": "дизайн или языковая модель"
+		},
+		{
+			"id": "u04-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "уведомления",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["notification-outbox", "notification-stream", "toasts", "web-push"],
+			"why": "доставка, поток, тост или push"
+		},
+		{
+			"id": "u05-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "графы",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["graph-modeling", "graph-traversal", "node-graph-layout"],
+			"why": "модель, обход или отрисовка"
+		},
+		{
+			"id": "u06-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "конфликты",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["versioned-document-session", "dynamic-attributes", "optimistic-mutation"],
+			"why": "документ, атрибуты или мутации"
+		},
+		{
+			"id": "u07-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "стили",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["design-tokens", "visitor-style-resolution", "component-system", "fluid-styling"],
+			"why": "токены, выбор посетителя, компоненты или адаптивность"
+		},
+		{
+			"id": "u08-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "история изменений",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["temporal-data-modeling", "audit-log", "blog-engine", "provenance-record"],
+			"why": "строки, действия, статьи или происхождение"
+		},
+		{
+			"id": "u09-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "аналитика",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["pageview-collector", "funnels", "user-journeys", "analytics-rollups"],
+			"why": "сбор, воронка, пути или агрегаты"
+		},
+		{
+			"id": "u10-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "загрузка",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["file-uploads", "loading-states", "intent-preloading"],
+			"why": "отправка файла, индикатор или предзагрузка"
+		},
+		{
+			"id": "u11-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "импорт данных",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["pim-sheet-transform", "database-bootstrap-seed", "retrieval-endpoints"],
+			"why": "таблицы, начальные данные или корпус"
+		},
+		{
+			"id": "u12-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "состояние сессии",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["chatbot-session", "session-lifecycle-ui", "consent-gated-sessions"],
+			"why": "чат, вход или аналитика"
+		},
+		{
+			"id": "u13-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "доступ для внешних клиентов",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["mcp-authorization", "hosted-mcp", "rest-api-conventions"],
+			"why": "OAuth, MCP или REST"
+		},
+		{
+			"id": "u14-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "документация для ИИ-агентов",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["agent-experience", "docs-nav-hubs", "agent-skills"],
+			"why": "поверхности, хабы или навыки"
+		},
+		{
+			"id": "u15-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "редактирование текста в браузере",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["markdown-editor", "versioned-document-session"],
+			"why": "редактор или автосохранение"
+		},
+		{
+			"id": "u16-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "выполнить позже в фоне",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["job-scheduling", "critical-path-deferred-tail", "idle-work"],
+			"why": "расписание, после ответа или простой браузера"
+		},
+		{
+			"id": "u17-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "кнопки на карточках и меню",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["latent-cards", "explosive-discovery", "desk-panel-menus"],
+			"why": "карточки, эвристика или меню панелей"
+		},
+		{
+			"id": "u18-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "не хранить лишние данные",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["data-retention", "data-meaning-efficiency", "analytics-rollups"],
+			"why": "сроки, назначение или агрегаты"
+		},
+		{
+			"id": "u19-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "доказательство правильности программы",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["formal-verification", "software-assurance"],
+			"why": "машинное доказательство или обоснование"
+		},
+		{
+			"id": "u20-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "запросы к внешним API",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["multi-source-aggregation", "resilience-policy", "deadline-propagation"],
+			"why": "объединение, сбои или сроки"
+		},
+		{
+			"id": "u21-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "виджеты в ответах ассистента",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["generative-ui", "mcp-app-provider"],
+			"why": "собранный моделью интерфейс или MCP View"
+		},
+		{
+			"id": "u22-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "быстрая отдача картинок",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["asset-delivery-pipeline", "object-storage-adapter", "static-delivery"],
+			"why": "кеш медиа, хранилище или статические файлы"
+		},
+		{
+			"id": "u23-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "перевод интерфейса и контента",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["translated-messages", "translated-database-content"],
+			"why": "строки интерфейса или поля базы"
+		},
+		{
+			"id": "u24-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "выбор места для вычислений",
+			"expected_outcome": "ambiguous",
+			"expected_ids": [
+				"compute-locality",
+				"main-thread-budget",
+				"architecture-engineering",
+				"data-computation-efficiency"
+			],
+			"why": "регион, поток, решение или принцип"
+		},
+		{
+			"id": "u25-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "Нужно, чтобы ассистент не наделал бед.",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["deskbot-approval-gate", "untrusted-content-boundary", "ai-tool-harness"],
+			"why": "одобрение, граница или политика"
+		},
+		{
+			"id": "u26-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "Сервер завален одинаковыми запросами, надо что-то придумать.",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["singleflight", "bounded-work-coalescing", "hierarchical-cache", "rate-limiting"],
+			"why": "объединить, кешировать или ограничить"
+		},
+		{
+			"id": "u27-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "Хочу понимать, сколько всё это нам стоит.",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["ai-cost-monitoring", "resource-consumption-contract", "cost-efficient-design"],
+			"why": "расходы ИИ, контракт или принцип"
+		},
+		{
+			"id": "u28-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "Помогите выяснить, почему всё так медленно работает.",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["latency-tracing", "query-budget", "scenario-harness"],
+			"why": "спаны, запросы или сценарии"
+		},
+		{
+			"id": "u29-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "Пользователи жалуются, что их правки пропадают.",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["versioned-document-session", "form-draft-recovery", "optimistic-mutation"],
+			"why": "документ, форма или откат"
+		},
+		{
+			"id": "u30-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "Хотим как следует проверить сайт перед выпуском.",
+			"expected_outcome": "ambiguous",
+			"expected_ids": [
+				"testing-infrastructure",
+				"scenario-harness",
+				"performance-budget-ratchet",
+				"software-assurance"
+			],
+			"why": "тесты, нагрузка, бюджет или обоснование"
+		},
+		{
+			"id": "c01-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "supplier Excel import transformation",
+			"expected_outcome": "resolved",
+			"expected_ids": ["pim-sheet-transform"],
+			"why": "spreadsheet to import format workflow"
+		},
+		{
+			"id": "c02-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "W3C PROV lineage tracking",
+			"expected_outcome": "resolved",
+			"expected_ids": ["provenance-record"],
+			"why": "origin of a value: entity, activity, agent"
+		},
+		{
+			"id": "c03-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "per-locale JSONB columns",
+			"expected_outcome": "resolved",
+			"expected_ids": ["translated-database-content"],
+			"why": "translated short database fields"
+		},
+		{
+			"id": "c04-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "user-defined custom fields",
+			"expected_outcome": "resolved",
+			"expected_ids": ["dynamic-attributes"],
+			"why": "user-named typed attributes"
+		},
+		{
+			"id": "c05-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "RAG with source citations",
+			"expected_outcome": "resolved",
+			"expected_ids": ["layered-rag"],
+			"why": "grounded retrieval with citations"
+		},
+		{
+			"id": "c06-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "breadcrumbs and page title",
+			"expected_outcome": "resolved",
+			"expected_ids": ["page-header"],
+			"why": "per-page title and breadcrumbs"
+		},
+		{
+			"id": "c07-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "Svelte runes shared state",
+			"expected_outcome": "resolved",
+			"expected_ids": ["state-management"],
+			"why": "rune-based shared state"
+		},
+		{
+			"id": "c08-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "service worker cache strategy",
+			"expected_outcome": "resolved",
+			"expected_ids": ["service-worker-caching"],
+			"why": "worker caching contract"
+		},
+		{
+			"id": "c09-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "Our chat should switch to another LLM vendor when the current one is rate limited, without repeating half an answer.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["provider-routing"],
+			"why": "failover between LLM providers"
+		},
+		{
+			"id": "c10-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "verification versus validation",
+			"expected_outcome": "resolved",
+			"expected_ids": ["software-assurance"],
+			"why": "principle distinguishing both"
+		},
+		{
+			"id": "c11-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "Before we add another metric, we want to settle its unit, population and freshness, and never show missing data as zero.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["data-meaning-efficiency"],
+			"why": "principle on what a kept number means"
+		},
+		{
+			"id": "c12-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "A tool the model calls should run in the user's browser, change the open view there, and hand its result back into the same reply.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["agent-actions"],
+			"why": "client-executed tool in the same turn"
+		},
+		{
+			"id": "c13-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "in-app spreadsheet with formulas",
+			"expected_outcome": "resolved",
+			"expected_ids": ["desk-spreadsheet-panel"],
+			"why": "desk sheet panel with formula evaluator"
+		},
+		{
+			"id": "c14-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "snackbar messages",
+			"expected_outcome": "resolved",
+			"expected_ids": ["toasts"],
+			"why": "ephemeral feedback"
+		},
+		{
+			"id": "c15-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "container queries and clamp",
+			"expected_outcome": "resolved",
+			"expected_ids": ["fluid-styling"],
+			"why": "fluid and container-responsive styling"
+		},
+		{
+			"id": "c16-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "presigned upload with server verification",
+			"expected_outcome": "resolved",
+			"expected_ids": ["file-uploads"],
+			"why": "signed direct upload, checked after storing"
+		},
+		{
+			"id": "c17-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "serverless hosting adapter configuration",
+			"expected_outcome": "resolved",
+			"expected_ids": ["deployment-target"],
+			"why": "hosting adapter and target"
+		},
+		{
+			"id": "c18-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "I want a ranked list of which page visitors open straight after another one.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["user-journeys"],
+			"why": "page-to-page steps"
+		},
+		{
+			"id": "c19-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "The web page, the REST endpoint, the cron task and the AI tool should all call the same business function.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["multi-client-core"],
+			"why": "one operations layer for all clients"
+		},
+		{
+			"id": "c20-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "prefetch links on hover",
+			"expected_outcome": "resolved",
+			"expected_ids": ["intent-preloading"],
+			"why": "hover preload policy"
+		},
+		{
+			"id": "c21-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "MCP Apps ui:// view",
+			"expected_outcome": "resolved",
+			"expected_ids": ["mcp-app-provider"],
+			"why": "tool with a View in the host"
+		},
+		{
+			"id": "c22-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "federated search with partial results",
+			"expected_outcome": "resolved",
+			"expected_ids": ["multi-source-aggregation"],
+			"why": "aggregation with coverage per source"
+		},
+		{
+			"id": "c23-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "passwordless authentication",
+			"expected_outcome": "resolved",
+			"expected_ids": ["passwordless-auth"],
+			"why": "email link or code sign-in"
+		},
+		{
+			"id": "c24-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "role check on routes",
+			"expected_outcome": "resolved",
+			"expected_ids": ["route-guards"],
+			"why": "per-route authorization"
+		},
+		{
+			"id": "c25-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "When a row is deleted in the relational database, the matching node in the graph database has to go too, reliably.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["polyglot-freshness"],
+			"why": "deletes propagate from Postgres to Neo4j"
+		},
+		{
+			"id": "c26-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "remote MCP over HTTP",
+			"expected_outcome": "resolved",
+			"expected_ids": ["hosted-mcp"],
+			"why": "serving MCP over HTTP"
+		},
+		{
+			"id": "c27-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "LCP optimization",
+			"expected_outcome": "resolved",
+			"expected_ids": ["critical-rendering-path"],
+			"why": "first-viewport painting"
+		},
+		{
+			"id": "c28-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "OAuth for MCP server",
+			"expected_outcome": "resolved",
+			"expected_ids": ["mcp-authorization"],
+			"why": "MCP service as OAuth resource"
+		},
+		{
+			"id": "c29-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "snap-together 3D parts assembly",
+			"expected_outcome": "resolved",
+			"expected_ids": ["product-connection-engine"],
+			"why": "typed ports join products"
+		},
+		{
+			"id": "c30-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "After the bot edits a file, its open panel in the workspace should reload, and a failed reload should be reported.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["desk-ai-effects"],
+			"why": "tool results dispatched as desk effects"
+		},
+		{
+			"id": "c31-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "S3 compatible bucket client",
+			"expected_outcome": "resolved",
+			"expected_ids": ["object-storage-adapter"],
+			"why": "S3-compatible storage access"
+		},
+		{
+			"id": "c32-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "third-party asset license credits",
+			"expected_outcome": "resolved",
+			"expected_ids": ["asset-rights-manifest"],
+			"why": "licence record per shipped file"
+		},
+		{
+			"id": "c33-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "I need a generated table in the README that lists each pattern with its doc, its code and its demo page.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["pattern-index"],
+			"why": "generated README table"
+		},
+		{
+			"id": "c34-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "The support chat bubble should stay open with the same conversation while the visitor clicks through the site.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["chatbot-session"],
+			"why": "chat survives navigation"
+		},
+		{
+			"id": "c35-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "generate SKILL.md files",
+			"expected_outcome": "resolved",
+			"expected_ids": ["agent-skills"],
+			"why": "skills projected from the registry"
+		},
+		{
+			"id": "c36-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "Login with Google",
+			"expected_outcome": "resolved",
+			"expected_ids": ["oauth-sign-in"],
+			"why": "OAuth provider sign-in"
+		},
+		{
+			"id": "c37-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "Cypher over HTTP",
+			"expected_outcome": "resolved",
+			"expected_ids": ["neo4j-connection"],
+			"why": "Neo4j Query API access"
+		},
+		{
+			"id": "c38-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "A checklist for reviewing our LLM agent product: which part owns the step cap, compaction and approvals?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["agent-harness-lens"],
+			"why": "audit lens for harness primitives"
+		},
+		{
+			"id": "c39-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "Commands of a workspace panel should be declared once and show up both in the desktop kebab and in the phone sheet.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["desk-panel-menus"],
+			"why": "one composed command menu"
+		},
+		{
+			"id": "c40-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "One product needs a harmless question-answering bot and a separate bot that may change things, with the page deciding which one you get.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["ai-surfaces"],
+			"why": "two surfaces chosen by route"
+		},
+		{
+			"id": "c41-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "trademark and domain availability check",
+			"expected_outcome": "resolved",
+			"expected_ids": ["name-check"],
+			"why": "name against registries and domains"
+		},
+		{
+			"id": "c42-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "We say this page never invokes a function; that promise should be declared beside the code and fail the build when it stops being true.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["resource-consumption-contract"],
+			"why": "cost claim with a gate"
+		},
+		{
+			"id": "c43-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "back-office admin section",
+			"expected_outcome": "resolved",
+			"expected_ids": ["admin-area"],
+			"why": "admin area architecture"
+		},
+		{
+			"id": "c44-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "Server-Timing request spans",
+			"expected_outcome": "resolved",
+			"expected_ids": ["latency-tracing"],
+			"why": "spans per request"
+		},
+		{
+			"id": "c45-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "agentic assistant inside the workspace",
+			"expected_outcome": "resolved",
+			"expected_ids": ["ai-deskbot"],
+			"why": "acting bot in the desk"
+		},
+		{
+			"id": "c46-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "dockable split-pane layout",
+			"expected_outcome": "resolved",
+			"expected_ids": ["desk-workspace"],
+			"why": "split-tree dock workspace"
+		},
+		{
+			"id": "c47-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "For any past chatbot answer I want to open a view of which context went in, which tools ran and what was cited.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["turn-trace"],
+			"why": "recorded turn opened as a graph"
+		},
+		{
+			"id": "c48-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "AI alt text suggestions",
+			"expected_outcome": "resolved",
+			"expected_ids": ["image-metadata-reader"],
+			"why": "vision model drafts metadata"
+		},
+		{
+			"id": "c49-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "OpenTelemetry GenAI spans",
+			"expected_outcome": "resolved",
+			"expected_ids": ["agent-observability"],
+			"why": "OTel export of agent turns"
+		},
+		{
+			"id": "c50-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "flyout submenus in navigation",
+			"expected_outcome": "resolved",
+			"expected_ids": ["navigation-structure"],
+			"why": "navigation children disclosed progressively"
+		},
+		{
+			"id": "c51-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "LLM tool registry with risk levels",
+			"expected_outcome": "resolved",
+			"expected_ids": ["ai-tool-harness"],
+			"why": "tool manifest with risk tiers"
+		},
+		{
+			"id": "c52-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "Given a workload profile, the same inputs should always yield the same recommendation, with the rule that chose it and why the alternatives lost.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["architecture-engineering"],
+			"why": "deterministic decision engine"
+		},
+		{
+			"id": "c53-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "daily LLM token cap",
+			"expected_outcome": "resolved",
+			"expected_ids": ["ai-token-budget"],
+			"why": "per-user daily token limit"
+		},
+		{
+			"id": "c54-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "OTP login screen component",
+			"expected_outcome": "resolved",
+			"expected_ids": ["auth-forms"],
+			"why": "login UI forms"
+		},
+		{
+			"id": "c55-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "The visitor should get the response first, and indexing and tracking should happen afterwards without being lost.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["critical-path-deferred-tail"],
+			"why": "work deferred after the response"
+		},
+		{
+			"id": "c56-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "expose site actions to browser agents",
+			"expected_outcome": "resolved",
+			"expected_ids": ["webmcp"],
+			"why": "client actions for the browser agent"
+		},
+		{
+			"id": "c57-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "Drizzle table definitions",
+			"expected_outcome": "resolved",
+			"expected_ids": ["schema-type-inference"],
+			"why": "table definitions with inferred types"
+		},
+		{
+			"id": "c58-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "autosave with optimistic locking",
+			"expected_outcome": "resolved",
+			"expected_ids": ["versioned-document-session"],
+			"why": "versioned saves with conflict detection"
+		},
+		{
+			"id": "c59-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "Neon serverless driver setup",
+			"expected_outcome": "resolved",
+			"expected_ids": ["postgres-connection"],
+			"why": "Postgres client entrypoint"
+		},
+		{
+			"id": "c60-en",
+			"lang": "en",
+			"stratum": "clear",
+			"request": "The file tree has to combine posts, images and documents from different backends, with rename or delete offered only where the item allows it.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["desk-explorer"],
+			"why": "capability-driven merged tree"
+		},
+		{
+			"id": "c01-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Lieferantendaten für PIM-Import umwandeln",
+			"expected_outcome": "resolved",
+			"expected_ids": ["pim-sheet-transform"],
+			"why": "spreadsheet to import format workflow"
+		},
+		{
+			"id": "c02-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Bei jedem Feld soll nachvollziehbar sein, ob ein Mensch, ein Programm oder eine KI den Wert erzeugt hat.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["provenance-record"],
+			"why": "origin of a value: entity, activity, agent"
+		},
+		{
+			"id": "c03-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "mehrsprachige Datenbankfelder",
+			"expected_outcome": "resolved",
+			"expected_ids": ["translated-database-content"],
+			"why": "translated short database fields"
+		},
+		{
+			"id": "c04-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "benutzerdefinierte Eigenschaften am Datensatz",
+			"expected_outcome": "resolved",
+			"expected_ids": ["dynamic-attributes"],
+			"why": "user-named typed attributes"
+		},
+		{
+			"id": "c05-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "RAG mit Quellenangaben",
+			"expected_outcome": "resolved",
+			"expected_ids": ["layered-rag"],
+			"why": "grounded retrieval with citations"
+		},
+		{
+			"id": "c06-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Seitentitel mit Brotkrumennavigation",
+			"expected_outcome": "resolved",
+			"expected_ids": ["page-header"],
+			"why": "per-page title and breadcrumbs"
+		},
+		{
+			"id": "c07-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "globaler Zustand in Svelte",
+			"expected_outcome": "resolved",
+			"expected_ids": ["state-management"],
+			"why": "rune-based shared state"
+		},
+		{
+			"id": "c08-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Offline-Cache per Service Worker",
+			"expected_outcome": "resolved",
+			"expected_ids": ["service-worker-caching"],
+			"why": "worker caching contract"
+		},
+		{
+			"id": "c09-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Ist ein Sprachmodell-Anbieter am Limit, soll der nächste die Antwort übernehmen, ohne dass Text doppelt erscheint.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["provider-routing"],
+			"why": "failover between LLM providers"
+		},
+		{
+			"id": "c10-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Verifikation und Validierung",
+			"expected_outcome": "resolved",
+			"expected_ids": ["software-assurance"],
+			"why": "principle distinguishing both"
+		},
+		{
+			"id": "c11-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Bevor wir eine neue Kennzahl einführen, wollen wir Einheit, Grundgesamtheit und Zeitraum festlegen und Fehlendes nie als Null zeigen.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["data-meaning-efficiency"],
+			"why": "principle on what a kept number means"
+		},
+		{
+			"id": "c12-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Der Assistent soll im Browser des Nutzers die Ansicht umschalten und das Ergebnis noch in derselben Antwort verwenden.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["agent-actions"],
+			"why": "client-executed tool in the same turn"
+		},
+		{
+			"id": "c13-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Tabellenkalkulation mit Formeln",
+			"expected_outcome": "resolved",
+			"expected_ids": ["desk-spreadsheet-panel"],
+			"why": "desk sheet panel with formula evaluator"
+		},
+		{
+			"id": "c14-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "kurze Erfolgsmeldung einblenden",
+			"expected_outcome": "resolved",
+			"expected_ids": ["toasts"],
+			"why": "ephemeral feedback"
+		},
+		{
+			"id": "c15-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Container Queries und clamp",
+			"expected_outcome": "resolved",
+			"expected_ids": ["fluid-styling"],
+			"why": "fluid and container-responsive styling"
+		},
+		{
+			"id": "c16-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Datei-Uploads serverseitig prüfen",
+			"expected_outcome": "resolved",
+			"expected_ids": ["file-uploads"],
+			"why": "signed direct upload, checked after storing"
+		},
+		{
+			"id": "c17-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Vercel-Adapter konfigurieren",
+			"expected_outcome": "resolved",
+			"expected_ids": ["deployment-target"],
+			"why": "hosting adapter and target"
+		},
+		{
+			"id": "c18-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Ich möchte sehen, welche Seite Besucher direkt nach einer bestimmten anderen aufrufen.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["user-journeys"],
+			"why": "page-to-page steps"
+		},
+		{
+			"id": "c19-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Oberfläche, REST-Schnittstelle, KI-Werkzeuge und Cronjobs sollen dieselbe Fachlogik benutzen, ohne sie zu kopieren.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["multi-client-core"],
+			"why": "one operations layer for all clients"
+		},
+		{
+			"id": "c20-de",
+			"lang": "de",
+			"stratum": "clear",
+			"request": "Links beim Hovern vorladen",
+			"expected_outcome": "resolved",
+			"expected_ids": ["intent-preloading"],
+			"why": "hover preload policy"
+		},
+		{
+			"id": "c21-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "MCP-инструмент с HTML-интерфейсом",
+			"expected_outcome": "resolved",
+			"expected_ids": ["mcp-app-provider"],
+			"why": "tool with a View in the host"
+		},
+		{
+			"id": "c22-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "агрегация источников с частичным ответом",
+			"expected_outcome": "resolved",
+			"expected_ids": ["multi-source-aggregation"],
+			"why": "aggregation with coverage per source"
+		},
+		{
+			"id": "c23-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "беспарольная аутентификация",
+			"expected_outcome": "resolved",
+			"expected_ids": ["passwordless-auth"],
+			"why": "email link or code sign-in"
+		},
+		{
+			"id": "c24-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "проверка прав на маршрутах",
+			"expected_outcome": "resolved",
+			"expected_ids": ["route-guards"],
+			"why": "per-route authorization"
+		},
+		{
+			"id": "c25-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "Когда запись удаляют в Postgres, связанный узел в Neo4j тоже должен надёжно исчезнуть.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["polyglot-freshness"],
+			"why": "deletes propagate from Postgres to Neo4j"
+		},
+		{
+			"id": "c26-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "публичный MCP-сервер по HTTP",
+			"expected_outcome": "resolved",
+			"expected_ids": ["hosted-mcp"],
+			"why": "serving MCP over HTTP"
+		},
+		{
+			"id": "c27-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "оптимизация LCP",
+			"expected_outcome": "resolved",
+			"expected_ids": ["critical-rendering-path"],
+			"why": "first-viewport painting"
+		},
+		{
+			"id": "c28-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "OAuth для MCP-сервера",
+			"expected_outcome": "resolved",
+			"expected_ids": ["mcp-authorization"],
+			"why": "MCP service as OAuth resource"
+		},
+		{
+			"id": "c29-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "3D-сборка из совместимых деталей",
+			"expected_outcome": "resolved",
+			"expected_ids": ["product-connection-engine"],
+			"why": "typed ports join products"
+		},
+		{
+			"id": "c30-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "Когда бот изменил файл, открытая панель рабочего стола должна обновиться, а неудача должна быть видна в журнале.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["desk-ai-effects"],
+			"why": "tool results dispatched as desk effects"
+		},
+		{
+			"id": "c31-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "S3-совместимое хранилище",
+			"expected_outcome": "resolved",
+			"expected_ids": ["object-storage-adapter"],
+			"why": "S3-compatible storage access"
+		},
+		{
+			"id": "c32-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "лицензии сторонних ассетов",
+			"expected_outcome": "resolved",
+			"expected_ids": ["asset-rights-manifest"],
+			"why": "licence record per shipped file"
+		},
+		{
+			"id": "c33-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "Нужна автоматически создаваемая таблица в README, где у каждого паттерна указаны документ, код и демо-страница.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["pattern-index"],
+			"why": "generated README table"
+		},
+		{
+			"id": "c34-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "Окно чата должно оставаться открытым с той же беседой, пока посетитель переходит по страницам.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["chatbot-session"],
+			"why": "chat survives navigation"
+		},
+		{
+			"id": "c35-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "генерация Agent Skills",
+			"expected_outcome": "resolved",
+			"expected_ids": ["agent-skills"],
+			"why": "skills projected from the registry"
+		},
+		{
+			"id": "c36-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "вход через GitHub",
+			"expected_outcome": "resolved",
+			"expected_ids": ["oauth-sign-in"],
+			"why": "OAuth provider sign-in"
+		},
+		{
+			"id": "c37-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "подключение к Neo4j",
+			"expected_outcome": "resolved",
+			"expected_ids": ["neo4j-connection"],
+			"why": "Neo4j Query API access"
+		},
+		{
+			"id": "c38-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "Нужен способ оценить нашего LLM-агента: какая часть отвечает за лимит шагов, сжатие контекста и одобрения.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["agent-harness-lens"],
+			"why": "audit lens for harness primitives"
+		},
+		{
+			"id": "c39-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "Команды панели надо описать один раз, чтобы они одинаково появлялись в меню на компьютере и в листе команд на телефоне.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["desk-panel-menus"],
+			"why": "one composed command menu"
+		},
+		{
+			"id": "c40-ru",
+			"lang": "ru",
+			"stratum": "clear",
+			"request": "В одном продукте нужны бот, который только отвечает, и бот, который может менять данные, а выбор между ними определяет страница.",
+			"expected_outcome": "resolved",
+			"expected_ids": ["ai-surfaces"],
+			"why": "two surfaces chosen by route"
+		},
+		{
+			"id": "z01-en",
+			"lang": "en",
+			"stratum": "none",
+			"request": "video conferencing with WebRTC",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers this need"
+		},
+		{
+			"id": "z02-en",
+			"lang": "en",
+			"stratum": "none",
+			"request": "subscription billing with Stripe",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers this need"
+		},
+		{
+			"id": "z03-en",
+			"lang": "en",
+			"stratum": "none",
+			"request": "speech to text transcription",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers this need"
+		},
+		{
+			"id": "z04-en",
+			"lang": "en",
+			"stratum": "none",
+			"request": "A/B testing experiments",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers this need"
+		},
+		{
+			"id": "z05-en",
+			"lang": "en",
+			"stratum": "none",
+			"request": "feature flag rollout",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers this need"
+		},
+		{
+			"id": "z06-en",
+			"lang": "en",
+			"stratum": "none",
+			"request": "PDF invoice generation",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers this need"
+		},
+		{
+			"id": "z07-en",
+			"lang": "en",
+			"stratum": "none",
+			"request": "appointment booking calendar",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers this need"
+		},
+		{
+			"id": "z08-en",
+			"lang": "en",
+			"stratum": "none",
+			"request": "barcode scanner in the camera",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers this need"
+		},
+		{
+			"id": "z09-en",
+			"lang": "en",
+			"stratum": "none",
+			"request": "Kubernetes autoscaling",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers this need"
+		},
+		{
+			"id": "z10-en",
+			"lang": "en",
+			"stratum": "none",
+			"request": "GraphQL federation gateway",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers this need"
+		},
+		{
+			"id": "z11-en",
+			"lang": "en",
+			"stratum": "none",
+			"request": "video transcoding to HLS",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers this need"
+		},
+		{
+			"id": "z12-en",
+			"lang": "en",
+			"stratum": "none",
+			"request": "SCIM user provisioning",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers this need"
+		},
+		{
+			"id": "z13-en",
+			"lang": "en",
+			"stratum": "none",
+			"request": "electronic document signing",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers this need"
+		},
+		{
+			"id": "z14-en",
+			"lang": "en",
+			"stratum": "none",
+			"request": "warehouse stock management",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers this need"
+		},
+		{
+			"id": "z15-en",
+			"lang": "en",
+			"stratum": "none",
+			"request": "fine-tuning a language model",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers this need"
+		},
+		{
+			"id": "z16-en",
+			"lang": "en",
+			"stratum": "none",
+			"request": "Bluetooth device pairing from a web page",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers this need"
+		},
+		{
+			"id": "z17-en",
+			"lang": "en",
+			"stratum": "none",
+			"request": "Our shop needs a basket, shipping rates and a checkout.",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers this need"
+		},
+		{
+			"id": "z18-en",
+			"lang": "en",
+			"stratum": "none",
+			"request": "We need to calculate VAT for orders in different EU countries.",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers this need"
+		},
+		{
+			"id": "z19-en",
+			"lang": "en",
+			"stratum": "none",
+			"request": "Drivers should get the shortest delivery route on the road for twenty stops.",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers this need"
+		},
+		{
+			"id": "z20-en",
+			"lang": "en",
+			"stratum": "none",
+			"request": "Employees should clock in and out, and overtime has to be worked out for payroll.",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "no record covers this need"
+		}
+	]
+}
