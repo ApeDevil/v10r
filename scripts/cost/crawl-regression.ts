@@ -74,7 +74,7 @@ export interface CrawlClient {
 }
 
 export interface SiteRequest {
-	method: 'POST';
+	method: 'POST' | 'PUT';
 	body: string;
 }
 
@@ -765,7 +765,7 @@ export function buildOutputSite(
 	return {
 		async answer(address, client, run, request) {
 			const url = new URL(address, 'http://localhost');
-			const headers = new Headers({ ...client.headers, 'x-forwarded-for': '127.0.0.1', 'x-forwarded-proto': 'https' });
+			const headers = new Headers({ 'x-forwarded-for': '127.0.0.1', ...client.headers, 'x-forwarded-proto': 'https' });
 			const decision = decide(
 				config,
 				{ method: request?.method ?? 'GET', path: url.pathname, query: url.searchParams, headers },

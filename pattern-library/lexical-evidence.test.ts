@@ -183,8 +183,8 @@ describe('words the index did not read', () => {
 	});
 
 	it('names only the unread part when the lexicon bridged the rest', () => {
-		const text = textOf('search_patterns', { query: 'ограничение скорости запросов' });
-		expect(text).toContain(`${NOTE}запросов`);
+		const text = textOf('search_patterns', { query: 'ограничение скорости квазизвёзд' });
+		expect(text).toContain(`${NOTE}квазизвёзд`);
 		expect(text).not.toContain(`${NOTE}ограничение`);
 	});
 
@@ -194,10 +194,10 @@ describe('words the index did not read', () => {
 	});
 
 	it('lists a bounded number of words', () => {
-		const words = Array.from({ length: 12 }, (_, i) => `слово${'абвгдежзиклм'[i].repeat(3)}`);
+		const words = Array.from({ length: 12 }, (_, i) => `абвгд${'абвгдежзиклм'[i].repeat(3)}`);
 		const line = textOf('search_patterns', { query: words.join(' ') })
 			.split('\n')
 			.find((entry) => entry.includes(NOTE));
-		expect(line?.match(/слово/g)?.length).toBeLessThanOrEqual(5);
+		expect(line?.match(/абвгд/g)?.length).toBeLessThanOrEqual(5);
 	});
 });
