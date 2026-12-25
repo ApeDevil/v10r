@@ -23,7 +23,12 @@ import {
 	FOCUSED_TESTS_UNREADABLE,
 	modulesFromJunit,
 } from '../../pattern-library/evidence/junit.ts';
-import { holdsFocusedTest, RUN_REPORT_FORMAT, type RunReport } from '../../pattern-library/evidence/run-report.ts';
+import {
+	holdsFocusedTest,
+	RUN_REPORT_FORMAT,
+	type RunReport,
+	untracedBunFailure,
+} from '../../pattern-library/evidence/run-report.ts';
 import { declaredEvidence, evidenceSnapshots } from './evidence-inputs.ts';
 import { REPORT_DIR, writeReport } from './run-reports.ts';
 
@@ -76,6 +81,7 @@ for (const module of modules) {
 	if (/\b(?:test|it)\.failing\s*\(/.test(source)) module.errors.push(EXPECTED_FAILURE_UNREADABLE);
 	if (holdsFocusedTest(source)) module.errors.push(FOCUSED_TESTS_UNREADABLE);
 }
+const problem = untracedBunFailure(status, modules);
 if (!report.filtered) {
 	for (const path of new Set(evidence.map((entry) => entry.path))) {
 		if (modules.some((module) => module.file === path)) continue;
@@ -95,5 +101,6 @@ writeReport({
 	finishedAt: new Date().toISOString(),
 	reason: status === 0 ? 'passed' : 'failed',
 	modules,
+	...(problem ? { problem } : {}),
 });
 process.exit(status);

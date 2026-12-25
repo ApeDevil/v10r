@@ -16,6 +16,7 @@ import {
 	reportProblems,
 	snapshotOf,
 	unreportableBrowserRun,
+	untracedBunFailure,
 } from './run-report.ts';
 
 const RUN = '0b8c4a6e-1f2d-4c3b-9a8e-7d6c5b4a3f21';
@@ -130,6 +131,8 @@ describe('a browser run that may have left tests out', () => {
 			greps: [/.*/, null],
 			baseURLs: ['http://localhost:5173'],
 			sources: ["test('a', () => {})"],
+			sharded: false,
+			interactive: false,
 			...change,
 		});
 
@@ -168,6 +171,8 @@ describe('a browser run that may have left tests out', () => {
 		expect(reasonFor({ greps: [[/alpha/, /beta/]] })).toContain('by name');
 		expect(reasonFor({ commandLine: ['test-server'] })).toContain('not started');
 		expect(reasonFor({ commandLine: [] })).toContain('not started');
+		expect(reasonFor({ sharded: true })).toContain('shard');
+		expect(reasonFor({ interactive: true })).toContain('interactively');
 	});
 
 	it('is refused for an app on another machine', () => {
@@ -183,6 +188,23 @@ describe('a browser run that may have left tests out', () => {
 				commandLine: ['test', '--trace', 'off', '--output=out/pw-g', '-x', '--workers', '1', spec, 'produce'],
 			}),
 		).toBeNull();
+	});
+});
+
+describe('a bun run that failed outside its tests', () => {
+	const module = (state: 'passed' | 'failed'): ReportedModule => ({
+		file: 'mcp/server.test.ts',
+		project: 'bun',
+		environments: ['bun'],
+		state,
+		errors: [],
+		tests: [{ path: ['a'], state, mode: 'run', fails: false, errors: [] }],
+	});
+
+	it('is a problem when no reported test explains the exit status', () => {
+		expect(untracedBunFailure(1, [module('passed')])).toContain('exited 1');
+		expect(untracedBunFailure(1, [module('failed')])).toBeUndefined();
+		expect(untracedBunFailure(0, [module('passed')])).toBeUndefined();
 	});
 });
 

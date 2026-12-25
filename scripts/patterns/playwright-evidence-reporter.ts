@@ -58,6 +58,12 @@ export default class PlaywrightEvidenceReporter implements Reporter {
 	private report: RunReport | null = null;
 	private root: Suite | null = null;
 	private readonly errors: string[] = [];
+	private readonly interactive: boolean;
+
+	/** `_isTestServer` is Playwright's own mark on watch mode, UI mode and editor runs. */
+	constructor(options: { _isTestServer?: boolean } = {}) {
+		this.interactive = options._isTestServer === true;
+	}
 
 	onBegin(config: FullConfig, suite: Suite): void {
 		const files = new Set(suite.allTests().map((test) => test.location.file));
@@ -66,6 +72,8 @@ export default class PlaywrightEvidenceReporter implements Reporter {
 			greps: [config, ...config.projects].flatMap(({ grep, grepInvert }) => [grep, grepInvert]),
 			baseURLs: config.projects.map(({ use }) => use.baseURL),
 			sources: [...files].map((file) => readFileSync(file, 'utf8')),
+			sharded: config.shard !== null,
+			interactive: this.interactive,
 		});
 		if (refusal) {
 			console.log(

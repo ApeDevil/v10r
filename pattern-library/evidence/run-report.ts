@@ -95,6 +95,9 @@ export interface BrowserSelection {
 	greps: readonly (RegExp | RegExp[] | null)[];
 	baseURLs: readonly (string | undefined)[];
 	sources: readonly string[];
+	sharded: boolean;
+	/** Watch mode, UI mode and editors pick tests without a trace in the command line. */
+	interactive: boolean;
 }
 
 const selectsEverything = (grep: RegExp | RegExp[] | null) => grep === null || String(grep) === '/.*/';
@@ -106,9 +109,12 @@ const isLoopback = (url: string | undefined) =>
  * Why a Playwright run may not be reported, or null when whole files ran against a local app.
  * Playwright drops unselected tests without a trace, so an argument not known to keep files whole is refused.
  */
-export function unreportableBrowserRun({ commandLine, greps, baseURLs, sources }: BrowserSelection): string | null {
+export function unreportableBrowserRun(selection: BrowserSelection): string | null {
+	const { commandLine, greps, baseURLs, sources, sharded, interactive } = selection;
 	const [command, ...args] = commandLine;
 	if (command !== 'test') return 'it was not started by `playwright test`';
+	if (interactive) return 'its tests were picked interactively';
+	if (sharded) return 'the configuration runs one shard';
 	const selective = args.find((argument) =>
 		argument.startsWith('-') ? !WHOLE_FILE_FLAGS.has(argument.split('=')[0]) : /:\d+/.test(argument),
 	);
@@ -117,6 +123,12 @@ export function unreportableBrowserRun({ commandLine, greps, baseURLs, sources }
 	if (sources.some(holdsFocusedTest)) return 'a file focuses tests with `.only`';
 	if (!baseURLs.every(isLoopback)) return 'it tested an address outside this machine';
 	return null;
+}
+
+/** Bun counts an error outside a test in its exit status only, and drops the tests of that group. */
+export function untracedBunFailure(status: number, modules: readonly ReportedModule[]): string | undefined {
+	const traced = modules.some((module) => module.tests.some((test) => test.state === 'failed'));
+	return status === 0 || traced ? undefined : `bun test exited ${status} but reported no failed test`;
 }
 
 const digest = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
