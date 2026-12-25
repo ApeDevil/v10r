@@ -1,10 +1,12 @@
 /**
  * Who does what for one picture of the unfold. `place` says where the pose becomes something to draw, `draws` who turns
- * that into commands. Every row draws the same poses of the kernel; only `svg` and `webgl` are the library's own.
+ * that into commands. Every row draws the same moments; `svg` and `webgl` are what the product
+ * browser ships, `svg-one-pose` hands the same component the stage as one pose, as every other row gets it.
  */
 export const PLACEMENTS = {
 	nothing: { place: 'page', draws: 'nobody' },
 	svg: { place: 'page', draws: 'elements' },
+	'svg-one-pose': { place: 'page', draws: 'elements' },
 	'svg-worker-paths': { place: 'worker', draws: 'elements' },
 	webgl: { place: 'page', draws: 'three' },
 	'gl-page': { place: 'page', draws: 'gl' },

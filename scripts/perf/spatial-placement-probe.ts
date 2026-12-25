@@ -264,6 +264,7 @@ async function transfer(browser: Browser, origin: string, profile: ProfileName) 
 
 const CHANGES: [WorkPlacement, Waiting][] = [
 	['svg', 'newest-wins'],
+	['svg-one-pose', 'newest-wins'],
 	['gl-page', 'newest-wins'],
 	['gl-gpu-faces', 'newest-wins'],
 	['svg-worker-paths', 'newest-wins'],
@@ -359,8 +360,9 @@ const MATCHES: [WorkPlacement, WorkPlacement][] = [
 	['gl-page', 'gl-gpu-faces'],
 	['gl-page', 'gl-worker-vertices'],
 	['gl-page', 'gl-worker'],
-	['svg', 'svg-worker-paths'],
-	['svg', 'canvas-page'],
+	['svg', 'svg-one-pose'],
+	['svg-one-pose', 'svg-worker-paths'],
+	['svg-one-pose', 'canvas-page'],
 	['canvas-page', 'canvas-worker'],
 ];
 

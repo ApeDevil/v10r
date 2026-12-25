@@ -14,6 +14,7 @@ import { HEAT_PUMP_GLYPHS } from '#lib/showcases/3d/product-browser/heat-pump-gl
 import { HEAT_PUMP_CLASSES } from '#lib/showcases/3d/product-browser/heat-pump-taxonomy.ts';
 import { nextTask } from '../compute-location/next-task.ts';
 import { type Picture, unfoldPictures } from '../frame-bottleneck/unfold-pictures.ts';
+import { type MovingPicture, pictureAt as movingPictureAt } from '../motion-work/moving-pictures.ts';
 import EchoWorker from './echo.worker.ts?worker';
 import { FaceCanvas } from './face-canvas.ts';
 import { GpuFaceDrawing } from './gpu-face-drawing.ts';
@@ -43,6 +44,7 @@ const pixels = document.documentElement.clientWidth;
 const stage = pixels >= WIDE_FROM ? 'wide' : pixels >= NARROW_FROM ? 'narrow' : 'slim';
 const scale = canvasScale(pixels, devicePixelRatio, query.has('one-pixel'));
 const pictureAt = unfoldPictures(stage, pixels);
+const shippedAt = placement === 'svg' ? movingPictureAt('unfold', pixels) : undefined;
 
 const channels = (token: string) => {
 	const hex = resolveCssColor(token, '#000000');
@@ -58,6 +60,7 @@ const palette: GlyphPalette = {
 
 let started = $state(false);
 let picture = $state.raw<Picture>(pictureAt(0));
+let shipped = $state.raw<MovingPicture | undefined>(shippedAt?.(0));
 let paths = $state.raw<GlyphSvgPath[]>([]);
 let viewBox = $state('0 0 1 1');
 let aspect = $state(1);
@@ -150,6 +153,14 @@ function ask(t: number): Promise<PictureAnswer> {
 
 function drawNow(t: number) {
 	if (placement === 'nothing') return;
+	if (shippedAt) {
+		const next = shippedAt(t);
+		flushSync(() => {
+			shipped = next;
+			aspect = next.aspect;
+		});
+		return;
+	}
 	const next = pictureAt(t);
 	flushSync(() => {
 		picture = next;
@@ -383,7 +394,9 @@ window.placementPage = {
 
 <div class="frame" style:aspect-ratio={aspect}>
 	{#if started}
-		{#if placement === 'svg'}
+		{#if shipped}
+			<GlyphSvg pose={shipped.pose as never} viewBox={shipped.viewBox} />
+		{:else if placement === 'svg-one-pose'}
 			<GlyphSvg pose={picture.pose} viewBox={picture.viewBox} />
 		{:else if placement === 'svg-worker-paths'}
 			<PathPicture {paths} {viewBox} />
