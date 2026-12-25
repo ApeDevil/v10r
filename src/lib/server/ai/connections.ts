@@ -18,7 +18,7 @@ import { createOpenAI } from '@ai-sdk/openai';
 import type { LanguageModel } from 'ai';
 import { AI_PROVIDER_IDS, type AiProviderId } from '../../types/db-enums';
 import type { ProviderConnectionRow } from '../db/schema/ai/provider-connection';
-import { type EncryptionKeyRing, type KeyStatus, openSecret } from '../security/aes-gcm';
+import { type CredentialLocation, type EncryptionKeyRing, type KeyStatus, openSecret } from '../security/aes-gcm';
 import { capabilitiesFor, type ModelCapabilities } from './model-capabilities';
 
 export const PROVIDER_LABELS: Record<AiProviderId, string> = {
@@ -77,11 +77,16 @@ export function createProviderModel(provider: AiProviderId, modelId: string, api
 	}
 }
 
+export function providerKeyLocation(provider: AiProviderId): CredentialLocation {
+	return { column: 'ai.provider_connection.api_key_ciphertext', row: provider };
+}
+
 async function openKey(
+	provider: AiProviderId,
 	row: ProviderConnectionRow | undefined,
 	keyRing: EncryptionKeyRing | null,
 ): Promise<{ apiKey: string | null; keyStatus: KeyStatus }> {
-	const { plaintext, status } = await openSecret(row?.apiKeyCiphertext, keyRing);
+	const { plaintext, status } = await openSecret(row?.apiKeyCiphertext, keyRing, providerKeyLocation(provider));
 	return { apiKey: plaintext, keyStatus: status };
 }
 
@@ -100,7 +105,7 @@ export async function resolveProviderRegistry(
 	const resolved = await Promise.all(
 		AI_PROVIDER_IDS.map(async (id): Promise<{ entry: ProviderEntry; opened: OpenedConnection }> => {
 			const row = byProvider.get(id);
-			const { apiKey, keyStatus } = await openKey(row, keyRing);
+			const { apiKey, keyStatus } = await openKey(id, row, keyRing);
 			if (keyStatus === 'undecryptable') degraded = true;
 
 			const enabled = row?.enabled ?? false;
@@ -174,7 +179,7 @@ export async function resolveEmbeddingConnection(
 ): Promise<EmbeddingConnection> {
 	const google = rows.find((row) => row.provider === 'google');
 	if (!google?.enabled) return { unavailable: 'disabled' };
-	const { apiKey, keyStatus } = await openKey(google, keyRing);
+	const { apiKey, keyStatus } = await openKey('google', google, keyRing);
 	return embeddingConnectionOf({ enabled: true, apiKey, keyStatus });
 }
 

@@ -16,7 +16,7 @@ import { describeFailure } from '#lib/server/errors/index.ts';
 import { EncryptionError, encryptAesGcm, getEncryptionKeyRing } from '#lib/server/security/index.ts';
 import type { NameSourceVendor } from '#lib/types/db-enums.ts';
 import { type NameSourceTestResult, testNameSourceConnection } from './connection-test';
-import type { NameSourceConnection } from './connections';
+import { type NameSourceConnection, sourceSecretLocation } from './connections';
 import { loadNameSourceConnections } from './index';
 import type { NameSourceCredentials } from './name-source';
 import { EUIPO_DEFAULT_API_BASE, EUIPO_DEFAULT_TOKEN_URL } from './sources/euipo';
@@ -97,7 +97,11 @@ export async function saveNameSourceConnectionSettings(
 	let secretCiphertext: string | undefined;
 	if (replacingSecret) {
 		try {
-			secretCiphertext = await encryptAesGcm(input.secret as string, getEncryptionKeyRing());
+			secretCiphertext = await encryptAesGcm(
+				input.secret as string,
+				getEncryptionKeyRing(),
+				sourceSecretLocation(input.vendor),
+			);
 		} catch (err) {
 			if (err instanceof EncryptionError) return { ok: false, rejected: 'encryption_unconfigured' };
 			throw err;

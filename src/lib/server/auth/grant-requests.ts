@@ -3,6 +3,7 @@
  *
  * Users post a request via /api/grant-requests; admins approve/deny
  * from /admin/access/requests. Approval cascades to grantCapability().
+ * A decision, the right it creates and their audit rows commit or roll back together.
  *
  * Auto-expiry: expireOldRequests() expires (status `expired`, attributed to the system) any
  * pending request older than 14 days. Runs every 6 hours via the existing job scheduler.
@@ -138,51 +139,61 @@ interface ResolveParams {
 export async function approveRequest(params: ResolveParams): Promise<void> {
 	const { requestId, actor, ipAddress } = params;
 
-	const rows = await db
-		.update(grantRequest)
-		.set({ status: 'approved', resolvedAt: new Date(), resolvedBy: actor.id, resolvedByAttribution: 'known' })
-		.where(and(eq(grantRequest.id, requestId), eq(grantRequest.status, 'pending')))
-		.returning({ userId: grantRequest.userId, kind: grantRequest.kind });
+	await db.transaction(async (tx) => {
+		const rows = await tx
+			.update(grantRequest)
+			.set({ status: 'approved', resolvedAt: new Date(), resolvedBy: actor.id, resolvedByAttribution: 'known' })
+			.where(and(eq(grantRequest.id, requestId), eq(grantRequest.status, 'pending')))
+			.returning({ userId: grantRequest.userId, kind: grantRequest.kind });
 
-	const req = rows[0];
-	if (!req) {
-		throw new Error('Request not found or already resolved');
-	}
+		const req = rows[0];
+		if (!req) {
+			throw new Error('Request not found or already resolved');
+		}
 
-	await grantCapability({ userId: req.userId, kind: req.kind, actor, ipAddress });
+		await grantCapability({ userId: req.userId, kind: req.kind, actor, ipAddress }, tx);
 
-	await recordAuditEvent({
-		actorId: actor.id,
-		actorEmail: actor.email,
-		action: `grant_request.${req.kind}.approve`,
-		targetType: 'auth.grant_request',
-		targetId: requestId,
-		ipAddress: ipAddress ?? undefined,
+		await recordAuditEvent(
+			{
+				actorId: actor.id,
+				actorEmail: actor.email,
+				action: `grant_request.${req.kind}.approve`,
+				targetType: 'auth.grant_request',
+				targetId: requestId,
+				ipAddress: ipAddress ?? undefined,
+			},
+			tx,
+		);
 	});
 }
 
 export async function denyRequest(params: ResolveParams & { reason?: string }): Promise<void> {
 	const { requestId, actor, ipAddress, reason } = params;
 
-	const rows = await db
-		.update(grantRequest)
-		.set({ status: 'denied', resolvedAt: new Date(), resolvedBy: actor.id, resolvedByAttribution: 'known' })
-		.where(and(eq(grantRequest.id, requestId), eq(grantRequest.status, 'pending')))
-		.returning({ userId: grantRequest.userId, kind: grantRequest.kind });
+	await db.transaction(async (tx) => {
+		const rows = await tx
+			.update(grantRequest)
+			.set({ status: 'denied', resolvedAt: new Date(), resolvedBy: actor.id, resolvedByAttribution: 'known' })
+			.where(and(eq(grantRequest.id, requestId), eq(grantRequest.status, 'pending')))
+			.returning({ userId: grantRequest.userId, kind: grantRequest.kind });
 
-	const req = rows[0];
-	if (!req) {
-		throw new Error('Request not found or already resolved');
-	}
+		const req = rows[0];
+		if (!req) {
+			throw new Error('Request not found or already resolved');
+		}
 
-	await recordAuditEvent({
-		actorId: actor.id,
-		actorEmail: actor.email,
-		action: `grant_request.${req.kind}.deny`,
-		targetType: 'auth.grant_request',
-		targetId: requestId,
-		detail: reason ? { reason } : undefined,
-		ipAddress: ipAddress ?? undefined,
+		await recordAuditEvent(
+			{
+				actorId: actor.id,
+				actorEmail: actor.email,
+				action: `grant_request.${req.kind}.deny`,
+				targetType: 'auth.grant_request',
+				targetId: requestId,
+				detail: reason ? { reason } : undefined,
+				ipAddress: ipAddress ?? undefined,
+			},
+			tx,
+		);
 	});
 }
 

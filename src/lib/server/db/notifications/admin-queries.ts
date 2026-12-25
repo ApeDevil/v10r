@@ -4,8 +4,9 @@
  */
 
 import { and, count, desc, eq, gte, max, sql } from 'drizzle-orm';
+import { unionAll } from 'drizzle-orm/pg-core';
 import { db } from '#lib/server/db/index.ts';
-import { notificationDeliveries } from '#lib/server/db/schema/notifications/deliveries.ts';
+import { notificationChannelEnum, notificationDeliveries } from '#lib/server/db/schema/notifications/deliveries.ts';
 import { userDiscordAccounts } from '#lib/server/db/schema/notifications/discord.ts';
 import { type NotificationParams, notifications } from '#lib/server/db/schema/notifications/notifications.ts';
 import { userTelegramAccounts } from '#lib/server/db/schema/notifications/telegram.ts';
@@ -76,6 +77,19 @@ export interface DeliveryLogEntry {
 	createdAt: Date;
 }
 
+const deliveryColumns = {
+	id: notificationDeliveries.id,
+	notificationId: notificationDeliveries.notificationId,
+	channel: notificationDeliveries.channel,
+	status: notificationDeliveries.status,
+	errorCode: notificationDeliveries.errorCode,
+	errorMessage: notificationDeliveries.errorMessage,
+	attempts: notificationDeliveries.attempts,
+	createdAt: notificationDeliveries.createdAt,
+};
+
+const newestDeliveryFirst = sql`${desc(notificationDeliveries.createdAt)} nulls last`;
+
 export async function getDeliveryLog(filters: DeliveryLogFilters & { pageSize: number }) {
 	const { pageSize } = filters;
 	const page = Math.max(1, filters.page ?? 1);
@@ -93,26 +107,37 @@ export async function getDeliveryLog(filters: DeliveryLogFilters & { pageSize: n
 
 	const where = conditions.length > 0 ? and(...conditions) : undefined;
 
+	const everyChannel = !filters.channel || filters.channel === 'all';
+	const readsFailedIndexBackwards = everyChannel && filters.status === 'failed';
+	const pageOfDeliveries = db
+		.select(deliveryColumns)
+		.from(notificationDeliveries)
+		.where(where)
+		.orderBy(
+			readsFailedIndexBackwards ? desc(notificationDeliveries.createdAt) : newestDeliveryFirst,
+			desc(notificationDeliveries.id),
+		)
+		.limit(pageSize)
+		.offset(offset)
+		.as('delivery');
+
 	const [rows, totalResult] = await Promise.all([
 		db
 			.select({
-				id: notificationDeliveries.id,
-				channel: notificationDeliveries.channel,
-				status: notificationDeliveries.status,
+				id: pageOfDeliveries.id,
+				channel: pageOfDeliveries.channel,
+				status: pageOfDeliveries.status,
 				messageKey: notifications.messageKey,
 				messageParams: notifications.messageParams,
 				notificationType: notifications.type,
-				errorCode: notificationDeliveries.errorCode,
-				errorMessage: notificationDeliveries.errorMessage,
-				attempts: notificationDeliveries.attempts,
-				createdAt: notificationDeliveries.createdAt,
+				errorCode: pageOfDeliveries.errorCode,
+				errorMessage: pageOfDeliveries.errorMessage,
+				attempts: pageOfDeliveries.attempts,
+				createdAt: pageOfDeliveries.createdAt,
 			})
-			.from(notificationDeliveries)
-			.innerJoin(notifications, eq(notificationDeliveries.notificationId, notifications.id))
-			.where(where)
-			.orderBy(desc(notificationDeliveries.createdAt))
-			.limit(pageSize)
-			.offset(offset),
+			.from(pageOfDeliveries)
+			.innerJoin(notifications, eq(pageOfDeliveries.notificationId, notifications.id))
+			.orderBy(desc(pageOfDeliveries.createdAt), desc(pageOfDeliveries.id)),
 		db.select({ total: count() }).from(notificationDeliveries).where(where),
 	]);
 
@@ -151,23 +176,36 @@ export interface DeadDeliveryEntry {
 	createdAt: Date;
 }
 
+const DEAD_DELIVERIES_SHOWN = 20;
+
+function newestDeadDeliveries(channel: (typeof notificationChannelEnum.enumValues)[number]) {
+	return db
+		.select(deliveryColumns)
+		.from(notificationDeliveries)
+		.where(and(eq(notificationDeliveries.channel, channel), eq(notificationDeliveries.status, 'dead')))
+		.orderBy(newestDeliveryFirst, desc(notificationDeliveries.id))
+		.limit(DEAD_DELIVERIES_SHOWN);
+}
+
+/** One read per channel, because `delivery_dead_idx` keeps the newest-first order within a channel only. */
 export async function getDeadDeliveries(): Promise<DeadDeliveryEntry[]> {
+	const [first, second, ...rest] = notificationChannelEnum.enumValues.map(newestDeadDeliveries);
+	const dead = unionAll(first, second, ...rest).as('dead');
 	const rows = await db
 		.select({
-			id: notificationDeliveries.id,
-			channel: notificationDeliveries.channel,
+			id: dead.id,
+			channel: dead.channel,
 			messageKey: notifications.messageKey,
 			messageParams: notifications.messageParams,
-			errorCode: notificationDeliveries.errorCode,
-			errorMessage: notificationDeliveries.errorMessage,
-			attempts: notificationDeliveries.attempts,
-			createdAt: notificationDeliveries.createdAt,
+			errorCode: dead.errorCode,
+			errorMessage: dead.errorMessage,
+			attempts: dead.attempts,
+			createdAt: dead.createdAt,
 		})
-		.from(notificationDeliveries)
-		.innerJoin(notifications, eq(notificationDeliveries.notificationId, notifications.id))
-		.where(eq(notificationDeliveries.status, 'dead'))
-		.orderBy(desc(notificationDeliveries.createdAt))
-		.limit(20);
+		.from(dead)
+		.innerJoin(notifications, eq(dead.notificationId, notifications.id))
+		.orderBy(desc(dead.createdAt), desc(dead.id))
+		.limit(DEAD_DELIVERIES_SHOWN);
 
 	return rows.map((r) => ({
 		id: r.id,

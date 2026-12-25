@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { parseKeyRing } from '#lib/server/security/aes-gcm.ts';
-import type { ProviderEntry, ProviderRegistry } from './connections';
+import { decryptAesGcm, parseKeyRing } from '#lib/server/security/aes-gcm.ts';
+import { type ProviderEntry, type ProviderRegistry, providerKeyLocation } from './connections';
 
 const KEY = parseKeyRing('3f9c2a1b7e4d5c6f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f');
 const PLAINTEXT = 'gsk_brand_new_key_value';
@@ -80,7 +80,8 @@ describe('saveProviderConnectionSettings', () => {
 		expect(result).toEqual({ ok: true, version: 3, auditRecorded: true });
 
 		const written = dbAccess.saveProviderConnection.mock.calls[0]?.[1];
-		expect(written.apiKeyCiphertext).toMatch(/^v2:[0-9a-f]{8}:[A-Za-z0-9+/=]+:[A-Za-z0-9+/=]+$/);
+		await expect(decryptAesGcm(written.apiKeyCiphertext, KEY, providerKeyLocation('openai'))).resolves.toBe(PLAINTEXT);
+		await expect(decryptAesGcm(written.apiKeyCiphertext, KEY, providerKeyLocation('groq'))).rejects.toThrow();
 		expect(written.apiKeyCiphertext).not.toContain(PLAINTEXT);
 		expect(JSON.stringify(written)).not.toContain(PLAINTEXT);
 

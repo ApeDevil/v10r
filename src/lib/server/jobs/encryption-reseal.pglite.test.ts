@@ -1,13 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { providerKeyLocation } from '#lib/server/ai/connections.ts';
 import { providerConnection } from '#lib/server/db/schema/ai/provider-connection.ts';
 import { user } from '#lib/server/db/schema/auth/_better-auth.ts';
 import { sourceConnection } from '#lib/server/db/schema/name-check/source-connection.ts';
+import { sourceSecretLocation } from '#lib/server/name-check/connections.ts';
 import { encryptAesGcm, keyIdOf, openSecret, parseKeyRing } from '#lib/server/security/aes-gcm.ts';
 import { makeUser } from '#lib/server/test/fixtures.ts';
 
 const OLD_KEY = '3f9c2a1b7e4d5c6f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f';
 const NEW_KEY = 'a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90';
 const LOST_KEY = '9e8d7c6b5a49382716051f2e3d4c5b6a79881726354f4e3d2c1b0a9f8e7d6c5b';
+/** Sealed under OLD_KEY before envelopes named their record; opens for any. */
+const UNBOUND_ENVELOPE = 'v2:1581b9c2:iBX08aE4zddcQpMv:i2RMT9Q9qh+WeZaAJUv78OXVUH5DQowhbuwAbk2evkzq8FFb7cw=';
+const UNBOUND_PLAINTEXT = 'sk-test-before-binding';
 const UNTOUCHED = new Date('2026-01-01T00:00:00Z');
 const ADMIN = makeUser({ id: 'user-key-admin' });
 
@@ -35,12 +40,12 @@ async function storeSecrets(providerKey: string, sourceKey: string) {
 		...owned,
 		provider: 'groq',
 		modelId: 'model',
-		apiKeyCiphertext: await encryptAesGcm('provider-secret', parseKeyRing(providerKey)),
+		apiKeyCiphertext: await encryptAesGcm('provider-secret', parseKeyRing(providerKey), providerKeyLocation('groq')),
 	});
 	await db.insert(sourceConnection).values({
 		...owned,
 		vendor: 'tavily',
-		secretCiphertext: await encryptAesGcm('source-secret', parseKeyRing(sourceKey)),
+		secretCiphertext: await encryptAesGcm('source-secret', parseKeyRing(sourceKey), sourceSecretLocation('tavily')),
 	});
 }
 
@@ -74,8 +79,12 @@ describe('key rotation over the stored credentials', () => {
 		for (const envelope of [provider.apiKeyCiphertext, source.secretCiphertext]) {
 			expect(envelope?.split(':')[1]).toBe(await keyIdOf(NEW_KEY));
 		}
-		expect((await openSecret(provider.apiKeyCiphertext, newRing)).plaintext).toBe('provider-secret');
-		expect((await openSecret(source.secretCiphertext, newRing)).plaintext).toBe('source-secret');
+		expect((await openSecret(provider.apiKeyCiphertext, newRing, providerKeyLocation('groq'))).plaintext).toBe(
+			'provider-secret',
+		);
+		expect((await openSecret(source.secretCiphertext, newRing, sourceSecretLocation('tavily'))).plaintext).toBe(
+			'source-secret',
+		);
 		for (const row of [provider, source]) expect(row).toMatchObject({ version: 7, updatedAt: UNTOUCHED });
 	});
 
@@ -90,9 +99,44 @@ describe('key rotation over the stored credentials', () => {
 
 		deployWith(NEW_KEY, LOST_KEY);
 		expect(await encryptionReseal()).toBe(1);
-		expect((await openSecret((await providerRow()).apiKeyCiphertext, parseKeyRing(NEW_KEY))).plaintext).toBe(
-			'provider-secret',
+		const recovered = await openSecret(
+			(await providerRow()).apiKeyCiphertext,
+			parseKeyRing(NEW_KEY),
+			providerKeyLocation('groq'),
 		);
+		expect(recovered.plaintext).toBe('provider-secret');
+	});
+
+	it('binds credentials stored before binding to their own record, without a new key', async () => {
+		await storeSecrets(OLD_KEY, OLD_KEY);
+		await db.update(providerConnection).set({ apiKeyCiphertext: UNBOUND_ENVELOPE });
+		await db.update(sourceConnection).set({ secretCiphertext: UNBOUND_ENVELOPE });
+		deployWith(OLD_KEY);
+
+		expect(await encryptionReseal()).toBe(2);
+		expect(await encryptionReseal()).toBe(0);
+
+		const ring = parseKeyRing(OLD_KEY);
+		const provider = await providerRow();
+		const source = await sourceRow();
+		for (const [envelope, own, foreign] of [
+			[provider.apiKeyCiphertext, providerKeyLocation('groq'), sourceSecretLocation('tavily')],
+			[source.secretCiphertext, sourceSecretLocation('tavily'), providerKeyLocation('groq')],
+		] as const) {
+			expect(await openSecret(envelope, ring, own)).toMatchObject({ plaintext: UNBOUND_PLAINTEXT, stale: false });
+			expect(await openSecret(envelope, ring, foreign)).toMatchObject({ plaintext: null, status: 'undecryptable' });
+		}
+		for (const row of [provider, source]) expect(row).toMatchObject({ version: 7, updatedAt: UNTOUCHED });
+	});
+
+	it('reports a credential copied from another record and leaves it as it was', async () => {
+		await storeSecrets(OLD_KEY, OLD_KEY);
+		const copied = (await providerRow()).apiKeyCiphertext;
+		await db.update(sourceConnection).set({ secretCiphertext: copied });
+		deployWith(NEW_KEY, OLD_KEY);
+
+		await expect(encryptionReseal()).rejects.toThrow(/1 stored secret\(s\).*re-sealed 1/);
+		expect((await sourceRow()).secretCiphertext).toBe(copied);
 	});
 
 	it('keeps a credential an administrator replaced after the sweep had read the old one', async () => {
