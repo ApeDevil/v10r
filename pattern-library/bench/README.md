@@ -115,6 +115,13 @@ Method, findings and decision: `state-architectures/README.md`.
 
 Protocol, calibration and limits: `application-delivery/README.md`.
 
+| File | Status |
+|---|---|
+| `application-delivery-asset-list/operator/runs.json` | The 18 counted runs of the small application (#538). The checks of `asset-list` count as **exposed** since 2026-12-25. |
+| `application-delivery-asset-list/applications.json` | The first attempt of every run. |
+
+Findings, failures and decision: `application-delivery-asset-list/README.md`.
+
 ## Implementation accuracy (#436)
 
 | File | Status |
