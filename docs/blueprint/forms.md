@@ -65,6 +65,16 @@ Schema definition is skill territory; **where** schemas live in v10r is not:
 
 Export `v.InferInput<typeof schema>` types alongside each schema for reuse.
 
+### One verdict on both sides
+
+The browser and the server run the same schema, but not on the same text: a posted line break
+arrives as CRLF, so a message at its limit passed in the browser and failed on the server. Text
+fields therefore take their rules from `#lib/schemas/text-rules.ts`: `unixLineBreaks()` first in a
+multi-line pipe, a `maxLength`, and `singleLine()` or `textBlock()`, because PostgreSQL `text`
+refuses U+0000 and the write would end as a 500. Every check carries its own message: Valibot's
+default repeats the received value. `input-boundary.test.ts` walks every schema in `#lib/schemas/`
+and fails on a text field without a bound, a control-character rule or a message.
+
 ---
 
 ## Server + Client Wiring
@@ -323,13 +333,19 @@ browser where the next account reads it.
 
 | Piece | Where | Rule |
 |---|---|---|
-| Draft store | `src/lib/state/form-draft.ts` | `localStorage` key `v10r:form-draft:<userId or anon>:<formId>`, envelope `{ v, savedAt, data }`. A read keeps only the form's own fields with the form's types; a write keeps only the fields that differ from the loaded data, laid over a draft still on offer, and drops credential-like names (password, token, card, …) and `exclude`d fields. Storage is injected and every failure is "no draft" |
-| Superforms binding | `src/lib/state/form-draft.svelte.ts` | `createFormDraft(sf, { formId, owner })`: debounced writes while tainted, a stored draft that differs from the form becomes an **offer**, `clear()` in `onUpdated` on a valid submit. Storage is touched only in `$effect`, so SSR and hydration agree |
-| Offer UI | `DraftRecoveryNotice` (composite) | Restore or discard. A draft is never applied without a click |
+| Draft store | `src/lib/state/form-draft.ts` | One `localStorage` slot per page load, `v10r:form-draft:<userId or anon>:<formId>:<page load>`, on the slots of `document-drafts.ts`, so two tabs never overwrite each other. A write keeps only the fields that differ from the loaded data, each with the value it replaced, and drops credential-like names (password, token, card, …) and `exclude`d fields. A read keeps only the form's own fields with the form's types. Storage is injected and every failure is "no draft" |
+| Recovery | `src/lib/state/form-draft-recovery.ts` | Follows the Superforms data: every change is stored in the same task, with no debounce to lose on a crash. Framework-free, so every order of events is tested |
+| Superforms binding | `src/lib/state/form-draft.svelte.ts` | `createFormDraft(sf, { formId, owner })` and `use:enhance={draft.submission}`. A stored draft that differs from the form becomes an **offer**. Storage is touched only in `$effect`, so SSR and hydration agree |
+| Offer UI | `DraftRecoveryNotice` (composite) | Restore or discard. A field with a newer value is listed with the drafted text and changes only through **Replace them with my draft** |
 | Leave guard | `src/lib/state/leave-guard.svelte.ts` | `guardUnsavedChanges(isDirty, message)`: one `beforeNavigate` — a `confirm` for in-app navigation, `cancel()` for `type === 'leave'` so the browser shows its own unload prompt. No own `beforeunload` listener |
 
+**What Superforms does to typed text.** It writes every answer of the server over the form, and new
+page data too, and calls the result clean. So `isTainted()` is false after a refused submit, and
+text typed while the request ran is gone. `form-draft-recovery.ts` puts that text back, keeps the draft of a
+refused submit, and offers input that a page refresh replaced.
+
 **Guard only what is lost.** A form whose draft was written loses nothing on leave, so its guard
-predicate is `isTainted() && draft.saveFailed` — the prompt appears only when the browser refused
+predicate is `draft.saveFailed` — the prompt appears only when the browser refused
 the write (quota, private mode) or a changed field holds what a draft cannot carry (a nested object). A component with no draft (the palette workshop) guards plain
 `dirty`.
 
@@ -338,17 +354,21 @@ convenience for the person at this browser, not a record, and it must not outliv
 on a shared machine. Work that has to survive sign-out is a server-side draft
 (`versioned-document-session`), not this.
 
-**Limits.** A restore puts back the fields the person changed, also over a newer value saved from
-another device in the meantime; a form edited in two places needs a version check on save.
-Everyone signed out in one browser shares the `anon` draft, so pass no draft to a public form that
-asks for personal data. A form that edits many records names the record in `formId`
-(`product:42`). Drafts do not expire.
+**Limits.** An action that redirects sends no form back, so call `draft.clear()` in `onResult` once
+the redirect means success, not a trip to the sign-in page. The same goes for a reset button:
+without it the emptied text is offered back. When a submit was accepted but its answer never
+arrived, an edit form drops the draft on the next load because the data already matches; a create
+form offers it again, so guard the action with an idempotency key. Everyone signed out in one
+browser shares the `anon` drafts, so pass no draft to a public form that asks for personal data. A
+form that edits many records names the record in `formId` (`product:42`) and sits in a `{#key}` for
+it, because the binding keeps the record it started with. Drafts do not expire.
 
 **Invariants.**
 - A draft is offered, never applied on its own, and never offered when it equals the form.
+- Restoring never replaces a newer value; the person sees both and chooses.
 - No credential-like field and no field outside the form's shape is ever written.
 - Drafts are keyed per account; another account in the same browser sees none.
-- A valid submit clears the draft.
+- An accepted submit clears the draft of the page that sent it; a refused one does not.
 
 Live: `/showcases/forms/advanced/draft`.
 

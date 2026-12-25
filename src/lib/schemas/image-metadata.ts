@@ -6,15 +6,16 @@
  * `showcase/` path would misreport a production contract as demo data.
  */
 import * as v from 'valibot';
+import { singleLine, textBlock, unixLineBreaks } from './text-rules.ts';
 
 /** Semantic image categories the user (or AI) classifies an image into. */
 export const IMAGE_CATEGORIES = ['photo', 'illustration', 'screenshot', 'diagram', 'document', 'other'] as const;
-export const imageCategorySchema = v.picklist(IMAGE_CATEGORIES);
+export const imageCategorySchema = v.picklist(IMAGE_CATEGORIES, 'Select a category');
 export type ImageCategory = v.InferOutput<typeof imageCategorySchema>;
 
 /** Three-tier confidence bucket. Never a raw float — advisory only, never gates save. */
 export const CONFIDENCE_TIERS = ['high', 'medium', 'low'] as const;
-export const confidenceTierSchema = v.picklist(CONFIDENCE_TIERS);
+export const confidenceTierSchema = v.picklist(CONFIDENCE_TIERS, 'Unknown confidence tier');
 export type ConfidenceTier = v.InferOutput<typeof confidenceTierSchema>;
 
 /** The content fields whose provenance (empty | ai-draft | human) and confidence we track. */
@@ -23,7 +24,7 @@ export type MetadataFieldKey = (typeof METADATA_FIELD_KEYS)[number];
 
 /** Per-field provenance, displayed as an affordance and persisted as audit. */
 export const PROVENANCE_STATES = ['empty', 'ai-draft', 'human'] as const;
-export const provenanceStateSchema = v.picklist(PROVENANCE_STATES);
+export const provenanceStateSchema = v.picklist(PROVENANCE_STATES, 'Unknown provenance');
 export type ProvenanceState = v.InferOutput<typeof provenanceStateSchema>;
 export type FieldProvenance = Record<MetadataFieldKey, ProvenanceState>;
 
@@ -60,17 +61,28 @@ export function analysisIsEmpty(a: ImageAnalysis): boolean {
 
 export const imageMetadataSaveSchema = v.object({
 	/** Which image this metadata belongs to (hidden field, set at upload-confirm). */
-	imageId: v.pipe(v.string(), v.nonEmpty()),
-	title: v.pipe(v.string(), v.trim(), v.nonEmpty('Title is required'), v.maxLength(200, 'Max 200 characters')),
-	caption: v.optional(v.pipe(v.string(), v.trim(), v.maxLength(2000, 'Max 2000 characters')), ''),
+	imageId: v.pipe(v.string(), v.nonEmpty(), v.maxLength(200, 'Unknown image'), singleLine('Unknown image')),
+	title: v.pipe(
+		v.string(),
+		v.trim(),
+		v.nonEmpty('Title is required'),
+		v.maxLength(200, 'Max 200 characters'),
+		singleLine(),
+	),
+	caption: v.optional(
+		v.pipe(v.string(), unixLineBreaks(), v.trim(), v.maxLength(2000, 'Max 2000 characters'), textBlock()),
+		'',
+	),
 	altText: v.pipe(
 		v.string(),
+		unixLineBreaks(),
 		v.trim(),
 		v.nonEmpty('Alt text is required for accessibility'),
 		v.maxLength(250, 'Max 250 characters'),
+		textBlock(),
 	),
 	keywords: v.pipe(
-		v.array(v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(50))),
+		v.array(v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(50, 'Max 50 characters'), singleLine())),
 		v.maxLength(25, 'Max 25 keywords'),
 	),
 	category: imageCategorySchema,

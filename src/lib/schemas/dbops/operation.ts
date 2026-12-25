@@ -6,5 +6,5 @@ import * as v from 'valibot';
  * extensible and so Superforms has a schema to validate.
  */
 export const startOperationSchema = v.object({
-	kind: v.optional(v.picklist(['reset_from_parent']), 'reset_from_parent'),
+	kind: v.optional(v.picklist(['reset_from_parent'], 'Unknown operation'), 'reset_from_parent'),
 });

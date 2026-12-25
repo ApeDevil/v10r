@@ -307,11 +307,18 @@ export const db = drizzle(pool, { schema: { ...schema, ...relations } });
 
 ### Import direction
 
-Framework coupling is confined to the adapter kit (`server/http/`), files suffixed `*.adapter.ts` / `*.hook.ts`, and scheduler-boot code reading the `building` / `dev` flags. That rule holds with **zero exceptions** and is asserted by the architecture gate.
+Framework coupling is confined to the adapter kit (`server/http/`), files suffixed `*.adapter.ts` / `*.hook.ts`, and scheduler-boot code reading the `building` / `dev` flags.
 
-The other three invariants are enforced as a **ratchet rather than a clean bill of health**, because the codebase does not yet satisfy them: 68 cross-domain imports still reach past a barrel, 11 modules under `db/` still import a sibling domain, and 20 of the 40 server domains sit in one mutually-recursive cluster. Those counts are recorded in the gate and may only go down. Earlier revisions of this document claimed the graph was "a verified DAG"; nothing verified it, and it was not true.
+The architecture gate (`src/lib/architecture.gate.test.ts`) holds every rule below as a **ratchet**: it lists the exceptions that remain, and fails on a new one and on one that no longer applies. Its lists are the source, and it compares this table with them.
 
-Fixing the `db/` back-edges is the highest-leverage move: removing just those splits the 20-domain cluster into a 10-domain and a 3-domain one.
+| Rule | Recorded exceptions |
+|---|---|
+| Domain modules import no framework surface | 0 |
+| Domain modules read no environment variable | 25 |
+| Cross-domain imports resolve to the target barrel | 41 |
+| `db/` imports no sibling domain | 0 |
+| No domain sits in an import cycle | 2 |
+| Components import downward only | 3 |
 
 ---
 

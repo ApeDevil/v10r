@@ -90,7 +90,7 @@ Decisions before anything is published:
 
 1. `search_patterns` — ranked lexical search over an English index (words of another language nothing could match are named under `Not read`), hits graded strong/partial/weak (weak-only = not covered); `detail` ids/compact/summary; `category`/`tier`/`maturity` facets; `query: "*"` browses the category map; `terms: true` adds how the Domain Lexicon read each word (bridges and cautions show by default)
 2. `get_pattern` — the card by `id`, or up to 5 by `ids`; `sections` returns part of each and names what it withheld
-3. `get_file_excerpt` — bounded line-numbered read of referenced repo files (max 250 lines; secrets denied); `section` (or a `#heading` on the path) reads one heading or declaration
+3. `get_file_excerpt` — bounded read, with its path and line range, of referenced repo files (max 250 lines; secrets denied); `section` (or a `#heading` on the path) reads one heading or declaration
 4. `trace_capability` — concept → docs → code → tests → showcase trail
 5. `recommend_emulation_plan` — deterministic, dependency-ordered plan assembly (no inference); `target_infra` marks steps the target cannot support, `detail: "outline"` drops the per-step depth
 6. `explore_patterns` — the dependency explorer: one record with its relationships, needs, evidence and adoption plan, or the overview

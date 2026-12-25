@@ -21,7 +21,7 @@ the same state always gives the same result, and nothing is predicted.
 | Decision | Question | Rule in the playground |
 |---|---|---|
 | **Discovery** | What can a person see before any code is there? | A static catalog declares every panel, nested tool and command. Nothing is reachable only after its code has loaded |
-| **Supply** | When is a unit's code fetched? | On an explicit open, or when saved state brings the unit back. Never on a guess |
+| **Supply** | When is a unit's code fetched? | On an explicit open, or when saved state brings the unit back. Never on a guess. A small usable part, here the notes editor, may come with the page and leave the rest for first use |
 | **Initialization** | What starts once the code is there? | The panel mounts once and registers each listener, observer and timer by name |
 | **Suspension** | What does a hidden panel do? | It stays mounted and keeps its state. Showing it again fetches nothing |
 | **Retention** | What outlives closing? | The edits, which belong to the document and not to the component, and the evaluated code. All work ends |
@@ -51,27 +51,34 @@ Every transition is one event in a **supply log**, labelled **observed**, **infe
 
 One task (open the sheet, edit it, open its nested tool, open the notes, close and reopen) ran on
 both pages, built from one commit, in headless Chromium on a cloud machine: 556 trials, with a
-second eager arm as the noise floor. The figures are from the second run, after the first had led to
-two repairs. The criteria were fixed before the run. "Slow phone" is
+second eager arm as the noise floor. The figures are from the third run, after the first had led to
+two repairs and the second to splitting the notes. The criteria were fixed before each run. "Slow phone" is
 emulation (150 ms latency, 1.6 Mbit/s, CPU slowed 4×), on a phone-sized viewport.
 
 | Measure | Eager | Adaptive | Evidence |
 |---|---:|---:|---|
-| Script and style before first use, gzip | 458.0 KB | 442.8 KB | inferred from the files |
-| Requests before first use | 171 | 154 | observed |
-| Script and style for the whole task, gzip | 458.0 KB | 458.3 KB | inferred from the files |
-| Desk ready, slow phone | 9,403 ms | 9,086 ms | simulated, inside the noise |
-| First opening of the sheet, slow phone | 79 ms | 337 ms | simulated |
-| First opening of the notes, slow phone | 53 ms | 387 ms | simulated |
-| Reopening the sheet, desktop | 3.9 ms | 3.8 ms | observed |
-| Opening the sheet after a reload, desktop | 7.5 ms | 14.3 ms | observed |
+| Script and style before first use, gzip | 426.2 KB | 412.5 KB | inferred from the files |
+| Requests before first use | 179 | 166 | observed |
+| Script and style for the whole task, gzip | 426.2 KB | 426.4 KB | inferred from the files |
+| Desk ready, slow phone | 9,164 ms | 8,889 ms | simulated, inside the noise |
+| First opening of the sheet, slow phone | 284 ms | 508 ms | simulated |
+| First opening of the notes editor, slow phone | 172 ms | 92 ms | simulated |
+| The same, until its preview shows | 172 ms | 361 ms | simulated |
+| Reopening the sheet, desktop | 7.3 ms | 8.3 ms | observed |
+| Opening the sheet after a reload, desktop | 14.3 ms | 31.1 ms | observed |
 | Work left after closing, desktop and phone-sized | 0 | 0 | observed |
 
-Adaptive supply met its target, less startup code, by 15.3 KB or 3.3 %. It failed two others. The
-first opening of the notes took 334 ms longer than eager on the slow phone, over the 300 ms bound,
-and the first opening after a reload or on a return visit was 5 to 15 ms slower on desktop hardware,
-although nothing was downloaded. Edits, discoverability, failure handling, idle work and work after
+Adaptive supply met its target, less startup code, by 13.6 KB or 3.2 %, and every
+first opening stayed within the bound of 300 ms over eager on the slow phone (188 to 248 ms). It
+failed one other: the first opening after a reload or on a return visit was 11 to 20 ms slower at
+full CPU speed, although nothing was downloaded. Edits, discoverability, failure handling, idle work and work after
 closing were the same in both.
+
+**Count the files, not only the bytes.** Before the split, the first opening of the notes took 316 to
+339 ms longer than eager on the same machine. It needed 8 files, and over HTTP/1.1 Chromium fetches
+at most six at once, so two waited for a second round trip. The editor now comes with the page for
+2 KB more, and its preview needs 5 files. Over HTTP/2 there is no such queue, and there the unsplit
+notes were already within the bound.
 
 **Reopening costs nothing if loaded code is handed back at once.** In the first run every reopening
 was about 10 ms slower, because `import()` finishes after the click even for loaded code and the
@@ -80,7 +87,7 @@ waiting. After a reload the code has to run again, so that one frame remains.
 
 A separate **synthetic** benchmark, on generated features and not the Desk, agrees in direction: on
 the slow profile, code had to leave about 28 KB (gzip) unused for every extra request before
-loading on demand paid for itself. The Desk's three units are 4 to 7 KB each and need 4 to 7
+loading on demand paid for itself. The Desk's units on demand are 3 to 7 KB each and need 4 or 5
 requests. That figure belongs to the synthetic setup and is not a threshold for another project.
 
 ## When eager is preferable
@@ -92,7 +99,7 @@ Load everything with the page when one of these holds:
 - **Most units are used in most sessions.** The total transfer is the same, as it was here, and
   every first opening adds a wait.
 - **Opening must feel immediate on slow connections.** Eager won every
-  first opening that was measured.
+  first opening whose code was fetched on use.
 - **The page must work offline after one visit.** A unit never opened cannot load offline.
 - **Nobody has compared the two.** Adaptive supply adds states, a failure path and a release-skew
   case. Startup bytes alone do not show whether that is repaid.
@@ -106,7 +113,7 @@ either supply.
 ## Limits
 
 - **Scale.** Three small units. The result says nothing about larger or more numerous panels.
-- **Devices and network.** No real phone, radio or battery, and no CDN compression or HTTP/3. The
+- **Devices and network.** No real phone, radio or battery, and no CDN compression or HTTP/3, and HTTP/2 only in one check. The
   lab server sent files uncompressed over one machine's loopback.
 - **Browsers.** Chromium only. Phone figures come from a phone-sized window with simulated touch.
 - **Server cost** was not measured. Every file involved is static and no function ran.

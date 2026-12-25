@@ -95,9 +95,9 @@ describe('adoption limits against the synthetic runs of #372', () => {
 	});
 });
 
-describe('adoption rules against the Desk run of #393', () => {
+describe('adoption rules against the Desk run of #440', () => {
 	const desk = SUPPLY_ADOPTION_CASES.find((entry) => entry.id === 'desk-playground');
-	const report = readFileSync(join(ROOT, 'scripts/afs/playground-benchmark/results/d9d1f00/report.md'), 'utf8');
+	const report = readFileSync(join(ROOT, 'scripts/afs/playground-benchmark/results/3c2388c/report.md'), 'utf8');
 
 	it('brackets every first-use penalty measured on the slow profile', () => {
 		if (!desk) throw new Error('the Desk case is missing');
@@ -105,7 +105,9 @@ describe('adoption rules against the Desk run of #393', () => {
 		const measured = report
 			.split(/^### /m)
 			.filter((section) => /^N1 · \S+ · C0 /.test(section))
-			.flatMap((section) => [...section.matchAll(/^\| first activation \w+ \|.*?\| \+(\d+) \|/gm)])
+			.flatMap((section) => [
+				...section.matchAll(/^\| first activation (?:P1|T1|P2 with its preview) \|.*?\| \+(\d+) \|/gm),
+			])
 			.map(([, penalty]) => Number(penalty));
 		expect(measured).toHaveLength(6);
 		for (const penalty of measured) {
@@ -116,7 +118,9 @@ describe('adoption rules against the Desk run of #393', () => {
 
 	it('takes the activation overhead of the Desk from every opening of already loaded code', () => {
 		const overheads = [
-			...report.matchAll(/^- (N[01]) \S+ C[012] (?:P1|T1|P2)(?: \(S9\))? latency: ([+−]?)([\d.]+) ms/gm),
+			...report.matchAll(
+				/^- (N[01]) \S+ C[012] (?:P1|T1|P2 with its preview)(?: \(S9\))? latency: ([+−]?)([\d.]+) ms/gm,
+			),
 		].map(
 			([, profile, sign, ms]) =>
 				((sign === '−' ? -1 : 1) * Number(ms)) / (profile === 'N1' ? SLOW_PHONE.cpuSlowdown : 1),

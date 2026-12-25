@@ -218,7 +218,7 @@ onDestroy(() => {
 	</div>
 	<div class="relative flex-1 min-h-0 overflow-auto">
 		{#if Panel}
-			<Panel {panelId} documentKey={type} {unit} {producer} {sessions} {command} />
+			<Panel {panelId} documentKey={type} {unit} {producer} {sessions} {command} parts={modules.parts} />
 		{:else if failure}
 			<PanelEmptyState icon="i-lucide-triangle-alert" title="Could not load {entry.definition.label}" description={attempt > 1 ? `${failure.reason} ${RELOAD_HINT}` : failure.reason}>
 				<Button size="sm" onclick={retry}>Retry</Button>

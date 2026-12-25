@@ -216,6 +216,10 @@ compiled in an ephemeral container, vendored as artifacts, and benchmarked at
 serialization and transfer cost, without which a WASM benchmark is a comparison of two
 different problems.
 
+The page's boundary comparison runs in that worker too. `scripts/perf/main-thread-probe.ts`
+measures it: tasks above 50 ms, key to next frame against 16 ms, completion, and what outlives
+leaving the page.
+
 `vite.config.ts` pins `worker.format: 'es'`; the dev/prod IIFE difference is a real trap and
 is commented there.
 

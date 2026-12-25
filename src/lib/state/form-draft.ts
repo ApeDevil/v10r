@@ -2,15 +2,17 @@
  * Form drafts: what a person typed, kept in the browser until they submit, so a closed tab,
  * a crash or an expired session costs nothing.
  *
- * Framework-free — `form-draft.svelte.ts` binds it to a Superforms form. Storage is injected
- * (`() => Storage | null`, like `spreadsheet-drafts.ts`), so private mode, a full quota or SSR
- * degrade to "no draft" instead of an exception.
+ * Framework-free — `form-draft-recovery.ts` follows a Superforms form with it. Each page load writes
+ * a slot of its own (`document-drafts.ts`), so a second tab never erases the first one's draft.
+ * Storage is injected (`() => Storage | null`), so private mode, a full quota or SSR degrade to
+ * "no draft" instead of an exception.
  *
  * What a draft never holds: fields outside the form's own shape, values whose type differs
  * from the form's, and anything that looks like a credential — password, token, card number
  * and the like are dropped by name before a write, whatever the caller excluded. A draft is a
  * convenience, not a record: sign-out's `Clear-Site-Data: "storage"` erases it on purpose.
  */
+import { createDocumentDrafts } from './document-drafts.ts';
 
 /**
  * Words that mark a field a draft never stores, whatever the form says. Field names are split
@@ -59,21 +61,28 @@ export function isSensitiveField(name: string): boolean {
 type DraftValue = string | number | boolean | string[];
 
 export interface FormDraft<T> {
+	key: string;
 	savedAt: number;
 	data: Partial<T>;
+	/** What each drafted field held before the person changed it. */
+	base: Partial<T>;
 }
 
 export interface FormDraftStore<T> {
-	/** The stored draft, sanitised against the form's shape — or null when there is none. */
-	read(): FormDraft<T> | null;
+	/** The drafts earlier page loads and other tabs left for this form, newest first. */
+	list(): FormDraft<T>[];
 	/**
-	 * Store what the person changed: the fields of `data` that differ from `base` (the data the form
-	 * was loaded with), over a draft still on offer. A field left alone is not stored, so a restore
-	 * never puts its old value back over a newer one. False when any change could not be kept: the
-	 * browser refused, or a changed field holds a value a draft cannot carry.
+	 * Store the fields of `data` that differ from `base`, the data the form was loaded with. False
+	 * when any change could not be kept: the browser refused, or a changed field holds a value a
+	 * draft cannot carry.
 	 */
-	write(data: T, base?: T, offered?: Partial<T>): boolean;
+	write(data: T, base?: T): boolean;
+	/** Forget this page load's own draft. */
 	clear(): void;
+	/** Drop a listed draft once it was restored or waved off. */
+	discard(key: string): void;
+	/** Leave the current draft behind as a listed one and write to a new slot from here on. */
+	handOver(): void;
 }
 
 export interface FormDraftStoreOptions<T> {
@@ -86,11 +95,6 @@ export interface FormDraftStoreOptions<T> {
 	version?: number;
 	exclude?: readonly (keyof T & string)[];
 	storage: () => Storage | null;
-	now?: () => number;
-}
-
-export function formDraftKey(formId: string, owner: string | null): string {
-	return `v10r:form-draft:${owner ?? 'anon'}:${formId}`;
 }
 
 function isDraftValue(value: unknown): value is DraftValue {
@@ -129,68 +133,109 @@ function changed(a: unknown, b: unknown): boolean {
 	return JSON.stringify(a) !== JSON.stringify(b);
 }
 
-/** True when restoring `draft` would change `current` — a draft equal to the form is no offer. */
-export function draftDiffers<T extends object>(draft: Partial<T>, current: T): boolean {
-	return Object.entries(draft).some(([name, value]) => changed(value, (current as Record<string, unknown>)[name]));
+/** The fields of `data` that no longer hold what `base` holds. */
+export function changedFields<T extends object>(data: T, base: T): Partial<T> {
+	return Object.fromEntries(
+		Object.entries(data).filter(([name, value]) => changed(value, (base as Record<string, unknown>)[name])),
+	) as Partial<T>;
 }
 
+export interface DraftComparison<T> {
+	/** Drafted fields the form still shows as they were before the draft. */
+	restorable: Partial<T>;
+	/** Drafted fields that got another value since, by a newer save or by typing. */
+	contested: Partial<T>;
+}
+
+/** What restoring `draft` would change in `current`; a drafted value the form already shows is in neither part. */
+export function compareDraft<T extends object>(
+	draft: Pick<FormDraft<T>, 'data' | 'base'>,
+	current: T,
+): DraftComparison<T> {
+	const now = current as Record<string, unknown>;
+	const base = draft.base as Record<string, unknown>;
+	const open = Object.entries(draft.data).filter(([name, value]) => changed(value, now[name]));
+	const part = (contested: boolean) =>
+		Object.fromEntries(open.filter(([name]) => changed(now[name], base[name]) === contested)) as Partial<T>;
+	return { restorable: part(false), contested: part(true) };
+}
+
+interface StoredDraft {
+	data: object;
+	base: object;
+}
+
+const isStoredDraft = (content: unknown): content is StoredDraft =>
+	typeof (content as StoredDraft | null)?.data === 'object' && typeof (content as StoredDraft).base === 'object';
+
 export function createFormDraftStore<T extends object>(options: FormDraftStoreOptions<T>): FormDraftStore<T> {
-	const key = formDraftKey(options.formId, options.owner);
 	const version = options.version ?? 1;
 	const exclude: readonly string[] = options.exclude ?? [];
 	const fields = draftableFields(options.template, exclude);
-	const now = options.now ?? Date.now;
 
-	function storage(): Storage | null {
+	const openSlot = () =>
+		createDocumentDrafts<StoredDraft>(
+			() => {
+				const storage = options.storage();
+				if (!storage) throw new Error('This browser offers no storage');
+				return storage;
+			},
+			{
+				namespace: 'form',
+				userId: options.owner ?? 'anon',
+				fileId: options.formId,
+				writerId: crypto.randomUUID(),
+				accepts: isStoredDraft,
+			},
+		);
+	let slot = openSlot();
+
+	/** Run a storage access; false when the browser refuses it. */
+	function attempt(access: () => void): boolean {
 		try {
-			return options.storage();
+			access();
+			return true;
 		} catch {
-			return null;
+			return false;
 		}
 	}
 
 	return {
-		read() {
-			let raw: string | null;
-			try {
-				raw = storage()?.getItem(key) ?? null;
-			} catch {
-				return null;
-			}
-			if (!raw) return null;
-			let envelope: unknown;
-			try {
-				envelope = JSON.parse(raw);
-			} catch {
-				return null;
-			}
-			const { v, savedAt, data } = (envelope ?? {}) as { v?: unknown; savedAt?: unknown; data?: unknown };
-			if (v !== version || typeof savedAt !== 'number') return null;
-			const clean = sanitize(data, options.template, fields);
-			return Object.keys(clean).length > 0 ? { savedAt, data: clean } : null;
+		list() {
+			const drafts: FormDraft<T>[] = [];
+			attempt(() => {
+				for (const { key, version: stored, updatedAt, content } of slot.list()) {
+					const data = sanitize(content.data, options.template, fields);
+					if (stored !== version || Object.keys(data).length === 0) continue;
+					drafts.push({ key, savedAt: updatedAt, data, base: sanitize(content.base, options.template, fields) });
+				}
+			});
+			return drafts;
 		},
 
-		write(data, base = options.template, offered) {
-			const target = storage();
-			if (!target) return false;
-			const edits = Object.entries(data).filter(([name, value]) =>
-				changed(value, (base as Record<string, unknown>)[name]),
+		write(data, base = options.template) {
+			const edits = changedFields(data, base);
+			const kept = sanitize(edits, options.template, fields);
+			const names = Object.keys(kept);
+			const stored = attempt(() => {
+				if (names.length > 0) slot.write(version, { data: kept, base: sanitize(base, options.template, names) });
+				else slot.clear();
+			});
+			return (
+				stored && Object.keys(edits).every((name) => name in kept || exclude.includes(name) || isSensitiveField(name))
 			);
-			const kept = sanitize(Object.fromEntries(edits), options.template, fields);
-			try {
-				target.setItem(key, JSON.stringify({ v: version, savedAt: now(), data: { ...offered, ...kept } }));
-				return edits.every(([name]) => name in kept || exclude.includes(name) || isSensitiveField(name));
-			} catch {
-				return false;
-			}
 		},
 
 		clear() {
-			try {
-				storage()?.removeItem(key);
-			} catch {
-				// Nothing to clear if storage is gone.
-			}
+			attempt(() => slot.clear());
+		},
+
+		discard(key) {
+			attempt(() => slot.discard(key));
+		},
+
+		handOver() {
+			slot = openSlot();
 		},
 	};
 }

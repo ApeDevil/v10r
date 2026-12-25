@@ -19,7 +19,7 @@ import * as v from 'valibot';
 import {
 	canonicalJson,
 	copyBoundedJson,
-	hasNul,
+	isStorableText,
 	type JsonBounds,
 	type JsonObject,
 	type JsonValue,
@@ -104,6 +104,11 @@ const recordFrame = v.strictObject({
 	removed: v.array(v.unknown()),
 });
 
+/** What any part of a record must be before a kind judges it; the editor's operations ask the same. */
+export function recordBounds(limits: AttributeLimits): JsonBounds {
+	return { depth: limits.opaqueDepth + 6, entries: limits.recordBytes, stringLength: limits.multilineLength };
+}
+
 function opaqueBounds(limits: AttributeLimits): JsonBounds {
 	return { depth: limits.opaqueDepth, entries: limits.opaqueEntries, stringLength: limits.multilineLength };
 }
@@ -130,11 +135,7 @@ export function parseAttributeRecord(input: unknown, options: AttributeCodecOpti
 	const upcasters = options.upcasters ?? ATTRIBUTE_RECORD_UPCASTERS;
 
 	// One bounded copy first: nothing below walks the caller's object, its prototypes or getters.
-	const copied = copyBoundedJson(input, {
-		depth: limits.opaqueDepth + 6,
-		entries: limits.recordBytes,
-		stringLength: limits.multilineLength,
-	});
+	const copied = copyBoundedJson(input, recordBounds(limits));
 	if (!copied.ok) return fail('invalid_shape', '', `The record is not plain JSON: ${copied.reason}.`);
 	let document = copied.value;
 	if (document === null || typeof document !== 'object' || Array.isArray(document)) {
@@ -285,7 +286,7 @@ function parseTyped(
 }
 
 export function isLabel(label: string, limits: AttributeLimits): boolean {
-	return label.length <= limits.labelLength && !hasControlCharacter(label) && !hasNul(label);
+	return label.length <= limits.labelLength && !hasControlCharacter(label) && isStorableText(label);
 }
 
 function isObject(value: JsonValue): value is JsonObject {

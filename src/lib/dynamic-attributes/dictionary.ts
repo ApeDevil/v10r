@@ -19,6 +19,7 @@
  */
 import * as v from 'valibot';
 import { convertMeasure, isMeasureUnit, MEASURE_UNITS, type MeasureUnit } from '#lib/utils/measure.ts';
+import { truncateText } from '#lib/utils/well-formed-text.ts';
 import { isLabel } from './codec.ts';
 import { canonicalJson, copyBoundedJson, type JsonObject, type JsonValue, jsonEqual, utf8Length } from './json.ts';
 import { type AttributeKindRegistry, isKindId } from './kinds.ts';
@@ -166,7 +167,7 @@ export function reviseDictionary(
 	const { dictionaryLimits: bounds } = engine;
 	if (dictionary.revisions.length >= bounds.revisions) return refuseRevise('too_many_revisions');
 	const current = latestRevision(dictionary);
-	const trimmedNote = note.trim().slice(0, bounds.noteLength);
+	const trimmedNote = truncateText(note.trim(), bounds.noteLength);
 	let definitions = current.definitions;
 	let definitionId: string;
 

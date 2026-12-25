@@ -1,0 +1,4 @@
+{
+	"ceilings": { "shared": 3, "pages": { "index": 4, "article": 4, "map": 4 } },
+	"targets": { "shared": 2, "pages": { "index": 3, "article": 3, "map": 3 } }
+}

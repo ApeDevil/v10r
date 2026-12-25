@@ -2,148 +2,166 @@
 draft: true
 ---
 
-# Desk revalidation: the benchmark repeated after the follow-up fixes
+# Desk revalidation: Notes split into an editor and a preview
 
-AFS-15 (#393) of the Adaptive Feature Supply follow-up (#389). It repeats [benchmark.md](benchmark.md)
-(#368) after #390 removed the delay on reopening and #392 repaired closing a panel on phones. The
-protocol, its thresholds and the noise rule of [measurement.md](measurement.md) §8 are unchanged.
-**This file holds the current result**; benchmark.md stays as the record of the first run.
+EE-42 (#440). It repeats the protocol of [measurement.md](measurement.md) §8 after changing how Notes is
+supplied. **This file holds the current result.** [benchmark.md](benchmark.md) (#368) is the record of
+the first run; the second run (#393) lives on as the report `d9d1f00`.
 
 Everything ran on local production builds in headless Chromium against a local server: no
 deployment, no production traffic, no paid service.
 
 ## 1. Answer
 
-**Eager supply stays the recommendation for the Desk as the playground builds it.**
+**The slow first opening of Notes is beaten, and eager supply still stays the recommendation for the
+Desk as the playground builds it.**
 
-- **Fixed:** reopening a panel or tool in the same page is as fast in adaptive as in eager.
-- **New evidence:** closing and reopening on the phone viewport passes; the small extra idle work seen
-  there in #368 did not appear again.
-- **Still a regression:** the first opening of Notes on the simulated slow phone (M4), and the first
-  opening after a reload or on a return visit (M5).
+- **Fixed:** on the simulated slow phone the Notes editor can be used 37 to 80 ms sooner than in eager,
+  and its preview follows 188 to 230 ms after eager's. The target is 300 ms. Before, the same machine
+  read 316 to 339 ms.
+- **Cause:** the number of files, not their size. Notes needed 8, and the browser fetches six at a time
+  over HTTP/1.1, so two of them waited for a second round trip.
+- **Price:** the page starts with 2.0 KB more. The startup saving falls from 15.5 to 13.6 KB of 426.
+- **Still a regression:** the first opening after a reload or on a return visit (M5). Every unit that
+  loads on use has it, so the protocol does not recommend adaptive supply.
+- The split stays in the playground's adaptive page as the better adaptive version. The production Desk
+  is unchanged.
 
-## 2. The runs
+## 2. What was compared
+
+| Version | Notes first use | Startup, gz | Slow phone, added by first use |
+|---|---|---|---|
+| Eager | nothing to fetch | 426.2 KB | the reference |
+| Deferred as it was (787cb74) | 8 files in one step | 410.5 KB | +316 / +339 ms |
+| Alternative 1: the text field moves to startup | 6 files | +0.9 KB | +161 ms in a probe of a few trials; the whole panel still waits |
+| **Alternative 2: the editor moves to startup, the preview loads on use (3c2388c)** | 5 files, for the preview only | +2.0 KB | editor −37 / −80 ms, preview +230 / +188 ms |
+
+Desktop first, phone viewport second. Alternative 1 is the simpler change and would also meet the bound.
+Alternative 2 was chosen because the draft can be read and edited at once, and because a failed or slow
+download then costs the preview and never the editor. The probe that picked it ran before the
+protocol was extended for split units; the benchmark ran after ([measurement.md](measurement.md),
+revision of 2026-12-24). No threshold changed.
+
+**Why files count.** Chrome's own documentation says that requests queue when six connections to the
+origin are already open, and that this applies to HTTP/1.0 and 1.1 only
+([Chrome DevTools, network reference](https://developer.chrome.com/docs/devtools/network/reference)).
+The lab server speaks HTTP/1.1. The same builds behind a local HTTP/2 proxy show how much of the
+regression belonged to that ([`transport.md`](../../scripts/afs/playground-benchmark/results/transport.md),
+15 trials per cell, desktop, Notes opened first):
+
+| Added by first use | HTTP/1.1 | HTTP/2 |
+|---|---|---|
+| Deferred as it was | +290 ms | **+187 ms** |
+| Split, editor | −85 ms | −57 ms |
+| Split, with its preview | +131 ms | +176 ms |
+
+So the old version already met the bound over HTTP/2. There the split does not bring the preview
+sooner; its gain is the editor. Which protocol visitors of the live site use was not measured.
+
+## 3. The runs
 
 | Run | Build | Trials | Why |
 |---|---|---|---|
-| `0768a2b` | commit 0768a2b | 556 | #368, as published on 2026-12-23 |
-| `0768a2b-again` | the same commit, built again | 160 | the old code on the machine of this run, so that a faster machine is not taken for an improvement |
-| `d9d1f00` | commit d9d1f00, with #390 and #392 | 556 | the current code |
+| `787cb74` | main before the change | 160 | the comparison on the same machine; timing suite only, 8 per cell |
+| `3c2388c` | the split | 556 | the full protocol, 15 per cell |
+| `d9d1f00-again` | the code of #393 | 25 | tells a slower machine from slower code; slow profile, desktop, 5 per cell |
 
-No trial of the two new runs hit a fault or failed a validity check. `0768a2b-again` has 8 trials per
-cell instead of 15 and only the timing suite. The machine was faster this time (Xeon 2.30 GHz, before
-2.10 GHz): eager opens the sheet in 21 ms where #368 read 38 ms, with the same code. Compare
-milliseconds between the last two columns only.
+Environment: Xeon 2.60 GHz × 4, Chromium 159, seed 368, one suite at a time. No trial hit a fault or
+failed a validity check. Numbers: one `report.md` per run and
+[`comparison.md`](../../scripts/afs/playground-benchmark/results/comparison.md). Commands:
+[the benchmark's README](../../scripts/afs/playground-benchmark/README.md).
 
-Generated numbers: [`comparison.md`](../../scripts/afs/playground-benchmark/results/comparison.md)
-(run against run) and one `report.md` per run beside it.
+**This machine was slower than the one of #393**, despite its higher clock. The code of #393 opens Notes
+after a reload on the slow profile in 51 ms (eager) and 155 ms (adaptive) here, and in 21 and 51 ms
+there. Compare milliseconds within one machine only.
 
-## 3. Criteria
+## 4. Criteria
 
-| Id | #368 | Now | Evidence now |
+| Id | Result | Evidence |
+|---|---|---|
+| G1 state checks | pass | 424 eager and 288 adaptive runs with the expected sheet and notes; saved state restored 12 of 12 per variant |
+| G2 discoverability | pass | equal catalogs; the tool shows before its code in 288 of 288 |
+| G3 failure and retry | pass | 12 of 12: the error shows in the preview's place, the editor stays usable, Retry opens the preview, no reload |
+| G4 no work after close | pass | `openWork: 0` in every run on both viewports; no recorded callback from the closed panel in 16 of 16 per variant |
+| G5 offline | pass | 12 of 12; without its code the preview shows the error state |
+| M1 cold startup code | success | −13.6 KB gz (426.2 → 412.5) and 13 fewer requests |
+| M2 session bytes | pass | A/E 1.000 on the wire and in compressed code (bound 1.10) |
+| M3 shell ready | pass | N0 +1 and −6 ms, N1 −275 and −216 ms, all inside the noise floor |
+| M4 first-use penalty | **pass** | N1: editor −80 / −37 ms, with its preview +188 / +230 ms, sheet +224 / +239, tool +248 / +240 (bound 300). N0: at most +18 ms (bound 100) |
+| M5 repeat use | **regression** | no code fetched again in 180 of 180. First opening after a reload or return: see §5 |
+| M6 idle work | pass | 30 s window: 61.5 → 62.6 ms phone, 64.4 → 61.6 ms desktop, inside ±3.2 ms; requests and timers equal. The first 10 s window on the phone read 1.1 → 1.2 ms, beyond its ±0.1 ms floor |
+
+The protocol recommends adaptive supply only when no M criterion regresses. M5 does.
+
+## 5. Before and after
+
+Adaptive minus eager in ms, both columns from this machine. N0 is unthrottled and observed; N1 is a
+simulated slow phone.
+
+| Moment | Profile | Before (787cb74) | Split (3c2388c) |
 |---|---|---|---|
-| G1 state checks | pass | pass | 424 eager and 288 adaptive runs with the expected sheet and notes; saved state restored 12 of 12 per variant |
-| G2 discoverability | pass | pass | equal catalogs; the tool shows before its code in 288 of 288 |
-| G3 failure and retry | pass | pass | 12 of 12 |
-| G4 no work after close | pass on desktop, phone not run | **pass on both viewports** | `openWork: 0` and no later work in 424 eager and 288 adaptive runs; no recorded callback from the closed panel in 16 of 16 per variant |
-| G5 offline | pass | pass | 12 of 12 |
-| M1 cold startup code | success | success | −15.3 KB gz (458.0 → 442.8) and 16 to 17 fewer requests |
-| M2 session bytes | pass | pass | A/E 0.992 and 1.005 on the wire, 1.000 in compressed code (bound 1.10) |
-| M3 shell ready | pass | pass | N0 −12 and −5 ms; N1 −317 and −337 ms, inside a noise floor of ±470 ms |
-| M4 first-use penalty | regression, Notes on N1 | **regression, Notes on N1** | +334 ms phone, +331 ms desktop (bound 300). Sheet +258 / +244, tool +221 / +222; N0 +8 to +14 ms |
-| M5 repeat use | regression in every timing | **regression after a reload or return visit only** | no code fetched again in 180 of 180. Reopening: equal within noise in 7 of 8 comparisons, see §4. First opening after a reload or on a return visit: +5 to +15 ms on N0, +19 to +30 ms on N1, all 24 beyond noise |
-| M6 idle work | above noise on the phone by task time | pass | 30 s window: 33.8 → 33.5 ms phone, 33.3 → 32.0 ms desktop, inside ±1.7 ms; requests and timers equal |
+| Notes, first use, desktop / phone | N1 | +316 / +339 | editor **−37 / −80**, with preview **+230 / +188** |
+| Notes, first use, desktop / phone | N0 | +16 / +15 | editor −8 / −10, with preview +10 / +13 |
+| Notes after a reload, desktop / phone | N1 | +123 / +98 | editor +21 / +16, with preview +92 / +88 |
+| Notes after a reload, desktop / phone | N0 | +14 / +16 | editor +5 / +4, with preview +17 / +14 |
+| Notes on a return visit, desktop / phone | N1 | +90 / +99 | editor −24 / −17, with preview +115 / +120 |
+| Notes on a return visit, desktop / phone | N0 | +21 / +18 | editor −2 / −6, with preview +15 / +11 |
+| Reopen the sheet (S9), desktop / phone | N0 | +1.2 / +0.2 | +1.0 / −0.5 |
+| Reopen the sheet (S9), desktop / phone | N1 | −1.7 / −1.7 | +14.3 / −6.7 |
+| Reopen the tool (S9), desktop / phone | N1 | −7.2 / −0.9 | +4.0 / +3.0 |
 
-The protocol recommends adaptive supply only when no M criterion regresses. M4 and M5 do.
+- **After a reload** the code comes from the browser's cache but has to be read and run after the click.
+  The sheet, its tool and the preview stay 11 to 20 ms slower on N0 and 68 to 144 ms on N1. The editor
+  after a reload is 4 to 21 ms slower too, although its code is in the page: its panel fetches the
+  preview in the same moment. That is the likely reason; it was not isolated.
+- **Reopening** (S9) fetched nothing and stays within about 1 ms on N0. On N1 the readings scatter in both
+  directions, and 4 of the 8 comparisons are slower beyond their floor by the letter. The split does not
+  touch the sheet or its tool, and #393's code read +1.3 ms here, so this is read as scatter, not as a
+  cost of the split. It is not proof of equality.
+- **Drafts** survive hiding, closing, a reload and a relaunch; the browser specs also cover typing while
+  the preview is still loading, and a failed preview.
+- **Rapid switching** and **closing before the code arrives** passed 12 of 12 each, with no repeated
+  script and no page error.
+- **Memory**: heap at the end of the task differs by 10 to 12 KB of 8.2 MB.
 
-## 4. Before and after
-
-Adaptive minus eager, in ms, on the same machine. N0 is unthrottled and observed; N1 is a simulated
-slow phone.
-
-| Moment | Profile | Old code | Current code |
-|---|---|---|---|
-| Reopen the sheet (S9), desktop | N0 | +11.9 | **−0.1** |
-| Reopen the tool (S9), desktop | N0 | +13.8 | **0.0** |
-| Reopen the sheet (S9), desktop | N1 | +10.8 | **+1.1** |
-| Reopen the tool (S9), desktop | N1 | +10.9 | **0.0** |
-| Reopen sheet / tool, phone viewport | N0 | crashed | 0.0 / 0.0 |
-| Reopen sheet / tool, phone viewport | N1 | crashed | −0.3 / −0.5 |
-| Notes, first use, phone / desktop | N1 | +334 / +329 | +334 / +331 |
-| Notes, first use, phone / desktop | N0 | +12.9 / +10.9 | +13.3 / +11.0 |
-| Notes after a reload, phone / desktop | N0 | +13.9 / +11.4 | +14.1 / +12.0 |
-| Notes after a reload, phone / desktop | N1 | +28.0 / +32.2 | +27.7 / +30.3 |
-
-- **Reopening is solved.** The one comparison outside its floor is the sheet on N1, desktop: +1.1 ms
-  against ±0.8. The second eager arm of the same run was itself 0.8 ms slower than the first, and
-  reopening later in the same suite (after a reload, on a return visit) stays within the floor. By
-  the letter it is beyond noise; it is not evidence of a remaining cost.
-- **First use did not change**, as expected: #390 did not touch the download. Notes needs 7 requests
-  for 4.6 KB gz, and that is what the slow connection charges for.
-- **After a reload** the code comes from the browser's cache but has not run in this page. `import()`
-  finishes after the click has been handled, and the browser draws the Loading state first (#390).
-- **Rapid switching**: 20 switches gave 9 shown and 9 hidden events per panel, 2 mounts, no repeated
-  code and no page error in 12 of 12 runs per variant. In 1 adaptive and 3 eager runs, 3 requests
-  started while switching; the scenario does not record which. No script was fetched twice.
-- **Closing before the code arrives** now also ran on the phone viewport: the panel never mounts, no
-  work is left and it opens afterwards, 12 of 12.
-- **Size.** Both pages grew by about 3.5 KB gz of shared code between the two commits; the saving did not
-  move. The inspector adds 5 requests, 11.9 KB gz and about 1 MB of heap when open, and is kept out
-  of every comparison.
-- **Memory**: heap at the end of the task differs by 13 to 18 KB of 9 MB.
-
-What a slow-phone visitor gains and pays: the page is ready about 320 ms earlier, and opening all
-three units takes about 800 ms longer. The gain is inside the protocol's noise floor, which is 5 % of a
-9.4 s start, but it has the same sign and size in all six comparisons of the three runs.
-
-## 5. Kinds of evidence
+## 6. Kinds of evidence
 
 | Kind | What |
 |---|---|
 | observed | requests, wire bytes, event counts, N0 times, idle counters, heap of the whole page |
-| simulated | every N1 time, the phone viewport and its touch input, offline, the stale build |
+| simulated | every N1 time, the phone viewport and its touch input, the HTTP/2 proxy, offline, the stale build |
 | inferred | compressed sizes: the lab server sends files uncompressed |
 | model | the waits and ratios of `adviseAdoption` and its calculator. They use these results as limits and never as measurements |
-| unknown | see §7 |
+| unknown | see §8 |
 
-## 6. What this changes in the rules
+## 7. What this changes in the rules
 
-The adoption rules ([adoption.md](adoption.md)) keep every limit and every answer; the evidence behind
-them is updated.
+- [adoption.md](adoption.md) keeps every rule and every answer. `unmeasuredActivationOverhead` widens from
+  0–23 to 0–36 ms, the slowest reading here (144 ms at 4x CPU). The Desk case uses the sizes and
+  overheads of this run and lists M5 as its only regression.
+- For a unit that has to load on use: count its files first, and see whether a small usable part can come
+  with the page while the rest follows.
 
-- `unmeasuredActivationOverhead` stays 0 to 23 ms. Its cause is now known (one frame per `import()`),
-  and an implementation that hands loaded code back at once pays it on the first opening in a page only.
-  The upper end is still the slowest reading of #368.
-- The Desk case uses 0 to 15 ms per opening, the range measured here, instead of 8 to 23. Its advice
-  stays "leave code supply unchanged".
-- The six first-use penalties on the slow profile (221 to 334 ms) still lie inside the calculator's
-  estimate. `adoption-evidence.test.ts` checks both against the generated report.
-
-## 7. Limitations
+## 8. Limitations
 
 - **Hardware.** No real phone, radio, battery or touch screen. The phone viewport is desktop Chromium
   with an emulated size, touch and a slowed CPU.
-- **Delivery.** No CDN, Brotli, HTTP/2 or HTTP/3. Several small requests may cost less there, which
-  affects M4 directly. By how much is unknown.
-- **Browsers.** Chromium only. Whether others draw a frame before a cached `import()` settles is unknown.
-- **Scale.** Three small units. Nothing here speaks about larger or rarer ones.
-- **Repeated block.** The first block (N0, desktop, first visits and reloads) briefly overlapped with
-  a leftover test process, so all 45 trials were discarded and run again at the end. The deviations
-  listed in benchmark.md §6 apply here too, except the phone gap.
-- **Later commits.** main moved to 01d78a7 during the run. That commit changes no file of the Desk, the
-  playground or its log, but shared page code may differ.
+- **Delivery.** No CDN and no Brotli. HTTP/2 only in the check of §2, through a local proxy with emulated
+  latency; HTTP/3 not at all.
+- **Browsers.** Chromium only.
+- **Scale.** Three small units, and one of them split.
+- **Runner change.** The app no longer saves an edit that changes nothing, which stopped the old runner
+  after a reload. The runner now expects no save there; both builds of this machine's main runs used it.
+- **Unequal runs.** 787cb74 has 8 trials per cell and no scenarios; its gates were not run again.
+- **Later commits.** main moved during the runs. None of those commits changes the playground, its log or
+  the benchmark, but shared page code may differ.
 
-## 8. Next decision
+## 9. Next decision
 
-M5 as written counts the first opening after a reload. On-demand code has to be evaluated there, so it
-fails for any unit unless the code is fetched or evaluated before the click, which the program
-excludes as prediction. M4 could pass for Notes with fewer requests per unit; M5 would still fail.
-
-1. **Recommended: keep the Desk eager and end tuning on this playground.** The remaining gap is one
-   frame, and the possible gain is 15 KB of 458.
-2. Judge adaptive supply next where units are large and rarely used. The separate pilot
-   (ApeDevil/densho#194) is that case. Its result was not available for this report.
-3. If one frame after a reload is acceptable, say so in a dated revision of the protocol before a run,
-   never after one.
+1. **Recommended: keep the Desk eager and stop tuning this playground.** What remains is M5, which every unit
+   loaded on use fails unless its code is fetched before the click, and that is excluded as
+   prediction. The possible gain is 13.6 KB of 426.
+2. Judge adaptive supply next where units are large and rarely used, as in the separate pilot
+   (ApeDevil/densho#194).
 
 A reusable engine and predictive loading stay deferred.
