@@ -21,17 +21,26 @@ const FOREIGN_LETTER = /[äöüß]/iu;
 const CYRILLIC = /\p{Script=Cyrillic}/u;
 const WORD = /[\p{L}\p{M}\p{N}]+/gu;
 
-const tables = translationsJson as Record<TranslatedLanguage, WordTable>;
-const stemsOf = {
-	de: new Map(Object.entries(tables.de.stems)),
-	ru: new Map(Object.entries(tables.ru.stems)),
-};
-const fillerOf = { de: new Set(tables.de.filler.split(' ')), ru: new Set(tables.ru.filler.split(' ')) };
+interface CompiledWordTable {
+	stems: ReadonlyMap<string, string>;
+	filler: ReadonlySet<string>;
+}
+
+let compiled: Record<TranslatedLanguage, CompiledWordTable> | undefined;
+
+function tableOf(language: TranslatedLanguage): CompiledWordTable {
+	const compile = ({ stems, filler }: WordTable) => ({
+		stems: new Map(Object.entries(stems)),
+		filler: new Set(filler.split(' ')),
+	});
+	compiled ??= { de: compile(translationsJson.de), ru: compile(translationsJson.ru) };
+	return compiled[language];
+}
 
 function wordStem(form: string, language: TranslatedLanguage): string | undefined {
 	const shortest = Math.max(2, form.length - LONGEST_ENDING[language]);
 	for (let length = form.length; length >= shortest; length--) {
-		const english = stemsOf[language].get(form.slice(0, length));
+		const english = tableOf(language).stems.get(form.slice(0, length));
 		if (english !== undefined) return english;
 	}
 	return undefined;
@@ -39,7 +48,7 @@ function wordStem(form: string, language: TranslatedLanguage): string | undefine
 
 function compoundParts(form: string, isEnglish: (word: string) => boolean): string[] | undefined {
 	for (let length = form.length - SHORTEST_COMPOUND_PART; length >= SHORTEST_COMPOUND_PART; length--) {
-		const head = stemsOf.de.get(form.slice(0, length));
+		const head = tableOf('de').stems.get(form.slice(0, length));
 		if (head === undefined) continue;
 		for (const link of GERMAN_LINKS) {
 			if (!form.startsWith(link, length)) continue;
@@ -69,7 +78,8 @@ function languageOf(words: readonly string[], isEnglish: (word: string) => boole
 	if (words.some((word) => FOREIGN_LETTER.test(word))) return 'de';
 	const german = words.filter(
 		(word) =>
-			!isEnglish(word) && (fillerOf.de.has(normalizeLabel(word)) || translateWord(word, 'de', isEnglish).length > 0),
+			!isEnglish(word) &&
+			(tableOf('de').filler.has(normalizeLabel(word)) || translateWord(word, 'de', isEnglish).length > 0),
 	);
 	return german.length * 2 >= words.length ? 'de' : undefined;
 }
@@ -80,7 +90,7 @@ export function translateRequest(request: string, isEnglish: (word: string) => b
 	const language = words.length > 0 ? languageOf(words, isEnglish) : undefined;
 	if (!language) return undefined;
 	return [...new Set(words)]
-		.filter((word) => !fillerOf[language].has(normalizeLabel(word)))
+		.filter((word) => !tableOf(language).filler.has(normalizeLabel(word)))
 		.flatMap((word) => {
 			const parts = CYRILLIC.test(word) === (language === 'ru') ? translateWord(word, language, isEnglish) : [];
 			return parts.length > 0

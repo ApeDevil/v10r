@@ -12,9 +12,9 @@
 		"health": {
 			"incomplete": 2,
 			"not-run": 5,
-			"stale": 3,
+			"stale": 4,
 			"unscoped": 12,
-			"unverified-showcase": 179
+			"unverified-showcase": 180
 		},
 		"invariants": {
 			"verified": 65,
@@ -7319,7 +7319,18 @@
 					]
 				}
 			],
-			"health": [],
+			"health": [
+				{
+					"evidence": "domain-lexicon/lexicon-showcase-browser",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "domain-lexicon/lexicon-showcase",
+					"state": "unverified-showcase",
+					"detail": "its check domain-lexicon/lexicon-showcase-browser has no applicable passing result"
+				}
+			],
 			"evidence": [
 				{
 					"evidence": "domain-lexicon/lexicon-integrity",
@@ -7409,29 +7420,23 @@
 				{
 					"evidence": "domain-lexicon/lexicon-showcase-browser",
 					"kind": "browser-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"domain-lexicon#explicit-outcomes",
-						"domain-lexicon#ambiguity-stays-open"
-					],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "domain-lexicon/lexicon-showcase",
 					"kind": "showcase",
-					"decision": "demonstrates",
-					"counts": true,
+					"decision": "unverified-showcase",
+					"counts": false,
 					"result": "none",
 					"via": {
 						"evidence": "domain-lexicon/lexicon-showcase-browser",
-						"decision": "partially-verifies"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],

@@ -11366,8 +11366,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-24T23:05:31.041Z",
-			"contentIdentity": "6dc14513290650f3d9c1b4cb1195a435",
+			"executedAt": "2026-12-25T12:14:27.026Z",
+			"contentIdentity": "2252784ff4ffc8ffe9e046e9c87a316e",
 			"packages": {},
 			"invariantDigests": {
 				"domain-lexicon#evidence-not-authority": "e97e26f5f7606e16"
@@ -11376,7 +11376,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "ff0d993c-69b6-46da-8f7f-6e2af619df07"
+			"run": "fba63a41-3557-4217-88d0-873e5d9a8570"
 		},
 		{
 			"evidence": "domain-lexicon/lexicon-integrity",
@@ -11418,8 +11418,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-24T23:05:31.041Z",
-			"contentIdentity": "baca0f296a0ed5afaa4d554af567ca82",
+			"executedAt": "2026-12-25T12:14:27.026Z",
+			"contentIdentity": "a60a383031ddbc6689c7f689ad1af395",
 			"packages": {},
 			"invariantDigests": {
 				"domain-lexicon#registry-owns-concepts": "3c55a57e8868739c",
@@ -11430,7 +11430,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "ff0d993c-69b6-46da-8f7f-6e2af619df07"
+			"run": "fba63a41-3557-4217-88d0-873e5d9a8570"
 		},
 		{
 			"evidence": "domain-lexicon/lexicon-showcase-browser",
@@ -11516,8 +11516,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-24T23:05:31.041Z",
-			"contentIdentity": "6231ee83058e2f41a5b791788b1e53d9",
+			"executedAt": "2026-12-25T12:14:27.026Z",
+			"contentIdentity": "7acfef85b5dcc685ba93cba0ea2f8bc0",
 			"packages": {},
 			"invariantDigests": {
 				"domain-lexicon#explicit-outcomes": "0f7087ad138c7a76"
@@ -11526,7 +11526,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "ff0d993c-69b6-46da-8f7f-6e2af619df07"
+			"run": "fba63a41-3557-4217-88d0-873e5d9a8570"
 		},
 		{
 			"evidence": "domain-lexicon/portability",
@@ -11571,8 +11571,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-24T23:05:31.041Z",
-			"contentIdentity": "a07d2ba90a024b38d9f932e248de81ea",
+			"executedAt": "2026-12-25T12:14:27.026Z",
+			"contentIdentity": "bce2a078a8085afa08bcb75ed526fbca",
 			"packages": {},
 			"invariantDigests": {
 				"domain-lexicon#registry-owns-concepts": "3c55a57e8868739c",
@@ -11584,7 +11584,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "ff0d993c-69b6-46da-8f7f-6e2af619df07"
+			"run": "fba63a41-3557-4217-88d0-873e5d9a8570"
 		},
 		{
 			"evidence": "domain-lexicon/resolver-outcomes",
@@ -11629,8 +11629,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-24T23:05:31.041Z",
-			"contentIdentity": "a5fa10c0670bdd23ece242e423c57131",
+			"executedAt": "2026-12-25T12:14:27.026Z",
+			"contentIdentity": "19b2485f0cf38f86ec536fb835716901",
 			"packages": {},
 			"invariantDigests": {
 				"domain-lexicon#explicit-outcomes": "0f7087ad138c7a76",
@@ -11642,7 +11642,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "ff0d993c-69b6-46da-8f7f-6e2af619df07"
+			"run": "fba63a41-3557-4217-88d0-873e5d9a8570"
 		},
 		{
 			"evidence": "durable-step-execution/dbops-idempotency-lock",
