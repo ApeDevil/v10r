@@ -6,7 +6,8 @@ import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { DECISION_CATALOG } from '../../pattern-library/architecture-engineering/decision-catalog.ts';
 import type { ArchitectureDecision } from '../../pattern-library/architecture-engineering/decision-record.ts';
-import * as currentEngine from '../../pattern-library/architecture-engineering/explore.ts';
+import * as explore from '../../pattern-library/architecture-engineering/explore.ts';
+import * as startingDesign from '../../pattern-library/architecture-engineering/model-from-recommendation.ts';
 import {
 	UNKNOWN,
 	unknownProfile,
@@ -16,13 +17,17 @@ import {
 	type WorkloadProfile,
 } from '../../pattern-library/architecture-engineering/vocabulary.ts';
 import { WORKLOAD_EXAMPLES } from '../../pattern-library/architecture-engineering/workload-examples.ts';
+import { everyCombinationOfAlternatives, recommendationChoosing } from './starting-designs.ts';
 
 const ENGINE_DIRECTORY = 'pattern-library/architecture-engineering';
 const RANDOM_PROFILES = 20_000;
 const SYNTHETIC_DECISIONS = 20_000;
 
-type Engine = Pick<typeof currentEngine, 'evaluateDecision' | 'exploreWorkload'>;
+type Engine = Pick<typeof explore, 'evaluateDecision' | 'exploreWorkload'> &
+	Pick<typeof startingDesign, 'modelFromRecommendation'>;
 type Case = (engine: Engine) => unknown;
+
+const currentEngine: Engine = { ...explore, ...startingDesign };
 
 async function engineAt(revision: string): Promise<Engine> {
 	const root = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
@@ -33,7 +38,8 @@ async function engineAt(revision: string): Promise<Engine> {
 			maxBuffer: 64 * 1024 * 1024,
 		});
 		execFileSync('tar', ['-x', '-C', directory], { input: archive });
-		return await import(join(directory, ENGINE_DIRECTORY, 'explore.ts'));
+		const module = (file: string) => import(join(directory, ENGINE_DIRECTORY, file));
+		return { ...(await module('explore.ts')), ...(await module('model-from-recommendation.ts')) };
 	} finally {
 		rmSync(directory, { recursive: true, force: true });
 	}
@@ -116,6 +122,32 @@ function* syntheticCases(random: () => number): Generator<Case> {
 	}
 }
 
+const PROFILES_THE_DESIGN_TELLS_APART: Partial<WorkloadProfile>[] = [
+	{},
+	{ compute: 'light', dataOrigin: 'user-device', sensitivity: 'secret' },
+	{ compute: 'moderate', workload: 'data-query', sensitivity: 'public' },
+	{ compute: 'heavy', dataOrigin: 'user-device', workload: 'media-processing' },
+];
+
+function* startingDesignCases(): Generator<Case> {
+	for (const chosen of everyCombinationOfAlternatives()) {
+		for (const profile of PROFILES_THE_DESIGN_TELLS_APART) {
+			const recommendation = recommendationChoosing(chosen, profile);
+			yield (engine) => engine.modelFromRecommendation(recommendation);
+		}
+	}
+}
+
+function* undecidedDesignCases(): Generator<Case> {
+	for (const { profile } of WORKLOAD_EXAMPLES) {
+		const recommendation = explore.exploreWorkload(DECISION_CATALOG, profile);
+		for (let absent = 0; absent < 2 ** recommendation.outcomes.length; absent++) {
+			const outcomes = recommendation.outcomes.filter((_, index) => (absent & (1 << index)) === 0);
+			yield (engine) => engine.modelFromRecommendation({ ...recommendation, outcomes }, 'named', 'Named');
+		}
+	}
+}
+
 function answer(engine: Engine, run: Case): unknown {
 	try {
 		return run(engine);
@@ -137,6 +169,8 @@ const groups = {
 	'every distinct profile of each decision': catalogueCases(),
 	'whole recommendations': wholeRecommendationCases(random),
 	'synthetic decisions': syntheticCases(random),
+	'starting designs, every combination of alternatives': startingDesignCases(),
+	'starting designs, every subset of decisions made': undecidedDesignCases(),
 };
 let differing = 0;
 for (const [name, cases] of Object.entries(groups)) {

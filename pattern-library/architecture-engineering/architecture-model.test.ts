@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import { describe, expect, it } from 'vitest';
 import {
 	type ArchitectureModel,
@@ -22,6 +23,7 @@ import {
 	updateConnection,
 	updateNode,
 } from './model-operations.ts';
+import { unknownProfile } from './vocabulary.ts';
 import { WORKLOAD_EXAMPLES } from './workload-examples.ts';
 
 function ok<T extends { ok: boolean }>(result: T): Extract<T, { ok: true }> {
@@ -198,6 +200,51 @@ describe('transfer from Explore', () => {
 		);
 		expect(shape('scale-heavy-backend')).toContain('compute-service');
 		expect(shape('lightweight-rest-api')).not.toContain('compute-service');
+	});
+
+	const recommendation = exploreWorkload(DECISION_CATALOG, unknownProfile());
+	const designChoosing = (chosen: Record<string, string>) =>
+		modelFromRecommendation({
+			...recommendation,
+			outcomes: recommendation.outcomes.map((outcome) => {
+				const alternatives = [outcome.chosen, ...outcome.alternatives.map(({ alternative }) => alternative)];
+				const choice = alternatives.find(({ id }) => id === chosen[outcome.decision]);
+				return choice ? { ...outcome, chosen: choice } : outcome;
+			}),
+		});
+
+	it('keeps only the first connection between two components: live updates and job queueing do not show', () => {
+		const { connections } = designChoosing({ 'compute-placement': 'background-job', 'interaction-style': 'sse' });
+		expect(connections.map(({ from, to, protocol }) => `${from} ${protocol} ${to}`)).toEqual([
+			'browser-app http-rest app-server',
+			'app-server sql relational-db',
+			'background-worker database-outbox relational-db',
+		]);
+	});
+
+	it('names every alternative that adds nothing to the starting design', () => {
+		const otherChoices = { 'compute-placement': 'separate-service', 'data-store': 'browser-memory' };
+		const withoutEffect = DECISION_CATALOG.decisions.flatMap(({ id, alternatives, fallback }) => {
+			const design = (choice: string) => designChoosing({ ...otherChoices, [id]: choice });
+			return alternatives
+				.filter((alternative) => alternative.id !== fallback.choose)
+				.filter((alternative) => isDeepStrictEqual(design(alternative.id), design(fallback.choose)))
+				.map((alternative) => `${id}: ${alternative.id}`);
+		});
+		expect(withoutEffect).toEqual([
+			'compute-runtime: sql',
+			'interaction-style: http-rest',
+			'interaction-style: sse',
+			'interaction-style: database-queue',
+			'processing-locality: browser',
+			'deployment-shape: monolith-plus-worker',
+			'deployment-shape: monolith-plus-service',
+			'deployment-shape: distributed-services',
+			'compute-acceleration: move-off-main-thread',
+			'compute-acceleration: rust-wasm',
+			'compute-acceleration: cache-results',
+			'compute-acceleration: offload-to-server',
+		]);
 	});
 });
 

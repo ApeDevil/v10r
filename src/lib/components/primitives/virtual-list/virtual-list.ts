@@ -83,3 +83,20 @@ export function offsetForIndex(index: number, itemHeight: number, count: number)
 	const clamped = Math.min(Math.max(0, index), Math.max(0, count - 1));
 	return clamped * itemHeight;
 }
+
+export interface ActiveRow<T> {
+	items: readonly T[];
+	/** Where the active item was when the user moved to it. */
+	requestedIndex: number;
+	/** The identity of that item; absent when the list has no `key`. */
+	requestedKey?: string | number;
+	key?: (item: T) => string | number;
+}
+
+/** Where the active item is now; the nearest row to its old place when it is gone, -1 in an empty list. */
+export function activeIndexOf<T>({ items, requestedIndex, requestedKey, key }: ActiveRow<T>): number {
+	const nearest = Math.min(requestedIndex, items.length - 1);
+	if (!key || requestedKey === undefined || nearest < 0 || key(items[nearest]) === requestedKey) return nearest;
+	const moved = items.findIndex((item) => key(item) === requestedKey);
+	return moved < 0 ? nearest : moved;
+}
