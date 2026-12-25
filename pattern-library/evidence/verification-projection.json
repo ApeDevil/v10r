@@ -11,7 +11,7 @@
 		},
 		"health": {
 			"not-run": 5,
-			"stale": 12,
+			"stale": 3,
 			"unscoped": 9,
 			"unverified-showcase": 179
 		},
@@ -5386,11 +5386,6 @@
 			"invariants": [],
 			"health": [
 				{
-					"evidence": "route-guards/guards",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
 					"evidence": "route-guards/showcase-showcases-auth-authz",
 					"state": "unverified-showcase",
 					"detail": "no executed check of the route"
@@ -5425,12 +5420,14 @@
 				{
 					"evidence": "route-guards/guards",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -5452,23 +5449,19 @@
 			"maturity": "demonstrated",
 			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
 			"invariants": [],
-			"health": [
-				{
-					"evidence": "grant-requests/blog-author-guard",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "grant-requests/blog-author-guard",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -5882,11 +5875,6 @@
 			"invariants": [],
 			"health": [
 				{
-					"evidence": "admin-area/admin-gate",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
 					"evidence": "admin-area/showcase-showcases-admin",
 					"state": "unverified-showcase",
 					"detail": "no executed check of the route"
@@ -5907,12 +5895,14 @@
 				{
 					"evidence": "admin-area/admin-gate",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -5935,11 +5925,6 @@
 			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
 			"invariants": [],
 			"health": [
-				{
-					"evidence": "gdpr-data-rights/erasure-order",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "gdpr-data-rights/showcase-showcases-privacy-data",
 					"state": "unverified-showcase",
@@ -6037,12 +6022,15 @@
 				{
 					"evidence": "gdpr-data-rights/erasure-order",
 					"kind": "db-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				},
 				{
@@ -6766,11 +6754,12 @@
 					"inherited": false,
 					"status": "partial",
 					"by": [
+						"deskbot-approval-gate/execute-baseline-scope",
 						"deskbot-approval-gate/execute-proposal-replay",
 						"deskbot-approval-gate/execute-chained-baseline",
 						"deskbot-approval-gate/lifecycle-door"
 					],
-					"gap": "Against PGlite, the persisted payload replays under the proposal's granted scopes against the reviewed target (a later user save is a conflict), and a deterministic receipt message is stored in the conversation; that no model turn follows is not asserted.; Two steps on one file chain, a user save between them is a conflict, steps reviewed against different states are not chained, and a step outside the frozen scopes is refused; that no model turn follows is not asserted.; Only the owner can answer, the consent window closes on the database clock, two concurrent approvals run the plan once, and a denied plan never runs; the baseline is in the execute tests."
+					"gap": "The replay CASes on the reviewed version/updatedAt, refuses update/rename/delete without a baseline, and refuses calls outside the scopes it is handed; that those are the scopes frozen at proposal time and that no model turn follows are not asserted here.; Against PGlite, the persisted payload replays under the proposal's granted scopes against the reviewed target (a later user save is a conflict), and a deterministic receipt message is stored in the conversation; that no model turn follows is not asserted.; Two steps on one file chain, a user save between them is a conflict, steps reviewed against different states are not chained, and a step outside the frozen scopes is refused; that no model turn follows is not asserted.; Only the owner can answer, the consent window closes on the database clock, two concurrent approvals run the plan once, and a denied plan never runs; the baseline is in the execute tests."
 				},
 				{
 					"invariant": "deskbot-approval-gate#interrupted-run-fenced",
@@ -6786,9 +6775,10 @@
 					"inherited": false,
 					"status": "partial",
 					"by": [
+						"deskbot-approval-gate/revert-compensation",
 						"deskbot-approval-gate/execute-chained-baseline"
 					],
-					"gap": "Steps on one file are undone last first; the user-edit conflict is in the revert tests."
+					"gap": "Each step kind is compensated, a later user edit is reported as a conflict and kept, and expectations chain per file; the reverse order of compensation is not asserted.; Steps on one file are undone last first; the user-edit conflict is in the revert tests."
 				},
 				{
 					"invariant": "deskbot-approval-gate#undo-outside-tool-surface",
@@ -6804,10 +6794,11 @@
 					"inherited": false,
 					"status": "partial",
 					"by": [
+						"deskbot-approval-gate/revert-ownership",
 						"deskbot-approval-gate/lifecycle-door",
 						"deskbot-approval-gate/approval-model"
 					],
-					"gap": "A stranger gets not_found on every lifecycle door and a revert runs once.; The same model; a plan without recovery points is not in it."
+					"gap": "Another user's revertProposal is refused without spending the owner's undo, a plan without recovery points is refused, and the undo runs once; only the revertProposal door is exercised, so 'no door can spend it for someone else' is not shown for other callers.; A stranger gets not_found on every lifecycle door and a revert runs once.; The same model; a plan without recovery points is not in it."
 				},
 				{
 					"invariant": "deskbot-approval-gate#approval-single-use",
@@ -6820,28 +6811,7 @@
 					"gap": "Only the owner can answer, an expired proposal is refused on the database clock, and of two concurrent approvals one runs; PGlite is one connection, so a true race is not exercised.; Every reachable state of one proposal, one decision after another; PGlite runs one connection."
 				}
 			],
-			"health": [
-				{
-					"evidence": "deskbot-approval-gate/execute-baseline-scope",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "deskbot-approval-gate/execute-contract",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "deskbot-approval-gate/revert-compensation",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "deskbot-approval-gate/revert-ownership",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "deskbot-approval-gate/gated-tools",
@@ -6874,23 +6844,29 @@
 				{
 					"evidence": "deskbot-approval-gate/execute-baseline-scope",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"deskbot-approval-gate#approval-binds-execution"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "deskbot-approval-gate/execute-contract",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -6957,23 +6933,33 @@
 				{
 					"evidence": "deskbot-approval-gate/revert-compensation",
 					"kind": "db-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"deskbot-approval-gate#undo-is-compensation"
+					],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "deskbot-approval-gate/revert-ownership",
 					"kind": "db-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"deskbot-approval-gate#undo-owner-only"
+					],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				},
 				{
@@ -17676,11 +17662,6 @@
 			],
 			"health": [
 				{
-					"evidence": "mcp-client/persistent-execution",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
 					"evidence": "mcp-client/browser-interop-lab",
 					"state": "unscoped",
 					"detail": "unscoped: exercises the /showcases/interop showcase this record is demonstrated on; no invariant of this record is asserted by it"
@@ -17802,12 +17783,15 @@
 				{
 					"evidence": "mcp-client/persistent-execution",
 					"kind": "db-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				},
 				{
