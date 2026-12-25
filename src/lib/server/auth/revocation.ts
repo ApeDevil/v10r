@@ -20,15 +20,30 @@
  *
  * TTL is SESSION_EXPIRES_IN, so keys expire once no session could predate them.
  *
+ * The session row is the authority; the epoch only spares a request from reading it. Whenever
+ * the epoch cannot answer, the row is read instead, and a session neither store confirms is
+ * not honoured. An epoch written during an outage is lost, so an instance that saw Redis fail
+ * keeps reading the row until every cookie cache from that time has expired.
+ *
  * Must never import the Better Auth instance — `auth/index.ts` imports this
  * module via its hooks (same cycle constraint as step-up.ts).
  */
 
 import { createHash } from 'node:crypto';
+import { and, eq, gt, isNull, or } from 'drizzle-orm';
 import { redis } from '#lib/server/cache/index.ts';
+import { db } from '#lib/server/db/index.ts';
+import { session, user } from '#lib/server/db/schema/auth/_better-auth.ts';
 import { describeFailure, logRepeatedFailure } from '#lib/server/errors/index.ts';
 import { dev } from '$app/env';
-import { SESSION_EXPIRES_IN } from './config';
+import { SESSION_COOKIE_MAX_AGE, SESSION_EXPIRES_IN } from './config';
+
+/** Epoch ms until which a missing epoch proves nothing on this instance. */
+let epochsIncompleteUntil = 0;
+
+function noteRedisFailure(): void {
+	epochsIncompleteUntil = Date.now() + SESSION_COOKIE_MAX_AGE * 1000;
+}
 
 const key = (userId: string) => `authepoch:${userId}`;
 
@@ -52,8 +67,9 @@ export async function stampRevocation(userId: string, keepToken?: string | null)
 	try {
 		await redis.set(key(userId), value, { ex: SESSION_EXPIRES_IN });
 	} catch (err) {
-		// The row delete already happened and stands; only the cookie-cache window
-		// stays open. Failing the admin action here would undo nothing.
+		// The row delete already happened and stands. This instance reads the rows from
+		// now on; one that never saw Redis fail honours the cookie cache until it expires.
+		noteRedisFailure();
 		console.error(`[revocation] epoch not recorded, Redis unavailable ${describeFailure(err)}`);
 	}
 }
@@ -68,43 +84,78 @@ export async function clearRevocation(userId: string): Promise<void> {
 	}
 }
 
-/**
- * True when this session predates the user's revocation epoch and is not the
- * spared token.
- *
- * Redis unavailable ⇒ returns false (not revoked). This is deliberate and is
- * the opposite of step-up's posture: failing closed here would sign out every
- * user on the platform during an Upstash blip, which is a far worse outcome
- * than briefly honouring a session that a rarely-used admin action revoked.
- * The DB row delete still stands; only the cache window widens.
- */
-export async function isSessionRevoked(
-	userId: string,
-	sessionCreatedAt: Date | string | number | null | undefined,
-	sessionToken: string | null | undefined,
-): Promise<boolean> {
-	if (!redis) return false;
+export type SessionStanding = 'live' | 'revoked' | 'unconfirmed';
+
+export interface PresentedSession {
+	userId: string;
+	createdAt: Date | string | number | null | undefined;
+	token: string;
+}
+
+type EpochVerdict = 'revoked' | 'not-revoked' | 'unknown';
+
+async function readEpochVerdict({ userId, createdAt, token }: PresentedSession): Promise<EpochVerdict> {
+	if (!redis) return 'unknown';
 
 	let raw: string | null;
 	try {
 		raw = await redis.get<string>(key(userId));
 	} catch (err) {
+		noteRedisFailure();
 		// Read on every signed-in request: an outage would otherwise log once per request.
 		logRepeatedFailure('auth:revocation:read', () => `[revocation] epoch read failed ${describeFailure(err)}`);
-		return false;
+		return 'unknown';
 	}
-	if (!raw) return false;
 
-	const [epochStr, keepHash = ''] = String(raw).split('|');
-	const epoch = Number(epochStr);
-	if (!Number.isFinite(epoch)) return false;
+	if (raw) {
+		const [epochStr, keepHash = ''] = String(raw).split('|');
+		const epoch = Number(epochStr);
+		if (!Number.isFinite(epoch)) return 'unknown';
 
-	if (sessionToken && keepHash && hashToken(sessionToken) === keepHash) return false;
+		const spared = keepHash !== '' && hashToken(token) === keepHash;
+		const created = createdAt ? new Date(createdAt).getTime() : Number.NaN;
+		// Unknown creation time is treated as revoked: the epoch only exists because
+		// someone asked for these sessions to die, so ambiguity resolves to denial.
+		if (!spared && !(created >= epoch)) return 'revoked';
+	}
+	return Date.now() < epochsIncompleteUntil ? 'unknown' : 'not-revoked';
+}
 
-	const createdAt = sessionCreatedAt ? new Date(sessionCreatedAt).getTime() : Number.NaN;
-	// Unknown creation time is treated as revoked: the epoch only exists because
-	// someone asked for these sessions to die, so ambiguity resolves to denial.
-	if (!Number.isFinite(createdAt)) return true;
+async function readRowStanding({ userId, token }: PresentedSession): Promise<SessionStanding> {
+	try {
+		const rows = await db
+			.select({ id: session.id })
+			.from(session)
+			.innerJoin(user, eq(user.id, session.userId))
+			.where(
+				and(
+					eq(session.token, token),
+					eq(session.userId, userId),
+					gt(session.expiresAt, new Date()),
+					or(isNull(user.banned), eq(user.banned, false)),
+				),
+			)
+			.limit(1);
+		return rows.length > 0 ? 'live' : 'revoked';
+	} catch (err) {
+		logRepeatedFailure('auth:revocation:row', () => `[revocation] session row read failed ${describeFailure(err)}`);
+		return 'unconfirmed';
+	}
+}
 
-	return createdAt < epoch;
+/** Whether this session may still act. Only `live` may: the caller treats every other answer as signed out. */
+export async function readSessionStanding(presented: PresentedSession): Promise<SessionStanding> {
+	const verdict = await readEpochVerdict(presented);
+	if (verdict === 'revoked') return 'revoked';
+	if (verdict === 'not-revoked') return 'live';
+	return readRowStanding(presented);
+}
+
+/** The `Cookie` header without Better Auth's cached session, whole or split into numbered parts. */
+export function withoutSessionCache(cookieHeader: string): string {
+	return cookieHeader
+		.split(';')
+		.map((pair) => pair.trim())
+		.filter((pair) => !/^(?:__Secure-|__Host-)?better-auth\.session_data(?:\.\d+)?=/.test(pair))
+		.join('; ');
 }

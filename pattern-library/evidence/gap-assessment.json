@@ -262,9 +262,8 @@
 	"resilience-policy#fallback-drops-privileges": {
 		"risk": "high",
 		"missing": "citation",
-		"needed": "Cite the step-up test: with the store down an unstamped session is not fresh. Failing the session and grant lookups needs its own assertion, after the conflict is settled.",
-		"test": "src/lib/server/auth/step-up.test.ts",
-		"conflict": "With the store down, `isSessionRevoked` answers false, so a revoked session is honoured until its cookie cache expires (pinned in src/lib/server/auth/revocation.test.ts)."
+		"needed": "Cite the authorization boundary test: with Redis down a revoked session is refused by its row, and with both stores down every session counts as signed out. The step-up test covers freshness. Other fallbacks need their own assertion.",
+		"test": "src/lib/server/auth/authorization-boundary.pglite.test.ts"
 	},
 	"data-computation-efficiency#dominant-cost-first": {
 		"risk": "low",
