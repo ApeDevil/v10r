@@ -1,0 +1,7 @@
+{
+	"minutes": { "asset-list": 15, "asset-workspace": 40 },
+	"origins": {
+		"asset-list": "application-delivery-asset-list",
+		"asset-workspace": "application-delivery-asset-workspace"
+	}
+}
