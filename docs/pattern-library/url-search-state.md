@@ -10,7 +10,7 @@ category: "Architecture & Request Pipeline"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 stale · 2 unverified-showcase) · 1/4 invariants verified, 2 partial · **Risk:** low — a wrong mode shows up as a load that never re-runs (shallow for data) or charts that restart on every pick (navigate for view state)
+**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 1/4 invariants verified, 2 partial · **Risk:** low — a wrong mode shows up as a load that never re-runs (shallow for data) or charts that restart on every pick (navigate for view state)
 
 Search params are read and written through one typed spec shared by loads and components — invalid input falls back instead of throwing, defaults never reach the URL, foreign params survive — and every write picks navigate (goto, the load re-runs) or shallow (goto with shallow: true, no load), never raw history.
 
@@ -46,7 +46,7 @@ _What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/state/url-state.test.ts` — verifies (passed, current) · covers reading-never-throws (partly), fallbacks-not-written · claims: writeUrlState applies a patch over the URL's current state, canonicalises invalid values already in the URL to nothing, round-trips through readUrlState, and urlStateHref renders a same-origin path+query. Integers are clamped into their min/max bounds. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/url-state.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/url-state.test.ts))
 - unit-test `src/lib/state/url-state.svelte.test.ts` — partially verifies (passed, current) · covers no-direct-history (partly), fallbacks-not-written (partly) · claims: A debounced navigate write shows the new value at once and navigates once for a burst; shallow writes build on the address bar and, after Back, seed from it rather than page.url. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/url-state.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/url-state.svelte.test.ts))
-- browser-test `tests/browser/ui-showcases.spec.ts` (1 selected test group) — stale · claims: A font pick enters the URL without a load and survives a reload. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/ui-showcases.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/ui-showcases.spec.ts))
+- browser-test `tests/browser/ui-showcases.spec.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: A font pick enters the URL without a load and survives a reload. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/ui-showcases.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/ui-showcases.spec.ts))
 - unit-test `src/lib/state/url-history.gate.test.ts` (1 selected test group) — partially verifies (passed, current) · covers no-direct-history (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/url-history.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/url-history.gate.test.ts))
 
 ## Proof
