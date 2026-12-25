@@ -185,7 +185,7 @@
 		"gray-matter": "^4.0.3",
 		"hast-util-to-string": "^3.0.0",
 		"manifold-3d": "3.5.5",
-		"maplibre-gl": "^5.0.0",
+		"maplibre-gl": "^5.24.2",
 		"marked": "^15.0.0",
 		"onnxruntime-web": "1.31.1",
 		"paneforge": "^1.0.2",
