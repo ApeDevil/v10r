@@ -8,7 +8,7 @@ import type { GlyphLibrary } from '#lib/glyphs/glyph-definition.ts';
 import { atDetail } from '#lib/glyphs/glyph-detail.ts';
 import type { GlyphLook } from '#lib/glyphs/glyph-look.ts';
 import { poseOf } from '#lib/glyphs/glyph-pose.ts';
-import { type GlyphLayout, layoutPose } from '#lib/glyphs/glyph-transition.ts';
+import { type GlyphLayout, layoutGlyphs, posedTogether } from '#lib/glyphs/glyph-transition.ts';
 import { pictureOffset } from '#lib/glyphs/isometric-projection.ts';
 import { beatsAt, layoutInMotion, MOTION_TIMINGS, movesUnder } from '#lib/glyphs/motion-schedule.ts';
 import { SVG_UNITS } from '#lib/glyphs/svg-backend.ts';
@@ -104,7 +104,7 @@ const beats = $derived(
 		? beatsAt(policy, keys, moment[0] / 10, attendedId ? { key: attendedId, since: 0 } : undefined).beats
 		: clock.beats,
 );
-const pose = $derived(layoutPose(layoutInMotion(shown.layout, beats, policy)));
+const glyphs = $derived(layoutGlyphs(layoutInMotion(shown.layout, beats, policy)));
 
 const link = $derived.by(() => {
 	const asked = queryOfMotion(settings);
@@ -300,7 +300,7 @@ const stageLabel = $derived(m.showcase_3d_product_browser_motion_stage_label({ p
 			<figcaption><strong>{m.showcase_3d_product_browser_svg_heading()}</strong></figcaption>
 			<div class="stage-scroll">
 				<div class="stage" data-stage={stage} data-testid="motion-svg" style:aspect-ratio={shown.aspect}>
-					<GlyphSvg {pose} viewBox={shown.viewBox} {look} label={stageLabel} />
+					<GlyphSvg pose={glyphs} viewBox={shown.viewBox} {look} label={stageLabel} />
 				</div>
 			</div>
 		</figure>
@@ -310,7 +310,7 @@ const stageLabel = $derived(m.showcase_3d_product_browser_motion_stage_label({ p
 				<div class="stage-scroll">
 					<div class="stage" data-stage={stage} data-testid="motion-webgl" style:aspect-ratio={shown.aspect}>
 						<Canvas
-							{pose}
+							pose={posedTogether(glyphs)}
 							viewBox={shown.viewBox}
 							{look}
 							surface={stage}
