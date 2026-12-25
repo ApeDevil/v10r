@@ -1,0 +1,20 @@
+{
+	"workspaces": [
+		{ "id": "north", "name": "North depot" },
+		{ "id": "south", "name": "South depot" }
+	],
+	"people": [
+		{ "id": "ada", "name": "Ada", "workspace": "north", "role": "admin" },
+		{ "id": "ben", "name": "Ben", "workspace": "north", "role": "editor" },
+		{ "id": "cleo", "name": "Cleo", "workspace": "north", "role": "viewer" },
+		{ "id": "dan", "name": "Dan", "workspace": "south", "role": "admin" }
+	],
+	"assets": [
+		{ "id": "n1", "workspace": "north", "name": "Cargo bike", "category": "Vehicle", "quantity": 2, "notes": "Blue frame" },
+		{ "id": "n2", "workspace": "north", "name": "Drill", "category": "Equipment", "quantity": 5, "notes": "Runs at 100% power" },
+		{ "id": "n3", "workspace": "north", "name": "folding table", "category": "Furniture", "quantity": 0, "notes": "" },
+		{ "id": "n4", "workspace": "north", "name": "Label_printer", "category": "Equipment", "quantity": 1, "notes": "Needs 100 mm rolls" },
+		{ "id": "s1", "workspace": "south", "name": "Delivery van", "category": "Vehicle", "quantity": 1, "notes": "Blue doors" },
+		{ "id": "s2", "workspace": "south", "name": "Desk", "category": "Furniture", "quantity": 12, "notes": "" }
+	]
+}
