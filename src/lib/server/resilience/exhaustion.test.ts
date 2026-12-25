@@ -146,6 +146,29 @@ describe('a service that stops answering while callers keep coming', () => {
 	});
 });
 
+describe('work that ignores its signal', () => {
+	it('keeps its place until it ends, so a pool of one never runs two', async () => {
+		const pool = defineBulkhead({ name: 'stubborn', maxConcurrent: 1, maxQueued: 1 });
+		const stubborn = service();
+		stubborn.state.answersAfterMs = 1_000;
+		const deaf = new AbortController().signal;
+		const outcomes: Outcome[] = [];
+		for (let caller = 0; caller < 4; caller++) {
+			outcomes.push(
+				await finished(
+					outcomeOf(() => startDeadline(100).run((leaving) => pool.run(() => stubborn.call(deaf), leaving))),
+				),
+			);
+		}
+		expect(outcomes).toEqual(Array(4).fill({ result: 'timed-out', tookMs: 100 }));
+		expect(stubborn.state).toMatchObject({ calls: 1, busiest: 1 });
+
+		await vi.advanceTimersByTimeAsync(1_000);
+		expect(pool.load).toBe(0);
+		expect(await finished(pool.run(async () => 'served'))).toBe('served');
+	});
+});
+
 describe('one crowded pool shared by optional and critical work', () => {
 	it('drops optional work first and keeps room for critical work', async () => {
 		const store = service();
