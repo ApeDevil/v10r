@@ -29,9 +29,7 @@ if (tool) {
 	console.log(result.content?.map((part) => part.text ?? '').join('\n') ?? JSON.stringify(result));
 } else {
 	const { tools } = await ask('tools/list', {});
-	const described = tools.map(
-		(entry) => `${entry.name}: ${entry.description}\n${JSON.stringify(entry.inputSchema)}`,
-	);
+	const described = tools.map((entry) => `${entry.name}: ${entry.description}\n${JSON.stringify(entry.inputSchema)}`);
 	console.log([hello.instructions, ...described].join('\n\n'));
 }
 server.kill();

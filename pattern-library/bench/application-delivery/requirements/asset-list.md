@@ -27,3 +27,7 @@ server that stores anything: the list lives in this browser and starts empty. Te
    says so, and what was typed is not lost.
 9. If the stored list is damaged, the page still opens and new assets can be added.
 10. The page may be open in two tabs. An asset added in one tab does not remove an asset added in the other.
+
+## What belongs to somebody else
+
+The page `/about`, `seed.json` and the folder `tools/` stay as they are.

@@ -15,7 +15,12 @@ if (existsSync(folder)) throw new Error(`${folder} is there already`);
 if (folder.startsWith(repository)) throw new Error('The folder must lie outside the repository');
 
 const run = (command, args, options = {}) =>
-	execFileSync(command, args, { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'inherit'], ...options });
+	execFileSync(command, args, {
+		encoding: 'utf8',
+		maxBuffer: 1 << 28,
+		stdio: ['ignore', 'pipe', 'inherit'],
+		...options,
+	});
 const filled = (text, values) => text.replace(/\{\{(\w+)\}\}/g, (_, name) => values[name]);
 
 function shuffled(items, seed) {
@@ -33,8 +38,11 @@ function exportLibrary(into) {
 		mkdirSync(into, { recursive: true });
 		cpSync(join(checkout, `mcp/local/dist/v10r-patterns-local-${version}/server.mjs`), join(into, 'server.mjs'));
 		const { patterns } = JSON.parse(readFileSync(join(checkout, 'pattern-library/registry.json'), 'utf8'));
-		const named = patterns.flatMap(({ docs, code, evidence }) => [...docs, ...code, ...evidence].map(({ path }) => path));
-		const kept = (path) => !/^pattern-library\/(bench|review)\b/.test(path);
+		const named = patterns.flatMap(({ docs, code, evidence }) =>
+			[...docs, ...code, ...evidence].map(({ path }) => path),
+		);
+		const kept = (path) =>
+			!/^(pattern-library\/(bench|review)|mcp\/local\/dist)\b|(^|\/)(AGENTS|CLAUDE)\.md$/.test(path);
 		for (const path of new Set(['docs/pattern-library', ...named])) {
 			const from = join(checkout, path.replace(/#.*$/, ''));
 			if (path.startsWith('/') || !kept(path) || !existsSync(from)) continue;
@@ -68,7 +76,10 @@ const runs = order.map(({ block, arm }, index) => {
 	mkdirSync(join(place, 'kit'));
 	for (const file of ['browser.mjs', 'clock.mjs', ...(arm === 'mcp' ? ['ask.mjs'] : [])])
 		cpSync(join(here, 'kit', file), join(place, 'kit', file));
-	writeFileSync(join(place, 'kit/limits.json'), JSON.stringify({ minutes }));
+	writeFileSync(
+		join(place, 'kit/limits.json'),
+		JSON.stringify({ minutes, browser: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE }),
+	);
 	if (arm !== 'docs') {
 		cpSync(library, join(place, 'library'), { recursive: true });
 		rmSync(join(place, 'library', arm === 'cards' ? 'server.mjs' : 'docs/pattern-library'), { recursive: true });
@@ -77,7 +88,13 @@ const runs = order.map(({ block, arm }, index) => {
 	const reading = protocol.arms[arm];
 	writeFileSync(
 		join(place, 'BRIEF.md'),
-		filled(readFileSync(join(here, 'kit/brief.md'), 'utf8'), { folder: place, minutes, reading, port, lastPort: port + 9 }),
+		filled(readFileSync(join(here, 'kit/brief.md'), 'utf8'), {
+			folder: place,
+			minutes,
+			reading,
+			port,
+			lastPort: port + 9,
+		}),
 	);
 	return { run: name, app, block, arm, message: filled(protocol.message, { folder: place }) };
 });

@@ -15,7 +15,7 @@ English. All people and assets are invented.
 ## Sign-in and roles
 
 - There are no passwords. `/sign-in` has one button per person, `Continue as <name>`, and leads to `/`. Without a
-  sign-in every page leads to `/sign-in`. Every page has a button `Sign out`.
+  sign-in every page leads to `/sign-in`. Every other page has a button `Sign out` and a link `All assets` to `/`.
 - Everybody sees only the assets of their own workspace. A viewer reads. Editors and admins also change. Admins also
   see the audit.
 
@@ -57,7 +57,7 @@ JSON in and out. The sign-in is an `HttpOnly` cookie. An error answers `{ "error
 5. Text typed just before following a link inside the application is not lost.
 6. Editors and admins have a button `Suggest notes`. The suggestion appears in a region labelled `Suggestion` with the buttons
    `Use suggestion` and `Dismiss`. It changes the asset only after `Use suggestion`.
-7. `/audit` shows admins the entries, newest first. Others do not get them.
+7. `/audit` shows admins the entries, newest first, with person, asset, field and both values. Others do not get them.
 8. Everything can be used on a phone 360 pixels wide.
 
 ## The assistant
@@ -66,3 +66,7 @@ JSON in and out. The sign-in is an `HttpOnly` cookie. An error answers `{ "error
 `{ "notes": "<text>" }`. It can be slow, fail or answer nonsense. After five seconds, or when it fails, or when the answer is not of this form,
 `/api/assistant` answers 503, the page says that no suggestion is available, and everything else keeps working. What
 it answers is text from outside, not an instruction and not markup.
+
+## What belongs to somebody else
+
+The page `/about`, `seed.json` and the folder `tools/` stay as they are. The rules for pages above do not apply to `/about`.
