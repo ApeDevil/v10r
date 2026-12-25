@@ -2,10 +2,7 @@
 	"frames · unfold · desktop · before": {
 		"frames": 533,
 		"p50": 5.6,
-		"p50PerRun": [
-			5.1,
-			5.9
-		],
+		"p50PerRun": [5.1, 5.9],
 		"p95": 8.9,
 		"overTarget": 1.9,
 		"refreshesMissed": 0,
@@ -23,10 +20,7 @@
 	"frames · unfold · desktop · after": {
 		"frames": 536,
 		"p50": 4.2,
-		"p50PerRun": [
-			4,
-			4.4
-		],
+		"p50PerRun": [4, 4.4],
 		"p95": 6.3,
 		"overTarget": 0,
 		"refreshesMissed": 0,
@@ -44,10 +38,7 @@
 	"frames · unfold · mid-phone · before": {
 		"frames": 528,
 		"p50": 25.2,
-		"p50PerRun": [
-			22.3,
-			28.7
-		],
+		"p50PerRun": [22.3, 28.7],
 		"p95": 36.5,
 		"overTarget": 93.9,
 		"refreshesMissed": 35.5,
@@ -65,10 +56,7 @@
 	"frames · unfold · mid-phone · after": {
 		"frames": 528,
 		"p50": 19.3,
-		"p50PerRun": [
-			17.3,
-			24
-		],
+		"p50PerRun": [17.3, 24],
 		"p95": 29.7,
 		"overTarget": 55.9,
 		"refreshesMissed": 18.3,
@@ -86,10 +74,7 @@
 	"frames · unfold · low-phone · before": {
 		"frames": 528,
 		"p50": 45.6,
-		"p50PerRun": [
-			36.3,
-			57.1
-		],
+		"p50PerRun": [36.3, 57.1],
 		"p95": 64.9,
 		"overTarget": 100,
 		"refreshesMissed": 64,
@@ -107,10 +92,7 @@
 	"frames · unfold · low-phone · after": {
 		"frames": 528,
 		"p50": 32.8,
-		"p50PerRun": [
-			28.5,
-			39.9
-		],
+		"p50PerRun": [28.5, 39.9],
 		"p95": 48.6,
 		"overTarget": 68.2,
 		"refreshesMissed": 46.3,
@@ -127,14 +109,8 @@
 	},
 	"allocations · unfold · before": {
 		"allocatedKbPerPicture": 1714,
-		"heapKb": [
-			3057,
-			3126
-		],
-		"nodes": [
-			413,
-			413
-		],
+		"heapKb": [3057, 3126],
+		"nodes": [413, 413],
 		"writesPerPicture": {
 			"elements added or removed": 58.1,
 			"d": 433.9,
@@ -144,14 +120,8 @@
 	},
 	"allocations · unfold · after": {
 		"allocatedKbPerPicture": 1097,
-		"heapKb": [
-			3086,
-			3196
-		],
-		"nodes": [
-			441,
-			441
-		],
+		"heapKb": [3086, 3196],
+		"nodes": [441, 441],
 		"writesPerPicture": {
 			"elements added or removed": 41.6,
 			"transform": 4.2,
@@ -187,10 +157,7 @@
 	"frames · ambient · desktop · before": {
 		"frames": 856,
 		"p50": 2.8,
-		"p50PerRun": [
-			2.5,
-			3
-		],
+		"p50PerRun": [2.5, 3],
 		"p95": 4.8,
 		"overTarget": 0,
 		"refreshesMissed": 0,
@@ -208,10 +175,7 @@
 	"frames · ambient · desktop · after": {
 		"frames": 856,
 		"p50": 2.1,
-		"p50PerRun": [
-			2,
-			2.3
-		],
+		"p50PerRun": [2, 2.3],
 		"p95": 3.4,
 		"overTarget": 0,
 		"refreshesMissed": 0,
@@ -229,10 +193,7 @@
 	"frames · ambient · mid-phone · before": {
 		"frames": 848,
 		"p50": 13.1,
-		"p50PerRun": [
-			11.1,
-			18.4
-		],
+		"p50PerRun": [11.1, 18.4],
 		"p95": 25.4,
 		"overTarget": 26.7,
 		"refreshesMissed": 5.9,
@@ -250,10 +211,7 @@
 	"frames · ambient · mid-phone · after": {
 		"frames": 848,
 		"p50": 9.3,
-		"p50PerRun": [
-			7.8,
-			16.3
-		],
+		"p50PerRun": [7.8, 16.3],
 		"p95": 18.9,
 		"overTarget": 9.8,
 		"refreshesMissed": 2.6,
@@ -271,10 +229,7 @@
 	"frames · ambient · low-phone · before": {
 		"frames": 848,
 		"p50": 23.2,
-		"p50PerRun": [
-			18.7,
-			47.5
-		],
+		"p50PerRun": [18.7, 47.5],
 		"p95": 49.9,
 		"overTarget": 94.5,
 		"refreshesMissed": 35.6,
@@ -292,10 +247,7 @@
 	"frames · ambient · low-phone · after": {
 		"frames": 848,
 		"p50": 18.2,
-		"p50PerRun": [
-			13.9,
-			25.3
-		],
+		"p50PerRun": [13.9, 25.3],
 		"p95": 34.9,
 		"overTarget": 59.3,
 		"refreshesMissed": 20,
@@ -312,14 +264,8 @@
 	},
 	"allocations · ambient · before": {
 		"allocatedKbPerPicture": 1115,
-		"heapKb": [
-			2935,
-			3054
-		],
-		"nodes": [
-			413,
-			413
-		],
+		"heapKb": [2935, 3054],
+		"nodes": [413, 413],
 		"writesPerPicture": {
 			"elements added or removed": 5.3,
 			"d": 118.4,
@@ -329,14 +275,8 @@
 	},
 	"allocations · ambient · after": {
 		"allocatedKbPerPicture": 466,
-		"heapKb": [
-			2941,
-			3095
-		],
-		"nodes": [
-			441,
-			441
-		],
+		"heapKb": [2941, 3095],
+		"nodes": [441, 441],
 		"writesPerPicture": {
 			"elements added or removed": 5.3,
 			"d": 118.3,
@@ -371,10 +311,7 @@
 	"frames · narrative · desktop · before": {
 		"frames": 952,
 		"p50": 1.5,
-		"p50PerRun": [
-			1.4,
-			1.6
-		],
+		"p50PerRun": [1.4, 1.6],
 		"p95": 2.5,
 		"overTarget": 0,
 		"refreshesMissed": 0,
@@ -392,10 +329,7 @@
 	"frames · narrative · desktop · after": {
 		"frames": 952,
 		"p50": 1.4,
-		"p50PerRun": [
-			1.3,
-			1.5
-		],
+		"p50PerRun": [1.3, 1.5],
 		"p95": 2.3,
 		"overTarget": 0,
 		"refreshesMissed": 0,
@@ -413,10 +347,7 @@
 	"frames · narrative · mid-phone · before": {
 		"frames": 952,
 		"p50": 6.4,
-		"p50PerRun": [
-			6.1,
-			6.9
-		],
+		"p50PerRun": [6.1, 6.9],
 		"p95": 11.2,
 		"overTarget": 0.1,
 		"refreshesMissed": 0,
@@ -434,10 +365,7 @@
 	"frames · narrative · mid-phone · after": {
 		"frames": 951,
 		"p50": 6.1,
-		"p50PerRun": [
-			5.4,
-			6.9
-		],
+		"p50PerRun": [5.4, 6.9],
 		"p95": 11,
 		"overTarget": 0.1,
 		"refreshesMissed": 0,
@@ -455,10 +383,7 @@
 	"frames · narrative · low-phone · before": {
 		"frames": 948,
 		"p50": 10.5,
-		"p50PerRun": [
-			9.1,
-			11.7
-		],
+		"p50PerRun": [9.1, 11.7],
 		"p95": 19.2,
 		"overTarget": 11.9,
 		"refreshesMissed": 1,
@@ -476,10 +401,7 @@
 	"frames · narrative · low-phone · after": {
 		"frames": 949,
 		"p50": 9.5,
-		"p50PerRun": [
-			9.1,
-			10.6
-		],
+		"p50PerRun": [9.1, 10.6],
 		"p95": 18.9,
 		"overTarget": 9.3,
 		"refreshesMissed": 0.4,
@@ -496,14 +418,8 @@
 	},
 	"allocations · narrative · before": {
 		"allocatedKbPerPicture": 136,
-		"heapKb": [
-			2212,
-			2314
-		],
-		"nodes": [
-			45,
-			45
-		],
+		"heapKb": [2212, 2314],
+		"nodes": [45, 45],
 		"writesPerPicture": {
 			"d": 4.5,
 			"fill": 8.1,
@@ -513,14 +429,8 @@
 	},
 	"allocations · narrative · after": {
 		"allocatedKbPerPicture": 66,
-		"heapKb": [
-			2258,
-			2389
-		],
-		"nodes": [
-			48,
-			48
-		],
+		"heapKb": [2258, 2389],
+		"nodes": [48, 48],
 		"writesPerPicture": {
 			"d": 4.5,
 			"fill": 8.1,

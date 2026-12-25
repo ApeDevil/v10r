@@ -122,7 +122,10 @@ describe('a picture drawn again', () => {
 	it('draws every solid anew in another look', () => {
 		const draw = svgPicture();
 		const first = draw(pose);
-		const pale = { relevance: { ...GLYPH_LOOK.relevance, subject: { opacity: 0.5, wash: 0, contrast: 1 } }, contextTones: {} };
+		const pale = {
+			relevance: { ...GLYPH_LOOK.relevance, subject: { opacity: 0.5, wash: 0, contrast: 1 } },
+			contextTones: {},
+		};
 		expect(draw(pose, pale)).toEqual(svgPaths(pose, pale));
 		expect(draw(pose)).toEqual(first);
 	});
