@@ -110,7 +110,7 @@ Method, findings and decision: `state-architectures/README.md`.
 
 | File | Status |
 |---|---|
-| `application-delivery/requirements`, `evaluator` | Two applications with 53 hidden checks, frozen by `application-delivery.test.ts` before any counted run. **Unexposed** until #538 and #539 have run: do not show them to a worker. |
+| `application-delivery/requirements`, `evaluator` | Two applications with 53 hidden checks, frozen by `application-delivery.test.ts` before any counted run. **Exposed** since #538 and #539 ran on 2026-12-25. |
 | `application-delivery/pilots.json` | Five pilot builds that tested the checks. Never counted. |
 
 Protocol, calibration and limits: `application-delivery/README.md`.
@@ -143,6 +143,14 @@ Outcome over all 52 runs and decision: `application-outcomes/README.md`.
 | `application-maintenance/results/*/resources.json` | Packages, bytes, latency and memory before and after. |
 
 Method, findings, limits and decision: `application-maintenance/README.md`.
+
+## Application comparisons (#542)
+
+| File | Status |
+|---|---|
+| `application-comparisons/figures.json` | Aggregate figures of the 88 application runs above and of the small tasks below, worked out from the stored runs. |
+
+The report over all of them, with counterexamples, limits and how to reproduce a comparison: `application-comparisons/README.md`.
 
 ## Implementation accuracy (#436)
 

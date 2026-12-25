@@ -58,6 +58,7 @@ const config: KnipConfig = {
 		'scripts/mcp/claude-code-compat/annotated-server.ts',
 		'scripts/patterns/agent-context-bench.ts',
 		'scripts/patterns/agent-eval.ts',
+		'scripts/patterns/browser-repeat.ts',
 		'scripts/patterns/composition-replay.ts',
 		'scripts/patterns/implementation-accuracy.ts',
 		'scripts/patterns/smallest-context.ts',

@@ -4135,7 +4135,24 @@
 					"path": "/showcases/ui/components/primitives",
 					"covers": [],
 					"environments": ["browser"],
+					"verifiedBy": "ui-showcases",
 					"note": "Skeleton variants in the data-display section"
+				},
+				{
+					"id": "ui-showcases",
+					"kind": "browser-test",
+					"path": "tests/browser/ui-showcases.spec.ts",
+					"tests": ["components > a running action is disabled", "components > skeletons take space"],
+					"routes": ["/showcases/ui/components/primitives"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A running action is disabled and announced; skeletons take space and are announced."
+						}
+					],
+					"environments": ["browser"],
+					"dependsOn": ["tests/browser/fixed-conditions.ts"]
 				},
 				{
 					"id": "skeleton-render",
@@ -4191,7 +4208,24 @@
 					"path": "/showcases/ui/components/composites",
 					"covers": [],
 					"environments": ["browser"],
+					"verifiedBy": "ui-showcases",
 					"note": "EmptyState in the feedback section"
+				},
+				{
+					"id": "ui-showcases",
+					"kind": "browser-test",
+					"path": "tests/browser/ui-showcases.spec.ts",
+					"tests": ["components > empty state"],
+					"routes": ["/showcases/ui/components/composites"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The empty state names what is missing."
+						}
+					],
+					"environments": ["browser"],
+					"dependsOn": ["tests/browser/fixed-conditions.ts"]
 				},
 				{
 					"id": "empty-state-render",
@@ -4547,21 +4581,24 @@
 					"kind": "showcase",
 					"path": "/showcases/ui/components",
 					"covers": [],
-					"environments": ["browser"]
+					"environments": ["browser"],
+					"verifiedBy": "ui-showcases"
 				},
 				{
 					"id": "showcase-showcases-ui-layouts",
 					"kind": "showcase",
 					"path": "/showcases/ui/layouts",
 					"covers": [],
-					"environments": ["browser"]
+					"environments": ["browser"],
+					"verifiedBy": "ui-showcases"
 				},
 				{
 					"id": "showcase-showcases-ui-tokens",
 					"kind": "showcase",
 					"path": "/showcases/ui/tokens",
 					"covers": [],
-					"environments": ["browser"]
+					"environments": ["browser"],
+					"verifiedBy": "ui-showcases"
 				},
 				{
 					"id": "showcase-showcases-ui-components-primitives",
@@ -4569,6 +4606,7 @@
 					"path": "/showcases/ui/components/primitives",
 					"covers": [],
 					"environments": ["browser"],
+					"verifiedBy": "ui-showcases",
 					"note": "UI primitives"
 				},
 				{
@@ -4577,6 +4615,7 @@
 					"path": "/showcases/ui/components/composites",
 					"covers": [],
 					"environments": ["browser"],
+					"verifiedBy": "ui-showcases",
 					"note": "Composites — Higher-level components (Card, FormField, CommandPalette, Chatbot, Dock, etc.) composed from primitives that add business logic and feature behavior. Use when a UI need spans more than one primitive and carries app-specific behavior or layout."
 				},
 				{
@@ -4585,6 +4624,7 @@
 					"path": "/showcases/ui/tables",
 					"covers": [],
 					"environments": ["browser"],
+					"verifiedBy": "ui-showcases",
 					"note": "Tables"
 				},
 				{
@@ -4593,6 +4633,7 @@
 					"path": "/showcases/ui/menus",
 					"covers": [],
 					"environments": ["browser"],
+					"verifiedBy": "ui-showcases",
 					"note": "Menus"
 				},
 				{
@@ -4601,7 +4642,42 @@
 					"path": "/showcases/ui/splits",
 					"covers": [],
 					"environments": ["browser"],
+					"verifiedBy": "ui-showcases",
 					"note": "Split panes"
+				},
+				{
+					"id": "ui-showcases",
+					"kind": "browser-test",
+					"path": "tests/browser/ui-showcases.spec.ts",
+					"tests": [
+						"components > primitives answer input",
+						"components > alerts and toasts",
+						"layouts > stack spacing",
+						"tokens > colour swatches",
+						"controls > table sorting",
+						"controls > menu forms",
+						"controls > selection bar",
+						"controls > split divider"
+					],
+					"routes": [
+						"/showcases/ui/components",
+						"/showcases/ui/layouts",
+						"/showcases/ui/tokens",
+						"/showcases/ui/components/primitives",
+						"/showcases/ui/components/composites",
+						"/showcases/ui/tables",
+						"/showcases/ui/menus",
+						"/showcases/ui/splits"
+					],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Inputs, alerts, stacks, swatches, table sorting, menus and splits work."
+						}
+					],
+					"environments": ["browser"],
+					"dependsOn": ["tests/browser/fixed-conditions.ts"]
 				},
 				{
 					"id": "component-first-gate",
@@ -4691,7 +4767,24 @@
 					"kind": "showcase",
 					"path": "/showcases/ui/tokens",
 					"covers": [],
-					"environments": ["browser"]
+					"environments": ["browser"],
+					"verifiedBy": "ui-showcases"
+				},
+				{
+					"id": "ui-showcases",
+					"kind": "browser-test",
+					"path": "tests/browser/ui-showcases.spec.ts",
+					"tests": ["tokens > colour swatches"],
+					"routes": ["/showcases/ui/tokens"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Colour tokens keep their names and change value with the theme."
+						}
+					],
+					"environments": ["browser"],
+					"dependsOn": ["tests/browser/fixed-conditions.ts"]
 				},
 				{
 					"id": "showcase-showcases-shell-style",
@@ -4880,7 +4973,24 @@
 					"path": "/showcases/ui/menus",
 					"covers": [],
 					"environments": ["browser"],
+					"verifiedBy": "ui-showcases",
 					"note": "The forms a direction can take: dropdown, context menu, menu bar, overflow, selection bar, command palette"
+				},
+				{
+					"id": "ui-showcases",
+					"kind": "browser-test",
+					"path": "tests/browser/ui-showcases.spec.ts",
+					"tests": ["controls > menu forms", "controls > selection bar"],
+					"routes": ["/showcases/ui/menus"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Overflow, context menu, menu bar, palette and selection bar offer their actions."
+						}
+					],
+					"environments": ["browser"],
+					"dependsOn": ["tests/browser/fixed-conditions.ts"]
 				},
 				{
 					"id": "explorer-declared-keys",
@@ -5050,7 +5160,24 @@
 					"kind": "showcase",
 					"path": "/showcases/ui/cards",
 					"covers": [],
-					"environments": ["browser"]
+					"environments": ["browser"],
+					"verifiedBy": "ui-showcases"
+				},
+				{
+					"id": "ui-showcases",
+					"kind": "browser-test",
+					"path": "tests/browser/ui-showcases.spec.ts",
+					"tests": ["latent cards"],
+					"routes": ["/showcases/ui/cards"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Resting actions work; hover and focus only recolour; depth opens on click."
+						}
+					],
+					"environments": ["browser"],
+					"dependsOn": ["tests/browser/fixed-conditions.ts"]
 				},
 				{
 					"id": "latent-card-render",
@@ -5726,7 +5853,8 @@
 					"kind": "showcase",
 					"path": "/showcases/ui/tokens",
 					"covers": [],
-					"environments": ["browser"]
+					"environments": ["browser"],
+					"verifiedBy": "ui-showcases"
 				},
 				{
 					"id": "showcase-showcases-ui-typography",
@@ -5734,7 +5862,24 @@
 					"path": "/showcases/ui/typography",
 					"covers": [],
 					"environments": ["browser"],
+					"verifiedBy": "ui-showcases",
 					"note": "Typography"
+				},
+				{
+					"id": "ui-showcases",
+					"kind": "browser-test",
+					"path": "tests/browser/ui-showcases.spec.ts",
+					"tests": ["tokens > colour swatches", "tokens > type scale", "tokens > headings"],
+					"routes": ["/showcases/ui/tokens", "/showcases/ui/typography"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Swatches and type samples draw the printed token."
+						}
+					],
+					"environments": ["browser"],
+					"dependsOn": ["tests/browser/fixed-conditions.ts"]
 				},
 				{
 					"id": "token-scales",
@@ -5811,7 +5956,24 @@
 					"kind": "showcase",
 					"path": "/showcases/ui/layouts",
 					"covers": [],
-					"environments": ["browser"]
+					"environments": ["browser"],
+					"verifiedBy": "ui-showcases"
+				},
+				{
+					"id": "ui-showcases",
+					"kind": "browser-test",
+					"path": "tests/browser/ui-showcases.spec.ts",
+					"tests": ["layouts > surface levels"],
+					"routes": ["/showcases/ui/layouts"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Four nested surfaces take levels 1 to 4; a dialog opened from the page takes 1."
+						}
+					],
+					"environments": ["browser"],
+					"dependsOn": ["tests/browser/fixed-conditions.ts"]
 				},
 				{
 					"id": "elevation-algebra",
@@ -5901,7 +6063,24 @@
 					"path": "/showcases/ui/typography",
 					"covers": [],
 					"environments": ["browser"],
+					"verifiedBy": "ui-showcases",
 					"note": "Fluid type scale demo"
+				},
+				{
+					"id": "ui-showcases",
+					"kind": "browser-test",
+					"path": "tests/browser/ui-showcases.spec.ts",
+					"tests": ["tokens > headings"],
+					"routes": ["/showcases/ui/typography"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Headings shrink from 1440 to 390 px in order, without overflow."
+						}
+					],
+					"environments": ["browser"],
+					"dependsOn": ["tests/browser/fixed-conditions.ts"]
 				},
 				{
 					"id": "fluid-type-scale",
@@ -10443,7 +10622,24 @@
 					"path": "/showcases/ui/decorative",
 					"covers": [],
 					"environments": ["browser"],
+					"verifiedBy": "ui-showcases",
 					"note": "Decorative ornaments and backgrounds"
+				},
+				{
+					"id": "ui-showcases",
+					"kind": "browser-test",
+					"path": "tests/browser/ui-showcases.spec.ts",
+					"tests": ["tokens > ornaments"],
+					"routes": ["/showcases/ui/decorative"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Ornaments take the primary colour of the visitor's palette."
+						}
+					],
+					"environments": ["browser"],
+					"dependsOn": ["tests/browser/fixed-conditions.ts"]
 				},
 				{
 					"id": "device-shell",
@@ -18062,7 +18258,24 @@
 					"path": "/showcases/ui/dock",
 					"covers": [],
 					"environments": ["browser"],
-					"note": "The same DockLayout embedded in a Card with mobileChrome=\"bar\" — proves the composite is not desk-specific"
+					"verifiedBy": "ui-showcases",
+					"note": "The same DockLayout in a Card, with mobileChrome=\"bar\""
+				},
+				{
+					"id": "ui-showcases",
+					"kind": "browser-test",
+					"path": "tests/browser/ui-showcases.spec.ts",
+					"tests": ["dock in a card"],
+					"routes": ["/showcases/ui/dock"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Tabs and activity bar work outside the desk; the layout survives a reload."
+						}
+					],
+					"environments": ["browser"],
+					"dependsOn": ["tests/browser/fixed-conditions.ts"]
 				},
 				{
 					"id": "panel-conservation",
@@ -27733,7 +27946,24 @@
 					"path": "/showcases/ui/typography",
 					"covers": [],
 					"environments": ["browser"],
+					"verifiedBy": "ui-showcases",
 					"note": "Shallow: the font picks mirror into the URL"
+				},
+				{
+					"id": "ui-showcases",
+					"kind": "browser-test",
+					"path": "tests/browser/ui-showcases.spec.ts",
+					"tests": ["tokens > font pick"],
+					"routes": ["/showcases/ui/typography"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A font pick enters the URL without a load and survives a reload."
+						}
+					],
+					"environments": ["browser"],
+					"dependsOn": ["tests/browser/fixed-conditions.ts"]
 				},
 				{
 					"id": "showcase-showcases-analytics-overview",

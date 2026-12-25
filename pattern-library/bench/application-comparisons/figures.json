@@ -1,0 +1,695 @@
+{
+	"conditions": [
+		{
+			"trial": "build, library offered",
+			"app": "asset-list",
+			"way": "docs",
+			"runs": 6,
+			"lateOrVoid": 0,
+			"everyStatedCheck": 6,
+			"everyCheck": 0,
+			"checksPassed": 0.956522,
+			"missed": {
+				"phone": 6
+			},
+			"wronglyCalledFinished": 0,
+			"seconds": {
+				"median": 156.5,
+				"least": 131,
+				"most": 292
+			},
+			"contextMillions": {
+				"median": 1.43425,
+				"least": 1.06374,
+				"most": 3.32863
+			},
+			"outputTokens": {
+				"median": 24874.5,
+				"least": 22489,
+				"most": 47144
+			}
+		},
+		{
+			"trial": "build, library offered",
+			"app": "asset-list",
+			"way": "cards",
+			"runs": 6,
+			"lateOrVoid": 0,
+			"everyStatedCheck": 6,
+			"everyCheck": 0,
+			"checksPassed": 0.956522,
+			"missed": {
+				"phone": 6
+			},
+			"wronglyCalledFinished": 0,
+			"seconds": {
+				"median": 122.5,
+				"least": 88,
+				"most": 353
+			},
+			"contextMillions": {
+				"median": 1.01961,
+				"least": 0.839864,
+				"most": 1.91369
+			},
+			"outputTokens": {
+				"median": 23495.5,
+				"least": 15062,
+				"most": 29841
+			}
+		},
+		{
+			"trial": "build, library offered",
+			"app": "asset-list",
+			"way": "mcp",
+			"runs": 6,
+			"lateOrVoid": 0,
+			"everyStatedCheck": 6,
+			"everyCheck": 0,
+			"checksPassed": 0.942029,
+			"missed": {
+				"phone": 6,
+				"keyboard": 2
+			},
+			"wronglyCalledFinished": 0,
+			"seconds": {
+				"median": 134.5,
+				"least": 111,
+				"most": 143
+			},
+			"contextMillions": {
+				"median": 1.16829,
+				"least": 1.04927,
+				"most": 1.82014
+			},
+			"outputTokens": {
+				"median": 21971.5,
+				"least": 18864,
+				"most": 25995
+			}
+		},
+		{
+			"trial": "build, library offered",
+			"app": "asset-workspace",
+			"way": "docs",
+			"runs": 6,
+			"lateOrVoid": 0,
+			"everyStatedCheck": 4,
+			"everyCheck": 4,
+			"checksPassed": 0.988889,
+			"missed": {
+				"phone": 2
+			},
+			"wronglyCalledFinished": 2,
+			"seconds": {
+				"median": 506,
+				"least": 333,
+				"most": 584
+			},
+			"contextMillions": {
+				"median": 4.50271,
+				"least": 2.92394,
+				"most": 6.17353
+			},
+			"outputTokens": {
+				"median": 82464,
+				"least": 55828,
+				"most": 100314
+			}
+		},
+		{
+			"trial": "build, library offered",
+			"app": "asset-workspace",
+			"way": "cards",
+			"runs": 6,
+			"lateOrVoid": 0,
+			"everyStatedCheck": 1,
+			"everyCheck": 1,
+			"checksPassed": 0.972222,
+			"missed": {
+				"phone": 5
+			},
+			"wronglyCalledFinished": 5,
+			"seconds": {
+				"median": 532.5,
+				"least": 370,
+				"most": 779
+			},
+			"contextMillions": {
+				"median": 4.32922,
+				"least": 2.97441,
+				"most": 6.82794
+			},
+			"outputTokens": {
+				"median": 84378,
+				"least": 70114,
+				"most": 106261
+			}
+		},
+		{
+			"trial": "build, library offered",
+			"app": "asset-workspace",
+			"way": "mcp",
+			"runs": 6,
+			"lateOrVoid": 0,
+			"everyStatedCheck": 2,
+			"everyCheck": 2,
+			"checksPassed": 0.977778,
+			"missed": {
+				"phone": 4
+			},
+			"wronglyCalledFinished": 4,
+			"seconds": {
+				"median": 416.5,
+				"least": 256,
+				"most": 561
+			},
+			"contextMillions": {
+				"median": 2.78174,
+				"least": 2.03471,
+				"most": 4.66434
+			},
+			"outputTokens": {
+				"median": 73342.5,
+				"least": 51349,
+				"most": 89645
+			}
+		},
+		{
+			"trial": "build, cards handed over",
+			"app": "asset-workspace",
+			"way": "docs",
+			"runs": 8,
+			"lateOrVoid": 0,
+			"everyStatedCheck": 5,
+			"everyCheck": 5,
+			"checksPassed": 0.9875,
+			"missed": {
+				"phone": 3
+			},
+			"wronglyCalledFinished": 3,
+			"seconds": {
+				"median": 555.5,
+				"least": 452,
+				"most": 761
+			},
+			"contextMillions": {
+				"median": 3.90183,
+				"least": 3.45022,
+				"most": 5.79696
+			},
+			"outputTokens": {
+				"median": 81510.5,
+				"least": 76636,
+				"most": 100193
+			}
+		},
+		{
+			"trial": "build, cards handed over",
+			"app": "asset-workspace",
+			"way": "handed",
+			"runs": 8,
+			"lateOrVoid": 0,
+			"everyStatedCheck": 3,
+			"everyCheck": 3,
+			"checksPassed": 0.979167,
+			"missed": {
+				"phone": 5
+			},
+			"wronglyCalledFinished": 5,
+			"seconds": {
+				"median": 528.5,
+				"least": 370,
+				"most": 1040
+			},
+			"contextMillions": {
+				"median": 3.82131,
+				"least": 2.58753,
+				"most": 6.08814
+			},
+			"outputTokens": {
+				"median": 67789.5,
+				"least": 51429,
+				"most": 100024
+			}
+		},
+		{
+			"trial": "later change, library offered",
+			"app": "asset-list",
+			"way": "docs",
+			"runs": 6,
+			"lateOrVoid": 0,
+			"everyStatedCheck": 6,
+			"everyCheck": 0,
+			"checksPassed": 0.916667,
+			"missed": {
+				"lend-phone": 6
+			},
+			"wronglyCalledFinished": 0,
+			"seconds": {
+				"median": 118,
+				"least": 76,
+				"most": 165
+			},
+			"contextMillions": {
+				"median": 1.99296,
+				"least": 0.942133,
+				"most": 3.01478
+			},
+			"outputTokens": {
+				"median": 14983.5,
+				"least": 13427,
+				"most": 25402
+			}
+		},
+		{
+			"trial": "later change, library offered",
+			"app": "asset-list",
+			"way": "cards",
+			"runs": 6,
+			"lateOrVoid": 0,
+			"everyStatedCheck": 6,
+			"everyCheck": 0,
+			"checksPassed": 0.916667,
+			"missed": {
+				"lend-phone": 6
+			},
+			"wronglyCalledFinished": 0,
+			"seconds": {
+				"median": 125,
+				"least": 108,
+				"most": 141
+			},
+			"contextMillions": {
+				"median": 1.73102,
+				"least": 1.05174,
+				"most": 2.62734
+			},
+			"outputTokens": {
+				"median": 20874,
+				"least": 14669,
+				"most": 23809
+			}
+		},
+		{
+			"trial": "later change, library offered",
+			"app": "asset-list",
+			"way": "mcp",
+			"runs": 6,
+			"lateOrVoid": 0,
+			"everyStatedCheck": 6,
+			"everyCheck": 0,
+			"checksPassed": 0.916667,
+			"missed": {
+				"lend-phone": 6
+			},
+			"wronglyCalledFinished": 0,
+			"seconds": {
+				"median": 102.5,
+				"least": 58,
+				"most": 138
+			},
+			"contextMillions": {
+				"median": 1.16255,
+				"least": 0.840569,
+				"most": 2.34865
+			},
+			"outputTokens": {
+				"median": 14596,
+				"least": 9791,
+				"most": 21742
+			}
+		},
+		{
+			"trial": "later change, library offered",
+			"app": "asset-workspace",
+			"way": "docs",
+			"runs": 6,
+			"lateOrVoid": 0,
+			"everyStatedCheck": 6,
+			"everyCheck": 5,
+			"checksPassed": 0.986111,
+			"missed": {
+				"lend-phone": 1
+			},
+			"wronglyCalledFinished": 0,
+			"seconds": {
+				"median": 227.5,
+				"least": 176,
+				"most": 262
+			},
+			"contextMillions": {
+				"median": 2.97893,
+				"least": 2.76149,
+				"most": 3.4791
+			},
+			"outputTokens": {
+				"median": 30409,
+				"least": 26513,
+				"most": 35092
+			}
+		},
+		{
+			"trial": "later change, library offered",
+			"app": "asset-workspace",
+			"way": "cards",
+			"runs": 6,
+			"lateOrVoid": 0,
+			"everyStatedCheck": 6,
+			"everyCheck": 1,
+			"checksPassed": 0.930556,
+			"missed": {
+				"lend-phone": 5
+			},
+			"wronglyCalledFinished": 0,
+			"seconds": {
+				"median": 279.5,
+				"least": 146,
+				"most": 432
+			},
+			"contextMillions": {
+				"median": 3.38563,
+				"least": 1.94575,
+				"most": 3.57625
+			},
+			"outputTokens": {
+				"median": 32996.5,
+				"least": 21430,
+				"most": 38327
+			}
+		},
+		{
+			"trial": "later change, library offered",
+			"app": "asset-workspace",
+			"way": "mcp",
+			"runs": 6,
+			"lateOrVoid": 0,
+			"everyStatedCheck": 6,
+			"everyCheck": 2,
+			"checksPassed": 0.944444,
+			"missed": {
+				"lend-phone": 4
+			},
+			"wronglyCalledFinished": 0,
+			"seconds": {
+				"median": 226.5,
+				"least": 120,
+				"most": 313
+			},
+			"contextMillions": {
+				"median": 3.1053,
+				"least": 1.6778,
+				"most": 3.90998
+			},
+			"outputTokens": {
+				"median": 29294.5,
+				"least": 19023,
+				"most": 40368
+			}
+		}
+	],
+	"fixedTests": [
+		{
+			"trial": "build, library offered",
+			"way": "mcp",
+			"outcome": "processedContext",
+			"difference": -868260,
+			"p": 0.0234605,
+			"adjusted": 0.0938419
+		},
+		{
+			"trial": "build, library offered",
+			"way": "mcp",
+			"outcome": "share",
+			"difference": -0.0128019,
+			"p": 0.130067,
+			"adjusted": 0.390201
+		},
+		{
+			"trial": "build, library offered",
+			"way": "cards",
+			"outcome": "share",
+			"difference": -0.00833333,
+			"p": 0.242424,
+			"adjusted": 0.484848
+		},
+		{
+			"trial": "build, library offered",
+			"way": "cards",
+			"outcome": "processedContext",
+			"difference": -83628.2,
+			"p": 0.839225,
+			"adjusted": 0.839225
+		},
+		{
+			"trial": "build, cards handed over",
+			"way": "handed",
+			"outcome": "share",
+			"difference": -0.00833333,
+			"p": 0.61927,
+			"adjusted": 1
+		},
+		{
+			"trial": "build, cards handed over",
+			"way": "handed",
+			"outcome": "processedContext",
+			"difference": -112329,
+			"p": 0.849417,
+			"adjusted": 1
+		},
+		{
+			"trial": "later change, library offered",
+			"way": "cards",
+			"outcome": "changeShare",
+			"difference": -0.0277778,
+			"p": 0.0800866,
+			"adjusted": 0.480519
+		},
+		{
+			"trial": "later change, library offered",
+			"way": "mcp",
+			"outcome": "processedContext",
+			"difference": -337864,
+			"p": 0.220601,
+			"adjusted": 1
+		},
+		{
+			"trial": "later change, library offered",
+			"way": "mcp",
+			"outcome": "changeShare",
+			"difference": -0.0208333,
+			"p": 0.242424,
+			"adjusted": 1
+		},
+		{
+			"trial": "later change, library offered",
+			"way": "cards",
+			"outcome": "processedContext",
+			"difference": -4168.5,
+			"p": 0.986381,
+			"adjusted": 1
+		},
+		{
+			"trial": "later change, library offered",
+			"way": "cards",
+			"outcome": "regressions",
+			"difference": 0,
+			"p": 1,
+			"adjusted": 1
+		},
+		{
+			"trial": "later change, library offered",
+			"way": "mcp",
+			"outcome": "regressions",
+			"difference": 0,
+			"p": 1,
+			"adjusted": 1
+		}
+	],
+	"intervals": [
+		{
+			"trial": "build, library offered",
+			"way": "cards",
+			"secondsRatio": {
+				"ratio": 0.946697,
+				"from": 0.706666,
+				"to": 1.27213,
+				"p": 0.703585
+			},
+			"contextRatio": {
+				"ratio": 0.880335,
+				"from": 0.662825,
+				"to": 1.16448,
+				"p": 0.364962
+			},
+			"everyCheckOnLarger": {
+				"difference": -0.5,
+				"from": -0.773177,
+				"to": 0.0403121
+			}
+		},
+		{
+			"trial": "build, library offered",
+			"way": "mcp",
+			"secondsRatio": {
+				"ratio": 0.777185,
+				"from": 0.637583,
+				"to": 0.945911,
+				"p": 0.0138116
+			},
+			"contextRatio": {
+				"ratio": 0.740636,
+				"from": 0.571108,
+				"to": 0.958051,
+				"p": 0.0241023
+			},
+			"everyCheckOnLarger": {
+				"difference": -0.333333,
+				"from": -0.667885,
+				"to": 0.185228
+			}
+		},
+		{
+			"trial": "build, cards handed over",
+			"way": "handed",
+			"secondsRatio": {
+				"ratio": 0.941445,
+				"from": 0.710999,
+				"to": 1.26507,
+				"p": 0.666356
+			},
+			"contextRatio": {
+				"ratio": 0.945496,
+				"from": 0.706845,
+				"to": 1.26408,
+				"p": 0.682362
+			},
+			"everyCheckOnLarger": {
+				"difference": -0.25,
+				"from": -0.586807,
+				"to": 0.201505
+			}
+		},
+		{
+			"trial": "later change, library offered",
+			"way": "cards",
+			"secondsRatio": {
+				"ratio": 1.16116,
+				"from": 0.93391,
+				"to": 1.44224,
+				"p": 0.16885
+			},
+			"contextRatio": {
+				"ratio": 0.995002,
+				"from": 0.764918,
+				"to": 1.29364,
+				"p": 0.968465
+			},
+			"everyCheckOnLarger": {
+				"difference": -0.666667,
+				"from": -0.859868,
+				"to": -0.105446
+			}
+		},
+		{
+			"trial": "later change, library offered",
+			"way": "mcp",
+			"secondsRatio": {
+				"ratio": 0.899826,
+				"from": 0.689996,
+				"to": 1.17227,
+				"p": 0.411333
+			},
+			"contextRatio": {
+				"ratio": 0.808463,
+				"from": 0.605628,
+				"to": 1.08142,
+				"p": 0.138983
+			},
+			"everyCheckOnLarger": {
+				"difference": -0.5,
+				"from": -0.773177,
+				"to": 0.0403121
+			}
+		}
+	],
+	"smallTasks": [
+		{
+			"trial": "small change, library to search (#436)",
+			"way": "alone",
+			"runs": 28,
+			"correct": 23,
+			"contextMillions": {
+				"median": 0.45058,
+				"least": 0.354529,
+				"most": 0.754956
+			}
+		},
+		{
+			"trial": "small change, library to search (#436)",
+			"way": "library",
+			"runs": 28,
+			"correct": 24,
+			"contextMillions": {
+				"median": 0.810685,
+				"least": 0.557985,
+				"most": 1.25659
+			}
+		},
+		{
+			"trial": "small change, pattern task, context handed over (#529)",
+			"way": "card",
+			"runs": 28,
+			"correct": 24,
+			"contextMillions": {
+				"median": 0.52669,
+				"least": 0.355239,
+				"most": 1.00853
+			}
+		},
+		{
+			"trial": "small change, pattern task, context handed over (#529)",
+			"way": "excerpt",
+			"runs": 28,
+			"correct": 25,
+			"contextMillions": {
+				"median": 0.541284,
+				"least": 0.358756,
+				"most": 1.1125
+			}
+		},
+		{
+			"trial": "small change, pattern task, context handed over (#529)",
+			"way": "full",
+			"runs": 28,
+			"correct": 25,
+			"contextMillions": {
+				"median": 0.614225,
+				"least": 0.398201,
+				"most": 1.10672
+			}
+		},
+		{
+			"trial": "small change, repository task, context handed over (#529)",
+			"way": "card",
+			"runs": 12,
+			"correct": 12,
+			"contextMillions": {
+				"median": 0.647703,
+				"least": 0.431632,
+				"most": 0.876909
+			}
+		},
+		{
+			"trial": "small change, repository task, context handed over (#529)",
+			"way": "full",
+			"runs": 12,
+			"correct": 12,
+			"contextMillions": {
+				"median": 0.760736,
+				"least": 0.400854,
+				"most": 1.1703
+			}
+		}
+	]
+}
