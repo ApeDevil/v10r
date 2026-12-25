@@ -85,7 +85,8 @@ somewhere. Evidence is bounded (§7) and never includes registry text beyond the
 - **Normalization:** Unicode NFKC, then locale-independent lower case, then tokens of `[\p{L}\p{N}]+`
   (the site search's rule). For matching only, combining marks are folded (`ü` = `u`, `ё` = `е`) and
   `ß` = `ss`; the evidence keeps the written form. The existing English suffix folding stays for
-  English; German and Russian inflections are listed labels, not a stemmer.
+  English; German and Russian inflections are listed labels, not a stemmer (search ranking alone also
+  translates single words by stem, see [discovery.md](./discovery.md)).
 - **Languages:** en, de, ru (the site locales). Labels carry a language tag; a request is matched
   against every language and the evidence says which matched. No language detection.
 - **Input:** at most 512 characters (`MAX_ARG_CHARS`) and 64 tokens; spans at most 6 words.
