@@ -5,67 +5,80 @@
 	"summary": {
 		"maturity": {
 			"planned": 5,
-			"implemented": 7,
-			"demonstrated": 183,
+			"implemented": 9,
+			"demonstrated": 181,
 			"proven": 1
 		},
 		"health": {
 			"incomplete": 2,
 			"not-run": 5,
-			"stale": 3,
+			"stale": 12,
 			"unscoped": 12,
 			"unverified-showcase": 179
 		},
 		"invariants": {
 			"verified": 65,
-			"partial": 301,
-			"unverified": 67,
+			"partial": 295,
+			"unverified": 73,
 			"failing": 0
 		}
 	},
 	"records": {
 		"multi-client-core": {
-			"maturity": "demonstrated",
-			"reason": "shown working; 4 of 4 invariants not verified",
+			"maturity": "implemented",
+			"reason": "code exists; no applicable evidence with a stated scope",
 			"invariants": [
 				{
 					"invariant": "multi-client-core#domains-framework-free",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"multi-client-core/architecture-gate-framework-free"
-					],
-					"gap": "Static import scan (static and dynamic specifiers) of src/lib/server: no @sveltejs/kit (any entry point) or $app/ import outside the adapter shapes (server/http/**, *.hook.ts, *.adapter.ts), with an empty ratchet and planted violations. $app/env variable reads are ratcheted separately (26 recorded) and the dev/building flags are allowed, so the literal 'nothing from $app/' is not asserted; a re-export through a non-domain module is not followed."
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "multi-client-core#tools-return-errors",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"multi-client-core/multi-client-tool-adapter"
-					],
-					"gap": "Every manifest tool that calls a domain is run with that domain rejecting: all return { error } without the driver text. Tools that reach no domain are not run."
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "multi-client-core#manifest-fail-closed",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"multi-client-core/profile-manifest-equivalence"
-					],
-					"gap": "Each profile, fully granted, mounts exactly the TOOL_MANIFEST tools of its surface (infrastructure tools set aside), so a tool absent from the manifest is not mounted; that AI tools get a narrower permission set than the human UI is not asserted."
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "multi-client-core#userid-by-closure",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"multi-client-core/multi-client-tool-adapter"
-					],
-					"gap": "Every desk tool calls its domain with the factory's user id even when the input carries a forged one; that the factory is only reached after authentication is not asserted here."
+					"status": "unverified",
+					"by": []
 				}
 			],
 			"health": [
+				{
+					"evidence": "multi-client-core/handle-chain-order",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "multi-client-core/csrf-transport-gate",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "multi-client-core/architecture-gate-framework-free",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "multi-client-core/profile-manifest-equivalence",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "multi-client-core/multi-client-tool-adapter",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
 				{
 					"evidence": "multi-client-core/showcase-showcases-cycle-form",
 					"state": "unverified-showcase",
@@ -86,57 +99,45 @@
 				{
 					"evidence": "multi-client-core/handle-chain-order",
 					"kind": "unit-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/csrf-transport-gate",
 					"kind": "unit-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/architecture-gate-framework-free",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"multi-client-core#domains-framework-free"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/profile-manifest-equivalence",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"multi-client-core#manifest-fail-closed"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
@@ -175,17 +176,12 @@
 				{
 					"evidence": "multi-client-core/multi-client-tool-adapter",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"multi-client-core#tools-return-errors",
-						"multi-client-core#userid-by-closure"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				}
 			]
@@ -2407,26 +2403,20 @@
 			]
 		},
 		"component-system": {
-			"maturity": "demonstrated",
-			"reason": "shown working; 3 of 3 invariants not verified",
+			"maturity": "implemented",
+			"reason": "code exists; no applicable evidence with a stated scope",
 			"invariants": [
 				{
 					"invariant": "component-system#no-raw-elements",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"component-system/component-first-gate"
-					],
-					"gap": "Every native control outside the primitive layer must be a listed disposition; the list allows named exceptions."
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "component-system#token-styling-pipeline",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"component-system/color-token-gate"
-					],
-					"gap": "Colour literals only, with listed data sources and exceptions; spacing literals are not checked."
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "component-system#zero-margin-gap-layout",
@@ -2440,6 +2430,26 @@
 					"evidence": "component-system/dock-state-example",
 					"state": "unscoped",
 					"detail": "unscoped: the file tests dock layout algebra, the dock reducer and focus derivation; none of its assertions concern raw elements, the CVA/UnoCSS/token pipeline or margins, and the registry lists it only as an example of a co-located test. Format-5 note: Example colocated component test"
+				},
+				{
+					"evidence": "component-system/dock-state-example",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "component-system/component-first-gate",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "component-system/color-token-gate",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "component-system/form-field-wiring",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
 				},
 				{
 					"evidence": "component-system/showcase-showcases-ui-components",
@@ -2486,14 +2496,12 @@
 				{
 					"evidence": "component-system/dock-state-example",
 					"kind": "unit-test",
-					"decision": "unscoped",
+					"decision": "stale",
 					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
@@ -2587,44 +2595,34 @@
 				{
 					"evidence": "component-system/component-first-gate",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"component-system#no-raw-elements"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "component-system/color-token-gate",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"component-system#token-styling-pipeline"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "component-system/form-field-wiring",
 					"kind": "unit-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node"
-					],
+					"observed": [],
 					"unobserved": []
 				}
 			]
