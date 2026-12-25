@@ -347,7 +347,7 @@ async function score(folder: string, transcripts: string): Promise<void> {
 		const inputs = toolInputs(lines);
 		scored.push({
 			...trial,
-			...measureTranscript(lines, /app\/[^\s"'|;*\\]+\.(?:ts|md|json)/g),
+			...measureTranscript(lines, /(?:src|tests?|scripts|data|site)\/[^\s"'|;*\\]+\.(?:ts|md|json)/g),
 			checksPassed: checks.filter((check) => check.passed).length,
 			checksTotal: checks.length,
 			correct: gradings.every((grading) => grading.every((check) => check.passed)),

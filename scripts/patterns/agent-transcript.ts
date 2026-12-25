@@ -54,11 +54,12 @@ export function toolInputs(lines: TranscriptLine[]): string[] {
 }
 
 export function finalText(lines: TranscriptLine[]): string {
-	const texts = lines
+	const said = lines
 		.filter((line) => line.type === 'assistant')
 		.flatMap(blocksOf)
-		.filter((block) => block.type === 'text' && block.text?.trim());
-	return texts.at(-1)?.text?.trim() ?? '';
+		.map((block) => (block.name === 'SubagentHandback' ? String(block.input?.message) : (block.text ?? '')))
+		.filter((text) => text.trim());
+	return said.at(-1)?.trim() ?? '';
 }
 
 export function measureTranscript(lines: TranscriptLine[], projectPath: RegExp): TranscriptMeasures {
