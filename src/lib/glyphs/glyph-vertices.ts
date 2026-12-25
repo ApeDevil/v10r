@@ -19,7 +19,7 @@ import { paintOrder } from './isometric-projection.ts';
 export interface GlyphVertices {
 	/** Three numbers per vertex, three vertices per triangle, no index. Only the first `triangles * 9` are meaningful. */
 	positions: Float32Array;
-	/** sRGB channels and opacity 0–1, four numbers per vertex. */
+	/** Channels 0–1, sRGB unless encoded otherwise, and opacity 0–1: four numbers per vertex. */
 	colors: Float32Array;
 	triangles: number;
 	/** How many of them, from the start, are solid. */
@@ -43,13 +43,15 @@ const mix = (a: Vec3, b: Vec3, share: number): Vec3 => [
 /**
  * Writes the pose into `reuse` when its arrays are large enough, so a transition uploads into
  * the buffers it already has instead of allocating a pair per frame. Too small, and a larger
- * pair is returned (with room to spare): the caller keeps whatever comes back.
+ * pair is returned (with room to spare): the caller keeps whatever comes back. `encode` turns
+ * a face's sRGB colour into what the backend stores, once per face and not once per vertex.
  */
 export function glyphVertices(
 	pose: GlyphPose,
 	palette: GlyphPalette,
 	look: GlyphLook = GLYPH_LOOK,
 	reuse?: GlyphVertices,
+	encode: (color: Vec3) => Vec3 = (color) => color,
 ): GlyphVertices {
 	const solid: [GlyphFace, FaceAppearance][] = [];
 	const through = new Map<number, [GlyphFace, FaceAppearance][]>();
@@ -59,7 +61,11 @@ export function glyphVertices(
 		if (appearance.opacity <= 0) continue;
 		corners += face.points.length - 2;
 		if (appearance.opacity >= 1) solid.push([face, appearance]);
-		else through.set(face.solid, [...(through.get(face.solid) ?? []), [face, appearance]]);
+		else {
+			const seen = through.get(face.solid);
+			if (seen) seen.push([face, appearance]);
+			else through.set(face.solid, [[face, appearance]]);
+		}
 	}
 	// Only the see-through solids need an order; the depth buffer orders the rest.
 	const indices = [...through.keys()];
@@ -73,19 +79,27 @@ export function glyphVertices(
 	const colors = fits ? reuse.colors : new Float32Array(Math.ceil((needed / 3) * 4 * 1.5));
 	let vertex = 0;
 	let solidTriangles = 0;
+	const corner = (point: Vec3, color: Vec3, opacity: number) => {
+		const [at, tint] = [vertex * 3, vertex * 4];
+		positions[at] = point[0];
+		positions[at + 1] = point[1];
+		positions[at + 2] = point[2];
+		colors[tint] = color[0];
+		colors[tint + 1] = color[1];
+		colors[tint + 2] = color[2];
+		colors[tint + 3] = opacity;
+		vertex++;
+	};
 	const write = ([face, appearance]: [GlyphFace, FaceAppearance]) => {
 		const own = face.tint
 			? mix(palette.tones[face.tone], palette.tones[face.tint.tone], face.tint.share)
 			: palette.tones[face.tone];
 		const tone = face.leaving ? mix(own, palette.tones[face.leaving.tone], face.leaving.share) : own;
-		const color = mix(faceColor(tone, palette.shade, appearance.light), palette.wash, appearance.wash / 100);
+		const color = encode(mix(faceColor(tone, palette.shade, appearance.light), palette.wash, appearance.wash / 100));
 		for (let index = 1; index < face.points.length - 1; index++) {
-			for (const point of [face.points[0], face.points[index], face.points[index + 1]]) {
-				positions.set(point, vertex * 3);
-				colors.set(color, vertex * 4);
-				colors[vertex * 4 + 3] = appearance.opacity;
-				vertex++;
-			}
+			corner(face.points[0], color, appearance.opacity);
+			corner(face.points[index], color, appearance.opacity);
+			corner(face.points[index + 1], color, appearance.opacity);
 		}
 	};
 	for (const entry of solid) write(entry);

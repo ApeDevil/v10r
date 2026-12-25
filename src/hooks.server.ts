@@ -31,7 +31,7 @@ import {
 	STEPUP_VERIFY_RATE_LIMIT_WINDOW,
 } from '#lib/server/auth/config.ts';
 import { listActiveGrantKinds } from '#lib/server/auth/grants.ts';
-import { isSessionRevoked } from '#lib/server/auth/revocation.ts';
+import { readSessionStanding, withoutSessionCache } from '#lib/server/auth/revocation.ts';
 import { twoFactorVerifyLimitKey } from '#lib/server/auth/step-up.ts';
 import { REQUEST_QUERY_CEILING } from '#lib/server/db/query-budget.ts';
 import { startQueryCensus } from '#lib/server/db/query-census.ts';
@@ -637,6 +637,11 @@ const authHandler: Handle = async ({ event, resolve }) => {
 		}
 	}
 
+	// The sign-in service answers here, before `sessionPopulate` checks revocation. Without
+	// the cookie cache it reads the session row itself, so a revoked session is refused.
+	const cookies = event.request.headers.get('cookie');
+	if (cookies) event.request.headers.set('cookie', withoutSessionCache(cookies));
+
 	const { auth, svelteKitHandler } = await loadAuthentication();
 
 	// Second-factor verify endpoints additionally rate-limit per ACCOUNT.
@@ -703,15 +708,17 @@ const sessionPopulate: Handle = async ({ event, resolve }) => {
 	// `cookieCache` answers getSession() from a signed cookie without touching
 	// Postgres for up to SESSION_COOKIE_MAX_AGE. Deleting session rows — what a
 	// ban and `revokeSiblings` both do — would otherwise not bite for 5 minutes.
-	// `banned` short-circuits only for BANNED users — `false || await …` still awaits.
+	// A session nobody can confirm is dropped here too, so no guard ever sees it.
 	// The grant lookup is independent, so both run concurrently, and a banned user costs
 	// no Redis call at all.
 	const su = event.locals.user;
 	const ss = event.locals.session;
 	const needsGrants = !!su && readsGrants(event.url.pathname);
 
-	const [revoked, grants] = await Promise.all([
-		su && ss ? (su.banned ? Promise.resolve(true) : isSessionRevoked(su.id, ss.createdAt, ss.token)) : false,
+	const [standing, grants] = await Promise.all([
+		su && ss && !su.banned
+			? readSessionStanding({ userId: su.id, createdAt: ss.createdAt, token: ss.token })
+			: 'revoked',
 		// Skipped wherever nothing reads the result — see readsGrants. Keeping it a plain
 		// array avoids an async cascade across ~25 guard call sites.
 		needsGrants && su
@@ -725,7 +732,7 @@ const sessionPopulate: Handle = async ({ event, resolve }) => {
 			: Promise.resolve([] as Awaited<ReturnType<typeof listActiveGrantKinds>>),
 	]);
 
-	if (revoked) {
+	if (standing !== 'live') {
 		event.locals.user = null;
 		event.locals.session = null;
 		event.locals.grants = [];

@@ -925,6 +925,8 @@ There is no `revokeOtherSessions` config flag. Sibling-session revocation is man
 
 - The `revokeSiblings` leg of `onFactorChanged` (`auth/factor-changes.ts`) hard-deletes the user's *other* sessions on a factor change (keeps the current token).
 - The grant mutation path purges all sessions for the affected user so grants re-populate on next sign-in.
+- The row is the authority; the Redis epoch only saves reading it (`auth/revocation.ts`). While Redis fails, and for five minutes after, each signed-in request reads the row once. `/api/auth/*` never uses the cached session.
+- Remaining window: if the epoch write fails, an instance that never saw Redis fail honours the cookie cache for up to five minutes.
 
 
 ### Session Cleanup (Required)

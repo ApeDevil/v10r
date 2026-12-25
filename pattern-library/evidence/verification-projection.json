@@ -5,67 +5,80 @@
 	"summary": {
 		"maturity": {
 			"planned": 5,
-			"implemented": 7,
-			"demonstrated": 183,
+			"implemented": 8,
+			"demonstrated": 182,
 			"proven": 1
 		},
 		"health": {
 			"incomplete": 2,
 			"not-run": 5,
-			"stale": 3,
+			"stale": 12,
 			"unscoped": 12,
-			"unverified-showcase": 179
+			"unverified-showcase": 182
 		},
 		"invariants": {
 			"verified": 65,
-			"partial": 301,
-			"unverified": 67,
+			"partial": 291,
+			"unverified": 77,
 			"failing": 0
 		}
 	},
 	"records": {
 		"multi-client-core": {
-			"maturity": "demonstrated",
-			"reason": "shown working; 4 of 4 invariants not verified",
+			"maturity": "implemented",
+			"reason": "code exists; no applicable evidence with a stated scope",
 			"invariants": [
 				{
 					"invariant": "multi-client-core#domains-framework-free",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"multi-client-core/architecture-gate-framework-free"
-					],
-					"gap": "Static import scan (static and dynamic specifiers) of src/lib/server: no @sveltejs/kit (any entry point) or $app/ import outside the adapter shapes (server/http/**, *.hook.ts, *.adapter.ts), with an empty ratchet and planted violations. $app/env variable reads are ratcheted separately (26 recorded) and the dev/building flags are allowed, so the literal 'nothing from $app/' is not asserted; a re-export through a non-domain module is not followed."
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "multi-client-core#tools-return-errors",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"multi-client-core/multi-client-tool-adapter"
-					],
-					"gap": "Every manifest tool that calls a domain is run with that domain rejecting: all return { error } without the driver text. Tools that reach no domain are not run."
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "multi-client-core#manifest-fail-closed",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"multi-client-core/profile-manifest-equivalence"
-					],
-					"gap": "Each profile, fully granted, mounts exactly the TOOL_MANIFEST tools of its surface (infrastructure tools set aside), so a tool absent from the manifest is not mounted; that AI tools get a narrower permission set than the human UI is not asserted."
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "multi-client-core#userid-by-closure",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"multi-client-core/multi-client-tool-adapter"
-					],
-					"gap": "Every desk tool calls its domain with the factory's user id even when the input carries a forged one; that the factory is only reached after authentication is not asserted here."
+					"status": "unverified",
+					"by": []
 				}
 			],
 			"health": [
+				{
+					"evidence": "multi-client-core/handle-chain-order",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "multi-client-core/csrf-transport-gate",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "multi-client-core/architecture-gate-framework-free",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "multi-client-core/profile-manifest-equivalence",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "multi-client-core/multi-client-tool-adapter",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
 				{
 					"evidence": "multi-client-core/showcase-showcases-cycle-form",
 					"state": "unverified-showcase",
@@ -86,57 +99,45 @@
 				{
 					"evidence": "multi-client-core/handle-chain-order",
 					"kind": "unit-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/csrf-transport-gate",
 					"kind": "unit-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/architecture-gate-framework-free",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"multi-client-core#domains-framework-free"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/profile-manifest-equivalence",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"multi-client-core#manifest-fail-closed"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
@@ -175,17 +176,12 @@
 				{
 					"evidence": "multi-client-core/multi-client-tool-adapter",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"multi-client-core#tools-return-errors",
-						"multi-client-core#userid-by-closure"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				}
 			]
@@ -10127,23 +10123,14 @@
 				{
 					"invariant": "adaptive-spatial-rendering#svg-baseline-first",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"adaptive-spatial-rendering/product-browser-browser",
-						"adaptive-spatial-rendering/spatial-narrative-browser"
-					],
-					"gap": "the stage's SVG is in the document with JavaScript disabled and navigation works through its links; in Chromium only; the first frame and every chapter's still picture are in the document, and with JavaScript disabled the stills carry the narrative; in Chromium only"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "adaptive-spatial-rendering#capability-probed",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"adaptive-spatial-rendering/product-browser-browser",
-						"adaptive-spatial-rendering/spatial-demo-browser",
-						"adaptive-spatial-rendering/spatial-narrative-browser"
-					],
-					"gap": "the SVG preference never defines window.__THREE__ and a page without WebGL stays on SVG; the probe's software-renderer refusal is not exercised on real hardware; without WebGL the demonstration draws SVG alone and makes no canvas; the hub's own model cards load three.js anyway, so the engine's absence is asserted on the product browser, not here; without WebGL no three.js or canvas module is requested and asking for 3D says it is not available"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "adaptive-spatial-rendering#same-picture-both-backends",
@@ -10151,10 +10138,9 @@
 					"status": "partial",
 					"by": [
 						"adaptive-spatial-rendering/kernel-vertices",
-						"adaptive-spatial-rendering/product-browser-browser",
 						"adaptive-spatial-rendering/same-colour-both-backends"
 					],
-					"gap": "asserts the WebGL buffer layout, flat indicators and solid-before-see-through ordering; that SVG and WebGL use the same light and look is by construction (one faceLight, one faceAppearance), not compared here; screenshots of the SVG and WebGL stages differ in under 1 % of pixels for two classes, on SwiftShader; along one family's path, moves and see-through faces included, each SVG fill matches a WebGL vertex colour within one percent; WebGL does not round a transition's tone share, SVG does"
+					"gap": "asserts the WebGL buffer layout, flat indicators and solid-before-see-through ordering; that SVG and WebGL use the same light and look is by construction (one faceLight, one faceAppearance), not compared here; along one family's path, moves and see-through faces included, each SVG fill matches a WebGL vertex colour within one percent; WebGL does not round a transition's tone share, SVG does"
 				},
 				{
 					"invariant": "adaptive-spatial-rendering#pure-shared-transitions",
@@ -10181,27 +10167,48 @@
 				{
 					"invariant": "adaptive-spatial-rendering#fallback-keeps-state",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"adaptive-spatial-rendering/product-browser-browser",
-						"adaptive-spatial-rendering/spatial-demo-browser",
-						"adaptive-spatial-rendering/spatial-narrative-browser"
-					],
-					"gap": "a lost WebGL context shows the same class in SVG, navigation continues, and restoring returns to WebGL; after a lost context the step still changes and the SVG keeps the picture; after a lost context the SVG draws the same progress and scrolling carries on"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "adaptive-spatial-rendering#no-idle-rendering",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"adaptive-spatial-rendering/product-browser-browser",
-						"adaptive-spatial-rendering/spatial-demo-browser",
-						"adaptive-spatial-rendering/spatial-narrative-browser"
-					],
-					"gap": "the canvas frame count holds still at rest, and 100 navigation cycles keep one geometry; on SwiftShader, not a phone; the canvas frame count holds still at rest and grows only across a step change; the canvas frame count holds still while the progress does not change, and choosing still pictures releases the canvas and stops reading the scroll; on SwiftShader"
+					"status": "unverified",
+					"by": []
 				}
 			],
-			"health": [],
+			"health": [
+				{
+					"evidence": "adaptive-spatial-rendering/product-browser-browser",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "adaptive-spatial-rendering/spatial-demo-browser",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "adaptive-spatial-rendering/spatial-narrative-browser",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "adaptive-spatial-rendering/showcase-showcases-3d-product-browser",
+					"state": "unverified-showcase",
+					"detail": "its check adaptive-spatial-rendering/product-browser-browser has no applicable passing result"
+				},
+				{
+					"evidence": "adaptive-spatial-rendering/showcase-showcases-3d",
+					"state": "unverified-showcase",
+					"detail": "its check adaptive-spatial-rendering/spatial-demo-browser has no applicable passing result"
+				},
+				{
+					"evidence": "adaptive-spatial-rendering/showcase-showcases-3d-intention-to-architecture",
+					"state": "unverified-showcase",
+					"detail": "its check adaptive-spatial-rendering/spatial-narrative-browser has no applicable passing result"
+				}
+			],
 			"evidence": [
 				{
 					"evidence": "adaptive-spatial-rendering/kernel-transitions",
@@ -10268,50 +10275,34 @@
 				{
 					"evidence": "adaptive-spatial-rendering/product-browser-browser",
 					"kind": "browser-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"adaptive-spatial-rendering#svg-baseline-first",
-						"adaptive-spatial-rendering#capability-probed",
-						"adaptive-spatial-rendering#same-picture-both-backends",
-						"adaptive-spatial-rendering#fallback-keeps-state",
-						"adaptive-spatial-rendering#no-idle-rendering"
-					],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "adaptive-spatial-rendering/spatial-demo-browser",
 					"kind": "browser-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"adaptive-spatial-rendering#capability-probed",
-						"adaptive-spatial-rendering#fallback-keeps-state",
-						"adaptive-spatial-rendering#no-idle-rendering"
-					],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "adaptive-spatial-rendering/showcase-showcases-3d-product-browser",
 					"kind": "showcase",
-					"decision": "demonstrates",
-					"counts": true,
+					"decision": "unverified-showcase",
+					"counts": false,
 					"result": "none",
 					"via": {
 						"evidence": "adaptive-spatial-rendering/product-browser-browser",
-						"decision": "partially-verifies"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -10321,12 +10312,12 @@
 				{
 					"evidence": "adaptive-spatial-rendering/showcase-showcases-3d",
 					"kind": "showcase",
-					"decision": "demonstrates",
-					"counts": true,
+					"decision": "unverified-showcase",
+					"counts": false,
 					"result": "none",
 					"via": {
 						"evidence": "adaptive-spatial-rendering/spatial-demo-browser",
-						"decision": "partially-verifies"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -10336,12 +10327,12 @@
 				{
 					"evidence": "adaptive-spatial-rendering/showcase-showcases-3d-intention-to-architecture",
 					"kind": "showcase",
-					"decision": "demonstrates",
-					"counts": true,
+					"decision": "unverified-showcase",
+					"counts": false,
 					"result": "none",
 					"via": {
 						"evidence": "adaptive-spatial-rendering/spatial-narrative-browser",
-						"decision": "partially-verifies"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -10382,20 +10373,12 @@
 				{
 					"evidence": "adaptive-spatial-rendering/spatial-narrative-browser",
 					"kind": "browser-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"adaptive-spatial-rendering#svg-baseline-first",
-						"adaptive-spatial-rendering#capability-probed",
-						"adaptive-spatial-rendering#fallback-keeps-state",
-						"adaptive-spatial-rendering#no-idle-rendering"
-					],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
@@ -17277,10 +17260,9 @@
 					"status": "partial",
 					"by": [
 						"portable-experience/parameter-contract",
-						"portable-experience/reference-experiences-browser",
 						"portable-experience/site-tools"
 					],
-					"gap": "asserts the contract's set and submit refuse with field issues; that every exposure calls these actions is asserted by the tool and browser tests, not here; a site-tool refusal leaves the page unchanged and a person's edit is read by the agent; in an SDK test host, not ChatGPT or Claude; a site tool moves the page through the contract and a contract refusal leaves the page unmoved; one experience, fake model context"
+					"gap": "asserts the contract's set and submit refuse with field issues; that every exposure calls these actions is asserted by the tool and browser tests, not here; a site tool moves the page through the contract and a contract refusal leaves the page unmoved; one experience, fake model context"
 				},
 				{
 					"invariant": "portable-experience#untrusted-input-controlled",
@@ -17304,23 +17286,23 @@
 				{
 					"invariant": "portable-experience#mechanisms-isolated",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"portable-experience/reference-experiences-browser"
-					],
-					"gap": "asserts site tools, JSON-LD and the MCP handoff per round R0–R4 on one experience, in Chromium with WebMCP; not in any AI host"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "portable-experience#fallback-same-picture",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"portable-experience/reference-experiences-browser"
-					],
-					"gap": "asserts WebGL on SwiftShader, the SVG fallback with WebGL switched off and when forced, with the path reported to the page and to site tools; pixel identity of the two paths is not compared"
+					"status": "unverified",
+					"by": []
 				}
 			],
-			"health": [],
+			"health": [
+				{
+					"evidence": "portable-experience/reference-experiences-browser",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				}
+			],
 			"evidence": [
 				{
 					"evidence": "portable-experience/address-round-trips",
@@ -17385,19 +17367,12 @@
 				{
 					"evidence": "portable-experience/reference-experiences-browser",
 					"kind": "browser-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"portable-experience#one-contract-validation",
-						"portable-experience#mechanisms-isolated",
-						"portable-experience#fallback-same-picture"
-					],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
