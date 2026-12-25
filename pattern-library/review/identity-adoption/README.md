@@ -99,9 +99,9 @@ They lie outside this directory; most are in protected paths. `bun pattern-libra
 | the same, `resealEnvelope` | Drops a leading byte order mark, so the key change alters such a secret | Run |
 | `src/lib/server/privacy/report.ts`, `maskIp` | An IPv4-mapped address shows nothing useful; a word that is no address comes out whole | Run |
 | `src/lib/server/abuse/ip-bucket.ts` | An IPv4-mapped address in hexadecimal lands in one bucket with every other. Matters only where the platform hands addresses over like that | Run |
-| `src/lib/server/retention/coverage.gate.test.ts` | Accepts a cascade over a column that may be null. Four tables pass only that way: `feedback.feedback`, `auth.device_sign_in`, `auth.oauth_client`, `showcase.cross_device_challenge`. Other code deletes sign-in rows and challenges; the gate does not know that | Run |
+| `src/lib/server/retention/coverage.gate.test.ts` | Accepts a cascade over a column that may be null. Four tables pass only that way: `feedback.feedback`, `auth.device_sign_in`, `auth.oauth_client`, `showcase.cross_device_challenge`. Other code deletes sign-in rows, challenges and, when an admin asks, closed feedback; the gate does not know that | Run |
 | Second factor (`better-auth` 1.7.28) | Keeps no used time step, so a code can work twice within its window; RFC 6238 forbids it | Read |
-| `src/lib/server/auth/step-up.ts` | No time limit for a store that never answers, and nothing ends a proof at sign-out | Read |
+| `src/lib/server/auth/step-up.ts` | No time limit for a store that never answers, and nothing ends a proof at sign-out. Harmless while the session itself ends, as it does in v10r | Read |
 | `docs/blueprint/security/key-ring.md`, "Why compare-and-swap" | Says a row that was saved meanwhile is on the current key. A server with the old setting may have saved it | Read |
 | `docs/blueprint/auth.md` | Calls the return address `redirect`; the code calls it `returnTo` | Read |
 

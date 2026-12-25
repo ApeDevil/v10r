@@ -5,7 +5,10 @@
 		"reviewed": "read-through",
 		"cited_files": 32,
 		"uncited_files": 313,
-		"kit_modules": ["$app/env", "$app/env/private"],
+		"kit_modules": [
+			"$app/env",
+			"$app/env/private"
+		],
 		"messages": true,
 		"packages": [
 			"@ai-sdk/google",
@@ -33,7 +36,10 @@
 		"reviewed": "read-through",
 		"cited_files": 4,
 		"uncited_files": 261,
-		"kit_modules": ["$app/env", "$app/env/private"],
+		"kit_modules": [
+			"$app/env",
+			"$app/env/private"
+		],
 		"messages": true,
 		"packages": [
 			"@better-auth/cimd",
@@ -60,7 +66,10 @@
 		"reviewed": "read-through",
 		"cited_files": 31,
 		"uncited_files": 222,
-		"kit_modules": ["$app/env", "$app/env/private"],
+		"kit_modules": [
+			"$app/env",
+			"$app/env/private"
+		],
 		"messages": true,
 		"packages": [
 			"@ai-sdk/google",
@@ -88,7 +97,10 @@
 		"reviewed": "self-check",
 		"cited_files": 5,
 		"uncited_files": 165,
-		"kit_modules": ["$app/env", "$app/env/private"],
+		"kit_modules": [
+			"$app/env",
+			"$app/env/private"
+		],
 		"messages": false,
 		"packages": [
 			"@ai-sdk/google",
@@ -111,7 +123,10 @@
 		"reviewed": "self-check",
 		"cited_files": 3,
 		"uncited_files": 150,
-		"kit_modules": ["$app/env", "$app/env/private"],
+		"kit_modules": [
+			"$app/env",
+			"$app/env/private"
+		],
 		"messages": false,
 		"packages": [
 			"@ai-sdk/google",
@@ -133,7 +148,10 @@
 		"reviewed": "self-check",
 		"cited_files": 3,
 		"uncited_files": 131,
-		"kit_modules": ["$app/env", "$app/env/private"],
+		"kit_modules": [
+			"$app/env",
+			"$app/env/private"
+		],
 		"messages": false,
 		"packages": [
 			"@neondatabase/serverless",
@@ -150,7 +168,10 @@
 		"reviewed": "read-through",
 		"cited_files": 2,
 		"uncited_files": 128,
-		"kit_modules": ["$app/env", "$app/env/private"],
+		"kit_modules": [
+			"$app/env",
+			"$app/env/private"
+		],
 		"messages": false,
 		"packages": [
 			"@better-auth/cimd",
@@ -171,7 +192,10 @@
 		"reviewed": "read-through",
 		"cited_files": 3,
 		"uncited_files": 128,
-		"kit_modules": ["$app/env", "$app/env/private"],
+		"kit_modules": [
+			"$app/env",
+			"$app/env/private"
+		],
 		"messages": false,
 		"packages": [
 			"@better-auth/cimd",
@@ -192,7 +216,10 @@
 		"reviewed": "read-through",
 		"cited_files": 25,
 		"uncited_files": 117,
-		"kit_modules": ["$app/env", "$app/env/private"],
+		"kit_modules": [
+			"$app/env",
+			"$app/env/private"
+		],
 		"messages": false,
 		"packages": [
 			"@better-auth/cimd",
@@ -214,9 +241,16 @@
 		"reviewed": "read-through",
 		"cited_files": 4,
 		"uncited_files": 106,
-		"kit_modules": ["$app/env", "$app/env/private"],
+		"kit_modules": [
+			"$app/env",
+			"$app/env/private"
+		],
 		"messages": false,
-		"packages": ["@neondatabase/serverless", "drizzle-orm", "qrcode"],
+		"packages": [
+			"@neondatabase/serverless",
+			"drizzle-orm",
+			"qrcode"
+		],
 		"trial": "none"
 	},
 	{
@@ -225,9 +259,15 @@
 		"reviewed": "self-check",
 		"cited_files": 12,
 		"uncited_files": 105,
-		"kit_modules": ["$app/env/private"],
+		"kit_modules": [
+			"$app/env/private"
+		],
 		"messages": false,
-		"packages": ["@neondatabase/serverless", "drizzle-orm", "valibot"],
+		"packages": [
+			"@neondatabase/serverless",
+			"drizzle-orm",
+			"valibot"
+		],
 		"trial": "public-form"
 	},
 	{
@@ -236,9 +276,15 @@
 		"reviewed": "read-through",
 		"cited_files": 7,
 		"uncited_files": 103,
-		"kit_modules": ["$app/env/private"],
+		"kit_modules": [
+			"$app/env/private"
+		],
 		"messages": true,
-		"packages": ["@neondatabase/serverless", "@sveltejs/kit", "drizzle-orm"],
+		"packages": [
+			"@neondatabase/serverless",
+			"@sveltejs/kit",
+			"drizzle-orm"
+		],
 		"trial": "none"
 	},
 	{
@@ -247,9 +293,14 @@
 		"reviewed": "read-through",
 		"cited_files": 2,
 		"uncited_files": 100,
-		"kit_modules": ["$app/env/private"],
+		"kit_modules": [
+			"$app/env/private"
+		],
 		"messages": false,
-		"packages": ["@neondatabase/serverless", "drizzle-orm"],
+		"packages": [
+			"@neondatabase/serverless",
+			"drizzle-orm"
+		],
 		"trial": "guarded-site"
 	},
 	{
@@ -258,9 +309,14 @@
 		"reviewed": "read-through",
 		"cited_files": 7,
 		"uncited_files": 97,
-		"kit_modules": ["$app/env/private"],
+		"kit_modules": [
+			"$app/env/private"
+		],
 		"messages": false,
-		"packages": ["@neondatabase/serverless", "drizzle-orm"],
+		"packages": [
+			"@neondatabase/serverless",
+			"drizzle-orm"
+		],
 		"trial": "guarded-site"
 	},
 	{
@@ -269,9 +325,17 @@
 		"reviewed": "read-through",
 		"cited_files": 1,
 		"uncited_files": 23,
-		"kit_modules": ["$app/env", "$app/env/private"],
+		"kit_modules": [
+			"$app/env",
+			"$app/env/private"
+		],
 		"messages": false,
-		"packages": ["@upstash/ratelimit", "@upstash/redis", "@vercel/functions", "altcha-lib"],
+		"packages": [
+			"@upstash/ratelimit",
+			"@upstash/redis",
+			"@vercel/functions",
+			"altcha-lib"
+		],
 		"trial": "none"
 	},
 	{
@@ -280,9 +344,17 @@
 		"reviewed": "self-check",
 		"cited_files": 4,
 		"uncited_files": 14,
-		"kit_modules": ["$app/env", "$app/env/private"],
+		"kit_modules": [
+			"$app/env",
+			"$app/env/private"
+		],
 		"messages": false,
-		"packages": ["@upstash/redis", "@vercel/functions", "altcha-lib", "svelte"],
+		"packages": [
+			"@upstash/redis",
+			"@vercel/functions",
+			"altcha-lib",
+			"svelte"
+		],
 		"trial": "public-form"
 	},
 	{
@@ -291,9 +363,16 @@
 		"reviewed": "self-check",
 		"cited_files": 2,
 		"uncited_files": 14,
-		"kit_modules": ["$app/env", "$app/env/private"],
+		"kit_modules": [
+			"$app/env",
+			"$app/env/private"
+		],
 		"messages": false,
-		"packages": ["@upstash/ratelimit", "@upstash/redis", "@vercel/functions"],
+		"packages": [
+			"@upstash/ratelimit",
+			"@upstash/redis",
+			"@vercel/functions"
+		],
 		"trial": "public-form"
 	},
 	{
@@ -302,9 +381,15 @@
 		"reviewed": "read-through",
 		"cited_files": 2,
 		"uncited_files": 9,
-		"kit_modules": ["$app/env"],
+		"kit_modules": [
+			"$app/env"
+		],
 		"messages": true,
-		"packages": ["class-variance-authority", "clsx", "svelte"],
+		"packages": [
+			"class-variance-authority",
+			"clsx",
+			"svelte"
+		],
 		"trial": "none"
 	},
 	{
@@ -313,9 +398,13 @@
 		"reviewed": "read-through",
 		"cited_files": 1,
 		"uncited_files": 6,
-		"kit_modules": ["$app/env/private"],
+		"kit_modules": [
+			"$app/env/private"
+		],
 		"messages": true,
-		"packages": ["@sveltejs/kit"],
+		"packages": [
+			"@sveltejs/kit"
+		],
 		"trial": "guarded-site"
 	},
 	{
