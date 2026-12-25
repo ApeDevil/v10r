@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
 	CSRF_EXEMPT_PREFIXES,
+	isApiRoute,
 	isCrossSiteFormSubmission,
 	isSameHost,
 	needsCsrf,
@@ -24,6 +25,14 @@ describe('needsCsrf', () => {
 	it('skips non-/api paths (form actions are covered by crossSiteFormCheck)', () => {
 		expect(needsCsrf('POST', '/account/settings')).toBe(false);
 		expect(needsCsrf('POST', '/blog')).toBe(false);
+	});
+
+	it('covers a route with parameters and asks nothing of a request that matched no route', () => {
+		expect(needsCsrf('PATCH', '/api/blog/posts/[id]')).toBe(true);
+		expect(needsCsrf('POST', '/api/webhooks/[provider]')).toBe(false);
+		expect(needsCsrf('POST', null)).toBe(false);
+		expect(isApiRoute(null)).toBe(false);
+		expect(isApiRoute('/[[locale=locale]]/api-docs')).toBe(false);
 	});
 
 	it('exempts each prefix that carries its own auth', () => {
