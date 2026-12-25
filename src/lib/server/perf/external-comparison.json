@@ -1,7 +1,7 @@
 {
-	"recordedAt": "2026-12-24T09:29:30.913Z",
-	"revision": "8ca8bff5c4924828cf265863a7eb8c4d43c6d970",
-	"sourcesDigest": "254d9041e534c5e4df1ec94093cc5e02bfe7ff2649be4e2621dbfee96cd65829",
+	"recordedAt": "2026-12-25T08:54:31.057Z",
+	"revision": "4cc8a49fc3e552d3f8b0808cf4254294ac9cc269",
+	"sourcesDigest": "25c7e856cfaaebccfc468f4bc415ac8bdb558db301e5c351fb39210fe9f401ef",
 	"environment": {
 		"node": "v22.24.0",
 		"platform": "linux-x64",
@@ -252,8 +252,8 @@
 			},
 			{
 				"id": "abandoned-while-waiting",
-				"originCalls": 2,
-				"outcome": "timed-out, work ran for nobody"
+				"originCalls": 1,
+				"outcome": "timed-out, work dropped"
 			},
 			{
 				"id": "late-attempt",
@@ -284,150 +284,150 @@
 			"path": "pool",
 			"arms": {
 				"unprotected": {
-					"median": 87,
-					"low": 81,
-					"high": 116
+					"median": 128,
+					"low": 88,
+					"high": 131
 				},
 				"velociraptor": {
-					"median": 176,
-					"low": 171,
-					"high": 244
+					"median": 203,
+					"low": 166,
+					"high": 233
 				},
 				"cockatiel": {
-					"median": 203,
-					"low": 195,
-					"high": 227
+					"median": 268,
+					"low": 224,
+					"high": 283
 				}
 			},
 			"addedCostRatio": {
-				"ratio": 0.76,
-				"low": 0.58,
-				"high": 1.32
+				"ratio": 0.53,
+				"low": 0.27,
+				"high": 0.91
 			}
 		},
 		{
 			"path": "circuit",
 			"arms": {
 				"unprotected": {
-					"median": 87,
-					"low": 83,
+					"median": 110,
+					"low": 87,
 					"high": 116
 				},
 				"velociraptor": {
-					"median": 819,
-					"low": 714,
-					"high": 848
+					"median": 785,
+					"low": 664,
+					"high": 1013
 				},
 				"cockatiel": {
-					"median": 301,
-					"low": 286,
-					"high": 343
+					"median": 289,
+					"low": 277,
+					"high": 336
 				}
 			},
 			"addedCostRatio": {
-				"ratio": 3.42,
-				"low": 2.7,
-				"high": 3.88
+				"ratio": 3.77,
+				"low": 2.79,
+				"high": 4.98
 			}
 		},
 		{
 			"path": "time limit",
 			"arms": {
 				"unprotected": {
-					"median": 70,
-					"low": 67,
-					"high": 108
+					"median": 75,
+					"low": 61,
+					"high": 102
 				},
 				"velociraptor": {
-					"median": 4843,
-					"low": 4637,
-					"high": 5180
+					"median": 1057,
+					"low": 1012,
+					"high": 1297
 				},
 				"cockatiel": {
-					"median": 1781,
-					"low": 1734,
-					"high": 1955
+					"median": 1515,
+					"low": 1486,
+					"high": 2277
 				}
 			},
 			"addedCostRatio": {
-				"ratio": 2.79,
-				"low": 2.5,
-				"high": 3.01
+				"ratio": 0.68,
+				"low": 0.44,
+				"high": 0.84
 			}
 		},
 		{
 			"path": "retry within a budget",
 			"arms": {
 				"unprotected": {
-					"median": 65,
-					"low": 62,
-					"high": 111
+					"median": 76,
+					"low": 59,
+					"high": 101
 				},
 				"velociraptor": {
-					"median": 5701,
-					"low": 5599,
-					"high": 5915
+					"median": 1457,
+					"low": 1364,
+					"high": 2177
 				},
 				"cockatiel": {
-					"median": 4191,
-					"low": 4057,
-					"high": 4329
+					"median": 4251,
+					"low": 3752,
+					"high": 5017
 				}
 			},
 			"addedCostRatio": {
-				"ratio": 1.37,
-				"low": 1.31,
-				"high": 1.42
+				"ratio": 0.33,
+				"low": 0.27,
+				"high": 0.52
 			}
 		},
 		{
 			"path": "circuit around pool around retry",
 			"arms": {
 				"unprotected": {
-					"median": 68,
-					"low": 63,
-					"high": 91
+					"median": 71,
+					"low": 59,
+					"high": 99
 				},
 				"velociraptor": {
-					"median": 7802,
-					"low": 7632,
-					"high": 9637
+					"median": 2799,
+					"low": 2365,
+					"high": 3436
 				},
 				"cockatiel": {
-					"median": 4605,
-					"low": 4494,
-					"high": 4716
+					"median": 3941,
+					"low": 3796,
+					"high": 4135
 				}
 			},
 			"addedCostRatio": {
-				"ratio": 1.7,
-				"low": 1.65,
-				"high": 2.11
+				"ratio": 0.7,
+				"low": 0.58,
+				"high": 0.86
 			}
 		},
 		{
 			"path": "refusal by an open circuit",
 			"arms": {
 				"unprotected": {
-					"median": 97,
-					"low": 96,
-					"high": 135
+					"median": 103,
+					"low": 90,
+					"high": 150
 				},
 				"velociraptor": {
-					"median": 2929,
-					"low": 2882,
-					"high": 3044
+					"median": 2745,
+					"low": 2521,
+					"high": 3930
 				},
 				"cockatiel": {
-					"median": 3958,
-					"low": 3886,
-					"high": 5199
+					"median": 3291,
+					"low": 3241,
+					"high": 4649
 				}
 			},
 			"addedCostRatio": {
-				"ratio": 0.73,
-				"low": 0.56,
-				"high": 0.77
+				"ratio": 0.83,
+				"low": 0.54,
+				"high": 1.21
 			}
 		}
 	]

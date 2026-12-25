@@ -85,6 +85,8 @@ export interface Deadline {
 	run<T>(work: (signal: AbortSignal) => Promise<T>): Promise<T>;
 }
 
+const OUT_OF_TIME = Symbol('out of time');
+
 function deadlineFrom(expiresAt: number, budgetMs: number): Deadline {
 	const remainingMs = () => Math.max(0, expiresAt - performance.now());
 
@@ -108,7 +110,6 @@ function deadlineFrom(expiresAt: number, budgetMs: number): Deadline {
 			if (budget === 0) throw new DeadlineExceededError('deadline passed before the operation started');
 
 			const controller = new AbortController();
-			const expired = new DeadlineExceededError(`operation exceeded its ${Math.round(budget)}ms budget`);
 			let timer: ReturnType<typeof setTimeout> | undefined;
 
 			const running = work(controller.signal);
@@ -118,9 +119,9 @@ function deadlineFrom(expiresAt: number, budgetMs: number): Deadline {
 			running.catch(() => {});
 
 			try {
-				return await Promise.race([
+				const first = await Promise.race([
 					running,
-					new Promise<never>((_, reject) => {
+					new Promise<typeof OUT_OF_TIME>((resolve) => {
 						// Whole milliseconds, rounded UP: the timer floors a fractional delay and
 						// `remainingMs()` does not, so a budget of 18.7 ms fired at 18 ms would reject
 						// with the deadline still reporting 0.7 ms left — an expired run whose
@@ -136,12 +137,17 @@ function deadlineFrom(expiresAt: number, budgetMs: number): Deadline {
 								timer = setTimeout(fire, Math.ceil(left));
 								return;
 							}
-							controller.abort(expired);
-							reject(expired);
+							resolve(OUT_OF_TIME);
 						};
 						timer = setTimeout(fire, Math.ceil(budget));
 					}),
 				]);
+				if (first !== OUT_OF_TIME) return first;
+				// Built here rather than in the timer: after this `await` the stack names the awaiting
+				// caller, and a run that finishes in time never pays for a stack trace.
+				const expired = new DeadlineExceededError(`operation exceeded its ${Math.round(budget)}ms budget`);
+				controller.abort(expired);
+				throw expired;
 			} finally {
 				clearTimeout(timer);
 			}
