@@ -147,6 +147,7 @@ export interface CrawlPlan {
 
 const LOCALES = ['', '/de', '/ru'] as const;
 const RECORDS = ['agentic-architecture', 'rate-limiting', 'toasts'] as const;
+const SIGNED_OUT_PAGES = ['/showcases/ai/chatbot', '/showcases/forms/advanced/draft'] as const;
 const COND = 'agentic-architecture%2Fcomposes%2Fag-ui-endpoint%3Asatisfied';
 const COND_SECOND = 'agentic-architecture%2Fcomposes%2Fagent-to-agent%3Aunsatisfied';
 
@@ -199,6 +200,11 @@ function staticCases(): CrawlCase[] {
 		add('blank form signed in', form, { cookie: SIGNED_IN_COOKIE });
 		add('blank form crawler', form, { client: CRAWLER_CLIENT });
 		add('blank form, remembered language', form, { cookie: 'PARAGLIDE_LOCALE=de' });
+		for (const page of SIGNED_OUT_PAGES) {
+			add('signed-out page', `${locale}${page}`);
+			add('signed-out page, crawler', `${locale}${page}`, { client: CRAWLER_CLIENT });
+			add('signed-out page, remembered language', `${locale}${page}`, { cookie: 'PARAGLIDE_LOCALE=de' });
+		}
 		add('legal page signed in', `${locale}/privacy`, { cookie: SIGNED_IN_COOKIE, headers: LEGAL_PAGE_HEADERS });
 	}
 	return cases;
@@ -222,6 +228,10 @@ function dynamicCases(): CrawlCase[] {
 			databaseCalls: locale === '' ? 1 : 0,
 		});
 	}
+	for (const page of SIGNED_OUT_PAGES) {
+		add('signed-out page, data', `/de${page}/__data.json`);
+		add('signed-out page, custom palette', `/ru${page}`, { cookie: 'v10r_style=%7B%22pid%22%3A%22CP_ab%22%7D' });
+	}
 	add('settled condition, crawler', `/ontology/agentic-architecture?settle=${COND}`, { client: CRAWLER_CLIENT });
 	add('atlas search, crawler', '/ru/ontology?q=rate&id=toasts', { client: CRAWLER_CLIENT });
 	add('explorer docs redirect', '/docs/pattern-library/explorer?id=rate-limiting&view=wheel');
@@ -242,6 +252,8 @@ function dynamicCases(): CrawlCase[] {
 		cookie: SIGNED_IN_COOKIE,
 		databaseCalls: 0,
 	});
+	for (const page of SIGNED_OUT_PAGES)
+		add('signed-out page asked with a session cookie', page, { cookie: SIGNED_IN_COOKIE, databaseCalls: 0 });
 	return cases;
 }
 

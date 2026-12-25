@@ -36,6 +36,15 @@ export async function walk(site: CrawlSite, starts: readonly string[]): Promise<
 	return [...found].map(([address, from]) => ({ address, from }));
 }
 
+export async function runsByRoute(site: CrawlSite, links: readonly PublishedLink[]): Promise<[string, number][]> {
+	const runs = new Map<string, number>();
+	for (const { address } of links) {
+		const { answeredBy, target } = await site.answer(address, CRAWLER_CLIENT, false);
+		if (answeredBy === 'function') runs.set(String(target), (runs.get(String(target)) ?? 0) + 1);
+	}
+	return [...runs].sort(([a, few], [b, many]) => many - few || a.localeCompare(b));
+}
+
 export const MINTED_PER_PAGE = 20;
 const MINTED_PAGES = [
 	'/ontology',
