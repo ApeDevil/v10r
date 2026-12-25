@@ -54,6 +54,7 @@ export type DeskExecResult =
 			effects: DeskEffect[];
 			/** What an undo needs — server-only, persisted on the step receipt, never in `output`. */
 			recovery: StepRecoveryPoint;
+			afterCommit?: () => void;
 	  }
 	| { ok: false; kind: 'failed' | 'conflict'; output: null; errorMessage: string };
 
@@ -345,12 +346,16 @@ export async function executeDeskToolCall(
 					if (lock.status === 'changed') return conflict();
 					const result = await deleteFile(file_id, userId, 'ai', tx);
 					if (!result) return failed('File not found.');
-					if (result.aiContext) followAiContextChange(userId, result.id, result.type, false);
-					return done(
-						toolName,
-						{ deleted: true, fileId: result.id, name: result.name },
-						{ kind: 'soft_delete', fileId: result.id, fileUpdatedAt: result.updatedAt.toISOString() },
-					);
+					return {
+						...done(
+							toolName,
+							{ deleted: true, fileId: result.id, name: result.name },
+							{ kind: 'soft_delete', fileId: result.id, fileUpdatedAt: result.updatedAt.toISOString() },
+						),
+						afterCommit: result.aiContext
+							? () => followAiContextChange(userId, result.id, result.type, false)
+							: undefined,
+					};
 				});
 			}
 			default:
@@ -363,7 +368,11 @@ export async function executeDeskToolCall(
 	}
 }
 
-function done(toolName: string, output: Record<string, unknown>, recovery: StepRecoveryPoint): DeskExecResult {
+function done(
+	toolName: string,
+	output: Record<string, unknown>,
+	recovery: StepRecoveryPoint,
+): Extract<DeskExecResult, { ok: true }> {
 	return { ok: true, output, effects: effectsForStep(toolName, output), recovery };
 }
 

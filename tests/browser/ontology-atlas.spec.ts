@@ -267,18 +267,26 @@ test('the selected record titles the page through history and clearing, and a la
 	await expect(summary).not.toBeEmpty();
 	const rateLimiting = await summary.textContent();
 
-	for (const id of ['layered-rag', 'rate-limiting', 'layered-rag', 'rate-limiting'])
-		await page.evaluate((next) => {
+	const select = (id: string) =>
+		page.evaluate((next) => {
 			(document.querySelector(`svg.stage a.record[data-id="${next}"]`) as HTMLElement | null)?.dispatchEvent(
 				new MouseEvent('click', { bubbles: true, cancelable: true }),
 			);
 		}, id);
+	await select('layered-rag');
+	await expect.poll(() => asked).toContain('layered-rag');
+	for (const id of ['rate-limiting', 'layered-rag', 'rate-limiting']) await select(id);
 	await expect(page).toHaveURL(/id=rate-limiting/);
 	await page.waitForTimeout(2000);
 	await expect(summary).toHaveText(rateLimiting ?? '');
 	expect(asked.filter((id) => id === 'layered-rag')).toHaveLength(1);
 	expect(asked.filter((id) => id === 'rate-limiting')).toHaveLength(1);
 
+	// A selection overtaken by the next one may never reach the history: let two arrive for certain.
+	for (const id of ['layered-rag', 'rate-limiting']) {
+		await select(id);
+		await expect(page).toHaveURL(new RegExp(`id=${id}`));
+	}
 	await page.goBack();
 	await expect(page).toHaveURL(/id=layered-rag/);
 	await expect(heading).not.toHaveText(first ?? '');

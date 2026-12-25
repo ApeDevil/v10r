@@ -28,15 +28,17 @@ const fill = (path: GlyphSvgPath) =>
 	);
 </script>
 
-<!-- The SVG render backend: server-rendered for the first paint, redrawn per transition frame. -->
+<!-- The SVG render backend: server-rendered for the first paint, redrawn per transition frame.
+     Keyed by what each path is, with `fill` as an attribute: a moving shape then keeps its element and
+     its colour, and the browser recomputes neither. -->
 <svg {viewBox} class={className} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
-	{#each paths as path, index (index)}
+	{#each paths as path (path.key)}
 		<path
 			d={path.d}
 			data-feature={path.feature}
 			data-detail={path.detail ? '' : undefined}
 			fill-opacity={path.opacity < 1 ? path.opacity : undefined}
-			style:fill={fill(path)}
+			fill={fill(path)}
 		/>
 	{/each}
 </svg>
