@@ -1,4 +1,4 @@
-import { defineConfig } from '@playwright/test';
+import { defineConfig, devices } from '@playwright/test';
 
 /**
  * Browser specs for interaction-heavy showcases (`docs/blueprint/testing/strategy.md`).
@@ -20,6 +20,7 @@ export default defineConfig({
 	reporter: [['list'], ['./scripts/patterns/playwright-evidence-reporter.ts']],
 	use: {
 		baseURL,
+		userAgent: devices['Desktop Chrome'].userAgent,
 		viewport: { width: 1440, height: 1000 },
 		acceptDownloads: true,
 		trace: 'retain-on-failure',

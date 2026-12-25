@@ -312,10 +312,13 @@ export function deriveMaturity(input: MaturityInput): MaturityDerivation {
 		const verifies = invariants
 			.filter((i) => i.status === 'verified' && i.by.includes(evidence.ref))
 			.map((i) => i.invariant);
-		const partial = invariants
-			.filter((i) => i.status !== 'verified' && i.status !== 'failing' && i.by.includes(evidence.ref))
-			.map((i) => i.invariant);
 		const isApplicable = applicable.has(evidence.ref);
+		// Covered, not fully verified by this check: also when another check verifies it.
+		const partial = isApplicable
+			? invariants
+					.filter((i) => i.status !== 'failing' && !verifies.includes(i.invariant) && coverageOf(evidence, i.invariant))
+					.map((i) => i.invariant)
+			: [];
 		const decision: EvidenceDecisionState = !isApplicable
 			? (finding?.state ?? 'not-run')
 			: !isMachine(evidence.kind)

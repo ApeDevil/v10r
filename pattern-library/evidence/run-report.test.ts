@@ -15,6 +15,8 @@ import {
 	recordRun,
 	reportProblems,
 	snapshotOf,
+	unreportableBrowserRun,
+	untracedBunFailure,
 } from './run-report.ts';
 
 const RUN = '0b8c4a6e-1f2d-4c3b-9a8e-7d6c5b4a3f21';
@@ -118,6 +120,91 @@ describe('binding a result to the run snapshot', () => {
 	it('bindingProblem is null only when everything matches', () => {
 		expect(bindingProblem(snapshot(), snapshot())).toBeNull();
 		expect(bindingProblem(undefined, snapshot())).not.toBeNull();
+	});
+});
+
+describe('a browser run that may have left tests out', () => {
+	const spec = 'tests/browser/webmcp.spec.ts';
+	const reasonFor = (change: Partial<Parameters<typeof unreportableBrowserRun>[0]> = {}) =>
+		unreportableBrowserRun({
+			commandLine: ['test', spec],
+			greps: [/.*/, null],
+			baseURLs: ['http://localhost:5173'],
+			sources: ["test('a', () => {})"],
+			sharded: false,
+			interactive: false,
+			...change,
+		});
+
+	it.each([
+		['-g', 'one test'],
+		['-gone'],
+		['-xg', 'one test'],
+		['-xgone'],
+		['--grep=one test'],
+		['--grep-invert', 'one test'],
+		['--shard=1/2'],
+		['--last-failed'],
+		['--test-list', 'one.txt'],
+		['--list'],
+		['--ui'],
+		['--a-flag-of-a-later-version'],
+		[`${spec}:64`],
+		['webmcp:64'],
+		['webmcp.spec:64:3'],
+	])('is refused by its command line: %s', (...selection) => {
+		expect(reasonFor({ commandLine: ['test', spec, ...selection] })).toContain('may leave out tests');
+	});
+
+	it.each([
+		"test.only('a', () => {})",
+		"test.describe.serial.only('a', () => {})",
+		"test.describe.parallel.only('a', () => {})",
+		"test\n\t.only('a', () => {})",
+		"it.only.call(null, 'a', () => {})",
+	])('is refused for a focused test: %s', (source) => {
+		expect(reasonFor({ sources: ["test('b', () => {})", source] })).toContain('.only');
+	});
+
+	it('is refused for a configured name filter and for a run without a command line', () => {
+		expect(reasonFor({ greps: [/.*/, /alpha/] })).toContain('by name');
+		expect(reasonFor({ greps: [[/alpha/, /beta/]] })).toContain('by name');
+		expect(reasonFor({ commandLine: ['test-server'] })).toContain('not started');
+		expect(reasonFor({ commandLine: [] })).toContain('not started');
+		expect(reasonFor({ sharded: true })).toContain('shard');
+		expect(reasonFor({ interactive: true })).toContain('interactively');
+	});
+
+	it('is refused for an app on another machine', () => {
+		for (const address of ['https://www.v10r.dev', 'http://localhost.example', 'nowhere', undefined])
+			expect(reasonFor({ baseURLs: [address] })).toContain('outside this machine');
+	});
+
+	it('is reported when whole files ran against a local app', () => {
+		expect(reasonFor()).toBeNull();
+		expect(reasonFor({ commandLine: ['test'], baseURLs: ['http://127.0.0.1:4180'] })).toBeNull();
+		expect(
+			reasonFor({
+				commandLine: ['test', '--trace', 'off', '--output=out/pw-g', '-x', '--workers', '1', spec, 'produce'],
+			}),
+		).toBeNull();
+	});
+});
+
+describe('a bun run that failed outside its tests', () => {
+	const module = (state: 'passed' | 'failed'): ReportedModule => ({
+		file: 'mcp/server.test.ts',
+		project: 'bun',
+		environments: ['bun'],
+		state,
+		errors: [],
+		tests: [{ path: ['a'], state, mode: 'run', fails: false, errors: [] }],
+	});
+
+	it('is a problem when no reported test explains the exit status', () => {
+		expect(untracedBunFailure(1, [module('passed')])).toContain('exited 1');
+		expect(untracedBunFailure(1, [module('failed')])).toBeUndefined();
+		expect(untracedBunFailure(0, [module('passed')])).toBeUndefined();
 	});
 });
 
