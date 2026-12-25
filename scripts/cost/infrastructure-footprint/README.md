@@ -22,6 +22,9 @@ The check fails when a capability is not served from exactly the configuration `
 declares upwards, when a spent limit is shared without Redis or not shared with it, when a required
 variable turns out not to be required, or when a page fails with every service present.
 
+What a static reference, an authenticated editor and compute-heavy work need, with their outages:
+[APPLICATIONS.md](./APPLICATIONS.md).
+
 ## The configurations
 
 All four run the same `.vercel/output`, routed by its own table (`buildOutputSite` of the crawl
@@ -100,5 +103,5 @@ has neither standing cost nor bundles.
 - Lab only: Vercel's router, cold starts, real provider latency and quotas were not exercised.
 - `static-only` still uses the routing table Vercel reads. Another file host needs its own form of
   those routes for clean addresses, languages and headers.
-- PGlite has one connection, so nothing here speaks about concurrency. A transaction over a WebSocket would fail
-  the run; none of these capabilities opens one.
+- PGlite has one connection, so nothing here speaks about concurrency. None of these
+  capabilities opens a transaction over a WebSocket; the editor of the [application types](./APPLICATIONS.md) does.
