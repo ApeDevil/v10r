@@ -1,0 +1,1241 @@
+{
+	"runs": [
+		{
+			"run": "c-01",
+			"task": "captcha-secret-placeholder",
+			"set": "representative",
+			"tree": "whole",
+			"repeat": 1,
+			"seconds": 23,
+			"model": "claude-sonnet-5-6",
+			"startTokens": 76489,
+			"startBytes": {
+				"sessionFacts": 3753,
+				"memoryListing": 49671,
+				"toolNames": 27508,
+				"skillListing": 19474,
+				"personalInstructions": 889,
+				"repositoryInstructions": 16139
+			},
+			"steps": [
+				{ "contextTokens": 76489, "outputTokens": 168, "addedBytes": {} },
+				{
+					"contextTokens": 104827,
+					"outputTokens": 330,
+					"addedBytes": { "brief": 895, "memoryPage": 49179, "notices": 629, "connectorGuides": 16609 }
+				},
+				{ "contextTokens": 112765, "outputTokens": 278, "addedBytes": { "repository": 15622 } },
+				{ "contextTokens": 116638, "outputTokens": 571, "addedBytes": { "repository": 7234 } },
+				{ "contextTokens": 120456, "outputTokens": 611, "addedBytes": { "repository": 7321 } },
+				{ "contextTokens": 122562, "outputTokens": 601, "addedBytes": { "repository": 3505 } },
+				{ "contextTokens": 123632, "outputTokens": 201, "addedBytes": { "repository": 921 } }
+			],
+			"copyBytes": 1660,
+			"readsCopies": true,
+			"pass": true,
+			"failures": [],
+			"outside": []
+		},
+		{
+			"run": "c-02",
+			"task": "captcha-secret-placeholder",
+			"set": "representative",
+			"tree": "without-copies",
+			"repeat": 1,
+			"seconds": 30,
+			"model": "claude-sonnet-5-6",
+			"startTokens": 76489,
+			"startBytes": {
+				"sessionFacts": 3753,
+				"memoryListing": 49671,
+				"toolNames": 27508,
+				"skillListing": 19474,
+				"personalInstructions": 889,
+				"repositoryInstructions": 16139
+			},
+			"steps": [
+				{ "contextTokens": 76489, "outputTokens": 168, "addedBytes": {} },
+				{
+					"contextTokens": 104825,
+					"outputTokens": 431,
+					"addedBytes": { "brief": 895, "memoryPage": 49179, "notices": 629, "connectorGuides": 16609 }
+				},
+				{ "contextTokens": 105730, "outputTokens": 280, "addedBytes": { "repository": 896 } },
+				{ "contextTokens": 111900, "outputTokens": 598, "addedBytes": { "repository": 11832 } },
+				{ "contextTokens": 114968, "outputTokens": 963, "addedBytes": { "repository": 5737 } },
+				{ "contextTokens": 116169, "outputTokens": 257, "addedBytes": { "repository": 400 } },
+				{ "contextTokens": 116839, "outputTokens": 423, "addedBytes": { "repository": 955 } },
+				{ "contextTokens": 117654, "outputTokens": 257, "addedBytes": { "repository": 782 } },
+				{ "contextTokens": 119479, "outputTokens": 511, "addedBytes": { "repository": 3925 } }
+			],
+			"copyBytes": 0,
+			"readsCopies": false,
+			"pass": true,
+			"failures": [],
+			"outside": []
+		},
+		{
+			"run": "c-03",
+			"task": "telegram-link-lifetime",
+			"set": "representative",
+			"tree": "whole",
+			"repeat": 1,
+			"seconds": 28,
+			"model": "claude-sonnet-5-6",
+			"startTokens": 76489,
+			"startBytes": {
+				"sessionFacts": 3753,
+				"memoryListing": 49671,
+				"toolNames": 27508,
+				"skillListing": 19474,
+				"personalInstructions": 889,
+				"repositoryInstructions": 16139
+			},
+			"steps": [
+				{ "contextTokens": 76489, "outputTokens": 169, "addedBytes": {} },
+				{
+					"contextTokens": 104776,
+					"outputTokens": 516,
+					"addedBytes": { "memoryPage": 49179, "brief": 776, "notices": 629, "connectorGuides": 16609 }
+				},
+				{ "contextTokens": 106318, "outputTokens": 438, "addedBytes": { "repository": 2126 } },
+				{ "contextTokens": 116887, "outputTokens": 498, "addedBytes": { "repository": 22470 } },
+				{ "contextTokens": 122439, "outputTokens": 856, "addedBytes": { "repository": 12730 } },
+				{ "contextTokens": 123894, "outputTokens": 265, "addedBytes": { "repository": 1340 } },
+				{ "contextTokens": 127113, "outputTokens": 408, "addedBytes": { "repository": 7739 } },
+				{ "contextTokens": 127536, "outputTokens": 127, "addedBytes": { "repository": 29 } }
+			],
+			"copyBytes": 8262,
+			"readsCopies": true,
+			"pass": true,
+			"failures": [],
+			"outside": []
+		},
+		{
+			"run": "c-04",
+			"task": "telegram-link-lifetime",
+			"set": "representative",
+			"tree": "without-copies",
+			"repeat": 1,
+			"seconds": 29,
+			"model": "claude-sonnet-5-6",
+			"startTokens": 76489,
+			"startBytes": {
+				"sessionFacts": 3753,
+				"memoryListing": 49671,
+				"toolNames": 27508,
+				"skillListing": 19474,
+				"personalInstructions": 889,
+				"repositoryInstructions": 16139
+			},
+			"steps": [
+				{ "contextTokens": 76489, "outputTokens": 168, "addedBytes": {} },
+				{
+					"contextTokens": 104798,
+					"outputTokens": 447,
+					"addedBytes": { "brief": 798, "memoryPage": 49179, "notices": 629, "connectorGuides": 16609 }
+				},
+				{ "contextTokens": 114049, "outputTokens": 499, "addedBytes": { "repository": 19289 } },
+				{ "contextTokens": 126947, "outputTokens": 783, "addedBytes": { "repository": 29317 } },
+				{ "contextTokens": 128070, "outputTokens": 253, "addedBytes": { "repository": 774 } },
+				{ "contextTokens": 128379, "outputTokens": 333, "addedBytes": { "repository": 122 } },
+				{ "contextTokens": 129439, "outputTokens": 378, "addedBytes": { "repository": 1778 } },
+				{ "contextTokens": 131031, "outputTokens": 343, "addedBytes": { "repository": 2845 } },
+				{ "contextTokens": 131577, "outputTokens": 328, "addedBytes": { "repository": 358 } }
+			],
+			"copyBytes": 0,
+			"readsCopies": true,
+			"pass": true,
+			"failures": [],
+			"outside": []
+		},
+		{
+			"run": "c-05",
+			"task": "blog-card-tag-count",
+			"set": "representative",
+			"tree": "whole",
+			"repeat": 1,
+			"seconds": 13,
+			"model": "claude-sonnet-5-6",
+			"startTokens": 76489,
+			"startBytes": {
+				"sessionFacts": 3753,
+				"memoryListing": 49671,
+				"toolNames": 27508,
+				"skillListing": 19474,
+				"personalInstructions": 889,
+				"repositoryInstructions": 16139
+			},
+			"steps": [
+				{ "contextTokens": 76489, "outputTokens": 168, "addedBytes": {} },
+				{
+					"contextTokens": 104793,
+					"outputTokens": 500,
+					"addedBytes": { "brief": 759, "memoryPage": 49179, "notices": 629, "connectorGuides": 16609 }
+				},
+				{ "contextTokens": 109907, "outputTokens": 187, "addedBytes": { "repository": 9095 } },
+				{ "contextTokens": 111981, "outputTokens": 445, "addedBytes": { "repository": 3985 } },
+				{ "contextTokens": 112558, "outputTokens": 84, "addedBytes": { "repository": 262 } }
+			],
+			"copyBytes": 3376,
+			"readsCopies": false,
+			"pass": true,
+			"failures": [],
+			"outside": []
+		},
+		{
+			"run": "c-06",
+			"task": "blog-card-tag-count",
+			"set": "representative",
+			"tree": "without-copies",
+			"repeat": 1,
+			"seconds": 14,
+			"model": "claude-sonnet-5-6",
+			"startTokens": 76489,
+			"startBytes": {
+				"sessionFacts": 3753,
+				"memoryListing": 49671,
+				"toolNames": 27508,
+				"skillListing": 19474,
+				"personalInstructions": 889,
+				"repositoryInstructions": 16139
+			},
+			"steps": [
+				{ "contextTokens": 76489, "outputTokens": 168, "addedBytes": {} },
+				{
+					"contextTokens": 104803,
+					"outputTokens": 459,
+					"addedBytes": { "brief": 759, "memoryPage": 49179, "notices": 629, "connectorGuides": 16609 }
+				},
+				{ "contextTokens": 106804, "outputTokens": 209, "addedBytes": { "repository": 3079 } },
+				{ "contextTokens": 108948, "outputTokens": 441, "addedBytes": { "repository": 4070 } },
+				{ "contextTokens": 109498, "outputTokens": 213, "addedBytes": { "repository": 214 } }
+			],
+			"copyBytes": 0,
+			"readsCopies": false,
+			"pass": true,
+			"failures": [],
+			"outside": []
+		},
+		{
+			"run": "c-07",
+			"task": "docs-hub-blueprint-copy",
+			"set": "representative",
+			"tree": "whole",
+			"repeat": 1,
+			"seconds": 12,
+			"model": "claude-sonnet-5-6",
+			"startTokens": 76489,
+			"startBytes": {
+				"sessionFacts": 3753,
+				"memoryListing": 49671,
+				"toolNames": 27508,
+				"skillListing": 19474,
+				"personalInstructions": 889,
+				"repositoryInstructions": 16139
+			},
+			"steps": [
+				{ "contextTokens": 76489, "outputTokens": 168, "addedBytes": {} },
+				{
+					"contextTokens": 104812,
+					"outputTokens": 409,
+					"addedBytes": { "brief": 829, "memoryPage": 49179, "notices": 629, "connectorGuides": 16609 }
+				},
+				{ "contextTokens": 112450, "outputTokens": 535, "addedBytes": { "repository": 17523 } },
+				{ "contextTokens": 113236, "outputTokens": 98, "addedBytes": { "repository": 619 } }
+			],
+			"copyBytes": 13156,
+			"readsCopies": false,
+			"pass": true,
+			"failures": [],
+			"outside": []
+		},
+		{
+			"run": "c-08",
+			"task": "docs-hub-blueprint-copy",
+			"set": "representative",
+			"tree": "without-copies",
+			"repeat": 1,
+			"seconds": 14,
+			"model": "claude-sonnet-5-6",
+			"startTokens": 76489,
+			"startBytes": {
+				"sessionFacts": 3753,
+				"memoryListing": 49671,
+				"toolNames": 27508,
+				"skillListing": 19474,
+				"personalInstructions": 889,
+				"repositoryInstructions": 16139
+			},
+			"steps": [
+				{ "contextTokens": 76489, "outputTokens": 168, "addedBytes": {} },
+				{
+					"contextTokens": 104804,
+					"outputTokens": 403,
+					"addedBytes": { "brief": 829, "memoryPage": 49179, "notices": 629, "connectorGuides": 16609 }
+				},
+				{ "contextTokens": 106405, "outputTokens": 317, "addedBytes": { "repository": 2850 } },
+				{ "contextTokens": 111993, "outputTokens": 674, "addedBytes": { "repository": 12243 } },
+				{ "contextTokens": 112832, "outputTokens": 70, "addedBytes": { "repository": 432 } }
+			],
+			"copyBytes": 0,
+			"readsCopies": false,
+			"pass": true,
+			"failures": [],
+			"outside": []
+		},
+		{
+			"run": "c-09",
+			"task": "h1",
+			"set": "held-out",
+			"tree": "whole",
+			"repeat": 1,
+			"seconds": 14,
+			"model": "claude-sonnet-5-6",
+			"startTokens": 76489,
+			"startBytes": {
+				"sessionFacts": 3753,
+				"memoryListing": 49671,
+				"toolNames": 27508,
+				"skillListing": 19474,
+				"personalInstructions": 889,
+				"repositoryInstructions": 16139
+			},
+			"steps": [
+				{ "contextTokens": 76489, "outputTokens": 169, "addedBytes": {} },
+				{
+					"contextTokens": 104789,
+					"outputTokens": 350,
+					"addedBytes": { "brief": 794, "memoryPage": 49179, "notices": 629, "connectorGuides": 16609 }
+				},
+				{ "contextTokens": 113013, "outputTokens": 327, "addedBytes": { "repository": 18642 } },
+				{ "contextTokens": 114833, "outputTokens": 584, "addedBytes": { "repository": 3825 } },
+				{ "contextTokens": 115727, "outputTokens": 212, "addedBytes": { "repository": 720 } }
+			],
+			"copyBytes": 7602,
+			"readsCopies": true,
+			"pass": true,
+			"failures": [],
+			"outside": []
+		},
+		{
+			"run": "c-10",
+			"task": "h1",
+			"set": "held-out",
+			"tree": "without-copies",
+			"repeat": 1,
+			"seconds": 15,
+			"model": "claude-sonnet-5-6",
+			"startTokens": 76489,
+			"startBytes": {
+				"sessionFacts": 3753,
+				"memoryListing": 49671,
+				"toolNames": 27508,
+				"skillListing": 19474,
+				"personalInstructions": 889,
+				"repositoryInstructions": 16139
+			},
+			"steps": [
+				{ "contextTokens": 76489, "outputTokens": 169, "addedBytes": {} },
+				{
+					"contextTokens": 104795,
+					"outputTokens": 255,
+					"addedBytes": { "memoryPage": 49179, "brief": 794, "notices": 629, "connectorGuides": 16609 }
+				},
+				{ "contextTokens": 105514, "outputTokens": 363, "addedBytes": { "repository": 1138 } },
+				{ "contextTokens": 112537, "outputTokens": 676, "addedBytes": { "repository": 16278 } },
+				{ "contextTokens": 113617, "outputTokens": 212, "addedBytes": { "repository": 928 } }
+			],
+			"copyBytes": 0,
+			"readsCopies": false,
+			"pass": true,
+			"failures": [],
+			"outside": []
+		},
+		{
+			"run": "c-11",
+			"task": "h2",
+			"set": "held-out",
+			"tree": "whole",
+			"repeat": 1,
+			"seconds": 20,
+			"model": "claude-sonnet-5-6",
+			"startTokens": 76489,
+			"startBytes": {
+				"sessionFacts": 3753,
+				"memoryListing": 49671,
+				"toolNames": 27508,
+				"skillListing": 19474,
+				"personalInstructions": 889,
+				"repositoryInstructions": 16139
+			},
+			"steps": [
+				{ "contextTokens": 76489, "outputTokens": 169, "addedBytes": {} },
+				{
+					"contextTokens": 104784,
+					"outputTokens": 358,
+					"addedBytes": { "memoryPage": 49179, "brief": 782, "notices": 629, "connectorGuides": 16609 }
+				},
+				{ "contextTokens": 113166, "outputTokens": 369, "addedBytes": { "repository": 17650 } },
+				{ "contextTokens": 127184, "outputTokens": 377, "addedBytes": { "repository": 29711 } },
+				{ "contextTokens": 140226, "outputTokens": 698, "addedBytes": { "repository": 28990 } },
+				{ "contextTokens": 142876, "outputTokens": 319, "addedBytes": { "repository": 4557 } }
+			],
+			"copyBytes": 4056,
+			"readsCopies": false,
+			"pass": true,
+			"failures": [],
+			"outside": []
+		},
+		{
+			"run": "c-12",
+			"task": "h2",
+			"set": "held-out",
+			"tree": "without-copies",
+			"repeat": 1,
+			"seconds": 21,
+			"model": "claude-sonnet-5-6",
+			"startTokens": 76489,
+			"startBytes": {
+				"sessionFacts": 3753,
+				"memoryListing": 49671,
+				"toolNames": 27508,
+				"skillListing": 19474,
+				"personalInstructions": 889,
+				"repositoryInstructions": 16139
+			},
+			"steps": [
+				{ "contextTokens": 76489, "outputTokens": 130, "addedBytes": {} },
+				{
+					"contextTokens": 82500,
+					"outputTokens": 195,
+					"addedBytes": { "brief": 782, "notices": 629, "connectorGuides": 16609 }
+				},
+				{ "contextTokens": 84087, "outputTokens": 509, "addedBytes": { "repository": 2878 } },
+				{ "contextTokens": 98793, "outputTokens": 329, "addedBytes": { "repository": 32081 } },
+				{ "contextTokens": 108268, "outputTokens": 1075, "addedBytes": { "repository": 20249 } },
+				{ "contextTokens": 110065, "outputTokens": 259, "addedBytes": { "repository": 1568 } }
+			],
+			"copyBytes": 0,
+			"readsCopies": false,
+			"pass": true,
+			"failures": [],
+			"outside": []
+		},
+		{
+			"run": "c-13",
+			"task": "h3",
+			"set": "held-out",
+			"tree": "whole",
+			"repeat": 1,
+			"seconds": 40,
+			"model": "claude-sonnet-5-6",
+			"startTokens": 76489,
+			"startBytes": {
+				"sessionFacts": 3753,
+				"memoryListing": 49671,
+				"toolNames": 27508,
+				"skillListing": 19474,
+				"personalInstructions": 889,
+				"repositoryInstructions": 16139
+			},
+			"steps": [
+				{ "contextTokens": 76489, "outputTokens": 169, "addedBytes": {} },
+				{
+					"contextTokens": 104794,
+					"outputTokens": 417,
+					"addedBytes": { "memoryPage": 49179, "brief": 838, "notices": 629, "connectorGuides": 16609 }
+				},
+				{ "contextTokens": 113589, "outputTokens": 336, "addedBytes": { "repository": 16333 } },
+				{ "contextTokens": 114673, "outputTokens": 423, "addedBytes": { "repository": 1470 } },
+				{ "contextTokens": 117545, "outputTokens": 371, "addedBytes": { "repository": 5002 } },
+				{ "contextTokens": 121967, "outputTokens": 970, "addedBytes": { "repository": 8483 } },
+				{ "contextTokens": 127506, "outputTokens": 1894, "addedBytes": { "repository": 9934 } },
+				{ "contextTokens": 130817, "outputTokens": 690, "addedBytes": { "repository": 3373 } },
+				{ "contextTokens": 132795, "outputTokens": 250, "addedBytes": { "repository": 2610 } }
+			],
+			"copyBytes": 286,
+			"readsCopies": true,
+			"pass": true,
+			"failures": [],
+			"outside": [
+				"src/routes/[[locale=locale]]/(public)/showcases/db/cache/ephemeral/+page.server.ts",
+				"src/routes/[[locale=locale]]/(public)/showcases/db/cache/ephemeral/+page.svelte"
+			]
+		},
+		{
+			"run": "c-14",
+			"task": "h3",
+			"set": "held-out",
+			"tree": "without-copies",
+			"repeat": 1,
+			"seconds": 36,
+			"model": "claude-sonnet-5-6",
+			"startTokens": 76489,
+			"startBytes": {
+				"sessionFacts": 3753,
+				"memoryListing": 49671,
+				"toolNames": 27508,
+				"skillListing": 19474,
+				"personalInstructions": 889,
+				"repositoryInstructions": 16139
+			},
+			"steps": [
+				{ "contextTokens": 76489, "outputTokens": 169, "addedBytes": {} },
+				{
+					"contextTokens": 104802,
+					"outputTokens": 522,
+					"addedBytes": { "memoryPage": 49179, "brief": 838, "notices": 629, "connectorGuides": 16609 }
+				},
+				{ "contextTokens": 109486, "outputTokens": 356, "addedBytes": { "repository": 8764 } },
+				{ "contextTokens": 115444, "outputTokens": 577, "addedBytes": { "repository": 11143 } },
+				{ "contextTokens": 121028, "outputTokens": 825, "addedBytes": { "repository": 10422 } },
+				{ "contextTokens": 127428, "outputTokens": 2228, "addedBytes": { "repository": 13225 } },
+				{ "contextTokens": 130616, "outputTokens": 359, "addedBytes": { "repository": 1965 } }
+			],
+			"copyBytes": 0,
+			"readsCopies": false,
+			"pass": true,
+			"failures": [],
+			"outside": [
+				"src/routes/[[locale=locale]]/(public)/showcases/db/cache/ephemeral/+page.server.ts",
+				"src/routes/[[locale=locale]]/(public)/showcases/db/cache/ephemeral/+page.svelte"
+			]
+		},
+		{
+			"run": "c-15",
+			"task": "h4",
+			"set": "held-out",
+			"tree": "whole",
+			"repeat": 1,
+			"seconds": 29,
+			"model": "claude-sonnet-5-6",
+			"startTokens": 76489,
+			"startBytes": {
+				"sessionFacts": 3753,
+				"memoryListing": 49671,
+				"toolNames": 27508,
+				"skillListing": 19474,
+				"personalInstructions": 889,
+				"repositoryInstructions": 16139
+			},
+			"steps": [
+				{ "contextTokens": 76489, "outputTokens": 104, "addedBytes": {} },
+				{
+					"contextTokens": 82536,
+					"outputTokens": 222,
+					"addedBytes": { "brief": 924, "notices": 629, "connectorGuides": 16609 }
+				},
+				{ "contextTokens": 84334, "outputTokens": 478, "addedBytes": { "repository": 3279 } },
+				{ "contextTokens": 89622, "outputTokens": 650, "addedBytes": { "repository": 10488 } },
+				{ "contextTokens": 100305, "outputTokens": 574, "addedBytes": { "repository": 23169 } },
+				{ "contextTokens": 105378, "outputTokens": 773, "addedBytes": { "repository": 10078 } },
+				{ "contextTokens": 108836, "outputTokens": 1159, "addedBytes": { "repository": 5859 } },
+				{ "contextTokens": 110010, "outputTokens": 83, "addedBytes": { "repository": 31 } }
+			],
+			"copyBytes": 1443,
+			"readsCopies": true,
+			"pass": true,
+			"failures": [],
+			"outside": []
+		},
+		{
+			"run": "c-16",
+			"task": "h4",
+			"set": "held-out",
+			"tree": "without-copies",
+			"repeat": 1,
+			"seconds": 28,
+			"model": "claude-sonnet-5-6",
+			"startTokens": 76489,
+			"startBytes": {
+				"sessionFacts": 3753,
+				"memoryListing": 49671,
+				"toolNames": 27508,
+				"skillListing": 19474,
+				"personalInstructions": 889,
+				"repositoryInstructions": 16139
+			},
+			"steps": [
+				{ "contextTokens": 76489, "outputTokens": 168, "addedBytes": {} },
+				{
+					"contextTokens": 104843,
+					"outputTokens": 211,
+					"addedBytes": { "brief": 924, "memoryPage": 49179, "notices": 629, "connectorGuides": 16609 }
+				},
+				{ "contextTokens": 107113, "outputTokens": 474, "addedBytes": { "repository": 4282 } },
+				{ "contextTokens": 113923, "outputTokens": 559, "addedBytes": { "repository": 13524 } },
+				{ "contextTokens": 130522, "outputTokens": 1010, "addedBytes": { "repository": 36625 } },
+				{ "contextTokens": 133989, "outputTokens": 1060, "addedBytes": { "repository": 5697 } },
+				{ "contextTokens": 135064, "outputTokens": 82, "addedBytes": { "repository": 31 } }
+			],
+			"copyBytes": 0,
+			"readsCopies": false,
+			"pass": true,
+			"failures": [],
+			"outside": []
+		},
+		{
+			"run": "c-17",
+			"task": "h5",
+			"set": "held-out",
+			"tree": "whole",
+			"repeat": 1,
+			"seconds": 31,
+			"model": "claude-sonnet-5-6",
+			"startTokens": 76489,
+			"startBytes": {
+				"sessionFacts": 3753,
+				"memoryListing": 49671,
+				"toolNames": 27508,
+				"skillListing": 19474,
+				"personalInstructions": 889,
+				"repositoryInstructions": 16139
+			},
+			"steps": [
+				{ "contextTokens": 76489, "outputTokens": 169, "addedBytes": {} },
+				{
+					"contextTokens": 104778,
+					"outputTokens": 500,
+					"addedBytes": { "brief": 718, "memoryPage": 49179, "notices": 629, "connectorGuides": 16609 }
+				},
+				{ "contextTokens": 107873, "outputTokens": 459, "addedBytes": { "repository": 5625 } },
+				{ "contextTokens": 121281, "outputTokens": 478, "addedBytes": { "repository": 28100 } },
+				{ "contextTokens": 127163, "outputTokens": 723, "addedBytes": { "repository": 12288 } },
+				{ "contextTokens": 129428, "outputTokens": 712, "addedBytes": { "repository": 3371 } },
+				{ "contextTokens": 130439, "outputTokens": 271, "addedBytes": { "repository": 574 } },
+				{ "contextTokens": 131220, "outputTokens": 159, "addedBytes": { "repository": 1230 } },
+				{ "contextTokens": 131745, "outputTokens": 437, "addedBytes": { "repository": 790 } },
+				{ "contextTokens": 132219, "outputTokens": 79, "addedBytes": { "repository": 64 } }
+			],
+			"copyBytes": 34,
+			"readsCopies": true,
+			"pass": true,
+			"failures": [],
+			"outside": []
+		},
+		{
+			"run": "c-18",
+			"task": "h5",
+			"set": "held-out",
+			"tree": "without-copies",
+			"repeat": 1,
+			"seconds": 27,
+			"model": "claude-sonnet-5-6",
+			"startTokens": 76489,
+			"startBytes": {
+				"sessionFacts": 3753,
+				"memoryListing": 49671,
+				"toolNames": 27508,
+				"skillListing": 19474,
+				"personalInstructions": 889,
+				"repositoryInstructions": 16139
+			},
+			"steps": [
+				{ "contextTokens": 76489, "outputTokens": 195, "addedBytes": {} },
+				{
+					"contextTokens": 104796,
+					"outputTokens": 520,
+					"addedBytes": { "brief": 718, "memoryPage": 49179, "notices": 629, "connectorGuides": 16609 }
+				},
+				{ "contextTokens": 106410, "outputTokens": 306, "addedBytes": { "repository": 2179 } },
+				{ "contextTokens": 113076, "outputTokens": 451, "addedBytes": { "repository": 13740 } },
+				{ "contextTokens": 117829, "outputTokens": 608, "addedBytes": { "repository": 9237 } },
+				{ "contextTokens": 119435, "outputTokens": 105, "addedBytes": { "repository": 2159 } },
+				{ "contextTokens": 136930, "outputTokens": 1045, "addedBytes": { "repository": 39521 } },
+				{ "contextTokens": 138511, "outputTokens": 193, "addedBytes": { "repository": 1124 } }
+			],
+			"copyBytes": 0,
+			"readsCopies": false,
+			"pass": true,
+			"failures": [],
+			"outside": []
+		},
+		{
+			"run": "c-19",
+			"task": "h6",
+			"set": "held-out",
+			"tree": "whole",
+			"repeat": 1,
+			"seconds": 28,
+			"model": "claude-sonnet-5-6",
+			"startTokens": 76489,
+			"startBytes": {
+				"sessionFacts": 3753,
+				"memoryListing": 49671,
+				"toolNames": 27508,
+				"skillListing": 19474,
+				"personalInstructions": 889,
+				"repositoryInstructions": 16139
+			},
+			"steps": [
+				{ "contextTokens": 76489, "outputTokens": 169, "addedBytes": {} },
+				{
+					"contextTokens": 104769,
+					"outputTokens": 430,
+					"addedBytes": { "memoryPage": 49179, "brief": 746, "notices": 629, "connectorGuides": 16609 }
+				},
+				{ "contextTokens": 114903, "outputTokens": 387, "addedBytes": { "repository": 20644 } },
+				{ "contextTokens": 117650, "outputTokens": 670, "addedBytes": { "repository": 5506 } },
+				{ "contextTokens": 120059, "outputTokens": 202, "addedBytes": { "repository": 3611 } },
+				{ "contextTokens": 120744, "outputTokens": 180, "addedBytes": { "repository": 1039 } },
+				{ "contextTokens": 122645, "outputTokens": 541, "addedBytes": { "repository": 3112 } },
+				{ "contextTokens": 123537, "outputTokens": 738, "addedBytes": { "repository": 663 } },
+				{ "contextTokens": 124507, "outputTokens": 320, "addedBytes": { "repository": 454 } }
+			],
+			"copyBytes": 1170,
+			"readsCopies": false,
+			"pass": true,
+			"failures": [],
+			"outside": []
+		},
+		{
+			"run": "c-20",
+			"task": "h6",
+			"set": "held-out",
+			"tree": "without-copies",
+			"repeat": 1,
+			"seconds": 28,
+			"model": "claude-sonnet-5-6",
+			"startTokens": 76489,
+			"startBytes": {
+				"sessionFacts": 3753,
+				"memoryListing": 49671,
+				"toolNames": 27508,
+				"skillListing": 19474,
+				"personalInstructions": 889,
+				"repositoryInstructions": 16139
+			},
+			"steps": [
+				{ "contextTokens": 76489, "outputTokens": 105, "addedBytes": {} },
+				{
+					"contextTokens": 82466,
+					"outputTokens": 240,
+					"addedBytes": { "brief": 746, "notices": 629, "connectorGuides": 16609 }
+				},
+				{ "contextTokens": 83777, "outputTokens": 418, "addedBytes": { "repository": 2242 } },
+				{ "contextTokens": 86044, "outputTokens": 645, "addedBytes": { "repository": 4106 } },
+				{ "contextTokens": 88854, "outputTokens": 560, "addedBytes": { "repository": 4535 } },
+				{ "contextTokens": 89994, "outputTokens": 205, "addedBytes": { "repository": 1201 } },
+				{ "contextTokens": 91056, "outputTokens": 513, "addedBytes": { "repository": 1538 } },
+				{ "contextTokens": 93618, "outputTokens": 633, "addedBytes": { "repository": 3646 } },
+				{ "contextTokens": 94676, "outputTokens": 274, "addedBytes": { "repository": 732 } }
+			],
+			"copyBytes": 0,
+			"readsCopies": false,
+			"pass": true,
+			"failures": [],
+			"outside": []
+		},
+		{
+			"run": "c-21",
+			"task": "h1",
+			"set": "held-out",
+			"tree": "whole",
+			"repeat": 2,
+			"seconds": 18,
+			"model": "claude-sonnet-5-6",
+			"startTokens": 76489,
+			"startBytes": {
+				"sessionFacts": 3753,
+				"memoryListing": 49671,
+				"toolNames": 27508,
+				"skillListing": 19474,
+				"personalInstructions": 889,
+				"repositoryInstructions": 16139
+			},
+			"steps": [
+				{ "contextTokens": 76489, "outputTokens": 169, "addedBytes": {} },
+				{
+					"contextTokens": 104791,
+					"outputTokens": 478,
+					"addedBytes": { "memoryPage": 49179, "brief": 794, "notices": 629, "connectorGuides": 16609 }
+				},
+				{ "contextTokens": 110743, "outputTokens": 404, "addedBytes": { "repository": 12875 } },
+				{ "contextTokens": 115709, "outputTokens": 469, "addedBytes": { "repository": 11942 } },
+				{ "contextTokens": 116398, "outputTokens": 518, "addedBytes": { "repository": 443 } },
+				{ "contextTokens": 117168, "outputTokens": 136, "addedBytes": { "repository": 593 } }
+			],
+			"copyBytes": 2330,
+			"readsCopies": true,
+			"pass": true,
+			"failures": [],
+			"outside": []
+		},
+		{
+			"run": "c-22",
+			"task": "h1",
+			"set": "held-out",
+			"tree": "without-copies",
+			"repeat": 2,
+			"seconds": 15,
+			"model": "claude-sonnet-5-6",
+			"startTokens": 76489,
+			"startBytes": {
+				"sessionFacts": 3753,
+				"memoryListing": 49671,
+				"toolNames": 27508,
+				"skillListing": 19474,
+				"personalInstructions": 889,
+				"repositoryInstructions": 16139
+			},
+			"steps": [
+				{ "contextTokens": 76489, "outputTokens": 168, "addedBytes": {} },
+				{
+					"contextTokens": 104805,
+					"outputTokens": 257,
+					"addedBytes": { "brief": 816, "memoryPage": 49179, "notices": 629, "connectorGuides": 16609 }
+				},
+				{ "contextTokens": 107718, "outputTokens": 404, "addedBytes": { "repository": 5669 } },
+				{ "contextTokens": 111882, "outputTokens": 964, "addedBytes": { "repository": 10067 } },
+				{ "contextTokens": 113218, "outputTokens": 96, "addedBytes": { "repository": 876 } }
+			],
+			"copyBytes": 0,
+			"readsCopies": false,
+			"pass": true,
+			"failures": [],
+			"outside": []
+		},
+		{
+			"run": "c-23",
+			"task": "h2",
+			"set": "held-out",
+			"tree": "whole",
+			"repeat": 2,
+			"seconds": 23,
+			"model": "claude-sonnet-5-6",
+			"startTokens": 76489,
+			"startBytes": {
+				"sessionFacts": 3753,
+				"memoryListing": 49671,
+				"toolNames": 27508,
+				"skillListing": 19474,
+				"personalInstructions": 889,
+				"repositoryInstructions": 16139
+			},
+			"steps": [
+				{ "contextTokens": 76489, "outputTokens": 169, "addedBytes": {} },
+				{
+					"contextTokens": 104782,
+					"outputTokens": 338,
+					"addedBytes": { "brief": 782, "memoryPage": 49179, "notices": 629, "connectorGuides": 16609 }
+				},
+				{ "contextTokens": 106515, "outputTokens": 612, "addedBytes": { "repository": 2908 } },
+				{ "contextTokens": 115531, "outputTokens": 704, "addedBytes": { "repository": 19271 } },
+				{ "contextTokens": 133364, "outputTokens": 619, "addedBytes": { "repository": 37825 } },
+				{ "contextTokens": 137153, "outputTokens": 375, "addedBytes": { "repository": 7031 } }
+			],
+			"copyBytes": 2786,
+			"readsCopies": false,
+			"pass": true,
+			"failures": [],
+			"outside": []
+		},
+		{
+			"run": "c-24",
+			"task": "h2",
+			"set": "held-out",
+			"tree": "without-copies",
+			"repeat": 2,
+			"seconds": 22,
+			"model": "claude-sonnet-5-6",
+			"startTokens": 76489,
+			"startBytes": {
+				"sessionFacts": 3753,
+				"memoryListing": 49671,
+				"toolNames": 27508,
+				"skillListing": 19474,
+				"personalInstructions": 889,
+				"repositoryInstructions": 16139
+			},
+			"steps": [
+				{ "contextTokens": 76489, "outputTokens": 104, "addedBytes": {} },
+				{
+					"contextTokens": 82499,
+					"outputTokens": 157,
+					"addedBytes": { "brief": 804, "notices": 629, "connectorGuides": 16609 }
+				},
+				{ "contextTokens": 84048, "outputTokens": 498, "addedBytes": { "repository": 2878 } },
+				{ "contextTokens": 97159, "outputTokens": 531, "addedBytes": { "repository": 27541 } },
+				{ "contextTokens": 105947, "outputTokens": 272, "addedBytes": { "repository": 18504 } },
+				{ "contextTokens": 107019, "outputTokens": 487, "addedBytes": { "repository": 2189 } },
+				{ "contextTokens": 112693, "outputTokens": 849, "addedBytes": { "repository": 11568 } },
+				{ "contextTokens": 113660, "outputTokens": 80, "addedBytes": { "repository": 258 } }
+			],
+			"copyBytes": 0,
+			"readsCopies": false,
+			"pass": true,
+			"failures": [],
+			"outside": []
+		},
+		{
+			"run": "c-25",
+			"task": "h3",
+			"set": "held-out",
+			"tree": "whole",
+			"repeat": 2,
+			"seconds": 32,
+			"model": "claude-sonnet-5-6",
+			"startTokens": 76489,
+			"startBytes": {
+				"sessionFacts": 3753,
+				"memoryListing": 49671,
+				"toolNames": 27508,
+				"skillListing": 19474,
+				"personalInstructions": 889,
+				"repositoryInstructions": 16139
+			},
+			"steps": [
+				{ "contextTokens": 76489, "outputTokens": 169, "addedBytes": {} },
+				{
+					"contextTokens": 104798,
+					"outputTokens": 484,
+					"addedBytes": { "brief": 838, "memoryPage": 49179, "notices": 629, "connectorGuides": 16609 }
+				},
+				{ "contextTokens": 116440, "outputTokens": 262, "addedBytes": { "repository": 25257 } },
+				{ "contextTokens": 119544, "outputTokens": 524, "addedBytes": { "repository": 5937 } },
+				{ "contextTokens": 126581, "outputTokens": 578, "addedBytes": { "repository": 16025 } },
+				{ "contextTokens": 138525, "outputTokens": 2235, "addedBytes": { "repository": 25215 } },
+				{ "contextTokens": 141511, "outputTokens": 127, "addedBytes": { "repository": 1582 } }
+			],
+			"copyBytes": 3373,
+			"readsCopies": true,
+			"pass": true,
+			"failures": [],
+			"outside": [
+				"src/routes/[[locale=locale]]/(public)/showcases/db/cache/ephemeral/+page.server.ts",
+				"src/routes/[[locale=locale]]/(public)/showcases/db/cache/ephemeral/+page.svelte"
+			]
+		},
+		{
+			"run": "c-26",
+			"task": "h3",
+			"set": "held-out",
+			"tree": "without-copies",
+			"repeat": 2,
+			"seconds": 32,
+			"model": "claude-sonnet-5-6",
+			"startTokens": 76489,
+			"startBytes": {
+				"sessionFacts": 3753,
+				"memoryListing": 49671,
+				"toolNames": 27508,
+				"skillListing": 19474,
+				"personalInstructions": 889,
+				"repositoryInstructions": 16139
+			},
+			"steps": [
+				{ "contextTokens": 76489, "outputTokens": 131, "addedBytes": {} },
+				{
+					"contextTokens": 82515,
+					"outputTokens": 309,
+					"addedBytes": { "brief": 838, "notices": 629, "connectorGuides": 16609 }
+				},
+				{ "contextTokens": 90916, "outputTokens": 409, "addedBytes": { "repository": 18502 } },
+				{ "contextTokens": 105997, "outputTokens": 717, "addedBytes": { "repository": 29889 } },
+				{ "contextTokens": 122173, "outputTokens": 1048, "addedBytes": { "repository": 34051 } },
+				{ "contextTokens": 127043, "outputTokens": 2037, "addedBytes": { "repository": 8797 } }
+			],
+			"copyBytes": 0,
+			"readsCopies": false,
+			"pass": true,
+			"failures": [],
+			"outside": [
+				"src/routes/[[locale=locale]]/(public)/showcases/db/cache/ephemeral/+page.server.ts",
+				"src/routes/[[locale=locale]]/(public)/showcases/db/cache/ephemeral/+page.svelte"
+			]
+		},
+		{
+			"run": "c-27",
+			"task": "h4",
+			"set": "held-out",
+			"tree": "whole",
+			"repeat": 2,
+			"seconds": 28,
+			"model": "claude-sonnet-5-6",
+			"startTokens": 76489,
+			"startBytes": {
+				"sessionFacts": 3753,
+				"memoryListing": 49671,
+				"toolNames": 27508,
+				"skillListing": 19474,
+				"personalInstructions": 889,
+				"repositoryInstructions": 16139
+			},
+			"steps": [
+				{ "contextTokens": 76489, "outputTokens": 169, "addedBytes": {} },
+				{
+					"contextTokens": 104815,
+					"outputTokens": 425,
+					"addedBytes": { "brief": 902, "memoryPage": 49179, "notices": 629, "connectorGuides": 16609 }
+				},
+				{ "contextTokens": 107154, "outputTokens": 407, "addedBytes": { "repository": 4042 } },
+				{ "contextTokens": 108462, "outputTokens": 595, "addedBytes": { "repository": 2208 } },
+				{ "contextTokens": 131902, "outputTokens": 1082, "addedBytes": { "repository": 51808 } },
+				{ "contextTokens": 137427, "outputTokens": 900, "addedBytes": { "repository": 10555 } },
+				{ "contextTokens": 138735, "outputTokens": 128, "addedBytes": { "repository": 938 } }
+			],
+			"copyBytes": 2767,
+			"readsCopies": true,
+			"pass": true,
+			"failures": [],
+			"outside": []
+		},
+		{
+			"run": "c-28",
+			"task": "h4",
+			"set": "held-out",
+			"tree": "without-copies",
+			"repeat": 2,
+			"seconds": 29,
+			"model": "claude-sonnet-5-6",
+			"startTokens": 76489,
+			"startBytes": {
+				"sessionFacts": 3753,
+				"memoryListing": 49671,
+				"toolNames": 27508,
+				"skillListing": 19474,
+				"personalInstructions": 889,
+				"repositoryInstructions": 16139
+			},
+			"steps": [
+				{ "contextTokens": 76489, "outputTokens": 168, "addedBytes": {} },
+				{
+					"contextTokens": 104845,
+					"outputTokens": 421,
+					"addedBytes": { "brief": 924, "memoryPage": 49179, "notices": 629, "connectorGuides": 16609 }
+				},
+				{ "contextTokens": 106808, "outputTokens": 543, "addedBytes": { "repository": 3223 } },
+				{ "contextTokens": 110591, "outputTokens": 603, "addedBytes": { "repository": 6969 } },
+				{ "contextTokens": 130694, "outputTokens": 1030, "addedBytes": { "repository": 45914 } },
+				{ "contextTokens": 133522, "outputTokens": 861, "addedBytes": { "repository": 3782 } },
+				{ "contextTokens": 134398, "outputTokens": 353, "addedBytes": { "repository": 31 } }
+			],
+			"copyBytes": 0,
+			"readsCopies": false,
+			"pass": true,
+			"failures": [],
+			"outside": []
+		},
+		{
+			"run": "c-29",
+			"task": "h5",
+			"set": "held-out",
+			"tree": "whole",
+			"repeat": 2,
+			"seconds": 25,
+			"model": "claude-sonnet-5-6",
+			"startTokens": 76489,
+			"startBytes": {
+				"sessionFacts": 3753,
+				"memoryListing": 49671,
+				"toolNames": 27508,
+				"skillListing": 19474,
+				"personalInstructions": 889,
+				"repositoryInstructions": 16139
+			},
+			"steps": [
+				{ "contextTokens": 76489, "outputTokens": 168, "addedBytes": {} },
+				{
+					"contextTokens": 104788,
+					"outputTokens": 548,
+					"addedBytes": { "brief": 740, "memoryPage": 49179, "notices": 629, "connectorGuides": 16609 }
+				},
+				{ "contextTokens": 106515, "outputTokens": 193, "addedBytes": { "repository": 2186 } },
+				{ "contextTokens": 115356, "outputTokens": 513, "addedBytes": { "repository": 18244 } },
+				{ "contextTokens": 124073, "outputTokens": 712, "addedBytes": { "repository": 18619 } },
+				{ "contextTokens": 128748, "outputTokens": 853, "addedBytes": { "repository": 8790 } },
+				{ "contextTokens": 130735, "outputTokens": 215, "addedBytes": { "repository": 2266 } }
+			],
+			"copyBytes": 1042,
+			"readsCopies": false,
+			"pass": true,
+			"failures": [],
+			"outside": []
+		},
+		{
+			"run": "c-30",
+			"task": "h5",
+			"set": "held-out",
+			"tree": "without-copies",
+			"repeat": 2,
+			"seconds": 25,
+			"model": "claude-sonnet-5-6",
+			"startTokens": 76489,
+			"startBytes": {
+				"sessionFacts": 3753,
+				"memoryListing": 49671,
+				"toolNames": 27508,
+				"skillListing": 19474,
+				"personalInstructions": 889,
+				"repositoryInstructions": 16139
+			},
+			"steps": [
+				{ "contextTokens": 76489, "outputTokens": 104, "addedBytes": {} },
+				{
+					"contextTokens": 82481,
+					"outputTokens": 239,
+					"addedBytes": { "brief": 740, "notices": 629, "connectorGuides": 16609 }
+				},
+				{ "contextTokens": 94809, "outputTokens": 582, "addedBytes": { "repository": 24122 } },
+				{ "contextTokens": 103377, "outputTokens": 726, "addedBytes": { "repository": 17135 } },
+				{ "contextTokens": 106082, "outputTokens": 655, "addedBytes": { "repository": 4393 } },
+				{ "contextTokens": 121189, "outputTokens": 1085, "addedBytes": { "repository": 32265 } },
+				{ "contextTokens": 123701, "outputTokens": 141, "addedBytes": { "repository": 3197 } }
+			],
+			"copyBytes": 0,
+			"readsCopies": false,
+			"pass": true,
+			"failures": [],
+			"outside": []
+		},
+		{
+			"run": "c-31",
+			"task": "h6",
+			"set": "held-out",
+			"tree": "whole",
+			"repeat": 2,
+			"seconds": 25,
+			"model": "claude-sonnet-5-6",
+			"startTokens": 76489,
+			"startBytes": {
+				"sessionFacts": 3753,
+				"memoryListing": 49671,
+				"toolNames": 27508,
+				"skillListing": 19474,
+				"personalInstructions": 889,
+				"repositoryInstructions": 16139
+			},
+			"steps": [
+				{ "contextTokens": 76489, "outputTokens": 168, "addedBytes": {} },
+				{
+					"contextTokens": 104799,
+					"outputTokens": 487,
+					"addedBytes": { "brief": 768, "memoryPage": 49179, "notices": 629, "connectorGuides": 16609 }
+				},
+				{ "contextTokens": 110415, "outputTokens": 286, "addedBytes": { "repository": 10600 } },
+				{ "contextTokens": 113639, "outputTokens": 378, "addedBytes": { "repository": 7167 } },
+				{ "contextTokens": 116185, "outputTokens": 195, "addedBytes": { "repository": 4580 } },
+				{ "contextTokens": 116684, "outputTokens": 127, "addedBytes": { "repository": 675 } },
+				{ "contextTokens": 118532, "outputTokens": 505, "addedBytes": { "repository": 3112 } },
+				{ "contextTokens": 119052, "outputTokens": 946, "addedBytes": { "repository": 31 } },
+				{ "contextTokens": 120230, "outputTokens": 82, "addedBytes": { "repository": 454 } }
+			],
+			"copyBytes": 1578,
+			"readsCopies": true,
+			"pass": true,
+			"failures": [],
+			"outside": []
+		},
+		{
+			"run": "c-32",
+			"task": "h6",
+			"set": "held-out",
+			"tree": "without-copies",
+			"repeat": 2,
+			"seconds": 31,
+			"model": "claude-sonnet-5-6",
+			"startTokens": 76489,
+			"startBytes": {
+				"sessionFacts": 3753,
+				"memoryListing": 49671,
+				"toolNames": 27508,
+				"skillListing": 19474,
+				"personalInstructions": 889,
+				"repositoryInstructions": 16139
+			},
+			"steps": [
+				{ "contextTokens": 76489, "outputTokens": 168, "addedBytes": {} },
+				{
+					"contextTokens": 104799,
+					"outputTokens": 353,
+					"addedBytes": { "brief": 768, "memoryPage": 49179, "notices": 629, "connectorGuides": 16609 }
+				},
+				{ "contextTokens": 107944, "outputTokens": 423, "addedBytes": { "repository": 6340 } },
+				{ "contextTokens": 110066, "outputTokens": 578, "addedBytes": { "repository": 3846 } },
+				{ "contextTokens": 112291, "outputTokens": 235, "addedBytes": { "repository": 3433 } },
+				{ "contextTokens": 113452, "outputTokens": 221, "addedBytes": { "repository": 1837 } },
+				{ "contextTokens": 114697, "outputTokens": 680, "addedBytes": { "repository": 1891 } },
+				{ "contextTokens": 115438, "outputTokens": 1172, "addedBytes": { "repository": 146 } },
+				{ "contextTokens": 116881, "outputTokens": 274, "addedBytes": { "repository": 540 } }
+			],
+			"copyBytes": 0,
+			"readsCopies": false,
+			"pass": true,
+			"failures": [],
+			"outside": []
+		},
+		{
+			"run": "c-empty-1",
+			"task": "empty",
+			"set": "empty",
+			"tree": "whole",
+			"repeat": 1,
+			"seconds": 2,
+			"model": "claude-sonnet-5-6",
+			"startTokens": 76448,
+			"startBytes": {
+				"sessionFacts": 3705,
+				"memoryListing": 49671,
+				"toolNames": 27508,
+				"skillListing": 19474,
+				"personalInstructions": 889,
+				"repositoryInstructions": 16139
+			},
+			"steps": [{ "contextTokens": 76448, "outputTokens": 52, "addedBytes": {} }],
+			"copyBytes": 0,
+			"readsCopies": false,
+			"pass": true,
+			"failures": [],
+			"outside": []
+		},
+		{
+			"run": "c-empty-2",
+			"task": "empty",
+			"set": "empty",
+			"tree": "whole",
+			"repeat": 2,
+			"seconds": 2,
+			"model": "claude-sonnet-5-6",
+			"startTokens": 76448,
+			"startBytes": {
+				"sessionFacts": 3705,
+				"memoryListing": 49671,
+				"toolNames": 27508,
+				"skillListing": 19474,
+				"personalInstructions": 889,
+				"repositoryInstructions": 16139
+			},
+			"steps": [{ "contextTokens": 76448, "outputTokens": 52, "addedBytes": {} }],
+			"copyBytes": 0,
+			"readsCopies": false,
+			"pass": true,
+			"failures": [],
+			"outside": []
+		},
+		{
+			"run": "c-empty-3",
+			"task": "empty",
+			"set": "empty",
+			"tree": "whole",
+			"repeat": 3,
+			"seconds": 2,
+			"model": "claude-sonnet-5-6",
+			"startTokens": 76448,
+			"startBytes": {
+				"sessionFacts": 3705,
+				"memoryListing": 49671,
+				"toolNames": 27508,
+				"skillListing": 19474,
+				"personalInstructions": 889,
+				"repositoryInstructions": 16139
+			},
+			"steps": [{ "contextTokens": 76448, "outputTokens": 52, "addedBytes": {} }],
+			"copyBytes": 0,
+			"readsCopies": false,
+			"pass": true,
+			"failures": [],
+			"outside": []
+		}
+	]
+}
