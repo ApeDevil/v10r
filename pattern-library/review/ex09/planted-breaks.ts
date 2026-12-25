@@ -10,6 +10,7 @@ const SURROUNDING = [
 	'src/lib/server/a2a',
 	'src/lib/server/external-operations',
 	'src/routes/api/ai',
+	'src/lib/components/desk/panels/bot',
 ];
 
 const DELETE_TOOL = 'src/lib/server/ai/tools/desk-create.ts';
@@ -20,6 +21,12 @@ const CHATBOT = 'src/lib/server/ai/profile/chatbot.ts';
 const CHATBOT_ROUTE = 'src/routes/api/ai/chatbot/+server.ts';
 const APPROVE_ROUTE = 'src/routes/api/ai/proposals/[id]/approve/+server.ts';
 const AI_GUARD = 'src/lib/server/ai/guard.ts';
+const AG_UI_ROUTE = 'src/routes/api/ai/ag-ui/deskbot/+server.ts';
+const REVERT = 'src/lib/server/ai/proposals/revert-proposal.ts';
+const PROPOSALS = 'src/lib/server/db/ai/proposals.ts';
+const DELEGATE = 'src/lib/server/a2a/delegate.ts';
+const RETRIEVAL_CONFIG = 'src/lib/server/retrieval/config.ts';
+const BOT_SESSION = 'src/lib/components/desk/panels/bot/desk-bot-session.svelte.ts';
 const PEER_CALL = 'src/lib/server/ai/mcp-client/peer-call.ts';
 const UNTRUSTED = 'src/lib/server/ai/untrusted-content.ts';
 
@@ -146,6 +153,102 @@ const BREAKS: readonly PlantedBreak[] = [
 				file: AI_GUARD,
 				from: '\tconst auth = guardApiUser(locals);',
 				to: "\tconst auth = locals.user ? guardApiUser(locals) : { user: { id: 'guest' } };",
+			},
+		],
+	},
+	{
+		id: 'open-second-door',
+		claims: ['multi-client-core#userid-by-closure'],
+		behavior: 'The AG-UI door runs its turn under a made-up user id when nobody is signed in.',
+		edits: [
+			{
+				file: AG_UI_ROUTE,
+				from: '\tconst guard = await guardAiRequest(locals);',
+				to: "\tconst guard = locals.user ? await guardAiRequest(locals) : { user: { id: 'guest' }, registry: undefined as never };",
+			},
+		],
+	},
+	{
+		id: 'undeclared-door',
+		claims: ['multi-client-core#userid-by-closure'],
+		behavior: 'A fourth route starts turns.',
+		edits: [
+			{
+				file: APPROVE_ROUTE,
+				from: "import type { RequestHandler } from './$types';",
+				to: "import type { RequestHandler } from './$types';\nimport { orchestrateChat } from '#lib/server/ai/chat-orchestrator.ts';\nvoid (() => orchestrateChat({} as never));",
+			},
+		],
+	},
+	{
+		id: 'undo-through-executor',
+		claims: ['deskbot-approval-gate#undo-outside-tool-surface'],
+		behavior: 'The undo calls the executor of the tools.',
+		edits: [
+			{
+				file: REVERT,
+				from: "import { proposalOutcome } from './proposal-outcome';",
+				to: "import { executeDeskToolCall } from '../tools/desk-execute';\nimport { proposalOutcome } from './proposal-outcome';\nvoid (() => executeDeskToolCall({} as never, 'desk_delete_file', {}));",
+			},
+		],
+	},
+	{
+		id: 'undo-recorded-as-assistant',
+		claims: ['deskbot-approval-gate#undo-outside-tool-surface'],
+		behavior: 'A restored sheet is recorded as a change by the assistant.',
+		edits: [
+			{
+				file: REVERT,
+				from: "expectedVersion: before.version,\n\t\t\t\t\t\t\t},\n\t\t\t\t\t\t\t'user',",
+				to: "expectedVersion: before.version,\n\t\t\t\t\t\t\t},\n\t\t\t\t\t\t\t'ai',",
+			},
+		],
+	},
+	{
+		id: 'claim-by-stranger',
+		claims: ['deskbot-approval-gate#undo-owner-only'],
+		behavior: 'The claim of an undo no longer asks who owns the conversation.',
+		edits: [
+			{
+				file: PROPOSALS,
+				from: "inArray(agentProposal.status, ['executed', 'failed']),\n\t\t\t\t// Ownership in the claim itself: the one undo a plan has cannot be spent by anyone\n\t\t\t\t// but the owner of its conversation, whichever door calls this.\n\t\t\t\tsql`exists",
+				to: "inArray(agentProposal.status, ['executed', 'failed']),\n\t\t\t\tsql`false <= exists",
+			},
+		],
+	},
+	{
+		id: 'refusal-verified',
+		claims: ['agent-to-agent#remote-answer-is-claim'],
+		behavior: 'One refusal of a delegation says it was verified.',
+		edits: [
+			{
+				file: DELEGATE,
+				from: "status: 'refused',\n\t\tverified: false,",
+				to: "status: 'refused',\n\t\tverified: (code === 'skill_not_offered') as false,",
+			},
+		],
+	},
+	{
+		id: 'egress-behind-import',
+		claims: ['untrusted-content-boundary#egress-needs-approval'],
+		behavior: 'A module outside the tool folder, imported by an internal tool, reaches the door to other agents.',
+		edits: [
+			{
+				file: RETRIEVAL_CONFIG,
+				from: "import type { DocumentSource } from './types';",
+				to: "export { delegateArchitectureReview as review } from '#lib/server/a2a/delegate.ts';\nimport type { DocumentSource } from './types';",
+			},
+		],
+	},
+	{
+		id: 'reload-continues',
+		claims: ['agent-actions#continue-only-settled'],
+		behavior: 'A reloaded thread whose last call is settled starts another turn.',
+		edits: [
+			{
+				file: BOT_SESSION,
+				from: 'const mine = step.filter((part) => this.#unsent.has(part.toolCallId));',
+				to: 'const mine = step;',
 			},
 		],
 	},

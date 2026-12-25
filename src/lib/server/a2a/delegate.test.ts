@@ -10,7 +10,12 @@ import { selfSignedCertificate } from '#lib/server/http/tls-fixture.ts';
 import { checkArchitecture } from '#patterns/architecture-engineering/index.ts';
 import { buildArchitectureReviewCard } from './agent-card.ts';
 import { A2A_CLIENT_LIMITS, A2A_DELEGATION_DEPTH_KEY } from './config.ts';
-import { type DelegationOptions, delegateArchitectureReview } from './delegate.ts';
+import {
+	type DelegationOptions,
+	type DelegationOutcome,
+	type DelegationRefusalCode,
+	delegateArchitectureReview,
+} from './delegate.ts';
 import { peerCardDigest } from './peer-card.ts';
 import { type A2aPeerHandler, type ServedA2aPeer, serveA2aPeer, v10rReviewAgent } from './peer-fixture.ts';
 import { sampleReviewModel } from './review-sample.ts';
@@ -119,6 +124,46 @@ describe('delegateArchitectureReview — the happy path is a claim', () => {
 			delegate(peer, { policy: { peers: [] } }),
 		]);
 		expect(outcomes.map((outcome) => outcome.verified)).toEqual([false, false, false]);
+	});
+
+	const at = (origin: string, extra: Partial<DelegationOptions> = {}) =>
+		delegateArchitectureReview(origin, sampleReviewModel(), {
+			policy: { peers: [{ origin }] },
+			resolveHost: publicDns,
+			...extra,
+		});
+	const REFUSALS: Record<DelegationRefusalCode, () => Promise<DelegationOutcome>> = {
+		invalid_url: async () =>
+			delegate(
+				await serve(
+					scripted(() => completedTask({ format: 1, findings: [] }), {
+						supportedInterfaces: [
+							{ url: 'http://user:pass@peer.test/rpc', protocolBinding: 'JSONRPC', protocolVersion: '1.0', tenant: '' },
+						],
+					}),
+				),
+			),
+		not_allowlisted: () => at('https://peer.test', { policy: { peers: [] } }),
+		insecure_scheme: () => at('http://peer.test'),
+		private_address: () => at('https://10.0.0.5'),
+		unresolvable_host: () => at('https://peer.test', { resolveHost: async () => [] }),
+		redirect: async () =>
+			delegate(await serve(() => new Response(null, { status: 302, headers: { Location: 'http://peer.test/' } }))),
+		response_too_large: async () =>
+			delegate(await serve(scripted(() => completedTask({ huge: 'x'.repeat(A2A_CLIENT_LIMITS.responseBytes) })))),
+		missing_secret: async () => delegate(await serve(v10rReviewAgent), { bearerSecret: () => undefined }),
+		timeout: async () => delegate(await serve(never), { timeoutMs: 150 }),
+		aborted: async () => delegate(await serve(never), { signal: AbortSignal.timeout(150) }),
+		transport: async () => delegate(await serve(() => new Response('not json', { status: 500 }))),
+		invalid_answer: async () => delegate(await serve(scripted(() => completedTask({ format: 99, findings: [] })))),
+		card_changed: async () =>
+			delegate(await serve(v10rReviewAgent), { skill: 'architecture-review', cardDigest: 'f'.repeat(64) }),
+		skill_not_offered: async () =>
+			delegate(await serve(v10rReviewAgent), { skill: 'retired-skill', cardDigest: 'f'.repeat(64) }),
+	};
+
+	it.each(Object.entries(REFUSALS))('a refusal for %s is not verified', async (code, refuse) => {
+		expect(await refuse()).toMatchObject({ status: 'refused', code, verified: false });
 	});
 });
 

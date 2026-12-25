@@ -16,6 +16,7 @@ import { join } from 'node:path';
 import { isStepCount, jsonSchema, type ModelMessage, streamText, type ToolSet, tool } from 'ai';
 import { MockLanguageModelV4, simulateReadableStream } from 'ai/test';
 import { describe, expect, it } from 'vitest';
+import { moduleReach } from '#lib/server/module-reach.ts';
 import { TOOL_MANIFEST } from '#lib/types/ai-tools.ts';
 import { renderMarkdown } from '#lib/utils/markdown.ts';
 import { requiresApproval } from './policy';
@@ -219,6 +220,15 @@ describe('leg 2 — nothing leaves the deployment unapproved', () => {
 				return tools.filter((d) => d.reach !== 'external').map((d) => `${m.file}: ${d.name} is declared internal`);
 			});
 			expect(offenders).toEqual([]);
+		});
+
+		it('no internal tool reaches a door to another party through the modules it imports', () => {
+			const doors =
+				/server\/(http\/(peer-egress|pinned-fetch)|a2a\/delegate|external-operations\/|notifications\/|ai\/mcp-client\/)/;
+			const reaching = modules
+				.filter(({ file }) => moduleReach([`src/lib/server/ai/tools/${file}`]).modules.some((path) => doors.test(path)))
+				.map(({ file, source }) => ({ file, tools: named(source).map((d) => d.reach) }));
+			expect(reaching).toEqual([{ file: 'delegate-review.ts', tools: ['external'] }]);
 		});
 
 		it('the scan bites: an internal tool importing an egress door is reported', () => {
