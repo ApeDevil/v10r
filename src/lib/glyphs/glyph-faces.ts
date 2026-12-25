@@ -41,7 +41,14 @@ interface LocalFace {
 	normal: Vec3;
 }
 
-const BOX_FACES: LocalFace[] = [
+/** A face whose normal, and so its light, is the same on every solid of its shape. */
+interface LitLocalFace extends LocalFace {
+	light: number;
+}
+
+const lit = (faces: LocalFace[]): LitLocalFace[] => faces.map((face) => ({ ...face, light: faceLight(face.normal) }));
+
+const BOX_FACES = lit([
 	{
 		normal: [1, 0, 0],
 		points: [
@@ -96,7 +103,7 @@ const BOX_FACES: LocalFace[] = [
 			[1, 1, -1],
 		],
 	},
-];
+]);
 
 /** Where a cylinder's own (radial u, along, radial v) lands in x, y, z, keeping handedness. */
 const AXIS_FRAME: Record<GlyphAxis, (u: number, along: number, v: number) => Vec3> = {
@@ -127,10 +134,10 @@ function cylinderFaces(axis: GlyphAxis): LocalFace[] {
 	return faces;
 }
 
-const CYLINDER_FACES: Record<GlyphAxis, LocalFace[]> = {
-	x: cylinderFaces('x'),
-	y: cylinderFaces('y'),
-	z: cylinderFaces('z'),
+const CYLINDER_FACES: Record<GlyphAxis, LitLocalFace[]> = {
+	x: lit(cylinderFaces('x')),
+	y: lit(cylinderFaces('y')),
+	z: lit(cylinderFaces('z')),
 };
 
 /**
@@ -159,34 +166,46 @@ function prismFaces(solid: PoseSolid): LocalFace[] {
 }
 
 /** Each shape's faces in a ±1 box. A new solid kind adds its entry here and nothing downstream changes. */
-const SOLID_FACES: Record<GlyphShape, (solid: PoseSolid) => readonly LocalFace[]> = {
+const SOLID_FACES: Record<GlyphShape, (solid: PoseSolid) => readonly LitLocalFace[]> = {
 	box: () => BOX_FACES,
 	cylinder: (solid) => CYLINDER_FACES[solid.axis],
-	prism: prismFaces,
+	prism: (solid) => lit(prismFaces(solid)),
 };
 
-export function facesOf(pose: GlyphPose): GlyphFace[] {
+/** A point turned about the vertical through (`ax`, `az`). */
+const turnedAbout = ([x, y, z]: Vec3, ax: number, az: number, cos: number, sin: number): Vec3 => [
+	ax + (x - ax) * cos + (z - az) * sin,
+	y,
+	az - (x - ax) * sin + (z - az) * cos,
+];
+
+/**
+ * The pose's faces, solid by solid. `keeps` is asked with each outward normal before any point is
+ * placed, so a view that drops the faces turned away from it does not pay for them.
+ */
+export function facesOf(pose: GlyphPose, keeps?: (normal: Vec3) => boolean): GlyphFace[] {
 	const faces: GlyphFace[] = [];
-	pose.solids.forEach((solid, index) => {
+	for (let index = 0; index < pose.solids.length; index++) {
+		const solid = pose.solids[index];
 		const [hx, hy, hz] = [solid.extent[0] / 2, solid.extent[1] / 2, solid.extent[2] / 2];
+		const [ox, oy, oz] = solid.at;
 		// A glyph in ambient motion is turned as a whole about a vertical line. Its light turns with
 		// it: a face keeps its brightness, so a turning glyph changes outline and nothing else.
 		const yaw = solid.yaw;
 		const [cos, sin] = yaw ? [Math.cos(yaw.angle), Math.sin(yaw.angle)] : [1, 0];
-		const turned = ([x, y, z]: Vec3, [ax, az]: readonly [number, number]): Vec3 => [
-			ax + (x - ax) * cos + (z - az) * sin,
-			y,
-			az - (x - ax) * sin + (z - az) * cos,
-		];
 		for (const face of SOLID_FACES[solid.shape](solid)) {
-			const points = face.points.map(
-				([x, y, z]): Vec3 => [x * hx + solid.at[0], y * hy + solid.at[1], z * hz + solid.at[2]],
-			);
+			const normal = yaw ? turnedAbout(face.normal, 0, 0, cos, sin) : face.normal;
+			if (keeps && !keeps(normal)) continue;
+			const points: Vec3[] = [];
+			for (const local of face.points) {
+				const point: Vec3 = [local[0] * hx + ox, local[1] * hy + oy, local[2] * hz + oz];
+				points.push(yaw ? turnedAbout(point, yaw.about[0], yaw.about[1], cos, sin) : point);
+			}
 			faces.push({
-				points: yaw ? points.map((point) => turned(point, yaw.about)) : points,
-				normal: yaw ? turned(face.normal, [0, 0]) : face.normal,
+				points,
+				normal,
 				tone: solid.tone,
-				light: solid.indicator ? INDICATOR_LIGHT : faceLight(face.normal),
+				light: solid.indicator ? INDICATOR_LIGHT : face.light,
 				relevance: solid.relevance,
 				flat: solid.indicator === true,
 				tint: solid.tint,
@@ -195,7 +214,7 @@ export function facesOf(pose: GlyphPose): GlyphFace[] {
 				solid: index,
 			});
 		}
-	});
+	}
 	return faces;
 }
 
