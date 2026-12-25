@@ -60,6 +60,8 @@ const config: KnipConfig = {
 		'scripts/patterns/composition-replay.ts',
 		'scripts/patterns/implementation-accuracy.ts',
 		'scripts/patterns/smallest-context.ts',
+		'scripts/perf/adaptive-geometry-probe.ts',
+		'scripts/perf/adaptive-geometry/{mount-page,picture-report}.ts',
 		'scripts/perf/browser-compute.ts',
 		'scripts/perf/crawl-cost.ts',
 		'scripts/perf/db-explain.ts',

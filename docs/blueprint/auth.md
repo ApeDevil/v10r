@@ -582,7 +582,7 @@ Role-based authorization (`user.role === 'author'`) was replaced by a capability
 | `resolved_at` | nullable |
 | `resolved_by` | Administrator: nullable FK RESTRICT, with `resolved_by_attribution` (NULL while pending; `system` exactly for `expired`) |
 
-Partial UNIQUE on `(user_id, kind) WHERE status = 'pending'` — one pending request per kind. Pending requests auto-expire after 14 days via the `grant-request-expiry` scheduled job, which sets `expired` with attribution `system` (CHECK `auth_grant_request_resolution`).
+Partial UNIQUE on `(user_id, kind) WHERE status = 'pending'` — one pending request per kind. A pending request older than 14 days cannot be approved, denied or cancelled; the daily `grant-request-expiry` job, or the user's next request, records it as `expired` with attribution `system` (CHECK `auth_grant_request_resolution`).
 
 ### Domain Modules
 
