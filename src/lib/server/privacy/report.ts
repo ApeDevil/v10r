@@ -27,6 +27,7 @@
  *   joining the two lanes would not merely widen this report, it would move
  *   the anonymous lane onto a different legal footing entirely.
  */
+import { isIP } from 'node:net';
 import { and, count, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import { getPreferences } from '#lib/server/db/preferences/index.ts';
@@ -206,14 +207,28 @@ interface SessionEntry {
 	isCurrent: boolean;
 }
 
-/** Mask an IP for third-party-safe display: keep 2 octets (v4) / 2 groups (v6). */
+const FULLY_MASKED = 'xxxx';
+
+const maskIpv4 = (first: number | string, second: number | string) => `${first}.${second}.xxx.xxx`;
+
+/** Keeps 2 octets (v4) or 2 groups (v6) for display; text that is no plain address is masked whole. */
 export function maskIp(ip: string): string {
-	if (ip.includes(':')) {
-		const parts = ip.split(':');
-		return `${parts.slice(0, 2).join(':')}:xxxx:xxxx:xxxx:xxxx`;
+	const family = isIP(ip);
+	if (family === 0) return FULLY_MASKED;
+	if (family === 4) {
+		const [first, second] = ip.split('.');
+		return maskIpv4(first, second);
 	}
-	const parts = ip.split('.');
-	return `${parts[0]}.${parts[1]}.xxx.xxx`;
+
+	const [withoutZone] = ip.split('%');
+	const canonical = new URL(`http://[${withoutZone}]`).hostname.slice(1, -1);
+	const mappedIpv4 = /^::ffff:([0-9a-f]{1,4}):[0-9a-f]{1,4}$/.exec(canonical);
+	if (mappedIpv4) {
+		const firstTwoOctets = Number.parseInt(mappedIpv4[1], 16);
+		return maskIpv4(firstTwoOctets >> 8, firstTwoOctets & 0xff);
+	}
+	const [first, second] = canonical.split(':');
+	return `${first || '0'}:${second || '0'}:xxxx:xxxx:xxxx:xxxx`;
 }
 
 /** Wrap a section read so a failure degrades to unavailable instead of throwing. */

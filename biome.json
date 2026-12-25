@@ -93,6 +93,19 @@
 					}
 				}
 			}
+		},
+		{
+			"includes": ["pattern-library/architecture-engineering/explore.ts"],
+			"linter": {
+				"rules": {
+					"complexity": {
+						"noExcessiveCognitiveComplexity": {
+							"level": "error",
+							"options": { "maxAllowedComplexity": 12 }
+						}
+					}
+				}
+			}
 		}
 	]
 }
