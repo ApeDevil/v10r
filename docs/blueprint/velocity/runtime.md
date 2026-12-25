@@ -349,6 +349,10 @@ Past the cap, callers are **refused rather than queued**. A queue is latency the
 cannot see and the operator cannot measure, and an unbounded one is a slower way to run out
 of memory; `maxQueued` absorbs a burst, it does not store a backlog.
 
+Put the deadline around the pool and hand its signal on:
+`deadline.run((leaving) => pool.run(work, leaving))`. A caller out of time then leaves the queue and
+its work never starts, while running work keeps its slot until it ends.
+
 This bounds **one instance**, and saying so is part of the pattern. Ten Vercel instances each
 holding four slots is forty calls at the dependency, and no local bookkeeping can see that —
 the fleet-wide bound is the platform's concurrency setting and the dependency's connection

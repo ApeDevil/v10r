@@ -146,6 +146,84 @@ describe('defineBulkhead', () => {
 	});
 });
 
+describe('a caller that stops waiting', () => {
+	it('gives its queue place back at once and never runs its work', async () => {
+		const bulkhead = defineBulkhead({ name: 'test', maxConcurrent: 1, maxQueued: 1 });
+		const held = gate();
+		const running = bulkhead.run(() => held.opened);
+		const caller = new AbortController();
+		const abandoned = vi.fn(async () => 'for nobody');
+		const waiting = bulkhead.run(abandoned, caller.signal);
+		expect(bulkhead.load).toBe(1);
+
+		caller.abort(new Error('gave up'));
+		await expect(waiting).rejects.toThrow('gave up');
+		expect(bulkhead.queued).toBe(0);
+		expect(bulkhead.active).toBe(1);
+
+		const next = bulkhead.run(async () => 'served');
+		held.open();
+		await running;
+		await expect(next).resolves.toBe('served');
+		expect(abandoned).not.toHaveBeenCalled();
+		expect(bulkhead.load).toBe(0);
+	});
+
+	it('leaves the order of the others alone', async () => {
+		const bulkhead = defineBulkhead({ name: 'test', maxConcurrent: 1, maxQueued: 3 });
+		const held = gate();
+		const order: string[] = [];
+		const running = bulkhead.run(() => held.opened);
+		const caller = new AbortController();
+		const before = bulkhead.run(async () => order.push('before'));
+		const leaving = bulkhead.run(async () => order.push('leaving'), caller.signal).catch(() => {});
+		const after = bulkhead.run(async () => order.push('after'));
+
+		caller.abort();
+		held.open();
+		await Promise.all([running, before, leaving, after]);
+		expect(order).toEqual(['before', 'after']);
+	});
+
+	it('releases the slot it was just handed when it leaves in the same turn', async () => {
+		const bulkhead = defineBulkhead({ name: 'test', maxConcurrent: 1, maxQueued: 1 });
+		const caller = new AbortController();
+		const work = vi.fn(async () => 'for nobody');
+		const running = bulkhead.run(async () => {});
+		const waiting = bulkhead.run(work, caller.signal);
+		const left = expect(waiting).rejects.toBe('too late');
+		while (bulkhead.queued > 0) await Promise.resolve();
+		caller.abort('too late');
+
+		await left;
+		await running;
+		expect(work).not.toHaveBeenCalled();
+		expect(bulkhead.active).toBe(0);
+	});
+
+	it('takes no slot when it had already left', async () => {
+		const bulkhead = defineBulkhead({ name: 'test', maxConcurrent: 1, maxQueued: 0 });
+		const work = vi.fn(async () => 'for nobody');
+		await expect(bulkhead.run(work, AbortSignal.abort('gone'))).rejects.toBe('gone');
+		expect(work).not.toHaveBeenCalled();
+		expect(bulkhead.load).toBe(0);
+	});
+
+	it('holds its slot until the work settles once the work has started', async () => {
+		const bulkhead = defineBulkhead({ name: 'test', maxConcurrent: 1, maxQueued: 0 });
+		const held = gate();
+		const caller = new AbortController();
+		const running = bulkhead.run(() => held.opened, caller.signal);
+		caller.abort();
+		await flush();
+		expect(bulkhead.active).toBe(1);
+
+		held.open();
+		await running;
+		expect(bulkhead.active).toBe(0);
+	});
+});
+
 describe('composition', () => {
 	it('keeps a saturated dependency from blocking the capability beside it', async () => {
 		const slow = defineBulkhead({ name: 'slow', maxConcurrent: 1, maxQueued: 0 });

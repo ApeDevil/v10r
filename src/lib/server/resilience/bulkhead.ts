@@ -49,8 +49,12 @@ export interface Bulkhead {
 	 * the pool avoids reaching 1.0 for the work that matters.
 	 */
 	readonly load: number;
-	/** Run `work` in this compartment, or reject with `bulkhead_full` if there is no room. */
-	run<T>(work: () => Promise<T>): Promise<T>;
+	/**
+	 * Run `work` in this compartment, or reject with `bulkhead_full` if there is no room.
+	 * When `signal` aborts first, a waiting call gives its place back and `work` never starts;
+	 * work already running keeps its slot until it settles.
+	 */
+	run<T>(work: () => Promise<T>, signal?: AbortSignal): Promise<T>;
 }
 
 export function defineBulkhead(policy: BulkheadPolicy): Bulkhead {
@@ -73,6 +77,21 @@ export function defineBulkhead(policy: BulkheadPolicy): Bulkhead {
 		}
 	}
 
+	function waitForSlot(signal: AbortSignal | undefined): Promise<void> {
+		return new Promise((resolve, reject) => {
+			const admit = () => {
+				signal?.removeEventListener('abort', leave);
+				resolve();
+			};
+			const leave = () => {
+				waiting.splice(waiting.indexOf(admit), 1);
+				reject(signal?.reason);
+			};
+			waiting.push(admit);
+			signal?.addEventListener('abort', leave, { once: true });
+		});
+	}
+
 	return {
 		name: policy.name,
 		get active() {
@@ -85,7 +104,8 @@ export function defineBulkhead(policy: BulkheadPolicy): Bulkhead {
 			return (active + waiting.length) / capacity;
 		},
 
-		async run<T>(work: () => Promise<T>): Promise<T> {
+		async run<T>(work: () => Promise<T>, signal?: AbortSignal): Promise<T> {
+			signal?.throwIfAborted();
 			if (active >= maxConcurrent) {
 				if (waiting.length >= maxQueued) {
 					throw new ResilienceError(
@@ -93,12 +113,13 @@ export function defineBulkhead(policy: BulkheadPolicy): Bulkhead {
 						`${policy.name} is at capacity (${maxConcurrent} running, ${waiting.length} queued)`,
 					);
 				}
-				await new Promise<void>((resolve) => waiting.push(resolve));
+				await waitForSlot(signal);
 			} else {
 				active++;
 			}
 
 			try {
+				signal?.throwIfAborted();
 				return await work();
 			} finally {
 				release();
