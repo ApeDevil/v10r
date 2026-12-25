@@ -137,9 +137,8 @@ function additionalDataOf({ column, row }: CredentialLocation): Uint8Array<Array
 	return new TextEncoder().encode(JSON.stringify([column, row]));
 }
 
-/** Seal a plaintext string for one record under the ring's current key. Returns `v3:<kid>:nonce:ciphertext`. */
-export async function encryptAesGcm(
-	plaintext: string,
+async function sealBytes(
+	plaintext: Uint8Array<ArrayBuffer>,
 	ring: EncryptionKeyRing,
 	location: CredentialLocation,
 ): Promise<string> {
@@ -148,9 +147,18 @@ export async function encryptAesGcm(
 	const ciphertext = await crypto.subtle.encrypt(
 		{ name: 'AES-GCM', iv: nonce, additionalData: additionalDataOf(location) },
 		key,
-		new TextEncoder().encode(plaintext),
+		plaintext,
 	);
 	return `${BOUND_ENVELOPE_VERSION}:${await keyIdOf(ring.current)}:${toBase64(nonce)}:${toBase64(new Uint8Array(ciphertext))}`;
+}
+
+/** Seal a plaintext string for one record under the ring's current key. Returns `v3:<kid>:nonce:ciphertext`. */
+export function encryptAesGcm(
+	plaintext: string,
+	ring: EncryptionKeyRing,
+	location: CredentialLocation,
+): Promise<string> {
+	return sealBytes(new TextEncoder().encode(plaintext), ring, location);
 }
 
 interface ParsedEnvelope {
@@ -193,7 +201,11 @@ function parseEnvelope(stored: string): ParsedEnvelope {
 	return { kid, bound, nonce, ciphertext };
 }
 
-async function tryOpen(envelope: ParsedEnvelope, keyHex: string, location: CredentialLocation): Promise<string | null> {
+async function tryOpen(
+	envelope: ParsedEnvelope,
+	keyHex: string,
+	location: CredentialLocation,
+): Promise<Uint8Array<ArrayBuffer> | null> {
 	try {
 		const key = await importKey(keyHex);
 		const algorithm = {
@@ -201,8 +213,7 @@ async function tryOpen(envelope: ParsedEnvelope, keyHex: string, location: Crede
 			iv: envelope.nonce,
 			...(envelope.bound ? { additionalData: additionalDataOf(location) } : {}),
 		};
-		const plaintext = await crypto.subtle.decrypt(algorithm, key, envelope.ciphertext);
-		return new TextDecoder().decode(plaintext);
+		return new Uint8Array(await crypto.subtle.decrypt(algorithm, key, envelope.ciphertext));
 	} catch {
 		// Web Crypto reports a wrong key, a tampered envelope and another record's envelope
 		// identically (OperationError), which is the property we want: no case yields a byte of plaintext.
@@ -210,16 +221,11 @@ async function tryOpen(envelope: ParsedEnvelope, keyHex: string, location: Crede
 	}
 }
 
-/**
- * Open an envelope with the ring, for the record it was read from. `stale` says the envelope
- * is not sealed for that record under the current key — opened by a previous key, or written
- * before envelopes were bound — so the re-seal sweep should move it.
- */
-export async function openEnvelope(
+async function openBytes(
 	stored: string,
 	ring: EncryptionKeyRing,
 	location: CredentialLocation,
-): Promise<{ plaintext: string; stale: boolean }> {
+): Promise<{ plaintext: Uint8Array<ArrayBuffer>; stale: boolean }> {
 	const envelope = parseEnvelope(stored);
 	const keys = [ring.current, ...ring.previous];
 	const candidates = envelope.kid === null ? keys : await keysWithId(keys, envelope.kid);
@@ -233,6 +239,20 @@ export async function openEnvelope(
 			? `Stored ciphertext was sealed with key ${envelope.kid}, which is not in this deployment's key ring.`
 			: 'Stored ciphertext could not be decrypted for this record with any key of the ring.',
 	);
+}
+
+/**
+ * Open an envelope with the ring, for the record it was read from. `stale` says the envelope
+ * is not sealed for that record under the current key — opened by a previous key, or written
+ * before envelopes were bound — so the re-seal sweep should move it.
+ */
+export async function openEnvelope(
+	stored: string,
+	ring: EncryptionKeyRing,
+	location: CredentialLocation,
+): Promise<{ plaintext: string; stale: boolean }> {
+	const { plaintext, stale } = await openBytes(stored, ring, location);
+	return { plaintext: new TextDecoder('utf-8', { ignoreBOM: true }).decode(plaintext), stale };
 }
 
 async function keysWithId(keys: readonly string[], kid: string): Promise<string[]> {
@@ -257,8 +277,8 @@ export async function resealEnvelope(
 	ring: EncryptionKeyRing,
 	location: CredentialLocation,
 ): Promise<string | null> {
-	const { plaintext, stale } = await openEnvelope(stored, ring, location);
-	return stale ? encryptAesGcm(plaintext, ring, location) : null;
+	const { plaintext, stale } = await openBytes(stored, ring, location);
+	return stale ? sealBytes(plaintext, ring, location) : null;
 }
 
 /** Where a stored secret stands: `undecryptable` means an envelope exists but no key of the ring opens it for that record. */
