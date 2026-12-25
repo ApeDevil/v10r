@@ -12,13 +12,13 @@ import type {
 } from '#lib/desk/layout.types.ts';
 import { browser } from '$app/env';
 
-const DEFAULT_KEY = 'dock-layout';
+export const DOCK_LAYOUT_KEY = 'dock-layout';
 const CURRENT_VERSION = 1;
 
 export function saveDockState(
 	root: LayoutNode,
 	panels: Record<string, PanelDefinition>,
-	storageKey = DEFAULT_KEY,
+	storageKey = DOCK_LAYOUT_KEY,
 	activityBarPosition?: ActivityBarPosition,
 	focusedLeafId?: string,
 ): void {
@@ -32,7 +32,7 @@ export function saveDockState(
 }
 
 /** Load dock state from localStorage, returns null if invalid */
-export function loadDockState(storageKey = DEFAULT_KEY): DockLayoutState | null {
+export function loadDockState(storageKey = DOCK_LAYOUT_KEY): DockLayoutState | null {
 	if (!browser) return null;
 	try {
 		const raw = localStorage.getItem(storageKey);
