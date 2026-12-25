@@ -1,80 +1,8 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadRegistry } from '../../pattern-library/load.ts';
-import { discover, rankCandidates, select } from '../../pattern-library/planner.ts';
 import { registryDigest } from '../../pattern-library/registry-digest.ts';
-import { scorePatterns } from '../../pattern-library/search.ts';
-
-interface IntentCase {
-	id: string;
-	stratum: string;
-	request: string;
-	outcome: 'resolved' | 'ambiguous' | 'none';
-	expected: string[];
-}
-
-const BENCH = resolve(import.meta.dir, '../../pattern-library/bench');
-const read = (file: string) => JSON.parse(readFileSync(resolve(BENCH, file), 'utf8'));
-
-interface SearchQuery {
-	id: string;
-	query: string;
-	relevant: string[];
-	acceptable: string[];
-}
-interface LexiconRequest {
-	id: string;
-	lang?: string;
-	stratum: string;
-	request: string;
-	expected_outcome: string;
-	expected_ids: string[];
-}
-interface CompositionScenario {
-	id: string;
-	capabilities: string[];
-	roots?: string[][];
-}
-
-const searchSet = (file: string): IntentCase[] =>
-	(read(file).queries as SearchQuery[]).map((entry) => ({
-		id: entry.id,
-		stratum: entry.relevant.length > 0 ? 'intent' : 'negative',
-		request: entry.query,
-		outcome: entry.relevant.length > 0 ? 'resolved' : 'none',
-		expected: [...entry.relevant, ...entry.acceptable],
-	}));
-
-const lexiconSet = (file: string): IntentCase[] =>
-	(read(file).requests as LexiconRequest[]).map((entry) => ({
-		id: entry.id,
-		stratum: entry.lang ? `${entry.lang} ${entry.stratum}` : entry.stratum,
-		request: entry.request,
-		outcome:
-			entry.expected_outcome === 'resolved' || entry.expected_outcome === 'ambiguous' ? entry.expected_outcome : 'none',
-		expected: entry.expected_ids,
-	}));
-
-const compositionSet = (file: string): IntentCase[] =>
-	(read(file).scenarios as CompositionScenario[]).flatMap((scenario) =>
-		(scenario.roots ?? []).flatMap((roots, at): IntentCase[] => {
-			const request = scenario.capabilities[at];
-			if (request === undefined || roots.length === 0) return [];
-			return [{ id: `${scenario.id}.${at}`, stratum: 'intent', request, outcome: 'resolved', expected: roots }];
-		}),
-	);
-
-const SETS: Record<string, () => IntentCase[]> = {
-	dev: () => searchSet('dev-queries.json'),
-	holdout: () => searchSet('holdout-queries.json'),
-	holdout2: () => searchSet('holdout2-queries.json'),
-	lexicon: () => lexiconSet('lexicon-holdout.json'),
-	fresh2: () => compositionSet('composition-fresh-2.json'),
-	intent: () => lexiconSet('intent-holdout.json'),
-	intent2: () => lexiconSet('intent-holdout2.json'),
-	languageDev: () => lexiconSet('language-dev.json'),
-	languages: () => lexiconSet('language-holdout.json'),
-};
+import { answerIntent, INTENT_SETS } from './intent-answers.ts';
 
 const argument = (name: string) => {
 	const at = process.argv.indexOf(name);
@@ -85,28 +13,7 @@ const { registry, error } = loadRegistry();
 if (!registry) throw new Error(error ?? 'registry did not load');
 const library = registry;
 
-function answer(entry: IntentCase) {
-	const started = performance.now();
-	const ranked = rankCandidates(discover(library, entry.request)).map((candidate) => candidate.id);
-	const selection = select(library, entry.request);
-	const ms = performance.now() - started;
-	const expected = new Set(entry.expected);
-	const chosen = selection.status === 'selected' ? selection.chosen.id : null;
-	return {
-		id: entry.id,
-		stratum: entry.stratum,
-		outcome: entry.outcome,
-		status: selection.status,
-		chosen,
-		first: ranked[0] ?? null,
-		searchFirst: scorePatterns(entry.request, library.patterns)[0]?.pattern.id ?? null,
-		rank: ranked.findIndex((id) => expected.has(id)) + 1 || null,
-		wrongAdoption: chosen !== null && (entry.outcome !== 'resolved' || !expected.has(chosen)),
-		expected: entry.expected,
-		ms,
-	};
-}
-type Row = ReturnType<typeof answer>;
+type Row = ReturnType<typeof answerIntent>;
 
 const share = (part: number, whole: number) =>
 	whole === 0 ? '-' : `${part}/${whole} ${((100 * part) / whole).toFixed(1)}%`;
@@ -128,11 +35,11 @@ function summarize(rows: Row[]) {
 	};
 }
 
-const names = argument('--sets')?.split(',') ?? Object.keys(SETS);
+const names = argument('--sets')?.split(',') ?? Object.keys(INTENT_SETS);
 const report: Record<string, { summary: Record<string, unknown>; rows: Omit<Row, 'ms'>[] }> = {};
 const times: number[] = [];
 for (const name of names) {
-	const rows = SETS[name]().map(answer);
+	const rows = INTENT_SETS[name]().map((entry) => answerIntent(library, entry));
 	times.push(...rows.map((row) => row.ms));
 	const strata = [...new Set(rows.map((row) => row.stratum))];
 	report[name] = {

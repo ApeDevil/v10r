@@ -2972,7 +2972,7 @@
 	"admin_perf_ratchet_col_metric": "Метрика",
 	"admin_perf_ratchet_col_value": "Сейчас",
 	"admin_perf_ratchet_col_ceiling": "Потолок",
-	"admin_perf_ratchet_col_slack": "Запас (КБ)",
+	"admin_perf_ratchet_col_slack": "Запас",
 	"admin_perf_ratchet_exceeded": "превышен",
 	"admin_perf_panel_hotpaths_title": "Горячие пути",
 	"admin_perf_panel_hotpaths_desc": "Серверные рендеры страниц по маршрутам рядом с обращениями краулеров к тем же маршрутам. Клиентские переходы до сервера не доходят и не учитываются.",
