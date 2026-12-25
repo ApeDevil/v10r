@@ -22,7 +22,7 @@ reader's data into a file or a cacheable answer, or publishes a link that nothin
 
 ## Architectures
 
-All six route the same build, so files, functions and pages are identical; only the table differs.
+All of them route the same build, so files, functions and pages are identical; only the table differs.
 
 - **rendered**: a function answers every public page. The crawlable-address redirect bounds it.
 - **file-lookup**: a file when one exists, else the function. No rule reads the request.
@@ -72,6 +72,8 @@ cannot contain. They save five of eight runs, and 15 of 32 statements, on client
 - **Privacy:** no file and no cacheable answer in the journey held the reader's e-mail address.
 - **Right answers:** `file-lookup` fails Atlas search, Atlas perspectives, the custom palette and
   Markdown on request. `rendered` and `declared` pass all four.
+
+The signed-out pages added since (#532) are measured in [remaining-runs.md](./remaining-runs.md).
 
 ## Build work
 

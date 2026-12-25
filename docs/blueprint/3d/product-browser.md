@@ -386,7 +386,7 @@ The cost is the rule itself: solids may touch but never intersect, which
 | Geometry | `facesOf(pose)` → `svgPaths` | `facesOf(pose)` → `glyphVertices` |
 | Shading | `color-mix(in srgb, var(--glyph-<tone>) N%, var(--glyph-shade))`, then washed towards `var(--glyph-wash)`; `svgFill` states it once for the component and for the code that measures its output | the same mixes, computed per face into RGBA vertex colours |
 | Transparency | `fill-opacity` on a context solid's paths | vertex alpha; see-through triangles in a second range, back to front |
-| Cost | one `<path>` per visible face and brightness | one buffer, two `MeshBasicMaterial`s, two draw calls at most (one when nothing is see-through), a frame only on change |
+| Cost | one `<path>` per visible face and brightness; a stage has one `<g>` per glyph, so a glyph that only travels changes one `transform`, and one at rest changes nothing | one buffer, two `MeshBasicMaterial`s, two draw calls at most (one when nothing is see-through), a frame only on change |
 
 The route sits under the 3D layout, which turns SSR off for its Threlte pages; the sheet turns
 it back on for itself (`export const ssr = true` in its `+page.ts`), so the SVG is in the
@@ -503,7 +503,9 @@ which no paint order can draw. While copies still overlap, `layoutFrame` stands 
 `LAYER_STEP` nearer the camera than the one before, and the item they unfold from one step
 behind them. The view has no perspective, so the step is invisible; it only makes "this copy
 is in front of that one" true, in both backends alike. The layers are let go once every copy
-is in its slot. Measured over 101 sampled moments per parent class of the heat pump family,
+is in its slot. SVG paints each glyph of a stage whole (`glyphsBackToFront`), by layer; two on one
+layer that pass through each other for a few frames stand as most of their solids do, where
+WebGL lets their parts reach through each other. Measured over 101 sampled moments per parent class of the heat pump family,
 on the browser's own wide stage (the family gate keeps the comparison):
 
 | | Worst frame, pairs without an order | Frames with any such pair |
