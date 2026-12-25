@@ -72,6 +72,8 @@ const config: KnipConfig = {
 		'scripts/perf/list-render/mount-page.ts',
 		'scripts/perf/minimum-page-probe.ts',
 		'scripts/perf/minimum-page/toast-{island.ts,page.js}',
+		'scripts/perf/motion-work-probe.ts',
+		'scripts/perf/motion-work/mount-page.ts',
 		'scripts/perf/readiness-probe.ts',
 		'scripts/perf/spatial-render-probe.ts',
 		'scripts/perf/vely-turn-tap.js',

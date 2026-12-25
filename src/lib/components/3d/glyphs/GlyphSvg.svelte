@@ -1,11 +1,13 @@
 <script lang="ts">
-import { GLYPH_LOOK, type GlyphLook } from '#lib/glyphs/glyph-look.ts';
+import type { GlyphLook } from '#lib/glyphs/glyph-look.ts';
 import type { GlyphPose } from '#lib/glyphs/glyph-pose.ts';
-import { type GlyphSvgPath, svgFill, svgPaths } from '#lib/glyphs/svg-backend.ts';
-import { GLYPH_SHADE_TOKEN, GLYPH_TONE_TOKENS, GLYPH_WASH_TOKEN } from './glyph-tone-tokens.ts';
+import type { PlacedGlyph } from '#lib/glyphs/glyph-transition.ts';
+import { glyphsBackToFront, svgPlacement } from '#lib/glyphs/svg-backend.ts';
+import GlyphPaths from './GlyphPaths.svelte';
 
 interface Props {
-	pose: GlyphPose;
+	/** One picture, or the glyphs of a stage: then each is a group that travels without being drawn again. */
+	pose: GlyphPose | readonly PlacedGlyph[];
 	/** The picture box, from `svgViewBox` for one glyph or the stage's own for several. */
 	viewBox: string;
 	/** How much each relevance shows; the standard look when absent. */
@@ -15,32 +17,20 @@ interface Props {
 	class?: string;
 }
 
-let { pose, viewBox, look = GLYPH_LOOK, label, class: className }: Props = $props();
+let { pose, viewBox, look, label, class: className }: Props = $props();
 
-const paths = $derived(svgPaths(pose, look));
-
-const fill = (path: GlyphSvgPath) =>
-	svgFill(
-		path,
-		(tone) => `var(--${GLYPH_TONE_TOKENS[tone]})`,
-		`var(--${GLYPH_SHADE_TOKEN})`,
-		`var(--${GLYPH_WASH_TOKEN})`,
-	);
+const glyphs = $derived('solids' in pose ? undefined : glyphsBackToFront(pose));
 </script>
 
-<!-- The SVG render backend: server-rendered for the first paint, redrawn per transition frame.
-     Keyed by what each path is, with `fill` as an attribute: a moving shape then keeps its element and
-     its colour, and the browser recomputes neither. -->
+<!-- The SVG render backend: server-rendered for the first paint, redrawn per transition frame. -->
 <svg {viewBox} class={className} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
-	{#each paths as path (path.key)}
-		<path
-			d={path.d}
-			data-feature={path.feature}
-			data-detail={path.detail ? '' : undefined}
-			fill-opacity={path.opacity < 1 ? path.opacity : undefined}
-			fill={fill(path)}
-		/>
-	{/each}
+	{#if glyphs}
+		{#each glyphs as glyph (glyph.key)}
+			<g transform={svgPlacement(glyph.slot)}><GlyphPaths pose={glyph.pose} {look} /></g>
+		{/each}
+	{:else if 'solids' in pose}
+		<GlyphPaths {pose} {look} />
+	{/if}
 </svg>
 
 <style>
