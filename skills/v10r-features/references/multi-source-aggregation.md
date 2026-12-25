@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** External Integrations · **Tier:** deep · **Maturity (derived):** implemented (health: 3 stale · 1 unverified-showcase) · 0/4 invariants verified · **Risk:** medium — upstream contracts change without notice; a source without a usable API still needs its manual row
+**Category:** External Integrations · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 0/4 invariants verified, 4 partial · **Risk:** medium — upstream contracts change without notice; a source without a usable API still needs its manual row
 
 One honest report from several unreliable upstreams: concurrent per-source deadlines, a breaker, bulkhead and daily quota per source, and a coverage row per source instead of an all-or-nothing failure.
 
@@ -42,9 +42,9 @@ One honest report from several unreliable upstreams: concurrent per-source deadl
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/server/name-check/check.test.ts` — stale · covers failure-to-coverage-row (partly), manual-link-always (partly), quota-breaker-deadline (partly) · claims: checkName runs every source in scope (manual ones as manual_only), maps thrown errors, quota_exhausted, rate_limited and unconfigured sources to their coverage statuses, times a never-settling source out within the deadline, and consults only sources covering the territory. An identical second check is served from cache keeping the upstream retrievedAt, a failure is not cached, and cache keys separate spellings, territories and EUIPO sandbox vs production only where the search reads them. A failing source's error log names the source but not the submitted name. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/name-check/check.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/name-check/check.test.ts))
-- unit-test `src/lib/server/name-check/connections.test.ts` — stale · covers sealed-admin-credentials (partly) · claims: resolveNameSourceConnections opens AES-GCM-sealed secrets only into the credentials closure and only for enabled, configured vendors, marks secrets the key ring cannot open as undecryptable and the set as degraded, and needs a client id before EUIPO counts as configured. publicNameSourceConnection carries no secret, ciphertext or closure. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/name-check/connections.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/name-check/connections.test.ts))
-- unit-test `src/routes/api/name-check/server.test.ts` (1 selected test group) — stale · covers failure-to-coverage-row (partly) · claims: A failed source never changes the HTTP status ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/name-check/server.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/name-check/server.test.ts))
+- unit-test `src/lib/server/name-check/check.test.ts` — partially verifies (passed, current) · covers failure-to-coverage-row (partly), manual-link-always (partly), quota-breaker-deadline (partly) · claims: checkName runs every source in scope (manual ones as manual_only), maps thrown errors, quota_exhausted, rate_limited and unconfigured sources to their coverage statuses, times a never-settling source out within the deadline, and consults only sources covering the territory. An identical second check is served from cache keeping the upstream retrievedAt, a failure is not cached, and cache keys separate spellings, territories and EUIPO sandbox vs production only where the search reads them. A failing source's error log names the source but not the submitted name. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/name-check/check.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/name-check/check.test.ts))
+- unit-test `src/lib/server/name-check/connections.test.ts` — partially verifies (passed, current) · covers sealed-admin-credentials (partly) · claims: resolveNameSourceConnections opens AES-GCM-sealed secrets only into the credentials closure and only for enabled, configured vendors, marks secrets the key ring cannot open as undecryptable and the set as degraded, and needs a client id before EUIPO counts as configured. publicNameSourceConnection carries no secret, ciphertext or closure. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/name-check/connections.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/name-check/connections.test.ts))
+- unit-test `src/routes/api/name-check/server.test.ts` (1 selected test group) — partially verifies (passed, current) · covers failure-to-coverage-row (partly) · claims: A failed source never changes the HTTP status ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/name-check/server.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/name-check/server.test.ts))
 
 ## Proof
 
@@ -52,10 +52,10 @@ _What each check covers and its current result (generated ledger)._
 
 ## Invariants
 
-- `failure-to-coverage-row` [not verified] A source failure changes its coverage row, never the HTTP status of the check.
-- `manual-link-always` [not verified] Every source shows its authoritative manual link, searched or not.
-- `sealed-admin-credentials` [not verified] Vendor credentials are administrator-managed source connections sealed under ENCRYPTION_KEY, never environment variables; the only shape that reaches a client is the projection without the envelope.
-- `quota-breaker-deadline` [not verified] Each live source has a daily quota, a breaker and a deadline child of the request's budget.
+- `failure-to-coverage-row` [partially verified] A source failure changes its coverage row, never the HTTP status of the check.
+- `manual-link-always` [partially verified] Every source shows its authoritative manual link, searched or not.
+- `sealed-admin-credentials` [partially verified] Vendor credentials are administrator-managed source connections sealed under ENCRYPTION_KEY, never environment variables; the only shape that reaches a client is the projection without the envelope.
+- `quota-breaker-deadline` [partially verified] Each live source has a daily quota, a breaker and a deadline child of the request's budget.
 
 ## Emulation notes
 

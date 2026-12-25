@@ -5,7 +5,7 @@ showed why the present design stays. This is the reconciled result. Per-goal rep
 data are on the issues; the lab code is in the directories named below.
 
 **Base:** `71805ea0`, the first revision that holds every goal. **Tested:** the commit that adds this file, on top of
-`39943f5b`.
+`7693777`.
 
 ## Decision
 
@@ -113,7 +113,7 @@ Repairs from this program's findings are on `main` too: #466, #468, #469, #472 a
 | #507, #508 | A decision on a permission request, its right and its audit rows are stored together, and no request older than 14 days can be approved or denied. The card claims both |
 | #509, #510 | A stored credential opens only for its own record, and a key rotation keeps every byte of it. Both are verified guarantees now |
 | #511, #512, #513 | One-time codes work once; the card and its evidence say so. #512 and #513 needed no further card change |
-| #520, #521, #522, #524, #525 | Drawing each glyph as one group cut the median main-thread time of an unfold picture by 23 to 28 % on three simulated profiles. On the slowest, 68 % of the pictures still take more than 16.7 ms. No phone and no energy was measured |
+| #520 to #525 | Drawing each glyph as one group cut the median main-thread time of an unfold picture by 23 to 28 % on three simulated profiles. On the slowest, 68 % of the pictures still take more than 16.7 ms. A worker frees the page but does not make the motion clearly smoother. No phone and no energy was measured |
 | #526, #529 | The card alone is enough by default: 24 of 28 pattern tasks right with the card, 25 with excerpts and 25 with everything. Context stays mostly outside this library |
 | #527, #528 | The right record comes first for 28 of 40 German and 26 of 40 Russian questions, from 5 each. Of 310 unclear requests 16 were still adopted silently on first runs, from 26; 16 more of 208 clear ones get a question |
 | #531, #534, #535, #536 | No modeled month costs only €0.01 a day. The model's cost of a run fits the billed days up to 5,000 runs a day and is too high above that. Bundles stay as they are. Two services are the least for an editor with accounts |
@@ -140,7 +140,7 @@ Repairs from this program's findings are on `main` too: #466, #468, #469, #472 a
 
 ## Guarantees
 
-The library declares 437 guarantees, four more than before. 74 are verified (from 65), 309 partly (from 301), 54 not
+The library declares 437 guarantees, four more than before. 75 are verified (from 65), 308 partly (from 301), 54 not
 at all (from 67), and none fails. Most of the gain is tests that existed and are now cited or run again, not new behaviour. Three
 of the 54 need the service's container, which did not run here.
 
