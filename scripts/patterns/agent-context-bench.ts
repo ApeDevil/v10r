@@ -3,6 +3,12 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, 
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { contextFor } from './agent-context.ts';
+import {
+	measureTranscript,
+	parseTranscript,
+	type TranscriptLine,
+	type TranscriptMeasures,
+} from './agent-transcript.ts';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const FIXTURES = join(REPO, 'pattern-library/bench/agent-context');
@@ -37,17 +43,7 @@ interface PreparedRun {
 	contextMs: number;
 }
 
-export interface MeasuredRun extends PreparedRun {
-	model: string;
-	turns: number;
-	startTokens: number;
-	endTokens: number;
-	processedTokens: number;
-	outputTokens: number;
-	repositoryBytes: number;
-	memoryBytes: number;
-	filesOpened: number;
-	seconds: number;
+export interface MeasuredRun extends PreparedRun, TranscriptMeasures {
 	pass: boolean;
 	failures: string[];
 	outside: string[];
@@ -137,76 +133,8 @@ export async function grade(
 	};
 }
 
-export interface TranscriptLine {
-	type?: string;
-	timestamp: string;
-	message?: {
-		id?: string;
-		model?: string;
-		usage?: Record<string, number>;
-		content?: string | TranscriptBlock[];
-	};
-}
-
-export interface TranscriptBlock {
-	type: string;
-	id?: string;
-	name?: string;
-	input?: Record<string, unknown>;
-	tool_use_id?: string;
-	content?: string | { text?: string }[];
-}
-
-const EDITING_TOOLS = new Set(['Edit', 'Write', 'SubagentHandback']);
-export const REPOSITORY_PATH =
+const REPOSITORY_PATH =
 	/(?:src|docs|scripts|messages|mcp|pattern-library|tests)\/[^\s"'|;*\\]+\.(?:ts|md|json|svelte|js|css)/g;
-
-function readTranscript(lines: TranscriptLine[]) {
-	const usage = new Map<string, Record<string, number>>();
-	const toolNames = new Map<string, string>();
-	const opened = new Set<string>();
-	let model = '';
-	let repositoryBytes = 0;
-	let memoryBytes = 0;
-	for (const { type, message } of lines) {
-		if (!message || typeof message.content === 'string') continue;
-		if (type === 'assistant' && message.id && message.usage) {
-			usage.set(message.id, message.usage);
-			model = message.model ?? model;
-		}
-		for (const block of message.content ?? []) {
-			if (block.type === 'tool_use' && block.id && block.name) {
-				toolNames.set(block.id, block.name);
-				for (const path of JSON.stringify(block.input).match(REPOSITORY_PATH) ?? []) opened.add(path);
-			}
-			if (block.type !== 'tool_result') continue;
-			const tool = toolNames.get(block.tool_use_id ?? '') ?? '';
-			if (EDITING_TOOLS.has(tool)) continue;
-			const text =
-				typeof block.content === 'string'
-					? block.content
-					: (block.content ?? []).map((part) => part.text ?? '').join('');
-			if (tool.startsWith('mcp__memory')) memoryBytes += Buffer.byteLength(text);
-			else repositoryBytes += Buffer.byteLength(text);
-		}
-	}
-	const calls = [...usage.values()];
-	const contextOf = (call: Record<string, number>) =>
-		call.input_tokens + call.cache_creation_input_tokens + call.cache_read_input_tokens;
-	const elapsed = Date.parse(lines[lines.length - 1].timestamp) - Date.parse(lines[0].timestamp);
-	return {
-		model,
-		turns: calls.length,
-		startTokens: contextOf(calls[0]),
-		endTokens: contextOf(calls[calls.length - 1]),
-		processedTokens: calls.reduce((sum, call) => sum + contextOf(call), 0),
-		outputTokens: calls.reduce((sum, call) => sum + call.output_tokens, 0),
-		repositoryBytes,
-		memoryBytes,
-		filesOpened: opened.size,
-		seconds: Math.round(elapsed / 1000),
-	};
-}
 
 async function score(folder: string, transcripts: string): Promise<void> {
 	const tasks = new Map(
@@ -219,11 +147,7 @@ async function score(folder: string, transcripts: string): Promise<void> {
 	for (const name of readdirSync(transcripts).filter((file) => file.endsWith('.jsonl'))) {
 		const text = readFileSync(join(transcripts, name), 'utf8').trim();
 		const brief = /\/(r\d+-\d+)\.md in full/.exec(text.split('\n', 3).join('\n'));
-		if (brief)
-			byRun.set(
-				brief[1],
-				text.split('\n').map((line) => JSON.parse(line)),
-			);
+		if (brief) byRun.set(brief[1], parseTranscript(text));
 	}
 	const measured: MeasuredRun[] = [];
 	const waiting = prepared.filter((run) => byRun.has(run.run) && tasks.has(run.task));
@@ -232,7 +156,11 @@ async function score(folder: string, transcripts: string): Promise<void> {
 			for (let run = waiting.shift(); run; run = waiting.shift()) {
 				const lines = byRun.get(run.run) as TranscriptLine[];
 				const task = tasks.get(run.task) as ChangeTask;
-				measured.push({ ...run, ...readTranscript(lines), ...(await grade(task, join(folder, run.run))) });
+				measured.push({
+					...run,
+					...measureTranscript(lines, REPOSITORY_PATH),
+					...(await grade(task, join(folder, run.run))),
+				});
 			}
 		}),
 	);
