@@ -30,6 +30,7 @@ import {
 } from './lexicon.ts';
 import { compileLexicon, type LexicalResolution, type LexiconIndex, resolveTerms } from './lexicon-resolver.ts';
 import type { PatternRecord } from './schema.ts';
+import { translateRequest } from './word-translation.ts';
 
 /** Query noise: function words and the filler of a typed request ("should", "want", "using"). */
 const STOPWORDS = new Set(
@@ -248,7 +249,11 @@ const MIN_UNREAD_LENGTH = 4;
 export function unreadWords(request: string, patterns: readonly PatternRecord[]): string[] {
 	if (SCORER_SCRIPT.test(request)) return [];
 	const words = lexicalExpansion(request, patterns).literal.match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
-	return [...new Set(words.filter((word) => word.length >= MIN_UNREAD_LENGTH && !SCORER_SCRIPT.test(word)))];
+	const read = askedWords(request, indexOf(patterns));
+	const unknown = new Set(read?.filter((word) => word.terms.length === 0).map((word) => word.said));
+	return [...new Set(words.filter((word) => word.length >= MIN_UNREAD_LENGTH && unknown.has(word)))].filter(
+		(word) => !SCORER_SCRIPT.test(word),
+	);
 }
 
 /** Below this share of the query matched, a hit is an incidental overlap, not an answer. */
@@ -332,6 +337,8 @@ interface SearchIndex {
 	intentPhrases: Array<Set<string>[]>;
 	/** Rarity over the declared fields and the intent phrases together: what ranking weighs with. */
 	askedIdf: (term: string) => number;
+	/** Whether any record's declared fields or intent phrases hold the term. */
+	asks: (term: string) => boolean;
 	vocabulary: string[];
 }
 
@@ -391,10 +398,34 @@ function indexOf(patterns: readonly PatternRecord[]): SearchIndex {
 		intents,
 		intentPhrases,
 		askedIdf: asked.idf,
+		asks: (term) => asked.frequency.has(term),
 		vocabulary: [...declared.frequency.keys()].sort(),
 	};
 	indexes.set(patterns, index);
 	return index;
+}
+
+/** A word of a German or Russian request with the English terms it may stand for; none when nothing translates it. */
+interface AskedWord {
+	said: string;
+	terms: string[];
+	weight: number;
+}
+
+/**
+ * A German or Russian request as English terms (`word-translations.json`), or `undefined` for an English one.
+ * A translation ranks and grades a hit like an intent phrase; it never counts toward an adoption.
+ */
+function askedWords(request: string, index: SearchIndex): AskedWord[] | undefined {
+	const words = translateRequest(
+		request,
+		(word) => STOPWORDS.has(word.toLowerCase()) || patternTerms(word).some(index.asks),
+	);
+	return words?.map(({ said, english }) => {
+		const literal = SCORER_SCRIPT.test(said) ? patternTerms(said) : [];
+		const terms = [...new Set([...literal, ...english.flatMap(patternTerms)])].filter(index.asks);
+		return { said, terms, weight: terms.length > 0 ? Math.max(...terms.map(index.askedIdf)) : index.askedIdf('') };
+	});
 }
 
 function strengthOf(coverage: number): MatchStrength {
@@ -411,8 +442,9 @@ export function scorePatterns(query: string, patterns: readonly PatternRecord[])
 	const typed = tokenizePatternQuery(lexical.literal);
 	const byStem = new Map<string, string>();
 	for (const token of typed) if (!byStem.has(stem(token))) byStem.set(stem(token), token);
-	if (byStem.size === 0 && lexical.concepts.length === 0) return [];
 	const index = indexOf(patterns);
+	const translated = askedWords(query, index);
+	if (byStem.size === 0 && lexical.concepts.length === 0 && !translated?.length) return [];
 	const widen = (uses: readonly LexicalUse[]) =>
 		// A phrase of n words matched by one alternative is one concept: each word earns 1/n of its weight.
 		uses.flatMap((use) =>
@@ -442,7 +474,10 @@ export function scorePatterns(query: string, patterns: readonly PatternRecord[])
 		})),
 	];
 	const queryWeight = queryTerms.reduce((sum, { weight }) => sum + weight, 0);
-	const askedQueryWeight = queryTerms.reduce((sum, { askedWeight }) => sum + askedWeight, 0);
+	const askedQueryWeight =
+		translated === undefined
+			? queryTerms.reduce((sum, { askedWeight }) => sum + askedWeight, 0)
+			: translated.reduce((sum, { weight }) => sum + weight, 0);
 	const phrase = query.trim().toLowerCase();
 	const asId = phrase.replace(/\s+/g, '-');
 	const results: Array<Scored & { exact: boolean }> = [];
@@ -495,11 +530,12 @@ export function scorePatterns(query: string, patterns: readonly PatternRecord[])
 			}
 			const declaredValue = weight > 0 ? (best / weight) * askedWeight : 0;
 			const intentValue = term !== undefined && index.intents[position].has(term) ? INTENT_WEIGHT * askedWeight : 0;
-			if (declaredValue > 0 || intentValue > 0) {
+			if (translated === undefined && (declaredValue > 0 || intentValue > 0)) {
 				askedScore += Math.max(declaredValue, intentValue);
 				askedCovered += askedWeight;
 			}
-			if (best === 0 && intentValue > 0) {
+			if (translated !== undefined && synonym) askedScore += declaredValue;
+			if (translated === undefined && best === 0 && intentValue > 0) {
 				intentCovered += askedWeight;
 				matchedTerms.push(said);
 				matchedFields.add('intents');
@@ -527,17 +563,45 @@ export function scorePatterns(query: string, patterns: readonly PatternRecord[])
 				matchedFields.add(field);
 			}
 		}
+		let declares = score > 0;
+		const spent = new Set<string>();
+		for (const { said, terms: english, weight } of translated ?? []) {
+			let value = 0;
+			let field: string | undefined;
+			let used='';
+			for (const term of english) {
+				if (spent.has(term)) continue;
+				const hit = terms.get(term);
+				const declaredValue = (hit?.weight ?? 0) * index.askedIdf(term);
+				const intentValue = index.intents[position].has(term) ? INTENT_WEIGHT * index.askedIdf(term) : 0;
+				if (Math.max(declaredValue, intentValue) <= value) continue;
+				value = Math.max(declaredValue, intentValue);
+				field = hit?.field ?? 'intents';
+				used = term;
+			}
+			if (field === undefined) continue;
+			spent.add(used);
+			askedScore += value;
+			askedCovered += weight;
+			if (field === 'intents') intentCovered += weight;
+			else declares = true;
+			if (!matchedTerms.includes(said)) matchedTerms.push(said);
+			matchedFields.add(field);
+		}
+		const asked =
+			translated ??
+			queryTerms.map(({ term, askedWeight }) => ({ terms: term === undefined ? [] : [term], weight: askedWeight }));
 		askedScore += Math.max(
 			0,
 			...index.intentPhrases[position].map((phrase) => {
-				const together = queryTerms.filter(({ term }) => term !== undefined && phrase.has(term));
-				return together.length > 1 ? together.reduce((sum, { askedWeight }) => sum + askedWeight, 0) : 0;
+				const together = asked.filter(({ terms }) => terms.some((term) => phrase.has(term)));
+				return together.length > 1 ? together.reduce((sum, { weight }) => sum + weight, 0) : 0;
 			}),
 		);
 		const strength = strengthOf((askedCovered - (1 - INTENT_EVIDENCE_SHARE) * intentCovered) / askedQueryWeight);
-		const strayWord = score === 0 && strength === 'weak';
+		const strayWord = !declares && strength === 'weak';
 		if (askedScore === 0 || strayWord) return;
-		const declaredCoverage = covered / queryWeight;
+		const declaredCoverage = queryWeight > 0 ? covered / queryWeight : 0;
 		const coverage = askedCovered / askedQueryWeight;
 		const title = pattern.title.toLowerCase();
 		// An exact identifier or title is a lookup, not a search: it ranks first regardless of score.
@@ -550,8 +614,8 @@ export function scorePatterns(query: string, patterns: readonly PatternRecord[])
 			matchedTerms,
 			matchedFields: [...matchedFields],
 			coverage,
-			ownCoverage: ownCovered / queryWeight,
-			structuredCoverage: structuredCovered / queryWeight,
+			ownCoverage: queryWeight > 0 ? ownCovered / queryWeight : 0,
+			structuredCoverage: queryWeight > 0 ? structuredCovered / queryWeight : 0,
 			strength: exact ? 'strong' : strength,
 			declaredStrength: exact ? 'strong' : strengthOf(declaredCoverage),
 			viaSynonym,
