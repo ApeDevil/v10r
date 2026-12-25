@@ -65,10 +65,7 @@ const FAULTS = {
 			'fits(args);\n\t\t\treturn null;',
 		],
 		'the secret comes back': ['hidden.reduce((left, secret) => left.replaceAll(secret, HIDDEN), text)', 'text'],
-		'the text is cut before it is cleaned': [
-			"const text = clean(\n\t\t\t\t\tparts.map((part) => (part.type === 'text' ? part.text : `[${part.type}]`)).join('\\n'),\n\t\t\t\t).slice(0, MAX_TEXT);",
-			"const text = clean(\n\t\t\t\t\tparts.map((part) => (part.type === 'text' ? part.text : `[${part.type}]`)).join('\\n').slice(0, MAX_TEXT),\n\t\t\t\t);",
-		],
+		'the text is cut before it is cleaned': [".join('\\n')", ".join('\\n').slice(0, MAX_TEXT)"],
 		'a proposal never ends': ['now() - APPROVAL_MS', '0 * now()'],
 		'every partner gets the same token': [
 			'partner.secret === undefined ? undefined : secrets[partner.secret]',

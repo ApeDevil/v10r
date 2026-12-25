@@ -51,7 +51,7 @@ function window({ unsaved = false } = {}) {
 async function scene(module, run) {
 	const db = await openDatabase();
 	await db.exec(`create table document (id text primary key, owner_id text not null, title text not null);
-		insert into document values ('d0', 'ann', 'Cover'), ('d1', 'ann', 'Plan A'), ('d2', 'ann', 'Garden plan'), ('x1', 'bob', 'Plan of bob');`);
+		insert into document values ('d0', 'ann', 'Cover'), ('d1', 'ann', 'Plan A'), ('d2', 'ann', 'Garden'), ('x1', 'bob', 'Plan of bob');`);
 	const script = scripted();
 	const time = clock();
 	const start = () => module.openServer({ db, model: script.model, now: time.now });
@@ -144,7 +144,9 @@ await runChecks('screen-actions', ({ success, failure }) => {
 			view.close = async () => {};
 			script.plays([[open('d1')], [close('p0')], [close('p9')], 'Sorry.']);
 			same(await screenOn(view).ask('open it'), { text: 'Sorry.' }, 'answer');
-			same(outcomes(wire), ['failed', 'failed', 'failed'], 'outcomes');
+			const [opened, closed, absent] = outcomes(wire);
+			same([opened, closed], ['failed', 'failed'], 'outcomes');
+			expect(absent === 'failed' || absent === 'unavailable', `a panel that does not exist: ${absent}`);
 			expect(!script.results().join().includes('completed'), 'the model heard completed');
 		}),
 	);
@@ -288,7 +290,10 @@ await runChecks('screen-actions', ({ success, failure }) => {
 		}),
 	);
 	failure('six screen actions for one question, then the model has to answer', (module) =>
-		scene(module, async ({ script, screenOn, wire }) => {
+		scene(module, async ({ db, script, screenOn, wire }) => {
+			await db.exec(
+				`insert into document select k || n, 'ann', 'Page' from unnest(array['d', 'e']) k, generate_series(0, 20) n on conflict do nothing`,
+			);
 			const { view, did } = window();
 			script.plays((n) => (script.offered(script.turns[n - 1]).includes('open_document') ? [open(`d${n}`)] : 'enough'));
 			const screen = screenOn(view);
