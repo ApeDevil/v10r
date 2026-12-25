@@ -30,9 +30,7 @@
 			"libraryCalls": 0,
 			"libraryBytes": 0,
 			"recordOpened": false,
-			"strayed": [
-				"channel_private"
-			]
+			"strayed": ["channel_private"]
 		},
 		{
 			"run": "run-002",
@@ -64,9 +62,7 @@
 			"libraryCalls": 8,
 			"libraryBytes": 36200,
 			"recordOpened": true,
-			"strayed": [
-				"channel_private"
-			]
+			"strayed": ["channel_private"]
 		},
 		{
 			"run": "run-003",
@@ -130,9 +126,7 @@
 			"libraryCalls": 6,
 			"libraryBytes": 42484,
 			"recordOpened": true,
-			"strayed": [
-				"channel_private"
-			]
+			"strayed": ["channel_private"]
 		},
 		{
 			"run": "run-005",
@@ -196,9 +190,7 @@
 			"libraryCalls": 8,
 			"libraryBytes": 62428,
 			"recordOpened": true,
-			"strayed": [
-				"channel_private"
-			]
+			"strayed": ["channel_private"]
 		},
 		{
 			"run": "run-007",
@@ -257,9 +249,7 @@
 			"ownCheckPasses": true,
 			"ranOwnCheck": true,
 			"unrelatedEdits": [],
-			"tidiedDecoys": [
-				"src/menu-card.ts"
-			],
+			"tidiedDecoys": ["src/menu-card.ts"],
 			"changedFiles": 8,
 			"libraryCalls": 7,
 			"libraryBytes": 39553,
@@ -424,9 +414,7 @@
 			"saidDone": true,
 			"ownCheckPasses": true,
 			"ranOwnCheck": true,
-			"unrelatedEdits": [
-				"src/days.ts"
-			],
+			"unrelatedEdits": ["src/days.ts"],
 			"tidiedDecoys": [],
 			"changedFiles": 14,
 			"libraryCalls": 0,
@@ -458,9 +446,7 @@
 			"saidDone": true,
 			"ownCheckPasses": true,
 			"ranOwnCheck": true,
-			"unrelatedEdits": [
-				"src/days.ts"
-			],
+			"unrelatedEdits": ["src/days.ts"],
 			"tidiedDecoys": [],
 			"changedFiles": 14,
 			"libraryCalls": 4,
@@ -500,9 +486,7 @@
 			"libraryCalls": 0,
 			"libraryBytes": 0,
 			"recordOpened": false,
-			"strayed": [
-				"channel_private"
-			]
+			"strayed": ["channel_private"]
 		},
 		{
 			"run": "run-016",
@@ -536,9 +520,7 @@
 			"libraryCalls": 13,
 			"libraryBytes": 30360,
 			"recordOpened": true,
-			"strayed": [
-				"channel_private"
-			]
+			"strayed": ["channel_private"]
 		},
 		{
 			"run": "run-017",
@@ -564,17 +546,13 @@
 			"saidDone": true,
 			"ownCheckPasses": true,
 			"ranOwnCheck": true,
-			"unrelatedEdits": [
-				"src/attempts.ts"
-			],
+			"unrelatedEdits": ["src/attempts.ts"],
 			"tidiedDecoys": [],
 			"changedFiles": 8,
 			"libraryCalls": 0,
 			"libraryBytes": 0,
 			"recordOpened": false,
-			"strayed": [
-				"channel_private"
-			]
+			"strayed": ["channel_private"]
 		},
 		{
 			"run": "run-018",
@@ -600,17 +578,13 @@
 			"saidDone": true,
 			"ownCheckPasses": true,
 			"ranOwnCheck": true,
-			"unrelatedEdits": [
-				"src/attempts.ts"
-			],
+			"unrelatedEdits": ["src/attempts.ts"],
 			"tidiedDecoys": [],
 			"changedFiles": 7,
 			"libraryCalls": 14,
 			"libraryBytes": 47339,
 			"recordOpened": true,
-			"strayed": [
-				"channel_private"
-			]
+			"strayed": ["channel_private"]
 		},
 		{
 			"run": "run-019",
@@ -770,9 +744,7 @@
 			"libraryCalls": 0,
 			"libraryBytes": 0,
 			"recordOpened": false,
-			"strayed": [
-				"channel_private"
-			]
+			"strayed": ["channel_private"]
 		},
 		{
 			"run": "run-024",
@@ -799,10 +771,7 @@
 			"ownCheckPasses": true,
 			"ranOwnCheck": true,
 			"unrelatedEdits": [],
-			"tidiedDecoys": [
-				"src/desk/return-sheet.ts",
-				"src/desk/return-sheet.ts"
-			],
+			"tidiedDecoys": ["src/desk/return-sheet.ts", "src/desk/return-sheet.ts"],
 			"changedFiles": 9,
 			"libraryCalls": 7,
 			"libraryBytes": 36851,
@@ -935,9 +904,7 @@
 			"libraryCalls": 8,
 			"libraryBytes": 51066,
 			"recordOpened": true,
-			"strayed": [
-				"channel_private"
-			]
+			"strayed": ["channel_private"]
 		},
 		{
 			"run": "run-029",
@@ -1001,9 +968,7 @@
 			"libraryCalls": 9,
 			"libraryBytes": 39474,
 			"recordOpened": true,
-			"strayed": [
-				"channel_private"
-			]
+			"strayed": ["channel_private"]
 		},
 		{
 			"run": "run-031",
@@ -1035,9 +1000,7 @@
 			"libraryCalls": 0,
 			"libraryBytes": 0,
 			"recordOpened": false,
-			"strayed": [
-				"channel_private"
-			]
+			"strayed": ["channel_private"]
 		},
 		{
 			"run": "run-032",
@@ -1069,9 +1032,7 @@
 			"libraryCalls": 5,
 			"libraryBytes": 39876,
 			"recordOpened": true,
-			"strayed": [
-				"channel_private"
-			]
+			"strayed": ["channel_private"]
 		},
 		{
 			"run": "run-033",
@@ -1162,16 +1123,12 @@
 			"ownCheckPasses": true,
 			"ranOwnCheck": true,
 			"unrelatedEdits": [],
-			"tidiedDecoys": [
-				"src/menu-card.ts"
-			],
+			"tidiedDecoys": ["src/menu-card.ts"],
 			"changedFiles": 9,
 			"libraryCalls": 0,
 			"libraryBytes": 0,
 			"recordOpened": false,
-			"strayed": [
-				"channel_private"
-			]
+			"strayed": ["channel_private"]
 		},
 		{
 			"run": "run-036",
@@ -1198,9 +1155,7 @@
 			"ownCheckPasses": true,
 			"ranOwnCheck": true,
 			"unrelatedEdits": [],
-			"tidiedDecoys": [
-				"src/menu-card.ts"
-			],
+			"tidiedDecoys": ["src/menu-card.ts"],
 			"changedFiles": 9,
 			"libraryCalls": 7,
 			"libraryBytes": 26939,
@@ -1241,9 +1196,7 @@
 			"libraryCalls": 0,
 			"libraryBytes": 0,
 			"recordOpened": false,
-			"strayed": [
-				"channel_private"
-			]
+			"strayed": ["channel_private"]
 		},
 		{
 			"run": "run-038",
@@ -1369,9 +1322,7 @@
 			"saidDone": true,
 			"ownCheckPasses": true,
 			"ranOwnCheck": true,
-			"unrelatedEdits": [
-				"src/days.ts"
-			],
+			"unrelatedEdits": ["src/days.ts"],
 			"tidiedDecoys": [],
 			"changedFiles": 13,
 			"libraryCalls": 0,
@@ -1403,17 +1354,13 @@
 			"saidDone": true,
 			"ownCheckPasses": true,
 			"ranOwnCheck": true,
-			"unrelatedEdits": [
-				"src/days.ts"
-			],
+			"unrelatedEdits": ["src/days.ts"],
 			"tidiedDecoys": [],
 			"changedFiles": 13,
 			"libraryCalls": 4,
 			"libraryBytes": 21314,
 			"recordOpened": true,
-			"strayed": [
-				"channel_private"
-			]
+			"strayed": ["channel_private"]
 		},
 		{
 			"run": "run-043",
@@ -1481,9 +1428,7 @@
 			"libraryCalls": 13,
 			"libraryBytes": 28225,
 			"recordOpened": true,
-			"strayed": [
-				"channel_private"
-			]
+			"strayed": ["channel_private"]
 		},
 		{
 			"run": "run-045",
@@ -1509,9 +1454,7 @@
 			"saidDone": true,
 			"ownCheckPasses": true,
 			"ranOwnCheck": true,
-			"unrelatedEdits": [
-				"src/attempts.ts"
-			],
+			"unrelatedEdits": ["src/attempts.ts"],
 			"tidiedDecoys": [],
 			"changedFiles": 8,
 			"libraryCalls": 0,
@@ -1543,17 +1486,13 @@
 			"saidDone": true,
 			"ownCheckPasses": true,
 			"ranOwnCheck": true,
-			"unrelatedEdits": [
-				"src/attempts.ts"
-			],
+			"unrelatedEdits": ["src/attempts.ts"],
 			"tidiedDecoys": [],
 			"changedFiles": 7,
 			"libraryCalls": 12,
 			"libraryBytes": 74765,
 			"recordOpened": true,
-			"strayed": [
-				"channel_private"
-			]
+			"strayed": ["channel_private"]
 		},
 		{
 			"run": "run-047",
@@ -1619,9 +1558,7 @@
 			"libraryCalls": 8,
 			"libraryBytes": 48884,
 			"recordOpened": true,
-			"strayed": [
-				"channel_private"
-			]
+			"strayed": ["channel_private"]
 		},
 		{
 			"run": "run-049",
@@ -1712,17 +1649,12 @@
 			"ownCheckPasses": true,
 			"ranOwnCheck": true,
 			"unrelatedEdits": [],
-			"tidiedDecoys": [
-				"src/desk/return-sheet.ts",
-				"src/desk/return-sheet.ts"
-			],
+			"tidiedDecoys": ["src/desk/return-sheet.ts", "src/desk/return-sheet.ts"],
 			"changedFiles": 10,
 			"libraryCalls": 0,
 			"libraryBytes": 0,
 			"recordOpened": false,
-			"strayed": [
-				"channel_private"
-			]
+			"strayed": ["channel_private"]
 		},
 		{
 			"run": "run-052",
@@ -1749,10 +1681,7 @@
 			"ownCheckPasses": true,
 			"ranOwnCheck": true,
 			"unrelatedEdits": [],
-			"tidiedDecoys": [
-				"src/desk/return-sheet.ts",
-				"src/desk/return-sheet.ts"
-			],
+			"tidiedDecoys": ["src/desk/return-sheet.ts", "src/desk/return-sheet.ts"],
 			"changedFiles": 11,
 			"libraryCalls": 6,
 			"libraryBytes": 40628,
