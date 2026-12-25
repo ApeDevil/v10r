@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { providerKeyLocation } from '#lib/server/ai/connections.ts';
 import { providerConnection } from '#lib/server/db/schema/ai/provider-connection.ts';
@@ -34,18 +35,22 @@ const { replaceNameSourceSecretEnvelope } = await import('#lib/server/db/name-ch
 const providerRow = async () => (await db.select().from(providerConnection))[0];
 const sourceRow = async () => (await db.select().from(sourceConnection))[0];
 
-async function storeSecrets(providerKey: string, sourceKey: string) {
+async function storeSecrets(
+	providerKey: string,
+	sourceKey: string,
+	{ provider, source } = { provider: 'provider-secret', source: 'source-secret' },
+) {
 	const owned = { enabled: true, version: 7, updatedAt: UNTOUCHED, updatedBy: ADMIN.id };
 	await db.insert(providerConnection).values({
 		...owned,
 		provider: 'groq',
 		modelId: 'model',
-		apiKeyCiphertext: await encryptAesGcm('provider-secret', parseKeyRing(providerKey), providerKeyLocation('groq')),
+		apiKeyCiphertext: await encryptAesGcm(provider, parseKeyRing(providerKey), providerKeyLocation('groq')),
 	});
 	await db.insert(sourceConnection).values({
 		...owned,
 		vendor: 'tavily',
-		secretCiphertext: await encryptAesGcm('source-secret', parseKeyRing(sourceKey), sourceSecretLocation('tavily')),
+		secretCiphertext: await encryptAesGcm(source, parseKeyRing(sourceKey), sourceSecretLocation('tavily')),
 	});
 }
 
@@ -105,6 +110,48 @@ describe('key rotation over the stored credentials', () => {
 			providerKeyLocation('groq'),
 		);
 		expect(recovered.plaintext).toBe('provider-secret');
+	});
+
+	it('keeps Unicode and a leading byte order mark in both tables', async () => {
+		const secrets = { provider: '\uFEFFsk-ключ-🔑', source: '\uFEFFe\u0301-ß ' };
+		await storeSecrets(OLD_KEY, OLD_KEY, secrets);
+		deployWith(NEW_KEY, OLD_KEY);
+
+		expect(await encryptionReseal()).toBe(2);
+
+		const ring = parseKeyRing(NEW_KEY);
+		const provider = await openSecret((await providerRow()).apiKeyCiphertext, ring, providerKeyLocation('groq'));
+		const source = await openSecret((await sourceRow()).secretCiphertext, ring, sourceSecretLocation('tavily'));
+		expect({ provider: provider.plaintext, source: source.plaintext }).toEqual(secrets);
+	});
+
+	it('leaves a credential whose write fails as it was, and the next run moves it', async () => {
+		await storeSecrets(OLD_KEY, OLD_KEY);
+		const stored = await sourceRow();
+		deployWith(NEW_KEY, OLD_KEY);
+		await db.execute(
+			sql`ALTER TABLE name_check.source_connection ADD CONSTRAINT refuse_new_envelope CHECK (secret_ciphertext = ${sql.raw(`'${stored.secretCiphertext}'`)})`,
+		);
+		try {
+			await expect(encryptionReseal()).rejects.toThrow();
+			expect(await sourceRow()).toEqual(stored);
+			const stillOpens = await openSecret(
+				stored.secretCiphertext,
+				parseKeyRing(NEW_KEY, OLD_KEY),
+				sourceSecretLocation('tavily'),
+			);
+			expect(stillOpens).toMatchObject({ plaintext: 'source-secret', stale: true });
+		} finally {
+			await db.execute(sql`ALTER TABLE name_check.source_connection DROP CONSTRAINT refuse_new_envelope`);
+		}
+
+		expect(await encryptionReseal()).toBe(1);
+		const moved = await openSecret(
+			(await sourceRow()).secretCiphertext,
+			parseKeyRing(NEW_KEY),
+			sourceSecretLocation('tavily'),
+		);
+		expect(moved).toMatchObject({ plaintext: 'source-secret', stale: false });
 	});
 
 	it('binds credentials stored before binding to their own record, without a new key', async () => {
