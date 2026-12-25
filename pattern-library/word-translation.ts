@@ -68,16 +68,14 @@ function languageOf(words: readonly string[], isEnglish: (word: string) => boole
 	if (words.some((word) => CYRILLIC.test(word))) return 'ru';
 	if (words.some((word) => FOREIGN_LETTER.test(word))) return 'de';
 	const german = words.filter(
-		(word) => !isEnglish(word) && (fillerOf.de.has(normalizeLabel(word)) || translateWord(word, 'de', isEnglish).length > 0),
+		(word) =>
+			!isEnglish(word) && (fillerOf.de.has(normalizeLabel(word)) || translateWord(word, 'de', isEnglish).length > 0),
 	);
 	return german.length * 2 >= words.length ? 'de' : undefined;
 }
 
 /** `undefined` for an English request: the scorer reads that one alone. */
-export function translateRequest(
-	request: string,
-	isEnglish: (word: string) => boolean,
-): TranslatedWord[] | undefined {
+export function translateRequest(request: string, isEnglish: (word: string) => boolean): TranslatedWord[] | undefined {
 	const words = request.match(WORD) ?? [];
 	const language = words.length > 0 ? languageOf(words, isEnglish) : undefined;
 	if (!language) return undefined;

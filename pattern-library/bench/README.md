@@ -61,6 +61,16 @@ as independent. The rule and the procedure: `docs/blueprint/architecture/pattern
 
 Method, results and limits: `intent-discovery.md`. Run: `bun run patterns:intent-bench --misses`.
 
+## Discovery in German and Russian (#527)
+
+| File | What it is |
+|---|---|
+| `language-dev.json` | 104 German and Russian requests the word tables were tuned on. |
+| `language-holdout.json` | 192 requests, the same 40 records and 24 other topics in German, Russian and English. Committed before tuning, **exposed** since. |
+| `language-results.json` | Every row on the base, on the blind first run and as shipped. |
+
+Method, results and limits: `language-discovery.md`. Run: `bun run patterns:intent-bench --sets languageDev,languages --misses`.
+
 ## Answer size (#435)
 
 | File | Status |

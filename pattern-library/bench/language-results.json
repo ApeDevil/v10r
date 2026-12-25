@@ -1,0 +1,4942 @@
+{
+	"note": "language-holdout.json scored on the base 721d1d1, on the first run after freezing (0576592) and on the shipped search. The first run is the blind result.",
+	"registryDigest": "03e1368175bd1656",
+	"base": {
+		"summary": {
+			"all": {
+				"first": "46/120 38.3%",
+				"searchFirst": "45/120 37.5%",
+				"top5": "59/120 49.2%",
+				"adoptionPrecision": "8/11 72.7%",
+				"ambiguousAdopted": "1/36 2.8%",
+				"negativeAdopted": "2/36 5.6%"
+			},
+			"de short": {
+				"first": "2/14 14.3%",
+				"searchFirst": "2/14 14.3%",
+				"top5": "5/14 35.7%",
+				"adoptionPrecision": "1/1 100.0%",
+				"ambiguousAdopted": "-",
+				"negativeAdopted": "-"
+			},
+			"ru short": {
+				"first": "3/14 21.4%",
+				"searchFirst": "2/14 14.3%",
+				"top5": "3/14 21.4%",
+				"adoptionPrecision": "2/2 100.0%",
+				"ambiguousAdopted": "-",
+				"negativeAdopted": "-"
+			},
+			"en short": {
+				"first": "14/14 100.0%",
+				"searchFirst": "14/14 100.0%",
+				"top5": "14/14 100.0%",
+				"adoptionPrecision": "4/4 100.0%",
+				"ambiguousAdopted": "-",
+				"negativeAdopted": "-"
+			},
+			"de intent": {
+				"first": "3/26 11.5%",
+				"searchFirst": "3/26 11.5%",
+				"top5": "6/26 23.1%",
+				"adoptionPrecision": "-",
+				"ambiguousAdopted": "-",
+				"negativeAdopted": "-"
+			},
+			"ru intent": {
+				"first": "2/26 7.7%",
+				"searchFirst": "2/26 7.7%",
+				"top5": "5/26 19.2%",
+				"adoptionPrecision": "1/1 100.0%",
+				"ambiguousAdopted": "-",
+				"negativeAdopted": "-"
+			},
+			"en intent": {
+				"first": "22/26 84.6%",
+				"searchFirst": "22/26 84.6%",
+				"top5": "26/26 100.0%",
+				"adoptionPrecision": "-",
+				"ambiguousAdopted": "-",
+				"negativeAdopted": "-"
+			},
+			"de ambiguous": {
+				"first": "-",
+				"searchFirst": "-",
+				"top5": "-",
+				"adoptionPrecision": "-",
+				"ambiguousAdopted": "0/12 0.0%",
+				"negativeAdopted": "-"
+			},
+			"ru ambiguous": {
+				"first": "-",
+				"searchFirst": "-",
+				"top5": "-",
+				"adoptionPrecision": "-",
+				"ambiguousAdopted": "0/12 0.0%",
+				"negativeAdopted": "-"
+			},
+			"en ambiguous": {
+				"first": "-",
+				"searchFirst": "-",
+				"top5": "-",
+				"adoptionPrecision": "0/1 0.0%",
+				"ambiguousAdopted": "1/12 8.3%",
+				"negativeAdopted": "-"
+			},
+			"de negative": {
+				"first": "-",
+				"searchFirst": "-",
+				"top5": "-",
+				"adoptionPrecision": "-",
+				"ambiguousAdopted": "-",
+				"negativeAdopted": "0/12 0.0%"
+			},
+			"ru negative": {
+				"first": "-",
+				"searchFirst": "-",
+				"top5": "-",
+				"adoptionPrecision": "0/2 0.0%",
+				"ambiguousAdopted": "-",
+				"negativeAdopted": "2/12 16.7%"
+			},
+			"en negative": {
+				"first": "-",
+				"searchFirst": "-",
+				"top5": "-",
+				"adoptionPrecision": "-",
+				"ambiguousAdopted": "-",
+				"negativeAdopted": "0/12 0.0%"
+			}
+		},
+		"rows": [
+			{
+				"id": "h01-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "locale-routing",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h01-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h01-en",
+				"status": "selected",
+				"chosen": "design-tokens",
+				"first": "design-tokens",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h02-de",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h02-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "desk-workspace",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h02-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "desk-workspace",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h03-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "singleflight",
+				"rank": 4,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h03-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h03-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "scenario-harness",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h04-de",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h04-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h04-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "deadline-propagation",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h05-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "threlte-integration",
+				"rank": 11,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h05-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h05-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "comment-free-codebase",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h06-de",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h06-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h06-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "file-uploads",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h07-de",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h07-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h07-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "versioned-document-session",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h08-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "singleflight",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h08-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h08-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "asset-delivery-pipeline",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h09-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "mcp-client",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h09-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h09-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "gdpr-data-rights",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h10-de",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h10-ru",
+				"status": "selected",
+				"chosen": "translated-messages",
+				"first": "translated-messages",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h10-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "translated-messages",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h11-de",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h11-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h11-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "loading-states",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h12-de",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h12-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h12-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "toasts",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h13-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "proof-of-work-captcha",
+				"rank": 3,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h13-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h13-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "honeypot",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h14-de",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h14-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h14-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "notification-outbox",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h15-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "singleflight",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h15-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h15-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "notification-stream",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h16-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "agentic-parametric-modeling",
+				"rank": 10,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h16-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h16-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "ai-surfaces",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h17-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "product-connection-engine",
+				"rank": 7,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h17-ru",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "agentic-parametric-modeling",
+				"rank": 3,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h17-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "read-aloud",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h18-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "form-draft-recovery",
+				"rank": 12,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h18-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h18-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "main-thread-budget",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h19-de",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h19-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h19-en",
+				"status": "selected",
+				"chosen": "job-scheduling",
+				"first": "job-scheduling",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h20-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "main-thread-budget",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h20-ru",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "main-thread-budget",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h20-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "wasm-compute-kernel",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h21-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "singleflight",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h21-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h21-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "derivation-key",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h22-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "asset-production-engine",
+				"rank": 12,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h22-ru",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "adaptive-spatial-rendering",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h22-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "adaptive-spatial-rendering",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h23-de",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h23-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h23-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "risk-proportionate-assurance",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h24-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "debug-pairing",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h24-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h24-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "resource-entitlement",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h25-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "service-worker-caching",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h25-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h25-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "service-worker-caching",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h26-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "agent-observability",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h26-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "latency-tracing",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h26-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "agent-observability",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h27-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "product-connection-engine",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h27-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h27-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "virtualized-rendering",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h28-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "singleflight",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h28-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h28-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "no-waterfall-loading",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h29-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "neo4j-connection",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h29-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h29-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "graph-modeling",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h30-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "singleflight",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h30-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h30-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "static-delivery",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h31-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "hierarchical-cache",
+				"rank": 5,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h31-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h31-en",
+				"status": "selected",
+				"chosen": "singleflight",
+				"first": "singleflight",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h32-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "singleflight",
+				"rank": 12,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h32-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h32-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "software-assurance",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h33-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "locale-routing",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h33-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h33-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "domain-lexicon",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h34-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "ag-ui-endpoint",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h34-ru",
+				"status": "selected",
+				"chosen": "ag-ui-endpoint",
+				"first": "ag-ui-endpoint",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h34-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "ag-ui-endpoint",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h35-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "url-search-state",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h35-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h35-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "url-search-state",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h36-de",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h36-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h36-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "image-metadata-reader",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h37-de",
+				"status": "selected",
+				"chosen": "threlte-integration",
+				"first": "threlte-integration",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h37-ru",
+				"status": "selected",
+				"chosen": "threlte-integration",
+				"first": "threlte-integration",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h37-en",
+				"status": "selected",
+				"chosen": "threlte-integration",
+				"first": "threlte-integration",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h38-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "consent-cookies",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h38-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h38-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "consent-gated-sessions",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h39-de",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h39-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h39-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "multi-step-forms",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h40-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "external-service-runtime",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h40-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h40-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "compute-locality",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a01-de",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a01-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a01-en",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "hierarchical-cache",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a02-de",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a02-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a02-en",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "chatbot-session",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a03-de",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a03-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a03-en",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "image-metadata-reader",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a04-de",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a04-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a04-en",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "graph-modeling",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a05-de",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "ai-token-budget",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a05-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a05-en",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "design-tokens",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a06-de",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a06-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a06-en",
+				"status": "selected",
+				"chosen": "versioned-document-session",
+				"first": "versioned-document-session",
+				"rank": 1,
+				"wrongAdoption": true
+			},
+			{
+				"id": "a07-de",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a07-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a07-en",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "desk-panel-menus",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a08-de",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a08-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a08-en",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "bot-decision-audit",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a09-de",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a09-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a09-en",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "derivation-key",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a10-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "notification-outbox",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a10-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a10-en",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "notification-outbox",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a11-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "main-thread-budget",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a11-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a11-en",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "ai-token-budget",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a12-de",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a12-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a12-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "url-search-state",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n01-de",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n01-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n01-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "agent-experience",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n02-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "singleflight",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n02-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n02-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "idle-work",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n03-de",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n03-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "bounded-work-coalescing",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n03-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "asset-production-engine",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n04-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "domain-lexicon",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n04-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n04-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "url-search-state",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n05-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "object-storage-adapter",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n05-ru",
+				"status": "selected",
+				"chosen": "oauth-sign-in",
+				"first": "oauth-sign-in",
+				"rank": null,
+				"wrongAdoption": true
+			},
+			{
+				"id": "n05-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "mcp-authorization",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n06-de",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n06-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n06-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "modal-layer-stack",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n07-de",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n07-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n07-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "resource-anchor-integrity",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n08-de",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n08-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n08-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "file-uploads",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n09-de",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n09-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n09-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "data-computation-efficiency",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n10-de",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n10-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n10-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "proof-of-work-captcha",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n11-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "pim-sheet-transform",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n11-ru",
+				"status": "selected",
+				"chosen": "pim-sheet-transform",
+				"first": "pim-sheet-transform",
+				"rank": null,
+				"wrongAdoption": true
+			},
+			{
+				"id": "n11-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "dynamic-attributes",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n12-de",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n12-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n12-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "durable-step-execution",
+				"rank": null,
+				"wrongAdoption": false
+			}
+		]
+	},
+	"firstRun": {
+		"summary": {
+			"all": {
+				"first": "90/120 75.0%",
+				"searchFirst": "92/120 76.7%",
+				"top5": "117/120 97.5%",
+				"adoptionPrecision": "8/10 80.0%",
+				"ambiguousAdopted": "1/36 2.8%",
+				"negativeAdopted": "1/36 2.8%"
+			},
+			"de short": {
+				"first": "9/14 64.3%",
+				"searchFirst": "9/14 64.3%",
+				"top5": "14/14 100.0%",
+				"adoptionPrecision": "1/1 100.0%",
+				"ambiguousAdopted": "-",
+				"negativeAdopted": "-"
+			},
+			"ru short": {
+				"first": "9/14 64.3%",
+				"searchFirst": "9/14 64.3%",
+				"top5": "14/14 100.0%",
+				"adoptionPrecision": "2/2 100.0%",
+				"ambiguousAdopted": "-",
+				"negativeAdopted": "-"
+			},
+			"en short": {
+				"first": "14/14 100.0%",
+				"searchFirst": "14/14 100.0%",
+				"top5": "14/14 100.0%",
+				"adoptionPrecision": "4/4 100.0%",
+				"ambiguousAdopted": "-",
+				"negativeAdopted": "-"
+			},
+			"de intent": {
+				"first": "19/26 73.1%",
+				"searchFirst": "19/26 73.1%",
+				"top5": "25/26 96.2%",
+				"adoptionPrecision": "-",
+				"ambiguousAdopted": "-",
+				"negativeAdopted": "-"
+			},
+			"ru intent": {
+				"first": "17/26 65.4%",
+				"searchFirst": "19/26 73.1%",
+				"top5": "24/26 92.3%",
+				"adoptionPrecision": "1/1 100.0%",
+				"ambiguousAdopted": "-",
+				"negativeAdopted": "-"
+			},
+			"en intent": {
+				"first": "22/26 84.6%",
+				"searchFirst": "22/26 84.6%",
+				"top5": "26/26 100.0%",
+				"adoptionPrecision": "-",
+				"ambiguousAdopted": "-",
+				"negativeAdopted": "-"
+			},
+			"de ambiguous": {
+				"first": "-",
+				"searchFirst": "-",
+				"top5": "-",
+				"adoptionPrecision": "-",
+				"ambiguousAdopted": "0/12 0.0%",
+				"negativeAdopted": "-"
+			},
+			"ru ambiguous": {
+				"first": "-",
+				"searchFirst": "-",
+				"top5": "-",
+				"adoptionPrecision": "-",
+				"ambiguousAdopted": "0/12 0.0%",
+				"negativeAdopted": "-"
+			},
+			"en ambiguous": {
+				"first": "-",
+				"searchFirst": "-",
+				"top5": "-",
+				"adoptionPrecision": "0/1 0.0%",
+				"ambiguousAdopted": "1/12 8.3%",
+				"negativeAdopted": "-"
+			},
+			"de negative": {
+				"first": "-",
+				"searchFirst": "-",
+				"top5": "-",
+				"adoptionPrecision": "-",
+				"ambiguousAdopted": "-",
+				"negativeAdopted": "0/12 0.0%"
+			},
+			"ru negative": {
+				"first": "-",
+				"searchFirst": "-",
+				"top5": "-",
+				"adoptionPrecision": "0/1 0.0%",
+				"ambiguousAdopted": "-",
+				"negativeAdopted": "1/12 8.3%"
+			},
+			"en negative": {
+				"first": "-",
+				"searchFirst": "-",
+				"top5": "-",
+				"adoptionPrecision": "-",
+				"ambiguousAdopted": "-",
+				"negativeAdopted": "0/12 0.0%"
+			}
+		},
+		"rows": [
+			{
+				"id": "h01-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "design-tokens",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h01-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "design-tokens",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h01-en",
+				"status": "selected",
+				"chosen": "design-tokens",
+				"first": "design-tokens",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h02-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "desk-mobile-chrome",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h02-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "desk-panel-menus",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h02-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "desk-workspace",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h03-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "scenario-harness",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h03-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "external-service-runtime",
+				"rank": 5,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h03-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "scenario-harness",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h04-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "deadline-propagation",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h04-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "external-service-runtime",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h04-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "deadline-propagation",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h05-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "comment-free-codebase",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h05-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "self-expressive-refactoring",
+				"rank": 4,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h05-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "comment-free-codebase",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h06-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "image-metadata-reader",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h06-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "file-uploads",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h06-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "file-uploads",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h07-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "desk-spreadsheet-panel",
+				"rank": 4,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h07-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "desk-ai-effects",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h07-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "versioned-document-session",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h08-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "asset-delivery-pipeline",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h08-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "asset-delivery-pipeline",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h08-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "asset-delivery-pipeline",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h09-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "gdpr-data-rights",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h09-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "gdpr-data-rights",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h09-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "gdpr-data-rights",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h10-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "translated-messages",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h10-ru",
+				"status": "selected",
+				"chosen": "translated-messages",
+				"first": "translated-messages",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h10-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "translated-messages",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h11-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "loading-states",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h11-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "loading-states",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h11-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "loading-states",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h12-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "toasts",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h12-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "toasts",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h12-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "toasts",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h13-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "proof-of-work-captcha",
+				"rank": 3,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h13-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "honeypot",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h13-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "honeypot",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h14-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "notification-outbox",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h14-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "notification-outbox",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h14-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "notification-outbox",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h15-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "notification-stream",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h15-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "notification-stream",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h15-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "notification-stream",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h16-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "layered-rag",
+				"rank": 5,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h16-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "chatbot-site-awareness",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h16-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "ai-surfaces",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h17-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "asset-production-engine",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h17-ru",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "agentic-parametric-modeling",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h17-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "read-aloud",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h18-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "virtualized-rendering",
+				"rank": 11,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h18-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "virtualized-rendering",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h18-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "main-thread-budget",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h19-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "job-scheduling",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h19-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "job-scheduling",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h19-en",
+				"status": "selected",
+				"chosen": "job-scheduling",
+				"first": "job-scheduling",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h20-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "main-thread-budget",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h20-ru",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "main-thread-budget",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h20-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "wasm-compute-kernel",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h21-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "derivation-key",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h21-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "derivation-key",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h21-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "derivation-key",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h22-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "adaptive-spatial-rendering",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h22-ru",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "adaptive-spatial-rendering",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h22-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "adaptive-spatial-rendering",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h23-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "risk-proportionate-assurance",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h23-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "risk-proportionate-assurance",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h23-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "risk-proportionate-assurance",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h24-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "resource-entitlement",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h24-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "resource-entitlement",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h24-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "resource-entitlement",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h25-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "external-service-runtime",
+				"rank": 3,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h25-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "data-movement-efficiency",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h25-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "service-worker-caching",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h26-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "agent-observability",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h26-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "agent-observability",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h26-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "agent-observability",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h27-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "data-computation-efficiency",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h27-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "data-computation-efficiency",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h27-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "virtualized-rendering",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h28-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "no-waterfall-loading",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h28-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "no-waterfall-loading",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h28-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "no-waterfall-loading",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h29-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "graph-modeling",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h29-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "graph-modeling",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h29-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "graph-modeling",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h30-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "cost-efficient-design",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h30-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "resource-entitlement",
+				"rank": 17,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h30-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "static-delivery",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h31-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "scenario-harness",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h31-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "hierarchical-cache",
+				"rank": 3,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h31-en",
+				"status": "selected",
+				"chosen": "singleflight",
+				"first": "singleflight",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h32-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "software-assurance",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h32-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "self-expressive-refactoring",
+				"rank": 6,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h32-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "software-assurance",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h33-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "domain-lexicon",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h33-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "domain-lexicon",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h33-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "domain-lexicon",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h34-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "ag-ui-endpoint",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h34-ru",
+				"status": "selected",
+				"chosen": "ag-ui-endpoint",
+				"first": "ag-ui-endpoint",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h34-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "ag-ui-endpoint",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h35-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "url-search-state",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h35-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "url-search-state",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h35-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "url-search-state",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h36-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "image-metadata-reader",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h36-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "product-connection-engine",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h36-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "image-metadata-reader",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h37-de",
+				"status": "selected",
+				"chosen": "threlte-integration",
+				"first": "threlte-integration",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h37-ru",
+				"status": "selected",
+				"chosen": "threlte-integration",
+				"first": "threlte-integration",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h37-en",
+				"status": "selected",
+				"chosen": "threlte-integration",
+				"first": "threlte-integration",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h38-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "consent-cookies",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h38-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "pageview-collector",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h38-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "consent-gated-sessions",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h39-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "multi-step-forms",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h39-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "durable-step-execution",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h39-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "multi-step-forms",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h40-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "compute-locality",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h40-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "compute-locality",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h40-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "compute-locality",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a01-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "hierarchical-cache",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a01-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "hierarchical-cache",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a01-en",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "hierarchical-cache",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a02-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "versioned-document-session",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a02-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "versioned-document-session",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a02-en",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "chatbot-session",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a03-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "grant-requests",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a03-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "deskbot-approval-gate",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a03-en",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "image-metadata-reader",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a04-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "graph-modeling",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a04-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "graph-modeling",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a04-en",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "graph-modeling",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a05-de",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "ai-token-budget",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a05-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "ai-token-budget",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a05-en",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "design-tokens",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a06-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "versioned-document-session",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a06-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "form-draft-recovery",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a06-en",
+				"status": "selected",
+				"chosen": "versioned-document-session",
+				"first": "versioned-document-session",
+				"rank": 1,
+				"wrongAdoption": true
+			},
+			{
+				"id": "a07-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "explosive-discovery",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a07-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "component-system",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a07-en",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "desk-panel-menus",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a08-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "audit-log",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a08-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "audit-log",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a08-en",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "bot-decision-audit",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a09-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "derivation-key",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a09-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "derivation-key",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a09-en",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "derivation-key",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a10-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "resource-consumption-contract",
+				"rank": 4,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a10-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "notification-outbox",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a10-en",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "notification-outbox",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a11-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "main-thread-budget",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a11-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "main-thread-budget",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a11-en",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "ai-token-budget",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a12-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "deskbot-approval-gate",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a12-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "toasts",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a12-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "url-search-state",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n01-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "optimistic-mutation",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n01-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "compute-locality",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n01-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "agent-experience",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n02-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "singleflight",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n02-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "user-journeys",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n02-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "idle-work",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n03-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "static-delivery",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n03-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "intent-driven-execution",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n03-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "asset-production-engine",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n04-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "asset-production-engine",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n04-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "dev-to-prod-schema-workflow",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n04-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "url-search-state",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n05-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "object-storage-adapter",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n05-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "read-aloud",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n05-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "mcp-authorization",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n06-de",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n06-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n06-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "modal-layer-stack",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n07-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "desk-mobile-chrome",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n07-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "asset-rights-manifest",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n07-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "resource-anchor-integrity",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n08-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "pim-sheet-transform",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n08-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "pim-sheet-transform",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n08-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "file-uploads",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n09-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "external-service-runtime",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n09-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "agent-experience",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n09-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "data-computation-efficiency",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n10-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "data-retention",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n10-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "encryption-key-ring",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n10-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "proof-of-work-captcha",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n11-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "dynamic-attributes",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n11-ru",
+				"status": "selected",
+				"chosen": "pim-sheet-transform",
+				"first": "pim-sheet-transform",
+				"rank": null,
+				"wrongAdoption": true
+			},
+			{
+				"id": "n11-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "dynamic-attributes",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n12-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "modal-layer-stack",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n12-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "form-draft-recovery",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n12-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "durable-step-execution",
+				"rank": null,
+				"wrongAdoption": false
+			}
+		]
+	},
+	"shipped": {
+		"summary": {
+			"all": {
+				"first": "92/120 76.7%",
+				"searchFirst": "92/120 76.7%",
+				"top5": "117/120 97.5%",
+				"adoptionPrecision": "6/7 85.7%",
+				"ambiguousAdopted": "1/36 2.8%",
+				"negativeAdopted": "0/36 0.0%"
+			},
+			"de short": {
+				"first": "9/14 64.3%",
+				"searchFirst": "9/14 64.3%",
+				"top5": "14/14 100.0%",
+				"adoptionPrecision": "1/1 100.0%",
+				"ambiguousAdopted": "-",
+				"negativeAdopted": "-"
+			},
+			"ru short": {
+				"first": "9/14 64.3%",
+				"searchFirst": "9/14 64.3%",
+				"top5": "14/14 100.0%",
+				"adoptionPrecision": "1/1 100.0%",
+				"ambiguousAdopted": "-",
+				"negativeAdopted": "-"
+			},
+			"en short": {
+				"first": "14/14 100.0%",
+				"searchFirst": "14/14 100.0%",
+				"top5": "14/14 100.0%",
+				"adoptionPrecision": "4/4 100.0%",
+				"ambiguousAdopted": "-",
+				"negativeAdopted": "-"
+			},
+			"de intent": {
+				"first": "19/26 73.1%",
+				"searchFirst": "19/26 73.1%",
+				"top5": "25/26 96.2%",
+				"adoptionPrecision": "-",
+				"ambiguousAdopted": "-",
+				"negativeAdopted": "-"
+			},
+			"ru intent": {
+				"first": "19/26 73.1%",
+				"searchFirst": "19/26 73.1%",
+				"top5": "24/26 92.3%",
+				"adoptionPrecision": "-",
+				"ambiguousAdopted": "-",
+				"negativeAdopted": "-"
+			},
+			"en intent": {
+				"first": "22/26 84.6%",
+				"searchFirst": "22/26 84.6%",
+				"top5": "26/26 100.0%",
+				"adoptionPrecision": "-",
+				"ambiguousAdopted": "-",
+				"negativeAdopted": "-"
+			},
+			"de ambiguous": {
+				"first": "-",
+				"searchFirst": "-",
+				"top5": "-",
+				"adoptionPrecision": "-",
+				"ambiguousAdopted": "0/12 0.0%",
+				"negativeAdopted": "-"
+			},
+			"ru ambiguous": {
+				"first": "-",
+				"searchFirst": "-",
+				"top5": "-",
+				"adoptionPrecision": "-",
+				"ambiguousAdopted": "0/12 0.0%",
+				"negativeAdopted": "-"
+			},
+			"en ambiguous": {
+				"first": "-",
+				"searchFirst": "-",
+				"top5": "-",
+				"adoptionPrecision": "0/1 0.0%",
+				"ambiguousAdopted": "1/12 8.3%",
+				"negativeAdopted": "-"
+			},
+			"de negative": {
+				"first": "-",
+				"searchFirst": "-",
+				"top5": "-",
+				"adoptionPrecision": "-",
+				"ambiguousAdopted": "-",
+				"negativeAdopted": "0/12 0.0%"
+			},
+			"ru negative": {
+				"first": "-",
+				"searchFirst": "-",
+				"top5": "-",
+				"adoptionPrecision": "-",
+				"ambiguousAdopted": "-",
+				"negativeAdopted": "0/12 0.0%"
+			},
+			"en negative": {
+				"first": "-",
+				"searchFirst": "-",
+				"top5": "-",
+				"adoptionPrecision": "-",
+				"ambiguousAdopted": "-",
+				"negativeAdopted": "0/12 0.0%"
+			}
+		},
+		"rows": [
+			{
+				"id": "h01-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "design-tokens",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h01-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "design-tokens",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h01-en",
+				"status": "selected",
+				"chosen": "design-tokens",
+				"first": "design-tokens",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h02-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "desk-mobile-chrome",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h02-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "desk-panel-menus",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h02-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "desk-workspace",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h03-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "scenario-harness",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h03-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "external-service-runtime",
+				"rank": 5,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h03-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "scenario-harness",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h04-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "deadline-propagation",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h04-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "external-service-runtime",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h04-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "deadline-propagation",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h05-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "comment-free-codebase",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h05-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "self-expressive-refactoring",
+				"rank": 4,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h05-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "comment-free-codebase",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h06-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "image-metadata-reader",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h06-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "file-uploads",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h06-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "file-uploads",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h07-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "desk-spreadsheet-panel",
+				"rank": 4,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h07-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "desk-ai-effects",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h07-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "versioned-document-session",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h08-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "asset-delivery-pipeline",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h08-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "asset-delivery-pipeline",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h08-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "asset-delivery-pipeline",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h09-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "gdpr-data-rights",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h09-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "gdpr-data-rights",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h09-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "gdpr-data-rights",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h10-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "translated-messages",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h10-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "translated-messages",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h10-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "translated-messages",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h11-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "loading-states",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h11-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "loading-states",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h11-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "loading-states",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h12-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "toasts",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h12-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "toasts",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h12-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "toasts",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h13-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "proof-of-work-captcha",
+				"rank": 3,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h13-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "honeypot",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h13-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "honeypot",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h14-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "notification-outbox",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h14-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "notification-outbox",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h14-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "notification-outbox",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h15-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "notification-stream",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h15-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "notification-stream",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h15-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "notification-stream",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h16-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "layered-rag",
+				"rank": 5,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h16-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "chatbot-site-awareness",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h16-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "ai-surfaces",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h17-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "asset-production-engine",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h17-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "asset-production-pipeline",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h17-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "read-aloud",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h18-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "virtualized-rendering",
+				"rank": 11,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h18-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "virtualized-rendering",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h18-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "main-thread-budget",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h19-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "job-scheduling",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h19-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "job-scheduling",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h19-en",
+				"status": "selected",
+				"chosen": "job-scheduling",
+				"first": "job-scheduling",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h20-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "main-thread-budget",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h20-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "wasm-compute-kernel",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h20-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "wasm-compute-kernel",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h21-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "derivation-key",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h21-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "derivation-key",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h21-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "derivation-key",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h22-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "adaptive-spatial-rendering",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h22-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "adaptive-spatial-rendering",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h22-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "adaptive-spatial-rendering",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h23-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "risk-proportionate-assurance",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h23-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "risk-proportionate-assurance",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h23-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "risk-proportionate-assurance",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h24-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "resource-entitlement",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h24-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "resource-entitlement",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h24-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "resource-entitlement",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h25-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "external-service-runtime",
+				"rank": 3,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h25-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "data-movement-efficiency",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h25-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "service-worker-caching",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h26-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "agent-observability",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h26-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "agent-observability",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h26-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "agent-observability",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h27-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "data-computation-efficiency",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h27-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "data-computation-efficiency",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h27-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "virtualized-rendering",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h28-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "no-waterfall-loading",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h28-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "no-waterfall-loading",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h28-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "no-waterfall-loading",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h29-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "graph-modeling",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h29-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "graph-modeling",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h29-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "graph-modeling",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h30-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "cost-efficient-design",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h30-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "resource-entitlement",
+				"rank": 17,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h30-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "static-delivery",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h31-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "scenario-harness",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h31-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "hierarchical-cache",
+				"rank": 3,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h31-en",
+				"status": "selected",
+				"chosen": "singleflight",
+				"first": "singleflight",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h32-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "software-assurance",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h32-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "self-expressive-refactoring",
+				"rank": 6,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h32-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "software-assurance",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h33-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "domain-lexicon",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h33-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "domain-lexicon",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h33-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "domain-lexicon",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h34-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "ag-ui-endpoint",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h34-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "ag-ui-endpoint",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h34-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "ag-ui-endpoint",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h35-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "url-search-state",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h35-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "url-search-state",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h35-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "url-search-state",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h36-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "image-metadata-reader",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h36-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "product-connection-engine",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h36-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "image-metadata-reader",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h37-de",
+				"status": "selected",
+				"chosen": "threlte-integration",
+				"first": "threlte-integration",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h37-ru",
+				"status": "selected",
+				"chosen": "threlte-integration",
+				"first": "threlte-integration",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h37-en",
+				"status": "selected",
+				"chosen": "threlte-integration",
+				"first": "threlte-integration",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h38-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "consent-cookies",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h38-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "pageview-collector",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h38-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "consent-gated-sessions",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h39-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "multi-step-forms",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h39-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "durable-step-execution",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h39-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "multi-step-forms",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h40-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "compute-locality",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h40-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "compute-locality",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "h40-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "compute-locality",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a01-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "hierarchical-cache",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a01-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "hierarchical-cache",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a01-en",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "hierarchical-cache",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a02-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "versioned-document-session",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a02-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "versioned-document-session",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a02-en",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "chatbot-session",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a03-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "grant-requests",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a03-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "deskbot-approval-gate",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a03-en",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "image-metadata-reader",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a04-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "graph-modeling",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a04-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "graph-modeling",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a04-en",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "graph-modeling",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a05-de",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "ai-token-budget",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a05-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "ai-token-budget",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a05-en",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "design-tokens",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a06-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "versioned-document-session",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a06-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "form-draft-recovery",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a06-en",
+				"status": "selected",
+				"chosen": "versioned-document-session",
+				"first": "versioned-document-session",
+				"rank": 1,
+				"wrongAdoption": true
+			},
+			{
+				"id": "a07-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "explosive-discovery",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a07-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "component-system",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a07-en",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "desk-panel-menus",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a08-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "audit-log",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a08-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "audit-log",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a08-en",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "bot-decision-audit",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a09-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "derivation-key",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a09-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "derivation-key",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a09-en",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "derivation-key",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a10-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "resource-consumption-contract",
+				"rank": 4,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a10-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "notification-outbox",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a10-en",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "notification-outbox",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a11-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "main-thread-budget",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a11-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "main-thread-budget",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a11-en",
+				"status": "ambiguous",
+				"chosen": null,
+				"first": "ai-token-budget",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a12-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "deskbot-approval-gate",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a12-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "toasts",
+				"rank": 1,
+				"wrongAdoption": false
+			},
+			{
+				"id": "a12-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "url-search-state",
+				"rank": 2,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n01-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "optimistic-mutation",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n01-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "compute-locality",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n01-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "agent-experience",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n02-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "singleflight",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n02-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "user-journeys",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n02-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "idle-work",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n03-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "static-delivery",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n03-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "intent-driven-execution",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n03-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "asset-production-engine",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n04-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "asset-production-engine",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n04-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "dev-to-prod-schema-workflow",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n04-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "url-search-state",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n05-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "object-storage-adapter",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n05-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "read-aloud",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n05-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "mcp-authorization",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n06-de",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n06-ru",
+				"status": "unmatched",
+				"chosen": null,
+				"first": null,
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n06-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "modal-layer-stack",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n07-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "desk-mobile-chrome",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n07-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "asset-rights-manifest",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n07-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "resource-anchor-integrity",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n08-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "pim-sheet-transform",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n08-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "pim-sheet-transform",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n08-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "file-uploads",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n09-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "external-service-runtime",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n09-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "agent-experience",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n09-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "data-computation-efficiency",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n10-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "data-retention",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n10-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "encryption-key-ring",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n10-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "proof-of-work-captcha",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n11-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "dynamic-attributes",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n11-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "dynamic-attributes",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n11-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "dynamic-attributes",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n12-de",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "modal-layer-stack",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n12-ru",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "form-draft-recovery",
+				"rank": null,
+				"wrongAdoption": false
+			},
+			{
+				"id": "n12-en",
+				"status": "insufficient",
+				"chosen": null,
+				"first": "durable-step-execution",
+				"rank": null,
+				"wrongAdoption": false
+			}
+		]
+	}
+}
