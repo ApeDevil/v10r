@@ -36,7 +36,10 @@ const picture = (page: Page) =>
 		.locator('svg path')
 		.evaluateAll((paths) =>
 			paths.map((path) =>
-				['d', 'data-feature', 'fill-opacity', 'fill'].map((name) => path.getAttribute(name) ?? '').join(' | '),
+				[
+					path.closest('g')?.getAttribute('transform') ?? '',
+					...['d', 'data-feature', 'fill-opacity', 'fill'].map((name) => path.getAttribute(name) ?? ''),
+				].join(' | '),
 			),
 		);
 

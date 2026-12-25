@@ -50,7 +50,24 @@ overlap in part; every profile moves the same way.
 What is left in an unfold is change: about 144 opacities a picture fade, and the solids that differ between
 parent and child reshape. That second half is where the frames over 16.7 ms are.
 
-@@APP@@
+## In the application
+
+The built product browser on low-phone, SVG unless said, three runs a side in turn, with `frame-bottleneck-probe.ts --part scenes`.
+Runs' medians, before → after:
+
+| | Before | After |
+|---|---|---|
+| at rest: pictures a second | 0, 0, 0 | 0, 0, 0 |
+| at rest: main-thread ms a second | 1.8, 2.1, 2.0 | 1.5, 1.9, 1.9 |
+| ambient motion, 30 pictures a second: main-thread ms a second | 746, 712, 829 | 531, 565, 675 |
+| unfold: p50 a frame | 48.1, 40.1, 50.9 | 24.8, 30.0, 40.8 |
+| unfold: p95 a frame | 74.1, 69.2, 74.4 | 67.0, 68.2, 99.6 |
+| reduced motion, one swap: p95 | 109, 124, 117 | 94, 104, 110 |
+| unfold, software WebGL: p50 | 23.6, 28.0, 27.9 | 22.7, 24.6, 37.4 |
+
+At rest nothing was drawn before either. The slowest frames of an unfold did not clearly get shorter in the application:
+they hold the first picture, which creates the copies, and the page around the stage. WebGL draws the same pose as before
+and shows no change that can be told from noise.
 
 ## The same picture
 
