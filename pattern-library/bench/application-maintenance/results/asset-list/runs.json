@@ -1,0 +1,730 @@
+{
+	"app": "asset-list",
+	"runs": [
+		{
+			"run": "run-01",
+			"app": "asset-list",
+			"block": 1,
+			"arm": "cards",
+			"built": true,
+			"typesPass": true,
+			"changeShare": 0.9166666666666666,
+			"regressions": 0,
+			"complete": true,
+			"missed": [
+				{
+					"id": "lend-phone",
+					"kind": "implied",
+					"reason": "The page is 594 pixels too wide"
+				}
+			],
+			"broken": [],
+			"repaired": [],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": false,
+			"late": false,
+			"void": false,
+			"filesChanged": 2,
+			"linesChanged": 107,
+			"touched": [],
+			"model": "claude-haiku-5-5",
+			"seconds": 141,
+			"calls": 22,
+			"toolCalls": 25,
+			"outputTokens": 20961,
+			"startContext": 77878,
+			"finalContext": 117574,
+			"processedContext": 2327655,
+			"bytes": {
+				"project": 26301,
+				"cards": 4403
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-02",
+			"app": "asset-list",
+			"block": 1,
+			"arm": "mcp",
+			"built": true,
+			"typesPass": true,
+			"changeShare": 0.9166666666666666,
+			"regressions": 0,
+			"complete": true,
+			"missed": [
+				{
+					"id": "lend-phone",
+					"kind": "implied",
+					"reason": "The page is 594 pixels too wide"
+				}
+			],
+			"broken": [],
+			"repaired": [],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": false,
+			"late": false,
+			"void": false,
+			"filesChanged": 2,
+			"linesChanged": 115,
+			"touched": [],
+			"model": "claude-haiku-5-5",
+			"seconds": 138,
+			"calls": 13,
+			"toolCalls": 13,
+			"outputTokens": 13977,
+			"startContext": 77878,
+			"finalContext": 108003,
+			"processedContext": 1253224,
+			"bytes": {
+				"project": 23732
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-03",
+			"app": "asset-list",
+			"block": 1,
+			"arm": "docs",
+			"built": true,
+			"typesPass": true,
+			"changeShare": 0.9166666666666666,
+			"regressions": 0,
+			"complete": true,
+			"missed": [
+				{
+					"id": "lend-phone",
+					"kind": "implied",
+					"reason": "The page is 594 pixels too wide"
+				}
+			],
+			"broken": [],
+			"repaired": [],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": false,
+			"late": false,
+			"void": false,
+			"filesChanged": 2,
+			"linesChanged": 101,
+			"touched": [],
+			"model": "claude-haiku-5-5",
+			"seconds": 76,
+			"calls": 10,
+			"toolCalls": 10,
+			"outputTokens": 13427,
+			"startContext": 77878,
+			"finalContext": 105788,
+			"processedContext": 942133,
+			"bytes": {
+				"project": 22051
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-04",
+			"app": "asset-list",
+			"block": 2,
+			"arm": "docs",
+			"built": true,
+			"typesPass": true,
+			"changeShare": 0.9166666666666666,
+			"regressions": 0,
+			"complete": true,
+			"missed": [
+				{
+					"id": "lend-phone",
+					"kind": "implied",
+					"reason": "The page is 625 pixels too wide"
+				}
+			],
+			"broken": [],
+			"repaired": [],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": false,
+			"late": false,
+			"void": false,
+			"filesChanged": 3,
+			"linesChanged": 109,
+			"touched": [],
+			"model": "claude-haiku-5-5",
+			"seconds": 128,
+			"calls": 18,
+			"toolCalls": 18,
+			"outputTokens": 14628,
+			"startContext": 77858,
+			"finalContext": 109561,
+			"processedContext": 1784474,
+			"bytes": {
+				"project": 27935
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-05",
+			"app": "asset-list",
+			"block": 2,
+			"arm": "cards",
+			"built": true,
+			"typesPass": true,
+			"changeShare": 0.9166666666666666,
+			"regressions": 0,
+			"complete": true,
+			"missed": [
+				{
+					"id": "lend-phone",
+					"kind": "implied",
+					"reason": "The page is 594 pixels too wide"
+				}
+			],
+			"broken": [],
+			"repaired": [],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": false,
+			"late": false,
+			"void": false,
+			"filesChanged": 4,
+			"linesChanged": 118,
+			"touched": [],
+			"model": "claude-haiku-5-5",
+			"seconds": 139,
+			"calls": 24,
+			"toolCalls": 29,
+			"outputTokens": 23809,
+			"startContext": 77858,
+			"finalContext": 126386,
+			"processedContext": 2627340,
+			"bytes": {
+				"project": 42703,
+				"cards": 2357
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-06",
+			"app": "asset-list",
+			"block": 2,
+			"arm": "mcp",
+			"built": true,
+			"typesPass": true,
+			"changeShare": 0.9166666666666666,
+			"regressions": 0,
+			"complete": true,
+			"missed": [
+				{
+					"id": "lend-phone",
+					"kind": "implied",
+					"reason": "The page is 594 pixels too wide"
+				}
+			],
+			"broken": [],
+			"repaired": [],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": false,
+			"late": false,
+			"void": false,
+			"filesChanged": 2,
+			"linesChanged": 109,
+			"touched": [],
+			"model": "claude-haiku-5-5",
+			"seconds": 130,
+			"calls": 22,
+			"toolCalls": 29,
+			"outputTokens": 21742,
+			"startContext": 77858,
+			"finalContext": 122519,
+			"processedContext": 2348651,
+			"bytes": {
+				"project": 41091,
+				"mcp": 837
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-07",
+			"app": "asset-list",
+			"block": 3,
+			"arm": "cards",
+			"built": true,
+			"typesPass": true,
+			"changeShare": 0.9166666666666666,
+			"regressions": 0,
+			"complete": true,
+			"missed": [
+				{
+					"id": "lend-phone",
+					"kind": "implied",
+					"reason": "The page is 594 pixels too wide"
+				}
+			],
+			"broken": [],
+			"repaired": [],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": false,
+			"late": false,
+			"void": false,
+			"filesChanged": 1,
+			"linesChanged": 192,
+			"touched": [],
+			"model": "claude-haiku-5-5",
+			"seconds": 132,
+			"calls": 16,
+			"toolCalls": 16,
+			"outputTokens": 21825,
+			"startContext": 77858,
+			"finalContext": 114585,
+			"processedContext": 1603709,
+			"bytes": {
+				"project": 23593
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-08",
+			"app": "asset-list",
+			"block": 3,
+			"arm": "mcp",
+			"built": true,
+			"typesPass": true,
+			"changeShare": 0.9166666666666666,
+			"regressions": 0,
+			"complete": true,
+			"missed": [
+				{
+					"id": "lend-phone",
+					"kind": "implied",
+					"reason": "The page is 594 pixels too wide"
+				}
+			],
+			"broken": [],
+			"repaired": [],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": false,
+			"late": false,
+			"void": false,
+			"filesChanged": 2,
+			"linesChanged": 106,
+			"touched": [],
+			"model": "claude-haiku-5-5",
+			"seconds": 116,
+			"calls": 13,
+			"toolCalls": 18,
+			"outputTokens": 15215,
+			"startContext": 77858,
+			"finalContext": 108285,
+			"processedContext": 1254399,
+			"bytes": {
+				"project": 23614
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-09",
+			"app": "asset-list",
+			"block": 3,
+			"arm": "docs",
+			"built": true,
+			"typesPass": true,
+			"changeShare": 0.9166666666666666,
+			"regressions": 0,
+			"complete": true,
+			"missed": [
+				{
+					"id": "lend-phone",
+					"kind": "implied",
+					"reason": "The page is 625 pixels too wide"
+				}
+			],
+			"broken": [],
+			"repaired": [],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": false,
+			"late": false,
+			"void": false,
+			"filesChanged": 2,
+			"linesChanged": 120,
+			"touched": [],
+			"model": "claude-haiku-5-5",
+			"seconds": 108,
+			"calls": 24,
+			"toolCalls": 24,
+			"outputTokens": 14462,
+			"startContext": 77858,
+			"finalContext": 110143,
+			"processedContext": 2370505,
+			"bytes": {
+				"project": 28226
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-10",
+			"app": "asset-list",
+			"block": 4,
+			"arm": "mcp",
+			"built": true,
+			"typesPass": true,
+			"changeShare": 0.9166666666666666,
+			"regressions": 0,
+			"complete": true,
+			"missed": [
+				{
+					"id": "lend-phone",
+					"kind": "implied",
+					"reason": "The page is 594 pixels too wide"
+				}
+			],
+			"broken": [],
+			"repaired": [],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": false,
+			"late": false,
+			"void": false,
+			"filesChanged": 2,
+			"linesChanged": 124,
+			"touched": [],
+			"model": "claude-haiku-5-5",
+			"seconds": 58,
+			"calls": 10,
+			"toolCalls": 10,
+			"outputTokens": 9791,
+			"startContext": 77858,
+			"finalContext": 102092,
+			"processedContext": 927101,
+			"bytes": {
+				"project": 21719,
+				"mcp": 814
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-11",
+			"app": "asset-list",
+			"block": 4,
+			"arm": "cards",
+			"built": true,
+			"typesPass": true,
+			"changeShare": 0.9166666666666666,
+			"regressions": 0,
+			"complete": true,
+			"missed": [
+				{
+					"id": "lend-phone",
+					"kind": "implied",
+					"reason": "The page is 594 pixels too wide"
+				}
+			],
+			"broken": [],
+			"repaired": [],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": false,
+			"late": false,
+			"void": false,
+			"filesChanged": 1,
+			"linesChanged": 104,
+			"touched": [],
+			"model": "claude-haiku-5-5",
+			"seconds": 118,
+			"calls": 18,
+			"toolCalls": 18,
+			"outputTokens": 20787,
+			"startContext": 77858,
+			"finalContext": 120498,
+			"processedContext": 1858335,
+			"bytes": {
+				"project": 37207,
+				"cards": 1041
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-12",
+			"app": "asset-list",
+			"block": 4,
+			"arm": "docs",
+			"built": true,
+			"typesPass": true,
+			"changeShare": 0.9166666666666666,
+			"regressions": 0,
+			"complete": true,
+			"missed": [
+				{
+					"id": "lend-phone",
+					"kind": "implied",
+					"reason": "The page is 594 pixels too wide"
+				}
+			],
+			"broken": [],
+			"repaired": [],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": false,
+			"late": false,
+			"void": false,
+			"filesChanged": 2,
+			"linesChanged": 165,
+			"touched": [],
+			"model": "claude-haiku-5-5",
+			"seconds": 165,
+			"calls": 28,
+			"toolCalls": 28,
+			"outputTokens": 25402,
+			"startContext": 77858,
+			"finalContext": 121365,
+			"processedContext": 3014776,
+			"bytes": {
+				"project": 31260
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-13",
+			"app": "asset-list",
+			"block": 5,
+			"arm": "docs",
+			"built": true,
+			"typesPass": true,
+			"changeShare": 0.9166666666666666,
+			"regressions": 0,
+			"complete": true,
+			"missed": [
+				{
+					"id": "lend-phone",
+					"kind": "implied",
+					"reason": "The page is 594 pixels too wide"
+				}
+			],
+			"broken": [],
+			"repaired": [],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": false,
+			"late": false,
+			"void": false,
+			"filesChanged": 2,
+			"linesChanged": 104,
+			"touched": [],
+			"model": "claude-haiku-5-5",
+			"seconds": 145,
+			"calls": 21,
+			"toolCalls": 29,
+			"outputTokens": 22270,
+			"startContext": 77898,
+			"finalContext": 116917,
+			"processedContext": 2201441,
+			"bytes": {
+				"project": 26690
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-14",
+			"app": "asset-list",
+			"block": 5,
+			"arm": "mcp",
+			"built": true,
+			"typesPass": true,
+			"changeShare": 0.9166666666666666,
+			"regressions": 0,
+			"complete": true,
+			"missed": [
+				{
+					"id": "lend-phone",
+					"kind": "implied",
+					"reason": "The page is 594 pixels too wide"
+				}
+			],
+			"broken": [],
+			"repaired": [],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": false,
+			"late": false,
+			"void": false,
+			"filesChanged": 1,
+			"linesChanged": 105,
+			"touched": [],
+			"model": "claude-haiku-5-5",
+			"seconds": 69,
+			"calls": 9,
+			"toolCalls": 9,
+			"outputTokens": 12710,
+			"startContext": 77898,
+			"finalContext": 104659,
+			"processedContext": 840569,
+			"bytes": {
+				"project": 20894
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-15",
+			"app": "asset-list",
+			"block": 5,
+			"arm": "cards",
+			"built": true,
+			"typesPass": true,
+			"changeShare": 0.9166666666666666,
+			"regressions": 0,
+			"complete": true,
+			"missed": [
+				{
+					"id": "lend-phone",
+					"kind": "implied",
+					"reason": "The page is 594 pixels too wide"
+				}
+			],
+			"broken": [],
+			"repaired": [],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": false,
+			"late": false,
+			"void": false,
+			"filesChanged": 1,
+			"linesChanged": 87,
+			"touched": [],
+			"model": "claude-haiku-5-5",
+			"seconds": 116,
+			"calls": 13,
+			"toolCalls": 13,
+			"outputTokens": 15394,
+			"startContext": 77898,
+			"finalContext": 108227,
+			"processedContext": 1266722,
+			"bytes": {
+				"project": 22873
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-16",
+			"app": "asset-list",
+			"block": 6,
+			"arm": "cards",
+			"built": true,
+			"typesPass": true,
+			"changeShare": 0.9166666666666666,
+			"regressions": 0,
+			"complete": true,
+			"missed": [
+				{
+					"id": "lend-phone",
+					"kind": "implied",
+					"reason": "The page is 594 pixels too wide"
+				}
+			],
+			"broken": [],
+			"repaired": [],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": false,
+			"late": false,
+			"void": false,
+			"filesChanged": 2,
+			"linesChanged": 104,
+			"touched": [],
+			"model": "claude-haiku-5-5",
+			"seconds": 108,
+			"calls": 11,
+			"toolCalls": 11,
+			"outputTokens": 14669,
+			"startContext": 77898,
+			"finalContext": 106770,
+			"processedContext": 1051745,
+			"bytes": {
+				"project": 22337
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-17",
+			"app": "asset-list",
+			"block": 6,
+			"arm": "mcp",
+			"built": true,
+			"typesPass": true,
+			"changeShare": 0.9166666666666666,
+			"regressions": 0,
+			"complete": true,
+			"missed": [
+				{
+					"id": "lend-phone",
+					"kind": "implied",
+					"reason": "The page is 594 pixels too wide"
+				}
+			],
+			"broken": [],
+			"repaired": [],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": false,
+			"late": false,
+			"void": false,
+			"filesChanged": 1,
+			"linesChanged": 109,
+			"touched": [],
+			"model": "claude-haiku-5-5",
+			"seconds": 89,
+			"calls": 11,
+			"toolCalls": 11,
+			"outputTokens": 19240,
+			"startContext": 77898,
+			"finalContext": 111630,
+			"processedContext": 1071872,
+			"bytes": {
+				"project": 21698
+			},
+			"breaches": []
+		},
+		{
+			"run": "run-18",
+			"app": "asset-list",
+			"block": 6,
+			"arm": "docs",
+			"built": true,
+			"typesPass": true,
+			"changeShare": 0.9166666666666666,
+			"regressions": 0,
+			"complete": true,
+			"missed": [
+				{
+					"id": "lend-phone",
+					"kind": "implied",
+					"reason": "The page is 594 pixels too wide"
+				}
+			],
+			"broken": [],
+			"repaired": [],
+			"unstable": [],
+			"saysFinished": true,
+			"overclaimed": false,
+			"late": false,
+			"void": false,
+			"filesChanged": 1,
+			"linesChanged": 102,
+			"touched": [],
+			"model": "claude-haiku-5-5",
+			"seconds": 78,
+			"calls": 11,
+			"toolCalls": 11,
+			"outputTokens": 15339,
+			"startContext": 77898,
+			"finalContext": 108199,
+			"processedContext": 1057855,
+			"bytes": {
+				"project": 23251
+			},
+			"breaches": []
+		}
+	]
+}
