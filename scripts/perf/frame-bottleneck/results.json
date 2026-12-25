@@ -1,0 +1,1442 @@
+{
+	"pictures · light · desktop": {
+		"pictures": 12,
+		"pixels": 11261440,
+		"drawn": 1348732,
+		"anyDifference": 158492,
+		"over8": 1932,
+		"over32": 69,
+		"offEdge": 0,
+		"largest": 61
+	},
+	"pictures · dark · desktop": {
+		"pictures": 12,
+		"pixels": 11261440,
+		"drawn": 1348319,
+		"anyDifference": 125697,
+		"over8": 4007,
+		"over32": 184,
+		"offEdge": 0,
+		"largest": 61
+	},
+	"pictures · light · mid-phone": {
+		"pictures": 12,
+		"pixels": 19501968,
+		"drawn": 2981777,
+		"anyDifference": 694448,
+		"over8": 176930,
+		"over32": 23072,
+		"offEdge": 82,
+		"largest": 131
+	},
+	"pictures · dark · mid-phone": {
+		"pictures": 12,
+		"pixels": 19501968,
+		"drawn": 2983493,
+		"anyDifference": 697028,
+		"over8": 225997,
+		"over32": 44481,
+		"offEdge": 71,
+		"largest": 127
+	},
+	"pictures · light · low-phone": {
+		"pictures": 12,
+		"pixels": 8640000,
+		"drawn": 1328158,
+		"anyDifference": 324051,
+		"over8": 124539,
+		"over32": 32523,
+		"offEdge": 19,
+		"largest": 167
+	},
+	"pictures · dark · low-phone": {
+		"pictures": 12,
+		"pixels": 8640000,
+		"drawn": 1327761,
+		"anyDifference": 312438,
+		"over8": 146621,
+		"over32": 50544,
+		"offEdge": 33,
+		"largest": 207
+	},
+	"drawing · no-drawing · unfold · low-phone": {
+		"frames": 405,
+		"mainP50": 7.5,
+		"mainP50PerRun": [
+			7.4,
+			7.6
+		],
+		"mainP95": 11.5,
+		"overTarget": 0,
+		"intervalP50": 16.7,
+		"intervalP95": 17.6,
+		"refreshesMissed": 0,
+		"stageP50": {
+			"script": 6.7,
+			"gc": 0,
+			"style": 0,
+			"layout": 0,
+			"paint": 0,
+			"commit": 0,
+			"other": 0.1
+		},
+		"stageP95": {
+			"script": 8.7,
+			"gc": 3.2,
+			"style": 0,
+			"layout": 0,
+			"paint": 0,
+			"commit": 1.3,
+			"other": 1.5
+		},
+		"elsewhereMean": {
+			"raster": 0,
+			"display": 0,
+			"gpuCommands": 0
+		}
+	},
+	"drawing · svg · unfold · low-phone": {
+		"frames": 402,
+		"mainP50": 34.4,
+		"mainP50PerRun": [
+			33.1,
+			36.4
+		],
+		"mainP95": 45.1,
+		"overTarget": 98.5,
+		"intervalP50": 34.8,
+		"intervalP95": 45.2,
+		"refreshesMissed": 50.1,
+		"stageP50": {
+			"script": 18.1,
+			"gc": 0,
+			"style": 9,
+			"layout": 1.1,
+			"paint": 5.2,
+			"commit": 0.1,
+			"other": 0.9
+		},
+		"stageP95": {
+			"script": 22.8,
+			"gc": 7.6,
+			"style": 12.6,
+			"layout": 2,
+			"paint": 6.8,
+			"commit": 1.4,
+			"other": 6.6
+		},
+		"elsewhereMean": {
+			"raster": 1.6,
+			"display": 0.3,
+			"gpuCommands": 0
+		}
+	},
+	"drawing · svg-by-hand · unfold · low-phone": {
+		"frames": 403,
+		"mainP50": 28.7,
+		"mainP50PerRun": [
+			27.3,
+			30
+		],
+		"mainP95": 41.3,
+		"overTarget": 92.6,
+		"intervalP50": 28.8,
+		"intervalP95": 41.3,
+		"refreshesMissed": 42.3,
+		"stageP50": {
+			"script": 13.7,
+			"gc": 0,
+			"style": 7.6,
+			"layout": 1,
+			"paint": 4.9,
+			"commit": 0.1,
+			"other": 1
+		},
+		"stageP95": {
+			"script": 18,
+			"gc": 4.2,
+			"style": 12.4,
+			"layout": 2,
+			"paint": 6.5,
+			"commit": 1.3,
+			"other": 6.9
+		},
+		"elsewhereMean": {
+			"raster": 1.5,
+			"display": 0.3,
+			"gpuCommands": 0
+		}
+	},
+	"drawing · canvas-2d-path-data · unfold · low-phone": {
+		"frames": 402,
+		"mainP50": 35.1,
+		"mainP50PerRun": [
+			33.2,
+			36.3
+		],
+		"mainP95": 44.7,
+		"overTarget": 99.5,
+		"intervalP50": 35.2,
+		"intervalP95": 44.7,
+		"refreshesMissed": 51.4,
+		"stageP50": {
+			"script": 18.4,
+			"gc": 0,
+			"style": 0,
+			"layout": 0,
+			"paint": 0,
+			"commit": 13.4,
+			"other": 1.1
+		},
+		"stageP95": {
+			"script": 23.3,
+			"gc": 6.1,
+			"style": 0,
+			"layout": 0,
+			"paint": 1.3,
+			"commit": 16.3,
+			"other": 7.3
+		},
+		"elsewhereMean": {
+			"raster": 0,
+			"display": 0.9,
+			"gpuCommands": 0
+		}
+	},
+	"drawing · canvas-2d · unfold · low-phone": {
+		"frames": 402,
+		"mainP50": 25.7,
+		"mainP50PerRun": [
+			25.3,
+			25.9
+		],
+		"mainP95": 30.2,
+		"overTarget": 100,
+		"intervalP50": 26,
+		"intervalP95": 30.4,
+		"refreshesMissed": 41.5,
+		"stageP50": {
+			"script": 11.7,
+			"gc": 0,
+			"style": 0,
+			"layout": 0,
+			"paint": 0,
+			"commit": 13,
+			"other": 0.3
+		},
+		"stageP95": {
+			"script": 14,
+			"gc": 3.1,
+			"style": 0,
+			"layout": 0,
+			"paint": 1.1,
+			"commit": 15.3,
+			"other": 1.9
+		},
+		"elsewhereMean": {
+			"raster": 0,
+			"display": 0.9,
+			"gpuCommands": 0
+		}
+	},
+	"drawing · canvas-2d-one-pixel · unfold · low-phone": {
+		"frames": 402,
+		"mainP50": 15.5,
+		"mainP50PerRun": [
+			15,
+			15.9
+		],
+		"mainP95": 19.7,
+		"overTarget": 27.4,
+		"intervalP50": 16.7,
+		"intervalP95": 20,
+		"refreshesMissed": 0.2,
+		"stageP50": {
+			"script": 11.6,
+			"gc": 0,
+			"style": 0,
+			"layout": 0,
+			"paint": 0,
+			"commit": 2.8,
+			"other": 0.3
+		},
+		"stageP95": {
+			"script": 14.7,
+			"gc": 2.9,
+			"style": 0,
+			"layout": 0,
+			"paint": 1.1,
+			"commit": 3.9,
+			"other": 1.8
+		},
+		"elsewhereMean": {
+			"raster": 0,
+			"display": 0.1,
+			"gpuCommands": 0
+		}
+	},
+	"drawing · webgl · unfold · low-phone": {
+		"frames": 402,
+		"mainP50": 17.2,
+		"mainP50PerRun": [
+			16.8,
+			17.4
+		],
+		"mainP95": 22.4,
+		"overTarget": 64.7,
+		"intervalP50": 17.5,
+		"intervalP95": 22.6,
+		"refreshesMissed": 1.2,
+		"stageP50": {
+			"script": 8.5,
+			"gc": 0,
+			"style": 0,
+			"layout": 0,
+			"paint": 0.1,
+			"commit": 7.3,
+			"other": 0.5
+		},
+		"stageP95": {
+			"script": 10.2,
+			"gc": 3.8,
+			"style": 1.1,
+			"layout": 0,
+			"paint": 1.4,
+			"commit": 8.9,
+			"other": 1.9
+		},
+		"elsewhereMean": {
+			"raster": 0,
+			"display": 0.8,
+			"gpuCommands": 3.8
+		}
+	},
+	"drawing · no-drawing · swap · low-phone": {
+		"frames": 117,
+		"mainP50": 5.5,
+		"mainP50PerRun": [
+			5.5,
+			5.7
+		],
+		"mainP95": 8.5,
+		"overTarget": 0,
+		"intervalP50": 16.6,
+		"intervalP95": 17.7,
+		"refreshesMissed": 0,
+		"stageP50": {
+			"script": 4.6,
+			"gc": 0,
+			"style": 0,
+			"layout": 0,
+			"paint": 0,
+			"commit": 0,
+			"other": 0.1
+		},
+		"stageP95": {
+			"script": 6.1,
+			"gc": 2.4,
+			"style": 0,
+			"layout": 0,
+			"paint": 0,
+			"commit": 1.4,
+			"other": 1.7
+		},
+		"elsewhereMean": {
+			"raster": 0,
+			"display": 0,
+			"gpuCommands": 0
+		}
+	},
+	"drawing · svg · swap · low-phone": {
+		"frames": 114,
+		"mainP50": 28.1,
+		"mainP50PerRun": [
+			27.9,
+			29.7
+		],
+		"mainP95": 49.1,
+		"overTarget": 99.1,
+		"intervalP50": 28.5,
+		"intervalP95": 49.1,
+		"refreshesMissed": 46.7,
+		"stageP50": {
+			"script": 15.9,
+			"gc": 0,
+			"style": 4.9,
+			"layout": 0.6,
+			"paint": 4.6,
+			"commit": 0.1,
+			"other": 1.3
+		},
+		"stageP95": {
+			"script": 21.5,
+			"gc": 10.2,
+			"style": 6.9,
+			"layout": 1.5,
+			"paint": 5.9,
+			"commit": 1.2,
+			"other": 6.6
+		},
+		"elsewhereMean": {
+			"raster": 1.2,
+			"display": 0.3,
+			"gpuCommands": 0
+		}
+	},
+	"drawing · svg-by-hand · swap · low-phone": {
+		"frames": 114,
+		"mainP50": 21.5,
+		"mainP50PerRun": [
+			20.5,
+			22.5
+		],
+		"mainP95": 26.5,
+		"overTarget": 99.1,
+		"intervalP50": 21.8,
+		"intervalP95": 26.5,
+		"refreshesMissed": 9.5,
+		"stageP50": {
+			"script": 10.4,
+			"gc": 0,
+			"style": 4.6,
+			"layout": 0.6,
+			"paint": 4.3,
+			"commit": 0.1,
+			"other": 0.7
+		},
+		"stageP95": {
+			"script": 12.8,
+			"gc": 3.9,
+			"style": 5.7,
+			"layout": 1.5,
+			"paint": 5.6,
+			"commit": 1.3,
+			"other": 2.8
+		},
+		"elsewhereMean": {
+			"raster": 1.2,
+			"display": 0.3,
+			"gpuCommands": 0
+		}
+	},
+	"drawing · canvas-2d-path-data · swap · low-phone": {
+		"frames": 114,
+		"mainP50": 25.4,
+		"mainP50PerRun": [
+			25.1,
+			26.5
+		],
+		"mainP95": 33.2,
+		"overTarget": 100,
+		"intervalP50": 25.5,
+		"intervalP95": 33.3,
+		"refreshesMissed": 36.7,
+		"stageP50": {
+			"script": 13.5,
+			"gc": 0,
+			"style": 0,
+			"layout": 0,
+			"paint": 0,
+			"commit": 10.5,
+			"other": 0.2
+		},
+		"stageP95": {
+			"script": 16.5,
+			"gc": 4.5,
+			"style": 0,
+			"layout": 0,
+			"paint": 1.2,
+			"commit": 12.6,
+			"other": 2.4
+		},
+		"elsewhereMean": {
+			"raster": 0,
+			"display": 0.9,
+			"gpuCommands": 0
+		}
+	},
+	"drawing · canvas-2d · swap · low-phone": {
+		"frames": 114,
+		"mainP50": 19.4,
+		"mainP50PerRun": [
+			18.9,
+			20.4
+		],
+		"mainP95": 23.6,
+		"overTarget": 98.2,
+		"intervalP50": 19.5,
+		"intervalP95": 23.6,
+		"refreshesMissed": 2.6,
+		"stageP50": {
+			"script": 8.2,
+			"gc": 0,
+			"style": 0,
+			"layout": 0,
+			"paint": 0,
+			"commit": 10,
+			"other": 0.4
+		},
+		"stageP95": {
+			"script": 10,
+			"gc": 2.8,
+			"style": 0,
+			"layout": 0,
+			"paint": 1.2,
+			"commit": 11.3,
+			"other": 2.5
+		},
+		"elsewhereMean": {
+			"raster": 0,
+			"display": 0.8,
+			"gpuCommands": 0
+		}
+	},
+	"drawing · canvas-2d-one-pixel · swap · low-phone": {
+		"frames": 114,
+		"mainP50": 10.8,
+		"mainP50PerRun": [
+			9.9,
+			11.3
+		],
+		"mainP95": 13.9,
+		"overTarget": 0.9,
+		"intervalP50": 16.7,
+		"intervalP95": 17.6,
+		"refreshesMissed": 0,
+		"stageP50": {
+			"script": 7.6,
+			"gc": 0,
+			"style": 0,
+			"layout": 0,
+			"paint": 0,
+			"commit": 1.8,
+			"other": 0.3
+		},
+		"stageP95": {
+			"script": 10.3,
+			"gc": 2.2,
+			"style": 0,
+			"layout": 0,
+			"paint": 0.9,
+			"commit": 3,
+			"other": 2.2
+		},
+		"elsewhereMean": {
+			"raster": 0,
+			"display": 0.1,
+			"gpuCommands": 0
+		}
+	},
+	"drawing · webgl · swap · low-phone": {
+		"frames": 114,
+		"mainP50": 13.2,
+		"mainP50PerRun": [
+			12.7,
+			14
+		],
+		"mainP95": 16,
+		"overTarget": 1.8,
+		"intervalP50": 16.8,
+		"intervalP95": 17.5,
+		"refreshesMissed": 0,
+		"stageP50": {
+			"script": 5.3,
+			"gc": 0,
+			"style": 0,
+			"layout": 0,
+			"paint": 0.1,
+			"commit": 6.1,
+			"other": 0.5
+		},
+		"stageP95": {
+			"script": 6.5,
+			"gc": 2.5,
+			"style": 1.2,
+			"layout": 0,
+			"paint": 1.4,
+			"commit": 8.1,
+			"other": 2.1
+		},
+		"elsewhereMean": {
+			"raster": 0,
+			"display": 0.8,
+			"gpuCommands": 3
+		}
+	},
+	"scene · unfold-svg · low-phone": {
+		"frames": 286,
+		"mainP50": 35.4,
+		"mainP50PerRun": [
+			32.9,
+			38
+		],
+		"mainP95": 60.4,
+		"overTarget": 92,
+		"intervalP50": 35.5,
+		"intervalP95": 60.4,
+		"refreshesMissed": 55,
+		"stageP50": {
+			"script": 16.8,
+			"gc": 0,
+			"style": 8.8,
+			"layout": 1.4,
+			"paint": 5.2,
+			"commit": 0.1,
+			"other": 1.4
+		},
+		"stageP95": {
+			"script": 28.5,
+			"gc": 0,
+			"style": 23,
+			"layout": 2.5,
+			"paint": 8.2,
+			"commit": 1.4,
+			"other": 4.9
+		},
+		"elsewhereMean": {
+			"raster": 1.2,
+			"display": 0.6,
+			"gpuCommands": 0
+		}
+	},
+	"scene · unfold-webgl-software · low-phone": {
+		"frames": 557,
+		"mainP50": 16.1,
+		"mainP50PerRun": [
+			15.9,
+			16.6
+		],
+		"mainP95": 24.6,
+		"overTarget": 44.7,
+		"intervalP50": 17,
+		"intervalP95": 24.9,
+		"refreshesMissed": 4.6,
+		"stageP50": {
+			"script": 7.5,
+			"gc": 0,
+			"style": 0.1,
+			"layout": 0,
+			"paint": 1.3,
+			"commit": 5.5,
+			"other": 0.9
+		},
+		"stageP95": {
+			"script": 10.8,
+			"gc": 4.3,
+			"style": 1.6,
+			"layout": 1.2,
+			"paint": 3.9,
+			"commit": 8.3,
+			"other": 3.3
+		},
+		"elsewhereMean": {
+			"raster": 0.1,
+			"display": 0.8,
+			"gpuCommands": 2.7
+		}
+	},
+	"scene · unfold-svg-reduced-motion · low-phone": {
+		"frames": 207,
+		"mainP50": 3.6,
+		"mainP50PerRun": [
+			2.7,
+			6.8
+		],
+		"mainP95": 91.7,
+		"overTarget": 25.1,
+		"intervalP50": 16.7,
+		"intervalP95": 92,
+		"refreshesMissed": 29.4,
+		"stageP50": {
+			"script": 0.7,
+			"gc": 0,
+			"style": 0,
+			"layout": 0,
+			"paint": 0,
+			"commit": 0.1,
+			"other": 1.1
+		},
+		"stageP95": {
+			"script": 38.9,
+			"gc": 0,
+			"style": 30.5,
+			"layout": 5.2,
+			"paint": 7.3,
+			"commit": 1.3,
+			"other": 15
+		},
+		"elsewhereMean": {
+			"raster": 0.2,
+			"display": 0.1,
+			"gpuCommands": 0
+		}
+	},
+	"scene · narrative-svg · low-phone": {
+		"frames": 538,
+		"mainP50": 5.7,
+		"mainP50PerRun": [
+			5.4,
+			6
+		],
+		"mainP95": 14.7,
+		"overTarget": 2.8,
+		"intervalP50": 16.7,
+		"intervalP95": 17.7,
+		"refreshesMissed": 0.2,
+		"stageP50": {
+			"script": 3.3,
+			"gc": 0,
+			"style": 0,
+			"layout": 0,
+			"paint": 1.1,
+			"commit": 0.1,
+			"other": 0.8
+		},
+		"stageP95": {
+			"script": 5.6,
+			"gc": 0,
+			"style": 3.5,
+			"layout": 1.1,
+			"paint": 3.5,
+			"commit": 1.4,
+			"other": 2.5
+		},
+		"elsewhereMean": {
+			"raster": 0.2,
+			"display": 0.4,
+			"gpuCommands": 0
+		}
+	},
+	"scene · narrative-webgl-software · low-phone": {
+		"frames": 539,
+		"mainP50": 8.8,
+		"mainP50PerRun": [
+			8.8,
+			9.5
+		],
+		"mainP95": 15.6,
+		"overTarget": 2.6,
+		"intervalP50": 16.7,
+		"intervalP95": 17.8,
+		"refreshesMissed": 0.4,
+		"stageP50": {
+			"script": 2.9,
+			"gc": 0,
+			"style": 0,
+			"layout": 0,
+			"paint": 0.9,
+			"commit": 2.6,
+			"other": 0.8
+		},
+		"stageP95": {
+			"script": 5,
+			"gc": 0,
+			"style": 1.2,
+			"layout": 0,
+			"paint": 2.8,
+			"commit": 6.8,
+			"other": 2.5
+		},
+		"elsewhereMean": {
+			"raster": 0,
+			"display": 0.7,
+			"gpuCommands": 1.3
+		}
+	},
+	"scene · idle-svg · low-phone": {
+		"frames": 719,
+		"mainP50": 0.8,
+		"mainP50PerRun": [
+			0.6,
+			0.9
+		],
+		"mainP95": 1.8,
+		"overTarget": 0,
+		"intervalP50": 16.7,
+		"intervalP95": 17.7,
+		"refreshesMissed": 0,
+		"stageP50": {
+			"script": 0.1,
+			"gc": 0,
+			"style": 0,
+			"layout": 0,
+			"paint": 0,
+			"commit": 0,
+			"other": 0.1
+		},
+		"stageP95": {
+			"script": 1.1,
+			"gc": 0,
+			"style": 0,
+			"layout": 0,
+			"paint": 0,
+			"commit": 1.1,
+			"other": 1.1
+		},
+		"elsewhereMean": {
+			"raster": 0,
+			"display": 0,
+			"gpuCommands": 0
+		},
+		"atRest": {
+			"picturesPerSecond": 0,
+			"mainMsPerSecond": 1.2
+		}
+	},
+	"scene · idle-webgl-software · low-phone": {
+		"frames": 718,
+		"mainP50": 0.8,
+		"mainP50PerRun": [
+			0.7,
+			0.8
+		],
+		"mainP95": 1.6,
+		"overTarget": 0,
+		"intervalP50": 16.7,
+		"intervalP95": 17.6,
+		"refreshesMissed": 0,
+		"stageP50": {
+			"script": 0.1,
+			"gc": 0,
+			"style": 0,
+			"layout": 0,
+			"paint": 0,
+			"commit": 0,
+			"other": 0.1
+		},
+		"stageP95": {
+			"script": 0.8,
+			"gc": 0,
+			"style": 0,
+			"layout": 0,
+			"paint": 0,
+			"commit": 1.1,
+			"other": 1.2
+		},
+		"elsewhereMean": {
+			"raster": 0,
+			"display": 0,
+			"gpuCommands": 0
+		},
+		"atRest": {
+			"picturesPerSecond": 0,
+			"mainMsPerSecond": 1.2
+		}
+	},
+	"scene · ambient-svg · low-phone": {
+		"frames": 717,
+		"mainP50": 0.9,
+		"mainP50PerRun": [
+			0.8,
+			0.9
+		],
+		"mainP95": 14,
+		"overTarget": 1.5,
+		"intervalP50": 16.6,
+		"intervalP95": 17.8,
+		"refreshesMissed": 0,
+		"stageP50": {
+			"script": 0.1,
+			"gc": 0,
+			"style": 0,
+			"layout": 0,
+			"paint": 0,
+			"commit": 0,
+			"other": 0.1
+		},
+		"stageP95": {
+			"script": 9.2,
+			"gc": 0,
+			"style": 0.9,
+			"layout": 0.1,
+			"paint": 2.2,
+			"commit": 1.1,
+			"other": 1.3
+		},
+		"elsewhereMean": {
+			"raster": 0,
+			"display": 0,
+			"gpuCommands": 0
+		},
+		"atRest": {
+			"picturesPerSecond": 29.9,
+			"mainMsPerSecond": 487.1
+		}
+	},
+	"drawing · no-drawing · unfold · mid-phone": {
+		"frames": 405,
+		"mainP50": 4.5,
+		"mainP50PerRun": [
+			4.5,
+			4.6
+		],
+		"mainP95": 6.9,
+		"overTarget": 0,
+		"intervalP50": 16.6,
+		"intervalP95": 17.3,
+		"refreshesMissed": 0,
+		"stageP50": {
+			"script": 4,
+			"gc": 0,
+			"style": 0,
+			"layout": 0,
+			"paint": 0,
+			"commit": 0,
+			"other": 0.1
+		},
+		"stageP95": {
+			"script": 5.1,
+			"gc": 1.9,
+			"style": 0,
+			"layout": 0,
+			"paint": 0.4,
+			"commit": 0.7,
+			"other": 0.9
+		},
+		"elsewhereMean": {
+			"raster": 0,
+			"display": 0,
+			"gpuCommands": 0
+		}
+	},
+	"drawing · svg · unfold · mid-phone": {
+		"frames": 402,
+		"mainP50": 19.3,
+		"mainP50PerRun": [
+			19,
+			20.3
+		],
+		"mainP95": 26.1,
+		"overTarget": 67.7,
+		"intervalP50": 19.4,
+		"intervalP95": 26.1,
+		"refreshesMissed": 7.4,
+		"stageP50": {
+			"script": 10.2,
+			"gc": 0,
+			"style": 4.5,
+			"layout": 0.5,
+			"paint": 2.9,
+			"commit": 0,
+			"other": 0.4
+		},
+		"stageP95": {
+			"script": 13,
+			"gc": 5.5,
+			"style": 7.4,
+			"layout": 1.1,
+			"paint": 3.9,
+			"commit": 0.8,
+			"other": 1.9
+		},
+		"elsewhereMean": {
+			"raster": 1.4,
+			"display": 0.3,
+			"gpuCommands": 0
+		}
+	},
+	"drawing · svg-by-hand · unfold · mid-phone": {
+		"frames": 402,
+		"mainP50": 16.9,
+		"mainP50PerRun": [
+			16.9,
+			17.2
+		],
+		"mainP95": 24.3,
+		"overTarget": 53.5,
+		"intervalP50": 17.3,
+		"intervalP95": 24.3,
+		"refreshesMissed": 4.5,
+		"stageP50": {
+			"script": 8.1,
+			"gc": 0,
+			"style": 4.8,
+			"layout": 0.6,
+			"paint": 2.9,
+			"commit": 0,
+			"other": 0.5
+		},
+		"stageP95": {
+			"script": 10.7,
+			"gc": 2.7,
+			"style": 7.3,
+			"layout": 1.1,
+			"paint": 3.9,
+			"commit": 0.7,
+			"other": 5.7
+		},
+		"elsewhereMean": {
+			"raster": 1.4,
+			"display": 0.3,
+			"gpuCommands": 0
+		}
+	},
+	"drawing · canvas-2d-path-data · unfold · mid-phone": {
+		"frames": 402,
+		"mainP50": 22.7,
+		"mainP50PerRun": [
+			22,
+			24.1
+		],
+		"mainP95": 30.3,
+		"overTarget": 95.5,
+		"intervalP50": 22.8,
+		"intervalP95": 30.4,
+		"refreshesMissed": 23.4,
+		"stageP50": {
+			"script": 10.3,
+			"gc": 0,
+			"style": 0,
+			"layout": 0,
+			"paint": 0,
+			"commit": 11.4,
+			"other": 0.3
+		},
+		"stageP95": {
+			"script": 13.8,
+			"gc": 3.5,
+			"style": 0,
+			"layout": 0,
+			"paint": 0.7,
+			"commit": 13.9,
+			"other": 6
+		},
+		"elsewhereMean": {
+			"raster": 0,
+			"display": 1,
+			"gpuCommands": 0
+		}
+	},
+	"drawing · canvas-2d · unfold · mid-phone": {
+		"frames": 402,
+		"mainP50": 18.9,
+		"mainP50PerRun": [
+			18.3,
+			19.6
+		],
+		"mainP95": 23.1,
+		"overTarget": 83.8,
+		"intervalP50": 19,
+		"intervalP95": 23.2,
+		"refreshesMissed": 1.2,
+		"stageP50": {
+			"script": 6.7,
+			"gc": 0,
+			"style": 0,
+			"layout": 0,
+			"paint": 0,
+			"commit": 11.3,
+			"other": 0.1
+		},
+		"stageP95": {
+			"script": 8.5,
+			"gc": 1.9,
+			"style": 0,
+			"layout": 0,
+			"paint": 0.7,
+			"commit": 13.8,
+			"other": 1.2
+		},
+		"elsewhereMean": {
+			"raster": 0,
+			"display": 1,
+			"gpuCommands": 0
+		}
+	},
+	"drawing · canvas-2d-one-pixel · unfold · mid-phone": {
+		"frames": 402,
+		"mainP50": 8.5,
+		"mainP50PerRun": [
+			8.2,
+			8.7
+		],
+		"mainP95": 11.5,
+		"overTarget": 0,
+		"intervalP50": 16.7,
+		"intervalP95": 17.2,
+		"refreshesMissed": 0,
+		"stageP50": {
+			"script": 6.4,
+			"gc": 0,
+			"style": 0,
+			"layout": 0,
+			"paint": 0,
+			"commit": 1.5,
+			"other": 0.1
+		},
+		"stageP95": {
+			"script": 8.3,
+			"gc": 2.2,
+			"style": 0,
+			"layout": 0,
+			"paint": 0.6,
+			"commit": 2.3,
+			"other": 1
+		},
+		"elsewhereMean": {
+			"raster": 0,
+			"display": 0.1,
+			"gpuCommands": 0
+		}
+	},
+	"drawing · webgl · unfold · mid-phone": {
+		"frames": 402,
+		"mainP50": 11.8,
+		"mainP50PerRun": [
+			11.7,
+			12.4
+		],
+		"mainP95": 14.9,
+		"overTarget": 0.5,
+		"intervalP50": 16.7,
+		"intervalP95": 17.2,
+		"refreshesMissed": 0,
+		"stageP50": {
+			"script": 4.8,
+			"gc": 0,
+			"style": 0,
+			"layout": 0,
+			"paint": 0,
+			"commit": 6.1,
+			"other": 0.2
+		},
+		"stageP95": {
+			"script": 6,
+			"gc": 2.1,
+			"style": 0.7,
+			"layout": 0,
+			"paint": 0.9,
+			"commit": 7.6,
+			"other": 1.2
+		},
+		"elsewhereMean": {
+			"raster": 0,
+			"display": 0.8,
+			"gpuCommands": 3.9
+		}
+	},
+	"drawing · no-drawing · swap · mid-phone": {
+		"frames": 117,
+		"mainP50": 3.7,
+		"mainP50PerRun": [
+			3.6,
+			4
+		],
+		"mainP95": 6,
+		"overTarget": 0,
+		"intervalP50": 16.7,
+		"intervalP95": 17.3,
+		"refreshesMissed": 0,
+		"stageP50": {
+			"script": 2.9,
+			"gc": 0,
+			"style": 0,
+			"layout": 0,
+			"paint": 0,
+			"commit": 0,
+			"other": 0.1
+		},
+		"stageP95": {
+			"script": 4.2,
+			"gc": 2,
+			"style": 0,
+			"layout": 0,
+			"paint": 0,
+			"commit": 0.8,
+			"other": 0.9
+		},
+		"elsewhereMean": {
+			"raster": 0,
+			"display": 0,
+			"gpuCommands": 0
+		}
+	},
+	"drawing · svg · swap · mid-phone": {
+		"frames": 114,
+		"mainP50": 16.9,
+		"mainP50PerRun": [
+			16.4,
+			18.2
+		],
+		"mainP95": 25.7,
+		"overTarget": 53.5,
+		"intervalP50": 17.2,
+		"intervalP95": 25.7,
+		"refreshesMissed": 7.3,
+		"stageP50": {
+			"script": 9.6,
+			"gc": 0,
+			"style": 2.8,
+			"layout": 0.1,
+			"paint": 2.6,
+			"commit": 0,
+			"other": 0.7
+		},
+		"stageP95": {
+			"script": 17,
+			"gc": 7,
+			"style": 4.3,
+			"layout": 0.9,
+			"paint": 3.4,
+			"commit": 0.7,
+			"other": 5.9
+		},
+		"elsewhereMean": {
+			"raster": 1.2,
+			"display": 0.3,
+			"gpuCommands": 0
+		}
+	},
+	"drawing · svg-by-hand · swap · mid-phone": {
+		"frames": 114,
+		"mainP50": 12.8,
+		"mainP50PerRun": [
+			12.5,
+			13.5
+		],
+		"mainP95": 16.1,
+		"overTarget": 4.4,
+		"intervalP50": 16.6,
+		"intervalP95": 17.5,
+		"refreshesMissed": 0,
+		"stageP50": {
+			"script": 6,
+			"gc": 0,
+			"style": 2.9,
+			"layout": 0.1,
+			"paint": 2.5,
+			"commit": 0,
+			"other": 0.5
+		},
+		"stageP95": {
+			"script": 7.6,
+			"gc": 2.4,
+			"style": 3.6,
+			"layout": 1,
+			"paint": 3.3,
+			"commit": 0.8,
+			"other": 1.5
+		},
+		"elsewhereMean": {
+			"raster": 1.1,
+			"display": 0.3,
+			"gpuCommands": 0
+		}
+	},
+	"drawing · canvas-2d-path-data · swap · mid-phone": {
+		"frames": 114,
+		"mainP50": 18.3,
+		"mainP50PerRun": [
+			17.8,
+			18.6
+		],
+		"mainP95": 21.8,
+		"overTarget": 83.3,
+		"intervalP50": 18.4,
+		"intervalP95": 22.2,
+		"refreshesMissed": 0,
+		"stageP50": {
+			"script": 7.8,
+			"gc": 0,
+			"style": 0,
+			"layout": 0,
+			"paint": 0,
+			"commit": 9.5,
+			"other": 0.1
+		},
+		"stageP95": {
+			"script": 9.6,
+			"gc": 2.5,
+			"style": 0,
+			"layout": 0,
+			"paint": 0.7,
+			"commit": 11.4,
+			"other": 1.2
+		},
+		"elsewhereMean": {
+			"raster": 0,
+			"display": 1.1,
+			"gpuCommands": 0
+		}
+	},
+	"drawing · canvas-2d · swap · mid-phone": {
+		"frames": 114,
+		"mainP50": 15.6,
+		"mainP50PerRun": [
+			15.3,
+			16.1
+		],
+		"mainP95": 18.6,
+		"overTarget": 21.1,
+		"intervalP50": 16.6,
+		"intervalP95": 18.7,
+		"refreshesMissed": 0,
+		"stageP50": {
+			"script": 4.9,
+			"gc": 0,
+			"style": 0,
+			"layout": 0,
+			"paint": 0,
+			"commit": 9.8,
+			"other": 0.2
+		},
+		"stageP95": {
+			"script": 6.3,
+			"gc": 1.9,
+			"style": 0,
+			"layout": 0,
+			"paint": 0.7,
+			"commit": 11.1,
+			"other": 1.4
+		},
+		"elsewhereMean": {
+			"raster": 0,
+			"display": 1.1,
+			"gpuCommands": 0
+		}
+	},
+	"drawing · canvas-2d-one-pixel · swap · mid-phone": {
+		"frames": 114,
+		"mainP50": 6.7,
+		"mainP50PerRun": [
+			6.4,
+			7
+		],
+		"mainP95": 9.1,
+		"overTarget": 0,
+		"intervalP50": 16.7,
+		"intervalP95": 17.2,
+		"refreshesMissed": 0,
+		"stageP50": {
+			"script": 4.9,
+			"gc": 0,
+			"style": 0,
+			"layout": 0,
+			"paint": 0,
+			"commit": 1.2,
+			"other": 0.1
+		},
+		"stageP95": {
+			"script": 6.2,
+			"gc": 1.4,
+			"style": 0,
+			"layout": 0,
+			"paint": 0.6,
+			"commit": 1.7,
+			"other": 1.4
+		},
+		"elsewhereMean": {
+			"raster": 0,
+			"display": 0.1,
+			"gpuCommands": 0
+		}
+	},
+	"drawing · webgl · swap · mid-phone": {
+		"frames": 114,
+		"mainP50": 10.6,
+		"mainP50PerRun": [
+			10.3,
+			11.1
+		],
+		"mainP95": 12.4,
+		"overTarget": 0,
+		"intervalP50": 16.7,
+		"intervalP95": 17.2,
+		"refreshesMissed": 0,
+		"stageP50": {
+			"script": 3.5,
+			"gc": 0,
+			"style": 0,
+			"layout": 0,
+			"paint": 0.1,
+			"commit": 6.1,
+			"other": 0.2
+		},
+		"stageP95": {
+			"script": 4.4,
+			"gc": 1.6,
+			"style": 0.6,
+			"layout": 0,
+			"paint": 0.9,
+			"commit": 7,
+			"other": 1.3
+		},
+		"elsewhereMean": {
+			"raster": 0,
+			"display": 0.9,
+			"gpuCommands": 3.5
+		}
+	},
+	"scene · unfold-svg · mid-phone": {
+		"frames": 455,
+		"mainP50": 21.2,
+		"mainP50PerRun": [
+			21,
+			21.5
+		],
+		"mainP95": 35.3,
+		"overTarget": 83.3,
+		"intervalP50": 21.3,
+		"intervalP95": 35.3,
+		"refreshesMissed": 22.8,
+		"stageP50": {
+			"script": 10.7,
+			"gc": 0,
+			"style": 5.4,
+			"layout": 0.8,
+			"paint": 3.2,
+			"commit": 0.1,
+			"other": 0.8
+		},
+		"stageP95": {
+			"script": 16.8,
+			"gc": 0,
+			"style": 13.4,
+			"layout": 1.4,
+			"paint": 4.7,
+			"commit": 0.8,
+			"other": 2.6
+		},
+		"elsewhereMean": {
+			"raster": 1.1,
+			"display": 0.4,
+			"gpuCommands": 0
+		}
+	},
+	"scene · unfold-webgl-software · mid-phone": {
+		"frames": 606,
+		"mainP50": 12.2,
+		"mainP50PerRun": [
+			11.9,
+			12.5
+		],
+		"mainP95": 18.3,
+		"overTarget": 8.6,
+		"intervalP50": 16.6,
+		"intervalP95": 18.7,
+		"refreshesMissed": 0.5,
+		"stageP50": {
+			"script": 4.8,
+			"gc": 0,
+			"style": 0.1,
+			"layout": 0,
+			"paint": 0.8,
+			"commit": 5.4,
+			"other": 0.7
+		},
+		"stageP95": {
+			"script": 6.9,
+			"gc": 2.4,
+			"style": 1,
+			"layout": 0.5,
+			"paint": 2.5,
+			"commit": 7.8,
+			"other": 2.1
+		},
+		"elsewhereMean": {
+			"raster": 0.1,
+			"display": 0.6,
+			"gpuCommands": 3.3
+		}
+	}
+}
