@@ -121,8 +121,8 @@ _What each check covers and its current result (generated ledger)._
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
-- [Component-first UI system](component-system.md) — UI records are built from the layered component system (component-first); they assume it rather than build it.
+- [Multi-client core](multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
+- [Component-first UI system](component-system.md) — UI records are built from the layered component system (component-first).
 
 
 ---

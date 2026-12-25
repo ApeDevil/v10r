@@ -75,7 +75,7 @@ _What each check covers and its current result (generated ledger)._
 
 **Assumes (platform conventions in scope)**
 
-- [Component-first UI system](component-system.md) — UI records are built from the layered component system (component-first); they assume it rather than build it.
+- [Component-first UI system](component-system.md) — UI records are built from the layered component system (component-first).
 
 
 ---

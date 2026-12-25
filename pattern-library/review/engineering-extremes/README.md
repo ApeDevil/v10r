@@ -5,7 +5,7 @@ showed why the present design stays. This is the reconciled result. Per-goal rep
 data are on the issues; the lab code is in the directories named below.
 
 **Base:** `71805ea0`, the first revision that holds every goal. **Tested:** the commit that adds this file, on top of
-`f69b7008`.
+`39943f5b`.
 
 ## Decision
 

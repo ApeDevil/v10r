@@ -1,6 +1,6 @@
 ---
 title: "Session lifecycle UI"
-description: "Shell-level UI that reacts to authentication session state: an expiry warning, a sign-in-again dialog on expiry, and a document that serves one account only."
+description: "Shell-level UI for authentication session state: an expiry warning, a sign-in-again dialog, and one account per document."
 category: "App Shell & Navigation"
 ---
 
@@ -14,7 +14,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Category:** App Shell & Navigation · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 not-run · 1 unverified-showcase) · **Risk:** low — structural pattern, no external services
 
-Shell-level UI that reacts to authentication session state: an expiry warning, a sign-in-again dialog on expiry, and a document that serves one account only.
+Shell-level UI for authentication session state: an expiry warning, a sign-in-again dialog, and one account per document.
 
 **When to use:** Reach for it when handling session expiry warnings or re-authentication prompts inside the app shell.
 
@@ -61,7 +61,7 @@ _What each check covers and its current result (generated ledger)._
 
 **Assumes (platform conventions in scope)**
 
-- [Component-first UI system](/docs/pattern-library/component-system) — UI records are built from the layered component system (component-first); they assume it rather than build it.
+- [Component-first UI system](/docs/pattern-library/component-system) — UI records are built from the layered component system (component-first).
 
 
 ---
