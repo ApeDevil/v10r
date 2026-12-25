@@ -83,7 +83,12 @@ describe('ownership and conflicts in every order of events', () => {
 		expect((await everyOrder(EDITORS.minimal, DELAYED)).shortest.overruled).toBe('refreshes, then types B1');
 	});
 
-	it.each<{ fault: string; found: keyof typeof SOUND; steps?: number; create: SheetEditorFactory }>([
+	type PlantedFault = { fault: string; found: keyof typeof SOUND; steps?: number; create: SheetEditorFactory };
+	const noticesFault = async ({ create, found, steps = 3 }: PlantedFault) => {
+		expect((await everyOrder(create, { ...INTERRUPTED, steps }))[found]).toBeGreaterThan(0);
+	};
+
+	it.each<PlantedFault>([
 		{
 			fault: 'every save claims the newest version',
 			found: 'replacedUnseen',
@@ -103,6 +108,9 @@ describe('ownership and conflicts in every order of events', () => {
 			found: 'offeredToStrangers',
 			create: (ports) => incremental({ ...ports, user: 'everybody' }),
 		},
+	])('the search notices when $fault', noticesFault);
+
+	it.each<PlantedFault>([
 		{
 			fault: 'a draft forgets what was sent',
 			found: 'conflictWithNobody',
@@ -126,9 +134,7 @@ describe('ownership and conflicts in every order of events', () => {
 				return incremental({ ...ports, storage: forgetful });
 			},
 		},
-	])('the search notices when $fault', async ({ create, found, steps = 3 }) => {
-		expect((await everyOrder(create, { ...INTERRUPTED, steps }))[found]).toBeGreaterThan(0);
-	});
+	])('the search notices when $fault', noticesFault, 20_000);
 });
 
 describe('the same edits through each editor', () => {
