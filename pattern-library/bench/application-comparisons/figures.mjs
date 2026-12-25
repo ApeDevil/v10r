@@ -15,7 +15,7 @@ const OFFERS = ['cards', 'mcp'];
 const FIGURES = new URL('figures.json', import.meta.url);
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 
-const rounded = (value) => Number(value.toPrecision(4));
+const rounded = (value) => Number(value.toPrecision(6));
 const mean = (values) => values.reduce((sum, value) => sum + value, 0) / values.length;
 const spread = (values) => {
 	const sorted = [...values].sort((a, b) => a - b);

@@ -5,11 +5,13 @@ shows how to check the numbers. No new worker was run for it.
 
 **Decision: publish these comparisons as they are, and make no claim that v10r makes building or maintaining an application more correct, faster or cheaper.** Over 88
 first attempts by a small model, none of the twelve tests fixed beforehand shows an effect. That is not proof that the library has none:
-in 48 runs it was offered, and one of those workers opened a pattern. In the eight runs that had fitting cards in the brief, the work without cards already did what the cards teach.
+in 48 runs it was offered, and one of those workers opened a pattern. Eight more workers got fitting cards in the brief. They did no better, because the workers without cards already did
+what those cards teach.
 
 ## Results
 
-`docs` had only the documentation of the framework. `cards` and `mcp` were also offered the library, as files or through its MCP server. `handed` had three fitting cards printed in the brief.
+`docs` had the documentation of the framework and no library. `cards` and `mcp` were also offered the library, as files or through its MCP server. `handed` had three fitting cards printed in the brief.
+A check is stated when the requirements ask for it, and implied when ordinary care does; "every check" is both.
 Seconds and context are medians with the range in brackets; context is the sum over all model calls, in million tokens.
 
 | Work | Way | Runs | Every stated check passed | Every check passed | Seconds | Context |
@@ -29,7 +31,7 @@ Seconds and context are medians with the range in brackets; context is the sum o
 | | `cards` | 6 | 6 | 1 | 280 (146–432) | 3.39 (1.95–3.58) |
 | | `mcp` | 6 | 6 | 2 | 227 (120–313) | 3.11 (1.68–3.91) |
 
-- **One fault explains almost everything:** a name of 80 characters without spaces makes a page too wide on a phone. It is a stated check only in the larger application. The only other
+- **One fault explains almost everything:** a name of 80 characters without spaces makes a page too wide on a phone. The requirements of the larger application ask for phones, so the check for it is stated there. In the small one it is implied. The only other
   miss is the keyboard, in two small applications built with `mcp`.
 - The checks of a later change are the 12 added ones. Nothing that worked before broke, in any of the 36.
 - All 88 applications build and pass the type check. None was late or void. No worker changed a file that belongs to somebody else.
@@ -47,11 +49,12 @@ Against `docs`. Ratio below 1 means less than `docs`. Lowest adjusted p: the sma
 | Later change, offered | `cards` | 0.48 | 1.16 (0.93–1.44) | 0.99 (0.76–1.29) | −67 (−86 to −11) |
 | | `mcp` | 1.00 | 0.90 (0.69–1.17) | 0.81 (0.61–1.08) | −50 (−77 to +4) |
 
-Only the p values belong to tests fixed beforehand. The intervals are an addition and not corrected for their number, so one or two of fifteen that leave out "no difference" are weak evidence.
-Three do. They are discussed under the counterexamples.
+The p values belong to the tests fixed beforehand, on the difference of the means in checks passed, context and regressions. The intervals use ratios and the share of
+faultless applications, so a row can have a high p and an interval that leaves out "no difference". They are an addition and not corrected for their
+number, so the three of fifteen that leave it out are weak evidence. They are discussed under the counterexamples.
 
-**What that rules out**, at 95 % for each comparison and only for these applications and this model: a saving in time or context of more than about 43 % for any way. **What it does not:** smaller savings, a loss of up to 44 % in time, or an
-effect on tasks where ordinary work fails at something a pattern says.
+**What that rules out**, at 95 % for each comparison and only for these applications and this model: a library that saves more than about 43 % of the time or context.
+**What stays possible:** a smaller saving, up to 44 % more time, or an effect on tasks where ordinary work fails at something a pattern says.
 
 ### Packages and resources
 
@@ -62,11 +65,13 @@ latency, processor time or memory. The ways do not differ beyond chance.
 
 Another model (Sonnet 5.6) and other tasks, so not to be merged with the table above.
 
+Correct changes, and the median context in million tokens.
+
 | Work | Without the library | With it |
 |---|---|---|
-| 14 changes in small projects, library to search ([#436](../implementation-accuracy/README.md)) | 23 of 28 correct, 0.45 million tokens | 24 of 28, 0.81 |
-| The same, context handed over ([#529](../smallest-context/README.md)) | the same 23 of 28 | card 24 of 28, 0.53; excerpt 25, 0.54; everything 25, 0.61 |
-| 6 changes in this repository, context handed over (#529) | 12 of 12 | card 12 of 12; everything 12 of 12 |
+| 14 changes in small projects, library to search ([#436](../implementation-accuracy/README.md)) | 23 of 28, 0.45 | 24 of 28, 0.81 |
+| The same, context handed over ([#529](../smallest-context/README.md)) | the same runs | card 24 of 28, 0.53; excerpt 25, 0.54; everything 25, 0.61 |
+| 6 changes in this repository, files handed over (#529) | 12 of 12, searching the repository freely ([#407](../agent-context/README.md)) | list of files 12 of 12, 0.65; everything 12 of 12, 0.76 |
 
 ## Counterexamples
 
@@ -87,7 +92,7 @@ Results that speak against a simple reading, in both directions.
 - **Being able to adopt is not being better off.** The adoption trials show that a stranger can build from a card. They had no group without the library.
 - **Most of the library is untried.** Of 196 records, 56 were built by a fresh worker, 14 were a small benchmark task, 4 were tried in part and 122 were only read and judged ([list](../../review/ex25/README.md#assessed-only)).
 - **A card cannot help with what it does not say.** No card handed over speaks of long names on a phone. In one of the 14 small tasks the missing rule stood nowhere in the library, in another the card named only one of three.
-- **Small applications have nothing to take.** An agent that read the offer for the small one chose none of the 196 cards.
+- **Small applications have nothing to take.** For the second building trial an agent looked for cards that fit each application. For the small one it chose none of the 196.
 - **Another framework.** The trials use Next.js and the library is written in Svelte. A missing gain says nothing about Svelte teams.
 
 ## What is assumed about discovery
@@ -96,10 +101,10 @@ The comparisons depend on whether a worker looks for a pattern and finds the rig
 
 | Step | What was seen | What is assumed |
 |---|---|---|
-| Notices the offer | One paragraph in the brief. 19 of 48 workers looked at the index, or at the server's guide, tools or source | A developer meets the library that way. An instruction to use it was never tried |
+| Notices the offer | One paragraph in the brief. 19 of 48 workers looked at the index, or at the server's guide, tools or source (4, 5 and 10 in [#538](../application-delivery-asset-list/README.md#what-the-workers-read), [#539](../application-delivery-asset-workspace/README.md#what-the-workers-read), [#541](../application-maintenance/README.md#what-the-workers-read)) | A developer meets the library that way. An instruction to use it was never tried |
 | Opens a pattern | 1 of 48 | Nothing about patterns that are read follows from these 48 runs |
 | Finds the right one | Not seen here. On 84 everyday requests in English the right record is first for 89 %, and an agent reading the results picks it for 99 % ([#434](../intent-discovery.md)) | That this carries over to workers in the middle of a task. The trials used that version of the search |
-| Is not misled | The planner still picks quietly on some unclear requests: 3 of 150 and 13 of 160 in the blind first runs ([#528](../ambiguity.md)) | That came after the library version of the trials, as did better search in German and Russian (#527) |
+| Is not misled | The planner still picks quietly on some unclear requests: 3 of 150 and 13 of 160 in the blind first runs ([#528](../ambiguity.md)) | The library of the application trials is older than that improvement, and than better search in German and Russian (#527) |
 | Has the right cards | `handed` skips all steps: another agent chose the cards from the requirements | Its choice is as good as a developer's |
 
 ## Methods and versions
@@ -111,16 +116,16 @@ The comparisons depend on whether a worker looks for a pattern and finds the rig
 
 | | |
 |---|---|
-| Library | `721d1d1` (applications), `a122d8d` (small tasks), `cf249e8` (#530) |
-| Workers | `claude-haiku-5-5` (applications), `claude-sonnet-5-6` (small tasks), 25 December 2026 |
+| Library | `721d1d1` (applications), `a122d8d` (14 small tasks), `cf249e8` (#530). The 6 changes in this repository started from `650afef` |
+| Workers | `claude-haiku-5-5` (applications), `claude-sonnet-5-6` (small tasks). 25 December 2026, the #407 runs a day earlier |
 | Applications | Next.js 16.5.3, React 19.3.1, TypeScript 6.0.3, Node 22.24.0 |
-| Judged with | Playwright 1.56.1 and Chromium, Linux, four processor cores |
+| Judged with | Playwright 1.56.1, Linux, four processor cores. The trials did not record the version of Chromium; the reproductions here used 159.0.8154.112 |
 
 All packages of the building trials are in their `operator/runs.json`.
 
 ## Check it yourself
 
-Needs Git, Node 22.18 or newer, Bun and network access to the npm registry. From the root of a clone:
+Needs Git, Node 22.18 or newer with npm, Bun, network access to the npm registry, and about 400 MB of disk for each application put back. From the root of a clone:
 
 ```bash
 bun install --frozen-lockfile
@@ -128,9 +133,12 @@ node pattern-library/bench/application-comparisons/figures.mjs
 ```
 
 The second command works out the tables under Results from the stored runs, in about 10 seconds, and compares them with `figures.json`. Only two entries come from elsewhere: the
-12 of 12 without the library, recorded in [#407](../agent-context/README.md), and the resources, which `../application-maintenance/compare-resources.mjs` prints. It ends with `Every figure equals figures.json.`
+12 of 12 without the library, recorded in [#407](../agent-context/README.md), and the resources, printed by `node pattern-library/bench/application-maintenance/compare-resources.mjs`. It ends with `Every figure equals figures.json.`
 
-**Reproduce one comparison.** This puts three stored applications of the small trial back on disk, one of each way, builds them, and has the hidden checks judge them again:
+The figures in the later sections, on adoption and discovery, are quoted from the linked reports.
+
+**Reproduce one comparison.** This puts three stored applications of the small trial back on disk, one of each way, builds them, and has the hidden checks judge them again. It repeats the verdicts of one
+matched block. The test over all blocks is the command above:
 
 ```bash
 bunx playwright install chromium        # or: export PLAYWRIGHT_CHROMIUM_EXECUTABLE=/path/to/chromium
@@ -150,6 +158,13 @@ It takes one to two minutes. Expected: `run-10` (`mcp`) misses `keyboard` and `p
 **What cannot be reproduced this way:** time and context, because the transcripts hold private notes and are not published, only the numbers taken from them. And the building itself: a model
 writes another program each time. New workers need the kit of [#537](../application-delivery/README.md), its model and about 88 agent runs, and the hidden checks are public now.
 
+### Tried by a fresh reader
+
+An agent (Sonnet 5.6) that had not seen this work got a clean clone and this page, and nothing else to go by. Both commands ran at the first attempt. Block 4 of the small application gave
+exactly the predicted misses in 90 seconds. It also compared the main table with `figures.json`. Its complaints led to corrections here: npm and disk space were missing from the
+needs, two dates and a revision were incomplete, a label was wrong, and `figures.json` was rounded so that two values seemed to differ from the table. The author ran block 5 of the small application, block 4 of the larger one and pair 5 with cards handed over as well, all with
+the stored result. The reader was an agent in a session that loads this project's instructions, not a person.
+
 ## Limits
 
 - One author wrote both applications, the change and the checks. One small model did the work, on one machine, with one browser and invented data.
@@ -164,7 +179,7 @@ A next trial is worth its price only with tasks where ordinary work fails at som
 
 | File | What it holds |
 |---|---|
-| `figures.json` | the raw aggregate figures: every condition with its missed checks, the twelve tests, the intervals, the small tasks |
+| `figures.json` | the aggregate figures, computed from raw runs and rounded to six digits: every condition with its missed checks, the twelve tests, the intervals, the small tasks |
 | `figures.mjs` | works them out from the stored runs; `write` replaces the file |
 | `reproduce.mjs` | restores one block of applications and judges them again |
 | `application-comparisons.test.ts` | keeps the figures equal to the stored runs |

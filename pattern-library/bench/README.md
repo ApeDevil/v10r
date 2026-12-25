@@ -148,7 +148,7 @@ Method, findings, limits and decision: `application-maintenance/README.md`.
 
 | File | Status |
 |---|---|
-| `application-comparisons/figures.json` | Raw aggregate figures of the 88 application runs above and of the small tasks below, worked out from the stored runs. |
+| `application-comparisons/figures.json` | Aggregate figures of the 88 application runs above and of the small tasks below, worked out from the stored runs. |
 
 The report over all of them, with counterexamples, limits and how to reproduce a comparison: `application-comparisons/README.md`.
 
