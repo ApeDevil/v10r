@@ -2248,17 +2248,19 @@
 			"record": "agent-skills",
 			"kind": "unit-test",
 			"lane": "vitest",
-			"result": "passed",
+			"result": "failed",
 			"counts": {
-				"passed": 1,
-				"failed": 0,
+				"passed": 0,
+				"failed": 1,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
 				"skipped": 0,
 				"missing": 0
 			},
 			"missing": [],
-			"failures": [],
+			"failures": [
+				"committed skills/ tree > matches the registry (run bun run skills:build) and is spec-valid: v10r-architecture-selection/SKILL.md: expected '---\\nname: v10r-architecture-selectio…' to be '---\\nname: v10r-architecture-selectio…' // Object.is equality"
+			],
 			"covers": [
 				{
 					"invariant": "skills-generated-gated"
@@ -2279,7 +2281,7 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T01:23:53.190Z",
+			"executedAt": "2026-12-25T20:34:58.086Z",
 			"contentIdentity": "aad9d6922eb9965b87783ccb9825158e",
 			"packages": {},
 			"invariantDigests": {
@@ -2290,7 +2292,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "6aacafa5-a1d1-47c3-b7c4-b0b2da153719"
+			"run": "eb48eafb-7715-4022-883f-9c5102580cf1"
 		},
 		{
 			"evidence": "agent-skills/renderer",
@@ -7288,6 +7290,45 @@
 			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
 		},
 		{
+			"evidence": "component-system/ui-showcases",
+			"record": "component-system",
+			"kind": "browser-test",
+			"lane": "playwright",
+			"result": "passed",
+			"counts": {
+				"passed": 8,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [],
+			"declaredEnvironments": [
+				"browser"
+			],
+			"observed": {
+				"runner": "playwright 1.56.1",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"browser",
+					"chromium"
+				]
+			},
+			"executedAt": "2026-12-25T20:26:51.147Z",
+			"contentIdentity": "9b57ac90c5c6358e0f9b75fc3fb7614e",
+			"packages": {},
+			"invariantDigests": {},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "375d4def-2629-4ad6-a1ef-464423d3e408"
+		},
+		{
 			"evidence": "compute-locality/locality-unit",
 			"record": "compute-locality",
 			"kind": "unit-test",
@@ -9586,6 +9627,45 @@
 			"run": "428202e9-108c-4a49-a244-267107bef904"
 		},
 		{
+			"evidence": "design-philosophy/ui-showcases",
+			"record": "design-philosophy",
+			"kind": "browser-test",
+			"lane": "playwright",
+			"result": "passed",
+			"counts": {
+				"passed": 1,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [],
+			"declaredEnvironments": [
+				"browser"
+			],
+			"observed": {
+				"runner": "playwright 1.56.1",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"browser",
+					"chromium"
+				]
+			},
+			"executedAt": "2026-12-25T20:26:51.147Z",
+			"contentIdentity": "032e7482b1750f841412b7e7159c800d",
+			"packages": {},
+			"invariantDigests": {},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "375d4def-2629-4ad6-a1ef-464423d3e408"
+		},
+		{
 			"evidence": "design-tokens/color-token-gate",
 			"record": "design-tokens",
 			"kind": "unit-test",
@@ -9660,6 +9740,45 @@
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
 			"run": "428202e9-108c-4a49-a244-267107bef904"
+		},
+		{
+			"evidence": "design-tokens/ui-showcases",
+			"record": "design-tokens",
+			"kind": "browser-test",
+			"lane": "playwright",
+			"result": "passed",
+			"counts": {
+				"passed": 3,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [],
+			"declaredEnvironments": [
+				"browser"
+			],
+			"observed": {
+				"runner": "playwright 1.56.1",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"browser",
+					"chromium"
+				]
+			},
+			"executedAt": "2026-12-25T20:26:51.147Z",
+			"contentIdentity": "284bc098bc1e411719186546ebd6ea62",
+			"packages": {},
+			"invariantDigests": {},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "375d4def-2629-4ad6-a1ef-464423d3e408"
 		},
 		{
 			"evidence": "desk-ai-effects/dispatcher",
@@ -10634,6 +10753,45 @@
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
 			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
+		},
+		{
+			"evidence": "desk-workspace/ui-showcases",
+			"record": "desk-workspace",
+			"kind": "browser-test",
+			"lane": "playwright",
+			"result": "passed",
+			"counts": {
+				"passed": 1,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [],
+			"declaredEnvironments": [
+				"browser"
+			],
+			"observed": {
+				"runner": "playwright 1.56.1",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"browser",
+					"chromium"
+				]
+			},
+			"executedAt": "2026-12-25T20:26:51.147Z",
+			"contentIdentity": "ec85a8a9e75cb49b8f0958e0c5ee6915",
+			"packages": {},
+			"invariantDigests": {},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "375d4def-2629-4ad6-a1ef-464423d3e408"
 		},
 		{
 			"evidence": "deskbot-approval-gate/approval-follows-tier",
@@ -12801,6 +12959,45 @@
 			"run": "4c67a718-f266-481d-a3e9-97576af40413"
 		},
 		{
+			"evidence": "empty-states/ui-showcases",
+			"record": "empty-states",
+			"kind": "browser-test",
+			"lane": "playwright",
+			"result": "passed",
+			"counts": {
+				"passed": 1,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [],
+			"declaredEnvironments": [
+				"browser"
+			],
+			"observed": {
+				"runner": "playwright 1.56.1",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"browser",
+					"chromium"
+				]
+			},
+			"executedAt": "2026-12-25T20:26:51.147Z",
+			"contentIdentity": "21c2eae80eff06ae7ab1301021761369",
+			"packages": {},
+			"invariantDigests": {},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "375d4def-2629-4ad6-a1ef-464423d3e408"
+		},
+		{
 			"evidence": "encryption-key-ring/aes-gcm-envelopes",
 			"record": "encryption-key-ring",
 			"kind": "unit-test",
@@ -13575,6 +13772,45 @@
 			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
 		},
 		{
+			"evidence": "explosive-discovery/ui-showcases",
+			"record": "explosive-discovery",
+			"kind": "browser-test",
+			"lane": "playwright",
+			"result": "passed",
+			"counts": {
+				"passed": 2,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [],
+			"declaredEnvironments": [
+				"browser"
+			],
+			"observed": {
+				"runner": "playwright 1.56.1",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"browser",
+					"chromium"
+				]
+			},
+			"executedAt": "2026-12-25T20:26:51.147Z",
+			"contentIdentity": "a0036f9543809d4feffeb5f1afece41c",
+			"packages": {},
+			"invariantDigests": {},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "375d4def-2629-4ad6-a1ef-464423d3e408"
+		},
+		{
 			"evidence": "external-service-runtime/client-failures",
 			"record": "external-service-runtime",
 			"kind": "unit-test",
@@ -14272,6 +14508,45 @@
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
 			"run": "4c67a718-f266-481d-a3e9-97576af40413"
+		},
+		{
+			"evidence": "fluid-styling/ui-showcases",
+			"record": "fluid-styling",
+			"kind": "browser-test",
+			"lane": "playwright",
+			"result": "passed",
+			"counts": {
+				"passed": 1,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [],
+			"declaredEnvironments": [
+				"browser"
+			],
+			"observed": {
+				"runner": "playwright 1.56.1",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"browser",
+					"chromium"
+				]
+			},
+			"executedAt": "2026-12-25T20:26:51.147Z",
+			"contentIdentity": "3c925eef444148cb01e24d8e5a847e2f",
+			"packages": {},
+			"invariantDigests": {},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "375d4def-2629-4ad6-a1ef-464423d3e408"
 		},
 		{
 			"evidence": "form-draft-recovery/draft-store",
@@ -16947,6 +17222,45 @@
 			"run": "4c67a718-f266-481d-a3e9-97576af40413"
 		},
 		{
+			"evidence": "latent-cards/ui-showcases",
+			"record": "latent-cards",
+			"kind": "browser-test",
+			"lane": "playwright",
+			"result": "passed",
+			"counts": {
+				"passed": 2,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [],
+			"declaredEnvironments": [
+				"browser"
+			],
+			"observed": {
+				"runner": "playwright 1.56.1",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"browser",
+					"chromium"
+				]
+			},
+			"executedAt": "2026-12-25T20:26:51.147Z",
+			"contentIdentity": "861aca143d39600c6aca9e21df6fa218",
+			"packages": {},
+			"invariantDigests": {},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "375d4def-2629-4ad6-a1ef-464423d3e408"
+		},
+		{
 			"evidence": "layered-rag/chatbot-citation-states",
 			"record": "layered-rag",
 			"kind": "unit-test",
@@ -17510,6 +17824,45 @@
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
 			"run": "4c67a718-f266-481d-a3e9-97576af40413"
+		},
+		{
+			"evidence": "loading-states/ui-showcases",
+			"record": "loading-states",
+			"kind": "browser-test",
+			"lane": "playwright",
+			"result": "passed",
+			"counts": {
+				"passed": 2,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [],
+			"declaredEnvironments": [
+				"browser"
+			],
+			"observed": {
+				"runner": "playwright 1.56.1",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"browser",
+					"chromium"
+				]
+			},
+			"executedAt": "2026-12-25T20:26:51.147Z",
+			"contentIdentity": "a9987479bd2057225c73e4b6e6f84bf4",
+			"packages": {},
+			"invariantDigests": {},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "375d4def-2629-4ad6-a1ef-464423d3e408"
 		},
 		{
 			"evidence": "locale-formatting/intl-formatting",
@@ -21732,17 +22085,30 @@
 			"record": "pattern-index",
 			"kind": "unit-test",
 			"lane": "vitest",
-			"result": "passed",
+			"result": "failed",
 			"counts": {
-				"passed": 795,
-				"failed": 0,
+				"passed": 783,
+				"failed": 12,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
 				"skipped": 0,
 				"missing": 0
 			},
 			"missing": [],
-			"failures": [],
+			"failures": [
+				"loading-states reads the same on every surface > maturity and health: expected '---\\ntitle: \"Loading states\"\\ndescrip…' to contain '**Maturity (derived):** demonstrated …'",
+				"empty-states reads the same on every surface > maturity and health: expected '---\\ntitle: \"Empty states\"\\ndescripti…' to contain '**Maturity (derived):** demonstrated …'",
+				"component-system reads the same on every surface > maturity and health: expected '---\\ntitle: \"Component-first UI syste…' to contain '**Maturity (derived):** demonstrated …'",
+				"design-philosophy reads the same on every surface > maturity and health: expected '---\\ntitle: \"Design philosophy & thre…' to contain '**Maturity (derived):** demonstrated …'",
+				"explosive-discovery reads the same on every surface > maturity and health: expected '---\\ntitle: \"Explosive Discovery — ne…' to contain '**Maturity (derived):** demonstrated …'",
+				"latent-cards reads the same on every surface > maturity and health: expected '---\\ntitle: \"Latent Cards — actions t…' to contain '**Maturity (derived):** demonstrated …'",
+				"design-tokens reads the same on every surface > maturity and health: expected '---\\ntitle: \"Design tokens\"\\ndescript…' to contain '**Maturity (derived):** demonstrated …'",
+				"tonal-elevation reads the same on every surface > maturity and health: expected '---\\ntitle: \"Tonal elevation engine\"\\…' to contain '**Maturity (derived):** demonstrated …'",
+				"fluid-styling reads the same on every surface > maturity and health: expected '---\\ntitle: \"Fluid responsive styling…' to contain '**Maturity (derived):** demonstrated …'",
+				"visitor-style-resolution reads the same on every surface > maturity and health: expected '---\\ntitle: \"Visitor style resolution…' to contain '**Maturity (derived):** demonstrated …'",
+				"desk-workspace reads the same on every surface > maturity and health: expected '---\\ntitle: \"Desk workspace\"\\ndescrip…' to contain '**Maturity (derived):** demonstrated …'",
+				"url-search-state reads the same on every surface > maturity and health: expected '---\\ntitle: \"URL state\"\\ndescription:…' to contain '**Maturity (derived):** demonstrated …'"
+			],
 			"covers": [
 				{
 					"invariant": "stale-index-blocked",
@@ -21760,7 +22126,7 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T19:25:10.459Z",
+			"executedAt": "2026-12-25T20:34:58.086Z",
 			"contentIdentity": "d3a3805f9e82247341c322130165f155",
 			"packages": {},
 			"invariantDigests": {
@@ -21770,24 +22136,37 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
+			"run": "eb48eafb-7715-4022-883f-9c5102580cf1"
 		},
 		{
 			"evidence": "pattern-index/surface-consistency",
 			"record": "pattern-index",
 			"kind": "unit-test",
 			"lane": "vitest",
-			"result": "passed",
+			"result": "failed",
 			"counts": {
-				"passed": 795,
-				"failed": 0,
+				"passed": 783,
+				"failed": 12,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
 				"skipped": 0,
 				"missing": 0
 			},
 			"missing": [],
-			"failures": [],
+			"failures": [
+				"loading-states reads the same on every surface > maturity and health: expected '---\\ntitle: \"Loading states\"\\ndescrip…' to contain '**Maturity (derived):** demonstrated …'",
+				"empty-states reads the same on every surface > maturity and health: expected '---\\ntitle: \"Empty states\"\\ndescripti…' to contain '**Maturity (derived):** demonstrated …'",
+				"component-system reads the same on every surface > maturity and health: expected '---\\ntitle: \"Component-first UI syste…' to contain '**Maturity (derived):** demonstrated …'",
+				"design-philosophy reads the same on every surface > maturity and health: expected '---\\ntitle: \"Design philosophy & thre…' to contain '**Maturity (derived):** demonstrated …'",
+				"explosive-discovery reads the same on every surface > maturity and health: expected '---\\ntitle: \"Explosive Discovery — ne…' to contain '**Maturity (derived):** demonstrated …'",
+				"latent-cards reads the same on every surface > maturity and health: expected '---\\ntitle: \"Latent Cards — actions t…' to contain '**Maturity (derived):** demonstrated …'",
+				"design-tokens reads the same on every surface > maturity and health: expected '---\\ntitle: \"Design tokens\"\\ndescript…' to contain '**Maturity (derived):** demonstrated …'",
+				"tonal-elevation reads the same on every surface > maturity and health: expected '---\\ntitle: \"Tonal elevation engine\"\\…' to contain '**Maturity (derived):** demonstrated …'",
+				"fluid-styling reads the same on every surface > maturity and health: expected '---\\ntitle: \"Fluid responsive styling…' to contain '**Maturity (derived):** demonstrated …'",
+				"visitor-style-resolution reads the same on every surface > maturity and health: expected '---\\ntitle: \"Visitor style resolution…' to contain '**Maturity (derived):** demonstrated …'",
+				"desk-workspace reads the same on every surface > maturity and health: expected '---\\ntitle: \"Desk workspace\"\\ndescrip…' to contain '**Maturity (derived):** demonstrated …'",
+				"url-search-state reads the same on every surface > maturity and health: expected '---\\ntitle: \"URL state\"\\ndescription:…' to contain '**Maturity (derived):** demonstrated …'"
+			],
 			"covers": [
 				{
 					"invariant": "surfaces-agree",
@@ -21805,7 +22184,7 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T19:25:10.459Z",
+			"executedAt": "2026-12-25T20:34:58.086Z",
 			"contentIdentity": "7d053112824b15435642edd5d13bb9ba",
 			"packages": {},
 			"invariantDigests": {
@@ -21815,7 +22194,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
+			"run": "eb48eafb-7715-4022-883f-9c5102580cf1"
 		},
 		{
 			"evidence": "pattern-mcp/stdio-tools-and-security",
@@ -29545,6 +29924,45 @@
 			"run": "428202e9-108c-4a49-a244-267107bef904"
 		},
 		{
+			"evidence": "tonal-elevation/ui-showcases",
+			"record": "tonal-elevation",
+			"kind": "browser-test",
+			"lane": "playwright",
+			"result": "passed",
+			"counts": {
+				"passed": 1,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [],
+			"declaredEnvironments": [
+				"browser"
+			],
+			"observed": {
+				"runner": "playwright 1.56.1",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"browser",
+					"chromium"
+				]
+			},
+			"executedAt": "2026-12-25T20:26:51.147Z",
+			"contentIdentity": "d8e3c70eb24b456f3459394812abafb2",
+			"packages": {},
+			"invariantDigests": {},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "375d4def-2629-4ad6-a1ef-464423d3e408"
+		},
+		{
 			"evidence": "translated-database-content/tc-fallback",
 			"record": "translated-database-content",
 			"kind": "unit-test",
@@ -30203,6 +30621,45 @@
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
 			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
+		},
+		{
+			"evidence": "url-search-state/ui-showcases",
+			"record": "url-search-state",
+			"kind": "browser-test",
+			"lane": "playwright",
+			"result": "passed",
+			"counts": {
+				"passed": 1,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [],
+			"declaredEnvironments": [
+				"browser"
+			],
+			"observed": {
+				"runner": "playwright 1.56.1",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"browser",
+					"chromium"
+				]
+			},
+			"executedAt": "2026-12-25T20:26:51.147Z",
+			"contentIdentity": "ceaa4962a9bd287d6a44818f11eb956f",
+			"packages": {},
+			"invariantDigests": {},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "375d4def-2629-4ad6-a1ef-464423d3e408"
 		},
 		{
 			"evidence": "url-search-state/url-history-gate",
@@ -31010,6 +31467,45 @@
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
 			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
+		},
+		{
+			"evidence": "visitor-style-resolution/ui-showcases",
+			"record": "visitor-style-resolution",
+			"kind": "browser-test",
+			"lane": "playwright",
+			"result": "passed",
+			"counts": {
+				"passed": 1,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [],
+			"declaredEnvironments": [
+				"browser"
+			],
+			"observed": {
+				"runner": "playwright 1.56.1",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"browser",
+					"chromium"
+				]
+			},
+			"executedAt": "2026-12-25T20:26:51.147Z",
+			"contentIdentity": "90cf285cf419717cae8792151a7cbec5",
+			"packages": {},
+			"invariantDigests": {},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "375d4def-2629-4ad6-a1ef-464423d3e408"
 		},
 		{
 			"evidence": "wasm-compute-kernel/compute-location",
