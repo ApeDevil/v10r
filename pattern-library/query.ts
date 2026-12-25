@@ -20,6 +20,7 @@ import { ARCHITECTURE_QUERIES, ARCHITECTURE_TOOLS } from './architecture-queries
 import { DERIVED_MATURITIES } from './evidence/derive-maturity.ts';
 import {
 	coverageSummary,
+	evidenceByResult,
 	evidenceLines,
 	healthSummary,
 	invariantLine,
@@ -198,7 +199,7 @@ export const QUERY_TOOLS: ToolDef[] = [
 	{
 		name: 'get_file_excerpt',
 		description:
-			'A bounded, line-numbered excerpt of a file a get_pattern or trace_capability answer names (hosted: only files deep cards reference).',
+			'A bounded excerpt of a file a get_pattern or trace_capability answer names (hosted: only files deep cards reference).',
 		inputSchema: {
 			type: 'object',
 			additionalProperties: false,
@@ -634,7 +635,7 @@ function cardSection(
 		case 'evidence': {
 			if (pattern.evidence.length === 0) return light ? '' : '## Evidence\n- (none declared)';
 			const health = verificationOf(registry, pattern.id)?.health ?? [];
-			const lines = evidenceLines(registry, pattern, { compact: whole }).join('\n');
+			const lines = (whole ? evidenceByResult(registry, pattern) : evidenceLines(registry, pattern)).join('\n');
 			const more = whole ? '\n_Claims and selected tests: request sections ["evidence"]._' : '';
 			return `## Evidence (what each check covers; results from the generated ledger)\n${lines}${health.length > 0 ? `\nHealth: ${healthSummary(verificationOf(registry, pattern.id))}.` : ''}${more}`;
 		}
@@ -842,9 +843,12 @@ export function searchPatterns(registry: Registry, args: Record<string, unknown>
 			lexical,
 		);
 	}
-	const lines = scored.map((hit, index) =>
-		searchRow(registry, hit.pattern, index, detail, needs.get(hit.pattern.id) ?? [], hit),
-	);
+	const lines = scored
+		.filter((hit) => hit.strength !== 'weak')
+		.map((hit, index) => searchRow(registry, hit.pattern, index, detail, needs.get(hit.pattern.id) ?? [], hit));
+	const weak = scored.filter((hit) => hit.strength === 'weak');
+	if (weak.length > 0)
+		lines.push(`Weak, named only: ${weak.map((hit) => `\`${hit.pattern.id}\` — ${hit.pattern.title}`).join('; ')}.`);
 	return ok(
 		`Found ${scored.length} pattern(s) for "${query}":\n\n${lines.join('\n')}${lexical ? `\n\n${lexical}` : ''}\n\nNext: get_pattern with an id (or ids, and sections) for the card.`,
 	);
@@ -929,6 +933,17 @@ export function getPattern(registry: Registry, args: Record<string, unknown>): Q
 	return ok(cards.join('\n\n---\n\n'));
 }
 
+/** Concept → docs → code → evidence → invariants of one traced record. */
+function tracedKnowledge(registry: Registry, pattern: PatternRecord): string[] {
+	return [
+		`**Concept:** ${pattern.summary} ${pattern.when_to_use}`,
+		`**Docs:**\n${refLines(pattern.docs)}`,
+		`**Code:**\n${refLines(pattern.code)}`,
+		`**Evidence (${maturityText(registry, pattern.id)}):**\n${pattern.evidence.some((entry) => entry.kind !== 'showcase') ? evidenceByResult(registry, { ...pattern, evidence: pattern.evidence.filter((entry) => entry.kind !== 'showcase') }).join('\n') : '- (no executable check)'}`,
+		pattern.invariants.length > 0 ? `**Invariants:**\n${ownInvariantLines(registry, pattern)}` : '',
+	];
+}
+
 export function traceCapability(registry: Registry, args: Record<string, unknown>): QueryOutcome {
 	const capability = boundedString(args.capability) ?? '';
 	if (capability.trim().length === 0) {
@@ -951,19 +966,16 @@ export function traceCapability(registry: Registry, args: Record<string, unknown
 	if (scored.length === 0) return noMatch(registry, `capability "${capability}"`, all, undefined, lexical);
 	const { byId } = viewOf(registry);
 	const bridged = new Map(all.map((hit) => [hit.pattern.id, bridgedTermsText(hit)]));
+	const owned = scored.some(owns);
 	const sections = scored.map((candidate) => {
 		const pattern = byId.get(candidate.id) as PatternRecord;
 		return [
 			`## ${pattern.title} (\`${pattern.id}\`)`,
 			owns(candidate)
 				? `**Owns it:** ${candidate.evidence === 'name' ? 'its name is the capability' : `declares the capability "${candidate.matched[0]}"`}.`
-				: `**Relevant, does not own it:** matches only ${candidate.evidence === 'keyword' ? `its keyword "${candidate.matched[0]}"` : candidate.evidence === 'text' ? 'its description' : `part of its ${candidate.evidence} ("${candidate.matched[0]}")`}.`,
+				: `**Relevant, does not own it${owned ? '; named only, get_pattern for its card' : ''}:** matches only ${candidate.evidence === 'keyword' ? `its keyword "${candidate.matched[0]}"` : candidate.evidence === 'text' ? 'its description' : `part of its ${candidate.evidence} ("${candidate.matched[0]}")`}.`,
 			bridged.get(pattern.id) ? `**Through the lexicon:** ${bridged.get(pattern.id)}.` : '',
-			`**Concept:** ${pattern.summary} ${pattern.when_to_use}`,
-			`**Docs:**\n${refLines(pattern.docs)}`,
-			`**Code:**\n${refLines(pattern.code)}`,
-			`**Evidence (${maturityText(registry, pattern.id)}):**\n${pattern.evidence.some((entry) => entry.kind !== 'showcase') ? evidenceLines(registry, { ...pattern, evidence: pattern.evidence.filter((entry) => entry.kind !== 'showcase') }, { compact: true }).join('\n') : '- (no executable check)'}`,
-			pattern.invariants.length > 0 ? `**Invariants:**\n${ownInvariantLines(registry, pattern)}` : '',
+			...(owned && !owns(candidate) ? [] : tracedKnowledge(registry, pattern)),
 		]
 			.filter((line) => line.length > 0)
 			.join('\n');

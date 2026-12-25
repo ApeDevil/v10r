@@ -17,9 +17,6 @@ let { data }: PageProps = $props();
 const sf = superForm(data.form, {
 	validators: valibotClient(draftMessageSchema),
 	resetForm: true,
-	onUpdated: ({ form: submitted }) => {
-		if (submitted.valid) draft.clear();
-	},
 });
 const { form, errors, enhance, submitting, delayed, tainted, message: formMessage } = sf;
 
@@ -29,9 +26,14 @@ const draft = createFormDraft(sf, {
 	owner: page.data.session?.user.id ?? null,
 });
 
+const fieldLabels: Record<string, () => string> = {
+	subject: m.showcase_forms_draft_field_subject,
+	message: m.showcase_forms_draft_field_message,
+};
+
 // Leaving loses nothing while the draft is kept, so only a refused write earns a prompt.
 guardUnsavedChanges(
-	() => sf.isTainted() && draft.saveFailed,
+	() => draft.saveFailed,
 	() => m.showcase_forms_draft_leave_confirm(),
 );
 </script>
@@ -53,14 +55,24 @@ guardUnsavedChanges(
 		{/snippet}
 
 		{#if draft.offer}
-			<DraftRecoveryNotice savedAt={draft.offer.savedAt} onrestore={draft.restore} ondiscard={draft.discard} />
+			<DraftRecoveryNotice
+				savedAt={draft.offer.savedAt}
+				restorable={draft.offer.restorable}
+				contested={draft.offer.contested.map(({ field, drafted }) => ({
+					label: fieldLabels[field]?.() ?? field,
+					drafted: String(drafted),
+				}))}
+				onrestore={() => draft.restore()}
+				onreplace={() => draft.restore(true)}
+				ondiscard={draft.discard}
+			/>
 		{/if}
 
 		{#if $formMessage}
 			<Alert variant="success" title={m.showcase_forms_draft_sent()} />
 		{/if}
 
-		<form method="POST" use:enhance class="form-grid">
+		<form method="POST" use:enhance={draft.submission} class="form-grid">
 			<FormField label={m.showcase_forms_draft_field_subject()} error={$errors.subject?.[0]} required>
 				{#snippet children({ fieldId, describedBy })}
 					<Input

@@ -378,3 +378,50 @@ describe('MCP SDK v2 client interoperability (stdio)', () => {
 		});
 	}
 });
+
+describe('every local client receives the same bytes', () => {
+	const ADOPTION: Array<[string, Record<string, unknown>]> = [
+		['search_patterns', { query: 'cache stampede protection' }],
+		['search_patterns', { query: 'cache stampede protection', detail: 'compact' }],
+		['get_pattern', { id: 'singleflight' }],
+		['get_pattern', { ids: ['ai-tool-harness', 'deskbot-approval-gate'], sections: ['code', 'invariants'] }],
+		['trace_capability', { capability: 'job scheduling' }],
+		['get_file_excerpt', { path: 'src/lib/server/cache/singleflight.ts', section: 'coalesce' }],
+		['get_file_excerpt', { path: 'src/lib/server/cache/singleflight.ts', line_count: 250 }],
+		['recommend_emulation_plan', { ids: ['singleflight'] }],
+	];
+	type Caller = Pick<ClientV2, 'close'> & {
+		callTool(call: { name: string; arguments: Record<string, unknown> }): Promise<{ content?: unknown }>;
+	};
+	const stdio = async (mode: 'legacy' | 'auto') => {
+		const client = new ClientV2({ name: 'interop-test-v2', version: '1.0.0' }, { versionNegotiation: { mode } });
+		const env = { PATH: process.env.PATH ?? '', V10R_ROOT: process.cwd() };
+		await client.connect(
+			new StdioClientTransportV2({ command: 'bun', args: ['mcp/server.ts'], stderr: 'ignore', env }),
+		);
+		return client;
+	};
+	const CLIENTS: Record<string, () => Promise<unknown>> = {
+		'SDK v1 over HTTP': async () => (await connectClient()).client,
+		'SDK v2 over HTTP, 2025 era': async () => (await connectV2('legacy')).client,
+		'SDK v2 over HTTP, 2026 era': async () => (await connectV2('auto')).client,
+		'SDK v2 over stdio, 2025 era': () => stdio('legacy'),
+		'SDK v2 over stdio, 2026 era': () => stdio('auto'),
+	};
+
+	for (const [name, connect] of Object.entries(CLIENTS)) {
+		it(name, async () => {
+			const client = (await connect()) as Caller;
+			try {
+				for (const [tool, args] of ADOPTION) {
+					const direct = await publicPatternRegistry.dispatch(tool, args);
+					expect(direct.isError, tool).toBeFalsy();
+					const received = await client.callTool({ name: tool, arguments: args });
+					expect(received.content, `${tool} ${JSON.stringify(args)}`).toEqual(direct.content);
+				}
+			} finally {
+				await client.close();
+			}
+		});
+	}
+});
