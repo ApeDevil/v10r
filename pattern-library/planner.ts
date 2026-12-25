@@ -70,6 +70,8 @@ export interface Candidate {
 	synonyms: string[];
 	/** Cosine similarity from a semantic lane, when one ran (0-1). */
 	similarity?: number;
+	/** Two words of the request stand in one phrase of the record: without it, overlap is scattered words. */
+	meetsPhrase: boolean;
 	/** For keyword evidence: the share of the request's terms the matched keyword makes up. */
 	keywordShare: number;
 }
@@ -158,10 +160,7 @@ function evidenceOf(
 			complete: [],
 			// Most of the request (IDF-weighted) is in the record's own naming fields and keywords —
 			// not only in its description — and some of it in its own name or capabilities.
-			partial:
-				hit.structuredCoverage >= OWN_OVERLAP && hit.ownCoverage >= OWN_NAME_SHARE && meetsAPhrase(terms, pattern)
-					? hit.matchedFields
-					: [],
+			partial: hit.structuredCoverage >= OWN_OVERLAP && hit.ownCoverage >= OWN_NAME_SHARE ? hit.matchedFields : [],
 			viaSynonym: false,
 		},
 		text: { complete: [], partial: hit.matchedFields, viaSynonym: false },
@@ -197,7 +196,8 @@ export function discover(
 ): Candidate[] {
 	const byId = new Map(registry.patterns.map((pattern) => [pattern.id, pattern]));
 	const expansion = lexicalExpansion(request, registry.patterns);
-	const requestSize = new Set(patternTerms(expansion.literal)).size + expansion.concepts.length;
+	const requestTerms = new Set(patternTerms(expansion.literal));
+	const requestSize = requestTerms.size + expansion.concepts.length;
 	const lexical = scorePatterns(request, registry.patterns).map((hit): Candidate => {
 		const { viaSynonym, ...evidence } = evidenceOf(request, hit, expansion);
 		return {
@@ -218,6 +218,7 @@ export function discover(
 					: viaSynonym || evidence.evidence === 'text'
 						? hit.viaSynonym.map((use) => `${use.said} → ${use.phrase}`)
 						: [],
+			meetsPhrase: evidence.evidence !== 'overlap' || meetsAPhrase(requestTerms, hit.pattern),
 			keywordShare:
 				evidence.evidence === 'keyword' && requestSize > 0
 					? Math.min(1, new Set(patternTerms(evidence.matched[0] ?? '')).size / requestSize)
@@ -250,6 +251,7 @@ export function discover(
 				matched: [],
 				complete: false,
 				synonyms: [],
+				meetsPhrase: false,
 				keywordShare: 0,
 				similarity: hit.similarity,
 			};
@@ -292,6 +294,7 @@ const rankOf = (candidate: Pick<Candidate, 'evidence' | 'complete'>) =>
  * Evidence that may authorize automatic adoption: the record's own name or a
  * capability it declares (literally or through the lexicon), or a contextual keyword the
  * request says in full. A description match or a semantic match is a candidate, never an owner.
+ * Scattered words (`meetsPhrase` false) still make a rival; `ownersOf` never lets them lead.
  */
 function authorizes(candidate: Candidate): boolean {
 	if (candidate.exact) return true;
@@ -321,7 +324,7 @@ function ownersOf(all: readonly Candidate[]): Candidate[] {
 		candidate.exact ||
 		(candidate.complete && candidate.declaredStrength === 'strong') ||
 		candidate.score >= top * OWNER_SCORE_SHARE;
-	return all.filter((candidate) => authorizes(candidate) && leads(candidate)).sort(byEvidence);
+	return all.filter((candidate) => authorizes(candidate) && candidate.meetsPhrase && leads(candidate)).sort(byEvidence);
 }
 
 /**
@@ -422,6 +425,7 @@ export function select(registry: Registry, request: string, semantic?: SemanticH
 		const part = rest.find(
 			(other) =>
 				rankOf(other) === rankOf(best) &&
+				other.meetsPhrase &&
 				other.declaredScore >= best.declaredScore * AMBIGUITY_RATIO &&
 				adopts(best.id, other.id) &&
 				!adopts(other.id, best.id),

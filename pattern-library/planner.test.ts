@@ -62,7 +62,7 @@ describe('selection: one record or an explicit ambiguity', () => {
 	it.each([
 		['a word that is only part of a longer name', 'monitoring', 'ai-cost-monitoring'],
 		['a keyword two unrelated records carry', 'what should happen when there is a conflict', 'dynamic-attributes'],
-		['words of a short request that another record says as well', 'save draft', 'versioned-document-session'],
+		['a keyword beside a record that fits the short request as well', 'nodes and edges', 'graph-modeling'],
 		['a name another record outranks', 'notification settings and channels', 'notification-channels'],
 		['a named part whose dependent fits the rest', 'workspace on a phone', 'desk-workspace'],
 	])('%s stays open: "%s"', (_, request, leader) => {
@@ -74,7 +74,7 @@ describe('selection: one record or an explicit ambiguity', () => {
 	});
 
 	it('words scattered over a record never own a request, however many of them match', () => {
-		for (const request of ['key setup', 'processing chain', 'charting library wrapper'])
+		for (const request of ['key setup', 'processing chain', 'charting library wrapper', 'save draft'])
 			expect(select(REGISTRY, request).status, request).toBe('insufficient');
 	});
 
