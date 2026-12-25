@@ -77,7 +77,17 @@ export function glyphCorrespondence(library: GlyphLibrary, fromId: string, toId:
  */
 const partly = (solid: PoseSolid, share: number): PoseSolid => (share >= 1 ? solid : { ...solid, presence: share });
 
-/** Reshape, reveal and conceal between two poses in one space. `t` 0 is `from`, 1 is `to`. */
+const equal3 = (a: Vec3, b: Vec3): boolean => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
+
+/** Two solids of one shape with the same outline, size and place. */
+const standsAs = (source: PoseSolid, target: PoseSolid): boolean =>
+	source.profile === target.profile && equal3(source.extent, target.extent) && equal3(source.at, target.at);
+
+/**
+ * Reshape, reveal and conceal between two poses in one space. `t` 0 is `from`, 1 is `to`.
+ * A solid that is the same in both is the `to` pose's own object at every `t`, so a backend can tell
+ * by identity that there is nothing of it to draw again.
+ */
 export function blendPoses(
 	from: GlyphPose,
 	to: GlyphPose,
@@ -98,6 +108,10 @@ export function blendPoses(
 		) {
 			remaining.delete(source.key);
 			const restated = source.tone !== target.tone || source.relevance !== target.relevance;
+			if (!restated && standsAs(source, target)) {
+				solids.push(target);
+				continue;
+			}
 			solids.push({
 				...target,
 				extent: mix3(source.extent, target.extent, t),
@@ -172,21 +186,47 @@ const BRANCH_SHARE = 0.18;
  */
 const LAYER_STEP = 1.25;
 
-const keyed = (item: LayoutItem, pose: GlyphPose): PoseSolid[] =>
-	pose.solids.map((solid) => ({ ...solid, key: `${item.key}|${solid.key}` }));
-
-/** A layout at rest as one pose. Solid keys are `<item key>|<solid key>`. */
-export function layoutPose(layout: GlyphLayout): GlyphPose {
-	return {
-		solids: layout.items.flatMap((item) => {
-			const placed = placePose(item.pose, item.slot.origin, item.slot.scale);
-			return keyed(item, oscillated(placed, [item.slot.origin[0], item.slot.origin[2]], item.yaw ?? 0));
-		}),
-	};
+/**
+ * One glyph of a stage at one moment: its pose in its own cell, and where the cell stands. A glyph
+ * that only travels keeps its pose from frame to frame, the object itself included.
+ */
+export interface PlacedGlyph {
+	/** The layout item's key. */
+	key: string;
+	pose: GlyphPose;
+	slot: StageSlot;
+	/** Glyphs that overlap in the picture are on different layers; the higher one is in front. */
+	layer: number;
 }
 
+/** Placed glyphs as one pose in the stage's space. Solid keys are `<glyph key>|<solid key>`. */
+export const posedTogether = (glyphs: readonly PlacedGlyph[]): GlyphPose => ({
+	solids: glyphs.flatMap(({ key, pose, slot }) =>
+		placePose(pose, slot.origin, slot.scale).solids.map((solid) => ({ ...solid, key: `${key}|${solid.key}` })),
+	),
+});
+
+/** A layout at rest, glyph by glyph. */
+export const layoutGlyphs = (layout: GlyphLayout): PlacedGlyph[] =>
+	layout.items.map(({ key, pose, slot, yaw }) => ({ key, pose: oscillated(pose, [0, 0], yaw ?? 0), slot, layer: 0 }));
+
+/** A layout at rest as one pose. */
+export const layoutPose = (layout: GlyphLayout): GlyphPose => posedTogether(layoutGlyphs(layout));
+
+/** The stage part-way from one layout to another, as one pose. */
+export const layoutFrame = (from: GlyphLayout, to: GlyphLayout, t: number, stages?: UnfoldStages): GlyphPose =>
+	posedTogether(layoutGlyphsBetween(from, to, t, stages));
+
+/** A glyph appearing or leaving where it stands. */
+const shrunk = ({ key, pose, slot }: LayoutItem, share: number): PlacedGlyph => ({
+	key,
+	pose,
+	slot: { origin: slot.origin, scale: slot.scale * share },
+	layer: 0,
+});
+
 /**
- * The stage part-way from one layout to another: a pure function of the two and `t`, so any
+ * The stage part-way from one layout to another, glyph by glyph: a pure function of the two and `t`, so any
  * moment can be asked for in any order, a transition can be scrubbed or reversed, and nothing
  * is authored per pair of glyphs.
  *
@@ -197,21 +237,21 @@ export function layoutPose(layout: GlyphLayout): GlyphPose {
  * - The other way round is a **collapse**: the same unfold, sampled backwards.
  * - Anything else is revealed from nothing or concealed into nothing.
  */
-export function layoutFrame(
+export function layoutGlyphsBetween(
 	from: GlyphLayout,
 	to: GlyphLayout,
 	t: number,
 	stages: UnfoldStages = UNFOLD_STAGES,
-): GlyphPose {
-	if (t <= 0) return layoutPose(from);
-	if (t >= 1) return layoutPose(to);
+): PlacedGlyph[] {
+	if (t <= 0) return layoutGlyphs(from);
+	if (t >= 1) return layoutGlyphs(to);
 	const before = new Map(from.items.map((item) => [item.key, item]));
 	const after = new Map(to.items.map((item) => [item.key, item]));
 	const unfoldsFrom = (item: LayoutItem, others: Map<string, LayoutItem>, own: Map<string, LayoutItem>) =>
 		!own.has(item.key) && item.emerges !== undefined && others.has(item.emerges.from);
 	const unfolds = to.items.some((item) => unfoldsFrom(item, before, before));
 	const collapses = from.items.some((item) => unfoldsFrom(item, after, after));
-	if (collapses && !unfolds) return layoutFrame(to, from, 1 - t, stages);
+	if (collapses && !unfolds) return layoutGlyphsBetween(to, from, 1 - t, stages);
 
 	const branch = stage(t, ...stages.branch);
 	const distribute = stage(t, ...stages.distribute);
@@ -219,13 +259,16 @@ export function layoutFrame(
 	const travelled = BRANCH_SHARE * branch + (1 - BRANCH_SHARE) * distribute;
 	// Layers are let go once every copy has reached its slot, so the settled stage is flat again.
 	const layered = LAYER_STEP * (1 - stage(t, Math.min(stages.distribute[1], 0.99), 1));
-	const nearer = (origin: Vec3, layers: number): Vec3 => origin.map((value) => value + layers * layered) as Vec3;
+	const nearer = ({ origin, scale }: StageSlot, layer: number): StageSlot => ({
+		origin: origin.map((value) => value + layer * layered) as Vec3,
+		scale,
+	});
 	const between = (a: StageSlot, b: StageSlot, share: number): StageSlot => ({
 		origin: mix3(a.origin, b.origin, share),
 		scale: mix(a.scale, b.scale, share),
 	});
 
-	const solids: PoseSolid[] = [];
+	const glyphs: PlacedGlyph[] = [];
 	const unfolded = new Map<string, number>();
 	for (const item of to.items) {
 		const same = before.get(item.key);
@@ -235,17 +278,17 @@ export function layoutFrame(
 			// An item that others unfold out of steps back behind its copies.
 			const spawns = to.items.some((other) => other.emerges?.from === item.key && !before.has(other.key));
 			const pose = same.pose === item.pose ? item.pose : blendPoses(same.pose, item.pose, specialise);
-			solids.push(...keyed(item, placePose(pose, nearer(slot.origin, spawns ? -1 : 0), slot.scale)));
+			const layer = spawns ? -1 : 0;
+			glyphs.push({ key: item.key, pose, slot: nearer(slot, layer), layer });
 		} else if (source) {
 			const index = unfolded.get(source.key) ?? 0;
 			unfolded.set(source.key, index + 1);
 			const slot = between(source.slot, item.slot, travelled);
 			const pose = blendPoses(source.pose, item.pose, specialise, item.emerges?.continues);
-			solids.push(...keyed(item, placePose(pose, nearer(slot.origin, index), slot.scale)));
+			glyphs.push({ key: item.key, pose, slot: nearer(slot, index), layer: index });
 		} else {
 			const shown = stage(t, stages.specialise[0], 1);
-			if (shown > VANISHED)
-				solids.push(...keyed(item, placePose(item.pose, item.slot.origin, item.slot.scale * shown)));
+			if (shown > VANISHED) glyphs.push(shrunk(item, shown));
 		}
 	}
 	for (const item of from.items) {
@@ -253,7 +296,7 @@ export function layoutFrame(
 		// An item that became its copies is already on the stage as them.
 		if (to.items.some((other) => other.emerges?.from === item.key)) continue;
 		const left = 1 - stage(t, 0, stages.branch[1]);
-		if (left > VANISHED) solids.push(...keyed(item, placePose(item.pose, item.slot.origin, item.slot.scale * left)));
+		if (left > VANISHED) glyphs.push(shrunk(item, left));
 	}
-	return { solids };
+	return glyphs;
 }
