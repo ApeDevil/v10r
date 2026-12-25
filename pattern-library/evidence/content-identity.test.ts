@@ -179,19 +179,28 @@ describe('isFingerprinted', () => {
 		expect(isFingerprinted('mcp/local/dist/release/integrity.json', named)).toBe(false);
 	});
 
-	it('never counts a file Git ignores, which would tie a result to one machine', () => {
-		const repository = join(import.meta.dirname, '..', '..');
-		const registry = JSON.parse(readFileSync(join(repository, 'pattern-library/registry.json'), 'utf8')) as {
-			patterns: { code: { path: string }[] }[];
-		};
-		const cited = [...new Set(registry.patterns.flatMap((record) => record.code.map((ref) => ref.path)))];
-		const ignored = execFileSync('git', ['ls-files', '-oi', '--exclude-standard', '--', ...cited], {
+	const repository = join(import.meta.dirname, '..', '..');
+	const gitFiles = (...args: string[]) =>
+		execFileSync('git', ['ls-files', ...args], {
 			cwd: repository,
 			encoding: 'utf8',
 			maxBuffer: 64 * 1024 * 1024,
 		})
 			.split('\n')
 			.filter(Boolean);
+
+	it('counts every hidden source file the repository tracks', () => {
+		const hidden = gitFiles('--', 'src', 'services').filter((path) => /(^|\/)\./.test(path));
+		expect(hidden).toContain('src/routes/.well-known/ai-catalog.json/+server.ts');
+		expect(hidden.filter((path) => !isFingerprinted(path, named))).toEqual([]);
+	});
+
+	it('never counts a file Git ignores, which would tie a result to one machine', () => {
+		const registry = JSON.parse(readFileSync(join(repository, 'pattern-library/registry.json'), 'utf8')) as {
+			patterns: { code: { path: string }[] }[];
+		};
+		const cited = [...new Set(registry.patterns.flatMap((record) => record.code.map((ref) => ref.path)))];
+		const ignored = gitFiles('-oi', '--exclude-standard', '--', ...cited);
 		expect(ignored.filter((path) => isFingerprinted(path, named))).toEqual([]);
 	});
 });

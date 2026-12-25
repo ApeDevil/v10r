@@ -68,15 +68,55 @@ export interface RunReport {
 	problem?: string;
 }
 
-const PART_OF_A_FILE =
-	/^(-g|-G|--grep|--grep-invert|--shard|--last-failed|--test-list|--test-list-invert)(=|$)|\.(spec|test)\.ts:\d+/;
+const WHOLE_FILE_FLAGS = new Set([
+	'--fully-parallel',
+	'--global-timeout',
+	'--headed',
+	'--max-failures',
+	'--output',
+	'--pass-with-no-tests',
+	'--quiet',
+	'--repeat-each',
+	'--retries',
+	'--timeout',
+	'--trace',
+	'--workers',
+	'-j',
+	'-x',
+]);
+const FOCUSED_TEST = /\.\s*only\b/;
+const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+export const holdsFocusedTest = (source: string) => FOCUSED_TEST.test(source);
+
+export interface BrowserSelection {
+	commandLine: readonly string[];
+	/** Name filters of the resolved configuration, its projects included. */
+	greps: readonly (RegExp | RegExp[] | null)[];
+	baseURLs: readonly (string | undefined)[];
+	sources: readonly string[];
+}
+
+const selectsEverything = (grep: RegExp | RegExp[] | null) => grep === null || String(grep) === '/.*/';
+
+const isLoopback = (url: string | undefined) =>
+	url !== undefined && URL.canParse(url) && LOOPBACK_HOSTS.has(new URL(url).hostname);
 
 /**
- * Whether Playwright's command line picks tests inside a file. Playwright drops the others without
- * a trace, so the file would read as if all of it had run.
+ * Why a Playwright run may not be reported, or null when whole files ran against a local app.
+ * Playwright drops unselected tests without a trace, so an argument not known to keep files whole is refused.
  */
-export function picksTestsInsideFiles(commandLine: readonly string[]): boolean {
-	return commandLine.some((argument) => PART_OF_A_FILE.test(argument));
+export function unreportableBrowserRun({ commandLine, greps, baseURLs, sources }: BrowserSelection): string | null {
+	const [command, ...args] = commandLine;
+	if (command !== 'test') return 'it was not started by `playwright test`';
+	const selective = args.find((argument) =>
+		argument.startsWith('-') ? !WHOLE_FILE_FLAGS.has(argument.split('=')[0]) : /:\d+/.test(argument),
+	);
+	if (selective) return `\`${selective}\` may leave out tests of a file`;
+	if (!greps.every(selectsEverything)) return 'the configuration filters tests by name';
+	if (sources.some(holdsFocusedTest)) return 'a file focuses tests with `.only`';
+	if (!baseURLs.every(isLoopback)) return 'it tested an address outside this machine';
+	return null;
 }
 
 const digest = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);

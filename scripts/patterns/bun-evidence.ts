@@ -18,8 +18,12 @@ import { randomUUID } from 'node:crypto';
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { laneOf } from '../../pattern-library/evidence/evidence-model.ts';
-import { EXPECTED_FAILURE_UNREADABLE, modulesFromJunit } from '../../pattern-library/evidence/junit.ts';
-import { RUN_REPORT_FORMAT, type RunReport } from '../../pattern-library/evidence/run-report.ts';
+import {
+	EXPECTED_FAILURE_UNREADABLE,
+	FOCUSED_TESTS_UNREADABLE,
+	modulesFromJunit,
+} from '../../pattern-library/evidence/junit.ts';
+import { holdsFocusedTest, RUN_REPORT_FORMAT, type RunReport } from '../../pattern-library/evidence/run-report.ts';
 import { declaredEvidence, evidenceSnapshots } from './evidence-inputs.ts';
 import { REPORT_DIR, writeReport } from './run-reports.ts';
 
@@ -66,10 +70,11 @@ if (!existsSync(junit)) {
 const modules = modulesFromJunit(readFileSync(junit, 'utf8'), BASE);
 rmSync(junit, { force: true });
 for (const module of modules) {
-	const source = join(ROOT, module.file);
-	if (existsSync(source) && /\b(?:test|it)\.failing\s*\(/.test(readFileSync(source, 'utf8'))) {
-		module.errors.push(EXPECTED_FAILURE_UNREADABLE);
-	}
+	const path = join(ROOT, module.file);
+	if (!existsSync(path)) continue;
+	const source = readFileSync(path, 'utf8');
+	if (/\b(?:test|it)\.failing\s*\(/.test(source)) module.errors.push(EXPECTED_FAILURE_UNREADABLE);
+	if (holdsFocusedTest(source)) module.errors.push(FOCUSED_TESTS_UNREADABLE);
 }
 if (!report.filtered) {
 	for (const path of new Set(evidence.map((entry) => entry.path))) {

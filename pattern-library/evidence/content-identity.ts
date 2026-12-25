@@ -4,7 +4,7 @@
  * The bounded set:
  * - files: the record's `code` refs (a directory expands to every file in it, whatever its type,
  *   except test files — a test is hashed only as the ref of the evidence that runs it — hidden files
- *   and build output), the evidence's own file, and its `dependsOn` files;
+ *   other than `HIDDEN_SOURCE`, and build output), the evidence's own file, and its `dependsOn` files;
  * - packages: the installed version of every package in `packages`, plus the database engine and ORM
  *   for a `db-test` (they decide what a PGlite test exercises);
  * - the evidence declaration itself, so a changed scope (`covers`, `tests`, environments) invalidates
@@ -30,6 +30,8 @@ import type { PatternEvidence } from './evidence-model.ts';
 
 /** Directories no commit holds: installed packages and Cargo's build output. */
 const NOT_SOURCE = new Set(['node_modules', 'target']);
+/** Hidden names that hold source: public addresses, and what a container image leaves out. */
+const HIDDEN_SOURCE = new Set(['.well-known', '.dockerignore']);
 const TEST = /\.(test|spec)\.ts$/;
 /**
  * Generated surfaces are never part of an identity: several are rendered FROM the projection (pages,
@@ -48,7 +50,7 @@ const GENERATED = [
 	/^pattern-library\/evidence\/verification-(ledger|projection)\.json$/,
 ];
 const isGenerated = (path: string) => GENERATED.some((pattern) => pattern.test(path));
-const isSkipped = (name: string) => NOT_SOURCE.has(name) || name.startsWith('.');
+const isSkipped = (name: string) => NOT_SOURCE.has(name) || (name.startsWith('.') && !HIDDEN_SOURCE.has(name));
 
 export function isFingerprinted(path: string, namedByEvidence: ReadonlySet<string>): boolean {
 	if (isGenerated(path)) return false;
