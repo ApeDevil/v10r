@@ -13,13 +13,13 @@ import { cpus, loadavg } from 'node:os';
 import { type Browser, type CDPSession, chromium, type Page } from 'playwright';
 import {
 	clicksIn,
+	type EnergyWorkload,
 	hottestCelsius,
 	joulesBetween,
 	readPackageEnergy,
 	spreadOf,
 	verdictOf,
 	WORKLOADS,
-	type Workload,
 } from './energy-protocol/windows.ts';
 
 const args = process.argv.slice(2);
@@ -170,7 +170,11 @@ function workBetween(from: Reading, to: Reading) {
 }
 type Work = ReturnType<typeof workBetween>;
 
-async function opened(browser: Browser, { path, storage = {} }: Workload, { origin, plant }: Side): Promise<Opened> {
+async function opened(
+	browser: Browser,
+	{ path, storage = {} }: EnergyWorkload,
+	{ origin, plant }: Side,
+): Promise<Opened> {
 	const context = await browser.newContext({
 		viewport: { width: 1280, height: 900 },
 		reducedMotion: 'no-preference',
@@ -203,7 +207,7 @@ async function opened(browser: Browser, { path, storage = {} }: Workload, { orig
 const until = (moment: number) =>
 	new Promise((resolve) => setTimeout(resolve, Math.max(0, moment - performance.now())));
 
-async function clickThrough(page: Page, { selectors, everyMs }: NonNullable<Workload['clicks']>, times: number) {
+async function clickThrough(page: Page, { selectors, everyMs }: NonNullable<EnergyWorkload['clicks']>, times: number) {
 	const start = performance.now();
 	for (let time = 0; time < times; time++) {
 		await until(start + time * everyMs);
@@ -225,10 +229,10 @@ const launched = () =>
 		args: ON_GPU ? [] : ['--enable-unsafe-swiftshader'],
 	});
 
-const lengthened = (workload: Workload): Workload =>
+const lengthened = (workload: EnergyWorkload): EnergyWorkload =>
 	SUSTAIN && workload.rhythm === 'sustained' ? { ...workload, seconds: SUSTAIN } : workload;
 
-async function measuredWindow(workload: Workload, side: Side) {
+async function measuredWindow(workload: EnergyWorkload, side: Side) {
 	const browser = await launched();
 	try {
 		const open = await opened(browser, workload, side);

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 export type Rhythm = 'idle' | 'interaction' | 'sustained';
 
-export interface Workload {
+export interface EnergyWorkload {
 	rhythm: Rhythm;
 	path: string;
 	seconds: number;
@@ -20,7 +20,7 @@ const drawnAs = (render: 'svg' | '3d', motion: 'on' | 'off') => ({
 	'product-browser-motion': motion,
 });
 
-export const WORKLOADS: Record<string, Workload> = {
+export const WORKLOADS: Record<string, EnergyWorkload> = {
 	'idle-document': { rhythm: 'idle', path: '/ced', seconds: 20 },
 	'idle-scene': { rhythm: 'idle', path: PRODUCT_BROWSER, seconds: 20, storage: drawnAs('svg', 'off') },
 	'interaction-unfold': {
@@ -48,9 +48,10 @@ export const WORKLOADS: Record<string, Workload> = {
 	},
 };
 
-export const clicksIn = ({ seconds, clicks }: Workload) => (clicks ? Math.floor((seconds * 1000) / clicks.everyMs) : 0);
+export const clicksIn = ({ seconds, clicks }: EnergyWorkload) =>
+	clicks ? Math.floor((seconds * 1000) / clicks.everyMs) : 0;
 
-export interface Spread {
+export interface WindowSpread {
 	median: number;
 	min: number;
 	max: number;
@@ -58,7 +59,7 @@ export interface Spread {
 	variation: number;
 }
 
-export function spreadOf(values: readonly number[]): Spread {
+export function spreadOf(values: readonly number[]): WindowSpread {
 	if (values.length === 0) throw new Error('no windows to summarize');
 	const sorted = [...values].sort((a, b) => a - b);
 	const middle = sorted.length >> 1;
@@ -76,9 +77,9 @@ export function spreadOf(values: readonly number[]): Spread {
 /** With fewer windows a side than this, separate ranges happen by chance in more than 1 of 100 comparisons. */
 export const LEAST_WINDOWS = 5;
 
-export type Verdict = 'less' | 'more' | 'no clear difference' | 'too few windows';
+export type WorkVerdict = 'less' | 'more' | 'no clear difference' | 'too few windows';
 
-export function verdictOf(tested: readonly number[], against: readonly number[]): Verdict {
+export function verdictOf(tested: readonly number[], against: readonly number[]): WorkVerdict {
 	if (Math.min(tested.length, against.length) < LEAST_WINDOWS) return 'too few windows';
 	if (Math.max(...tested) < Math.min(...against)) return 'less';
 	if (Math.min(...tested) > Math.max(...against)) return 'more';
