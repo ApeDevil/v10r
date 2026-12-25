@@ -17,7 +17,7 @@ NODE_ENV=production bun run build
 node --experimental-strip-types scripts/cost/bundle-duplicates/docs-text.ts        # about 5 s
 cp -a .vercel/output /tmp/wired
 
-NODE_ENV=production bunx vite build --config scripts/cost/bundle-duplicates/vite.config.ts
+NODE_ENV=production bunx vite build --config scripts/cost/bundle-duplicates/split-layout.config.ts
 for step in carry-vercel-json request-state-files form-page-files static-delivery-routes; do
   bun run scripts/build/$step.ts
 done

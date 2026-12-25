@@ -43,7 +43,7 @@ const config: KnipConfig = {
 		'scripts/asset-production/modeling-tokens.ts',
 		'scripts/asset-production/worker.ts',
 		'scripts/cost/billing-units.ts',
-		'scripts/cost/bundle-duplicates/vite.config.ts',
+		'scripts/cost/bundle-duplicates/split-layout.config.ts',
 		'scripts/cost/dependency-footprint/census.ts',
 		'scripts/cost/dependency-footprint/compare-object-store.ts',
 		'scripts/cost/dependency-footprint/record-client-modules.ts',

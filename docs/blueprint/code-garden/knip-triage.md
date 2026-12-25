@@ -39,7 +39,7 @@ which Knip would have counted as an entry. Each is now listed one by one in `ent
 | `scripts/asset-production/modeling-tokens.ts` | manual measurement | `docs/blueprint/3d/parametric-modeling.md`; registry evidence |
 | `scripts/asset-production/worker.ts` | spawned as a child process | default command in `src/lib/server/asset-production/isolated-process.ts`; `docs/blueprint/3d/asset-production.md` |
 | `scripts/cost/billing-units.ts` | manual measurement | issue #208 report; `billing-units.test.ts` |
-| `scripts/cost/bundle-duplicates/vite.config.ts` | manual measurement | `scripts/cost/bundle-duplicates/README.md` |
+| `scripts/cost/bundle-duplicates/split-layout.config.ts` | manual measurement | `scripts/cost/bundle-duplicates/README.md` |
 | `scripts/cost/dependency-footprint/{census,compare-object-store,record-client-modules}.ts` | manual measurement | `scripts/cost/dependency-footprint/README.md` |
 | `scripts/cost/workload-cost.ts` | manual measurement | `docs/foundation/cost-efficient-design.md`; listed as a tool on `/ced` |
 | `scripts/db/changes/poe-stage-8/a2a-audience.preflight.ts` | shell script | `scripts/db/changes/poe-stage-8/production-preflight.sh` |
