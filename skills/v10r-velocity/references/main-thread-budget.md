@@ -35,12 +35,12 @@ Expensive browser work moves off the main thread only where measurement justifie
 
 ## Code
 
-- `src/lib/workers/` — Image analysis off the main thread ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/workers) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/workers))
+- `src/lib/workers/model-evaluator.ts` — A worker behind one promise per job, cancelled with terminate() ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/workers/model-evaluator.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/workers/model-evaluator.ts))
 - `src/lib/wasm/` — Vendored Rust kernel, loaded via ?url with explicit init ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/wasm) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/wasm))
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/wasm/kernel-parity.test.ts` — partially verifies (passed, current) · covers parity-before-speed (partly) · claims: The vendored kernel_bg.wasm compiles from bytes and runs under Node. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/wasm/kernel-parity.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/wasm/kernel-parity.test.ts))
 - unit-test `src/lib/wasm/filters.test.ts` — supports claims only (passed, current; covers no invariant) · claims: The JavaScript reference filters give known values, and the benchmark statistics are tested as pure functions. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/wasm/filters.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/wasm/filters.test.ts))
@@ -61,6 +61,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - Pin the worker output format explicitly (`worker.format: 'es'`); a dev/prod format difference is a trap that only appears in the production build.
 - Vendor WASM artifacts rather than building them at install time: the toolchain is a much larger dependency than the output, and the build can run in an ephemeral container instead.
+- Cancel with `terminate()`, and give a silent worker a time limit: neither an endless loop nor a lost message reports itself.
 
 ## Relationships
 

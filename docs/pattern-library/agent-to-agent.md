@@ -6,7 +6,7 @@ category: "AI"
 
 # Agent to agent
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -45,7 +45,7 @@ Serve a specialist agent over A2A 1.0 with the official JS SDK behind a SvelteKi
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/a2a/http.adapter.test.ts` (1 selected test group) — partially verifies (passed, current) · covers no-shared-task-store (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/a2a/http.adapter.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/a2a/http.adapter.test.ts))
 - unit-test `src/lib/server/a2a/http.adapter.test.ts` (4 selected test groups) — partially verifies (passed, current) · covers no-shared-task-store (partly) · claims: The Agent Card carries the A2A 1.0 interface and both skills with no kind discriminators, and SendMessage returns deterministic findings equal to checkArchitecture (or checkSecurity for the security skill). Invalid models, unknown skills, text-only and over-many parts are rejected; unknown method, malformed JSON, missing A2A-Version, oversized body (413) and non-JSON content type are refused. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/a2a/http.adapter.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/a2a/http.adapter.test.ts))
@@ -57,7 +57,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - unit-test `src/lib/server/a2a/external-adapter.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: A peer rejection or invalid result is a failed, sent operation (never a claim), a timeout after the send is unknown/possibly_sent and not retried, and an abort reaches the peer call. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/a2a/external-adapter.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/a2a/external-adapter.test.ts))
 - unit-test `src/lib/server/http/peer-egress.test.ts` — partially verifies (passed, current) · covers pinned-allowlisted-egress (partly) · claims: The caller's cookie, authorization and proxy-authorization are stripped and only the peer credential is sent. Bodies past the cap are refused (declared) or error mid-stream (streamed), and an already-aborted signal refuses with requestSent false. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/peer-egress.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/peer-egress.test.ts))
 - browser-test `tests/browser/interop-lab.spec.ts` — passed, scope not established (counts for nothing) · scope not established ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/interop-lab.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/interop-lab.spec.ts))
-- live-check `https://www.v10r.dev/.well-known/agent-card.json` — passed on a deployment, not current proof for this code · claims: The deployed agent card is served as JSON with a name, a version, an interface URL and at least one skill. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/https://www.v10r.dev/.well-known/agent-card.json) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/https://www.v10r.dev/.well-known/agent-card.json))
+- live-check `https://www.v10r.dev/.well-known/agent-card.json` — passed on a deployment, not current proof for this code · claims: The deployed agent card is served as JSON with a name, a version, an interface URL and at least one skill. ([live](https://www.v10r.dev/.well-known/agent-card.json))
 - unit-test `src/lib/server/a2a/http.adapter.test.ts` (1 selected test group) — partially verifies (passed, current) · covers served-skill-no-delegation (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/a2a/http.adapter.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/a2a/http.adapter.test.ts))
 
 ## Proof
@@ -91,7 +91,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 **Part of**
 

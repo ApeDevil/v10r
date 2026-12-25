@@ -6,9 +6,9 @@ category: "AI"
 
 # Cost & usage monitoring
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -41,7 +41,7 @@ Chat and image telemetry stay in two tables and are merged in application code i
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/ai/usage-summary.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Totals are input plus output only, unpriced rows stay null and are named as partial coverage, and unreported tokens never become zero. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/usage-summary.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/usage-summary.test.ts))
 
@@ -53,7 +53,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 **Referenced by**
 

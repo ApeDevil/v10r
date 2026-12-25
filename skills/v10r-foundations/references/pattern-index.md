@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Docs & Agent Experience · **Tier:** deep · **Maturity (derived):** demonstrated · 0/4 invariants verified, 3 partial · **Risk:** low — documentation artifact
+**Category:** Docs & Agent Experience · **Tier:** deep · **Maturity (derived):** demonstrated · 0/4 invariants verified, 4 partial · **Risk:** low — documentation artifact
 
 A generated table in README.md mapping every repo pattern to the doc that explains it, the code that implements it, and the showcase page that proves it — rendered from this registry, one row per record, grouped by category.
 
@@ -33,7 +33,7 @@ A generated table in README.md mapping every repo pattern to the doc that explai
 
 - `scripts/patterns/build-derived.ts` — Generates the README region + docs/pattern-library/ pages; --check mode gates staleness ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/patterns/build-derived.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/patterns/build-derived.ts))
 - `src/lib/server/patterns/render.ts` — Pure renderers (testable, Vite-free) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/patterns/render.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/patterns/render.ts))
-- `src/lib/showcases/catalog/registry.ts` — Showcase-route cells are validated against this registry's hrefs ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/showcases/catalog/registry.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/showcases/catalog/registry.ts))
+- `src/lib/showcases/catalog/directory.ts` — Showcase-route cells are validated against these addresses ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/showcases/catalog/directory.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/showcases/catalog/directory.ts))
 - `pattern-library/explorer-perspectives.ts` — The Pattern Explorer's five perspectives over the shared graph, projection and planner ([GitHub](https://github.com/ApeDevil/v10r/blob/main/pattern-library/explorer-perspectives.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/pattern-library/explorer-perspectives.ts))
 - `src/lib/server/patterns/explorer-view.ts` — The human explorer's URL-state view model, read on /ontology and /ontology/<id> ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/patterns/explorer-view.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/patterns/explorer-view.ts))
 - `pattern-library/atlas-projection.ts` — The Atlas projection: every record and relationship once, for the Ontology Atlas's five perspectives ([GitHub](https://github.com/ApeDevil/v10r/blob/main/pattern-library/atlas-projection.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/pattern-library/atlas-projection.ts))
@@ -42,25 +42,26 @@ A generated table in README.md mapping every repo pattern to the doc that explai
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/patterns/render.test.ts` — partially verifies (passed, current) · covers registry-generates-index (partly), row-docs-code-proof (partly) · claims: renderReadmeIndex wraps its output in the exact PATTERN-INDEX markers, renders the grouped TOC with GitHub anchors, bolds deep rows, links every pattern to its page, badges only non-proven rows and omits empty categories. renderPatternPage, renderPatternsHub and renderPatternReference emit frontmatter, deep sections, maturity attestations, published-vs-unpublished doc links, GitHub/GitLab source links and portable reference links for fixture records. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/patterns/render.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/patterns/render.test.ts))
 - unit-test `src/lib/server/patterns/links.gate.test.ts` — partially verifies (passed, current) · covers row-docs-code-proof (partly) · claims: Every registry pattern has at least one docs ref, and every non-dir, non-blocked docs ref resolves to a published /docs manifest entry for that exact source file (README.md is the only allowed non-docs ref). The Velocity coverage matrix names only registry ids and places every Velocity-group record. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/patterns/links.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/patterns/links.gate.test.ts))
 - unit-test `src/lib/server/patterns/surface-consistency.gate.test.ts` — partially verifies (passed, current) · covers surfaces-agree (partly) · claims: For every record, the catalog, the explorer focus and its evidence perspective, Vely's row, get_pattern's card, the generated page and any skill reference print the same derived maturity and health; partOf, specializations and references equal the graph's edges; a reference never becomes an adoption step. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/patterns/surface-consistency.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/patterns/surface-consistency.gate.test.ts))
 - browser-test `tests/browser/pattern-explorer.spec.ts` — supports claims only (passed, current; covers no invariant) · claims: In Chromium the former explorer address redirects into the Ontology Atlas: without a record to /ontology with every record in the filed list, with a record to its anatomy at /ontology/<id>, keeping the Explorer perspective, the search and the filters. The Atlas's finder ranks a search and narrows by filter with counts that match the list. On a record's anatomy, changing the Explorer perspective keeps the record, the search and the filters; composition lists each constituent once and navigates between records; evidence shows maturity and health apart with every check inspectable; adoption shows the planner's plan; on a phone the specimen precedes the readings without horizontal scroll. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/pattern-explorer.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/pattern-explorer.spec.ts))
 - browser-test `tests/browser/ontology-atlas.spec.ts` — supports claims only (passed, current; covers no invariant) · claims: In Chromium the four stage perspectives of the Ontology Atlas (Strata, Wheel, Plate, Constellation) draw the same records and relationships; changing perspective moves each record and keeps the selection, the search and the filters; selecting a record lights its relationships, and Anatomy opens it and leads back; the relationship types drawn can be chosen; Anatomy without a record offers every record and the chosen perspective is remembered; a search states how many records match and links the best one; on a phone the Plate is the filed list without horizontal scroll. In Chromium every record on the stage is reachable and selectable from the keyboard, the keyboard zooms and rests the stage, reduced motion removes the travel and the fade, and the selected record's card leaves the Wheel's ring uncovered. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/ontology-atlas.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/ontology-atlas.spec.ts))
+- unit-test `src/lib/server/patterns/surface-consistency.gate.test.ts` — partially verifies (passed, current) · covers stale-index-blocked (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/patterns/surface-consistency.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/patterns/surface-consistency.gate.test.ts))
 
 ## Invariants
 
 - `registry-generates-index` [partially verified] Coverage source of truth is pattern-library/registry.json — the README region between the PATTERN-INDEX markers is generated and must never be hand-edited.
 - `row-docs-code-proof` [partially verified] Every row must point to docs AND code AND (where possible) a live proof route — a row without proof is a claim, not a pattern.
-- `stale-index-blocked` [not verified] patterns:check in the validate gate blocks shipping a stale index; bun run patterns:build (or vr ref) regenerates it.
+- `stale-index-blocked` [partially verified] patterns:check in the validate gate blocks shipping a stale index; bun run patterns:build (or vr ref) regenerates it.
 - `surfaces-agree` [partially verified] Every surface that shows the library (catalog, human and MCP App explorers, generated pages, agent-skill references, get_pattern, Vely, the showcase links) reads one registry, graph and verification projection, and agrees on identity, counts, relationships, needs, maturity and health.
 
 ## Emulation notes
 
 - Anchor the human-readable index to a machine-readable registry and GENERATE it — a hand-maintained twin drifts (this one did: its own row-count claim went stale before the generator existed).
-- Showcase-route cells are validated by pattern-library/validate.ts against src/lib/showcases/catalog/registry.ts membership, not mere directory existence.
+- Showcase-route cells are validated by pattern-library/validate.ts against src/lib/showcases/catalog/directory.ts membership, not mere directory existence.
 
 ## Relationships
 
@@ -74,7 +75,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+- [Multi-client core](multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 **Part of**
 

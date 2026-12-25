@@ -6,7 +6,7 @@ category: "3D"
 
 # Asset production pipeline
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -49,7 +49,7 @@ A structured, validated request becomes a checked 3D asset through the asset pro
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/asset-production/run-job.test.ts` (1 selected test group) — partially verifies (passed, current) · covers write-once-owner-scoped-store (partly) · claims: The directory store keeps exactly asset.glb and report.json under the owner key and leaves no staging entries behind. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/asset-production/run-job.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/asset-production/run-job.test.ts))
 - unit-test `src/lib/server/asset-production/run-job.test.ts` (2 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: A succeeded job reports output sha256 and byte length, PROV-DM provenance whose entity hash equals the output hash, measurements, and the derivation embedded in the GLB extras. The label changes neither the derivation key nor the output sha256. A request with one spoke is refused with diagnostic parameter.conflict and no output or GLB. Job status moves only forward, terminal states have no exit, and a run cancelled before start reports no output. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/asset-production/run-job.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/asset-production/run-job.test.ts))
@@ -88,7 +88,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 
 ---

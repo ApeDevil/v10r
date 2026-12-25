@@ -6,9 +6,9 @@ category: "3D"
 
 # Threlte integration
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -42,11 +42,14 @@ Threlte 8 is wired into SvelteKit with SSR off for the 3D route subtree (its pag
 - `src/lib/3d/models.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/3d/models.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/3d/models.ts))
 - `src/lib/components/3d/SceneContent.svelte` — Static & animated scenes ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/3d/SceneContent.svelte) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/3d/SceneContent.svelte))
 - `src/lib/components/composites/demand-canvas/` — DemandCanvas — Threlte's Canvas with a frame loop that sleeps when nothing draws or it is off screen, and draws again after a lost GPU context returns. ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/components/composites/demand-canvas) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/components/composites/demand-canvas))
+- `src/lib/components/composites/demand-canvas/release-canvas.ts` — Gives the GPU context back when the canvas goes ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/composites/demand-canvas/release-canvas.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/composites/demand-canvas/release-canvas.ts))
+- `src/lib/3d/clip-player.ts` — Animation clips without a mixer that outlives its model ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/3d/clip-player.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/3d/clip-player.ts))
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
+- unit-test `src/lib/components/composites/demand-canvas/release-canvas.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: A disposed renderer releases its GPU context. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/composites/demand-canvas/release-canvas.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/composites/demand-canvas/release-canvas.test.ts))
 - unit-test `src/lib/showcases/3d/static-scene/frame-loop-sleep.test.ts` — supports claims only (passed, current; covers no invariant) · claims: The canvas frame loop stops after enough still frames or out of view, wakes into the same loop, and never restarts once the renderer is disposed. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/showcases/3d/static-scene/frame-loop-sleep.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/showcases/3d/static-scene/frame-loop-sleep.test.ts))
 
 ## Proof
@@ -63,7 +66,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Component-first UI system](/docs/pattern-library/component-system) — UI records are built from the layered component system (component-first); they assume it rather than build it.
+- [Component-first UI system](/docs/pattern-library/component-system) — UI records are built from the layered component system (component-first).
 
 **Part of**
 

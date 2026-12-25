@@ -5,6 +5,8 @@ Development record of the review of every pattern, principle and workflow (start
 improved, verified retained), research with sources, verification, adoption result, open gaps. No product
 surface reads this directory.
 
+**Results of the whole program**, with gains, costs, kept designs and open gaps: `engineering-extremes/README.md`.
+
 ## Resume
 
 1. Read this file and the pending rows of `ledger.json`; compare with the branch history.

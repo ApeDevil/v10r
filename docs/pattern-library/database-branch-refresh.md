@@ -6,9 +6,9 @@ category: "Database Operations"
 
 # Database branch refresh from production
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** workflow — perform it as a procedure against an existing project; nothing builds on it
 
@@ -40,7 +40,7 @@ Resets the dev Neon Postgres branch from its production parent through Neon's co
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/neon/branches.test.ts` — supports claims only (passed, current; covers no invariant) · claims: With a stubbed Neon API, a default, protected or root branch is refused as the reset target, so swapped branch ids cannot overwrite production. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/neon/branches.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/neon/branches.test.ts))
 - db-test `src/lib/server/dbops/operations.pglite.test.ts` — supports claims only (passed, current; covers no invariant) · claims: One refresh may be in flight at a time; a repeated idempotency key replays without a second restore; every terminal Neon status ends the operation and frees the slot. The public view of an operation carries no branch or operation ids. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/dbops/operations.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/dbops/operations.pglite.test.ts))
@@ -53,7 +53,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 
 ---

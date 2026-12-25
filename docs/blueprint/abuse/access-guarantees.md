@@ -126,7 +126,7 @@ vendor's documentation as read on 20 December 2026 (#330) and our server's offli
 |---|---|---|---|---|
 | Setup | one address | address, sign-in, consent | Node 22, one signed download | clone and Podman |
 | Account | none | required | none | none |
-| Our cost per call | one function, one Redis command | one function, one Neon read, one Redis command | none | none |
+| Our cost per call | one function, one Redis request (billed per command in the script) | one function, one Neon read, one Redis request | none | none |
 | Our cost otherwise | none | none | none (GitHub serves the release) | none |
 | Bound | 60/min per address | application 500/day, account 1,000/day and 30/min, site 10,000/day (placeholders) | none | none |
 | Freshness | each deploy | each deploy | the installed snapshot, updated by hand | `git pull` |

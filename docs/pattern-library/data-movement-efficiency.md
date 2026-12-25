@@ -6,7 +6,7 @@ category: "Architecture & Request Pipeline"
 
 # Data Movement Efficiency
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** principle — apply it to the work; it builds nothing and is never a step to build first
 
@@ -43,7 +43,7 @@ Cost-Efficient Design read for the bytes that cross a boundary (browser and CDN,
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/ced/movement-census.test.ts` (1 selected test group) — partially verifies (passed, current) · covers moved-when-used (partly), every-class-bounded (partly) · claims: A census with a transfer needed by an interaction, and classes outside the declared ceilings, reports both; an unobserved encoding stays unknown and the encoded total is marked incomplete. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/ced/movement-census.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/ced/movement-census.test.ts))
 - db-test `src/lib/server/blog/queries.pglite.test.ts` (1 selected test group) — partially verifies (passed, current) · covers selected-at-source (partly) · claims: The statement listPosts sends for the latest revisions selects no body column and returns over ten times fewer bytes than the same rows with every column. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/blog/queries.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/blog/queries.pglite.test.ts))
@@ -55,6 +55,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - db-test `src/lib/server/retrieval/tiers/contextual.pglite.test.ts` (1 selected test group) — partially verifies (passed, current) · covers selected-at-source (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/tiers/contextual.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/tiers/contextual.pglite.test.ts))
 - unit-test `src/lib/server/ai/trace/snapshot-frames.test.ts` (1 selected test group) — partially verifies (passed, current) · covers sent-once (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/trace/snapshot-frames.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/trace/snapshot-frames.test.ts))
 - unit-test `src/lib/glyphs/upload-ranges.test.ts` (1 selected test group) — partially verifies (passed, current) · covers sent-once (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/glyphs/upload-ranges.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/glyphs/upload-ranges.test.ts))
+- unit-test `src/lib/server/cache/concurrent-reads.test.ts` (1 selected test group) — partially verifies (passed, current) · covers sent-once (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/concurrent-reads.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/concurrent-reads.test.ts))
 
 ## Invariants
 
@@ -90,7 +91,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 **Referenced by**
 

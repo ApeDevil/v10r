@@ -364,7 +364,7 @@ export const actions: Actions = {
 - **Idempotency**: All scheduled jobs must produce the same outcome whether run once or twice. Use upserts or check-before-act patterns.
 - **Concurrency control**: `runJob()` holds one lease per job, so runs never overlap. Session advisory locks would not survive the pooler.
 - **Error sanitization**: `job_execution` stores `describeFailure(err)`, never the error's text.
-- **Rate limiting**: Cron endpoints should be rate-limited (5/hour per job slug). Admin trigger actions should be rate-limited (3/minute per admin).
+- **Rate limiting**: Cron endpoints allow 20 calls a minute per client, counted per instance (`guardCronRequest`). Admin trigger actions should be rate-limited (3/minute per admin).
 - **Audit logging**: Manual job triggers should log the admin user ID alongside the execution record.
 - **Response redaction**: The cron endpoint should return only status and timing, not error messages.
 

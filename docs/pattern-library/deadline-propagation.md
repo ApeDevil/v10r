@@ -6,7 +6,7 @@ category: "Runtime Velocity"
 
 # Deadline propagation
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -43,9 +43,11 @@ A latency budget stamped once at the edge, from which every downstream operation
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/http/deadline.test.ts` — verifies (passed, current) · covers every-timeout-bounded (partly), child-clamped-to-parent (partly), bounds-wait-not-work · claims: remainingMs only shrinks and floors at zero; an expired or zero budget refuses to start work. run() aborts the signal it handed the work with a DeadlineExceededError reason and mints AbortSignal.timeout with whole milliseconds. With timers firing 8ms early, run() does not reject before the deadline has expired. DeadlineExceededError maps to status 504. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/deadline.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/deadline.test.ts))
+- unit-test `src/lib/server/store/storage-outage.test.ts` (1 selected test group) — partially verifies (passed, current) · covers retry-shares-budget (partly), every-timeout-bounded (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/store/storage-outage.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/store/storage-outage.test.ts))
+- unit-test `src/lib/server/retrieval/embedding-outage.test.ts` (1 selected test group) — partially verifies (passed, current) · covers every-timeout-bounded (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/embedding-outage.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/embedding-outage.test.ts))
 - unit-test `src/lib/server/resilience/retry.test.ts` (1 selected test group) — verifies (passed, current) · covers retry-shares-budget ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/resilience/retry.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/resilience/retry.test.ts))
 - db-test `src/lib/server/jobs/bot-ranges-refresh.pglite.test.ts` — partially verifies (passed, current) · covers fallback-per-leaf (partly) · claims: Hanging feeds spend one shared budget: only the first source's three documents are requested, and the failure names the exhausted run. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/bot-ranges-refresh.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/bot-ranges-refresh.pglite.test.ts))
 
@@ -69,6 +71,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - Every leaf needs a minimum useful budget. Without one, 'the budget ran out' is a boundary condition — the last call starts with a fraction of a millisecond and is abandoned before it can return.
 - Attach the catch to the abandoned work BEFORE racing it. Once the race rejects nothing is listening, and on Vercel an unhandled rejection can take the process down (SvelteKit #9785).
 - Adoption is per leaf and incremental. Stamping the budget is cheap; nothing is actually bounded until a leaf takes a child and honours it, so record which leaves have rather than implying coverage.
+- Build the timeout error after the await, not before the call and not in the timer. Inside a bulkhead the place must follow the work, not the wait: put the deadline around the pool and pass its signal on.
 
 ## Relationships
 
@@ -78,7 +81,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 **Part of**
 

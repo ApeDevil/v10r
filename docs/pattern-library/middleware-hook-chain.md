@@ -6,9 +6,9 @@ category: "Architecture & Request Pipeline"
 
 # Middleware hook chain
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -25,6 +25,7 @@ The ordered SvelteKit hook chain in src/hooks.server.ts (recorders, security hea
 ## Avoid when
 
 - Only one route needs the check: put it in that load or endpoint, where error() and redirect() work as intended
+- The chain must see everything: SvelteKit's own form check answers before any hook, and a file on the CDN never reaches one
 
 ## Docs
 
@@ -37,16 +38,17 @@ The ordered SvelteKit hook chain in src/hooks.server.ts (recorders, security hea
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/security/handle-chain.gate.test.ts` — supports claims only (passed, current; covers no invariant) · claims: The sequence() call in src/hooks.server.ts lists exactly the twenty reviewed handlers in the reviewed order. Only requestTiming, requestDeadline and queryCensus sit above securityHeaders, requestTiming is first, requestDeadline precedes securityHeaders, and queryCensus precedes authHandler and sessionPopulate. sessionPopulate precedes devRouteGuard and analyticsCollector, and docsMarkdown precedes loadStyle and i18n. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/security/handle-chain.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/security/handle-chain.gate.test.ts))
 - unit-test `src/lib/server/security/handle-chain.gate.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: No hook file (hooks.server.ts, *.hook.ts) imports error, redirect or fail from @sveltejs/kit; the matcher is shown to fire and to spare apiError. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/security/handle-chain.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/security/handle-chain.gate.test.ts))
+- db-test `src/lib/server/auth/authorization-boundary.pglite.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: A write to an API route needs the request header however its address is percent-encoded, and its answer is never stored by a shared cache: the hooks read the matched route. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/authorization-boundary.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/authorization-boundary.pglite.test.ts))
 
 ## Relationships
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 
 ---

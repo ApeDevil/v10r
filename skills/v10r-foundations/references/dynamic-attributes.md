@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Forms & Validation · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unscoped · 1 unverified-showcase) · 0/5 invariants verified, 5 partial · **Risk:** medium — user-authored data reaches the database; the codec's bounds and refusals are the security boundary and must run on the server
+**Category:** Forms & Validation · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 0/5 invariants verified, 5 partial · **Risk:** medium — user-authored data reaches the database; the codec's bounds and refusals are the security boundary and must run on the server
 
 A record that starts almost empty and grows labelled, typed attributes its user names, with the definitions stored inline beside the values: stable attribute ids make renames free, lossy type changes keep the old value, removals are restorable, unknown kinds survive opaquely, and a fail-closed codec plus a version check guard every save, with conflicts merged by attribute id. Records can bind to a shared attribute dictionary (stable definition ids, labels per locale, append-only revisions) and be projected per consumer — renamed, nested, unit-converted — with each consumer pinned to a revision and an impact check before it moves.
 
@@ -50,7 +50,7 @@ A record that starts almost empty and grows labelled, typed attributes its user 
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/dynamic-attributes/codec.test.ts` — partially verifies (passed, current) · covers nothing-lost-silently (partly), no-code-in-data (partly), one-codec-guards-writes (partly) · claims: The codec serialises to canonical key-ordered bytes and round-trips them, accepts an empty record, and returns a record sharing no objects with its input. The codec refuses prototype-pollution keys, malformed and hostile payloads (with a problem code, never by throwing), payloads over the attribute-count and byte bounds, and a regex pattern in config; applications can register kinds and a duplicate id is refused. Older formats are upgraded through ordered upcasters; a newer format is refused with newer_format. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/dynamic-attributes/codec.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/dynamic-attributes/codec.test.ts))
 - unit-test `src/lib/dynamic-attributes/operations.test.ts` — partially verifies (passed, current) · covers id-not-label (partly), nothing-lost-silently (partly) · claims: Engine operations never mutate input, keep duplicate and arbitrary Unicode labels (flagged softly), refuse wrongly typed values and unknown attributes, reorder, remove and restore to the original index, and forget only the oldest removal past the bound. Kind changes convert exactly when the value reads the same, keep the original value as previous through lossy (including reformatting) changes until restored or discarded, and turn lines into list items and select options. Attribute, label, value and size bounds are enforced; an unknown kind like script is refused on add. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/dynamic-attributes/operations.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/dynamic-attributes/operations.test.ts))
@@ -61,7 +61,8 @@ _What each check covers and its current result (generated ledger; proven = every
 - unit-test `src/lib/components/composites/attributes/attribute-editor.state.svelte.test.ts` — supports claims only (passed, current; covers no invariant) · claims: The attribute editor reports every accepted change via onChange, keeps untouched rows by identity, groups typing into one undo step, fully undoes a removal and a kind change, shows a refusal without changing the record, and keeps two editors on one page independent. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/composites/attributes/attribute-editor.state.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/composites/attributes/attribute-editor.state.svelte.test.ts))
 - db-test `src/lib/server/db/desk/record-mutations.pglite.test.ts` — partially verifies (passed, current) · covers versioned-stale-save (partly), one-codec-guards-writes (partly), nothing-lost-silently (partly) · claims: Against PGlite, a record file starts empty at version 0 and restores saved content byte-for-byte through JSONB (unicode and an unknown kind included). Every overwrite and delete keeps a pre-image revision, a deleted record restores, and another user can neither read nor write the record. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/desk/record-mutations.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/desk/record-mutations.pglite.test.ts))
 - unit-test `src/routes/api/desk/files/[id]/server.test.ts` (1 selected test group) — partially verifies (passed, current) · covers versioned-stale-save (partly) · claims: PUT /api/desk/files/[id] (mocked mutations) returns 400 without a version or for mixed operations, 409 with version_conflict for stale versions, 422 invalid_record with problem paths, 413 for an oversized body before parsing, and returns the new version after a save. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/desk/files/[id]/server.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/desk/files/[id]/server.test.ts))
-- unit-test `src/routes/api/desk/files/[id]/server.test.ts` (1 selected test group) — passed, scope not established (counts for nothing) · scope not established ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/desk/files/[id]/server.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/desk/files/[id]/server.test.ts))
+- unit-test `src/lib/dynamic-attributes/input-boundary.test.ts` (1 selected test group) — partially verifies (passed, current) · covers one-codec-guards-writes (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/dynamic-attributes/input-boundary.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/dynamic-attributes/input-boundary.test.ts))
+- db-test `src/routes/api/desk/files/[id]/record-storage.pglite.test.ts` (1 selected test group) — partially verifies (passed, current) · covers one-codec-guards-writes (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/desk/files/[id]/record-storage.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/desk/files/[id]/record-storage.pglite.test.ts))
 
 ## Proof
 
@@ -95,8 +96,8 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
-- [Component-first UI system](component-system.md) — UI records are built from the layered component system (component-first); they assume it rather than build it.
+- [Multi-client core](multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
+- [Component-first UI system](component-system.md) — UI records are built from the layered component system (component-first).
 
 
 ---

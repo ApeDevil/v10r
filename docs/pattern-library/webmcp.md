@@ -6,9 +6,9 @@ category: "AI"
 
 # WebMCP publication of client actions
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -46,7 +46,7 @@ Publishes existing client-action contracts to the browser's own agent through do
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/client-actions/webmcp.test.ts` — supports claims only (passed, current; covers no invariant) · claims: A consented view action is published to a fake modelContext with its contract's JSON schema and fixed annotations, and runs through the shared client-action runner; invalid input is refused as invalid_input. A destructive action is never published whatever its description says, an action with no declared risk fails closed as unknown_risk, and nothing is published without consent. For a catalogued action the catalogue's risk wins (a page declaring a lower risk is refused as risk_conflicts_with_catalogue), and a catalogued action whose scope is not granted is refused. With no modelContext nothing is published, and dispose aborts the registration signal; a second registration is refused until the first disposes, after which late calls answer unpublished. The per-minute budget refuses the call after WEBMCP_CALLS_PER_MINUTE completed calls, a pre-cancelled call is refused without running the handler, and observed facts are withheld unless the page shares them. A name whose registration the browser rejects or throws on leaves published and can be published again; a registration aborted by dispose does not release a name a later exposure holds. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/client-actions/webmcp.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/client-actions/webmcp.test.ts))
 - browser-test `tests/browser/interop-lab.spec.ts` — passed, scope not established (counts for nothing) · scope not established ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/interop-lab.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/interop-lab.spec.ts))

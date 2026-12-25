@@ -6,9 +6,9 @@ category: "Databases & Storage"
 
 # Graph traversal
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -36,7 +36,7 @@ Runs Cypher traversal queries, such as shortest-path and multi-hop lookups, over
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/showcases/graph/queries.test.ts` — supports claims only (passed, current; covers no invariant) · claims: With a mocked client, the Cypher sent for the shortest path guards both endpoints and every node on the path, and neighbour reads guard both directions. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/showcases/graph/queries.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/showcases/graph/queries.test.ts))
 - unit-test `src/lib/server/graph/retrieval/queries.test.ts` — supports claims only (passed, current; covers no invariant) · claims: With a mocked client, the multi-hop expansion and the shortest path scope every node on the path to the owner and to live documents, each in one statement. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/graph/retrieval/queries.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/graph/retrieval/queries.test.ts))
@@ -57,7 +57,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 
 ---

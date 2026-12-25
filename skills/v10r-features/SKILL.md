@@ -4,7 +4,7 @@ description: "v10r reference patterns for Features in SvelteKit + TypeScript app
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "03e1368175bd1656"
+  registry-digest: "b803749e28bdd903"
   generated: "true"
 ---
 
@@ -100,7 +100,7 @@ Maturity is derived from the evidence, never declared: **proven** = every declar
 
 ### Desk Workspace
 
-- **[Desk workspace](references/desk-workspace.md)** (**demonstrated** · needs required relational-db) — A full-page multi-panel workspace on a binary split-tree dock: resizable panes, drag-and-drop tabs, a panel-type registry, typed…
+- **[Desk workspace](references/desk-workspace.md)** (**demonstrated** · needs conditional relational-db) — A full-page multi-panel workspace on a binary split-tree dock: resizable panes, drag-and-drop tabs, a panel-type registry, typed…
   - Use for IDE-like authoring surfaces where several content types (editor, explorer, spreadsheet, AI bot) must coexist…
   - Avoid when: One content type in one view — a page with one panel needs no split tree, panel registry or DeskBus
 - Spreadsheet panel (`desk-spreadsheet-panel`, **demonstrated**) — A spreadsheet file type managed through the desk's unified file registry, editable in a dual-mode…

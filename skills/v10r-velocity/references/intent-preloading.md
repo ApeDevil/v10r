@@ -32,12 +32,16 @@ A policy layer over the app-wide `data-sveltekit-preload-data="hover"` default, 
 
 - `src/lib/nav/preload.ts` — PreloadIntent → SvelteKit attributes, preloadNow, preloadOnIdle ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/nav/preload.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/nav/preload.ts))
 - `src/app.html` — The app-wide hover default this layers over ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/app.html) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/app.html))
+- `src/lib/nav/page-data-reuse.ts` — Answers returns to a file page from the HTTP cache ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/nav/page-data-reuse.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/nav/page-data-reuse.ts))
+- `src/lib/nav/preload-policy.ts` — Keeps a hover from preloading data that only a function can render ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/nav/preload-policy.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/nav/preload-policy.ts))
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/nav/preload.test.ts` — verifies (passed, current) · covers failures-always-swallowed (partly), speculation-harmless (partly), no-viewport-data, idle-yields-cancellable (partly) · claims: preloadAttributes maps none to both attributes false and code to preload-code viewport with preload-data false. preloadNow calls nothing for none, preloadCode with the matched route id for code, preloadData only for code-data, and no preloadCode for an unmatched href. preloadOnIdle is a no-op without window (SSR) and falls back to a 1500ms timer when requestIdleCallback is missing. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/nav/preload.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/nav/preload.test.ts))
+- unit-test `src/lib/nav/page-data-reuse.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: A return to a page served as a file reads its data from the HTTP cache. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/nav/page-data-reuse.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/nav/page-data-reuse.test.ts))
+- browser-test `tests/browser/intent-preload.spec.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Back, Forward and the keyboard download a file page once; a rendered page is asked for on every return. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/intent-preload.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/intent-preload.spec.ts))
 
 ## Proof
 
@@ -54,6 +58,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - The expensive level is `data` — it runs the route's real `load`. `code` is a CDN chunk and costs the server nothing, which is why an uncertain-but-heavy route gets code only.
 - `requestIdleCallback` is still missing in Safari; the timeout fallback is late rather than never, which is the right failure for work nobody is waiting on.
+- Preloading helps only where a pointer comes first. Back, Forward and Enter have no hover; reuse of downloaded data made Back 84 → 34 ms (lab, 50 ms latency).
 
 ## Relationships
 

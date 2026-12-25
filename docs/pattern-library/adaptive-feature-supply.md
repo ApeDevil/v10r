@@ -6,7 +6,7 @@ category: "Desk Workspace"
 
 # Adaptive feature supply
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -49,7 +49,7 @@ A workspace declares every panel and nested tool up front and supplies each one'
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/components/desk/supply/supply-producer.test.ts` — partially verifies (passed, current) · covers supplied-on-explicit-use (partly), failure-in-place (partly), work-ends-on-close (partly), retained-not-freed (partly) · claims: The producer loads a unit only when it is supplied, reports a failed load as retryable, counts open work down to zero, and labels retained code as inferred with an unknown transfer size. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/supply/supply-producer.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/supply/supply-producer.test.ts))
 - unit-test `src/lib/server/showcases/supply/supply-findings.test.ts` — partially verifies (passed, current) · covers judged-against-eager (partly) · claims: The published eager and adaptive figures equal those of the generated benchmark report, and each says whether it was observed, calculated or simulated. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/showcases/supply/supply-findings.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/showcases/supply/supply-findings.test.ts))
@@ -67,7 +67,7 @@ _What each check covers and its current result (generated ledger; proven = every
 ## Invariants
 
 - `declared-before-code` [partially verified] Every unit, nested tools and their commands included, is declared by a static catalog before any of its code is requested; nothing becomes reachable only after its code has loaded.
-- `supplied-on-explicit-use` [partially verified] A unit's code is requested only by an explicit action or by saved state that brings the unit back, never by a guess, and the page's startup carries none of it.
+- `supplied-on-explicit-use` [partially verified] A unit's code is requested only by an explicit action or by saved state that brings the unit back, never by a guess; startup carries only the parts the catalog declares as startup code.
 - `failure-in-place` [partially verified] A failed load leaves a visible, retryable error where the unit would be; other units keep working, and a retry that succeeds mounts the unit once.
 - `work-ends-on-close` [partially verified] Every listener, observer and timer a unit starts is registered; closing the unit stops all of them, and the count of work still open is checked, not assumed.
 - `edits-outlive-component` [partially verified] Edits belong to the document and live outside the component, so switching, closing, reopening, a failed load and a reload keep them.
@@ -81,7 +81,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - Register a panel's commands from the catalog, not from its mounted component, or a tool disappears from menus until its code has loaded.
 - Fix the bounds before measuring and include repeat openings: here the startup target was met, and the first opening after a reload was still slower in every comparison.
 - Hand loaded code back at once instead of awaiting `import()` again: the promise settles after the click, and a Loading frame is drawn before a panel whose code is already there.
-- Count requests per first use, not only bytes. Units of 4 to 7 KB that each need 4 to 7 requests lost to eager on a slow connection.
+- Count requests per first use, not only bytes. Units of 4 to 7 KB that each need 4 to 7 requests lost to eager on a slow connection. Join a unit's files first, and send a small usable part with the page.
 
 ## Relationships
 
@@ -98,8 +98,8 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
-- [Component-first UI system](/docs/pattern-library/component-system) — UI records are built from the layered component system (component-first); they assume it rather than build it.
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
+- [Component-first UI system](/docs/pattern-library/component-system) — UI records are built from the layered component system (component-first).
 
 **Referenced by**
 

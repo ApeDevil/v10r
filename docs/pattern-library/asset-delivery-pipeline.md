@@ -6,7 +6,7 @@ category: "Runtime Velocity"
 
 # Asset delivery pipeline
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -45,7 +45,7 @@ Keeping images and fonts from dominating page load: metric-matched fallback face
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/styles/font-fallbacks.gate.test.ts` — verifies (passed, current) · covers fallback-where-measured (partly), metrics-generated-not-tuned · claims: Each fallback face sits directly after its web font in every registered and app.css font stack. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/styles/font-fallbacks.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/styles/font-fallbacks.gate.test.ts))
 - unit-test `src/lib/server/store/blog/public-image-url.test.ts` — partially verifies (passed, current) · covers cdn-media-s-maxage (partly) · claims: Presigned blog-image URLs are byte-identical within a 15-minute window and differ in the next one. The presigned URL stays valid at least as long as max-age + s-maxage + stale-while-revalidate, and at most seven days. A key outside the blog/ prefix is refused. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/store/blog/public-image-url.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/store/blog/public-image-url.test.ts))

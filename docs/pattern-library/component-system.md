@@ -6,11 +6,11 @@ category: "UI Components & Design System"
 
 # Component-first UI system
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
-**Category:** UI Components & Design System · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unscoped · 8 unverified-showcase) · 0/3 invariants verified, 2 partial · **Risk:** low — frontend only
+**Category:** UI Components & Design System · **Tier:** deep · **Maturity (derived):** demonstrated (health: 8 unverified-showcase) · 0/3 invariants verified, 2 partial · **Risk:** low — frontend only
 
 A layered component system — Bits UI → primitives (styled atoms) → composites (business logic) → layout (structural wrappers) — styled entirely through CVA → UnoCSS → design-token CSS variables.
 
@@ -52,12 +52,13 @@ A layered component system — Bits UI → primitives (styled atoms) → composi
 - `src/lib/components/primitives/pane/` — Split panes — Resizable and reorderable split-pane primitives and composites for dividing screen space into adjustable regions. Use when a layout needs user-resizable or drag-reorderable panes, such as a multi-pane workspace. ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/components/primitives/pane) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/components/primitives/pane))
 - `src/lib/components/composites/reorderable-panes/` — Split panes ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/components/composites/reorderable-panes) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/components/composites/reorderable-panes))
 - `src/lib/components/primitives/form-field-context.ts` — How FormField names and describes a control that is not a native input ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/primitives/form-field-context.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/primitives/form-field-context.ts))
+- `src/app.css` — The token values behind both themes ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/app.css) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/app.css))
+- `src/lib/utils/cn.ts` — Joins classes, the caller last ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/utils/cn.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/utils/cn.ts))
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/components/desk/dock.state.svelte.test.ts` — passed, scope not established (counts for nothing) · scope not established ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/dock.state.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/dock.state.svelte.test.ts))
 - unit-test `src/lib/component-first.gate.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers no-raw-elements (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/component-first.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/component-first.gate.test.ts))
 - unit-test `src/lib/color-token.gate.test.ts` (1 selected test group) — partially verifies (passed, current) · covers token-styling-pipeline (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/color-token.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/color-token.gate.test.ts))
 - unit-test `src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Inside a FormField, inputs, selects, switches and checkboxes have labels and descriptions that point at real elements; a select is named by its label and value and described by its error. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts))

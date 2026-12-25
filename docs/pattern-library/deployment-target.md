@@ -6,9 +6,9 @@ category: "Architecture & Request Pipeline"
 
 # Deployment target
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -31,10 +31,12 @@ Covers the deployment setup — Vercel Node.js serverless is the one wired targe
 
 - `vite.config.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/vite.config.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/vite.config.ts))
 - `vercel.json` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/vercel.json) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/vercel.json))
+- `scripts/cost/infrastructure-footprint/README.md` — Which capability needs which service, on one local build ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/cost/infrastructure-footprint/README.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/cost/infrastructure-footprint/README.md))
+- `scripts/cost/infrastructure-footprint/APPLICATIONS.md` — The least services for four kinds of application, and what still works in an outage ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/cost/infrastructure-footprint/APPLICATIONS.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/cost/infrastructure-footprint/APPLICATIONS.md))
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/deployment-target.gate.test.ts` (2 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: adapter-vercel is configured for one Node runtime, one region and a default duration; no route overrides runtime or region, or runs longer than 90 s. vercel.json schedules exactly the daily sweep and one daily cron per standalone job, each answered by an existing route. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/deployment-target.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/deployment-target.gate.test.ts))
 
