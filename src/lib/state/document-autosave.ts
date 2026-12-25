@@ -127,7 +127,11 @@ export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 			error = false;
 			try {
 				recovery = options.drafts.list().filter((draft) => {
-					if (!same(draft.content, remote.content)) return true;
+					// The tab that left the recovered draft has written on: that is new work, not the copy adopted here.
+					if (draft.key === source?.key && !same(source.content, draft.content)) source = undefined;
+					// A save of another state may still land after this read.
+					const settled = [draft.content, ...(draft.sent ?? [])].every((state) => same(state, remote.content));
+					if (!settled) return true;
 					options.drafts.discard(draft.key);
 					return false;
 				});
