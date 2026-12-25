@@ -27,11 +27,11 @@ Establishes v10r's rune-based state strategy — $state/$derived for component s
 ## Docs
 
 - [docs/blueprint/state.md](/docs/blueprint/state) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/state.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/state.md))
-- `pattern-library/bench/state-architectures/README.md` — How to hold a document people edit ([GitHub](https://github.com/ApeDevil/v10r/blob/main/pattern-library/bench/state-architectures/README.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/pattern-library/bench/state-architectures/README.md))
 
 ## Code
 
 - `src/lib/state/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/state) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/state))
+- `pattern-library/bench/state-architectures/README.md` — How to hold a document people edit ([GitHub](https://github.com/ApeDevil/v10r/blob/main/pattern-library/bench/state-architectures/README.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/pattern-library/bench/state-architectures/README.md))
 
 ## Evidence
 

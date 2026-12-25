@@ -78,6 +78,7 @@ if (import.meta.main) {
 		adoptions,
 	);
 	writeFileSync(join(ROOT, RESULT), `${JSON.stringify({ base, records }, null, '\t')}\n`);
+	execFileSync('bunx', ['biome', 'format', '--write', RESULT], { cwd: ROOT, stdio: 'ignore' });
 	console.log(
 		`${records.length} records: ${records.filter(({ corrected }) => corrected.length).length} corrected, ` +
 			`${records.filter(({ corrected }) => !corrected.length).length} unchanged`,

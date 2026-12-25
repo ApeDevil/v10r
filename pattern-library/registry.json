@@ -816,16 +816,16 @@
 			"docs": [
 				{
 					"path": "docs/blueprint/state.md"
-				},
-				{
-					"path": "pattern-library/bench/state-architectures/README.md",
-					"note": "How to hold a document people edit"
 				}
 			],
 			"code": [
 				{
 					"path": "src/lib/state",
 					"kind": "dir"
+				},
+				{
+					"path": "pattern-library/bench/state-architectures/README.md",
+					"note": "How to hold a document people edit"
 				}
 			],
 			"invariants": [],
@@ -902,10 +902,6 @@
 				},
 				{
 					"path": "docs/stack/ops/deployment.md"
-				},
-				{
-					"path": "scripts/cost/infrastructure-footprint/README.md",
-					"note": "Which capability needs which service, on one local build"
 				}
 			],
 			"code": [
@@ -914,6 +910,10 @@
 				},
 				{
 					"path": "vercel.json"
+				},
+				{
+					"path": "scripts/cost/infrastructure-footprint/README.md",
+					"note": "Which capability needs which service, on one local build"
 				}
 			],
 			"invariants": [],
@@ -2351,10 +2351,6 @@
 			"docs": [
 				{
 					"path": "docs/blueprint/architecture/wasm.md"
-				},
-				{
-					"path": "scripts/perf/compute-location/README.md",
-					"note": "Where the work belongs: algorithm, then page, worker, WebAssembly, by size"
 				}
 			],
 			"code": [
@@ -2377,6 +2373,10 @@
 				{
 					"path": "scripts/wasm/build.sh",
 					"note": "Ephemeral rust: container build; digest-pinned image + rust-toolchain.toml + Cargo.lock + bindgen version; emits the freshness manifest."
+				},
+				{
+					"path": "scripts/perf/compute-location/README.md",
+					"note": "Where the work belongs: algorithm, then page, worker, WebAssembly, by size"
 				}
 			],
 			"invariants": [],
@@ -23021,10 +23021,6 @@
 				{
 					"path": "docs/blueprint/architecture-engineering/reference-architectures.md",
 					"note": "The six reference architectures, strategies and transitions it reads"
-				},
-				{
-					"path": "scripts/cost/infrastructure-footprint/README.md",
-					"note": "The smallest configuration for each capability, measured"
 				}
 			],
 			"code": [
@@ -23055,6 +23051,10 @@
 				{
 					"path": "pattern-library/architecture-queries.ts",
 					"note": "explore_architecture with demand: the architecture fit for agents, both MCP transports"
+				},
+				{
+					"path": "scripts/cost/infrastructure-footprint/README.md",
+					"note": "The smallest configuration for each capability, measured"
 				}
 			],
 			"invariants": [
@@ -24175,10 +24175,6 @@
 				{
 					"path": "docs/blueprint/velocity/measurement.md#performance-scenario-harness",
 					"note": "The committed run, and which rows of the grid are still empty"
-				},
-				{
-					"path": "scripts/perf/external-comparison/README.md",
-					"note": "The in-house resilience code beside Cockatiel, on the same scenarios"
 				}
 			],
 			"code": [
@@ -24189,6 +24185,10 @@
 				{
 					"path": "scripts/perf/scenarios.ts",
 					"note": "The door: spawns the gate in write mode, because the harness needs Vite to resolve $app/env"
+				},
+				{
+					"path": "scripts/perf/external-comparison/README.md",
+					"note": "The in-house resilience code beside Cockatiel, on the same scenarios"
 				}
 			],
 			"invariants": [
@@ -26499,10 +26499,6 @@
 				{
 					"path": "docs/blueprint/integrity/execution.md#versioned-document-session",
 					"note": "The state machine, and why not a CRDT"
-				},
-				{
-					"path": "pattern-library/bench/state-architectures/README.md",
-					"note": "Whole document, one value or only the changes: losses, conflicts, time and code compared"
 				}
 			],
 			"code": [
@@ -26525,6 +26521,10 @@
 				{
 					"path": "src/lib/server/db/desk/mutations.ts",
 					"note": "The compare-and-swap itself: UPDATE … WHERE version = expected"
+				},
+				{
+					"path": "pattern-library/bench/state-architectures/README.md",
+					"note": "Whole document, one value or only the changes: losses, conflicts, time and code compared"
 				},
 				{
 					"path": "pattern-library/bench/state-architectures/keyed-changes.ts",
@@ -31285,10 +31285,6 @@
 				},
 				{
 					"path": "docs/foundation/cost-efficient-design.md"
-				},
-				{
-					"path": "scripts/cost/delivery-architectures/README.md",
-					"note": "Function runs and bytes of the delivery choices, replayed over every address"
 				}
 			],
 			"code": [
@@ -31310,6 +31306,10 @@
 				{
 					"path": "scripts/build/form-page-files.ts",
 					"note": "Writes the blank form of a page with actions as a file"
+				},
+				{
+					"path": "scripts/cost/delivery-architectures/README.md",
+					"note": "Function runs and bytes of the delivery choices, replayed over every address"
 				}
 			],
 			"invariants": [

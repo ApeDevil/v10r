@@ -1,16 +1,17 @@
 # Engineering excellence: results of program #397
 
-Forty-six goals (#398 to #444, December 2026) looked for the limits of this library and either improved it or
+Forty-seven goals (#398 to #444, December 2026) looked for the limits of this library and either improved it or
 showed why the present design stays. This is the reconciled result. Per-goal reports with method, tables and raw
 data are on the issues; the lab code is in the directories named below.
 
-**Base:** `71805ea0`, the revision that holds every goal. **Tested:** the commit that adds this file.
+**Base:** `71805ea0`, the first revision that holds every goal. **Tested:** the commit that adds this file, on top of
+`38813d75`.
 
 ## Decision
 
 Keep the library's 196 records and its architecture. Take over the measured improvements, which are already on
 `main`; correct 101 cards where a trial, a measurement or a test showed a wrong, missing or repeated statement; hold
-ten measured results as advice and 29 as gates (`scripts/perf/held-results/README.md`). Reject the rest, with the
+29 results with a gate, check 7 by hand and leave 10 as advice (`scripts/perf/held-results/README.md`). Reject the rest, with the
 reason beside each. Nothing here claims to be better than other libraries: only #409 compared one, on resilience.
 
 ## How to read the numbers
@@ -104,7 +105,8 @@ agent opened by 41 to 61 %; it did not raise correctness.
 - **#419, #423, #428 to #433, #444** Correctness and trial results; their findings are in the cards or below.
 
 Results of the next program (#506) count only where they were on the base revision: #511, #512, #513 and #526.
-Repairs from this program's findings are there too: #466, #468, #469 and #472.
+Repairs from this program's findings are there too: #466, #468, #469,
+#472 and #473.
 
 ## Corrections in this goal
 
@@ -122,7 +124,9 @@ Repairs from this program's findings are there too: #466, #468, #469 and #472.
 
 ## Guarantees
 
-GUARANTEES
+The library declares 436 guarantees, three more than before. 73 are verified (from 65), 309 partly (from 301), 54 not
+at all (from 67), and none fails. Most of the gain is tests that existed and are now cited or run again, not new behaviour. Three
+of the 54 need the service's container, which did not run here.
 
 - **Session revocation.** Tested by #417: with Redis down, the session row decides, and with no store every session is
   signed out. Open: a session stays valid for up to 5 minutes when the marker of its revocation cannot be written.
@@ -137,7 +141,7 @@ GUARANTEES
 Faults found and not repaired here, because each needs its own change:
 
 - `approveRequest` writes in three commits (#429); `classifyDbError` answers 500, not 409, for a duplicate key (#428).
-- Audit, notification and session lists still count every row (#400).
+- Exact totals, deep pages and the delivery log without a filter still read more as data grows (#400, #473).
 - A create form needs an idempotency key, and drafts never expire (#426). Three or more lost answers in a row can
   still make a client conflict with itself (#425).
 - The Desk layout in the browser is not kept per account (#418). The feedback form and admin tags are outside the
@@ -145,6 +149,8 @@ Faults found and not repaired here, because each needs its own change:
 - Search text typed on `/ontology` before its scripts start is lost (#439).
 - German and Russian questions find the right record first in 7 of 20 cases (#434, was 8).
 - The publish question in the editor closes after 10 s, which some people cannot answer in time.
+- `desk-mobile-bar.spec.ts` failed 3 of 8 runs of its keyboard step: a key pressed
+  while the menu still moves focus is lost. Neither the component nor the test was changed here.
 - Nine browser checks of the interop lab state no scope and count for nothing.
 
 Decisions for the owner:

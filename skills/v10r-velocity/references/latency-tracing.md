@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Velocity Measurement · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 stale · 1 unverified-showcase) · 3/5 invariants verified, 1 partial · **Risk:** medium — it sits on every request, and the header is client-readable
+**Category:** Velocity Measurement · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 3/5 invariants verified, 1 partial · **Risk:** medium — it sits on every request, and the header is client-readable
 
 Every layer records spans into a request-scoped recorder stamped by the outermost handler; `Server-Timing` renders them for callers who already see internals, and `unattributed` reports the wall-clock time no span claimed.
 
@@ -42,7 +42,7 @@ Every layer records spans into a request-scoped recorder stamped by the outermos
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
 - unit-test `src/lib/server/http/request-timing.test.ts` — verifies (passed, current) · covers span-cost-capped (partly), unattributed-is-floor, detail-only-insiders (partly), span-names-sanitized · claims: span() returns the work result and records a span, including when the work throws. readServerTimingMetric parses dur values tolerantly, rejects negative or malformed values, and reads back what toServerTimingHeader writes. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/request-timing.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/request-timing.test.ts))
-- unit-test `src/lib/server/security/handle-chain.gate.test.ts` (3 selected test groups) — stale · claims: A source scan of hooks.server.ts asserts requestTiming is first in the sequence() chain and only requestTiming, requestDeadline and queryCensus sit above securityHeaders. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/security/handle-chain.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/security/handle-chain.gate.test.ts))
+- unit-test `src/lib/server/security/handle-chain.gate.test.ts` (3 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: A source scan of hooks.server.ts asserts requestTiming is first in the sequence() chain and only requestTiming, requestDeadline and queryCensus sit above securityHeaders. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/security/handle-chain.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/security/handle-chain.gate.test.ts))
 - unit-test `src/lib/server/http/request-timing.hook.test.ts` — verifies (passed, current) · covers detail-only-insiders · claims: A request answered before the caller is identified, and a response a shared cache may store, carry the total alone. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/request-timing.hook.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/request-timing.hook.test.ts))
 
 ## Proof

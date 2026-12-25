@@ -39,7 +39,7 @@
 			"adoption": "foundations-adoption",
 			"reading": "read-through",
 			"trial": "none",
-			"corrected": ["docs"]
+			"corrected": ["code"]
 		},
 		{
 			"id": "deployment-target",
@@ -47,7 +47,7 @@
 			"adoption": "foundations-adoption",
 			"reading": "read-through",
 			"trial": "none",
-			"corrected": ["docs"]
+			"corrected": ["code"]
 		},
 		{
 			"id": "testing-infrastructure",
@@ -103,7 +103,7 @@
 			"adoption": "foundations-adoption",
 			"reading": "self-check",
 			"trial": "none",
-			"corrected": ["alternatives", "avoid_when", "docs", "evidence"]
+			"corrected": ["alternatives", "avoid_when", "code", "evidence"]
 		},
 		{
 			"id": "external-service-runtime",
@@ -1247,7 +1247,7 @@
 			"adoption": "foundations-adoption",
 			"reading": "read-through",
 			"trial": "none",
-			"corrected": ["docs"]
+			"corrected": ["code"]
 		},
 		{
 			"id": "asset-delivery-pipeline",
@@ -1295,7 +1295,7 @@
 			"adoption": "velocity-adoption",
 			"reading": "read-through",
 			"trial": "none",
-			"corrected": ["docs"]
+			"corrected": ["code"]
 		},
 		{
 			"id": "multi-source-aggregation",
@@ -1391,7 +1391,7 @@
 			"adoption": "integrity-adoption",
 			"reading": "self-check",
 			"trial": "own trial and retest",
-			"corrected": ["alternatives", "code", "docs", "emulation_notes", "evidence"]
+			"corrected": ["alternatives", "code", "emulation_notes", "evidence"]
 		},
 		{
 			"id": "dynamic-attributes",
@@ -1543,7 +1543,7 @@
 			"adoption": "foundations-adoption",
 			"reading": "read-through",
 			"trial": "none",
-			"corrected": ["code", "docs", "emulation_notes"]
+			"corrected": ["code", "emulation_notes"]
 		},
 		{
 			"id": "bounded-address-space",

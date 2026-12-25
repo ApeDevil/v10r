@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Runtime Velocity · **Tier:** deep · **Maturity (derived):** implemented (health: 2 stale) · 0/3 invariants verified · **Risk:** low — rendering only; the cost is document weight on one page
+**Category:** Runtime Velocity · **Tier:** deep · **Maturity (derived):** demonstrated · 0/3 invariants verified, 1 partial · **Risk:** low — rendering only; the cost is document weight on one page
 
 What the first viewport needs paints from the server HTML and its render-blocking CSS: no hydration gate on visible content, and a late-discovered LCP graphic inlined server-side once, with a hashed CSS-mask fallback for client navigation.
 
@@ -39,12 +39,12 @@ What the first viewport needs paints from the server HTML and its render-blockin
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/components/primitives/logo/logo-hero.render.test.ts` — stale · covers first-viewport-no-js (partly) · claims: The server document holds the drawing itself, not the mask placeholder. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/primitives/logo/logo-hero.render.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/primitives/logo/logo-hero.render.test.ts))
-- unit-test `src/routes/[[locale=locale]]/(public)/_components/fadeIn.test.ts` — stale · covers first-viewport-no-js (partly) · claims: A node that starts below the viewport is revealed when any part of it enters. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/[[locale=locale]]/(public)/_components/fadeIn.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/[[locale=locale]]/(public)/_components/fadeIn.test.ts))
+- unit-test `src/lib/components/primitives/logo/logo-hero.render.test.ts` — partially verifies (passed, current) · covers first-viewport-no-js (partly) · claims: The server document holds the drawing itself, not the mask placeholder. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/primitives/logo/logo-hero.render.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/primitives/logo/logo-hero.render.test.ts))
+- unit-test `src/routes/[[locale=locale]]/(public)/_components/fadeIn.test.ts` — partially verifies (passed, current) · covers first-viewport-no-js (partly) · claims: A node that starts below the viewport is revealed when any part of it enters. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/[[locale=locale]]/(public)/_components/fadeIn.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/[[locale=locale]]/(public)/_components/fadeIn.test.ts))
 
 ## Invariants
 
-- `first-viewport-no-js` [not verified] Content in the first viewport is visible without JavaScript — an entrance animation runs as CSS from first paint, never behind a hydration $effect.
+- `first-viewport-no-js` [partially verified] Content in the first viewport is visible without JavaScript — an entrance animation runs as CSS from first paint, never behind a hydration $effect.
 - `preload-is-measured` [not verified] A preload is a measurement, not a default; it ships only when the lab shows the resource finishing earlier and first paint not getting later.
 - `inlined-asset-ships-once` [not verified] An inlined asset ships once: a server-only value, never also in the client bundle.
 

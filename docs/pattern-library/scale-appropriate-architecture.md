@@ -34,7 +34,6 @@ An architecture is appropriate when it serves the demand it actually has, within
 
 - [docs/foundation/scale-appropriate-architecture.md](/docs/foundation/scale-appropriate-architecture) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/foundation/scale-appropriate-architecture.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/foundation/scale-appropriate-architecture.md))
 - [docs/blueprint/architecture-engineering/reference-architectures.md](/docs/blueprint/architecture-engineering/reference-architectures) — The six reference architectures, strategies and transitions it reads ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/architecture-engineering/reference-architectures.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/architecture-engineering/reference-architectures.md))
-- `scripts/cost/infrastructure-footprint/README.md` — The smallest configuration for each capability, measured ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/cost/infrastructure-footprint/README.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/cost/infrastructure-footprint/README.md))
 
 ## Code
 
@@ -45,6 +44,7 @@ An architecture is appropriate when it serves the demand it actually has, within
 - `src/lib/scalability/bottleneck-laboratory.ts` — The /scalability laboratory: a setting read into one evaluation, mitigations and alternatives ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/scalability/bottleneck-laboratory.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/scalability/bottleneck-laboratory.ts))
 - `src/routes/[[locale=locale]]/(public)/studio/architecture/fit-at-scale.ts` — Studio's Fit at scale, drawn in the build from architectureFits ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/[[locale=locale]]/(public)/studio/architecture/fit-at-scale.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/[[locale=locale]]/(public)/studio/architecture/fit-at-scale.ts))
 - `pattern-library/architecture-queries.ts` — explore_architecture with demand: the architecture fit for agents, both MCP transports ([GitHub](https://github.com/ApeDevil/v10r/blob/main/pattern-library/architecture-queries.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/pattern-library/architecture-queries.ts))
+- `scripts/cost/infrastructure-footprint/README.md` — The smallest configuration for each capability, measured ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/cost/infrastructure-footprint/README.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/cost/infrastructure-footprint/README.md))
 
 ## Evidence
 

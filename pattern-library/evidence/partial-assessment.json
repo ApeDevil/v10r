@@ -1276,21 +1276,6 @@
 		"missing": "breadth",
 		"needed": "The same refusal for a value held in memory only."
 	},
-	"external-service-runtime#service-bounds-callers": {
-		"risk": "medium",
-		"missing": "breadth",
-		"needed": "Idle-connection close, the connection cap and the clipping of logged request data."
-	},
-	"external-service-runtime#logging-never-blocks": {
-		"risk": "medium",
-		"missing": "breadth",
-		"needed": "A line that never wakes the writer, and the 1 s flush limit at shutdown."
-	},
-	"external-service-runtime#rotation-without-gap": {
-		"risk": "high",
-		"missing": "breadth",
-		"needed": "A previous credential held to the same rules and refused when it equals the current one, and calls during a switch."
-	},
 	"read-aloud#reader-starts-reading": {
 		"risk": "medium",
 		"missing": "environment",

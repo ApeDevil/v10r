@@ -10,7 +10,7 @@ category: "Interaction Velocity"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Interaction Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 not-run · 1 unverified-showcase) · 2/5 invariants verified, 2 partial · **Risk:** low — client-side state; the server contract is unchanged
+**Category:** Interaction Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 2/5 invariants verified, 2 partial · **Risk:** low — client-side state; the server contract is unchanged
 
 The confirmed value and the pending intents are stored separately and the UI reads the fold of one over the other, so a failed mutation rolls back exactly — even with later mutations applied on top — and a repeated intent executes once.
 
@@ -44,7 +44,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - unit-test `src/lib/state/optimistic.svelte.test.ts` (1 selected test group) — verifies (passed, current) · covers confirmed-stored-separately (partly), rollback-removes-intent, apply-is-pure (partly), same-key-executes-once · claims: A failed commit sets status error, exposes the error message and returns { ok: false }. pendingKeys and isPending report in-flight keys, and a key can run again after it settles. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/optimistic.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/optimistic.svelte.test.ts))
 - unit-test `src/lib/state/optimistic.svelte.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: temporaryId values are recognised by isTemporaryId and server-style ids are not. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/optimistic.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/optimistic.svelte.test.ts))
-- unit-test `src/lib/state/concurrent-writers.test.ts` (1 selected test group) — not executed · covers confirmed-stored-separately (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/concurrent-writers.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/concurrent-writers.test.ts))
+- unit-test `src/lib/state/concurrent-writers.test.ts` (1 selected test group) — partially verifies (passed, current) · covers confirmed-stored-separately (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/concurrent-writers.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/concurrent-writers.test.ts))
 
 ## Proof
 

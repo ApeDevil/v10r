@@ -253,5 +253,14 @@
 		"risk": "medium",
 		"missing": "assertion",
 		"needed": "A check that every host named as compatible has a recorded run."
+	},
+	"external-service-runtime#service-bounds-callers": {
+		"risk": "medium"
+	},
+	"external-service-runtime#logging-never-blocks": {
+		"risk": "medium"
+	},
+	"external-service-runtime#rotation-without-gap": {
+		"risk": "high"
 	}
 }

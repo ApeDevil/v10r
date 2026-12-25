@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Docs & Agent Experience · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 stale) · 0/2 invariants verified, 2 partial · **Risk:** low — documentation convention only
+**Category:** Docs & Agent Experience · **Tier:** deep · **Maturity (derived):** demonstrated · 0/2 invariants verified, 2 partial · **Risk:** low — documentation convention only
 
 An AI-optimized docs tree where every directory's README.md is a navigation hub with topic tables, so agents read index → target file, never everything.
 
@@ -40,7 +40,7 @@ An AI-optimized docs tree where every directory's README.md is a navigation hub 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
 - unit-test `src/lib/server/docs/markdown-urls.test.ts` — supports claims only (passed, current; covers no invariant) · claims: resolveMarkdownRequest round-trips the first manifest entry of each section (including a slashed blueprint slug) and the root architecture docs, and returns null for blocked docs, every README.md tried, traversal and malformed paths. ROOT_DOCS titles match their files' H1s, markdownBodyFor keeps the H1, and toMarkdownPath maps only clean published URLs. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/docs/markdown-urls.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/docs/markdown-urls.test.ts))
-- unit-test `src/lib/showcases/catalog/docs-mapping.gate.test.ts` — stale · claims: Every showcase docs href starts with /docs/ and resolves to a published manifest entry, labels are 1-3 words, and every leaf showcase route resolves at least one doc link. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/showcases/catalog/docs-mapping.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/showcases/catalog/docs-mapping.gate.test.ts))
+- unit-test `src/lib/showcases/catalog/docs-mapping.gate.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Every showcase docs href starts with /docs/ and resolves to a published manifest entry, labels are 1-3 words, and every leaf showcase route resolves at least one doc link. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/showcases/catalog/docs-mapping.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/showcases/catalog/docs-mapping.gate.test.ts))
 - unit-test `src/lib/server/docs/directory-hubs.gate.test.ts` (1 selected test group) — partially verifies (passed, current) · covers readme-hub-per-dir (partly), drill-down-navigation (partly) · claims: A docs file or directory added without a link from its hub fails the gate, and so does a pinned gap that has been fixed. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/docs/directory-hubs.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/docs/directory-hubs.gate.test.ts))
 
 ## Invariants
