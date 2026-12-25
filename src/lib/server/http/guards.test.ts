@@ -109,7 +109,8 @@ describe('requireAdmin', () => {
 		admin.id = `${ADMIN_ID},usr_second`;
 		for (const id of ['usr_', 'admin', 'n,usr_second', admin.id]) {
 			expect(() => requireAdmin(makeLocals({ id, email: 'x@y.z' }, { id: 's1' }))).toThrow();
-			expect(guardApiAdmin(makeLocals({ id, email: 'x@y.z' }, { id: 's1' })).error?.status).toBe(403);
+			const answer = guardApiAdmin(makeLocals({ id, email: 'x@y.z' }, { id: 's1' }));
+			expect('error' in answer && answer.error.status).toBe(403);
 		}
 	});
 
