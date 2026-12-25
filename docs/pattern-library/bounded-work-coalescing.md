@@ -6,7 +6,7 @@ category: "Runtime Velocity"
 
 # Bounded work coalescing
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -40,10 +40,11 @@ Expensive work is admitted in one step: a request whose whole identity (every ou
 ## Code
 
 - `src/lib/server/resilience/work-coalescing.ts` — defineWorkCoalescing: in-process reference implementation and fixture ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/resilience/work-coalescing.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/resilience/work-coalescing.ts))
+- `src/lib/server/resilience/errors.ts` — The refusal a caller receives ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/resilience/errors.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/resilience/errors.ts))
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/resilience/work-coalescing.test.ts` (1 selected test group) — verifies (passed, current) · covers exact-identity-joins (partly), admission-atomic, refuse-not-queue, shared-outcome-not-memoized, leave-without-cancelling · claims: Three concurrent requests for one identity start the work once; a third distinct request at a budget of two is refused with bulkhead_full before its work starts. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/resilience/work-coalescing.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/resilience/work-coalescing.test.ts))
 
@@ -57,7 +58,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 ## Emulation notes
 
-- Build the identity from the derivation inputs (source revision, parameters, toolchain) and the owner scope, then hash it; never from the request URL alone. An adopting audio renderer joined concurrent render and audition requests this way: three workers became one, and the master stayed sample-identical.
+- Build the identity from the derivation inputs (source revision, parameters, toolchain) and the owner scope, then hash it; never from the request URL alone. Identity and work read one private copy of the job, the shared result is read-only, and an invalid budget is refused. An adopting audio renderer joined concurrent render and audition requests this way: three workers became one, and the master stayed sample-identical.
 - Set the budget from what one run measurably holds (workers, peak memory), and refuse with a status the caller can act on. A queue in front of the budget is a backlog nobody can see.
 - In-process this bounds one instance. Across processes the same rule needs a shared claim with an expiry and a lock around admission, and stale claims must be reclaimable after a crash.
 
@@ -72,7 +73,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 **Referenced by**
 

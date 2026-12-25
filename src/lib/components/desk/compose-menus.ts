@@ -2,12 +2,10 @@
  * PANEL MENU COMPOSITION — one composed array serves every surface.
  *
  * The desktop kebab (DockLeaf), the mobile commands sheet and the keyboard
- * matcher (DeskShortcuts) all consume the SAME composed array for the same
- * focused panel; a difference between surfaces is a bug, not a responsive
- * adaptation. The one projection rule lives here, not in the hosts: the
- * dock-level View menu is appended only where the host passes one — the
- * mobile sheet passes none because the panels drawer already projects those
- * commands on touch (show-or-open per type, Preferences), and the sheet must
+ * matcher (DeskShortcuts) take the focused panel's actions from here, so every
+ * device offers the same ones. The one exception is the dock-level View menu,
+ * appended only where the host passes one: the mobile sheet passes none, because
+ * the panels drawer opens panels and preferences on touch, and the sheet must
  * never reach the structural toggle/split verbs.
  *
  * The dock-supplied "Panel" floor menu guarantees the array is never empty

@@ -206,7 +206,13 @@
 				"capabilities": ["request lifecycle", "layered architecture"],
 				"keywords": ["layers", "composition root", "hexagonal", "request flow", "runtime layers and request flow"]
 			},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "tests",
+					"value": "src/lib/server/security/handle-chain.gate.test.ts",
+					"reason": "the history note went with the format it described; path, tests, claims and limits stay on the evidence item (#445)"
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "architecture-runtime-layers",
@@ -2114,7 +2120,28 @@
 				"capabilities": ["ephemeral state"],
 				"keywords": ["rate limiting", "ephemeral", "upstash redis", "ephemeral patterns", "redis cache client"]
 			},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "docs",
+					"value": "docs/stack/data/redis.md",
+					"reason": "an adoption trial found it misleading as an entry point to this pattern: the client, not the cache (#432, #445)"
+				},
+				{
+					"field": "docs",
+					"value": "docs/stack/ops/caching.md",
+					"reason": "an adoption trial found it misleading as an entry point to this pattern (#432, #445)"
+				},
+				{
+					"field": "summary",
+					"value": "In-memory key-value store on Upstash Redis, reached over HTTP REST, used for rate limiting, the circuit breaker, and other ephemeral counters.",
+					"reason": "described the Redis client, which redis.md owns, not the cache pattern (#432, #445)"
+				},
+				{
+					"field": "when_to_use",
+					"value": "Use when a feature needs fast, short-lived state, such as counters or locks, without Postgres's durability guarantees.",
+					"reason": "described the Redis client, which redis.md owns, not the cache pattern (#432, #445)"
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "databases-cache",
@@ -2637,6 +2664,11 @@
 					"field": "summary",
 					"value": "Describes the ordered SvelteKit hook chain in src/hooks.server.ts — security headers, i18n, auth, CSRF, session, consent, and guards — as the single source of truth for request interception.",
 					"reason": "States the one non-obvious rule; an error thrown in a hook is fatal and handled outside the chain."
+				},
+				{
+					"field": "tests",
+					"value": "src/lib/server/security/handle-chain.gate.test.ts",
+					"reason": "the history note went with the format it described; path, tests, claims and limits stay on the evidence item (#445)"
 				}
 			],
 			"relationships": [],
@@ -2704,6 +2736,11 @@
 					"field": "summary",
 					"value": "Defines the file-based +server.ts convention for REST endpoints, covering Valibot validation, error() status codes, pagination, and response envelopes.",
 					"reason": "The summary says error() status codes, which response.ts forbids and no endpoint under /api uses."
+				},
+				{
+					"field": "tests",
+					"value": "src/lib/api.gate.test.ts",
+					"reason": "the history note went with the format it described; path, tests, claims and limits stay on the evidence item (#445)"
 				}
 			],
 			"relationships": [],
@@ -3778,6 +3815,46 @@
 					"field": "alternatives",
 					"value": "Rust compiled to wasm and run in the browser (architecture-wasm-kernel)",
 					"reason": "kept with the id it cites updated to the canonical id (no aliases)"
+				},
+				{
+					"field": "tests",
+					"value": "src/lib/server/showcases/external-service/contract-freshness.test.ts",
+					"reason": "the history note went with the format it described; path, tests, claims and limits stay on the evidence item (#445)"
+				},
+				{
+					"field": "tests",
+					"value": "services/runtime-lab/src/log.rs",
+					"reason": "the history note went with the format it described; path, tests, claims and limits stay on the evidence item (#445)"
+				},
+				{
+					"field": "tests",
+					"value": "tests/browser/external-service.spec.ts",
+					"reason": "the history note went with the format it described; path, tests, claims and limits stay on the evidence item (#445)"
+				},
+				{
+					"field": "tests",
+					"value": "src/lib/server/showcases/external-service/isolation.gate.test.ts",
+					"reason": "the history note went with the format it described; path, tests, claims and limits stay on the evidence item (#445)"
+				},
+				{
+					"field": "tests",
+					"value": "scripts/external-service/smoke.sh",
+					"reason": "the history note went with the format it described; path, tests, claims and limits stay on the evidence item (#445)"
+				},
+				{
+					"field": "tests",
+					"value": "scripts/external-service/verify.ts",
+					"reason": "the history note went with the format it described; path, tests, claims and limits stay on the evidence item (#445)"
+				},
+				{
+					"field": "tests",
+					"value": "scripts/external-service/bench.sh",
+					"reason": "the history note went with the format it described; path, tests, claims and limits stay on the evidence item (#445)"
+				},
+				{
+					"field": "tests",
+					"value": "scripts/external-service/audit.sh",
+					"reason": "the history note went with the format it described; path, tests, claims and limits stay on the evidence item (#445)"
 				}
 			],
 			"relationships": [],
@@ -4725,6 +4802,11 @@
 					"field": "capabilities",
 					"value": "design tokens",
 					"reason": "Slice 4.1 corrections (2026-11-29): misleading ownership — design-tokens owns the token system; the component system consumes it. Kept as a keyword (contextual term)."
+				},
+				{
+					"field": "tests",
+					"value": "src/lib/components/desk/dock.state.svelte.test.ts",
+					"reason": "tests the dock, not the component system: it was listed as an example only (#445)"
 				}
 			],
 			"relationships": [],
@@ -5687,6 +5769,11 @@
 					"field": "when_to_use",
 					"value": "Use when a form needs to accept file uploads (e.g. images) that are processed and stored server-side.",
 					"reason": "Corrected against the code in the December 2026 review."
+				},
+				{
+					"field": "docs",
+					"value": "docs/blueprint/forms.md",
+					"reason": "describes the image-metadata form, which uploads through the server, not this pattern (#406, #445)"
 				}
 			],
 			"relationships": [],
@@ -6203,7 +6290,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "code",
+					"value": "src/lib/server/db/schema",
+					"reason": "one small namespace replaces the folder of every schema, which readers searched in vain (#428, #445)"
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "databases-schema-type-inference",
@@ -6271,7 +6364,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "code",
+					"value": "src/lib/server/db",
+					"reason": "one domain replaces the whole folder, which readers searched in vain (#428, #445)"
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "databases-queries-mutations-split",
@@ -6339,7 +6438,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "code",
+					"value": "src/lib/server/graph",
+					"reason": "the three files that matter replace the folder (#428, #445)"
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "databases-neo4j-connection",
@@ -7104,7 +7209,13 @@
 			"kind": "pattern",
 			"reason": "Taxonomy prefix removed; \"capability\" is already four concepts in this codebase (naming.md); the code calls these grants and grant requests (auth.grant, grant-requests.ts). Title: \"Capability grants\" → \"Grant requests\".",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "tests",
+					"value": "src/lib/server/http/guards.test.ts",
+					"reason": "the history note went with the format it described; path, tests, claims and limits stay on the evidence item (#445)"
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "identity-capability-grants",
@@ -8675,7 +8786,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "tests",
+					"value": "src/lib/server/ai/prompt-injection.test.ts",
+					"reason": "the history note went with the format it described; path, tests, claims and limits stay on the evidence item (#445)"
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "ai-untrusted-content-boundary",
@@ -10365,6 +10482,11 @@
 					"field": "invariants",
 					"value": "Every run writes its own `job_execution` row through the one runner, success or failure, so a silent job is visible.",
 					"reason": "scheduler.ts ignores cadence; same promise, stated truthfully."
+				},
+				{
+					"field": "invariants",
+					"value": "Registry insertion order IS the sweep's run order — producers before consumers (digest before delivery, rollup before cleanup).",
+					"reason": "corrected: the order holds within one sweep, and `runsAfter` holds it across overlapping ones (#431, #445)"
 				}
 			],
 			"relationships": [],
@@ -11381,7 +11503,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "code",
+					"value": "src/lib/components/shell/AppShell.svelte",
+					"reason": "the shared helper src/lib/utils/when-idle.ts replaces one of its callers (#432, #445)"
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "velocity-idle-work",

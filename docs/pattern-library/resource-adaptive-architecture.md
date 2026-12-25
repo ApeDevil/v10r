@@ -6,7 +6,7 @@ category: "Anti-Abuse"
 
 # Resource-Adaptive Architecture
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** principle — apply it to the work; it builds nothing and is never a step to build first
 
@@ -43,7 +43,7 @@ Cost-Efficient Design read for how service changes as resources run short. Every
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/entitlement/resource-pressure.test.ts` (4 selected test groups) — partially verifies (passed, current) · covers essential-never-reads-pressure (partly), unknown-is-not-normal (partly), levels-hold-and-back-off (partly), optional-prepared-not-dropped (partly) · claims: Pressure levels hold with hysteresis and back off when unreadable; only optional work is prepared, for visitors from constrained and for everyone from critical or unknown; protected domains never read the policy. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/entitlement/resource-pressure.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/entitlement/resource-pressure.test.ts))
 - unit-test `src/lib/server/showcases/cycle/ai-handlers.test.ts` (1 selected test group) — partially verifies (passed, current) · covers optional-prepared-not-dropped (partly) · claims: Under pressure the model showcase answers prepared: it spends nothing metered, stores nothing and says why. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/showcases/cycle/ai-handlers.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/showcases/cycle/ai-handlers.test.ts))
@@ -83,7 +83,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 **Referenced by**
 

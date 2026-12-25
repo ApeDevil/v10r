@@ -38,10 +38,11 @@ Database round trips counted per request by the driver's own logger, and per ope
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - db-test `src/lib/server/db/query-budget.gate.pglite.test.ts` — verifies (passed, current) · covers n-plus-one-is-scaling, flat-round-trips (partly), budget-is-measured · claims: The gate drives exactly the set of registered budgeted operations, through the same census logger the production db wires up. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/query-budget.gate.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/query-budget.gate.pglite.test.ts))
 - unit-test `src/lib/server/db/query-census.test.ts` — partially verifies (passed, current) · covers census-free-outside-scope (partly), n-plus-one-is-scaling (partly) · claims: The census counts every statement in its scope at any async depth, including through queryCensusLogger.logQuery, reports the most repeated shape, and keeps counting after it stops recording shapes at MAX_OBSERVED_SHAPES. queryShape normalises whitespace, literals and numbers, keeps different statements apart and bounds the shape to 300 characters. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/query-census.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/query-census.test.ts))
+- db-test `src/lib/server/perf/screen-read-growth.pglite.test.ts` (3 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: Each listed screen sends the same statements and reads a bounded number of rows at 200 and 2,000 rows; exact totals are left out. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/screen-read-growth.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/screen-read-growth.pglite.test.ts))
 
 ## Invariants
 
@@ -61,6 +62,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - Wrap the counter ABOVE authentication in the middleware chain. Auth is the request's least visible query, and a counter that starts below it reports every request as cheaper than it was.
 - Keep the per-request ceiling generous. It is a tripwire for the request that suddenly makes ninety queries, not a budget anyone is held to — those are per-operation and asserted where they can be proved.
 - Trace amplification across service boundaries, not only inside one: a page that calls a backend may repeat session or deployment lookups at every hop. Tell N+1 (grows with data) from a repeated legitimate call (constant but duplicated); an adopting project found both and recorded them as open findings with tests to write, not as fixed.
+- A flat statement count can still read the whole table. Count rows at two sizes too, and make `ORDER BY` match the index's null order.
 
 ## Relationships
 
@@ -70,7 +72,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+- [Multi-client core](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 **Referenced by**
 

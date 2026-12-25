@@ -6,9 +6,9 @@ category: "Architecture & Request Pipeline"
 
 # State management
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -31,10 +31,11 @@ Establishes v10r's rune-based state strategy — $state/$derived for component s
 ## Code
 
 - `src/lib/state/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/state) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/state))
+- `pattern-library/bench/state-architectures/README.md` — How to hold a document people edit ([GitHub](https://github.com/ApeDevil/v10r/blob/main/pattern-library/bench/state-architectures/README.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/pattern-library/bench/state-architectures/README.md))
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/state/layer-stack.svelte.test.ts` — supports claims only (passed, current; covers no invariant) · claims: layerStack is LIFO with idempotent push (re-push moves to top, pushing the top is a no-op), out-of-order and unknown-id pops that keep the top intact, and an empty stack where every id counts as top. ownsTop treats layers opened from within (through nested scopes, surviving an intermediate owner closing) as owned and a foreign layer as covering; wasTop falls back to isTop without an interaction snapshot. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/layer-stack.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/layer-stack.svelte.test.ts))
 - unit-test `src/lib/state/branch-operation-monitor.svelte.test.ts` — supports claims only (passed, current; covers no invariant) · claims: BranchOperationMonitor polls while a run is running, stops and fires onDone exactly once on a terminal status, never polls a seeded terminal run, cancels the previous timer on re-start and halts on stop(). ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/branch-operation-monitor.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/branch-operation-monitor.svelte.test.ts))

@@ -6,9 +6,9 @@ category: "App Shell & Navigation"
 
 # Visitor style resolution
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -45,10 +45,11 @@ Per-visitor palette, typography and radius resolution: a randomizer over pre-val
 - `src/lib/state/theme.svelte.ts` — Settings page ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/theme.svelte.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/theme.svelte.ts))
 - `src/lib/styles/random/` — Style randomizer ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/styles/random) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/styles/random))
 - `src/lib/components/primitives/decorative/` — Decorative ornaments and backgrounds — Decorative primitive components (ornaments, backgrounds) used by the style-randomization system to vary visual flourish without affecting core UI predictability. Use when adding non-functional visual flourish (ornaments, decorative backgrounds) that should stay orthogonal to theme and layout choices. ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/components/primitives/decorative) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/components/primitives/decorative))
+- `src/lib/state/style.svelte.ts` — The picked style in the browser ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/style.svelte.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/style.svelte.ts))
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/state/device-shell.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: A static page resolves theme, width and style from the cookies the server reads ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/device-shell.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/device-shell.test.ts))
 - unit-test `src/lib/styles/random/style-config.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Changing one style dimension leaves the others alone ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/styles/random/style-config.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/styles/random/style-config.test.ts))
@@ -67,8 +68,8 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
-- [Component-first UI system](/docs/pattern-library/component-system) — UI records are built from the layered component system (component-first); they assume it rather than build it.
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
+- [Component-first UI system](/docs/pattern-library/component-system) — UI records are built from the layered component system (component-first).
 
 
 ---

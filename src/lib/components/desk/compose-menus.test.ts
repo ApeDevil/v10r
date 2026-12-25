@@ -60,15 +60,45 @@ describe('buildViewMenu', () => {
 describe('composePanelMenus', () => {
 	const viewMenu = buildViewMenu(noopActions);
 
-	it('appends View only when the projection passes one — the mobile sheet passes none', () => {
+	it('gives the desktop kebab and the mobile sheet the same actions, View aside', () => {
+		const calls: string[] = [];
 		const input = {
-			registered: [{ label: 'File', items: [{ label: 'Save', onSelect: () => {} }] }],
+			registered: [
+				{
+					label: 'File',
+					items: [
+						{ label: 'Save', shortcut: 'Ctrl+S', onSelect: () => calls.push('save') },
+						{ label: 'Wrap', checked: true, onSelect: () => calls.push('wrap') },
+						{ label: 'Export', disabled: true, onSelect: () => calls.push('export') },
+					],
+				},
+			],
 			panel: panel('p1'),
-			instances: [{ id: 'p1', label: 'One' }],
-			actions: { focusPanel: vi.fn(), closePanel: vi.fn(), closePanels: vi.fn() },
+			instances: [
+				{ id: 'p1', label: 'One' },
+				{ id: 'p2', label: 'Two' },
+			],
+			actions: {
+				focusPanel: (id: string) => calls.push(`focus ${id}`),
+				closePanel: (id: string) => calls.push(`close ${id}`),
+				closePanels: (ids: string[]) => calls.push(`close all ${ids}`),
+			},
+			help: { title: 'Editor', open: () => calls.push('help') },
 		};
-		expect(composePanelMenus({ ...input, viewMenu }).map((m) => m.label)).toEqual(['File', 'Panel', 'View']);
-		expect(composePanelMenus({ ...input, viewMenu: null }).map((m) => m.label)).toEqual(['File', 'Panel']);
+		const run = (menus: ReturnType<typeof composePanelMenus>) => {
+			calls.length = 0;
+			for (const item of menus.flatMap((menu) => menu.items)) item.onSelect?.();
+			return [...calls];
+		};
+		const described = (menus: ReturnType<typeof composePanelMenus>) => JSON.parse(JSON.stringify(menus));
+
+		const desktop = composePanelMenus({ ...input, viewMenu });
+		const mobile = composePanelMenus({ ...input, viewMenu: null });
+
+		expect(desktop.map((menu) => menu.label)).toEqual(['File', 'Panel', 'View']);
+		expect(described(mobile)).toEqual(described(desktop.slice(0, -1)));
+		expect(run(mobile)).toEqual(['save', 'wrap', 'export', 'focus p2', 'close p1', 'close all p2', 'help']);
+		expect(run(desktop.slice(0, -1))).toEqual(run(mobile));
 	});
 
 	it('is never empty for a real panel — the floor menu guarantees a Close row', () => {

@@ -307,12 +307,6 @@
 		"missing": "assertion",
 		"needed": "Tier 3 on rows of two owners, beside tiers 1 and 2, and a scan that no second owner filter exists."
 	},
-	"layered-rag#tools-bind-user": {
-		"risk": "high",
-		"missing": "citation",
-		"test": "src/lib/server/multi-client-core.test.ts",
-		"needed": "Cite the check that calls every desk tool with a forged owner and compares the id its domain received."
-	},
 	"layered-rag#corpus-map-from-ingest": {
 		"risk": "medium",
 		"missing": "assertion"
@@ -486,12 +480,13 @@
 	},
 	"adaptive-feature-supply#declared-before-code": {
 		"risk": "medium",
-		"missing": "assertion"
+		"missing": "breadth",
+		"needed": "The declaration check on every surface that takes part."
 	},
 	"adaptive-feature-supply#edits-outlive-component": {
 		"risk": "high",
-		"missing": "combination",
-		"needed": "Review the four browser checks as one group: between them they cover switching, closing, reopening, a failed load and a reload."
+		"missing": "breadth",
+		"needed": "A signed-in Desk: switch, close, reopen, failed load and reload against the server store."
 	},
 	"adaptive-feature-supply#supplied-on-explicit-use": {
 		"risk": "medium",
@@ -1011,11 +1006,6 @@
 		"missing": "assertion",
 		"needed": "Save a source connection and a provider key through the admin doors under a rotated ring and read the key id of each stored envelope."
 	},
-	"encryption-key-ring#reseal-preserves-secret": {
-		"risk": "high",
-		"missing": "combination",
-		"needed": "Review the job's two tables and the swap's race as one group."
-	},
 	"url-search-state#reading-never-throws": {
 		"risk": "medium",
 		"missing": "breadth"
@@ -1036,12 +1026,6 @@
 	"form-draft-recovery#leave-prompt-lossy-only": {
 		"risk": "low",
 		"missing": "assertion"
-	},
-	"untrusted-content-boundary#user-results-escaped": {
-		"risk": "high",
-		"missing": "citation",
-		"test": "src/lib/server/ai/untrusted-results.test.ts",
-		"needed": "Cite the real turn: recorded, forged, thrown and same-turn results on both surfaces, with its negative control."
 	},
 	"untrusted-content-boundary#egress-needs-approval": {
 		"risk": "high",
@@ -1084,24 +1068,6 @@
 		"risk": "high",
 		"missing": "combination",
 		"needed": "The rule is asserted over every policy and hint combination and on a live peer: review the two as one group."
-	},
-	"mcp-client#drift-withheld-until-review": {
-		"risk": "high",
-		"missing": "citation",
-		"test": "src/lib/server/ai/mcp-client/peer-boundary.pglite.test.ts",
-		"needed": "Cite the review scenario: a changed and a brand-new tool stay unmounted through listing and discovery until their new fingerprint is activated."
-	},
-	"mcp-client#no-session-forwarded": {
-		"risk": "high",
-		"missing": "citation",
-		"test": "src/lib/server/ai/mcp-client/peer-boundary.pglite.test.ts",
-		"needed": "Cite the wire recording: every request of a test, a discovery, a turn and an approved call, with its negative control."
-	},
-	"mcp-client#write-only-proposes": {
-		"risk": "high",
-		"missing": "citation",
-		"test": "src/lib/server/ai/mcp-client/peer-boundary.pglite.test.ts",
-		"needed": "Cite the mounted tools: no call before the approval whatever the tool claims, one after it."
 	},
 	"mcp-app-provider#view-read-only-networkless": {
 		"risk": "medium",
@@ -1239,5 +1205,130 @@
 	"resource-consumption-contract#unknown-not-zero": {
 		"risk": "medium",
 		"missing": "assertion"
+	},
+	"mcp-protocol-evolution#sdk-owns-protocol": {
+		"risk": "medium",
+		"missing": "breadth",
+		"needed": "A scan for hand-written message framing and version rules."
+	},
+	"mcp-protocol-evolution#baselines-not-failures": {
+		"risk": "medium",
+		"missing": "breadth",
+		"needed": "Every baseline entry compared with what the server advertises."
+	},
+	"external-service-runtime#browser-never-calls": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "Request origins of the showcase in a browser, and the closed id lists."
+	},
+	"latent-cards#hover-never-opens-depth": {
+		"risk": "low",
+		"missing": "assertion",
+		"needed": "A browser hover that leaves the depth closed."
+	},
+	"pattern-index#stale-index-blocked": {
+		"risk": "medium",
+		"missing": "breadth",
+		"needed": "`patterns:check` refusing any other stale text."
+	},
+	"deskbot-approval-gate#planning-is-soft": {
+		"risk": "medium",
+		"missing": "assertion",
+		"needed": "A turn without a plan that still meets the approval gate."
+	},
+	"critical-path-deferred-tail#deferred-not-needed": {
+		"risk": "medium",
+		"missing": "breadth",
+		"needed": "The same assertion for every other deferred call."
+	},
+	"critical-path-deferred-tail#deferred-idempotent": {
+		"risk": "high",
+		"missing": "breadth",
+		"needed": "Every other deferred call run twice, and not at all, with valid stored state after both."
+	},
+	"resilience-policy#fallback-drops-privileges": {
+		"risk": "high",
+		"missing": "breadth",
+		"needed": "Each other fallback asserted to grant no more than the path it replaces."
+	},
+	"name-check#name-never-logged": {
+		"risk": "high",
+		"missing": "breadth",
+		"needed": "A search of cache keys and tables for the submitted name."
+	},
+	"provenance-record#erasure-decision-stated": {
+		"risk": "high",
+		"missing": "breadth",
+		"needed": "The erasure rule of every id column that has a foreign key."
+	},
+	"encryption-key-ring#keys-never-persisted": {
+		"risk": "high",
+		"missing": "breadth",
+		"needed": "A search of the built client bundle, the connection test and the ingest scripts for a ring key."
+	},
+	"hierarchical-cache#values-closed-to-readers": {
+		"risk": "medium",
+		"missing": "breadth",
+		"needed": "The same refusal for a value held in memory only."
+	},
+	"read-aloud#reader-starts-reading": {
+		"risk": "medium",
+		"missing": "environment",
+		"needed": "A second engine and a device with real speech."
+	},
+	"read-aloud#rendered-prose-only": {
+		"risk": "medium",
+		"missing": "breadth",
+		"needed": "Every page that carries a control."
+	},
+	"read-aloud#nothing-leaves-the-device": {
+		"risk": "high",
+		"missing": "environment",
+		"needed": "The traffic of a real speech engine while a local voice reads, and a real voice download."
+	},
+	"read-aloud#state-never-stuck": {
+		"risk": "medium",
+		"missing": "environment",
+		"needed": "A real speech engine that fails, stalls and lists its voices late."
+	},
+	"read-aloud#reading-controls-in-place": {
+		"risk": "medium",
+		"missing": "environment",
+		"needed": "A real speech engine with and without word boundaries."
+	},
+	"adaptive-spatial-rendering#svg-baseline-first": {
+		"risk": "medium",
+		"missing": "environment",
+		"needed": "A second browser engine."
+	},
+	"adaptive-spatial-rendering#capability-probed": {
+		"risk": "medium",
+		"missing": "environment",
+		"needed": "A device whose driver the probe refuses."
+	},
+	"adaptive-spatial-rendering#fallback-keeps-state": {
+		"risk": "medium",
+		"missing": "environment",
+		"needed": "A context that a real device takes away."
+	},
+	"adaptive-spatial-rendering#no-idle-rendering": {
+		"risk": "medium",
+		"missing": "environment",
+		"needed": "A phone GPU."
+	},
+	"scroll-driven-spatial-transformation#narrative-without-motion": {
+		"risk": "medium",
+		"missing": "environment",
+		"needed": "A second browser engine."
+	},
+	"portable-experience#mechanisms-isolated": {
+		"risk": "low",
+		"missing": "environment",
+		"needed": "A real AI host."
+	},
+	"portable-experience#fallback-same-picture": {
+		"risk": "medium",
+		"missing": "assertion",
+		"needed": "A comparison of the pictures the two paths draw."
 	}
 }

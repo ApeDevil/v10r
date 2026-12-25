@@ -6,7 +6,7 @@ category: "Runtime Velocity"
 
 # Heavy dependency quarantine
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -39,10 +39,11 @@ Optional heavyweight capabilities load behind dynamic-import boundaries, and the
 - `scripts/perf/snapshot.ts` — Walks the Vite manifest import graph and gzips each chunk ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/perf/snapshot.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/perf/snapshot.ts))
 - `src/lib/server/perf/budgets.json` — baseline_js_kb ceiling — the shared cost of every route ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/budgets.json) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/budgets.json))
 - `src/lib/components/shell/AppShell.svelte` — Command palette imported on first open, warmed at idle ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/shell/AppShell.svelte) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/shell/AppShell.svelte))
+- `src/lib/components/shell/UserMenu.svelte` — A stand-in button that hands the press and the focus to the menu it loads ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/shell/UserMenu.svelte) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/shell/UserMenu.svelte))
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/perf/snapshot.gate.test.ts` (1 selected test group) — partially verifies (passed, current) · covers heavy-off-shared-baseline (partly), review-other-routes-weight (partly) · claims: The committed snapshot's baseline_js_kb, route_js_kb, median, total and doc HTML metrics are at or below their ceilings. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/snapshot.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/snapshot.gate.test.ts))
 
@@ -60,7 +61,9 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - A barrel of Svelte components keeps every component it re-exports unless the component tree is declared side-effect free — see side-effect-free-components. Barrels of plain modules still need care: v10r imports `CodeBlock` directly because the composites barrel would pull the markdown sanitizer along.
 - The bundle gate must run a PRODUCTION build; a dev-mode build compiles both halves differently and inflates client JS ~9%. Note that v10r's `validate` has no build step — bundle regressions are only caught by `validate:build`.
-- A closed-by-default surface in a layout every route shares (a command palette, a dialog, an auth client used by one button) is a heavy capability too. Import it on first intent and warm it at idle; the cost is a network wait on first open if idle never came. v10r's palette and better-auth client moved the median route 241.9 -> 231.1 KB gz.
+- A closed-by-default surface in a layout every route shares (a command palette, a dialog, an auth client used by one button) is a heavy capability too. Import it on first intent and warm it at idle; warming trades bytes for waiting, so leave it out when unused bytes are the problem. v10r's palette and better-auth client moved the median route 241.9 -> 231.1 KB gz.
+- Rank a dependency by the packages that leave with it, not by its own folder: a package another dependency still needs frees nothing.
+- Measure the whole site too: many small chunks compress worse, so a split can shrink every page and still grow the total. Say what the page shows when the import fails.
 
 ## Relationships
 
@@ -74,8 +77,8 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
-- [Component-first UI system](/docs/pattern-library/component-system) — UI records are built from the layered component system (component-first); they assume it rather than build it.
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
+- [Component-first UI system](/docs/pattern-library/component-system) — UI records are built from the layered component system (component-first).
 
 **Part of**
 

@@ -42,7 +42,7 @@ Five derived surfaces make the repo consumable by coding agents: a root AGENTS.m
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/docs/llms-txt.test.ts` (1 selected test group) — partially verifies (passed, current) · covers surfaces-derived (partly) · claims: buildLlmsTxt(getManifest()) starts with the H1 and a blockquote, carries every required section with Pattern Library first, links each root doc, and is deterministic. Every link line is well-formed against https://www.v10r.dev, every emitted /docs/*.md URL resolves through resolveMarkdownRequest, and no blocked doc or README URL appears. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/docs/llms-txt.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/docs/llms-txt.test.ts))
 - unit-test `src/lib/server/mcp/next-actions.gate.test.ts` (1 selected test group) — partially verifies (passed, current) · covers errors-carry-recovery (partly) · claims: A static scan finds more than three fail( calls in mcp/tools.ts, each passing an actions array or .next; NEXT_ACTIONS_HEADING is declared once in pattern-library/query-contract.ts and imported by stdio; mcp/tool-server.ts stays bare; why-strings are at most 120 characters. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/mcp/next-actions.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/mcp/next-actions.gate.test.ts))
@@ -70,6 +70,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - Start with AGENTS.md and llms.txt — the standards that won adoption — and advertise them in-page/headers; an unadvertised llms.txt is dead weight.
 - Make recovery hints structural (a required parameter on the error constructor), not a style guideline reviewers must remember.
+- Excerpts save an agent reading but can hide a second place that needs the same change: name the related files beside them.
 
 ## Relationships
 
@@ -83,7 +84,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+- [Multi-client core](multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 
 ---

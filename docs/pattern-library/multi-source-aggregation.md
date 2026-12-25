@@ -6,7 +6,7 @@ category: "External Integrations"
 
 # Multi-source aggregation
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -41,10 +41,12 @@ One honest report from several unreliable upstreams: concurrent per-source deadl
 - `src/lib/server/name-check/check.ts` — The fan-out: cache → breaker → bulkhead → deadline → quota per source; every error class mapped to one coverage status ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/name-check/check.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/name-check/check.ts))
 - `src/lib/server/name-check/name-source.ts` — The NameSource contract: territories and manualUrl before search ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/name-check/name-source.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/name-check/name-source.ts))
 - `src/lib/server/name-check/connections.ts` — Saved source connections → the credentials closure; configured decided once, secrets never on a field ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/name-check/connections.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/name-check/connections.ts))
+- `src/lib/server/name-check/quota.ts` — The daily quota per source ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/name-check/quota.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/name-check/quota.ts))
+- `src/lib/server/name-check/errors.ts` — The error classes behind the coverage statuses ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/name-check/errors.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/name-check/errors.ts))
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/name-check/check.test.ts` — partially verifies (passed, current) · covers failure-to-coverage-row (partly), manual-link-always (partly), quota-breaker-deadline (partly) · claims: checkName runs every source in scope (manual ones as manual_only), maps thrown errors, quota_exhausted, rate_limited and unconfigured sources to their coverage statuses, times a never-settling source out within the deadline, and consults only sources covering the territory. An identical second check is served from cache keeping the upstream retrievedAt, a failure is not cached, and cache keys separate spellings, territories and EUIPO sandbox vs production only where the search reads them. A failing source's error log names the source but not the submitted name. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/name-check/check.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/name-check/check.test.ts))
 - unit-test `src/lib/server/name-check/connections.test.ts` — partially verifies (passed, current) · covers sealed-admin-credentials (partly) · claims: resolveNameSourceConnections opens AES-GCM-sealed secrets only into the credentials closure and only for enabled, configured vendors, marks secrets the key ring cannot open as undecryptable and the set as degraded, and needs a client id before EUIPO counts as configured. publicNameSourceConnection carries no secret, ciphertext or closure. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/name-check/connections.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/name-check/connections.test.ts))
@@ -78,7 +80,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 **Built on by**
 

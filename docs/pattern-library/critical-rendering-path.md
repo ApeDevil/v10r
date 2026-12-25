@@ -6,7 +6,7 @@ category: "Runtime Velocity"
 
 # Critical rendering path
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -39,10 +39,11 @@ What the first viewport needs paints from the server HTML and its render-blockin
 
 - `src/lib/components/primitives/logo/LogoHero.svelte` — Server-only inline value, non-empty client placeholder, hashed mask fallback ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/primitives/logo/LogoHero.svelte) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/primitives/logo/LogoHero.svelte))
 - `src/routes/[[locale=locale]]/(public)/_components/fadeIn.ts` — Hides only nodes still below the fold, so painted content never blinks out ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/[[locale=locale]]/(public)/_components/fadeIn.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/[[locale=locale]]/(public)/_components/fadeIn.ts))
+- `scripts/perf/minimum-page-probe.ts` — Derives the least document that shows the same first screen and fails when it differs ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/perf/minimum-page-probe.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/perf/minimum-page-probe.ts))
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/components/primitives/logo/logo-hero.render.test.ts` — partially verifies (passed, current) · covers first-viewport-no-js (partly) · claims: The server document holds the drawing itself, not the mask placeholder. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/primitives/logo/logo-hero.render.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/primitives/logo/logo-hero.render.test.ts))
 - unit-test `src/routes/[[locale=locale]]/(public)/_components/fadeIn.test.ts` — partially verifies (passed, current) · covers first-viewport-no-js (partly) · claims: A node that starts below the viewport is revealed when any part of it enters. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/[[locale=locale]]/(public)/_components/fadeIn.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/[[locale=locale]]/(public)/_components/fadeIn.test.ts))
@@ -59,6 +60,8 @@ _What each check covers and its current result (generated ledger; proven = every
 - {@html} hydration decides the trick: for a non-empty client value that differs from the server's, Svelte keeps the server nodes (warning hydration_html_changed, suppressed in place); an EMPTY client value discards them. Give the client a one-element placeholder, never ''.
 - Inlining on both sides ships the string twice (+42 KB gz of JavaScript in v10r's case). Branch on import.meta.env.SSR so the client build tree-shakes the markup out.
 - Measured in the lab only (Slow 4G, 4x CPU, n=5): mobile home LCP 4,276 -> 1,624 ms, reproduced 4,344 -> 1,632; desktop at parity. The document grew 8 -> 50 KB; doc_html_kb holds only the largest prerendered document, so it does not guard this page. Confirm in field data before calling it a win.
+- Measure a page against its own lower bound: the home page needed 83 KB and 4 requests for its first screen and moved 337 KB and 130 (lab, before the start scripts were trimmed).
+- Module preloads can delay first paint: over 100 of them shared a slow link with the stylesheets. Without them first paint fell from 2,700 to 732 ms and the first answered press came 0.3 s later (lab, slow 4G, 4x CPU, n=5). Check on the real platform before you drop them.
 
 ## Relationships
 
@@ -68,7 +71,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Component-first UI system](/docs/pattern-library/component-system) — UI records are built from the layered component system (component-first); they assume it rather than build it.
+- [Component-first UI system](/docs/pattern-library/component-system) — UI records are built from the layered component system (component-first).
 
 
 ---

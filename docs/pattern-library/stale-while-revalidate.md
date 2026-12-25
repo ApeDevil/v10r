@@ -6,7 +6,7 @@ category: "Data Velocity"
 
 # Stale-while-revalidate
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -42,7 +42,7 @@ A value past its TTL but inside its stale window is returned immediately and ref
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/cache/swr.test.ts` (1 selected test group) — verifies (passed, current) · covers explicit-stale-window (partly), revalidation-never-blocks (partly), cold-miss-throws · claims: A cold read computes and reports tier origin; a second read is served from the local tier without recomputing. 50 concurrent cold readers trigger one compute. A failing background refresh leaves the stale value servable on the next read. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/swr.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/swr.test.ts))
 - unit-test `src/lib/server/cache/swr.shared.test.ts` — partially verifies (passed, current) · covers revalidation-never-blocks (partly) · claims: Four instances with one stale key run the origin once between them; the other three adopt the stored refresh. 50 concurrent stale readers on one instance send 3 Redis commands (GET, claim, write) instead of one claim each. A failing refresh keeps the stale value served, and another instance refreshes once the claim lapses; a TTL shorter than 30 s still refreshes every TTL. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/swr.shared.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/swr.shared.test.ts))
@@ -62,7 +62,7 @@ _What each check covers and its current result (generated ledger; proven = every
 ## Emulation notes
 
 - Send the background refresh through the platform's after-response mechanism, not a dangling promise: on a serverless host the instance can be frozen the moment the response returns, and a refresh killed halfway leaves the value stale forever with clean logs.
-- Only one instance should refresh a shared stale key: read the shared tier first (another instance may have refreshed it already), then take a refresh claim held no longer than the TTL. Losing the claim means 'keep serving stale', never 'wait'.
+- Only one instance should refresh a shared stale key: read the shared tier first (another instance may have refreshed it already), then take a refresh claim held as long as the calculation may take, and read the store again after winning it. Losing the claim means 'keep serving stale', never 'wait'.
 - Who may read a cached value is decided by the cache key, not here: see hierarchical-cache (declared-owner-scope, key-encodes-inputs) before caching anything that differs per account.
 - The stale window is also the outage tolerance: past it a dead origin is an error. Give the refresh its own time limit, or one hung refresh holds back every later one for that key.
 
@@ -79,7 +79,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 
 ---

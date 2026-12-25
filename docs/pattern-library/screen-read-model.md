@@ -6,9 +6,9 @@ category: "Data Velocity"
 
 # Screen read model
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -40,12 +40,13 @@ Frequently-read views are served from a purpose-built projection instead of rebu
 
 - `src/lib/server/db/analytics/` — Rollups the dashboards read instead of scanning events ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/db/analytics) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/db/analytics))
 - `src/routes/api/search-index/[locale]/+server.ts` — The per-locale prerendered search shard ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/search-index/[locale]/+server.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/search-index/[locale]/+server.ts))
+- `src/lib/server/perf/screen-read-growth.pglite.test.ts` — Counts the rows each screen reads at two table sizes ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/screen-read-growth.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/screen-read-growth.pglite.test.ts))
 
 ## Relationships
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 
 ---

@@ -102,15 +102,15 @@ export const buttonVariants = cva(
    'disabled:pointer-events-none disabled:opacity-50'],
   {
     variants: {
-      intent: {
-        primary: 'bg-primary text-white hover:bg-primary-hover',
-        secondary: 'bg-transparent border border-border text-fg',
-        ghost: 'bg-transparent text-fg',
-        destructive: 'bg-error text-white',
+      variant: {
+        default: 'bg-fg text-bg hover:bg-primary hover:text-on-primary',
+        primary: 'bg-primary text-on-primary',
+        outline: 'border border-border bg-transparent text-fg',
+        ghost: 'text-fg',
       },
       size: { sm: 'h-8 px-3', md: 'h-10 px-4', lg: 'h-12 px-6', icon: 'h-10 w-10' },
     },
-    defaultVariants: { intent: 'primary', size: 'md' },
+    defaultVariants: { variant: 'default', size: 'md' },
   }
 );
 
@@ -125,7 +125,7 @@ import { cn } from '#lib/utils/cn.ts';
 // props extend HTMLButtonAttributes & ButtonVariants
 </script>
 
-<button class={cn(buttonVariants({ intent, size }), className)} {...restProps}>
+<button class={cn(buttonVariants({ variant, size }), className)} {...restProps}>
   {@render children()}
 </button>
 ```

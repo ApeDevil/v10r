@@ -6,7 +6,7 @@ category: "AI"
 
 # MCP App provider
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -43,7 +43,7 @@ Serve one read-only MCP tool with a ui:// View through the official ext-apps hel
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/mcp/apps/pattern-explorer.test.ts` (3 selected test groups) — partially verifies (passed, current) · covers view-read-only-networkless (partly), view-only-ui-resource (partly) · claims: The committed View document has exactly one inline script and no external script, link, img, iframe, frame, object, embed, base, form, @import or remote url(). Every URL literal in the View document belongs to a fixed allowlist of inert schema/attribution strings. The View inlines the v10r --color-primary token for both the light root and the dark data-theme root. The View resource declares empty permissions and no domain. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/mcp/apps/pattern-explorer.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/mcp/apps/pattern-explorer.test.ts))
 - unit-test `src/lib/server/mcp/apps/pattern-explorer.test.ts` (1 selected test group) — partially verifies (passed, current) · covers text-answer-complete (partly) · claims: The explorer registry exposes the same Pattern tools as the public registry, attaches exactly one View to explore_patterns, and dispatches get_pattern identically. An explore_patterns failure for an unknown id returns isError with diag not_found and no structuredContent. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/mcp/apps/pattern-explorer.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/mcp/apps/pattern-explorer.test.ts))
@@ -74,7 +74,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 **Part of**
 

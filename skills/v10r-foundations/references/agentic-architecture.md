@@ -39,7 +39,7 @@ How an application becomes AI-accessible, AI-interactive and AI-adaptive without
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/ai/mcp-client/mcp-client.gate.test.ts` — partially verifies (passed, current) · covers doors-end-in-existing (partly), hints-only-raise-risk (partly), remote-answer-is-claim (partly) · claims: Every projected MCP tool is reach external, resultOrigin user, executor server, mcp_-namespaced and approval-gated unless listed read-only and pinned, and a gated tool's AI SDK execute never touches the peer client. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/mcp-client/mcp-client.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/mcp-client/mcp-client.gate.test.ts))
 - unit-test `src/lib/generative-ui/generative-ui.gate.test.ts` — supports claims only (passed, current; covers no invariant) · claims: The generative UI sources (more than ten files) never import lit, lit-registering @a2ui/web_core barrels, the basic catalog or a framework renderer, and @a2ui/agent appears only under src/lib/server or scripts. The lazy generative-surface entry points reach no @a2ui/ module through static runtime imports. No generative UI .svelte file uses {@html}, and the catalog's Text schema is an app zod 3 ZodType that rejects an unknown onClick key. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/generative-ui/generative-ui.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/generative-ui/generative-ui.gate.test.ts))
@@ -84,7 +84,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+- [Multi-client core](multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 
 ---

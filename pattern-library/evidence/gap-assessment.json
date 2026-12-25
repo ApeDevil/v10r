@@ -1,35 +1,8 @@
 {
-	"mcp-protocol-evolution#sdk-owns-protocol": {
-		"risk": "medium",
-		"missing": "citation",
-		"needed": "Cite the import boundary gate: no session id is minted or read, and the bridge imports only the SDKs and the pattern contract. Hand-written message framing or version rules need their own scan.",
-		"test": "src/lib/server/mcp/http.boundary.gate.test.ts"
-	},
-	"mcp-protocol-evolution#baselines-not-failures": {
-		"risk": "medium",
-		"missing": "citation",
-		"needed": "Cite the fixture equivalents: two baselined scenarios hold on real tools. The other baseline entries need a check against what the server advertises.",
-		"test": "src/lib/server/mcp/sdk-interop.test.ts"
-	},
 	"mcp-protocol-evolution#adoption-needs-reason": {
 		"risk": "low",
 		"missing": "review",
 		"needed": "A dated reason beside each adopted capability; whether the reason suffices is a judgment."
-	},
-	"external-service-runtime#browser-never-calls": {
-		"risk": "high",
-		"missing": "citation",
-		"needed": "Cite the isolation gate: one server module names the URL and credential, and only the showcase imports the client. Request origins in a browser and the closed id lists need their own assertion.",
-		"test": "src/lib/server/showcases/external-service/isolation.gate.test.ts"
-	},
-	"external-service-runtime#service-bounds-callers": {
-		"risk": "medium"
-	},
-	"external-service-runtime#logging-never-blocks": {
-		"risk": "medium"
-	},
-	"external-service-runtime#rotation-without-gap": {
-		"risk": "high"
 	},
 	"component-system#zero-margin-gap-layout": {
 		"risk": "low",
@@ -40,33 +13,6 @@
 		"risk": "low",
 		"missing": "review",
 		"needed": "A recorded design review; the rule states when a person looks, not a limit."
-	},
-	"latent-cards#hover-never-opens-depth": {
-		"risk": "low",
-		"missing": "citation",
-		"needed": "Cite the render test: hover styles change emphasis only. That no script opens depth on hover needs a browser check.",
-		"test": "src/lib/components/composites/latent-card/latent-card.render.test.ts"
-	},
-	"read-aloud#nothing-leaves-the-device": {
-		"risk": "high"
-	},
-	"read-aloud#reader-starts-reading": {
-		"risk": "medium"
-	},
-	"read-aloud#rendered-prose-only": {
-		"risk": "medium"
-	},
-	"read-aloud#state-never-stuck": {
-		"risk": "medium"
-	},
-	"read-aloud#reading-controls-in-place": {
-		"risk": "medium"
-	},
-	"pattern-index#stale-index-blocked": {
-		"risk": "medium",
-		"missing": "citation",
-		"needed": "Cite the surface gate: a page with stale maturity, category or needs fails the tests. That `patterns:check` refuses any other stale text needs its own assertion.",
-		"test": "src/lib/server/patterns/surface-consistency.gate.test.ts"
 	},
 	"comment-free-codebase#absent-by-default": {
 		"risk": "low",
@@ -143,49 +89,15 @@
 		"missing": "review",
 		"needed": "A review that names the gate or question holding each rule of a finished area."
 	},
-	"deskbot-approval-gate#planning-is-soft": {
-		"risk": "medium",
-		"missing": "citation",
-		"needed": "Cite the planning tests, which show the decision; that a turn without a plan still meets the approval gate needs its own assertion.",
-		"test": "src/lib/server/ai/capabilities/desk-plan.test.ts"
-	},
 	"product-connection-engine#plausibility-not-certification": {
 		"risk": "medium",
 		"missing": "assertion",
 		"needed": "A rendered check that the findings panel shows the disclaimer in every language."
 	},
-	"adaptive-spatial-rendering#svg-baseline-first": {
-		"risk": "medium"
-	},
-	"adaptive-spatial-rendering#capability-probed": {
-		"risk": "medium"
-	},
-	"adaptive-spatial-rendering#fallback-keeps-state": {
-		"risk": "medium"
-	},
-	"adaptive-spatial-rendering#no-idle-rendering": {
-		"risk": "medium"
-	},
-	"scroll-driven-spatial-transformation#narrative-without-motion": {
-		"risk": "medium"
-	},
 	"desk-workspace#desktop-tree-persisted": {
 		"risk": "high",
 		"missing": "assertion",
 		"needed": "A test that focuses, opens and closes panels on the mobile surface and compares the persisted desktop tree."
-	},
-	"desk-workspace#same-menu-array": {
-		"risk": "low",
-		"missing": "citation",
-		"needed": "Cite the menu composition tests for the shared builder; that the kebab and the sheet render the same rows needs a rendered comparison.",
-		"test": "src/lib/components/desk/compose-menus.test.ts",
-		"conflict": "The desktop menu carries a View group that the mobile sheet leaves out on purpose (pinned in the same test)."
-	},
-	"adaptive-feature-supply#declared-before-code": {
-		"risk": "medium"
-	},
-	"adaptive-feature-supply#edits-outlive-component": {
-		"risk": "high"
 	},
 	"optimistic-mutation#security-never-optimistic": {
 		"risk": "high",
@@ -206,18 +118,6 @@
 		"risk": "low",
 		"missing": "assertion",
 		"needed": "A test of the plan reader on a recorded sequential-scan plan that expects the index finding before the duration."
-	},
-	"critical-path-deferred-tail#deferred-not-needed": {
-		"risk": "medium",
-		"missing": "citation",
-		"needed": "Cite the stale read tests: the caller has its value before the deferred refresh runs. The other deferred calls need the same assertion.",
-		"test": "src/lib/server/cache/swr.test.ts"
-	},
-	"critical-path-deferred-tail#deferred-idempotent": {
-		"risk": "high",
-		"missing": "citation",
-		"needed": "Cite the scheduling test: routing a notification twice, or in two overlapping runs, schedules each channel once. The other deferred calls need a test that running them twice or not at all leaves valid stored state.",
-		"test": "src/lib/server/notifications/scheduling.pglite.test.ts"
 	},
 	"critical-path-deferred-tail#acked-writes-critical": {
 		"risk": "high",
@@ -258,12 +158,6 @@
 		"risk": "low",
 		"missing": "assertion",
 		"needed": "A check that the committed benchmark reports transfer time inside its total."
-	},
-	"resilience-policy#fallback-drops-privileges": {
-		"risk": "high",
-		"missing": "citation",
-		"needed": "Cite the authorization boundary test: with Redis down a revoked session is refused by its row, and with both stores down every session counts as signed out. The step-up test covers freshness. Other fallbacks need their own assertion.",
-		"test": "src/lib/server/auth/authorization-boundary.pglite.test.ts"
 	},
 	"data-computation-efficiency#dominant-cost-first": {
 		"risk": "low",
@@ -310,12 +204,6 @@
 		"missing": "assertion",
 		"needed": "A test that every condition without a scenario appears in the named list."
 	},
-	"name-check#name-never-logged": {
-		"risk": "high",
-		"missing": "citation",
-		"needed": "Cite the check tests: a failing source keeps the name out of the log, and a failure is not cached. That cache keys and tables never hold the name needs its own assertion.",
-		"test": "src/lib/server/name-check/check.test.ts"
-	},
 	"formal-verification#model-not-code": {
 		"risk": "medium",
 		"missing": "review",
@@ -346,12 +234,6 @@
 		"missing": "assertion",
 		"needed": "A check that every generated artifact declares one of the three proof labels."
 	},
-	"provenance-record#erasure-decision-stated": {
-		"risk": "high",
-		"missing": "citation",
-		"needed": "Cite the soft reference gate: every id column without a foreign key is declared with its reason. The erasure rule of columns with a foreign key needs its own assertion.",
-		"test": "src/lib/server/db/soft-references.gate.test.ts"
-	},
 	"asset-rights-manifest#attribution-rendered": {
 		"risk": "medium",
 		"missing": "assertion",
@@ -361,12 +243,6 @@
 		"risk": "medium",
 		"missing": "review",
 		"needed": "A copy review in every language; the wording is a judgment."
-	},
-	"encryption-key-ring#keys-never-persisted": {
-		"risk": "high",
-		"missing": "citation",
-		"needed": "Cite the key exposure test: it saves, rotates, loses and breaks a key, then searches every table, admin response and log line. The served client bundle and the ingest scripts stay outside it.",
-		"test": "src/lib/server/jobs/encryption-key-exposure.pglite.test.ts"
 	},
 	"url-search-state#shared-spec-read-and-write": {
 		"risk": "low",
@@ -378,10 +254,13 @@
 		"missing": "assertion",
 		"needed": "A check that every host named as compatible has a recorded run."
 	},
-	"portable-experience#mechanisms-isolated": {
-		"risk": "low"
-	},
-	"portable-experience#fallback-same-picture": {
+	"external-service-runtime#service-bounds-callers": {
 		"risk": "medium"
+	},
+	"external-service-runtime#logging-never-blocks": {
+		"risk": "medium"
+	},
+	"external-service-runtime#rotation-without-gap": {
+		"risk": "high"
 	}
 }

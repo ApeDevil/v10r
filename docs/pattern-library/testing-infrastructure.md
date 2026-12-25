@@ -6,9 +6,9 @@ category: "Architecture & Request Pipeline"
 
 # Testing infrastructure
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -36,7 +36,7 @@ Two vitest lanes over one config: a fast `unit` lane and a `db` lane whose files
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/architecture.gate.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Server domain modules import no SvelteKit (any entry point) or $app surface, environment reads stay in a recorded set, cross-domain imports resolve to the target barrel, db imports no sibling domain, errors/ stays beneath the sink, and the domain graph has no growing mutually-recursive cluster; the import scan must find over 1000 edges. Components import downward only, the default barrel re-exports only the cheap layers, and nothing imports a component module for its side effects alone. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/architecture.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/architecture.gate.test.ts))
 - unit-test `src/lib/naming.gate.test.ts` — supports claims only (passed, current; covers no invariant) · claims: The source tree reintroduces no retired term, /api/me, rag-named declaration or retired package-script subsystem, and every allowance names existing files with a reason and is still needed. Each exported type, function and constant is declared in exactly one file, client projections use Public<Name> not <Name>DTO, no file is named for a bucket, acronyms are spelled as words in mixed-case names, and every i18n key has a namespace. Every suite that boots a test database is named *.pglite.test.ts, and the scan finds such suites. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/naming.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/naming.gate.test.ts))
@@ -45,7 +45,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 **Referenced by**
 
