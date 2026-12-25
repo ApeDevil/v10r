@@ -64,6 +64,7 @@
 		"cost:daily": "node --experimental-strip-types scripts/cost/daily-cost.ts",
 		"cost:access": "node --experimental-strip-types scripts/cost/access-cost.ts",
 		"cost:footprint": "node --experimental-strip-types scripts/cost/infrastructure-footprint/run.ts",
+		"cost:footprint:applications": "node --experimental-strip-types scripts/cost/infrastructure-footprint/run-applications.ts",
 		"cost:delivery": "node --experimental-strip-types scripts/cost/delivery-architectures/run.ts",
 		"cost:settled": "node --experimental-strip-types scripts/cost/settled-window.ts",
 		"perf:snapshot": "NODE_ENV=production bun run build && NODE_ENV=production bun run scripts/perf/snapshot.ts",
