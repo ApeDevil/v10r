@@ -104,11 +104,15 @@ describe('executeDeskToolCall — the reviewed baseline', () => {
 		expect(mockDeleteFile).not.toHaveBeenCalled();
 	});
 
-	it('locks the file at its reviewed updatedAt before a rename or delete; a changed file is a conflict', async () => {
+	it.each([
+		['desk_rename_file', { file_id: 'fil_abc', name: 'x' }],
+		['desk_delete_file', { file_id: 'fil_abc' }],
+	] as const)('%s locks the file at its reviewed updatedAt; a changed file is a conflict', async (tool, args) => {
 		mockLockFile.mockResolvedValueOnce({ status: 'changed' });
-		const out = await executeDeskToolCall(ctx(), 'desk_delete_file', { file_id: 'fil_abc' }, fileTarget());
+		const out = await executeDeskToolCall(ctx(), tool, args, fileTarget());
 		expect(mockLockFile).toHaveBeenCalledWith(fakeDb, 'fil_abc', USER_ID, new Date(REVIEWED_AT));
 		expect(out).toMatchObject({ ok: false, kind: 'conflict' });
+		expect(mockRenameFile).not.toHaveBeenCalled();
 		expect(mockDeleteFile).not.toHaveBeenCalled();
 	});
 

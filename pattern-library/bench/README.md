@@ -125,6 +125,25 @@ Protocol, calibration and limits: `application-delivery/README.md`.
 
 Findings, failures and decision: `application-delivery-asset-list/README.md` and `application-delivery-asset-workspace/README.md`.
 
+| File | Status |
+|---|---|
+| `application-outcomes/operator/runs.json` | 16 further runs of the large application with fitting cards printed in the brief (#540), checks corrected. |
+| `application-outcomes/operator/runs-frozen-checks.json` | The same runs with the frozen checks. |
+| `application-outcomes/applications.json` | The first attempt of every run. |
+
+Outcome over all 52 runs and decision: `application-outcomes/README.md`.
+
+## Application maintenance (#541)
+
+| File | Status |
+|---|---|
+| `application-maintenance/changes`, `evaluator` | One held-out change for both applications with 12 added checks each, frozen by `application-maintenance.test.ts`. **Exposed** since 2026-12-25. |
+| `application-maintenance/results/*/runs.json` | The 36 counted changes, one per application of #538 and #539. |
+| `application-maintenance/results/*/applications.json` | Every file the workers changed. |
+| `application-maintenance/results/*/resources.json` | Packages, bytes, latency and memory before and after. |
+
+Method, findings, limits and decision: `application-maintenance/README.md`.
+
 ## Implementation accuracy (#436)
 
 | File | Status |

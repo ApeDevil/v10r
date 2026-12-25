@@ -1398,5 +1398,2544 @@
 			},
 			"noticed_by": "src/lib/server/cache/tiered.test.ts: cacheKey > keeps two owners apart when an owner contains the separator"
 		}
-	]
+	],
+	"extension": {
+		"issue": 515,
+		"first_run": {
+			"revision": "cf249e88",
+			"tests": "the test files the registry cites, and the uncited ones the behavior names",
+			"workers": 3,
+			"seconds": 1965
+		},
+		"whole_suite": [
+			{
+				"revision": "cf249e88",
+				"broken_at_once": 17,
+				"tests": 11145,
+				"seconds": 361,
+				"noticed": 0
+			},
+			{
+				"revision": "76ef05a5",
+				"broken_at_once": 3,
+				"tests": 11173,
+				"noticed": 0
+			}
+		],
+		"second_run": {
+			"revision": "76ef05aa",
+			"tests": "the test files the registry cites, and the uncited ones the behavior names",
+			"workers": 3,
+			"seconds": 2068
+		},
+		"behaviors": [
+			{
+				"id": "keys-stale-not-reported",
+				"guarantee": "encryption-key-ring#sealed-under-current-key",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "45 passed, 0 failed",
+					"broken": "26 passed, 19 failed",
+					"restored": "45 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "45 passed, 0 failed",
+					"broken": "26 passed, 19 failed",
+					"restored": "45 passed, 0 failed",
+					"ms": {
+						"baseline": 9992,
+						"broken": 9924,
+						"restored": 8913
+					}
+				},
+				"noticed_by": "src/lib/server/jobs/encryption-reseal.pglite.test.ts: key rotation over the stored credentials > moves every table onto the new key, after which the old key can leave the ring"
+			},
+			{
+				"id": "session-banned-signs-in",
+				"guarantee": "passwordless-auth",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "11 passed, 0 failed",
+					"broken": "10 passed, 1 failed",
+					"restored": "11 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "11 passed, 0 failed",
+					"broken": "10 passed, 1 failed",
+					"restored": "11 passed, 0 failed",
+					"ms": {
+						"baseline": 11816,
+						"broken": 10982,
+						"restored": 10864
+					}
+				},
+				"noticed_by": "src/lib/server/auth/email-sign-in.pglite.test.ts: a banned account > gets no session from a valid code or link"
+			},
+			{
+				"id": "session-revoked-without-store",
+				"guarantee": "resilience-policy#fallback-drops-privileges",
+				"first_run": {
+					"verdict": "survived",
+					"untouched": "45 passed, 0 failed",
+					"broken": "45 passed, 0 failed",
+					"restored": "45 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "31 passed, 0 failed",
+					"broken": "27 passed, 4 failed",
+					"restored": "31 passed, 0 failed",
+					"ms": {
+						"baseline": 40969,
+						"broken": 37813,
+						"restored": 38459
+					}
+				},
+				"noticed_by": "src/routes/api/account/session-standing.pglite.test.ts: without the shared store, a session is judged by its row > refuses a session whose row was deleted"
+			},
+			{
+				"id": "session-revoked-during-outage",
+				"guarantee": "resilience-policy#fallback-drops-privileges",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "45 passed, 0 failed",
+					"broken": "37 passed, 8 failed",
+					"restored": "45 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "45 passed, 0 failed",
+					"broken": "37 passed, 8 failed",
+					"restored": "45 passed, 0 failed",
+					"ms": {
+						"baseline": 38404,
+						"broken": 37512,
+						"restored": 38391
+					}
+				},
+				"noticed_by": "src/lib/server/auth/authorization-boundary.pglite.test.ts: a revoked session > is refused when Redis fails after the revocation"
+			},
+			{
+				"id": "session-unconfirmed-as-live",
+				"guarantee": "resilience-policy#fallback-drops-privileges",
+				"first_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "45 passed, 0 failed",
+					"broken": "44 passed, 1 failed",
+					"restored": "45 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "45 passed, 0 failed",
+					"broken": "44 passed, 1 failed",
+					"restored": "45 passed, 0 failed",
+					"ms": {
+						"baseline": 38533,
+						"broken": 38030,
+						"restored": 38074
+					}
+				},
+				"noticed_by": "src/lib/server/auth/revocation.test.ts: when the epoch cannot answer > and the row cannot be read, the session is judged by its row"
+			},
+			{
+				"id": "session-unconfirmed-reaches-guards",
+				"guarantee": "resilience-policy#fallback-drops-privileges",
+				"first_run": {
+					"verdict": "survived",
+					"untouched": "25 passed, 0 failed",
+					"broken": "25 passed, 0 failed",
+					"restored": "25 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "survived",
+					"untouched": "25 passed, 0 failed",
+					"broken": "25 passed, 0 failed",
+					"restored": "25 passed, 0 failed",
+					"ms": {
+						"baseline": 37465,
+						"broken": 41996,
+						"restored": 40605
+					}
+				},
+				"repeated": {
+					"verdict": "detected elsewhere",
+					"untouched": "28 passed, 0 failed",
+					"broken": "27 passed, 1 failed",
+					"restored": "28 passed, 0 failed",
+					"ms": {
+						"baseline": 55493,
+						"broken": 56639,
+						"restored": 59740
+					}
+				},
+				"noticed_by": "src/routes/api/account/unconfirmed-session.test.ts: a session that was read from its cookie > reaches the route without a user when it is unconfirmed"
+			},
+			{
+				"id": "session-of-unknown-age-spared",
+				"guarantee": "unrecorded:session-revocation",
+				"first_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "20 passed, 0 failed",
+					"broken": "19 passed, 1 failed",
+					"restored": "20 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "20 passed, 0 failed",
+					"broken": "19 passed, 1 failed",
+					"restored": "20 passed, 0 failed",
+					"ms": {
+						"baseline": 3105,
+						"broken": 2755,
+						"restored": 3676
+					}
+				},
+				"noticed_by": "src/lib/server/auth/revocation.test.ts: revocation epoch > resolves an unknown creation time to revoked"
+			},
+			{
+				"id": "session-row-expired",
+				"guarantee": "unrecorded:session-revocation",
+				"first_run": {
+					"verdict": "survived",
+					"untouched": "45 passed, 0 failed",
+					"broken": "45 passed, 0 failed",
+					"restored": "45 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "6 passed, 0 failed",
+					"broken": "5 passed, 1 failed",
+					"restored": "6 passed, 0 failed",
+					"ms": {
+						"baseline": 11702,
+						"broken": 11791,
+						"restored": 10907
+					}
+				},
+				"noticed_by": "src/routes/api/account/session-standing.pglite.test.ts: without the shared store, a session is judged by its row > refuses a session whose row has expired"
+			},
+			{
+				"id": "session-row-suspended",
+				"guarantee": "unrecorded:session-revocation",
+				"first_run": {
+					"verdict": "survived",
+					"untouched": "45 passed, 0 failed",
+					"broken": "45 passed, 0 failed",
+					"restored": "45 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "6 passed, 0 failed",
+					"broken": "5 passed, 1 failed",
+					"restored": "6 passed, 0 failed",
+					"ms": {
+						"baseline": 11589,
+						"broken": 11511,
+						"restored": 11142
+					}
+				},
+				"noticed_by": "src/routes/api/account/session-standing.pglite.test.ts: without the shared store, a session is judged by its row > refuses a session whose row belongs to a suspended account"
+			},
+			{
+				"id": "session-lost-epoch-forgotten",
+				"guarantee": "resilience-policy#fallback-drops-privileges",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "45 passed, 0 failed",
+					"broken": "41 passed, 4 failed",
+					"restored": "45 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "45 passed, 0 failed",
+					"broken": "41 passed, 4 failed",
+					"restored": "45 passed, 0 failed",
+					"ms": {
+						"baseline": 40360,
+						"broken": 41087,
+						"restored": 44649
+					}
+				},
+				"noticed_by": "src/lib/server/auth/authorization-boundary.pglite.test.ts: a revoked session > is refused when Redis failed during the revocation and has recovered"
+			},
+			{
+				"id": "factor-code-used-twice",
+				"guarantee": "step-up-verification",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "39 passed, 0 failed",
+					"broken": "34 passed, 5 failed",
+					"restored": "39 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "39 passed, 0 failed",
+					"broken": "34 passed, 5 failed",
+					"restored": "39 passed, 0 failed",
+					"ms": {
+						"baseline": 13661,
+						"broken": 13041,
+						"restored": 12264
+					}
+				},
+				"noticed_by": "src/lib/server/auth/single-use-totp.pglite.test.ts: an authenticator code works once > a second session cannot step up with a code that was already accepted"
+			},
+			{
+				"id": "factor-code-claimed-per-session",
+				"guarantee": "step-up-verification",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "39 passed, 0 failed",
+					"broken": "34 passed, 5 failed",
+					"restored": "39 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "39 passed, 0 failed",
+					"broken": "34 passed, 5 failed",
+					"restored": "39 passed, 0 failed",
+					"ms": {
+						"baseline": 13630,
+						"broken": 14008,
+						"restored": 14911
+					}
+				},
+				"noticed_by": "src/lib/server/auth/single-use-totp.pglite.test.ts: an authenticator code works once > a second session cannot step up with a code that was already accepted"
+			},
+			{
+				"id": "factor-code-claim-given-back",
+				"guarantee": "step-up-verification",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "39 passed, 0 failed",
+					"broken": "35 passed, 4 failed",
+					"restored": "39 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "39 passed, 0 failed",
+					"broken": "35 passed, 4 failed",
+					"restored": "39 passed, 0 failed",
+					"ms": {
+						"baseline": 14257,
+						"broken": 15418,
+						"restored": 15434
+					}
+				},
+				"noticed_by": "src/lib/server/auth/single-use-totp.pglite.test.ts: an authenticator code works once > a second session cannot step up with a code that was already accepted"
+			},
+			{
+				"id": "stepup-proof-shared",
+				"guarantee": "step-up-verification",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "39 passed, 0 failed",
+					"broken": "27 passed, 12 failed",
+					"restored": "39 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "39 passed, 0 failed",
+					"broken": "27 passed, 12 failed",
+					"restored": "39 passed, 0 failed",
+					"ms": {
+						"baseline": 15791,
+						"broken": 14767,
+						"restored": 15371
+					}
+				},
+				"noticed_by": "src/lib/server/auth/single-use-totp.pglite.test.ts: an authenticator code works once > a second session cannot step up with a code that was already accepted"
+			},
+			{
+				"id": "stepup-any-new-session-counts",
+				"guarantee": "step-up-verification",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "39 passed, 0 failed",
+					"broken": "38 passed, 1 failed",
+					"restored": "39 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "39 passed, 0 failed",
+					"broken": "38 passed, 1 failed",
+					"restored": "39 passed, 0 failed",
+					"ms": {
+						"baseline": 14641,
+						"broken": 14434,
+						"restored": 16085
+					}
+				},
+				"noticed_by": "src/lib/server/auth/step-up.test.ts: proof is bound to the session it was made on > counts interactive sign-ins that created the session; a session minted any other way proves nothing"
+			},
+			{
+				"id": "stepup-refresh-counts",
+				"guarantee": "step-up-verification",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "39 passed, 0 failed",
+					"broken": "38 passed, 1 failed",
+					"restored": "39 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "39 passed, 0 failed",
+					"broken": "38 passed, 1 failed",
+					"restored": "39 passed, 0 failed",
+					"ms": {
+						"baseline": 17074,
+						"broken": 16868,
+						"restored": 16590
+					}
+				},
+				"noticed_by": "src/lib/server/auth/step-up.test.ts: proof is bound to the session it was made on > counts interactive sign-ins that created the session; a session minted any other way proves nothing"
+			},
+			{
+				"id": "stepup-proof-never-ends",
+				"guarantee": "step-up-verification",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "39 passed, 0 failed",
+					"broken": "38 passed, 1 failed",
+					"restored": "39 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "39 passed, 0 failed",
+					"broken": "38 passed, 1 failed",
+					"restored": "39 passed, 0 failed",
+					"ms": {
+						"baseline": 16718,
+						"broken": 16931,
+						"restored": 16401
+					}
+				},
+				"noticed_by": "src/lib/server/auth/step-up.test.ts: proof is bound to the session it was made on > a stale proof no longer counts"
+			},
+			{
+				"id": "stepup-open-without-store",
+				"guarantee": "step-up-verification",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "39 passed, 0 failed",
+					"broken": "29 passed, 10 failed",
+					"restored": "39 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "39 passed, 0 failed",
+					"broken": "29 passed, 10 failed",
+					"restored": "39 passed, 0 failed",
+					"ms": {
+						"baseline": 16134,
+						"broken": 16545,
+						"restored": 16737
+					}
+				},
+				"noticed_by": "src/lib/server/auth/single-use-totp.pglite.test.ts: an authenticator code works once > a second session cannot step up with a code that was already accepted"
+			},
+			{
+				"id": "stepup-disable-factor-freely",
+				"guarantee": "step-up-verification",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "39 passed, 0 failed",
+					"broken": "37 passed, 2 failed",
+					"restored": "39 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "39 passed, 0 failed",
+					"broken": "37 passed, 2 failed",
+					"restored": "39 passed, 0 failed",
+					"ms": {
+						"baseline": 16789,
+						"broken": 16394,
+						"restored": 16608
+					}
+				},
+				"noticed_by": "src/lib/server/auth/step-up-gate.pglite.test.ts: a session alone cannot read or change the factors of an enrolled account > /two-factor/disable asks a session without a fresh proof to step up"
+			},
+			{
+				"id": "stepup-add-passkey-freely",
+				"guarantee": "step-up-verification",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "39 passed, 0 failed",
+					"broken": "37 passed, 2 failed",
+					"restored": "39 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "39 passed, 0 failed",
+					"broken": "37 passed, 2 failed",
+					"restored": "39 passed, 0 failed",
+					"ms": {
+						"baseline": 16731,
+						"broken": 16159,
+						"restored": 16901
+					}
+				},
+				"noticed_by": "src/lib/server/auth/step-up-gate.pglite.test.ts: a session alone cannot read or change the factors of an enrolled account > /passkey/verify-registration asks a session without a fresh proof to step up"
+			},
+			{
+				"id": "stepup-passkey-owner-not-asked",
+				"guarantee": "step-up-verification",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "39 passed, 0 failed",
+					"broken": "38 passed, 1 failed",
+					"restored": "39 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "39 passed, 0 failed",
+					"broken": "38 passed, 1 failed",
+					"restored": "39 passed, 0 failed",
+					"ms": {
+						"baseline": 16119,
+						"broken": 16528,
+						"restored": 15272
+					}
+				},
+				"noticed_by": "src/lib/server/auth/step-up-gate.pglite.test.ts: passkey registration > needs no step-up for the first factor and needs one once a passkey exists"
+			},
+			{
+				"id": "factor-change-keeps-cached-sessions",
+				"guarantee": "unrecorded:factor-change",
+				"first_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "5 passed, 0 failed",
+					"broken": "4 passed, 1 failed",
+					"restored": "5 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "5 passed, 0 failed",
+					"broken": "4 passed, 1 failed",
+					"restored": "5 passed, 0 failed",
+					"ms": {
+						"baseline": 5028,
+						"broken": 5053,
+						"restored": 4213
+					}
+				},
+				"noticed_by": "src/lib/server/auth/factor-changes.test.ts: onFactorChanged > revokes sibling sessions only when asked"
+			},
+			{
+				"id": "factor-change-signs-out-everyone",
+				"guarantee": "unrecorded:factor-change",
+				"first_run": {
+					"verdict": "survived",
+					"untouched": "5 passed, 0 failed",
+					"broken": "5 passed, 0 failed",
+					"restored": "5 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "6 passed, 0 failed",
+					"broken": "5 passed, 1 failed",
+					"restored": "6 passed, 0 failed",
+					"ms": {
+						"baseline": 12669,
+						"broken": 12680,
+						"restored": 12362
+					}
+				},
+				"noticed_by": "src/routes/api/account/session-standing.pglite.test.ts: turning two-step verification off > ends the other sessions of that account and no session of anyone else"
+			},
+			{
+				"id": "factor-disabled-siblings-stay",
+				"guarantee": "unrecorded:factor-change",
+				"first_run": {
+					"verdict": "survived",
+					"untouched": "32 passed, 0 failed",
+					"broken": "32 passed, 0 failed",
+					"restored": "32 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "6 passed, 0 failed",
+					"broken": "5 passed, 1 failed",
+					"restored": "6 passed, 0 failed",
+					"ms": {
+						"baseline": 11922,
+						"broken": 11708,
+						"restored": 12825
+					}
+				},
+				"noticed_by": "src/routes/api/account/session-standing.pglite.test.ts: turning two-step verification off > ends the other sessions of that account and no session of anyone else"
+			},
+			{
+				"id": "grant-approved-after-lapse",
+				"guarantee": "grant-requests",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "73 passed, 0 failed",
+					"broken": "70 passed, 3 failed",
+					"restored": "73 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "74 passed, 0 failed",
+					"broken": "71 passed, 3 failed",
+					"restored": "74 passed, 0 failed",
+					"ms": {
+						"baseline": 10811,
+						"broken": 10675,
+						"restored": 11116
+					}
+				},
+				"noticed_by": "src/lib/server/auth/grants.pglite.test.ts: expiry at the decision > approve is refused past 14 days before the cleanup, with no right, audit row or sign-out"
+			},
+			{
+				"id": "grant-approved-after-denial",
+				"guarantee": "grant-requests",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "73 passed, 0 failed",
+					"broken": "71 passed, 2 failed",
+					"restored": "73 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "74 passed, 0 failed",
+					"broken": "72 passed, 2 failed",
+					"restored": "74 passed, 0 failed",
+					"ms": {
+						"baseline": 11310,
+						"broken": 11811,
+						"restored": 11336
+					}
+				},
+				"noticed_by": "src/lib/server/auth/grants.pglite.test.ts: grant requests > resolution is single-shot — a second approve throws instead of re-granting"
+			},
+			{
+				"id": "grant-approval-half-saved",
+				"guarantee": "grant-requests",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "73 passed, 0 failed",
+					"broken": "69 passed, 4 failed",
+					"restored": "73 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "74 passed, 0 failed",
+					"broken": "70 passed, 4 failed",
+					"restored": "74 passed, 0 failed",
+					"ms": {
+						"baseline": 11408,
+						"broken": 11385,
+						"restored": 11005
+					}
+				},
+				"noticed_by": "src/lib/server/auth/grants.pglite.test.ts: one commit per permission change > an approval that loses the right leaves nothing behind and can be repeated"
+			},
+			{
+				"id": "grant-revocation-half-saved",
+				"guarantee": "grant-requests",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "73 passed, 0 failed",
+					"broken": "71 passed, 2 failed",
+					"restored": "73 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "74 passed, 0 failed",
+					"broken": "72 passed, 2 failed",
+					"restored": "74 passed, 0 failed",
+					"ms": {
+						"baseline": 11415,
+						"broken": 11461,
+						"restored": 11148
+					}
+				},
+				"noticed_by": "src/lib/server/auth/grants.pglite.test.ts: one commit per permission change > a revocation that loses the grant.blog-author.revoke audit row keeps the right and can be repeated"
+			},
+			{
+				"id": "grant-revoked-still-listed",
+				"guarantee": "grant-requests",
+				"first_run": {
+					"verdict": "survived",
+					"untouched": "73 passed, 0 failed",
+					"broken": "73 passed, 0 failed",
+					"restored": "73 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "99 passed, 0 failed",
+					"broken": "97 passed, 2 failed",
+					"restored": "99 passed, 0 failed",
+					"ms": {
+						"baseline": 42111,
+						"broken": 41893,
+						"restored": 39218
+					}
+				},
+				"noticed_by": "src/lib/server/auth/authorization-boundary.pglite.test.ts: role and ownership matrix through the request pipeline > an author whose grant was revoked"
+			},
+			{
+				"id": "grant-revoked-session-kept",
+				"guarantee": "grant-requests",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "73 passed, 0 failed",
+					"broken": "70 passed, 3 failed",
+					"restored": "73 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "74 passed, 0 failed",
+					"broken": "71 passed, 3 failed",
+					"restored": "74 passed, 0 failed",
+					"ms": {
+						"baseline": 10892,
+						"broken": 8728,
+						"restored": 8123
+					}
+				},
+				"noticed_by": "src/lib/server/auth/grants.pglite.test.ts: revokeCapability > revokes an active grant and clears the user’s sessions"
+			},
+			{
+				"id": "admin-id-by-fragment",
+				"guarantee": "admin-area",
+				"first_run": {
+					"verdict": "survived",
+					"untouched": "49 passed, 0 failed",
+					"broken": "49 passed, 0 failed",
+					"restored": "49 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "50 passed, 0 failed",
+					"broken": "49 passed, 1 failed",
+					"restored": "50 passed, 0 failed",
+					"ms": {
+						"baseline": 57928,
+						"broken": 53667,
+						"restored": 54047
+					}
+				},
+				"noticed_by": "src/lib/server/http/guards.test.ts: requireAdmin > compares whole ids: a part of an admin id, or two of them joined, is no admin"
+			},
+			{
+				"id": "admin-api-for-any-account",
+				"guarantee": "admin-area",
+				"first_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "49 passed, 0 failed",
+					"broken": "47 passed, 2 failed",
+					"restored": "49 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "50 passed, 0 failed",
+					"broken": "47 passed, 3 failed",
+					"restored": "50 passed, 0 failed",
+					"ms": {
+						"baseline": 56744,
+						"broken": 54537,
+						"restored": 55490
+					}
+				},
+				"noticed_by": "src/lib/server/http/guards.test.ts: requireAdmin > compares whole ids: a part of an admin id, or two of them joined, is no admin"
+			},
+			{
+				"id": "admin-page-for-any-account",
+				"guarantee": "admin-area",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "49 passed, 0 failed",
+					"broken": "42 passed, 7 failed",
+					"restored": "49 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "50 passed, 0 failed",
+					"broken": "42 passed, 8 failed",
+					"restored": "50 passed, 0 failed",
+					"ms": {
+						"baseline": 53497,
+						"broken": 58608,
+						"restored": 55562
+					}
+				},
+				"noticed_by": "src/lib/server/http/guards.test.ts: requireAdmin > compares whole ids: a part of an admin id, or two of them joined, is no admin"
+			},
+			{
+				"id": "author-edits-foreign-post",
+				"guarantee": "grant-requests",
+				"first_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "73 passed, 0 failed",
+					"broken": "72 passed, 1 failed",
+					"restored": "73 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "74 passed, 0 failed",
+					"broken": "73 passed, 1 failed",
+					"restored": "74 passed, 0 failed",
+					"ms": {
+						"baseline": 9634,
+						"broken": 9044,
+						"restored": 8372
+					}
+				},
+				"noticed_by": "src/lib/server/http/guards.test.ts: guardPostOwnership > gives a non-owner the same 404 as a missing post"
+			},
+			{
+				"id": "author-takes-foreign-asset",
+				"guarantee": "grant-requests",
+				"first_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "73 passed, 0 failed",
+					"broken": "72 passed, 1 failed",
+					"restored": "73 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "74 passed, 0 failed",
+					"broken": "73 passed, 1 failed",
+					"restored": "74 passed, 0 failed",
+					"ms": {
+						"baseline": 10398,
+						"broken": 9697,
+						"restored": 9143
+					}
+				},
+				"noticed_by": "src/lib/server/http/guards.test.ts: guardAssetOwnership > gives a non-uploader the same 404 as a missing asset"
+			},
+			{
+				"id": "device-approved-by-other-account",
+				"guarantee": "unrecorded:device-sign-in",
+				"first_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "22 passed, 0 failed",
+					"broken": "21 passed, 1 failed",
+					"restored": "22 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "22 passed, 0 failed",
+					"broken": "21 passed, 1 failed",
+					"restored": "22 passed, 0 failed",
+					"ms": {
+						"baseline": 37300,
+						"broken": 32858,
+						"restored": 34005
+					}
+				},
+				"noticed_by": "src/lib/server/auth/device-sign-in.pglite.test.ts: device sign-in request > lets only the session that entered the code decide, never another account or another session"
+			},
+			{
+				"id": "device-approved-on-other-session",
+				"guarantee": "unrecorded:device-sign-in",
+				"first_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "22 passed, 0 failed",
+					"broken": "21 passed, 1 failed",
+					"restored": "22 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "22 passed, 0 failed",
+					"broken": "21 passed, 1 failed",
+					"restored": "22 passed, 0 failed",
+					"ms": {
+						"baseline": 32773,
+						"broken": 34860,
+						"restored": 35771
+					}
+				},
+				"noticed_by": "src/lib/server/auth/device-sign-in.pglite.test.ts: device sign-in request > lets only the session that entered the code decide, never another account or another session"
+			},
+			{
+				"id": "device-approved-late",
+				"guarantee": "unrecorded:device-sign-in",
+				"first_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "22 passed, 0 failed",
+					"broken": "21 passed, 1 failed",
+					"restored": "22 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "22 passed, 0 failed",
+					"broken": "21 passed, 1 failed",
+					"restored": "22 passed, 0 failed",
+					"ms": {
+						"baseline": 34860,
+						"broken": 33043,
+						"restored": 34722
+					}
+				},
+				"noticed_by": "src/lib/server/auth/device-sign-in.pglite.test.ts: device sign-in request > expires: no code entry, decision or redemption after the request lifetime"
+			},
+			{
+				"id": "device-admin-without-factor",
+				"guarantee": "unrecorded:device-sign-in",
+				"first_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "22 passed, 0 failed",
+					"broken": "21 passed, 1 failed",
+					"restored": "22 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "22 passed, 0 failed",
+					"broken": "21 passed, 1 failed",
+					"restored": "22 passed, 0 failed",
+					"ms": {
+						"baseline": 33951,
+						"broken": 33207,
+						"restored": 33527
+					}
+				},
+				"noticed_by": "src/lib/server/auth/device-sign-in.pglite.test.ts: administrators > must have verified freshly before approving; a stale admin can still deny"
+			},
+			{
+				"id": "device-without-daily-limit",
+				"guarantee": "unrecorded:device-sign-in",
+				"first_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "22 passed, 0 failed",
+					"broken": "20 passed, 2 failed",
+					"restored": "22 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "22 passed, 0 failed",
+					"broken": "20 passed, 2 failed",
+					"restored": "22 passed, 0 failed",
+					"ms": {
+						"baseline": 32984,
+						"broken": 34269,
+						"restored": 33268
+					}
+				},
+				"noticed_by": "src/lib/server/auth/device-sign-in.pglite.test.ts: limits and races > caps the sign-ins one account approves per day"
+			},
+			{
+				"id": "device-redeemed-twice",
+				"guarantee": "unrecorded:device-sign-in",
+				"first_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "22 passed, 0 failed",
+					"broken": "20 passed, 2 failed",
+					"restored": "22 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "22 passed, 0 failed",
+					"broken": "20 passed, 2 failed",
+					"restored": "22 passed, 0 failed",
+					"ms": {
+						"baseline": 33351,
+						"broken": 33575,
+						"restored": 33516
+					}
+				},
+				"noticed_by": "src/lib/server/auth/device-sign-in.pglite.test.ts: device sign-in request > refuses a browser that does not hold the secret, and a replayed redemption"
+			},
+			{
+				"id": "device-redeemed-after-sign-out",
+				"guarantee": "unrecorded:device-sign-in",
+				"second_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "22 passed, 0 failed",
+					"broken": "21 passed, 1 failed",
+					"restored": "22 passed, 0 failed",
+					"ms": {
+						"baseline": 32484,
+						"broken": 32847,
+						"restored": 34452
+					}
+				},
+				"noticed_by": "src/lib/server/auth/device-sign-in.pglite.test.ts: device sign-in request > refuses redemption once the approving session has ended"
+			},
+			{
+				"id": "device-redeemed-after-expiry",
+				"guarantee": "unrecorded:device-sign-in",
+				"first_run": {
+					"verdict": "survived",
+					"untouched": "22 passed, 0 failed",
+					"broken": "22 passed, 0 failed",
+					"restored": "22 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "survived",
+					"untouched": "22 passed, 0 failed",
+					"broken": "22 passed, 0 failed",
+					"restored": "22 passed, 0 failed",
+					"ms": {
+						"baseline": 33755,
+						"broken": 34030,
+						"restored": 37166
+					}
+				},
+				"tolerated": "Signing out deletes the session row, which empties the reference that the line before checks. Only a session that runs out by itself in the minutes between approval and redemption passes, and that approval was valid when it was given."
+			},
+			{
+				"id": "device-unredeemed-session-stays",
+				"guarantee": "unrecorded:device-sign-in",
+				"first_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "6 passed, 0 failed",
+					"broken": "4 passed, 2 failed",
+					"restored": "6 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "6 passed, 0 failed",
+					"broken": "4 passed, 2 failed",
+					"restored": "6 passed, 0 failed",
+					"ms": {
+						"baseline": 4224,
+						"broken": 4000,
+						"restored": 5651
+					}
+				},
+				"noticed_by": "src/lib/server/auth/device-sign-in-session.test.ts: device sign-in session issue > a request that cannot be recorded as redeemed delivers no cookie and leaves no session behind"
+			},
+			{
+				"id": "callback-any-path",
+				"guarantee": "unrecorded:authorization-redirect",
+				"first_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "7 passed, 0 failed",
+					"broken": "6 passed, 1 failed",
+					"restored": "7 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "7 passed, 0 failed",
+					"broken": "6 passed, 1 failed",
+					"restored": "7 passed, 0 failed",
+					"ms": {
+						"baseline": 4469,
+						"broken": 3946,
+						"restored": 3538
+					}
+				},
+				"noticed_by": "src/lib/server/auth/callback-destination.test.ts: classifyCallbackDestination > refuses a callback that is not the signed one, or not registered"
+			},
+			{
+				"id": "callback-unregistered",
+				"guarantee": "unrecorded:authorization-redirect",
+				"first_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "7 passed, 0 failed",
+					"broken": "6 passed, 1 failed",
+					"restored": "7 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "7 passed, 0 failed",
+					"broken": "6 passed, 1 failed",
+					"restored": "7 passed, 0 failed",
+					"ms": {
+						"baseline": 3945,
+						"broken": 3652,
+						"restored": 3399
+					}
+				},
+				"noticed_by": "src/lib/server/auth/callback-destination.test.ts: classifyCallbackDestination > refuses a callback that is not the signed one, or not registered"
+			},
+			{
+				"id": "csrf-exempt-by-prefix",
+				"guarantee": "unrecorded:cross-site-requests",
+				"first_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "19 passed, 0 failed",
+					"broken": "17 passed, 2 failed",
+					"restored": "19 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "19 passed, 0 failed",
+					"broken": "17 passed, 2 failed",
+					"restored": "19 passed, 0 failed",
+					"ms": {
+						"baseline": 3424,
+						"broken": 3434,
+						"restored": 3340
+					}
+				},
+				"noticed_by": "src/lib/server/security/csrf.test.ts: needsCsrf > does NOT exempt a route whose path merely BEGINS with a slashless entry"
+			},
+			{
+				"id": "csrf-host-by-ending",
+				"guarantee": "unrecorded:cross-site-requests",
+				"first_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "19 passed, 0 failed",
+					"broken": "18 passed, 1 failed",
+					"restored": "19 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "19 passed, 0 failed",
+					"broken": "18 passed, 1 failed",
+					"restored": "19 passed, 0 failed",
+					"ms": {
+						"baseline": 3350,
+						"broken": 3553,
+						"restored": 3593
+					}
+				},
+				"noticed_by": "src/lib/server/security/csrf.test.ts: isSameHost > rejects a subdomain (host comparison, not domain suffix)"
+			},
+			{
+				"id": "csrf-form-without-type",
+				"guarantee": "unrecorded:cross-site-requests",
+				"first_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "19 passed, 0 failed",
+					"broken": "18 passed, 1 failed",
+					"restored": "19 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "19 passed, 0 failed",
+					"broken": "18 passed, 1 failed",
+					"restored": "19 passed, 0 failed",
+					"ms": {
+						"baseline": 3284,
+						"broken": 3513,
+						"restored": 2863
+					}
+				},
+				"noticed_by": "src/lib/server/security/csrf.test.ts: isCrossSiteFormSubmission (SvelteKit’s rule, owned by the app) > refuses a form action posted from another origin, or with no Origin at all"
+			},
+			{
+				"id": "csrf-not-wired",
+				"guarantee": "unrecorded:cross-site-requests",
+				"first_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "56 passed, 0 failed",
+					"broken": "53 passed, 3 failed",
+					"restored": "56 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "56 passed, 0 failed",
+					"broken": "53 passed, 3 failed",
+					"restored": "56 passed, 0 failed",
+					"ms": {
+						"baseline": 42094,
+						"broken": 41643,
+						"restored": 42607
+					}
+				},
+				"noticed_by": "src/lib/server/auth/authorization-boundary.pglite.test.ts: a write to an API route > at /api/blog/posts/1 needs the request header, however the address is spelled"
+			},
+			{
+				"id": "ticket-never-expires",
+				"guarantee": "file-uploads",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "42 passed, 0 failed",
+					"broken": "39 passed, 3 failed",
+					"restored": "42 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "42 passed, 0 failed",
+					"broken": "39 passed, 3 failed",
+					"restored": "42 passed, 0 failed",
+					"ms": {
+						"baseline": 3802,
+						"broken": 4203,
+						"restored": 4120
+					}
+				},
+				"noticed_by": "src/lib/server/store/blog/upload-ticket.test.ts: verifyUploadTicket > refuses an expired ticket with a message a client can act on"
+			},
+			{
+				"id": "ticket-signature-unchecked",
+				"guarantee": "file-uploads",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "42 passed, 0 failed",
+					"broken": "37 passed, 5 failed",
+					"restored": "42 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "42 passed, 0 failed",
+					"broken": "37 passed, 5 failed",
+					"restored": "42 passed, 0 failed",
+					"ms": {
+						"baseline": 4266,
+						"broken": 3964,
+						"restored": 4161
+					}
+				},
+				"noticed_by": "src/lib/server/store/blog/upload-ticket.test.ts: verifyUploadTicket > cannot have its bound user swapped without breaking the signature"
+			},
+			{
+				"id": "cron-open-without-secret",
+				"guarantee": "unrecorded:service-callers",
+				"first_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "7 passed, 0 failed",
+					"broken": "6 passed, 1 failed",
+					"restored": "7 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "7 passed, 0 failed",
+					"broken": "6 passed, 1 failed",
+					"restored": "7 passed, 0 failed",
+					"ms": {
+						"baseline": 3662,
+						"broken": 3477,
+						"restored": 3439
+					}
+				},
+				"noticed_by": "src/lib/server/http/cron-guard.test.ts: guardCronRequest > returns 401 when the server has NO secret configured — never a fall-through"
+			},
+			{
+				"id": "telegram-secret-unchecked",
+				"guarantee": "unrecorded:service-callers",
+				"first_run": {
+					"verdict": "survived",
+					"untouched": "19 passed, 0 failed",
+					"broken": "19 passed, 0 failed",
+					"restored": "19 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "5 passed, 0 failed",
+					"broken": "4 passed, 1 failed",
+					"restored": "5 passed, 0 failed",
+					"ms": {
+						"baseline": 3706,
+						"broken": 3605,
+						"restored": 3625
+					}
+				},
+				"noticed_by": "src/routes/api/webhooks/telegram/telegram-webhook.test.ts: a Telegram delivery > with another secret links nothing and sends no message"
+			},
+			{
+				"id": "telegram-open-without-secret",
+				"guarantee": "unrecorded:service-callers",
+				"first_run": {
+					"verdict": "survived",
+					"untouched": "19 passed, 0 failed",
+					"broken": "19 passed, 0 failed",
+					"restored": "19 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "5 passed, 0 failed",
+					"broken": "3 passed, 2 failed",
+					"restored": "5 passed, 0 failed",
+					"ms": {
+						"baseline": 3544,
+						"broken": 3445,
+						"restored": 3572
+					}
+				},
+				"noticed_by": "src/routes/api/webhooks/telegram/telegram-webhook.test.ts: a Telegram delivery > with no secret while none is configured links nothing and sends no message"
+			},
+			{
+				"id": "credential-opens-in-other-row",
+				"guarantee": "encryption-key-ring#opens-for-its-record",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "38 passed, 0 failed",
+					"broken": "15 passed, 23 failed",
+					"restored": "38 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "38 passed, 0 failed",
+					"broken": "15 passed, 23 failed",
+					"restored": "38 passed, 0 failed",
+					"ms": {
+						"baseline": 3301,
+						"broken": 3525,
+						"restored": 3648
+					}
+				},
+				"noticed_by": "src/lib/server/security/aes-gcm.test.ts: aes-gcm > opens an envelope only for the record it was sealed for"
+			},
+			{
+				"id": "credential-location-ambiguous",
+				"guarantee": "encryption-key-ring#opens-for-its-record",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "38 passed, 0 failed",
+					"broken": "17 passed, 21 failed",
+					"restored": "38 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "38 passed, 0 failed",
+					"broken": "17 passed, 21 failed",
+					"restored": "38 passed, 0 failed",
+					"ms": {
+						"baseline": 3668,
+						"broken": 3987,
+						"restored": 3292
+					}
+				},
+				"noticed_by": "src/lib/server/security/aes-gcm.test.ts: aes-gcm > keeps two records apart whose names join to the same text"
+			},
+			{
+				"id": "credential-unbound-left-alone",
+				"guarantee": "encryption-key-ring",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "58 passed, 0 failed",
+					"broken": "54 passed, 4 failed",
+					"restored": "58 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "58 passed, 0 failed",
+					"broken": "54 passed, 4 failed",
+					"restored": "58 passed, 0 failed",
+					"ms": {
+						"baseline": 37120,
+						"broken": 39291,
+						"restored": 40713
+					}
+				},
+				"noticed_by": "src/lib/server/jobs/encryption-reseal.pglite.test.ts: key rotation over the stored credentials > binds credentials stored before binding to their own record, without a new key"
+			},
+			{
+				"id": "credential-bytes-changed",
+				"guarantee": "encryption-key-ring#reseal-preserves-secret",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "55 passed, 0 failed",
+					"broken": "50 passed, 5 failed",
+					"restored": "55 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "55 passed, 0 failed",
+					"broken": "50 passed, 5 failed",
+					"restored": "55 passed, 0 failed",
+					"ms": {
+						"baseline": 9314,
+						"broken": 8557,
+						"restored": 8485
+					}
+				},
+				"noticed_by": "src/lib/server/jobs/encryption-reseal.pglite.test.ts: key rotation over the stored credentials > keeps Unicode and a leading byte order mark in both tables"
+			},
+			{
+				"id": "limit-per-ipv6-address",
+				"guarantee": "rate-limiting",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "39 passed, 0 failed",
+					"broken": "34 passed, 5 failed",
+					"restored": "39 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "39 passed, 0 failed",
+					"broken": "34 passed, 5 failed",
+					"restored": "39 passed, 0 failed",
+					"ms": {
+						"baseline": 3124,
+						"broken": 4065,
+						"restored": 4403
+					}
+				},
+				"noticed_by": "src/lib/server/abuse/ip-bucket.test.ts: normalizeIpKey > collapses an entire IPv6 /64 to one bucket"
+			},
+			{
+				"id": "limit-unknown-caller-unbounded",
+				"guarantee": "rate-limiting",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "39 passed, 0 failed",
+					"broken": "38 passed, 1 failed",
+					"restored": "39 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "39 passed, 0 failed",
+					"broken": "38 passed, 1 failed",
+					"restored": "39 passed, 0 failed",
+					"ms": {
+						"baseline": 3544,
+						"broken": 2934,
+						"restored": 2911
+					}
+				},
+				"noticed_by": "src/lib/server/abuse/ip-bucket.test.ts: ipLimitKey > gives an unknown address a real bucket instead of no limit at all"
+			},
+			{
+				"id": "limit-strict-opens-when-slow",
+				"guarantee": "rate-limiting",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "39 passed, 0 failed",
+					"broken": "37 passed, 2 failed",
+					"restored": "39 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "39 passed, 0 failed",
+					"broken": "37 passed, 2 failed",
+					"restored": "39 passed, 0 failed",
+					"ms": {
+						"baseline": 2710,
+						"broken": 2942,
+						"restored": 2793
+					}
+				},
+				"noticed_by": "src/lib/server/http/rate-limit.test.ts: createLimiter failure posture > still accepts the bare TimeoutPolicy string form"
+			},
+			{
+				"id": "limit-off-during-outage",
+				"guarantee": "rate-limiting",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "39 passed, 0 failed",
+					"broken": "37 passed, 2 failed",
+					"restored": "39 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "39 passed, 0 failed",
+					"broken": "37 passed, 2 failed",
+					"restored": "39 passed, 0 failed",
+					"ms": {
+						"baseline": 2961,
+						"broken": 2730,
+						"restored": 2744
+					}
+				},
+				"noticed_by": "src/lib/server/http/rate-limit.test.ts: createLimiter failure posture > counts locally (not 500, not a blanket refusal) when Redis throws at runtime"
+			},
+			{
+				"id": "approval-by-a-stranger",
+				"guarantee": "deskbot-approval-gate#approval-single-use",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "9 passed, 0 failed",
+					"broken": "7 passed, 2 failed",
+					"restored": "9 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "9 passed, 0 failed",
+					"broken": "7 passed, 2 failed",
+					"restored": "9 passed, 0 failed",
+					"ms": {
+						"baseline": 24663,
+						"broken": 11462,
+						"restored": 25472
+					}
+				},
+				"noticed_by": "src/lib/server/ai/proposals/approval-model.pglite.test.ts: every decision in every reachable state has the modelled effect: at most one write, only the owner’s",
+				"repeated": {
+					"verdict": "detected",
+					"untouched": "9 passed, 0 failed",
+					"broken": "7 passed, 2 failed",
+					"restored": "9 passed, 0 failed",
+					"ms": {
+						"baseline": 26714,
+						"broken": 13071,
+						"restored": 25302
+					}
+				}
+			},
+			{
+				"id": "approval-after-its-window",
+				"guarantee": "deskbot-approval-gate#approval-single-use",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "9 passed, 0 failed",
+					"broken": "7 passed, 2 failed",
+					"restored": "9 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "9 passed, 0 failed",
+					"broken": "7 passed, 2 failed",
+					"restored": "9 passed, 0 failed",
+					"ms": {
+						"baseline": 25212,
+						"broken": 14351,
+						"restored": 24770
+					}
+				},
+				"noticed_by": "src/lib/server/ai/proposals/approval-model.pglite.test.ts: every decision in every reachable state has the modelled effect: at most one write, only the owner’s",
+				"repeated": {
+					"verdict": "detected",
+					"untouched": "9 passed, 0 failed",
+					"broken": "7 passed, 2 failed",
+					"restored": "9 passed, 0 failed",
+					"ms": {
+						"baseline": 26380,
+						"broken": 13576,
+						"restored": 26179
+					}
+				}
+			},
+			{
+				"id": "approval-run-after-its-window",
+				"guarantee": "deskbot-approval-gate#approval-single-use",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "9 passed, 0 failed",
+					"broken": "8 passed, 1 failed",
+					"restored": "9 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "9 passed, 0 failed",
+					"broken": "8 passed, 1 failed",
+					"restored": "9 passed, 0 failed",
+					"ms": {
+						"baseline": 24807,
+						"broken": 15723,
+						"restored": 27327
+					}
+				},
+				"noticed_by": "src/lib/server/ai/proposals/approval-model.pglite.test.ts: every decision in every reachable state has the modelled effect: at most one write, only the owner’s",
+				"repeated": {
+					"verdict": "detected",
+					"untouched": "9 passed, 0 failed",
+					"broken": "8 passed, 1 failed",
+					"restored": "9 passed, 0 failed",
+					"ms": {
+						"baseline": 26458,
+						"broken": 16408,
+						"restored": 27249
+					}
+				}
+			},
+			{
+				"id": "approval-claimed-in-any-state",
+				"guarantee": "deskbot-approval-gate#approval-single-use",
+				"first_run": {
+					"verdict": "survived",
+					"untouched": "9 passed, 0 failed",
+					"broken": "9 passed, 0 failed",
+					"restored": "9 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "26 passed, 0 failed",
+					"broken": "25 passed, 1 failed",
+					"restored": "26 passed, 0 failed",
+					"ms": {
+						"baseline": 24578,
+						"broken": 27478,
+						"restored": 26690
+					}
+				},
+				"noticed_by": "src/lib/server/db/ai/proposals.pglite.test.ts: proposal lifecycle > enforces exactly-once execution via the state machine",
+				"repeated": {
+					"verdict": "detected elsewhere",
+					"untouched": "26 passed, 0 failed",
+					"broken": "25 passed, 1 failed",
+					"restored": "26 passed, 0 failed",
+					"ms": {
+						"baseline": 27307,
+						"broken": 29050,
+						"restored": 26685
+					}
+				}
+			},
+			{
+				"id": "approval-widens-scopes",
+				"guarantee": "deskbot-approval-gate#approval-binds-execution",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "45 passed, 0 failed",
+					"broken": "44 passed, 1 failed",
+					"restored": "45 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "45 passed, 0 failed",
+					"broken": "44 passed, 1 failed",
+					"restored": "45 passed, 0 failed",
+					"ms": {
+						"baseline": 13163,
+						"broken": 15595,
+						"restored": 10985
+					}
+				},
+				"noticed_by": "src/lib/server/ai/proposals/execute-proposal.pglite.test.ts: executeProposal > replays under the scopes frozen at proposal time and never one the plan was not granted",
+				"repeated": {
+					"verdict": "detected",
+					"untouched": "46 passed, 0 failed",
+					"broken": "45 passed, 1 failed",
+					"restored": "46 passed, 0 failed",
+					"ms": {
+						"baseline": 12874,
+						"broken": 12920,
+						"restored": 13445
+					}
+				}
+			},
+			{
+				"id": "approval-ignores-moved-file",
+				"guarantee": "deskbot-approval-gate#approval-binds-execution",
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "45 passed, 0 failed",
+					"broken": "41 passed, 4 failed",
+					"restored": "45 passed, 0 failed",
+					"ms": {
+						"baseline": 14248,
+						"broken": 13465,
+						"restored": 13986
+					}
+				},
+				"noticed_by": "src/lib/server/ai/proposals/execute-proposal.pglite.test.ts: executeProposal > stops at the first step that is not ok and keeps what ran; a conflict is named as one",
+				"repeated": {
+					"verdict": "detected",
+					"untouched": "46 passed, 0 failed",
+					"broken": "42 passed, 4 failed",
+					"restored": "46 passed, 0 failed",
+					"ms": {
+						"baseline": 12904,
+						"broken": 13387,
+						"restored": 15447
+					}
+				}
+			},
+			{
+				"id": "approval-renames-moved-file",
+				"guarantee": "deskbot-approval-gate#approval-binds-execution",
+				"second_run": {
+					"verdict": "survived",
+					"untouched": "45 passed, 0 failed",
+					"broken": "45 passed, 0 failed",
+					"restored": "45 passed, 0 failed",
+					"ms": {
+						"baseline": 14212,
+						"broken": 12871,
+						"restored": 14144
+					}
+				},
+				"repeated": {
+					"verdict": "detected",
+					"untouched": "46 passed, 0 failed",
+					"broken": "45 passed, 1 failed",
+					"restored": "46 passed, 0 failed",
+					"ms": {
+						"baseline": 15568,
+						"broken": 15353,
+						"restored": 13633
+					}
+				},
+				"noticed_by": "src/lib/server/ai/tools/desk-execute.test.ts: executeDeskToolCall — the reviewed baseline > desk_rename_file locks the file at its reviewed updatedAt; a changed file is a conflict"
+			},
+			{
+				"id": "approval-deletes-moved-file",
+				"guarantee": "deskbot-approval-gate#approval-binds-execution",
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "45 passed, 0 failed",
+					"broken": "44 passed, 1 failed",
+					"restored": "45 passed, 0 failed",
+					"ms": {
+						"baseline": 14049,
+						"broken": 12023,
+						"restored": 10561
+					}
+				},
+				"noticed_by": "src/lib/server/ai/tools/desk-execute.test.ts: executeDeskToolCall — the reviewed baseline > desk_delete_file locks the file at its reviewed updatedAt; a changed file is a conflict",
+				"repeated": {
+					"verdict": "detected",
+					"untouched": "46 passed, 0 failed",
+					"broken": "45 passed, 1 failed",
+					"restored": "46 passed, 0 failed",
+					"ms": {
+						"baseline": 14788,
+						"broken": 14422,
+						"restored": 13511
+					}
+				}
+			},
+			{
+				"id": "approval-request-of-another-user",
+				"guarantee": "deskbot-approval-gate#tool-layer-sentinel",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "43 passed, 0 failed",
+					"broken": "42 passed, 1 failed",
+					"restored": "43 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "43 passed, 0 failed",
+					"broken": "42 passed, 1 failed",
+					"restored": "43 passed, 0 failed",
+					"ms": {
+						"baseline": 35619,
+						"broken": 31918,
+						"restored": 32318
+					}
+				},
+				"noticed_by": "src/lib/server/ai/proposals/approval-boundary.test.ts: only an issued request is an approval request > the invocation must agree: tool, call and actor",
+				"repeated": {
+					"verdict": "detected",
+					"untouched": "43 passed, 0 failed",
+					"broken": "42 passed, 1 failed",
+					"restored": "43 passed, 0 failed",
+					"ms": {
+						"baseline": 39896,
+						"broken": 35300,
+						"restored": 40752
+					}
+				}
+			},
+			{
+				"id": "approval-request-of-another-tool",
+				"guarantee": "deskbot-approval-gate#tool-layer-sentinel",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "43 passed, 0 failed",
+					"broken": "42 passed, 1 failed",
+					"restored": "43 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "43 passed, 0 failed",
+					"broken": "42 passed, 1 failed",
+					"restored": "43 passed, 0 failed",
+					"ms": {
+						"baseline": 35472,
+						"broken": 31554,
+						"restored": 32352
+					}
+				},
+				"noticed_by": "src/lib/server/ai/proposals/approval-boundary.test.ts: only an issued request is an approval request > the invocation must agree: tool, call and actor",
+				"repeated": {
+					"verdict": "detected",
+					"untouched": "43 passed, 0 failed",
+					"broken": "42 passed, 1 failed",
+					"restored": "43 passed, 0 failed",
+					"ms": {
+						"baseline": 33994,
+						"broken": 40641,
+						"restored": 43600
+					}
+				}
+			},
+			{
+				"id": "approval-request-outside-policy",
+				"guarantee": "deskbot-approval-gate#tool-layer-sentinel",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "43 passed, 0 failed",
+					"broken": "42 passed, 1 failed",
+					"restored": "43 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "43 passed, 0 failed",
+					"broken": "42 passed, 1 failed",
+					"restored": "43 passed, 0 failed",
+					"ms": {
+						"baseline": 31269,
+						"broken": 32086,
+						"restored": 34077
+					}
+				},
+				"noticed_by": "src/lib/server/ai/proposals/approval-boundary.test.ts: only an issued request is an approval request > identity alone is not authorization: the policy must allow the tool",
+				"repeated": {
+					"verdict": "detected",
+					"untouched": "43 passed, 0 failed",
+					"broken": "42 passed, 1 failed",
+					"restored": "43 passed, 0 failed",
+					"ms": {
+						"baseline": 34270,
+						"broken": 40694,
+						"restored": 45262
+					}
+				}
+			},
+			{
+				"id": "undo-by-a-stranger",
+				"guarantee": "deskbot-approval-gate#undo-owner-only",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "18 passed, 0 failed",
+					"broken": "17 passed, 1 failed",
+					"restored": "18 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "19 passed, 0 failed",
+					"broken": "18 passed, 1 failed",
+					"restored": "19 passed, 0 failed",
+					"ms": {
+						"baseline": 26314,
+						"broken": 29768,
+						"restored": 30774
+					}
+				},
+				"noticed_by": "src/lib/server/ai/proposals/revert-proposal.pglite.test.ts: revertProposal > refuses another user’s undo without spending the owner’s"
+			},
+			{
+				"id": "undo-twice",
+				"guarantee": "deskbot-approval-gate#undo-is-compensation",
+				"first_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "35 passed, 0 failed",
+					"broken": "34 passed, 1 failed",
+					"restored": "35 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "36 passed, 0 failed",
+					"broken": "35 passed, 1 failed",
+					"restored": "36 passed, 0 failed",
+					"ms": {
+						"baseline": 27259,
+						"broken": 31732,
+						"restored": 33446
+					}
+				},
+				"noticed_by": "src/lib/server/ai/proposals/revert-proposal.pglite.test.ts: revertProposal > undoes a plan once however often it is asked"
+			},
+			{
+				"id": "undo-overwrites-later-work",
+				"guarantee": "deskbot-approval-gate#undo-is-compensation",
+				"first_run": {
+					"verdict": "survived",
+					"untouched": "26 passed, 0 failed",
+					"broken": "26 passed, 0 failed",
+					"restored": "26 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "27 passed, 0 failed",
+					"broken": "26 passed, 1 failed",
+					"restored": "27 passed, 0 failed",
+					"ms": {
+						"baseline": 11865,
+						"broken": 16441,
+						"restored": 11687
+					}
+				},
+				"noticed_by": "src/lib/server/ai/proposals/revert-proposal.pglite.test.ts: revertProposal > keeps the later name of a file the plan renamed, and the later text of one it created"
+			},
+			{
+				"id": "undo-deletes-later-work",
+				"guarantee": "deskbot-approval-gate#undo-is-compensation",
+				"first_run": {
+					"verdict": "survived",
+					"untouched": "26 passed, 0 failed",
+					"broken": "26 passed, 0 failed",
+					"restored": "26 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "27 passed, 0 failed",
+					"broken": "26 passed, 1 failed",
+					"restored": "27 passed, 0 failed",
+					"ms": {
+						"baseline": 16391,
+						"broken": 12528,
+						"restored": 14987
+					}
+				},
+				"noticed_by": "src/lib/server/ai/proposals/revert-proposal.pglite.test.ts: revertProposal > keeps the later name of a file the plan renamed, and the later text of one it created"
+			},
+			{
+				"id": "external-by-a-stranger",
+				"guarantee": "mcp-client",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "162 passed, 0 failed",
+					"broken": "161 passed, 1 failed",
+					"restored": "162 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "165 passed, 0 failed",
+					"broken": "164 passed, 1 failed",
+					"restored": "165 passed, 0 failed",
+					"ms": {
+						"baseline": 20257,
+						"broken": 20166,
+						"restored": 19190
+					}
+				},
+				"noticed_by": "src/lib/server/external-operations/execution.pglite.test.ts: persistent external execution > only the owner can spend the approval; a stranger is refused and nothing is recorded",
+				"repeated": {
+					"verdict": "detected",
+					"untouched": "166 passed, 0 failed",
+					"broken": "165 passed, 1 failed",
+					"restored": "166 passed, 0 failed",
+					"ms": {
+						"baseline": 18006,
+						"broken": 18313,
+						"restored": 21051
+					}
+				}
+			},
+			{
+				"id": "external-changed-arguments",
+				"guarantee": "mcp-client",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "162 passed, 0 failed",
+					"broken": "161 passed, 1 failed",
+					"restored": "162 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "165 passed, 0 failed",
+					"broken": "164 passed, 1 failed",
+					"restored": "165 passed, 0 failed",
+					"ms": {
+						"baseline": 20726,
+						"broken": 20689,
+						"restored": 19500
+					}
+				},
+				"noticed_by": "src/lib/server/external-operations/execution.pglite.test.ts: persistent external execution > stored arguments that no longer match their digest are refused",
+				"repeated": {
+					"verdict": "detected",
+					"untouched": "166 passed, 0 failed",
+					"broken": "165 passed, 1 failed",
+					"restored": "166 passed, 0 failed",
+					"ms": {
+						"baseline": 20856,
+						"broken": 23121,
+						"restored": 26479
+					}
+				}
+			},
+			{
+				"id": "external-quoted-content-unasked",
+				"guarantee": "mcp-client",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "162 passed, 0 failed",
+					"broken": "161 passed, 1 failed",
+					"restored": "162 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "165 passed, 0 failed",
+					"broken": "164 passed, 1 failed",
+					"restored": "165 passed, 0 failed",
+					"ms": {
+						"baseline": 20996,
+						"broken": 19438,
+						"restored": 19013
+					}
+				},
+				"noticed_by": "src/lib/server/external-operations/execution.pglite.test.ts: persistent external execution > quoted read content needs its own authorization on top of the approval",
+				"repeated": {
+					"verdict": "detected",
+					"untouched": "166 passed, 0 failed",
+					"broken": "165 passed, 1 failed",
+					"restored": "166 passed, 0 failed",
+					"ms": {
+						"baseline": 21609,
+						"broken": 23375,
+						"restored": 26754
+					}
+				}
+			},
+			{
+				"id": "external-policy-not-rechecked",
+				"guarantee": "mcp-client",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "162 passed, 0 failed",
+					"broken": "161 passed, 1 failed",
+					"restored": "162 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "165 passed, 0 failed",
+					"broken": "163 passed, 2 failed",
+					"restored": "165 passed, 0 failed",
+					"ms": {
+						"baseline": 18989,
+						"broken": 19217,
+						"restored": 19892
+					}
+				},
+				"noticed_by": "src/lib/server/external-operations/execution.pglite.test.ts: persistent external execution > a verification refusal (permission or contract changed) is recorded; nothing is sent",
+				"repeated": {
+					"verdict": "detected",
+					"untouched": "166 passed, 0 failed",
+					"broken": "164 passed, 2 failed",
+					"restored": "166 passed, 0 failed",
+					"ms": {
+						"baseline": 22590,
+						"broken": 26549,
+						"restored": 26817
+					}
+				}
+			},
+			{
+				"id": "external-check-failure-passes",
+				"guarantee": "mcp-client",
+				"first_run": {
+					"verdict": "survived",
+					"untouched": "162 passed, 0 failed",
+					"broken": "162 passed, 0 failed",
+					"restored": "162 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "165 passed, 0 failed",
+					"broken": "164 passed, 1 failed",
+					"restored": "165 passed, 0 failed",
+					"ms": {
+						"baseline": 18970,
+						"broken": 19780,
+						"restored": 19829
+					}
+				},
+				"noticed_by": "src/lib/server/external-operations/execution.pglite.test.ts: persistent external execution > a verification that breaks is a refusal; nothing is sent",
+				"repeated": {
+					"verdict": "detected",
+					"untouched": "166 passed, 0 failed",
+					"broken": "165 passed, 1 failed",
+					"restored": "166 passed, 0 failed",
+					"ms": {
+						"baseline": 26975,
+						"broken": 21332,
+						"restored": 23408
+					}
+				}
+			},
+			{
+				"id": "external-lost-answer-as-unsent",
+				"guarantee": "mcp-client",
+				"first_run": {
+					"verdict": "survived",
+					"untouched": "162 passed, 0 failed",
+					"broken": "162 passed, 0 failed",
+					"restored": "162 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "165 passed, 0 failed",
+					"broken": "164 passed, 1 failed",
+					"restored": "165 passed, 0 failed",
+					"ms": {
+						"baseline": 19170,
+						"broken": 19837,
+						"restored": 19937
+					}
+				},
+				"noticed_by": "src/lib/server/external-operations/execution.pglite.test.ts: persistent external execution > an adapter that breaks while sending leaves the outcome unknown, never unsent",
+				"repeated": {
+					"verdict": "detected",
+					"untouched": "166 passed, 0 failed",
+					"broken": "165 passed, 1 failed",
+					"restored": "166 passed, 0 failed",
+					"ms": {
+						"baseline": 26645,
+						"broken": 22659,
+						"restored": 22839
+					}
+				}
+			},
+			{
+				"id": "external-crash-as-unsent",
+				"guarantee": "mcp-client",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "162 passed, 0 failed",
+					"broken": "161 passed, 1 failed",
+					"restored": "162 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "165 passed, 0 failed",
+					"broken": "164 passed, 1 failed",
+					"restored": "165 passed, 0 failed",
+					"ms": {
+						"baseline": 20300,
+						"broken": 20476,
+						"restored": 19764
+					}
+				},
+				"noticed_by": "src/lib/server/external-operations/execution.pglite.test.ts: persistent external execution > a crash after the request left ends `unknown` and is never re-executed",
+				"repeated": {
+					"verdict": "detected",
+					"untouched": "166 passed, 0 failed",
+					"broken": "165 passed, 1 failed",
+					"restored": "166 passed, 0 failed",
+					"ms": {
+						"baseline": 23488,
+						"broken": 22485,
+						"restored": 21670
+					}
+				}
+			},
+			{
+				"id": "external-sent-without-marker",
+				"guarantee": "mcp-client",
+				"first_run": {
+					"verdict": "survived",
+					"untouched": "162 passed, 0 failed",
+					"broken": "162 passed, 0 failed",
+					"restored": "162 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "165 passed, 0 failed",
+					"broken": "164 passed, 1 failed",
+					"restored": "165 passed, 0 failed",
+					"ms": {
+						"baseline": 20703,
+						"broken": 20328,
+						"restored": 19618
+					}
+				},
+				"noticed_by": "src/lib/server/external-operations/execution.pglite.test.ts: persistent external execution > a run whose claim was settled by a recovery meanwhile sends nothing",
+				"repeated": {
+					"verdict": "detected",
+					"untouched": "166 passed, 0 failed",
+					"broken": "165 passed, 1 failed",
+					"restored": "166 passed, 0 failed",
+					"ms": {
+						"baseline": 22170,
+						"broken": 21868,
+						"restored": 22822
+					}
+				}
+			},
+			{
+				"id": "external-claimed-twice",
+				"guarantee": "mcp-client",
+				"second_run": {
+					"verdict": "survived",
+					"untouched": "165 passed, 0 failed",
+					"broken": "165 passed, 0 failed",
+					"restored": "165 passed, 0 failed",
+					"ms": {
+						"baseline": 20389,
+						"broken": 20146,
+						"restored": 19449
+					}
+				},
+				"repeated": {
+					"verdict": "detected",
+					"untouched": "166 passed, 0 failed",
+					"broken": "165 passed, 1 failed",
+					"restored": "166 passed, 0 failed",
+					"ms": {
+						"baseline": 21543,
+						"broken": 21965,
+						"restored": 23108
+					}
+				},
+				"noticed_by": "src/lib/server/external-operations/execution.pglite.test.ts: persistent external execution > an approval gives one claim, also when the run that approved it died before claiming"
+			},
+			{
+				"id": "external-claim-skips-proposal",
+				"guarantee": "mcp-client",
+				"first_run": {
+					"verdict": "survived",
+					"untouched": "162 passed, 0 failed",
+					"broken": "162 passed, 0 failed",
+					"restored": "162 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "survived",
+					"untouched": "165 passed, 0 failed",
+					"broken": "165 passed, 0 failed",
+					"restored": "165 passed, 0 failed",
+					"ms": {
+						"baseline": 19290,
+						"broken": 19661,
+						"restored": 20410
+					}
+				},
+				"tolerated": "The call has its own state in the same transaction, and only a pending one can be claimed. The proposal was approved one statement earlier, and an approved proposal cannot be denied.",
+				"repeated": {
+					"verdict": "detected",
+					"untouched": "166 passed, 0 failed",
+					"broken": "165 passed, 1 failed",
+					"restored": "166 passed, 0 failed",
+					"ms": {
+						"baseline": 21860,
+						"broken": 20309,
+						"restored": 11838
+					}
+				},
+				"noticed_by": "src/lib/server/external-operations/execution.pglite.test.ts: persistent external execution > an approval gives one claim, also when the run that approved it died before claiming"
+			},
+			{
+				"id": "erasure-forgets-graph",
+				"guarantee": "gdpr-data-rights",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "70 passed, 0 failed",
+					"broken": "69 passed, 1 failed",
+					"restored": "70 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "71 passed, 0 failed",
+					"broken": "70 passed, 1 failed",
+					"restored": "71 passed, 0 failed",
+					"ms": {
+						"baseline": 17321,
+						"broken": 17089,
+						"restored": 17849
+					}
+				},
+				"noticed_by": "src/lib/server/privacy/erasure-fence.pglite.test.ts: every stop is honest and retryable > Neo4j unreachable: stops after the fence, the account stays, a retry completes"
+			},
+			{
+				"id": "erasure-forgets-unconfigured-graph",
+				"guarantee": "gdpr-data-rights",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "70 passed, 0 failed",
+					"broken": "69 passed, 1 failed",
+					"restored": "70 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "71 passed, 0 failed",
+					"broken": "70 passed, 1 failed",
+					"restored": "71 passed, 0 failed",
+					"ms": {
+						"baseline": 18039,
+						"broken": 18880,
+						"restored": 19448
+					}
+				},
+				"noticed_by": "src/lib/server/privacy/erasure-fence.pglite.test.ts: every stop is honest and retryable > no graph configuration does not prove the graph is empty"
+			},
+			{
+				"id": "erasure-forgets-files",
+				"guarantee": "gdpr-data-rights",
+				"first_run": {
+					"verdict": "survived",
+					"untouched": "70 passed, 0 failed",
+					"broken": "70 passed, 0 failed",
+					"restored": "70 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "71 passed, 0 failed",
+					"broken": "70 passed, 1 failed",
+					"restored": "71 passed, 0 failed",
+					"ms": {
+						"baseline": 17773,
+						"broken": 17915,
+						"restored": 19003
+					}
+				},
+				"noticed_by": "src/lib/server/privacy/erasure-fence.pglite.test.ts: every stop is honest and retryable > a profile picture that could not be deleted stops the erasure while the account still points at it"
+			},
+			{
+				"id": "erasure-misses-late-upload",
+				"guarantee": "gdpr-data-rights",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "70 passed, 0 failed",
+					"broken": "69 passed, 1 failed",
+					"restored": "70 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "71 passed, 0 failed",
+					"broken": "70 passed, 1 failed",
+					"restored": "71 passed, 0 failed",
+					"ms": {
+						"baseline": 18118,
+						"broken": 18021,
+						"restored": 18869
+					}
+				},
+				"noticed_by": "src/lib/server/privacy/erasure-fence.pglite.test.ts: every stop is honest and retryable > an object stored after the sweep aborts the final transaction; the retry deletes it"
+			},
+			{
+				"id": "erasure-misses-late-document",
+				"guarantee": "gdpr-data-rights",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "70 passed, 0 failed",
+					"broken": "69 passed, 1 failed",
+					"restored": "70 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "71 passed, 0 failed",
+					"broken": "70 passed, 1 failed",
+					"restored": "71 passed, 0 failed",
+					"ms": {
+						"baseline": 18118,
+						"broken": 18862,
+						"restored": 18104
+					}
+				},
+				"noticed_by": "src/lib/server/privacy/erasure-fence.pglite.test.ts: every stop is honest and retryable > a document that arrives after the fence aborts the final transaction; the retry fences it too"
+			},
+			{
+				"id": "export-comments-of-everyone",
+				"guarantee": "gdpr-data-rights",
+				"first_run": {
+					"verdict": "survived",
+					"untouched": "70 passed, 0 failed",
+					"broken": "70 passed, 0 failed",
+					"restored": "70 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "73 passed, 0 failed",
+					"broken": "71 passed, 2 failed",
+					"restored": "73 passed, 0 failed",
+					"ms": {
+						"baseline": 18985,
+						"broken": 19526,
+						"restored": 20041
+					}
+				},
+				"noticed_by": "src/lib/server/privacy/report-ownership.pglite.test.ts: the personal data report belongs to one person > gives comments and connected applications to their owner and to nobody else"
+			},
+			{
+				"id": "export-applications-of-everyone",
+				"guarantee": "gdpr-data-rights",
+				"first_run": {
+					"verdict": "survived",
+					"untouched": "70 passed, 0 failed",
+					"broken": "70 passed, 0 failed",
+					"restored": "70 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "73 passed, 0 failed",
+					"broken": "71 passed, 2 failed",
+					"restored": "73 passed, 0 failed",
+					"ms": {
+						"baseline": 19379,
+						"broken": 19162,
+						"restored": 20309
+					}
+				},
+				"noticed_by": "src/lib/server/privacy/report-ownership.pglite.test.ts: the personal data report belongs to one person > gives comments and connected applications to their owner and to nobody else"
+			},
+			{
+				"id": "export-earlier-address-unmasked",
+				"guarantee": "gdpr-data-rights",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "70 passed, 0 failed",
+					"broken": "67 passed, 3 failed",
+					"restored": "70 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "71 passed, 0 failed",
+					"broken": "68 passed, 3 failed",
+					"restored": "71 passed, 0 failed",
+					"ms": {
+						"baseline": 19763,
+						"broken": 18928,
+						"restored": 19809
+					}
+				},
+				"noticed_by": "src/lib/server/privacy/privacy.pglite.test.ts: collectUserData — no secrets cross out > report never contains token values or raw prior IPs anywhere"
+			},
+			{
+				"id": "consent-retired-choice-counts",
+				"guarantee": "consent-cookies",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "203 passed, 0 failed",
+					"broken": "201 passed, 2 failed",
+					"restored": "203 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "203 passed, 0 failed",
+					"broken": "201 passed, 2 failed",
+					"restored": "203 passed, 0 failed",
+					"ms": {
+						"baseline": 13311,
+						"broken": 11959,
+						"restored": 12142
+					}
+				},
+				"noticed_by": "src/lib/server/analytics/analytics.pglite.test.ts: parseConsentTier > returns necessary for unknown value — never accidentally grants analytics"
+			},
+			{
+				"id": "consent-session-cookie-unasked",
+				"guarantee": "consent-gated-sessions",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "200 passed, 0 failed",
+					"broken": "196 passed, 4 failed",
+					"restored": "200 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "200 passed, 0 failed",
+					"broken": "196 passed, 4 failed",
+					"restored": "200 passed, 0 failed",
+					"ms": {
+						"baseline": 13106,
+						"broken": 11823,
+						"restored": 11223
+					}
+				},
+				"noticed_by": "src/lib/server/analytics/analytics.pglite.test.ts: analyticsCollector — session cookie requires analytics consent > does NOT set _v10r_sid without consent — deny-by-default"
+			},
+			{
+				"id": "consent-withdrawn-cookie-stays",
+				"guarantee": "consent-gated-sessions",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "200 passed, 0 failed",
+					"broken": "199 passed, 1 failed",
+					"restored": "200 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "200 passed, 0 failed",
+					"broken": "199 passed, 1 failed",
+					"restored": "200 passed, 0 failed",
+					"ms": {
+						"baseline": 12112,
+						"broken": 11659,
+						"restored": 12306
+					}
+				},
+				"noticed_by": "src/lib/server/analytics/analytics.pglite.test.ts: analyticsCollector — session cookie requires analytics consent > deletes a stale _v10r_sid after consent is withdrawn"
+			},
+			{
+				"id": "consent-account-tracked-anyway",
+				"guarantee": "consent-gated-sessions",
+				"first_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "200 passed, 0 failed",
+					"broken": "199 passed, 1 failed",
+					"restored": "200 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "200 passed, 0 failed",
+					"broken": "199 passed, 1 failed",
+					"restored": "200 passed, 0 failed",
+					"ms": {
+						"baseline": 11653,
+						"broken": 12004,
+						"restored": 10779
+					}
+				},
+				"noticed_by": "src/lib/server/analytics/analytics.pglite.test.ts: analyticsCollector — page-data requests > an account is not consent: below the analytics tier a signed-in page view writes nothing"
+			},
+			{
+				"id": "retention-deletes-live-files",
+				"guarantee": "data-retention",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "33 passed, 0 failed",
+					"broken": "31 passed, 2 failed",
+					"restored": "33 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "33 passed, 0 failed",
+					"broken": "31 passed, 2 failed",
+					"restored": "33 passed, 0 failed",
+					"ms": {
+						"baseline": 43585,
+						"broken": 36613,
+						"restored": 39055
+					}
+				},
+				"noticed_by": "src/lib/server/jobs/retention.pglite.test.ts: deskRetention — never touches a live file > keeps a live file (deletedAt NULL) and a recently-trashed one; deletes only the expired soft-delete"
+			},
+			{
+				"id": "retention-forgets-graph-duty",
+				"guarantee": "data-retention",
+				"first_run": {
+					"verdict": "survived",
+					"untouched": "33 passed, 0 failed",
+					"broken": "33 passed, 0 failed",
+					"restored": "33 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected elsewhere",
+					"untouched": "67 passed, 0 failed",
+					"broken": "65 passed, 2 failed",
+					"restored": "67 passed, 0 failed",
+					"ms": {
+						"baseline": 41713,
+						"broken": 39674,
+						"restored": 38398
+					}
+				},
+				"noticed_by": "src/lib/server/retrieval/retirement.pglite.test.ts: cleanup obligation > retention keeps a tombstone whose obligation is open, and removes a closed one"
+			},
+			{
+				"id": "retention-keeps-visitor-salts",
+				"guarantee": "data-retention",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "33 passed, 0 failed",
+					"broken": "32 passed, 1 failed",
+					"restored": "33 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "33 passed, 0 failed",
+					"broken": "32 passed, 1 failed",
+					"restored": "33 passed, 0 failed",
+					"ms": {
+						"baseline": 36681,
+						"broken": 38081,
+						"restored": 34469
+					}
+				},
+				"noticed_by": "src/lib/server/retention/analytics-windows.pglite.test.ts: analyticsCleanup at the edge of each window > keeps the salts of today and of the edge day only, so an older day's visitors cannot be recomputed"
+			},
+			{
+				"id": "retention-keeps-account-events",
+				"guarantee": "data-retention",
+				"first_run": {
+					"verdict": "detected",
+					"untouched": "33 passed, 0 failed",
+					"broken": "32 passed, 1 failed",
+					"restored": "33 passed, 0 failed"
+				},
+				"second_run": {
+					"verdict": "detected",
+					"untouched": "33 passed, 0 failed",
+					"broken": "32 passed, 1 failed",
+					"restored": "33 passed, 0 failed",
+					"ms": {
+						"baseline": 30498,
+						"broken": 25825,
+						"restored": 28976
+					}
+				},
+				"noticed_by": "src/lib/server/retention/analytics-windows.pglite.test.ts: analyticsCleanup at the edge of each window > deletes what is past its own window, keeps the row on the edge, and changes nothing on a second run"
+			}
+		],
+		"repeated": {
+			"revision": "86ff35fe",
+			"behaviors": 22,
+			"workers": 3,
+			"seconds": 564
+		}
+	}
 }

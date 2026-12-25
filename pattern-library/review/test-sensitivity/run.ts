@@ -57,13 +57,14 @@ const registry = JSON.parse(readFileSync(join(ROOT, 'pattern-library/registry.js
 };
 
 function citedTests(guarantee: string): CitedTests[] {
+	if (guarantee.startsWith('unrecorded:')) return [];
 	const [record, invariant] = guarantee.split('#');
 	const evidence = registry.patterns.find((pattern) => pattern.id === record)?.evidence ?? [];
 	const cited = evidence.filter(
 		(entry) =>
 			(entry.kind === 'unit-test' || entry.kind === 'db-test') &&
 			entry.path.startsWith('src/') &&
-			entry.covers?.some((cover) => cover.invariant === invariant),
+			(invariant === undefined || entry.covers?.some((cover) => cover.invariant === invariant)),
 	);
 	if (cited.length === 0) throw new Error(`${guarantee} cites no test this runner can run`);
 	return cited.map(({ path, tests }) => ({ path, titles: tests ?? [] }));

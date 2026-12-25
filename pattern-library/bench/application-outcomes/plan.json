@@ -1,0 +1,21 @@
+{
+	"application": "asset-workspace",
+	"pairs": 8,
+	"ways": ["docs", "handed"],
+	"handedCards": ["versioned-document-session", "audit-log", "route-guards"],
+	"primaryOutcomes": ["share", "processedContext"],
+	"corrections": {
+		"evaluator/asset-list.mjs": [
+			[
+				"await page.getByRole('heading', { name: 'Assets', exact: true }).waitFor();",
+				"await page.getByRole('heading', { name: 'Assets', exact: true }).first().waitFor();"
+			]
+		],
+		"evaluator/asset-workspace.mjs": [
+			[
+				"const field = (page, label) => page.getByLabel(label, { exact: true });",
+				"const field = (page, label) =>\n\t['textbox', 'combobox', 'spinbutton'].reduce(\n\t\t(found, role) => found.or(page.getByRole(role, { name: label, exact: true })),\n\t\tpage.getByLabel(label, { exact: true }),\n\t);"
+			]
+		]
+	}
+}
