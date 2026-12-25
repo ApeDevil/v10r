@@ -821,6 +821,12 @@ Proofs are bound to the session that made them: a verification on the phone neve
 
 The gate reads Redis, **not** the session — freshness must never ride the 300s session `cookieCache`. Every stamp is also kept in process memory with the same expiry; when Redis is unconfigured or unavailable the gate reads that copy, so a stamp still only exists after a real verification. A request on another instance is asked to re-verify (the safe direction). Dev without Redis passes with a warning.
 
+### An authenticator code works once
+
+RFC 6238 §5.2 forbids accepting a code twice. Better Auth keeps no record of used codes: it accepts one again for as long as its window lasts, up to 90 seconds. `auth/single-use-totp.ts` adds the record as a plugin hook on `/two-factor/verify-totp`: it reserves the code for that account in `auth.verification` before the library checks it, and gives it back only when the library answers `INVALID_CODE`. A reused code gets the same `INVALID_CODE`, on every session and instance; the person waits for the next code or uses a backup code. A reservation that cannot be stored refuses the verification.
+
+Remove the plugin once the installed Better Auth passes `single-use-totp.pglite.test.ts` without it.
+
 ### Factor-change side effects
 
 `auth/factor-changes.ts` — `onFactorChanged()` composes three legs:
