@@ -33,6 +33,7 @@ import type { EntityKind, PatternRecord, PatternTier, Registry } from './schema.
 import {
 	type LexicalExpansion,
 	lexicalExpansion,
+	meetsAPhrase,
 	patternTerms,
 	type Scored,
 	scorePatterns,
@@ -69,6 +70,8 @@ export interface Candidate {
 	synonyms: string[];
 	/** Cosine similarity from a semantic lane, when one ran (0-1). */
 	similarity?: number;
+	/** Two words of the request stand in one phrase of the record: without it, overlap is scattered words. */
+	meetsPhrase: boolean;
 	/** For keyword evidence: the share of the request's terms the matched keyword makes up. */
 	keywordShare: number;
 }
@@ -193,7 +196,8 @@ export function discover(
 ): Candidate[] {
 	const byId = new Map(registry.patterns.map((pattern) => [pattern.id, pattern]));
 	const expansion = lexicalExpansion(request, registry.patterns);
-	const requestSize = new Set(patternTerms(expansion.literal)).size + expansion.concepts.length;
+	const requestTerms = new Set(patternTerms(expansion.literal));
+	const requestSize = requestTerms.size + expansion.concepts.length;
 	const lexical = scorePatterns(request, registry.patterns).map((hit): Candidate => {
 		const { viaSynonym, ...evidence } = evidenceOf(request, hit, expansion);
 		return {
@@ -214,6 +218,7 @@ export function discover(
 					: viaSynonym || evidence.evidence === 'text'
 						? hit.viaSynonym.map((use) => `${use.said} → ${use.phrase}`)
 						: [],
+			meetsPhrase: evidence.evidence !== 'overlap' || meetsAPhrase(requestTerms, hit.pattern),
 			keywordShare:
 				evidence.evidence === 'keyword' && requestSize > 0
 					? Math.min(1, new Set(patternTerms(evidence.matched[0] ?? '')).size / requestSize)
@@ -246,6 +251,7 @@ export function discover(
 				matched: [],
 				complete: false,
 				synonyms: [],
+				meetsPhrase: false,
 				keywordShare: 0,
 				similarity: hit.similarity,
 			};
@@ -271,6 +277,12 @@ export const OWNER_SCORE_SHARE = 0.8;
  * rival from this share of the leader's score; for a single term, at any score.
  */
 export const TOPIC_RATIOS: Readonly<Record<number, number | undefined>> = { 1: 0, 2: 0.6 };
+/**
+ * A record that ranks this far above the leader leaves the request open, whatever its own evidence:
+ * search would list it first, so picking the other one silently hides the choice.
+ */
+export const OUTRANKS_RATIO = 1.1;
+const GRADES: readonly Scored['strength'][] = ['weak', 'partial', 'strong'];
 const rankOf = (candidate: Pick<Candidate, 'evidence' | 'complete'>) =>
 	EVIDENCE_ORDER.findIndex(
 		([evidence, complete]) =>
@@ -282,6 +294,7 @@ const rankOf = (candidate: Pick<Candidate, 'evidence' | 'complete'>) =>
  * Evidence that may authorize automatic adoption: the record's own name or a
  * capability it declares (literally or through the lexicon), or a contextual keyword the
  * request says in full. A description match or a semantic match is a candidate, never an owner.
+ * Scattered words (`meetsPhrase` false) still make a rival; `ownersOf` never lets them lead.
  */
 function authorizes(candidate: Candidate): boolean {
 	if (candidate.exact) return true;
@@ -311,7 +324,7 @@ function ownersOf(all: readonly Candidate[]): Candidate[] {
 		candidate.exact ||
 		(candidate.complete && candidate.declaredStrength === 'strong') ||
 		candidate.score >= top * OWNER_SCORE_SHARE;
-	return all.filter((candidate) => authorizes(candidate) && leads(candidate)).sort(byEvidence);
+	return all.filter((candidate) => authorizes(candidate) && candidate.meetsPhrase && leads(candidate)).sort(byEvidence);
 }
 
 /**
@@ -370,7 +383,8 @@ export function select(registry: Registry, request: string, semantic?: SemanticH
 	}
 	const graph = graphOf(registry);
 	const adopts = (whole: string, part: string) => graph.adopt([whole]).steps.includes(part);
-	const topicRatio = TOPIC_RATIOS[new Set(patternTerms(request)).size];
+	const asked = new Set(patternTerms(request));
+	const topicRatio = TOPIC_RATIOS[asked.size];
 	const carriesTopic = (other: Candidate) =>
 		topicRatio !== undefined &&
 		other.declaredStrength === 'strong' &&
@@ -382,20 +396,36 @@ export function select(registry: Registry, request: string, semantic?: SemanticH
 		best.evidence === 'keyword' &&
 		rankOf(other) === rankOf(best) &&
 		keywordOf(other) === keywordOf(best);
-	const rivals = rest.filter(
+	const isWholeRequest = best.complete && asked.size === 1;
+	const isDeclared = best.complete && (best.evidence === 'name' || best.evidence === 'capability');
+	const gradedAsHigh = (other: Candidate) =>
+		asked.size === 1 || GRADES.indexOf(other.strength) >= GRADES.indexOf(best.strength);
+	const sharesShortRequest = (other: Candidate) => {
+		if (topicRatio === undefined || isWholeRequest) return false;
+		if (isDeclared) return adopts(other.id, best.id) && other.score > best.score * AMBIGUITY_RATIO;
+		return other.score > best.score * topicRatio;
+	};
+	const fitsAsWell = (other: Candidate) =>
+		gradedAsHigh(other) && (other.score > best.score * OUTRANKS_RATIO || sharesShortRequest(other));
+	const unrelated = (other: Candidate) => !adopts(best.id, other.id) && !adopts(other.id, best.id);
+	const owningRivals = rest.filter(
 		(other) =>
 			(carriesTopic(other) ||
 				sharesKeyword(other) ||
 				(other.declaredScore >= best.declaredScore * AMBIGUITY_RATIO && rankOf(other) === rankOf(best))) &&
-			!adopts(best.id, other.id) &&
-			!adopts(other.id, best.id),
+			unrelated(other),
 	);
+	const fittingRivals = all.filter(
+		(other) => other !== best && !owningRivals.includes(other) && fitsAsWell(other) && !adopts(best.id, other.id),
+	);
+	const rivals = [...owningRivals, ...fittingRivals];
 	// When the leader stands on another record that declares the same evidence, that record is
 	// what provides it: the request names the part, and the whole would only add what it builds on.
 	if (!best.exact && rivals.length === 0) {
 		const part = rest.find(
 			(other) =>
 				rankOf(other) === rankOf(best) &&
+				other.meetsPhrase &&
 				other.declaredScore >= best.declaredScore * AMBIGUITY_RATIO &&
 				adopts(best.id, other.id) &&
 				!adopts(other.id, best.id),
@@ -419,14 +449,18 @@ export function select(registry: Registry, request: string, semantic?: SemanticH
 				: `${evidenceText(best)} matches, and no other record matches with evidence as strong`,
 		};
 	}
+	const named = [best, ...rivals]
+		.slice(0, RECOVERY_CANDIDATES)
+		.map((candidate) => `${candidate.id}: ${candidate.evidence}`)
+		.join(', ');
 	return {
 		request,
 		status: 'ambiguous',
 		candidates: [best, ...rivals].slice(0, RECOVERY_CANDIDATES),
-		reason: `${rivals.length + 1} records match about equally (${[best, ...rivals]
-			.slice(0, RECOVERY_CANDIDATES)
-			.map((candidate) => `${candidate.id}: ${candidate.evidence}`)
-			.join(', ')}) and none adopts another`,
+		reason:
+			owningRivals.length > 0
+				? `${rivals.length + 1} records match about equally (${named}) and none adopts another`
+				: `\`${best.id}\` has the strongest evidence, but the request fits other records as well (${named})`,
 	};
 }
 
