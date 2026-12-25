@@ -1,0 +1,1748 @@
+{
+	"note": "Written blind from cards.md and targets.json only, without seeing the search code, its vocabulary or any other test set. One author (an AI model) wrote all three languages; each request was phrased for its language and not translated word for word, but the three share a target or topic. Labels were reread against the cards.",
+	"requests": [
+		{
+			"id": "h01-de",
+			"lang": "de",
+			"stratum": "short",
+			"request": "Abstände und Schriftgrößen zentral",
+			"expected_outcome": "resolved",
+			"expected_ids": ["design-tokens"],
+			"why": "One shared source for spacing and type values"
+		},
+		{
+			"id": "h01-ru",
+			"lang": "ru",
+			"stratum": "short",
+			"request": "единые отступы и шрифты",
+			"expected_outcome": "resolved",
+			"expected_ids": ["design-tokens"],
+			"why": "One shared source for spacing and type values"
+		},
+		{
+			"id": "h01-en",
+			"lang": "en",
+			"stratum": "short",
+			"request": "shared spacing scale",
+			"expected_outcome": "resolved",
+			"expected_ids": ["design-tokens"],
+			"why": "One shared source for spacing and type values"
+		},
+		{
+			"id": "h02-de",
+			"lang": "de",
+			"stratum": "short",
+			"request": "Arbeitsfläche mit verschiebbaren Fenstern",
+			"expected_outcome": "resolved",
+			"expected_ids": ["desk-workspace"],
+			"why": "Dockable multi-panel workspace"
+		},
+		{
+			"id": "h02-ru",
+			"lang": "ru",
+			"stratum": "short",
+			"request": "панели как в IDE",
+			"expected_outcome": "resolved",
+			"expected_ids": ["desk-workspace"],
+			"why": "Dockable multi-panel workspace"
+		},
+		{
+			"id": "h02-en",
+			"lang": "en",
+			"stratum": "short",
+			"request": "split pane editor layout",
+			"expected_outcome": "resolved",
+			"expected_ids": ["desk-workspace"],
+			"why": "Dockable multi-panel workspace"
+		},
+		{
+			"id": "h03-de",
+			"lang": "de",
+			"stratum": "intent",
+			"request": "Wir wollen durchspielen, wie sich die App verhält, wenn die Datenbank hängt oder der Cache leer ist",
+			"expected_outcome": "resolved",
+			"expected_ids": ["scenario-harness"],
+			"why": "Tries behaviour under one adverse condition at a time"
+		},
+		{
+			"id": "h03-ru",
+			"lang": "ru",
+			"stratum": "intent",
+			"request": "Как проверить, что сайт выдержит наплыв посетителей, если один из внешних сервисов в этот момент упал?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["scenario-harness"],
+			"why": "Tries behaviour under one adverse condition at a time"
+		},
+		{
+			"id": "h03-en",
+			"lang": "en",
+			"stratum": "intent",
+			"request": "Simulate slow and broken backends one at a time and check our app still copes",
+			"expected_outcome": "resolved",
+			"expected_ids": ["scenario-harness"],
+			"why": "Tries behaviour under one adverse condition at a time"
+		},
+		{
+			"id": "h04-de",
+			"lang": "de",
+			"stratum": "short",
+			"request": "Gesamtzeitlimit pro Anfrage",
+			"expected_outcome": "resolved",
+			"expected_ids": ["deadline-propagation"],
+			"why": "One time bound for the whole request"
+		},
+		{
+			"id": "h04-ru",
+			"lang": "ru",
+			"stratum": "short",
+			"request": "общий таймаут на запрос",
+			"expected_outcome": "resolved",
+			"expected_ids": ["deadline-propagation"],
+			"why": "One time bound for the whole request"
+		},
+		{
+			"id": "h04-en",
+			"lang": "en",
+			"stratum": "short",
+			"request": "overall request timeout",
+			"expected_outcome": "resolved",
+			"expected_ids": ["deadline-propagation"],
+			"why": "One time bound for the whole request"
+		},
+		{
+			"id": "h05-de",
+			"lang": "de",
+			"stratum": "intent",
+			"request": "Im Code stehen überall Kommentare, die nur wiederholen, was die Zeile macht. Wie räumen wir das auf?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["comment-free-codebase"],
+			"why": "Which code comments stay and how to prune the rest"
+		},
+		{
+			"id": "h05-ru",
+			"lang": "ru",
+			"stratum": "intent",
+			"request": "Нужны ли вообще пояснения в коде, если всё понятно из названий функций, и какие стоит оставить?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["comment-free-codebase"],
+			"why": "Which code comments stay and how to prune the rest"
+		},
+		{
+			"id": "h05-en",
+			"lang": "en",
+			"stratum": "intent",
+			"request": "our source is full of stale notes explaining the obvious, when is one actually worth keeping",
+			"expected_outcome": "resolved",
+			"expected_ids": ["comment-free-codebase"],
+			"why": "Which code comments stay and how to prune the rest"
+		},
+		{
+			"id": "h06-de",
+			"lang": "de",
+			"stratum": "short",
+			"request": "Bilder hochladen",
+			"expected_outcome": "resolved",
+			"expected_ids": ["file-uploads"],
+			"why": "User uploads of images"
+		},
+		{
+			"id": "h06-ru",
+			"lang": "ru",
+			"stratum": "short",
+			"request": "загрузка фото пользователем",
+			"expected_outcome": "resolved",
+			"expected_ids": ["file-uploads"],
+			"why": "User uploads of images"
+		},
+		{
+			"id": "h06-en",
+			"lang": "en",
+			"stratum": "short",
+			"request": "let users upload pictures",
+			"expected_outcome": "resolved",
+			"expected_ids": ["file-uploads"],
+			"why": "User uploads of images"
+		},
+		{
+			"id": "h07-de",
+			"lang": "de",
+			"stratum": "intent",
+			"request": "Wenn der Assistent eine Datei ändert, soll sie sich im offenen Fenster sofort aktualisieren",
+			"expected_outcome": "resolved",
+			"expected_ids": ["desk-ai-effects"],
+			"why": "Tool results drive panel open and refresh effects"
+		},
+		{
+			"id": "h07-ru",
+			"lang": "ru",
+			"stratum": "intent",
+			"request": "Бот отредактировал документ, а во вкладке старая версия: нужно, чтобы панель открывалась и обновлялась сама",
+			"expected_outcome": "resolved",
+			"expected_ids": ["desk-ai-effects"],
+			"why": "Tool results drive panel open and refresh effects"
+		},
+		{
+			"id": "h07-en",
+			"lang": "en",
+			"stratum": "intent",
+			"request": "after the assistant edits a document its panel should open or refresh by itself, and tell us if that failed",
+			"expected_outcome": "resolved",
+			"expected_ids": ["desk-ai-effects"],
+			"why": "Tool results drive panel open and refresh effects"
+		},
+		{
+			"id": "h08-de",
+			"lang": "de",
+			"stratum": "intent",
+			"request": "Beim Laden springt der Text, sobald die richtige Schrift da ist, und die Bilder kommen viel zu langsam",
+			"expected_outcome": "resolved",
+			"expected_ids": ["asset-delivery-pipeline"],
+			"why": "Font layout shift and image delivery"
+		},
+		{
+			"id": "h08-ru",
+			"lang": "ru",
+			"stratum": "intent",
+			"request": "Страница дёргается, когда подгружается шрифт, а картинки каждый раз качаются заново",
+			"expected_outcome": "resolved",
+			"expected_ids": ["asset-delivery-pipeline"],
+			"why": "Font layout shift and image delivery"
+		},
+		{
+			"id": "h08-en",
+			"lang": "en",
+			"stratum": "intent",
+			"request": "text jumps around when our web font arrives, and pictures never seem to get cached by the CDN",
+			"expected_outcome": "resolved",
+			"expected_ids": ["asset-delivery-pipeline"],
+			"why": "Font layout shift and image delivery"
+		},
+		{
+			"id": "h09-de",
+			"lang": "de",
+			"stratum": "intent",
+			"request": "Ein Kunde verlangt Auskunft, was wir über ihn gespeichert haben, und will danach alles gelöscht haben",
+			"expected_outcome": "resolved",
+			"expected_ids": ["gdpr-data-rights"],
+			"why": "Personal data report and erasure"
+		},
+		{
+			"id": "h09-ru",
+			"lang": "ru",
+			"stratum": "intent",
+			"request": "Пользователь просит выгрузить всё, что мы о нём храним, и полностью удалить его аккаунт",
+			"expected_outcome": "resolved",
+			"expected_ids": ["gdpr-data-rights"],
+			"why": "Personal data report and erasure"
+		},
+		{
+			"id": "h09-en",
+			"lang": "en",
+			"stratum": "intent",
+			"request": "someone wants a copy of everything we hold on them and then their account wiped everywhere",
+			"expected_outcome": "resolved",
+			"expected_ids": ["gdpr-data-rights"],
+			"why": "Personal data report and erasure"
+		},
+		{
+			"id": "h10-de",
+			"lang": "de",
+			"stratum": "short",
+			"request": "Oberflächentexte übersetzen",
+			"expected_outcome": "resolved",
+			"expected_ids": ["translated-messages"],
+			"why": "Translatable interface strings"
+		},
+		{
+			"id": "h10-ru",
+			"lang": "ru",
+			"stratum": "short",
+			"request": "перевод надписей в интерфейсе",
+			"expected_outcome": "resolved",
+			"expected_ids": ["translated-messages"],
+			"why": "Translatable interface strings"
+		},
+		{
+			"id": "h10-en",
+			"lang": "en",
+			"stratum": "short",
+			"request": "translate button labels",
+			"expected_outcome": "resolved",
+			"expected_ids": ["translated-messages"],
+			"why": "Translatable interface strings"
+		},
+		{
+			"id": "h11-de",
+			"lang": "de",
+			"stratum": "short",
+			"request": "Platzhalter während des Ladens",
+			"expected_outcome": "resolved",
+			"expected_ids": ["loading-states"],
+			"why": "Visual feedback while data loads"
+		},
+		{
+			"id": "h11-ru",
+			"lang": "ru",
+			"stratum": "short",
+			"request": "заглушки пока грузятся данные",
+			"expected_outcome": "resolved",
+			"expected_ids": ["loading-states"],
+			"why": "Visual feedback while data loads"
+		},
+		{
+			"id": "h11-en",
+			"lang": "en",
+			"stratum": "short",
+			"request": "spinner or placeholder while fetching",
+			"expected_outcome": "resolved",
+			"expected_ids": ["loading-states"],
+			"why": "Visual feedback while data loads"
+		},
+		{
+			"id": "h12-de",
+			"lang": "de",
+			"stratum": "short",
+			"request": "kurze Erfolgsmeldung nach Speichern",
+			"expected_outcome": "resolved",
+			"expected_ids": ["toasts"],
+			"why": "Ephemeral feedback after a user action"
+		},
+		{
+			"id": "h12-ru",
+			"lang": "ru",
+			"stratum": "short",
+			"request": "всплывающее сообщение «сохранено»",
+			"expected_outcome": "resolved",
+			"expected_ids": ["toasts"],
+			"why": "Ephemeral feedback after a user action"
+		},
+		{
+			"id": "h12-en",
+			"lang": "en",
+			"stratum": "short",
+			"request": "saved successfully popup",
+			"expected_outcome": "resolved",
+			"expected_ids": ["toasts"],
+			"why": "Ephemeral feedback after a user action"
+		},
+		{
+			"id": "h13-de",
+			"lang": "de",
+			"stratum": "short",
+			"request": "Spamschutz ohne Captcha",
+			"expected_outcome": "resolved",
+			"expected_ids": ["honeypot"],
+			"why": "Bot check without interaction"
+		},
+		{
+			"id": "h13-ru",
+			"lang": "ru",
+			"stratum": "short",
+			"request": "невидимая защита от спама",
+			"expected_outcome": "resolved",
+			"expected_ids": ["honeypot"],
+			"why": "Bot check without interaction"
+		},
+		{
+			"id": "h13-en",
+			"lang": "en",
+			"stratum": "short",
+			"request": "invisible spam check form",
+			"expected_outcome": "resolved",
+			"expected_ids": ["honeypot"],
+			"why": "Bot check without interaction"
+		},
+		{
+			"id": "h14-de",
+			"lang": "de",
+			"stratum": "intent",
+			"request": "Wenn der Mailanbieter kurz ausfällt, gehen Benachrichtigungen verloren. Sie sollen später automatisch noch einmal rausgehen",
+			"expected_outcome": "resolved",
+			"expected_ids": ["notification-outbox"],
+			"why": "Queued, retried multi-channel delivery"
+		},
+		{
+			"id": "h14-ru",
+			"lang": "ru",
+			"stratum": "intent",
+			"request": "Уведомления иногда теряются, если почтовый сервис недоступен; хочу, чтобы отправка повторялась, пока не дойдёт",
+			"expected_outcome": "resolved",
+			"expected_ids": ["notification-outbox"],
+			"why": "Queued, retried multi-channel delivery"
+		},
+		{
+			"id": "h14-en",
+			"lang": "en",
+			"stratum": "intent",
+			"request": "one place to send alerts by email or chat that keeps retrying when a provider is down",
+			"expected_outcome": "resolved",
+			"expected_ids": ["notification-outbox"],
+			"why": "Queued, retried multi-channel delivery"
+		},
+		{
+			"id": "h15-de",
+			"lang": "de",
+			"stratum": "intent",
+			"request": "Neue Meldungen sollen sofort an der Glocke erscheinen, ohne dass man die Seite neu lädt",
+			"expected_outcome": "resolved",
+			"expected_ids": ["notification-stream"],
+			"why": "Real-time in-app notifications"
+		},
+		{
+			"id": "h15-ru",
+			"lang": "ru",
+			"stratum": "intent",
+			"request": "Хочу, чтобы новые уведомления появлялись у пользователя на сайте сразу, без обновления страницы",
+			"expected_outcome": "resolved",
+			"expected_ids": ["notification-stream"],
+			"why": "Real-time in-app notifications"
+		},
+		{
+			"id": "h15-en",
+			"lang": "en",
+			"stratum": "intent",
+			"request": "how do I push new alerts to the bell icon live while the user has the site open",
+			"expected_outcome": "resolved",
+			"expected_ids": ["notification-stream"],
+			"why": "Real-time in-app notifications"
+		},
+		{
+			"id": "h16-de",
+			"lang": "de",
+			"stratum": "intent",
+			"request": "Der Chat soll wissen, welche Seite ich gerade lese, wenn ich frage, was das hier bedeutet",
+			"expected_outcome": "resolved",
+			"expected_ids": ["chatbot-site-awareness"],
+			"why": "Page context resolves deictic questions"
+		},
+		{
+			"id": "h16-ru",
+			"lang": "ru",
+			"stratum": "intent",
+			"request": "Посетитель спрашивает «а это как работает?», и помощник должен понимать, какая страница у него открыта",
+			"expected_outcome": "resolved",
+			"expected_ids": ["chatbot-site-awareness"],
+			"why": "Page context resolves deictic questions"
+		},
+		{
+			"id": "h16-en",
+			"lang": "en",
+			"stratum": "intent",
+			"request": "our help bot has no clue what the visitor is looking at when they ask about \"this\"",
+			"expected_outcome": "resolved",
+			"expected_ids": ["chatbot-site-awareness"],
+			"why": "Page context resolves deictic questions"
+		},
+		{
+			"id": "h17-de",
+			"lang": "de",
+			"stratum": "intent",
+			"request": "Kunden sollen per API 3D-Teile nach Maß erzeugen lassen, und wir müssen später nachweisen können, woraus jede Datei entstand",
+			"expected_outcome": "resolved",
+			"expected_ids": ["asset-production-pipeline"],
+			"why": "3D generation job with provenance, storage and process isolation around the engine"
+		},
+		{
+			"id": "h17-ru",
+			"lang": "ru",
+			"stratum": "intent",
+			"request": "Нужен сервис, который по заданным размерам генерирует 3D-файлы в отдельном процессе и хранит, кто и как их получил",
+			"expected_outcome": "resolved",
+			"expected_ids": ["asset-production-pipeline"],
+			"why": "3D generation job with provenance, storage and process isolation around the engine"
+		},
+		{
+			"id": "h17-en",
+			"lang": "en",
+			"stratum": "intent",
+			"request": "customers order custom-sized 3D models through our API, each job needs a report, a saved file and a record of origin",
+			"expected_outcome": "resolved",
+			"expected_ids": ["asset-production-pipeline"],
+			"why": "3D generation job with provenance, storage and process isolation around the engine"
+		},
+		{
+			"id": "h18-de",
+			"lang": "de",
+			"stratum": "intent",
+			"request": "Beim Auswerten großer Dateien friert der Browser ein und man kann nichts mehr anklicken",
+			"expected_outcome": "resolved",
+			"expected_ids": ["main-thread-budget"],
+			"why": "Move blocking browser work to a worker"
+		},
+		{
+			"id": "h18-ru",
+			"lang": "ru",
+			"stratum": "intent",
+			"request": "Вкладка зависает на пару секунд, пока в браузере разбирается большой файл, можно ли считать в фоне?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["main-thread-budget"],
+			"why": "Move blocking browser work to a worker"
+		},
+		{
+			"id": "h18-en",
+			"lang": "en",
+			"stratum": "intent",
+			"request": "typing lags badly while the page crunches a big dataset, can that run somewhere else in the browser",
+			"expected_outcome": "resolved",
+			"expected_ids": ["main-thread-budget"],
+			"why": "Move blocking browser work to a worker"
+		},
+		{
+			"id": "h19-de",
+			"lang": "de",
+			"stratum": "short",
+			"request": "nächtliche Aufgaben automatisch ausführen",
+			"expected_outcome": "resolved",
+			"expected_ids": ["job-scheduling"],
+			"why": "Recurring background work"
+		},
+		{
+			"id": "h19-ru",
+			"lang": "ru",
+			"stratum": "short",
+			"request": "запуск задач по расписанию",
+			"expected_outcome": "resolved",
+			"expected_ids": ["job-scheduling"],
+			"why": "Recurring background work"
+		},
+		{
+			"id": "h19-en",
+			"lang": "en",
+			"stratum": "short",
+			"request": "run task every night",
+			"expected_outcome": "resolved",
+			"expected_ids": ["job-scheduling"],
+			"why": "Recurring background work"
+		},
+		{
+			"id": "h20-de",
+			"lang": "de",
+			"stratum": "intent",
+			"request": "Lohnt es sich, unsere Bildfilter im Browser in Rust statt JavaScript zu schreiben, und wie binden wir das ein?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["wasm-compute-kernel"],
+			"why": "Rust compiled for the browser with an honest benchmark"
+		},
+		{
+			"id": "h20-ru",
+			"lang": "ru",
+			"stratum": "intent",
+			"request": "Фильтр изображений на JS слишком медленный, хочу переписать его на Rust и запускать прямо в браузере",
+			"expected_outcome": "resolved",
+			"expected_ids": ["wasm-compute-kernel"],
+			"why": "Rust compiled for the browser with an honest benchmark"
+		},
+		{
+			"id": "h20-en",
+			"lang": "en",
+			"stratum": "intent",
+			"request": "port a heavy physics loop from JavaScript to Rust for the browser and measure whether it really helped",
+			"expected_outcome": "resolved",
+			"expected_ids": ["wasm-compute-kernel"],
+			"why": "Rust compiled for the browser with an honest benchmark"
+		},
+		{
+			"id": "h21-de",
+			"lang": "de",
+			"stratum": "intent",
+			"request": "Nach einer Änderung am Skript sollen nur die Ergebnisse neu berechnet werden, die wirklich veraltet sind",
+			"expected_outcome": "resolved",
+			"expected_ids": ["derivation-key"],
+			"why": "Detects outputs made stale by a code or input change"
+		},
+		{
+			"id": "h21-ru",
+			"lang": "ru",
+			"stratum": "intent",
+			"request": "Как понять, что сохранённые эмбеддинги устарели после правки кода, и не пересчитывать всё подряд?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["derivation-key"],
+			"why": "Detects outputs made stale by a code or input change"
+		},
+		{
+			"id": "h21-en",
+			"lang": "en",
+			"stratum": "intent",
+			"request": "we changed how previews are extracted, how do we find which stored ones are out of date without redoing them all",
+			"expected_outcome": "resolved",
+			"expected_ids": ["derivation-key"],
+			"why": "Detects outputs made stale by a code or input change"
+		},
+		{
+			"id": "h22-de",
+			"lang": "de",
+			"stratum": "intent",
+			"request": "Kleine 3D-Grafik, die auch ohne Grafikkarte oder JavaScript als normales Bild zu sehen ist",
+			"expected_outcome": "resolved",
+			"expected_ids": ["adaptive-spatial-rendering"],
+			"why": "SVG baseline with the same picture as WebGL"
+		},
+		{
+			"id": "h22-ru",
+			"lang": "ru",
+			"stratum": "intent",
+			"request": "Объёмная иллюстрация должна показываться даже там, где WebGL не работает, и выглядеть так же",
+			"expected_outcome": "resolved",
+			"expected_ids": ["adaptive-spatial-rendering"],
+			"why": "SVG baseline with the same picture as WebGL"
+		},
+		{
+			"id": "h22-en",
+			"lang": "en",
+			"stratum": "intent",
+			"request": "our little 3D diagram goes blank on machines with no GPU, it should still show the same picture",
+			"expected_outcome": "resolved",
+			"expected_ids": ["adaptive-spatial-rendering"],
+			"why": "SVG baseline with the same picture as WebGL"
+		},
+		{
+			"id": "h23-de",
+			"lang": "de",
+			"stratum": "intent",
+			"request": "Wie viel testen ist genug? Eine Farbänderung braucht doch nicht denselben Aufwand wie eine Änderung am Bezahlvorgang",
+			"expected_outcome": "resolved",
+			"expected_ids": ["risk-proportionate-assurance"],
+			"why": "Evidence matched to the risk of the change"
+		},
+		{
+			"id": "h23-ru",
+			"lang": "ru",
+			"stratum": "intent",
+			"request": "Сколько проверок нужно перед релизом: для мелкой правки текста и для кода, который трогает деньги?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["risk-proportionate-assurance"],
+			"why": "Evidence matched to the risk of the change"
+		},
+		{
+			"id": "h23-en",
+			"lang": "en",
+			"stratum": "intent",
+			"request": "how much testing does a change deserve when it touches payments versus just moving a button",
+			"expected_outcome": "resolved",
+			"expected_ids": ["risk-proportionate-assurance"],
+			"why": "Evidence matched to the risk of the change"
+		},
+		{
+			"id": "h24-de",
+			"lang": "de",
+			"stratum": "intent",
+			"request": "Wer darf die teuren KI-Funktionen nutzen: anonyme Besucher, angemeldete Nutzer oder nur Admins, und wie viel jeweils?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["resource-entitlement"],
+			"why": "Allowance of costly work per caller class"
+		},
+		{
+			"id": "h24-ru",
+			"lang": "ru",
+			"stratum": "intent",
+			"request": "Хочу, чтобы гости могли всё читать, но дорогие запросы к ИИ были доступны только вошедшим, с разными лимитами",
+			"expected_outcome": "resolved",
+			"expected_ids": ["resource-entitlement"],
+			"why": "Allowance of costly work per caller class"
+		},
+		{
+			"id": "h24-en",
+			"lang": "en",
+			"stratum": "intent",
+			"request": "decide what guests, members and admins can each use up before an expensive request even starts",
+			"expected_outcome": "resolved",
+			"expected_ids": ["resource-entitlement"],
+			"why": "Allowance of costly work per caller class"
+		},
+		{
+			"id": "h25-de",
+			"lang": "de",
+			"stratum": "short",
+			"request": "App offline nutzbar machen",
+			"expected_outcome": "resolved",
+			"expected_ids": ["service-worker-caching"],
+			"why": "Offline shell through the service worker"
+		},
+		{
+			"id": "h25-ru",
+			"lang": "ru",
+			"stratum": "short",
+			"request": "страница без интернета",
+			"expected_outcome": "resolved",
+			"expected_ids": ["service-worker-caching"],
+			"why": "Offline shell through the service worker"
+		},
+		{
+			"id": "h25-en",
+			"lang": "en",
+			"stratum": "short",
+			"request": "offline page for website",
+			"expected_outcome": "resolved",
+			"expected_ids": ["service-worker-caching"],
+			"why": "Offline shell through the service worker"
+		},
+		{
+			"id": "h26-de",
+			"lang": "de",
+			"stratum": "intent",
+			"request": "Unsere KI-Abläufe sollen in Grafana neben den anderen Traces auftauchen, ohne dass Gesprächsinhalte mitgeschickt werden",
+			"expected_outcome": "resolved",
+			"expected_ids": ["agent-observability"],
+			"why": "Content-free export of agent turns to a telemetry backend"
+		},
+		{
+			"id": "h26-ru",
+			"lang": "ru",
+			"stratum": "intent",
+			"request": "Можно ли отправлять трассировку ответов бота в Jaeger, но без текста переписки?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["agent-observability"],
+			"why": "Content-free export of agent turns to a telemetry backend"
+		},
+		{
+			"id": "h26-en",
+			"lang": "en",
+			"stratum": "intent",
+			"request": "send our assistant's runs to Datadog as standard spans without leaking what people typed",
+			"expected_outcome": "resolved",
+			"expected_ids": ["agent-observability"],
+			"why": "Content-free export of agent turns to a telemetry backend"
+		},
+		{
+			"id": "h27-de",
+			"lang": "de",
+			"stratum": "intent",
+			"request": "Die Abfrage berechnet für alle Zeilen teure Werte, obwohl wir am Ende nur zehn anzeigen",
+			"expected_outcome": "resolved",
+			"expected_ids": ["data-computation-efficiency"],
+			"why": "Expensive output only for returned rows, largest measured layer first"
+		},
+		{
+			"id": "h27-ru",
+			"lang": "ru",
+			"stratum": "intent",
+			"request": "Сервер делает кучу лишних вычислений ради нескольких строк на экране, с чего начать оптимизацию?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["data-computation-efficiency"],
+			"why": "Expensive output only for returned rows, largest measured layer first"
+		},
+		{
+			"id": "h27-en",
+			"lang": "en",
+			"stratum": "intent",
+			"request": "we calculate costly scores for thousands of rows and then show ten, how do we stop wasting that work",
+			"expected_outcome": "resolved",
+			"expected_ids": ["data-computation-efficiency"],
+			"why": "Expensive output only for returned rows, largest measured layer first"
+		},
+		{
+			"id": "h28-de",
+			"lang": "de",
+			"stratum": "intent",
+			"request": "Die Seite holt fünf Dinge nacheinander vom Server, obwohl keins vom anderen abhängt",
+			"expected_outcome": "resolved",
+			"expected_ids": ["no-waterfall-loading"],
+			"why": "Independent requests run concurrently"
+		},
+		{
+			"id": "h28-ru",
+			"lang": "ru",
+			"stratum": "intent",
+			"request": "Запросы на странице идут друг за другом, хотя могли бы выполняться одновременно, и всё открывается медленно",
+			"expected_outcome": "resolved",
+			"expected_ids": ["no-waterfall-loading"],
+			"why": "Independent requests run concurrently"
+		},
+		{
+			"id": "h28-en",
+			"lang": "en",
+			"stratum": "intent",
+			"request": "my page waits for the user, then orders, then news one after another, can it fetch them together",
+			"expected_outcome": "resolved",
+			"expected_ids": ["no-waterfall-loading"],
+			"why": "Independent requests run concurrently"
+		},
+		{
+			"id": "h29-de",
+			"lang": "de",
+			"stratum": "short",
+			"request": "Beziehungen in Neo4j abbilden",
+			"expected_outcome": "resolved",
+			"expected_ids": ["graph-modeling"],
+			"why": "Entities and relationships as nodes and edges"
+		},
+		{
+			"id": "h29-ru",
+			"lang": "ru",
+			"stratum": "short",
+			"request": "как хранить связи сущностей",
+			"expected_outcome": "resolved",
+			"expected_ids": ["graph-modeling"],
+			"why": "Entities and relationships as nodes and edges"
+		},
+		{
+			"id": "h29-en",
+			"lang": "en",
+			"stratum": "short",
+			"request": "nodes and edges schema",
+			"expected_outcome": "resolved",
+			"expected_ids": ["graph-modeling"],
+			"why": "Entities and relationships as nodes and edges"
+		},
+		{
+			"id": "h30-de",
+			"lang": "de",
+			"stratum": "intent",
+			"request": "Die meisten Seiten sehen für alle gleich aus, trotzdem startet bei jedem Aufruf eine Serverfunktion, die wir bezahlen",
+			"expected_outcome": "resolved",
+			"expected_ids": ["static-delivery"],
+			"why": "Public pages served as files"
+		},
+		{
+			"id": "h30-ru",
+			"lang": "ru",
+			"stratum": "intent",
+			"request": "Платим за каждый просмотр, хотя страницы почти у всех одинаковые. Можно отдавать их готовыми файлами?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["static-delivery"],
+			"why": "Public pages served as files"
+		},
+		{
+			"id": "h30-en",
+			"lang": "en",
+			"stratum": "intent",
+			"request": "marketing pages never change per visitor, so why are we paying to render them on every hit",
+			"expected_outcome": "resolved",
+			"expected_ids": ["static-delivery"],
+			"why": "Public pages served as files"
+		},
+		{
+			"id": "h31-de",
+			"lang": "de",
+			"stratum": "short",
+			"request": "Cache abgelaufen, alle laden gleichzeitig",
+			"expected_outcome": "resolved",
+			"expected_ids": ["singleflight"],
+			"why": "Simultaneous identical work after an expiry"
+		},
+		{
+			"id": "h31-ru",
+			"lang": "ru",
+			"stratum": "short",
+			"request": "кэш протух, лавина запросов",
+			"expected_outcome": "resolved",
+			"expected_ids": ["singleflight"],
+			"why": "Simultaneous identical work after an expiry"
+		},
+		{
+			"id": "h31-en",
+			"lang": "en",
+			"stratum": "short",
+			"request": "cache expiry request pileup",
+			"expected_outcome": "resolved",
+			"expected_ids": ["singleflight"],
+			"why": "Simultaneous identical work after an expiry"
+		},
+		{
+			"id": "h32-de",
+			"lang": "de",
+			"stratum": "intent",
+			"request": "Alle Tests sind grün, aber darf ich deshalb behaupten, dass die Funktion wirklich fertig und richtig ist?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["software-assurance"],
+			"why": "What a verification claim covers and leaves open"
+		},
+		{
+			"id": "h32-ru",
+			"lang": "ru",
+			"stratum": "intent",
+			"request": "Тесты проходят, но как честно сказать заказчику, что именно проверено, а что нет?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["software-assurance"],
+			"why": "What a verification claim covers and leaves open"
+		},
+		{
+			"id": "h32-en",
+			"lang": "en",
+			"stratum": "intent",
+			"request": "what can we truthfully claim when we say a feature is verified, and does it also suit its users",
+			"expected_outcome": "resolved",
+			"expected_ids": ["software-assurance"],
+			"why": "What a verification claim covers and leaves open"
+		},
+		{
+			"id": "h33-de",
+			"lang": "de",
+			"stratum": "intent",
+			"request": "Nutzer suchen mit eigenen Wörtern oder auf Russisch und finden unsere Produktkategorien nicht, weil die anders heißen",
+			"expected_outcome": "resolved",
+			"expected_ids": ["domain-lexicon"],
+			"why": "Users' own words resolved to catalogue concepts"
+		},
+		{
+			"id": "h33-ru",
+			"lang": "ru",
+			"stratum": "intent",
+			"request": "Люди называют одно и то же по-разному, на разных языках и сокращённо, а каталог должен находить нужную категорию",
+			"expected_outcome": "resolved",
+			"expected_ids": ["domain-lexicon"],
+			"why": "Users' own words resolved to catalogue concepts"
+		},
+		{
+			"id": "h33-en",
+			"lang": "en",
+			"stratum": "intent",
+			"request": "people search our catalogue by slang and abbreviations, map those to the right entry without guessing when a word has two meanings",
+			"expected_outcome": "resolved",
+			"expected_ids": ["domain-lexicon"],
+			"why": "Users' own words resolved to catalogue concepts"
+		},
+		{
+			"id": "h34-de",
+			"lang": "de",
+			"stratum": "intent",
+			"request": "Ein fremdes Frontend spricht AG-UI, wie lasse ich es mit unserem bestehenden Agenten reden?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["ag-ui-endpoint"],
+			"why": "AG-UI client on an existing agent; CopilotKit is an AG-UI client"
+		},
+		{
+			"id": "h34-ru",
+			"lang": "ru",
+			"stratum": "intent",
+			"request": "Подключить CopilotKit к нашему готовому агенту, не заводя второй бэкенд",
+			"expected_outcome": "resolved",
+			"expected_ids": ["ag-ui-endpoint"],
+			"why": "AG-UI client on an existing agent; CopilotKit is an AG-UI client"
+		},
+		{
+			"id": "h34-en",
+			"lang": "en",
+			"stratum": "intent",
+			"request": "we want a CopilotKit frontend to talk to the agent we already built with the AI SDK",
+			"expected_outcome": "resolved",
+			"expected_ids": ["ag-ui-endpoint"],
+			"why": "AG-UI client on an existing agent; CopilotKit is an AG-UI client"
+		},
+		{
+			"id": "h35-de",
+			"lang": "de",
+			"stratum": "intent",
+			"request": "Wenn ich einen gefilterten Link verschicke, sieht mein Kollege die Liste wieder ungefiltert",
+			"expected_outcome": "resolved",
+			"expected_ids": ["url-search-state"],
+			"why": "List state kept in the address"
+		},
+		{
+			"id": "h35-ru",
+			"lang": "ru",
+			"stratum": "intent",
+			"request": "После обновления страницы сбрасываются сортировка и фильтры, хочу ещё и делиться такой ссылкой",
+			"expected_outcome": "resolved",
+			"expected_ids": ["url-search-state"],
+			"why": "List state kept in the address"
+		},
+		{
+			"id": "h35-en",
+			"lang": "en",
+			"stratum": "intent",
+			"request": "keep the chosen sort order and page number when someone reloads or hits the back button",
+			"expected_outcome": "resolved",
+			"expected_ids": ["url-search-state"],
+			"why": "List state kept in the address"
+		},
+		{
+			"id": "h36-de",
+			"lang": "de",
+			"stratum": "intent",
+			"request": "Bildbeschreibungen von einer KI vorschlagen lassen, aber jemand aus der Redaktion muss sie vorher freigeben",
+			"expected_outcome": "resolved",
+			"expected_ids": ["image-metadata-reader"],
+			"why": "AI drafts image metadata, a person approves"
+		},
+		{
+			"id": "h36-ru",
+			"lang": "ru",
+			"stratum": "intent",
+			"request": "Пусть нейросеть придумывает подписи и ключевые слова к фотографиям, а редактор их проверяет перед сохранением",
+			"expected_outcome": "resolved",
+			"expected_ids": ["image-metadata-reader"],
+			"why": "AI drafts image metadata, a person approves"
+		},
+		{
+			"id": "h36-en",
+			"lang": "en",
+			"stratum": "intent",
+			"request": "nobody writes alt text for our photos, could a model draft it and let an editor confirm",
+			"expected_outcome": "resolved",
+			"expected_ids": ["image-metadata-reader"],
+			"why": "AI drafts image metadata, a person approves"
+		},
+		{
+			"id": "h37-de",
+			"lang": "de",
+			"stratum": "short",
+			"request": "Three.js in SvelteKit einbinden",
+			"expected_outcome": "resolved",
+			"expected_ids": ["threlte-integration"],
+			"why": "Three.js scenes in SvelteKit"
+		},
+		{
+			"id": "h37-ru",
+			"lang": "ru",
+			"stratum": "short",
+			"request": "three.js в svelte",
+			"expected_outcome": "resolved",
+			"expected_ids": ["threlte-integration"],
+			"why": "Three.js scenes in SvelteKit"
+		},
+		{
+			"id": "h37-en",
+			"lang": "en",
+			"stratum": "short",
+			"request": "add webgl scene sveltekit",
+			"expected_outcome": "resolved",
+			"expected_ids": ["threlte-integration"],
+			"why": "Three.js scenes in SvelteKit"
+		},
+		{
+			"id": "h38-de",
+			"lang": "de",
+			"stratum": "intent",
+			"request": "Wer Cookies ablehnt, soll nicht verfolgt werden, aber den Seitenaufruf möchten wir trotzdem zählen",
+			"expected_outcome": "resolved",
+			"expected_ids": ["consent-gated-sessions"],
+			"why": "Identifier-free counting below the consent tier"
+		},
+		{
+			"id": "h38-ru",
+			"lang": "ru",
+			"stratum": "intent",
+			"request": "Как считать посещения, если человек отказался от аналитики, и не сохранять о нём никакой идентификатор?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["consent-gated-sessions"],
+			"why": "Identifier-free counting below the consent tier"
+		},
+		{
+			"id": "h38-en",
+			"lang": "en",
+			"stratum": "intent",
+			"request": "visitors who decline tracking shouldn't get an ID, though we'd still like a plain count of views",
+			"expected_outcome": "resolved",
+			"expected_ids": ["consent-gated-sessions"],
+			"why": "Identifier-free counting below the consent tier"
+		},
+		{
+			"id": "h39-de",
+			"lang": "de",
+			"stratum": "short",
+			"request": "Formular in mehreren Schritten",
+			"expected_outcome": "resolved",
+			"expected_ids": ["multi-step-forms"],
+			"why": "Wizard form"
+		},
+		{
+			"id": "h39-ru",
+			"lang": "ru",
+			"stratum": "short",
+			"request": "анкета в несколько шагов",
+			"expected_outcome": "resolved",
+			"expected_ids": ["multi-step-forms"],
+			"why": "Wizard form"
+		},
+		{
+			"id": "h39-en",
+			"lang": "en",
+			"stratum": "short",
+			"request": "form split across pages",
+			"expected_outcome": "resolved",
+			"expected_ids": ["multi-step-forms"],
+			"why": "Wizard form"
+		},
+		{
+			"id": "h40-de",
+			"lang": "de",
+			"stratum": "intent",
+			"request": "Server steht in Frankfurt, Datenbank in den USA: Wie viel Zeit kostet uns das pro Anfrage?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["compute-locality"],
+			"why": "Cross-region hops a request pays"
+		},
+		{
+			"id": "h40-ru",
+			"lang": "ru",
+			"stratum": "intent",
+			"request": "Приложение в одном регионе, база в другом, и каждый запрос летает через океан. Как это увидеть?",
+			"expected_outcome": "resolved",
+			"expected_ids": ["compute-locality"],
+			"why": "Cross-region hops a request pays"
+		},
+		{
+			"id": "h40-en",
+			"lang": "en",
+			"stratum": "intent",
+			"request": "is our database too far from where the functions run, and which services add the long trips",
+			"expected_outcome": "resolved",
+			"expected_ids": ["compute-locality"],
+			"why": "Cross-region hops a request pays"
+		},
+		{
+			"id": "a01-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Zwischenspeicher",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["hierarchical-cache", "stale-while-revalidate", "service-worker-caching"],
+			"why": "Server data cache or browser offline cache"
+		},
+		{
+			"id": "a01-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "кэширование",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["hierarchical-cache", "stale-while-revalidate", "service-worker-caching"],
+			"why": "Server data cache or browser offline cache"
+		},
+		{
+			"id": "a01-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "caching",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["hierarchical-cache", "stale-while-revalidate", "service-worker-caching"],
+			"why": "Server data cache or browser offline cache"
+		},
+		{
+			"id": "a02-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Sitzung",
+			"expected_outcome": "ambiguous",
+			"expected_ids": [
+				"session-lifecycle-ui",
+				"chatbot-session",
+				"consent-gated-sessions",
+				"versioned-document-session"
+			],
+			"why": "Login, chat, analytics or document session"
+		},
+		{
+			"id": "a02-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "сессия",
+			"expected_outcome": "ambiguous",
+			"expected_ids": [
+				"session-lifecycle-ui",
+				"chatbot-session",
+				"consent-gated-sessions",
+				"versioned-document-session"
+			],
+			"why": "Login, chat, analytics or document session"
+		},
+		{
+			"id": "a02-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "session",
+			"expected_outcome": "ambiguous",
+			"expected_ids": [
+				"session-lifecycle-ui",
+				"chatbot-session",
+				"consent-gated-sessions",
+				"versioned-document-session"
+			],
+			"why": "Login, chat, analytics or document session"
+		},
+		{
+			"id": "a03-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Freigabe einholen",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["deskbot-approval-gate", "grant-requests", "image-metadata-reader"],
+			"why": "AI plan, access request or drafted image data"
+		},
+		{
+			"id": "a03-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "согласование",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["deskbot-approval-gate", "grant-requests", "image-metadata-reader"],
+			"why": "AI plan, access request or drafted image data"
+		},
+		{
+			"id": "a03-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "needs approval",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["deskbot-approval-gate", "grant-requests", "image-metadata-reader"],
+			"why": "AI plan, access request or drafted image data"
+		},
+		{
+			"id": "a04-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Graphen",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["graph-modeling", "graph-traversal", "node-graph-layout", "graph-rag"],
+			"why": "Graph database, drawn graph or retrieval"
+		},
+		{
+			"id": "a04-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "графы",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["graph-modeling", "graph-traversal", "node-graph-layout", "graph-rag"],
+			"why": "Graph database, drawn graph or retrieval"
+		},
+		{
+			"id": "a04-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "graph",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["graph-modeling", "graph-traversal", "node-graph-layout", "graph-rag"],
+			"why": "Graph database, drawn graph or retrieval"
+		},
+		{
+			"id": "a05-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Token",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["design-tokens", "ai-token-budget", "toon-context-format"],
+			"why": "Style values or model tokens"
+		},
+		{
+			"id": "a05-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "токены",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["design-tokens", "ai-token-budget", "toon-context-format"],
+			"why": "Style values or model tokens"
+		},
+		{
+			"id": "a05-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "tokens",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["design-tokens", "ai-token-budget", "toon-context-format"],
+			"why": "Style values or model tokens"
+		},
+		{
+			"id": "a06-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Entwurf speichern",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["form-draft-recovery", "versioned-document-session", "blog-engine"],
+			"why": "Form, edited document or blog post draft"
+		},
+		{
+			"id": "a06-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "черновики",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["form-draft-recovery", "versioned-document-session", "blog-engine"],
+			"why": "Form, edited document or blog post draft"
+		},
+		{
+			"id": "a06-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "save draft",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["form-draft-recovery", "versioned-document-session", "blog-engine"],
+			"why": "Form, edited document or blog post draft"
+		},
+		{
+			"id": "a07-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Menü",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["navigation-structure", "desk-panel-menus", "explosive-discovery", "responsive-sidebar"],
+			"why": "Site navigation or panel command menus"
+		},
+		{
+			"id": "a07-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "меню",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["navigation-structure", "desk-panel-menus", "explosive-discovery", "responsive-sidebar"],
+			"why": "Site navigation or panel command menus"
+		},
+		{
+			"id": "a07-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "menu",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["navigation-structure", "desk-panel-menus", "explosive-discovery", "responsive-sidebar"],
+			"why": "Site navigation or panel command menus"
+		},
+		{
+			"id": "a08-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Protokollierung",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["audit-log", "bounded-observability", "bot-decision-audit", "turn-trace"],
+			"why": "Admin trail, operator logs, blocked bots or AI turns"
+		},
+		{
+			"id": "a08-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "логи",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["audit-log", "bounded-observability", "bot-decision-audit", "turn-trace"],
+			"why": "Admin trail, operator logs, blocked bots or AI turns"
+		},
+		{
+			"id": "a08-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "logging",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["audit-log", "bounded-observability", "bot-decision-audit", "turn-trace"],
+			"why": "Admin trail, operator logs, blocked bots or AI turns"
+		},
+		{
+			"id": "a09-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Schlüssel",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["encryption-key-ring", "derivation-key", "passkeys"],
+			"why": "Encryption, derived output or sign-in key; in English also keyboard keys"
+		},
+		{
+			"id": "a09-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "ключи",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["encryption-key-ring", "derivation-key", "passkeys"],
+			"why": "Encryption, derived output or sign-in key; in English also keyboard keys"
+		},
+		{
+			"id": "a09-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "keys",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["encryption-key-ring", "derivation-key", "passkeys", "keyboard-shortcuts"],
+			"why": "Encryption, derived output or sign-in key; in English also keyboard keys"
+		},
+		{
+			"id": "a10-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Worker einrichten",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["main-thread-budget", "service-worker-caching", "notification-outbox"],
+			"why": "Web worker, service worker or delivery worker"
+		},
+		{
+			"id": "a10-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "воркер",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["main-thread-budget", "service-worker-caching", "notification-outbox"],
+			"why": "Web worker, service worker or delivery worker"
+		},
+		{
+			"id": "a10-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "worker",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["main-thread-budget", "service-worker-caching", "notification-outbox"],
+			"why": "Web worker, service worker or delivery worker"
+		},
+		{
+			"id": "a11-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Budget überschritten",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["performance-budget-ratchet", "query-budget", "ai-token-budget", "main-thread-budget"],
+			"why": "Performance, query, AI or main-thread budget"
+		},
+		{
+			"id": "a11-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "бюджет",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["performance-budget-ratchet", "query-budget", "ai-token-budget", "main-thread-budget"],
+			"why": "Performance, query, AI or main-thread budget"
+		},
+		{
+			"id": "a11-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "budget",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["performance-budget-ratchet", "query-budget", "ai-token-budget", "main-thread-budget"],
+			"why": "Performance, query, AI or main-thread budget"
+		},
+		{
+			"id": "a12-de",
+			"lang": "de",
+			"stratum": "ambiguous",
+			"request": "Rückgängig machen",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["toasts", "deskbot-approval-gate", "dynamic-attributes", "optimistic-mutation"],
+			"why": "Undo in a message, of an AI plan, of an edited record or a failed change"
+		},
+		{
+			"id": "a12-ru",
+			"lang": "ru",
+			"stratum": "ambiguous",
+			"request": "отмена действия",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["toasts", "deskbot-approval-gate", "dynamic-attributes", "optimistic-mutation"],
+			"why": "Undo in a message, of an AI plan, of an edited record or a failed change"
+		},
+		{
+			"id": "a12-en",
+			"lang": "en",
+			"stratum": "ambiguous",
+			"request": "undo button",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["toasts", "deskbot-approval-gate", "dynamic-attributes", "optimistic-mutation"],
+			"why": "Undo in a message, of an AI plan, of an edited record or a failed change"
+		},
+		{
+			"id": "n01-de",
+			"lang": "de",
+			"stratum": "negative",
+			"request": "Zahlung per PayPal im Onlineshop",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "No card covers payments or checkout"
+		},
+		{
+			"id": "n01-ru",
+			"lang": "ru",
+			"stratum": "negative",
+			"request": "оплата картой в интернет-магазине",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "No card covers payments or checkout"
+		},
+		{
+			"id": "n01-en",
+			"lang": "en",
+			"stratum": "negative",
+			"request": "accept credit cards in our store",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "No card covers payments or checkout"
+		},
+		{
+			"id": "n02-de",
+			"lang": "de",
+			"stratum": "negative",
+			"request": "Videokonferenz mit Bildschirmfreigabe in die App einbauen",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "No card covers audio or video calls"
+		},
+		{
+			"id": "n02-ru",
+			"lang": "ru",
+			"stratum": "negative",
+			"request": "видеозвонки между пользователями",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "No card covers audio or video calls"
+		},
+		{
+			"id": "n02-en",
+			"lang": "en",
+			"stratum": "negative",
+			"request": "video calls between two users",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "No card covers audio or video calls"
+		},
+		{
+			"id": "n03-de",
+			"lang": "de",
+			"stratum": "negative",
+			"request": "Rechnungen als PDF erzeugen und verschicken",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "No card covers PDF or invoice generation"
+		},
+		{
+			"id": "n03-ru",
+			"lang": "ru",
+			"stratum": "negative",
+			"request": "сформировать счёт в PDF",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "No card covers PDF or invoice generation"
+		},
+		{
+			"id": "n03-en",
+			"lang": "en",
+			"stratum": "negative",
+			"request": "generate PDF invoices for customers",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "No card covers PDF or invoice generation"
+		},
+		{
+			"id": "n04-de",
+			"lang": "de",
+			"stratum": "negative",
+			"request": "Kunden sollen selbst einen Termin beim Friseur buchen können",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "Appointment booking; job scheduling only shares a word"
+		},
+		{
+			"id": "n04-ru",
+			"lang": "ru",
+			"stratum": "negative",
+			"request": "онлайн-запись на приём к врачу",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "Appointment booking; job scheduling only shares a word"
+		},
+		{
+			"id": "n04-en",
+			"lang": "en",
+			"stratum": "negative",
+			"request": "let clients book appointments in my calendar",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "Appointment booking; job scheduling only shares a word"
+		},
+		{
+			"id": "n05-de",
+			"lang": "de",
+			"stratum": "negative",
+			"request": "App im App Store einreichen",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "Native store publishing; the PWA cards do not cover it"
+		},
+		{
+			"id": "n05-ru",
+			"lang": "ru",
+			"stratum": "negative",
+			"request": "как опубликовать приложение в Google Play",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "Native store publishing; the PWA cards do not cover it"
+		},
+		{
+			"id": "n05-en",
+			"lang": "en",
+			"stratum": "negative",
+			"request": "submit my iPhone app to Apple for review",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "Native store publishing; the PWA cards do not cover it"
+		},
+		{
+			"id": "n06-de",
+			"lang": "de",
+			"stratum": "negative",
+			"request": "Rezept für einen Schichtkuchen",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "Everyday need; only shares the word layer"
+		},
+		{
+			"id": "n06-ru",
+			"lang": "ru",
+			"stratum": "negative",
+			"request": "рецепт слоёного торта",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "Everyday need; only shares the word layer"
+		},
+		{
+			"id": "n06-en",
+			"lang": "en",
+			"stratum": "negative",
+			"request": "how to bake a layer cake",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "Everyday need; only shares the word layer"
+		},
+		{
+			"id": "n07-de",
+			"lang": "de",
+			"stratum": "negative",
+			"request": "Barcodes im Lager mit dem Handy scannen",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "No card covers barcode scanning; the pairing QR code is for debugging"
+		},
+		{
+			"id": "n07-ru",
+			"lang": "ru",
+			"stratum": "negative",
+			"request": "сканер штрихкодов для склада",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "No card covers barcode scanning; the pairing QR code is for debugging"
+		},
+		{
+			"id": "n07-en",
+			"lang": "en",
+			"stratum": "negative",
+			"request": "scan barcodes in the warehouse",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "No card covers barcode scanning; the pairing QR code is for debugging"
+		},
+		{
+			"id": "n08-de",
+			"lang": "de",
+			"stratum": "negative",
+			"request": "eigenes Sprachmodell mit unseren Daten trainieren",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "No card covers model training"
+		},
+		{
+			"id": "n08-ru",
+			"lang": "ru",
+			"stratum": "negative",
+			"request": "дообучить нейросеть на своих данных",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "No card covers model training"
+		},
+		{
+			"id": "n08-en",
+			"lang": "en",
+			"stratum": "negative",
+			"request": "fine-tune a language model on our support tickets",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "No card covers model training"
+		},
+		{
+			"id": "n09-de",
+			"lang": "de",
+			"stratum": "negative",
+			"request": "Zwei Überschriften gegeneinander testen und sehen, welche öfter geklickt wird",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "No card covers experiments with variants"
+		},
+		{
+			"id": "n09-ru",
+			"lang": "ru",
+			"stratum": "negative",
+			"request": "A/B-тест двух вариантов заголовка",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "No card covers experiments with variants"
+		},
+		{
+			"id": "n09-en",
+			"lang": "en",
+			"stratum": "negative",
+			"request": "split test two headlines",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "No card covers experiments with variants"
+		},
+		{
+			"id": "n10-de",
+			"lang": "de",
+			"stratum": "negative",
+			"request": "Besprechung aufnehmen und automatisch mitschreiben lassen",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "Speech to text; read-aloud is the opposite direction"
+		},
+		{
+			"id": "n10-ru",
+			"lang": "ru",
+			"stratum": "negative",
+			"request": "расшифровка аудиозаписи совещания в текст",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "Speech to text; read-aloud is the opposite direction"
+		},
+		{
+			"id": "n10-en",
+			"lang": "en",
+			"stratum": "negative",
+			"request": "transcribe recorded meetings to text",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "Speech to text; read-aloud is the opposite direction"
+		},
+		{
+			"id": "n11-de",
+			"lang": "de",
+			"stratum": "negative",
+			"request": "Merge-Konflikt in Git lösen",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "Git usage; document conflicts only share a word"
+		},
+		{
+			"id": "n11-ru",
+			"lang": "ru",
+			"stratum": "negative",
+			"request": "как разрешить конфликт слияния в git",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "Git usage; document conflicts only share a word"
+		},
+		{
+			"id": "n11-en",
+			"lang": "en",
+			"stratum": "negative",
+			"request": "fix a git merge conflict",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "Git usage; document conflicts only share a word"
+		},
+		{
+			"id": "n12-de",
+			"lang": "de",
+			"stratum": "negative",
+			"request": "Haustürschlüssel verloren, wer kommt zum Öffnen?",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "Everyday need; key cards only share a word"
+		},
+		{
+			"id": "n12-ru",
+			"lang": "ru",
+			"stratum": "negative",
+			"request": "потерял ключи от квартиры",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "Everyday need; key cards only share a word"
+		},
+		{
+			"id": "n12-en",
+			"lang": "en",
+			"stratum": "negative",
+			"request": "locked out of my house, need a locksmith",
+			"expected_outcome": "none",
+			"expected_ids": [],
+			"why": "Everyday need; key cards only share a word"
+		}
+	]
+}
