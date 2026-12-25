@@ -10,8 +10,8 @@ package covers all four mechanisms: bulkhead, circuit breaker, retry and timeout
 Keep the in-house policy and do not add the dependency. Cockatiel is a sound alternative, not a worse one.
 
 - Both meet all eleven shared contracts.
-- Cockatiel adds less time on the circuit, the time limit and calls that combine them. The gap is a few
-  microseconds per call, which matters little beside a network call.
+- Velociraptor adds less time on the time limit, retries and calls that combine the parts; Cockatiel
+  adds less on the circuit. The gap is a few microseconds per call, which matters little beside a network call.
 - The in-house breaker can share its state between instances through Redis, and the in-house retry never
   calls the dependency after the caller was refused.
 - Each side is better on part of the [known differences](#known-differences).
@@ -43,7 +43,7 @@ comparison's sources, so changing an arm or a contract fails the gate until it i
 
 ## Result
 
-Recorded 2026-12-24 on Node 22.24.0, linux-x64, 4 vCPU (shared cloud host), 14 processes per arm.
+Recorded 2026-12-25 on Node 22.24.0, linux-x64, 4 vCPU (shared cloud host), 14 processes per arm.
 Source, with intervals per arm: [`external-comparison.json`](../../../src/lib/server/perf/external-comparison.json).
 
 Shared contracts met: Velociraptor 11 of 11, Cockatiel 11 of 11, unprotected 0 of 11.
@@ -54,35 +54,39 @@ Velociraptor adds less.
 
 | Path | Unprotected | Velociraptor | Cockatiel | Added-cost ratio (95 % interval) | Reading |
 |---|---|---|---|---|---|
-| pool | 87 | 176 | 203 | 0.76 (0.58 to 1.32) | leans to Velociraptor |
-| circuit | 87 | 819 | 301 | 3.42 (2.70 to 3.88) | Cockatiel adds less |
-| time limit | 70 | 4,843 | 1,781 | 2.79 (2.50 to 3.01) | Cockatiel adds less |
-| retry within a budget | 65 | 5,701 | 4,191 | 1.37 (1.31 to 1.42) | leans to Cockatiel |
-| circuit around pool around retry | 68 | 7,802 | 4,605 | 1.70 (1.65 to 2.11) | Cockatiel adds less |
-| refusal by an open circuit | 97 | 2,929 | 3,958 | 0.73 (0.56 to 0.77) | leans to Velociraptor |
+| pool | 128 | 203 | 268 | 0.53 (0.27 to 0.91) | leans to Velociraptor |
+| circuit | 110 | 785 | 289 | 3.77 (2.79 to 4.98) | Cockatiel adds less |
+| time limit | 75 | 1,057 | 1,515 | 0.68 (0.44 to 0.84) | Velociraptor adds less |
+| retry within a budget | 76 | 1,457 | 4,251 | 0.33 (0.27 to 0.52) | Velociraptor adds less |
+| circuit around pool around retry | 71 | 2,799 | 3,941 | 0.70 (0.58 to 0.86) | Velociraptor adds less |
+| refusal by an open circuit | 103 | 2,745 | 3,291 | 0.83 (0.54 to 1.21) | leans to Velociraptor |
 
-"Leans" marks a row whose interval includes 1 in this run or in the second run made straight after it.
-The second run put every ratio on the same side of 1. Medians still moved by up to 76 % between the two on this
-shared host, so read the direction, not the digits.
+"Leans" marks a row whose interval includes 1 in this run or in the run of the code before #427, made
+minutes earlier on the same machine. That run was the only other one, and medians on a shared host move
+between runs, so read the direction, not the digits.
 
 ## Known differences
 
 - **Recovery burst.** Ten callers arrive as the open circuit's waiting time ends and the dependency is
   still down. Velociraptor lets all 10 through, Cockatiel one. `breaker.ts` documents this choice.
-- **Abandoned while waiting.** A caller times out in the pool's queue. Cockatiel drops its work;
-  Velociraptor's bulkhead takes no abort signal and still runs it. A time limit placed *around* the
-  bulkhead therefore wastes a call. The name check, which starts its time limit inside the bulkhead,
-  is not affected: an expired limit there starts nothing.
 - **Late attempt.** The budget ends during a retry's backoff. Cockatiel finishes the wait and calls the
   dependency once more, after the caller was already refused. Velociraptor does not start a wait that
   outlasts the budget.
 
-## Where the time goes
+## What a cheaper timeout error changed
 
-`deadline.ts` builds its `DeadlineExceededError`, with a stack trace, before every call, including calls
-that succeed. Building it only when the timer fires took the time limit from about 5.6 µs to 1.4 µs in a
-scratch copy (median of five processes each), below Cockatiel. That module is outside this comparison,
-so the change is proposed, not made.
+Until #427, `deadline.ts` built its `DeadlineExceededError`, with a stack trace, before every call. It now
+builds it only after the time has run out. Medians of the two runs, in nanoseconds:
+
+| Path | Before | After |
+|---|---|---|
+| time limit | 4,466 | 1,057 |
+| retry within a budget | 5,279 | 1,457 |
+| circuit around pool around retry | 7,214 | 2,799 |
+
+Where it is built decides what it can tell. Built inside the timer, its stack names only Node's timer code.
+Built after the `await` in `run()`, it names the functions that were awaiting the call, as before.
+`deadline.test.ts` holds that. A caller that returns the promise without awaiting it is not named.
 
 ## Limits
 

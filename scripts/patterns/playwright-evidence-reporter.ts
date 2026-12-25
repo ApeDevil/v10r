@@ -12,15 +12,24 @@
  * `test.fail()` test is reported in Vitest's `.fails` convention: `fails: true`, and `passed` when
  * it failed as expected. Environments are `browser` plus the project name (`chromium`).
  *
+ * A run that may have left out tests of a file (`--grep`, `file.spec.ts:12`, `test.only`, UI mode) or
+ * that tested another machine writes no report and leaves the earlier one: Playwright does not say
+ * which tests it dropped, so the file would read as if all of it had run (`unreportableBrowserRun`).
+ *
  * The browser lane is not part of `validate` (it needs a running app): `patterns:evidence` records
  * a Playwright report when one exists and `--check` never requires one.
  */
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import type { FullConfig, FullResult, Reporter, Suite, TestCase, TestError } from '@playwright/test/reporter';
 import type { ReportedModule, ReportedTest } from '../../pattern-library/evidence/aggregate.ts';
 import { laneOf } from '../../pattern-library/evidence/evidence-model.ts';
-import { RUN_REPORT_FORMAT, type RunReport } from '../../pattern-library/evidence/run-report.ts';
+import {
+	RUN_REPORT_FORMAT,
+	type RunReport,
+	unreportableBrowserRun,
+} from '../../pattern-library/evidence/run-report.ts';
 import { declaredEvidence, evidenceSnapshots } from './evidence-inputs.ts';
 import { writeReport } from './run-reports.ts';
 
@@ -49,8 +58,29 @@ export default class PlaywrightEvidenceReporter implements Reporter {
 	private report: RunReport | null = null;
 	private root: Suite | null = null;
 	private readonly errors: string[] = [];
+	private readonly interactive: boolean;
+
+	/** `_isTestServer` is Playwright's own mark on watch mode, UI mode and editor runs. */
+	constructor(options: { _isTestServer?: boolean } = {}) {
+		this.interactive = options._isTestServer === true;
+	}
 
 	onBegin(config: FullConfig, suite: Suite): void {
+		const files = new Set(suite.allTests().map((test) => test.location.file));
+		const refusal = unreportableBrowserRun({
+			commandLine: process.argv.slice(2),
+			greps: [config, ...config.projects].flatMap(({ grep, grepInvert }) => [grep, grepInvert]),
+			baseURLs: config.projects.map(({ use }) => use.baseURL),
+			sources: [...files].map((file) => readFileSync(file, 'utf8')),
+			sharded: config.shard !== null,
+			interactive: this.interactive,
+		});
+		if (refusal) {
+			console.log(
+				`[evidence] this run is not reported to the ledger: ${refusal}. An earlier report stays and is what patterns:evidence would record.`,
+			);
+			return;
+		}
 		this.root = suite;
 		const report: RunReport = {
 			format: RUN_REPORT_FORMAT,
@@ -61,9 +91,7 @@ export default class PlaywrightEvidenceReporter implements Reporter {
 			runner: `playwright ${config.version}`,
 			runtime: `node ${process.versions.node}${process.versions.bun ? ` · bun ${process.versions.bun}` : ''}`,
 			platform: `${process.platform}-${process.arch}`,
-			filtered:
-				Boolean(config.grep && String(config.grep) !== '/.*/') ||
-				process.argv.slice(2).some((arg) => !arg.startsWith('-') && arg !== 'test'),
+			filtered: process.argv.slice(2).some((arg) => !arg.startsWith('-') && arg !== 'test'),
 			unhandledErrors: [],
 			snapshot: {},
 			modules: [],

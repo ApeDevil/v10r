@@ -4,7 +4,7 @@ import { untrack } from 'svelte';
 import { MediaQuery } from 'svelte/reactivity';
 import { apiFetch } from '#lib/api.ts';
 import { ConfirmDialog } from '#lib/components/composites/confirm-dialog/index.ts';
-import type { ActivityBarItem, LayoutNode, PanelDefinition } from '#lib/desk/layout.types.ts';
+import type { ActivityBarItem, DockLayoutState, LayoutNode, PanelDefinition } from '#lib/desk/layout.types.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { browser } from '$app/env';
 import DeskPreferencesDialog from './DeskPreferencesDialog.svelte';
@@ -15,6 +15,7 @@ import DockMobileControls from './DockMobileControls.svelte';
 import DockMobilePanelsDrawer from './DockMobilePanelsDrawer.svelte';
 import DockMobileView from './DockMobileView.svelte';
 import DockNode from './DockNode.svelte';
+import { createDeferredWrite, type DeferredWrite } from './deferred-write';
 import { setDeskBusContext } from './desk-bus.svelte';
 import { getContextRegistryVersion, setContextFocus } from './desk-context.state.svelte';
 import {
@@ -27,13 +28,19 @@ import {
 import { setDeskSettingsContext } from './desk-settings.state.svelte';
 import type { DeskTheme } from './desk-settings.types';
 import { collapseEmptyLeaves, collectPanelIds, findNode } from './dock.operations';
-import { loadDockState, saveDockState } from './dock.persistence';
+import { DOCK_LAYOUT_KEY, loadDockState, saveDockState } from './dock.persistence';
 import { setDockContext } from './dock.state.svelte';
 import { setDockMobileContext } from './dock-mobile.state.svelte';
 import { fileIdOfPanel, filePanelId, findFilePanel } from './file-panel';
 import { focusPanel } from './panel-actions';
 import { setPanelMenusContext } from './panel-menus.state.svelte';
-import { buildWorkspacesFromServer, loadWorkspaceStore, saveWorkspaceStore } from './workspace.persistence';
+import {
+	buildWorkspacesFromServer,
+	createServerWorkspaceRecord,
+	loadWorkspaceStore,
+	saveWorkspaceStore,
+	WORKSPACES_KEY,
+} from './workspace.persistence';
 import { setWorkspaceContext } from './workspace.state.svelte';
 import type { Workspace } from './workspace.types';
 
@@ -125,11 +132,11 @@ let {
 const isDesktop = new MediaQuery('(min-width: 768px)', true);
 
 // svelte-ignore state_referenced_locally
-const persistKey = typeof persist === 'string' ? persist : undefined;
+const persistKey = typeof persist === 'string' ? persist : DOCK_LAYOUT_KEY;
 // svelte-ignore state_referenced_locally
 const themeKey = storageNamespace ? `${storageNamespace}:desk-theme` : undefined;
 // svelte-ignore state_referenced_locally
-const workspacesKey = storageNamespace ? `${storageNamespace}:desk-workspaces` : undefined;
+const workspacesKey = storageNamespace ? `${storageNamespace}:desk-workspaces` : WORKSPACES_KEY;
 
 // Try to restore persisted state, fall back to initial
 // Merge initialPanels over saved panels so config changes (label, icon) always win
@@ -277,18 +284,29 @@ const initialWorkspaces: Workspace[] = localWorkspaces?.workspaces ?? buildWorks
 const initialActiveWorkspaceId = localWorkspaces ? localWorkspaces.activeId : serverActiveWorkspaceId;
 
 // svelte-ignore state_referenced_locally
+const serverRecord = createServerWorkspaceRecord(serverWorkspaces, serverActiveWorkspaceId);
+
+async function syncWorkspace(
+	data: { save?: { id: string; layout: DockLayoutState }; activate: string },
+	init?: RequestInit,
+) {
+	try {
+		const res = await apiFetch('/api/desk/workspaces/sync', {
+			...init,
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify(data),
+		});
+		if (res.ok) serverRecord.confirm(data.activate, data.save);
+	} catch {
+		/* silent */
+	}
+}
+
+// svelte-ignore state_referenced_locally
 const workspace = setWorkspaceContext(initialWorkspaces, initialActiveWorkspaceId, dock, {
 	onSync: (data) => {
-		if (!authenticated) return;
-		try {
-			apiFetch('/api/desk/workspaces/sync', {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify(data),
-			});
-		} catch {
-			/* silent */
-		}
+		if (authenticated) void syncWorkspace(data);
 	},
 	onCreate: async (data) => {
 		if (!authenticated) return null;
@@ -299,7 +317,9 @@ const workspace = setWorkspaceContext(initialWorkspaces, initialActiveWorkspaceI
 				body: JSON.stringify(data),
 			});
 			const result = await res.json();
-			return result.data?.id ?? null;
+			const id: string | null = result.data?.id ?? null;
+			if (id) serverRecord.confirm(id, { id, layout: data.layout });
+			return id;
 		} catch {
 			return null;
 		}
@@ -341,40 +361,44 @@ function trackDeep(value: unknown): void {
 	for (const key in value) trackDeep((value as Record<string, unknown>)[key]);
 }
 
+const pendingWrites: DeferredWrite[] = [];
+
 // Debounced persistence. The effect only subscribes (trackDeep); the deep copy is
 // taken once, when the debounce fires — a split drag changes the tree every frame,
 // and cloning it per frame was work thrown away by the next one.
 // svelte-ignore state_referenced_locally
 if (persist && browser) {
-	let timer: ReturnType<typeof setTimeout>;
+	const dockWrite = createDeferredWrite(persistKey, () => {
+		const root = $state.snapshot(dock.root) as LayoutNode;
+		const panels = $state.snapshot(dock.panels) as Record<string, PanelDefinition>;
+		saveDockState(root, panels, persistKey, dock.activityBarPosition, dock.focusedLeafId ?? undefined);
+		if (workspace.activeId) workspace.onDockChange();
+	});
+	pendingWrites.push(dockWrite);
 	$effect(() => {
 		if (workspace.isSwitching) return;
 		trackDeep(dock.root);
 		trackDeep(dock.panels);
 		void dock.activityBarPosition;
 		void dock.focusedLeafId;
-		clearTimeout(timer);
-		timer = setTimeout(() => {
-			const root = $state.snapshot(dock.root) as LayoutNode;
-			const panels = $state.snapshot(dock.panels) as Record<string, PanelDefinition>;
-			saveDockState(root, panels, persistKey, dock.activityBarPosition, dock.focusedLeafId ?? undefined);
-			if (workspace.activeId) workspace.onDockChange();
-		}, 300);
+		dockWrite.schedule();
 	});
 }
 
 // svelte-ignore state_referenced_locally
 if (browser && !authenticated) {
-	let wsTimer: ReturnType<typeof setTimeout>;
+	const workspacesWrite = createDeferredWrite(workspacesKey, () =>
+		saveWorkspaceStore($state.snapshot(workspace.workspaces) as Workspace[], workspace.activeId, workspacesKey),
+	);
+	pendingWrites.push(workspacesWrite);
 	$effect(() => {
-		const ws = $state.snapshot(workspace.workspaces) as Workspace[];
-		const aid = workspace.activeId;
-		clearTimeout(wsTimer);
-		wsTimer = setTimeout(() => saveWorkspaceStore(ws, aid, workspacesKey), 300);
+		trackDeep(workspace.workspaces);
+		void workspace.activeId;
+		workspacesWrite.schedule();
 	});
 }
 
-// Save current workspace layout on tab close.
+// On page exit, deliver the pending browser writes and the workspace layout the server lacks.
 //
 // `fetch(keepalive)` rather than `navigator.sendBeacon`: beacon cannot set
 // headers, so it can never satisfy the `x-requested-with` CSRF check that
@@ -387,15 +411,12 @@ if (browser && !authenticated) {
 // analytics/journey-beacon.ts.
 if (browser) {
 	function handlePageHide() {
-		if (!authenticated || !workspace.activeId) return;
+		for (const pending of pendingWrites) pending.flush();
+		const id = workspace.activeId;
+		if (!authenticated || !id) return;
 		const layout = workspace.captureLayout();
-		const body = JSON.stringify({ save: { id: workspace.activeId, layout }, activate: workspace.activeId });
-		apiFetch('/api/desk/workspaces/sync', {
-			method: 'POST',
-			keepalive: true,
-			headers: { 'Content-Type': 'application/json' },
-			body,
-		}).catch(() => {});
+		if (!serverRecord.holds(id, layout))
+			void syncWorkspace({ save: { id, layout }, activate: id }, { keepalive: true });
 	}
 	$effect(() => {
 		window.addEventListener('pagehide', handlePageHide);

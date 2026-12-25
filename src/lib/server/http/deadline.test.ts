@@ -112,6 +112,15 @@ describe('run', () => {
 		expect(observed?.reason).toBeInstanceOf(DeadlineExceededError);
 	});
 
+	it('names its budget and the waiting caller when it runs out', async () => {
+		async function loadReport() {
+			return await startDeadline(20).run(() => new Promise(() => {}));
+		}
+		const error = await loadReport().catch((caught: unknown) => caught as Error);
+		expect(error).toMatchObject({ kind: 'deadline', message: 'operation exceeded its 20ms budget' });
+		expect((error as Error).stack).toContain('loadReport');
+	});
+
 	// Abandoned work keeps running and may reject long after nobody is listening. On
 	// Vercel an unhandled rejection can take the process down (SvelteKit #9785), so the
 	// `.catch` has to be attached before the race, not after it.

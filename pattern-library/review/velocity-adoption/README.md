@@ -81,7 +81,7 @@ Not changed here: they lie outside this directory. "Run" means reproduced agains
 
 | Where | Fault | Checked |
 |---|---|---|
-| `bulkhead.ts` with `http/deadline.ts` | `deadline.run` inside `bulkhead.run` frees the place at the time-out while the work goes on: with one place, four ran at once. The other way round, work starts after its caller gave up | Run |
+| `bulkhead.ts` with `http/deadline.ts` | `deadline.run` inside `bulkhead.run` frees the place at the time-out while the work goes on: with one place, four ran at once. The other way round, work started after its caller gave up; since #427 the caller passes its signal to `bulkhead.run` and leaves the queue | Run |
 | `bulkhead.ts`, `work-coalescing.ts` | `Math.max(1, limit)` turns `NaN` into no limit | Run for the first, same line read in the second |
 | `breaker.ts` | One success forgets all failures, so a dependency that fails every second call never opens it. The card says failures are counted in a window | Run |
 | `retry.ts` | When its own failure opens the breaker, the caller gets the refusal, not the dependency's error, although the work ran | Run |

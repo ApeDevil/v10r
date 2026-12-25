@@ -27,7 +27,12 @@ test('the old address opens the Atlas with every record in its finder', async ({
 test('search ranks, filters narrow, and the counts agree with the list', async ({ page }) => {
 	await page.goto(EXPLORER);
 	const search = page.getByRole('search');
-	await search.getByRole('searchbox').fill('background jobs');
+	// The page is a file: when it starts to run, it clears a search typed before that.
+	await expect(async () => {
+		await search.getByRole('searchbox').fill('background jobs');
+		await page.waitForTimeout(300);
+		await expect(search.getByRole('searchbox')).toHaveValue('background jobs', { timeout: 100 });
+	}).toPass();
 	await search.getByRole('button', { name: 'Search' }).click();
 	await expect(page).toHaveURL(/q=background\+jobs/);
 	await expect(tally(page)).toContainText('match “background jobs”');
@@ -52,7 +57,9 @@ test('a selected record redirects to its anatomy with the perspective, search an
 test('changing the Explorer perspective keeps the record, the search and the filters', async ({ page }) => {
 	await page.goto(`${EXPLORER}?id=layered-rag&q=retrieval&kind=pattern`);
 	// No reading is open until one is asked for: the anatomy already shows the record's structure.
-	await expect(page.locator('section.reading a[aria-current]')).toHaveCount(0);
+	await expect(page.getByRole('navigation', { name: 'Explorer perspectives' }).locator('a[aria-current]')).toHaveCount(
+		0,
+	);
 	const title = (await page.getByRole('heading', { level: 1 }).textContent())?.trim();
 	for (const label of ['Taxonomy', 'Dependencies', 'Evidence', 'Adoption', 'Composition']) {
 		await perspective(page, label).click();
@@ -70,6 +77,7 @@ test('composition lists each constituent once and navigates between records', as
 	const made = page
 		.locator('section.reading section', { has: page.getByRole('heading', { name: /^Made of/ }) })
 		.locator('a.record');
+	await expect(made.first()).toBeVisible();
 	const ids = await made.locator('code').allTextContents();
 	expect(ids.length).toBeGreaterThan(0);
 	expect(new Set(ids).size).toBe(ids.length);

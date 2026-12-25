@@ -1,0 +1,1402 @@
+{
+	"first_run": {
+		"revision": "8a43151c",
+		"tests": "the test files the registry cites"
+	},
+	"second_run": {
+		"revision": "6e45061c",
+		"tests": "the test files the registry cites, and the uncited ones the behavior names",
+		"workers": 3,
+		"seconds": 901
+	},
+	"behaviors": [
+		{
+			"id": "access-foreign-audience",
+			"guarantee": "mcp-authorization#bearer-challenge",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "39 passed, 0 failed",
+				"broken": "37 passed, 2 failed",
+				"restored": "39 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "39 passed, 0 failed",
+				"broken": "37 passed, 2 failed",
+				"restored": "39 passed, 0 failed",
+				"ms": {
+					"baseline": 47916,
+					"broken": 49548,
+					"restored": 48029
+				}
+			},
+			"noticed_by": "src/lib/server/auth/mcp-authorization.pglite.test.ts: authorization code flow with a dynamically registered client > refuses a garbage bearer and a token for another audience"
+		},
+		{
+			"id": "access-no-token-served",
+			"guarantee": "mcp-authorization#bearer-challenge",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "39 passed, 0 failed",
+				"broken": "35 passed, 4 failed",
+				"restored": "39 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "39 passed, 0 failed",
+				"broken": "35 passed, 4 failed",
+				"restored": "39 passed, 0 failed",
+				"ms": {
+					"baseline": 48557,
+					"broken": 49980,
+					"restored": 48001
+				}
+			},
+			"noticed_by": "src/lib/server/auth/mcp-authorization.pglite.test.ts: discovery > challenges an unauthenticated call with 401 and the protected resource metadata URL"
+		},
+		{
+			"id": "access-scope-not-required",
+			"guarantee": "mcp-authorization#insufficient-scope",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "39 passed, 0 failed",
+				"broken": "38 passed, 1 failed",
+				"restored": "39 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "39 passed, 0 failed",
+				"broken": "38 passed, 1 failed",
+				"restored": "39 passed, 0 failed",
+				"ms": {
+					"baseline": 49978,
+					"broken": 50286,
+					"restored": 47457
+				}
+			},
+			"noticed_by": "src/lib/server/auth/mcp-authorization.pglite.test.ts: scope > answers 403 insufficient_scope to a token for the resource without the service scope"
+		},
+		{
+			"id": "access-revoked-still-live",
+			"guarantee": "mcp-authorization#revocation-next-request",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "39 passed, 0 failed",
+				"broken": "37 passed, 2 failed",
+				"restored": "39 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "39 passed, 0 failed",
+				"broken": "37 passed, 2 failed",
+				"restored": "39 passed, 0 failed",
+				"ms": {
+					"baseline": 50796,
+					"broken": 52303,
+					"restored": 54112
+				}
+			},
+			"noticed_by": "src/lib/server/auth/mcp-authorization.pglite.test.ts: revocation and suspension > a revoked authorization is refused on the next request, and its refresh token is dead"
+		},
+		{
+			"id": "access-banned-still-live",
+			"guarantee": "mcp-authorization#revocation-next-request",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "39 passed, 0 failed",
+				"broken": "38 passed, 1 failed",
+				"restored": "39 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "39 passed, 0 failed",
+				"broken": "38 passed, 1 failed",
+				"restored": "39 passed, 0 failed",
+				"ms": {
+					"baseline": 50560,
+					"broken": 51590,
+					"restored": 54362
+				}
+			},
+			"noticed_by": "src/lib/server/auth/mcp-authorization.pglite.test.ts: revocation and suspension > a banned account is refused on the next request"
+		},
+		{
+			"id": "access-refresh-survives-revocation",
+			"guarantee": "mcp-authorization#revocation-next-request",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "39 passed, 0 failed",
+				"broken": "37 passed, 2 failed",
+				"restored": "39 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "39 passed, 0 failed",
+				"broken": "37 passed, 2 failed",
+				"restored": "39 passed, 0 failed",
+				"ms": {
+					"baseline": 51908,
+					"broken": 51610,
+					"restored": 52879
+				}
+			},
+			"noticed_by": "src/lib/server/auth/mcp-authorization.pglite.test.ts: revocation and suspension > a revoked authorization is refused on the next request, and its refresh token is dead"
+		},
+		{
+			"id": "access-other-client-consent",
+			"guarantee": "mcp-authorization#revocation-next-request",
+			"first_run": {
+				"verdict": "survived",
+				"untouched": "39 passed, 0 failed",
+				"broken": "39 passed, 0 failed",
+				"restored": "39 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected elsewhere",
+				"untouched": "66 passed, 0 failed",
+				"broken": "65 passed, 1 failed",
+				"restored": "66 passed, 0 failed",
+				"ms": {
+					"baseline": 57695,
+					"broken": 59411,
+					"restored": 59565
+				}
+			},
+			"noticed_by": "src/lib/server/mcp/pattern-read/pattern-read.pglite.test.ts: connected applications in the account > revoking one application refuses its next call, leaves the other and the account allowance alone, and can be repeated"
+		},
+		{
+			"id": "access-liveness-fails-open",
+			"guarantee": "mcp-authorization#revocation-next-request",
+			"first_run": {
+				"verdict": "survived",
+				"untouched": "39 passed, 0 failed",
+				"broken": "39 passed, 0 failed",
+				"restored": "39 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected elsewhere",
+				"untouched": "66 passed, 0 failed",
+				"broken": "65 passed, 1 failed",
+				"restored": "66 passed, 0 failed",
+				"ms": {
+					"baseline": 58393,
+					"broken": 60947,
+					"restored": 59275
+				}
+			},
+			"noticed_by": "src/lib/server/mcp/pattern-read/pattern-read.pglite.test.ts: dependency failure > answers 503 when liveness cannot be read, and charges nothing"
+		},
+		{
+			"id": "caller-session-of-another-user",
+			"guarantee": "resource-entitlement#validated-class",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "9 passed, 0 failed",
+				"broken": "8 passed, 1 failed",
+				"restored": "9 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "9 passed, 0 failed",
+				"broken": "8 passed, 1 failed",
+				"restored": "9 passed, 0 failed",
+				"ms": {
+					"baseline": 5056,
+					"broken": 5218,
+					"restored": 5074
+				}
+			},
+			"noticed_by": "src/lib/server/entitlement/caller.test.ts: resolveCaller > invalid identity falls back to public > a session that names another user"
+		},
+		{
+			"id": "caller-suspended-as-registered",
+			"guarantee": "resource-entitlement#validated-class",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "9 passed, 0 failed",
+				"broken": "8 passed, 1 failed",
+				"restored": "9 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "9 passed, 0 failed",
+				"broken": "8 passed, 1 failed",
+				"restored": "9 passed, 0 failed",
+				"ms": {
+					"baseline": 4321,
+					"broken": 4038,
+					"restored": 4462
+				}
+			},
+			"noticed_by": "src/lib/server/entitlement/caller.test.ts: resolveCaller > suspends a banned account instead of granting it the registered allowance"
+		},
+		{
+			"id": "timing-detail-to-everyone",
+			"guarantee": "latency-tracing#detail-only-insiders",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "27 passed, 0 failed",
+				"broken": "25 passed, 2 failed",
+				"restored": "27 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "27 passed, 0 failed",
+				"broken": "25 passed, 2 failed",
+				"restored": "27 passed, 0 failed",
+				"ms": {
+					"baseline": 2997,
+					"broken": 3401,
+					"restored": 2849
+				}
+			},
+			"noticed_by": "src/lib/server/http/request-timing.hook.test.ts: timeRequestsFor > gives the total alone when the request was answered before the caller was identified"
+		},
+		{
+			"id": "timing-detail-in-shared-cache",
+			"guarantee": "latency-tracing#detail-only-insiders",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "27 passed, 0 failed",
+				"broken": "26 passed, 1 failed",
+				"restored": "27 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "27 passed, 0 failed",
+				"broken": "26 passed, 1 failed",
+				"restored": "27 passed, 0 failed",
+				"ms": {
+					"baseline": 2789,
+					"broken": 2865,
+					"restored": 3483
+				}
+			},
+			"noticed_by": "src/lib/server/http/request-timing.hook.test.ts: timeRequestsFor > keeps the spans off a response a shared cache may replay to others"
+		},
+		{
+			"id": "egress-first-answer-only",
+			"guarantee": "mcp-client#egress-pinned",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "64 passed, 0 failed",
+				"broken": "63 passed, 1 failed",
+				"restored": "64 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "64 passed, 0 failed",
+				"broken": "63 passed, 1 failed",
+				"restored": "64 passed, 0 failed",
+				"ms": {
+					"baseline": 2794,
+					"broken": 4031,
+					"restored": 3714
+				}
+			},
+			"noticed_by": "src/lib/server/ai/mcp-client/endpoint-guard.test.ts: resolvePeerAddress > refuses when ANY answer is private (a mixed DNS answer)"
+		},
+		{
+			"id": "egress-carrier-nat",
+			"guarantee": "mcp-client#egress-pinned",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "64 passed, 0 failed",
+				"broken": "63 passed, 1 failed",
+				"restored": "64 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "64 passed, 0 failed",
+				"broken": "63 passed, 1 failed",
+				"restored": "64 passed, 0 failed",
+				"ms": {
+					"baseline": 4102,
+					"broken": 4405,
+					"restored": 4149
+				}
+			},
+			"noticed_by": "src/lib/server/ai/mcp-client/endpoint-guard.test.ts: isNonPublicAddress > blocks 100.64.0.1"
+		},
+		{
+			"id": "egress-mapped-address",
+			"guarantee": "mcp-client#egress-pinned",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "64 passed, 0 failed",
+				"broken": "61 passed, 3 failed",
+				"restored": "64 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "64 passed, 0 failed",
+				"broken": "61 passed, 3 failed",
+				"restored": "64 passed, 0 failed",
+				"ms": {
+					"baseline": 3995,
+					"broken": 3642,
+					"restored": 3246
+				}
+			},
+			"noticed_by": "src/lib/server/ai/mcp-client/endpoint-guard.test.ts: isNonPublicAddress > blocks ::ffff:127.0.0.1"
+		},
+		{
+			"id": "egress-listed-any-port",
+			"guarantee": "mcp-client#egress-pinned",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "64 passed, 0 failed",
+				"broken": "62 passed, 2 failed",
+				"restored": "64 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "64 passed, 0 failed",
+				"broken": "62 passed, 2 failed",
+				"restored": "64 passed, 0 failed",
+				"ms": {
+					"baseline": 3358,
+					"broken": 3623,
+					"restored": 3319
+				}
+			},
+			"noticed_by": "src/lib/server/ai/mcp-client/endpoint-guard.test.ts: resolvePeerAddress > pins a public answer; a private one only when listed for that exact port"
+		},
+		{
+			"id": "egress-metadata-listable",
+			"guarantee": "mcp-client#egress-pinned",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "64 passed, 0 failed",
+				"broken": "63 passed, 1 failed",
+				"restored": "64 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "64 passed, 0 failed",
+				"broken": "63 passed, 1 failed",
+				"restored": "64 passed, 0 failed",
+				"ms": {
+					"baseline": 3409,
+					"broken": 3488,
+					"restored": 3266
+				}
+			},
+			"noticed_by": "src/lib/server/ai/mcp-client/endpoint-guard.test.ts: resolvePeerAddress > a listed metadata address is still refused"
+		},
+		{
+			"id": "egress-second-lookup",
+			"guarantee": "mcp-client#egress-pinned",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "64 passed, 0 failed",
+				"broken": "62 passed, 2 failed",
+				"restored": "64 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "64 passed, 0 failed",
+				"broken": "62 passed, 2 failed",
+				"restored": "64 passed, 0 failed",
+				"ms": {
+					"baseline": 3215,
+					"broken": 3266,
+					"restored": 3542
+				}
+			},
+			"noticed_by": "src/lib/server/ai/mcp-client/endpoint-guard.test.ts: DNS rebinding: the address that is checked is the address that is connected to > one request resolves once, and opens its socket to that validated answer"
+		},
+		{
+			"id": "egress-certificate-name",
+			"guarantee": "mcp-client#egress-pinned",
+			"first_run": {
+				"verdict": "survived",
+				"untouched": "64 passed, 0 failed",
+				"broken": "64 passed, 0 failed",
+				"restored": "64 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected elsewhere",
+				"untouched": "83 passed, 0 failed",
+				"broken": "81 passed, 2 failed",
+				"restored": "83 passed, 0 failed",
+				"ms": {
+					"baseline": 4644,
+					"broken": 3990,
+					"restored": 4924
+				}
+			},
+			"noticed_by": "src/lib/server/http/peer-egress.test.ts: peer egress — TLS keeps the name > another name on the same address fails the certificate check before anything is sent"
+		},
+		{
+			"id": "egress-redirect-returned",
+			"guarantee": "mcp-client#egress-pinned",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "64 passed, 0 failed",
+				"broken": "63 passed, 1 failed",
+				"restored": "64 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "64 passed, 0 failed",
+				"broken": "63 passed, 1 failed",
+				"restored": "64 passed, 0 failed",
+				"ms": {
+					"baseline": 3640,
+					"broken": 4032,
+					"restored": 3370
+				}
+			},
+			"noticed_by": "src/lib/server/ai/mcp-client/endpoint-guard.test.ts: createMcpPeerFetch on the wire > a redirect is an error, never followed"
+		},
+		{
+			"id": "keys-sealed-under-previous",
+			"guarantee": "encryption-key-ring#sealed-under-current-key",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "14 passed, 0 failed",
+				"broken": "9 passed, 5 failed",
+				"restored": "14 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "15 passed, 0 failed",
+				"broken": "10 passed, 5 failed",
+				"restored": "15 passed, 0 failed",
+				"ms": {
+					"baseline": 9874,
+					"broken": 9719,
+					"restored": 9246
+				}
+			},
+			"noticed_by": "src/lib/server/jobs/encryption-reseal.pglite.test.ts: key rotation over the stored credentials > moves every table onto the new key, after which the old key can leave the ring"
+		},
+		{
+			"id": "keys-stale-not-reported",
+			"guarantee": "encryption-key-ring#sealed-under-current-key",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "14 passed, 0 failed",
+				"broken": "8 passed, 6 failed",
+				"restored": "14 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "15 passed, 0 failed",
+				"broken": "9 passed, 6 failed",
+				"restored": "15 passed, 0 failed",
+				"ms": {
+					"baseline": 11792,
+					"broken": 12657,
+					"restored": 10910
+				}
+			},
+			"noticed_by": "src/lib/server/jobs/encryption-reseal.pglite.test.ts: key rotation over the stored credentials > moves every table onto the new key, after which the old key can leave the ring"
+		},
+		{
+			"id": "keys-reseal-overwrites-provider-key",
+			"guarantee": "encryption-key-ring#reseal-preserves-secret",
+			"first_run": {
+				"verdict": "survived",
+				"untouched": "24 passed, 0 failed",
+				"broken": "24 passed, 0 failed",
+				"restored": "24 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "25 passed, 0 failed",
+				"broken": "24 passed, 1 failed",
+				"restored": "25 passed, 0 failed",
+				"ms": {
+					"baseline": 14044,
+					"broken": 12189,
+					"restored": 12997
+				}
+			},
+			"noticed_by": "src/lib/server/jobs/encryption-reseal.pglite.test.ts: key rotation over the stored credentials > keeps a credential an administrator replaced after the sweep had read the old one"
+		},
+		{
+			"id": "keys-reseal-overwrites-source-secret",
+			"guarantee": "encryption-key-ring#reseal-preserves-secret",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "24 passed, 0 failed",
+				"broken": "23 passed, 1 failed",
+				"restored": "24 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "25 passed, 0 failed",
+				"broken": "23 passed, 2 failed",
+				"restored": "25 passed, 0 failed",
+				"ms": {
+					"baseline": 13060,
+					"broken": 12267,
+					"restored": 12959
+				}
+			},
+			"noticed_by": "src/lib/server/jobs/encryption-reseal.pglite.test.ts: key rotation over the stored credentials > keeps a credential an administrator replaced after the sweep had read the old one"
+		},
+		{
+			"id": "keys-undecryptable-as-none",
+			"guarantee": "encryption-key-ring#undecryptable-reported-kept",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "14 passed, 0 failed",
+				"broken": "13 passed, 1 failed",
+				"restored": "14 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "15 passed, 0 failed",
+				"broken": "14 passed, 1 failed",
+				"restored": "15 passed, 0 failed",
+				"ms": {
+					"baseline": 12623,
+					"broken": 11449,
+					"restored": 11452
+				}
+			},
+			"noticed_by": "src/lib/server/security/aes-gcm.test.ts: aes-gcm > openSecret answers none / ready / undecryptable instead of throwing"
+		},
+		{
+			"id": "draft-shared-between-accounts",
+			"guarantee": "form-draft-recovery#per-account-keys",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "13 passed, 0 failed",
+				"broken": "11 passed, 2 failed",
+				"restored": "13 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "13 passed, 0 failed",
+				"broken": "11 passed, 2 failed",
+				"restored": "13 passed, 0 failed",
+				"ms": {
+					"baseline": 4034,
+					"broken": 3821,
+					"restored": 3658
+				}
+			},
+			"noticed_by": "src/lib/state/form-draft.test.ts: form drafts > shows no draft to another account, to a signed-out visitor or on another record"
+		},
+		{
+			"id": "draft-camel-case-credential",
+			"guarantee": "form-draft-recovery#no-credentials-stored",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "13 passed, 0 failed",
+				"broken": "12 passed, 1 failed",
+				"restored": "13 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "13 passed, 0 failed",
+				"broken": "12 passed, 1 failed",
+				"restored": "13 passed, 0 failed",
+				"ms": {
+					"baseline": 4392,
+					"broken": 3624,
+					"restored": 3694
+				}
+			},
+			"noticed_by": "src/lib/state/form-draft.test.ts: form drafts > recognises credential fields by word, in camelCase, snake_case and kebab-case"
+		},
+		{
+			"id": "draft-joined-credential",
+			"guarantee": "form-draft-recovery#no-credentials-stored",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "13 passed, 0 failed",
+				"broken": "12 passed, 1 failed",
+				"restored": "13 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "13 passed, 0 failed",
+				"broken": "12 passed, 1 failed",
+				"restored": "13 passed, 0 failed",
+				"ms": {
+					"baseline": 3656,
+					"broken": 3854,
+					"restored": 3601
+				}
+			},
+			"noticed_by": "src/lib/state/form-draft.test.ts: form drafts > recognises credential fields by word, in camelCase, snake_case and kebab-case"
+		},
+		{
+			"id": "draft-credential-in-base",
+			"guarantee": "form-draft-recovery#no-credentials-stored",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "13 passed, 0 failed",
+				"broken": "12 passed, 1 failed",
+				"restored": "13 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "13 passed, 0 failed",
+				"broken": "12 passed, 1 failed",
+				"restored": "13 passed, 0 failed",
+				"ms": {
+					"baseline": 4067,
+					"broken": 3702,
+					"restored": 3803
+				}
+			},
+			"noticed_by": "src/lib/state/form-draft.test.ts: form drafts > never stores credential-like fields or excluded ones"
+		},
+		{
+			"id": "save-stale-sheet",
+			"guarantee": "versioned-document-session#base-version-cas",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "86 passed, 0 failed",
+				"broken": "85 passed, 1 failed",
+				"restored": "86 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "86 passed, 0 failed",
+				"broken": "85 passed, 1 failed",
+				"restored": "86 passed, 0 failed",
+				"ms": {
+					"baseline": 12428,
+					"broken": 13209,
+					"restored": 13869
+				}
+			},
+			"noticed_by": "src/lib/server/db/desk/mutations.pglite.test.ts: desk mutations > updateSpreadsheetByFileId > rejects stale UI and AI writes without changing content, metadata, or revision history"
+		},
+		{
+			"id": "save-stale-note",
+			"guarantee": "versioned-document-session#base-version-cas",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "86 passed, 0 failed",
+				"broken": "85 passed, 1 failed",
+				"restored": "86 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "86 passed, 0 failed",
+				"broken": "85 passed, 1 failed",
+				"restored": "86 passed, 0 failed",
+				"ms": {
+					"baseline": 13042,
+					"broken": 13051,
+					"restored": 13238
+				}
+			},
+			"noticed_by": "src/lib/server/db/desk/mutations.pglite.test.ts: desk mutations > updateMarkdownByFileId > refuses a write against a version that is no longer the stored one"
+		},
+		{
+			"id": "save-version-not-raised",
+			"guarantee": "versioned-document-session#base-version-cas",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "86 passed, 0 failed",
+				"broken": "83 passed, 3 failed",
+				"restored": "86 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "86 passed, 0 failed",
+				"broken": "83 passed, 3 failed",
+				"restored": "86 passed, 0 failed",
+				"ms": {
+					"baseline": 12424,
+					"broken": 13105,
+					"restored": 12468
+				}
+			},
+			"noticed_by": "src/lib/server/db/desk/mutations.pglite.test.ts: desk mutations > updateSpreadsheetByFileId > rejects stale UI and AI writes without changing content, metadata, or revision history"
+		},
+		{
+			"id": "save-sheet-unlocked",
+			"guarantee": "versioned-document-session#base-version-cas",
+			"first_run": {
+				"verdict": "survived",
+				"untouched": "86 passed, 0 failed",
+				"broken": "86 passed, 0 failed",
+				"restored": "86 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "survived",
+				"untouched": "86 passed, 0 failed",
+				"broken": "86 passed, 0 failed",
+				"restored": "86 passed, 0 failed",
+				"ms": {
+					"baseline": 11798,
+					"broken": 11907,
+					"restored": 12548
+				}
+			},
+			"tolerated": "The file row is locked first, so the second save still waits for the first."
+		},
+		{
+			"id": "save-file-and-sheet-unlocked",
+			"guarantee": "versioned-document-session#base-version-cas",
+			"first_run": null,
+			"second_run": {
+				"verdict": "detected elsewhere",
+				"untouched": "89 passed, 0 failed",
+				"broken": "88 passed, 1 failed",
+				"restored": "89 passed, 0 failed",
+				"ms": {
+					"baseline": 13193,
+					"broken": 13169,
+					"restored": 14439
+				}
+			},
+			"noticed_by": "src/routes/api/desk/files/[id]/two-editors.pglite.test.ts: two browser tabs editing one stored sheet > locks the file before reading its version, so a second save waits for the first"
+		},
+		{
+			"id": "save-conflict-as-saved",
+			"guarantee": "versioned-document-session#conflict-user-resolved",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "30 passed, 0 failed",
+				"broken": "25 passed, 5 failed",
+				"restored": "30 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "30 passed, 0 failed",
+				"broken": "25 passed, 5 failed",
+				"restored": "30 passed, 0 failed",
+				"ms": {
+					"baseline": 5379,
+					"broken": 5226,
+					"restored": 6015
+				}
+			},
+			"noticed_by": "src/lib/state/document-autosave.test.ts: document autosave lifecycle > stops the losing tab on 409 and keeps its local draft through edits and retries"
+		},
+		{
+			"id": "outbox-late-success",
+			"guarantee": "durable-step-execution#lease-paired-fence",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "58 passed, 0 failed",
+				"broken": "57 passed, 1 failed",
+				"restored": "58 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "58 passed, 0 failed",
+				"broken": "57 passed, 1 failed",
+				"restored": "58 passed, 0 failed",
+				"ms": {
+					"baseline": 13048,
+					"broken": 13298,
+					"restored": 14628
+				}
+			},
+			"noticed_by": "src/lib/server/notifications/outbox.pglite.test.ts: notification outbox > markSent > is rejected when the fence is stale"
+		},
+		{
+			"id": "outbox-late-failure",
+			"guarantee": "durable-step-execution#lease-paired-fence",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "58 passed, 0 failed",
+				"broken": "57 passed, 1 failed",
+				"restored": "58 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "58 passed, 0 failed",
+				"broken": "57 passed, 1 failed",
+				"restored": "58 passed, 0 failed",
+				"ms": {
+					"baseline": 14061,
+					"broken": 14517,
+					"restored": 15474
+				}
+			},
+			"noticed_by": "src/lib/server/notifications/outbox.pglite.test.ts: notification outbox > markFailed > is rejected when the fence is stale"
+		},
+		{
+			"id": "outbox-reclaims-running",
+			"guarantee": "durable-step-execution#lease-paired-fence",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "58 passed, 0 failed",
+				"broken": "57 passed, 1 failed",
+				"restored": "58 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "58 passed, 0 failed",
+				"broken": "57 passed, 1 failed",
+				"restored": "58 passed, 0 failed",
+				"ms": {
+					"baseline": 13863,
+					"broken": 14077,
+					"restored": 16315
+				}
+			},
+			"noticed_by": "src/lib/server/notifications/outbox.pglite.test.ts: notification outbox > reclaimStaleDeliveries > leaves a row that is legitimately mid-send alone"
+		},
+		{
+			"id": "outbox-claims-locked-rows",
+			"guarantee": "durable-step-execution#conditional-transitions",
+			"first_run": {
+				"verdict": "survived",
+				"untouched": "56 passed, 0 failed",
+				"broken": "56 passed, 0 failed",
+				"restored": "56 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "survived",
+				"untouched": "56 passed, 0 failed",
+				"broken": "56 passed, 0 failed",
+				"restored": "56 passed, 0 failed",
+				"ms": {
+					"baseline": 14004,
+					"broken": 13439,
+					"restored": 13528
+				}
+			},
+			"tolerated": "The claim is one statement, so the wait lasts as long as another claim; no delivery is claimed twice."
+		},
+		{
+			"id": "proposal-approve-after-reject",
+			"guarantee": "durable-step-execution#conditional-transitions",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "56 passed, 0 failed",
+				"broken": "54 passed, 2 failed",
+				"restored": "56 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "56 passed, 0 failed",
+				"broken": "54 passed, 2 failed",
+				"restored": "56 passed, 0 failed",
+				"ms": {
+					"baseline": 14946,
+					"broken": 15235,
+					"restored": 14063
+				}
+			},
+			"noticed_by": "src/lib/server/db/ai/proposals.pglite.test.ts: proposal lifecycle > transitions pending → approved only once"
+		},
+		{
+			"id": "proposal-commits-behind-failure",
+			"guarantee": "durable-step-execution#lease-paired-fence",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "58 passed, 0 failed",
+				"broken": "57 passed, 1 failed",
+				"restored": "58 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "58 passed, 0 failed",
+				"broken": "57 passed, 1 failed",
+				"restored": "58 passed, 0 failed",
+				"ms": {
+					"baseline": 15012,
+					"broken": 14170,
+					"restored": 13665
+				}
+			},
+			"noticed_by": "src/lib/server/ai/proposals/execute-proposal.pglite.test.ts: executeProposal > commits no further step once the run was healed to interrupted"
+		},
+		{
+			"id": "rag-vector-search-every-owner",
+			"guarantee": "layered-rag#single-tenant-filter",
+			"first_run": {
+				"verdict": "detected elsewhere",
+				"untouched": "149 passed, 0 failed",
+				"broken": "98 passed, 51 failed",
+				"restored": "149 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "150 passed, 0 failed",
+				"broken": "88 passed, 62 failed",
+				"restored": "150 passed, 0 failed",
+				"ms": {
+					"baseline": 23761,
+					"broken": 22820,
+					"restored": 23167
+				}
+			},
+			"noticed_by": "src/lib/server/retrieval/tiers/source-scope.pglite.test.ts: sourceScope in the tier SQL > closer text of another owner takes no place in any tier"
+		},
+		{
+			"id": "rag-final-read-every-owner",
+			"guarantee": "layered-rag#single-tenant-filter",
+			"first_run": {
+				"verdict": "survived",
+				"untouched": "149 passed, 0 failed",
+				"broken": "149 passed, 0 failed",
+				"restored": "149 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "survived",
+				"untouched": "150 passed, 0 failed",
+				"broken": "150 passed, 0 failed",
+				"restored": "150 passed, 0 failed",
+				"ms": {
+					"baseline": 22075,
+					"broken": 21724,
+					"restored": 20539
+				}
+			},
+			"tolerated": "Both searches before it filter by owner, so no other owner’s id reaches this read."
+		},
+		{
+			"id": "rag-parent-search-every-owner",
+			"guarantee": "layered-rag#single-tenant-filter",
+			"first_run": {
+				"verdict": "survived",
+				"untouched": "149 passed, 0 failed",
+				"broken": "149 passed, 0 failed",
+				"restored": "149 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "150 passed, 0 failed",
+				"broken": "149 passed, 1 failed",
+				"restored": "150 passed, 0 failed",
+				"ms": {
+					"baseline": 20512,
+					"broken": 21931,
+					"restored": 21032
+				}
+			},
+			"noticed_by": "src/lib/server/retrieval/tiers/source-scope.pglite.test.ts: sourceScope in the tier SQL > closer text of another owner takes no place in any tier"
+		},
+		{
+			"id": "rag-graph-seeds-every-owner",
+			"guarantee": "layered-rag#single-tenant-filter",
+			"first_run": {
+				"verdict": "survived",
+				"untouched": "149 passed, 0 failed",
+				"broken": "149 passed, 0 failed",
+				"restored": "149 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "150 passed, 0 failed",
+				"broken": "149 passed, 1 failed",
+				"restored": "150 passed, 0 failed",
+				"ms": {
+					"baseline": 21611,
+					"broken": 20871,
+					"restored": 19952
+				}
+			},
+			"noticed_by": "src/lib/server/retrieval/tiers/source-scope.pglite.test.ts: sourceScope in the tier SQL > closer text of another owner takes no place in any tier"
+		},
+		{
+			"id": "answer-link-any-host",
+			"guarantee": "untrusted-content-boundary#no-image-unlisted-link",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "40 passed, 0 failed",
+				"broken": "28 passed, 12 failed",
+				"restored": "40 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "40 passed, 0 failed",
+				"broken": "28 passed, 12 failed",
+				"restored": "40 passed, 0 failed",
+				"ms": {
+					"baseline": 3649,
+					"broken": 3737,
+					"restored": 4020
+				}
+			},
+			"noticed_by": "src/lib/utils/markdown.test.ts: renderMarkdown — untrusted link policy (model output) > defaults to untrusted, so a new caller gets the safe behaviour"
+		},
+		{
+			"id": "answer-link-host-suffix",
+			"guarantee": "untrusted-content-boundary#no-image-unlisted-link",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "40 passed, 0 failed",
+				"broken": "39 passed, 1 failed",
+				"restored": "40 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "40 passed, 0 failed",
+				"broken": "39 passed, 1 failed",
+				"restored": "40 passed, 0 failed",
+				"ms": {
+					"baseline": 3802,
+					"broken": 4458,
+					"restored": 4346
+				}
+			},
+			"noticed_by": "src/lib/utils/markdown.test.ts: renderMarkdown — untrusted link policy (model output) > matches the host exactly — no suffix trick"
+		},
+		{
+			"id": "answer-image",
+			"guarantee": "untrusted-content-boundary#no-image-unlisted-link",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "40 passed, 0 failed",
+				"broken": "38 passed, 2 failed",
+				"restored": "40 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "40 passed, 0 failed",
+				"broken": "38 passed, 2 failed",
+				"restored": "40 passed, 0 failed",
+				"ms": {
+					"baseline": 4216,
+					"broken": 3115,
+					"restored": 3624
+				}
+			},
+			"noticed_by": "src/lib/utils/markdown.test.ts: renderMarkdown — script and tag surface > drops img — the automatic-beacon vector"
+		},
+		{
+			"id": "result-closes-its-frame",
+			"guarantee": "untrusted-content-boundary#user-results-escaped",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "23 passed, 0 failed",
+				"broken": "18 passed, 5 failed",
+				"restored": "23 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "23 passed, 0 failed",
+				"broken": "18 passed, 5 failed",
+				"restored": "23 passed, 0 failed",
+				"ms": {
+					"baseline": 40475,
+					"broken": 41806,
+					"restored": 32908
+				}
+			},
+			"noticed_by": "src/lib/server/ai/tool-approval.gate.test.ts: the untrusted boundary covers the tool set a turn mounts > every user-origin tool of a composed turn answers the model with one escaped element"
+		},
+		{
+			"id": "result-undeclared-trusted",
+			"guarantee": "untrusted-content-boundary#origin-reach-declared",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "13 passed, 0 failed",
+				"broken": "12 passed, 1 failed",
+				"restored": "13 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "13 passed, 0 failed",
+				"broken": "12 passed, 1 failed",
+				"restored": "13 passed, 0 failed",
+				"ms": {
+					"baseline": 3029,
+					"broken": 3598,
+					"restored": 3450
+				}
+			},
+			"noticed_by": "src/lib/server/ai/untrusted-content.gate.test.ts: leg 1 — untrusted input is bounded > every desk tool and every external tool returns user content; the other chatbot tools return system corpora only"
+		},
+		{
+			"id": "work-shared-across-owners",
+			"guarantee": "bounded-work-coalescing#exact-identity-joins",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "8 passed, 0 failed",
+				"broken": "7 passed, 1 failed",
+				"restored": "8 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "11 passed, 0 failed",
+				"broken": "10 passed, 1 failed",
+				"restored": "11 passed, 0 failed",
+				"ms": {
+					"baseline": 2770,
+					"broken": 2410,
+					"restored": 2486
+				}
+			},
+			"noticed_by": "src/lib/server/resilience/work-coalescing.test.ts: defineWorkCoalescing > never joins across scopes: the same work for another owner is its own run"
+		},
+		{
+			"id": "work-key-ambiguous",
+			"guarantee": "bounded-work-coalescing#exact-identity-joins",
+			"first_run": {
+				"verdict": "survived",
+				"untouched": "8 passed, 0 failed",
+				"broken": "8 passed, 0 failed",
+				"restored": "8 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "11 passed, 0 failed",
+				"broken": "10 passed, 1 failed",
+				"restored": "11 passed, 0 failed",
+				"ms": {
+					"baseline": 2661,
+					"broken": 2735,
+					"restored": 3485
+				}
+			},
+			"noticed_by": "src/lib/server/resilience/work-coalescing.test.ts: defineWorkCoalescing > never joins two owners whose id and work would spell the same text"
+		},
+		{
+			"id": "work-starts-for-nobody",
+			"guarantee": "bounded-work-coalescing#leave-without-cancelling",
+			"first_run": null,
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "11 passed, 0 failed",
+				"broken": "10 passed, 1 failed",
+				"restored": "11 passed, 0 failed",
+				"ms": {
+					"baseline": 3098,
+					"broken": 3109,
+					"restored": 3689
+				}
+			},
+			"noticed_by": "src/lib/server/resilience/work-coalescing.test.ts: defineWorkCoalescing > starts nothing for a caller already gone, and does not count it in a run of others"
+		},
+		{
+			"id": "work-gone-caller-counted",
+			"guarantee": "bounded-work-coalescing#leave-without-cancelling",
+			"first_run": null,
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "11 passed, 0 failed",
+				"broken": "10 passed, 1 failed",
+				"restored": "11 passed, 0 failed",
+				"ms": {
+					"baseline": 3546,
+					"broken": 3786,
+					"restored": 3430
+				}
+			},
+			"noticed_by": "src/lib/server/resilience/work-coalescing.test.ts: defineWorkCoalescing > starts nothing for a caller already gone, and does not count it in a run of others"
+		},
+		{
+			"id": "work-failure-not-told",
+			"guarantee": "bounded-work-coalescing#shared-outcome-not-memoized",
+			"first_run": null,
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "11 passed, 0 failed",
+				"broken": "10 passed, 1 failed",
+				"restored": "11 passed, 0 failed",
+				"ms": {
+					"baseline": 3528,
+					"broken": 3594,
+					"restored": 3440
+				}
+			},
+			"noticed_by": "src/lib/server/resilience/work-coalescing.test.ts: defineWorkCoalescing > tells a caller that could still give up when the work fails"
+		},
+		{
+			"id": "work-one-over-budget",
+			"guarantee": "bounded-work-coalescing#admission-atomic",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "8 passed, 0 failed",
+				"broken": "6 passed, 2 failed",
+				"restored": "8 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "11 passed, 0 failed",
+				"broken": "9 passed, 2 failed",
+				"restored": "11 passed, 0 failed",
+				"ms": {
+					"baseline": 3324,
+					"broken": 8361,
+					"restored": 3196
+				}
+			},
+			"noticed_by": "src/lib/server/resilience/work-coalescing.test.ts: defineWorkCoalescing > admits distinct work up to the budget and refuses the next before any allocation"
+		},
+		{
+			"id": "work-slot-freed-early",
+			"guarantee": "bounded-work-coalescing#leave-without-cancelling",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "8 passed, 0 failed",
+				"broken": "7 passed, 1 failed",
+				"restored": "8 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "11 passed, 0 failed",
+				"broken": "10 passed, 1 failed",
+				"restored": "11 passed, 0 failed",
+				"ms": {
+					"baseline": 3159,
+					"broken": 2438,
+					"restored": 2412
+				}
+			},
+			"noticed_by": "src/lib/server/resilience/work-coalescing.test.ts: defineWorkCoalescing > starts fresh instead of joining a run its last participant abandoned, within the budget"
+		},
+		{
+			"id": "work-cancelled-for-everyone",
+			"guarantee": "bounded-work-coalescing#leave-without-cancelling",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "8 passed, 0 failed",
+				"broken": "7 passed, 1 failed",
+				"restored": "8 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "11 passed, 0 failed",
+				"broken": "9 passed, 2 failed",
+				"restored": "11 passed, 0 failed",
+				"ms": {
+					"baseline": 3264,
+					"broken": 3352,
+					"restored": 3335
+				}
+			},
+			"noticed_by": "src/lib/server/resilience/work-coalescing.test.ts: defineWorkCoalescing > lets one participant leave without cancelling the others; the run aborts only when the last leaves"
+		},
+		{
+			"id": "render-budget-shared-with-accounts",
+			"guarantee": "static-delivery#request-state-budgeted",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "17 passed, 0 failed",
+				"broken": "16 passed, 1 failed",
+				"restored": "17 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "17 passed, 0 failed",
+				"broken": "16 passed, 1 failed",
+				"restored": "17 passed, 0 failed",
+				"ms": {
+					"baseline": 3572,
+					"broken": 3535,
+					"restored": 3288
+				}
+			},
+			"noticed_by": "src/lib/server/http/render-budget.test.ts: admitRender > counts each account on its own budget, apart from the visitors without one"
+		},
+		{
+			"id": "render-budget-suspended-account",
+			"guarantee": "static-delivery#request-state-budgeted",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "17 passed, 0 failed",
+				"broken": "15 passed, 2 failed",
+				"restored": "17 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "17 passed, 0 failed",
+				"broken": "15 passed, 2 failed",
+				"restored": "17 passed, 0 failed",
+				"ms": {
+					"baseline": 3302,
+					"broken": 3640,
+					"restored": 3696
+				}
+			},
+			"noticed_by": "src/lib/server/http/render-budget.test.ts: admitRender > counts a suspended account with the visitors without one"
+		},
+		{
+			"id": "render-budget-never-refuses",
+			"guarantee": "static-delivery#request-state-budgeted",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "17 passed, 0 failed",
+				"broken": "13 passed, 4 failed",
+				"restored": "17 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "17 passed, 0 failed",
+				"broken": "13 passed, 4 failed",
+				"restored": "17 passed, 0 failed",
+				"ms": {
+					"baseline": 3843,
+					"broken": 3686,
+					"restored": 3583
+				}
+			},
+			"noticed_by": "src/lib/server/http/render-budget.test.ts: admitRender > renders within the budget, then sends a request with a query to the file"
+		},
+		{
+			"id": "cache-personal-without-owner",
+			"guarantee": "hierarchical-cache#declared-owner-scope",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "21 passed, 0 failed",
+				"broken": "20 passed, 1 failed",
+				"restored": "21 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "21 passed, 0 failed",
+				"broken": "20 passed, 1 failed",
+				"restored": "21 passed, 0 failed",
+				"ms": {
+					"baseline": 3637,
+					"broken": 3714,
+					"restored": 3597
+				}
+			},
+			"noticed_by": "src/lib/server/cache/tiered.test.ts: cacheKey > refuses a per-user key with no owner"
+		},
+		{
+			"id": "cache-personal-in-shared",
+			"guarantee": "hierarchical-cache#declared-owner-scope",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "21 passed, 0 failed",
+				"broken": "20 passed, 1 failed",
+				"restored": "21 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "21 passed, 0 failed",
+				"broken": "20 passed, 1 failed",
+				"restored": "21 passed, 0 failed",
+				"ms": {
+					"baseline": 3530,
+					"broken": 3977,
+					"restored": 3471
+				}
+			},
+			"noticed_by": "src/lib/server/cache/tiered.test.ts: cacheKey > refuses an owner on a shared policy"
+		},
+		{
+			"id": "cache-owner-not-encoded",
+			"guarantee": "hierarchical-cache#declared-owner-scope",
+			"first_run": {
+				"verdict": "detected",
+				"untouched": "21 passed, 0 failed",
+				"broken": "20 passed, 1 failed",
+				"restored": "21 passed, 0 failed"
+			},
+			"second_run": {
+				"verdict": "detected",
+				"untouched": "21 passed, 0 failed",
+				"broken": "20 passed, 1 failed",
+				"restored": "21 passed, 0 failed",
+				"ms": {
+					"baseline": 3422,
+					"broken": 2777,
+					"restored": 2435
+				}
+			},
+			"noticed_by": "src/lib/server/cache/tiered.test.ts: cacheKey > keeps two owners apart when an owner contains the separator"
+		}
+	]
+}

@@ -177,7 +177,6 @@ async function askUpstream(
 		const envelope = await bulkheadFor(source).run(() => {
 			const ceiling = startDeadline(SOURCE_CEILING_MS);
 			return ceiling.run(async (expired) => {
-				abandoned.throwIfAborted();
 				const limit = DAILY_QUOTA[source.id as LiveNameSourceId];
 				if (limit !== undefined && !(await takeDailyQuota(source.id, limit, base.now()))) {
 					throw new NameSourceError('quota_exhausted', `${source.id} spent its daily quota`);
@@ -188,14 +187,18 @@ async function askUpstream(
 				abandoned.throwIfAborted();
 				return { retrievedAt, matches };
 			});
-		});
+		}, abandoned);
 		await breaker.recordSuccess(source.id);
 		return envelope;
 	} catch (err) {
 		const status = coverageStatusFor(err);
 		if (err instanceof NameSourceError && err.kind === 'rate_limited') {
 			await breaker.trip(source.id, err.retryAfterSeconds);
-		} else if (!(err instanceof ResilienceError) && (status === 'unavailable' || status === 'timed_out')) {
+		} else if (
+			!abandoned.aborted &&
+			!(err instanceof ResilienceError) &&
+			(status === 'unavailable' || status === 'timed_out')
+		) {
 			await breaker.recordFailure(source.id);
 		}
 		throw err;
