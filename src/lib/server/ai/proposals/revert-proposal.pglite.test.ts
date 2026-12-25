@@ -3,6 +3,7 @@
  * a file the user touched after the plan is left alone and named as a conflict, the undo
  * runs once however often it is asked for, and the receipts and message say what happened.
  */
+import { globSync, readFileSync } from 'node:fs';
 import type { PGlite } from '@electric-sql/pglite';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -10,6 +11,7 @@ import { makeConversation, makeUser } from '#lib/server/test/fixtures.ts';
 import { conversation, message } from '../../db/schema/ai/conversation';
 import { agentProposal } from '../../db/schema/ai/proposal';
 import { user } from '../../db/schema/auth/_better-auth';
+import { fileRevision } from '../../db/schema/desk/revision';
 
 let testClient: PGlite;
 
@@ -226,6 +228,26 @@ describe('revertProposal', () => {
 
 		expect((await revertProposal(row, USER.id))?.revert?.status).toBe('reverted');
 		expect((await getSpreadsheetByFileId(sheet.id, USER.id))?.spreadsheet.cells.A1?.v).toBe(1);
+		const writes = await db.select().from(fileRevision).where(eq(fileRevision.fileId, sheet.id));
+		expect(writes.map(({ source, userId }) => ({ source, userId }))).toEqual(
+			expect.arrayContaining([{ source: 'user', userId: USER.id }]),
+		);
+	});
+
+	it('the claim itself refuses a stranger, and it is the one way an undo starts', async () => {
+		const { row } = await ran([
+			{ toolName: 'desk_create_markdown', args: { name: 'Mine', content: 'x' }, action: 'Create Mine' },
+		]);
+		expect(await claimRevert(row.id, OTHER.id)).toBeNull();
+		expect(await getProposal(row.id)).toMatchObject({ revertStatus: null, revertedBy: null });
+		expect(await claimRevert(row.id, USER.id)).toMatchObject({ revertStatus: 'reverting', revertedBy: USER.id });
+
+		const sources = globSync('src/**/*.ts')
+			.filter((path) => !path.endsWith('.test.ts'))
+			.map((path) => ({ path, source: readFileSync(path, 'utf8') }));
+		const matching = (pattern: RegExp) => sources.filter(({ source }) => pattern.test(source)).map(({ path }) => path);
+		expect(matching(/\brevertStatus:\s*'reverting'/)).toEqual(['src/lib/server/db/ai/proposals.ts']);
+		expect(matching(/(?<!function )\bclaimRevert\(/)).toEqual(['src/lib/server/ai/proposals/revert-proposal.ts']);
 	});
 
 	// A plan that ran before recovery points were recorded would "succeed" while undoing nothing.

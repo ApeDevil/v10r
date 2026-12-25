@@ -331,6 +331,18 @@ describe('DeskBotSession client actions', () => {
 		expect(chat.init.sendAutomaticallyWhen({ messages: waiting })).toBe(false);
 	});
 
+	it('does not continue a reloaded thread whose client result an earlier session settled', async () => {
+		const { chat, focus } = await mounted();
+		const reloaded = thread(
+			callPart('call_old', 'desk_focus_panel', { state: 'output-available', output: { status: 'completed' } }),
+		);
+		chat.messages = reloaded;
+		await settled();
+		expect(chat.init.sendAutomaticallyWhen({ messages: reloaded })).toBe(false);
+		expect(focus).not.toHaveBeenCalled();
+		expect(chat.addToolOutput).not.toHaveBeenCalled();
+	});
+
 	it('waits for every call of the step before it continues', async () => {
 		const { chat } = await mounted();
 		chat.messages = thread(callPart('call_1', 'desk_focus_panel'), callPart('call_2', 'desk_close_panel'));

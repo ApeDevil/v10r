@@ -12,11 +12,6 @@
 		"missing": "assertion",
 		"needed": "Assert that the scopes a session may grant an AI turn are a strict subset of what its own doors allow the user."
 	},
-	"multi-client-core#userid-by-closure": {
-		"risk": "high",
-		"missing": "assertion",
-		"needed": "Assert that both chat routes refuse a request without a session before a tool factory runs."
-	},
 	"mcp-protocol-evolution#one-factory-both-eras": {
 		"risk": "medium",
 		"missing": "combination"
@@ -55,7 +50,7 @@
 	"agentic-architecture#remote-answer-is-claim": {
 		"risk": "high",
 		"missing": "assertion",
-		"needed": "Assert for an MCP answer what is asserted for A2A: bounded, wrapped, and never read by an authorization decision."
+		"needed": "Render the receipt of an MCP answer and assert that the page calls it the peer’s claim."
 	},
 	"agentic-architecture#maturity-graded-separately": {
 		"risk": "low",
@@ -259,23 +254,13 @@
 	},
 	"ai-tool-harness#single-mutation-door": {
 		"risk": "high",
-		"missing": "breadth",
-		"needed": "Follow imports through other modules when scanning for the desk mutations."
-	},
-	"ai-surfaces#chatbot-no-desk-effects": {
-		"risk": "high",
-		"missing": "assertion",
-		"needed": "Read a whole chatbot turn's stream and assert it holds no desk effect and stores no proposal."
+		"missing": "review",
+		"needed": "The one function checks scope and the reviewed baseline; the approval is checked by the route before it. Imports through another module are not followed either."
 	},
 	"deskbot-approval-gate#tool-layer-sentinel": {
 		"risk": "high",
-		"missing": "combination",
-		"needed": "Review the four checks as one group: every gated tool, the single rule, the issued sentinel."
-	},
-	"deskbot-approval-gate#approval-binds-execution": {
-		"risk": "high",
-		"missing": "assertion",
-		"needed": "Approve a plan and assert that no model is called afterwards."
+		"missing": "review",
+		"needed": "Not a group yet: every gated tool is asserted, but no module of the application calls requiresApproval(risk). The tools ask on their own, and the showcase topology repeats the rule."
 	},
 	"deskbot-approval-gate#interrupted-run-fenced": {
 		"risk": "high",
@@ -286,16 +271,6 @@
 		"risk": "high",
 		"missing": "combination",
 		"needed": "Review the two groups together: order of compensation, and conflicts kept."
-	},
-	"deskbot-approval-gate#undo-outside-tool-surface": {
-		"risk": "high",
-		"missing": "assertion",
-		"needed": "Assert that no mounted tool's name or schema reaches the undo."
-	},
-	"deskbot-approval-gate#undo-owner-only": {
-		"risk": "high",
-		"missing": "breadth",
-		"needed": "Assert the owner condition on every caller of the claim, or that there is one caller."
 	},
 	"deskbot-approval-gate#approval-single-use": {
 		"risk": "high",
@@ -1029,17 +1004,12 @@
 	},
 	"untrusted-content-boundary#egress-needs-approval": {
 		"risk": "high",
-		"missing": "assertion",
-		"needed": "Follow the imports of each tool module, and drive the A2A delegation tool through a turn as the MCP tools are."
+		"missing": "review",
+		"needed": "Search tools send the query to the configured embedding provider without an approval: decide whether the claim means that provider too."
 	},
 	"agent-actions#risk-executor-catalogue": {
 		"risk": "medium",
 		"missing": "breadth"
-	},
-	"agent-actions#client-tool-not-server": {
-		"risk": "high",
-		"missing": "combination",
-		"needed": "Review the four checks as one group: no execute, no replay, contract read before the model."
 	},
 	"agent-actions#requested-not-confirmed": {
 		"risk": "medium",
@@ -1051,13 +1021,13 @@
 	},
 	"agent-actions#result-never-authorizes": {
 		"risk": "high",
-		"missing": "assertion",
-		"needed": "Send a client result that claims an approval into a turn with a pending proposal and assert that the proposal stays pending."
+		"missing": "review",
+		"needed": "A client result is shown to authorize nothing. The second half says more than the rule: creating a file is a stored change without an approval."
 	},
 	"agent-actions#continue-only-settled": {
 		"risk": "high",
 		"missing": "assertion",
-		"needed": "Reload a thread that holds a client result this session did not settle and assert that nothing continues."
+		"needed": "A step that holds a settled client action and an approval request still continues the turn. Fix the session, then assert that it waits."
 	},
 	"agent-actions#registered-operations-only": {
 		"risk": "high",
@@ -1066,8 +1036,8 @@
 	},
 	"mcp-client#external-user-origin-write": {
 		"risk": "high",
-		"missing": "combination",
-		"needed": "The rule is asserted over every policy and hint combination and on a live peer: review the two as one group."
+		"missing": "review",
+		"needed": "Not a group yet: an unlisted tool with a destructive hint is asserted as destructive, where the claim says write."
 	},
 	"mcp-app-provider#view-read-only-networkless": {
 		"risk": "medium",
@@ -1097,11 +1067,6 @@
 		"risk": "medium",
 		"missing": "assertion"
 	},
-	"agent-to-agent#remote-answer-is-claim": {
-		"risk": "high",
-		"missing": "breadth",
-		"needed": "Assert verified: false on every refusal path."
-	},
 	"agent-to-agent#no-shared-task-store": {
 		"risk": "high",
 		"missing": "assertion",
@@ -1114,8 +1079,8 @@
 	},
 	"agent-to-agent#approved-listed-delegation": {
 		"risk": "high",
-		"missing": "assertion",
-		"needed": "Drive the assistant's turn and the real approval door, not the fake domain."
+		"missing": "environment",
+		"needed": "Two PostgreSQL connections approving one delegation at the same moment."
 	},
 	"agent-to-agent#served-skill-no-delegation": {
 		"risk": "medium",
@@ -1130,11 +1095,6 @@
 		"risk": "high",
 		"missing": "combination",
 		"needed": "Review the three checks as one group: the policy, and both places that call it."
-	},
-	"generative-ui#press-not-approval": {
-		"risk": "high",
-		"missing": "assertion",
-		"needed": "Send a press into a conversation with a pending proposal and assert that the proposal stays pending."
 	},
 	"generative-ui#press-admitted-once": {
 		"risk": "medium",

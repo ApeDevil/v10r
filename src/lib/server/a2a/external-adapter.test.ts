@@ -324,6 +324,7 @@ describe('A2A delegation adapter — what the peer answers', () => {
 		);
 		expect(receipt).toMatchObject({ outcome: 'failed', delivery: 'sent', reason: 'peer_declined' });
 		expect(receipt.result).toContain('not today');
+		expect(receipt.result).toContain('"verified":false');
 		expect(receipt.remoteTask).toEqual({ taskId: 't', contextId: 'c' });
 	});
 
@@ -340,6 +341,7 @@ describe('A2A delegation adapter — what the peer answers', () => {
 		);
 		expect(receipt).toMatchObject({ outcome: 'failed', delivery: 'sent', reason: 'invalid_answer' });
 		expect(receipt.result).not.toContain('"status":"reported"');
+		expect(receipt.result).toContain('"verified":false');
 	});
 
 	it('a timeout after the send is unknown and possibly sent — never retried', async () => {

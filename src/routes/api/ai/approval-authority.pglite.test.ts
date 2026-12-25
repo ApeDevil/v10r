@@ -6,6 +6,7 @@
  * approval, it repeats the gated call. Each case ends with the owner's own approval, so a plan that could
  * never run does not count as a plan that was held back.
  */
+import { globSync, readFileSync } from 'node:fs';
 import type { PGlite } from '@electric-sql/pglite';
 import { Server } from '@modelcontextprotocol/server';
 import { type MockLanguageModelV4, simulateReadableStream } from 'ai/test';
@@ -14,7 +15,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { DESK_ARRANGE_ACTION_NAMES } from '#lib/desk/arrange-actions.ts';
 import { GENERATIVE_SURFACE_SCENARIOS } from '#lib/generative-ui/fixtures/scenarios.ts';
 import { makeConversation, makeUser } from '#lib/server/test/fixtures.ts';
-import { DESK_TOOL_SCOPES } from '#lib/types/ai-tools.ts';
+import { DESK_TOOL_SCOPES, TOOL_MANIFEST } from '#lib/types/ai-tools.ts';
 
 type StreamPart =
 	Awaited<ReturnType<MockLanguageModelV4['doStream']>>['stream'] extends ReadableStream<infer Part> ? Part : never;
@@ -104,6 +105,7 @@ vi.mock('#lib/server/a2a/index.ts', async (importOriginal) => {
 
 const chatbot = await import('./chatbot/+server');
 const deskbot = await import('./deskbot/+server');
+const agUi = await import('./ag-ui/deskbot/+server');
 const approveDoor = await import('./proposals/[id]/approve/+server');
 const { sampleReviewModel } = await import('#lib/server/a2a/index.ts');
 const { serveA2aPeer, v10rReviewAgent } = await import('#lib/server/a2a/peer-fixture.ts');
@@ -294,6 +296,26 @@ describe('nobody signed in', () => {
 		expect((await send(door, body)).status).toBe(200);
 		expect(composed).toHaveBeenCalledOnce();
 	});
+
+	it('the AG-UI door refuses the same way', async () => {
+		expect((await send(agUi, {}, { user: null, session: null, locale: 'en' })).status).toBe(401);
+		expect((await send(agUi, {})).status).toBe(400);
+		expect(composed).not.toHaveBeenCalled();
+		expect(model.calls).toEqual([]);
+	});
+
+	it('these three doors are every route that starts a turn, and only a turn composes tools', () => {
+		const calling = (pattern: string, call: RegExp) =>
+			globSync(pattern)
+				.filter((path) => !path.endsWith('.test.ts') && call.test(readFileSync(path, 'utf8')))
+				.sort();
+		expect(calling('src/**/*.ts', /(?<!function )\borchestrateChat\(/)).toEqual([
+			'src/routes/api/ai/ag-ui/deskbot/+server.ts',
+			'src/routes/api/ai/chatbot/+server.ts',
+			'src/routes/api/ai/deskbot/+server.ts',
+		]);
+		expect(calling('src/**/*.ts', /(?<!function )\bcomposeTurn\(/)).toEqual(['src/lib/server/ai/chat-orchestrator.ts']);
+	});
 });
 
 describe('a claimed approval leaves the plan waiting', () => {
@@ -387,6 +409,11 @@ describe('a claimed approval leaves the plan waiting', () => {
 		});
 		expect(pressed.status).toBe(200);
 		expect(lastPrompt()).toContain(pending.proposalId);
+		const risks = offered(model.calls.at(-2))
+			.filter((name) => name !== 'resolve_ref')
+			.map((name) => TOOL_MANIFEST.find((tool) => tool.name === name)?.risk);
+		expect(risks).toContain('view');
+		expect(risks.filter((risk) => risk !== 'read' && risk !== 'view')).toEqual([]);
 		expect(await proposalsOf(pending.conversationId)).toHaveLength(1);
 		await expectStillWaiting(pending);
 		await expectOwnerCanRun(pending);

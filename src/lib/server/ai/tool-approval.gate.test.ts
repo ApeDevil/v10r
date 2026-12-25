@@ -116,6 +116,14 @@ describe('one door to a stored change', () => {
 			.map((path) => path.replace(/^.*server\/ai\//, ''));
 		expect(importers.sort()).toEqual(['proposals/revert-proposal.ts', 'tools/desk-execute.ts']);
 	});
+
+	it('the undo does not go through the executor: only the create tools and the approved replay call it', () => {
+		const callers = globSync('src/**/*.ts')
+			.filter((path) => !path.endsWith('.test.ts'))
+			.filter((path) => /(?<!function )\bexecuteDeskToolCall\(/.test(readFileSync(path, 'utf8')))
+			.map((path) => path.replace(/^.*server\/ai\//, ''));
+		expect(callers.sort()).toEqual(['proposals/execute-proposal.ts', 'tools/desk-create.ts']);
+	});
 });
 
 describe('the chatbot cannot act on the desk', () => {
