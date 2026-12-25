@@ -4,17 +4,18 @@
  * The owning domain supplies the rows and the compare-and-swap write; this module never sees
  * a table.
  */
-import { type EncryptionKeyRing, resealEnvelope } from './aes-gcm';
+import { type CredentialLocation, type EncryptionKeyRing, resealEnvelope } from './aes-gcm';
 
 export interface StoredEnvelope<K> {
 	key: K;
+	location: CredentialLocation;
 	envelope: string;
 }
 
 export interface ResealOutcome {
 	/** Envelopes moved onto the current key. */
 	resealed: number;
-	/** Envelopes no key of the ring opens — a key left the ring before this sweep finished. */
+	/** Envelopes no key of the ring opens for their record — a key left the ring too early, or the envelope was copied. */
 	unreadable: number;
 }
 
@@ -27,7 +28,7 @@ export async function resealEnvelopes<K>(
 	for (const row of rows) {
 		let next: string | null;
 		try {
-			next = await resealEnvelope(row.envelope, ring);
+			next = await resealEnvelope(row.envelope, ring, row.location);
 		} catch {
 			outcome.unreadable += 1;
 			continue;

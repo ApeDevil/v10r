@@ -1,0 +1,33 @@
+{
+	"stated": {
+		"device": null,
+		"operatingSystem": null,
+		"revision": null,
+		"refreshRateSettingHz": null,
+		"powerSource": null,
+		"powerSaver": null,
+		"thermalStatusBefore": null,
+		"thermalStatusAfter": null,
+		"brightnessPercent": null
+	},
+	"read": null,
+	"scenes": {
+		"unfold-svg": null,
+		"unfold-webgl": null,
+		"unfold-svg-reduced-motion": null,
+		"narrative-svg": null,
+		"narrative-svg-reduced-motion": null
+	},
+	"fallback": null,
+	"trace": null,
+	"checks": {
+		"screen-reader-names-links": null,
+		"screen-reader-announces-arrival": null,
+		"text-at-200-percent": null,
+		"scroll-from-a-glyph": null,
+		"readable-in-daylight": null,
+		"readable-in-grayscale": null,
+		"returns-from-background": null,
+		"rotation": null
+	}
+}
