@@ -39,7 +39,7 @@ async function leaveDesk(workspaceId: string, activeTab: string): Promise<Respon
 
 async function storedTab(id: string) {
 	const [row] = await db.select().from(deskWorkspace).where(eq(deskWorkspace.id, id));
-	return row.layout.root.activeTab;
+	return row.layout.root.type === 'leaf' ? row.layout.root.activeTab : null;
 }
 
 describe('a Desk arrangement saved on page exit', () => {
