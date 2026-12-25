@@ -77,7 +77,7 @@ describe('renderExcerpt — sections', () => {
 describe('renderExcerpt — windows', () => {
 	it('ends a window that stops early with the sections below it', () => {
 		const result = renderExcerpt('a.md', DOC, { startLine: 1, lineCount: 4 });
-		expect(result.text).toContain('more lines. Sections below — pass one as section: Nested (L5), Gamma (L10)');
+		expect(result.text).toContain('from start_line 5. Sections below — pass one as section: Nested (L5), Gamma (L10)');
 	});
 
 	it('adds nothing when the window reaches the end of the file', () => {
