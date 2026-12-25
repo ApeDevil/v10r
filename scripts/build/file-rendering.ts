@@ -8,6 +8,7 @@ const SERVER = `${process.cwd()}/.svelte-kit/output/server`;
 const STATIC = '.vercel/output/static';
 
 export interface PageNode {
+	universal?: { prerender?: unknown };
 	server?: { actions?: unknown; prerender?: unknown };
 }
 
