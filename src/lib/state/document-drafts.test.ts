@@ -112,4 +112,64 @@ describe('document draft slots', () => {
 		expect(next.snapshot).toMatchObject({ unsaved: false, conflict: false });
 		expect(storage.length).toBe(0);
 	});
+
+	it('a save of recovered work leaves what its first tab typed on, also after a refresh', async () => {
+		const storage = memoryStorage();
+		const server = { content: 'server', version: 0 };
+		const open = (writerId: string, device: Storage = storage) =>
+			createDocumentAutosave<string>({
+				load: async () => ({ ...server }),
+				save: async ({ content }) => ({ status: 'saved', version: Object.assign(server, { content }).version++ + 1 }),
+				drafts: createDocumentDrafts(() => device, slot(writerId)),
+				apply: () => {},
+			});
+		const typing = open('typing');
+		await typing.refresh();
+		typing.change('listed');
+		const refused = new Proxy(storage, {
+			get: (target, name) =>
+				name === 'setItem'
+					? () => {
+							throw new Error('quota');
+						}
+					: Reflect.get(target, name),
+		});
+		const recovering = open('recovering', refused);
+		await recovering.refresh();
+		recovering.recover(recovering.snapshot.recovery[0]);
+		typing.change('newer');
+		await recovering.refresh();
+		await recovering.flush();
+		expect(server.content).toBe('listed');
+		const next = open('next');
+		await next.refresh();
+		expect(next.snapshot.recovery).toMatchObject([{ content: 'newer' }]);
+	});
+
+	it('a draft turned back to the stored text is offered while an earlier save can still land', async () => {
+		const storage = memoryStorage();
+		const server = { content: 'start', version: 0 };
+		let land = () => {};
+		const open = (writerId: string) =>
+			createDocumentAutosave<string>({
+				load: async () => ({ ...server }),
+				save: ({ content }) =>
+					new Promise(() => {
+						land = () => Object.assign(server, { content, version: 1 });
+					}),
+				drafts: createDocumentDrafts(() => storage, slot(writerId)),
+				apply: () => {},
+			});
+		const closed = open('closed');
+		await closed.refresh();
+		closed.change('wrong');
+		void closed.flush();
+		await Promise.resolve();
+		closed.change('start');
+		const next = open('next');
+		await next.refresh();
+		land();
+		await next.refresh();
+		expect(next.snapshot.recovery).toMatchObject([{ content: 'start' }]);
+	});
 });

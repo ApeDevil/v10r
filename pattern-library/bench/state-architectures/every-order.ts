@@ -3,17 +3,24 @@ import { createSheetServer, sheetStorage } from './sheet-server.ts';
 
 const CELLS = ['A1', 'B1', 'C1'];
 
-/** `tabs` opens the sheet twice for the same person; `interruptions` loses requests and answers. */
+/**
+ * `tabs` opens the sheet twice for the same person; `interruptions` loses requests and answers.
+ * `delays` lets reads and saves overlap in one cell: a read is answered later than it was asked, and
+ * a save nobody waits for any more can still land. No page crashes there.
+ */
 export interface Situation {
 	steps: number;
 	tabs: 1 | 2;
 	interruptions: boolean;
+	delays?: boolean;
 }
 
 export interface Findings {
 	orders: number;
 	/** Orders after which a text the person typed is neither stored, shown nor backed up. */
 	lost: number;
+	/** Orders with delays after which the server holds something else than the person last chose. */
+	overruled: number;
 	/** Orders in which another writer's text was replaced and nobody was told. */
 	replacedUnseen: number;
 	/** Orders that report a conflict although nobody else wrote. */
@@ -38,17 +45,21 @@ interface Request {
 	answer(): void;
 	fail(): void;
 }
+type Read = Pick<Request, 'arrive' | 'answer'> & { arrived: boolean };
 
-function createWorld(create: SheetEditorFactory, { tabs, interruptions }: Situation) {
+function createWorld(create: SheetEditorFactory, { tabs, interruptions, delays = false }: Situation) {
 	const start = Object.fromEntries(CELLS.map((label) => [label, `start ${label}`]));
 	const server = createSheetServer(evaluated((label) => start[label], CELLS));
 	const storage = sheetStorage();
-	const everStored = new Set<string>();
+	const everStored = new Set(Object.values(start));
 	const foreign = new Set<string>();
 	const owed = new Map<string, string>();
 	const typedBy = new Map<string, number>();
 	const overwrites = new Set<string>();
 	let written = 0;
+	/** An edit turned back before its text was stored is no edit: the text of another writer may then show. */
+	let ownTextLanded = false;
+	let lastTyped = start.B1;
 	let crossed = false;
 	let replacedUnseen = false;
 
@@ -56,11 +67,40 @@ function createWorld(create: SheetEditorFactory, { tabs, interruptions }: Situat
 
 	const openPage = (user = 'ada', file = 'budget') => {
 		const told = new Set<string>();
-		const page = { wire: null as Request | null, told, consent: false, loaded: stored() };
+		const page = {
+			wire: null as Request | null,
+			reads: [] as Read[],
+			abandoned: [] as Request['arrive'][],
+			opened: false,
+			told,
+			consent: false,
+			loaded: stored(),
+		};
 		const editor = create({
 			async load() {
-				page.loaded = stored();
-				return server.load();
+				if (!delays || !page.opened) {
+					page.opened = true;
+					page.loaded = stored();
+					return server.load();
+				}
+				return new Promise((resolve) => {
+					let found: { texts: string[]; sheet: ReturnType<typeof server.load> } | null = null;
+					const read: Read = {
+						arrived: false,
+						arrive() {
+							found ??= { texts: stored(), sheet: server.load() };
+							read.arrived = true;
+						},
+						answer() {
+							read.arrive();
+							page.reads = page.reads.filter((other) => other !== read);
+							const { texts, sheet } = found as NonNullable<typeof found>;
+							page.loaded = texts;
+							resolve(sheet);
+						},
+					};
+					page.reads.push(read);
+				});
 			},
 			save: (save) =>
 				new Promise((resolve, reject) => {
@@ -69,6 +109,10 @@ function createWorld(create: SheetEditorFactory, { tabs, interruptions }: Situat
 						if (answer) return;
 						const before = stored();
 						answer = server.save(save);
+						if (delays && answer.status === 'saved' && stored()[1] !== before[1]) {
+							ownTextLanded = true;
+							if (stored()[1] !== lastTyped) owed.set('B1', lastTyped);
+						}
 						for (const [at, text] of stored().entries()) {
 							everStored.add(text);
 							if (text !== before[at] && foreign.has(before[at]) && !told.has(before[at]) && !page.consent) {
@@ -86,6 +130,7 @@ function createWorld(create: SheetEditorFactory, { tabs, interruptions }: Situat
 						},
 						fail() {
 							page.wire = null;
+							if (delays && !answer) page.abandoned.push(arrive);
 							reject(new Error('no answer'));
 						},
 					};
@@ -112,11 +157,11 @@ function createWorld(create: SheetEditorFactory, { tabs, interruptions }: Situat
 			}
 		}
 	};
-	const type = (tab: Tab, at: number, label: string) => {
+	const type = (tab: Tab, at: number, label: string, text = `ada ${++written}`) => {
 		crossed ||= tab.editor.status.offers > 0 || (typedBy.get(label) ?? at) !== at;
 		typedBy.set(label, at);
-		const text = `ada ${++written}`;
 		owed.set(label, text);
+		lastTyped = text;
 		tab.editor.type(label, text);
 		tab.editor.commit();
 	};
@@ -127,10 +172,41 @@ function createWorld(create: SheetEditorFactory, { tabs, interruptions }: Situat
 		}
 	};
 	const keepMine = (tab: Tab) => {
-		if (tab.editor.status.conflict === 'whole sheet') tab.page.consent = true;
+		const { conflict } = tab.editor.status;
+		if (conflict === 'whole sheet') tab.page.consent = true;
+		if (delays && conflict) {
+			for (const label of typedBy.keys()) {
+				const text = tab.editor.shown(label);
+				if (ownTextLanded || text !== start[label]) owed.set(label, text);
+			}
+		}
 		return tab.editor.keepMine();
 	};
 
+	const turnBack = (tab: Tab, at: number) => {
+		type(tab, at, 'B1', start.B1);
+		if (!ownTextLanded) owed.delete('B1');
+	};
+	const delayedActionsOf = (tab: Tab, at: number): Record<string, () => unknown> => {
+		const { page, editor } = tab;
+		const { unsaved, conflict } = editor.status;
+		const [read] = page.reads;
+		return {
+			'types B1': () => type(tab, at, 'B1'),
+			...(typedBy.has('B1') && editor.shown('B1') !== start.B1 && { 'turns B1 back': () => turnBack(tab, at) }),
+			...(unsaved && !page.wire && { saves: () => editor.save() }),
+			...(page.wire && {
+				'has its save landed': () => page.wire?.arrive(),
+				'is answered': () => page.wire?.answer(),
+				'stops waiting': () => page.wire?.fail(),
+			}),
+			...(page.abandoned.length > 0 && { 'has an old save landed': () => page.abandoned.shift()?.() }),
+			...(!page.wire && !read && { refreshes: () => editor.refresh() }),
+			...(read && { 'gets what it read': () => read.answer() }),
+			...(read && !read.arrived && { 'has its read served': () => read.arrive() }),
+			...(conflict && { 'keeps mine': () => keepMine(tab) }),
+		};
+	};
 	const actionsOf = (tab: Tab, at: number): Record<string, () => unknown> => {
 		const { page, editor } = tab;
 		const { unsaved, conflict, offers } = editor.status;
@@ -164,21 +240,50 @@ function createWorld(create: SheetEditorFactory, { tabs, interruptions }: Situat
 	const actions = (): Record<string, () => unknown> => ({
 		...Object.fromEntries(
 			open.flatMap((tab, at) =>
-				Object.entries(actionsOf(tab, at)).map(([name, run]) => [tabs === 2 ? `tab ${at + 1} ${name}` : name, run]),
+				Object.entries((delays ? delayedActionsOf : actionsOf)(tab, at)).map(([name, run]) => [
+					tabs === 2 ? `tab ${at + 1} ${name}` : name,
+					run,
+				]),
 			),
 		),
 		...Object.fromEntries(
-			['B1', 'C1'].map((label) => [
+			(delays ? ['B1'] : ['B1', 'C1']).map((label) => [
 				`bob changes ${label}`,
 				() => {
 					const text = `bob ${++written}`;
 					foreign.add(text);
 					overwrites.add(label);
+					if (delays && server.text(label) === owed.get(label)) owed.delete(label);
 					server.save({ changed: { [label]: text }, version: server.load().version });
 				},
 			]),
 		),
 	});
+
+	const answerAll = async (tab: Tab) => {
+		await microtasks();
+		for (let round = 0; round < 6 && (tab.page.wire || tab.page.reads.length > 0); round++) {
+			tab.page.reads[0]?.answer();
+			await microtasks();
+			tab.page.wire?.answer();
+			await microtasks();
+		}
+		look(tab);
+	};
+	const settleDelayed = async (tab: Tab) => {
+		await answerAll(tab);
+		for (let round = 0; round < 4; round++) {
+			void (tab.editor.status.conflict ? keepMine(tab) : tab.editor.save());
+			await answerAll(tab);
+			if (tab.editor.status.conflict && round > 0) {
+				giveUp(tab);
+				void tab.editor.takeTheirs();
+				await answerAll(tab);
+			}
+			void tab.editor.refresh();
+			await answerAll(tab);
+		}
+	};
 
 	const isKept = (text: string) =>
 		everStored.has(text) ||
@@ -219,6 +324,17 @@ function createWorld(create: SheetEditorFactory, { tabs, interruptions }: Situat
 			};
 			check();
 			conflicts();
+			if (delays) {
+				for (const tab of open) {
+					await settleDelayed(tab);
+					for (const land of tab.page.abandoned.splice(0)) land();
+					await settleDelayed(tab);
+				}
+				if ([...owed].some(([label, text]) => server.text(label) !== text)) found.add('overruled');
+				if (replacedUnseen) found.add('replacedUnseen');
+				if (open.some(({ editor }) => editor.status.unsaved || editor.status.conflict)) found.add('stuck');
+				return found;
+			}
 			for (const [user, file] of [
 				['bob', 'budget'],
 				['ada', 'another sheet'],
@@ -270,6 +386,7 @@ export async function everyOrder(create: SheetEditorFactory, situation: Situatio
 	const total: Findings = {
 		orders: 0,
 		lost: 0,
+		overruled: 0,
 		replacedUnseen: 0,
 		conflictWithNobody: 0,
 		conflictWithoutOverlap: 0,

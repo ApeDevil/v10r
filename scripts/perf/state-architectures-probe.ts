@@ -157,6 +157,12 @@ const orders = args.includes('--orders')
 					async (editor) => ({
 						interrupted: await window.sheetProbe.orders(editor, { steps: 5, tabs: 1, interruptions: true }),
 						twoTabs: await window.sheetProbe.orders(editor, { steps: 5, tabs: 2, interruptions: false }),
+						delayed: await window.sheetProbe.orders(editor, {
+							steps: 7,
+							tabs: 1,
+							interruptions: false,
+							delays: true,
+						}),
 					}),
 					name,
 				);

@@ -32,6 +32,10 @@ export function isChanges(content: unknown): content is Changes {
 	);
 }
 
+/** Whether the server holds this text and no save still under way can put another there. */
+const isSettled = ({ now, seen }: Change, stored: KeyedPart) =>
+	now === stored && seen.slice(1).every((sent) => sent === stored);
+
 /** One document edited as a set of changed parts: only those are backed up, sent and compared with other writers. */
 export function createKeyedChanges({ load, save, drafts, read, keys, write }: KeyedChangesPorts) {
 	const changes = new Map<string, Change>();
@@ -43,21 +47,17 @@ export function createKeyedChanges({ load, save, drafts, read, keys, write }: Ke
 	let recovery: DocumentDraft<Changes>[] = [];
 	let sending: Promise<void> | null = null;
 
-	const guarded = (use: () => void) => {
+	function backUp() {
+		const unsaved = Object.fromEntries(changes);
+		if (typing) unsaved[typing.key] = { now: typing.now, seen: typing.seen };
 		try {
-			use();
+			if (Object.keys(unsaved).length > 0) drafts.write(version, unsaved);
+			else drafts.clear();
 			backupFailed = false;
 		} catch {
 			backupFailed = true;
 		}
-	};
-	const backUp = () =>
-		guarded(() => {
-			const unsaved = Object.fromEntries(changes);
-			if (typing) unsaved[typing.key] = { now: typing.now, seen: typing.seen };
-			if (Object.keys(unsaved).length > 0) drafts.write(version, unsaved);
-			else drafts.clear();
-		});
+	}
 
 	function put(key: string, change: Change) {
 		const stored = changes.has(key) ? undefined : read(key);
@@ -72,7 +72,7 @@ export function createKeyedChanges({ load, save, drafts, read, keys, write }: Ke
 		for (const key of new Set([...keys(), ...Object.keys(remote.parts), ...changes.keys()])) {
 			const stored = remote.parts[key] ?? null;
 			const change = changes.get(key);
-			if (!change || change.now === stored) {
+			if (!change || isSettled(change, stored)) {
 				changes.delete(key);
 				contested.delete(key);
 				if (read(key) !== stored) shown.set(key, stored);
@@ -86,13 +86,16 @@ export function createKeyedChanges({ load, save, drafts, read, keys, write }: Ke
 	async function refresh() {
 		await sending;
 		join(await load());
-		guarded(() => {
+		try {
 			recovery = drafts.list().filter((draft) => {
-				if (Object.entries(draft.content).some(([key, { now }]) => changes.has(key) || now !== read(key))) return true;
+				if (Object.entries(draft.content).some(([key, change]) => changes.has(key) || !isSettled(change, read(key))))
+					return true;
 				drafts.discard(draft.key);
 				return false;
 			});
-		});
+		} catch {
+			backupFailed = true;
+		}
 	}
 
 	async function send() {
@@ -100,20 +103,25 @@ export function createKeyedChanges({ load, save, drafts, read, keys, write }: Ke
 			const sent = [...changes].filter(([key]) => !contested.has(key)).map(([key, { now }]) => [key, now] as const);
 			if (sent.length === 0) return;
 			for (const [key, now] of sent) changes.get(key)?.seen.push(now);
-			const answer = await save(Object.fromEntries(sent), version);
+			const basedOn = version;
+			const answer = await save(Object.fromEntries(sent), basedOn);
 			if (answer.status === 'conflict') {
 				for (const [key, now] of sent) {
 					const seen = changes.get(key)?.seen;
-					seen?.splice(seen.lastIndexOf(now), 1);
+					if (seen?.includes(now)) seen.splice(seen.lastIndexOf(now), 1);
 				}
 				join(await load());
+				if (version === basedOn) return;
 				continue;
 			}
-			version = Math.max(version, answer.version);
+			// A newer state that a refresh brought meanwhile has already been compared with these changes.
+			if (answer.version < version) continue;
+			version = answer.version;
 			for (const [key, now] of sent) {
 				const change = changes.get(key);
 				if (change?.now === now) changes.delete(key);
 				else if (change) change.seen = [now];
+				if (typing?.key === key) typing.seen = [now];
 			}
 			backUp();
 		}
@@ -128,30 +136,33 @@ export function createKeyedChanges({ load, save, drafts, read, keys, write }: Ke
 		return sending;
 	}
 
+	function commit() {
+		if (!typing) return;
+		const { key, now, seen } = typing;
+		typing = null;
+		if (now !== read(key)) {
+			put(key, { now, seen });
+			write(new Map([[key, now]]));
+		}
+		backUp();
+	}
+
 	return {
 		refresh,
 		flush,
 		type(key: string, now: KeyedPart) {
 			if (version < 0) return;
+			if (typing && typing.key !== key) commit();
 			typing = { key, now, seen: typing?.key === key ? typing.seen : (changes.get(key)?.seen ?? [read(key)]) };
 			backUp();
 		},
-		commit() {
-			if (!typing) return;
-			const { key, now, seen } = typing;
-			typing = null;
-			if (now !== read(key)) {
-				put(key, { now, seen });
-				write(new Map([[key, now]]));
-			}
-			backUp();
-		},
+		commit,
 		cancel() {
 			typing = null;
 			backUp();
 		},
 		recover(draft: DocumentDraft<Changes>): boolean {
-			const found = Object.entries(draft.content).filter(([key, { now }]) => now !== read(key));
+			const found = Object.entries(draft.content).filter(([key, change]) => !isSettled(change, read(key)));
 			if (typing || found.some(([key]) => changes.has(key))) return false;
 			for (const [key, change] of found) put(key, change);
 			write(new Map(found.map(([key, { now }]) => [key, now])));

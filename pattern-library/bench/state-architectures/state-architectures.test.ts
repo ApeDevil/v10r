@@ -9,8 +9,11 @@ import { sheetStorage } from './sheet-server.ts';
 const INTERRUPTED: Situation = { steps: 4, tabs: 1, interruptions: true };
 const TWO_TABS: Situation = { steps: 3, tabs: 2, interruptions: false };
 
+const DELAYED: Situation = { steps: 5, tabs: 1, interruptions: false, delays: true };
+
 const SOUND = {
 	lost: 0,
+	overruled: 0,
 	replacedUnseen: 0,
 	conflictWithNobody: 0,
 	conflictWithoutOverlap: 0,
@@ -27,6 +30,7 @@ describe('ownership and conflicts in every order of events', () => {
 	] as const)('%s: nothing lost, only real conflicts', async (name) => {
 		expect(await everyOrder(EDITORS[name], INTERRUPTED)).toEqual({ ...SOUND, orders: 2025, shortest: {} });
 		expect(await everyOrder(EDITORS[name], TWO_TABS)).toMatchObject(SOUND);
+		expect(await everyOrder(EDITORS[name], DELAYED)).toMatchObject(SOUND);
 	});
 
 	it.each([
@@ -37,6 +41,7 @@ describe('ownership and conflicts in every order of events', () => {
 		expect(found).toMatchObject({ ...SOUND, conflictWithoutOverlap: expect.any(Number), orders: 2037 });
 		expect(found.conflictWithoutOverlap).toBeGreaterThan(0);
 		expect(await everyOrder(EDITORS[name], TWO_TABS)).toMatchObject(SOUND);
+		expect(await everyOrder(EDITORS[name], DELAYED)).toMatchObject(SOUND);
 	});
 
 	it.each([
@@ -75,6 +80,7 @@ describe('ownership and conflicts in every order of events', () => {
 		expect((await everyOrder(EDITORS.minimal, TWO_TABS)).shortest.lost).toBe(
 			'tab 1 types A1, then tab 2 types A1, then tab 2 crashes',
 		);
+		expect((await everyOrder(EDITORS.minimal, DELAYED)).shortest.overruled).toBe('refreshes, then types B1');
 	});
 
 	it.each<{ fault: string; found: keyof typeof SOUND; steps?: number; create: SheetEditorFactory }>([
