@@ -47,7 +47,8 @@ The adjusted p belongs to the test fixed beforehand, on the difference of the me
 
 ## What the handed cards did
 
-- **They were used.** Seven of eight workers name them as a source of their conflict handling, audit or access rules. One worker opened a file that a card names (3.8 KB).
+- **They were used.** Seven of eight workers name them as a source of their conflict handling, audit or access rules. No worker opened the documents
+  or code that the cards name, so only the cards themselves were tested.
 - **They cost little.** They add 16.7 KB to the brief. No increase of the total context can be seen; the interval allows up to a quarter more.
 - **They could not help where help was needed.** What they teach (versions, conflicts, audit with the change, a guard on every address) passes in all 14 `docs` runs of the larger application too.
 - **The only fault** is a name of 80 characters without spaces that makes a page 896 to 2,368 pixels too wide on a phone. No worker of the new trial that had it reported trying a long name.
