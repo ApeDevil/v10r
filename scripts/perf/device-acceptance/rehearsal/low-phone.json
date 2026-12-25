@@ -1,0 +1,143 @@
+{
+	"stated": {
+		"device": null,
+		"operatingSystem": null,
+		"revision": "721d1d13",
+		"refreshRateSettingHz": null,
+		"powerSource": null,
+		"powerSaver": null,
+		"thermalStatusBefore": null,
+		"thermalStatusAfter": null,
+		"brightnessPercent": null
+	},
+	"read": {
+		"hardware": "simulated",
+		"browser": "Chrome/159.0.8154.112",
+		"model": null,
+		"platformVersion": null,
+		"appVersion": "1798199381867",
+		"screen": {
+			"width": 360,
+			"height": 800,
+			"pixelRatio": 2
+		},
+		"cores": 4,
+		"memoryGb": 16,
+		"webglRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+		"drawingChosen": "webgl"
+	},
+	"scenes": {
+		"unfold-svg": {
+			"capturedAt": "2026-12-25T11:59:09.723Z",
+			"runs": 3,
+			"frames": 267,
+			"displayHz": 60,
+			"battery": {
+				"percent": 100,
+				"charging": true
+			},
+			"busyP50": 49.4,
+			"busyP95": 86.1,
+			"busyP50PerRun": [51.2, 49.5, 48.7],
+			"intervalP50": 50,
+			"intervalP95": 100,
+			"overTargetShare": 1,
+			"missedShare": 0.861
+		},
+		"unfold-webgl": {
+			"capturedAt": "2026-12-25T12:00:15.749Z",
+			"runs": 3,
+			"frames": 413,
+			"displayHz": 60,
+			"battery": {
+				"percent": 100,
+				"charging": true
+			},
+			"busyP50": 32.2,
+			"busyP95": 43.5,
+			"busyP50PerRun": [34.3, 31.3, 31.1],
+			"intervalP50": 33.3,
+			"intervalP95": 66.7,
+			"overTargetShare": 1,
+			"missedShare": 0.797
+		},
+		"unfold-svg-reduced-motion": {
+			"capturedAt": "2026-12-25T12:03:10.199Z",
+			"runs": 3,
+			"frames": 307,
+			"displayHz": 60,
+			"battery": {
+				"percent": 100,
+				"charging": true
+			},
+			"busyP50": 2.9,
+			"busyP95": 20.7,
+			"busyP50PerRun": [2.7, 3.3, 2.7],
+			"intervalP50": 16.7,
+			"intervalP95": 100.1,
+			"overTargetShare": 0.094,
+			"missedShare": 0.098
+		},
+		"narrative-svg": {
+			"capturedAt": "2026-12-25T12:00:57.516Z",
+			"runs": 3,
+			"frames": 720,
+			"displayHz": 60,
+			"battery": {
+				"percent": 100,
+				"charging": true
+			},
+			"busyP50": 9.3,
+			"busyP95": 34.1,
+			"busyP50PerRun": [8.8, 9.7, 9.2],
+			"intervalP50": 16.7,
+			"intervalP95": 33.4,
+			"overTargetShare": 0.478,
+			"missedShare": 0.314
+		},
+		"narrative-svg-reduced-motion": {
+			"capturedAt": "2026-12-25T12:03:44.711Z",
+			"runs": 3,
+			"frames": 720,
+			"displayHz": 60,
+			"battery": {
+				"percent": 100,
+				"charging": true
+			},
+			"busyP50": 4.8,
+			"busyP95": 13.6,
+			"busyP50PerRun": [5.2, 4.6, 4.9],
+			"intervalP50": 16.7,
+			"intervalP95": 16.8,
+			"overTargetShare": 0.035,
+			"missedShare": 0.017
+		}
+	},
+	"fallback": {
+		"drawingAfterLoss": "svg",
+		"placeKept": true,
+		"stillNavigates": true
+	},
+	"trace": {
+		"file": "low-phone.trace.json.gz",
+		"sha256": "45da497389a25cadd7fcd50b143d7d0b280d23439185460c50b6fdc4949b853e",
+		"bytes": 507439,
+		"scene": "unfold-webgl",
+		"capturedAt": "2026-12-25T12:01:39.121Z",
+		"browser": "Chrome/159.0.8154.112",
+		"hardware": "simulated",
+		"framesDrawn": 265,
+		"framesDropped": 131,
+		"gpuBusyMs": 727.4
+	},
+	"checks": {
+		"screen-reader-names-links": null,
+		"screen-reader-announces-arrival": null,
+		"text-at-200-percent": null,
+		"scroll-from-a-glyph": null,
+		"readable-in-daylight": null,
+		"readable-in-grayscale": null,
+		"returns-from-background": null,
+		"rotation": null
+	}
+}
