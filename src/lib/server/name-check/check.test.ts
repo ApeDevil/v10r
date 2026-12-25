@@ -1,10 +1,10 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { NameMatchKind, NameSourceId } from '#lib/name-check/report.ts';
 import { clearLocalCache } from '#lib/server/cache/index.ts';
 import { startDeadline } from '#lib/server/http/deadline.ts';
 import { resetBreakers } from '#lib/server/resilience/index.ts';
 import { checkName } from './check';
-import { BREAKER, BULKHEAD, DAILY_QUOTA } from './config';
+import { BREAKER, BULKHEAD, DAILY_QUOTA, FAN_OUT_BUDGET_MS, SOURCE_CEILING_MS } from './config';
 import { NameSourceError } from './errors';
 import {
 	type LiveNameSource,
@@ -403,5 +403,82 @@ describe('checkName', () => {
 			await run({ ...production, clientSecret: 'rotated' });
 			expect(euipo.search).toHaveBeenCalledTimes(2);
 		});
+	});
+});
+
+describe('checkName with every place at a source taken', () => {
+	const PLACES = BULKHEAD.maxConcurrent + BULKHEAD.maxQueued;
+
+	function answeringAfter(delayMs: number) {
+		return vi.fn(
+			(_query: NameCheckQuery, ctx: NameSourceContext) =>
+				new Promise<NameMatchDraft[]>((resolve, reject) => {
+					const answer = setTimeout(() => resolve([trademarkDraft('VELORA')]), delayMs);
+					ctx.signal.addEventListener('abort', () => {
+						clearTimeout(answer);
+						reject(ctx.signal.reason);
+					});
+				}),
+		);
+	}
+
+	function burst(search: Search, prefix: string, count: number, beside: NameSource[] = []) {
+		return Array.from({ length: count }, async (_, i) => {
+			const started = performance.now();
+			const report = await checkName(
+				{ ...query, query: `${prefix}${i}` },
+				{
+					...options(),
+					deadline: startDeadline(FAN_OUT_BUDGET_MS),
+					sources: [source('euipo', 'trademark', search), ...beside],
+				},
+			);
+			return { statuses: report.coverage.map((row) => row.status), tookMs: performance.now() - started };
+		});
+	}
+
+	beforeEach(() => {
+		vi.useFakeTimers();
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+	});
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
+	it('keeps calling a slow source that answers inside its ceiling, after callers left it waiting', async () => {
+		const slow = answeringAfter(SOURCE_CEILING_MS - 1_000);
+		const crowd = burst(slow, 'crowd', PLACES);
+		await vi.advanceTimersByTimeAsync(FAN_OUT_BUDGET_MS);
+		const crowded = (await Promise.all(crowd)).map((check) => check.statuses[0]);
+		expect(crowded.filter((status) => status === 'complete')).toHaveLength(BULKHEAD.maxConcurrent);
+		expect(crowded.filter((status) => status === 'timed_out')).toHaveLength(BULKHEAD.maxQueued);
+
+		const later = burst(slow, 'later', 1);
+		await vi.advanceTimersByTimeAsync(FAN_OUT_BUDGET_MS);
+		expect((await Promise.all(later))[0]?.statuses).toEqual(['complete']);
+	});
+
+	it('answers a crowd at a silent source inside the budget, stops calling it, and calls it again once it is back', async () => {
+		const silent = answeringAfter(FAN_OUT_BUDGET_MS * 10);
+		const beside = source('gleif', 'company', async () => []);
+		const crowd = burst(silent, 'crowd', PLACES + 3, [beside]);
+		await vi.advanceTimersByTimeAsync(FAN_OUT_BUDGET_MS);
+		const checks = await Promise.all(crowd);
+
+		expect(checks.filter((check) => check.statuses[0] === 'timed_out')).toHaveLength(PLACES);
+		expect(checks.filter((check) => check.statuses[0] === 'unavailable')).toHaveLength(3);
+		for (const check of checks) expect(check.tookMs).toBeLessThanOrEqual(FAN_OUT_BUDGET_MS);
+		expect(silent.mock.calls.length).toBeLessThanOrEqual(PLACES);
+
+		const healthy = answeringAfter(10);
+		const refused = burst(healthy, 'refused', 1, [beside]);
+		await vi.advanceTimersByTimeAsync(20);
+		expect((await Promise.all(refused))[0]?.statuses).toEqual(['unavailable', 'complete']);
+		expect(healthy).not.toHaveBeenCalled();
+
+		await vi.advanceTimersByTimeAsync(BREAKER.openForSeconds * 1_000);
+		const recovered = burst(healthy, 'recovered', BULKHEAD.maxConcurrent, [beside]);
+		await vi.advanceTimersByTimeAsync(20);
+		for (const check of await Promise.all(recovered)) expect(check.statuses).toEqual(['complete', 'complete']);
 	});
 });
