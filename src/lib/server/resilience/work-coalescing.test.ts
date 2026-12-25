@@ -96,6 +96,20 @@ describe('defineWorkCoalescing', () => {
 		await expect(pool.run(render('a'), async () => 'retried')).resolves.toBe('retried');
 	});
 
+	it('tells a caller that could still give up when the work fails', async () => {
+		const pool = defineWorkCoalescing({ name: 'render', maxConcurrent: 1 });
+		const failed = pool.run(
+			render('song'),
+			async () => Promise.reject(new Error('boom')),
+			new AbortController().signal,
+		);
+		const outcome = await Promise.race([
+			failed.catch((error: Error) => error.message),
+			flush().then(() => 'still waiting'),
+		]);
+		expect(outcome).toBe('boom');
+	});
+
 	it('releases the slot when work throws synchronously', async () => {
 		const pool = defineWorkCoalescing({ name: 'render', maxConcurrent: 1 });
 		const throwing = (() => {

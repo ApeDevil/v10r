@@ -555,6 +555,14 @@ export const INCORRECT_BEHAVIORS: readonly IncorrectBehavior[] = [
 		to: '		if (false as boolean) {',
 	},
 	{
+		id: 'work-failure-not-told',
+		guarantee: 'bounded-work-coalescing#shared-outcome-not-memoized',
+		behavior: 'When the work fails, a caller that may still give up waits for ever.',
+		file: COALESCING,
+		from: '					reject(error);',
+		to: '					void error;',
+	},
+	{
 		id: 'work-one-over-budget',
 		guarantee: 'bounded-work-coalescing#admission-atomic',
 		behavior: 'One run more than declared is admitted.',

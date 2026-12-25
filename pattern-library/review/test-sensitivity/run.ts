@@ -77,8 +77,20 @@ function isCited(cited: readonly CitedTests[], path: string, title: string): boo
 	);
 }
 
+const sandboxes = new Set<string>();
+const running = new Set<number>();
+
+function stopEverything() {
+	for (const pid of running) process.kill(-pid, 'SIGKILL');
+	for (const sandbox of sandboxes) rmSync(sandbox, { recursive: true, force: true });
+	process.exit(130);
+}
+process.on('SIGINT', stopEverything);
+process.on('SIGTERM', stopEverything);
+
 function createSandbox(): string {
 	const sandbox = mkdtempSync(join(tmpdir(), 'test-sensitivity-'));
+	sandboxes.add(sandbox);
 	const files = spawnSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], {
 		cwd: ROOT,
 		maxBuffer: 1 << 28,
@@ -106,6 +118,7 @@ function runTests(sandbox: string, selection: readonly string[]): Promise<TestRu
 			[...selection, '--run', '--reporter=json', `--outputFile=${report}`],
 			{ cwd: sandbox, stdio: 'ignore', detached: true },
 		);
+		if (child.pid) running.add(child.pid);
 		let timedOut = false;
 		const limit = setTimeout(() => {
 			timedOut = true;
@@ -113,6 +126,7 @@ function runTests(sandbox: string, selection: readonly string[]): Promise<TestRu
 		}, RUN_LIMIT_MS);
 		child.on('close', () => {
 			clearTimeout(limit);
+			if (child.pid) running.delete(child.pid);
 			const run: TestRun = {
 				passed: 0,
 				failed: [],
