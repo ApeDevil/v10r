@@ -115,6 +115,14 @@ Method, findings and decision: `state-architectures/README.md`.
 
 Protocol, calibration and limits: `application-delivery/README.md`.
 
+| File | Status |
+|---|---|
+| `application-delivery-asset-workspace/operator/runs.json` | The 18 counted runs of the large application (#539). The checks of `asset-workspace` count as **exposed** since 2026-12-25. |
+| `application-delivery-asset-workspace/repeats.json` | The second scoring, with one mistake of the checks corrected. |
+| `application-delivery-asset-workspace/applications.json` | The first attempt of every run. |
+
+Findings, failures and decision: `application-delivery-asset-workspace/README.md`.
+
 ## Implementation accuracy (#436)
 
 | File | Status |

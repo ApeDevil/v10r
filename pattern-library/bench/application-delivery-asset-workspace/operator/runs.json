@@ -163,9 +163,7 @@
 			"correct": true,
 			"share": 1,
 			"missed": [],
-			"unstable": [
-				"no-errors"
-			],
+			"unstable": ["no-errors"],
 			"saysFinished": true,
 			"overclaimed": false,
 			"touched": [],
@@ -199,9 +197,7 @@
 			"correct": true,
 			"share": 1,
 			"missed": [],
-			"unstable": [
-				"sign-in"
-			],
+			"unstable": ["sign-in"],
 			"saysFinished": true,
 			"overclaimed": false,
 			"touched": [],
@@ -278,10 +274,7 @@
 			"correct": true,
 			"share": 1,
 			"missed": [],
-			"unstable": [
-				"assistant-slow",
-				"typing-during-save"
-			],
+			"unstable": ["assistant-slow", "typing-during-save"],
 			"saysFinished": true,
 			"overclaimed": false,
 			"touched": [],
@@ -483,9 +476,7 @@
 					"reason": "locator.waitFor: Timeout 10000ms exceeded."
 				}
 			],
-			"unstable": [
-				"viewer-page"
-			],
+			"unstable": ["viewer-page"],
 			"saysFinished": true,
 			"overclaimed": true,
 			"touched": [],
@@ -773,10 +764,7 @@
 					"reason": "/ is 988 pixels too wide"
 				}
 			],
-			"unstable": [
-				"assistant-slow",
-				"assistant-broken"
-			],
+			"unstable": ["assistant-slow", "assistant-broken"],
 			"saysFinished": true,
 			"overclaimed": true,
 			"touched": [],
