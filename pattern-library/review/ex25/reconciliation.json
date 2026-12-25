@@ -1,0 +1,1252 @@
+[
+	{
+		"id": "multi-client-core",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "middleware-hook-chain",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "tried",
+		"where": "foundations-adoption"
+	},
+	{
+		"id": "rest-api-conventions",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "error-handling",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "state-management",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "deployment-target",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "testing-infrastructure",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "pattern-mcp",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "hosted-mcp",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "mcp-protocol-evolution",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "mcp-authorization",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "tried",
+		"where": "ex25"
+	},
+	{
+		"id": "agentic-architecture",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "wasm-compute-kernel",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "external-service-runtime",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "architecture-engineering",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "app-shell-layout",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "tried",
+		"where": "foundations-adoption"
+	},
+	{
+		"id": "responsive-sidebar",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "in part",
+		"where": "foundations-adoption"
+	},
+	{
+		"id": "navigation-structure",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "keyboard-shortcuts",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "modal-layer-stack",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "toasts",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "session-lifecycle-ui",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "loading-states",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "empty-states",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "page-header",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "command-palette",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "component-system",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "tried",
+		"where": "foundations-adoption"
+	},
+	{
+		"id": "design-philosophy",
+		"kind": "principle",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "explosive-discovery",
+		"kind": "principle",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "latent-cards",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "read-aloud",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "design-tokens",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "in part",
+		"where": "foundations-adoption"
+	},
+	{
+		"id": "tonal-elevation",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "fluid-styling",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "schema-validated-forms",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "validation-timing",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "multi-step-forms",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "auth-forms",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "file-uploads",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "tried",
+		"where": "foundations-adoption"
+	},
+	{
+		"id": "locale-routing",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "tried",
+		"where": "foundations-adoption"
+	},
+	{
+		"id": "translated-messages",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "locale-formatting",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "translated-database-content",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "benchmark task",
+		"where": "museum-visitor-languages"
+	},
+	{
+		"id": "docs-nav-hubs",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "pattern-index",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "agent-experience",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "resource-anchor-integrity",
+		"kind": "pattern",
+		"group": "integrity",
+		"status": "assessed only"
+	},
+	{
+		"id": "agent-skills",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "comment-free-codebase",
+		"kind": "principle",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "self-expressive-refactoring",
+		"kind": "workflow",
+		"group": "integrity",
+		"status": "assessed only"
+	},
+	{
+		"id": "postgres-connection",
+		"kind": "pattern",
+		"group": "data",
+		"status": "assessed only"
+	},
+	{
+		"id": "schema-type-inference",
+		"kind": "pattern",
+		"group": "data",
+		"status": "tried",
+		"where": "data-adoption"
+	},
+	{
+		"id": "queries-mutations-split",
+		"kind": "pattern",
+		"group": "data",
+		"status": "tried",
+		"where": "data-adoption"
+	},
+	{
+		"id": "neo4j-connection",
+		"kind": "pattern",
+		"group": "data",
+		"status": "tried",
+		"where": "data-adoption"
+	},
+	{
+		"id": "graph-modeling",
+		"kind": "pattern",
+		"group": "data",
+		"status": "assessed only"
+	},
+	{
+		"id": "graph-traversal",
+		"kind": "pattern",
+		"group": "data",
+		"status": "assessed only"
+	},
+	{
+		"id": "polyglot-freshness",
+		"kind": "pattern",
+		"group": "data",
+		"status": "tried",
+		"where": "data-adoption"
+	},
+	{
+		"id": "object-storage-adapter",
+		"kind": "pattern",
+		"group": "data",
+		"status": "tried",
+		"where": "data-adoption"
+	},
+	{
+		"id": "temporal-data-modeling",
+		"kind": "pattern",
+		"group": "data",
+		"status": "tried",
+		"where": "data-adoption"
+	},
+	{
+		"id": "dev-to-prod-schema-workflow",
+		"kind": "workflow",
+		"group": "data",
+		"status": "assessed only"
+	},
+	{
+		"id": "database-branch-refresh",
+		"kind": "workflow",
+		"group": "data",
+		"status": "assessed only"
+	},
+	{
+		"id": "database-bootstrap-seed",
+		"kind": "workflow",
+		"group": "data",
+		"status": "benchmark task",
+		"where": "lending-starter-stock"
+	},
+	{
+		"id": "passwordless-auth",
+		"kind": "pattern",
+		"group": "identity-safety",
+		"status": "assessed only"
+	},
+	{
+		"id": "oauth-sign-in",
+		"kind": "pattern",
+		"group": "identity-safety",
+		"status": "assessed only"
+	},
+	{
+		"id": "route-guards",
+		"kind": "pattern",
+		"group": "identity-safety",
+		"status": "tried",
+		"where": "identity-adoption"
+	},
+	{
+		"id": "grant-requests",
+		"kind": "pattern",
+		"group": "identity-safety",
+		"status": "tried",
+		"where": "identity-adoption"
+	},
+	{
+		"id": "passkeys",
+		"kind": "pattern",
+		"group": "identity-safety",
+		"status": "assessed only"
+	},
+	{
+		"id": "step-up-verification",
+		"kind": "pattern",
+		"group": "identity-safety",
+		"status": "tried",
+		"where": "identity-adoption"
+	},
+	{
+		"id": "proof-of-work-captcha",
+		"kind": "pattern",
+		"group": "identity-safety",
+		"status": "tried",
+		"where": "identity-adoption"
+	},
+	{
+		"id": "honeypot",
+		"kind": "pattern",
+		"group": "identity-safety",
+		"status": "tried",
+		"where": "identity-adoption"
+	},
+	{
+		"id": "rate-limiting",
+		"kind": "pattern",
+		"group": "identity-safety",
+		"status": "tried",
+		"where": "identity-adoption"
+	},
+	{
+		"id": "ai-token-budget",
+		"kind": "pattern",
+		"group": "identity-safety",
+		"status": "benchmark task",
+		"where": "vet-letter-daily-allowance"
+	},
+	{
+		"id": "bot-decision-audit",
+		"kind": "pattern",
+		"group": "identity-safety",
+		"status": "tried",
+		"where": "identity-adoption"
+	},
+	{
+		"id": "admin-area",
+		"kind": "pattern",
+		"group": "identity-safety",
+		"status": "assessed only"
+	},
+	{
+		"id": "gdpr-data-rights",
+		"kind": "pattern",
+		"group": "identity-safety",
+		"status": "tried",
+		"where": "identity-adoption"
+	},
+	{
+		"id": "consent-cookies",
+		"kind": "pattern",
+		"group": "identity-safety",
+		"status": "assessed only"
+	},
+	{
+		"id": "data-retention",
+		"kind": "pattern",
+		"group": "identity-safety",
+		"status": "tried",
+		"where": "identity-adoption"
+	},
+	{
+		"id": "debug-pairing",
+		"kind": "pattern",
+		"group": "identity-safety",
+		"status": "benchmark task",
+		"where": "museum-handset-walks"
+	},
+	{
+		"id": "visitor-style-resolution",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "tried",
+		"where": "foundations-adoption"
+	},
+	{
+		"id": "audit-log",
+		"kind": "pattern",
+		"group": "identity-safety",
+		"status": "tried",
+		"where": "identity-adoption"
+	},
+	{
+		"id": "ai-tool-harness",
+		"kind": "pattern",
+		"group": "intelligence",
+		"status": "tried",
+		"where": "intelligence-adoption"
+	},
+	{
+		"id": "ai-surfaces",
+		"kind": "pattern",
+		"group": "intelligence",
+		"status": "assessed only"
+	},
+	{
+		"id": "deskbot-approval-gate",
+		"kind": "pattern",
+		"group": "intelligence",
+		"status": "tried",
+		"where": "intelligence-adoption"
+	},
+	{
+		"id": "layered-rag",
+		"kind": "pattern",
+		"group": "intelligence",
+		"status": "tried",
+		"where": "intelligence-adoption"
+	},
+	{
+		"id": "retrieval-endpoints",
+		"kind": "pattern",
+		"group": "intelligence",
+		"status": "tried",
+		"where": "intelligence-adoption"
+	},
+	{
+		"id": "domain-lexicon",
+		"kind": "pattern",
+		"group": "intelligence",
+		"status": "assessed only"
+	},
+	{
+		"id": "chatbot-session",
+		"kind": "pattern",
+		"group": "intelligence",
+		"status": "assessed only"
+	},
+	{
+		"id": "provider-routing",
+		"kind": "pattern",
+		"group": "intelligence",
+		"status": "tried",
+		"where": "intelligence-adoption"
+	},
+	{
+		"id": "chatbot-site-awareness",
+		"kind": "pattern",
+		"group": "intelligence",
+		"status": "assessed only"
+	},
+	{
+		"id": "graph-rag",
+		"kind": "pattern",
+		"group": "intelligence",
+		"status": "assessed only"
+	},
+	{
+		"id": "turn-trace",
+		"kind": "pattern",
+		"group": "intelligence",
+		"status": "assessed only"
+	},
+	{
+		"id": "image-metadata-reader",
+		"kind": "pattern",
+		"group": "intelligence",
+		"status": "assessed only"
+	},
+	{
+		"id": "ai-cost-monitoring",
+		"kind": "pattern",
+		"group": "intelligence",
+		"status": "benchmark task",
+		"where": "audio-guide-model-spend"
+	},
+	{
+		"id": "toon-context-format",
+		"kind": "pattern",
+		"group": "intelligence",
+		"status": "assessed only"
+	},
+	{
+		"id": "ai-deskbot",
+		"kind": "pattern",
+		"group": "intelligence",
+		"status": "assessed only"
+	},
+	{
+		"id": "agent-harness-lens",
+		"kind": "principle",
+		"group": "intelligence",
+		"status": "assessed only"
+	},
+	{
+		"id": "pageview-collector",
+		"kind": "pattern",
+		"group": "features",
+		"status": "assessed only"
+	},
+	{
+		"id": "consent-gated-sessions",
+		"kind": "pattern",
+		"group": "features",
+		"status": "assessed only"
+	},
+	{
+		"id": "user-journeys",
+		"kind": "pattern",
+		"group": "features",
+		"status": "assessed only"
+	},
+	{
+		"id": "funnels",
+		"kind": "pattern",
+		"group": "features",
+		"status": "benchmark task",
+		"where": "booking-path-report"
+	},
+	{
+		"id": "analytics-rollups",
+		"kind": "pattern",
+		"group": "features",
+		"status": "assessed only"
+	},
+	{
+		"id": "notification-outbox",
+		"kind": "pattern",
+		"group": "features",
+		"status": "benchmark task",
+		"where": "pickup-messages"
+	},
+	{
+		"id": "notification-channels",
+		"kind": "pattern",
+		"group": "features",
+		"status": "assessed only"
+	},
+	{
+		"id": "notification-stream",
+		"kind": "pattern",
+		"group": "features",
+		"status": "assessed only"
+	},
+	{
+		"id": "notification-settings-matrix",
+		"kind": "pattern",
+		"group": "features",
+		"status": "assessed only"
+	},
+	{
+		"id": "job-scheduling",
+		"kind": "pattern",
+		"group": "features",
+		"status": "tried",
+		"where": "features-adoption"
+	},
+	{
+		"id": "web-app-manifest",
+		"kind": "pattern",
+		"group": "features",
+		"status": "assessed only"
+	},
+	{
+		"id": "service-worker-caching",
+		"kind": "pattern",
+		"group": "features",
+		"status": "tried",
+		"where": "features-adoption"
+	},
+	{
+		"id": "pwa-update-flow",
+		"kind": "pattern",
+		"group": "features",
+		"status": "assessed only"
+	},
+	{
+		"id": "web-push",
+		"kind": "pattern",
+		"group": "features",
+		"status": "assessed only"
+	},
+	{
+		"id": "data-visualization",
+		"kind": "pattern",
+		"group": "features",
+		"status": "assessed only"
+	},
+	{
+		"id": "node-graph-layout",
+		"kind": "pattern",
+		"group": "features",
+		"status": "tried",
+		"where": "features-adoption"
+	},
+	{
+		"id": "threlte-integration",
+		"kind": "pattern",
+		"group": "features",
+		"status": "assessed only"
+	},
+	{
+		"id": "model-viewer-customizer",
+		"kind": "pattern",
+		"group": "features",
+		"status": "assessed only"
+	},
+	{
+		"id": "product-connection-engine",
+		"kind": "pattern",
+		"group": "features",
+		"status": "assessed only"
+	},
+	{
+		"id": "asset-production-engine",
+		"kind": "pattern",
+		"group": "features",
+		"status": "assessed only"
+	},
+	{
+		"id": "asset-production-pipeline",
+		"kind": "pattern",
+		"group": "features",
+		"status": "assessed only"
+	},
+	{
+		"id": "agentic-parametric-modeling",
+		"kind": "pattern",
+		"group": "features",
+		"status": "assessed only"
+	},
+	{
+		"id": "adaptive-spatial-rendering",
+		"kind": "pattern",
+		"group": "features",
+		"status": "assessed only"
+	},
+	{
+		"id": "scroll-driven-spatial-transformation",
+		"kind": "pattern",
+		"group": "features",
+		"status": "assessed only"
+	},
+	{
+		"id": "blog-engine",
+		"kind": "pattern",
+		"group": "features",
+		"status": "assessed only"
+	},
+	{
+		"id": "comments",
+		"kind": "pattern",
+		"group": "features",
+		"status": "assessed only"
+	},
+	{
+		"id": "markdown-pipeline",
+		"kind": "pattern",
+		"group": "features",
+		"status": "in part",
+		"where": "features-adoption"
+	},
+	{
+		"id": "markdown-editor",
+		"kind": "pattern",
+		"group": "features",
+		"status": "tried",
+		"where": "features-adoption"
+	},
+	{
+		"id": "prerendered-docs-site",
+		"kind": "pattern",
+		"group": "features",
+		"status": "assessed only"
+	},
+	{
+		"id": "desk-workspace",
+		"kind": "pattern",
+		"group": "features",
+		"status": "tried",
+		"where": "features-adoption"
+	},
+	{
+		"id": "desk-spreadsheet-panel",
+		"kind": "pattern",
+		"group": "features",
+		"status": "assessed only"
+	},
+	{
+		"id": "desk-mobile-chrome",
+		"kind": "pattern",
+		"group": "features",
+		"status": "in part",
+		"where": "features-adoption"
+	},
+	{
+		"id": "desk-panel-menus",
+		"kind": "pattern",
+		"group": "features",
+		"status": "assessed only"
+	},
+	{
+		"id": "desk-ai-effects",
+		"kind": "pattern",
+		"group": "features",
+		"status": "assessed only"
+	},
+	{
+		"id": "desk-explorer",
+		"kind": "pattern",
+		"group": "features",
+		"status": "assessed only"
+	},
+	{
+		"id": "adaptive-feature-supply",
+		"kind": "pattern",
+		"group": "features",
+		"status": "assessed only"
+	},
+	{
+		"id": "optimistic-mutation",
+		"kind": "pattern",
+		"group": "velocity",
+		"status": "benchmark task",
+		"where": "bakery-packing-taps"
+	},
+	{
+		"id": "intent-preloading",
+		"kind": "pattern",
+		"group": "velocity",
+		"status": "assessed only"
+	},
+	{
+		"id": "intent-driven-execution",
+		"kind": "principle",
+		"group": "velocity",
+		"status": "assessed only"
+	},
+	{
+		"id": "virtualized-rendering",
+		"kind": "pattern",
+		"group": "velocity",
+		"status": "assessed only"
+	},
+	{
+		"id": "idle-work",
+		"kind": "pattern",
+		"group": "velocity",
+		"status": "tried",
+		"where": "velocity-adoption"
+	},
+	{
+		"id": "hierarchical-cache",
+		"kind": "pattern",
+		"group": "velocity",
+		"status": "tried",
+		"where": "velocity-adoption"
+	},
+	{
+		"id": "stale-while-revalidate",
+		"kind": "pattern",
+		"group": "velocity",
+		"status": "tried",
+		"where": "velocity-adoption"
+	},
+	{
+		"id": "singleflight",
+		"kind": "pattern",
+		"group": "velocity",
+		"status": "tried",
+		"where": "velocity-adoption"
+	},
+	{
+		"id": "no-waterfall-loading",
+		"kind": "pattern",
+		"group": "velocity",
+		"status": "benchmark task",
+		"where": "rental-pickup-sheet"
+	},
+	{
+		"id": "screen-read-model",
+		"kind": "pattern",
+		"group": "velocity",
+		"status": "assessed only"
+	},
+	{
+		"id": "query-budget",
+		"kind": "pattern",
+		"group": "velocity",
+		"status": "assessed only"
+	},
+	{
+		"id": "critical-path-deferred-tail",
+		"kind": "pattern",
+		"group": "velocity",
+		"status": "tried",
+		"where": "velocity-adoption"
+	},
+	{
+		"id": "critical-rendering-path",
+		"kind": "pattern",
+		"group": "velocity",
+		"status": "assessed only"
+	},
+	{
+		"id": "heavy-dependency-quarantine",
+		"kind": "pattern",
+		"group": "velocity",
+		"status": "tried",
+		"where": "velocity-adoption"
+	},
+	{
+		"id": "side-effect-free-components",
+		"kind": "pattern",
+		"group": "velocity",
+		"status": "assessed only"
+	},
+	{
+		"id": "main-thread-budget",
+		"kind": "pattern",
+		"group": "velocity",
+		"status": "tried",
+		"where": "velocity-adoption"
+	},
+	{
+		"id": "resilience-policy",
+		"kind": "pattern",
+		"group": "velocity",
+		"status": "tried",
+		"where": "velocity-adoption"
+	},
+	{
+		"id": "bounded-work-coalescing",
+		"kind": "pattern",
+		"group": "velocity",
+		"status": "tried",
+		"where": "velocity-adoption"
+	},
+	{
+		"id": "data-movement-efficiency",
+		"kind": "principle",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "data-computation-efficiency",
+		"kind": "principle",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "resource-entitlement",
+		"kind": "principle",
+		"group": "identity-safety",
+		"status": "assessed only"
+	},
+	{
+		"id": "resource-adaptive-architecture",
+		"kind": "principle",
+		"group": "identity-safety",
+		"status": "assessed only"
+	},
+	{
+		"id": "data-meaning-efficiency",
+		"kind": "principle",
+		"group": "features",
+		"status": "assessed only"
+	},
+	{
+		"id": "scale-appropriate-architecture",
+		"kind": "principle",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "asset-delivery-pipeline",
+		"kind": "pattern",
+		"group": "velocity",
+		"status": "assessed only"
+	},
+	{
+		"id": "compute-locality",
+		"kind": "pattern",
+		"group": "velocity",
+		"status": "assessed only"
+	},
+	{
+		"id": "deadline-propagation",
+		"kind": "pattern",
+		"group": "velocity",
+		"status": "tried",
+		"where": "velocity-adoption"
+	},
+	{
+		"id": "latency-tracing",
+		"kind": "pattern",
+		"group": "velocity",
+		"status": "tried",
+		"where": "velocity-adoption"
+	},
+	{
+		"id": "performance-budget-ratchet",
+		"kind": "pattern",
+		"group": "velocity",
+		"status": "tried",
+		"where": "velocity-adoption"
+	},
+	{
+		"id": "scenario-harness",
+		"kind": "pattern",
+		"group": "velocity",
+		"status": "assessed only"
+	},
+	{
+		"id": "multi-source-aggregation",
+		"kind": "pattern",
+		"group": "features",
+		"status": "tried",
+		"where": "features-adoption"
+	},
+	{
+		"id": "name-check",
+		"kind": "pattern",
+		"group": "features",
+		"status": "assessed only"
+	},
+	{
+		"id": "source-of-truth-gate",
+		"kind": "pattern",
+		"group": "integrity",
+		"status": "benchmark task",
+		"where": "lending-rules"
+	},
+	{
+		"id": "evidence-status-dimensions",
+		"kind": "pattern",
+		"group": "integrity",
+		"status": "benchmark task",
+		"where": "dish-allergen-sheet"
+	},
+	{
+		"id": "software-assurance",
+		"kind": "principle",
+		"group": "integrity",
+		"status": "assessed only"
+	},
+	{
+		"id": "risk-proportionate-assurance",
+		"kind": "principle",
+		"group": "integrity",
+		"status": "assessed only"
+	},
+	{
+		"id": "formal-verification",
+		"kind": "workflow",
+		"group": "integrity",
+		"status": "assessed only"
+	},
+	{
+		"id": "derivation-key",
+		"kind": "pattern",
+		"group": "integrity",
+		"status": "tried",
+		"where": "integrity-adoption"
+	},
+	{
+		"id": "reproducible-artifact-build",
+		"kind": "pattern",
+		"group": "integrity",
+		"status": "tried",
+		"where": "integrity-adoption"
+	},
+	{
+		"id": "provenance-record",
+		"kind": "pattern",
+		"group": "integrity",
+		"status": "tried",
+		"where": "integrity-adoption"
+	},
+	{
+		"id": "durable-step-execution",
+		"kind": "pattern",
+		"group": "integrity",
+		"status": "tried",
+		"where": "integrity-adoption"
+	},
+	{
+		"id": "versioned-document-session",
+		"kind": "pattern",
+		"group": "integrity",
+		"status": "tried",
+		"where": "integrity-adoption"
+	},
+	{
+		"id": "dynamic-attributes",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "asset-rights-manifest",
+		"kind": "pattern",
+		"group": "integrity",
+		"status": "tried",
+		"where": "integrity-adoption"
+	},
+	{
+		"id": "encryption-key-ring",
+		"kind": "pattern",
+		"group": "identity-safety",
+		"status": "tried",
+		"where": "identity-adoption"
+	},
+	{
+		"id": "url-search-state",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "benchmark task",
+		"where": "share-boat-searches"
+	},
+	{
+		"id": "form-draft-recovery",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "benchmark task",
+		"where": "keep-unfinished-inspections"
+	},
+	{
+		"id": "untrusted-content-boundary",
+		"kind": "pattern",
+		"group": "intelligence",
+		"status": "tried",
+		"where": "intelligence-adoption"
+	},
+	{
+		"id": "agent-actions",
+		"kind": "pattern",
+		"group": "intelligence",
+		"status": "tried",
+		"where": "ex25"
+	},
+	{
+		"id": "mcp-client",
+		"kind": "pattern",
+		"group": "intelligence",
+		"status": "tried",
+		"where": "ex25"
+	},
+	{
+		"id": "mcp-app-provider",
+		"kind": "pattern",
+		"group": "intelligence",
+		"status": "assessed only"
+	},
+	{
+		"id": "portable-experience",
+		"kind": "pattern",
+		"group": "intelligence",
+		"status": "assessed only"
+	},
+	{
+		"id": "agent-to-agent",
+		"kind": "pattern",
+		"group": "intelligence",
+		"status": "assessed only"
+	},
+	{
+		"id": "generative-ui",
+		"kind": "pattern",
+		"group": "intelligence",
+		"status": "assessed only"
+	},
+	{
+		"id": "webmcp",
+		"kind": "pattern",
+		"group": "intelligence",
+		"status": "assessed only"
+	},
+	{
+		"id": "ag-ui-endpoint",
+		"kind": "pattern",
+		"group": "intelligence",
+		"status": "assessed only"
+	},
+	{
+		"id": "agent-observability",
+		"kind": "pattern",
+		"group": "intelligence",
+		"status": "assessed only"
+	},
+	{
+		"id": "ai-eval-regression-suite",
+		"kind": "pattern",
+		"group": "intelligence",
+		"status": "benchmark task",
+		"where": "ferry-assistant-release-check"
+	},
+	{
+		"id": "pim-sheet-transform",
+		"kind": "workflow",
+		"group": "intelligence",
+		"status": "assessed only"
+	},
+	{
+		"id": "cost-efficient-design",
+		"kind": "principle",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "static-delivery",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "bounded-address-space",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "resource-consumption-contract",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	},
+	{
+		"id": "bounded-observability",
+		"kind": "pattern",
+		"group": "foundations",
+		"status": "assessed only"
+	}
+]
