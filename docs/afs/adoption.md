@@ -18,7 +18,7 @@ are data and code, so the comparison of #374 can use them directly:
 Three kinds of figures appear here and are never mixed:
 
 - **synthetic**: generated fixtures in [the break-even benchmark](../../scripts/afs/break-even/README.md) (#372)
-- **Desk**: the playground measured in [revalidation.md](revalidation.md) (#393); "first run" is [benchmark.md](benchmark.md) (#368)
+- **Desk**: the playground measured in [revalidation.md](revalidation.md) (#440); "first run" is [benchmark.md](benchmark.md) (#368)
 - **estimate**: what `adviseAdoption` computes from your inputs; a model, never a measurement
 
 The gates and criteria (G1–G5, M1–M6) are those of [measurement.md](measurement.md) §8 (#364).
@@ -110,7 +110,7 @@ estimate.
 | `onDemandWinsFrom` | 1.6 | startup wait saved / first-use wait added | simulated | synthetic: lowest ratio above every inconclusive point at which lazy won session wait on N1 or N2 | 150 ms and 1.6 Mbit/s to 40 ms and 20 Mbit/s, 2 to 100 units |
 | `smallestWaitDifference` | 2 | ms | protocol | synthetic: absolute floor below which a time difference never counted | any profile |
 | `smallestStartupSaving` | 5 | KB gzip leaving the startup download | protocol | protocol: M1, fixed before any result | whole page, cold visit |
-| `unmeasuredActivationOverhead` | 0–23 | ms per activation at CPU 1x | simulated | desk: 0 ms on reopening and +5 to +15 ms on the first opening after a reload on N0, +19 to +30 ms at 4x CPU; up to +92 ms at 4x CPU in the first run | three Desk units, one frame per import() |
+| `unmeasuredActivationOverhead` | 0–36 | ms per activation at CPU 1x | simulated | desk: within 1 ms on reopening and +11 to +20 ms on the first opening after a reload or return on N0; -10 to +14 ms and +68 to +144 ms at 4x CPU | three Desk units, one frame per import() |
 | `longTask` | 50 | ms of main-thread time | protocol | protocol: long-task boundary of section 5.2 | whole startup |
 | `hiddenWorkNoise` | 8 | ms of task time per minute per unit | observed | desk: M6 of the first run, a 4 ms difference in a 30 s window that did not appear again | idle Desk playground at CPU 1x |
 | `rebuildLoss` | 32 | ms of rebuilding per session | observed | synthetic: random switching, median 9 rebuilds, session wait 101 ms against 69 ms | 5 used units, 40 steps, CPU 1x, loopback |
@@ -119,8 +119,8 @@ The two ratio limits are read from the same runs they are checked against: every
 point at or below the lower limit was won by eager, every one at or above the upper limit by lazy,
 and the zone between them held all inconclusive points, one lazy win and gaps without a point. They describe those runs; they are not a law.
 The Desk run is independent of them and agrees: all three units are used in the measured task, so
-nothing is saved, and eager won. The six first-use penalties measured on the slow profile (221 to
-334 ms) lie inside the range the estimate gives for one to two round trips.
+nothing is saved, and eager won. The six first-use penalties measured on the slow profile (188 to
+248 ms, Notes counted with its preview) lie inside the range the estimate gives for one to two round trips.
 
 Outside these ranges `adopt` is not given for code; the answer is `code-outside-evidence`:
 40–150 ms round trip, 1.6–20 Mbit/s, CPU slowdown 1–4, 0.26–1,305 KB gzip per tool, 2–100 tools.
@@ -135,7 +135,7 @@ and the rule is evaluated at every end:
 - if it is not, the outcome is `measure-first` and names the inputs that are missing, or the
   uncertain ones when none is missing (`unknown-usage`)
 
-An activation overhead you have not measured counts as 0 to 23 ms, the spread seen on the Desk. Its
+An activation overhead you have not measured counts as 0 to 36 ms, the spread seen on the Desk. Its
 cause is one frame drawn before `import()` settles, even for loaded code (#390). Handing loaded code
 back at once removes it on reopening, not on the first opening after a reload, so enter the average
 over all openings. A missing latency budget blocks a move to on-demand supply but not
@@ -179,7 +179,7 @@ a case uses the slow phone profile, and code sits in the startup download today.
 | `nothing-known` | No measurement at all | discovery: measure-first; code: measure-first; data: measure-first; initialization: measure-first; suspension: measure-first; memory: measure-first; storage: measure-first | `code-undecided` |
 | `outside-evidence` | A link slower than any measured one | code: measure-first | `code-outside-evidence` |
 | `own-run-regressed` | The model favours on-demand loading, your own run did not | code: leave-unchanged | `code-own-run-regressed` |
-| `desk-playground` | The Desk playground as measured in AFS-15 | discovery: leave-unchanged; code: leave-unchanged; data: leave-unchanged; initialization: leave-unchanged; suspension: leave-unchanged; memory: measure-first; storage: leave-unchanged | `code-startup-cheaper`, `suspension-already-stops` |
+| `desk-playground` | The Desk playground as measured in EE-42 | discovery: leave-unchanged; code: leave-unchanged; data: leave-unchanged; initialization: leave-unchanged; suspension: leave-unchanged; memory: measure-first; storage: leave-unchanged | `code-startup-cheaper`, `suspension-already-stops` |
 
 ## 7. The four strategies
 

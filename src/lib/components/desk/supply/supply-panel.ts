@@ -15,6 +15,12 @@ export interface SupplyPanelProps {
 	sessions: SupplySessions;
 	/** Bumped by the host each time a command from the static catalog targets this panel. */
 	command: { id: string; seq: number } | null;
+	parts: SupplyModules['parts'];
+}
+
+export interface SupplyPreviewProps {
+	html: string;
+	onready: () => void;
 }
 
 export interface SupplyToolProps {
@@ -26,4 +32,5 @@ export interface SupplyToolProps {
 export interface SupplyModules {
 	panels: Record<SupplyPanelType, SupplyModule<Component<SupplyPanelProps>>>;
 	tools: Record<SupplyToolName, SupplyModule<Component<SupplyToolProps>>>;
+	parts: { 'notes-preview': SupplyModule<Component<SupplyPreviewProps>> };
 }

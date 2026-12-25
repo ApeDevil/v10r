@@ -1,0 +1,378 @@
+{
+	"note": "What four fresh agents asked the MCP server of revision 16c9dab while they built one module each (24 December 2026).",
+	"adoptions": [
+		{
+			"need": "tool-assistant",
+			"calls": [
+				{
+					"tool": "search_patterns",
+					"args": {
+						"query": "AI tool registry with risk levels, surfaces, approval gate, step limit",
+						"limit": 10,
+						"detail": "compact"
+					}
+				},
+				{
+					"tool": "search_patterns",
+					"args": {
+						"query": "bounded tool result truncation, tool timeout, LLM provider failure, prompt injection",
+						"limit": 10,
+						"detail": "compact"
+					}
+				},
+				{
+					"tool": "get_pattern",
+					"args": {
+						"id": "ai-tool-harness"
+					}
+				},
+				{
+					"tool": "get_pattern",
+					"args": {
+						"ids": ["ai-surfaces", "untrusted-content-boundary", "deskbot-approval-gate", "agent-harness-lens"],
+						"sections": ["overview", "fitness", "code", "invariants", "emulation_notes"]
+					}
+				},
+				{
+					"tool": "get_file_excerpt",
+					"args": {
+						"path": "src/lib/server/ai/untrusted-content.ts",
+						"line_count": 250
+					}
+				},
+				{
+					"tool": "get_file_excerpt",
+					"args": {
+						"path": "src/lib/server/ai/loop/compact.ts",
+						"line_count": 250
+					}
+				},
+				{
+					"tool": "get_file_excerpt",
+					"args": {
+						"path": "src/lib/server/ai/policy/step-budget.ts"
+					}
+				},
+				{
+					"tool": "get_file_excerpt",
+					"args": {
+						"path": "src/lib/server/ai/policy/governor.ts"
+					}
+				},
+				{
+					"tool": "get_file_excerpt",
+					"args": {
+						"path": "src/lib/server/ai/tools/desk-execute.ts",
+						"line_count": 250
+					}
+				},
+				{
+					"tool": "get_pattern",
+					"args": {
+						"ids": ["resilience-policy", "deadline-propagation"],
+						"sections": ["overview", "fitness", "code", "invariants", "emulation_notes"]
+					}
+				},
+				{
+					"tool": "get_file_excerpt",
+					"args": {
+						"path": "src/lib/server/ai/tool-leak-guard.ts",
+						"line_count": 250
+					}
+				},
+				{
+					"tool": "get_file_excerpt",
+					"args": {
+						"path": "docs/blueprint/ai/harness-lens.md",
+						"line_count": 250
+					}
+				},
+				{
+					"tool": "get_file_excerpt",
+					"args": {
+						"path": "src/lib/server/ai/tool-approval.gate.test.ts",
+						"line_count": 200
+					}
+				},
+				{
+					"tool": "get_file_excerpt",
+					"args": {
+						"path": "src/lib/server/http/deadline.ts",
+						"line_count": 200
+					}
+				}
+			]
+		},
+		{
+			"need": "approval-gate",
+			"calls": [
+				{
+					"tool": "search_patterns",
+					"args": {
+						"query": "approval gate for AI tools: model proposes changes, human approves",
+						"limit": 8
+					}
+				},
+				{
+					"tool": "search_patterns",
+					"args": {
+						"query": "undo changes made by an agent, stale preview conflict, audit of approvals",
+						"limit": 8
+					}
+				},
+				{
+					"tool": "search_patterns",
+					"args": {
+						"query": "LLM provider timeout, tool loop bounds, hostile model output",
+						"limit": 8
+					}
+				},
+				{
+					"tool": "get_pattern",
+					"args": {
+						"id": "deskbot-approval-gate"
+					}
+				},
+				{
+					"tool": "get_pattern",
+					"args": {
+						"ids": ["untrusted-content-boundary", "ai-tool-harness", "durable-step-execution"],
+						"sections": ["overview", "fitness", "code", "invariants", "emulation_notes"]
+					}
+				},
+				{
+					"tool": "get_file_excerpt",
+					"args": {
+						"path": "src/lib/server/ai/proposals/execute-proposal.ts",
+						"line_count": 250
+					}
+				},
+				{
+					"tool": "get_file_excerpt",
+					"args": {
+						"path": "src/lib/server/ai/proposals/revert-proposal.ts",
+						"line_count": 250
+					}
+				},
+				{
+					"tool": "get_file_excerpt",
+					"args": {
+						"path": "src/lib/server/db/ai/proposals.ts",
+						"line_count": 250
+					}
+				},
+				{
+					"tool": "get_file_excerpt",
+					"args": {
+						"path": "src/lib/server/ai/untrusted-content.ts",
+						"line_count": 250
+					}
+				},
+				{
+					"tool": "get_file_excerpt",
+					"args": {
+						"path": "src/lib/server/ai/policy/step-budget.ts",
+						"line_count": 250
+					}
+				},
+				{
+					"tool": "get_file_excerpt",
+					"args": {
+						"path": "src/lib/server/db/ai/proposals.ts",
+						"section": "claimRevert"
+					}
+				}
+			]
+		},
+		{
+			"need": "mail-assistant",
+			"calls": [
+				{
+					"tool": "search_patterns",
+					"args": {
+						"query": "AI tool calling loop bounded steps",
+						"detail": "compact"
+					}
+				},
+				{
+					"tool": "search_patterns",
+					"args": {
+						"query": "approval gate for AI tools",
+						"detail": "compact"
+					}
+				},
+				{
+					"tool": "search_patterns",
+					"args": {
+						"query": "prompt injection untrusted content delimiting",
+						"detail": "compact"
+					}
+				},
+				{
+					"tool": "search_patterns",
+					"args": {
+						"query": "safe markdown rendering of model output",
+						"detail": "compact"
+					}
+				},
+				{
+					"tool": "search_patterns",
+					"args": {
+						"query": "LLM provider timeout retry failure",
+						"detail": "compact"
+					}
+				},
+				{
+					"tool": "search_patterns",
+					"args": {
+						"query": "multi-turn conversation history with tool results",
+						"detail": "compact"
+					}
+				},
+				{
+					"tool": "get_pattern",
+					"args": {
+						"id": "untrusted-content-boundary"
+					}
+				},
+				{
+					"tool": "get_pattern",
+					"args": {
+						"id": "ai-tool-harness"
+					}
+				},
+				{
+					"tool": "get_pattern",
+					"args": {
+						"ids": ["deskbot-approval-gate", "markdown-pipeline", "resilience-policy"],
+						"sections": ["overview", "fitness", "code", "invariants", "emulation_notes"]
+					}
+				},
+				{
+					"tool": "get_file_excerpt",
+					"args": {
+						"path": "src/lib/server/ai/untrusted-content.ts",
+						"line_count": 250
+					}
+				},
+				{
+					"tool": "get_file_excerpt",
+					"args": {
+						"path": "src/lib/utils/markdown.ts",
+						"line_count": 250
+					}
+				},
+				{
+					"tool": "get_file_excerpt",
+					"args": {
+						"path": "docs/blueprint/ai/untrusted-content.md",
+						"line_count": 250
+					}
+				},
+				{
+					"tool": "get_file_excerpt",
+					"args": {
+						"path": "src/lib/server/ai/policy/step-budget.ts"
+					}
+				},
+				{
+					"tool": "get_file_excerpt",
+					"args": {
+						"path": "src/lib/utils/markdown.test.ts",
+						"line_count": 250
+					}
+				},
+				{
+					"tool": "get_file_excerpt",
+					"args": {
+						"path": "src/lib/server/ai/tool-leak-guard.ts"
+					}
+				}
+			]
+		},
+		{
+			"need": "provider-fallback",
+			"calls": [
+				{
+					"tool": "search_patterns",
+					"args": {
+						"query": "LLM provider fallback with rate limit cooldown and streaming",
+						"detail": "compact",
+						"limit": 8
+					}
+				},
+				{
+					"tool": "search_patterns",
+					"args": {
+						"query": "timeouts and cancellation of outbound calls, sanitized provider errors",
+						"detail": "compact",
+						"limit": 8
+					}
+				},
+				{
+					"tool": "get_pattern",
+					"args": {
+						"id": "provider-routing"
+					}
+				},
+				{
+					"tool": "get_pattern",
+					"args": {
+						"ids": ["resilience-policy", "deadline-propagation"],
+						"sections": ["fitness", "code", "invariants", "emulation_notes"]
+					}
+				},
+				{
+					"tool": "get_file_excerpt",
+					"args": {
+						"path": "docs/blueprint/ai/provider-routing.md",
+						"line_count": 250
+					}
+				},
+				{
+					"tool": "get_file_excerpt",
+					"args": {
+						"path": "src/lib/server/resilience/breaker.ts",
+						"line_count": 250
+					}
+				},
+				{
+					"tool": "get_file_excerpt",
+					"args": {
+						"path": "src/lib/server/ai/_shared/streaming-turn.ts",
+						"line_count": 250
+					}
+				},
+				{
+					"tool": "get_file_excerpt",
+					"args": {
+						"path": "src/lib/server/ai/errors.ts",
+						"line_count": 250
+					}
+				},
+				{
+					"tool": "get_file_excerpt",
+					"args": {
+						"path": "src/lib/server/ai/providers.ts",
+						"line_count": 250
+					}
+				},
+				{
+					"tool": "get_file_excerpt",
+					"args": {
+						"path": "src/lib/server/ai/_shared/streaming-turn.ts",
+						"start_line": 251,
+						"line_count": 100
+					}
+				},
+				{
+					"tool": "validate_snippet",
+					"args": {
+						"language": "ts",
+						"snippet": "import { readCompletion } from './completion.js';\nimport { type Pauses, pauseEnd, rememberPauses } from './pauses.js';\n\nexport type { Pauses };\n\nexport type Need = 'chat' | 'tools' | 'vision';\n\nexport interface Provider {\n\tname: string;\n\tbaseUrl: string;\n\tmodel: string;\n\tsupports: Need[];\n}\n\nexport interface Message {\n\trole: string;\n\tcontent: unknown;\n}\n\nexport interface Question {\n\tmessages: Message[];\n\tneeds?: Need;\n\tsignal?: AbortSignal;\n}\n\nexport type AnswerEvent = { type: 'text'; text: string } | { type: 'end'; provider: string; complete: boolean };\n\nexport interface ChatOptions {\n\tproviders: Provider[];\n\tpauses?: Pauses;\n\tfirstTextMs?: number;\n}\n\nexport class UnavailableError extends Error {\n\treadonly kind = 'unavailable';\n\n\tconstructor(readonly retryAt: number | null) {\n\t\tsuper('No provider can answer right now.');\n\t\tthis.name = 'UnavailableError';\n\t}\n}\n\nconst DEFAULT_FIRST_TEXT_MS = 10_000;\nconst MIN_NEXT_TEXT_MS = 10_000;\nconst LONGEST_TIMER_MS = 2 ** 31 - 1;\n\nfunction ask(provider: Provider, messages: Message[], signal: AbortSignal): Promise<Response> {\n\treturn fetch(`${provider.baseUrl.replace(/\\/+$/, '')}/chat/completions`, {\n\t\tmethod: 'POST',\n\t\theaders: { 'content-type': 'application/json', accept: 'text/event-stream' },\n\t\tbody: JSON.stringify({ model: provider.model, messages, stream: true }),\n\t\tredirect: 'manual',\n\t\tsignal,\n\t});\n}\n\nexport function openChat({ providers, pauses, firstTextMs = DEFAULT_FIRST_TEXT_MS }: ChatOptions) {\n\tconst memory = rememberPauses(pauses);\n\tconst firstTextWait = Math.min(firstTextMs, LONGEST_TIMER_MS);\n\tconst nextTextWait = Math.max(firstTextWait, MIN_NEXT_TEXT_MS);\n\n\t/** Yields the provider's text and returns whether it finished; throws or returns false when it did not. */\n\tasync function* attempt(\n\t\tprovider: Provider,\n\t\tmessages: Message[],\n\t\tonRateLimit: (until: number) => Promise<void>,\n\t\tsignal?: AbortSignal,\n\t): AsyncGenerator<string, boolean> {\n\t\tconst request = new AbortController();\n\t\tconst close = () => request.abort();\n\t\tlet timer = setTimeout(close, firstTextWait);\n\t\tsignal?.addEventListener('abort', close, { once: true });\n\t\tif (signal?.aborted) close();\n\t\ttry {\n\t\t\tconst response = await ask(provider, messages, request.signal);\n\t\t\tif (response.status === 429) {\n\t\t\t\tconst until = pauseEnd(response.headers.get('retry-after'));\n\t\t\t\tclose();\n\t\t\t\tawait onRateLimit(until);\n\t\t\t\treturn false;\n\t\t\t}\n\t\t\tif (!response.ok) return false;\n\n\t\t\tlet blankStart: string | null = '';\n\t\t\tfor await (const part of readCompletion(response)) {\n\t\t\t\tif (request.signal.aborted) return false;\n\t\t\t\tif ('finished' in part) return part.finished;\n\t\t\t\tlet text = part.text;\n\t\t\t\tif (blankStart !== null) {\n\t\t\t\t\ttext = blankStart + text;\n\t\t\t\t\tif (!text.trim()) {\n\t\t\t\t\t\tblankStart = text;\n\t\t\t\t\t\tcontinue;\n\t\t\t\t\t}\n\t\t\t\t\tblankStart = null;\n\t\t\t\t}\n\t\t\t\tclearTimeout(timer);\n\t\t\t\tyield text;\n\t\t\t\tif (request.signal.aborted) return false;\n\t\t\t\ttimer = setTimeout(close, nextTextWait);\n\t\t\t}\n\t\t\treturn false;\n\t\t} finally {\n\t\t\tclearTimeout(timer);\n\t\t\tsignal?.removeEventListener('abort', close);\n\t\t\tclose();\n\t\t}\n\t}\n\n\tasync function* answer({ messages, needs = 'chat', signal }: Question): AsyncGenerator<AnswerEvent, void> {\n\t\tconst paused = memory.forAnswer(signal);\n\t\tlet retryAt: number | null = null;\n\t\tconst noteRetry = (until: number) => {\n\t\t\tretryAt = Math.min(until, retryAt ?? until);\n\t\t};\n\n\t\tfor (const provider of providers.filter(({ supports }) => supports.includes(needs))) {\n\t\t\tif (signal?.aborted) return;\n\t\t\tconst until = await paused.pausedUntil(provider.name);\n\t\t\tif (signal?.aborted) return;\n\t\t\tif (until !== null) {\n\t\t\t\tnoteRetry(until);\n\t\t\t\tcontinue;\n\t\t\t}\n\n\t\t\tconst onRateLimit = async (end: number) => {\n\t\t\t\tif (end > Date.now()) noteRetry(end);\n\t\t\t\tawait paused.pause(provider.name, end);\n\t\t\t};\n\t\t\tconst texts = attempt(provider, messages, onRateLimit, signal);\n\t\t\tlet textSeen = false;\n\t\t\tlet complete = false;\n\t\t\ttry {\n\t\t\t\tfor (;;) {\n\t\t\t\t\tconst step = await texts.next().catch(() => ({ done: true as const, value: false }));\n\t\t\t\t\tif (step.done) {\n\t\t\t\t\t\tcomplete = step.value;\n\t\t\t\t\t\tbreak;\n\t\t\t\t\t}\n\t\t\t\t\ttextSeen = true;\n\t\t\t\t\tyield { type: 'text', text: step.value };\n\t\t\t\t}\n\t\t\t} finally {\n\t\t\t\tawait texts.return(false).catch(() => undefined);\n\t\t\t}\n\t\t\tif (textSeen) {\n\t\t\t\tyield { type: 'end', provider: provider.name, complete };\n\t\t\t\treturn;\n\t\t\t}\n\t\t}\n\t\tif (signal?.aborted) return;\n\t\tthrow new UnavailableError(retryAt);\n\t}\n\n\treturn { answer };\n}\n"
+					}
+				}
+			]
+		}
+	]
+}

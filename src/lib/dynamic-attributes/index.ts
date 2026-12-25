@@ -143,6 +143,7 @@ export {
 } from './record.ts';
 export {
 	AttributeRecordLoadError,
+	AttributeRecordRefusedError,
 	type AttributeRecordSave,
 	type AttributeRecordSnapshot,
 	type AttributeRecordStore,

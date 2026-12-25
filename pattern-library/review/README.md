@@ -13,6 +13,9 @@ surface reads this directory.
    source, make the smallest justified change with a test, judge adoption from the public card alone.
 4. Registry edits go through one writer, then the refresh order in `../README.md` § Authoring.
 
+Independent adoption trials of Velocity records: `velocity-adoption/README.md`.
 Independent adoption trials of Foundations records: `foundations-adoption/README.md`.
 Independent adoption trials of Data records: `data-adoption/README.md`.
 Independent adoption trials of Features records: `features-adoption/README.md`.
+Independent adoption trials of Integrity records: `integrity-adoption/README.md`.
+Independent adoption trials of Intelligence records: `intelligence-adoption/README.md`.

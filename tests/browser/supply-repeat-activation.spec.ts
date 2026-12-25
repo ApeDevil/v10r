@@ -123,21 +123,21 @@ test.describe('Repeated activation of loaded code', () => {
 				await route.fallback();
 			},
 		);
-		await barButton(page, 'Notes').click();
-		await expect(page.getByText('Loading Notes…')).toBeVisible();
-		await page.getByRole('button', { name: 'Close Notes' }).click();
+		await barButton(page, 'Budget sheet').click();
+		await expect(page.getByText('Loading Budget sheet…')).toBeVisible();
+		await page.getByRole('button', { name: 'Close Budget sheet' }).click();
 		release();
 		await expect
 			.poll(async () =>
-				(await supplyLog(page)).some((e) => e.unit.id === 'code:document-panel' && e.type === 'code-settled'),
+				(await supplyLog(page)).some((e) => e.unit.id === 'code:sheet-panel' && e.type === 'code-settled'),
 			)
 			.toBe(true);
-		expect((await supplyLog(page)).some((e) => e.unit.id.startsWith('panel:document:') && e.type === 'mounted')).toBe(
+		expect((await supplyLog(page)).some((e) => e.unit.id.startsWith('panel:sheet:') && e.type === 'mounted')).toBe(
 			false,
 		);
 		await watchLoadingStates(page);
-		await barButton(page, 'Notes').click();
-		await expect(page.getByTestId('supply-document')).toBeVisible();
+		await barButton(page, 'Budget sheet').click();
+		await expect(page.getByTestId('supply-sheet')).toBeVisible();
 		expect(await loadingStates(page)).toEqual([]);
 	});
 });

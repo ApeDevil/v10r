@@ -8,6 +8,7 @@
  * prototype pollution, and is bounded in depth, breadth and string length before anything walks it.
  */
 import { canonicalJson } from '#lib/utils/canonical-json.ts';
+import { isWellFormedText } from '#lib/utils/well-formed-text.ts';
 
 export type JsonPrimitive = string | number | boolean | null;
 export type JsonValue = JsonPrimitive | JsonValue[] | { [key: string]: JsonValue };
@@ -37,8 +38,9 @@ export function isReservedKey(key: string): boolean {
 	return RESERVED_KEYS.has(key);
 }
 
-export function hasNul(text: string): boolean {
-	return text.includes(NUL);
+/** Whether PostgreSQL `jsonb` can hold `text`: no U+0000 and no half of a surrogate pair. */
+export function isStorableText(text: string): boolean {
+	return !text.includes(NUL) && isWellFormedText(text);
 }
 
 /** A plain-JSON copy of `input`, or why it is not plain, bounded JSON. Never throws. */
@@ -52,7 +54,7 @@ export function copyBoundedJson(input: unknown, bounds: JsonBounds): JsonCopy {
 			return Number.isFinite(node) ? { ok: true, value: node } : fail('not a finite number');
 		if (typeof node === 'string') {
 			if (node.length > bounds.stringLength) return fail('string too long');
-			if (hasNul(node)) return fail('string holds U+0000');
+			if (!isStorableText(node)) return fail('string holds U+0000 or half a character');
 			return { ok: true, value: node };
 		}
 		if (typeof node !== 'object') return fail(`not JSON (${typeof node})`);
@@ -76,7 +78,7 @@ export function copyBoundedJson(input: unknown, bounds: JsonBounds): JsonCopy {
 		const out: JsonObject = {};
 		for (const key of keys) {
 			if (isReservedKey(key)) return fail(`reserved key "${key}"`);
-			if (key.length > bounds.stringLength || hasNul(key)) return fail('invalid key');
+			if (key.length > bounds.stringLength || !isStorableText(key)) return fail('invalid key');
 			const copied = visit((node as Record<string, unknown>)[key], depth + 1);
 			if (!copied.ok) return copied;
 			out[key] = copied.value;

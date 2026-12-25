@@ -280,6 +280,7 @@ const TIME_METRICS: Array<[string, Reader]> = [
 	['first activation P1', (run) => run.activations.P1?.latencyMs],
 	['first activation T1', (run) => run.activations.T1?.latencyMs],
 	['first activation P2', (run) => run.activations.P2?.latencyMs],
+	['first activation P2 with its preview', (run) => run.activations['P2-complete']?.latencyMs],
 	['repeat activation P1 (S9)', (run) => run.activations['P1-repeat']?.latencyMs],
 	['repeat activation T1 (S9)', (run) => run.activations['T1-repeat']?.latencyMs],
 ];
@@ -570,7 +571,7 @@ say(
 	`| G4 no work after close | openWork 0 and no work-started after disposed: ${byArm('E', (run) => (run.disposed ? run.disposed.openWork === 0 && run.disposed.workAfterDispose === 0 && run.disposed.started === run.disposed.stopped : null))}; recorded callbacks from P1's files in S8: ${byArm('E', (run) => (run.closedPanelWork === undefined ? null : run.closedPanelWork === 0))} runs with none | ${byArm('A', (run) => (run.disposed ? run.disposed.openWork === 0 && run.disposed.workAfterDispose === 0 && run.disposed.started === run.disposed.stopped : null))}; ${byArm('A', (run) => (run.closedPanelWork === undefined ? null : run.closedPanelWork === 0))} runs with none | supply log in every run that closed the panel (${closedOn.join(', ')}); recorder stacks in the recorder arm |`,
 );
 say(
-	`| G5 offline after a return visit | loaded units open ${count('offline', 'E', (o) => o.sheetOpened === true && o.toolOpened === true && o.editKept === true)}; never-loaded P2 opens ${count('offline', 'E', (o) => o.notesOpened === true)} | loaded units open ${count('offline', 'A', (o) => o.sheetOpened === true && o.toolOpened === true && o.editKept === true)}; never-loaded P2 shows the error state ${count('offline', 'A', (o) => o.notesErrorShown === true && o.notesOpened === false)}, \`online: false\` ${count('offline', 'A', (o) => o.failedOnline === false)} | offline scenario (server stopped and browser offline) |`,
+	`| G5 offline after a return visit | loaded units open ${count('offline', 'E', (o) => o.sheetOpened === true && o.toolOpened === true && o.editKept === true)}; never-loaded P2 opens ${count('offline', 'E', (o) => o.notesOpened === true)} | loaded units open ${count('offline', 'A', (o) => o.sheetOpened === true && o.toolOpened === true && o.editKept === true)}; never-loaded P2 (or its preview, where only that is loaded on use) shows the error state ${count('offline', 'A', (o) => o.notesErrorShown === true && o.notesOpened === false)}, \`online: false\` ${count('offline', 'A', (o) => o.failedOnline === false)} | offline scenario (server stopped and browser offline) |`,
 );
 say('');
 

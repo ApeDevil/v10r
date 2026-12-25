@@ -375,6 +375,20 @@ Raw results go beside it as JSON, one object per trial:
 }
 ```
 
+## Revision of 2026-12-24 (#440), written before its run
+
+#440 tests a unit that is split: the Notes editor arrives with the page and its preview on first
+use. The protocol assumed that a unit arrives whole. No threshold changes. For a split unit:
+
+- **ready(P2)** stays `shown` after `mounted`: the editor can be used. That alone would hide the wait
+  for the preview, so a second reading, **P2 with its preview**, ends when the preview is mounted
+  (`acquired` of `code:notes-preview`). M4 and M5 judge **both** readings by the same bounds. For a unit
+  that arrives whole, both readings are equal.
+- **F and G5** refer to the part that has not arrived. The error state and Retry must appear in the
+  preview's place, and the editor must stay usable.
+- **Close before arrival** closes the panel while the preview is on its way.
+- **Stale build**: the second build must differ in the part that loads on use.
+
 ## 10. Open points for the dependent pieces
 
 - AFS-01 (#362) fixed the event contract; if AFS-04 changes it, §2 item 4 changes in the same pull request.
@@ -382,4 +396,4 @@ Raw results go beside it as JSON, one object per trial:
   build manifest.
 - AFS-06 (#367) defined C4's behaviour: after a failed retry the failure state offers Reload page, and saved edits survive it ([scenarios.md](scenarios.md) §5).
 - AFS-07 (#368) ran the protocol with the runner in `scripts/afs/playground-benchmark/` and reported against §8 unchanged: [benchmark.md](benchmark.md).
-- AFS-15 (#393) repeated it after #390 and #392, with S8 and S9 on both viewports: [revalidation.md](revalidation.md).
+- AFS-15 (#393) repeated it after #390 and #392, with S8 and S9 on both viewports. EE-42 (#440) repeated it with Notes split: [revalidation.md](revalidation.md).

@@ -68,16 +68,17 @@ export function invariantLine(registry: Registry, record: string, invariant: Key
 	return `- \`${invariant.key}\` [${mark}] ${invariant.text}`;
 }
 
-/** The evidence of a record: what each check covers and its current result (`compact`: no claims, no gaps). */
-export function evidenceLines(
-	registry: Registry,
-	pattern: PatternRecord,
-	options: { compact?: boolean } = {},
-): string[] {
-	const verification = verificationOf(registry, pattern.id);
+function evidenceState(registry: Registry, record: string, entry: PatternRecord['evidence'][number]): string {
+	const current = verificationOf(registry, record)?.evidence.find((item) => item.evidence === `${record}/${entry.id}`);
+	if (!current) return 'unassessed';
+	if (current.decision === 'stale' && entry.kind === 'live-check')
+		return `${current.result} on a deployment, not current proof for this code`;
+	return `${EVIDENCE_DECISION_TEXT[current.decision]}${current.via ? ` through ${current.via.evidence}` : ''}`;
+}
+
+/** The evidence of a record: what each check covers and claims, and its current result. */
+export function evidenceLines(registry: Registry, pattern: PatternRecord): string[] {
 	return pattern.evidence.map((entry) => {
-		const ref = `${pattern.id}/${entry.id}`;
-		const current = verification?.evidence.find((item) => item.evidence === ref);
 		const scope = [
 			entry.covers.length > 0
 				? `covers ${entry.covers.map((covered) => `${covered.invariant}${covered.partial ? ' (partly)' : ''}`).join(', ')}`
@@ -85,21 +86,27 @@ export function evidenceLines(
 			(entry.claims ?? []).length > 0 ? `claims: ${(entry.claims ?? []).map((claim) => claim.claim).join(' ')}` : '',
 			entry.covers.length === 0 && (entry.claims ?? []).length === 0 ? 'scope not established' : '',
 		].filter(Boolean);
-		const state =
-			current?.decision === 'stale' && entry.kind === 'live-check'
-				? `${current.result} on a deployment, not current proof for this code`
-				: current
-					? `${EVIDENCE_DECISION_TEXT[current.decision]}${current.via ? ` through ${current.via.evidence}` : ''}`
-					: 'unassessed';
 		const tests = entry.tests
 			? ` (${entry.tests.length} selected test group${entry.tests.length === 1 ? '' : 's'})`
 			: '';
-		if (options.compact) {
-			const covered = entry.covers.map((item) => item.invariant).join(', ');
-			return `- ${entry.kind} \`${entry.path}\` — ${state}${covered ? ` · covers ${covered}` : ''}`;
-		}
-		return `- ${entry.kind} \`${entry.path}\`${tests} — ${state}${scope.length > 0 ? ` · ${scope.join(' · ')}` : ''}`;
+		return `- ${entry.kind} \`${entry.path}\`${tests} — ${evidenceState(registry, pattern.id, entry)}${scope.length > 0 ? ` · ${scope.join(' · ')}` : ''}`;
 	});
+}
+
+/** The same evidence grouped by result: every check and what it covers, each result stated once. */
+export function evidenceByResult(registry: Registry, pattern: PatternRecord): string[] {
+	const results = new Map<string, Map<string, Set<string>>>();
+	for (const entry of pattern.evidence) {
+		const state = evidenceState(registry, pattern.id, entry);
+		const checks = results.get(state) ?? new Map<string, Set<string>>();
+		results.set(state, checks);
+		const check = `${entry.kind} \`${entry.path}\``;
+		checks.set(check, new Set([...(checks.get(check) ?? []), ...entry.covers.map((covered) => covered.invariant)]));
+	}
+	return [...results].map(
+		([state, checks]) =>
+			`- ${state}: ${[...checks].map(([check, covers]) => (covers.size > 0 ? `${check} covers ${[...covers].join(', ')}` : check)).join('; ')}`,
+	);
 }
 
 /** Counts of a record's own invariants by status, e.g. `3/6 verified, 2 partial`. */

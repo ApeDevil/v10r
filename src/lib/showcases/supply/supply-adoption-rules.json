@@ -42,10 +42,10 @@
 			"range": "whole page, cold visit"
 		},
 		"unmeasuredActivationOverhead": {
-			"value": [0, 23],
+			"value": [0, 36],
 			"unit": "ms per activation at CPU 1x",
 			"basis": "simulated",
-			"evidence": "desk: 0 ms on reopening and +5 to +15 ms on the first opening after a reload on N0, +19 to +30 ms at 4x CPU; up to +92 ms at 4x CPU in the first run",
+			"evidence": "desk: within 1 ms on reopening and +11 to +20 ms on the first opening after a reload or return on N0; -10 to +14 ms and +68 to +144 ms at 4x CPU",
 			"range": "three Desk units, one frame per import()"
 		},
 		"longTask": {

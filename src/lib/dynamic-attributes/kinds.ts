@@ -10,7 +10,8 @@
  * that changes a kind keeps the old value beside the new one until the user decides
  * (`operations.ts`).
  */
-import type { JsonObject, JsonValue } from './json.ts';
+import { truncateText } from '#lib/utils/well-formed-text.ts';
+import { isStorableText, type JsonObject, type JsonValue } from './json.ts';
 import type { AttributeLimits } from './limits.ts';
 
 /** Findings a value can carry without being refused: the record keeps it, the editor says so. */
@@ -86,10 +87,13 @@ export const textKind: AttributeKind = {
 	defaultConfig: () => ({}),
 	parseConfig: noConfig,
 	accepts: (value, _config, limits) =>
-		typeof value === 'string' && value.length <= limits.textLength && !hasControlCharacter(value, [TAB]),
+		typeof value === 'string' &&
+		value.length <= limits.textLength &&
+		!hasControlCharacter(value, [TAB]) &&
+		isStorableText(value),
 	empty: () => '',
 	text: (value) => value as string,
-	fromText: (text, _config, limits) => text.replace(/[\r\n]+/g, ' ').slice(0, limits.textLength),
+	fromText: (text, _config, limits) => truncateText(text.replace(/[\r\n]+/g, ' '), limits.textLength),
 };
 
 export const multilineKind: AttributeKind = {
@@ -97,10 +101,13 @@ export const multilineKind: AttributeKind = {
 	defaultConfig: () => ({}),
 	parseConfig: noConfig,
 	accepts: (value, _config, limits) =>
-		typeof value === 'string' && value.length <= limits.multilineLength && !hasControlCharacter(value, [TAB, LF, CR]),
+		typeof value === 'string' &&
+		value.length <= limits.multilineLength &&
+		!hasControlCharacter(value, [TAB, LF, CR]) &&
+		isStorableText(value),
 	empty: () => '',
 	text: (value) => value as string,
-	fromText: (text, _config, limits) => text.slice(0, limits.multilineLength),
+	fromText: (text, _config, limits) => truncateText(text, limits.multilineLength),
 };
 
 /** A plain decimal as people write one; no hex, no `Infinity`, no thousands separators. */
@@ -216,7 +223,12 @@ export const selectKind: AttributeKind = {
 			const { id, label, ...rest } = option;
 			if (Object.keys(rest).length > 0) return undefined;
 			if (typeof id !== 'string' || id.length > 40 || !OPTION_ID.test(id) || seen.has(id)) return undefined;
-			if (typeof label !== 'string' || label.length > limits.labelLength || hasControlCharacter(label))
+			if (
+				typeof label !== 'string' ||
+				label.length > limits.labelLength ||
+				hasControlCharacter(label) ||
+				!isStorableText(label)
+			)
 				return undefined;
 			seen.add(id);
 			options.push({ id, label });
@@ -234,7 +246,7 @@ export const selectKind: AttributeKind = {
 	configFromText(text, limits) {
 		const labels = [...new Set(text.split('\n').map((line) => line.trim()))].filter(Boolean).slice(0, limits.options);
 		return {
-			options: labels.map((label, i) => ({ id: `option-${i + 1}`, label: label.slice(0, limits.labelLength) })),
+			options: labels.map((label, i) => ({ id: `option-${i + 1}`, label: truncateText(label, limits.labelLength) })),
 		};
 	},
 	check(value, config) {
@@ -251,7 +263,11 @@ export const listKind: AttributeKind = {
 		Array.isArray(value) &&
 		value.length <= limits.listItems &&
 		value.every(
-			(item) => typeof item === 'string' && item.length <= limits.listItemLength && !hasControlCharacter(item, [TAB]),
+			(item) =>
+				typeof item === 'string' &&
+				item.length <= limits.listItemLength &&
+				!hasControlCharacter(item, [TAB]) &&
+				isStorableText(item),
 		),
 	empty: () => [],
 	text: (value) => (value as string[]).join('\n'),
@@ -261,7 +277,7 @@ export const listKind: AttributeKind = {
 			.map((line) => line.trim())
 			.filter(Boolean)
 			.slice(0, limits.listItems)
-			.map((line) => line.slice(0, limits.listItemLength)),
+			.map((line) => truncateText(line, limits.listItemLength)),
 };
 
 /** The kinds every application gets. Order is the picker's order. */
