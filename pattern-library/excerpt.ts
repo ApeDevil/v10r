@@ -1,9 +1,9 @@
 /**
- * Excerpt rendering for `get_file_excerpt`: the ONE place a file's text becomes a bounded,
- * line-numbered answer. Each transport keeps its own READER — the stdio server reads the
+ * Excerpt rendering for `get_file_excerpt`: the ONE place a file's text becomes a bounded
+ * answer that states its path and line range. Each transport keeps its own READER — the stdio server reads the
  * read-only mount through `mcp/security.ts` (containment, secret denylist), the hosted one reads
  * the build-time snapshot through its registry-derived allowlist — and hands the content here,
- * so the two cannot number, bound, truncate or navigate a file differently.
+ * so the two cannot attribute, bound, truncate or navigate a file differently.
  *
  * Navigation, so an agent reads the part it needs instead of paging 100 lines blind:
  * - `section` names a markdown heading (text or slug) or a code declaration (function, class,
@@ -17,6 +17,8 @@
 export const MAX_LINES = 250;
 export const DEFAULT_LINES = 100;
 const MAX_OUTPUT_BYTES = 36 * 1024;
+/** A line window stops at the last section that starts within this many characters; the rest is outlined. */
+const WINDOW_CHARS = 8_000;
 /** Sections listed under a window, or in a section-not-found answer. */
 const MAX_OUTLINE_BELOW = 12;
 const MAX_OUTLINE_LISTED = 40;
@@ -117,19 +119,26 @@ function findSection(sections: Section[], wanted: string): Section | undefined {
 
 const outline = (sections: Section[]) => sections.map((section) => `${section.name} (L${section.start})`).join(', ');
 
-function numbered(path: string, lines: string[], from: number, to: number, label: string): string {
-	const width = String(to).length;
-	const body = lines
-		.slice(from - 1, to)
-		.map((line, index) => `${String(from + index).padStart(width)}\t${line}`)
-		.join('\n');
-	return `# ${path}${label} (lines ${from}-${to} of ${lines.length})\n${body}`;
+function attributed(path: string, lines: string[], from: number, to: number, label: string): string {
+	return `# ${path}${label} (lines ${from}-${to} of ${lines.length})\n${lines.slice(from - 1, to).join('\n')}`;
 }
 
 function bounded(text: string): string {
 	return text.length > MAX_OUTPUT_BYTES
 		? `${text.slice(0, MAX_OUTPUT_BYTES)}\n… [truncated at ${MAX_OUTPUT_BYTES} bytes — request a narrower range]`
 		: text;
+}
+
+function windowEnd(path: string, lines: string[], from: number, last: number): number {
+	let to = from;
+	for (let size = lines[from - 1].length; to < last; to += 1) {
+		size += lines[to].length + 1;
+		if (size > WINDOW_CHARS) break;
+	}
+	if (to === last) return last;
+	const halfway = from + (to - from) / 2;
+	const boundary = sectionsOf(path, lines).findLast((section) => section.start > halfway && section.start <= to + 1);
+	return boundary ? boundary.start - 1 : to;
 }
 
 export function renderExcerpt(path: string, content: string, request: ExcerptRequest = {}): RenderedExcerpt {
@@ -155,7 +164,7 @@ export function renderExcerpt(path: string, content: string, request: ExcerptReq
 		const rest = to < section.end ? `\n… section continues to line ${section.end} — request start_line ${to + 1}.` : '';
 		return {
 			ok: true,
-			text: bounded(`${numbered(path, lines, section.start, to, ` § ${section.name}`)}${rest}`),
+			text: bounded(`${attributed(path, lines, section.start, to, ` § ${section.name}`)}${rest}`),
 			shownFrom: section.start,
 			shownTo: to,
 		};
@@ -169,7 +178,7 @@ export function renderExcerpt(path: string, content: string, request: ExcerptReq
 		};
 	}
 	const windowLines = Math.min(Math.max(1, Math.floor(request.lineCount ?? DEFAULT_LINES)), MAX_LINES);
-	const to = Math.min(from + windowLines - 1, total);
+	const to = windowEnd(path, lines, from, Math.min(from + windowLines - 1, total));
 	let below = '';
 	if (to < total) {
 		const later = sectionsOf(path, lines).filter((section) => section.start > to);
@@ -177,8 +186,8 @@ export function renderExcerpt(path: string, content: string, request: ExcerptReq
 		const more = later.length > listed.length ? `, … (${later.length - listed.length} more)` : '';
 		below =
 			listed.length > 0
-				? `\n… ${total - to} more lines. Sections below — pass one as section: ${outline(listed)}${more}.`
+				? `\n… ${total - to} more lines from start_line ${to + 1}. Sections below — pass one as section: ${outline(listed)}${more}.`
 				: `\n… ${total - to} more lines — request start_line ${to + 1}.`;
 	}
-	return { ok: true, text: bounded(`${numbered(path, lines, from, to, '')}${below}`), shownFrom: from, shownTo: to };
+	return { ok: true, text: bounded(`${attributed(path, lines, from, to, '')}${below}`), shownFrom: from, shownTo: to };
 }
