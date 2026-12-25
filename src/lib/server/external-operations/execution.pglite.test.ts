@@ -57,8 +57,8 @@ const {
 	MAX_EXTERNAL_ARGUMENT_BYTES,
 	prepareExternalOperation,
 } = await import('./index');
-const { createProposal, getProposal } = await import('#lib/server/db/ai/proposals.ts');
-const { countConversationExternalOperations, getExternalOperation } = await import(
+const { approveProposal, createProposal, getProposal } = await import('#lib/server/db/ai/proposals.ts');
+const { claimExternalOperation, countConversationExternalOperations, getExternalOperation } = await import(
 	'#lib/server/db/ai/external-operations.ts'
 );
 const { db } = await import('#lib/server/db/index.ts');
@@ -205,6 +205,14 @@ describe('persistent external execution', () => {
 		expect(fake.wire()).toBe(1);
 	});
 
+	it('an approval gives one claim, also when the run that approved it died before claiming', async () => {
+		const { proposal } = await pendingOperation(fakeAdapter());
+		await approveProposal(proposal.id, OWNER.id);
+		expect((await claimExternalOperation(proposal.id, OWNER.id, 'first'))?.claimToken).toBe('first');
+		expect(await claimExternalOperation(proposal.id, OWNER.id, 'second')).toBeNull();
+		expect((await getExternalOperation(proposal.id))?.claimToken).toBe('first');
+	});
+
 	it('a crash after the request left ends `unknown` and is never re-executed', async () => {
 		const fake = fakeAdapter();
 		const { proposal } = await pendingOperation(fake);
@@ -338,6 +346,39 @@ describe('persistent external execution', () => {
 		await createExternalOperationExecutor({ adapters: { mcp: fake.adapter } }).approve(proposal.id, owner);
 		const row = await getExternalOperation(proposal.id);
 		expect([row?.status, row?.delivery, row?.reason]).toEqual(['refused', 'not_sent', 'permission_changed']);
+		expect(fake.wire()).toBe(0);
+	});
+
+	it('a verification that breaks is a refusal; nothing is sent', async () => {
+		const fake = fakeAdapter();
+		const { proposal } = await pendingOperation(fake);
+		vi.spyOn(fake.adapter, 'verify').mockRejectedValue(new Error('peer list unreadable'));
+		await createExternalOperationExecutor({ adapters: { mcp: fake.adapter } }).approve(proposal.id, owner);
+		const row = await getExternalOperation(proposal.id);
+		expect([row?.status, row?.delivery, row?.reason]).toEqual(['refused', 'not_sent', 'verification_failed']);
+		expect(fake.wire()).toBe(0);
+	});
+
+	it('an adapter that breaks while sending leaves the outcome unknown, never unsent', async () => {
+		const fake = fakeAdapter();
+		const { proposal } = await pendingOperation(fake);
+		vi.spyOn(fake.adapter, 'execute').mockRejectedValue(new Error('connection reset'));
+		await createExternalOperationExecutor({ adapters: { mcp: fake.adapter } }).approve(proposal.id, owner);
+		const row = await getExternalOperation(proposal.id);
+		expect([row?.status, row?.delivery, row?.reason]).toEqual(['unknown', 'possibly_sent', 'adapter_error']);
+	});
+
+	it('a run whose claim was settled by a recovery meanwhile sends nothing', async () => {
+		const fake = fakeAdapter();
+		const { proposal } = await pendingOperation(fake);
+		vi.spyOn(fake.adapter, 'verify').mockImplementation(async () => {
+			await new Promise((resolve) => setTimeout(resolve, 10));
+			await createExternalOperationExecutor({ adapters: {}, leaseMs: 0 }).recover(proposal.id);
+			return { ok: true };
+		});
+		await createExternalOperationExecutor({ adapters: { mcp: fake.adapter } }).approve(proposal.id, owner);
+		const row = await getExternalOperation(proposal.id);
+		expect([row?.status, row?.delivery]).toEqual(['failed', 'not_sent']);
 		expect(fake.wire()).toBe(0);
 	});
 

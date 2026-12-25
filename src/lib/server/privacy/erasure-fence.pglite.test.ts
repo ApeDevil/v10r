@@ -31,6 +31,7 @@ const fake = {
 	duringSweep: null as null | (() => Promise<void>),
 	sweeps: 0,
 	objectFails: false,
+	pictureFails: false,
 	/** Runs inside the object sweep: an upload committing meanwhile. */
 	duringObjectDelete: null as null | (() => Promise<void>),
 	deletedKeys: [] as string[],
@@ -44,7 +45,16 @@ vi.mock('#lib/server/graph/index.ts', async (importOriginal) => ({
 		await fake.duringSweep?.();
 	},
 }));
-vi.mock('#lib/server/store/index.ts', () => ({ s3: null, BUCKET: '' }));
+vi.mock('#lib/server/store/index.ts', () => ({
+	BUCKET: 'synthetic',
+	ownAvatarKey: (_userId: string, image: string | null) => image?.slice(1) ?? null,
+	s3: {
+		send: async ({ input }: { input: { Key: string } }) => {
+			if (fake.pictureFails) throw new Error('R2 down');
+			fake.deletedKeys.push(input.Key);
+		},
+	},
+}));
 vi.mock('#lib/server/store/image.ts', () => ({
 	deleteImagemetaObject: async (key: string) => {
 		if (fake.objectFails) throw new Error('R2 down');
@@ -87,6 +97,7 @@ beforeEach(async () => {
 		duringSweep: null,
 		sweeps: 0,
 		objectFails: false,
+		pictureFails: false,
 		duringObjectDelete: null,
 		deletedKeys: [],
 	});
@@ -222,6 +233,20 @@ describe('every stop is honest and retryable', () => {
 		expect((await db.select().from(imageAsset)).length).toBe(1);
 		fake.objectFails = false;
 		await deleteUserData(ERASED);
+		expect(await accountExists()).toBe(false);
+	});
+
+	it('a profile picture that could not be deleted stops the erasure while the account still points at it', async () => {
+		await db
+			.update(user)
+			.set({ image: `/avatars/${ERASED}.png` })
+			.where(eq(user.id, ERASED));
+		fake.pictureFails = true;
+		await expect(deleteUserData(ERASED)).rejects.toMatchObject({ stage: 'objects' });
+		expect(await accountExists()).toBe(true);
+		fake.pictureFails = false;
+		await deleteUserData(ERASED);
+		expect(fake.deletedKeys).toEqual([`avatars/${ERASED}.png`]);
 		expect(await accountExists()).toBe(false);
 	});
 });

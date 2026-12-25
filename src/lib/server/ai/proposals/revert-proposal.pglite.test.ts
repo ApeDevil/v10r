@@ -33,9 +33,8 @@ const {
 	markRevertInterruptedIfStale,
 	recordProposalStep,
 } = await import('#lib/server/db/ai/proposals.ts');
-const { createMarkdownFile, createSpreadsheetFile, renameFile, updateSpreadsheetByFileId } = await import(
-	'#lib/server/db/desk/mutations.ts'
-);
+const { createMarkdownFile, createSpreadsheetFile, renameFile, updateMarkdownByFileId, updateSpreadsheetByFileId } =
+	await import('#lib/server/db/desk/mutations.ts');
 const { getFile, getMarkdownByFileId, getSpreadsheetByFileId } = await import('#lib/server/db/desk/queries.ts');
 const { readProposedTarget } = await import('../tools/proposed-target');
 const { db } = await import('#lib/server/db/index.ts');
@@ -161,6 +160,28 @@ describe('revertProposal', () => {
 		expect((await getSpreadsheetByFileId(sheet.id, USER.id))?.spreadsheet.cells.A1?.v).toBe('mine');
 		expect((await getFile(doc.id, USER.id))?.name).toBe('Other');
 		expect(undone?.receiptMessage?.text).toContain('not undone: The file changed after the plan ran');
+	});
+
+	it('keeps the later name of a file the plan renamed, and the later text of one it created', async () => {
+		const { file: doc } = await createMarkdownFile(USER.id, 'Draft', 'x');
+		const { outcome, row } = await ran([
+			{
+				toolName: 'desk_rename_file',
+				args: { file_id: doc.id, name: 'Named by the plan' },
+				action: 'Rename Draft',
+				target: await target(doc.id),
+			},
+			{ toolName: 'desk_create_markdown', args: { name: 'Started', content: 'x' }, action: 'Create Started' },
+		]);
+		const createdId = String(outcome.steps[1]?.output?.fileId);
+		await renameFile(doc.id, USER.id, 'Named by me');
+		await updateMarkdownByFileId(createdId, USER.id, { content: 'written by me', expectedVersion: 0 });
+
+		const undone = await revertProposal(row, USER.id);
+
+		expect(undone?.revert?.steps.map((step) => step.kind)).toEqual(['conflict', 'conflict']);
+		expect((await getFile(doc.id, USER.id))?.name).toBe('Named by me');
+		expect((await getMarkdownByFileId(createdId, USER.id))?.markdown.content).toBe('written by me');
 	});
 
 	it('undoes a plan once however often it is asked', async () => {
