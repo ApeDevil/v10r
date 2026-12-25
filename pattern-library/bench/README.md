@@ -125,6 +125,14 @@ Protocol, calibration and limits: `application-delivery/README.md`.
 
 Findings, failures and decision: `application-delivery-asset-list/README.md` and `application-delivery-asset-workspace/README.md`.
 
+| File | Status |
+|---|---|
+| `application-outcomes/operator/runs.json` | 16 further runs of the large application with fitting cards printed in the brief (#540), checks corrected. |
+| `application-outcomes/operator/runs-frozen-checks.json` | The same runs with the frozen checks. |
+| `application-outcomes/applications.json` | The first attempt of every run. |
+
+Outcome over all 52 runs and decision: `application-outcomes/README.md`.
+
 ## Implementation accuracy (#436)
 
 | File | Status |
