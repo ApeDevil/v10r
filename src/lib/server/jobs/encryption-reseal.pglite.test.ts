@@ -23,6 +23,8 @@ deployWith(OLD_KEY);
 
 const { encryptionReseal } = await import('./encryption-reseal');
 const { db } = await import('#lib/server/db/index.ts');
+const { replaceProviderKeyEnvelope } = await import('#lib/server/db/ai/provider-connections.ts');
+const { replaceNameSourceSecretEnvelope } = await import('#lib/server/db/name-check/source-connections.ts');
 
 const providerRow = async () => (await db.select().from(providerConnection))[0];
 const sourceRow = async () => (await db.select().from(sourceConnection))[0];
@@ -91,5 +93,16 @@ describe('key rotation over the stored credentials', () => {
 		expect((await openSecret((await providerRow()).apiKeyCiphertext, parseKeyRing(NEW_KEY))).plaintext).toBe(
 			'provider-secret',
 		);
+	});
+
+	it('keeps a credential an administrator replaced after the sweep had read the old one', async () => {
+		await storeSecrets(NEW_KEY, NEW_KEY);
+		const saved = { provider: (await providerRow()).apiKeyCiphertext, source: (await sourceRow()).secretCiphertext };
+		const swept = { from: 'the envelope the sweep read', to: 'the same old secret, sealed again' };
+
+		expect(await replaceProviderKeyEnvelope(db, { provider: 'groq', ...swept })).toBe(false);
+		expect(await replaceNameSourceSecretEnvelope(db, { vendor: 'tavily', ...swept })).toBe(false);
+		expect((await providerRow()).apiKeyCiphertext).toBe(saved.provider);
+		expect((await sourceRow()).secretCiphertext).toBe(saved.source);
 	});
 });

@@ -71,6 +71,13 @@ describe('defineWorkCoalescing', () => {
 		expect(results).toEqual(["owner-a's master", "owner-b's master"]);
 	});
 
+	it('never joins two owners whose id and work would spell the same text', async () => {
+		const pool = defineWorkCoalescing({ name: 'render', maxConcurrent: 2 });
+		const first = pool.run(render('2-song', 'owner-1'), async () => 'owner-1');
+		const second = pool.run(render('-song', 'owner-12'), async () => 'owner-12');
+		await expect(Promise.all([first, second])).resolves.toEqual(['owner-1', 'owner-12']);
+	});
+
 	it('hands every participant the same rejection, then forgets it: the next request starts fresh', async () => {
 		const pool = defineWorkCoalescing({ name: 'render', maxConcurrent: 1 });
 		const held = gate();
@@ -87,6 +94,20 @@ describe('defineWorkCoalescing', () => {
 		]);
 		expect(pool.running).toBe(0);
 		await expect(pool.run(render('a'), async () => 'retried')).resolves.toBe('retried');
+	});
+
+	it('tells a caller that could still give up when the work fails', async () => {
+		const pool = defineWorkCoalescing({ name: 'render', maxConcurrent: 1 });
+		const failed = pool.run(
+			render('song'),
+			async () => Promise.reject(new Error('boom')),
+			new AbortController().signal,
+		);
+		const outcome = await Promise.race([
+			failed.catch((error: Error) => error.message),
+			flush().then(() => 'still waiting'),
+		]);
+		expect(outcome).toBe('boom');
 	});
 
 	it('releases the slot when work throws synchronously', async () => {
@@ -139,6 +160,28 @@ describe('defineWorkCoalescing', () => {
 		lastHeld.open('unused');
 		await flush();
 		expect(pool.running).toBe(0);
+	});
+
+	it('starts nothing for a caller already gone, and does not count it in a run of others', async () => {
+		const pool = defineWorkCoalescing({ name: 'render', maxConcurrent: 1 });
+		const gone = AbortSignal.abort('gone');
+		const held = gate();
+		let starts = 0;
+		const work = () => {
+			starts++;
+			return held.opened;
+		};
+		const alone = pool.run(render('song'), work, gone);
+		expect(starts).toBe(0);
+		expect(pool.running).toBe(0);
+		await expect(alone).rejects.toBe('gone');
+
+		const waiting = pool.run(render('song'), work);
+		const late = pool.run(render('song'), work, gone);
+		expect(pool.participants(render('song'))).toBe(1);
+		await expect(late).rejects.toBe('gone');
+		held.open('song');
+		await expect(waiting).resolves.toBe('song');
 	});
 
 	it('starts fresh instead of joining a run its last participant abandoned, within the budget', async () => {

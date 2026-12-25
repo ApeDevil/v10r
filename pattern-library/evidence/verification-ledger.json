@@ -6910,7 +6910,7 @@
 			"lane": "vitest",
 			"result": "passed",
 			"counts": {
-				"passed": 8,
+				"passed": 11,
 				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
@@ -6948,8 +6948,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-24T00:36:42.509Z",
-			"contentIdentity": "f2c53a865cf5cbe41ee984af5034b699",
+			"executedAt": "2026-12-25T10:24:50.027Z",
+			"contentIdentity": "779af2360ae7f8281ba502f66c09fd49",
 			"packages": {},
 			"invariantDigests": {
 				"bounded-work-coalescing#exact-identity-joins": "bc20753f8f12c3d2",
@@ -6962,7 +6962,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "4c67a718-f266-481d-a3e9-97576af40413"
+			"run": "0d38c818-e341-4b18-889d-485e6430887a"
 		},
 		{
 			"evidence": "chatbot-session/session-host",
@@ -12510,7 +12510,7 @@
 			"lane": "vitest",
 			"result": "passed",
 			"counts": {
-				"passed": 2,
+				"passed": 3,
 				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
@@ -12545,8 +12545,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-24T00:36:42.509Z",
-			"contentIdentity": "4fc8af3ca5ed8f4db048b3d71ceef648",
+			"executedAt": "2026-12-25T10:24:50.027Z",
+			"contentIdentity": "bfac5da5c28aba452f4fc2b62b4daccd",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"drizzle-orm": "0.45.2"
@@ -12560,7 +12560,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "4c67a718-f266-481d-a3e9-97576af40413"
+			"run": "0d38c818-e341-4b18-889d-485e6430887a"
 		},
 		{
 			"evidence": "encryption-key-ring/source-connections-crud",
@@ -16438,7 +16438,7 @@
 			"lane": "vitest",
 			"result": "passed",
 			"counts": {
-				"passed": 7,
+				"passed": 8,
 				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
@@ -16466,8 +16466,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-24T00:36:42.509Z",
-			"contentIdentity": "43b012bf6b0138a145fa58f4b7697d1c",
+			"executedAt": "2026-12-25T10:24:50.027Z",
+			"contentIdentity": "851bc1d10b4dedbeb7497bcec7d45c10",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"drizzle-orm": "0.45.2"
@@ -16479,7 +16479,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "4c67a718-f266-481d-a3e9-97576af40413"
+			"run": "0d38c818-e341-4b18-889d-485e6430887a"
 		},
 		{
 			"evidence": "layered-rag/tier-sql-owner",

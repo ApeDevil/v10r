@@ -9,11 +9,12 @@ import { spreadsheet } from '#lib/server/db/schema/desk/spreadsheet.ts';
 import { makeUser } from '#lib/server/test/fixtures.ts';
 
 let testClient: PGlite;
+const statements = vi.hoisted(() => [] as string[]);
 const OWNER = makeUser({ id: 'user-a' });
 
 vi.mock('#lib/server/db/index.ts', async () => {
 	const { createTestDb } = await import('#lib/server/test/db.ts');
-	const { db, client } = await createTestDb();
+	const { db, client } = await createTestDb({ logger: { logQuery: (statement) => statements.push(statement) } });
 	testClient = client;
 	return { db };
 });
@@ -25,7 +26,9 @@ vi.mock('#lib/server/http/rate-limit.ts', () => ({
 }));
 
 const { GET, PUT } = await import('./+server');
-const { createSpreadsheetFile } = await import('#lib/server/db/desk/mutations.ts');
+const { createMarkdownFile, createSpreadsheetFile, updateMarkdownByFileId } = await import(
+	'#lib/server/db/desk/mutations.ts'
+);
 const { db } = await import('#lib/server/db/index.ts');
 
 let fileId: string;
@@ -116,6 +119,24 @@ describe('two browser tabs editing one stored sheet', () => {
 			content: loser === second ? { A10: { v: 10 }, B1: { v: 2 } } : { A10: { v: 1 }, B1: { v: 20 } },
 		});
 		expect(await revisions()).toHaveLength(1);
+	});
+
+	it('locks the file before reading its version, so a second save waits for the first', async () => {
+		const note = await createMarkdownFile(OWNER.id, 'Note', 'text');
+		const isLockedBeforeRead = (table: string) => {
+			const read = statements.findIndex((statement) => statement.includes(`from "desk"."${table}"`));
+			return statements.slice(0, read + 1).some((statement) => /for update$/i.test(statement));
+		};
+
+		const tab = await openTab();
+		type(tab, 'B1', '20');
+		statements.length = 0;
+		await tab.autosave.flush();
+		expect(isLockedBeforeRead('spreadsheet')).toBe(true);
+
+		statements.length = 0;
+		await updateMarkdownByFileId(note.file.id, OWNER.id, { content: 'new text', expectedVersion: 0 });
+		expect(isLockedBeforeRead('markdown')).toBe(true);
 	});
 
 	it('goes on saving after an answer was lost, storing each edit once', async () => {

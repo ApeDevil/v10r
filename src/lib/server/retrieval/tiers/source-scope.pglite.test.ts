@@ -20,10 +20,17 @@ vi.mock('#lib/server/db/index.ts', async () => {
 	return { db };
 });
 
+vi.mock('#lib/server/graph/index.ts', () => ({
+	expandViaGraph: vi.fn(async () => []),
+	getEntitiesForChunks: vi.fn(async () => []),
+}));
+vi.mock('../graph-views', () => ({ liveGraphDocuments: vi.fn(async () => ({})) }));
+
 const { searchContextual } = await import('./contextual');
 const { searchParentChild } = await import('./parent-child');
+const { searchGraph } = await import('./graph');
 const { db } = await import('#lib/server/db/index.ts');
-const { SYSTEM_DOCS_USER_ID } = await import('../config');
+const { OVERFETCH_MULTIPLIER, SYSTEM_DOCS_USER_ID } = await import('../config');
 const { resourceKey } = await import('#lib/search/resource-key.ts');
 
 const OWNER = makeUser({ id: 'user-scope' });
@@ -168,5 +175,36 @@ describe('sourceScope in the tier SQL', () => {
 		await seed('lookalike', OWNER.id, 'upload', null, '/docs/pattern-library/mine');
 		const hits = await searchContextual('budget total', QUERY, 20, OWNER.id);
 		expect(hits.map((h) => h.documentId)).toContain('doc_lookalike');
+	});
+
+	it('closer text of another owner takes no place in any tier', async () => {
+		const reader = makeUser({ id: 'reader-of-few' });
+		const crowd = makeUser({ id: 'crowd-of-many' });
+		await db.insert(user).values([reader, crowd]);
+		await seed('few', reader.id, 'desk');
+		await seed('crowd', crowd.id, 'desk');
+		await db.insert(chunk).values(
+			Array.from({ length: 2 * OVERFETCH_MULTIPLIER }, (_, position) => ({
+				id: `chk_crowd_${position}`,
+				documentId: 'doc_crowd',
+				userId: crowd.id,
+				parentId: 'chk_crowd_parent',
+				level: 'paragraph' as const,
+				position,
+				content: 'zebra',
+				tokenCount: 1,
+				contentHash: `crowd_${position}`,
+				embeddingModelId: 'emb',
+				embedding: QUERY,
+			})),
+		);
+
+		for (const hits of [
+			await searchContextual('unmatched', QUERY, 1, reader.id),
+			await searchParentChild(QUERY, 1, reader.id),
+			await searchGraph(QUERY, 1, 1, reader.id),
+		]) {
+			expect(hits.map((hit) => hit.documentId)).toEqual(['doc_few']);
+		}
 	});
 });
