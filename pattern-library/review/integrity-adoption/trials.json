@@ -1,0 +1,538 @@
+{
+	"library_revision": "fba82d4",
+	"trials_per_arm": 1,
+	"runs_of_the_checks": 3,
+	"records": [
+		{
+			"id": "provenance-record",
+			"blank_project_passed": 0,
+			"checks": 16,
+			"card_only": {
+				"passed": 16,
+				"first_working_try": 2,
+				"seconds": 214,
+				"tokens": 132936,
+				"library_files_opened": 9,
+				"library_kb": 38,
+				"packages": ["@electric-sql/pglite"],
+				"setup_steps": ["npm install @electric-sql/pglite in app/"],
+				"missing": [
+					"The card requires append-only evidence but does not cite supplements.sql, the file that enforces it. The Drizzle files it cites only say so in comments.",
+					"The library's trigger refuses only UPDATE. DELETE, TRUNCATE and session_replication_role = replica get past it; the card does not say so.",
+					"What to do with a claim of 'ai' that no proposal supports. field-provenance.ts corrects only a false 'human' and lets a false 'ai' stand.",
+					"How to keep the input's text as the model saw it (a table of states keyed by id and hash, referenced by a composite foreign key). The card says to pin, not how to keep the pinned state readable.",
+					"Nothing on checking or taking over provenance written by another program: which contradictions to look for, and which entry to blame"
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "docs/blueprint/integrity/derivation.md#provenance-record",
+						"said": "blog.revision.author_id is set to null on account erasure",
+						"is": "The foreign key is ON DELETE RESTRICT; the erasure code must clear the column and mark the attribution erased. The card's emulation note is right."
+					}
+				]
+			},
+			"card_and_guide": {
+				"passed": 16,
+				"first_working_try": 1,
+				"seconds": 164,
+				"tokens": 114601,
+				"library_files_opened": 4,
+				"library_kb": 14,
+				"packages": ["@electric-sql/pglite"],
+				"setup_steps": ["npm install @electric-sql/pglite in app/"],
+				"missing": [
+					"GUIDE.md: normal triggers are skipped under `session_replication_role = replica`; `alter table ... enable always trigger` closes that. The guide names only dropping a trigger as the remaining gap.",
+					"GUIDE.md step 4: a trigger that lets the person column become null lets any program remove an attribution. It can also require that the person row is already gone; this works with `on delete set null`.",
+					"GUIDE.md step 2: which proposal is the origin when several of a product have the same text, and whether outer white space and line ends count. The library trims the proposal only. I ignore both, and take an exact match first, then the newest.",
+					"GUIDE.md table sketch and step 1: the proposal has no product column, and no foreign key (proposal_id, product) that ties a revision to a proposal of its own product. The sketch also has no table for the current state of a sheet.",
+					"GUIDE.md step 5 does not list: revisions of one product out of time order, ids used twice, unusable times or fields, `human` with a proposal id, equal times, and conflicts with what is already stored."
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "GUIDE.md step 4 beside the card's emulation notes and blog/revision.ts",
+						"said": "guide: `on delete set null`",
+						"is": "the library's revision uses `on delete restrict`, and erasure clears the column itself; the guide does not say that it departs from the file it tells you to read. Its way worked and is simpler."
+					}
+				]
+			}
+		},
+		{
+			"id": "versioned-document-session",
+			"blank_project_passed": 0,
+			"checks": 15,
+			"card_only": {
+				"passed": 15,
+				"first_working_try": 1,
+				"seconds": 216,
+				"tokens": 125980,
+				"library_files_opened": 5,
+				"library_kb": 48,
+				"packages": ["@electric-sql/pglite"],
+				"setup_steps": ["npm install @electric-sql/pglite (named by the need, not by the card)"],
+				"missing": [
+					"How to end a conflict with 'theirs' or 'mine' as the user saw it. The emulation note states the rule, but the cited code has only rebase(resolve), which loads again, and discardAndReload(), which takes whatever is newest and fails offline.",
+					"What to do with a draft when the first load failed. The library refuses to recover it until a load works; the draft carries its own base version, so it can be continued offline.",
+					"What happens when the browser storage is full: the library only sets a backupFailed flag, and neither card nor doc says what closing should then do.",
+					"document-autosave.ts imports #lib/utils/canonical-json.ts, which the card does not list; not needed for plain text."
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "src/lib/state/document-autosave.ts, discardAndReload()",
+						"said": "an offline reload must not destroy local work",
+						"is": "By reading, not by running it: the text survives, but the pending autosave timer is cleared and not set again when the load fails, so the work stays unsaved until the next edit or flush."
+					},
+					{
+						"where": "src/lib/state/document-autosave.ts, unanswered",
+						"said": "keeps the first and the last save without an answer",
+						"is": "By reading: when a middle one was the save that landed, the session's own work is reported as a conflict. I keep all of them."
+					},
+					{
+						"where": "src/lib/state/document-drafts.ts, discard()",
+						"said": "drop a sibling slot once its work has been adopted or waved off",
+						"is": "By reading: it removes the slot by key, so newer work which a live tab wrote there after the list was shown goes too."
+					}
+				]
+			},
+			"card_and_guide": {
+				"passed": 15,
+				"first_working_try": 1,
+				"seconds": 203,
+				"tokens": 119081,
+				"library_files_opened": 2,
+				"library_kb": 12,
+				"packages": ["@electric-sql/pglite"],
+				"setup_steps": ["npm install @electric-sql/pglite in app/ (NEED.txt names it); nothing else"],
+				"missing": [
+					"GUIDE.md does not say that the texts sent without an answer must be stored in the draft slot too. Otherwise a save that landed unseen before a crash or a closed tab becomes a false conflict when the draft is adopted. The library's slot does not hold them either.",
+					"GUIDE.md does not say what resolve('mine') does when conflict() was never called, so no text was shown. I let it reject, because saving would overwrite unseen text.",
+					"GUIDE.md does not say what adopt() does when the session has unsaved work of its own. The library's recover() silently does nothing; mine changes nothing and returns false.",
+					"GUIDE.md does not say how reload, flush and close exclude each other: a reload waits for the save in flight, gives way to an edit typed during its load, and must not wait for a flush that waits for it.",
+					"GUIDE.md does not say which status wins when several apply. I used loading, conflict, saving, failed, unsaved, saved; so after a failed save an edit still shows 'failed' until the next save."
+				],
+				"wrong_or_misleading": []
+			}
+		},
+		{
+			"id": "derivation-key",
+			"blank_project_passed": 0,
+			"checks": 12,
+			"card_only": {
+				"passed": 12,
+				"first_working_try": 1,
+				"seconds": 84,
+				"tokens": 105769,
+				"library_files_opened": 5,
+				"library_kb": 17,
+				"packages": [],
+				"setup_steps": [],
+				"missing": [
+					"The transform should receive the same snapshot that was keyed: a settings object mutated during run, or by run, otherwise makes the key lie. The card only says to compute the key from the inputs read for this run.",
+					"canonicalJson alone is not enough for a settings object: undefined inside an array gives text that is not JSON, and values with toJSON (Date) become {}. Normalise with JSON.parse(JSON.stringify(x)) first.",
+					"What to do with the old row when re-deriving fails. I leave it untouched: its old key no longer matches, so it reads as stale and is retried.",
+					"Removing outputs whose source is gone is not mentioned on the card"
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "docs/blueprint/integrity/derivation.md#derivation-key",
+						"said": "derivationKey(transform, inputs) = contentHash(JSON.stringify([transform, ...inputs])), transform being 'name@version'",
+						"is": "Correct for hand-written constants. With a caller-supplied name and version the joined string is ambiguous ('a@1' + '2' equals 'a' + '1@2'), so keep them as separate elements."
+					}
+				]
+			},
+			"card_and_guide": {
+				"passed": 12,
+				"first_working_try": 1,
+				"seconds": 69,
+				"tokens": 96684,
+				"library_files_opened": 2,
+				"library_kb": 2,
+				"packages": [],
+				"setup_steps": ["none: Node's own crypto and the blank project were enough"],
+				"missing": [
+					"GUIDE.md: two overlapping syncs both pay for the same digest. I run the syncs of one instance one after the other; separate instances or processes on one store can still pay twice.",
+					"GUIDE.md: 'the same copy' has to be a deep one, new for each document. Otherwise a run that alters its settings changes the key or input of the next document.",
+					"GUIDE.md: what to do with two documents of the same id in one sync. NEED.txt is silent too. I let the last one count and report the id once.",
+					"GUIDE.md: a result of run that is not a string, or a document without title or text, should count as failed. JSON.stringify writes undefined as null in an array, so such a document would otherwise get a normal key."
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "GUIDE.md, key snippet above rule 1",
+						"said": "canonicalJson(settings)",
+						"is": "Copied as shown, it breaks rule 2: settings must go through JSON.parse(JSON.stringify(settings)) first, or every Date becomes {}. sha256 is also not a function of either named file; there it is the async contentHash()."
+					}
+				]
+			}
+		},
+		{
+			"id": "durable-step-execution",
+			"blank_project_passed": 0,
+			"checks": 15,
+			"card_only": {
+				"passed": 15,
+				"first_working_try": 1,
+				"seconds": 228,
+				"tokens": 123176,
+				"library_files_opened": 4,
+				"library_kb": 44,
+				"packages": ["@electric-sql/pglite"],
+				"setup_steps": ["npm install @electric-sql/pglite (named by the need, not by the card)"],
+				"missing": [
+					"No single cited implementation retries a multi-step run from its last receipt: the outbox retries but has one step, the approved plan has steps but never retries. The combination (attempts fence plus receipts, both database and external steps) had to be designed.",
+					"The time limit is advised for external calls only. A database step that stalls holds its transaction, and on a single connection (PGlite) it blocks the reaper and every other worker, so the lease alone never frees the run. Database steps need a time limit with rollback too.",
+					"Waiting for a busy connection uses up the lease of a healthy worker. With one connection the queueing workers have to be left out of the reclaim (or the lease must allow for the wait).",
+					"Inside a transaction now() stays at the transaction's start; a lease renewed at the end of a step's transaction needs clock_timestamp(). The card says to use now().",
+					"The last receipt and the done transition should commit together, so that a crash between them does not leave a finished run to be reclaimed and, on its last try, declared dead."
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "card, code entry point proposals.ts lockExecuting; same in execution.md, Fence row",
+						"said": "locking the row and refusing unless still 'executing' is the fence",
+						"is": "enough only because a proposal is never run again; once a run can be reclaimed and restarted the status is 'running' again for the new owner, so the fence must also match the claim's attempts"
+					}
+				]
+			},
+			"card_and_guide": {
+				"passed": 15,
+				"first_working_try": 1,
+				"seconds": 199,
+				"tokens": 116356,
+				"library_files_opened": 4,
+				"library_kb": 44,
+				"packages": ["@electric-sql/pglite"],
+				"setup_steps": [
+					"npm install @electric-sql/pglite",
+					"the runner creates its own schema `durable` (run, receipt) in open()"
+				],
+				"missing": [
+					"With one shared connection, time spent waiting for it counts against the lease, so healthy workers declare each other dead. GUIDE point 8 says everyone waits, but not that this breaks leases. I deduct the waiting time in the fence and in the reclaim.",
+					"The last receipt and status = 'done' belong in one transaction. With a separate final transaction, a crash between them on the last attempt makes a fully finished run 'dead' under GUIDE point 6.",
+					"A database step that hangs holds the only connection, so no other worker can claim or reclaim. It needs a time limit; I use leaseMs. The card asks for a limit on external calls only.",
+					"No SQL is given for the reclaim to 'waiting' or 'dead', the failure transition or the receipt table; no schema is given."
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "GUIDE.md, fence SQL",
+						"said": "fence on id, attempts and status = 'running'",
+						"is": "This lets a worker whose lease lapsed carry on, and renew the lease, as long as nobody has claimed the run yet. NEED counts that worker as dead, so I also require an unexpired lease."
+					},
+					{
+						"where": "GUIDE.md, point 6",
+						"said": "mark exhausted runs dead before each claim",
+						"is": "Not enough if status(id) is read before the next work(): it still says 'running'. I also reclaim when status is read, which is the card's 'heal lazily on read'."
+					},
+					{
+						"where": "card, emulation notes; docs/blueprint/integrity/execution.md",
+						"said": "take lease time from now()",
+						"is": "now() stands still inside a transaction, so a renewal at the end of a step would store its start time. GUIDE.md point 7 has this right."
+					}
+				]
+			}
+		},
+		{
+			"id": "reproducible-artifact-build",
+			"blank_project_passed": 0,
+			"checks": 16,
+			"card_only": {
+				"passed": 16,
+				"first_working_try": 1,
+				"seconds": 131,
+				"tokens": 116268,
+				"library_files_opened": 5,
+				"library_kb": 21,
+				"packages": [],
+				"setup_steps": ["none: node:crypto, node:fs and the installed TypeScript were enough"],
+				"missing": [
+					"No reusable check function: the regenerate check is a script tied to the library's registry that exits, and the manifest check is a test file. Neither returns problems or proof labels.",
+					"proof-labelled has no code example or prescribed values, and the card does not say what label an unchanged output keeps when one of its sources changed. I kept 'recorded', following the need's wording, and report the source as the problem.",
+					"What the check should say when the manifest itself is missing or damaged. The library's test only crashes on it. I chose: manifest 'missing' or 'changed', and every compiled file 'unexpected'.",
+					"Line endings and byte order marks in the SOURCES. The card covers line endings of generated text only; a CRLF checkout of a source also changes the output unless the generator normalizes it.",
+					"Symbolic links in hashed folders. Hashing follows them out of the folder, while a listing that keeps only regular files hides them. I made seal refuse them and check report them."
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "scripts/wasm/build.sh, cited as 'Pinned-digest container build that writes the manifest'",
+						"said": "an example of recording inputs and outputs",
+						"is": "it hashes a hand-written file list, so a new source or output is not recorded until someone edits the script; only the separate test notices. For folders of unknown content the list must come from walking the folder."
+					},
+					{
+						"where": "scripts/patterns/build-derived.ts, cited for 'orphan detection'",
+						"said": "orphan detection",
+						"is": "it looks only at *.md files directly in one folder; other file types and subfolders go unseen"
+					}
+				]
+			},
+			"card_and_guide": {
+				"passed": 16,
+				"first_working_try": 1,
+				"seconds": 115,
+				"tokens": 104379,
+				"library_files_opened": 2,
+				"library_kb": 8,
+				"packages": [],
+				"setup_steps": [],
+				"missing": [
+					"GUIDE.md point 8 says compiled files get no proof when the manifest is missing or broken, but not that they then need a problem of their own. NEED gives every file without a problem a proof, so I report them as 'unexpected' next to the manifest's own problem.",
+					"GUIDE.md does not say which problem a broken (unparsable) manifest is. I chose 'changed'.",
+					"GUIDE.md does not say whether seal refuses an unpinned toolchain or records it. It must record it, otherwise check can never report 'unpinned'.",
+					"GUIDE.md does not say whether a project with no tool folder needs a manifest. I ask for one as soon as any file is under tool/, so deleting the whole tool folder is not reported.",
+					"GUIDE.md does not mention a manifest with empty lists: with tool/bin also emptied it would pass. I treat it as broken, and seal refuses empty source or output folders.",
+					"GUIDE.md does not mention line endings. A CRLF checkout changes generated and hashed files; the card does say to mark them in .gitattributes. I unify line endings of notes, but the project must still mark site/ and tool/ as -text.",
+					"GUIDE.md does not mention links: a link in place of a generated file can pass a content comparison, and a plain write goes through it to a file elsewhere."
+				],
+				"wrong_or_misleading": []
+			}
+		},
+		{
+			"id": "asset-rights-manifest",
+			"blank_project_passed": 0,
+			"checks": 12,
+			"card_only": {
+				"passed": 12,
+				"first_working_try": 1,
+				"seconds": 150,
+				"tokens": 120815,
+				"library_files_opened": 4,
+				"library_kb": 35,
+				"packages": ["spdx-license-ids"],
+				"setup_steps": ["npm install spdx-license-ids in app/ (own choice, the card names no package)"],
+				"missing": [
+					"Code for the invariant no-second-attribution-copy as a problem of its own. The library only catches such a file as an uncredited file in two asset folders; nothing recognises CREDITS.md or LICENSE.txt, and an exemption would hide it.",
+					"Code or an example for a stale exemption in this record (exemptions-shrink is inherited, status not verified). The gate only asserts that each first-party directory still holds media.",
+					"Which licenses besides Creative Commons demand the author's name, and what to answer for a LicenseRef- agreement whose id does not tell",
+					"That a syntax pattern accepts any word as a license; a real id check needs the SPDX list, for example the package spdx-license-ids",
+					"What to do when a license itself requires its text to be shipped with the file (OFL-1.1 fonts), since a license text beside the files counts as a second copy"
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "src/lib/credits/asset-rights.ts requiresAttribution",
+						"said": "the function is named and documented as deciding which licenses require crediting the author, with CC BY and CC BY-SA families",
+						"is": "returns false for OFL-1.1, MIT, BSD and Apache-2.0, whose terms require the copyright notice to be kept"
+					},
+					{
+						"where": "docs/blueprint/integrity/truth.md#asset-rights-manifest",
+						"said": "the gate checks every license is a well-formed SPDX id",
+						"is": "it checks characters only, so ids that do not exist pass"
+					},
+					{
+						"where": "src/lib/credits/asset-rights.ts licenseLabel",
+						"said": "SPDX id to the form people read",
+						"is": "ported ids (CC-BY-3.0-AT), OFL-1.1, Apache-2.0 and LicenseRef-<agreement> come back unchanged"
+					}
+				]
+			},
+			"card_and_guide": {
+				"passed": 12,
+				"first_working_try": 1,
+				"seconds": 124,
+				"tokens": 111092,
+				"library_files_opened": 4,
+				"library_kb": 35,
+				"packages": ["spdx-license-ids"],
+				"setup_steps": [
+					"npm install spdx-license-ids (JSON imported with an import attribute; no tsconfig change was needed)"
+				],
+				"missing": [
+					"GUIDE.md: symbolic links. The library's readdirSync(...).filter(entry => entry.isFile()) skips a linked file or folder silently, so an unrecorded asset stays green",
+					"GUIDE.md step 5: ported Creative Commons ids. licenseLabel returns CC-BY-3.0-IGO or CC-BY-SA-2.0-UK unchanged, and the library gate's CC_ID pattern rejects them although they are valid SPDX ids",
+					"GUIDE.md step 5: what to show instead of LicenseRef- for a single agreement (the library has text for LicenseRef-PublicDomain only), and that CC-PDDC and CC-PDM-1.0 are SPDX ids for public-domain works",
+					"GUIDE.md step 3: spdx-license-ids keeps deprecated ids in a separate deprecated.json; decide whether they count. SPDX expressions (MIT OR Apache-2.0) are not ids",
+					"GUIDE.md step 7: a name search alone hits media such as license-plate.png and misses a README.md that restates licenses",
+					"GUIDE.md step 1: which problem to report when the folder is absent or empty; the need has no word for it. I return 'no file' with the folder's own path"
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "GUIDE.md, first paragraph",
+						"said": "the card does not name the 'asset rights' part of registry.gate.test.ts",
+						"is": "The card names the file under Evidence, though not under Code entry points and not which part of it matters"
+					},
+					{
+						"where": "src/lib/credits/asset-rights.ts, comment on `license`",
+						"said": "SPDX has no id for a work marked public domain without a license",
+						"is": "The SPDX list has CC-PDM-1.0 (Public Domain Mark) and CC-PDDC; LicenseRef- is needed only for other public-domain statements"
+					},
+					{
+						"where": "docs/blueprint/integrity/truth.md#asset-rights-manifest",
+						"said": "The gate checks every license is a well-formed SPDX id",
+						"is": "Characters only, except for ids that start with CC; GUIDE.md step 3 says this correctly"
+					}
+				]
+			}
+		}
+	],
+	"planted_faults": [
+		{
+			"record": "provenance-record",
+			"fault": "the claim of the form is believed",
+			"caught": true,
+			"failed_checks": 1
+		},
+		{
+			"record": "provenance-record",
+			"fault": "the sheet is read as it is now",
+			"caught": true,
+			"failed_checks": 1
+		},
+		{
+			"record": "provenance-record",
+			"fault": "evidence can be deleted",
+			"caught": true,
+			"failed_checks": 1
+		},
+		{
+			"record": "provenance-record",
+			"fault": "an imported text is not compared with its hash",
+			"caught": true,
+			"failed_checks": 2
+		},
+		{
+			"record": "versioned-document-session",
+			"fault": "the last writer wins",
+			"caught": true,
+			"failed_checks": 4
+		},
+		{
+			"record": "versioned-document-session",
+			"fault": "all tabs share one draft",
+			"caught": true,
+			"failed_checks": 3
+		},
+		{
+			"record": "versioned-document-session",
+			"fault": "an empty text is no change",
+			"caught": true,
+			"failed_checks": 1
+		},
+		{
+			"record": "versioned-document-session",
+			"fault": "a success clears what was typed meanwhile",
+			"caught": true,
+			"failed_checks": 2
+		},
+		{
+			"record": "versioned-document-session",
+			"fault": "reload clears first",
+			"caught": true,
+			"failed_checks": 1
+		},
+		{
+			"record": "derivation-key",
+			"fault": "the title is not an input",
+			"caught": true,
+			"failed_checks": 1
+		},
+		{
+			"record": "derivation-key",
+			"fault": "parts are joined without a border",
+			"caught": true,
+			"failed_checks": 1
+		},
+		{
+			"record": "derivation-key",
+			"fault": "settings are not sorted",
+			"caught": true,
+			"failed_checks": 1
+		},
+		{
+			"record": "derivation-key",
+			"fault": "a missing key counts as fresh",
+			"caught": true,
+			"failed_checks": 1
+		},
+		{
+			"record": "derivation-key",
+			"fault": "the key is computed after the work",
+			"caught": true,
+			"failed_checks": 1
+		},
+		{
+			"record": "durable-step-execution",
+			"fault": "no fence",
+			"caught": true,
+			"failed_checks": 1
+		},
+		{
+			"record": "durable-step-execution",
+			"fault": "the fence looks at the status only",
+			"caught": true,
+			"failed_checks": 1
+		},
+		{
+			"record": "durable-step-execution",
+			"fault": "the receipt is written after the effect",
+			"caught": true,
+			"failed_checks": 1
+		},
+		{
+			"record": "durable-step-execution",
+			"fault": "the key counts calls",
+			"caught": true,
+			"failed_checks": 2
+		},
+		{
+			"record": "durable-step-execution",
+			"fault": "a worker that lost its lease reports the run as done",
+			"caught": true,
+			"failed_checks": 1
+		},
+		{
+			"record": "durable-step-execution",
+			"fault": "the lease is not renewed",
+			"caught": true,
+			"failed_checks": 1
+		},
+		{
+			"record": "reproducible-artifact-build",
+			"fault": "orphans are not looked for",
+			"caught": true,
+			"failed_checks": 2
+		},
+		{
+			"record": "reproducible-artifact-build",
+			"fault": "a tag is good enough",
+			"caught": true,
+			"failed_checks": 1
+		},
+		{
+			"record": "reproducible-artifact-build",
+			"fault": "changed sources are not compared",
+			"caught": true,
+			"failed_checks": 2
+		},
+		{
+			"record": "reproducible-artifact-build",
+			"fault": "the build time is on the page",
+			"caught": true,
+			"failed_checks": 10
+		},
+		{
+			"record": "reproducible-artifact-build",
+			"fault": "files are in folder order",
+			"caught": true,
+			"failed_checks": 1
+		},
+		{
+			"record": "asset-rights-manifest",
+			"fault": "the list is checked instead of the folder",
+			"caught": true,
+			"failed_checks": 2
+		},
+		{
+			"record": "asset-rights-manifest",
+			"fault": "an empty folder is fine",
+			"caught": true,
+			"failed_checks": 1
+		},
+		{
+			"record": "asset-rights-manifest",
+			"fault": "exemptions are not checked",
+			"caught": true,
+			"failed_checks": 2
+		},
+		{
+			"record": "asset-rights-manifest",
+			"fault": "share-alike needs no credit",
+			"caught": true,
+			"failed_checks": 1
+		}
+	]
+}
