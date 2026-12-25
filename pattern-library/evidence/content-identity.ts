@@ -2,9 +2,9 @@
  * Content identity of a piece of evidence: what a recorded result is about.
  *
  * The bounded set:
- * - files: the record's `code` refs (a directory expands to its source files, test files excluded —
- *   a test is hashed only as the ref of the evidence that runs it), the evidence's own file, and its
- *   `dependsOn` files;
+ * - files: the record's `code` refs (a directory expands to every file in it, whatever its type,
+ *   except test files — a test is hashed only as the ref of the evidence that runs it — hidden files
+ *   and build output), the evidence's own file, and its `dependsOn` files;
  * - packages: the installed version of every package in `packages`, plus the database engine and ORM
  *   for a `db-test` (they decide what a PGlite test exercises);
  * - the evidence declaration itself, so a changed scope (`covers`, `tests`, environments) invalidates
@@ -28,7 +28,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import type { PatternEvidence } from './evidence-model.ts';
 
-const SOURCE = /\.(ts|js|svelte|json|md|css|sql)$/;
+/** Directories no commit holds: installed packages and Cargo's build output. */
+const NOT_SOURCE = new Set(['node_modules', 'target']);
 const TEST = /\.(test|spec)\.ts$/;
 /**
  * Generated surfaces are never part of an identity: several are rendered FROM the projection (pages,
@@ -45,6 +46,13 @@ const GENERATED = [
 	/^pattern-library\/evidence\/verification-(ledger|projection)\.json$/,
 ];
 const isGenerated = (path: string) => GENERATED.some((pattern) => pattern.test(path));
+const isSkipped = (name: string) => NOT_SOURCE.has(name) || name.startsWith('.');
+
+export function isFingerprinted(path: string, namedByEvidence: ReadonlySet<string>): boolean {
+	if (isGenerated(path)) return false;
+	return namedByEvidence.has(path) || !(TEST.test(path) || path.split('/').some(isSkipped));
+}
+
 /** What a PGlite test exercises besides the code: the database engine and the query layer. */
 const DB_TEST_PACKAGES = ['@electric-sql/pglite', 'drizzle-orm'];
 
@@ -59,12 +67,10 @@ function filesUnder(root: string, path: string, missing: string[]): string[] {
 	if (statSync(absolute).isFile()) return isGenerated(path) ? [] : [path];
 	const out: string[] = [];
 	for (const entry of readdirSync(absolute, { withFileTypes: true })) {
-		if (entry.name === 'node_modules' || entry.name.startsWith('.')) continue;
+		if (isSkipped(entry.name)) continue;
 		const child = join(absolute, entry.name);
 		if (entry.isDirectory()) out.push(...filesUnder(root, relative(root, child), missing));
-		else if (SOURCE.test(entry.name) && !TEST.test(entry.name) && !isGenerated(relative(root, child))) {
-			out.push(relative(root, child));
-		}
+		else if (!TEST.test(entry.name) && !isGenerated(relative(root, child))) out.push(relative(root, child));
 	}
 	return out;
 }

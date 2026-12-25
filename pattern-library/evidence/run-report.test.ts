@@ -10,6 +10,7 @@ import { invariantDigestOf } from './invariant-digest.ts';
 import {
 	bindingProblem,
 	type EvidenceSnapshot,
+	picksTestsInsideFiles,
 	RUN_REPORT_FORMAT,
 	type RunReport,
 	recordRun,
@@ -118,6 +119,28 @@ describe('binding a result to the run snapshot', () => {
 	it('bindingProblem is null only when everything matches', () => {
 		expect(bindingProblem(snapshot(), snapshot())).toBeNull();
 		expect(bindingProblem(undefined, snapshot())).not.toBeNull();
+	});
+});
+
+describe('a Playwright run of part of a file', () => {
+	const spec = 'tests/browser/compose.spec.ts';
+
+	it.each([
+		['--grep', 'undo'],
+		['--grep=undo'],
+		['-g', 'undo'],
+		['--grep-invert', 'undo'],
+		['--shard=1/2'],
+		['--last-failed'],
+		['--test-list', 'one.txt'],
+		[`${spec}:64`],
+	])('is recognized by its command line: %s', (...selection) => {
+		expect(picksTestsInsideFiles(['test', spec, ...selection])).toBe(true);
+	});
+
+	it('is not a run of whole files', () => {
+		expect(picksTestsInsideFiles(['test'])).toBe(false);
+		expect(picksTestsInsideFiles(['test', '--trace', 'off', '--output=out/pw-g', spec, 'produce'])).toBe(false);
 	});
 });
 

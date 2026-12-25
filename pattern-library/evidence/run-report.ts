@@ -68,6 +68,17 @@ export interface RunReport {
 	problem?: string;
 }
 
+const PART_OF_A_FILE =
+	/^(-g|-G|--grep|--grep-invert|--shard|--last-failed|--test-list|--test-list-invert)(=|$)|\.(spec|test)\.ts:\d+/;
+
+/**
+ * Whether Playwright's command line picks tests inside a file. Playwright drops the others without
+ * a trace, so the file would read as if all of it had run.
+ */
+export function picksTestsInsideFiles(commandLine: readonly string[]): boolean {
+	return commandLine.some((argument) => PART_OF_A_FILE.test(argument));
+}
+
 const digest = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
 
 export function snapshotOf(
