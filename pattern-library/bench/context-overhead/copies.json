@@ -1,0 +1,20 @@
+{
+	"base": "650afef",
+	"copies": [
+		"docs/pattern-library/",
+		"skills/v10r-",
+		"mcp/public-excerpts.snapshot.json",
+		"mcp/server.bundle.js",
+		"src/lib/server/mcp/apps/experience.view.html",
+		"src/lib/server/mcp/apps/model-viewer.view.html",
+		"src/lib/server/mcp/apps/pattern-explorer.view.html",
+		"src/lib/server/mcp/apps/product-browser.view.html",
+		"pattern-library/evidence/verification-ledger.json",
+		"pattern-library/evidence/verification-projection.json",
+		"pattern-library/reconciliation/",
+		"pattern-library/review/",
+		"scripts/afs/break-even/results/",
+		"scripts/afs/playground-benchmark/results/",
+		".archive/"
+	]
+}

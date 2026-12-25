@@ -3,7 +3,7 @@ import type { PoseSolid } from '#lib/glyphs/glyph-pose.ts';
 import { svgPaths } from '#lib/glyphs/svg-backend.ts';
 import { bySize, heldBySize, sidesFor, TOLERANCE, withSides } from './cylinder-sides.ts';
 import { outlineDistance, pictureOutline } from './outline-error.ts';
-import { drawnBy, SCENE_NAMES, sceneOf, type ViewName, VIEWS } from './scenes.ts';
+import { drawnBy, SCENE_NAMES, sceneOf, VIEWS, type ViewName } from './scenes.ts';
 
 const MOMENTS = [0, 0.35, 0.7, 1];
 const TURNS = [0, 0.5];

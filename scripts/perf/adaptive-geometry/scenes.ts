@@ -18,7 +18,7 @@ import {
 import { classView } from '#lib/showcases/3d/product-browser/class-view.ts';
 import { HEAT_PUMP_GLYPHS } from '#lib/showcases/3d/product-browser/heat-pump-glyphs.ts';
 import { HEAT_PUMP_CLASSES } from '#lib/showcases/3d/product-browser/heat-pump-taxonomy.ts';
-import { type SidesOf, bySize, heldBySize, withSides } from './cylinder-sides.ts';
+import { bySize, heldBySize, type SidesOf, withSides } from './cylinder-sides.ts';
 
 export interface View {
 	/** The picture's width in CSS pixels. */

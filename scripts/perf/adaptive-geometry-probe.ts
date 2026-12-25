@@ -15,7 +15,7 @@ import { extname, join, resolve } from 'node:path';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { type Browser, chromium } from 'playwright';
 import { build } from 'vite';
-import { type Arm, ARMS, SCENE_NAMES, type SceneName, type ViewName, VIEWS } from './adaptive-geometry/scenes.ts';
+import { ARMS, type Arm, SCENE_NAMES, type SceneName, VIEWS, type ViewName } from './adaptive-geometry/scenes.ts';
 
 const args = process.argv.slice(2);
 const option = (name: string) => {
@@ -254,7 +254,8 @@ try {
 					}
 				}
 				if (ONLY.includes('memory'))
-					for (const arm of DRAWN) report.memory[label(arm)] = await memory(browser, origin, { scene, view, backend, arm });
+					for (const arm of DRAWN)
+						report.memory[label(arm)] = await memory(browser, origin, { scene, view, backend, arm });
 				if (ONLY.includes('pixels')) {
 					const moments = [0, 0.25, 0.5, 0.75, 1];
 					const full = await pictures(browser, origin, { scene, view, backend, arm: 'full' }, moments);
@@ -264,7 +265,10 @@ try {
 						const sum = (of: 'changed' | 'drawn') => found.reduce((total, one) => total + one[of], 0);
 						if (SHOTS)
 							for (const [index, shot] of drawn.entries())
-								writeFileSync(join(SHOTS, `${scene}-${view}-${backend}-${arm}-${index}.png`), Buffer.from(shot, 'base64'));
+								writeFileSync(
+									join(SHOTS, `${scene}-${view}-${backend}-${arm}-${index}.png`),
+									Buffer.from(shot, 'base64'),
+								);
 						report.pixels[label(arm)] = {
 							'changed, of drawn': `${Math.round((10_000 * sum('changed')) / sum('drawn')) / 100} %`,
 							'largest channel step': Math.max(...found.map((one) => one.most)),

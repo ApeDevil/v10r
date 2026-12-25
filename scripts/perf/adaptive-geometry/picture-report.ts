@@ -10,7 +10,7 @@ import type { GlyphPose, PoseSolid } from '#lib/glyphs/glyph-pose.ts';
 import { type GlyphSvgPath, SVG_UNITS, svgPaths } from '#lib/glyphs/svg-backend.ts';
 import { outlineOf } from './cylinder-sides.ts';
 import { areaOf, distanceToLine, outlineDistance, pictureOutline } from './outline-error.ts';
-import { ARMS, type Arm, drawnBy, SCENE_NAMES, type Scene, sceneOf, type ViewName, VIEWS } from './scenes.ts';
+import { ARMS, type Arm, drawnBy, SCENE_NAMES, type Scene, sceneOf, VIEWS, type ViewName } from './scenes.ts';
 
 /** Straight on, and turned as far as a reader may drag the WebGL picture. */
 const TURNS = [0, 0.5];
@@ -120,9 +120,10 @@ function picks(scene: Scene, arm: Arm) {
 					result['furthest from an outline'] = Math.max(result['furthest from an outline'], nearest);
 				}
 			for (const outline of all) {
-				const middle = [0, 1].map(
-					(axis) => outline.reduce((sum, point) => sum + point[axis], 0) / outline.length,
-				) as [number, number];
+				const middle = [0, 1].map((axis) => outline.reduce((sum, point) => sum + point[axis], 0) / outline.length) as [
+					number,
+					number,
+				];
 				result['middles asked']++;
 				if (pickFull(middle) !== pickDrawn(middle)) result['middles different']++;
 			}

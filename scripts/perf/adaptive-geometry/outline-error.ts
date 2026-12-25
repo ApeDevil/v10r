@@ -2,11 +2,12 @@
  * How far the outline of each drawn solid is from where it was, in CSS pixels. Solids are convex, so
  * their pictures are, and the distance between two convex outlines is reached at a corner: this is exact.
  */
-import type { Vec3 } from '#lib/schemas/product-composition.ts';
+
 import { facesOf } from '#lib/glyphs/glyph-faces.ts';
 import { turnedPoint } from '#lib/glyphs/glyph-picking.ts';
 import type { PoseSolid } from '#lib/glyphs/glyph-pose.ts';
 import { projectPoint } from '#lib/glyphs/isometric-projection.ts';
+import type { Vec3 } from '#lib/schemas/product-composition.ts';
 
 type Point = [number, number];
 
@@ -16,9 +17,7 @@ const turnOf = ([ax, ay]: Point, [bx, by]: Point, [cx, cy]: Point) => (bx - ax) 
 const settled = (value: number) => Math.round(value * 1e9) / 1e9;
 
 function hullOf(points: Point[]): Point[] {
-	const sorted = points
-		.map(([x, y]): Point => [settled(x), settled(y)])
-		.toSorted((a, b) => a[0] - b[0] || a[1] - b[1]);
+	const sorted = points.map(([x, y]): Point => [settled(x), settled(y)]).toSorted((a, b) => a[0] - b[0] || a[1] - b[1]);
 	const half = (ordered: Point[]) => {
 		const chain: Point[] = [];
 		for (const point of ordered) {
