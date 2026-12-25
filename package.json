@@ -103,6 +103,7 @@
 		"mcp:plugin:check": "bun run scripts/mcp/build-chatgpt-plugins.ts --check",
 		"mcp:plugin:zip": "bun run scripts/mcp/build-chatgpt-plugins.ts --zip",
 		"mcp:bench": "bun run scripts/mcp/retrieval-bench.ts",
+		"mcp:payload": "bun run scripts/mcp/payload-bench.ts",
 		"patterns:bench": "bun run scripts/patterns/composition-bench.ts",
 		"patterns:lexicon-bench": "bun run scripts/patterns/lexicon-bench.ts",
 		"patterns:intent-bench": "bun run scripts/patterns/intent-bench.ts",

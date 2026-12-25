@@ -44,6 +44,13 @@ as independent. The rule and the procedure: `docs/blueprint/architecture/pattern
 | `agent-context/holdout.json` | Six change requests written blind, frozen after the excerpt script. Scored on 2026-12-24, **exposed** since. |
 | `agent-context/results.json` | The 48 recorded runs. Method, findings and decision: `agent-context/README.md`. |
 
+## Local comprehension (#424)
+
+| File | Status |
+|---|---|
+| `local-comprehension/trial.json` | Three reading questions and two change requests about the starting design. Written by the author of the refactor before it, **exposed** since 2026-12-24. |
+| `local-comprehension/results.json` | The 36 recorded runs. Method, findings and decision: `local-comprehension/README.md`. |
+
 ## Discovery by intent (#434)
 
 | File | Status |
@@ -53,6 +60,14 @@ as independent. The rule and the procedure: `docs/blueprint/architecture/pattern
 | `intent-results.json` | Every row of both sets before and after, and what AI agents picked. |
 
 Method, results and limits: `intent-discovery.md`. Run: `bun run patterns:intent-bench --misses`.
+
+## Answer size (#435)
+
+| File | Status |
+|---|---|
+| `mcp-payload-calls.json` | Recorded MCP calls of four adoption workers on `16c9dab`. Size comparison only, not a relevance set. |
+
+Method, results and limits: `mcp-payload.md`. Run: `bun run mcp:payload --base <checkout>`.
 
 A future implementation change that is scored against `composition-fresh-2.json` makes it exposed
 too; independent evidence after that needs a new blind set.
