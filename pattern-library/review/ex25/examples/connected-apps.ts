@@ -79,7 +79,7 @@ function domainOf(clientId: string): string | null {
 	return protocol === 'https:' && !username && !password ? hostname : null;
 }
 
-export async function open({ db, origin, issuer, keys, now, log }: Options) {
+async function openConnectedApps({ db, origin, issuer, keys, now, log }: Options) {
 	await db.exec(TABLE);
 	const resource = `${origin}${PATH}`;
 
@@ -233,3 +233,5 @@ export async function open({ db, origin, issuer, keys, now, log }: Options) {
 		},
 	};
 }
+
+export { openConnectedApps as open };

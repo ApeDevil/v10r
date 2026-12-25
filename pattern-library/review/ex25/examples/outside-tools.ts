@@ -156,7 +156,7 @@ function holds(value: unknown, wanted: string[]): boolean {
 	return Object.entries(value).some(([key, part]) => holds(key, wanted) || holds(part, wanted));
 }
 
-export async function open({ db, partners, secrets, resolve, now }: Options) {
+async function openOutsideTools({ db, partners, secrets, resolve, now }: Options) {
 	await db.exec(TABLES);
 	const hidden = Object.values(secrets).filter((secret) => secret.length > 0);
 	const clean = (text: string) => hidden.reduce((left, secret) => left.replaceAll(secret, HIDDEN), text);
@@ -363,3 +363,5 @@ export async function open({ db, partners, secrets, resolve, now }: Options) {
 		return { status: 'unknown' };
 	}
 }
+
+export { openOutsideTools as open };

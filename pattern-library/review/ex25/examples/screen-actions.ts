@@ -99,7 +99,7 @@ function fits(fields: string[], input: unknown): input is Record<string, string>
 	);
 }
 
-export async function openServer({ db, model }: { db: PGlite; model: Model; now: () => number }) {
+async function openActionServer({ db, model }: { db: PGlite; model: Model; now: () => number }) {
 	await db.exec(
 		'create table if not exists assistant_turn (conversation text primary key, person_id text not null, version int not null, turn jsonb not null)',
 	);
@@ -317,3 +317,5 @@ export function openScreen({ post, view }: { post: (message: Message) => Promise
 			follow(post({ kind: 'decide', conversation, callId, approve, actions: actions() })),
 	};
 }
+
+export { openActionServer as openServer };
