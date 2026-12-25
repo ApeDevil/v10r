@@ -20338,15 +20338,15 @@
 					"bun"
 				]
 			},
-			"executedAt": "2026-12-25T00:26:27.911Z",
-			"contentIdentity": "b65b2761a249aa9283a84a29fb958d7e",
+			"executedAt": "2026-12-25T00:38:13.556Z",
+			"contentIdentity": "c005bcbd2dbdb5440de3e3efc5ab4489",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "4acd6c1b-e7de-471e-9c57-b20a3bcc64cc"
+			"run": "8fb9a361-4c46-4a49-8221-a32b780d6cb1"
 		},
 		{
 			"evidence": "performance-budget-ratchet/budgets-unit",
