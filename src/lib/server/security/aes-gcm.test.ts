@@ -1,3 +1,4 @@
+import { createCipheriv, createDecipheriv } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 import {
 	type CredentialLocation,
@@ -41,6 +42,39 @@ const BOUND_VECTOR = 'v3:1581b9c2:QGd0e8KLLN8PA4AZ:h2hwzmbuiEE5BfKDgEcAlZGwdiMlj
 const HERE: CredentialLocation = { column: 'test.connection.key', row: 'groq' };
 const OTHER_ROW: CredentialLocation = { ...HERE, row: 'google' };
 const OTHER_COLUMN: CredentialLocation = { ...HERE, column: 'test.source.secret' };
+
+const EXACT_SECRETS = {
+	'a leading byte order mark': '\uFEFFsk-marked',
+	'two leading byte order marks': '\uFEFF\uFEFFsk-marked',
+	'a byte order mark alone': '\uFEFF',
+	'Unicode of every encoded length': 'sk-ß-ключ-鍵-🔑',
+	'composed and decomposed letters': '\u00E9e\u0301',
+	'surrounding white space and control characters': ' \t\u0000sk\r\n\u00A0',
+	'the replacement character itself': 'sk-\uFFFD',
+	'the shape of an envelope': LEGACY_VECTOR,
+	'no characters': '',
+};
+const NOT_UTF_8 = Uint8Array.of(0xef, 0xbb, 0xbf, 0x73, 0xff, 0xfe, 0x00, 0xc3);
+
+const GCM_TAG_BYTES = 16;
+
+function sealedBeforeTheRing(plaintext: Uint8Array): string {
+	const nonce = Buffer.alloc(12, 7);
+	const cipher = createCipheriv('aes-256-gcm', Buffer.from(KEY, 'hex'), nonce);
+	const sealed = Buffer.concat([cipher.update(plaintext), cipher.final(), cipher.getAuthTag()]);
+	return `${nonce.toString('base64')}:${sealed.toString('base64')}`;
+}
+
+function sealedBytes(envelope: string, keyHex: string, { column, row }: CredentialLocation): string {
+	const [nonce, sealed] = envelope
+		.split(':')
+		.slice(-2)
+		.map((part) => Buffer.from(part, 'base64')) as [Buffer, Buffer];
+	const decipher = createDecipheriv('aes-256-gcm', Buffer.from(keyHex, 'hex'), nonce);
+	decipher.setAAD(Buffer.from(JSON.stringify([column, row])));
+	decipher.setAuthTag(sealed.subarray(-GCM_TAG_BYTES));
+	return Buffer.concat([decipher.update(sealed.subarray(0, -GCM_TAG_BYTES)), decipher.final()]).toString('hex');
+}
 
 describe('aes-gcm', () => {
 	it('opens a pre-ring envelope with any key of the ring, and calls it stale', async () => {
@@ -103,6 +137,12 @@ describe('aes-gcm', () => {
 			plaintext: 'sk-test-bound',
 			stale: false,
 		});
+	});
+
+	it.each(Object.entries(EXACT_SECRETS))('opens exactly the text it sealed: %s', async (_, secret) => {
+		const stored = await encryptAesGcm(secret, RING, HERE);
+		expect(sealedBytes(stored, KEY, HERE)).toBe(Buffer.from(secret).toString('hex'));
+		await expect(openEnvelope(stored, RING, HERE)).resolves.toEqual({ plaintext: secret, stale: false });
 	});
 
 	it('derives a stable key id that differs per key', async () => {
@@ -206,6 +246,25 @@ describe('re-seal', () => {
 
 		const fromLegacy = await resealEnvelope(LEGACY_VECTOR, ROTATED, HERE);
 		await expect(decryptAesGcm(fromLegacy as string, OTHER_RING, HERE)).resolves.toBe(LEGACY_PLAINTEXT);
+	});
+
+	it.each(Object.entries(EXACT_SECRETS))('keeps every byte through a rotation and back: %s', async (_, secret) => {
+		const bytes = Buffer.from(secret).toString('hex');
+		const rotatedBack = parseKeyRing(KEY, OTHER_KEY);
+		for (const stored of [await encryptAesGcm(secret, RING, HERE), sealedBeforeTheRing(Buffer.from(secret))]) {
+			const moved = (await resealEnvelope(stored, ROTATED, HERE)) as string;
+			expect(sealedBytes(moved, OTHER_KEY, HERE)).toBe(bytes);
+			await expect(decryptAesGcm(moved, OTHER_RING, OTHER_ROW)).rejects.toMatchObject({ kind: 'decrypt_failed' });
+
+			const returned = (await resealEnvelope(moved, rotatedBack, HERE)) as string;
+			expect(sealedBytes(returned, KEY, HERE)).toBe(bytes);
+			await expect(decryptAesGcm(returned, RING, HERE)).resolves.toBe(secret);
+		}
+	});
+
+	it('moves bytes that are no text without changing them', async () => {
+		const moved = (await resealEnvelope(sealedBeforeTheRing(NOT_UTF_8), ROTATED, HERE)) as string;
+		expect(sealedBytes(moved, OTHER_KEY, HERE)).toBe(Buffer.from(NOT_UTF_8).toString('hex'));
 	});
 
 	it('binds an unbound envelope to the record it is stored in', async () => {
