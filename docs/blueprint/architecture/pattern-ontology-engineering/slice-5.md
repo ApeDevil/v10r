@@ -134,7 +134,7 @@ bun run patterns:evidence --derive   projection from the committed ledger only; 
 
 `contentIdentity` (`evidence/content-identity.ts`) is a sha256 over:
 
-- the record's `code` refs (directories expand to source files; test files are excluded);
+- the record's `code` refs (directories expand to every file; tests and build output are excluded);
 - the evidence file and its `dependsOn` paths;
 - the installed versions of its `packages`, plus `@electric-sql/pglite` and `drizzle-orm` for every
   `db-test`;

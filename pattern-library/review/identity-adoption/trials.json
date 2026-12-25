@@ -1,0 +1,354 @@
+{
+	"library_revision": "a9dac2c",
+	"trials_per_arm": 1,
+	"runs_of_the_checks": 3,
+	"needs": [
+		{
+			"need": "guarded-site",
+			"ids": ["route-guards", "grant-requests", "audit-log"],
+			"blank_project_passed": 0,
+			"checks": 20,
+			"card_only": {
+				"passed": 20,
+				"first_working_try": 2,
+				"tokens": 135786,
+				"seconds": 219,
+				"library_files_opened": 7,
+				"library_kb": 78,
+				"packages": ["@electric-sql/pglite@0.3"],
+				"setup_steps": ["npm i @electric-sql/pglite@0.3 (the blank project had only typescript and @types/node)"],
+				"missing": [
+					"How to check returnTo: the guard only writes it, neither the card nor auth.md says that the login must refuse addresses that lead off the site (//host, /\\host, /a/..//host)",
+					"What guards do when the session store is down or silent, and that a logout during an outage leaves the token valid once the store returns",
+					"Origin check for changing requests: auth.md warns that JSON endpoints are not protected, the route-guards card does not mention it",
+					"An overdue request that the expiry job has not reached yet can still be approved and still blocks a new one in the library's code; the card names no such limit",
+					"The audit-log card does not name audit.ts, where recordAuditEvent takes the transaction handle; it links only the folder"
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "grant-requests card, whenToUse: 'needs an auditable grant/revoke lifecycle'",
+						"said": "the lifecycle is auditable",
+						"is": "in grants.ts and grant-requests.ts the status change, the grant and the audit rows are separate commits; a failure in between leaves an approved request without a grant, or an act without its audit row. The audit-log card's 'can commit in one transaction' is not used there"
+					},
+					{
+						"where": "docs/blueprint/admin/README.md, the only doc of the audit-log card",
+						"said": "listed under 'Docs to read' for the audit log",
+						"is": "it does not mention the audit log at all, only device pairing and the admin pages"
+					},
+					{
+						"where": "docs/blueprint/auth.md, Helper Function",
+						"said": "redirects to /auth/login?redirect=...",
+						"is": "the guard in guards.ts uses ?returnTo=..."
+					},
+					{
+						"where": "docs/blueprint/auth.md, Per-Request Populate",
+						"said": "grant and revoke delete all sessions of the person so that rights are read afresh",
+						"is": "misleading for this need: rights are read from the database at each request, so ending sessions is unnecessary and would sign the person out"
+					}
+				],
+				"advice": "grant-requests: say that decision, grant and audit row belong in one transaction, that approval must check the age of the request itself and not rely on the expiry job, and that a new request must first retire the person's overdue one. route-guards: say that returnTo must be checked on the way back, that a failing session store counts as signed out, and that changing requests need an Origin check. audit-log: link audit.ts directly and a doc that covers the audit log. Notes on this result: 7 own tests pass, covering refusals, races between two modules on one database, sessions and database down or silent, and a failing audit insert. The first test run had one failure: a malformed post id answered 404 instead of 403 to a non-author, fixed. When the database or a login's session store does not answer, the site answers 503. GET /login (a small form) was added because the redirects lead there. target_id is the request's id for approve and deny, and the person's id for a withdrawal. open() has no time limit of its own, because a new database may still be starting. Two servers were tested only as two modules on one PGlite, which runs transactions one after another."
+			},
+			"card_and_guide": {
+				"passed": 20,
+				"first_working_try": 1,
+				"tokens": 121550,
+				"seconds": 186,
+				"library_files_opened": 4,
+				"library_kb": 25,
+				"packages": ["@electric-sql/pglite@0.3 (dev)"],
+				"setup_steps": [
+					"npm i -D @electric-sql/pglite@0.3 (the types of `db` and my own tests; the module does not import it at run time)"
+				],
+				"missing": [
+					"What sign-out must do when the session store cannot delete the token: it would be valid again once the store is back. I keep a hash of such tokens in the database (table ended_sessions, never cleaned up)",
+					"The cards give no invariants: the age check inside the deciding UPDATE, one transaction for act and audit row, and checking the return address where it is used are only in GUIDE.md",
+					"The audit-log card links only the folder src/lib/server/admin, not audit.ts"
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "src/lib/server/auth/grant-requests.ts (entry point of the grant-requests card)",
+						"said": "approveRequest is the approval to emulate",
+						"is": "it commits the decision, the right and the audit row one after another, and approves an overdue request until the expiry job has run"
+					}
+				],
+				"advice": "Put the must-hold rules on the cards: decide with one conditional UPDATE that also checks the age; commit decision, right and audit row together; check the return address after sign-in; treat a failing session store as signed out, including at sign-out. Link audit.ts directly. Tested: build, check and 7 own tests pass, covering refusals, races, expiry limits, rollback when the audit row fails, and a down and a silent session store. Not covered: a database that never answers has no time limit, races were tried only on PGlite (one connection), and there is no size limit on request bodies. My choices where the need is silent: sign-in answers 503 while the session store is down; a blank title or message answers 400; audit target_id is the request id for approve and deny, the person id for a withdrawal; audit rows cannot be deleted either, so retention would need a change to the trigger."
+			}
+		},
+		{
+			"need": "step-up",
+			"ids": ["step-up-verification"],
+			"blank_project_passed": 0,
+			"checks": 19,
+			"card_only": {
+				"passed": 19,
+				"first_working_try": 1,
+				"tokens": 128835,
+				"seconds": 212,
+				"library_files_opened": 5,
+				"library_kb": 85,
+				"packages": ["@electric-sql/pglite@^0.3.16"],
+				"setup_steps": ["npm i @electric-sql/pglite@0.3 in app/ (needed for its types; the db itself is passed in)"],
+				"missing": [
+					"The TOTP check, enrolment, confirmation, backup codes and encryption at rest are not in the cited code; the better-auth twoFactor plugin does them",
+					"Nothing says that a code must work only once, also when two servers get it at the same moment",
+					"How to end a proof at sign-out: step-up.ts has no function for it, and deleting the store key would not end the local copies on other servers",
+					"A time limit for a store that never answers: step-up.ts only catches rejections",
+					"A proof should name the user and the factor, otherwise it survives disabling and enrolling again within its ten minutes",
+					"The attempt limit is not on the card, only in auth.md (5 per 300 s, per instance while Redis is down). A strict limit across servers belongs in the database"
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "card, summary",
+						"said": "With the store unavailable the gate reads only this instance's copy",
+						"is": "step-up.ts also accepts the local copy when the store works and has no proof (exists > 0 || isLocallyFresh), so removing the proof from the store does not end it on the server that made it"
+					},
+					{
+						"where": "card, summary",
+						"said": "gated actions refuse without it",
+						"is": "requireStepUp passes accounts without a factor (the card says so only under 'Avoid when'), and isStepUpFresh passes everyone in dev without Redis (not on the card)"
+					},
+					{
+						"where": "card, Needs",
+						"said": "email-delivery is required, via passwordless-auth",
+						"is": "Not needed for the gate: any user id and session id will do"
+					}
+				],
+				"advice": "Say first that the record is only the freshness gate and that better-auth supplies the factor itself. Then list the invariants: the proof names session, user and factor; the local copy counts only while the store has not accepted the proof or does not answer; sign-out writes a mark instead of deleting; every store call has a time limit; codes are consumed and wrong ones counted under one row lock in the database; accounts without a factor get their own answer instead of passing."
+			},
+			"card_and_guide": {
+				"passed": 19,
+				"first_working_try": 1,
+				"tokens": 109561,
+				"seconds": 187,
+				"library_files_opened": 1,
+				"library_kb": 5,
+				"packages": ["@electric-sql/pglite@0.3"],
+				"setup_steps": [
+					"npm i @electric-sql/pglite@0.3 in app/ (needed for its types; the database itself is passed in)"
+				],
+				"missing": [
+					"The card does not say that the factor itself (enrolment, TOTP check, backup codes, sealing, replay protection, lockout) comes from better-auth and is not in the cited code",
+					"Neither card nor guide says what a sign-out mark does to a later proof on the same session. A plain mark, looked for first, would refuse a new valid proof for 10 minutes. I keep a random epoch per ended session in the database, and each proof names it",
+					"Whether wrong codes at confirm count towards the lock, and whether a right code resets the count",
+					"A time limit for the database as well as for the store; the guide only names the store"
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "card step-up-verification, summary",
+						"said": "gated actions refuse without it (the proof)",
+						"is": "requireStepUp returns true for an account without TOTP; the card says so only under 'Avoid when'. The gate also passes in development without Redis, which the card does not mention"
+					},
+					{
+						"where": "card step-up-verification, Needs",
+						"said": "required email-delivery (via passwordless-auth)",
+						"is": "not needed for a second-factor gate"
+					}
+				],
+				"advice": "Say at the top that this record is only the freshness gate and that better-auth supplies the factor; list what to build without it (single use, lock per account, sealed secret). State that a proof must name the factor and end on sign-out on every server, with time limits on store calls. Behaviour to know in this build: signOut is recorded in the database, not in the store, so it also works while the store is down, but it rejects if the database is down. Only codes later than the last accepted one count, so after an early code the current one is refused. A lock survives disabling and enrolling again. If the database is silent, calls reject after 0.7 to 1.4 s. Tested with two gates in one process on PGlite, not on separate servers or a slow machine."
+			}
+		},
+		{
+			"need": "key-rotation",
+			"ids": ["encryption-key-ring"],
+			"blank_project_passed": 0,
+			"checks": 12,
+			"card_only": {
+				"passed": 12,
+				"first_working_try": 1,
+				"tokens": 112829,
+				"seconds": 141,
+				"library_files_opened": 6,
+				"library_kb": 22,
+				"packages": ["@electric-sql/pglite (dev, tests only)"],
+				"setup_steps": [
+					"none for the module itself (node:crypto only)",
+					"npm i -D @electric-sql/pglite@0.3 for my own tests; the blank app did not have it"
+				],
+				"missing": [
+					"Sealed texts are not bound to their row: the library's envelope has no additional authenticated data, so a copy in another row opens there. Neither card nor doc names this limit.",
+					"A failed swap does not always mean the row is already on the current key. During a rollout another server can save under the previous key, and rows can be added behind the sweep. The runbook covers this only by telling the operator to run the sweep again.",
+					"Database drivers attach statement parameters and row values to their errors, and a database may never answer; the pattern says nothing about either."
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "docs/blueprint/security/key-ring.md, 'Why compare-and-swap on the envelope'; same claim in the comment in src/lib/server/security/envelope-reseal.ts",
+						"said": "a save that lands first makes the swap match nothing, and that row is already on the current key",
+						"is": "not when the save came from an instance still on the old configuration, which step 4 of the same doc's runbook describes"
+					},
+					{
+						"where": "src/lib/server/security/aes-gcm.ts, against the invariant reseal-preserves-secret",
+						"said": "the re-seal never changes a secret's plaintext",
+						"is": "by reading the code, not by running it: tryOpen uses new TextDecoder().decode, which drops a leading byte order mark and replaces invalid UTF-8, so re-sealing such a secret changes it. I re-seal the bytes."
+					}
+				],
+				"advice": "Say on the card: bind the sealed text to its row with additional authenticated data (texts from before cannot be bound until they are re-sealed); re-seal bytes, not decoded text; after a failed swap read the row again, and repeat until a pass finds nothing stale, because a server on the old configuration may still be saving. Choices of mine to know about: an older row without key id is re-sealed and counted as moved even when the current key opens it, following the card's note that such texts count as stale (the need speaks only of previous keys). rotate() rejects after 50 passes if rows keep arriving under a previous key; what it moved stays moved, and that limit itself is not tested. When the database is down or silent, every method rejects with a clean DatabaseError, after 1.5 s without any answer; a save rejected for silence may still have landed. Own tests: 9 of 9 pass, build and check pass; not tried on a slow machine."
+			},
+			"card_and_guide": {
+				"passed": 12,
+				"first_working_try": 1,
+				"tokens": 108058,
+				"seconds": 132,
+				"library_files_opened": 3,
+				"library_kb": 15,
+				"packages": ["@electric-sql/pglite@^0.3.16"],
+				"setup_steps": [
+					"npm i @electric-sql/pglite@0.3 in app/ (it was not installed; needed for the database type and the tests)"
+				],
+				"missing": [
+					"A sealed text is not bound to its row; additional authenticated data is needed",
+					"Driver errors carry statement parameters, and a silent database needs a time limit",
+					"The row identity used for binding must be exactly what the database gives back: PostgreSQL text holds neither NUL nor lone surrogates, so such an owner or name could be saved in a form the sweep cannot open",
+					"What the sweep does when an old-setting server keeps saving or sweeping back: a limit on passes is needed. Here rotate() throws after 50 passes"
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "docs/blueprint/security/key-ring.md, 'Why compare-and-swap on the envelope', and the comment in envelope-reseal.ts",
+						"said": "A save that makes the swap miss is already on the current key",
+						"is": "A server with the old setting may have saved it under the previous key; the Rotation section of the same doc says so in step 4"
+					},
+					{
+						"where": "card invariant reseal-preserves-secret, with aes-gcm.ts",
+						"said": "The sweep never changes a secret's plaintext",
+						"is": "TextDecoder drops a leading byte order mark and replaces invalid UTF-8, so such a secret changes when sealed again (from GUIDE.md and reading the code; v10r's own code was not run)"
+					}
+				],
+				"advice": "Say that a text should be bound to its row with authenticated data, that the sweep moves bytes and repeats until a pass finds nothing stale, that rows in the old unnamed form count as moved even when the current key opened them, and that the previous key goes only after a run reports 0 moved once no old-setting server is left."
+			}
+		},
+		{
+			"need": "public-form",
+			"ids": ["proof-of-work-captcha", "honeypot", "rate-limiting", "bot-decision-audit"],
+			"blank_project_passed": 0,
+			"checks": 14,
+			"card_only": {
+				"passed": 14,
+				"first_working_try": 1,
+				"tokens": 149125,
+				"seconds": 259,
+				"library_files_opened": 12,
+				"library_kb": 37,
+				"packages": ["altcha-lib", "playwright-core (only in test/, not in app/)"],
+				"setup_steps": [
+					"npm install altcha-lib (2.10.0) in app/",
+					"nothing else: no environment variable, no service; the secret is an argument of open()"
+				],
+				"missing": [
+					"The cards do not name the npm package version, and only the pages name what the library leaves to you",
+					"How to solve without the <altcha-widget>: the solution's text format (base64 of JSON {challenge, solution}) and that altcha-lib/algorithms/pbkdf2 needs node:crypto while algorithms/web/pbkdf2 runs in a browser",
+					"How to sign the render time; the honeypot page only says that it can be forged and to add a rate limit",
+					"Solving time: random mode has no upper bound (256 tries on average at 100,000 iterations each); no figure for how long a visitor waits",
+					"ip-bucket.ts (one key per IPv6 /64) is cited by the rate-limiting card only through its test, and rate-limits.md does not mention it",
+					"kit/browser.mjs, named in INSTRUCTIONS.md, is not in the kit"
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "proof-of-work-captcha card (summary) and docs/blueprint/abuse/captcha.md",
+						"said": "the library does not check that the answer meets the required prefix in random mode",
+						"is": "true for altcha-lib 2.0 as the page says; the version npm installs today, 2.10.0, compares the prefix in verifySolution (read in its source)"
+					},
+					{
+						"where": "rate-limiting card",
+						"said": "a store that is merely slow: the request passes by default",
+						"is": "correct for the library, but the same store then limits nothing while it hangs; for a silent store the count in the process is the better default"
+					}
+				],
+				"advice": "Name the package and version on the captcha card, and show the few lines that work without SvelteKit: createChallenge with a random counter, hmacSignatureSecret and hmacKeySignatureSecret, an expiry, then one atomic claim. On the honeypot card say how to sign the start time and to bind it to the challenge. On the rate-limiting card say that a silent store needs the local count too. State the order: count the attempt, then trap and time, then verify, then claim last, so that a refusal does not use up a solution."
+			},
+			"card_and_guide": {
+				"passed": 14,
+				"first_working_try": 1,
+				"tokens": 135164,
+				"seconds": 298,
+				"library_files_opened": 8,
+				"library_kb": 25,
+				"packages": ["altcha-lib@2"],
+				"setup_steps": [
+					"npm install altcha-lib@2 (2.10.0)",
+					"tsconfig: allowImportingTsExtensions and rewriteRelativeImportExtensions, my choice so the source files import each other as .ts",
+					"In a browser, solve needs WebCrypto and therefore HTTPS or localhost"
+				],
+				"missing": [
+					"Store.increment does not say when its count ends, so retryAfter cannot be read from it. I return a bound estimated from what this server has seen; it is at most the full window and can be longer than needed. If a new window starts on another server unnoticed, it can be too short.",
+					"What submit answers when deliver rejects or never answers. I chose 503 with one log line for a rejection, and 202 with a log line 'delivery_unconfirmed' after 800 ms of silence. In both cases the solution is used up.",
+					"Values for cost and the counter range. Measured and chosen: cost 10000, 500 to 750 tries, about one second on this machine.",
+					"kit/browser.mjs, named in INSTRUCTIONS.md, is not in the folder. solve was tested only in Node with the WebCrypto variant, not in a real browser."
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "src/lib/server/abuse/ip-bucket.ts",
+						"said": "folds the three ways one address can be spelled differently, including the IPv4-mapped form",
+						"is": "only the dotted form; ::ffff:102:304 and an IPv4 address with a port are read as IPv6 prefixes. ::ffff:102:304 lands in 0:0:0:0::/64 with every other mapped address (found by reading the code)"
+					}
+				],
+				"advice": "The guide's eight points were enough to build from. The cards should say themselves that the start time belongs in the signed challenge data, that the claim comes last, and that altcha-lib works without the SvelteKit adapter. The guide could add starting values for cost and counter range, that altcha-lib/algorithms/web/pbkdf2 on the server too keeps the module free of node imports, how to get retryAfter from a store that only counts, and what to answer when delivery fails."
+			}
+		},
+		{
+			"need": "data-rights",
+			"ids": ["gdpr-data-rights", "data-retention"],
+			"blank_project_passed": 0,
+			"checks": 14,
+			"card_only": {
+				"passed": 14,
+				"first_working_try": 1,
+				"tokens": 132007,
+				"seconds": 204,
+				"library_files_opened": 8,
+				"library_kb": 71,
+				"packages": ["@electric-sql/pglite"],
+				"setup_steps": ["npm install @electric-sql/pglite@0.3 in app/ (the types and the self-test need it)"],
+				"missing": [
+					"The erasure order in detail: lock the account row, look again for files stored after the sweep, and only then delete. The card says only 'outside copies first, account row last'",
+					"Time limits for a store or database that never answers; the parts I read handle only calls that reject",
+					"Rows that must outlive the person for a legal duty, such as invoices: keep and unlink. The library shows unlinking only for authorship and feedback",
+					"Progress within the file sweep: a row removed only after its own file, and an upload row rewritten during the sweep (same key) noticed",
+					"The coverage gates read the Drizzle schema in a test, so they do not see a table created in the live database"
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "retention/coverage.gate.test.ts",
+						"said": "a table with any cascading foreign key is covered",
+						"is": "also true for a cascade to itself or to a parent that never ends, so such tables can still grow forever; I require that the parent ends too"
+					},
+					{
+						"where": "docs/stack/capabilities/gdpr.md and maskIp in privacy/report.ts",
+						"said": "prior-session IPs are masked to 2 octets or 2 groups",
+						"is": "by reading the code: a string that is not an address is not hidden ('unknown' gives 'unknown.undefined.xxx.xxx'), and an IPv4-mapped address loses its two visible octets"
+					}
+				],
+				"advice": "Put the four erasure steps on the gdpr-data-rights card (list, delete outside copies, lock the account and check for new ones, delete the account last), with links to mutations.ts and erasure-fence.pglite.test.ts instead of the folder. Say that every outside call needs a time limit, that legally kept rows are unlinked, and that the two records' coverage gates belong together. On data-retention, link schedule.ts and coverage.ts and say that a cascade counts only when its parent ends."
+			},
+			"card_and_guide": {
+				"passed": 14,
+				"first_working_try": 1,
+				"tokens": 125000,
+				"seconds": 181,
+				"library_files_opened": 5,
+				"library_kb": 45,
+				"packages": ["@electric-sql/pglite"],
+				"setup_steps": [
+					"npm i @electric-sql/pglite@0.3 in app/ (used for its types in the code, and to run my own test)"
+				],
+				"missing": [
+					"A cascading foreign key that may be null does not settle a table: rows without a parent never end. I count only mandatory keys, so a table with a nullable cascading key is named by uncovered().",
+					"A time limit around a transaction does not stop it: it can still commit after 'incomplete' was answered. It needs a flag checked inside, and a limit on each statement so the connection is released.",
+					"Whether a table that belongs to a person only through another table (a reaction to a note) must be in the report. I treat it as personal.",
+					"What a purge should do when one table fails. Mine tries every table, then rejects and names the failed ones; the counts of the others are not returned."
+				],
+				"wrong_or_misleading": [
+					{
+						"where": "src/lib/server/retention/coverage.ts",
+						"said": "a row whose foreign key cascades lives exactly as long as that parent",
+						"is": "true only when the key is not null; the gate does not check that"
+					},
+					{
+						"where": "src/lib/server/privacy/report.ts maskIp",
+						"said": "prior-session addresses are masked",
+						"is": "it cuts text: words that are no address and IPv4-mapped addresses come out wrong (the guide warns about this; seen in the code, not run)"
+					}
+				],
+				"advice": "The cards should name the four core files and the erase order as the guide does, and add: a nullable cascade does not end a table's rows, a timed-out transaction must be made to roll back, and what a purge reports when one table fails. Limit of my result: if the uploading code writes the row before the file, a file stored after erase deleted that row is not caught; the uploader must store the file first and delete it again when its row is refused."
+			}
+		}
+	]
+}

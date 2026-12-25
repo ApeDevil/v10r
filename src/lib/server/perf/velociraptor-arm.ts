@@ -5,7 +5,7 @@ import type { ResilienceArm } from './external-comparison';
 export const velociraptorArm: ResilienceArm = {
 	pool({ concurrent, queued }) {
 		const bulkhead = defineBulkhead({ name: 'comparison', maxConcurrent: concurrent, maxQueued: queued });
-		return (work) => bulkhead.run(work);
+		return (work, signal) => bulkhead.run(work, signal);
 	},
 
 	circuit({ consecutiveFailures, openForMs }) {

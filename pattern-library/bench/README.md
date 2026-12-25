@@ -69,5 +69,14 @@ Method, results and limits: `intent-discovery.md`. Run: `bun run patterns:intent
 
 Method, results and limits: `mcp-payload.md`. Run: `bun run mcp:payload --base <checkout>`.
 
+## State architectures (#443)
+
+| File | Status |
+|---|---|
+| `state-architectures/results.json` | Time, memory, rendering and every order of events for three ways to hold an edited document. Written by the probe. |
+| `state-architectures/adoption/trials.json` | Six adoption runs with their hidden check. The need is **exposed** since 2026-12-25. |
+
+Method, findings and decision: `state-architectures/README.md`.
+
 A future implementation change that is scored against `composition-fresh-2.json` makes it exposed
 too; independent evidence after that needs a new blind set.

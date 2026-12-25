@@ -14,7 +14,7 @@ For `resilience-policy` and `deadline-propagation`. No package is needed; Redis 
 `errors.ts` and `shedding.ts` are a few lines each; write your own. `runtime.md` (33 KB) is background.
 
 **The parts do not nest as they are.** `deadline.run` inside `bulkhead.run` gives the place back when the time is over, while work that ignores its
-signal still runs: with one place, four ran at once. The other way round, a caller who gave up stays in line and its work starts later. So write one
+signal still runs: with one place, four ran at once. The other way round, a caller who gave up stays in line and its work starts later, unless `bulkhead.run` gets its signal (since #427, after this trial). So write one
 attempt as a single function, in this order:
 
 1. Time left, minus what the caller wants to keep? Else `late`.

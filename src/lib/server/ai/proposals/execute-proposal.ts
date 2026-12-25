@@ -99,6 +99,15 @@ function expectedTarget(
 }
 
 /**
+ * A lost connection can hide a commit that happened. The heartbeat waits for the step's row lock,
+ * so the read behind it sees how that transaction really ended.
+ */
+async function receiptCommittedAnyway(proposalId: string, stepIndex: number) {
+	await touchExecuting(proposalId);
+	return (await listProposalSteps(proposalId)).find((step) => step.stepIndex === stepIndex);
+}
+
+/**
  * Execute the payload of a proposal already in `executing`. Returns the outcome the
  * client renders; never throws for a step's failure — that is a receipt, not an error.
  */
@@ -120,6 +129,7 @@ export async function executeProposal(proposal: ProposalRow, userId: string): Pr
 		}
 
 		let row: Awaited<ReturnType<typeof recordProposalStep>>;
+		let afterCommit: (() => void) | undefined;
 		try {
 			row = await db.transaction(async (tx) => {
 				// The fence: a run healed to failed('interrupted') while this one stalled must not
@@ -133,6 +143,7 @@ export async function executeProposal(proposal: ProposalRow, userId: string): Pr
 					step.args,
 					expectedTarget(proposal, index, written),
 				);
+				if (outcome.ok) afterCommit = outcome.afterCommit;
 				return recordProposalStep(tx, {
 					proposalId: proposal.id,
 					stepIndex: index,
@@ -148,13 +159,17 @@ export async function executeProposal(proposal: ProposalRow, userId: string): Pr
 				});
 			});
 		} catch (err) {
-			// The receipt could not be written, so the mutation rolled back with it. A primary
-			// key collision here means another execution already owns this step.
 			console.error(`[ai:proposal] step receipt not recorded ${describeFailure(err)}`);
-			failure = err instanceof Error && err.message === FAILURE_FENCED ? FAILURE_FENCED : 'Step could not be recorded.';
-			break;
+			const committed = await receiptCommittedAnyway(proposal.id, index);
+			if (!committed) {
+				failure =
+					err instanceof Error && err.message === FAILURE_FENCED ? FAILURE_FENCED : 'Step could not be recorded.';
+				break;
+			}
+			row = committed;
 		}
 
+		afterCommit?.();
 		const receipt = toStepReceipt(row);
 		steps.push(receipt);
 		if (row.recovery) written.push(row.recovery);

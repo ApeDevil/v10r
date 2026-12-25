@@ -30,8 +30,8 @@ const fill = (path: GlyphSvgPath) =>
 
 <figure class="glyph-figure" style:--figure-size={`${size}px`} data-testid="glyph-figure" data-glyph={glyph} data-yaw={yaw}>
 	<svg viewBox={drawing.viewBox} role="img" aria-label={label}>
-		{#each drawing.paths as path, index (index)}
-			<path d={path.d} fill-opacity={path.opacity < 1 ? path.opacity : undefined} style:fill={fill(path)} />
+		{#each drawing.paths as path (path.key)}
+			<path d={path.d} fill-opacity={path.opacity < 1 ? path.opacity : undefined} fill={fill(path)} />
 		{/each}
 	</svg>
 </figure>

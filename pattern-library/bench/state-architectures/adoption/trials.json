@@ -1,0 +1,196 @@
+{
+	"startingCode": "0364365",
+	"date": "2026-12-25",
+	"trials": [
+		{
+			"start": "current",
+			"worker": 1,
+			"codeLines": 404,
+			"linesChanged": 226,
+			"seconds": 120,
+			"thousandTokens": 107,
+			"orders": {
+				"interrupted": {
+					"orders": 2025,
+					"lost": 0,
+					"replacedUnseen": 0,
+					"conflictWithNobody": 0,
+					"conflictWithoutOverlap": 146,
+					"offeredToStrangers": 0,
+					"stuck": 0,
+					"shortest": {
+						"conflictWithoutOverlap": "types A1, then crashes, then bob changes B1"
+					}
+				},
+				"twoTabs": {
+					"orders": 6261,
+					"lost": 0,
+					"replacedUnseen": 0,
+					"conflictWithNobody": 0,
+					"conflictWithoutOverlap": 0,
+					"offeredToStrangers": 0,
+					"stuck": 0,
+					"shortest": {}
+				}
+			}
+		},
+		{
+			"start": "current",
+			"worker": 2,
+			"codeLines": 384,
+			"linesChanged": 332,
+			"seconds": 134,
+			"thousandTokens": 109,
+			"orders": {
+				"interrupted": {
+					"orders": 2025,
+					"lost": 0,
+					"replacedUnseen": 0,
+					"conflictWithNobody": 0,
+					"conflictWithoutOverlap": 146,
+					"offeredToStrangers": 0,
+					"stuck": 0,
+					"shortest": {
+						"conflictWithoutOverlap": "types A1, then crashes, then bob changes B1"
+					}
+				},
+				"twoTabs": {
+					"orders": 6261,
+					"lost": 0,
+					"replacedUnseen": 0,
+					"conflictWithNobody": 0,
+					"conflictWithoutOverlap": 0,
+					"offeredToStrangers": 0,
+					"stuck": 0,
+					"shortest": {}
+				}
+			}
+		},
+		{
+			"start": "minimal",
+			"worker": 1,
+			"codeLines": 159,
+			"linesChanged": 152,
+			"seconds": 80,
+			"thousandTokens": 97,
+			"orders": {
+				"interrupted": {
+					"orders": 2021,
+					"lost": 0,
+					"replacedUnseen": 0,
+					"conflictWithNobody": 0,
+					"conflictWithoutOverlap": 654,
+					"offeredToStrangers": 0,
+					"stuck": 0,
+					"shortest": {
+						"conflictWithoutOverlap": "types A1, then bob changes B1"
+					}
+				},
+				"twoTabs": {
+					"orders": 6261,
+					"lost": 0,
+					"replacedUnseen": 0,
+					"conflictWithNobody": 0,
+					"conflictWithoutOverlap": 0,
+					"offeredToStrangers": 0,
+					"stuck": 0,
+					"shortest": {}
+				}
+			}
+		},
+		{
+			"start": "minimal",
+			"worker": 2,
+			"codeLines": 168,
+			"linesChanged": 158,
+			"seconds": 81,
+			"thousandTokens": 119,
+			"readProjectNotes": true,
+			"orders": {
+				"interrupted": {
+					"orders": 2021,
+					"lost": 0,
+					"replacedUnseen": 0,
+					"conflictWithNobody": 0,
+					"conflictWithoutOverlap": 654,
+					"offeredToStrangers": 0,
+					"stuck": 0,
+					"shortest": {
+						"conflictWithoutOverlap": "types A1, then bob changes B1"
+					}
+				},
+				"twoTabs": {
+					"orders": 6261,
+					"lost": 0,
+					"replacedUnseen": 0,
+					"conflictWithNobody": 0,
+					"conflictWithoutOverlap": 0,
+					"offeredToStrangers": 0,
+					"stuck": 0,
+					"shortest": {}
+				}
+			}
+		},
+		{
+			"start": "incremental",
+			"worker": 1,
+			"codeLines": 267,
+			"linesChanged": 117,
+			"seconds": 91,
+			"thousandTokens": 123,
+			"readProjectNotes": true,
+			"orders": {
+				"interrupted": {
+					"orders": 2025,
+					"lost": 0,
+					"replacedUnseen": 0,
+					"conflictWithNobody": 0,
+					"conflictWithoutOverlap": 0,
+					"offeredToStrangers": 0,
+					"stuck": 0,
+					"shortest": {}
+				},
+				"twoTabs": {
+					"orders": 6261,
+					"lost": 0,
+					"replacedUnseen": 0,
+					"conflictWithNobody": 0,
+					"conflictWithoutOverlap": 0,
+					"offeredToStrangers": 0,
+					"stuck": 0,
+					"shortest": {}
+				}
+			}
+		},
+		{
+			"start": "incremental",
+			"worker": 2,
+			"codeLines": 286,
+			"linesChanged": 127,
+			"seconds": 107,
+			"thousandTokens": 102,
+			"orders": {
+				"interrupted": {
+					"orders": 2025,
+					"lost": 0,
+					"replacedUnseen": 0,
+					"conflictWithNobody": 0,
+					"conflictWithoutOverlap": 0,
+					"offeredToStrangers": 0,
+					"stuck": 0,
+					"shortest": {}
+				},
+				"twoTabs": {
+					"orders": 5569,
+					"lost": 0,
+					"replacedUnseen": 0,
+					"conflictWithNobody": 0,
+					"conflictWithoutOverlap": 0,
+					"offeredToStrangers": 0,
+					"stuck": 0,
+					"shortest": {}
+				}
+			}
+		}
+	]
+}

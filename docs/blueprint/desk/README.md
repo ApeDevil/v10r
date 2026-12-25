@@ -29,6 +29,7 @@ Exactly one focused panel per dock instance, on every surface. Menus, Vely's pag
 - **Single writer**: all activation paths go through `focusPanel(dock, panelId)` (`panel-actions.ts`) — tab clicks, mobile tab strip, drawer rows, AI effects, `?open=`/`?panel=` deep links. It activates the tab *and* focuses the leaf, idempotently.
 - **`focusSeq`** — a monotonic counter bumped on every `setFocusedLeaf` call, repeats included. Overlays (panels drawer, commands sheet) auto-close by watching it, so "AI focused the already-visible panel" still dismisses the drawer.
 - **Persistence**: `focusedLeafId` is an optional field of `DockLayoutState`, saved to localStorage and the workspace DB lane. **Invariant: every `DockLayoutState` field must exist in `DockLayoutStateSchema` (`#lib/server/desk/schemas.ts`) in the same commit** — valibot strips unknown keys silently, and `schemas.parity.test.ts` gates this.
+- **Page exit**: browser writes wait 300 ms; `pagehide` delivers a waiting one at once, so the last arrangement survives (`deferred-write.ts`). It leaves a key alone that Reset or a sign-out cleared meanwhile. A signed-in workspace is sent only when the server lacks its layout.
 - **Registries are followers**: the panel-menus registry (`panel-menus.state.svelte.ts`, context-scoped per DockLayout — never module-level) and Vely's desk context both receive focus via follower effects in `DockLayout`; panels register under their **instance id** (`panelId` prop), not their type.
 
 ### Desk Effect Contract
@@ -156,6 +157,7 @@ Virtual root nodes (`blog/`, `assets/`, `images/`, `data/`) are created by the a
   dock.state.svelte.ts              # Split-tree state, total focus derivation, focusSeq
   dock.operations.ts                # Pure tree math (split/remove/move) — purity-tested
   dock.persistence.ts               # localStorage lane for DockLayoutState
+  deferred-write.ts                 # Debounced browser write, delivered early on page exit
   panel-actions.ts                  # focusPanel/openOrCycle/togglePanelType — the single focus writer
   panel-menus.state.svelte.ts       # Context-scoped per-instance menu registry
   compose-menus.ts / view-menu.ts   # composePanelMenus() + buildViewMenu() shared desktop/mobile

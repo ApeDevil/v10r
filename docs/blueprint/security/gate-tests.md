@@ -19,7 +19,7 @@ All live in `src/lib/server/security/*.gate.test.ts` and run in `bun run validat
 
 | Gate | Rule | Prevents |
 |---|---|---|
-| `authz-coverage` | Every `+server.ts` references a guard scheme, or is allowlisted with a reason | A new endpoint shipping unguarded. SvelteKit cannot gate endpoints by folder, so nothing else would notice |
+| `authz-coverage` | Every `+server.ts` references a guard scheme, or is allowlisted with a reason; then every protected method, form action and load runs as a caller without the right, and must refuse before any effect | A new endpoint shipping unguarded. SvelteKit cannot gate endpoints by folder, so nothing else would notice |
 | `guard-contract` | `guards.ts` and endpoints never `throw apiError(...)` | Guards throwing a `Response`, which SvelteKit converts to 500 instead of 401/403 |
 | `ownership-predicate` | Any module writing a caller-supplied `parentId`/`folderId` references `assertOwnedDestination`; recursive folder CTEs carry `user_id` in **both** terms | Cross-tenant trees, and the cascade delete that reaches them |
 | `handle-chain` | The `sequence()` order matches a reviewed snapshot | Silent reordering — IP stamping, the auth terminator, and session population are all order-dependent |
@@ -43,7 +43,8 @@ Say this plainly, because a gate that is trusted beyond its reach is worse than
 no gate:
 
 - They prove a symbol is **mentioned in the file**, not that it is called on
-  every branch, before the sensitive work, or with the right arguments.
+  every branch, before the sensitive work, or with the right arguments. `authz-coverage` also runs each handler, with an empty
+  request; a branch only a full request reaches stays unproven.
 - They cannot follow a value through a helper function.
 - `load-leak-gate` cannot catch a fresh unprojected re-read of the same row —
   that code never mentions `locals` at all. Closing it needs type-aware
