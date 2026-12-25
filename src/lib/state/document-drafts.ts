@@ -58,6 +58,7 @@ export function removeUserDocumentDrafts(storage: Storage, namespace: string, us
 export function createDocumentDrafts<T>(storage: () => Storage, slot: DocumentDraftSlot<T>) {
 	const prefix = `${userDraftPrefix(slot.namespace, slot.userId)}${encodeURIComponent(slot.fileId)}:`;
 	const key = `${prefix}${slot.writerId}`;
+	const listed = new Map<string, string | null>();
 	return {
 		write(version: number, content: T, sent?: T[]) {
 			storage().setItem(key, JSON.stringify({ version, content, updatedAt: Date.now(), sent }));
@@ -65,9 +66,10 @@ export function createDocumentDrafts<T>(storage: () => Storage, slot: DocumentDr
 		clear() {
 			storage().removeItem(key);
 		},
-		/** Drop a sibling slot once its work has been adopted or waved off. */
+		/** Drop a sibling slot once its work, as last listed, has been adopted or waved off; newer work of its tab stays. */
 		discard(other: string) {
 			if (other === key || !other.startsWith(prefix)) return;
+			if (listed.has(other) && storage().getItem(other) !== listed.get(other)) return;
 			storage().removeItem(other);
 		},
 		list(): DocumentDraft<T>[] {
@@ -76,8 +78,10 @@ export function createDocumentDrafts<T>(storage: () => Storage, slot: DocumentDr
 			for (let i = 0; i < store.length; i++) {
 				const candidate = store.key(i);
 				if (!candidate?.startsWith(prefix) || candidate === key) continue;
+				const stored = store.getItem(candidate);
+				listed.set(candidate, stored);
 				try {
-					const draft = JSON.parse(store.getItem(candidate) ?? 'null');
+					const draft = JSON.parse(stored ?? 'null');
 					if (
 						!draft ||
 						!Number.isInteger(draft.version) ||

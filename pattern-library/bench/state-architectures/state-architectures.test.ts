@@ -39,6 +39,34 @@ describe('ownership and conflicts in every order of events', () => {
 		expect(await everyOrder(EDITORS[name], TWO_TABS)).toMatchObject(SOUND);
 	});
 
+	it.each([
+		'current',
+		'incremental',
+	] as const)('%s: recovering keeps what the other tab typed meanwhile', async (name) => {
+		const storage = memoryStorage();
+		const open = async () => {
+			const editor = EDITORS[name]({
+				load: async () => ({ cells: {}, version: 1 }),
+				save: async () => ({ status: 'conflict' }),
+				storage,
+				user: 'ada',
+				file: 'budget',
+			});
+			await editor.open();
+			return editor;
+		};
+		const typing = await open();
+		typing.type('A1', 'listed');
+		typing.commit();
+		const recovering = await open();
+		typing.type('A1', 'newer');
+		typing.commit();
+		recovering.recover();
+		expect(recovering.shown('A1')).toBe('listed');
+		const next = await open();
+		expect(next.status.offers).toBe(2);
+	});
+
 	it('minimal: loses text and conflicts with nobody', async () => {
 		expect((await everyOrder(EDITORS.minimal, INTERRUPTED)).shortest).toMatchObject({
 			lost: 'types A1, then crashes, then types B1',

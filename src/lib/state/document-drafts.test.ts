@@ -63,6 +63,19 @@ describe('document draft slots', () => {
 		expect(storage.length).toBe(2);
 	});
 
+	it('discard leaves what a tab wrote after its draft was listed', () => {
+		const storage = memoryStorage();
+		const theirs = createDocumentDrafts(() => storage, slot('theirs'));
+		const mine = createDocumentDrafts(() => storage, slot('mine'));
+		theirs.write(1, 'listed');
+		const [draft] = mine.list();
+		theirs.write(1, 'newer');
+		mine.discard(draft.key);
+		expect(mine.list()).toMatchObject([{ content: 'newer' }]);
+		mine.discard(draft.key);
+		expect(mine.list()).toEqual([]);
+	});
+
 	it('keeps identifiers that contain the separator apart, and sign-out erases exactly one user', () => {
 		const storage = memoryStorage();
 		createDocumentDrafts(() => storage, slot('w', { userId: 'a:b', fileId: 'c' })).write(1, 'one');

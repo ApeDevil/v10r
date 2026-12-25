@@ -71,6 +71,47 @@ describe('keyed changes', () => {
 		expect(server.parts).toEqual({ a: 'mine' });
 	});
 
+	it('not take the text of somebody else for a refused save of their own', async () => {
+		const { list, server, change, elsewhere } = listOf({ a: 'one', b: 'two' });
+		await list.refresh();
+		change('a', 'mine');
+		elsewhere('a', 'theirs');
+		await list.flush();
+		change('a', 'mine again');
+		elsewhere('a', 'mine');
+		await list.refresh();
+		await list.flush();
+		expect(server.parts.a).toBe('mine');
+		expect(Object.fromEntries(list.snapshot.contested)).toEqual({ a: 'mine' });
+	});
+
+	it('keep an edit that was turned back while its save was under way', async () => {
+		const { list, server, change } = listOf({ a: 'one' });
+		await list.refresh();
+		change('a', 'two');
+		const saving = list.flush();
+		change('a', 'one');
+		await Promise.all([list.refresh(), saving]);
+		await list.flush();
+		expect(server.parts).toEqual({ a: 'one' });
+	});
+
+	it('accept no edit before the first load', async () => {
+		const { list, change } = listOf({ a: 'one' });
+		change('a', 'mine');
+		expect(list.snapshot.unsaved).toBe(false);
+	});
+
+	it('go on offering a draft that matches only the own unsaved text', async () => {
+		const draft = { key: 'other', version: 1, updatedAt: 1, content: { a: { now: 'same', seen: ['one'] } } };
+		const { list, change, drafts } = listOf({ a: 'one' }, [draft]);
+		await list.refresh();
+		change('a', 'same');
+		await list.refresh();
+		expect(list.snapshot.recovery).toEqual([draft]);
+		expect(drafts.discard).not.toHaveBeenCalled();
+	});
+
 	it('report a change of somebody else under the text being typed', async () => {
 		const { list, elsewhere } = listOf({ a: 'one' });
 		await list.refresh();

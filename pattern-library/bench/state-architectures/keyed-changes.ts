@@ -84,10 +84,11 @@ export function createKeyedChanges({ load, save, drafts, read, keys, write }: Ke
 	}
 
 	async function refresh() {
+		await sending;
 		join(await load());
 		guarded(() => {
 			recovery = drafts.list().filter((draft) => {
-				if (Object.entries(draft.content).some(([key, { now }]) => now !== read(key))) return true;
+				if (Object.entries(draft.content).some(([key, { now }]) => changes.has(key) || now !== read(key))) return true;
 				drafts.discard(draft.key);
 				return false;
 			});
@@ -101,6 +102,10 @@ export function createKeyedChanges({ load, save, drafts, read, keys, write }: Ke
 			for (const [key, now] of sent) changes.get(key)?.seen.push(now);
 			const answer = await save(Object.fromEntries(sent), version);
 			if (answer.status === 'conflict') {
+				for (const [key, now] of sent) {
+					const seen = changes.get(key)?.seen;
+					seen?.splice(seen.lastIndexOf(now), 1);
+				}
 				join(await load());
 				continue;
 			}
@@ -127,6 +132,7 @@ export function createKeyedChanges({ load, save, drafts, read, keys, write }: Ke
 		refresh,
 		flush,
 		type(key: string, now: Part) {
+			if (version < 0) return;
 			typing = { key, now, seen: typing?.key === key ? typing.seen : (changes.get(key)?.seen ?? [read(key)]) };
 			backUp();
 		},
