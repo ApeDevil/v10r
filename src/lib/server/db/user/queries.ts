@@ -1,5 +1,5 @@
 import { getAuthenticatorName } from '@better-auth/passkey';
-import { eq, sql } from 'drizzle-orm';
+import { desc, eq, sql } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import { account, session as sessionTable, user } from '#lib/server/db/schema/auth/_better-auth.ts';
 import { passkey } from '#lib/server/db/schema/auth/passkey.ts';
@@ -14,7 +14,8 @@ export async function getUserSessions(userId: string) {
 			userAgent: sessionTable.userAgent,
 		})
 		.from(sessionTable)
-		.where(eq(sessionTable.userId, userId));
+		.where(eq(sessionTable.userId, userId))
+		.orderBy(desc(sessionTable.createdAt), desc(sessionTable.id));
 }
 
 /**

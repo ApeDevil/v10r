@@ -1,0 +1,23 @@
+{
+	"mcpAnswerBytes": {
+		"unit": "bytes answered to 50 recorded calls, with the guide and tool list of each adoption",
+		"bound": "most",
+		"limit": 317000,
+		"before": 367403,
+		"accepted": 304784
+	},
+	"rightRecordFirst": {
+		"unit": "of 84 answerable requests have the right record first",
+		"bound": "least",
+		"limit": 72,
+		"before": 47,
+		"accepted": 75
+	},
+	"ambiguousAdopted": {
+		"unit": "of 30 unclear requests are adopted silently",
+		"bound": "most",
+		"limit": 3,
+		"before": 14,
+		"accepted": 2
+	}
+}

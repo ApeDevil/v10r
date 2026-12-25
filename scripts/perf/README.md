@@ -39,6 +39,8 @@ is how a 610 KB route sat unnoticed: nothing compared today's build to last week
 Its output is asserted by `src/lib/server/perf/snapshot.gate.test.ts` inside
 `bun run validate`.
 
+Which measured results a gate holds, and which stay advice: [held-results/README.md](./held-results/README.md).
+
 ## Run
 
 ```bash

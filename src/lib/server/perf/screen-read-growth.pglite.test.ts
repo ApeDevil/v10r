@@ -5,9 +5,17 @@
 import type { PGlite } from '@electric-sql/pglite';
 import type { Logger } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import {
+	costOfStatement,
+	costsOfScreen,
+	isTotal,
+	type SentStatement,
+	type StatementCost,
+	totalBytes,
+} from './statement-cost.fixtures.ts';
 
 let testClient: PGlite;
-const sent: { query: string; params: unknown[] }[] = [];
+const sent: SentStatement[] = [];
 
 vi.mock('#lib/server/db/index.ts', async () => {
 	const { createTestDb } = await import('#lib/server/test/db.ts');
@@ -31,56 +39,7 @@ const TAGS_PER_POST = 3;
 const RARE_POSTS = 30;
 const PUBLIC_LIST = { status: 'published', locale: 'en', sort: 'published', pageSize: PAGE } as const;
 
-interface PlanNode {
-	'Node Type': string;
-	'Actual Rows': number;
-	'Actual Loops': number;
-	'Rows Removed by Filter'?: number;
-	'Rows Removed by Index Recheck'?: number;
-	Plans?: PlanNode[];
-}
-
-interface StatementCost {
-	query: string;
-	rowsRead: number;
-	bytes: number;
-}
-
-const TABLE_READS = new Set(['Seq Scan', 'Index Scan', 'Index Only Scan', 'Bitmap Heap Scan']);
-
-function rowsRead(node: PlanNode): number {
-	const visited =
-		node['Actual Rows'] + (node['Rows Removed by Filter'] ?? 0) + (node['Rows Removed by Index Recheck'] ?? 0);
-	const own = TABLE_READS.has(node['Node Type']) ? visited * node['Actual Loops'] : 0;
-	return (node.Plans ?? []).reduce((sum, child) => sum + rowsRead(child), own);
-}
-
-async function costOfStatement(query: string, params: unknown[]): Promise<StatementCost> {
-	const explained = await testClient.query<{ 'QUERY PLAN': [{ Plan: PlanNode }] }>(
-		`EXPLAIN (ANALYZE, TIMING OFF, FORMAT JSON) ${query}`,
-		params as never[],
-	);
-	const returned = await testClient.query(query, params as never[]);
-	return {
-		query,
-		rowsRead: rowsRead(explained.rows[0]['QUERY PLAN'][0].Plan),
-		bytes: JSON.stringify(returned.rows).length,
-	};
-}
-
-async function costsOf(screen: () => Promise<unknown>): Promise<StatementCost[]> {
-	const from = sent.length;
-	await screen();
-	const statements = sent.slice(from);
-	const costs: StatementCost[] = [];
-	for (const { query, params } of statements) costs.push(await costOfStatement(query, params));
-	return costs;
-}
-
-const isExactTotal = (cost: StatementCost) => /^select count\(\*\)/i.test(cost.query);
-const isThreadTotal = (cost: StatementCost) => /count\(\*\)::int/i.test(cost.query);
-const isTotal = (cost: StatementCost) => isExactTotal(cost) || isThreadTotal(cost);
-const totalBytes = (costs: StatementCost[]) => costs.reduce((sum, cost) => sum + cost.bytes, 0);
+const costsOf = (screen: () => Promise<unknown>) => costsOfScreen(testClient, sent, screen);
 
 async function seed(posts: number, revisionsPerPost = 2) {
 	await testClient.exec(`
@@ -172,7 +131,7 @@ describe('a list screen over ten times the rows', () => {
 		if (!statement) throw new Error('the public list sends a page statement');
 		const withoutNullsLast = statement.query.replace(/ nulls last/i, '');
 		expect(withoutNullsLast).not.toBe(statement.query);
-		const cost = await costOfStatement(withoutNullsLast, statement.params);
+		const cost = await costOfStatement(testClient, { ...statement, query: withoutNullsLast });
 		expect(cost.rowsRead).toBeGreaterThanOrEqual(LARGE);
 	});
 });

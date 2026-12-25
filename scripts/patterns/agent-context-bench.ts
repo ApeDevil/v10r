@@ -3,6 +3,12 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, 
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { contextFor } from './agent-context.ts';
+import {
+	measureTranscript,
+	parseTranscript,
+	type TranscriptLine,
+	type TranscriptMeasures,
+} from './agent-transcript.ts';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const FIXTURES = join(REPO, 'pattern-library/bench/agent-context');
@@ -18,7 +24,7 @@ interface FileCheck {
 	mustNotMatch?: string[];
 }
 
-interface ChangeTask {
+export interface ChangeTask {
 	id: string;
 	kind: string;
 	request: string;
@@ -37,30 +43,20 @@ interface PreparedRun {
 	contextMs: number;
 }
 
-interface MeasuredRun extends PreparedRun {
-	model: string;
-	turns: number;
-	startTokens: number;
-	endTokens: number;
-	processedTokens: number;
-	outputTokens: number;
-	repositoryBytes: number;
-	memoryBytes: number;
-	filesOpened: number;
-	seconds: number;
+export interface MeasuredRun extends PreparedRun, TranscriptMeasures {
 	pass: boolean;
 	failures: string[];
 	outside: string[];
 }
 
-function tasksIn(file: string): { base: string; tasks: ChangeTask[] } {
+export function tasksIn(file: string): { base: string; tasks: ChangeTask[] } {
 	return JSON.parse(readFileSync(join(FIXTURES, file), 'utf8'));
 }
 
 const RANGES_ADVICE =
 	'\nHow to look things up: search first (a search that lists matching lines with their numbers), then read only the line range you need, at most 80 lines at a time. Do not read whole files over 150 lines. Before finishing, run one search for other places that state the old behaviour.\n';
 
-function briefFor(task: ChangeTask, arm: Arm, tree: string, context: string): string {
+export function briefFor(task: ChangeTask, arm: Arm, tree: string, context: string): string {
 	const common = `# Change request\n\nWork only inside ${tree}, a full copy of the repository. Every path you read, search or edit must be under it.\n\nThe maintainer asks:\n\n> ${task.request}\n\nMake the complete change, including anything the repository's tests, contracts, docs or languages need so that nothing it says becomes false. Do not run tests, builds, installs or git commands that change anything; they are run after you finish. Do not start other agents and do not read project memory. When done, answer with one short sentence of at most 15 words.\n`;
 	if (arm === 'ranges') return common + RANGES_ADVICE;
 	if (arm === 'ordinary') return common;
@@ -102,7 +98,10 @@ function testsPass(tests: string[], tree: string): Promise<boolean> {
 	});
 }
 
-async function grade(task: ChangeTask, tree: string): Promise<Pick<MeasuredRun, 'pass' | 'failures' | 'outside'>> {
+export async function grade(
+	task: ChangeTask,
+	tree: string,
+): Promise<Pick<MeasuredRun, 'pass' | 'failures' | 'outside'>> {
 	const failures: string[] = [];
 	for (const check of task.checks) {
 		const path = join(tree, check.file);
@@ -134,76 +133,8 @@ async function grade(task: ChangeTask, tree: string): Promise<Pick<MeasuredRun, 
 	};
 }
 
-interface TranscriptLine {
-	type?: string;
-	timestamp: string;
-	message?: {
-		id?: string;
-		model?: string;
-		usage?: Record<string, number>;
-		content?: string | TranscriptBlock[];
-	};
-}
-
-interface TranscriptBlock {
-	type: string;
-	id?: string;
-	name?: string;
-	input?: Record<string, unknown>;
-	tool_use_id?: string;
-	content?: string | { text?: string }[];
-}
-
-const EDITING_TOOLS = new Set(['Edit', 'Write', 'SubagentHandback']);
 const REPOSITORY_PATH =
 	/(?:src|docs|scripts|messages|mcp|pattern-library|tests)\/[^\s"'|;*\\]+\.(?:ts|md|json|svelte|js|css)/g;
-
-function readTranscript(lines: TranscriptLine[]) {
-	const usage = new Map<string, Record<string, number>>();
-	const toolNames = new Map<string, string>();
-	const opened = new Set<string>();
-	let model = '';
-	let repositoryBytes = 0;
-	let memoryBytes = 0;
-	for (const { type, message } of lines) {
-		if (!message || typeof message.content === 'string') continue;
-		if (type === 'assistant' && message.id && message.usage) {
-			usage.set(message.id, message.usage);
-			model = message.model ?? model;
-		}
-		for (const block of message.content ?? []) {
-			if (block.type === 'tool_use' && block.id && block.name) {
-				toolNames.set(block.id, block.name);
-				for (const path of JSON.stringify(block.input).match(REPOSITORY_PATH) ?? []) opened.add(path);
-			}
-			if (block.type !== 'tool_result') continue;
-			const tool = toolNames.get(block.tool_use_id ?? '') ?? '';
-			if (EDITING_TOOLS.has(tool)) continue;
-			const text =
-				typeof block.content === 'string'
-					? block.content
-					: (block.content ?? []).map((part) => part.text ?? '').join('');
-			if (tool.startsWith('mcp__memory')) memoryBytes += Buffer.byteLength(text);
-			else repositoryBytes += Buffer.byteLength(text);
-		}
-	}
-	const calls = [...usage.values()];
-	const contextOf = (call: Record<string, number>) =>
-		call.input_tokens + call.cache_creation_input_tokens + call.cache_read_input_tokens;
-	const elapsed = Date.parse(lines[lines.length - 1].timestamp) - Date.parse(lines[0].timestamp);
-	return {
-		model,
-		turns: calls.length,
-		startTokens: contextOf(calls[0]),
-		endTokens: contextOf(calls[calls.length - 1]),
-		processedTokens: calls.reduce((sum, call) => sum + contextOf(call), 0),
-		outputTokens: calls.reduce((sum, call) => sum + call.output_tokens, 0),
-		repositoryBytes,
-		memoryBytes,
-		filesOpened: opened.size,
-		seconds: Math.round(elapsed / 1000),
-	};
-}
 
 async function score(folder: string, transcripts: string): Promise<void> {
 	const tasks = new Map(
@@ -216,11 +147,7 @@ async function score(folder: string, transcripts: string): Promise<void> {
 	for (const name of readdirSync(transcripts).filter((file) => file.endsWith('.jsonl'))) {
 		const text = readFileSync(join(transcripts, name), 'utf8').trim();
 		const brief = /\/(r\d+-\d+)\.md in full/.exec(text.split('\n', 3).join('\n'));
-		if (brief)
-			byRun.set(
-				brief[1],
-				text.split('\n').map((line) => JSON.parse(line)),
-			);
+		if (brief) byRun.set(brief[1], parseTranscript(text));
 	}
 	const measured: MeasuredRun[] = [];
 	const waiting = prepared.filter((run) => byRun.has(run.run) && tasks.has(run.task));
@@ -229,7 +156,11 @@ async function score(folder: string, transcripts: string): Promise<void> {
 			for (let run = waiting.shift(); run; run = waiting.shift()) {
 				const lines = byRun.get(run.run) as TranscriptLine[];
 				const task = tasks.get(run.task) as ChangeTask;
-				measured.push({ ...run, ...readTranscript(lines), ...(await grade(task, join(folder, run.run))) });
+				measured.push({
+					...run,
+					...measureTranscript(lines, REPOSITORY_PATH),
+					...(await grade(task, join(folder, run.run))),
+				});
 			}
 		}),
 	);
@@ -256,13 +187,15 @@ function report(runs: MeasuredRun[]): void {
 	}
 }
 
-const [command, folder, option] = process.argv.slice(2);
-if (command === 'prepare' && folder) prepare(resolve(folder), Number(option ?? 1));
-else if (command === 'score' && folder && option) await score(resolve(folder), resolve(option));
-else if (command === 'report') report(JSON.parse(readFileSync(join(FIXTURES, 'results.json'), 'utf8')).runs);
-else {
-	console.error(
-		'usage: bun scripts/patterns/agent-context-bench.ts prepare <folder> [repeat] | score <folder> <transcripts> | report',
-	);
-	process.exit(1);
+if (import.meta.main) {
+	const [command, folder, option] = process.argv.slice(2);
+	if (command === 'prepare' && folder) prepare(resolve(folder), Number(option ?? 1));
+	else if (command === 'score' && folder && option) await score(resolve(folder), resolve(option));
+	else if (command === 'report') report(JSON.parse(readFileSync(join(FIXTURES, 'results.json'), 'utf8')).runs);
+	else {
+		console.error(
+			'usage: bun scripts/patterns/agent-context-bench.ts prepare <folder> [repeat] | score <folder> <transcripts> | report',
+		);
+		process.exit(1);
+	}
 }
