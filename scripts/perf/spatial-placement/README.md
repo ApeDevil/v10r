@@ -5,9 +5,9 @@ belongs (#523, extending [compute-location](../compute-location/README.md)): the
 and the same light, with the work placed in ten ways. No product code was changed.
 
 **Answer.** Moving the whole drawing into a worker frees the page: its thread is busy for 35 of the 560 ms of an
-unfold on low-phone, instead of 595 for the shipped SVG. It does not make the picture itself better than a page
-that lets the vertex shader do the geometry, and it shows the first picture later. Sending finished vertices or paths
-back to the page is the worst of both.
+unfold on low-phone, instead of 595 for the shipped SVG. It does not make the motion itself clearly
+smoother than a page that lets the vertex shader do the geometry, and it shows the first picture later. Sending finished
+vertices or paths back to the page leaves the page as busy as before and adds delay.
 
 **Decision.** Keep the shipped SVG and WebGL drawings. Nothing here was measured on a GPU or a phone, and the winner on
 phones depends on what filling pixels costs there. If a real phone (#525) misses frames, try in this order:
@@ -21,7 +21,7 @@ Do not build `gl-worker-vertices` or `svg-worker-paths`.
 
 - **On a desktop.** The shipped SVG shows all 34 pictures, 6 ms after each is asked for. No worker can add to that.
 - **For one picture**, such as at rest or with reduced motion. A worker brings 13.0 KB more (gzip) and its first picture comes
-  about 40 to 60 ms later on the phones than from the same drawing on the page.
+  about 30 to 60 ms later on the phones than from the same drawing on the page.
 - **When a reader turns back half way.** The page has nothing to cancel. A worker needs no cancellation either,
   as long as it keeps only the newest question. Ending and restarting it costs 195 to 277 ms on the phones.
 - **When the page is otherwise idle.** What a worker buys is a free page, not more pictures.
@@ -141,7 +141,7 @@ Page time to send one picture's data to a worker and take it back.
 | vertices, copied | 301 KB | 1.9 | 1.3 | 0.38 |
 | vertices, transferred | 301 KB | 0.40 | 0.26 | 0.05 |
 
-The form matters more than the size: objects cost more than five times their bytes in one buffer. Handing vertices over is
+The form matters more than the size: byte for byte, objects cost about ten times as much as one copied buffer. Handing vertices over is
 nearly free, so transfer is not why `gl-worker-vertices` loses.
 
 ### Changing direction half way
