@@ -2248,19 +2248,17 @@
 			"record": "agent-skills",
 			"kind": "unit-test",
 			"lane": "vitest",
-			"result": "failed",
+			"result": "passed",
 			"counts": {
-				"passed": 0,
-				"failed": 1,
+				"passed": 1,
+				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
 				"skipped": 0,
 				"missing": 0
 			},
 			"missing": [],
-			"failures": [
-				"committed skills/ tree > matches the registry (run bun run skills:build) and is spec-valid: v10r-architecture-selection/SKILL.md: expected '---\\nname: v10r-architecture-selectio…' to be '---\\nname: v10r-architecture-selectio…' // Object.is equality"
-			],
+			"failures": [],
 			"covers": [
 				{
 					"invariant": "skills-generated-gated"
@@ -2281,7 +2279,7 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T20:34:58.086Z",
+			"executedAt": "2026-12-25T20:43:11.071Z",
 			"contentIdentity": "aad9d6922eb9965b87783ccb9825158e",
 			"packages": {},
 			"invariantDigests": {
@@ -2292,7 +2290,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "eb48eafb-7715-4022-883f-9c5102580cf1"
+			"run": "436e1a68-e7b1-4177-9d18-e45eefe462aa"
 		},
 		{
 			"evidence": "agent-skills/renderer",
@@ -22085,30 +22083,17 @@
 			"record": "pattern-index",
 			"kind": "unit-test",
 			"lane": "vitest",
-			"result": "failed",
+			"result": "passed",
 			"counts": {
-				"passed": 783,
-				"failed": 12,
+				"passed": 795,
+				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
 				"skipped": 0,
 				"missing": 0
 			},
 			"missing": [],
-			"failures": [
-				"loading-states reads the same on every surface > maturity and health: expected '---\\ntitle: \"Loading states\"\\ndescrip…' to contain '**Maturity (derived):** demonstrated …'",
-				"empty-states reads the same on every surface > maturity and health: expected '---\\ntitle: \"Empty states\"\\ndescripti…' to contain '**Maturity (derived):** demonstrated …'",
-				"component-system reads the same on every surface > maturity and health: expected '---\\ntitle: \"Component-first UI syste…' to contain '**Maturity (derived):** demonstrated …'",
-				"design-philosophy reads the same on every surface > maturity and health: expected '---\\ntitle: \"Design philosophy & thre…' to contain '**Maturity (derived):** demonstrated …'",
-				"explosive-discovery reads the same on every surface > maturity and health: expected '---\\ntitle: \"Explosive Discovery — ne…' to contain '**Maturity (derived):** demonstrated …'",
-				"latent-cards reads the same on every surface > maturity and health: expected '---\\ntitle: \"Latent Cards — actions t…' to contain '**Maturity (derived):** demonstrated …'",
-				"design-tokens reads the same on every surface > maturity and health: expected '---\\ntitle: \"Design tokens\"\\ndescript…' to contain '**Maturity (derived):** demonstrated …'",
-				"tonal-elevation reads the same on every surface > maturity and health: expected '---\\ntitle: \"Tonal elevation engine\"\\…' to contain '**Maturity (derived):** demonstrated …'",
-				"fluid-styling reads the same on every surface > maturity and health: expected '---\\ntitle: \"Fluid responsive styling…' to contain '**Maturity (derived):** demonstrated …'",
-				"visitor-style-resolution reads the same on every surface > maturity and health: expected '---\\ntitle: \"Visitor style resolution…' to contain '**Maturity (derived):** demonstrated …'",
-				"desk-workspace reads the same on every surface > maturity and health: expected '---\\ntitle: \"Desk workspace\"\\ndescrip…' to contain '**Maturity (derived):** demonstrated …'",
-				"url-search-state reads the same on every surface > maturity and health: expected '---\\ntitle: \"URL state\"\\ndescription:…' to contain '**Maturity (derived):** demonstrated …'"
-			],
+			"failures": [],
 			"covers": [
 				{
 					"invariant": "stale-index-blocked",
@@ -22126,7 +22111,7 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T20:34:58.086Z",
+			"executedAt": "2026-12-25T20:43:11.071Z",
 			"contentIdentity": "d3a3805f9e82247341c322130165f155",
 			"packages": {},
 			"invariantDigests": {
@@ -22136,37 +22121,24 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "eb48eafb-7715-4022-883f-9c5102580cf1"
+			"run": "436e1a68-e7b1-4177-9d18-e45eefe462aa"
 		},
 		{
 			"evidence": "pattern-index/surface-consistency",
 			"record": "pattern-index",
 			"kind": "unit-test",
 			"lane": "vitest",
-			"result": "failed",
+			"result": "passed",
 			"counts": {
-				"passed": 783,
-				"failed": 12,
+				"passed": 795,
+				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
 				"skipped": 0,
 				"missing": 0
 			},
 			"missing": [],
-			"failures": [
-				"loading-states reads the same on every surface > maturity and health: expected '---\\ntitle: \"Loading states\"\\ndescrip…' to contain '**Maturity (derived):** demonstrated …'",
-				"empty-states reads the same on every surface > maturity and health: expected '---\\ntitle: \"Empty states\"\\ndescripti…' to contain '**Maturity (derived):** demonstrated …'",
-				"component-system reads the same on every surface > maturity and health: expected '---\\ntitle: \"Component-first UI syste…' to contain '**Maturity (derived):** demonstrated …'",
-				"design-philosophy reads the same on every surface > maturity and health: expected '---\\ntitle: \"Design philosophy & thre…' to contain '**Maturity (derived):** demonstrated …'",
-				"explosive-discovery reads the same on every surface > maturity and health: expected '---\\ntitle: \"Explosive Discovery — ne…' to contain '**Maturity (derived):** demonstrated …'",
-				"latent-cards reads the same on every surface > maturity and health: expected '---\\ntitle: \"Latent Cards — actions t…' to contain '**Maturity (derived):** demonstrated …'",
-				"design-tokens reads the same on every surface > maturity and health: expected '---\\ntitle: \"Design tokens\"\\ndescript…' to contain '**Maturity (derived):** demonstrated …'",
-				"tonal-elevation reads the same on every surface > maturity and health: expected '---\\ntitle: \"Tonal elevation engine\"\\…' to contain '**Maturity (derived):** demonstrated …'",
-				"fluid-styling reads the same on every surface > maturity and health: expected '---\\ntitle: \"Fluid responsive styling…' to contain '**Maturity (derived):** demonstrated …'",
-				"visitor-style-resolution reads the same on every surface > maturity and health: expected '---\\ntitle: \"Visitor style resolution…' to contain '**Maturity (derived):** demonstrated …'",
-				"desk-workspace reads the same on every surface > maturity and health: expected '---\\ntitle: \"Desk workspace\"\\ndescrip…' to contain '**Maturity (derived):** demonstrated …'",
-				"url-search-state reads the same on every surface > maturity and health: expected '---\\ntitle: \"URL state\"\\ndescription:…' to contain '**Maturity (derived):** demonstrated …'"
-			],
+			"failures": [],
 			"covers": [
 				{
 					"invariant": "surfaces-agree",
@@ -22184,7 +22156,7 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T20:34:58.086Z",
+			"executedAt": "2026-12-25T20:43:11.071Z",
 			"contentIdentity": "7d053112824b15435642edd5d13bb9ba",
 			"packages": {},
 			"invariantDigests": {
@@ -22194,7 +22166,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "eb48eafb-7715-4022-883f-9c5102580cf1"
+			"run": "436e1a68-e7b1-4177-9d18-e45eefe462aa"
 		},
 		{
 			"evidence": "pattern-mcp/stdio-tools-and-security",

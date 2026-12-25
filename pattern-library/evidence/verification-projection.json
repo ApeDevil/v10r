@@ -10,17 +10,16 @@
 			"proven": 1
 		},
 		"health": {
-			"failed": 3,
 			"not-run": 5,
 			"stale": 3,
 			"unscoped": 9,
 			"unverified-showcase": 159
 		},
 		"invariants": {
-			"verified": 74,
-			"partial": 305,
+			"verified": 75,
+			"partial": 308,
 			"unverified": 54,
-			"failing": 4
+			"failing": 0
 		}
 	},
 	"records": {
@@ -4332,32 +4331,23 @@
 				{
 					"invariant": "pattern-index#stale-index-blocked",
 					"inherited": false,
-					"status": "failing",
+					"status": "partial",
 					"by": [
 						"pattern-index/stale-page-fails"
-					]
+					],
+					"gap": "A page with stale maturity, category, needs or relationships; other stale text is patterns:check itself."
 				},
 				{
 					"invariant": "pattern-index#surfaces-agree",
 					"inherited": false,
-					"status": "failing",
+					"status": "partial",
 					"by": [
 						"pattern-index/surface-consistency"
-					]
+					],
+					"gap": "Compares the data each surface renders from (catalog rows, explorer JSON, committed pages and skill references, get_pattern text, Vely rows, showcase links); the rendered HTML of the catalog, the explorer and the MCP App View is not compared."
 				}
 			],
-			"health": [
-				{
-					"evidence": "pattern-index/surface-consistency",
-					"state": "failed",
-					"detail": "loading-states reads the same on every surface > maturity and health: expected '---\\ntitle: \"Loading states\"\\ndescrip…' to contain '**Maturity (derived):** demonstrated …'; empty-states reads the same on every surface > maturity and health: expected '---\\ntitle: \"Empty states\"\\ndescripti…' to contain '**Maturity (derived):** demonstrated …'; component-system reads the same on every surface > maturity and health: expected '---\\ntitle: \"Component-first UI syste…' to contain '**Maturity (derived):** demonstrated …'; design-philosophy reads the same on every surface > maturity and health: expected '---\\ntitle: \"Design philosophy & thre…' to contain '**Maturity (derived):** demonstrated …'; explosive-discovery reads the same on every surface > maturity and health: expected '---\\ntitle: \"Explosive Discovery — ne…' to contain '**Maturity (derived):** demonstrated …'; latent-cards reads the same on every surface > maturity and health: expected '---\\ntitle: \"Latent Cards — actions t…' to contain '**Maturity (derived):** demonstrated …'; design-tokens reads the same on every surface > maturity and health: expected '---\\ntitle: \"Design tokens\"\\ndescript…' to contain '**Maturity (derived):** demonstrated …'; tonal-elevation reads the same on every surface > maturity and health: expected '---\\ntitle: \"Tonal elevation engine\"\\…' to contain '**Maturity (derived):** demonstrated …'; fluid-styling reads the same on every surface > maturity and health: expected '---\\ntitle: \"Fluid responsive styling…' to contain '**Maturity (derived):** demonstrated …'; visitor-style-resolution reads the same on every surface > maturity and health: expected '---\\ntitle: \"Visitor style resolution…' to contain '**Maturity (derived):** demonstrated …'; desk-workspace reads the same on every surface > maturity and health: expected '---\\ntitle: \"Desk workspace\"\\ndescrip…' to contain '**Maturity (derived):** demonstrated …'; url-search-state reads the same on every surface > maturity and health: expected '---\\ntitle: \"URL state\"\\ndescription:…' to contain '**Maturity (derived):** demonstrated …'"
-				},
-				{
-					"evidence": "pattern-index/stale-page-fails",
-					"state": "failed",
-					"detail": "loading-states reads the same on every surface > maturity and health: expected '---\\ntitle: \"Loading states\"\\ndescrip…' to contain '**Maturity (derived):** demonstrated …'; empty-states reads the same on every surface > maturity and health: expected '---\\ntitle: \"Empty states\"\\ndescripti…' to contain '**Maturity (derived):** demonstrated …'; component-system reads the same on every surface > maturity and health: expected '---\\ntitle: \"Component-first UI syste…' to contain '**Maturity (derived):** demonstrated …'; design-philosophy reads the same on every surface > maturity and health: expected '---\\ntitle: \"Design philosophy & thre…' to contain '**Maturity (derived):** demonstrated …'; explosive-discovery reads the same on every surface > maturity and health: expected '---\\ntitle: \"Explosive Discovery — ne…' to contain '**Maturity (derived):** demonstrated …'; latent-cards reads the same on every surface > maturity and health: expected '---\\ntitle: \"Latent Cards — actions t…' to contain '**Maturity (derived):** demonstrated …'; design-tokens reads the same on every surface > maturity and health: expected '---\\ntitle: \"Design tokens\"\\ndescript…' to contain '**Maturity (derived):** demonstrated …'; tonal-elevation reads the same on every surface > maturity and health: expected '---\\ntitle: \"Tonal elevation engine\"\\…' to contain '**Maturity (derived):** demonstrated …'; fluid-styling reads the same on every surface > maturity and health: expected '---\\ntitle: \"Fluid responsive styling…' to contain '**Maturity (derived):** demonstrated …'; visitor-style-resolution reads the same on every surface > maturity and health: expected '---\\ntitle: \"Visitor style resolution…' to contain '**Maturity (derived):** demonstrated …'; desk-workspace reads the same on every surface > maturity and health: expected '---\\ntitle: \"Desk workspace\"\\ndescrip…' to contain '**Maturity (derived):** demonstrated …'; url-search-state reads the same on every surface > maturity and health: expected '---\\ntitle: \"URL state\"\\ndescription:…' to contain '**Maturity (derived):** demonstrated …'"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "pattern-index/renderers",
@@ -4393,12 +4383,16 @@
 				{
 					"evidence": "pattern-index/surface-consistency",
 					"kind": "unit-test",
-					"decision": "failed",
-					"counts": false,
-					"result": "failed",
+					"decision": "partially-verifies",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"pattern-index#surfaces-agree"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -4432,12 +4426,16 @@
 				{
 					"evidence": "pattern-index/stale-page-fails",
 					"kind": "unit-test",
-					"decision": "failed",
-					"counts": false,
-					"result": "failed",
+					"decision": "partially-verifies",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"pattern-index#stale-index-blocked"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
@@ -4724,12 +4722,12 @@
 		},
 		"agent-skills": {
 			"maturity": "demonstrated",
-			"reason": "shown working; 3 of 3 invariants not verified",
+			"reason": "shown working; 2 of 3 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "agent-skills#skills-generated-gated",
 					"inherited": false,
-					"status": "failing",
+					"status": "verified",
 					"by": [
 						"agent-skills/committed-tree"
 					]
@@ -4737,10 +4735,13 @@
 				{
 					"invariant": "agent-skills#progressive-disclosure-limits",
 					"inherited": false,
-					"status": "failing",
+					"status": "partial",
 					"by": [
-						"agent-skills/committed-tree"
-					]
+						"agent-skills/committed-tree",
+						"agent-skills/renderer",
+						"agent-skills/spec-validator"
+					],
+					"gap": "Runs the validator over the committed tree, whose body check allows exactly 500 lines and 5,000 tokens (> not >=) against the invariant's \"under\", and counts tokens as characters/4; that detail lives in references/ is not asserted.; Validates the generated tree with the same validator (500-line / 5,000-token ceiling inclusive, chars/4 estimate); placement of detail in references/ is inferred from deep records having reference files, not asserted.; Shows bodies of 501 lines or 5,001 estimated tokens are rejected; bodies of exactly 500 lines / 5,000 tokens are accepted, which is not \"under\", and tokens are estimated as chars/4."
 				},
 				{
 					"invariant": "agent-skills#maturity-honest",
@@ -4753,11 +4754,6 @@
 				}
 			],
 			"health": [
-				{
-					"evidence": "agent-skills/committed-tree",
-					"state": "failed",
-					"detail": "committed skills/ tree > matches the registry (run bun run skills:build) and is spec-valid: v10r-architecture-selection/SKILL.md: expected '---\\nname: v10r-architecture-selectio…' to be '---\\nname: v10r-architecture-selectio…' // Object.is equality"
-				},
 				{
 					"evidence": "agent-skills/browser-interop-lab",
 					"state": "unscoped",
@@ -4773,12 +4769,18 @@
 				{
 					"evidence": "agent-skills/committed-tree",
 					"kind": "unit-test",
-					"decision": "failed",
-					"counts": false,
-					"result": "failed",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"decision": "verifies",
+					"counts": true,
+					"result": "passed",
+					"verifies": [
+						"agent-skills#skills-generated-gated"
+					],
+					"partial": [
+						"agent-skills#progressive-disclosure-limits"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -4789,6 +4791,7 @@
 					"result": "passed",
 					"verifies": [],
 					"partial": [
+						"agent-skills#progressive-disclosure-limits",
 						"agent-skills#maturity-honest"
 					],
 					"observed": [
@@ -4799,11 +4802,13 @@
 				{
 					"evidence": "agent-skills/spec-validator",
 					"kind": "unit-test",
-					"decision": "supports-claims",
+					"decision": "partially-verifies",
 					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
+					"partial": [
+						"agent-skills#progressive-disclosure-limits"
+					],
 					"observed": [
 						"node"
 					],
