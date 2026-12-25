@@ -31,6 +31,7 @@ export const CEILING_CLASSES: Readonly<Record<string, readonly ByteClass[]>> = {
 	route_js_kb: ['script', 'style'],
 	baseline_js_kb: ['script', 'style'],
 	median_route_js_kb: ['script', 'style'],
+	median_route_files: ['script', 'style'],
 	total_client_js_kb: ['script', 'style'],
 	doc_html_kb: ['document'],
 	doc_total_kb: ['document'],

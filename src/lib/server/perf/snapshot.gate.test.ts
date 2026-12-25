@@ -26,7 +26,7 @@ describe('lab snapshot ratchet', () => {
 	it.each(checkRatchets())('$metric stays within its accepted ceiling', ({ metric, value, ceiling, exceeds }) => {
 		expect(
 			exceeds,
-			`${metric} grew to ${value} KB, past the accepted ceiling of ${ceiling} KB.\n` +
+			`${metric} grew to ${value}, past the accepted ceiling of ${ceiling}.\n` +
 				'Either find what was added and remove it, or — if the growth is deliberate and worth it — raise the ' +
 				`ceiling in src/lib/server/perf/budgets.json as an explicit decision.`,
 		).toBe(false);
@@ -96,6 +96,7 @@ describe('lab snapshot ratchet', () => {
 		'route_js_kb',
 		'baseline_js_kb',
 		'median_route_js_kb',
+		'median_route_files',
 		'total_client_js_kb',
 	])('accepts %s at its ceiling and refuses it just above', (metric) => {
 		const at = (value: number) =>
