@@ -166,7 +166,7 @@ and new shaders.
 
 ### Memory
 
-KB on low-phone after one unfold at full size, above the empty page; three runs, which agree within 2 %, except `webgl` (18,243–19,836).
+KB on low-phone after five unfolds at full size, above the empty page; three runs, which agree within 2 %, except `webgl` (18,243–19,836).
 
 | Placement | Page | Worker | Vertex buffers | Left after closing |
 |---|--:|--:|--:|--:|
