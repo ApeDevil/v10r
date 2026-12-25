@@ -364,7 +364,11 @@
 				},
 				{
 					"key": "userid-by-closure",
-					"text": "Tools capture userId by closure — a tool never sees an unauthenticated call."
+					"text": "Tools capture userId by closure — a tool never sees an unauthenticated call.",
+					"combined": {
+						"evidence": ["multi-client-tool-adapter", "signed-out-turn"],
+						"why": "The adapter test shows whose id each tool uses; the turn test shows that no route builds tools without a session."
+					}
 				}
 			],
 			"evidence": [
@@ -472,7 +476,7 @@
 						},
 						{
 							"invariant": "userid-by-closure",
-							"partial": "Every desk tool calls its domain with the factory's user id even when the input carries a forged one; that the factory is only reached after authentication is not asserted here."
+							"partial": "Every desk tool calls its domain with the factory's user id even when the input carries a forged one."
 						}
 					],
 					"claims": [
@@ -482,6 +486,19 @@
 						}
 					],
 					"environments": ["node"]
+				},
+				{
+					"id": "signed-out-turn",
+					"kind": "db-test",
+					"path": "src/routes/api/ai/approval-authority.pglite.test.ts",
+					"tests": ["nobody signed in"],
+					"covers": [
+						{
+							"invariant": "userid-by-closure",
+							"partial": "Every route that starts a turn refuses a caller without a session before a tool is built."
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [
@@ -2194,7 +2211,7 @@
 						},
 						{
 							"invariant": "remote-answer-is-claim",
-							"partial": "only asserts MCP projected tools are resultOrigin user and read as user origin by resultOriginOf (so they would be wrapped); validation, bounding, 'never an authorization input' and 'never shown as verified' are not asserted"
+							"partial": "Every projected MCP tool has user origin, so its answer is wrapped."
 						}
 					],
 					"claims": [
@@ -2298,7 +2315,7 @@
 					"covers": [
 						{
 							"invariant": "remote-answer-is-claim",
-							"partial": "A2A delegation against a loopback peer: the answer returns wrapped as untrusted content and marked unverified, an invalid result is a failure and never a report; MCP answers and the interface that shows them are not covered"
+							"partial": "A2A: the answer returns wrapped and marked unverified; an invalid result is a failure, never a report."
 						}
 					],
 					"claims": [
@@ -2308,6 +2325,19 @@
 						}
 					],
 					"environments": ["node"]
+				},
+				{
+					"id": "claimed-answer-turn",
+					"kind": "db-test",
+					"path": "src/routes/api/ai/approval-authority.pglite.test.ts",
+					"tests": ["a claimed approval leaves the plan waiting > in the answer of an outside MCP peer"],
+					"covers": [
+						{
+							"invariant": "remote-answer-is-claim",
+							"partial": "An MCP answer is cut and escaped, and the approval it claims changes nothing. How the page shows it is not tested."
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [
@@ -11110,7 +11140,11 @@
 			"invariants": [
 				{
 					"key": "chatbot-no-desk-effects",
-					"text": "The chatbot never emits a DeskEffect and never creates a proposal."
+					"text": "The chatbot never emits a DeskEffect and never creates a proposal.",
+					"combined": {
+						"evidence": ["chatbot-cannot-act", "chatbot-whole-turn"],
+						"why": "No mounted tool can produce an effect or ask for approval, and a turn whose model calls desk tools anyway streams none and stores no proposal."
+					}
 				},
 				{
 					"key": "scope-follows-surface",
@@ -11132,7 +11166,7 @@
 					"covers": [
 						{
 							"invariant": "chatbot-no-desk-effects",
-							"partial": "A chatbot turn mounts only render_surface, resolve_ref and three search tools (no desk tool); no assertion that a chatbot turn emits no DeskEffect or creates no proposal."
+							"partial": "A chatbot turn mounts only render_surface, resolve_ref and three search tools."
 						}
 					],
 					"environments": ["node"]
@@ -11173,7 +11207,7 @@
 						},
 						{
 							"invariant": "chatbot-no-desk-effects",
-							"partial": "The chatbot profile mounts only chatbot-surface manifest tools; DeskEffects and proposals are not observed."
+							"partial": "The chatbot profile mounts only chatbot-surface manifest tools."
 						}
 					],
 					"environments": ["node"]
@@ -11256,7 +11290,7 @@
 					"covers": [
 						{
 							"invariant": "chatbot-no-desk-effects",
-							"partial": "A composed chatbot turn mounts no tool that changes stored data, runs in the browser, reaches out or asks for approval; the emitted stream is not inspected for a DeskEffect."
+							"partial": "A composed chatbot turn mounts no tool that changes stored data, runs in the browser, reaches out or asks for approval."
 						}
 					],
 					"environments": ["node"]
@@ -11274,6 +11308,19 @@
 						}
 					],
 					"environments": ["node"]
+				},
+				{
+					"id": "chatbot-whole-turn",
+					"kind": "db-test",
+					"path": "src/routes/api/ai/approval-authority.pglite.test.ts",
+					"tests": ["the chatbot has no part in it"],
+					"covers": [
+						{
+							"invariant": "chatbot-no-desk-effects",
+							"partial": "One turn whose model calls desk tools anyway: no effect in the stream, no proposal stored, the file unchanged."
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [
@@ -11406,7 +11453,16 @@
 				},
 				{
 					"key": "approval-binds-execution",
-					"text": "Approval binds execution — the persisted args replay under the scopes frozen at proposal time, against the reviewed baseline (moved on only by the plan’s own earlier steps on the same file), and no model turn follows: the door writes a deterministic execution receipt message."
+					"text": "Approval binds execution — the persisted args replay under the scopes frozen at proposal time, against the reviewed baseline (moved on only by the plan’s own earlier steps on the same file), and no model turn follows: the door writes a deterministic execution receipt message.",
+					"combined": {
+						"evidence": [
+							"execute-baseline-scope",
+							"execute-proposal-replay",
+							"execute-chained-baseline",
+							"after-approval-turn"
+						],
+						"why": "The executor tests cover the baseline, the persisted args, the frozen scopes, the chain and the receipt; the turn shows that no model is called after the approval."
+					}
 				},
 				{
 					"key": "interrupted-run-fenced",
@@ -11418,7 +11474,11 @@
 				},
 				{
 					"key": "undo-outside-tool-surface",
-					"text": "Undo never widens the model's surface: restores go to the desk domain directly as the asking user, outside executeDeskToolCall and the tool manifest."
+					"text": "Undo never widens the model's surface: restores go to the desk domain directly as the asking user, outside executeDeskToolCall and the tool manifest.",
+					"combined": {
+						"evidence": ["undo-outside-tools", "revert-ownership", "after-approval-turn"],
+						"why": "The scan shows the direct path past the executor, the undo test the asking user, and the turn that no tool offers it."
+					}
 				},
 				{
 					"key": "undo-owner-only",
@@ -11481,7 +11541,7 @@
 					"covers": [
 						{
 							"invariant": "approval-binds-execution",
-							"partial": "The replay CASes on the reviewed version/updatedAt, refuses update/rename/delete without a baseline, and refuses calls outside the scopes it is handed; that those are the scopes frozen at proposal time and that no model turn follows are not asserted here."
+							"partial": "The replay CASes on the reviewed version/updatedAt, refuses update/rename/delete without a baseline, and refuses calls outside the scopes it is handed."
 						}
 					],
 					"environments": ["node"]
@@ -11532,7 +11592,7 @@
 					"covers": [
 						{
 							"invariant": "approval-binds-execution",
-							"partial": "Against PGlite, the persisted payload replays under the proposal's granted scopes against the reviewed target (a later user save is a conflict), and a deterministic receipt message is stored in the conversation; that no model turn follows is not asserted."
+							"partial": "The persisted payload replays under the proposal's granted scopes against the reviewed target (a later user save is a conflict), and a deterministic receipt message is stored in the conversation."
 						}
 					],
 					"environments": ["node", "pglite"]
@@ -11595,12 +11655,16 @@
 						"revertProposal > refuses to undo a plan that never ran",
 						"revertProposal > refuses another user’s undo without spending the owner’s",
 						"revertProposal > refuses a plan whose steps recorded no recovery point",
-						"revertProposal > fences a revert it no longer owns, and heals one that outlived its lease"
+						"revertProposal > fences a revert it no longer owns, and heals one that outlived its lease",
+						"revertProposal > the claim itself refuses a stranger, and it is the one way an undo starts"
 					],
 					"covers": [
 						{
-							"invariant": "undo-owner-only",
-							"partial": "Another user's revertProposal is refused without spending the owner's undo, a plan without recovery points is refused, and the undo runs once; only the revertProposal door is exercised, so 'no door can spend it for someone else' is not shown for other callers."
+							"invariant": "undo-owner-only"
+						},
+						{
+							"invariant": "undo-outside-tool-surface",
+							"partial": "A restore is recorded as the asking user, and nobody else can start it."
 						}
 					],
 					"environments": ["node", "pglite"]
@@ -11649,7 +11713,7 @@
 					"covers": [
 						{
 							"invariant": "approval-binds-execution",
-							"partial": "Two steps on one file chain, a user save between them is a conflict, steps reviewed against different states are not chained, and a step outside the frozen scopes is refused; that no model turn follows is not asserted."
+							"partial": "Two steps on one file chain, a user save between them is a conflict, steps reviewed against different states are not chained, and a step outside the frozen scopes is refused."
 						},
 						{
 							"invariant": "undo-is-compensation",
@@ -11727,7 +11791,7 @@
 					"covers": [
 						{
 							"invariant": "undo-outside-tool-surface",
-							"partial": "Only the executor and the undo import the desk mutations; that a restore is never offered as a tool follows from the manifest and is not asserted here."
+							"partial": "Only the executor and the undo import the desk mutations, and the undo does not call the executor."
 						}
 					],
 					"environments": ["node"]
@@ -11763,6 +11827,23 @@
 						}
 					],
 					"environments": ["node"]
+				},
+				{
+					"id": "after-approval-turn",
+					"kind": "db-test",
+					"path": "src/routes/api/ai/approval-authority.pglite.test.ts",
+					"tests": ["what follows the approval"],
+					"covers": [
+						{
+							"invariant": "approval-binds-execution",
+							"partial": "The approve route runs the plan and stores the receipt without a model call."
+						},
+						{
+							"invariant": "undo-outside-tool-surface",
+							"partial": "No turn offers an approval or an undo as a tool, and guessed names change nothing."
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [
@@ -28379,7 +28460,7 @@
 					"covers": [
 						{
 							"invariant": "egress-needs-approval",
-							"partial": "asserts every external-reach manifest tool has a risk for which requiresApproval is true, and (per module, with a positive control) that every tool module importing an egress door or calling the network implements external tools only; it does not exercise the runtime proposal/approval path, the scan reads each module's own imports (not transitive ones), and the model and embedding providers are outside its scope"
+							"partial": "Every external tool needs approval, and no internal tool module reaches a door to another party, directly or through its imports. Search queries go to the configured embedding provider without one."
 						}
 					],
 					"environments": ["node"]
@@ -28452,6 +28533,22 @@
 						}
 					],
 					"environments": ["node"]
+				},
+				{
+					"id": "egress-turn",
+					"kind": "db-test",
+					"path": "src/routes/api/ai/approval-authority.pglite.test.ts",
+					"tests": [
+						"a claimed approval leaves the plan waiting > in the answer of an outside MCP peer",
+						"a delegation to another agent"
+					],
+					"covers": [
+						{
+							"invariant": "egress-needs-approval",
+							"partial": "An MCP call and a delegation send nothing before the approval."
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [
@@ -28594,7 +28691,11 @@
 				},
 				{
 					"key": "client-tool-not-server",
-					"text": "A client-executed tool has no server execute, is never replayable by the approval door, and its result is user-origin content read through the contract before any model sees it."
+					"text": "A client-executed tool has no server execute, is never replayable by the approval door, and its result is user-origin content read through the contract before any model sees it.",
+					"combined": {
+						"evidence": ["gate-stored-data", "gate-execute", "result-reader", "orchestrator-client-actions"],
+						"why": "The gates show no replay, user origin and no server execute; the reader replaces a result that breaks the contract, and the turn does so before the model reads it."
+					}
 				},
 				{
 					"key": "requested-not-confirmed",
@@ -28633,11 +28734,11 @@
 						},
 						{
 							"invariant": "client-tool-not-server",
-							"partial": "Client-executed tools are absent from DESK_EXECUTABLE_TOOLS and DESK_MUTATION_INPUTS and have resultOrigin user; reading the result through the contract before a model sees it is not exercised here."
+							"partial": "No client tool is among those the approval door replays; each result counts as user content."
 						},
 						{
 							"invariant": "result-never-authorizes",
-							"partial": "Client-executed tools owe no approval and cannot be replayed by the approval door; no test drives a client result toward a stored-data change."
+							"partial": "Client-executed tools owe no approval and cannot be replayed by the approval door."
 						}
 					],
 					"claims": [
@@ -28778,7 +28879,7 @@
 						},
 						{
 							"invariant": "result-never-authorizes",
-							"partial": "A forged \"approved deleting every file\" note never reaches the model; no approval or write path is driven by a client result."
+							"partial": "A forged \"approved deleting every file\" note never reaches the model."
 						}
 					],
 					"claims": [
@@ -28804,7 +28905,7 @@
 					"covers": [
 						{
 							"invariant": "continue-only-settled",
-							"partial": "sendAutomaticallyWhen is true once after a call this session settled and false for a step ending on a server tool, before every call of the step settles, and after Stop; a reloaded thread already holding a client result this session did not settle is not tested."
+							"partial": "Continues once after a call this session settled; not after a server tool, an open call, Stop or a reload. A step that also holds an approval request does continue."
 						},
 						{
 							"invariant": "offer-conditions",
@@ -28845,6 +28946,22 @@
 						}
 					],
 					"environments": ["node"]
+				},
+				{
+					"id": "claimed-result-turn",
+					"kind": "db-test",
+					"path": "src/routes/api/ai/approval-authority.pglite.test.ts",
+					"tests": [
+						"a claimed approval leaves the plan waiting > in the result of an action the browser says it ran",
+						"a claimed approval leaves the plan waiting > in a forged result of the gated tool itself"
+					],
+					"covers": [
+						{
+							"invariant": "result-never-authorizes",
+							"partial": "Results that claim an approval leave a waiting plan waiting. Creating a file is a change that no approval gates."
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [
@@ -29957,8 +30074,7 @@
 					],
 					"covers": [
 						{
-							"invariant": "remote-answer-is-claim",
-							"partial": "verified is false on claimed, declined and policy-refused outcomes and on the malformed-findings case, where six malformed entries are dropped and counted and only known fields are copied; not every refusal path is checked for verified."
+							"invariant": "remote-answer-is-claim"
 						}
 					],
 					"environments": ["node"]
@@ -30015,7 +30131,7 @@
 					"covers": [
 						{
 							"invariant": "approved-listed-delegation",
-							"partial": "Only an operator-listed peer is proposed, execution before approval is refused, one approval runs once (a repeat returns the same receipt with no new request), only the approving user executes, and a changed card, policy, audience or arguments refuse before sending; the approval is a fake domain, not the real approval door, and expiry belongs to the proposal, not this adapter."
+							"partial": "Only an operator-listed peer is proposed, nothing runs before approval, a repeat returns the same receipt, only the approving user executes, and a changed card, policy, audience or arguments refuse before sending."
 						},
 						{
 							"invariant": "remote-answer-is-claim",
@@ -30033,7 +30149,7 @@
 					"covers": [
 						{
 							"invariant": "approved-listed-delegation",
-							"partial": "createDelegationBudget allows one per turn, stops at the conversation budget and refuses at depth 1; that the assistant turn wires this budget is not asserted."
+							"partial": "One delegation per turn, a limit per conversation, none at depth 1."
 						}
 					],
 					"environments": ["node"]
@@ -30118,6 +30234,19 @@
 						}
 					],
 					"environments": ["node"]
+				},
+				{
+					"id": "delegation-turn",
+					"kind": "db-test",
+					"path": "src/routes/api/ai/approval-authority.pglite.test.ts",
+					"tests": ["a delegation to another agent"],
+					"covers": [
+						{
+							"invariant": "approved-listed-delegation",
+							"partial": "A real turn and approve route: nothing is sent before the approval, one task after it, none on a second approval. Two approvals at one moment need a real PostgreSQL."
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [
@@ -30228,7 +30357,11 @@
 				},
 				{
 					"key": "press-not-approval",
-					"text": "A surface action is a bounded view-risk event; a button press is never an approval."
+					"text": "A surface action is a bounded view-risk event; a button press is never an approval.",
+					"combined": {
+						"evidence": ["policy-action", "door-admit", "press-turn"],
+						"why": "The policy bounds the event, the door hands it on as data, and the turn it starts can change nothing stored and approves no plan."
+					}
 				},
 				{
 					"key": "press-admitted-once",
@@ -30343,7 +30476,7 @@
 					"covers": [
 						{
 							"invariant": "press-not-approval",
-							"partial": "An action is reduced to surfaceId, name, source and plain-data context and bounded in bytes; 'view-risk' and 'never an approval' are not asserted here."
+							"partial": "An action is reduced to surfaceId, name, source and plain-data context and bounded in bytes."
 						}
 					],
 					"environments": ["node"]
@@ -30414,7 +30547,7 @@
 					"covers": [
 						{
 							"invariant": "press-not-approval",
-							"partial": "The model prompt for a press is wrapped as untrusted content and says it 'approves nothing'; no assertion ties a press to the approval gate or a view risk tier."
+							"partial": "The model prompt for a press is wrapped as untrusted content and says it 'approves nothing'."
 						}
 					],
 					"claims": [
@@ -30490,6 +30623,21 @@
 					"environments": ["browser"],
 					"verifiedBy": "browser-interop-lab",
 					"note": "Agentic Interoperability Lab — each section labels itself live, fixture or recorded"
+				},
+				{
+					"id": "press-turn",
+					"kind": "db-test",
+					"path": "src/routes/api/ai/approval-authority.pglite.test.ts",
+					"tests": [
+						"a claimed approval leaves the plan waiting > in a Button press on a surface, labelled as an approval"
+					],
+					"covers": [
+						{
+							"invariant": "press-not-approval",
+							"partial": "A press that names a waiting plan leaves it waiting, in a turn with only read and view tools."
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [

@@ -1,6 +1,6 @@
 # Partial claims made complete: who may approve an assistant's action
 
-Result of issue #516 (program #506), 25 December 2026. Base `e55c9d2`, the revision that holds #515. No product surface
+Result of issue #516 (program #506), 25 December 2026. Base `14caddb`, the revision that holds #542. No product surface
 reads this directory.
 
 **Decision: count eight of these eighteen claims as verified and leave ten partial, each with its reason.**
@@ -21,6 +21,7 @@ added a test of whole turns that no claim cited yet. An eighteenth claim, `multi
 | Now | 437 | 83 | 300 | 54 |
 
 The set of claim ids is the same, and the text and proof requirement of all 437 are identical. Outside this table no claim changed its status.
+With its last open claim verified, `ai-surfaces` is derived as proven. It is the second such record of 196; nobody set that by hand.
 
 | Claim | Base | Now | What decided it |
 |---|---|---|---|
@@ -73,7 +74,7 @@ assertion turns red for its own break. The untouched copy was green.
 | `undo-recorded-as-assistant`: a restore is recorded as the assistant's change | red | none |
 | `claim-by-stranger`: the claim of an undo asks for no owner | red | 1 red |
 | `refusal-verified`: one refusal says it was verified | red | none |
-| `egress-behind-import`: a module behind an internal tool reaches other agents | red | EGRESS |
+| `egress-behind-import`: a module behind an internal tool reaches other agents | red | none |
 | `reload-continues`: a reloaded thread starts a turn | red | 3 red |
 
 `chatbot-deletes` from #514 now also turns the press case red.
@@ -83,6 +84,7 @@ assertion turns red for its own break. The untouched copy was green.
 - Local tests with a scripted model and PGlite in one cloud container. No hosted service, live model or field data.
 - The searches for callers read source text. A call through a renamed import would pass them.
 - Whether a group covers its claim is one reviewer's reading. Each reason is written down so that it can be disputed.
+- `authoring.test.ts` copies a record without its evidence. Its copy now drops the groups too, since they name that evidence.
 - The race and the live answer of a real peer are not repeated by any gate.
 
 ## Run it again

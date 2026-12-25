@@ -55,6 +55,7 @@ _What each check covers and its current result (generated ledger)._
 - unit-test `src/lib/server/ai/tool-approval.gate.test.ts` (1 selected test group) — verifies (passed, current) · covers user-results-escaped (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tool-approval.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tool-approval.gate.test.ts))
 - unit-test `src/lib/utils/markdown.test.ts` (2 selected test groups) — verifies (passed, current) · covers no-image-unlisted-link ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/utils/markdown.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/utils/markdown.test.ts))
 - unit-test `src/lib/server/ai/untrusted-results.test.ts` (1 selected test group) — verifies (passed, current) · covers user-results-escaped (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/untrusted-results.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/untrusted-results.test.ts))
+- db-test `src/routes/api/ai/approval-authority.pglite.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers egress-needs-approval (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/ai/approval-authority.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/ai/approval-authority.pglite.test.ts))
 
 ## Invariants
 

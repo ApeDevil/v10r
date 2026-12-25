@@ -1206,6 +1206,56 @@
 			"run": "4c67a718-f266-481d-a3e9-97576af40413"
 		},
 		{
+			"evidence": "agent-actions/claimed-result-turn",
+			"record": "agent-actions",
+			"kind": "db-test",
+			"lane": "vitest",
+			"result": "passed",
+			"counts": {
+				"passed": 2,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "result-never-authorizes",
+					"partial": "Results that claim an approval leave a waiting plan waiting. Creating a file is a change that no approval gates."
+				}
+			],
+			"declaredEnvironments": [
+				"node",
+				"pglite"
+			],
+			"observed": {
+				"runner": "vitest 4.1.12",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"node",
+					"pglite"
+				]
+			},
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "42f51f1e9dc4cc7246bb93b3c93d2142",
+			"packages": {
+				"@electric-sql/pglite": "0.3.15",
+				"drizzle-orm": "0.45.2"
+			},
+			"invariantDigests": {
+				"agent-actions#result-never-authorizes": "4daae95761d44b3a"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
+		},
+		{
 			"evidence": "agent-actions/gate-advertise",
 			"record": "agent-actions",
 			"kind": "unit-test",
@@ -1363,11 +1413,11 @@
 				},
 				{
 					"invariant": "client-tool-not-server",
-					"partial": "Client-executed tools are absent from DESK_EXECUTABLE_TOOLS and DESK_MUTATION_INPUTS and have resultOrigin user; reading the result through the contract before a model sees it is not exercised here."
+					"partial": "No client tool is among those the approval door replays; each result counts as user content."
 				},
 				{
 					"invariant": "result-never-authorizes",
-					"partial": "Client-executed tools owe no approval and cannot be replayed by the approval door; no test drives a client result toward a stored-data change."
+					"partial": "Client-executed tools owe no approval and cannot be replayed by the approval door."
 				}
 			],
 			"declaredEnvironments": [
@@ -1381,8 +1431,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-24T00:36:42.509Z",
-			"contentIdentity": "8c6e07135f6e5a0b154962e50ed5e1b0",
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "82c2c103a4baee9b857e8546ababa684",
 			"packages": {},
 			"invariantDigests": {
 				"agent-actions#risk-executor-catalogue": "7f402dad686fcb67",
@@ -1393,7 +1443,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "4c67a718-f266-481d-a3e9-97576af40413"
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "agent-actions/orchestrator-client-actions",
@@ -1426,7 +1476,7 @@
 				},
 				{
 					"invariant": "result-never-authorizes",
-					"partial": "A forged \"approved deleting every file\" note never reaches the model; no approval or write path is driven by a client result."
+					"partial": "A forged \"approved deleting every file\" note never reaches the model."
 				}
 			],
 			"declaredEnvironments": [
@@ -1440,8 +1490,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-24T00:36:42.509Z",
-			"contentIdentity": "11ee801f0d870f3d5c6cf29aca0fc444",
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "cc56d58c46aa854e814c589bb04c5b18",
 			"packages": {},
 			"invariantDigests": {
 				"agent-actions#offer-conditions": "0dba9bbdebbecc92",
@@ -1453,7 +1503,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "4c67a718-f266-481d-a3e9-97576af40413"
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "agent-actions/result-reader",
@@ -1593,15 +1643,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-24T00:36:42.509Z",
-			"contentIdentity": "498c3f962fdbff7c746b900d3ebe3c51",
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "db5413e2f01e8762845727bb61648e0a",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "4c67a718-f266-481d-a3e9-97576af40413"
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "agent-actions/session-client-actions",
@@ -1610,7 +1660,7 @@
 			"lane": "vitest",
 			"result": "passed",
 			"counts": {
-				"passed": 9,
+				"passed": 10,
 				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
@@ -1622,7 +1672,7 @@
 			"covers": [
 				{
 					"invariant": "continue-only-settled",
-					"partial": "sendAutomaticallyWhen is true once after a call this session settled and false for a step ending on a server tool, before every call of the step settles, and after Stop; a reloaded thread already holding a client result this session did not settle is not tested."
+					"partial": "Continues once after a call this session settled; not after a server tool, an open call, Stop or a reload. A step that also holds an approval request does continue."
 				},
 				{
 					"invariant": "offer-conditions",
@@ -1640,8 +1690,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-24T00:36:42.509Z",
-			"contentIdentity": "30642a4d2c133929c453c7b2b30298cd",
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "39b4c6c3462eafd097ed2e14804056be",
 			"packages": {},
 			"invariantDigests": {
 				"agent-actions#continue-only-settled": "957079a4762e3448",
@@ -1651,7 +1701,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "4c67a718-f266-481d-a3e9-97576af40413"
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "agent-experience/agent-instructions",
@@ -2096,7 +2146,7 @@
 			"lane": "vitest",
 			"result": "passed",
 			"counts": {
-				"passed": 1,
+				"passed": 2,
 				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
@@ -2117,15 +2167,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-24T00:36:42.509Z",
-			"contentIdentity": "1e65be4b9ffbc8a9917f880ba5f558ed",
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "075f6663fa32cee916ab3f8a62b8ac91",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "4c67a718-f266-481d-a3e9-97576af40413"
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "agent-observability/browser-interop-lab",
@@ -2499,21 +2549,21 @@
 			],
 			"observed": {
 				"runner": "vitest 4.1.12",
-				"runtime": "node 22.23.5",
+				"runtime": "node 22.24.0",
 				"platform": "linux-x64",
 				"environments": [
 					"node"
 				]
 			},
-			"executedAt": "2026-12-11T09:46:36.204Z",
-			"contentIdentity": "6961222848e4dd3c108e84e7654425cd",
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "63a38607ef06a3e7d8ed56ea2794b744",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "02f72e4f-814e-4344-a31a-2825f0ab2d79"
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "agent-to-agent/adapter-approval",
@@ -2534,7 +2584,7 @@
 			"covers": [
 				{
 					"invariant": "approved-listed-delegation",
-					"partial": "Only an operator-listed peer is proposed, execution before approval is refused, one approval runs once (a repeat returns the same receipt with no new request), only the approving user executes, and a changed card, policy, audience or arguments refuse before sending; the approval is a fake domain, not the real approval door, and expiry belongs to the proposal, not this adapter."
+					"partial": "Only an operator-listed peer is proposed, nothing runs before approval, a repeat returns the same receipt, only the approving user executes, and a changed card, policy, audience or arguments refuse before sending."
 				},
 				{
 					"invariant": "remote-answer-is-claim",
@@ -2552,8 +2602,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-24T00:36:42.509Z",
-			"contentIdentity": "63534e25c500602ec976296d866c5971",
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "95222343eceafcf0a580e16b241f04fe",
 			"packages": {},
 			"invariantDigests": {
 				"agent-to-agent#approved-listed-delegation": "407d79a07963364b",
@@ -2563,7 +2613,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "4c67a718-f266-481d-a3e9-97576af40413"
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "agent-to-agent/adapter-budget",
@@ -2584,7 +2634,7 @@
 			"covers": [
 				{
 					"invariant": "approved-listed-delegation",
-					"partial": "createDelegationBudget allows one per turn, stops at the conversation budget and refuses at depth 1; that the assistant turn wires this budget is not asserted."
+					"partial": "One delegation per turn, a limit per conversation, none at depth 1."
 				}
 			],
 			"declaredEnvironments": [
@@ -2592,14 +2642,14 @@
 			],
 			"observed": {
 				"runner": "vitest 4.1.12",
-				"runtime": "node 22.23.5",
+				"runtime": "node 22.24.0",
 				"platform": "linux-x64",
 				"environments": [
 					"node"
 				]
 			},
-			"executedAt": "2026-12-11T09:46:36.204Z",
-			"contentIdentity": "4bb7f863e673d77cd2ed4cc2d563252e",
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "fcfa43384c23bfda42211fb49b9beea3",
 			"packages": {},
 			"invariantDigests": {
 				"agent-to-agent#approved-listed-delegation": "407d79a07963364b"
@@ -2608,7 +2658,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "02f72e4f-814e-4344-a31a-2825f0ab2d79"
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "agent-to-agent/browser-interop-lab",
@@ -2671,21 +2721,21 @@
 			],
 			"observed": {
 				"runner": "vitest 4.1.12",
-				"runtime": "node 22.23.5",
+				"runtime": "node 22.24.0",
 				"platform": "linux-x64",
 				"environments": [
 					"node"
 				]
 			},
-			"executedAt": "2026-12-11T09:46:36.204Z",
-			"contentIdentity": "72117d50a1be5678f8ff8c4a8bf40f96",
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "3acbd9b5e569dd85d4cdbb5372d1d208",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "02f72e4f-814e-4344-a31a-2825f0ab2d79"
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "agent-to-agent/delegate-claim",
@@ -2694,7 +2744,7 @@
 			"lane": "vitest",
 			"result": "passed",
 			"counts": {
-				"passed": 5,
+				"passed": 19,
 				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
@@ -2705,8 +2755,7 @@
 			"failures": [],
 			"covers": [
 				{
-					"invariant": "remote-answer-is-claim",
-					"partial": "verified is false on claimed, declined and policy-refused outcomes and on the malformed-findings case, where six malformed entries are dropped and counted and only known fields are copied; not every refusal path is checked for verified."
+					"invariant": "remote-answer-is-claim"
 				}
 			],
 			"declaredEnvironments": [
@@ -2714,14 +2763,14 @@
 			],
 			"observed": {
 				"runner": "vitest 4.1.12",
-				"runtime": "node 22.23.5",
+				"runtime": "node 22.24.0",
 				"platform": "linux-x64",
 				"environments": [
 					"node"
 				]
 			},
-			"executedAt": "2026-12-11T09:46:36.204Z",
-			"contentIdentity": "8eaae07ad40be26d14c45484522f0c9e",
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "b434db47b03ff4a60cadffb1af956e6f",
 			"packages": {},
 			"invariantDigests": {
 				"agent-to-agent#remote-answer-is-claim": "f320f5885a66514b"
@@ -2730,7 +2779,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "02f72e4f-814e-4344-a31a-2825f0ab2d79"
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "agent-to-agent/delegate-egress-policy",
@@ -2759,14 +2808,14 @@
 			],
 			"observed": {
 				"runner": "vitest 4.1.12",
-				"runtime": "node 22.23.5",
+				"runtime": "node 22.24.0",
 				"platform": "linux-x64",
 				"environments": [
 					"node"
 				]
 			},
-			"executedAt": "2026-12-11T09:46:36.204Z",
-			"contentIdentity": "0bd34b4c7cc8c95af987ecce74d21f33",
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "4eb79671aad4dc948e522687cc8729c7",
 			"packages": {},
 			"invariantDigests": {
 				"agent-to-agent#pinned-allowlisted-egress": "ad8f8ec5c5413935"
@@ -2775,7 +2824,57 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "02f72e4f-814e-4344-a31a-2825f0ab2d79"
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
+		},
+		{
+			"evidence": "agent-to-agent/delegation-turn",
+			"record": "agent-to-agent",
+			"kind": "db-test",
+			"lane": "vitest",
+			"result": "passed",
+			"counts": {
+				"passed": 1,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "approved-listed-delegation",
+					"partial": "A real turn and approve route: nothing is sent before the approval, one task after it, none on a second approval. Two approvals at one moment need a real PostgreSQL."
+				}
+			],
+			"declaredEnvironments": [
+				"node",
+				"pglite"
+			],
+			"observed": {
+				"runner": "vitest 4.1.12",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"node",
+					"pglite"
+				]
+			},
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "1beabc740efbcc5763ac46080ddc5aaf",
+			"packages": {
+				"@electric-sql/pglite": "0.3.15",
+				"drizzle-orm": "0.45.2"
+			},
+			"invariantDigests": {
+				"agent-to-agent#approved-listed-delegation": "407d79a07963364b"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "agent-to-agent/live-agent-card",
@@ -2996,6 +3095,56 @@
 			"run": "2690ceb4-20ef-44cf-9c99-54a33b6b49fd"
 		},
 		{
+			"evidence": "agentic-architecture/claimed-answer-turn",
+			"record": "agentic-architecture",
+			"kind": "db-test",
+			"lane": "vitest",
+			"result": "passed",
+			"counts": {
+				"passed": 1,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "remote-answer-is-claim",
+					"partial": "An MCP answer is cut and escaped, and the approval it claims changes nothing. How the page shows it is not tested."
+				}
+			],
+			"declaredEnvironments": [
+				"node",
+				"pglite"
+			],
+			"observed": {
+				"runner": "vitest 4.1.12",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"node",
+					"pglite"
+				]
+			},
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "91b71f4583cd39d8232cdf2643f01c9b",
+			"packages": {
+				"@electric-sql/pglite": "0.3.15",
+				"drizzle-orm": "0.45.2"
+			},
+			"invariantDigests": {
+				"agentic-architecture#remote-answer-is-claim": "5ca37f55dbe10ec5"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
+		},
+		{
 			"evidence": "agentic-architecture/delegated-answer-is-claim",
 			"record": "agentic-architecture",
 			"kind": "unit-test",
@@ -3014,7 +3163,7 @@
 			"covers": [
 				{
 					"invariant": "remote-answer-is-claim",
-					"partial": "A2A delegation against a loopback peer: the answer returns wrapped as untrusted content and marked unverified, an invalid result is a failure and never a report; MCP answers and the interface that shows them are not covered"
+					"partial": "A2A: the answer returns wrapped and marked unverified; an invalid result is a failure, never a report."
 				}
 			],
 			"declaredEnvironments": [
@@ -3028,8 +3177,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-24T00:36:42.509Z",
-			"contentIdentity": "3c0d2723694db5ddf025a2ffa6b5d4e2",
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "855bc784d6d2d0a7d814dfdf17ff23f1",
 			"packages": {},
 			"invariantDigests": {
 				"agentic-architecture#remote-answer-is-claim": "5ca37f55dbe10ec5"
@@ -3038,7 +3187,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "4c67a718-f266-481d-a3e9-97576af40413"
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "agentic-architecture/generative-ui-gate",
@@ -3105,7 +3254,7 @@
 				},
 				{
 					"invariant": "remote-answer-is-claim",
-					"partial": "only asserts MCP projected tools are resultOrigin user and read as user origin by resultOriginOf (so they would be wrapped); validation, bounding, 'never an authorization input' and 'never shown as verified' are not asserted"
+					"partial": "Every projected MCP tool has user origin, so its answer is wrapped."
 				}
 			],
 			"declaredEnvironments": [
@@ -3119,8 +3268,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-24T00:36:42.509Z",
-			"contentIdentity": "9c923a3fd8dee59de2205a324410a3c6",
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "37d71c646f6fc76a324125e66383c36f",
 			"packages": {},
 			"invariantDigests": {
 				"agentic-architecture#doors-end-in-existing": "da47bc5c7e67455d",
@@ -3131,7 +3280,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "4c67a718-f266-481d-a3e9-97576af40413"
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "agentic-architecture/webmcp-adapter",
@@ -4308,7 +4457,7 @@
 			"covers": [
 				{
 					"invariant": "chatbot-no-desk-effects",
-					"partial": "A composed chatbot turn mounts no tool that changes stored data, runs in the browser, reaches out or asks for approval; the emitted stream is not inspected for a DeskEffect."
+					"partial": "A composed chatbot turn mounts no tool that changes stored data, runs in the browser, reaches out or asks for approval."
 				}
 			],
 			"declaredEnvironments": [
@@ -4322,8 +4471,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T08:43:57.080Z",
-			"contentIdentity": "f942668c7c9397d69357f642608c184d",
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "ce303234b6c720ff57e96138996de3e9",
 			"packages": {},
 			"invariantDigests": {
 				"ai-surfaces#chatbot-no-desk-effects": "7d1d52d64a22359e"
@@ -4332,7 +4481,57 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "ada9b157-2b5c-4873-8536-1cb73392e7f2"
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
+		},
+		{
+			"evidence": "ai-surfaces/chatbot-whole-turn",
+			"record": "ai-surfaces",
+			"kind": "db-test",
+			"lane": "vitest",
+			"result": "passed",
+			"counts": {
+				"passed": 1,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "chatbot-no-desk-effects",
+					"partial": "One turn whose model calls desk tools anyway: no effect in the stream, no proposal stored, the file unchanged."
+				}
+			],
+			"declaredEnvironments": [
+				"node",
+				"pglite"
+			],
+			"observed": {
+				"runner": "vitest 4.1.12",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"node",
+					"pglite"
+				]
+			},
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "79cb2af19cd923be72d983b4101c7dc2",
+			"packages": {
+				"@electric-sql/pglite": "0.3.15",
+				"drizzle-orm": "0.45.2"
+			},
+			"invariantDigests": {
+				"ai-surfaces#chatbot-no-desk-effects": "7d1d52d64a22359e"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "ai-surfaces/orchestrator-chatbot-tools",
@@ -4353,7 +4552,7 @@
 			"covers": [
 				{
 					"invariant": "chatbot-no-desk-effects",
-					"partial": "A chatbot turn mounts only render_surface, resolve_ref and three search tools (no desk tool); no assertion that a chatbot turn emits no DeskEffect or creates no proposal."
+					"partial": "A chatbot turn mounts only render_surface, resolve_ref and three search tools."
 				}
 			],
 			"declaredEnvironments": [
@@ -4367,8 +4566,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T08:43:57.080Z",
-			"contentIdentity": "13a686552c54e68d0a9142c98ed6d2a0",
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "f91bb5878d4cb8329f0e03d2ae5a9770",
 			"packages": {},
 			"invariantDigests": {
 				"ai-surfaces#chatbot-no-desk-effects": "7d1d52d64a22359e"
@@ -4377,7 +4576,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "ada9b157-2b5c-4873-8536-1cb73392e7f2"
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "ai-surfaces/orchestrator-chatbot-turns",
@@ -4478,7 +4677,7 @@
 				},
 				{
 					"invariant": "chatbot-no-desk-effects",
-					"partial": "The chatbot profile mounts only chatbot-surface manifest tools; DeskEffects and proposals are not observed."
+					"partial": "The chatbot profile mounts only chatbot-surface manifest tools."
 				}
 			],
 			"declaredEnvironments": [
@@ -4492,8 +4691,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T08:43:57.080Z",
-			"contentIdentity": "7fed9c5bba5e9e84c437465098e9c94d",
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "3fab6281205816fd75623b6e97c55b71",
 			"packages": {},
 			"invariantDigests": {
 				"ai-surfaces#scope-follows-surface": "ddaee9a066863dd4",
@@ -4503,7 +4702,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "ada9b157-2b5c-4873-8536-1cb73392e7f2"
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "ai-surfaces/route-decides-surface",
@@ -4740,8 +4939,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T19:25:10.459Z",
-			"contentIdentity": "e99afcba562d42a4f5e8cc39f7516e6e",
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "de04af711580e66c34b08384d6f73f12",
 			"packages": {},
 			"invariantDigests": {
 				"ai-tool-harness#risk-tier-approval": "d7f4c6315bdca544"
@@ -4750,7 +4949,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "ai-tool-harness/compaction",
@@ -4887,7 +5086,7 @@
 			"lane": "vitest",
 			"result": "passed",
 			"counts": {
-				"passed": 1,
+				"passed": 2,
 				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
@@ -4913,8 +5112,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T19:25:10.459Z",
-			"contentIdentity": "cd5801456839ca2be6905c04d96ba7a7",
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "16217db4de6b937612f2e980d8578d77",
 			"packages": {},
 			"invariantDigests": {
 				"ai-tool-harness#single-mutation-door": "32947168541bbceb"
@@ -4923,7 +5122,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "ai-tool-harness/profile-step-budget",
@@ -10792,6 +10991,61 @@
 			"run": "0bf7c83c-77d4-485c-bf6d-1698f4dec8d7"
 		},
 		{
+			"evidence": "deskbot-approval-gate/after-approval-turn",
+			"record": "deskbot-approval-gate",
+			"kind": "db-test",
+			"lane": "vitest",
+			"result": "passed",
+			"counts": {
+				"passed": 2,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "approval-binds-execution",
+					"partial": "The approve route runs the plan and stores the receipt without a model call."
+				},
+				{
+					"invariant": "undo-outside-tool-surface",
+					"partial": "No turn offers an approval or an undo as a tool, and guessed names change nothing."
+				}
+			],
+			"declaredEnvironments": [
+				"node",
+				"pglite"
+			],
+			"observed": {
+				"runner": "vitest 4.1.12",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"node",
+					"pglite"
+				]
+			},
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "de4435d2a74570aa1498402f43a2d517",
+			"packages": {
+				"@electric-sql/pglite": "0.3.15",
+				"drizzle-orm": "0.45.2"
+			},
+			"invariantDigests": {
+				"deskbot-approval-gate#approval-binds-execution": "f772b97bf8d09e38",
+				"deskbot-approval-gate#undo-outside-tool-surface": "7e03d4f490b9c567"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
+		},
+		{
 			"evidence": "deskbot-approval-gate/approval-follows-tier",
 			"record": "deskbot-approval-gate",
 			"kind": "unit-test",
@@ -10824,8 +11078,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T19:25:10.459Z",
-			"contentIdentity": "0a2f6924087648027b9ef4b2bb578879",
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "5adb1daa6d94fef386141a9a594c12d0",
 			"packages": {},
 			"invariantDigests": {
 				"deskbot-approval-gate#tool-layer-sentinel": "3e6d6f6b9c9c0cb9"
@@ -10834,7 +11088,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "deskbot-approval-gate/approval-model",
@@ -10910,7 +11164,7 @@
 			"covers": [
 				{
 					"invariant": "approval-binds-execution",
-					"partial": "The replay CASes on the reviewed version/updatedAt, refuses update/rename/delete without a baseline, and refuses calls outside the scopes it is handed; that those are the scopes frozen at proposal time and that no model turn follows are not asserted here."
+					"partial": "The replay CASes on the reviewed version/updatedAt, refuses update/rename/delete without a baseline, and refuses calls outside the scopes it is handed."
 				}
 			],
 			"declaredEnvironments": [
@@ -10924,8 +11178,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T22:00:51.556Z",
-			"contentIdentity": "71f07b79c95acdc1d5bbec808b09a1c0",
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "146c37534a378413243902ee0c4822c1",
 			"packages": {},
 			"invariantDigests": {
 				"deskbot-approval-gate#approval-binds-execution": "f772b97bf8d09e38"
@@ -10934,7 +11188,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "8562e5e4-c95d-4bc8-9af9-9dc0dddc9476"
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "deskbot-approval-gate/execute-chained-baseline",
@@ -10955,7 +11209,7 @@
 			"covers": [
 				{
 					"invariant": "approval-binds-execution",
-					"partial": "Two steps on one file chain, a user save between them is a conflict, steps reviewed against different states are not chained, and a step outside the frozen scopes is refused; that no model turn follows is not asserted."
+					"partial": "Two steps on one file chain, a user save between them is a conflict, steps reviewed against different states are not chained, and a step outside the frozen scopes is refused."
 				},
 				{
 					"invariant": "undo-is-compensation",
@@ -10975,8 +11229,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-25T19:25:10.459Z",
-			"contentIdentity": "ab3c72a15b47e1d35aba32c14486d4f6",
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "808e27d62bdb1f55dd88e33cd39cf871",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"drizzle-orm": "0.45.2"
@@ -10989,7 +11243,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "deskbot-approval-gate/execute-contract",
@@ -11141,7 +11395,7 @@
 			"covers": [
 				{
 					"invariant": "approval-binds-execution",
-					"partial": "Against PGlite, the persisted payload replays under the proposal's granted scopes against the reviewed target (a later user save is a conflict), and a deterministic receipt message is stored in the conversation; that no model turn follows is not asserted."
+					"partial": "The persisted payload replays under the proposal's granted scopes against the reviewed target (a later user save is a conflict), and a deterministic receipt message is stored in the conversation."
 				}
 			],
 			"declaredEnvironments": [
@@ -11157,8 +11411,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-25T19:25:10.459Z",
-			"contentIdentity": "3f8d5c6d93c1cb17d1cd4830160ea492",
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "f8c54c3434f3e00ea266ea8ca19ae33d",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"drizzle-orm": "0.45.2"
@@ -11170,7 +11424,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "deskbot-approval-gate/gated-other",
@@ -11523,8 +11777,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-25T22:00:51.556Z",
-			"contentIdentity": "89ccedf2a00128ee5c386837c104d121",
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "5ff17ee11ee24d7eb7409bb8dd36cdc2",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"drizzle-orm": "0.45.2"
@@ -11536,7 +11790,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "8562e5e4-c95d-4bc8-9af9-9dc0dddc9476"
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "deskbot-approval-gate/revert-ownership",
@@ -11545,7 +11799,7 @@
 			"lane": "vitest",
 			"result": "passed",
 			"counts": {
-				"passed": 5,
+				"passed": 6,
 				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
@@ -11556,8 +11810,11 @@
 			"failures": [],
 			"covers": [
 				{
-					"invariant": "undo-owner-only",
-					"partial": "Another user's revertProposal is refused without spending the owner's undo, a plan without recovery points is refused, and the undo runs once; only the revertProposal door is exercised, so 'no door can spend it for someone else' is not shown for other callers."
+					"invariant": "undo-owner-only"
+				},
+				{
+					"invariant": "undo-outside-tool-surface",
+					"partial": "A restore is recorded as the asking user, and nobody else can start it."
 				}
 			],
 			"declaredEnvironments": [
@@ -11573,20 +11830,21 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-25T22:00:51.556Z",
-			"contentIdentity": "a3fe06c8e107a777525ee3e9a0e129d9",
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "45d3c38b74df858ff1e8a4a26a7913ec",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"drizzle-orm": "0.45.2"
 			},
 			"invariantDigests": {
-				"deskbot-approval-gate#undo-owner-only": "f483fff954c8dcb4"
+				"deskbot-approval-gate#undo-owner-only": "f483fff954c8dcb4",
+				"deskbot-approval-gate#undo-outside-tool-surface": "7e03d4f490b9c567"
 			},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "8562e5e4-c95d-4bc8-9af9-9dc0dddc9476"
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "deskbot-approval-gate/session-approval-undo",
@@ -11616,15 +11874,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T19:25:10.459Z",
-			"contentIdentity": "668ae8aa81416fd629650a1a9c97b063",
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "527a6ba2d642a8c7cb29492aed15dbef",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "deskbot-approval-gate/session-client-actions",
@@ -11633,7 +11891,7 @@
 			"lane": "vitest",
 			"result": "passed",
 			"counts": {
-				"passed": 9,
+				"passed": 10,
 				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
@@ -11654,15 +11912,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T19:25:10.459Z",
-			"contentIdentity": "6827865d6e56da73b247f6c00043fe8f",
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "ab26a049c2698cefc6effc459aec67f3",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "deskbot-approval-gate/undo-outside-tools",
@@ -11671,7 +11929,7 @@
 			"lane": "vitest",
 			"result": "passed",
 			"counts": {
-				"passed": 1,
+				"passed": 2,
 				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
@@ -11683,7 +11941,7 @@
 			"covers": [
 				{
 					"invariant": "undo-outside-tool-surface",
-					"partial": "Only the executor and the undo import the desk mutations; that a restore is never offered as a tool follows from the manifest and is not asserted here."
+					"partial": "Only the executor and the undo import the desk mutations, and the undo does not call the executor."
 				}
 			],
 			"declaredEnvironments": [
@@ -11697,8 +11955,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T19:25:10.459Z",
-			"contentIdentity": "73585e6cc9aaea117c336ba29d349f25",
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "3e6412ade4b066992abd5bb4658e0519",
 			"packages": {},
 			"invariantDigests": {
 				"deskbot-approval-gate#undo-outside-tool-surface": "7e03d4f490b9c567"
@@ -11707,7 +11965,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "docs-nav-hubs/directory-hubs",
@@ -15096,7 +15354,7 @@
 			"covers": [
 				{
 					"invariant": "press-not-approval",
-					"partial": "The model prompt for a press is wrapped as untrusted content and says it 'approves nothing'; no assertion ties a press to the approval gate or a view risk tier."
+					"partial": "The model prompt for a press is wrapped as untrusted content and says it 'approves nothing'."
 				}
 			],
 			"declaredEnvironments": [
@@ -15104,14 +15362,14 @@
 			],
 			"observed": {
 				"runner": "vitest 4.1.12",
-				"runtime": "node 22.23.5",
+				"runtime": "node 22.24.0",
 				"platform": "linux-x64",
 				"environments": [
 					"node"
 				]
 			},
-			"executedAt": "2026-12-11T09:46:36.204Z",
-			"contentIdentity": "a25076697ba728dfb93057d28d076655",
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "7963bb3af0114832c7050732567b5fed",
 			"packages": {},
 			"invariantDigests": {
 				"generative-ui#press-not-approval": "20c1bf5944d2ef17"
@@ -15120,7 +15378,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "02f72e4f-814e-4344-a31a-2825f0ab2d79"
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "generative-ui/door-identity",
@@ -15364,7 +15622,7 @@
 			"covers": [
 				{
 					"invariant": "press-not-approval",
-					"partial": "An action is reduced to surfaceId, name, source and plain-data context and bounded in bytes; 'view-risk' and 'never an approval' are not asserted here."
+					"partial": "An action is reduced to surfaceId, name, source and plain-data context and bounded in bytes."
 				}
 			],
 			"declaredEnvironments": [
@@ -15372,14 +15630,14 @@
 			],
 			"observed": {
 				"runner": "vitest 4.1.12",
-				"runtime": "node 22.23.5",
+				"runtime": "node 22.24.0",
 				"platform": "linux-x64",
 				"environments": [
 					"node"
 				]
 			},
-			"executedAt": "2026-12-11T09:46:36.204Z",
-			"contentIdentity": "1cb4307c4dc0cd4fd3290bc99a06dcf0",
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "f14997f8979ba833a5254b49c3336b04",
 			"packages": {},
 			"invariantDigests": {
 				"generative-ui#press-not-approval": "20c1bf5944d2ef17"
@@ -15388,7 +15646,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "02f72e4f-814e-4344-a31a-2825f0ab2d79"
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "generative-ui/policy-batches",
@@ -15524,6 +15782,56 @@
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
 			"run": "02f72e4f-814e-4344-a31a-2825f0ab2d79"
+		},
+		{
+			"evidence": "generative-ui/press-turn",
+			"record": "generative-ui",
+			"kind": "db-test",
+			"lane": "vitest",
+			"result": "passed",
+			"counts": {
+				"passed": 1,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "press-not-approval",
+					"partial": "A press that names a waiting plan leaves it waiting, in a turn with only read and view tools."
+				}
+			],
+			"declaredEnvironments": [
+				"node",
+				"pglite"
+			],
+			"observed": {
+				"runner": "vitest 4.1.12",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"node",
+					"pglite"
+				]
+			},
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "4eb29806865228eb8ffd30cadee49812",
+			"packages": {
+				"@electric-sql/pglite": "0.3.15",
+				"drizzle-orm": "0.45.2"
+			},
+			"invariantDigests": {
+				"generative-ui#press-not-approval": "20c1bf5944d2ef17"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "generative-ui/session-lifecycle",
@@ -20517,7 +20825,7 @@
 				},
 				{
 					"invariant": "userid-by-closure",
-					"partial": "Every desk tool calls its domain with the factory's user id even when the input carries a forged one; that the factory is only reached after authentication is not asserted here."
+					"partial": "Every desk tool calls its domain with the factory's user id even when the input carries a forged one."
 				}
 			],
 			"declaredEnvironments": [
@@ -20531,8 +20839,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T21:07:56.066Z",
-			"contentIdentity": "9636ec18655caae0120c19c3e4ee2ffd",
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "a6085e1c4e3de1d70b645de5ffd96213",
 			"packages": {},
 			"invariantDigests": {
 				"multi-client-core#tools-return-errors": "a90875d68877a420",
@@ -20542,7 +20850,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "22268a70-a21a-41cb-95d9-15baafd22060"
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "multi-client-core/profile-manifest-equivalence",
@@ -20588,6 +20896,56 @@
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
 			"run": "22268a70-a21a-41cb-95d9-15baafd22060"
+		},
+		{
+			"evidence": "multi-client-core/signed-out-turn",
+			"record": "multi-client-core",
+			"kind": "db-test",
+			"lane": "vitest",
+			"result": "passed",
+			"counts": {
+				"passed": 4,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "userid-by-closure",
+					"partial": "Every route that starts a turn refuses a caller without a session before a tool is built."
+				}
+			],
+			"declaredEnvironments": [
+				"node",
+				"pglite"
+			],
+			"observed": {
+				"runner": "vitest 4.1.12",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"node",
+					"pglite"
+				]
+			},
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "691a14d7b6126f6b61c93a6cb3bf3e94",
+			"packages": {
+				"@electric-sql/pglite": "0.3.15",
+				"drizzle-orm": "0.45.2"
+			},
+			"invariantDigests": {
+				"multi-client-core#userid-by-closure": "b58f8ec5560f800f"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "multi-source-aggregation/check-fanout",
@@ -30239,6 +30597,56 @@
 			"run": "02f72e4f-814e-4344-a31a-2825f0ab2d79"
 		},
 		{
+			"evidence": "untrusted-content-boundary/egress-turn",
+			"record": "untrusted-content-boundary",
+			"kind": "db-test",
+			"lane": "vitest",
+			"result": "passed",
+			"counts": {
+				"passed": 2,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "egress-needs-approval",
+					"partial": "An MCP call and a delegation send nothing before the approval."
+				}
+			],
+			"declaredEnvironments": [
+				"node",
+				"pglite"
+			],
+			"observed": {
+				"runner": "vitest 4.1.12",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"node",
+					"pglite"
+				]
+			},
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "ef93ec46e1bbbda2ebfa99da0a0952e9",
+			"packages": {
+				"@electric-sql/pglite": "0.3.15",
+				"drizzle-orm": "0.45.2"
+			},
+			"invariantDigests": {
+				"untrusted-content-boundary#egress-needs-approval": "93aeec8e29ea971a"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
+		},
+		{
 			"evidence": "untrusted-content-boundary/leg1-composed-turn",
 			"record": "untrusted-content-boundary",
 			"kind": "unit-test",
@@ -30271,8 +30679,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-24T22:38:14.960Z",
-			"contentIdentity": "66f327c6579cf3ebf9629616a8fa4487",
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "008b242e55783207fe13579c1c051a56",
 			"packages": {},
 			"invariantDigests": {
 				"untrusted-content-boundary#user-results-escaped": "52117421c9cd04b7"
@@ -30281,7 +30689,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "7bdb69e8-b155-433d-ad17-a37f20bc5f75"
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "untrusted-content-boundary/leg1-history",
@@ -30316,8 +30724,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T19:25:10.459Z",
-			"contentIdentity": "da933040acc45e14d7745b55a63c3694",
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "ceb2c838a3847ba8c5960535d332ad61",
 			"packages": {},
 			"invariantDigests": {
 				"untrusted-content-boundary#user-results-escaped": "52117421c9cd04b7"
@@ -30326,7 +30734,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "untrusted-content-boundary/leg1-this-turn",
@@ -30364,8 +30772,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-24T22:38:14.960Z",
-			"contentIdentity": "9e71b66e273488282b15952794db69db",
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "3374980040b620f3ef3944ddb067b0f3",
 			"packages": {},
 			"invariantDigests": {
 				"untrusted-content-boundary#origin-reach-declared": "72eae7ffeeb43cd5",
@@ -30375,7 +30783,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "7bdb69e8-b155-433d-ad17-a37f20bc5f75"
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "untrusted-content-boundary/leg2-egress-gated",
@@ -30384,7 +30792,7 @@
 			"lane": "vitest",
 			"result": "passed",
 			"counts": {
-				"passed": 4,
+				"passed": 5,
 				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
@@ -30396,7 +30804,7 @@
 			"covers": [
 				{
 					"invariant": "egress-needs-approval",
-					"partial": "asserts every external-reach manifest tool has a risk for which requiresApproval is true, and (per module, with a positive control) that every tool module importing an egress door or calling the network implements external tools only; it does not exercise the runtime proposal/approval path, the scan reads each module's own imports (not transitive ones), and the model and embedding providers are outside its scope"
+					"partial": "Every external tool needs approval, and no internal tool module reaches a door to another party, directly or through its imports. Search queries go to the configured embedding provider without one."
 				}
 			],
 			"declaredEnvironments": [
@@ -30410,8 +30818,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T19:25:10.459Z",
-			"contentIdentity": "1fced7d3153e4b9725f8b534d3f0453c",
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "e63634c3dd4857bb155a722cb4d19acf",
 			"packages": {},
 			"invariantDigests": {
 				"untrusted-content-boundary#egress-needs-approval": "93aeec8e29ea971a"
@@ -30420,7 +30828,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "untrusted-content-boundary/leg3-link-policy",
@@ -30499,8 +30907,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T19:25:10.459Z",
-			"contentIdentity": "410ed016e3ffabff362a33e7eb0d3f5d",
+			"executedAt": "2026-12-25T23:04:23.876Z",
+			"contentIdentity": "d9455c047ab1a4c045138c4e3d9bf17d",
 			"packages": {},
 			"invariantDigests": {
 				"untrusted-content-boundary#no-image-unlisted-link": "4ede91fe0e6c008e"
@@ -30509,7 +30917,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
+			"run": "7bc3f97c-d18f-485d-a5c9-160d1466418c"
 		},
 		{
 			"evidence": "untrusted-content-boundary/prompt-delimiter-escaping",

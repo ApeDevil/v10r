@@ -10,7 +10,7 @@ category: "Architecture & Request Pipeline"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** demonstrated (health: 3 unverified-showcase) · 0/4 invariants verified, 4 partial · **Risk:** low — structural pattern, no external services
+**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** demonstrated (health: 3 unverified-showcase) · 1/4 invariants verified, 3 partial · **Risk:** low — structural pattern, no external services
 
 One backend operations layer (#lib/server/[domain]/) serves four clients — human UI, AI tools, REST API, background jobs — via thin wrappers, with zero duplicated business logic.
 
@@ -55,7 +55,8 @@ _What each check covers and its current result (generated ledger)._
 - unit-test `src/lib/api.gate.test.ts` — supports claims only (passed, current; covers no invariant) · claims: No client-reachable source calls a mutating, non-exempt /api/ route with a string-literal bare fetch lacking X-Requested-With or the CSRF_HEADER constant, and the matcher is shown to fire, skip apiFetch, skip GETs and accept header constants. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/api.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/api.gate.test.ts))
 - unit-test `src/lib/architecture.gate.test.ts` (1 selected test group) — partially verifies (passed, current) · covers domains-framework-free (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/architecture.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/architecture.gate.test.ts))
 - unit-test `src/lib/server/ai/profile/profile.test.ts` (1 selected test group) — partially verifies (passed, current) · covers manifest-fail-closed (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/profile/profile.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/profile/profile.test.ts))
-- unit-test `src/lib/server/multi-client-core.test.ts` (1 selected test group) — partially verifies (passed, current) · covers tools-return-errors (partly), userid-by-closure (partly) · claims: Each manifest tool is either run against a failing domain or named as calling none. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/multi-client-core.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/multi-client-core.test.ts))
+- unit-test `src/lib/server/multi-client-core.test.ts` (1 selected test group) — verifies (passed, current) · covers tools-return-errors (partly), userid-by-closure (partly) · claims: Each manifest tool is either run against a failing domain or named as calling none. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/multi-client-core.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/multi-client-core.test.ts))
+- db-test `src/routes/api/ai/approval-authority.pglite.test.ts` (1 selected test group) — verifies (passed, current) · covers userid-by-closure (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/ai/approval-authority.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/ai/approval-authority.pglite.test.ts))
 
 ## Proof
 
@@ -68,7 +69,7 @@ _What each check covers and its current result (generated ledger)._
 - `domains-framework-free` [partially verified] Domain functions must not import from @sveltejs/kit or $app/ — binding to the request cycle breaks tool and job reuse.
 - `tools-return-errors` [partially verified] AI tools RETURN structured errors — never throw.
 - `manifest-fail-closed` [partially verified] The tool manifest is fail-closed: if a tool is not in the manifest, the AI cannot call it; AI tools get a narrower permission set than the human UI.
-- `userid-by-closure` [partially verified] Tools capture userId by closure — a tool never sees an unauthenticated call.
+- `userid-by-closure` [verified] Tools capture userId by closure — a tool never sees an unauthenticated call.
 
 ## Emulation notes
 

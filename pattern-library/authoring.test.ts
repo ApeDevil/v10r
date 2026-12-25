@@ -46,7 +46,8 @@ describe('authoring, done right and done wrong', () => {
 	it('add a deep record: it carries its own short title (no second map to edit); none is refused', () => {
 		const deep = (extra: Partial<PatternRecord>) => {
 			const template = structuredClone(byId(COMMITTED.patterns, 'multi-client-core'));
-			return { ...template, id: 'example-deep-card', title: 'Example deep card', evidence: [], invariants: [], ...extra };
+			const invariants = template.invariants?.map((invariant) => ({ ...invariant, combined: undefined }));
+			return { ...template, id: 'example-deep-card', title: 'Example deep card', evidence: [], invariants, ...extra };
 		};
 		expect(edit((patterns) => patterns.push(deep({ short_title: 'Example' }))).errors).toBe('');
 		expect(edit((patterns) => patterns.push(deep({ short_title: undefined }))).errors).toContain(
