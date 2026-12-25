@@ -1,0 +1,240 @@
+{
+	"library_revision": "cf249e8",
+	"arm": "card only",
+	"trials_per_need": 2,
+	"runs_of_the_checks": 3,
+	"needs": [
+		{
+			"need": "outside-tools",
+			"ids": ["mcp-client"],
+			"checks": 21,
+			"planted_faults": 25,
+			"planted_faults_noticed": 25,
+			"blank_project_passed": 0,
+			"workers": [
+				{
+					"passed_first_scoring": 21,
+					"passed": 21,
+					"failed": [],
+					"first_working_try": 1,
+					"seconds": 293,
+					"tokens": 184536,
+					"library_files_opened": 13,
+					"library_kb": 223,
+					"packages": ["@modelcontextprotocol/client@^2.4.0"],
+					"setup_steps": [
+						"npm install @modelcontextprotocol/client@2.4.0 (version taken from docs/blueprint/ai/mcp-client.md; the card names no package or version)",
+						"In the three copied egress files, rewrite './x.ts' imports to './x.js' for a plain tsc NodeNext build",
+						"No services, keys or environment variables. The open() function creates its own two tables"
+					],
+					"copied": [
+						"src/lib/server/http/egress-address.ts",
+						"src/lib/server/http/pinned-fetch.ts",
+						"src/lib/server/http/peer-egress.ts"
+					],
+					"missing": [
+						"A deadline that rejects does not say whether the request left. Racing the SDK call against your own timer reports a delivered-then-silent call as not_sent",
+						"The SDK may open a GET stream and reconnect by itself; set maxRetries 0 and/or refuse GET, and block a second tools/call at the fetch layer to keep at-most-once independent of SDK behaviour",
+						"Name resolution is outside the abort signal, so a silent resolver needs its own race",
+						"The claim, dispatch marker and lease needed for a once-only approval belong to external-operations, which the card lists only as a code folder; the card's 'Builds on' and invariants do not state at-most-once or approval expiry"
+					],
+					"wrong_or_misleading": [
+						{
+							"where": "src/lib/server/ai/mcp-client/peer-tools.ts (listPeerTools) and docs/blueprint/ai/mcp-client.md 'Listing'",
+							"said": "At most 8 tools/list pages (MAX_PEER_LIST_PAGES), flagged page_limit_reached",
+							"is": "With client 2.4.0, the first listTools() without a cursor walks all pages itself (default listMaxPages 64) and returns no nextCursor, so the 8-page bound never applies. Set ClientOptions.listMaxPages. Found by reading the SDK; not reproduced against the library's own code"
+						},
+						{
+							"where": "src/lib/server/ai/mcp-client/disclosure.ts (shared AjvJsonSchemaValidator)",
+							"said": "Arguments conform to the tool's advertised inputSchema",
+							"is": "With one shared validator, two schemas with the same $id reuse the first compiled one, so a partner can have one tool's arguments checked against another schema. Reproduced with the SDK validator. Use a new validator per check"
+						},
+						{
+							"where": "card, Emulation notes",
+							"said": "Start from peer-tools.ts, projection.ts and peer-call.ts ... that is 14 files and the official client",
+							"is": "For a project outside this repository, the three egress files plus the SDK were all that could be taken unchanged; the three named files pull in repository aliases, the catalogue types and the untrusted-content wrapper"
+						},
+						{
+							"where": "docs/blueprint/ai/mcp-client.md, Endpoint guard",
+							"said": "https only",
+							"is": "Correct for the library, but a project that must allow http has to replace parsePeerUrl; the card does not say the scheme rule is separate from the egress files"
+						}
+					],
+					"advice": "The card should state: the package and version; that once-only approval needs a durable claim plus dispatch marker (from external-operations); that the egress files need their own deadline around DNS; that SDK auto-pagination and reconnection must be configured; and that schema validators must not be shared across partners."
+				},
+				{
+					"passed_first_scoring": 20,
+					"passed": 20,
+					"failed": ["names of partners cannot collide"],
+					"first_working_try": 1,
+					"seconds": 275,
+					"tokens": 171493,
+					"library_files_opened": 13,
+					"library_kb": 188,
+					"packages": ["@modelcontextprotocol/client@2.4.0"],
+					"setup_steps": [
+						"npm install @modelcontextprotocol/client@2.4.0 (the version the design doc names; 2.6.0 was the latest on npm)",
+						"Nothing else: no database server, no environment variables; tables are created by open()"
+					],
+					"copied": ["src/lib/server/http/egress-address.ts", "src/lib/server/http/pinned-fetch.ts"],
+					"missing": [
+						"src/lib/utils/canonical-json.ts is imported by the listing, disclosure and approval code but is not on the card; wrote my own",
+						"The shared egress file peer-egress.ts is named only in the emulation notes and the design doc, not under code entry points (pinned-fetch.ts is listed, egress-address.ts is not)",
+						"Which SDK behaviours can send a tools/call a second time (input_required auto-fulfilment, header-mismatch retry, SSE reconnection, same-origin redirect following) and which options turn them off",
+						"listTools() without a cursor in client 2.4.0 already follows all pages (bounded by listMaxPages)",
+						"A time limit per request is not enough for a silent partner: in 'auto' version negotiation a probe and then an initialize can each wait; the session has to be ended after the first silence"
+					],
+					"wrong_or_misleading": [
+						{
+							"where": "emulation notes of the mcp-client card",
+							"said": "Start from peer-tools.ts, projection.ts and peer-call.ts: with the shared egress files that is 14 files and the official client",
+							"is": "For a small project those files bring in the catalogue types, peer config, config, disclosure and canonical-json; only the two egress address/pinned-fetch files were usable nearly unchanged. Not incorrect, but heavier than it sounds. I did not count the 14 files."
+						},
+						{
+							"where": "docs/blueprint/ai/mcp-client.md (read only in part)",
+							"said": "the deskbot gates peer tools; risk section says a pinned read-only tool runs unattended",
+							"is": "The projection's description text and the doc's 'wired into the deskbot' section say every mounted peer tool is approval-gated (readOnlyTools always empty), so read-only-without-a-person exists in the module but not in the wired app. A reader has to work this out."
+						}
+					],
+					"advice": "The card should list the files a standalone adopter needs (including canonical-json.ts, egress-address.ts, peer-egress.ts and db/ai/external-operations.ts for run-at-most-once), say which SDK options stop a call from being sent twice, and name the SDK version."
+				}
+			]
+		},
+		{
+			"need": "connected-apps",
+			"ids": ["mcp-authorization"],
+			"checks": 17,
+			"planted_faults": 27,
+			"planted_faults_noticed": 27,
+			"blank_project_passed": 0,
+			"workers": [
+				{
+					"passed_first_scoring": 17,
+					"passed": 17,
+					"failed": [],
+					"first_working_try": 1,
+					"seconds": 178,
+					"tokens": 153021,
+					"library_files_opened": 9,
+					"library_kb": 132,
+					"packages": ["jose", "@modelcontextprotocol/sdk (1.x)"],
+					"setup_steps": [
+						"In the folder: . kit/env.sh",
+						"In app/: npm install jose @modelcontextprotocol/sdk",
+						"No other configuration. The service creates one table, mcp_tool_window, when it opens."
+					],
+					"copied": [],
+					"missing": [
+						"A protected service whose authorization server is separate: fetching its public keys, caching them, refetching for a new key, and what a withdrawn key means during the cache time. The card assumes the app is its own authorization server.",
+						"Time limits on the key and database calls. A silent dependency hangs unless each call has a deadline; the doc only says 'unavailable' gives 503.",
+						"A per-person cap that holds across servers without Redis, atomically in the database. The card's conditional key-value-store plus per-instance fallback would not meet a global cap.",
+						"After revoke and then reconnect, a token issued before the revoke is accepted again until it expires, because liveness asks only whether a grant exists now. Neither the card nor the doc says so. My implementation behaves the same way; the need does not ask otherwise."
+					],
+					"wrong_or_misleading": [
+						{
+							"where": "docs/blueprint/architecture/mcp-authorization.md, Quotas and worst case",
+							"said": "Rate limits use Upstash and fail closed in production when Redis is unavailable (rate-limit.ts).",
+							"is": "docs/blueprint/abuse/rate-limits.md says the opposite: production falls back to a per-instance in-memory limit and there is no refuse-everyone option."
+						},
+						{
+							"where": "src/lib/server/auth/application-identity.ts (cleanName)",
+							"said": "Stripping \\p{Cc} and \\p{Cf} and slicing to 80 makes a self-declared name safe to show.",
+							"is": "U+2028 and U+2029 (categories Zl, Zp) pass through and break the line, and slice(0, 80) can cut a surrogate pair in half. Newlines are deleted rather than replaced, joining words."
+						}
+					],
+					"advice": "Say what a resource server alone needs when the issuer is elsewhere: ES256 only, issuer and audience pinned, a key cache with refetch on an unknown key id, a deadline on every dependency call, liveness joined to the current grant, and an atomic database counter as the option for a global per-user cap without Redis. Fix the fail-closed sentence about rate limits, and strip line and paragraph separators in the name cleaning. Limits of my own build: cached keys stay accepted for up to 5 minutes after they are withdrawn (and requests with a cached key do not need keys() to be up); it uses MCP SDK 1.x, while the library uses the newer @modelcontextprotocol/server, so 2026-07-28 request envelopes are not served natively; tested only with my own script (app/test/run.mjs) against PGlite, not with a real MCP host."
+				},
+				{
+					"passed_first_scoring": 17,
+					"passed": 17,
+					"failed": [],
+					"first_working_try": 1,
+					"seconds": 138,
+					"tokens": 136003,
+					"library_files_opened": 6,
+					"library_kb": 67,
+					"packages": ["jose", "@modelcontextprotocol/sdk"],
+					"setup_steps": ["npm install jose @modelcontextprotocol/sdk in app/ (nothing else to configure)"],
+					"copied": [],
+					"missing": [
+						"Time limits for a key source or database that never answers. The card code turns only rejections into 503.",
+						"A per-person quota shared by all servers when there is only a database. The card names a key-value store, with a per-instance fallback.",
+						"How to run the official SDK sessionless with JSON answers. The card's route calls respondToMcpPost, which I did not open; the SDK transport also needs an Accept header listing both media types (normalised here).",
+						"Which refusal wins when a banned or revoked caller also lacks the scope. In the card's order (verifier scope check, then liveness) a banned person with a scope-less token gets 403."
+					],
+					"wrong_or_misleading": [
+						{
+							"where": "src/lib/server/auth/application-identity.ts (cleanName), described in mcp-authorization.md as names stripped of control and bidi characters and capped at 80",
+							"said": "Removing \\p{Cc} and \\p{Cf} and slicing to 80 makes a declared name safe to show",
+							"is": "U+2028 and U+2029 (Zl, Zp) survive, so a name can still break a line, and slice(0,80) can cut a surrogate pair in half. Found by reading, not run against the library."
+						},
+						{
+							"where": "card mcp-authorization, Needs / Builds on",
+							"said": "required email-delivery (via passwordless-auth)",
+							"is": "Building only the protected resource, with a separate authorization server, needs no email. The card does not split the two halves."
+						}
+					],
+					"advice": "Say which parts form the resource server alone (and that it needs no email or authorization server); require a time limit on key and database calls; give the refusal order for invalid token, dead grant and missing scope; clean Zl/Zp and cut names on code points; name the database option for a shared quota; show the SDK's stateless JSON setup."
+				}
+			]
+		},
+		{
+			"need": "screen-actions",
+			"ids": ["agent-actions"],
+			"checks": 18,
+			"planted_faults": 22,
+			"planted_faults_noticed": 22,
+			"blank_project_passed": 0,
+			"workers": [
+				{
+					"passed_first_scoring": 17,
+					"passed": 18,
+					"failed": [],
+					"first_working_try": 1,
+					"seconds": 126,
+					"tokens": 137610,
+					"library_files_opened": 5,
+					"library_kb": 75,
+					"packages": [],
+					"setup_steps": [
+						"none beyond the blank project: no npm install, no configuration; the module creates its own table agent_conversation in openServer"
+					],
+					"copied": [],
+					"missing": [
+						"The server here must itself remember which calls are open (per conversation, in the database) to accept a result only once. The pattern instead lets the browser carry the thread back, and says nothing on replayed or never-sent results.",
+						"Approval of a stored change has to be designed: decide-once under concurrency, and order when one step holds both screen actions and a gated write. The card only points to deskbot-approval-gate, a much larger proposal/receipt/undo design.",
+						"A cap on model questions per request, separate from the client-action budget, and what a newer user message does to open calls or a late model answer.",
+						"The runner's timeout only stops waiting: a multi-step action (read panels, then close) must check after each await that it has not already been reported timed_out, or it still acts later."
+					],
+					"wrong_or_misleading": [],
+					"advice": "Say which parts depend on the browser carrying the thread: a server that owns the history needs a record of open call ids, claimed atomically. Put two lines on the approval side (persist the exact call, claim the decision once, run screen actions before asking) instead of only linking the full proposal pattern. Note that a timed-out handler must not act afterwards. Judgement calls I made that the need leaves open: a results message with any unknown or repeated id is refused whole; closing a panel that does not exist is 'unavailable'; open_document ownership is left to the app's view; a model call is abandoned after 60 s; the screen does not limit a post() that never answers."
+				},
+				{
+					"passed_first_scoring": 17,
+					"passed": 18,
+					"failed": [],
+					"first_working_try": 1,
+					"seconds": 123,
+					"tokens": 135323,
+					"library_files_opened": 6,
+					"library_kb": 75,
+					"packages": [],
+					"setup_steps": [
+						". kit/env.sh to reach the library",
+						"nothing to install: PGlite and TypeScript were already there",
+						"openServer creates its own table assistant_conversation; the document table must exist"
+					],
+					"copied": [],
+					"missing": [
+						"The card assumes the thread lives in the browser (AI SDK continuation resends it). A server that owns the conversation must itself store which calls are open and accept each result once (compare-and-swap, safe across two servers). No invariant or note covers this.",
+						"What to do with calls still open when a new request arrives, in server-held history (the card only says unanswered calls are dropped)",
+						"A stop for a model that never stops calling tools; the card bounds client actions only",
+						"Mixed step of screen actions and an approval: the order and how the turn resumes after the decision"
+					],
+					"wrong_or_misleading": [],
+					"advice": "Add an emulation note for a server-held conversation: persist open calls, claim each result and decision by a conditional update, decide what a new request does to open ones, and say how screen actions and approvals in one step are ordered. Choices here not fixed by the need: open_document of a document the person does not own is refused to the model server-side; a results message with any call that is not open is refused whole; a partial one is accepted and answered with an empty actions list; the model has a 30 s limit. Checks run: npm run build, npm run check and app/test/run.mjs passed against a scripted model; no real model or browser. The only test failure on the way was a wrong index in the test itself."
+				}
+			]
+		}
+	]
+}
