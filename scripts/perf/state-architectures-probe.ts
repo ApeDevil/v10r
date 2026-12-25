@@ -118,12 +118,17 @@ for (const cells of SIZES) {
 			await page.evaluate(() => window.sheetProbe.hold(null, 0, 0));
 			const cdp = await page.context().newCDPSession(page);
 			await cdp.send('Emulation.setCPUThrottlingRate', { rate: THROTTLE });
-			runs.get(name)?.push(await page.evaluate(([editor, size]) => window.sheetProbe.times(editor, size), [name, cells] as const));
+			runs
+				.get(name)
+				?.push(await page.evaluate(([editor, size]) => window.sheetProbe.times(editor, size), [name, cells] as const));
 			await page.context().close();
 		}
 	}
 	for (const name of editors) {
-		const trace = await first.evaluate(([editor, size]) => window.sheetProbe.trace(editor, size), [name, cells] as const);
+		const trace = await first.evaluate(([editor, size]) => window.sheetProbe.trace(editor, size), [
+			name,
+			cells,
+		] as const);
 		const drafts = await first.evaluate(
 			async ([editor, size]) => {
 				await window.sheetProbe.hold(editor, size, 1);

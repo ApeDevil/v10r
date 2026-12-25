@@ -5,7 +5,14 @@
  */
 import { resolve } from 'node:path';
 import { everyOrder } from '../every-order.ts';
-import { evaluated, type SaveAnswer, type SheetEditorFactory, type Texts, textsOf } from '../sheet-editor.ts';
+import {
+	type EditorStatus,
+	evaluated,
+	type SaveAnswer,
+	type SheetEditorFactory,
+	type Texts,
+	textsOf,
+} from '../sheet-editor.ts';
 
 type ListSave = { version: number } & ({ slots: Texts } | { changed: Record<string, string | null> });
 
@@ -51,7 +58,7 @@ const packingList: SheetEditorFactory = ({ load, save, storage, user, file }) =>
 		recover: () => list.recover(),
 		keepMine: () => list.keepMine(),
 		takeTheirs: () => list.takeTheirs(),
-		get status() {
+		get status(): EditorStatus {
 			const { unsaved, conflict, offers } = list.status;
 			return { unsaved, offers, conflict: conflict === 'whole list' ? 'whole sheet' : conflict };
 		},

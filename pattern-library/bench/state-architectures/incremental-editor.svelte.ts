@@ -2,7 +2,7 @@ import { SvelteMap } from 'svelte/reactivity';
 import type { CellValue } from '#lib/desk/formula.ts';
 import { createDocumentDrafts } from '#lib/state/document-drafts.ts';
 import { type Changes, createKeyedChanges, isChanges, type Part } from './keyed-changes.ts';
-import { evaluated, type SheetEditorFactory, textsOf } from './sheet-editor.ts';
+import { type EditorStatus, evaluated, type SheetEditorFactory, textsOf } from './sheet-editor.ts';
 
 /** `wire` says what a save carries: the changed cells, or the whole sheet as the Desk's endpoint expects it. */
 export const incrementalEditor =
@@ -19,8 +19,7 @@ export const incrementalEditor =
 			save(changed, version) {
 				if (wire === 'changed cells') return save({ changed, version });
 				const { contested } = document.snapshot;
-				const settled = (label: string) =>
-					contested.has(label) ? (contested.get(label) ?? undefined) : textAt(label);
+				const settled = (label: string) => (contested.has(label) ? (contested.get(label) ?? undefined) : textAt(label));
 				return save({ cells: evaluated(settled, new Set([...cells.keys(), ...contested.keys()])), version });
 			},
 			drafts: createDocumentDrafts<Changes>(() => storage, {
@@ -56,7 +55,7 @@ export const incrementalEditor =
 			async takeTheirs() {
 				document.takeTheirs();
 			},
-			get status() {
+			get status(): EditorStatus {
 				const { unsaved, contested, recovery } = document.snapshot;
 				return { unsaved, conflict: contested.size > 0 ? [...contested.keys()] : null, offers: recovery.length };
 			},

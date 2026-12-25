@@ -1,4 +1,4 @@
-import { type SheetEditorFactory, type Texts, evaluated, textsOf } from './sheet-editor.ts';
+import { type EditorStatus, evaluated, type SheetEditorFactory, type Texts, textsOf } from './sheet-editor.ts';
 
 /** The least that still edits, saves and survives a reload: one value, one draft, one flag. */
 export const minimalEditor: SheetEditorFactory = ({ load, save, storage, user, file }) => {
@@ -6,7 +6,7 @@ export const minimalEditor: SheetEditorFactory = ({ load, save, storage, user, f
 	let texts = $state.raw<Texts>({});
 	const cells = $derived(evaluated((label) => texts[label], Object.keys(texts)));
 	let version = 0;
-	let saved: Texts = texts;
+	let saved: Texts = {};
 	let conflict = false;
 	let draft: { texts: Texts; version: number } | null = null;
 
@@ -61,7 +61,7 @@ export const minimalEditor: SheetEditorFactory = ({ load, save, storage, user, f
 			await reload();
 			storage.removeItem(slot);
 		},
-		get status() {
+		get status(): EditorStatus {
 			return { unsaved: texts !== saved, conflict: conflict ? 'whole sheet' : null, offers: draft ? 1 : 0 };
 		},
 	};

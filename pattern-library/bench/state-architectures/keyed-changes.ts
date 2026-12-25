@@ -12,7 +12,10 @@ export type Changes = Record<string, Change>;
 
 export interface KeyedChangesPorts {
 	load(): Promise<{ parts: Record<string, string>; version: number }>;
-	save(changed: Record<string, Part>, version: number): Promise<{ status: 'saved'; version: number } | { status: 'conflict' }>;
+	save(
+		changed: Record<string, Part>,
+		version: number,
+	): Promise<{ status: 'saved'; version: number } | { status: 'conflict' }>;
 	drafts: DocumentDrafts<Changes>;
 	read(key: string): Part;
 	keys(): Iterable<string>;

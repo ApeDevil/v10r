@@ -4,7 +4,7 @@ import { parseCellRef } from '#lib/desk/formula.ts';
 import type { SpreadsheetCells } from '#lib/desk/spreadsheet-cells.ts';
 import { createDocumentAutosave, type DocumentRebase } from '#lib/state/document-autosave.ts';
 import { canonicalJson } from '#lib/utils/canonical-json.ts';
-import type { SheetEditorFactory } from './sheet-editor.ts';
+import type { EditorStatus, SheetEditorFactory } from './sheet-editor.ts';
 
 const LATER = 2 ** 31 - 1;
 
@@ -60,7 +60,7 @@ export function currentEditor(join?: DocumentRebase<SpreadsheetCells>): SheetEdi
 				if (join) await autosave.rebase(join);
 			},
 			takeTheirs: autosave.discardAndReload,
-			get status() {
+			get status(): EditorStatus {
 				const { unsaved, conflict, recovery } = autosave.snapshot;
 				return { unsaved, conflict: conflict ? 'whole sheet' : null, offers: recovery.length };
 			},

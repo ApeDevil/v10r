@@ -104,7 +104,10 @@ function createWorld(create: SheetEditorFactory, { tabs, interruptions }: Situat
 	const look = ({ page, editor }: Tab) => {
 		const { conflict } = editor.status;
 		for (const [at, label] of CELLS.entries()) {
-			if (editor.shown(label) === page.loaded[at] || (conflict && conflict !== 'whole sheet' && conflict.includes(label))) {
+			if (
+				editor.shown(label) === page.loaded[at] ||
+				(conflict && conflict !== 'whole sheet' && conflict.includes(label))
+			) {
 				page.told.add(page.loaded[at]);
 			}
 		}
@@ -210,7 +213,8 @@ function createWorld(create: SheetEditorFactory, { tabs, interruptions }: Situat
 				for (const { editor } of open) {
 					if (!editor.status.conflict || crossed) continue;
 					if (overwrites.size === 0 && tabs === 1) found.add('conflictWithNobody');
-					else if (tabs === 1 && ![...overwrites].some((label) => typedBy.has(label))) found.add('conflictWithoutOverlap');
+					else if (tabs === 1 && ![...overwrites].some((label) => typedBy.has(label)))
+						found.add('conflictWithoutOverlap');
 				}
 			};
 			check();

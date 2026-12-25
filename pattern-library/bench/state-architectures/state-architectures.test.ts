@@ -1,12 +1,119 @@
-import { describe, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { EDITORS } from './editors.ts';
-import { everyOrder } from './every-order.ts';
+import { everyOrder, type Situation } from './every-order.ts';
+import { incrementalEditor } from './incremental-editor.svelte.ts';
+import { type Cost, runTrace } from './interaction-trace.ts';
+import type { SheetEditorFactory } from './sheet-editor.ts';
+import { memoryStorage } from './sheet-server.ts';
 
-describe('trace', () => {
-	it.each(Object.entries(EDITORS))('%s', async (name, create) => {
-		for (const s of [{ steps: 5, tabs: 1, interruptions: true },{ steps: 4, tabs: 2, interruptions: false }] as const) {
-			const t = performance.now();
-			console.log(name, s, await everyOrder(create, s), performance.now() - t);
-		}
-	}, 60000);
+const INTERRUPTED: Situation = { steps: 4, tabs: 1, interruptions: true };
+const TWO_TABS: Situation = { steps: 3, tabs: 2, interruptions: false };
+
+const SOUND = {
+	lost: 0,
+	replacedUnseen: 0,
+	conflictWithNobody: 0,
+	conflictWithoutOverlap: 0,
+	offeredToStrangers: 0,
+	stuck: 0,
+};
+
+const incremental = incrementalEditor();
+
+describe('ownership and conflicts in every order of events', () => {
+	it.each([
+		'incremental',
+		'incremental, whole saves',
+	] as const)('%s: nothing lost, only real conflicts', async (name) => {
+		expect(await everyOrder(EDITORS[name], INTERRUPTED)).toEqual({ ...SOUND, orders: 2025, shortest: {} });
+		expect(await everyOrder(EDITORS[name], TWO_TABS)).toMatchObject(SOUND);
+	});
+
+	it.each([
+		'current',
+		'current, joining cells',
+	] as const)('%s: nothing lost, but edits of different cells conflict', async (name) => {
+		const found = await everyOrder(EDITORS[name], INTERRUPTED);
+		expect(found).toMatchObject({ ...SOUND, conflictWithoutOverlap: expect.any(Number), orders: 2037 });
+		expect(found.conflictWithoutOverlap).toBeGreaterThan(0);
+		expect(await everyOrder(EDITORS[name], TWO_TABS)).toMatchObject(SOUND);
+	});
+
+	it('minimal: loses text and conflicts with nobody', async () => {
+		expect((await everyOrder(EDITORS.minimal, INTERRUPTED)).shortest).toMatchObject({
+			lost: 'types A1, then crashes, then types B1',
+			conflictWithNobody: 'types A1, then saves, then loses the answer',
+		});
+		expect((await everyOrder(EDITORS.minimal, TWO_TABS)).shortest.lost).toBe(
+			'tab 1 types A1, then tab 2 types A1, then tab 2 crashes',
+		);
+	});
+
+	it.each<{ fault: string; found: keyof typeof SOUND; steps?: number; create: SheetEditorFactory }>([
+		{
+			fault: 'every save claims the newest version',
+			found: 'replacedUnseen',
+			create: (ports) =>
+				incremental({
+					...ports,
+					save: async (save) => ports.save({ ...save, version: (await ports.load()).version }),
+				}),
+		},
+		{
+			fault: 'the device keeps no draft',
+			found: 'lost',
+			create: (ports) => incremental({ ...ports, storage: { ...memoryStorage(), setItem() {} } }),
+		},
+		{
+			fault: 'drafts are not kept apart by person',
+			found: 'offeredToStrangers',
+			create: (ports) => incremental({ ...ports, user: 'everybody' }),
+		},
+		{
+			fault: 'a draft forgets what was sent',
+			found: 'conflictWithNobody',
+			steps: 5,
+			create: (ports) => {
+				const { storage } = ports;
+				const forgetful: Storage = {
+					get length() {
+						return storage.length;
+					},
+					key: (index) => storage.key(index),
+					getItem: (key) => storage.getItem(key),
+					removeItem: (key) => storage.removeItem(key),
+					clear: () => storage.clear(),
+					setItem(key, value) {
+						const draft = JSON.parse(value);
+						for (const change of Object.values<{ seen: unknown[] }>(draft.content)) change.seen.length = 1;
+						storage.setItem(key, JSON.stringify(draft));
+					},
+				};
+				return incremental({ ...ports, storage: forgetful });
+			},
+		},
+	])('the search notices when $fault', async ({ create, found, steps = 3 }) => {
+		expect((await everyOrder(create, { ...INTERRUPTED, steps }))[found]).toBeGreaterThan(0);
+	});
+});
+
+describe('the same edits through each editor', () => {
+	const total = async (create: SheetEditorFactory) => {
+		const steps = await runTrace(create, { cells: 1300, storage: memoryStorage() });
+		const sum = (key: keyof Cost) => steps.reduce((all, { cost }) => all + cost[key], 0);
+		return { sent: sum('sent'), backedUp: sum('backedUp'), decisions: sum('decisions'), retyped: sum('retyped') };
+	};
+
+	it('cost no retyping and two decisions when only changes are kept', async () => {
+		expect(await total(EDITORS.incremental)).toMatchObject({ decisions: 2, retyped: 0 });
+		expect(await total(EDITORS.current)).toMatchObject({ decisions: 4, retyped: 5 });
+		expect(await total(EDITORS['current, joining cells'])).toMatchObject({ decisions: 4, retyped: 3 });
+		expect(await total(EDITORS.minimal)).toMatchObject({ decisions: 4, retyped: 5 });
+	});
+
+	it('back up and send a hundredth of the text when only changes are kept', async () => {
+		const [whole, changes] = [await total(EDITORS.current), await total(EDITORS.incremental)];
+		expect(changes.backedUp).toBeLessThan(whole.backedUp / 100);
+		expect(changes.sent).toBeLessThan(whole.sent / 100);
+	});
 });
