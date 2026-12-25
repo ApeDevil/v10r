@@ -35,7 +35,7 @@ claim about v10r follows from this document.
 A check is `stated` when the requirements say it and `implied` when ordinary care demands it: markup shown as text, no typing lost during a
 slow save, a cookie that cannot be made up. The workspace is also killed in the middle of saving.
 
-Unlike the change requests of #436, both start from an almost empty project and end with a whole application.
+The [change requests of #436](../implementation-accuracy/README.md), where the library made no measurable difference to correctness, were small. Here both start from an almost empty project and end with a whole application.
 
 ## Are the checks right?
 

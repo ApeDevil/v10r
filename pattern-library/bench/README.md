@@ -44,6 +44,13 @@ as independent. The rule and the procedure: `docs/blueprint/architecture/pattern
 | `agent-context/holdout.json` | Six change requests written blind, frozen after the excerpt script. Scored on 2026-12-24, **exposed** since. |
 | `agent-context/results.json` | The 48 recorded runs. Method, findings and decision: `agent-context/README.md`. |
 
+## Fixed context overhead (#526)
+
+| File | Status |
+|---|---|
+| `context-overhead/copies.json` | Generated copies and old records hidden in one arm, frozen before the runs. |
+| `context-overhead/results.json` | The 35 recorded runs on the #407 tasks, sizes and grades only. Method, findings and decision: `context-overhead/README.md`. |
+
 ## Local comprehension (#424)
 
 | File | Status |
@@ -86,6 +93,13 @@ Method, findings and decision: `state-architectures/README.md`.
 | `application-delivery/pilots.json` | Five pilot builds that tested the checks. Never counted. |
 
 Protocol, calibration and limits: `application-delivery/README.md`.
+
+## Implementation accuracy (#436)
+
+| File | Status |
+|---|---|
+| `implementation-accuracy/tasks/*.json` | 14 change requests in small projects with hidden checks, written by independent authors and frozen before any run. **Exposed** since 2026-12-25. |
+| `implementation-accuracy/results.json` | The 56 recorded runs, with and without the library. Method, findings and decision: `implementation-accuracy/README.md`. |
 
 A future implementation change that is scored against `composition-fresh-2.json` makes it exposed
 too; independent evidence after that needs a new blind set.
