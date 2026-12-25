@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** UI Components & Design System · **Tier:** deep · **Maturity (derived):** demonstrated · 0/3 invariants verified, 2 partial · **Risk:** low — frontend only
+**Category:** UI Components & Design System · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 stale · 8 unverified-showcase) · 0/3 invariants verified, 2 partial · **Risk:** low — frontend only
 
 A layered component system — Bits UI → primitives (styled atoms) → composites (business logic) → layout (structural wrappers) — styled entirely through CVA → UnoCSS → design-token CSS variables.
 
@@ -53,7 +53,7 @@ A layered component system — Bits UI → primitives (styled atoms) → composi
 
 _What each check covers and its current result (generated ledger)._
 
-- browser-test `tests/browser/ui-showcases.spec.ts` (8 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: Inputs, alerts, stacks, swatches, a sorted table, menus and split panes work on their pages. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/ui-showcases.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/ui-showcases.spec.ts))
+- browser-test `tests/browser/ui-showcases.spec.ts` (8 selected test groups) — stale · claims: Inputs, alerts, stacks, swatches, table sorting, menus and splits work. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/ui-showcases.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/ui-showcases.spec.ts))
 - unit-test `src/lib/component-first.gate.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers no-raw-elements (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/component-first.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/component-first.gate.test.ts))
 - unit-test `src/lib/color-token.gate.test.ts` (1 selected test group) — partially verifies (passed, current) · covers token-styling-pipeline (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/color-token.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/color-token.gate.test.ts))
 - unit-test `src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Inside a FormField, inputs, selects, switches and checkboxes have labels and descriptions that point at real elements; a select is named by its label and value and described by its error. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts))
@@ -64,7 +64,7 @@ _What each check covers and its current result (generated ledger)._
 - [`/showcases/ui/layouts`](https://www.v10r.dev/showcases/ui/layouts)
 - [`/showcases/ui/tokens`](https://www.v10r.dev/showcases/ui/tokens)
 - [`/showcases/ui/components/primitives`](https://www.v10r.dev/showcases/ui/components/primitives) — UI primitives
-- [`/showcases/ui/components/composites`](https://www.v10r.dev/showcases/ui/components/composites) — Composites — Higher-level components (Card, FormField, CommandPalette, Chatbot, Dock, etc.) composed from primitives that add business logic and feature behavior. Use when a UI need spans more than one primitive and carries app-specific behavior or layout.
+- [`/showcases/ui/components/composites`](https://www.v10r.dev/showcases/ui/components/composites) — Composites — components built from several primitives, with behavior of their own
 - [`/showcases/ui/tables`](https://www.v10r.dev/showcases/ui/tables) — Tables
 - [`/showcases/ui/menus`](https://www.v10r.dev/showcases/ui/menus) — Menus
 - [`/showcases/ui/splits`](https://www.v10r.dev/showcases/ui/splits) — Split panes

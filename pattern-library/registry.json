@@ -4619,7 +4619,7 @@
 					"covers": [],
 					"environments": ["browser"],
 					"verifiedBy": "ui-showcases",
-					"note": "Composites — Higher-level components (Card, FormField, CommandPalette, Chatbot, Dock, etc.) composed from primitives that add business logic and feature behavior. Use when a UI need spans more than one primitive and carries app-specific behavior or layout."
+					"note": "Composites — components built from several primitives, with behavior of their own"
 				},
 				{
 					"id": "showcase-showcases-ui-tables",
@@ -4676,7 +4676,7 @@
 					"claims": [
 						{
 							"scope": "capability",
-							"claim": "Inputs, alerts, stacks, swatches, a sorted table, menus and split panes work on their pages."
+							"claim": "Inputs, alerts, stacks, swatches, table sorting, menus and splits work."
 						}
 					],
 					"environments": ["browser"],
@@ -5184,7 +5184,7 @@
 					"claims": [
 						{
 							"scope": "capability",
-							"claim": "Resting actions work; hover and focus recolour without moving; depth opens on click only."
+							"claim": "Resting actions work; hover and focus only recolour; depth opens on click."
 						}
 					],
 					"environments": ["browser"],
@@ -5890,7 +5890,7 @@
 					"claims": [
 						{
 							"scope": "capability",
-							"claim": "Swatches and type samples draw the token they print."
+							"claim": "Swatches and type samples draw the printed token."
 						}
 					],
 					"environments": ["browser"],
@@ -6091,7 +6091,7 @@
 					"claims": [
 						{
 							"scope": "capability",
-							"claim": "Headings shrink from 1440 to 390 px, keep their order and never overflow the page."
+							"claim": "Headings shrink from 1440 to 390 px in order, without overflow."
 						}
 					],
 					"environments": ["browser"],
@@ -18274,7 +18274,7 @@
 					"covers": [],
 					"environments": ["browser"],
 					"verifiedBy": "ui-showcases",
-					"note": "The same DockLayout embedded in a Card with mobileChrome=\"bar\" — proves the composite is not desk-specific"
+					"note": "The same DockLayout in a Card, with mobileChrome=\"bar\""
 				},
 				{
 					"id": "ui-showcases",
@@ -18286,7 +18286,7 @@
 					"claims": [
 						{
 							"scope": "capability",
-							"claim": "Outside the desk, tabs and the activity bar work and the layout survives a reload."
+							"claim": "Tabs and activity bar work outside the desk; the layout survives a reload."
 						}
 					],
 					"environments": ["browser"],
@@ -27976,7 +27976,7 @@
 					"claims": [
 						{
 							"scope": "capability",
-							"claim": "A font pick reaches the URL without a load, survives a reload, and the default leaves it."
+							"claim": "A font pick enters the URL without a load and survives a reload."
 						}
 					],
 					"environments": ["browser"],
