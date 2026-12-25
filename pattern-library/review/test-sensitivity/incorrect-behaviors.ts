@@ -1,6 +1,12 @@
+import { CONSEQUENCE_BEHAVIORS } from './consequence-behaviors.ts';
+import { IDENTITY_BEHAVIORS } from './identity-behaviors.ts';
+
 export interface IncorrectBehavior {
 	id: string;
-	/** `<record>#<invariant>` in the registry; its cited evidence decides which tests must notice. */
+	/**
+	 * `<record>#<invariant>` in the registry; its cited evidence decides which tests must notice. `<record>` alone
+	 * takes every test the record cites, `unrecorded:<area>` none: no record owns the behavior.
+	 */
 	guarantee: string;
 	/** What the broken code does, as its user or attacker would meet it. */
 	behavior: string;
@@ -226,8 +232,8 @@ export const INCORRECT_BEHAVIORS: readonly IncorrectBehavior[] = [
 		guarantee: 'encryption-key-ring#sealed-under-current-key',
 		behavior: 'A secret under an old key is reported as current, so the rotation never finishes.',
 		file: AES_GCM,
-		from: 'stale: envelope.kid === null || keyHex !== ring.current',
-		to: 'stale: envelope.kid === null',
+		from: 'stale: !envelope.bound || keyHex !== ring.current',
+		to: 'stale: !envelope.bound',
 	},
 	{
 		id: 'keys-reseal-overwrites-provider-key',
@@ -634,4 +640,6 @@ export const INCORRECT_BEHAVIORS: readonly IncorrectBehavior[] = [
 		from: 'encodeURIComponent(parts.owner)',
 		to: 'parts.owner',
 	},
+	...IDENTITY_BEHAVIORS,
+	...CONSEQUENCE_BEHAVIORS,
 ];
