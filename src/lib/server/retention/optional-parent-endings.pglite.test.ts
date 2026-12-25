@@ -124,7 +124,7 @@ describe('a row without its optional parent', () => {
 		await deleteUserData(OWNER);
 		const ids = async () => (await db.select({ id: feedback.id }).from(feedback)).map((r) => r.id).sort();
 		expect(await ids()).toEqual(['closed', 'open']);
-		await purgeClosedFeedback({ actorId: 'usr_admin', actorEmail: 'admin@example.com', ipAddress: null });
+		await purgeClosedFeedback({ actorId: 'usr_admin', actorEmail: 'admin@example.com' });
 		expect(await ids()).toEqual(['open']);
 	});
 });
