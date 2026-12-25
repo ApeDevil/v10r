@@ -46,6 +46,7 @@ const adapterConfig = (): BuildOutputConfig => ({
 		functionRoute('/search', '/search'),
 		functionRoute('/impressum', '/impressum'),
 		functionRoute('/showcases/forms/basics/contact', '/showcases/forms/basics/contact'),
+		functionRoute('/showcases/ai/chatbot', '/showcases/ai/chatbot'),
 		functionRoute('/showcases/notifications/send', '/showcases/notifications/send'),
 		functionRoute('/showcases/3d/product-browser(?:/([^]*))?', '/showcases/3d/product-browser/[...class]'),
 		{ src: '^(?:/([^/]+))?/?(?:/__data.json)?$', dest: `${PUBLIC_ROUTE_PREFIX}` },
@@ -67,6 +68,7 @@ const FILES = new Set([
 		['wheel', 'plate', 'constellation', 'anatomy'].map((value) => `${prefix}/ontology/_perspective/${value}.html`),
 	),
 	...['', '/de', '/ru'].map((prefix) => `${prefix}/showcases/forms/basics/contact/_form.html`),
+	...['', '/de', '/ru'].map((prefix) => `${prefix}/showcases/ai/chatbot/_signed-out.html`),
 	'/offline',
 	'/impressum',
 	'/de/impressum',
@@ -149,6 +151,28 @@ describe('staticDeliveryRoutes', () => {
 			expect(request(form, {}, 'POST')).toMatchObject(fromFunction);
 			expect(request(`${form}/__data.json`)).toMatchObject(fromFunction);
 			expect(request(form, { cookie: 'v10r_debug_owner=1' })).toMatchObject(fromFunction);
+		}
+	});
+
+	it('answers a view without a session from the signed-out file, and every other request from the function (#532)', () => {
+		const fromFunction = { answeredBy: 'function', target: `${PUBLIC_ROUTE_PREFIX}/showcases/ai/chatbot` };
+		for (const prefix of ['', '/de', '/ru']) {
+			const page = `${prefix}/showcases/ai/chatbot`;
+			for (const answer of [
+				request(page),
+				request(page, {}, 'HEAD'),
+				request(`${page}?conversation=c&turn=t`),
+				request(page, { cookie: 'PARAGLIDE_LOCALE=ru; better-auth.session_token=forged' }),
+			]) {
+				expect(answer).toMatchObject({ answeredBy: 'file', target: `${page}/_signed-out.html` });
+				expect(answer.headers['X-Frame-Options']).toBe('DENY');
+			}
+			for (const name of ['better-auth.session_token', '__Secure-better-auth.session_token'])
+				expect(request(page, { cookie: `a=b; ${name}=${signed}; c=d` })).toMatchObject(fromFunction);
+			for (const cookie of ['v10r_debug_owner=1', 'v10r_style=%7B%22pid%22%3A%22CP_ab12%22%7D'])
+				expect(request(page, { cookie })).toMatchObject(fromFunction);
+			expect(request(page, {}, 'POST')).toMatchObject(fromFunction);
+			expect(request(`${page}/__data.json`)).toMatchObject(fromFunction);
 		}
 	});
 

@@ -59,6 +59,12 @@ describe('blendPoses', () => {
 		expect(blendPoses(from, to, 1)).toEqual(to);
 	});
 
+	it('hands on a solid that is the same in both poses as the object it is', () => {
+		const target = { solids: from.solids.map((solid) => ({ ...solid })) };
+		for (const t of [0, 0.3, 1])
+			expect(blendPoses(from, target, t).solids.every((solid, index) => solid === target.solids[index])).toBe(true);
+	});
+
 	it('reshapes a solid both poses share, reveals a new one and conceals a removed one', () => {
 		const middle = new Map(blendPoses(from, to, 0.5).solids.map((solid) => [solid.key, solid]));
 		expect(middle.get('housing/shell')?.extent[1]).toBeCloseTo(0.5);

@@ -185,37 +185,39 @@ const turnedAbout = ([x, y, z]: Vec3, ax: number, az: number, cos: number, sin: 
  */
 export function facesOf(pose: GlyphPose, keeps?: (normal: Vec3) => boolean): GlyphFace[] {
 	const faces: GlyphFace[] = [];
-	for (let index = 0; index < pose.solids.length; index++) {
-		const solid = pose.solids[index];
-		const [hx, hy, hz] = [solid.extent[0] / 2, solid.extent[1] / 2, solid.extent[2] / 2];
-		const [ox, oy, oz] = solid.at;
-		// A glyph in ambient motion is turned as a whole about a vertical line. Its light turns with
-		// it: a face keeps its brightness, so a turning glyph changes outline and nothing else.
-		const yaw = solid.yaw;
-		const [cos, sin] = yaw ? [Math.cos(yaw.angle), Math.sin(yaw.angle)] : [1, 0];
-		for (const face of SOLID_FACES[solid.shape](solid)) {
-			const normal = yaw ? turnedAbout(face.normal, 0, 0, cos, sin) : face.normal;
-			if (keeps && !keeps(normal)) continue;
-			const points: Vec3[] = [];
-			for (const local of face.points) {
-				const point: Vec3 = [local[0] * hx + ox, local[1] * hy + oy, local[2] * hz + oz];
-				points.push(yaw ? turnedAbout(point, yaw.about[0], yaw.about[1], cos, sin) : point);
-			}
-			faces.push({
-				points,
-				normal,
-				tone: solid.tone,
-				light: solid.indicator ? INDICATOR_LIGHT : face.light,
-				relevance: solid.relevance,
-				flat: solid.indicator === true,
-				tint: solid.tint,
-				leaving: solid.leaving,
-				presence: solid.presence,
-				solid: index,
-			});
-		}
-	}
+	for (let index = 0; index < pose.solids.length; index++) addSolidFaces(faces, pose.solids[index], index, keeps);
 	return faces;
+}
+
+/** Adds one solid's faces to `faces`; `index` is its place in the pose. */
+export function addSolidFaces(faces: GlyphFace[], solid: PoseSolid, index: number, keeps?: (normal: Vec3) => boolean) {
+	const [hx, hy, hz] = [solid.extent[0] / 2, solid.extent[1] / 2, solid.extent[2] / 2];
+	const [ox, oy, oz] = solid.at;
+	// A glyph in ambient motion is turned as a whole about a vertical line. Its light turns with
+	// it: a face keeps its brightness, so a turning glyph changes outline and nothing else.
+	const yaw = solid.yaw;
+	const [cos, sin] = yaw ? [Math.cos(yaw.angle), Math.sin(yaw.angle)] : [1, 0];
+	for (const face of SOLID_FACES[solid.shape](solid)) {
+		const normal = yaw ? turnedAbout(face.normal, 0, 0, cos, sin) : face.normal;
+		if (keeps && !keeps(normal)) continue;
+		const points: Vec3[] = [];
+		for (const local of face.points) {
+			const point: Vec3 = [local[0] * hx + ox, local[1] * hy + oy, local[2] * hz + oz];
+			points.push(yaw ? turnedAbout(point, yaw.about[0], yaw.about[1], cos, sin) : point);
+		}
+		faces.push({
+			points,
+			normal,
+			tone: solid.tone,
+			light: solid.indicator ? INDICATOR_LIGHT : face.light,
+			relevance: solid.relevance,
+			flat: solid.indicator === true,
+			tint: solid.tint,
+			leaving: solid.leaving,
+			presence: solid.presence,
+			solid: index,
+		});
+	}
 }
 
 /** Triangles a backend draws for these faces: a convex polygon of n points fans into n − 2. */

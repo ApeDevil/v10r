@@ -6,6 +6,7 @@ export type ArchitectureName =
 	| 'declared'
 	| 'without-state-files'
 	| 'without-form-files'
+	| 'without-signed-out-files'
 	| 'without-sign-in-rule';
 
 export interface Architecture {
@@ -65,6 +66,11 @@ export const ARCHITECTURES: readonly Architecture[] = [
 		name: 'without-form-files',
 		description: 'declared, with the blank forms rendered',
 		route: without(({ dest }) => /\/_form\.html$/.test(dest ?? '')),
+	},
+	{
+		name: 'without-signed-out-files',
+		description: 'declared, with the pages of a reader without an account rendered',
+		route: without(({ dest }) => /\/_signed-out\.html$/.test(dest ?? '')),
 	},
 	{
 		name: 'without-sign-in-rule',

@@ -12,10 +12,6 @@ import type { TurnInspectorState } from './turn-inspector.state.svelte';
 // inspector otherwise follows the thread above, and this is where following is switched back on.
 let { inspector, signedIn }: { inspector: TurnInspectorState; signedIn: boolean } = $props();
 
-const loginHref = $derived(
-	`${localizeHref('/auth/login')}?returnTo=${encodeURIComponent(page.url.pathname + page.url.search)}`,
-);
-
 // An effect, not onMount: an "Inspect this turn" link on this very page only changes the query.
 let opened = '';
 $effect(() => {
@@ -108,7 +104,11 @@ const ERROR_TEXT = {
 		<p class="note">
 			<span class="i-lucide-lock h-3.5 w-3.5" aria-hidden="true"></span>
 			{m.showcase_ai_orch_signin()}
-			<a href={loginHref}>{m.showcase_ai_orch_signin_action()}</a>
+			<a
+				href={localizeHref('/auth/login')}
+				onclick={(event) => {
+					event.currentTarget.search = `?returnTo=${encodeURIComponent(page.url.pathname + page.url.search)}`;
+				}}>{m.showcase_ai_orch_signin_action()}</a>
 		</p>
 	{:else if inspector.source === 'live'}
 		<div class="selects">

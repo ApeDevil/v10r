@@ -44,11 +44,18 @@ export const boundsIntersect = (a: PoseBounds, b: PoseBounds): boolean =>
 	[0, 1, 2].every((axis) => a.min[axis] < b.max[axis] - TOUCH && b.min[axis] < a.max[axis] - TOUCH);
 
 /** A ends before B begins on some axis, so A is behind B from the fixed view. */
-const endsBefore = ({ max }: PoseBounds, { min }: PoseBounds): boolean =>
+export const endsBefore = ({ max }: PoseBounds, { min }: PoseBounds): boolean =>
 	max[0] <= min[0] + TOUCH || max[1] <= min[1] + TOUCH || max[2] <= min[2] + TOUCH;
 
-/** The picture box of a solid's bounds: left, top, right, bottom. */
-export const pictureBox = ({ min, max }: PoseBounds): [number, number, number, number] => [
+/** Left, top, right, bottom in the picture plane. */
+export type PictureBox = [number, number, number, number];
+
+/** Whether two picture boxes share area; touching edges do not count. */
+export const picturesOverlap = (p: PictureBox, q: PictureBox): boolean =>
+	p[0] < q[2] && q[0] < p[2] && p[1] < q[3] && q[1] < p[3];
+
+/** The picture box of a solid's bounds. */
+export const pictureBox = ({ min, max }: PoseBounds): PictureBox => [
 	(min[0] - max[2]) * COS_30,
 	(min[0] + min[2]) * SIN_30 - max[1],
 	(max[0] - min[2]) * COS_30,
@@ -70,8 +77,7 @@ export function paintOrder(pose: GlyphPose): PaintOrder {
 	for (let a = 0; a < bounds.length; a++) {
 		const p = boxes[a];
 		for (let b = a + 1; b < bounds.length; b++) {
-			const q = boxes[b];
-			if (p[0] >= q[2] || q[0] >= p[2] || p[1] >= q[3] || q[1] >= p[3]) continue;
+			if (!picturesOverlap(p, boxes[b])) continue;
 			const aFirst = endsBefore(bounds[a], bounds[b]);
 			const bFirst = endsBefore(bounds[b], bounds[a]);
 			if (aFirst && !bFirst) behind[b].push(a);
@@ -83,15 +89,19 @@ export function paintOrder(pose: GlyphPose): PaintOrder {
 			else unordered++;
 		}
 	}
-	// Depth-first: everything behind a solid is painted before it. A cycle is cut where it closes.
+	return { order: backToFront(behind), unordered };
+}
+
+/** Depth-first: everything behind an index comes before it. A cycle is cut where it closes. */
+export function backToFront(behind: readonly (readonly number[])[]): number[] {
 	const order: number[] = [];
-	const state = new Uint8Array(bounds.length);
+	const state = new Uint8Array(behind.length);
 	const visit = (index: number) => {
 		if (state[index]) return;
 		state[index] = 1;
 		for (const other of behind[index]) visit(other);
 		order.push(index);
 	};
-	for (let index = 0; index < bounds.length; index++) visit(index);
-	return { order, unordered };
+	for (let index = 0; index < behind.length; index++) visit(index);
+	return order;
 }
