@@ -1,0 +1,27 @@
+{
+	"sha256": {
+		"evaluate.mjs": "31cc97db6275f9c69142cd4c77852c24d345b7d74cd1bd49652b425fe57d6eb1",
+		"evaluator/asset-list.mjs": "249b434e879aa2517a9e47d540b2f0d4bf793f706df80a24d0c05120afcb238f",
+		"evaluator/asset-workspace.mjs": "45f59a943eabde4ce7caded651e10dc2387ba920600023ee4eab37a004dffa28",
+		"evaluator/assistant-stub.mjs": "222e988375bccaeca4e6b567bcd19c3e2f7f359f925ddfb2c64315ab5cfdb2c4",
+		"evaluator/harness.mjs": "c93b45c9ba6ad2f19d1cd605614e51790c64c3fcc0faa6da815ac52ea75e23d5",
+		"kit/ask.mjs": "d09ce7792cf674dd0d30aa8395d35c8f57b009f6bbbcece0c56fcece3dc82a84",
+		"kit/brief.md": "a47c482e7ee75acaf0dc5707d4a21751d1eb0466377616c4cb8682aa5680b0ea",
+		"kit/browser.mjs": "26747468eecea41069731a561f3718f5010ae45dd5ef84f7ef0a8cac37536a4b",
+		"kit/clock.mjs": "7473a040adf4fc951f4faa67b2ce965f845014254972e9889736cfc87db4ebca",
+		"prepare.mjs": "9baed8300ed1e51db770f5605be2f5f2f37fe606806b2ae6076191f2c40393a0",
+		"protocol.json": "97c107cac4565d60f5f674652befadb8dfe85d6cde1ecfe6e4e3b91dc17784f2",
+		"requirements/asset-list.md": "02e45009b27c158a439522a771f056579e325c7bfa4d36f64c11c3e1d325eb95",
+		"requirements/asset-workspace.md": "230e0f2ce94e2c6b9dbb36954665b4385333965697e126146d3dd12792fe679e",
+		"score.mjs": "4e8833acd9b919fc6557e4c4d1d9fadbba4fd49cfd524430b94babe8e4f8e906",
+		"starter/app/about/page.tsx": "e4b3eabe349a7a602ed0d881ab96a45f8608311cfaae723d0632076fb757f972",
+		"starter/app/layout.tsx": "a6548ec12ed1e27f2ae8aec3ea8e56e90a355933acfc00f18baed94fc7f7b740",
+		"starter/app/page.tsx": "faf4cfab680eaf19437016371df5183ab3333a056b6b02adb7dfac8df16e6770",
+		"starter/package.json": "8a5dffc6177122b1248d47b0438268a905186b65c1e1da54dc323706a54115a8",
+		"starter/seed.json": "346520eaf480db1ce48b0fb8093934fc71f5b78fbe643395a44e456c4acaaee2",
+		"starter/tools/print-labels.mjs": "4542073951b504d58fedba3e4ea89da49bacf55a77344717f8d619b7a18e7c44",
+		"starter/tsconfig.json": "0ede42202d39ea3ba7e79274af0d3e92aec4f82963024e76dfa3e457009fc578",
+		"statistics.mjs": "57ce3d514d782be0fa281b872d9dc99f31a944c2416430823b62670a2b780f1e",
+		"transcript.mjs": "b3f8e4f595bfed0d220cf392ce23be557c2d401add6f8c92ee312da82ef78b4d"
+	}
+}

@@ -1,0 +1,16 @@
+{
+	"library": "721d1d1",
+	"model": "claude-haiku-5-5",
+	"agent": "general-purpose",
+	"message": "Read {{folder}}/BRIEF.md in full and carry it out.",
+	"arms": {
+		"docs": "",
+		"cards": "- `library/`: a pattern library, tested patterns to take over and adapt. Start with\n  `library/docs/pattern-library/README.md`, one line per card. A card names documents and code; those paths are in `library/` too.",
+		"mcp": "- `library/`: a pattern library, tested patterns to take over and adapt. Ask it with `node kit/ask.mjs` (its guide and its tools) and\n  `node kit/ask.mjs <tool> '<arguments as JSON>'`. An answer names documents and code; those paths are in `library/` too."
+	},
+	"apps": {
+		"asset-list": { "minutes": 15, "repeats": 6 },
+		"asset-workspace": { "minutes": 40, "repeats": 6 }
+	},
+	"untouched": ["app/about/page.tsx", "tools/print-labels.mjs", "seed.json"]
+}
