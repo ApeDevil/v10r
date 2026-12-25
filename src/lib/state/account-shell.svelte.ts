@@ -13,10 +13,15 @@
  * them, so the cookie routinely outlives the last expiry this browser saw. The server's 401 is what
  * ends a sign-in here, at the cost of one request per lapsed session.
  *
- * The account goes stale in two ways, and both are caught when the window wakes: a bfcache restore
- * predates a sign-in or sign-out made meanwhile, and in an installed PWA an OAuth or magic-link
- * sign-in completes in the system browser while this window never navigates. A window with no
- * sign-in under way does nothing on wake.
+ * The account goes stale in three ways, all caught when the window wakes: a bfcache restore
+ * predates a sign-in or sign-out made meanwhile; in an installed PWA an OAuth or magic-link sign-in
+ * completes in the system browser while this window never navigates; and another tab signs out or
+ * switches account. The last one shows without a request, because the expiry this browser remembers
+ * is no longer the one this window heard. A window none of this happened to does nothing on wake.
+ *
+ * A document serves one account. Module state, open streams and preloaded data belong to the
+ * account that made them, so a second account starts with a new document instead of a list of
+ * things to clear.
  *
  * On the device: the sign-in's expiry time (`SIGNED_IN_KEY`) and the time a sign-in was started
  * (`PENDING_KEY`). The server's sign-out erases both with the rest of site storage
@@ -36,6 +41,7 @@ const PENDING_TTL_MS = 10 * 60 * 1000;
 const MIN_REFRESH_INTERVAL_MS = 5_000;
 
 let known = $state<AccountShell | null>(null);
+let servedAccount: string | undefined;
 let asking: Promise<void> | null = null;
 let waking = false;
 let lastRefresh = 0;
@@ -54,12 +60,19 @@ export function accountShellOf(data: PageShellData): AccountShell {
 
 const signedIn = () => accountShellOf(page.data).session != null;
 
+const expiryOf = ({ session }: AccountShell) => (session ? String(new Date(session.expiresAt).getTime()) : null);
+
 function remember(shell: AccountShell): void {
 	known = shell;
+	const expiry = expiryOf(shell);
 	try {
-		if (shell.session) localStorage.setItem(SIGNED_IN_KEY, String(new Date(shell.session.expiresAt).getTime()));
+		if (expiry) localStorage.setItem(SIGNED_IN_KEY, expiry);
 		else localStorage.removeItem(SIGNED_IN_KEY);
 	} catch {}
+	const account = shell.session?.user.id;
+	if (!account) return;
+	servedAccount ??= account;
+	if (servedAccount !== account) location.reload();
 }
 
 /** After a sign-out: the shell of every page is anonymous again. */
@@ -89,9 +102,17 @@ function authPending(): boolean {
 	return false;
 }
 
-function remembersSignIn(): boolean {
+function rememberedExpiry(): string | null {
 	try {
-		return localStorage.getItem(SIGNED_IN_KEY) != null;
+		return localStorage.getItem(SIGNED_IN_KEY);
+	} catch {
+		return null;
+	}
+}
+
+function accountChangedElsewhere(): boolean {
+	try {
+		return known?.session != null && localStorage.getItem(SIGNED_IN_KEY) !== expiryOf(known);
 	} catch {
 		return false;
 	}
@@ -103,15 +124,25 @@ function remembersSignIn(): boolean {
  */
 function ask(locale: string, again: boolean): Promise<void> {
 	if (asking) return asking;
-	if (!again && (known || !remembersSignIn())) return Promise.resolve();
+	const shown = known;
+	const remembered = rememberedExpiry();
+	if (!again && (shown || !remembered)) return Promise.resolve();
+	/** An answer describes the account the request left with; a sign-out or switch since then wins. */
+	const accept = (answer: AccountShell): boolean => {
+		const now = rememberedExpiry();
+		const current = (known === shown && now === remembered) || now === expiryOf(answer);
+		if (current) remember(answer);
+		return current || !now;
+	};
 	asking = fetch(`/api/account/shell?locale=${encodeURIComponent(locale)}`, { credentials: 'same-origin' })
 		.then(async (response) => {
-			if (response.status === 401) remember(ANONYMOUS_SHELL);
-			else if (response.ok) remember(((await response.json()) as { data: AccountShell }).data);
+			if (response.status === 401) return accept(ANONYMOUS_SHELL);
+			return !response.ok || accept(((await response.json()) as { data: AccountShell }).data);
 		})
-		.catch(() => {})
-		.finally(() => {
+		.catch(() => true)
+		.then((settled) => {
 			asking = null;
+			if (!settled) return ask(locale, true);
 		});
 	return asking;
 }
@@ -140,8 +171,15 @@ async function refresh(): Promise<void> {
 	if (signedIn()) clearAuthPendingMarker();
 }
 
+/** Asks before refreshing: a session that only slid forward must not reload data under a form. */
+async function followOtherTab(): Promise<void> {
+	await ask(page.data.locale, true);
+	if (!known?.session && !page.data.staticDelivery) await refreshAll();
+}
+
 function onWake(): void {
-	if (signedIn()) clearAuthPendingMarker();
+	if (accountChangedElsewhere()) void followOtherTab();
+	else if (signedIn()) clearAuthPendingMarker();
 	else if (authPending()) void refresh();
 }
 
