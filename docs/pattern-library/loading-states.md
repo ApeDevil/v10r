@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** App Shell & Navigation · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — structural pattern, no external services
+**Category:** App Shell & Navigation · **Tier:** light · **Maturity (derived):** demonstrated · **Risk:** low — structural pattern, no external services
 
 Defines visual feedback for initial load, navigation, data fetch, action, and streaming states using skeleton screens and a navigation progress bar.
 
@@ -39,6 +39,7 @@ Defines visual feedback for initial load, navigation, data fetch, action, and st
 
 _What each check covers and its current result (generated ledger)._
 
+- browser-test `tests/browser/ui-showcases.spec.ts` (2 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: A running action is disabled and announced; skeletons take space and are announced. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/ui-showcases.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/ui-showcases.spec.ts))
 - unit-test `src/lib/components/primitives/skeleton/skeleton.render.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Placeholders are hidden from assistive technology and render the same on server and client ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/primitives/skeleton/skeleton.render.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/primitives/skeleton/skeleton.render.test.ts))
 
 ## Proof
