@@ -1,6 +1,8 @@
-import { like } from 'drizzle-orm';
+import { makeSignature } from 'better-auth/crypto';
+import { eq, like } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { verification } from '#lib/server/db/schema/auth/_better-auth.ts';
+import { twoFactor } from '#lib/server/db/schema/auth/two-factor.ts';
 import { AuthBrowser, TOTP_STEP_MS, totpCode } from './auth-browser.fixtures';
 
 const ORIGIN = 'https://www.v10r.test';
@@ -33,6 +35,7 @@ let email: string;
 let secret: string;
 let backupCodes: string[];
 let enrolled: AuthBrowser;
+let enrolledUserId: string;
 
 const openBrowser = () => new AuthBrowser(auth.handler, ORIGIN, mail.codes);
 
@@ -52,7 +55,8 @@ beforeEach(async () => {
 	vi.useFakeTimers({ toFake: ['Date'], now: STEP_START });
 	mail.codes.length = 0;
 	email = `${crypto.randomUUID()}@example.test`;
-	enrolled = await signedInBrowser();
+	enrolled = openBrowser();
+	enrolledUserId = await enrolled.signIn(email);
 	({ secret, backupCodes } = await enrolled.startTotpEnrolment());
 	expect((await enrolled.verifyTotp(await totpCode(secret))).status).toBe(200);
 	moveClockBySteps(10);
@@ -108,12 +112,58 @@ describe('an authenticator code works once', () => {
 	});
 });
 
+describe('a code that cannot be claimed proves nothing', () => {
+	it('refuses while the claim cannot be stored', async () => {
+		const browser = await signedInBrowser();
+		const { internalAdapter } = await auth.$context;
+		const storage = vi
+			.spyOn(internalAdapter, 'reserveVerificationValue')
+			.mockRejectedValueOnce(new Error('storage down'));
+		const answer = await browser.verifyTotp(await totpCode(secret)).then(
+			(response) => response.status,
+			() => 'failed',
+		);
+		storage.mockRestore();
+		expect(answer).not.toBe(200);
+		expect(await passesStepUp(browser)).toBe(false);
+	});
+
+	it('refuses a pending sign-in, which has no session to claim for', async () => {
+		const context = await auth.$context;
+		const challenge = crypto.randomUUID();
+		const expiresAt = new Date(Date.now() + 60_000);
+		await context.internalAdapter.createVerificationValue({ identifier: challenge, value: enrolledUserId, expiresAt });
+		await context.internalAdapter.createVerificationValue({
+			identifier: `2fa-attempts-${challenge}`,
+			value: '0',
+			expiresAt,
+		});
+		const browser = openBrowser();
+		const signature = await makeSignature(challenge, context.secret);
+		browser.jar.set(context.createAuthCookie('two_factor').name, encodeURIComponent(`${challenge}.${signature}`));
+
+		expect((await browser.verifyTotp(await totpCode(secret))).status).toBe(401);
+		expect((await browser.verifyBackupCode(backupCodes[0])).status).toBe(200);
+	});
+});
+
 describe('spending a code leaves every other proof usable', () => {
 	it('the next code of the same account is accepted', async () => {
 		const browser = await signedInBrowser();
 		expect((await browser.verifyTotp(await totpCode(secret))).status).toBe(200);
 		moveClockBySteps(1);
 		expect((await browser.verifyTotp(await totpCode(secret))).status).toBe(200);
+	});
+
+	it('another account showing the same code is not affected', async () => {
+		const neighbour = await signedInBrowser(`${crypto.randomUUID()}@example.test`);
+		await neighbour.startTotpEnrolment();
+		const [{ secret: storedSecret }] = await db.select().from(twoFactor).where(eq(twoFactor.userId, enrolledUserId));
+		await db.update(twoFactor).set({ secret: storedSecret }).where(eq(twoFactor.verified, false));
+
+		const code = await totpCode(secret);
+		expect((await enrolled.verifyTotp(code)).status).toBe(200);
+		expect((await neighbour.verifyTotp(code)).status).toBe(200);
 	});
 
 	it('a code refused for being early is accepted once its time comes', async () => {
