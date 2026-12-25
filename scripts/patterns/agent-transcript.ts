@@ -9,7 +9,7 @@ export interface TranscriptLine {
 	};
 }
 
-interface TranscriptBlock {
+export interface TranscriptBlock {
 	type: string;
 	id?: string;
 	name?: string;
