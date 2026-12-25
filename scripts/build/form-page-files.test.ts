@@ -29,6 +29,13 @@ describe('withoutActions', () => {
 		expect(await manifest.nodes[1]()).toBe(node);
 	});
 
+	it('turns a page that opts out in its universal load into a file too (#532)', async () => {
+		const optedOut = { universal: { prerender: false } };
+		const adapted = withoutActions({ ...manifest, nodes: [async () => node, async () => optedOut] }, ['/form']);
+		expect((await adapted.nodes[1]()).universal).toEqual({ prerender: true });
+		expect(optedOut.universal.prerender).toBe(false);
+	});
+
 	it('refuses a page the build does not have', () => {
 		expect(() => withoutActions(manifest, ['/gone'])).toThrow('no page /gone');
 	});

@@ -6,7 +6,7 @@ category: "Architecture & Request Pipeline"
 
 # Bounded address space
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -38,10 +38,11 @@ The number of distinct addresses a non-interactive client can make the server re
 - `src/lib/server/http/crawlable-address.ts` — CRAWLABLE_QUERY ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/crawlable-address.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/crawlable-address.ts))
 - `src/lib/server/http/crawlable-address.hook.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/crawlable-address.hook.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/crawlable-address.hook.ts))
 - `scripts/perf/crawl-cost.ts` — Walks a local build and reports whether the crawl ends ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/perf/crawl-cost.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/perf/crawl-cost.ts))
+- `scripts/cost/site-walk/README.md` — Walks every link of the whole build, rendered pages included, against declared ceilings ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/cost/site-walk/README.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/cost/site-walk/README.md))
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/http/crawlable-address.gate.test.ts` — partially verifies (passed, current) · covers query-is-declared (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/crawlable-address.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/crawlable-address.gate.test.ts))
 - unit-test `src/lib/server/http/crawlable-address.hook.test.ts` — verifies (passed, current) · covers redirect-before-work (partly), browser-keeps-address ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/crawlable-address.hook.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/crawlable-address.hook.test.ts))
@@ -58,6 +59,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - Give every listed parameter a small closed set of values, or no link that varies it.
 - Measure with a crawl of a local production build: it must end.
 - An adopting media archive bounded minted addresses the same way: loader runs fell from one per minted address to one per declared address in its local measurement. Production routing and CDN behavior were not yet observed.
+- Check that published links are answered: a dead link costs a function run on every crawl.
 
 ## Relationships
 
@@ -69,7 +71,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 **Referenced by**
 

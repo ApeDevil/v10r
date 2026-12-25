@@ -45,7 +45,7 @@ A specialized MCP service that needs a user account becomes an OAuth protected r
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - db-test `src/lib/server/auth/mcp-authorization.pglite.test.ts` (5 selected test groups) — verifies (passed, current) · covers bearer-challenge, json-refusals (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts))
 - db-test `src/lib/server/auth/mcp-authorization.pglite.test.ts` (1 selected test group) — verifies (passed, current) · covers insufficient-scope, json-refusals (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts))
@@ -55,9 +55,10 @@ _What each check covers and its current result (generated ledger; proven = every
 - db-test `src/lib/server/auth/mcp-authorization.pglite.test.ts` (5 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: Discovery metadata, bounded registration, the PKCE authorization-code flow with resource indicators and refresh rotation work against the real Better Auth instance and Postgres. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts))
 - db-test `src/lib/server/auth/mcp-authorization.pglite.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Allow and Deny through the real SvelteKit action; manipulated, expired, replayed and signed-out answers are refused; CSP form-action names only the registered callback. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts))
 - unit-test `src/lib/server/auth/authorization-request.test.ts` — supports claims only (passed, current; covers no invariant) · claims: An authorization request survives sign-in as returnTo, without its signature parameters. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/authorization-request.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/authorization-request.test.ts))
-- live-check `https://www.v10r.dev/.well-known/oauth-authorization-server/api/auth` — passed on a deployment, not current proof for this code · claims: The deployed authorization server publishes RFC 8414 metadata (issuer, authorization and token endpoints, S256 PKCE), and the protected 3D service it guards answers an unauthenticated request with 401 and a Bearer challenge whose metadata names that issuer. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/https://www.v10r.dev/.well-known/oauth-authorization-server/api/auth) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/https://www.v10r.dev/.well-known/oauth-authorization-server/api/auth))
+- live-check `https://www.v10r.dev/.well-known/oauth-authorization-server/api/auth` — passed on a deployment, not current proof for this code · claims: The deployed authorization server publishes RFC 8414 metadata (issuer, authorization and token endpoints, S256 PKCE), and the protected 3D service it guards answers an unauthenticated request with 401 and a Bearer challenge whose metadata names that issuer. ([live](https://www.v10r.dev/.well-known/oauth-authorization-server/api/auth))
 - db-test `src/lib/server/auth/mcp-authorization.pglite.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers no-secret-logging (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts))
 - unit-test `src/routes/api/mcp/3d/account-quota.test.ts` — verifies (passed, current) · covers per-user-quotas · claims: Either allowance, short-window or daily, refuses every client of the user who spent it and no one else, users on one address included. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/mcp/3d/account-quota.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/mcp/3d/account-quota.test.ts))
+- db-test `src/lib/server/mcp/pattern-read/pattern-read.pglite.test.ts` (1 selected test group) — verifies (passed, current) · covers revocation-next-request ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/mcp/pattern-read/pattern-read.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/mcp/pattern-read/pattern-read.pglite.test.ts))
 
 ## Invariants
 
@@ -87,7 +88,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+- [Multi-client core](multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 **Part of**
 

@@ -18,7 +18,7 @@ node --experimental-strip-types scripts/cost/bundle-duplicates/docs-text.ts     
 cp -a .vercel/output /tmp/wired
 
 NODE_ENV=production bunx vite build --config scripts/cost/bundle-duplicates/split-layout.config.ts
-for step in carry-vercel-json request-state-files form-page-files static-delivery-routes; do
+for step in carry-vercel-json request-state-files form-page-files signed-out-page-files static-delivery-routes; do
   bun run scripts/build/$step.ts
 done
 node --experimental-strip-types scripts/cost/bundle-duplicates/docs-text.ts

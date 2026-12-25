@@ -18,7 +18,7 @@ import { buildOutputSite } from '../crawl-regression.ts';
 import { CONFIGURATIONS, PLATFORM_VARIABLES } from '../infrastructure-footprint/configurations.ts';
 import { ARCHITECTURES, type ArchitectureName } from './architectures.ts';
 import type { DeliveryMeasurement, Tally } from './measure.ts';
-import { walk } from './workloads.ts';
+import { runsByRoute, walk } from './workloads.ts';
 
 const AT_ONCE = 3;
 const MEASURE = resolve('scripts/cost/delivery-architectures/measure.ts');
@@ -51,6 +51,7 @@ function run(command: string, args: string[], environment: NodeJS.ProcessEnv): P
 const output = resolve(argument('output') ?? '.vercel/output');
 const workDirectory = mkdtempSync(join(tmpdir(), 'v10r-delivery-'));
 const measurements: DeliveryMeasurement[] = [];
+let declaredRuns: [string, number][] = [];
 try {
 	const site = buildOutputSite(output);
 	const sitemap = readFileSync(join(output, 'static/sitemap-pages.xml'), 'utf-8');
@@ -58,6 +59,7 @@ try {
 		publishedAddresses(site, [sitemap], LANGUAGES).then((starts) => walk(site, starts)),
 		run('bun', [SCHEMA_DUMP, workDirectory], process.env),
 	]);
+	declaredRuns = await runsByRoute(site, links);
 	writeFileSync(join(workDirectory, 'links.json'), JSON.stringify(links));
 
 	const variables = CONFIGURATIONS.find(({ name }) => name === 'without-redis')?.variables;
@@ -113,6 +115,8 @@ for (const { name } of ARCHITECTURES) {
 			`links answered "not found": ${deadLinks.length}`,
 	);
 }
+console.log('\n| Runs of the declared walk | route |');
+for (const [route, runs] of declaredRuns) console.log(`| ${runs} | ${route} |`);
 const file = argument('json');
 if (file) writeFileSync(file, JSON.stringify(measurements, null, 1));
 

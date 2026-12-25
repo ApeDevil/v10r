@@ -6,7 +6,7 @@ category: "AI"
 
 # Retrieval ingest/search endpoints
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -45,7 +45,7 @@ The RAG corpus is fed and queried through /api/retrieval/* HTTP endpoints plus a
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/retrieval/embed.test.ts` — supports claims only (passed, current; covers no invariant) · claims: generateEmbedding calls the SDK with maxRetries 0, retries a 429 once within a two-attempt budget, fails fast on a non-quota error, and counts one usage increment per successful call. generateEmbedding refuses without an embed call when the Google connection has no key or a supplied connection is unavailable, and uses a supplied connection without reading the provider row. generateEmbeddings returns batch embeddings with one counted call and short-circuits an empty input without calling the SDK. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/embed.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/embed.test.ts))
 - db-test `src/lib/server/retrieval/tiers/section-parents.pglite.test.ts` (1 selected test group) — verifies (passed, current) · covers section-parents-unembedded · claims: Tier 1 never returns an unembedded section, tier 2 does ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/tiers/section-parents.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/tiers/section-parents.pglite.test.ts))
@@ -68,6 +68,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - Keep the chunker pure (no I/O) — that is what makes the door shareable across runtimes.
 - Mind embedding-provider daily quotas when re-ingesting a whole corpus.
+- Embed first, then replace the copy in one transaction. A document keeps at most 50 chunks here; the rest is dropped without a word.
 
 ## Relationships
 
@@ -77,7 +78,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 
 ---

@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** deep · **Maturity (derived):** demonstrated · 0/8 invariants verified, 7 partial · **Risk:** high — the safety boundary for AI mutation
+**Category:** AI · **Tier:** deep · **Maturity (derived):** demonstrated · 0/8 invariants verified, 8 partial · **Risk:** high — the safety boundary for AI mutation
 
 Write/destructive desk tools never mutate inside the agent loop; they return a requiresApproval sentinel that becomes a proposal (PlanCard), executed only via an approve-route replay that records the real approver and a receipt per step — and a plan that ran can be undone once, step by step, by compare-and-swap compensation.
 
@@ -40,10 +40,11 @@ Write/destructive desk tools never mutate inside the agent loop; they return a r
 - `src/lib/server/ai/proposals/execute-proposal.ts` — Replay: receipt + recovery point per step, fenced ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/proposals/execute-proposal.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/proposals/execute-proposal.ts))
 - `src/lib/server/ai/proposals/revert-proposal.ts` — Undo: chained compare-and-swap compensation with revert receipts ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/proposals/revert-proposal.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/proposals/revert-proposal.ts))
 - `src/routes/api/ai/proposals/[id]/revert/+server.ts` — Undo route — one revert per proposal ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/ai/proposals/[id]/revert/+server.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/ai/proposals/[id]/revert/+server.ts))
+- `src/lib/server/ai/proposals/lifecycle.ts` — Approve, reject, read and undo, each for the owner only ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/proposals/lifecycle.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/proposals/lifecycle.ts))
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/ai/tools/desk-gated.test.ts` (5 selected test groups) — partially verifies (passed, current) · covers tool-layer-sentinel (partly) · claims: Gated tools check ownership with the closure userId and return errors for missing or wrong-type targets. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tools/desk-gated.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tools/desk-gated.test.ts))
 - unit-test `src/lib/server/ai/tools/desk-gated.test.ts` (3 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: desk_get_open_panels maps the injected layout, a long-document rewrite is redirected to desk_edit_markdown, and desk_propose_plan steps require args and carry no risk field. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tools/desk-gated.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tools/desk-gated.test.ts))
@@ -63,11 +64,13 @@ _What each check covers and its current result (generated ledger; proven = every
 - unit-test `src/lib/server/ai/tool-approval.gate.test.ts` (1 selected test group) — partially verifies (passed, current) · covers tool-layer-sentinel (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tool-approval.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tool-approval.gate.test.ts))
 - unit-test `src/lib/server/ai/proposals/plan-validation.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: A plan with a read step, an unknown tool, bad arguments, a missing file or a target of the wrong kind is refused before a card is shown. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/proposals/plan-validation.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/proposals/plan-validation.test.ts))
 - unit-test `src/lib/server/ai/tool-approval.gate.test.ts` (1 selected test group) — partially verifies (passed, current) · covers undo-outside-tool-surface (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tool-approval.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tool-approval.gate.test.ts))
+- db-test `src/lib/server/ai/proposals/approval-model.pglite.test.ts` (1 selected test group) — partially verifies (passed, current) · covers approval-single-use (partly), undo-owner-only (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/proposals/approval-model.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/proposals/approval-model.pglite.test.ts))
+- unit-test `src/lib/server/ai/capabilities/desk-plan.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers planning-is-soft (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/capabilities/desk-plan.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/capabilities/desk-plan.test.ts))
 
 ## Invariants
 
 - `tool-layer-sentinel` [partially verified] The hard gate is at the tool layer — write/destructive tools return a requiresApproval sentinel; requiresApproval(risk) is the single rule.
-- `planning-is-soft` [not verified] Planning is soft guidance, not the gate — shouldRequirePlan only decides whether to instruct the model to plan.
+- `planning-is-soft` [partially verified] Planning is soft guidance, not the gate — shouldRequirePlan only decides whether to instruct the model to plan.
 - `approval-binds-execution` [partially verified] Approval binds execution — the persisted args replay under the scopes frozen at proposal time, against the reviewed baseline (moved on only by the plan’s own earlier steps on the same file), and no model turn follows: the door writes a deterministic execution receipt message.
 - `interrupted-run-fenced` [partially verified] A run healed to failed('interrupted') is fenced: each step's transaction locks the proposal and refuses unless it is still executing, so a stalled executor cannot commit behind the terminal status.
 - `undo-is-compensation` [partially verified] Undo is compensation, not rollback: one compensating step per receipt, in reverse, each a compare-and-swap against the state the plan left (chained per file) — work the user did since is reported as a conflict, never overwritten.
@@ -84,6 +87,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - When one plan has two steps on the same file, chain the reviewed baseline on what the earlier step left. Comparing both with the original version makes the plan conflict with itself; dropping the check hides a real edit by the user.
 - Recognise an approval request by the identity of the object the gate issued, not by its shape: stored content relayed by a tool can have the same shape.
 - A gate for one change at a time needs neither durable steps nor undo: claim, change and approval record fit one transaction. Show the person the stored arguments, not only a description the model wrote.
+- Start work that follows a stored change only after the commit: started earlier it still sees the old state. Undo compares revisions, not texts.
 
 ## Relationships
 
@@ -102,7 +106,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+- [Multi-client core](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 **Built on by**
 

@@ -115,6 +115,24 @@ Method, findings and decision: `state-architectures/README.md`.
 
 Protocol, calibration and limits: `application-delivery/README.md`.
 
+| File | Status |
+|---|---|
+| `application-delivery-asset-list/operator/runs.json` | The 18 counted runs of the small application (#538). The checks of `asset-list` count as **exposed** since 2026-12-25. |
+| `application-delivery-asset-list/applications.json` | The first attempt of every run. |
+| `application-delivery-asset-workspace/operator/runs.json` | The 18 counted runs of the large application (#539). The checks of `asset-workspace` count as **exposed** since 2026-12-25. |
+| `application-delivery-asset-workspace/repeats.json` | The second scoring, with one mistake of the checks corrected. |
+| `application-delivery-asset-workspace/applications.json` | The first attempt of every run. |
+
+Findings, failures and decision: `application-delivery-asset-list/README.md` and `application-delivery-asset-workspace/README.md`.
+
+| File | Status |
+|---|---|
+| `application-outcomes/operator/runs.json` | 16 further runs of the large application with fitting cards printed in the brief (#540), checks corrected. |
+| `application-outcomes/operator/runs-frozen-checks.json` | The same runs with the frozen checks. |
+| `application-outcomes/applications.json` | The first attempt of every run. |
+
+Outcome over all 52 runs and decision: `application-outcomes/README.md`.
+
 ## Implementation accuracy (#436)
 
 | File | Status |

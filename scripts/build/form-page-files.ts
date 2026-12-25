@@ -9,7 +9,7 @@ export function formPageFileJobs(): FileJob[] {
 	);
 }
 
-/** The manifest with the form pages as SvelteKit would write them to files: no actions, prerendered. */
+/** The manifest with these pages as SvelteKit would write them to files: no actions, prerendered. */
 export function withoutActions(manifest: ServerManifest, pagePaths: readonly string[]): ServerManifest {
 	const nodes = [...manifest.nodes];
 	for (const path of pagePaths) {
@@ -18,7 +18,11 @@ export function withoutActions(manifest: ServerManifest, pagePaths: readonly str
 		const load = nodes[leaf];
 		nodes[leaf] = async () => {
 			const node = await load();
-			return { ...node, server: { ...node.server, actions: undefined, prerender: true } };
+			return {
+				...node,
+				universal: node.universal && { ...node.universal, prerender: true },
+				server: { ...node.server, actions: undefined, prerender: true },
+			};
 		};
 	}
 	return { ...manifest, nodes };

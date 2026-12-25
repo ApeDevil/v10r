@@ -6,7 +6,7 @@ category: "Architecture & Request Pipeline"
 
 # Scale-Appropriate Architecture
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** principle — apply it to the work; it builds nothing and is never a step to build first
 
@@ -44,10 +44,12 @@ An architecture is appropriate when it serves the demand it actually has, within
 - `src/lib/scalability/bottleneck-laboratory.ts` — The /scalability laboratory: a setting read into one evaluation, mitigations and alternatives ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/scalability/bottleneck-laboratory.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/scalability/bottleneck-laboratory.ts))
 - `src/routes/[[locale=locale]]/(public)/studio/architecture/fit-at-scale.ts` — Studio's Fit at scale, drawn in the build from architectureFits ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/[[locale=locale]]/(public)/studio/architecture/fit-at-scale.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/[[locale=locale]]/(public)/studio/architecture/fit-at-scale.ts))
 - `pattern-library/architecture-queries.ts` — explore_architecture with demand: the architecture fit for agents, both MCP transports ([GitHub](https://github.com/ApeDevil/v10r/blob/main/pattern-library/architecture-queries.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/pattern-library/architecture-queries.ts))
+- `scripts/cost/infrastructure-footprint/README.md` — The smallest configuration for each capability, measured ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/cost/infrastructure-footprint/README.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/cost/infrastructure-footprint/README.md))
+- `scripts/cost/infrastructure-footprint/APPLICATIONS.md` — The least services for four kinds of application, and what still works in an outage ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/cost/infrastructure-footprint/APPLICATIONS.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/cost/infrastructure-footprint/APPLICATIONS.md))
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/scalability/scale-evaluation.test.ts` (5 selected test groups) — verifies (passed, current) · covers served-not-offered, binding-constraint-named, evidence-on-every-number (partly), no-user-count, reversible-transitions (partly), one-model-one-price-engine (partly), bounded-local-evaluation (partly) · claims: On the six reference architectures, offered demand is split into served, refused, degraded and unsupported; v10r's background floor is named as its first binding limit; bundling, batching, an edge cache, hosts and cores move the limits in the expected direction. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/scalability/scale-evaluation.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/scalability/scale-evaluation.test.ts))
 - unit-test `src/lib/scalability/scale-comparison.test.ts` (1 selected test group) — partially verifies (passed, current) · covers one-model-one-price-engine (partly) · claims: All six profiles evaluate under one mix; a break-even is found, refused or reported as never, and a profile that cannot do the work is not compared. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/scalability/scale-comparison.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/scalability/scale-comparison.test.ts))

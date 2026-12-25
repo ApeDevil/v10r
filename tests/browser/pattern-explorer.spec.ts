@@ -115,3 +115,15 @@ test('on a phone the record reads top to bottom with no horizontal scroll', asyn
 	);
 	expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test('a record with a guarantee no check covers keeps the page that was sent', async ({ page }) => {
+	const redrawn: string[] = [];
+	page.on('console', (message) => {
+		if (message.text().includes('hydration')) redrawn.push(message.text());
+	});
+	await page.goto('/ontology/layered-rag?view=evidence');
+	const uncovered = page.locator('[data-reading="evidence"] ul.invariants li').filter({ hasNotText: / · (by|gap)/ });
+	await expect(uncovered.first()).toBeVisible();
+	await expect(perspective(page, 'Evidence')).toHaveAttribute('aria-current', 'page');
+	expect(redrawn).toEqual([]);
+});

@@ -6,7 +6,7 @@ category: "AI"
 
 # AI eval regression suite
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -47,7 +47,7 @@ A committed golden set of questions, each with the facts its recorded turn must 
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/ai/eval/graders.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers deterministic-checks (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/eval/graders.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/eval/graders.test.ts))
 - unit-test `src/lib/server/ai/eval/graders.test.ts` (1 selected test group) — partially verifies (passed, current) · covers floor-never-lowers (partly), unobtainable-case-fails (partly), deterministic-checks (partly) · claims: A case passes only when every expectation passes, and the scorecard records provider/model pairs from the trace. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/eval/graders.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/eval/graders.test.ts))
@@ -70,6 +70,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - Start the floor at the first honest run and log every raise; a floor set by hope fails the first time and gets ignored.
 - Store the ids that passed beside the floor: a rate hides one case breaking while another starts to pass, and a deleted failing case raises it.
 - Give every case a fact that silence fails, such as the outcome; forbidden tools and phrases alone pass on an empty answer.
+- Refuse an empty question set and a repeated case id when the set is loaded: each can hide a failing case.
 
 ## Relationships
 
@@ -83,7 +84,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 
 ---

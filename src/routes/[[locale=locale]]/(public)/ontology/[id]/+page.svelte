@@ -103,6 +103,15 @@ const stage = (perspective: string) => localizeHref(atlasHref({ perspective, id:
 const origin = (entry: { inheritedFrom?: string }) =>
 	entry.inheritedFrom ? ` · inherited from ${entry.inheritedFrom}` : '';
 const titleOf = (id: string) => known.get(id)?.title ?? id;
+const standing = (invariant: { inherited: boolean; by: string[]; gap?: string | null }) =>
+	[
+		invariant.inherited && 'inherited',
+		invariant.by.length > 0 && `by ${invariant.by.join(', ')}`,
+		invariant.gap && `gap: ${invariant.gap}`,
+	]
+		.filter(Boolean)
+		.map((part) => ` · ${part}`)
+		.join('');
 
 const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 'warning' | 'secondary'> = {
 	verified: 'success',
@@ -508,7 +517,7 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 					<li>
 						<Badge variant={STATE_VARIANT[inv.status]}>{inv.label}</Badge>
 						{inv.text}
-						<span class="muted"><code>{inv.id}</code>{inv.inherited ? ' · inherited' : ''}{inv.by.length ? ` · by ${inv.by.join(', ')}` : ''}{inv.gap ? ` · gap: ${inv.gap}` : ''}</span>
+						<span class="muted"><code>{inv.id}</code>{standing(inv)}</span>
 					</li>
 				{/each}
 			</ul>

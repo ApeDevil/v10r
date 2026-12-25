@@ -6,7 +6,7 @@ category: "UI Components & Design System"
 
 # Read aloud
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -60,7 +60,7 @@ Adaptive Content Narration: on-demand narration of substantial prose with the br
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/read-aloud/local-voice.test.ts` — partially verifies (passed, current) · covers on-device-voice-only (partly), voice-choice (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/read-aloud/local-voice.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/read-aloud/local-voice.test.ts))
 - unit-test `src/routes/[[locale=locale]]/(public)/code-garden/reading-targets.test.ts` — partially verifies (passed, current) · covers reading-without-it (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/[[locale=locale]]/(public)/code-garden/reading-targets.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/[[locale=locale]]/(public)/code-garden/reading-targets.test.ts))
@@ -127,8 +127,8 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
-- [Component-first UI system](/docs/pattern-library/component-system) — UI records are built from the layered component system (component-first); they assume it rather than build it.
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
+- [Component-first UI system](/docs/pattern-library/component-system) — UI records are built from the layered component system (component-first).
 
 
 ---

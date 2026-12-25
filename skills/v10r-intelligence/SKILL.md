@@ -4,7 +4,7 @@ description: "v10r reference patterns for Intelligence in SvelteKit + TypeScript
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "03e1368175bd1656"
+  registry-digest: "b803749e28bdd903"
   generated: "true"
 ---
 
@@ -33,7 +33,7 @@ Maturity is derived from the evidence, never declared: **proven** = every declar
 
 ### AI
 
-- **[AI tool manifest and harness split](references/ai-tool-harness.md)** (**demonstrated** · needs required llm-provider) — Tool definitions are thin wrappers whose risk-tier metadata and per-surface membership live in a registry, with harness concerns…
+- **[AI tool manifest and harness split](references/ai-tool-harness.md)** (**demonstrated** · needs required llm-provider · v10r's implementation uses relational-db) — Tool definitions are thin wrappers whose risk-tier metadata and per-surface membership live in a registry, with harness concerns…
   - Use as soon as an LLM gets tools: the manifest/harness split is what keeps tool permissions auditable and surfaces honest.
   - Avoid when: The model gets no tools — a plain completion has no execution, risk tier or compaction for a harness to govern
 - **[AI surfaces](references/ai-surfaces.md)** (**demonstrated** · needs required llm-provider · conditional relational-db) — Two AI surfaces over one shared guard: a read-only, citation-faithful chatbot (Vely) and an agentic, mutating, approval-gated…

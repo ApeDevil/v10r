@@ -6,11 +6,11 @@ category: "Architecture & Request Pipeline"
 
 # External service runtime
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** demonstrated (health: 5 not-run) · 0/11 invariants verified, 7 partial · **Risk:** medium — a second deployable with its own credential, uptime and cost surface; the static bearer is shared and replayable (rotation without downtime is supported); running on Render Free (Frankfurt) and verified end to end from production, where a sleeping service misses the normal 8 s budget (the wake check exists for it); cold-start duration, warm hosted percentiles and Render's proxy behaviour at the 5 s idle close are not yet measured
+**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** demonstrated (health: 5 not-run) · 0/11 invariants verified, 8 partial · **Risk:** medium — a second deployable with its own credential, uptime and cost surface; the static bearer is shared and replayable (rotation without downtime is supported); running on Render Free (Frankfurt) and verified end to end from production, where a sleeping service misses the normal 8 s budget (the wake check exists for it); cold-start duration, warm hosted percentiles and Render's proxy behaviour at the 5 s idle close are not yet measured
 
 A separately deployed service — reference: the Rust/Axum runtime lab, an order-rules engine, in its own OCI container — is reached only through one server-only service client: a code-generated OpenAPI contract with generated TS types and drift-checked runtime mirrors, service-enforced bearer auth, request deadlines, one failure kind per cause, request ids and a Server-Timing split. Hardened by measurement: non-blocking stdout logging, SERVICE_TOKEN_PREVIOUS rotation, a 16 KiB head cap, a contract release record with skew diagnosis, cargo-deny, and a 0.1 CPU benchmark profile. Verified locally (container, real client, showcase, controlled lab) and in production on Render Free Frankfurt (end to end, failure paths measured); hosted cold-start and warm percentiles are still unmeasured.
 
@@ -66,7 +66,7 @@ A separately deployed service — reference: the Rust/Axum runtime lab, an order
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/showcases/external-service/client.test.ts` (1 selected test group) — partially verifies (passed, current) · covers service-checked-bearer (partly), mirrors-pinned-to-spec (partly) · claims: callService sends a caller's well-formed request id and replaces a hostile one (space, CRLF, 65 chars) with a generated id that is what it sends. callService splits the service's Server-Timing app duration from round trip and client time, and posts the validated request body as JSON. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/showcases/external-service/client.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/showcases/external-service/client.test.ts))
 - unit-test `src/lib/server/showcases/external-service/client.test.ts` (1 selected test group) — partially verifies (passed, current) · covers deadline-one-failure-kind (partly), mirrors-pinned-to-spec (partly) · claims: Classified HTTP errors carry a fixed message that does not echo upstream detail, a 400 validation message is passed on bounded to 240 chars, and a redirect is not followed with the credential. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/showcases/external-service/client.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/showcases/external-service/client.test.ts))
@@ -83,6 +83,8 @@ _What each check covers and its current result (generated ledger; proven = every
 - workflow-run `scripts/external-service/verify.ts` — not executed · covers service-checked-bearer (partly), deadline-one-failure-kind (partly) · claims: Through the real client, an unvalidated invalid request gets 400 from the service, a ~10 KiB body gets 413, the client rejects invalid input without sending, and every evaluation preset gets its stated outcome. It measures (prints) cold-start, warm-series round trip and service time percentiles and calls after idle gaps; only success counts are checked, no latency bound. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/external-service/verify.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/external-service/verify.ts))
 - measurement `scripts/external-service/bench.sh` — not executed · claims: It runs the image under --cpus 0.1 --memory 512m and runs verify.ts against it, printing start time and memory; its only pass/fail is verify.ts's checks. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/external-service/bench.sh) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/external-service/bench.sh))
 - workflow-run `scripts/external-service/audit.sh` — not executed · claims: cargo-deny checks advisories, bans, licenses and sources of the crate against deny.toml and fails the script on a violation. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/external-service/audit.sh) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/external-service/audit.sh))
+- unit-test `src/lib/server/showcases/external-service/service-outage.test.ts` (1 selected test group) — partially verifies (passed, current) · covers deadline-one-failure-kind (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/showcases/external-service/service-outage.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/showcases/external-service/service-outage.test.ts))
+- unit-test `src/lib/server/showcases/external-service/isolation.gate.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers browser-never-calls (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/showcases/external-service/isolation.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/showcases/external-service/isolation.gate.test.ts))
 
 ## Proof
 
@@ -90,7 +92,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 ## Invariants
 
-- `browser-never-calls` [not verified] The browser never calls the service: pages post ids from closed lists (target, preset, drill, patience) and the server owns every URL, credential and request body — no proxy, no CORS
+- `browser-never-calls` [partially verified] The browser never calls the service: pages post ids from closed lists (target, preset, drill, patience) and the server owns every URL, credential and request body — no proxy, no CORS
 - `wire-types-authority` [partially verified] The service's wire types are the contract's only authority: openapi.json is generated from them, tested against the serializer's real behaviour in both directions, and the TS types are generated from it
 - `mirrors-pinned-to-spec` [partially verified] Runtime validation mirrors are pinned to the generated types at compile time and compared with the spec at test time — every modelled keyword, unknown keywords reported; the client's operation table is pinned to the spec's paths; requests validate closed, responses open
 - `service-checked-bearer` [partially verified] Functional routes require the bearer credential checked by the service itself, in constant time; the service refuses to start without a printable credential of at least 32 characters; liveness is public, gets no credential, and says only 'live'
@@ -131,7 +133,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 
 ---

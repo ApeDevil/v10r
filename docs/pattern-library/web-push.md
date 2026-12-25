@@ -6,9 +6,9 @@ category: "PWA"
 
 # Web push channel
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -39,7 +39,7 @@ Web push uses one Declarative Web Push JSON payload carrying no PII (brand title
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/notifications/channels/web-push.test.ts` — supports claims only (passed, current; covers no invariant) · claims: The payload is the declarative shape with nothing beyond the generic line. A send reaches every device of the user; 404 and 410 remove the subscription before the send answers, and a passing failure keeps it. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/channels/web-push.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/channels/web-push.test.ts))
 - unit-test `src/lib/pwa/service-worker.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: The worker always shows a notification, even for a payload it cannot read; a tap reuses a tab it controls and otherwise opens a window. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/pwa/service-worker.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/pwa/service-worker.test.ts))
@@ -52,7 +52,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 
 ---

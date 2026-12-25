@@ -6,7 +6,7 @@ category: "Truth & Evidence"
 
 # Evidence status dimensions
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -44,7 +44,7 @@ category: "Truth & Evidence"
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/name-check/signal.test.ts` — partially verifies (passed, current) · covers distinct-dimension-fields (partly), evidence-not-conclusion-names (partly), missing-coverage-recorded (partly) · claims: An exact live trademark in territory and category is strong with four named reasons; unknown or related category is potential; expired or other-territory marks are similar. An exact active company in territory lifts to potential, a similar company stays similar, and a registered exact domain becomes potential only with web usage. territoryRelevance treats EU marks as covering member states and maps Nice classes to same/possibly/unrelated/unknown for the chosen category. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/name-check/signal.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/name-check/signal.test.ts))
 - unit-test `src/lib/schemas/image-metadata.test.ts` — partially verifies (passed, current) · covers confidence-not-acceptance (partly), distinct-dimension-fields (partly) · claims: The save schema requires a non-blank title and alt text, rejects unknown categories, more than 25 keywords and out-of-range GPS, and defaults caption and includeLocation. analysisIsEmpty is true only when every content field is empty, and emptyImageMetadata passes the save schema once title and alt text are filled. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/schemas/image-metadata.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/schemas/image-metadata.test.ts))
@@ -75,7 +75,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 **Referenced by**
 

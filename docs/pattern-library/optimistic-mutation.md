@@ -6,7 +6,7 @@ category: "Interaction Velocity"
 
 # Optimistic mutation
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -40,10 +40,11 @@ The confirmed value and the pending intents are stored separately and the UI rea
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/state/optimistic.svelte.test.ts` (1 selected test group) — verifies (passed, current) · covers confirmed-stored-separately (partly), rollback-removes-intent, apply-is-pure (partly), same-key-executes-once · claims: A failed commit sets status error, exposes the error message and returns { ok: false }. pendingKeys and isPending report in-flight keys, and a key can run again after it settles. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/optimistic.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/optimistic.svelte.test.ts))
 - unit-test `src/lib/state/optimistic.svelte.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: temporaryId values are recognised by isTemporaryId and server-style ids are not. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/optimistic.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/optimistic.svelte.test.ts))
+- unit-test `src/lib/state/concurrent-writers.test.ts` (1 selected test group) — partially verifies (passed, current) · covers confirmed-stored-separately (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/concurrent-writers.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/concurrent-writers.test.ts))
 
 ## Proof
 
@@ -64,6 +65,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - `mutate` resolves with an outcome object instead of throwing: a fire-and-forget caller that ignores the promise must not produce an unhandled rejection.
 - `$effect` never runs under vitest's node environment — unit-test the state machine and prove the reactive wiring in a browser.
 - A failed answer is not a failed save: after a timeout or a dropped connection the write may have landed, so re-read and `reconcile` instead of trusting the rollback.
+- An answer or a read can predate a change confirmed after it was sent. Do not adopt it: accept the intent, mark the outcome stale and read again.
 
 ---
 

@@ -6,9 +6,9 @@ category: "Architecture & Request Pipeline"
 
 # Pattern MCP
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -44,7 +44,7 @@ A read-only local stdio MCP server that exposes v10r's curated pattern registry 
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `mcp/server.test.ts` (3 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: Search, card, trace, plan and excerpt answers are text-only, an unknown id lists valid ids, and a registry load failure degrades to an in-band error. File excerpts refuse absolute, traversal and denylisted paths and stay bounded. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/mcp/server.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/mcp/server.test.ts))
 

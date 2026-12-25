@@ -46,7 +46,7 @@ Every action the assistant may take is one tool-catalogue entry with a risk (wha
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/ai/client-actions.gate.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers risk-executor-catalogue (partly), client-tool-not-server (partly), result-never-authorizes (partly) · claims: Every client action contract bounds its handler timeout to 1..10000 ms. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/client-actions.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/client-actions.gate.test.ts))
 - unit-test `src/lib/server/ai/client-actions.gate.test.ts` (1 selected test group) — partially verifies (passed, current) · covers client-tool-not-server (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/client-actions.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/client-actions.gate.test.ts))
@@ -96,8 +96,8 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
-- [Component-first UI system](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/component-system.md) — UI records are built from the layered component system (component-first); they assume it rather than build it.
+- [Multi-client core](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
+- [Component-first UI system](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/component-system.md) — UI records are built from the layered component system (component-first).
 
 **Part of**
 

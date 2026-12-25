@@ -6,9 +6,9 @@ category: "Architecture & Request Pipeline"
 
 # REST API conventions
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -40,7 +40,7 @@ Defines the file-based +server.ts convention for REST endpoints: Valibot validat
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/api.gate.test.ts` — supports claims only (passed, current; covers no invariant) · claims: No client-reachable source calls a mutating, non-exempt /api/ route with a string-literal bare fetch lacking X-Requested-With or the CSRF_HEADER constant; the matcher's controls show it fires, ignores apiFetch and GETs, and accepts inline and constant headers. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/api.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/api.gate.test.ts))
 - unit-test `src/lib/server/http/body.test.ts` — supports claims only (passed, current; covers no invariant) · claims: readJsonBounded refuses a declared oversize without pulling the stream (and cancels it), refuses an undeclared oversize by counting bytes, accepts exactly the budget and refuses one byte more, counts bytes not characters, decodes split multi-byte sequences, and distinguishes invalid or empty JSON from oversize. readTextBounded returns text within budget, refuses oversize and returns '' for an empty body; payloadTooLargeResponse is a 413 with error.code payload_too_large and no jsonrpc key. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/body.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/body.test.ts))
@@ -53,7 +53,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 
 ---

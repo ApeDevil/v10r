@@ -6,7 +6,7 @@ category: "AI"
 
 # AI tool manifest and harness split
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -20,7 +20,7 @@ Tool definitions are thin wrappers whose risk-tier metadata and per-surface memb
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/ai-tool-harness)
 
-**Needs:** required llm-provider
+**Needs:** required llm-provider · v10r's implementation uses relational-db
 
 ## Avoid when
 
@@ -40,15 +40,16 @@ Tool definitions are thin wrappers whose risk-tier metadata and per-surface memb
 ## Code
 
 - `src/lib/server/ai/tools/index.ts` — chatbotToolMeta/deskbotToolMeta, derived from TOOL_MANIFEST ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tools/index.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tools/index.ts))
-- `src/lib/server/ai/tools/_types.ts` — Risk vocabulary: ToolRisk = read|view|create|write|destructive; ToolMeta ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tools/_types.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tools/_types.ts))
+- `src/lib/types/ai-tools.ts` — TOOL_MANIFEST: risk, surface, origin and reach per tool ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/types/ai-tools.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/types/ai-tools.ts))
 - `src/lib/server/ai/policy/governor.ts` — requiresApproval(risk) — the stated rule; shouldRequirePlan lives in capabilities/desk-plan.ts ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/policy/governor.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/policy/governor.ts))
 - `src/lib/server/ai/tool-leak-guard.ts` — Guard against tool/surface leakage ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tool-leak-guard.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tool-leak-guard.ts))
 - `src/lib/server/ai/loop/compact.ts` — Loop compaction (harness side) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/loop/compact.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/loop/compact.ts))
 - `src/lib/server/ai/policy/step-budget.ts` — answerOnLastStep(): the last allowed step runs without tools ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/policy/step-budget.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/policy/step-budget.ts))
+- `src/lib/server/ai/tools/desk-execute.ts` — executeDeskToolCall: the one mutation door ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tools/desk-execute.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tools/desk-execute.ts))
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/ai/tools/index.test.ts` — supports claims only (passed, current; covers no invariant) · claims: chatbotToolMeta and deskbotToolMeta hold exactly their surface's manifest tools; every deskbot entry carries a scope and no chatbot entry has one. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tools/index.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tools/index.test.ts))
 - unit-test `src/lib/server/ai/policy/governor.test.ts` — partially verifies (passed, current) · covers risk-tier-approval (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/policy/governor.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/policy/governor.test.ts))
@@ -68,7 +69,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 ## Emulation notes
 
-- The manifest is not a single file: meta maps in tools/index.ts + risk vocab in tools/_types.ts + the approval rule in policy/governor.ts together form it.
+- Check a call in this order: surface, input, approval, time limit, then shorten the result.
 - Write the drift-guard test early — it is what keeps the manifest honest as tools accumulate.
 - Withhold tools on the last step by listing none as active; forbidding them through toolChoice makes ai 7 throw when a model calls one anyway.
 - Steps are only one budget: bound time too, as v10r does per model call with a deadline. Return a failed or timed-out tool to the model as a short result without the raw error, or one bad tool ends the turn.
@@ -82,7 +83,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 **Built on by**
 

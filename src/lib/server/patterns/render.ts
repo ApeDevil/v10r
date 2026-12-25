@@ -43,7 +43,7 @@ export const README_MARKER_START =
 export const README_MARKER_END = '<!-- PATTERN-INDEX:END -->';
 
 const GENERATED_NOTE =
-	'> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.';
+	'> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.';
 
 /**
  * The anchor a heading renders to ("A & B" → "a--b"), for the TOC links. GitHub and the docs
@@ -222,6 +222,7 @@ const REPO_GITLAB = 'https://gitlab.com/ApeDevil/v10r';
  * dropped because the hosts' heading-anchor scheme doesn't match ours.
  */
 function hostLinks(path: string, isDir: boolean): string {
+	if (path.startsWith('https://')) return `([live](${path}))`;
 	const clean = path.split('#')[0];
 	const view = isDir ? 'tree' : 'blob';
 	return `([GitHub](${REPO_GITHUB}/${view}/main/${clean}) · [GitLab](${REPO_GITLAB}/-/${view}/main/${clean}))`;
@@ -254,10 +255,10 @@ function pageRefLines(refs: RegRef[]): string {
 function pageProofLines(refs: RegRef[]): string {
 	return refs
 		.map((ref) => {
-			// Both showcase routes and app routes are live URLs — link them; the note trails the link.
 			const suffix = ref.kind === 'approute' ? ' (app route, no showcase)' : '';
 			const note = ref.note ? ` — ${ref.note}` : '';
-			return `- [\`${ref.path}\`](${ref.path})${suffix}${note}`;
+			const shown = ref.path.includes('[') ? `\`${ref.path}\`` : `[\`${ref.path}\`](${ref.path})`;
+			return `- ${shown}${suffix}${note}`;
 		})
 		.join('\n');
 }
@@ -404,10 +405,7 @@ function patternBody(pattern: PatternRecord, registry: Registry, links: PatternL
 	const byId = graph.byId;
 	const sections: string[] = [];
 	if (pattern.tier === 'light') {
-		sections.push(
-			'_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._',
-			'',
-		);
+		sections.push('_Index card — the docs below are the canonical explanation._', '');
 	}
 	sections.push(
 		`**Kind:** ${pattern.kind} — ${ADOPTION_SEMANTICS[pattern.kind]}`,
@@ -452,7 +450,7 @@ function patternBody(pattern: PatternRecord, registry: Registry, links: PatternL
 			'',
 			'## Evidence',
 			'',
-			`_What each check covers and its current result (generated ledger; ${PROVEN_MEANING})._`,
+			`_What each check covers and its current result (generated ledger${maturityOf(registry, pattern.id) === 'proven' ? `; ${PROVEN_MEANING}` : ''})._`,
 			'',
 			evidenceLines(registry, { ...pattern, evidence: checks })
 				.map((line, index) => `${line} ${hostLinks(checks[index].path, false)}`)

@@ -130,6 +130,10 @@ stands, and nothing grows from a point. `t` 0 is exactly the old state and `t` 1
 one, so a reversal mid-flight continues from the picture on screen. The frame is computed once
 and handed to whichever backend is drawing: the two backends cannot animate differently.
 
+What did not change keeps its object: a solid both states share alike, a glyph that only travels
+(`layoutGlyphs`, `layoutGlyphsBetween`). `svgPicture` hands such a solid's paths back as they are, so
+SVG neither computes nor writes them again.
+
 This is the property the second exhibit exists for. The parcel keeps its key in every step, so
 choosing another step moves it through the hall; nothing about that motion is authored.
 

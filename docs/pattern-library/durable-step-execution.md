@@ -6,7 +6,7 @@ category: "Durable Execution"
 
 # Durable step execution
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
 **Kind:** pattern — build it in the target project
 
@@ -45,7 +45,7 @@ Multi-step work that can be killed halfway survives without a workflow engine: a
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - db-test `src/lib/server/notifications/outbox.pglite.test.ts` — partially verifies (passed, current) · covers conditional-transitions (partly), lease-paired-fence (partly) · claims: A failed delivery is requeued with a backoff inside +/-15% of backoffMs, dead-lettered once the attempt budget is spent, and marked failed when the channel says it is not retryable. claimDeliveries honours the batch size, orders by most overdue, returns nothing for a non-positive size, and returns the joined notification fields under camelCase aliases. reclaimStaleDeliveries requeues a lapsed claim with CLAIM_EXPIRED and a future next attempt, leaves a row inside its lease and rows in any other status alone, and does not bump attempts. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/outbox.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/outbox.pglite.test.ts))
 - db-test `src/lib/server/db/ai/proposals.pglite.test.ts` — partially verifies (passed, current) · covers conditional-transitions (partly), lease-paired-fence (partly), stable-step-identity (partly), terminal-answers-from-receipts (partly) · claims: approveProposal refuses an expired proposal without stamping an approver, markExecuting refuses a proposal that expired after approval, and getProposalWithExpiry reports expiry from the database clock. A source-shape assertion pins that both granting statements bound expiry with sql`now()` through one notExpired() helper and never with new Date(). ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/ai/proposals.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/ai/proposals.pglite.test.ts))
@@ -63,8 +63,8 @@ _What each check covers and its current result (generated ledger; proven = every
 
 ## Emulation notes
 
-- Take lease time from the database clock (`now()`), the same clock the claim predicate reads; an instance's Date.now() is a second, skewable opinion.
-- Put the fence in the data, not in the platform: Vercel's maxDuration happens to kill a stalled run, a persistent host does not — lock the run row inside each step's transaction and refuse unless it is still yours.
+- Take lease time from the database clock, the same clock the claim predicate reads (`clock_timestamp()` inside a transaction, where `now()` stands still); an instance's Date.now() is a second, skewable opinion.
+- Put the fence in the data, not in the platform: Vercel's maxDuration happens to kill a stalled run, a persistent host does not — lock the run row inside each step's transaction and refuse unless it is still yours. A fence on the status alone is safe only for runs that never start again; with retries compare the attempt.
 - Never re-issue an external call you cannot key idempotently; poll the operation you started instead (dbops), or accept duplicates explicitly (notifications). If the starting call itself times out there is nothing to poll: mark it as sent before the call, then treat the outcome as unknown, look it up by your own reference, repeat under the same key while the service still honours it, or stop for a person.
 - Heal lazily on read where nothing else needs the slot — a dead run discovered on the next status request needs no extra cron.
 - Give every external call its own time limit, shorter than the lease: one hanging send otherwise stops the worker, and its late report meets the fence.
@@ -73,7 +73,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 **Part of**
 

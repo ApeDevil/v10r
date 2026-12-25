@@ -21,7 +21,7 @@
  *  5. The table stays small. The adapter writes two routes per page file; a few thousand pages
  *     would pass Vercel's limit on routes per deployment, so those pairs are folded into a few
  *     routes that match the same paths.
- *  6. Page views of `FORM_PAGE_FILES` and `SIGN_IN_FIRST_PAGES` are answered ahead of their functions.
+ *  6. Page views of `FORM_PAGE_FILES`, `SIGNED_OUT_PAGE_FILES` and `SIGN_IN_FIRST_PAGES` are answered ahead of their functions.
  *
  * Runs after `vite build` and `carry-vercel-json.ts`, as part of `bun run build`. It refuses a
  * table it has already written, and a table whose shape it does not recognise.
@@ -41,6 +41,8 @@ import {
 	requestStateFile,
 	SESSION_COOKIE_PATTERN,
 	SIGN_IN_FIRST_PAGES,
+	SIGNED_OUT_PAGE_FILES,
+	signedOutPageFile,
 	VISITOR_COOKIE_PATTERN,
 } from '../../src/lib/server/http/static-delivery.ts';
 import { PAGE_SECURITY_HEADERS } from '../../src/lib/server/security/page-security-headers.ts';
@@ -184,12 +186,22 @@ export function formPageRoutes(visitor: RouteCondition): Route[] {
 	}));
 }
 
+const SESSION: RouteCondition = { type: 'header', key: 'cookie', value: `.*(?:${SESSION_COOKIE_PATTERN}).*` };
+
+export function signedOutPageRoutes(visitor: RouteCondition): Route[] {
+	return SIGNED_OUT_PAGE_FILES.map((path) => ({
+		src: anyLanguage(path),
+		...PAGE_VIEW,
+		missing: [visitor, SESSION],
+		dest: `$1${signedOutPageFile(path)}`,
+	}));
+}
+
 export function signInRoutes(): Route[] {
-	const session = { type: 'header' as const, key: 'cookie', value: `.*(?:${SESSION_COOKIE_PATTERN}).*` };
 	return SIGN_IN_FIRST_PAGES.map((path) => ({
 		src: anyLanguage(path),
 		...PAGE_VIEW,
-		missing: [session],
+		missing: [SESSION],
 		status: 303,
 		headers: { Location: '$1/auth/login', 'Cache-Control': 'private, no-store' },
 	}));
@@ -305,7 +317,7 @@ export function staticDeliveryRoutes(config: BuildOutputConfig, facts: StaticDel
 		{ src: `^(${body})/$`, status: 308, headers: { Location: '$1' } },
 	]);
 
-	const composed = [...always, ...headers, ...formPageRoutes(visitor), ...signInRoutes(), ...stateFiles, ...toFunction, ...markdown, ...adapters, ...files, ...routes.slice(filesystem)];
+	const composed = [...always, ...headers, ...formPageRoutes(visitor), ...signedOutPageRoutes(visitor), ...signInRoutes(), ...stateFiles, ...toFunction, ...markdown, ...adapters, ...files, ...routes.slice(filesystem)];
 	if (composed.length > MAX_ROUTES)
 		throw new Error(`static-delivery-routes: ${composed.length} routes, Vercel accepts ${MAX_ROUTES}`);
 	return { ...config, routes: composed };

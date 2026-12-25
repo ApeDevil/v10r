@@ -6,9 +6,9 @@ category: "PWA"
 
 # Service-worker caching contract
 
-> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+> Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+_Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
@@ -40,10 +40,11 @@ The custom service worker precaches only the icons and the offline page's own as
 
 - `src/service-worker/index.ts` — built on $app/manifest, $app/service-worker and $app/env (SvelteKit 3); its own tsconfig carries the WebWorker types ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/service-worker/index.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/service-worker/index.ts))
 - `src/lib/pwa/sw-policy.ts` — offlineShellAssets: what install precaches ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/pwa/sw-policy.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/pwa/sw-policy.ts))
+- `src/routes/offline/` — The offline page: links inside the app need their own answer offline ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/routes/offline) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/routes/offline))
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/pwa/sw-policy.test.ts` — supports claims only (passed, current; covers no invariant) · claims: shouldHandle handles same-origin GET pages and refuses non-GET methods, every /api/ path and any text/event-stream request. isImmutableAsset accepts hashed /_app/immutable/ assets only without a query string, and mayCache accepts only basic 2xx responses without no-store/private or Set-Cookie. offlineShellAssets returns only the build assets the offline HTML references, de-duplicated, and manifestPathname maps base-relative manifest paths to request pathnames, keeping a base path. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/pwa/sw-policy.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/pwa/sw-policy.test.ts))
 - unit-test `src/lib/pwa/service-worker.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Run against fake caches, the shipped worker stores no page or data response, answers an offline navigation only with the offline page, and refuses a hashed asset marked private. Install fetches only the offline shell; activation and sign-out drop earlier builds and leave other features' caches. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/pwa/service-worker.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/pwa/service-worker.test.ts))

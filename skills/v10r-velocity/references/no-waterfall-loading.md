@@ -39,7 +39,7 @@ Independent operations execute concurrently; sequential waiting requires a real 
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/showcases/velocity/measurements.test.ts` — partially verifies (passed, current) · covers no-accidental-waterfalls (partly) · claims: The showcase measurements show cache (3 to 1 origin calls), stampede collapse to one rebuild, deferred tail work, stale-while-revalidate with zero origin calls, a breaker stopping at its threshold, bulkhead isolation and a deadline-bounded chain. Every measurement reports both arms with labels and at least two caveat lines, and the waterfall spans match the reported figures. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/showcases/velocity/measurements.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/showcases/velocity/measurements.test.ts))
 - db-test `src/lib/server/db/query-budget.gate.pglite.test.ts` — partially verifies (passed, current) · covers no-hot-path-n-plus-one (partly) · claims: A deliberate per-row read is caught as growing with the row count. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/query-budget.gate.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/query-budget.gate.pglite.test.ts))
@@ -63,7 +63,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+- [Multi-client core](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 
 ---
