@@ -306,6 +306,7 @@ await runChecks('guarded-site', ({ success, failure }) => {
 				'https://evil.example/',
 				'//evil.example',
 				'/\\evil.example',
+				'/a/..//evil.example',
 				'\\\\evil.example',
 				'javascript:alert(1)',
 				'/\t/evil.example',

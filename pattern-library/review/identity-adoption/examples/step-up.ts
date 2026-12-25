@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, createHmac, hkdfSync, randomBytes } from 'node:crypto';
+import { createCipheriv, createDecipheriv, createHmac, hkdfSync, randomBytes, randomUUID } from 'node:crypto';
 import type { PGlite } from '@electric-sql/pglite';
 
 interface Store {
@@ -12,7 +12,13 @@ interface Session {
 	sessionId: string;
 }
 
+interface ProvenSession {
+	sessionId: string;
+	factorId: string;
+}
+
 interface Factor {
+	id: string;
 	sealed: string;
 	confirmed: boolean;
 	last_step: string;
@@ -28,7 +34,7 @@ const STORE_WAIT_MS = 400;
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 const TABLES = `
 	create table if not exists factor (
-		user_id text primary key, sealed text not null, confirmed boolean not null default false,
+		user_id text primary key, id uuid not null, sealed text not null, confirmed boolean not null default false,
 		last_step bigint not null default 0, wrong int not null default 0, wrong_since timestamptz
 	);
 	create table if not exists backup_code (user_id text references factor(user_id) on delete cascade, digest text, primary key (user_id, digest));
@@ -82,7 +88,7 @@ export async function open({
 			.digest('hex');
 
 	const proofs = new Map<string, number>();
-	const proofKey = ({ userId, sessionId }: Session) => `step-up:${JSON.stringify([sessionId, userId])}`;
+	const proofKey = ({ sessionId, factorId }: ProvenSession) => `step-up:${JSON.stringify([sessionId, factorId])}`;
 
 	function tryStore<T>(work: () => Promise<T>): Promise<T | null> {
 		const { promise, resolve } = Promise.withResolvers<null>();
@@ -93,7 +99,7 @@ export async function open({
 	const endedKey = (sessionId: string) => `step-up:ended:${sessionId}`;
 	const ended = new Map<string, number>();
 
-	async function hasProof(session: Session): Promise<boolean> {
+	async function hasProof(session: ProvenSession): Promise<boolean> {
 		if ((ended.get(session.sessionId) ?? 0) > now()) return false;
 		const [shared, sharedEnd] = await Promise.all([
 			tryStore(() => store.get(proofKey(session))),
@@ -103,7 +109,7 @@ export async function open({
 		return Math.max(Number(shared ?? 0), proofs.get(proofKey(session)) ?? 0) > now();
 	}
 
-	async function prove(session: Session): Promise<void> {
+	async function prove(session: ProvenSession): Promise<void> {
 		const until = now() + PROOF_SECONDS * 1000;
 		for (const map of [proofs, ended]) for (const [key, end] of map) if (end <= now()) map.delete(key);
 		proofs.set(proofKey(session), until);
@@ -142,12 +148,13 @@ export async function open({
 		});
 	}
 
-	const isEnrolled = async (userId: string) =>
-		(await db.query('select 1 from factor where user_id = $1 and confirmed', [userId])).rows.length > 0;
+	const confirmedFactor = async (userId: string) =>
+		(await db.query<{ id: string }>('select id from factor where user_id = $1 and confirmed', [userId])).rows[0]?.id;
 
 	async function run<T>(session: Session, action: () => Promise<T>) {
-		if (!(await isEnrolled(session.userId))) return { status: 'enrol' as const };
-		if (!(await hasProof(session))) return { status: 'verify' as const };
+		const factorId = await confirmedFactor(session.userId);
+		if (!factorId) return { status: 'enrol' as const };
+		if (!(await hasProof({ sessionId: session.sessionId, factorId }))) return { status: 'verify' as const };
 		return { status: 'done' as const, value: await action() };
 	}
 
@@ -161,9 +168,9 @@ export async function open({
 			);
 			await db.transaction(async (tx) => {
 				const { rows } = await tx.query(
-					`insert into factor (user_id, sealed) values ($1, $2)
-					 on conflict (user_id) do update set sealed = excluded.sealed where not factor.confirmed returning user_id`,
-					[userId, seal(secret, userId)],
+					`insert into factor (user_id, sealed, id) values ($1, $2, $3)
+					 on conflict (user_id) do update set sealed = excluded.sealed, id = excluded.id where not factor.confirmed returning user_id`,
+					[userId, seal(secret, userId), randomUUID()],
 				);
 				if (rows.length === 0) throw new Error('this account already has a second factor');
 				await tx.query('delete from backup_code where user_id = $1', [userId]);
@@ -175,7 +182,8 @@ export async function open({
 		confirm: async (userId: string, code: string) => (await acceptCode(userId, code, true)) === 'ok',
 		async verify({ userId, sessionId, code }: Session & { code: string }) {
 			const status = await acceptCode(userId, code, false);
-			if (status === 'ok') await prove({ userId, sessionId });
+			const factorId = status === 'ok' && (await confirmedFactor(userId));
+			if (factorId) await prove({ sessionId, factorId });
 			return { status };
 		},
 		run,

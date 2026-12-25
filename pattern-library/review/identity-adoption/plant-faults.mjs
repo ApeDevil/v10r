@@ -46,7 +46,13 @@ const FAULTS = {
 			"return { status: 'enrol' as const };",
 			"return { status: 'done' as const, value: await action() };",
 		],
-		'the proof belongs to the person': ['JSON.stringify([sessionId, userId])', 'JSON.stringify([userId])'],
+		'the proof belongs to the person': ['JSON.stringify([sessionId, factorId])', 'JSON.stringify([factorId])'],
+		'the proof outlives the factor': [
+			'user_id text primary key, id uuid not null,',
+			"user_id text primary key, id uuid not null default '00000000-0000-4000-8000-000000000000',",
+			'insert into factor (user_id, sealed, id) values ($1, $2, $3)',
+			'insert into factor (user_id, sealed) values ($1, $2 || left($3, 0))',
+		],
 		'an outage opens the gate': [
 			'if (sharedEnd !== null) return false;',
 			'if (sharedEnd !== null) return false;\n\t\tif (await store.get(proofKey(session)).then(() => false, () => true)) return true;',
@@ -62,8 +68,8 @@ const FAULTS = {
 		],
 		'wrong codes are not counted': ['windowOpen ? factor.wrong + 1 : 1', '1'],
 		'the secret is only spelled differently': [
-			'seal(secret, userId)]',
-			"secret.toString('base64')]",
+			'seal(secret, userId), randomUUID()]',
+			"secret.toString('base64'), randomUUID()]",
 			'unseal(factor.sealed, userId)',
 			"Buffer.from(factor.sealed, 'base64')",
 		],

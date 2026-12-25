@@ -103,6 +103,15 @@ await runChecks('step-up', ({ success, failure }) => {
 			same([await attempt(one, 'new', 's1'), effects()], ['enrol', 0], 'still');
 		}),
 	);
+	failure('a proof of a removed factor does not count for the next one', (module) =>
+		servers(module, async ({ one, two, enrolled, attempt }) => {
+			const { code } = await enrolled('ann');
+			await one.verify(ann('s1', code()));
+			same((await one.disable({ userId: 'ann', sessionId: 's1' })).status, 'done', 'disable');
+			await enrolled('ann');
+			same([await attempt(one, 'ann', 's1'), await attempt(two, 'ann', 's1')], ['verify', 'verify'], 'old proof');
+		}),
+	);
 	failure('a proof is for one session and ten minutes', (module) =>
 		servers(module, async ({ one, two, time, enrolled, attempt }) => {
 			const { code } = await enrolled('ann');
