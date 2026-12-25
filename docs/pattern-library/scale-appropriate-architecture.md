@@ -34,6 +34,7 @@ An architecture is appropriate when it serves the demand it actually has, within
 
 - [docs/foundation/scale-appropriate-architecture.md](/docs/foundation/scale-appropriate-architecture) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/foundation/scale-appropriate-architecture.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/foundation/scale-appropriate-architecture.md))
 - [docs/blueprint/architecture-engineering/reference-architectures.md](/docs/blueprint/architecture-engineering/reference-architectures) — The six reference architectures, strategies and transitions it reads ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/architecture-engineering/reference-architectures.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/architecture-engineering/reference-architectures.md))
+- `scripts/cost/infrastructure-footprint/README.md` — The smallest configuration for each capability, measured ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/cost/infrastructure-footprint/README.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/cost/infrastructure-footprint/README.md))
 
 ## Code
 

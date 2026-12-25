@@ -22,7 +22,7 @@ Phone chrome for the dock workspace: a scrollable top tab strip of open panel in
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/desk-mobile-chrome)
 
-**Needs:** required relational-db (via desk-workspace)
+**Needs:** conditional relational-db (when layouts follow a signed-in user across devices; in one browser local storage holds them; via desk-workspace)
 
 ## Avoid when
 

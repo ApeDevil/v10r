@@ -30,12 +30,11 @@ Direct-to-storage uploads: the server checks type and size, signs a one-object a
 
 ## Docs
 
-- [docs/blueprint/forms.md](/docs/blueprint/forms) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/forms.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/forms.md))
 - [docs/stack/data/r2.md](/docs/stack/r2) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/stack/data/r2.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/stack/data/r2.md))
 
 ## Code
 
-- `src/lib/server/store/blog/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/store/blog) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/store/blog))
+- `src/lib/server/store/blog/` — mutations.ts signs the one-object address and the ticket; guards.ts holds the limits ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/store/blog) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/store/blog))
 - `src/routes/api/blog/assets/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/routes/api/blog/assets) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/routes/api/blog/assets))
 
 ## Evidence

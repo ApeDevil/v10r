@@ -26,7 +26,7 @@ A no-interaction bot check combining a hidden form field bots tend to fill with 
 
 ## Avoid when
 
-- As the only defence: the render time comes from the client and can be forged, so pair it with a rate limit
+- As the only defence: the render time comes from the client and can be forged, so pair it with a rate limit, or put it into the captcha's signed data
 
 ## Docs
 

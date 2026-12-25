@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Content & Blog · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — frontend only
+**Category:** Content & Blog · **Tier:** light · **Maturity (derived):** implemented (health: 1 stale · 1 unverified-showcase) · **Risk:** low — frontend only
 
 A plain-text markdown editor panel with immutable saves, a publish confirmation and a live server-rendered preview.
 
@@ -24,7 +24,7 @@ A plain-text markdown editor panel with immutable saves, a publish confirmation 
 
 ## Avoid when
 
-- You need syntax highlighting, completion or an editor outside the desk workspace.
+- You need syntax highlighting or completion.
 
 ## Docs
 
@@ -33,12 +33,15 @@ A plain-text markdown editor panel with immutable saves, a publish confirmation 
 ## Code
 
 - `src/lib/components/desk/panels/editor/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/components/desk/panels/editor) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/components/desk/panels/editor))
+- `src/lib/components/desk/panels/preview/PreviewPanel.svelte` — The preview ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/panels/preview/PreviewPanel.svelte) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/panels/preview/PreviewPanel.svelte))
+- `src/routes/api/blog/preview/+server.ts` — Renders it on the server ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/blog/preview/+server.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/blog/preview/+server.ts))
+- `src/lib/server/blog/pipeline.ts` — The shared pipeline; bound the text, parsing can grow with its square ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/blog/pipeline.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/blog/pipeline.ts))
 
 ## Evidence
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/components/desk/read-api-data.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: The panels' reader unwraps the API's data envelope and shows the server's message for a refusal. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/read-api-data.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/read-api-data.test.ts))
+- unit-test `src/lib/components/desk/read-api-data.test.ts` (1 selected test group) — stale · claims: The panels' reader unwraps the API's data envelope and shows the server's message for a refusal. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/read-api-data.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/read-api-data.test.ts))
 
 ## Proof
 
@@ -56,6 +59,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Assumes (platform conventions in scope)**
 
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
 - [Component-first UI system](/docs/pattern-library/component-system) — UI records are built from the layered component system (component-first); they assume it rather than build it.
 
 

@@ -22,7 +22,7 @@ One recursive tree over heterogeneous content APIs: adapters normalize every sou
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/desk-explorer)
 
-**Needs:** required relational-db (via desk-workspace)
+**Needs:** conditional relational-db (when layouts follow a signed-in user across devices; in one browser local storage holds them; via desk-workspace)
 
 ## Avoid when
 

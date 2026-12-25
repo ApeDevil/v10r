@@ -26,6 +26,7 @@ D3-powered network, tree, DAG, Sankey, and knowledge-graph layout components, re
 
 - The graph has thousands of nodes: every mark is an SVG element and layout runs on the main thread
 - The user edits the graph by dragging and connecting nodes: use the @xyflow diagrams of data-visualization
+- The graph can hold a cycle, or must run in another direction than left to right: the layered layout does neither
 
 ## Alternatives
 
@@ -38,6 +39,7 @@ D3-powered network, tree, DAG, Sankey, and knowledge-graph layout components, re
 ## Code
 
 - `src/lib/components/viz/graph/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/components/viz/graph) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/components/viz/graph))
+- `src/lib/components/viz/graph/dag/dag-layout.ts` — Imports d3-dag lazily: a static import fails the build ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/viz/graph/dag/dag-layout.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/viz/graph/dag/dag-layout.ts))
 
 ## Evidence
 

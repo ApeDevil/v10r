@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Internationalization (i18n) · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — routing/redirect logic only
+**Category:** Internationalization (i18n) · **Tier:** light · **Maturity (derived):** implemented (health: 2 stale · 1 unverified-showcase) · **Risk:** low — routing/redirect logic only
 
 URL-based locale routing using an optional [[locale=locale]] catch-all segment and a param matcher, with the unprefixed default locale (en) 308-redirected from /en/* to keep canonical URLs.
 
@@ -29,13 +29,14 @@ URL-based locale routing using an optional [[locale=locale]] catch-all segment a
 ## Code
 
 - `src/params.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/params.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/params.ts))
+- `src/lib/utils/safe-path.ts` — Refuses a return address outside the site ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/utils/safe-path.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/utils/safe-path.ts))
 
 ## Evidence
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/params.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: The locale param matcher returns { value } for en, de and ru and returns issues for blog, admin, api, EN, de-DE and the empty segment. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/params.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/params.test.ts))
-- unit-test `src/routes/sitemap-blog.xml/sitemap-blog.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: The blog sitemap names a post only in the locales it is published in. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/sitemap-blog.xml/sitemap-blog.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/sitemap-blog.xml/sitemap-blog.test.ts))
+- unit-test `src/params.test.ts` (1 selected test group) — stale · claims: The locale param matcher returns { value } for en, de and ru and returns issues for blog, admin, api, EN, de-DE and the empty segment. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/params.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/params.test.ts))
+- unit-test `src/routes/sitemap-blog.xml/sitemap-blog.test.ts` (1 selected test group) — stale · claims: The blog sitemap names a post only in the locales it is published in. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/sitemap-blog.xml/sitemap-blog.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/sitemap-blog.xml/sitemap-blog.test.ts))
 
 ## Proof
 

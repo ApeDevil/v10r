@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Architecture & Request Pipeline · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — browser-only compute, no external services; rebuilds need only podman
+**Category:** Architecture & Request Pipeline · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 not-run · 1 unverified-showcase) · **Risk:** low — browser-only compute, no external services; rebuilds need only podman
 
 Rust crate compiled to wasm in an ephemeral container, artifacts vendored into src/lib/wasm/kernel/, loaded via ?url + explicit init with zero Vite plugins, benchmarked honestly against a line-for-line JS twin with a vitest parity gate.
 
@@ -28,15 +28,18 @@ Rust crate compiled to wasm in an ephemeral container, artifacts vendored into s
 
 - The work is one cheap operation per element: copying in and out costs more than it saves
 - Sizes come from untrusted input and nothing bounds them first: the kernel checks none, and an overflowing size is silently empty
+- The module stays loaded on the page: its memory never shrinks, so large buffers belong in a worker that can be stopped
 
 ## Alternatives
 
 - **Plain JavaScript over typed arrays in a worker** — prefer when a warmed JIT already meets the frame or latency budget
 - **A WebGPU compute shader** — prefer when the same arithmetic runs over millions of elements in parallel and WebGPU is available
+- **A better algorithm in plain JavaScript** — prefer when the work per element can stop growing with the window, as running sums do for a blur: 29 ms against 170 ms for the vendored kernel
 
 ## Docs
 
 - [docs/blueprint/architecture/wasm.md](/docs/blueprint/architecture/wasm) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/architecture/wasm.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/architecture/wasm.md))
+- `scripts/perf/compute-location/README.md` — Where the work belongs: algorithm, then page, worker, WebAssembly, by size ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/perf/compute-location/README.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/perf/compute-location/README.md))
 
 ## Code
 
@@ -53,6 +56,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - unit-test `src/lib/wasm/kernel-parity.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: The committed kernel_bg.wasm, compiled from bytes read off disk under Node, produces byte-identical output to the JS twins for grayscale, box blur at radii 1, 3 and 7, and five rounds of scaling on both the copied and the resident lane. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/wasm/kernel-parity.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/wasm/kernel-parity.test.ts))
 - unit-test `src/lib/wasm/kernel-manifest.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: The sha256 of every input and output listed in build-manifest.json equals the recorded hash, and the wasm-bindgen version and rust image string agree between Cargo.toml, build.sh and the manifest. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/wasm/kernel-manifest.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/wasm/kernel-manifest.test.ts))
 - unit-test `src/lib/wasm/filters.test.ts` — supports claims only (passed, current; covers no invariant) · claims: The JS twins compute integer Rec.601 grayscale preserving alpha, an identity box blur at radius 0, a uniform image staying uniform, truncating (not rounding) integer division, and exact f32 scaling on representable data. checksum matches the published FNV-1a vector and distinguishes frames differing in one byte; makeTestImage is deterministic with full alpha. The bench statistics helpers compute median (odd, even, empty), min/median/max summaries and per-round stage totals. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/wasm/filters.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/wasm/filters.test.ts))
+- unit-test `scripts/perf/compute-location/compute-location.test.ts` (1 selected test group) — not executed · claims: Every engine compared draws the same picture. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/perf/compute-location/compute-location.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/perf/compute-location/compute-location.test.ts))
 - unit-test `src/lib/wasm/kernel-parity.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Growing memory detaches earlier views while a fresh view keeps the data, freed memory is reused, a refused allocation traps without spoiling later kernels, and an overflowing size yields an empty buffer. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/wasm/kernel-parity.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/wasm/kernel-parity.test.ts))
 
 ## Proof

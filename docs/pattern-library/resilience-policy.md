@@ -10,7 +10,7 @@ category: "Runtime Velocity"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Runtime Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 1/6 invariants verified, 4 partial · **Risk:** medium — fail-open and fail-closed are both wrong somewhere
+**Category:** Runtime Velocity · **Tier:** deep · **Maturity (derived):** implemented (health: 5 stale · 2 not-run · 1 unverified-showcase) · 0/6 invariants verified · **Risk:** medium — fail-open and fail-closed are both wrong somewhere
 
 Four separate decisions about an unhealthy dependency — should we call it, how much of the pool may it hold, is this work worth doing under pressure, and is this failure worth repeating — kept apart because none of them substitutes for another.
 
@@ -43,18 +43,20 @@ Four separate decisions about an unhealthy dependency — should we call it, how
 - `src/lib/server/resilience/breaker.ts` — Shared open-state in Redis with an in-process mirror; no half-open, and why ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/resilience/breaker.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/resilience/breaker.ts))
 - `src/lib/server/resilience/bulkhead.ts` — In-process concurrency compartment that refuses rather than queues without bound ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/resilience/bulkhead.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/resilience/bulkhead.ts))
 - `src/lib/server/resilience/retry.ts` — Backoff with full jitter, drawn from the request's budget ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/resilience/retry.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/resilience/retry.ts))
-- `src/lib/server/ai/providers.ts` — The AI domain's use of the breaker — policy and vocabulary here, mechanism in resilience/ ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/providers.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/providers.ts))
+- `src/lib/server/resilience/errors.ts` — ResilienceError: the refusal, apart from a failure ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/resilience/errors.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/resilience/errors.ts))
 - `src/lib/server/resilience/shedding.ts` — Priority admission under pressure ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/resilience/shedding.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/resilience/shedding.ts))
 
 ## Evidence
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/server/resilience/breaker.test.ts` — partially verifies (passed, current) · covers mechanisms-observable (partly) · claims: trip opens a breaker immediately, per subject and per breaker name, and it closes when the open window lapses with no half-open state. recordFailure opens at the threshold, forgets failures older than the window, a success resets the count but does not close an open breaker, and reset clears both. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/resilience/breaker.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/resilience/breaker.test.ts))
-- unit-test `src/lib/server/resilience/retry.test.ts` — partially verifies (passed, current) · covers no-retry-storms (partly), refusal-not-failure (partly), retry-idempotent-only (partly) · claims: retryWithin returns the first success, retries up to the configured attempts, rethrows the last failure and passes the attempt index. Backoff caps double per attempt up to maxDelayMs, and attemptMaxMs bounds each attempt. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/resilience/retry.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/resilience/retry.test.ts))
-- unit-test `src/lib/server/resilience/breaker.shared.test.ts` — partially verifies (passed, current) · covers mechanisms-observable (partly) · claims: Instances on one simulated Redis share the open state, the failure count and a reset. A breaker stays open on the instance that tripped it when Redis refuses the write but still answers reads, and a count that lost its expiry gets one with the next failure. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/resilience/breaker.shared.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/resilience/breaker.shared.test.ts))
-- unit-test `src/lib/server/resilience/bulkhead.test.ts` — verifies (passed, current) · covers bulkhead-isolates-failure, refusal-not-failure (partly) · claims: Concurrency and queue stay at their limits, a freed slot goes to the waiter, and a refusal maps to 503. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/resilience/bulkhead.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/resilience/bulkhead.test.ts))
-- unit-test `src/lib/server/resilience/shedding.test.ts` — partially verifies (passed, current) · covers mechanisms-observable (partly) · claims: Background work is shed before deferred, and critical work is never shed for load. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/resilience/shedding.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/resilience/shedding.test.ts))
+- unit-test `src/lib/server/resilience/breaker.test.ts` — stale · covers mechanisms-observable (partly) · claims: trip opens a breaker immediately, per subject and per breaker name, and it closes when the open window lapses with no half-open state. recordFailure opens at the threshold, forgets failures older than the window, a success resets the count but does not close an open breaker, and reset clears both. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/resilience/breaker.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/resilience/breaker.test.ts))
+- unit-test `src/lib/server/resilience/retry.test.ts` — stale · covers no-retry-storms (partly), refusal-not-failure (partly), retry-idempotent-only (partly) · claims: retryWithin returns the first success, retries up to the configured attempts, rethrows the last failure and passes the attempt index. Backoff caps double per attempt up to maxDelayMs, and attemptMaxMs bounds each attempt. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/resilience/retry.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/resilience/retry.test.ts))
+- unit-test `src/lib/server/resilience/exhaustion.test.ts` (4 selected test groups) — not executed · covers bulkhead-isolates-failure (partly), refusal-not-failure (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/resilience/exhaustion.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/resilience/exhaustion.test.ts))
+- db-test `src/lib/server/auth/authorization-boundary.pglite.test.ts` (2 selected test groups) — not executed · covers fallback-drops-privileges (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/authorization-boundary.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/authorization-boundary.pglite.test.ts))
+- unit-test `src/lib/server/resilience/breaker.shared.test.ts` — stale · covers mechanisms-observable (partly) · claims: Instances on one simulated Redis share the open state, the failure count and a reset. A breaker stays open on the instance that tripped it when Redis refuses the write but still answers reads, and a count that lost its expiry gets one with the next failure. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/resilience/breaker.shared.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/resilience/breaker.shared.test.ts))
+- unit-test `src/lib/server/resilience/bulkhead.test.ts` — stale · covers bulkhead-isolates-failure, refusal-not-failure (partly) · claims: Concurrency and queue stay at their limits, a freed slot goes to the waiter, and a refusal maps to 503. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/resilience/bulkhead.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/resilience/bulkhead.test.ts))
+- unit-test `src/lib/server/resilience/shedding.test.ts` — stale · covers mechanisms-observable (partly) · claims: Background work is shed before deferred, and critical work is never shed for load. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/resilience/shedding.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/resilience/shedding.test.ts))
 
 ## Proof
 
@@ -62,12 +64,12 @@ _What each check covers and its current result (generated ledger; proven = every
 
 ## Invariants
 
-- `no-retry-storms` [partially verified] Retry storms are impossible: retries draw down the same deadline as the attempt they replace, and every backoff carries full jitter so clients that failed together do not return together.
-- `bulkhead-isolates-failure` [verified] Failure of one optional capability does not block unrelated capabilities — that is the bulkhead's only job, and it is why one shared pool is not one.
-- `mechanisms-observable` [partially verified] Resilience mechanisms are observable: every refusal names its kind, every shed decision returns its reason, and a breaker logs the count and window that opened it.
+- `no-retry-storms` [not verified] Retry storms are impossible: retries draw down the same deadline as the attempt they replace, and every backoff carries full jitter so clients that failed together do not return together.
+- `bulkhead-isolates-failure` [not verified] Failure of one optional capability does not block unrelated capabilities — that is the bulkhead's only job, and it is why one shared pool is not one.
+- `mechanisms-observable` [not verified] Resilience mechanisms are observable: every refusal names its kind, every shed decision returns its reason, and a breaker logs the count and window that opened it.
 - `fallback-drops-privileges` [not verified] Fallback behaviour preserves domain safety. A fallback that widens a permission is not a fallback; degradation may only ever drop privileges.
-- `refusal-not-failure` [partially verified] A refusal is distinct from a failure. `ResilienceError` means the work never ran, so the caller knows a retry is pointless and a fallback is the only useful response.
-- `retry-idempotent-only` [partially verified] Only idempotent work is retried. The library cannot check this; the call site can, which is why the judgement lives there.
+- `refusal-not-failure` [not verified] A refusal is distinct from a failure. `ResilienceError` means the work never ran, so the caller knows a retry is pointless and a fallback is the only useful response.
+- `retry-idempotent-only` [not verified] Only idempotent work is retried. The library cannot check this; the call site can, which is why the judgement lives there.
 
 ## Emulation notes
 
@@ -79,6 +81,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - Shed by priority against pressure that rises BEFORE capacity is reached. Dropping optional work at half load is how the pool avoids being full for the work that is not optional; critical work is never shed for load alone.
 - Fail-open and fail-closed are both wrong somewhere, so make each call site declare which — `http/rate-limit.ts` splits 'slow' from 'down' for exactly this reason.
 - Count towards the breaker only failures of the dependency itself. A 4xx caused by the request, a caller's abort or a timeout after a leftover sliver of budget would open it for every other caller.
+- Put the deadline around the pool and pass its signal on; a caller that gave up is not a failure of the dependency. One success clears the breaker's count, so a dependency that fails every second call never opens it.
 
 ## Relationships
 

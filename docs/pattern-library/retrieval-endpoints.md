@@ -68,6 +68,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - Keep the chunker pure (no I/O) — that is what makes the door shareable across runtimes.
 - Mind embedding-provider daily quotas when re-ingesting a whole corpus.
+- Embed first, then replace the copy in one transaction. A document keeps at most 50 chunks here; the rest is dropped without a word.
 
 ## Relationships
 

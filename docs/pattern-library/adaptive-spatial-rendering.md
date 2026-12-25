@@ -26,6 +26,7 @@ One canonical spatial model (small solids as plain data) and one state are drawn
 - The reader must orbit or walk around the subject: the SVG baseline is one fixed isometric view
 - The pictures never change state and never need 3D: a plain SVG file is cheaper
 - Solids pass through each other at rest: the exact paint order holds only for solids that touch at most
+- Many solids must move at 60 frames a second in SVG on a low-end phone: an unfold of about 180 solids took about 120 ms a frame on a simulated one
 
 ## Alternatives
 

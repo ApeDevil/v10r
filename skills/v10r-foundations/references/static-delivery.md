@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** demonstrated · 1/4 invariants verified, 3 partial · **Risk:** medium — a page that reads the request but is not declared serves a stale or generic file; the gates exist to catch that
+**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** implemented (health: 4 stale) · 0/4 invariants verified · **Risk:** medium — a page that reads the request but is not declared serves a stale or generic file; the gates exist to catch that
 
 Every public page is a file on the CDN unless a typed declaration says why it must be rendered, with what request state, and under which render budget. A request that carries only what the file can answer never reaches a function; what still renders is bounded per instance.
 
@@ -28,29 +28,31 @@ Every public page is a file on the CDN unless a typed declaration says why it mu
 
 - `docs/stack/ops/cost-safety.md` — Rule 2, static first ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/stack/ops/cost-safety.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/stack/ops/cost-safety.md))
 - `docs/foundation/cost-efficient-design.md` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/foundation/cost-efficient-design.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/foundation/cost-efficient-design.md))
+- `scripts/cost/delivery-architectures/README.md` — Function runs and bytes of the delivery choices, replayed over every address ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/cost/delivery-architectures/README.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/cost/delivery-architectures/README.md))
 
 ## Code
 
-- `src/lib/server/http/static-delivery.ts` — DYNAMIC_PUBLIC_ROUTES, REQUEST_STATE, VISITOR_COOKIE_PATTERN ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/static-delivery.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/static-delivery.ts))
+- `src/lib/server/http/static-delivery.ts` — DYNAMIC_PUBLIC_ROUTES, REQUEST_STATE, FORM_PAGE_FILES, SIGN_IN_FIRST_PAGES ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/static-delivery.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/static-delivery.ts))
 - `src/lib/server/http/render-budget.ts` — RENDER_BUDGET for request state, DYNAMIC_RENDER_BUDGET for dynamic pages ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/render-budget.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/render-budget.ts))
 - `src/lib/server/http/render-budget.hook.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/render-budget.hook.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/render-budget.hook.ts))
 - `scripts/build/static-delivery-routes.ts` — Writes the declarations into the deployment routing table ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/build/static-delivery-routes.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/build/static-delivery-routes.ts))
+- `scripts/build/form-page-files.ts` — Writes the blank form of a page with actions as a file ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/build/form-page-files.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/build/form-page-files.ts))
 
 ## Evidence
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/server/http/static-delivery.gate.test.ts` — partially verifies (passed, current) · covers file-unless-declared (partly), request-state-budgeted (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/static-delivery.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/static-delivery.gate.test.ts))
-- unit-test `scripts/build/static-delivery-routes.test.ts` — partially verifies (passed, current) · covers declared-state-only (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/build/static-delivery-routes.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/build/static-delivery-routes.test.ts))
-- unit-test `src/lib/server/http/render-budget.test.ts` — verifies (passed, current) · covers request-state-budgeted, dynamic-render-budgeted (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/render-budget.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/render-budget.test.ts))
-- unit-test `src/lib/server/http/render-budget.hook.test.ts` — partially verifies (passed, current) · covers dynamic-render-budgeted (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/render-budget.hook.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/render-budget.hook.test.ts))
+- unit-test `src/lib/server/http/static-delivery.gate.test.ts` — stale · covers file-unless-declared (partly), request-state-budgeted (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/static-delivery.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/static-delivery.gate.test.ts))
+- unit-test `scripts/build/static-delivery-routes.test.ts` — stale · covers declared-state-only (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/build/static-delivery-routes.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/build/static-delivery-routes.test.ts))
+- unit-test `src/lib/server/http/render-budget.test.ts` — stale · covers request-state-budgeted, dynamic-render-budgeted (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/render-budget.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/render-budget.test.ts))
+- unit-test `src/lib/server/http/render-budget.hook.test.ts` — stale · covers dynamic-render-budgeted (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/render-budget.hook.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/render-budget.hook.test.ts))
 
 ## Invariants
 
-- `file-unless-declared` [partially verified] A public page is a file unless it is declared dynamic with a reason; a page cannot become a server render silently.
-- `declared-state-only` [partially verified] Only the request state a file-delivered route declares sends its requests to a function; everything else is answered by the file.
-- `request-state-budgeted` [verified] A render for request state spends a per-instance budget; past it the request is sent to the file, or refused when the file would have answered it.
-- `dynamic-render-budgeted` [partially verified] A declared dynamic page renders at most a fixed number of times per minute per instance for all visitors without an account together, and as often for each account; past that it is refused before its load runs.
+- `file-unless-declared` [not verified] A public page is a file unless it is declared dynamic with a reason; a page cannot become a server render silently.
+- `declared-state-only` [not verified] Only the request state a file-delivered route declares sends its requests to a function; everything else is answered by the file.
+- `request-state-budgeted` [not verified] A render for request state spends a per-instance budget; past it the request is sent to the file, or refused when the file would have answered it.
+- `dynamic-render-budgeted` [not verified] A declared dynamic page renders at most a fixed number of times per minute per instance for all visitors without an account together, and as often for each account; past that it is refused before its load runs.
 
 ## Emulation notes
 
@@ -58,6 +60,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - Apply what differs per visitor (theme, style, sign-in state in the shell) in the browser, or the page cannot be a file.
 - A budget counted in the process is per instance: it bounds work per instance, not requests, and never needs a metered shared counter.
 - Two adopting projects moved invariant pages and robots.txt to files independently and removed every function run for them; what stayed dynamic was declared with its reason. Security headers and personalized data must survive the move, and a redirect is still an invocation.
+- A file saves a signed-in reader a function run on client navigations, not on full page loads.
 
 ## Relationships
 

@@ -34,6 +34,7 @@ Every third-party file the app ships carries one AssetRights record (author, SPD
 - `src/lib/3d/models.ts` — Owner: Model3D.rights ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/3d/models.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/3d/models.ts))
 - `src/lib/3d/parts.ts` — Owner: PartPhoto.rights ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/3d/parts.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/3d/parts.ts))
 - `src/lib/credits/registry.ts` — assetCredits derived from the owners ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/credits/registry.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/credits/registry.ts))
+- `src/lib/credits/registry.gate.test.ts` — The folder comparison; checks the form of a license id, not the SPDX list ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/credits/registry.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/credits/registry.gate.test.ts))
 
 ## Evidence
 

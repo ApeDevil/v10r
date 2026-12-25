@@ -48,7 +48,7 @@ grants.
 | 0 | the endpoint is enabled | none | 404, no other work |
 | 1 | per-address entry limit, in process memory | none | 429 |
 | 2 | `verifyResourceAccess`: signature, issuer, audience, expiry, scope, then liveness | one indexed Neon read (liveness) | 401 / 403 challenge; 503 if it cannot run |
-| 3 | one Redis script charges the application, the account (minute and day) and the site together, all or nothing | one Redis command | 429 `exhausted` naming the bound, `Retry-After` = UTC reset + up to 30 s jitter; 503 if the store fails or is absent |
+| 3 | one Redis script charges the application, the account (minute and day) and the site together, all or nothing | one Redis request, billed per command in the script | 429 `exhausted` naming the bound, `Retry-After` = UTC reset + up to 30 s jitter; 503 if the store fails or is absent |
 | 4 | in flight, per account and per instance | none | 503 `busy` |
 | 5 | the pattern tools | none | — |
 

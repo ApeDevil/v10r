@@ -14,7 +14,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Category:** Anti-Abuse · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** medium — bot/abuse defense; misconfiguration or kill-switch misuse weakens protection
 
-A self-hosted proof-of-work captcha where the client solves a CPU-bound puzzle and the server verifies the signed challenge via altcha-lib, checks that the answer meets the required prefix (the library does not in random mode), and accepts it once within five minutes.
+A self-hosted proof-of-work captcha where the client solves a CPU-bound puzzle and the server verifies the signed challenge via altcha-lib, checks that the answer meets the required prefix (altcha-lib 2.0 does not in random mode, later releases do), and accepts it once within five minutes.
 
 **When to use:** Reach for it on public forms that need bot resistance without third-party captcha services or extra user interaction.
 
@@ -34,7 +34,7 @@ A self-hosted proof-of-work captcha where the client solves a CPU-bound puzzle a
 
 ## Code
 
-- `src/lib/server/abuse/altcha.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/abuse/altcha.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/abuse/altcha.ts))
+- `src/lib/server/abuse/altcha.ts` — Without the widget: createChallenge, solveChallenge and verifySolution of altcha-lib ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/abuse/altcha.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/abuse/altcha.ts))
 - `src/lib/components/composites/altcha/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/components/composites/altcha) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/components/composites/altcha))
 
 ## Evidence

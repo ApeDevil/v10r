@@ -70,6 +70,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - Start with AGENTS.md and llms.txt — the standards that won adoption — and advertise them in-page/headers; an unadvertised llms.txt is dead weight.
 - Make recovery hints structural (a required parameter on the error constructor), not a style guideline reviewers must remember.
+- Excerpts save an agent reading but can hide a second place that needs the same change: name the related files beside them.
 
 ## Relationships
 

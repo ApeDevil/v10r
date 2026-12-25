@@ -203,12 +203,12 @@ Three zones:
 ### Publish Flow
 
 1. Author clicks **Publish** in the kebab menu (Post > Publish) or changes status in MetadataDrawer
-2. Button transitions to inline **"Confirm publish" / "Cancel"** (persistent, not timed — accessible to keyboard/screen reader users)
+2. Button transitions to inline **"Confirm publish" / "Cancel"** (closes by itself after 10 s)
 3. On confirm: triggers `publishPost()` (RAG ingest + Neo4j sync + ISR revalidation)
 4. Button label changes to **"Update"** (for already-published posts)
 5. **"Unpublish"** available in MetadataDrawer status control
 
-No modal for publish — inline confirmation is sufficient for a reversible action. No timed auto-dismiss — fails WCAG keyboard accessibility (W3C thread #3726).
+No modal for publish — inline confirmation is sufficient for a reversible action.
 
 ### Desk Workflow
 
@@ -353,7 +353,7 @@ Posts list follows the canonical admin data table pattern: URL-as-state, GET for
 - Embed placeholder cards: `aria-label="Chart embed: sales-2024"` for screen reader users
 - Focus management: palette open/close returns focus to editor cursor, Drawer traps focus
 - Preview pane: `role="region"` with `aria-label="Post preview"` and `aria-live="polite"`
-- Publish confirmation: persistent inline (not timed) — keyboard and screen reader accessible
+- Publish confirmation: inline; the 10 s limit is an open accessibility gap (W3C thread #3726 asks for none)
 
 ---
 

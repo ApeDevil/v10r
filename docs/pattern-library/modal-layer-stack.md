@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** App Shell & Navigation · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 incomplete · 1 unverified-showcase) · **Risk:** low — structural pattern, no external services
+**Category:** App Shell & Navigation · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 stale · 1 unverified-showcase) · **Risk:** low — structural pattern, no external services
 
 One shared stack for dialogs, menus and other overlays: Escape closes only the topmost open layer, focus returns to what opened it, and the layers below stay open until they are on top (quick search, shortcuts help, session expiry).
 
@@ -46,7 +46,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - unit-test `src/lib/state/layer-stack.svelte.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Only the top layer is dismissed, and a layer does not yield to one it opened ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/layer-stack.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/layer-stack.svelte.test.ts))
 - unit-test `src/lib/state/modals.svelte.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Opening one app-level dialog replaces another, and the replaced one cannot close it ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/modals.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/modals.svelte.test.ts))
-- browser-test `tests/browser/frontend-contracts.spec.ts` (1 selected test group) — FAILED: run incomplete · claims: Escape closes the dialog and focus returns to its trigger ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/frontend-contracts.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/frontend-contracts.spec.ts))
+- browser-test `tests/browser/frontend-contracts.spec.ts` (1 selected test group) — stale · claims: Escape closes the dialog and focus returns to its trigger ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/frontend-contracts.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/frontend-contracts.spec.ts))
 
 ## Proof
 

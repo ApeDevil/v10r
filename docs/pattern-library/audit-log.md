@@ -37,6 +37,7 @@ An audit trail of privileged admin actions: who did what to which record, when. 
 
 - `src/lib/server/admin/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/admin) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/admin))
 - `src/lib/server/db/supplements.sql` — The trigger that refuses UPDATE; the Drizzle schema alone does not ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/supplements.sql) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/supplements.sql))
+- `src/lib/server/admin/audit.ts` — recordAuditEvent takes the transaction ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/admin/audit.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/admin/audit.ts))
 
 ## Evidence
 

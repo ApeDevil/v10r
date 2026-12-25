@@ -222,6 +222,7 @@ const REPO_GITLAB = 'https://gitlab.com/ApeDevil/v10r';
  * dropped because the hosts' heading-anchor scheme doesn't match ours.
  */
 function hostLinks(path: string, isDir: boolean): string {
+	if (path.startsWith('https://')) return `([live](${path}))`;
 	const clean = path.split('#')[0];
 	const view = isDir ? 'tree' : 'blob';
 	return `([GitHub](${REPO_GITHUB}/${view}/main/${clean}) · [GitLab](${REPO_GITLAB}/-/${view}/main/${clean}))`;
@@ -254,10 +255,10 @@ function pageRefLines(refs: RegRef[]): string {
 function pageProofLines(refs: RegRef[]): string {
 	return refs
 		.map((ref) => {
-			// Both showcase routes and app routes are live URLs — link them; the note trails the link.
 			const suffix = ref.kind === 'approute' ? ' (app route, no showcase)' : '';
 			const note = ref.note ? ` — ${ref.note}` : '';
-			return `- [\`${ref.path}\`](${ref.path})${suffix}${note}`;
+			const shown = ref.path.includes('[') ? `\`${ref.path}\`` : `[\`${ref.path}\`](${ref.path})`;
+			return `- ${shown}${suffix}${note}`;
 		})
 		.join('\n');
 }

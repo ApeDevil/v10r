@@ -30,6 +30,7 @@ Representative paths driven under one adverse condition at a time — cold cache
 ## Docs
 
 - `docs/blueprint/velocity/measurement.md#performance-scenario-harness` — The committed run, and which rows of the grid are still empty ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/velocity/measurement.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/velocity/measurement.md))
+- `scripts/perf/external-comparison/README.md` — The in-house resilience code beside Cockatiel, on the same scenarios ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/perf/external-comparison/README.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/perf/external-comparison/README.md))
 
 ## Code
 

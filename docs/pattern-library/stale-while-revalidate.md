@@ -62,7 +62,7 @@ _What each check covers and its current result (generated ledger; proven = every
 ## Emulation notes
 
 - Send the background refresh through the platform's after-response mechanism, not a dangling promise: on a serverless host the instance can be frozen the moment the response returns, and a refresh killed halfway leaves the value stale forever with clean logs.
-- Only one instance should refresh a shared stale key: read the shared tier first (another instance may have refreshed it already), then take a refresh claim held no longer than the TTL. Losing the claim means 'keep serving stale', never 'wait'.
+- Only one instance should refresh a shared stale key: read the shared tier first (another instance may have refreshed it already), then take a refresh claim held as long as the calculation may take, and read the store again after winning it. Losing the claim means 'keep serving stale', never 'wait'.
 - Who may read a cached value is decided by the cache key, not here: see hierarchical-cache (declared-owner-scope, key-encodes-inputs) before caching anything that differs per account.
 - The stale window is also the outage tolerance: past it a dead origin is an error. Give the refresh its own time limit, or one hung refresh holds back every later one for that key.
 

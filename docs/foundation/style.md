@@ -1,6 +1,6 @@
 # Style Randomization
 
-A visual discovery pattern that randomizes decorative styling on each visit, creating memorable first impressions while maintaining usability and accessibility.
+A visual discovery pattern that randomizes decorative styling on the first visit and keeps it until the visitor rolls again, creating memorable first impressions while maintaining usability and accessibility.
 
 ---
 
@@ -66,7 +66,7 @@ DARK                    SYSTEM                    LIGHT
     ┌────────────────┘           └────────────────┐
     │                                             │
 
-TYPOGRAPHY AXIS (randomized per visit)        PALETTE AXIS (randomized per visit)
+TYPOGRAPHY AXIS (rolled on the first visit)   PALETTE AXIS (rolled on the first visit)
 ───────────────────────────────►              ───────────────────────────────────►
 SERIF+SANS   GEOMETRIC   DISPLAY+MONO         OCEAN   SUNSET   FOREST   AURORA
 ```

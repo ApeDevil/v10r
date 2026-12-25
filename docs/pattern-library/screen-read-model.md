@@ -40,6 +40,7 @@ Frequently-read views are served from a purpose-built projection instead of rebu
 
 - `src/lib/server/db/analytics/` — Rollups the dashboards read instead of scanning events ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/db/analytics) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/db/analytics))
 - `src/routes/api/search-index/[locale]/+server.ts` — The per-locale prerendered search shard ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/search-index/[locale]/+server.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/search-index/[locale]/+server.ts))
+- `src/lib/server/perf/screen-read-growth.pglite.test.ts` — Counts the rows each screen reads at two table sizes ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/screen-read-growth.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/screen-read-growth.pglite.test.ts))
 
 ## Relationships
 

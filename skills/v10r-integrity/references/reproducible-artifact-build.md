@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Derivation & Provenance · **Tier:** deep · **Maturity (derived):** demonstrated · 1/5 invariants verified, 2 partial · **Risk:** low — the check is cheap; the failure mode is a generator added without one
+**Category:** Derivation & Provenance · **Tier:** deep · **Maturity (derived):** demonstrated (health: 2 stale) · 1/5 invariants verified, 2 partial · **Risk:** low — the check is cheap; the failure mode is a generator added without one
 
 Committed generated artifacts are proven current by the gate: regenerate-and-diff (missing and orphan outputs included) when the generator can run there, an SLSA-shaped manifest of input/output digests plus a pinned toolchain when it cannot — each artifact labelled bit-for-bit or input-addressed.
 
@@ -30,18 +30,19 @@ Committed generated artifacts are proven current by the gate: regenerate-and-dif
 
 ## Code
 
-- `scripts/patterns/build-derived.ts` — Regenerate-and-diff with orphan detection ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/patterns/build-derived.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/patterns/build-derived.ts))
+- `scripts/patterns/build-derived.ts` — Regenerate-and-diff; finds orphans among the *.md files of one folder ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/patterns/build-derived.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/patterns/build-derived.ts))
 - `scripts/mcp/build-public-excerpts.ts` — Single-file byte-compared snapshot ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/mcp/build-public-excerpts.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/mcp/build-public-excerpts.ts))
 - `scripts/wasm/build.sh` — Pinned-digest container build that writes the manifest ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/wasm/build.sh) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/wasm/build.sh))
 - `src/lib/wasm/kernel/build-manifest.json` — Image digest, bindgen version, input and output sha256 ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/wasm/kernel/build-manifest.json) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/wasm/kernel/build-manifest.json))
+- `src/lib/wasm/kernel-manifest.test.ts` — Checks the manifest where the generator cannot run ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/wasm/kernel-manifest.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/wasm/kernel-manifest.test.ts))
 
 ## Evidence
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
 - unit-test `src/lib/wasm/kernel-manifest.test.ts` — verifies (passed, current) · covers committed-artifact-gated (partly), check-missing-orphans (partly), toolchain-digest-pinned · claims: The sha256 of every input and output listed in build-manifest.json equals the recorded hash, and the bindgen version and RUST_IMAGE string agree across Cargo.toml, build.sh and the manifest. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/wasm/kernel-manifest.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/wasm/kernel-manifest.test.ts))
-- unit-test `src/lib/server/perf/snapshot.gate.test.ts` (1 selected test group) — partially verifies (passed, current) · covers committed-artifact-gated (partly) · claims: Every lab-snapshot metric stays within its accepted ceiling, every ceiling names a measured metric, and every target metric is scored against a defined budget. snapshot.json must come from a production build and carry a generatedAt timestamp and a gitSha; an unparseable timestamp counts as infinitely stale. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/snapshot.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/snapshot.gate.test.ts))
-- unit-test `src/lib/server/mcp/patterns/excerpts.test.ts` — partially verifies (passed, current) · covers committed-artifact-gated (partly), check-missing-orphans (partly) · claims: The excerpt allowlist equals its pure derivation from deep-tier registry refs, and the bundled snapshot holds every allowlisted path and no other. readAllowlistedExcerpt serves only allowlisted snapshot paths, refuses non-allowlisted, secret-looking, absolute and traversal paths, and caps returned lines. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/mcp/patterns/excerpts.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/mcp/patterns/excerpts.test.ts))
+- unit-test `src/lib/server/perf/snapshot.gate.test.ts` (1 selected test group) — stale · covers committed-artifact-gated (partly) · claims: Every lab-snapshot metric stays within its accepted ceiling, every ceiling names a measured metric, and every target metric is scored against a defined budget. snapshot.json must come from a production build and carry a generatedAt timestamp and a gitSha; an unparseable timestamp counts as infinitely stale. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/snapshot.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/snapshot.gate.test.ts))
+- unit-test `src/lib/server/mcp/patterns/excerpts.test.ts` — stale · covers committed-artifact-gated (partly), check-missing-orphans (partly) · claims: The excerpt allowlist equals its pure derivation from deep-tier registry refs, and the bundled snapshot holds every allowlisted path and no other. readAllowlistedExcerpt serves only allowlisted snapshot paths, refuses non-allowlisted, secret-looking, absolute and traversal paths, and caps returned lines. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/mcp/patterns/excerpts.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/mcp/patterns/excerpts.test.ts))
 
 ## Invariants
 

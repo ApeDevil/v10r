@@ -26,6 +26,7 @@ Covers the deployment setup — Vercel Node.js serverless is the one wired targe
 
 - [docs/blueprint/deployment.md](/docs/blueprint/deployment) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/deployment.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/deployment.md))
 - [docs/stack/ops/deployment.md](/docs/stack/deployment) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/stack/ops/deployment.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/stack/ops/deployment.md))
+- `scripts/cost/infrastructure-footprint/README.md` — Which capability needs which service, on one local build ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/cost/infrastructure-footprint/README.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/cost/infrastructure-footprint/README.md))
 
 ## Code
 

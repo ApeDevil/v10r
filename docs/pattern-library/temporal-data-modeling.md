@@ -39,7 +39,8 @@ A four-rung ladder — last write, transaction time (revision rows), valid time 
 
 ## Code
 
-- `src/lib/server/db/schema/showcase/temporal-record.ts` — Valid time + recorded_at ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/schema/showcase/temporal-record.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/schema/showcase/temporal-record.ts))
+- `src/lib/server/db/showcase/temporal.pglite.test.ts` — Start here: periods, the overlap rule and the as-of query, run ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/showcase/temporal.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/showcase/temporal.pglite.test.ts))
+- `src/lib/server/db/schema/showcase/temporal-record.ts` — Valid time + recorded_at; has neither an entity nor the overlap rule ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/schema/showcase/temporal-record.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/schema/showcase/temporal-record.ts))
 - `src/lib/server/db/showcase/queries.ts` — queryTemporalAt — the as-of query ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/showcase/queries.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/showcase/queries.ts))
 - `src/lib/server/db/schema/blog/revision.ts` — Transaction time: immutable revisions ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/schema/blog/revision.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/schema/blog/revision.ts))
 

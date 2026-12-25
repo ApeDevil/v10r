@@ -36,6 +36,8 @@ One schedule states how long each kind of record is kept; the jobs that delete, 
 
 - `src/lib/server/jobs/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/jobs) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/jobs))
 - `src/lib/server/retention/` — The schedule the jobs, the privacy page and the gates read ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/retention) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/retention))
+- `src/lib/server/retention/schedule.ts` — How long each kind is kept ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retention/schedule.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retention/schedule.ts))
+- `src/lib/server/retention/coverage.ts` — The declared ending of each table; a cascade counts only where every row has the parent ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retention/coverage.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retention/coverage.ts))
 
 ## Evidence
 

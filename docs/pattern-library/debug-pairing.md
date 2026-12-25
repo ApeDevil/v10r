@@ -45,7 +45,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 ## Proof
 
-- [`/pair/[code]`](/pair/[code]) (app route, no showcase)
+- `/pair/[code]` (app route, no showcase)
 
 ## Relationships
 
