@@ -33,6 +33,7 @@ import type { EntityKind, PatternRecord, PatternTier, Registry } from './schema.
 import {
 	type LexicalExpansion,
 	lexicalExpansion,
+	meetsAPhrase,
 	patternTerms,
 	type Scored,
 	scorePatterns,
@@ -157,7 +158,10 @@ function evidenceOf(
 			complete: [],
 			// Most of the request (IDF-weighted) is in the record's own naming fields and keywords —
 			// not only in its description — and some of it in its own name or capabilities.
-			partial: hit.structuredCoverage >= OWN_OVERLAP && hit.ownCoverage >= OWN_NAME_SHARE ? hit.matchedFields : [],
+			partial:
+				hit.structuredCoverage >= OWN_OVERLAP && hit.ownCoverage >= OWN_NAME_SHARE && meetsAPhrase(terms, pattern)
+					? hit.matchedFields
+					: [],
 			viaSynonym: false,
 		},
 		text: { complete: [], partial: hit.matchedFields, viaSynonym: false },
@@ -271,6 +275,11 @@ export const OWNER_SCORE_SHARE = 0.8;
  * rival from this share of the leader's score; for a single term, at any score.
  */
 export const TOPIC_RATIOS: Readonly<Record<number, number | undefined>> = { 1: 0, 2: 0.6 };
+/**
+ * A record that ranks this far above the leader leaves the request open, whatever its own evidence:
+ * search would list it first, so picking the other one silently hides the choice.
+ */
+export const OUTRANKS_RATIO = 1.1;
 const GRADES: readonly Scored['strength'][] = ['weak', 'partial', 'strong'];
 const rankOf = (candidate: Pick<Candidate, 'evidence' | 'complete'>) =>
 	EVIDENCE_ORDER.findIndex(
@@ -384,13 +393,17 @@ export function select(registry: Registry, request: string, semantic?: SemanticH
 		best.evidence === 'keyword' &&
 		rankOf(other) === rankOf(best) &&
 		keywordOf(other) === keywordOf(best);
-	const said = new Set(best.matched.flatMap(patternTerms));
-	const saysWholeRequest = best.complete && (asked.size <= 1 || [...asked].every((term) => said.has(term)));
+	const isWholeRequest = best.complete && asked.size === 1;
+	const isDeclared = best.complete && (best.evidence === 'name' || best.evidence === 'capability');
+	const gradedAsHigh = (other: Candidate) =>
+		asked.size === 1 || GRADES.indexOf(other.strength) >= GRADES.indexOf(best.strength);
+	const sharesShortRequest = (other: Candidate) => {
+		if (topicRatio === undefined || isWholeRequest) return false;
+		if (isDeclared) return adopts(other.id, best.id) && other.score > best.score * AMBIGUITY_RATIO;
+		return other.score > best.score * topicRatio;
+	};
 	const fitsAsWell = (other: Candidate) =>
-		other.score > 0 &&
-		(asked.size === 1 || GRADES.indexOf(other.strength) >= GRADES.indexOf(best.strength)) &&
-		(other.score > best.score ||
-			(!saysWholeRequest && topicRatio !== undefined && other.score >= best.score * topicRatio));
+		gradedAsHigh(other) && (other.score > best.score * OUTRANKS_RATIO || sharesShortRequest(other));
 	const unrelated = (other: Candidate) => !adopts(best.id, other.id) && !adopts(other.id, best.id);
 	const owningRivals = rest.filter(
 		(other) =>

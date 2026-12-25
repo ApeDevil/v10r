@@ -59,6 +59,35 @@ describe('selection: one record or an explicit ambiguity', () => {
 		expect(text).toContain('call again with "ids" naming the one you mean');
 	});
 
+	it.each([
+		['a word that is only part of a longer name', 'monitoring', 'ai-cost-monitoring'],
+		['a keyword two unrelated records carry', 'what should happen when there is a conflict', 'dynamic-attributes'],
+		['words of a short request that another record says as well', 'save draft', 'versioned-document-session'],
+		['a name another record outranks', 'notification settings and channels', 'notification-channels'],
+		['a named part whose dependent fits the rest', 'workspace on a phone', 'desk-workspace'],
+	])('%s stays open: "%s"', (_, request, leader) => {
+		const selection = select(REGISTRY, request);
+		expect(selection.status).toBe('ambiguous');
+		if (selection.status !== 'ambiguous') return;
+		expect(selection.candidates[0].id).toBe(leader);
+		expect(selection.candidates.length).toBeGreaterThan(1);
+	});
+
+	it('words scattered over a record never own a request, however many of them match', () => {
+		for (const request of ['key setup', 'processing chain', 'charting library wrapper'])
+			expect(select(REGISTRY, request).status, request).toBe('insufficient');
+	});
+
+	it('a record whose whole name or capability is said is still picked beside a similar one', () => {
+		for (const [request, id] of [
+			['rate limiting an API endpoint', 'rate-limiting'],
+			['redis cache', 'hierarchical-cache'],
+			['snackbar', 'toasts'],
+			['three.js in SvelteKit', 'threlte-integration'],
+		])
+			expect(select(REGISTRY, request), request).toMatchObject({ status: 'selected', chosen: { id } });
+	});
+
 	it('no runner-up is adopted because its score is close', () => {
 		// "hosted mcp": the MCP App provider scores close behind; only the exact record is a root.
 		const text = plan({ capabilities: ['hosted mcp'] }).text;

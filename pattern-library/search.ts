@@ -405,6 +405,19 @@ function indexOf(patterns: readonly PatternRecord[]): SearchIndex {
 	return index;
 }
 
+/**
+ * Whether the request meets the record in a phrase, not only in scattered words: two of its terms stand in
+ * one declared phrase, or one of the record's intent phrases uses any of them.
+ */
+export function meetsAPhrase(terms: ReadonlySet<string>, pattern: PatternRecord): boolean {
+	const shared = (phrase: string) => new Set(patternTerms(phrase).filter((term) => terms.has(term))).size;
+	return (
+		[pattern.id.replace(/-/g, ' '), pattern.title, ...pattern.capabilities, ...pattern.keywords].some(
+			(phrase) => shared(phrase) >= Math.min(2, terms.size),
+		) || (INTENTS[pattern.id] ?? []).some((phrase) => shared(phrase) > 0)
+	);
+}
+
 interface AskedWord {
 	said: string;
 	terms: string[];
