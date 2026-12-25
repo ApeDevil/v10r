@@ -26,4 +26,17 @@ describe('GlyphSvg', () => {
 			expect(path).not.toContain('style=');
 		}
 	});
+
+	it('draws a stage glyph by glyph, each a group placed as a whole', () => {
+		const glyphs = [
+			{ key: 'front', pose, slot: { origin: [0, 0, 0] as const, scale: 1 }, layer: 1 },
+			{ key: 'behind', pose, slot: { origin: [0.1, 0, -0.1] as const, scale: 0.5 }, layer: 0 },
+		];
+		const { body } = render(GlyphSvg, { props: { pose: glyphs, viewBox: GLYPH_VIEW_BOX } });
+		expect(body.match(/<g[^>]*>/g)).toEqual([
+			'<g transform="translate(17.3205 0) scale(0.5)">',
+			'<g transform="translate(0 0) scale(1)">',
+		]);
+		expect(body.match(/<path/g)).toHaveLength(6);
+	});
 });

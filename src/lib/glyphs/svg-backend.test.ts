@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { classStage } from '#lib/showcases/3d/product-browser/class-stage.ts';
+import { classView } from '#lib/showcases/3d/product-browser/class-view.ts';
+import { HEAT_PUMP_GLYPHS } from '#lib/showcases/3d/product-browser/heat-pump-glyphs.ts';
+import { HEAT_PUMP_CLASSES } from '#lib/showcases/3d/product-browser/heat-pump-taxonomy.ts';
 import { box, cylinder, feature, type GlyphDefinition, type GlyphSolid, glyphLibrary } from './glyph-definition.ts';
 import { facesOf } from './glyph-faces.ts';
-import { poseOf } from './glyph-pose.ts';
-import { blendPoses } from './glyph-transition.ts';
-import { facesCamera, projectPoint } from './isometric-projection.ts';
-import { SVG_UNITS, svgPaths } from './svg-backend.ts';
+import { GLYPH_LOOK } from './glyph-look.ts';
+import { poseOf, solidBounds } from './glyph-pose.ts';
+import { blendPoses, layoutGlyphs, layoutGlyphsBetween, posedTogether } from './glyph-transition.ts';
+import { endsBefore, facesCamera, pictureBox, picturesOverlap, projectPoint } from './isometric-projection.ts';
+import { glyphsBackToFront, SVG_UNITS, svgPaths, svgPicture, svgPlacement } from './svg-backend.ts';
 
 const pose = poseOf(
 	glyphLibrary([
@@ -92,5 +97,82 @@ describe('path keys', () => {
 		const keys = keysOf('before', 'round', 0.5);
 		expect(new Set(keys).size).toBe(keys.length);
 		expect(keys.length).toBeGreaterThan(keysOf('before', 'round', 0).length);
+	});
+});
+
+describe('a picture drawn again', () => {
+	const stageOf = (id: string) => {
+		const view = classView(HEAT_PUMP_CLASSES, id);
+		if (!view) throw new Error(`no class ${id}`);
+		return classStage(view, glyphLibrary(HEAT_PUMP_GLYPHS), 'narrow', { pixels: 360 }).layout;
+	};
+	const [from, to] = [stageOf('heat-pump'), stageOf('heat-pump/air-to-water')];
+	const MOMENTS = Array.from({ length: 21 }, (_, index) => index / 20);
+
+	it('gives a solid that did not change its paths back, and draws the rest anew', () => {
+		const draw = svgPicture();
+		const first = draw(pose);
+		const [shell, disc] = pose.solids;
+		const second = draw({ solids: [shell, { ...disc, at: [0.2, -0.2, 0.0077] }] });
+		const of = (paths: typeof first, feature: string) => paths.filter((path) => path.feature === feature);
+		expect(of(second, 'housing').every((path, index) => path === of(first, 'housing')[index])).toBe(true);
+		expect(of(second, 'fan').some((path) => of(first, 'fan').includes(path))).toBe(false);
+	});
+
+	it('draws every solid anew in another look', () => {
+		const draw = svgPicture();
+		const first = draw(pose);
+		const pale = { relevance: { ...GLYPH_LOOK.relevance, subject: { opacity: 0.5, wash: 0, contrast: 1 } }, contextTones: {} };
+		expect(draw(pose, pale)).toEqual(svgPaths(pose, pale));
+		expect(draw(pose)).toEqual(first);
+	});
+
+	it('says the same at every moment of an unfold as a picture drawn from nothing', () => {
+		const draw = svgPicture();
+		for (const t of [...MOMENTS, ...MOMENTS.toReversed()]) {
+			const unfolded = posedTogether(layoutGlyphsBetween(from, to, t));
+			expect(draw(unfolded)).toEqual(svgPaths(unfolded));
+		}
+	});
+
+	it('puts every glyph where the one-pose picture has it, to a tenth of a picture unit', () => {
+		for (const t of MOMENTS)
+			for (const glyph of layoutGlyphsBetween(from, to, t)) {
+				const [x, y, scale] = (svgPlacement(glyph.slot).match(/-?[\d.]+/g) ?? []).map(Number);
+				const together = new Map(svgPaths(posedTogether([glyph])).map((path) => [path.key, path.d]));
+				for (const { key, d } of svgPaths(glyph.pose)) {
+					const start = (outline: string) => cornersOf(outline.split('z')[0].slice(1))[0];
+					const [own, placed] = [start(d), start(together.get(`${glyph.key}|${key}`) ?? '')];
+					expect(Math.abs(own[0] * scale + x - placed[0])).toBeLessThan(0.15);
+					expect(Math.abs(own[1] * scale + y - placed[1])).toBeLessThan(0.15);
+				}
+			}
+	});
+
+	it('paints whole glyphs in the order their solids need, wherever two are on different layers', () => {
+		let compared = 0;
+		for (const t of MOMENTS) {
+			const glyphs = glyphsBackToFront(layoutGlyphsBetween(from, to, t));
+			const bounds = glyphs.map((glyph) => posedTogether([glyph]).solids.map(solidBounds));
+			for (let behind = 0; behind < glyphs.length; behind++)
+				for (let front = behind + 1; front < glyphs.length; front++) {
+					if (glyphs[behind].layer === glyphs[front].layer) continue;
+					for (const a of bounds[behind])
+						for (const b of bounds[front]) {
+							if (!picturesOverlap(pictureBox(a), pictureBox(b))) continue;
+							compared++;
+							expect(endsBefore(b, a) && !endsBefore(a, b)).toBe(false);
+						}
+				}
+		}
+		expect(compared).toBeGreaterThan(1000);
+	});
+
+	it('leaves a glyph at rest its pose, so only the moving one is drawn again', () => {
+		const [still, turning] = layoutGlyphs({
+			items: from.items.slice(0, 2).map((item, index) => (index === 1 ? { ...item, yaw: 0.1 } : item)),
+		});
+		expect(still.pose).toBe(from.items[0].pose);
+		expect(turning.pose).not.toBe(from.items[1].pose);
 	});
 });
