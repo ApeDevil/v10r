@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Architecture & Request Pipeline · **Tier:** light · **Maturity (derived):** implemented (health: 1 stale · 1 unverified-showcase) · **Risk:** low — read-only, network-isolated container
+**Category:** Architecture & Request Pipeline · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — read-only, network-isolated container
 
 A read-only local stdio MCP server that exposes v10r's curated pattern registry (docs, code, tests, invariants) to coding agents so they can emulate patterns instead of grepping. It serves only listed files, in bounded slices, and a refusal names what can be asked instead.
 
@@ -46,7 +46,7 @@ A read-only local stdio MCP server that exposes v10r's curated pattern registry 
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `mcp/server.test.ts` (3 selected test groups) — stale · claims: Search, card, trace, plan and excerpt answers are text-only, an unknown id lists valid ids, and a registry load failure degrades to an in-band error. File excerpts refuse absolute, traversal and denylisted paths and stay bounded. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/mcp/server.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/mcp/server.test.ts))
+- unit-test `mcp/server.test.ts` (3 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: Search, card, trace, plan and excerpt answers are text-only, an unknown id lists valid ids, and a registry load failure degrades to an in-band error. File excerpts refuse absolute, traversal and denylisted paths and stay bounded. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/mcp/server.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/mcp/server.test.ts))
 
 ## Proof
 

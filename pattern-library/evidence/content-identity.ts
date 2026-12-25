@@ -40,6 +40,8 @@ const GENERATED = [
 	/^skills\//,
 	/^docs\/pattern-library\//,
 	/^mcp\/server\.bundle\.js$/,
+	/^mcp\/local\/dist\//,
+	/^mcp\/chatgpt-plugin\/[^/]+\.zip$/,
 	/^mcp\/public-excerpts\.snapshot\.json$/,
 	/^src\/lib\/paraglide\//,
 	/\.view\.html$/,

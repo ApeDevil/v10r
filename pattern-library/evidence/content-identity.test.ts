@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -175,5 +176,22 @@ describe('isFingerprinted', () => {
 		expect(isFingerprinted('src/b.sh', named)).toBe(true);
 		expect(isFingerprinted('services/x/target/debug/x.json', named)).toBe(false);
 		expect(isFingerprinted('pattern-library/evidence/verification-ledger.json', named)).toBe(false);
+		expect(isFingerprinted('mcp/local/dist/release/integrity.json', named)).toBe(false);
+	});
+
+	it('never counts a file Git ignores, which would tie a result to one machine', () => {
+		const repository = join(import.meta.dirname, '..', '..');
+		const registry = JSON.parse(readFileSync(join(repository, 'pattern-library/registry.json'), 'utf8')) as {
+			patterns: { code: { path: string }[] }[];
+		};
+		const cited = [...new Set(registry.patterns.flatMap((record) => record.code.map((ref) => ref.path)))];
+		const ignored = execFileSync('git', ['ls-files', '-oi', '--exclude-standard', '--', ...cited], {
+			cwd: repository,
+			encoding: 'utf8',
+			maxBuffer: 64 * 1024 * 1024,
+		})
+			.split('\n')
+			.filter(Boolean);
+		expect(ignored.filter((path) => isFingerprinted(path, named))).toEqual([]);
 	});
 });

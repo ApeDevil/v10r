@@ -2248,19 +2248,17 @@
 			"record": "agent-skills",
 			"kind": "unit-test",
 			"lane": "vitest",
-			"result": "failed",
+			"result": "passed",
 			"counts": {
-				"passed": 0,
-				"failed": 1,
+				"passed": 1,
+				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
 				"skipped": 0,
 				"missing": 0
 			},
 			"missing": [],
-			"failures": [
-				"committed skills/ tree > matches the registry (run bun run skills:build) and is spec-valid: v10r-foundations/SKILL.md: expected '---\\nname: v10r-foundations\\ndescript…' to be '---\\nname: v10r-foundations\\ndescript…' // Object.is equality"
-			],
+			"failures": [],
 			"covers": [
 				{
 					"invariant": "skills-generated-gated"
@@ -2281,7 +2279,7 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T01:09:26.427Z",
+			"executedAt": "2026-12-25T01:23:53.190Z",
 			"contentIdentity": "aad9d6922eb9965b87783ccb9825158e",
 			"packages": {},
 			"invariantDigests": {
@@ -2292,7 +2290,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "ed99d68a-0e23-40c4-acf3-0cebdc39ae53"
+			"run": "6aacafa5-a1d1-47c3-b7c4-b0b2da153719"
 		},
 		{
 			"evidence": "agent-skills/renderer",
@@ -20379,27 +20377,17 @@
 			"record": "pattern-index",
 			"kind": "unit-test",
 			"lane": "vitest",
-			"result": "failed",
+			"result": "passed",
 			"counts": {
-				"passed": 786,
-				"failed": 9,
+				"passed": 795,
+				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
 				"skipped": 0,
 				"missing": 0
 			},
 			"missing": [],
-			"failures": [
-				"multi-client-core reads the same on every surface > maturity and health: expected '---\\ntitle: \"Multi-client core\"\\ndesc…' to contain '**Maturity (derived):** implemented (…'",
-				"pattern-mcp reads the same on every surface > maturity and health: expected '---\\ntitle: \"Pattern MCP\"\\ndescriptio…' to contain '**Maturity (derived):** implemented (…'",
-				"external-service-runtime reads the same on every surface > maturity and health: expected '---\\ntitle: \"External service runtime…' to contain '**Maturity (derived):** implemented (…'",
-				"component-system reads the same on every surface > maturity and health: expected '---\\ntitle: \"Component-first UI syste…' to contain '**Maturity (derived):** implemented (…'",
-				"database-bootstrap-seed reads the same on every surface > maturity and health: expected '---\\ntitle: \"Database bootstrap and s…' to contain '**Maturity (derived):** implemented (…'",
-				"asset-production-engine reads the same on every surface > maturity and health: expected '---\\ntitle: \"Asset production engine\"…' to contain '**Maturity (derived):** implemented (…'",
-				"agentic-parametric-modeling reads the same on every surface > maturity and health: expected '---\\ntitle: \"Agentic parametric model…' to contain '**Maturity (derived):** implemented (…'",
-				"main-thread-budget reads the same on every surface > maturity and health: expected '---\\ntitle: \"Main-thread budget\"\\ndes…' to contain '**Maturity (derived):** implemented (…'",
-				"software-assurance reads the same on every surface > maturity and health: expected '---\\ntitle: \"Software Assurance\"\\ndes…' to contain '**Maturity (derived):** planned (heal…'"
-			],
+			"failures": [],
 			"covers": [
 				{
 					"invariant": "surfaces-agree",
@@ -20417,7 +20405,7 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T01:09:26.427Z",
+			"executedAt": "2026-12-25T01:23:53.190Z",
 			"contentIdentity": "76d2b8a21e16ea1ae4dceb04d773d162",
 			"packages": {},
 			"invariantDigests": {
@@ -20427,7 +20415,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "ed99d68a-0e23-40c4-acf3-0cebdc39ae53"
+			"run": "6aacafa5-a1d1-47c3-b7c4-b0b2da153719"
 		},
 		{
 			"evidence": "pattern-mcp/stdio-tools-and-security",
@@ -20457,7 +20445,7 @@
 					"bun"
 				]
 			},
-			"executedAt": "2026-12-25T01:09:30.223Z",
+			"executedAt": "2026-12-25T01:27:20.999Z",
 			"contentIdentity": "8770e970c724f23fbbfeef0a03577cd3",
 			"packages": {},
 			"invariantDigests": {},
@@ -20465,7 +20453,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "bd34336c-0e0e-4be4-aefa-2bb5bdb589ea"
+			"run": "bf79696e-a815-4639-aa1f-e8b7209ca2f1"
 		},
 		{
 			"evidence": "performance-budget-ratchet/budgets-unit",
