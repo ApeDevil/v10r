@@ -79,12 +79,12 @@ export interface FaceAppearance {
 }
 
 function settled(tone: GlyphTone, relevance: GlyphRelevance, light: number, flat: boolean, look: GlyphLook) {
-	const stated =
-		relevance === 'context' ? { ...look.relevance.context, ...look.contextTones[tone] } : look.relevance[relevance];
+	const stated = look.relevance[relevance];
+	const own = relevance === 'context' ? look.contextTones[tone] : undefined;
 	return {
-		light: flat ? light : Math.max(0, 100 - (100 - light) * stated.contrast),
-		wash: stated.wash * 100,
-		opacity: stated.opacity,
+		light: flat ? light : Math.max(0, 100 - (100 - light) * (own?.contrast ?? stated.contrast)),
+		wash: (own?.wash ?? stated.wash) * 100,
+		opacity: own?.opacity ?? stated.opacity,
 	};
 }
 
