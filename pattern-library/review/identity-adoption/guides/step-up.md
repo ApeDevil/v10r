@@ -22,4 +22,6 @@ their storage, comes from the package `better-auth` (plugin `twoFactor`). Withou
 9. Seal the secret (AES-256-GCM, bound to the account) and keep only a keyed digest of each backup code. A plain hash is enough only if the code itself is long and random. Accept backup codes without regard to case and dashes.
 10. Setting up a factor must never replace a confirmed one; let the database decide it in the same statement.
 
+Added after the retry: the mark for an ended session refuses every later proof of that session too. That is right when each sign-in gets a new session id; otherwise put a number into the proof that sign-out raises.
+
 Only for v10r: the hooks into `better-auth`, `STEP_UP_REQUIRED_PATHS`, the dialog, the second kind of proof for a fresh sign-in.

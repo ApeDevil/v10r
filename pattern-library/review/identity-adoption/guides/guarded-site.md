@@ -28,4 +28,6 @@ For `route-guards`, `grant-requests` and `audit-log`. No package is needed beyon
 8. A framework may check `Origin` for forms on its own. Without one, compare it with your origin on every request that changes something, JSON included.
 9. Someone else's record and one that does not exist get the same answer, text included. Put the owner into the `where`, do not compare afterwards.
 
+Added after the retry: signing out while the session store is down leaves a token that works again later. Note its hash in the database, or answer with an error, and say which.
+
 Only for v10r: ending all sessions on a change of rights, notifications, CSV export, triggers that name the actor.

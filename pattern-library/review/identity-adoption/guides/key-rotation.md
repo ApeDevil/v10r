@@ -23,4 +23,6 @@ For `encryption-key-ring`. No package is needed, `node:crypto` is enough.
 8. Refuse bad keys when starting: wrong length, not hex, only zeros, one key twice. `Buffer.from(text, 'hex')` stops silently at the first wrong character, so check the text first, and never put it into the error.
 9. Errors of a database driver can carry the statement's parameters. Do not hand them on when they hold sealed text.
 
+Added after the retry: end the passes at some limit with an error. A server with the old setting that keeps saving would otherwise keep them going.
+
 Only for v10r: reading keys from the environment, the daily job, the list of tables to go through.

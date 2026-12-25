@@ -28,4 +28,6 @@ Give every call outside a time limit; v10r handles only calls that fail, not one
 8. Ask the **live database** what is not covered (`pg_class`, `pg_constraint`). v10r asks its schema files in a test and does not see a table made by hand. Two questions per table: how do its rows end, and if it belongs to a person, does the report give it?
 9. `on delete cascade` ends rows only when the parent's rows end. A cascade to the table itself settles nothing. The safe default for an unknown table is "open", whatever its columns are called.
 
+Added after the retry: a cascade over a column that may be null leaves the rows without a parent forever. A time limit around a transaction does not stop it: it can still commit after "incomplete" was answered, so check a flag before the last step.
+
 Only for v10r: Redis and graph copies, consent, the page for visitors, the job runner.

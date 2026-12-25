@@ -61,7 +61,7 @@ function answered<T>(work: () => Promise<T>): Promise<T | null> {
 	return Promise.race([work().catch(() => null), promise]).finally(() => clearTimeout(timer));
 }
 
-export async function open({ secret, store, deliver, log, solutionSeconds, minFillMs, limit }: Options) {
+async function openPublicForm({ secret, store, deliver, log, solutionSeconds, minFillMs, limit }: Options) {
 	const local = localStore();
 	const refuse = (status: 400 | 403 | 429, layer: string, retryAfter?: number) => {
 		log(JSON.stringify({ event: 'form_refused', layer, status }));
@@ -117,3 +117,5 @@ export async function open({ secret, store, deliver, log, solutionSeconds, minFi
 		},
 	};
 }
+
+export { openPublicForm as open };

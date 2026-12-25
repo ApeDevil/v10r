@@ -33,7 +33,7 @@ function unlock(key: Key, nonce: string, text: string, label: Buffer | null): st
 	}
 }
 
-export async function open({
+async function openVault({
 	db,
 	keys,
 	now,
@@ -107,3 +107,5 @@ export async function open({
 		},
 	};
 }
+
+export { openVault as open };

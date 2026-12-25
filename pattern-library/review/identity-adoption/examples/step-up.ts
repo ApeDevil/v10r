@@ -53,7 +53,7 @@ function codeAt(secret: Buffer, step: number): string {
 	return String(value % 1_000_000).padStart(6, '0');
 }
 
-export async function open({
+async function openStepUpGate({
 	db,
 	store,
 	now,
@@ -197,3 +197,5 @@ export async function open({
 		},
 	};
 }
+
+export { openStepUpGate as open };

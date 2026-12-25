@@ -36,4 +36,7 @@ const { verified } = await verifySolution({ challenge, solution, deriveKey, hmac
 7. One line of JSON per refusal: event, layer, status. In v10r only the sign-in gate writes it; call it at every refusal. Neither the message nor the library's error text belongs in it.
 8. Everything in `fields` and `solution` comes from outside: a solution that is not JSON, or JSON of another shape, is refused, never an exception.
 
+Added after the retry: start from `cost` 10,000 and 500 to 750 tries, about a second in Node on the machine of these trials. WebCrypto needs HTTPS or localhost. A store that only counts does not say when it starts again:
+`retryAfter` is then at most the whole window. Decide what a visitor is told when `deliver` fails; the solution is used up by then.
+
 Only for v10r: `BOT_DETECTION_MODE`, Redis, the limit per email address.

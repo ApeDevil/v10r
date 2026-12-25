@@ -56,7 +56,7 @@ function pathOnThisSite(wanted: string | null, origin: string): string {
 	return target?.origin === origin ? `/${`${target.pathname}${target.search}`.replace(/^\/+/, '')}` : '/members';
 }
 
-export async function open({
+async function openGuardedSite({
 	db,
 	sessions,
 	admins,
@@ -243,3 +243,5 @@ export async function open({
 		expireRequests: () => expire(),
 	};
 }
+
+export { openGuardedSite as open };

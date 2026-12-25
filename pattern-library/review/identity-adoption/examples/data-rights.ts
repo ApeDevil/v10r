@@ -36,7 +36,7 @@ function partOfAddress(ip: string): string {
 
 class FileLeft extends Error {}
 
-export async function open({ db, files, now }: { db: PGlite; files: Files; now: () => number }) {
+async function openDataRights({ db, files, now }: { db: PGlite; files: Files; now: () => number }) {
 	async function read(part: Part, personId: string) {
 		try {
 			const { rows } = await db.query<Record<string, unknown>>(parts[part].sql, [personId]);
@@ -104,3 +104,5 @@ export async function open({ db, files, now }: { db: PGlite; files: Files; now: 
 		},
 	};
 }
+
+export { openDataRights as open };
