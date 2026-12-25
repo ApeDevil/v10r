@@ -14767,21 +14767,21 @@
 			],
 			"observed": {
 				"runner": "vitest 4.1.12",
-				"runtime": "node 22.24.0",
+				"runtime": "node 22.23.5",
 				"platform": "linux-x64",
 				"environments": [
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T11:59:24.160Z",
-			"contentIdentity": "234a428ff6c42ed3c8516268b4dfd00b",
+			"executedAt": "2026-12-12T14:51:58.296Z",
+			"contentIdentity": "b283ad8311f39240be1ffd63f2434618",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
-				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+				"command": "bun run patterns:evidence --run"
 			},
-			"run": "f971c647-e833-4563-a71e-3e839f9d5963"
+			"run": "cd7e0d1c-0505-4bfe-85dd-3f855b8b0f55"
 		},
 		{
 			"evidence": "grant-requests/grant-lifecycle",
@@ -14790,7 +14790,7 @@
 			"lane": "vitest",
 			"result": "passed",
 			"counts": {
-				"passed": 33,
+				"passed": 21,
 				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
@@ -14813,8 +14813,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-25T11:59:24.160Z",
-			"contentIdentity": "93761dd127ab42417b482f24dc076354",
+			"executedAt": "2026-12-24T00:36:42.509Z",
+			"contentIdentity": "2a4398764bce32ce2a3df6054139b814",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"drizzle-orm": "0.45.2"
@@ -14824,7 +14824,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "f971c647-e833-4563-a71e-3e839f9d5963"
+			"run": "4c67a718-f266-481d-a3e9-97576af40413"
 		},
 		{
 			"evidence": "graph-modeling/graph-vocabulary-gate",
@@ -18790,8 +18790,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T11:59:24.160Z",
-			"contentIdentity": "9e6c17fe00cc8ce848c41a6e82d84be0",
+			"executedAt": "2026-12-25T10:46:00.397Z",
+			"contentIdentity": "2906152cad7c0101e879eb66dac7ed7c",
 			"packages": {},
 			"invariantDigests": {
 				"multi-client-core#domains-framework-free": "b68cc3f480d65c05"
@@ -18800,7 +18800,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "f971c647-e833-4563-a71e-3e839f9d5963"
+			"run": "62abb884-3d21-4cef-b9be-a54a9431880b"
 		},
 		{
 			"evidence": "multi-client-core/csrf-transport-gate",
@@ -18830,15 +18830,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T11:59:24.160Z",
-			"contentIdentity": "669a3c796d1c13e624d14da365b5a9ae",
+			"executedAt": "2026-12-25T10:46:00.397Z",
+			"contentIdentity": "ff734cd6fcf3dace4fe854cf115cb265",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "f971c647-e833-4563-a71e-3e839f9d5963"
+			"run": "62abb884-3d21-4cef-b9be-a54a9431880b"
 		},
 		{
 			"evidence": "multi-client-core/handle-chain-order",
@@ -18868,15 +18868,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T11:59:24.160Z",
-			"contentIdentity": "6c34492eec0f33303e603293fca858d1",
+			"executedAt": "2026-12-25T10:46:00.397Z",
+			"contentIdentity": "6a2d81967abb35e534a149504e9e141a",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "f971c647-e833-4563-a71e-3e839f9d5963"
+			"run": "62abb884-3d21-4cef-b9be-a54a9431880b"
 		},
 		{
 			"evidence": "multi-client-core/multi-client-tool-adapter",
@@ -18915,8 +18915,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T11:59:24.160Z",
-			"contentIdentity": "217484bcda62bd20e4119ba39250437f",
+			"executedAt": "2026-12-25T10:46:00.397Z",
+			"contentIdentity": "6d6828d36b3cf5a2e6271957e7f8c89a",
 			"packages": {},
 			"invariantDigests": {
 				"multi-client-core#tools-return-errors": "a90875d68877a420",
@@ -18926,7 +18926,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "f971c647-e833-4563-a71e-3e839f9d5963"
+			"run": "62abb884-3d21-4cef-b9be-a54a9431880b"
 		},
 		{
 			"evidence": "multi-client-core/profile-manifest-equivalence",
@@ -18961,8 +18961,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T11:59:24.160Z",
-			"contentIdentity": "8c5a6b94ee71e5e7110a7458839152e5",
+			"executedAt": "2026-12-25T10:46:00.397Z",
+			"contentIdentity": "70458a71534776c66fee517bfbeb9f56",
 			"packages": {},
 			"invariantDigests": {
 				"multi-client-core#manifest-fail-closed": "2e9252bdbca1b092"
@@ -18971,7 +18971,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "f971c647-e833-4563-a71e-3e839f9d5963"
+			"run": "62abb884-3d21-4cef-b9be-a54a9431880b"
 		},
 		{
 			"evidence": "multi-source-aggregation/check-fanout",
@@ -19844,8 +19844,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-25T11:59:24.160Z",
-			"contentIdentity": "ac75deab0e85dfd05c73bacb48ec513c",
+			"executedAt": "2026-12-25T10:46:00.397Z",
+			"contentIdentity": "82ec0fe65665506e1a0e4b9206a3438c",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"better-auth": "1.7.28",
@@ -19856,7 +19856,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "f971c647-e833-4563-a71e-3e839f9d5963"
+			"run": "62abb884-3d21-4cef-b9be-a54a9431880b"
 		},
 		{
 			"evidence": "object-storage-adapter/signed-headers",
@@ -20185,8 +20185,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-24T00:36:42.509Z",
-			"contentIdentity": "3f10f0159a962f3e1edef429b26f7322",
+			"executedAt": "2026-12-25T10:46:00.397Z",
+			"contentIdentity": "088a7bcfe9e40c0ad3097ba356fd121b",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"better-auth": "1.7.28",
@@ -20197,7 +20197,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "4c67a718-f266-481d-a3e9-97576af40413"
+			"run": "62abb884-3d21-4cef-b9be-a54a9431880b"
 		},
 		{
 			"evidence": "pattern-index/atlas-browser",
