@@ -10,7 +10,7 @@ import { localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { clearAuthPendingMarker, setAuthPendingMarker } from '#lib/state/account-shell.svelte.ts';
 import { browser } from '$app/env';
-import { goto, refreshAll } from '$app/navigation';
+import { goto } from '$app/navigation';
 import DeviceSignInRequest from './_components/DeviceSignInRequest.svelte';
 
 let { data } = $props();
@@ -215,9 +215,6 @@ async function handlePasskey() {
 			}
 		} else {
 			rememberMethod('passkey');
-			// Refresh the shared root-layout `session` (it is reused across a
-			// client-side nav, so the shell would otherwise stay logged-out).
-			await refreshAll();
 			continueAfterSignIn(data.returnTo);
 			return;
 		}
@@ -264,7 +261,6 @@ onMount(() => {
 			.then(async (result) => {
 				if (result && !result.error) {
 					rememberMethod('passkey');
-					await refreshAll();
 					continueAfterSignIn(data.returnTo);
 				}
 			})
