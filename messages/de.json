@@ -4341,6 +4341,7 @@
 	"admin_feedback_paste_wrong_sha": "er nennt einen anderen Commit als den freigegebenen",
 	"admin_feedback_paste_release_failed": "er verzeichnet ein fehlgeschlagenes Gate, Sync oder Deployment",
 	"showcase_3d_tab_mcp": "Form beschreiben, 3D-Teil erhalten",
+	"showcase_3d_mcp_breadcrumb": "Form beschreiben, 3D-Teil erhalten",
 	"showcase_3d_mcp_scope_title": "Zustandslos von Grund auf",
 	"showcase_3d_mcp_scope_body": "Nichts wird gespeichert: keine Modelldatenbank, keine Dateien, keine Konten. Die Definition ist das Modell; jeder Aufruf und jeder Link trägt sie vollständig. „Geschlossene Mannigfaltigkeit“ ist eine Netzeigenschaft, kein Urteil über Druckbarkeit oder Festigkeit.",
 	"showcase_3d_mcp_categories_heading": "Demonstrationen",

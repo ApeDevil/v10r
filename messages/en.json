@@ -4341,6 +4341,7 @@
 	"admin_feedback_paste_wrong_sha": "it names a different commit than the approved one",
 	"admin_feedback_paste_release_failed": "it records a failed gate, sync or deployment",
 	"showcase_3d_tab_mcp": "Describe a shape, get a 3D part",
+	"showcase_3d_mcp_breadcrumb": "Describe a shape, get a 3D part",
 	"showcase_3d_mcp_scope_title": "Stateless by construction",
 	"showcase_3d_mcp_scope_body": "Nothing is stored: no model database, no files, no accounts. The definition is the model; every call and every link carries all of it. \"Closed manifold\" is a mesh property, not a printability or strength verdict.",
 	"showcase_3d_mcp_categories_heading": "Demonstrations",
