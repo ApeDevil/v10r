@@ -6,7 +6,7 @@ import type { GlyphCanvasStatus } from '#lib/components/3d/glyphs/GlyphCanvas.sv
 import { GlyphSvg, webglAvailable } from '#lib/components/3d/glyphs/index.ts';
 import { MotionClock } from '#lib/components/3d/glyphs/motion-clock.state.svelte.ts';
 import { ProductBrowserExposure } from '#lib/components/experiences/index.ts';
-import { PageHeader } from '#lib/components/index.ts';
+import { ShowcaseHead } from '#lib/components/index.ts';
 import { Badge, Button, Dialog, IconButton } from '#lib/components/primitives/index.ts';
 import { EXPLAINED, EXPLAINER_SHOWN, subjectToken } from '#lib/explainers/explainer-address.ts';
 import type { GlyphDefinition } from '#lib/glyphs/glyph-definition.ts';
@@ -652,16 +652,7 @@ afterNavigate(async (navigation) => {
 <ProductBrowserExposure classId={data.classId} />
 
 <div class="page">
-	<PageHeader
-		title={m.showcase_3d_product_browser_title()}
-		description={m.showcase_3d_product_browser_description()}
-		breadcrumbs={[
-			{ label: m.nav_home(), href: '/' },
-			{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
-			{ label: m.showcase_3d_breadcrumb(), href: '/showcases/3d' },
-			{ label: m.showcase_3d_product_browser_breadcrumb() },
-		]}
-	/>
+	<ShowcaseHead compact />
 
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div

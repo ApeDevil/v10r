@@ -5,13 +5,11 @@ import ShowcaseLayout from '#lib/components/composites/showcase-layout/ShowcaseL
 import Button from '#lib/components/primitives/button/Button.svelte';
 import RadioGroup from '#lib/components/primitives/radio-group/RadioGroup.svelte';
 import type { WalkthroughActor } from '#lib/showcases/payment-walkthrough/payment-walkthrough.ts';
-import { getShowcaseCard } from '../showcases';
 
 let { data } = $props();
 
 const PLAY_INTERVAL_MS = 2400;
 
-const card = getShowcaseCard('/showcases/payment-walkthrough');
 const walkthrough = $derived(data.walkthrough);
 const copy = $derived(walkthrough.copy);
 
@@ -89,7 +87,7 @@ $effect(() => {
 });
 </script>
 
-<ShowcaseLayout {card}>
+<ShowcaseLayout>
 	<div class="page">
 		<Alert variant="warning" title={copy.banner_title} description={copy.banner_body} />
 

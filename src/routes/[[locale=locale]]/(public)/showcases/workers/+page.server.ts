@@ -45,7 +45,6 @@ export const load: PageServerLoad = async () => {
 	const queue = Object.fromEntries(rows.map((r) => [r.status, Number(r.count)]));
 
 	return {
-		title: 'Workers - Showcases',
 		platform: {
 			id: platform.id,
 			persistent: platform.persistent,

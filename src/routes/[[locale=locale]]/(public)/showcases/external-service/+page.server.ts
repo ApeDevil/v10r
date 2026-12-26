@@ -77,7 +77,6 @@ const GLOBAL_KEY = 'all';
 export const load: PageServerLoad = async () => {
 	const targets = readServiceTargets();
 	return {
-		title: 'External Service Lab - Showcases',
 		// Resolved here, in the request's locale: the client gets strings, not three dictionaries.
 		copy: externalServiceCopy(),
 		renderedAt: Date.now(),

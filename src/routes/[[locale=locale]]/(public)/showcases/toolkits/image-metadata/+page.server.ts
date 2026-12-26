@@ -52,7 +52,6 @@ export const load: PageServerLoad = async ({ locals }) => {
 	const form = await superValidate(emptyImageMetadata(''), valibot(imageMetadataSaveSchema));
 
 	return {
-		title: 'Image Metadata Reader - AI - Showcases',
 		form,
 		aiAvailable: await loadProviderRegistry()
 			.then((registry) => !!getVisionProvider(registry, locals.user?.id))

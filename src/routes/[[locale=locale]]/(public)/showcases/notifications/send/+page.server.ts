@@ -29,7 +29,6 @@ export const load: PageServerLoad = async ({ locals }) => {
 	if (!locals.user) redirect(303, localizeHref('/auth/login'));
 
 	return {
-		title: 'Send - Notifications - Showcases',
 		notificationTypes: VALID_TYPES,
 	};
 };

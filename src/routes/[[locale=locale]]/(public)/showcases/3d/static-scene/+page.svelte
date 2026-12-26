@@ -3,23 +3,12 @@ import { T } from '@threlte/core';
 import { GLTF, OrbitControls } from '@threlte/extras';
 import DemandCanvas from '#lib/components/composites/demand-canvas/DemandCanvas.svelte';
 import { BoundaryFallback } from '#lib/components/composites/index.ts';
-import { BackLink, PageHeader, ShowcaseDocs } from '#lib/components/index.ts';
+import { BackLink, ShowcaseHead } from '#lib/components/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { THRELTE_MAKE_DEFAULT } from '#lib/utils/threlte-workarounds.ts';
 </script>
 <div class="page">
-	<PageHeader
-		title={m.showcase_3d_static_title()}
-		description={m.showcase_3d_static_description()}
-		breadcrumbs={[
-			{ label: m.nav_home(), href: '/' },
-			{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
-			{ label: m.showcase_3d_breadcrumb(), href: '/showcases/3d' },
-			{ label: m.showcase_3d_static_breadcrumb() }
-		]}
-	>
-		<ShowcaseDocs />
-	</PageHeader>
+	<ShowcaseHead />
 </div>
 
 <svelte:boundary>

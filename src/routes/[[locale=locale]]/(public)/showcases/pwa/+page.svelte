@@ -6,7 +6,7 @@
  */
 import { onMount } from 'svelte';
 import { MediaQuery } from 'svelte/reactivity';
-import { Card, NavSection, PageHeader, ShowcaseDocs } from '#lib/components/composites/index.ts';
+import { Card, NavSection, ShowcaseHead } from '#lib/components/composites/index.ts';
 import { PageContainer, Stack } from '#lib/components/layout/index.ts';
 import { Badge, Button } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
@@ -42,17 +42,7 @@ const sections = $derived([
 </script>
 
 <PageContainer class="py-7">
-	<PageHeader
-		title={m.showcase_pwa_title()}
-		description={m.showcase_pwa_description()}
-		breadcrumbs={[
-			{ label: m.nav_home(), href: '/' },
-			{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
-			{ label: m.showcase_pwa_title() }
-		]}
-	>
-		<ShowcaseDocs />
-	</PageHeader>
+	<ShowcaseHead />
 
 	<NavSection {sections} />
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Alert, Card, NavSection } from '#lib/components/composites/index.ts';
+import { Alert, Card, SectionList } from '#lib/components/composites/index.ts';
 import { Stack } from '#lib/components/layout/index.ts';
 import {
 	Badge,
@@ -90,7 +90,7 @@ function formatValue(val: unknown): string {
 			<p>Seed the graph from the <a href="/showcases/db/graph/model">Model</a> page first.</p>
 		</Alert>
 	{:else}
-		<NavSection {sections} ariaLabel="Traversal sections" />
+		<SectionList {sections} />
 
 		<Stack gap="6">
 			<section id="browse">

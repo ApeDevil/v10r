@@ -10,7 +10,6 @@ import type { PageServerLoad } from './$types';
  * when the visitor asks, through `POST /api/showcases/velocity`.
  */
 export const load: PageServerLoad = () => ({
-	title: 'Data - Velocity - Showcases',
 	originMs: ORIGIN_MS,
 	stampedeCallers: STAMPEDE_CALLERS,
 	expiryWaitMs: EXPIRY_WAIT_MS,
