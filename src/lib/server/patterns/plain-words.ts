@@ -1,6 +1,6 @@
 /**
  * What each pattern does, in one sentence for a reader who does not write software. The registry's
- * `summary` stays the technical statement agents read; this is the line on the Patterns page's cards.
+ * `summary` stays the technical statement agents read; this is the line on the pattern cards and at the top of each pattern page.
  */
 export const PLAIN_WORDS: Readonly<Record<string, string>> = {
 	'multi-client-core': 'Write a feature once and use it from the website, an API, background jobs and an AI assistant.',
@@ -17,7 +17,8 @@ export const PLAIN_WORDS: Readonly<Record<string, string>> = {
 	'agentic-architecture': 'Opens an app to AI assistants without building the app a second time.',
 	'wasm-compute-kernel': 'Runs heavy calculations in the browser with fast Rust code.',
 	'external-service-runtime': 'Connects a separate service, written in another language, to the app safely.',
-	'architecture-engineering': 'Helps you decide where code runs and where data lives, and shows the reason for each choice.',
+	'architecture-engineering':
+		'Helps you decide where code runs and where data lives, and shows the reason for each choice.',
 	'app-shell-layout': 'The frame around every page: menu, content and footer.',
 	'responsive-sidebar': "A side menu on a computer that becomes a drawer within thumb's reach on a phone.",
 	'navigation-structure': 'A menu where a click always opens the page and its subpages appear when you need them.',
@@ -37,7 +38,8 @@ export const PLAIN_WORDS: Readonly<Record<string, string>> = {
 	'design-tokens': 'Sizes, spacing and screen widths defined in one place and used everywhere.',
 	'tonal-elevation': 'Panels, menus and dialogs get lighter or darker by themselves to show what lies on top.',
 	'fluid-styling': 'Text and spacing that adapt smoothly from a phone to a large screen.',
-	'schema-validated-forms': 'Forms that check their input in the browser and again on the server, from one set of rules.',
+	'schema-validated-forms':
+		'Forms that check their input in the browser and again on the server, from one set of rules.',
 	'validation-timing': 'Decides when a form points out a mistake: while typing, after leaving a field, or on sending.',
 	'multi-step-forms': 'Long forms split into steps, with lists that grow and fields that depend on each other.',
 	'auth-forms': 'Sign-in and sign-up forms that work without a password.',

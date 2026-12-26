@@ -1,0 +1,134 @@
+import type { Locale } from '#lib/i18n/index.ts';
+import { showcases } from '#lib/showcases/catalog/registry.ts';
+import lexiconJson from '#patterns/lexicon.json';
+import type { Lexicon } from '#patterns/lexicon.ts';
+import { INFRASTRUCTURE_NEEDS, needDeclaration } from '#patterns/schema.ts';
+import type { Catalog } from './catalog';
+import { PLAIN_WORDS } from './plain-words';
+import { PATTERN_BY_ID, type PatternRecord, REGISTRY } from './registry';
+import { showcasePage } from './shown-at';
+
+const NOT_PUBLIC = /^\/(admin|account|api|pair)(\/|$)|\[/;
+
+const SHOWCASE_PLATES: ReadonlySet<string> = new Set(showcases.map((card) => card.href.slice('/showcases/'.length)));
+
+const CATEGORY_PLATE: Readonly<Record<string, string>> = {
+	architecture: 'cycle',
+	'app-shell': 'shell',
+	ui: 'ui',
+	forms: 'forms',
+	i18n: 'i18n',
+	'docs-ax': 'ax',
+	databases: 'db',
+	'db-ops': 'db',
+	identity: 'auth',
+	'anti-abuse': 'abuse',
+	'admin-privacy': 'privacy',
+	ai: 'ai',
+	'office-workflows': 'toolkits',
+	analytics: 'analytics',
+	notifications: 'notifications',
+	jobs: 'jobs',
+	pwa: 'pwa',
+	viz: 'viz',
+	'3d': '3d',
+	content: 'read-aloud',
+	desk: 'dynamic-attributes',
+	integrations: 'external-service',
+	'velocity-interaction': 'velocity',
+	'velocity-data': 'velocity',
+	'velocity-runtime': 'velocity',
+	'velocity-measurement': 'observability',
+	'integrity-truth': 'observability',
+	'integrity-derivation': 'lexicon',
+	'integrity-execution': 'jobs',
+};
+
+export interface PatternCard {
+	id: string;
+	title: string;
+	plain: string;
+	plate: string;
+	live: string | null;
+	maturity: string;
+	terms: string;
+}
+
+export interface PatternArea {
+	id: string;
+	cards: PatternCard[];
+}
+
+export function liveDemoOf(record: PatternRecord): string | null {
+	return record.evidence.find((entry) => entry.kind === 'showcase' && !NOT_PUBLIC.test(entry.path))?.path ?? null;
+}
+
+export function plateOf(record: PatternRecord): string {
+	const demo = liveDemoOf(record);
+	const showcase = demo && showcasePage(demo).match(/^\/showcases\/([^/]+)/)?.[1];
+	return showcase && SHOWCASE_PLATES.has(showcase) ? showcase : CATEGORY_PLATE[record.category];
+}
+
+export const plainWordsOf = (id: string): string => PLAIN_WORDS[id] ?? '';
+
+const wordsOf = (text: string) =>
+	text
+		.toLowerCase()
+		.split(/[^\p{L}\p{N}]+/u)
+		.filter(Boolean);
+
+function searchTerms(record: PatternRecord, plain: string, locale: Locale): string {
+	const shown = new Set(wordsOf(`${record.title} ${plain}`));
+	const labels = (lexiconJson as unknown as Lexicon).entries
+		.filter((entry) => entry.target.kind === 'record' && entry.target.id === record.id)
+		.flatMap((entry) => entry.labels.filter((label) => label.lang === 'en' || label.lang === locale))
+		.map((label) => label.text);
+	const words = new Set([...record.keywords, ...record.capabilities, ...labels].flatMap(wordsOf));
+	return [...words].filter((word) => !shown.has(word)).join(' ');
+}
+
+export function patternAreas(catalog: Catalog, locale: Locale): PatternArea[] {
+	return catalog.groups.map((group) => ({
+		id: REGISTRY.groups.find((entry) => entry.title === group.title)?.id ?? group.title,
+		cards: group.categories
+			.flatMap((category) => category.patterns)
+			.map(({ id, title, maturity }) => {
+				const record = PATTERN_BY_ID.get(id) as PatternRecord;
+				const plain = plainWordsOf(id);
+				return {
+					id,
+					title,
+					plain,
+					plate: plateOf(record),
+					live: liveDemoOf(record),
+					maturity,
+					terms: searchTerms(record, plain, locale),
+				};
+			}),
+	}));
+}
+
+export interface PatternUse {
+	when: string;
+	avoid: string[];
+	services: string[];
+	buildsOn: Array<{ id: string; title: string }>;
+	neededBy: Array<{ id: string; title: string }>;
+}
+
+const named = ({ id, title }: PatternRecord) => ({ id, title });
+
+export function patternUse(record: PatternRecord): PatternUse {
+	const services = record.needs.map(needDeclaration).filter((entry) => entry.level === 'required');
+	return {
+		when: record.when_to_use,
+		avoid: record.avoid_when,
+		services: services.map(({ need }) => INFRASTRUCTURE_NEEDS.find((entry) => entry.id === need)?.title ?? need),
+		buildsOn: REGISTRY.patterns
+			.filter((entry) => record.builds_on.some((relation) => relation.id === entry.id))
+			.map(named),
+		neededBy: REGISTRY.patterns
+			.filter((entry) => entry.builds_on.some((relation) => relation.id === record.id))
+			.map(named),
+	};
+}

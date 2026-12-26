@@ -1,4 +1,5 @@
 <script lang="ts">
+import type { Snippet } from 'svelte';
 import { BackLink, createScrollSpy, MarkdownProse, NavSection, PageHeader } from '#lib/components/composites/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import { DOCS_LANG } from '#lib/docs/language.ts';
@@ -29,6 +30,8 @@ interface Props {
 	headLang?: string;
 	/** The control that reads the whole page, drawn by the pipeline when the document has enough to read. */
 	wholeReading?: string;
+	/** What the reader sees between the title and the document. */
+	children?: Snippet;
 }
 
 let {
@@ -42,6 +45,7 @@ let {
 	lang = DOCS_LANG,
 	headLang,
 	wholeReading,
+	children,
 }: Props = $props();
 
 // The whole reading, in the header, starts at the title block and runs through the text: these are
@@ -95,6 +99,8 @@ $effect(() => {
 			{#if wholeReading}<div class="read-aloud-whole" {lang}>{@html wholeReading}</div>{/if}
 		</PageHeader>
 	</div>
+
+	{@render children?.()}
 
 	{#if chipSections.length > 0}
 		<div class="toc-mobile">

@@ -14,6 +14,7 @@ export * from './command';
 export * from './command-palette';
 export * from './confirm-dialog';
 export * from './context-menu';
+export * from './copy-block';
 export * from './diag-grid';
 export * from './discipline-map';
 export * from './draft-recovery-notice';

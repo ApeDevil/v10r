@@ -1,7 +1,8 @@
 import { type DocEntry, STACK_LAYER_ORDER } from '#lib/docs/types.ts';
 import { getManifest } from '#lib/server/docs/loader.ts';
+import { stackOverview } from './_sections/stack-overview.ts';
 
-export const load = () => {
+export const load = ({ locals: { locale } }) => {
 	const entries = getManifest().stack;
 	const byLayer = new Map<string, DocEntry[]>();
 	for (const e of entries) {
@@ -18,5 +19,5 @@ export const load = () => {
 			ordered.push({ layer: layer as (typeof STACK_LAYER_ORDER)[number], items });
 		}
 	}
-	return { title: 'Stack — Docs', layers: ordered };
+	return { title: 'Stack — Docs', overview: stackOverview(locale), layers: ordered };
 };
