@@ -80,11 +80,14 @@ _What each check covers and its current result (generated ledger)._
 
 - Do not build a second registry or a push channel first: the turn's own response stream already ends in the one browser that asked. With the AI SDK that is a tool without execute plus onToolCall and addToolOutput.
 - Write your own sendAutomaticallyWhen. The stock 'last assistant message is complete with tool calls' predicate also fires on steps that ended on a server tool and would resend a turn waiting at an approval.
+- Before you continue, look for an open approval in the whole step: the session here still misses one beside a settled client action.
 - On a continuation, start the stream with the client's existing assistant message id, or the SDK client appends a second bubble.
 - Declare each action once (name, input schema, timeout) in a module neither side's framework appears in; derive the model-facing schema and the client-side validation from it.
 - Let the model supply ids only; have the handler fetch names and types from an owner-scoped route as the signed-in user.
 - Give the agent less than the user where a human would be asked first (unsaved work, the conversation's own panel).
 - Bound client actions per user turn — each result starts another model request.
+- Check the abort signal after every wait, or an action reported as timed out still acts.
+- The thread comes from the browser here. If your server keeps it, store open calls and claim each result and decision once.
 - WebMCP registerTool or a UI SDK action list can be generated from the same contracts for external agents; treat them as optional adapters, not as the architecture.
 
 ## Relationships

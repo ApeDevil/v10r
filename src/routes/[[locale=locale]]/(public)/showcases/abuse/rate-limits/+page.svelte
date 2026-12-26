@@ -39,7 +39,7 @@ let { data } = $props();
 		</div>
 
 		<p class="card-note">
-			Redis-unavailable behavior differs by environment: <em>fail closed</em> in production, fall through in dev.
+			Without Redis, production counts each limit in process memory, <em>per instance</em>; dev does not limit.
 		</p>
 	</Card>
 </Stack>

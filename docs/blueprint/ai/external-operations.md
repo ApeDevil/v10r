@@ -6,8 +6,7 @@ path every external operation takes, from the model's call to the receipt. The M
 (guard, fingerprints, projection) are in [mcp-client.md](./mcp-client.md). The A2A agent is in
 [agent-to-agent.md](./agent-to-agent.md).
 
-Status (2026-11-24): **built and wired to the deskbot** for MCP. A2A has a registration point,
-but no adapter is wired to it yet.
+Status: **built and wired to the deskbot** for MCP, and for A2A when the operator lists peers.
 
 ## Problem
 
@@ -18,9 +17,7 @@ The model calls a tool another party operates. Three things can go wrong:
 - a lost answer is reported as a failure, and somebody retries a mutation that already
   happened.
 
-The in-memory receipt store that the MCP client shipped with cannot survive a restart, and
-it cannot see a second instance. It therefore does not hold any of these lines in
-production.
+Memory alone cannot prevent this: it is lost at a restart and unseen by a second instance.
 
 ## Decision
 
@@ -35,9 +32,8 @@ to every protocol:
 
 Each protocol plugs in through one `ExternalOperationAdapter` (`prepare` · `verify` ·
 `execute`). The domain imports no protocol: adapters are passed in as
-`ExternalOperationAdapters`, a map keyed by protocol. `externalOperationAdapters(actor)` in
-`server/ai/proposals/external-approval.ts` is the registration point, and today it holds only
-`mcp`.
+`ExternalOperationAdapters`, a map keyed by protocol. `externalOperationAdapters()` in
+`server/ai/proposals/external-approval.ts` is the registration point.
 
 ```
 model calls mcp_<peer>_<tool>

@@ -113,7 +113,8 @@ for clients that were never authorized is deferred until it is observed.
   tokens and the refresh tokens of that (user, client) in one transaction. Upstream's
   `delete-consent` leaves refresh tokens alive, which is why the revocation is ours. The
   test asserts that the very next call is refused with 401 `invalid_token` and that the old
-  refresh token is dead.
+  refresh token is dead. An access token from before works again if the user connects the
+  same application again within its 15 minutes.
 - **Suspension window: the next request.** A ban (`user.banned`) fails the same liveness query.
 
 The cost is one database round trip per MCP call. That is the price of an immediate revocation
@@ -146,8 +147,7 @@ without introspection. A short-lived cache would reopen the window by its TTL, s
   against the `redirect_uri` in the signed request (whose signature the endpoint verified) and
   the client's registered redirect URIs (loopback may vary its port, RFC 8252), and the
   redirect permits exactly that callback. Anything else is refused as an expired request.
-  Shipped without this, every Allow answered 500 (`redirect_external_not_allowed`) on
-  2026-11-26; the route-level tests now run the page through SvelteKit's own action pipeline.
+  The route-level tests run the page through SvelteKit's own action pipeline.
 - **No-JavaScript submissions.** Browsers apply CSP `form-action` to the redirect after a
   native form POST, so the page adds its registered callback's origin (or a native app's
   scheme) to `form-action` for that response only (`authorizationFormActionSource`, applied
@@ -176,8 +176,8 @@ No token, hash or secret reaches the page. The list is service-agnostic.
 | In flight | 4 per instance, 2 per account | instance memory | Stops a burst stacking WASM heaps on one instance |
 | Per call | schema, size estimate, 100 000 triangles, 2.5 MB GLB, 8 s deadline, `maxDuration` 30 s | — | `MCP_3D_BUDGET`, `MCP_3D_RUN_MS` |
 
-Rate limits use Upstash and fail closed in production when Redis is unavailable
-(`rate-limit.ts`). The in-flight bound is per instance by design.
+Without Redis, each limit counts per instance ([rate-limits.md](../abuse/rate-limits.md)). The
+in-flight bound is per instance by design.
 
 **Worst case (estimated, not load-tested):**
 - **Measured inputs:** the heaviest example runs in under 260 ms at p95 with about 220 MiB peak RSS ([parametric-modeling.md](../3d/parametric-modeling.md) § Performance).
@@ -208,7 +208,7 @@ endpoint reads the session cookie**:
 - 3D takes an OAuth access token in the `Authorization` header;
 - public is read-only and unauthenticated.
 
-A cross-site request carries nothing to abuse. The comment on the exemption now says this and
+A cross-site request carries nothing to abuse. The exemption's comment
 forbids a `locals.user` fallback on any MCP route. The authorization page itself is a
 form action, origin-checked like every form, and the consent endpoint is Better Auth's (its
 own CSRF).
@@ -216,8 +216,7 @@ own CSRF).
 **The token endpoint must accept cross-site forms.** A host exchanges its code server-to-server
 as a form POST with no `Origin` (RFC 6749 §4.1.3), like revocation and introspection.
 SvelteKit 3's built-in cross-site form check refuses exactly that, runs before any hook, in
-production only, and has no per-route exception. It answered every token exchange with 403
-(found by the first ChatGPT connection, 2026-11-26). So the app owns the rule:
+production only, and has no per-route exception. So the app owns the rule:
 `csrf.trustedOrigins: ['*']` turns the framework check off, and `crossSiteFormCheck`, first in
 the hook chain after `securityHeaders`, applies the identical predicate
 (`isCrossSiteFormSubmission`) to every route except `OAUTH_SERVER_TO_SERVER_PATHS`

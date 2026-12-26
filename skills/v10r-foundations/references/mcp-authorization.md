@@ -77,6 +77,8 @@ _What each check covers and its current result (generated ledger)._
 - Link clients to the resources at registration (clientRegistrationDefaultResources), or authorize fails with invalid_target.
 - Upstream delete-consent leaves refresh tokens alive; revoke tokens yourself.
 - The PRM resource must equal the URL the user pastes, exactly (Claude compares them).
+- If another server issues the tokens, rebuild only the resource half (resource-access.ts, application-authorizations.ts, application-identity.ts); it sends no email.
+- Give the key read and the liveness query a time limit of your own: here only an error becomes 503, and silence waits.
 
 ## Relationships
 
