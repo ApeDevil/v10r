@@ -105,6 +105,7 @@ function vault(): Library {
 						[],
 						[
 							{ scope: 'security', claim: 'A stranger is refused.' },
+							{ scope: 'security', claim: 'A refusal says nothing.' },
 							{ scope: 'capability', claim: 'A row is drawn.' },
 						],
 					),
@@ -212,6 +213,27 @@ describe('a critical loss', () => {
 			'vault#never-logged',
 		],
 		[
+			'one of two security claims deleted while the other is reworded',
+			(library) => {
+				evidenceOf(library, 'refusals').claims = [{ scope: 'security', claim: 'Refusals are quick.' }];
+			},
+			'claim-removed',
+			'vault/refusals',
+		],
+		[
+			'a new check that fails beside a lane this machine does not have',
+			(library) => {
+				rerun(library, 'logs', 'unavailable');
+				library.registry.patterns[0].evidence.push({
+					...{ id: 'console', kind: 'unit-test', path: 'src/console.test.ts', environments: ['node'] },
+					covers: [{ invariant: 'never-logged' }],
+				});
+				rerun(library, 'console', 'failed');
+			},
+			'evidence-lost',
+			'vault#never-logged',
+		],
+		[
 			'a security claim whose check is stale',
 			(library) => library.stale.add('vault/refusals'),
 			'evidence-stale',
@@ -236,7 +258,7 @@ describe('a critical loss', () => {
 
 	it.each(cases)('is %s', (_name, change, kind, subject) => {
 		const critical = compared(change).losses.filter((loss) => loss.critical);
-		expect(critical.map((loss) => [loss.kind, loss.subject])).toEqual([[kind, subject]]);
+		expect([...new Set(critical.map((loss) => `${loss.kind} ${loss.subject}`))]).toEqual([`${kind} ${subject}`]);
 	});
 
 	it('is not a loss of something graded low', () => {

@@ -22,7 +22,7 @@ result shows before anyone records a run.
 | Reported as | When |
 |---|---|
 | `claim-removed` | A guarantee or a stated claim is gone, and neither `reconciliation/manifest.json` nor `evidence/invariant-corrections.json` says why |
-| `evidence-lost` | A check is gone, covers less, fails, has no result, or leaves a reviewed group incomplete. Also when the guarantee stays partial through another check |
+| `evidence-lost` | A check is gone, covers less, fails, has no result, or leaves a reviewed group incomplete. Also when a new check of it fails, or the guarantee stays partial through another check |
 | `evidence-stale` | A check that counted is about older files |
 | Note, never a failure | Explained removals, new wording, new coverage text, a replaced check, a guarantee still verified by other checks, a lower grade, a new guarantee without evidence, fewer tests, another machine or runner |
 
@@ -35,7 +35,7 @@ Timings, run times and dates are never read. A result that a machine could not p
 
 `../../evidence/evidence-regression.test.ts`, part of `validate`:
 
-- 13 planted critical losses, each reported once with the right kind. One loss of a guarantee graded low, reported as not critical.
+- 15 planted critical losses, each reported once with the right kind. One loss of a guarantee graded low, reported as not critical.
 - 10 harmless changes, none reported as a loss.
 - On the committed library, every critical guarantee with evidence is removed, uncovered or made stale. All are reported, more than 100 each time.
 

@@ -69,7 +69,7 @@ export interface EvidenceRegression {
 	notes: EvidenceNote[];
 }
 
-const STRENGTH: Record<InvariantStatus, number> = { verified: 2, partial: 1, unverified: 0, failing: 0 };
+const STRENGTH: Record<InvariantStatus, number> = { verified: 2, partial: 1, unverified: 0, failing: -1 };
 const RISK_ORDER = ['low', 'medium', 'high'] as const;
 
 /** Why a revision cannot be compared, or nothing. */
@@ -127,23 +127,23 @@ type Explanation = { kind: LossKind | 'environment' | 'replaced-check'; text: st
 function lostSupport(
 	evidence: string,
 	{ record, invariant }: InvariantDerivation & { record: string },
-	then: RevisionIndex,
-	now: RevisionIndex,
+	older: RevisionIndex,
+	newer: RevisionIndex,
 	at: { evidence: string; record: string; invariant: string },
 ): Explanation {
-	const before = supportOf(then.decisions.get(evidence), invariant);
-	const decision = now.decisions.get(at.evidence);
+	const before = supportOf(older.decisions.get(evidence), invariant);
+	const decision = newer.decisions.get(at.evidence);
 	const after = supportOf(decision, at.invariant);
 	if (after >= before) return undefined;
 	const named = `\`${evidence}\``;
-	const declaredThen = then.declarations.get(evidence);
-	const declaredNow = now.declarations.get(at.evidence);
+	const declaredThen = older.declarations.get(evidence);
+	const declaredNow = newer.declarations.get(at.evidence);
 	if (!declaredNow || !decision) {
-		const others = [...now.declarations].filter(
+		const others = [...newer.declarations].filter(
 			([id, entry]) =>
 				id.startsWith(`${at.record}/`) &&
-				supportOf(now.decisions.get(id), at.invariant) >= before &&
-				!then.declarations.has(id) &&
+				supportOf(newer.decisions.get(id), at.invariant) >= before &&
+				!older.declarations.has(id) &&
 				entry,
 		);
 		if (others.some(([, entry]) => declaredThen && sameCheck(declaredThen, entry))) return undefined;
@@ -165,12 +165,10 @@ function lostSupport(
 	return { kind: 'evidence-lost', text: `${named} no longer completes a reviewed group of checks` };
 }
 
-export function evidenceRegressions(base: EvidenceRevision, head: EvidenceRevision): EvidenceRegression {
-	const then = indexOf(base);
-	const now = indexOf(head);
-	const losses: EvidenceLoss[] = [];
-	const notes: EvidenceNote[] = [];
+type Findings = Pick<EvidenceRegression, 'losses' | 'notes'>;
 
+/** Both revisions, and where the newer one keeps what the older one names. */
+function pairOf(base: EvidenceRevision, head: EvidenceRevision) {
 	const knownMoves = new Set(base.reconciled.map(({ previousId }) => previousId));
 	const moves = new Map(
 		head.reconciled.filter(({ previousId }) => !knownMoves.has(previousId)).map((move) => [move.previousId, move]),
@@ -190,26 +188,37 @@ export function evidenceRegressions(base: EvidenceRevision, head: EvidenceRevisi
 		const [record, id] = evidence.split('/');
 		return `${recordNow(record)}/${id}`;
 	};
+	return {
+		...{ base, head, older: indexOf(base), newer: indexOf(head) },
+		...{ moves, corrections, recordNow, invariantNow, evidenceNow },
+	};
+}
+type RevisionPair = ReturnType<typeof pairOf>;
+
+function comparedGuarantees(pair: RevisionPair): Findings & { critical: number } {
+	const { base, head, older, newer, moves, corrections, recordNow, invariantNow, evidenceNow } = pair;
+	const losses: EvidenceLoss[] = [];
+	const notes: EvidenceNote[] = [];
 	/** The base decides: a change that loses evidence cannot excuse itself by lowering the risk. */
 	const riskOf = (invariant: string): EvidenceLoss['risk'] =>
 		head.risks[invariantNow(invariant)] === 'high' ? 'high' : (base.risks[invariant] ?? 'ungraded');
 	const isCritical = (risk: EvidenceLoss['risk']) => risk === 'high' || risk === 'ungraded';
 
 	let critical = 0;
-	for (const guarantee of then.guarantees.values()) {
+	for (const guarantee of older.guarantees.values()) {
 		const { invariant, record, status, inherited } = guarantee;
 		const risk = riskOf(invariant);
 		if (isCritical(risk)) critical++;
 		const subject = invariant;
-		const text = then.texts.get(invariant) ?? '';
+		const text = older.texts.get(invariant) ?? '';
 		const at = { record: recordNow(record), invariant: invariantNow(invariant) };
-		const today = now.guarantees.get(`${at.record} ${at.invariant}`);
+		const today = newer.guarantees.get(`${at.record} ${at.invariant}`);
 		if (!today) {
 			const explained = moves.get(record) ?? corrections.get(`${record} ${text}`);
 			const [, key] = invariant.split('#');
-			const added = [...now.texts.keys()].filter((id) => !then.texts.has(id));
-			const moved = inherited ? undefined : added.find((id) => now.texts.get(id) === text);
-			const movedStatus = moved && now.guarantees.get(`${moved.split('#')[0]} ${moved}`)?.status;
+			const added = [...newer.texts.keys()].filter((id) => !older.texts.has(id));
+			const moved = inherited ? undefined : added.find((id) => newer.texts.get(id) === text);
+			const movedStatus = moved && newer.guarantees.get(`${moved.split('#')[0]} ${moved}`)?.status;
 			const namesake = added.find((id) => id.endsWith(`#${key}`));
 			if (explained) notes.push({ kind: 'explained-removal', subject, detail: explained.reason });
 			else if (moved && movedStatus && STRENGTH[movedStatus] >= STRENGTH[status])
@@ -223,35 +232,37 @@ export function evidenceRegressions(base: EvidenceRevision, head: EvidenceRevisi
 				});
 			continue;
 		}
-		const textNow = now.texts.get(at.invariant) ?? '';
+		const textNow = newer.texts.get(at.invariant) ?? '';
 		if (!inherited && textNow !== text) notes.push({ kind: 'wording', subject, detail: `Was: ${text} Is: ${textNow}` });
 		const riskBefore = base.risks[invariant];
 		const riskAfter = head.risks[at.invariant];
 		if (!inherited && riskBefore && riskAfter && RISK_ORDER.indexOf(riskAfter) < RISK_ORDER.indexOf(riskBefore))
 			notes.push({ kind: 'lowered-risk', subject, detail: `${riskBefore}, now ${riskAfter}` });
 
-		const explanations = [...then.decisions.keys()]
+		const explanations = [...older.decisions.keys()]
 			.filter((id) => id.startsWith(`${record}/`))
 			.flatMap((id) => {
-				const coverage = coverageOf(now.declarations.get(evidenceNow(id)), at.record, at.invariant)?.partial;
-				const coverageBefore = coverageOf(then.declarations.get(id), record, invariant)?.partial;
+				const coverage = coverageOf(newer.declarations.get(evidenceNow(id)), at.record, at.invariant)?.partial;
+				const coverageBefore = coverageOf(older.declarations.get(id), record, invariant)?.partial;
 				if (coverage && coverageBefore && coverage !== coverageBefore)
 					notes.push({
 						kind: 'coverage-text',
 						subject,
 						detail: `\`${id}\` was: ${coverageBefore} Is: ${coverage}`,
 					});
-				return lostSupport(id, guarantee, then, now, { evidence: evidenceNow(id), ...at }) ?? [];
+				return lostSupport(id, guarantee, older, newer, { evidence: evidenceNow(id), ...at }) ?? [];
 			});
 		for (const { kind, text: detail } of explanations)
 			if (kind === 'environment' || kind === 'replaced-check') notes.push({ kind, subject, detail });
 			else if (today.status === 'verified') notes.push({ kind: 'still-verified', subject, detail });
 		if (today.status === 'verified') continue;
 		const dropped = STRENGTH[today.status] < STRENGTH[status];
-		if (dropped && explanations.length === 0)
+		const isFailing = today.status === 'failing';
+		const hasLoss = explanations.some(({ kind }) => (LOSS_KINDS as readonly string[]).includes(kind));
+		if (dropped && !hasLoss && (isFailing || explanations.length === 0))
 			explanations.push({
 				kind: 'evidence-lost',
-				text: today.status === 'failing' ? `failing: ${today.by.join(', ')}` : 'its status fell',
+				text: isFailing ? `failing: ${today.by.join(', ')}` : 'its status fell',
 			});
 		for (const kind of LOSS_KINDS) {
 			const reasons = explanations.filter((entry) => entry.kind === kind);
@@ -263,19 +274,30 @@ export function evidenceRegressions(base: EvidenceRevision, head: EvidenceRevisi
 		}
 	}
 
+	for (const [id, { invariant, inherited, status }] of newer.guarantees) {
+		const isNew = !older.guarantees.has(id) && ![...moves.values()].some(({ target }) => id.startsWith(`${target} `));
+		if (isNew && !inherited && status === 'unverified')
+			notes.push({ kind: 'new-without-evidence', subject: invariant, detail: head.risks[invariant] ?? 'ungraded' });
+	}
+	return { losses, notes, critical };
+}
+
+function comparedClaims({ older, newer, moves, recordNow, evidenceNow }: RevisionPair): Findings & { claims: number } {
+	const losses: EvidenceLoss[] = [];
+	const notes: EvidenceNote[] = [];
 	let claims = 0;
-	for (const [evidence, declared] of then.declarations) {
-		if (!then.decisions.get(evidence)?.counts) continue;
+	for (const [evidence, declared] of older.declarations) {
+		if (!older.decisions.get(evidence)?.counts) continue;
 		const [record] = evidence.split('/');
 		const id = evidenceNow(evidence);
-		const entry = now.declarations.get(id);
+		const entry = newer.declarations.get(id);
 		for (const { scope, claim } of declared.claims ?? []) {
 			claims++;
 			const isSecurity = scope === 'security';
 			const loss = {
 				...{ subject: evidence, record, risk: isSecurity ? 'high' : 'low', critical: isSecurity, was: 'stated' },
 			} as const;
-			const holders = [...now.declarations].filter(
+			const holders = [...newer.declarations].filter(
 				([other, { claims: stated = [] }]) =>
 					other.startsWith(`${recordNow(record)}/`) && stated.some((one) => one.claim === claim),
 			);
@@ -287,13 +309,17 @@ export function evidenceRegressions(base: EvidenceRevision, head: EvidenceRevisi
 				const covers = (entry?.covers ?? []).filter(
 					({ invariant }) => !declared.covers.some((old) => old.invariant === invariant),
 				);
-				if (added.length > 0)
+				const removed = (declared.claims ?? []).filter(
+					(one) => one.scope === scope && !(entry?.claims ?? []).some((left) => left.claim === one.claim),
+				);
+				const isRestated = added.length + covers.length >= removed.length;
+				if (isRestated && added.length > 0)
 					notes.push({
 						kind: 'wording',
 						subject: evidence,
 						detail: `Was: ${claim} Is: ${added.map((one) => one.claim).join(' / ')}`,
 					});
-				else if (covers.length > 0)
+				else if (isRestated && covers.length > 0)
 					notes.push({
 						kind: 'wording',
 						subject: evidence,
@@ -303,7 +329,7 @@ export function evidenceRegressions(base: EvidenceRevision, head: EvidenceRevisi
 				else losses.push({ ...loss, kind: 'claim-removed', now: 'gone', detail: `Was (${scope}): ${claim}` });
 				continue;
 			}
-			const states = holders.map(([other]) => now.decisions.get(other));
+			const states = holders.map(([other]) => newer.decisions.get(other));
 			if (states.some((state) => state?.counts)) continue;
 			const state = states[0]?.decision ?? 'not-run';
 			if (state === 'unavailable')
@@ -322,15 +348,14 @@ export function evidenceRegressions(base: EvidenceRevision, head: EvidenceRevisi
 		}
 	}
 
-	for (const [id, { invariant, inherited, status }] of now.guarantees) {
-		const isNew = !then.guarantees.has(id) && ![...moves.values()].some(({ target }) => id.startsWith(`${target} `));
-		if (isNew && !inherited && status === 'unverified')
-			notes.push({ kind: 'new-without-evidence', subject: invariant, detail: head.risks[invariant] ?? 'ungraded' });
-	}
+	return { losses, notes, claims };
+}
 
+function comparedResults({ older, newer }: RevisionPair): EvidenceNote[] {
+	const notes: EvidenceNote[] = [];
 	const environments = new Map<string, number>();
-	for (const [id, before] of then.observations) {
-		const after = now.observations.get(id);
+	for (const [id, before] of older.observations) {
+		const after = newer.observations.get(id);
 		if (!after) continue;
 		if (before.result === 'passed' && after.result === 'passed' && after.counts.passed < before.counts.passed)
 			notes.push({
@@ -345,6 +370,15 @@ export function evidenceRegressions(base: EvidenceRevision, head: EvidenceRevisi
 	}
 	for (const [detail, count] of environments) notes.push({ kind: 'environment', subject: `${count} results`, detail });
 
+	return notes;
+}
+
+export function evidenceRegressions(base: EvidenceRevision, head: EvidenceRevision): EvidenceRegression {
+	const pair = pairOf(base, head);
+	const guarantees = comparedGuarantees(pair);
+	const stated = comparedClaims(pair);
+	const losses = [...guarantees.losses, ...stated.losses];
+	const notes = [...guarantees.notes, ...stated.notes, ...comparedResults(pair)];
 	losses.sort(
 		(a, b) =>
 			Number(b.critical) - Number(a.critical) ||
@@ -355,7 +389,7 @@ export function evidenceRegressions(base: EvidenceRevision, head: EvidenceRevisi
 	return {
 		base: base.name,
 		head: head.name,
-		compared: { guarantees: then.guarantees.size, critical, claims },
+		compared: { guarantees: pair.older.guarantees.size, critical: guarantees.critical, claims: stated.claims },
 		losses,
 		notes,
 	};
@@ -369,7 +403,7 @@ export function regressionReport({ base, head, compared, losses, notes }: Eviden
 		'|---|---|---|---|---|---|',
 		...rows.map(
 			({ kind, subject, record, risk, was, now, detail }) =>
-				`| ${kind} | \`${subject}\`${/[#/]/.exec(subject) && !subject.startsWith(record) ? ` in \`${record}\`` : ''} | ${risk} | ${was} | ${now} | ${cell(detail)} |`,
+				`| ${kind} | \`${subject}\`${subject.split(/[#/]/)[0] !== record ? ` in \`${record}\`` : ''} | ${risk} | ${was} | ${now} | ${cell(detail)} |`,
 		),
 		'',
 	];
