@@ -10,7 +10,7 @@ category: "Velocity Measurement"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Velocity Measurement · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 incomplete · 2 unverified-showcase) · 1/6 invariants verified, 2 partial · **Risk:** low — measurement and gating only; no runtime behaviour
+**Category:** Velocity Measurement · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 stale · 2 unverified-showcase) · 1/6 invariants verified, 2 partial · **Risk:** low — measurement and gating only; no runtime behaviour
 
 Two thresholds with different jobs: targets are where we want to be and never fail a build, ceilings sit just above the value measured when they were accepted and move up only by an explicit, reviewed decision. A gate wired to a target gets muted the afternoon it is added.
 
@@ -47,7 +47,7 @@ _What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/perf/snapshot.gate.test.ts` — verifies (passed, current) · covers targets-distinct-from-gates, dev-lab-field-separate (partly), non-production-refused (partly) · claims: Every metric with a ceiling in budgets.json is at or below that ceiling in the committed snapshot.json. Every ceiling names a numeric metric the snapshot emits, and the snapshot carries an ISO timestamp and a git SHA. An unparseable generatedAt is treated as infinitely stale. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/snapshot.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/snapshot.gate.test.ts))
 - unit-test `src/lib/server/perf/budgets.test.ts` — partially verifies (passed, current) · covers dev-lab-field-separate (partly) · claims: scoreBudget passes at or below warn, warns up to and including fail, fails above, and throws on an unknown key. Every Web Vitals field metric maps to a field-kind budget, unknown metrics map to null, and hasEnoughSamples gates at MIN_SAMPLES_FOR_P75. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/budgets.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/budgets.test.ts))
-- unit-test `scripts/perf/held-results/held-results.test.ts` (3 selected test groups) — FAILED: run incomplete · claims: Every recorded result names a guard that exists and runs, and the counts of this tree stay under their limits. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/perf/held-results/held-results.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/perf/held-results/held-results.test.ts))
+- unit-test `scripts/perf/held-results/held-results.test.ts` (3 selected test groups) — stale · claims: Every recorded result names a guard that exists and runs, and the counts of this tree stay under their limits. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/perf/held-results/held-results.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/perf/held-results/held-results.test.ts))
 
 ## Proof
 

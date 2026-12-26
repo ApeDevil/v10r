@@ -114,7 +114,7 @@ Checked against the code of the tested tree. **None blocks a release.** "Protect
 3. **`untrusted-content-boundary#egress-needs-approval`** (#516). A search sends the question to the embedding provider without approval. Advice: name that exception.
 4. **Four weaknesses of the starting design** (#424): a dropped live connection, a WebSocket tied to the wrong decision, a job queue tied to the data store,
    alternatives that add nothing. Advice: repair when that studio is next changed.
-5. **Product browser pages as files** (#414, #532): fewer runs for about 1 MB. Advice: leave it, because the document limit has 7 KB left.
+5. **Product browser pages as files** (#414, #532): fewer runs for about 1 MB. Advice: leave it, because the limit on document size is almost reached.
 6. **The two protected repairs** above (`cleanName`, `claimExternalOperation`).
 
 ## 4. Release readiness

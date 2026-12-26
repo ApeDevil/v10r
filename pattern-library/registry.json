@@ -24422,7 +24422,7 @@
 					"id": "held-results",
 					"kind": "unit-test",
 					"path": "scripts/perf/held-results/held-results.test.ts",
-					"tests": ["a count limit", "the measured counts of this tree", "the results of Engineering Extremes"],
+					"tests": ["a count limit", "the measured counts of this tree", "the results of the three excellence programs"],
 					"covers": [],
 					"claims": [
 						{
