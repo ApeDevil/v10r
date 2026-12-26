@@ -177,6 +177,15 @@ async function followOtherTab(): Promise<void> {
 	if (!known?.session && !page.data.staticDelivery) await refreshAll();
 }
 
+/**
+ * For the log-in link: someone whose sign-in this window missed is sent straight back by the sign-in
+ * page, so the link itself has to find the account.
+ */
+export async function recheckAccount(): Promise<void> {
+	await ask(page.data.locale, true);
+	if (known?.session && !signedIn()) await refreshAll();
+}
+
 function onWake(): void {
 	if (accountChangedElsewhere()) void followOtherTab();
 	else if (signedIn()) clearAuthPendingMarker();
