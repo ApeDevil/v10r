@@ -1,6 +1,6 @@
 ---
 title: "Passwordless auth"
-description: "Session-based authentication through Better Auth with a magic link or a six-digit code, each its own single-use email that expires in five minutes, with no…"
+description: "People sign in with a magic link or a six-digit code by email, so no password is ever stored."
 category: "Identity & Access"
 ---
 

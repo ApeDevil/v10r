@@ -1,6 +1,6 @@
 ---
 title: "Bounded observability"
-description: "What the application logs and records for operators grows with time, not with traffic: a failure that can repeat per request is logged once per channel per…"
+description: "Logs grow with time and not with traffic, because repeats are counted instead of written."
 category: "Architecture & Request Pipeline"
 ---
 

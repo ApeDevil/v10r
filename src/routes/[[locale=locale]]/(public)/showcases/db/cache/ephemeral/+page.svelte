@@ -323,7 +323,7 @@ function handleResult(successMsg?: string) {
 	}
 
 	.ttl-card.expired {
-		opacity: 0.5;
+		color: var(--color-muted);
 	}
 
 	.ttl-key {

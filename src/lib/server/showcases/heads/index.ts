@@ -1,1 +1,1 @@
-export { showcaseHead, showcasePageTitle } from './showcase-head';
+export { showcaseHead } from './showcase-head';

@@ -1,6 +1,6 @@
 ---
 title: "Agent Skills generated from the pattern registry"
-description: "The canonical pattern registry is projected into spec-valid Agent Skills (one per registry group plus an architecture-selection skill, per-pattern references…"
+description: "The pattern registry is turned into Agent Skills that any compatible agent can load."
 category: "Docs & Agent Experience"
 ---
 

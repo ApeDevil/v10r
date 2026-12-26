@@ -1,6 +1,6 @@
 ---
 title: "Persistent minimizable chatbot session"
-description: "A client-side Svelte state machine keeps Vely's conversation alive across page navigation, minimizing the panel instead of closing it when the user follows a…"
+description: "The conversation with the chatbot stays open while the reader moves from page to page."
 category: "AI"
 ---
 

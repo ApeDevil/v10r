@@ -1,6 +1,6 @@
 ---
 title: "Deployment target"
-description: "Covers the deployment setup — Vercel Node.js serverless is the one wired target (adapter-vercel hardcoded); a Bun container target (Koyeb) is a planned…"
+description: "The app deploys to Vercel's Node.js functions and stays ready for a move to a Bun container."
 category: "Architecture & Request Pipeline"
 ---
 

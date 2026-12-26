@@ -1,6 +1,6 @@
 ---
 title: "Explosive Discovery — nested depth for dense menus and pages"
-description: "A review heuristic, not a rule: when a menu, toolbar or page offers more than ~5 ± 2 simultaneous choices, structure capability as directions that narrow…"
+description: "A crowded menu or page is regrouped into a few directions that open step by step."
 category: "UI Components & Design System"
 ---
 

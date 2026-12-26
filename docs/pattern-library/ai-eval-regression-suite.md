@@ -1,6 +1,6 @@
 ---
 title: "AI eval regression suite"
-description: "A committed golden set of questions, each with the facts its recorded turn must show — citations surfaced not recalled, the right tool called, no forbidden…"
+description: "A fixed set of questions checks that AI answers keep their quality."
 category: "AI"
 ---
 

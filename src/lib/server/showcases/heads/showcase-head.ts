@@ -1,22 +1,10 @@
 import type { Locale } from '#lib/i18n/index.ts';
-import type { LabelFn } from '#lib/nav/types.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { PATTERN_BY_ID, patternsShownAt } from '#lib/server/patterns/index.ts';
-import { type ShowcaseCard, type ShowcaseSublink, showcases } from '#lib/showcases/catalog/registry.ts';
+import { cardOf, HEAD_COPY, pathAndAncestors, sayIn } from '#lib/server/showcases/head-copy/index.ts';
+import type { ShowcaseSublink } from '#lib/showcases/catalog/registry.ts';
 import { resolveShowcaseDocs } from '#lib/showcases/catalog/resolve-docs.ts';
 import type { ShowcaseHead, ShowcaseTabRow } from '#lib/showcases/head.ts';
-import de from './de.json';
-import en from './en.json';
-import ru from './ru.json';
-
-interface HeadCopy {
-	title?: string;
-	see?: string;
-	use: string;
-	first: string;
-}
-
-export const HEAD_COPY: Record<Locale, Record<string, HeadCopy>> = { en, de, ru };
 
 export const PATTERN_OF_PAGE: Record<string, string> = {
 	'/showcases/ui/components': 'component-system',
@@ -26,11 +14,6 @@ export const PATTERN_OF_PAGE: Record<string, string> = {
 	'/showcases/observability/budgets': 'performance-budget-ratchet',
 	'/showcases/3d/intention-to-architecture': 'scroll-driven-spatial-transformation',
 };
-
-function pathAndAncestors(pathname: string): string[] {
-	const parts = pathname.split('/').filter(Boolean);
-	return parts.slice(1).map((_, index) => `/${parts.slice(0, parts.length - index).join('/')}`);
-}
 
 function patternOf(trail: string[]): ShowcaseHead['pattern'] {
 	for (const path of trail) {
@@ -46,9 +29,9 @@ export function showcaseHead(pathname: string, locale: Locale): ShowcaseHead | n
 	const copyPath = trail.find((path) => path in HEAD_COPY[locale]);
 	if (!copyPath) return null;
 
-	const say = (label: LabelFn) => (label as (inputs: object, options: { locale: Locale }) => string)({}, { locale });
+	const say = sayIn(locale);
 	const copy = HEAD_COPY[locale][copyPath];
-	const card: ShowcaseCard | undefined = showcases.find(({ href }) => trail.includes(href));
+	const card = cardOf(trail);
 	const isTab = (path: string) => card?.sublinks?.some(({ href }) => href === path) ?? false;
 	const isHub = card !== undefined && card.href in HEAD_COPY[locale] && !isTab(card.href);
 	const section = card?.sublinks?.find(({ href }) => href !== card.href && href !== copyPath && trail.includes(href));
@@ -84,9 +67,4 @@ export function showcaseHead(pathname: string, locale: Locale): ShowcaseHead | n
 		pattern: patternOf(trail),
 		tabRows,
 	};
-}
-
-export function showcasePageTitle({ title, breadcrumbs }: ShowcaseHead): string {
-	const group = breadcrumbs[2];
-	return group.label === title ? title : `${title} - ${group.label}`;
 }

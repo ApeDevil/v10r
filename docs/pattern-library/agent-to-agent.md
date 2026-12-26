@@ -1,6 +1,6 @@
 ---
 title: "Agent to agent"
-description: "Serve a specialist agent over A2A 1.0 with the official JS SDK behind a SvelteKit route (agent card, JSON-RPC, SSE) and delegate to independently implemented…"
+description: "The app offers an agent to other agents and delegates only to agents on its list."
 category: "AI"
 ---
 

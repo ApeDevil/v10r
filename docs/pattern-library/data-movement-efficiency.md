@@ -1,6 +1,6 @@
 ---
 title: "Data Movement Efficiency"
-description: "Cost-Efficient Design read for the bytes that cross a boundary (browser and CDN, function and database, process and service, build and deployment): counted…"
+description: "Data is moved only when it is needed, already reduced, and as rarely as possible."
 category: "Architecture & Request Pipeline"
 ---
 

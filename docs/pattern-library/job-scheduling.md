@@ -1,6 +1,6 @@
 ---
 title: "Jobs and scheduling"
-description: "A slug → {execute, cadence} job registry with a unified runner. The registry owns what runs and how often it is due (daily | weekly); the platform owns only…"
+description: "A registry says which jobs run and how often, and any host only has to supply the clock."
 category: "Jobs & Scheduling"
 ---
 

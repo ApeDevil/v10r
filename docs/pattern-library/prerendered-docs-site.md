@@ -1,6 +1,6 @@
 ---
 title: "Prerendered docs site"
-description: "A documentation site prerendered from the repository's own markdown, which lists only published files and stops the build when a page does not render."
+description: "The docs pages are built from the repository's Markdown files, and a broken page stops the build."
 category: "Content & Blog"
 ---
 

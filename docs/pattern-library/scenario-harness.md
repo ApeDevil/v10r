@@ -1,6 +1,6 @@
 ---
 title: "Performance scenario harness"
-description: "Representative paths driven under one adverse condition at a time — cold cache, expiry burst, hanging dependency, failing dependency, concurrency, refusal …"
+description: "Typical paths are tested under one bad condition at a time, such as a service that hangs."
 category: "Velocity Measurement"
 ---
 

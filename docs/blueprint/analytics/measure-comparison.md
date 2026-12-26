@@ -1,3 +1,7 @@
+---
+description: "One admin table shows every analytics count with its unit, its population and what it leaves out."
+---
+
 # Measure comparison
 
 The admin Human view (`/admin/analytics/human`) ends its traffic section with a **measure

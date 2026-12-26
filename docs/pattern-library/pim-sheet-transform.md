@@ -1,6 +1,6 @@
 ---
 title: "PIM sheet transform with AI agents"
-description: "Supplier Excel/CSV product exports become a target's import sheet without the model touching a row: the agent reads a bounded column profile and proposes a…"
+description: "An AI agent writes the recipe that turns a supplier's sheet into an import file, and code runs it."
 category: "Office Workflows"
 ---
 

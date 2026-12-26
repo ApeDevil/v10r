@@ -1,3 +1,7 @@
+---
+description: "A structured, validated request becomes a checked 3D asset with its provenance inside."
+---
+
 # Asset Production
 
 A structured, validated request becomes a checked 3D asset: parametric geometry built in

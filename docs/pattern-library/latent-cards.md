@@ -1,6 +1,6 @@
 ---
 title: "Latent Cards — actions that rest neutral and wake on intent"
-description: "A card whose actions sit in their final place, neutral but enabled, and take their colour when the user engages the card: hover (only under hover: hover)…"
+description: "The actions on a card rest in a neutral colour and light up when someone turns to the card."
 category: "UI Components & Design System"
 ---
 

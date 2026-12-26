@@ -447,7 +447,7 @@ $effect(() => {
 	.ced :global([data-kind='outside']),
 	.ced :global([data-kind='illustrated']),
 	.ced :global([data-kind='proposed']) {
-		--tag: var(--color-warning);
+		--tag: var(--color-warning-fg);
 	}
 	.ced :global(.allocation th span),
 	.ced :global(.allocation td span.muted) {

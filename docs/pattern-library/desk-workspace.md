@@ -1,6 +1,6 @@
 ---
 title: "Desk workspace"
-description: "A full-page multi-panel workspace on a binary split-tree dock: resizable panes, drag-and-drop tabs, a panel-type registry, typed cross-panel pub/sub…"
+description: "A workspace of panels can be split, dragged and restored, and fits a phone as well."
 category: "Desk Workspace"
 ---
 
@@ -10,7 +10,7 @@ category: "Desk Workspace"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Desk Workspace · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 1/6 invariants verified, 4 partial · **Risk:** medium — persists workspace layout locally and via the file registry; browser storage outlives a session, so its keys must carry the user
+**Category:** Desk Workspace · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 stale · 2 unverified-showcase) · 1/6 invariants verified, 4 partial · **Risk:** medium — persists workspace layout locally and via the file registry; browser storage outlives a session, so its keys must carry the user
 
 A full-page multi-panel workspace on a binary split-tree dock: resizable panes, drag-and-drop tabs, a panel-type registry, typed cross-panel pub/sub (DeskBus), one persisted desktop tree with total focus derivation, and a mobile chrome that is a projection over the same state — never a second layout.
 
@@ -58,7 +58,7 @@ _What each check covers and its current result (generated ledger)._
 - unit-test `src/lib/server/desk/schemas.parity.test.ts` — partially verifies (passed, current) · covers schema-field-parity (partly) · claims: CreateWorkspaceSchema keeps every top-level key of a Required<DockLayoutState> literal, SyncWorkspaceSchema preserves focusedLeafId, and focusedLeafId stays optional. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/desk/schemas.parity.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/desk/schemas.parity.test.ts))
 - unit-test `src/lib/components/desk/compose-menus.test.ts` (1 selected test group) — verifies (passed, current) · covers same-menu-array (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/compose-menus.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/compose-menus.test.ts))
 - browser-test `tests/browser/desk-menu-parity.spec.ts` (1 selected test group) — verifies (passed, current) · covers same-menu-array (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/desk-menu-parity.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/desk-menu-parity.spec.ts))
-- browser-test `tests/browser/ui-showcases.spec.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Tabs and activity bar work outside the desk; the layout survives a reload. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/ui-showcases.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/ui-showcases.spec.ts))
+- browser-test `tests/browser/ui-showcases.spec.ts` (1 selected test group) — stale · claims: Tabs and activity bar work outside the desk; the layout survives a reload. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/ui-showcases.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/ui-showcases.spec.ts))
 - unit-test `src/lib/components/desk/dock.state.svelte.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: A drop on a panel's own edge changes nothing; opening an open panel focuses it and keeps its unsaved mark; splits stop at the depth cap; unsaved work survives a move and is dropped by the confirmed close. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/dock.state.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/dock.state.svelte.test.ts))
 - unit-test `src/lib/components/desk/persistence.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Unparseable, outdated or structurally invalid layouts load as null, tabs of unknown panels are pruned, and a workspace the dock cannot render is left out, from storage and from the server. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/persistence.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/persistence.test.ts))
 - unit-test `src/lib/components/desk/panel-menus.state.svelte.test.ts` — partially verifies (passed, current) · covers no-module-state (partly) · claims: Two panel-menu registries on one page do not see each other's menus. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/panel-menus.state.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/panel-menus.state.svelte.test.ts))

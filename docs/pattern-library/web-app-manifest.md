@@ -1,6 +1,6 @@
 ---
 title: "Localized manifest & installability"
-description: "The web manifest is prerendered once per language and each page links the manifest of its own language, so name/description follow the page without a cookie…"
+description: "The app can be installed with its name and description in the reader's language."
 category: "PWA"
 ---
 

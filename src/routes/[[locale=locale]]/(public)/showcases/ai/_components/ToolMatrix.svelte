@@ -198,7 +198,7 @@ const RISK_META: Record<string, { icon: string; variant: 'secondary' | 'success'
 		align-items: center;
 		gap: 0.3rem;
 		font-size: var(--text-fluid-xs);
-		color: var(--color-warning);
+		color: var(--color-warning-fg);
 		font-weight: 600;
 	}
 

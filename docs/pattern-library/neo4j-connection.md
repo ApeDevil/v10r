@@ -1,6 +1,6 @@
 ---
 title: "Neo4j connection"
-description: "Connects to a managed Neo4j Aura database over its HTTP Query API via fetch, with no driver, session, or connection pool."
+description: "Neo4j is reached over its HTTP Query API with fetch, without a driver or a connection pool."
 category: "Databases & Storage"
 ---
 

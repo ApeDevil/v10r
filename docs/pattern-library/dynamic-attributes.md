@@ -1,6 +1,6 @@
 ---
 title: "Dynamic attributes"
-description: "A record that starts almost empty and grows labelled, typed attributes its user names, with the definitions stored inline beside the values: stable attribute…"
+description: "Users add their own labelled fields to a record, and renaming one never loses data."
 category: "Forms & Validation"
 ---
 
@@ -39,7 +39,7 @@ A record that starts almost empty and grows labelled, typed attributes its user 
 ## Docs
 
 - [docs/blueprint/dynamic-attributes/pattern.md](/docs/blueprint/dynamic-attributes/pattern) — Model, contracts, extension interfaces, security invariants, performance, limitations ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/dynamic-attributes/pattern.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/dynamic-attributes/pattern.md))
-- [docs/blueprint/dynamic-attributes/research.md](/docs/blueprint/dynamic-attributes/research) — Prior art and why no form or schema library is adopted ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/dynamic-attributes/research.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/dynamic-attributes/research.md))
+- `docs/blueprint/dynamic-attributes/research.md` — Prior art and why no form or schema library is adopted ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/dynamic-attributes/research.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/dynamic-attributes/research.md))
 
 ## Code
 

@@ -386,7 +386,7 @@ const statusCopy = $derived.by(() => {
 		color: var(--color-error-fg);
 	}
 	.plan-card-step-skipped {
-		opacity: 0.6;
+		color: var(--color-muted);
 	}
 	.plan-card-actions {
 		display: flex;

@@ -219,7 +219,8 @@ export function isBot(userAgent: string): boolean {
  */
 export function isAgentSurface(path: string): boolean {
 	const unprefixed = stripLocalePrefix(path);
-	if (unprefixed === '/llms.txt' || unprefixed === '/robots.txt' || unprefixed === '/sitemap.xml') return true;
+	if (unprefixed === '/llms.txt' || unprefixed.startsWith('/llms/')) return true;
+	if (unprefixed === '/robots.txt' || unprefixed === '/sitemap.xml') return true;
 	return unprefixed.endsWith('.md');
 }
 

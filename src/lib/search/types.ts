@@ -57,5 +57,14 @@ export interface SearchResult {
 	score: number;
 }
 
+const PATTERN_PAGES = '/docs/pattern-library/';
+
+/** The headings results are listed under: a surface, with the pattern records apart from the other docs. */
+export type SearchGroup = SearchSurface | 'pattern';
+
+export function searchGroupOf(result: Pick<SearchResult, 'surface' | 'path'>): SearchGroup {
+	return result.surface === 'doc' && result.path.startsWith(PATTERN_PAGES) ? 'pattern' : result.surface;
+}
+
 /** Display order when group-stacking results (palette + `/search`). */
-export const SURFACE_ORDER: SearchSurface[] = ['page', 'showcase', 'section', 'doc', 'blog'];
+export const SEARCH_GROUP_ORDER: SearchGroup[] = ['page', 'showcase', 'section', 'pattern', 'doc', 'blog'];

@@ -1,6 +1,6 @@
 ---
 title: "File uploads"
-description: "Direct-to-storage uploads: the server checks type and size, signs a one-object address and a ticket, and records the file only after reading back what was…"
+description: "Files go straight to storage with a signed address and are recorded only after the server reads them back."
 category: "Forms & Validation"
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Modals & layer stack"
-description: "One shared stack for dialogs, menus and other overlays: Escape closes only the topmost open layer, focus returns to what opened it, and the layers below stay…"
+description: "Dialogs and menus share one stack, so Escape closes only the top layer and focus returns to its opener."
 category: "App Shell & Navigation"
 ---
 

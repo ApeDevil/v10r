@@ -1,6 +1,6 @@
 ---
 title: "Update flow"
-description: "A pending service-worker update rides the next client-side navigation silently, or for navigation-less sessions surfaces one persistent reload toast after 30…"
+description: "A new version loads with the next navigation, or one message offers a reload."
 category: "PWA"
 ---
 

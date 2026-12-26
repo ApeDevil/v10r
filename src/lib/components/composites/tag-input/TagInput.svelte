@@ -286,7 +286,7 @@ function handleContainerClick() {
 	}
 
 	.tag-count.at-max {
-		color: var(--color-warning);
+		color: var(--color-warning-fg);
 	}
 
 	.sr-only {

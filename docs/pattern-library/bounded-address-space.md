@@ -1,6 +1,6 @@
 ---
 title: "Bounded address space"
-description: "The number of distinct addresses a non-interactive client can make the server render is finite and small: each public route lists the query parameters a…"
+description: "The number of addresses a crawler can make the server draw is small and fixed."
 category: "Architecture & Request Pipeline"
 ---
 

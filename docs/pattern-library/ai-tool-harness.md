@@ -1,6 +1,6 @@
 ---
 title: "AI tool manifest and harness split"
-description: "Tool definitions are thin wrappers whose risk-tier metadata and per-surface membership live in a registry, with harness concerns (agent loop, compaction…"
+description: "Each AI tool is a thin wrapper, and one registry holds its risk and where it may be used."
 category: "AI"
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Hosted MCP"
-description: "Serves the pattern registry and a separate demo-state service over HTTP through distinct trust boundaries — an unauthenticated public endpoint, a bearer-gated…"
+description: "The pattern registry is served over HTTP through separate public, private and admin endpoints."
 category: "Architecture & Request Pipeline"
 ---
 
