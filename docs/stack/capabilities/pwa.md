@@ -55,6 +55,7 @@ A set of web capabilities that make your app installable, offline-capable, and n
 - Its own `src/service-worker/tsconfig.json` (extends `$app/tsconfig/service-worker`) types it as a worker; SvelteKit registers it as `type: 'module'`
 - Readable, zero-dep, unit-testable caching policy — the SW file is itself the showcase
 - `version` is app-global, so every deploy replaces the cache; precache only the offline shell (the `/offline` page and the assets its HTML loads) and let hashed files fill in on use, so a deploy costs visitors nothing up front
+- The `/offline` page answers for any address, so its HTML declares `<base href="/">` (`src/hooks.server.ts`); without it the page's relative asset links resolve against the address that failed and it renders unstyled
 
 **Installability no longer requires a service worker at all:** Chrome dropped the SW requirement (Lighthouse 11 removed the PWA category) — a valid manifest alone is installable. iOS 26's share sheet defaults the "Open as Web App" toggle to on.
 

@@ -88,6 +88,7 @@ if ((import.meta.env.DEV || PERSISTENT_HOST_BUILD) && platform.persistent) {
 logAdminConfig();
 
 const ALLOWED_LOCALES = new Set<string>(locales);
+const OFFLINE_ROUTE = '/offline';
 
 const authRatelimit = createLimiter('ratelimit:auth', RATE_LIMIT_MAX, RATE_LIMIT_WINDOW);
 
@@ -503,6 +504,7 @@ const i18n: Handle = ({ event, resolve }) =>
 					.replace('%palette%', paletteId)
 					.replace('%typography%', typographyId)
 					.replace('%radius%', radiusId);
+				if (event.route.id === OFFLINE_ROUTE) result = result.replace('<head>', '<head><base href="/" />');
 				if (customPaletteStyle && result.includes('</head>')) {
 					result = result.replace('</head>', `${customPaletteStyle}</head>`);
 				}
