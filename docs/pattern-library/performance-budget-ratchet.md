@@ -1,6 +1,6 @@
 ---
 title: "Performance budget and ratchet"
-description: "Two thresholds with different jobs: targets are where we want to be and never fail a build, ceilings sit just above the value measured when they were accepted…"
+description: "Size limits sit just above today's value, so growth needs a decision."
 category: "Velocity Measurement"
 ---
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Alert, Card, ConfirmDialog, NavSection } from '#lib/components/composites/index.ts';
+import { Alert, Card, ConfirmDialog, SectionList } from '#lib/components/composites/index.ts';
 import { Cluster, Stack } from '#lib/components/layout/index.ts';
 import {
 	Badge,
@@ -72,7 +72,7 @@ function handleActionResult() {
 {#if data.outage}
 		<Alert variant="info" title={data.outage.title} description={data.outage.description} />
 	{:else}
-		<NavSection {sections} ariaLabel="Model sections" />
+		<SectionList {sections} />
 
 		<Stack gap="6">
 			<section id="labels">

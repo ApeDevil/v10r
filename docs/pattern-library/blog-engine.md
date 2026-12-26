@@ -1,6 +1,6 @@
 ---
 title: "Blog engine"
-description: "A DB-backed blog system with posts, immutable revisions, and locale-aware publishing supporting multiple authors."
+description: "A blog with several authors keeps every revision and publishes each language on its own."
 category: "Content & Blog"
 ---
 

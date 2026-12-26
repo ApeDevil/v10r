@@ -836,7 +836,7 @@ $effect(() => {
 	.assurance :global(.pm-arrow) {
 		font-size: var(--text-lg);
 		font-weight: 700;
-		color: var(--color-warning);
+		color: var(--color-warning-fg);
 	}
 	.assurance :global([data-node='linkage']) {
 		border: 2px dashed var(--color-warning);

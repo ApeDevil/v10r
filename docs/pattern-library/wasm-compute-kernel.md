@@ -1,6 +1,6 @@
 ---
 title: "WebAssembly compute kernel"
-description: "Rust crate compiled to wasm in an ephemeral container, artifacts vendored into src/lib/wasm/kernel/, loaded via ?url + explicit init with zero Vite plugins…"
+description: "Rust compiled to WebAssembly does heavy browser work, measured against the same code in JavaScript."
 category: "Architecture & Request Pipeline"
 ---
 

@@ -134,7 +134,7 @@ const severityConfig = {
 	}
 
 	.severity-warning .banner-icon {
-		color: var(--color-warning);
+		color: var(--color-warning-fg);
 	}
 
 	.severity-critical .banner-icon {

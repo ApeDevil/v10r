@@ -26,11 +26,9 @@ import {
 	type StartedTransferView,
 	TRANSFER_FRAGMENT_KEY,
 } from '#lib/showcases/cross-device/cross-device-view.ts';
-import { getShowcaseCard } from '../showcases';
 import SignInCodeSimulation from './_components/SignInCodeSimulation.svelte';
 
 let { data } = $props();
-const card = getShowcaseCard('/showcases/cross-device');
 const copy = $derived(data.copy);
 
 let view = $state<'loading' | 'desktop' | 'receiver'>('loading');
@@ -356,7 +354,7 @@ const trySteps = $derived(copy.trySteps.split('|').map((step) => step.trim()));
 <svelte:document onvisibilitychange={onVisibility} />
 <svelte:window onpagehide={stopPolling} />
 
-<ShowcaseLayout {card}>
+<ShowcaseLayout>
 	<Stack gap="6">
 		<p class="intro">{copy.intro}</p>
 

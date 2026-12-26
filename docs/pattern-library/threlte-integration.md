@@ -1,6 +1,6 @@
 ---
 title: "Threlte integration"
-description: "Threlte 8 is wired into SvelteKit with SSR off for the 3D route subtree (its pages prerender as shells), a canvas whose frame loop sleeps when nothing draws…"
+description: "3D scenes run in the browser only and stop drawing when nothing moves."
 category: "3D"
 ---
 

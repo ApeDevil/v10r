@@ -11,8 +11,6 @@ import { getImagekitReadUrl } from '#lib/server/showcases/image-kit/storage.ts';
 import type { Actions, PageServerLoad } from './$types';
 import { SAMPLE_RUN } from './sample-run';
 
-const PAGE_TITLE = 'Image Kit - Toolkits - Showcases';
-
 const signInFirst = () => localizeHref(`/auth/login?returnTo=${encodeURIComponent('/showcases/toolkits/image-kit')}`);
 
 /** The vision provider for this user, or null — including when the settings cannot be read. */
@@ -25,11 +23,10 @@ async function visionProviderFor(userId: string): Promise<ProviderEntry | null> 
 }
 
 export const load: PageServerLoad = async ({ locals }) => {
-	if (!locals.user) return { title: PAGE_TITLE, aiAvailable: false, sample: SAMPLE_RUN };
+	if (!locals.user) return { aiAvailable: false, sample: SAMPLE_RUN };
 
 	const provider = await visionProviderFor(locals.user.id);
 	return {
-		title: PAGE_TITLE,
 		aiAvailable: !!provider,
 		sample: null,
 	};

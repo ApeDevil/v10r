@@ -7,7 +7,6 @@ import type { Actions, PageServerLoad } from './$types';
 async function measureConnection(fresh = false) {
 	const view = await showcaseView(fresh);
 	return {
-		title: 'Connection - Cache - Showcases',
 		sample: view.sample,
 		sampleNotice: view.sample ? m.showcase_db_cache_sample() : null,
 		latencyMs: view.latencyMs,

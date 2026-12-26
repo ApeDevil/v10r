@@ -1,6 +1,6 @@
 ---
 title: "Stale-while-revalidate"
-description: "A value past its TTL but inside its stale window is returned immediately and refreshed behind the response; a failing refresh leaves the stale value in place…"
+description: "A slightly old answer is served at once while a fresh one is fetched behind it."
 category: "Data Velocity"
 ---
 

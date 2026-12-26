@@ -1,3 +1,7 @@
+---
+description: "Where the exact source of every compiled third-party file under a copyleft license stays available."
+---
+
 # Corresponding source for third-party binaries
 
 When the site serves a compiled third-party file under a copyleft license (GPL, LGPL, MPL), the

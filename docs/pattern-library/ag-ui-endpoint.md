@@ -1,6 +1,6 @@
 ---
 title: "AG-UI endpoint over the turn stream"
-description: "Serves an existing AI SDK agent to AG-UI clients without a second runtime: RunAgentInput is validated by the official schemas and mapped onto the surface's…"
+description: "The existing assistant also answers clients that speak the AG-UI protocol."
 category: "AI"
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Comments"
-description: "A flat, per-locale comment system with a short author edit window and admin moderation (hide/unhide/remove)."
+description: "Readers comment on posts, can edit for a short time, and admins can hide a comment."
 category: "Content & Blog"
 ---
 

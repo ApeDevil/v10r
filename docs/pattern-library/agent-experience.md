@@ -1,6 +1,6 @@
 ---
 title: "Agent experience surfaces"
-description: "Five derived surfaces make the repo consumable by coding agents: a root AGENTS.md contract, raw-markdown doc variants with Accept negotiation, an /llms.txt…"
+description: "Coding agents get an instruction file, Markdown pages, llms.txt and errors that say what to do next."
 category: "Docs & Agent Experience"
 ---
 

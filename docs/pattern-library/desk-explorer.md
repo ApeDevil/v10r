@@ -1,6 +1,6 @@
 ---
 title: "Explorer panel"
-description: "One recursive tree over heterogeneous content APIs: adapters normalize every source into an ExplorerNode with a capability set, and the context menu, touch…"
+description: "One tree shows files from every source and offers only the actions that each one allows."
 category: "Desk Workspace"
 ---
 

@@ -21,7 +21,6 @@ import type { Actions, PageServerLoad } from './$types';
 export const load: PageServerLoad = async () => {
 	const { entries, sample } = await showcaseView();
 	return {
-		title: 'Patterns - Cache - Showcases',
 		entries,
 		stats: showcaseStats(entries),
 		sample,

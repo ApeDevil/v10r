@@ -1,6 +1,6 @@
 ---
 title: "In-app SSE stream & notification center"
-description: "One SSE route serves notifications in real time over two transports: an in-memory connection map on a persistent host, Redis pub/sub on Vercel serverless; the…"
+description: "New notifications appear at once over a server-sent event stream."
 category: "Notifications"
 ---
 

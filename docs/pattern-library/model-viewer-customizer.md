@@ -1,6 +1,6 @@
 ---
 title: "Full-screen model viewer and customizer"
-description: "A full-screen model viewer and GLTF customizer (materials, parts, morph targets, presets) that resets the app layout while open."
+description: "A full-screen viewer changes the materials, parts and shapes of a 3D model."
 category: "3D"
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Intent-based preloading"
-description: "A policy layer over the app-wide `data-sveltekit-preload-data=\"hover\"` default, for the two cases the blanket setting gets wrong: routes too expensive to…"
+description: "Pages load when a reader points at a link, except where guessing would cost too much."
 category: "Interaction Velocity"
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Multi-step and dynamic forms"
-description: "Wizard (per-step schema validation), dynamic array fields, and dependent/cascading field patterns built on top of Superforms."
+description: "A wizard validates each step, lists of fields grow, and one choice narrows the next."
 category: "Forms & Validation"
 ---
 

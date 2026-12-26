@@ -1,6 +1,6 @@
 ---
 title: "Critical path / deferred tail"
-description: "Only work the caller's intent depends on runs before the response; analytics, indexing, outbox routing and telemetry run after it through one wrapper that…"
+description: "The response waits only for what the reader asked for, and the rest runs after it."
 category: "Runtime Velocity"
 ---
 

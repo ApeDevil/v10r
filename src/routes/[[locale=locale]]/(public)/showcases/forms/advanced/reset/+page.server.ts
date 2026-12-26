@@ -7,7 +7,7 @@ export const load: PageServerLoad = async () => {
 	const form = await superValidate({ rating: 3, comment: '', recommend: false }, valibot(feedbackFormSchema), {
 		errors: false,
 	});
-	return { title: 'Reset - Advanced - Showcases', form };
+	return { form };
 };
 
 export const actions: Actions = {

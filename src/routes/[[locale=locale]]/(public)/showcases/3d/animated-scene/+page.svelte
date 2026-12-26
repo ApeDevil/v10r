@@ -1,7 +1,7 @@
 <script lang="ts">
 import DemandCanvas from '#lib/components/composites/demand-canvas/DemandCanvas.svelte';
 import { BoundaryFallback } from '#lib/components/composites/index.ts';
-import { BackLink, PageHeader, ShowcaseDocs, ToggleGroup } from '#lib/components/index.ts';
+import { BackLink, ShowcaseHead, ToggleGroup } from '#lib/components/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import Scene from './_components/Scene.svelte';
 
@@ -10,18 +10,7 @@ let currentAnimation = $state(reducedMotion ? '' : 'Survey');
 const animationNames = ['Survey', 'Walk', 'Run'];
 </script>
 <div class="page">
-	<PageHeader
-		title={m.showcase_3d_animated_title()}
-		description={m.showcase_3d_animated_description()}
-		breadcrumbs={[
-			{ label: m.nav_home(), href: '/' },
-			{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
-			{ label: m.showcase_3d_breadcrumb(), href: '/showcases/3d' },
-			{ label: m.showcase_3d_animated_breadcrumb() }
-		]}
-	>
-		<ShowcaseDocs />
-	</PageHeader>
+	<ShowcaseHead />
 
 	<ToggleGroup
 		items={animationNames.map((anim) => ({ value: anim }))}

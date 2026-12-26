@@ -1,6 +1,6 @@
 ---
 title: "Data Computation Efficiency"
-description: "Cost-Efficient Design read for the work done on data (in the browser, the build, a function, the database), measured per useful operation in each layer's own…"
+description: "Expensive work is done only for the rows that are shown, and only after measuring."
 category: "Architecture & Request Pipeline"
 ---
 

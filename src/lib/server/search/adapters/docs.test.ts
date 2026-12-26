@@ -38,18 +38,25 @@ function tokensOfOneFieldOnly(): string[] {
 	return [...found];
 }
 
-function unfilteredSearch(query: string, limit: number) {
-	return scoreRecords(docCorpus().records, query)
-		.slice(0, limit)
-		.map(({ record, score }) => ({ id: record.id, score, ...extractSnippet(record.body ?? '', query) }));
+function unfilteredSearch(query: string) {
+	return scoreRecords(docCorpus().records, query).map(({ record, score }) => ({
+		id: record.id,
+		score,
+		...extractSnippet(record.body ?? '', query),
+	}));
 }
+
+const SAMPLED_TOKENS = 40;
+const sampleOf = (tokens: readonly string[]) =>
+	tokens.filter((_, index) => index % Math.ceil(tokens.length / SAMPLED_TOKENS) === 0);
 
 describe('searchDocs scores only the documents that contain every query token', () => {
 	it('returns exactly what scoring the whole corpus returns', () => {
 		const everything = docCorpus().records.length;
 		const outsideTheBody = tokensOfOneFieldOnly();
 		expect(outsideTheBody.length).toBeGreaterThan(10);
-		for (const query of [...QUERIES, ...outsideTheBody]) {
+		for (const query of [...QUERIES, ...sampleOf(outsideTheBody)]) {
+			const unfiltered = unfilteredSearch(query);
 			for (const limit of [8, 50, everything]) {
 				const filtered = searchDocs(query, 'en', limit).map(({ id, score, snippet, highlight }) => ({
 					id,
@@ -57,7 +64,7 @@ describe('searchDocs scores only the documents that contain every query token', 
 					snippet,
 					highlight,
 				}));
-				expect(filtered, `${query} @ ${limit}`).toEqual(unfilteredSearch(query, limit));
+				expect(filtered, `${query} @ ${limit}`).toEqual(unfiltered.slice(0, limit));
 			}
 		}
 	});

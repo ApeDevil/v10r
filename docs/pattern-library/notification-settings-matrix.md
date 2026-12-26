@@ -1,6 +1,6 @@
 ---
 title: "Settings matrix"
-description: "The settings UI renders a channel-by-notification-type matrix backed by a form schema, letting a user toggle which channels receive which notification types."
+description: "Users choose in a grid which kinds of notification reach them on which channel."
 category: "Notifications"
 ---
 

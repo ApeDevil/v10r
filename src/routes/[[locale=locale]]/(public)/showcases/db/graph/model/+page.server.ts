@@ -17,7 +17,6 @@ export const load: PageServerLoad = async ({ locals }) => {
 		);
 
 		return {
-			title: 'Model - Graph - Showcases',
 			labels,
 			relTypes,
 			graphData,

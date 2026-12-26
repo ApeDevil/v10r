@@ -4,13 +4,41 @@
  * scoped to a few hundred small records, so a hand-rolled token scorer is
  * ample and avoids shipping a search library.
  */
-import type { SearchRecord, SearchResult } from './types';
+import type { SearchRecord, SearchResult, SearchSurface } from './types';
 
 /** Lowercase, Unicode-aware tokenization (keeps Cyrillic / accented letters). */
 export function tokenize(input: string): string[] {
 	const matched = input.toLowerCase().match(/[\p{L}\p{N}]+/gu);
 	return matched ?? [];
 }
+
+/** Words of a question that name nothing: "what is velociraptor" asks for "velociraptor". */
+const QUESTION_WORDS = new Set(
+	(
+		'what is are how to do does can i the a an of my ' +
+		'was ist sind wie kann ich man der die das ein eine mein ' +
+		'что такое как это мне мой'
+	).split(' '),
+);
+
+/** The words of a query that a record has to contain; a query of question words alone keeps them all. */
+export function queryTokens(query: string): string[] {
+	const tokens = tokenize(query);
+	const named = tokens.filter((token) => !QUESTION_WORDS.has(token));
+	return named.length > 0 ? named : tokens;
+}
+
+const HYPHENATED = /[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)+/gu;
+
+/** A hyphenated word of a query is one term: "sign-in" finds "sign in" and "signin", never "in" beside "sign". */
+function hyphenatedTerms(query: string): RegExp[] {
+	return (query.toLowerCase().match(HYPHENATED) ?? []).map(
+		(term) => new RegExp(`(?<![\\p{L}\\p{N}])${term.replaceAll('-', '[^\\p{L}\\p{N}]{0,3}')}(?!\\p{N})`, 'u'),
+	);
+}
+
+/** What a visitor looks for first: a page to open, then a demo, then text about it. */
+const SURFACE_WEIGHT: Record<SearchSurface, number> = { page: 1.5, showcase: 1.4, section: 1.2, doc: 1, blog: 1 };
 
 interface Scored {
 	record: SearchRecord;
@@ -23,9 +51,10 @@ interface Scored {
  * dropped. Returns matches sorted by descending score.
  */
 export function scoreRecords(records: SearchRecord[], query: string): Scored[] {
-	const tokens = tokenize(query);
+	const tokens = queryTokens(query);
 	if (tokens.length === 0) return [];
 	const raw = query.trim().toLowerCase();
+	const terms = hyphenatedTerms(query);
 
 	const out: Scored[] = [];
 	for (const record of records) {
@@ -54,11 +83,16 @@ export function scoreRecords(records: SearchRecord[], query: string): Scored[] {
 			score += tokenScore;
 		}
 		if (!allMatched) continue;
+		if (terms.length > 0) {
+			const text = [titleLc, ...(record.keywords ?? []), breadcrumbLc, bodyLc].join('\n').toLowerCase();
+			if (!terms.every((term) => term.test(text))) continue;
+		}
 
 		// Whole-phrase title hit is a strong signal.
 		if (raw.length > 0 && titleLc.includes(raw)) score += 5;
 		// EN content shown to a de/ru user ranks slightly below native matches.
 		if (record.localeFallback) score *= 0.85;
+		score *= SURFACE_WEIGHT[record.surface];
 
 		out.push({ record, score });
 	}
@@ -87,9 +121,16 @@ export function toResult(
 	};
 }
 
-/** Lane-A entry point: title/keyword/breadcrumb matching, no snippets. */
+/** Lane-A entry point: title/keyword/breadcrumb matching, no snippets; each address once, at its best rank. */
 export function match(records: SearchRecord[], query: string, limit = 20): SearchResult[] {
+	const listed = new Set<string>();
 	return scoreRecords(records, query)
+		.filter(({ record }) => {
+			const address = record.path + (record.anchor ?? '');
+			if (listed.has(address)) return false;
+			listed.add(address);
+			return true;
+		})
 		.slice(0, limit)
 		.map(({ record, score }) => toResult(record, score));
 }
@@ -104,7 +145,7 @@ export function extractSnippet(
 	query: string,
 	radius = 80,
 ): { snippet: string | null; highlight: [number, number][] } {
-	const tokens = tokenize(query);
+	const tokens = queryTokens(query);
 	if (tokens.length === 0 || body.length === 0) return { snippet: null, highlight: [] };
 
 	const bodyLc = body.toLowerCase();

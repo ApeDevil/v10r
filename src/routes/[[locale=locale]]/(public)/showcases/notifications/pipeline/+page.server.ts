@@ -23,8 +23,6 @@ interface GroupedNotification {
 	channels: (ChannelDelivery | null)[];
 }
 
-const PAGE_TITLE = 'Pipeline - Notifications - Showcases';
-
 const signInFirst = () =>
 	localizeHref(`/auth/login?returnTo=${encodeURIComponent('/showcases/notifications/pipeline')}`);
 
@@ -102,12 +100,11 @@ async function loadRecentNotifications(userId: string, locale: string): Promise<
 }
 
 export const load: PageServerLoad = async ({ locals }) => {
-	if (!locals.user)
-		return { title: PAGE_TITLE, signedOut: true, recentNotifications: sampleNotifications(locals.locale) };
+	if (!locals.user) return { signedOut: true, recentNotifications: sampleNotifications(locals.locale) };
 
 	const recentNotifications = await loadRecentNotifications(locals.user.id, locals.locale);
 
-	return { title: PAGE_TITLE, signedOut: false, recentNotifications };
+	return { signedOut: false, recentNotifications };
 };
 
 export const actions: Actions = {

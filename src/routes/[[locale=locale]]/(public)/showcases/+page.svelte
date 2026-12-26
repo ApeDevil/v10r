@@ -6,13 +6,13 @@ import * as m from '#lib/paraglide/messages.js';
 import { groupByDomain } from '#lib/showcases/catalog/directory.ts';
 import { showcases } from '#lib/showcases/catalog/registry.ts';
 import plates from './showcase-plates.svg?no-inline';
-import { getShowcaseCard } from './showcases';
 
 const plateOf = (href: string) => `${plates}#${href.slice('/showcases/'.length)}`;
 
 const domainGroups = groupByDomain(showcases);
 
-const starters = ['/showcases/3d', '/showcases/read-aloud', '/showcases/ui'].map(getShowcaseCard);
+const STARTERS = ['/showcases/3d', '/showcases/read-aloud', '/showcases/ui'];
+const starters = showcases.filter(({ href }) => STARTERS.includes(href));
 
 const sections = $derived(domainGroups.map((g) => ({ id: g.domain.id, label: g.domain.label(), icon: g.domain.icon })));
 </script>

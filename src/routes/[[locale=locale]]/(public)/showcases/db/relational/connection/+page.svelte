@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Alert, Card, NavSection } from '#lib/components/composites/index.ts';
+import { Alert, Card, SectionList } from '#lib/components/composites/index.ts';
 import { Cluster, Stack } from '#lib/components/layout/index.ts';
 import { Badge, Button, Spinner } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
@@ -30,7 +30,7 @@ const sections = $derived([
 	{ id: 'rel-conn-latency', label: m.showcase_db_relational_connection_card_latency() },
 ]);
 </script>
-<NavSection {sections} />
+<SectionList {sections} />
 
 <Stack gap="6">
 		<Card id="rel-conn-status">

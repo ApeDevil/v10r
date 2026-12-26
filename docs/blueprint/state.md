@@ -27,7 +27,7 @@ Use `$derived` 90% of the time. Use `$effect` only for true side effects.
 
 ## State conventions
 
-Stage 8D (F-6, F-7, F-12). Every piece of state has **one owner**, and its kind says where that
+Every piece of state has **one owner**, and its kind says where that
 owner lives, how it is named and whether it survives a reload. Six kinds:
 
 | Kind | Owner and place | Naming | Survives | Examples |
@@ -579,7 +579,7 @@ Language switching requires route navigation. See [i18n.md](./i18n.md) for the f
 
 ## Overlays
 
-Stage 8D (F-11). Two mechanisms, two jobs, no conflict:
+Two mechanisms, two jobs, no conflict:
 
 - **`layer-stack.svelte.ts` owns dismissal order** for every dismissible floating layer: one
   Escape or outside click peels exactly the top layer; a layer opened from another records its

@@ -3,7 +3,7 @@ import type GlyphCanvas from '#lib/components/3d/glyphs/GlyphCanvas.svelte';
 import type { GlyphCanvasStatus } from '#lib/components/3d/glyphs/GlyphCanvas.svelte';
 import { GlyphSvg, webglAvailable } from '#lib/components/3d/glyphs/index.ts';
 import { Alert, Card } from '#lib/components/composites/index.ts';
-import { BackLink, PageHeader, ShowcaseDocs } from '#lib/components/index.ts';
+import { BackLink, ShowcaseHead } from '#lib/components/index.ts';
 import { Badge, Button, Select, Slider, Switch, ToggleGroup } from '#lib/components/primitives/index.ts';
 import { glyphLibrary } from '#lib/glyphs/glyph-definition.ts';
 import { atDetail, detailAt } from '#lib/glyphs/glyph-detail.ts';
@@ -201,19 +201,7 @@ const LADDER_ROWS: { stage: Stage; grayscale: boolean; label: () => string }[] =
 </script>
 
 <div class="page">
-	<PageHeader
-		title={m.showcase_3d_product_browser_lab_title()}
-		description={m.showcase_3d_product_browser_lab_description()}
-		breadcrumbs={[
-			{ label: m.nav_home(), href: '/' },
-			{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
-			{ label: m.showcase_3d_breadcrumb(), href: '/showcases/3d' },
-			{ label: m.showcase_3d_product_browser_breadcrumb(), href: '/showcases/3d/product-browser' },
-			{ label: m.showcase_3d_product_browser_lab_breadcrumb() },
-		]}
-	>
-		<ShowcaseDocs />
-	</PageHeader>
+	<ShowcaseHead />
 
 	<Alert
 		variant="warning"

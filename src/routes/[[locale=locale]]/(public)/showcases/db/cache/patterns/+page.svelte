@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Card, FormField, NavSection, SampleDataNotice } from '#lib/components/composites/index.ts';
+import { Card, FormField, SampleDataNotice, SectionList } from '#lib/components/composites/index.ts';
 import { Cluster, Stack } from '#lib/components/layout/index.ts';
 import {
 	Badge,
@@ -89,7 +89,7 @@ const typeBadgeVariant = (type: string) => {
 {#if data.sampleNotice}
 	<div class="notice"><SampleDataNotice>{data.sampleNotice}</SampleDataNotice></div>
 {/if}
-		<NavSection {sections} ariaLabel="Pattern sections" />
+		<SectionList {sections} />
 
 		<Stack gap="6">
 			<section id="overview">

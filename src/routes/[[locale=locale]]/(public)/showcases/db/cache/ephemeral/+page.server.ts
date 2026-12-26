@@ -16,7 +16,6 @@ export const load: PageServerLoad = async () => {
 		.map((e) => ({ key: e.key, remainingSeconds: e.ttl, isExpired: e.ttl === -2 }));
 
 	return {
-		title: 'Ephemeral - Cache - Showcases',
 		snapshots,
 		sample,
 		sampleNotice: sample ? m.showcase_db_cache_sample() : null,

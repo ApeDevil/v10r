@@ -58,7 +58,6 @@ export const load: PageServerLoad = async () => {
 		},
 	];
 	return {
-		title: 'Privacy & Your Data',
 		templateLabel: m.showcase_privacy_template_label(),
 		principles,
 		subPages,

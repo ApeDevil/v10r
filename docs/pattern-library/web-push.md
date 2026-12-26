@@ -1,6 +1,6 @@
 ---
 title: "Web push channel"
-description: "Web push uses one Declarative Web Push JSON payload carrying no PII (brand title, generic body, same-origin navigate path) so real content only loads after…"
+description: "Push messages carry no personal data, and the content loads after sign-in."
 category: "PWA"
 ---
 

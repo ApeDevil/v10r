@@ -34,7 +34,7 @@ type CountryStates = Record<string, { label: string; cities: string[] }>;
 
 export const load: PageServerLoad = async () => {
 	const form = await superValidate(valibot(dependentSchema));
-	return { title: 'Dependent - Patterns - Showcases', form, locationData };
+	return { form, locationData };
 };
 
 export const actions: Actions = {

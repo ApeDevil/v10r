@@ -1,5 +1,6 @@
 import type { RequestEvent } from '@sveltejs/kit';
 import { type Handle, sequence } from '@sveltejs/kit/hooks';
+import { stripLocalePrefix } from '#lib/analytics/collect-policy.ts';
 import { cookieMaxAge, locales, localizeHref, cookieName as PARAGLIDE_LOCALE_COOKIE } from '#lib/i18n/index.ts';
 import { paraglideMiddleware } from '#lib/paraglide/server.js';
 import { webAppManifestHref } from '#lib/pwa/web-app-manifest.ts';
@@ -49,6 +50,7 @@ import { dynamicRenderBudget } from '#lib/server/http/render-budget.hook.ts';
 import { timeRequestsFor } from '#lib/server/http/request-timing.hook.ts';
 import { apiError } from '#lib/server/http/response.ts';
 import { SESSION_COOKIE_PATTERN } from '#lib/server/http/static-delivery.ts';
+import { withPageHead } from '#lib/server/page-head/index.ts';
 import { clearOwnerCookie, PAIRING_COOKIE, verifyOwnerCookie } from '#lib/server/pairing/cookie.ts';
 import { platform } from '#lib/server/platform/index.ts';
 import { isApiRoute, isCrossSiteFormSubmission, isSameHost, needsCsrf } from '#lib/server/security/csrf.ts';
@@ -508,7 +510,7 @@ const i18n: Handle = ({ event, resolve }) =>
 				if (customPaletteStyle && result.includes('</head>')) {
 					result = result.replace('</head>', `${customPaletteStyle}</head>`);
 				}
-				return result;
+				return withPageHead(result, stripLocalePrefix(event.url.pathname));
 			},
 		});
 	});

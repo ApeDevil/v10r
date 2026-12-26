@@ -1,6 +1,6 @@
 ---
 title: "Main-thread budget"
-description: "Expensive browser work moves off the main thread only where measurement justifies it: cheap stays inline, noticeable CPU work goes to a Web Worker, and WASM…"
+description: "Heavy browser work moves to a worker only where a measurement shows that it helps."
 category: "Runtime Velocity"
 ---
 

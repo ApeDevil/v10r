@@ -1,6 +1,6 @@
 ---
 title: "MCP authorization"
-description: "A specialized MCP service that needs a user account becomes an OAuth protected resource with its own audience and scope, and the app becomes its own OAuth 2.1…"
+description: "An MCP service that needs a user account is protected by OAuth, with the app as its own authorization server."
 category: "Architecture & Request Pipeline"
 ---
 

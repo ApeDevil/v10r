@@ -1,21 +1,11 @@
 <script lang="ts">
-import { BackLink, NavGrid, PageHeader, ShowcaseDocs } from '#lib/components/composites/index.ts';
+import { BackLink, NavGrid, ShowcaseHead } from '#lib/components/composites/index.ts';
 import { LinkCard } from '#lib/components/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 </script>
 <PageContainer class="py-7">
-	<PageHeader
-		title={m.showcase_viz_title()}
-		description={m.showcase_viz_description()}
-		breadcrumbs={[
-			{ label: m.nav_home(), href: '/' },
-			{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
-			{ label: m.showcase_viz_breadcrumb() }
-		]}
-	>
-		<ShowcaseDocs />
-	</PageHeader>
+	<ShowcaseHead />
 
 	<NavGrid>
 		<LinkCard

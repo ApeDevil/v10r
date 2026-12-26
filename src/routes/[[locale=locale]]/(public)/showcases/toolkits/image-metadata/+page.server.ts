@@ -20,8 +20,6 @@ import { getImagemetaReadUrl } from '#lib/server/store/image.ts';
 import { SAMPLE_IMAGE } from '../sample-image';
 import type { Actions, PageServerLoad } from './$types';
 
-const PAGE_TITLE = 'Image Metadata Reader - AI - Showcases';
-
 const signInFirst = () =>
 	localizeHref(`/auth/login?returnTo=${encodeURIComponent('/showcases/toolkits/image-metadata')}`);
 
@@ -66,12 +64,11 @@ function parseProvenance(raw: FormDataEntryValue | null): FieldProvenance {
 }
 
 export const load: PageServerLoad = async ({ locals }) => {
-	if (!locals.user) return { title: PAGE_TITLE, form: await sampleForm(), aiAvailable: false, sample: SAMPLE_IMAGE };
+	if (!locals.user) return { form: await sampleForm(), aiAvailable: false, sample: SAMPLE_IMAGE };
 
 	const form = await superValidate(emptyImageMetadata(''), valibot(imageMetadataSaveSchema));
 
 	return {
-		title: PAGE_TITLE,
 		form,
 		sample: null,
 		aiAvailable: await loadProviderRegistry()

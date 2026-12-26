@@ -1,6 +1,6 @@
 ---
 title: "Heavy dependency quarantine"
-description: "Optional heavyweight capabilities load behind dynamic-import boundaries, and the gated metric is not the route's own size but the shared baseline every other…"
+description: "Large libraries load only where they are used, so other pages stay small."
 category: "Runtime Velocity"
 ---
 

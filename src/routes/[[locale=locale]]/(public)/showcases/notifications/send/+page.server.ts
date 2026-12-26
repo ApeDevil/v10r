@@ -19,8 +19,6 @@ const PRESETS: Record<string, string> = {
 
 const VALID_TYPES = Object.keys(PRESETS);
 
-const PAGE_TITLE = 'Send - Notifications - Showcases';
-
 const signInFirst = () => localizeHref(`/auth/login?returnTo=${encodeURIComponent('/showcases/notifications/send')}`);
 
 /**
@@ -30,10 +28,9 @@ const signInFirst = () => localizeHref(`/auth/login?returnTo=${encodeURIComponen
 const sendLimiter = createLimiter('rl:showcase:notification-send', 10, '1 h');
 
 export const load: PageServerLoad = async ({ locals }) => {
-	if (!locals.user) return { title: PAGE_TITLE, signedOut: true, notificationTypes: VALID_TYPES };
+	if (!locals.user) return { signedOut: true, notificationTypes: VALID_TYPES };
 
 	return {
-		title: PAGE_TITLE,
 		signedOut: false,
 		notificationTypes: VALID_TYPES,
 	};

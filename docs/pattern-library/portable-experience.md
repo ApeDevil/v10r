@@ -1,6 +1,6 @@
 ---
 title: "Portable interactive experience"
-description: "One interactive experience (a picture, a form, a calculator, a 3D browser) declared once as a contract (state schema, actions with input schemas, snapshot…"
+description: "One interactive piece works on the website, in chat apps and for browser agents."
 category: "AI"
 ---
 

@@ -3,7 +3,6 @@ import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async () => {
 	return {
-		title: 'Honeypot - Anti-Abuse - Showcases',
 		field: HONEYPOT_FIELD_NAME,
 		minFillMs: HONEYPOT_MIN_FILL_MS,
 		surfaces: [

@@ -10,7 +10,6 @@ export const load: PageServerLoad = async () => {
 		const objects = await listShowcaseObjects();
 
 		return {
-			title: 'Objects - Storage - Showcases',
 			objects: objects.map((o) => ({
 				...o,
 				sizeFormatted: formatBytes(o.size),

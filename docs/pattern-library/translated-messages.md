@@ -1,6 +1,6 @@
 ---
 title: "Translated messages"
-description: "Compile-time translated messages via Paraglide JS v2 in inlang's message format, authored as per-language JSON files that compile to typed functions."
+description: "Interface texts live in one JSON file per language and compile to typed functions."
 category: "Internationalization (i18n)"
 ---
 

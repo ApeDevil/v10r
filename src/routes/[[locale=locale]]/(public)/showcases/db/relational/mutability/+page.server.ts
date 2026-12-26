@@ -38,7 +38,6 @@ export const load: PageServerLoad = async () => {
 		);
 
 		return {
-			title: 'Mutability - Relational - Showcases',
 			mutableRows,
 			versionHistory,
 			activeDocuments,

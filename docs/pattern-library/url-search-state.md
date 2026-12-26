@@ -1,6 +1,6 @@
 ---
 title: "URL state"
-description: "Search params are read and written through one typed spec shared by loads and components — invalid input falls back instead of throwing, defaults never reach…"
+description: "Filters and tabs live in the address through one typed description that ignores bad input."
 category: "Architecture & Request Pipeline"
 ---
 

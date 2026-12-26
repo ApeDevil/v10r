@@ -1,6 +1,6 @@
 ---
 title: "Middleware hook chain"
-description: "The ordered SvelteKit hook chain in src/hooks.server.ts (recorders, security headers, cheap refusals, i18n, auth, CSRF, session, consent, guards) is the…"
+description: "One ordered chain of SvelteKit hooks handles headers, language, sign-in and guards for every request."
 category: "Architecture & Request Pipeline"
 ---
 
@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Architecture & Request Pipeline · **Tier:** light · **Maturity (derived):** demonstrated · **Risk:** low — structural pattern, no external services
+**Category:** Architecture & Request Pipeline · **Tier:** light · **Maturity (derived):** implemented (health: 3 stale) · **Risk:** low — structural pattern, no external services
 
 The ordered SvelteKit hook chain in src/hooks.server.ts (recorders, security headers, cheap refusals, i18n, auth, CSRF, session, consent, guards) is the single source of truth for request interception. A hook answers by returning a Response: a throw leaves the chain and loses the outer hooks' headers.
 
@@ -40,9 +40,9 @@ The ordered SvelteKit hook chain in src/hooks.server.ts (recorders, security hea
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/server/security/handle-chain.gate.test.ts` — supports claims only (passed, current; covers no invariant) · claims: The sequence() call in src/hooks.server.ts lists exactly the twenty reviewed handlers in the reviewed order. Only requestTiming, requestDeadline and queryCensus sit above securityHeaders, requestTiming is first, requestDeadline precedes securityHeaders, and queryCensus precedes authHandler and sessionPopulate. sessionPopulate precedes devRouteGuard and analyticsCollector, and docsMarkdown precedes loadStyle and i18n. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/security/handle-chain.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/security/handle-chain.gate.test.ts))
-- unit-test `src/lib/server/security/handle-chain.gate.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: No hook file (hooks.server.ts, *.hook.ts) imports error, redirect or fail from @sveltejs/kit; the matcher is shown to fire and to spare apiError. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/security/handle-chain.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/security/handle-chain.gate.test.ts))
-- db-test `src/lib/server/auth/authorization-boundary.pglite.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: A write to an API route needs the request header however its address is percent-encoded, and its answer is never stored by a shared cache: the hooks read the matched route. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/authorization-boundary.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/authorization-boundary.pglite.test.ts))
+- unit-test `src/lib/server/security/handle-chain.gate.test.ts` — stale · claims: The sequence() call in src/hooks.server.ts lists exactly the twenty reviewed handlers in the reviewed order. Only requestTiming, requestDeadline and queryCensus sit above securityHeaders, requestTiming is first, requestDeadline precedes securityHeaders, and queryCensus precedes authHandler and sessionPopulate. sessionPopulate precedes devRouteGuard and analyticsCollector, and docsMarkdown precedes loadStyle and i18n. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/security/handle-chain.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/security/handle-chain.gate.test.ts))
+- unit-test `src/lib/server/security/handle-chain.gate.test.ts` (1 selected test group) — stale · claims: No hook file (hooks.server.ts, *.hook.ts) imports error, redirect or fail from @sveltejs/kit; the matcher is shown to fire and to spare apiError. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/security/handle-chain.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/security/handle-chain.gate.test.ts))
+- db-test `src/lib/server/auth/authorization-boundary.pglite.test.ts` (1 selected test group) — stale · claims: A write to an API route needs the request header however its address is percent-encoded, and its answer is never stored by a shared cache: the hooks read the matched route. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/authorization-boundary.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/authorization-boundary.pglite.test.ts))
 
 ## Relationships
 

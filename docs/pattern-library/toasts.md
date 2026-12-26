@@ -1,6 +1,6 @@
 ---
 title: "Toasts"
-description: "Ephemeral, stacking feedback messages (success/error/warning/info) shown in response to user-initiated actions, distinct from the persistent notification…"
+description: "Short messages that stack and fade tell people whether what they just did worked."
 category: "App Shell & Navigation"
 ---
 

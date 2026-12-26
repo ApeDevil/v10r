@@ -1,6 +1,6 @@
 ---
 title: "Resource anchor integrity"
-description: "Every #fragment a registry doc ref names must be a heading the page renders, checked through the renderer's own slugger, and every path an agent instruction…"
+description: "The build fails when a link points to a heading or a file that does not exist."
 category: "Truth & Evidence"
 ---
 

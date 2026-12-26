@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Card, NavSection, SampleDataNotice } from '#lib/components/composites/index.ts';
+import { Card, SampleDataNotice, SectionList } from '#lib/components/composites/index.ts';
 import { Cluster, Stack } from '#lib/components/layout/index.ts';
 import {
 	Badge,
@@ -75,7 +75,7 @@ function handleResult(successMsg?: string) {
 {#if data.sampleNotice}
 	<div class="notice"><SampleDataNotice>{data.sampleNotice}</SampleDataNotice></div>
 {/if}
-		<NavSection {sections} ariaLabel="Ephemeral sections" />
+		<SectionList {sections} />
 
 		<Stack gap="6">
 			<section id="ttl-countdown">
@@ -331,7 +331,7 @@ function handleResult(successMsg?: string) {
 	}
 
 	.ttl-card.expired {
-		opacity: 0.5;
+		color: var(--color-muted);
 	}
 
 	.ttl-key {
