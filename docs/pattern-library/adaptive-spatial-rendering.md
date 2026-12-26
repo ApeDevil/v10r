@@ -65,7 +65,7 @@ _What each check covers and its current result (generated ledger)._
 - [`/showcases/3d/product-browser`](/showcases/3d/product-browser) — The first exhibit and reference implementation
 - [`/showcases/3d`](/showcases/3d) — The second exhibit: the parcel route, in the section Adaptive Spatial Rendering, beyond products
 - [`/showcases/3d/intention-to-architecture`](/showcases/3d/intention-to-architecture) — The third exhibit: From Intention to Architecture, the reference exhibit of its specialization scroll-driven-spatial-transformation
-- [`/showcases/3d/product-browser/glyphs`](/showcases/3d/product-browser/glyphs)
+- [`/showcases/3d/product-browser/glyphs`](/showcases/3d/product-browser/glyphs) (app route, no showcase)
 
 ## Invariants
 

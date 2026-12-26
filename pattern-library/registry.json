@@ -18412,7 +18412,8 @@
 					"kind": "showcase",
 					"path": "/showcases/3d/product-browser/glyphs",
 					"covers": [],
-					"environments": ["browser"]
+					"environments": ["browser"],
+					"appRoute": true
 				}
 			],
 			"emulation_notes": [
@@ -20384,21 +20385,24 @@
 					"kind": "showcase",
 					"path": "/showcases/supply/desk/adaptive",
 					"covers": [],
-					"environments": ["browser"]
+					"environments": ["browser"],
+					"appRoute": true
 				},
 				{
 					"id": "showcase-showcases-supply-desk-eager",
 					"kind": "showcase",
 					"path": "/showcases/supply/desk/eager",
 					"covers": [],
-					"environments": ["browser"]
+					"environments": ["browser"],
+					"appRoute": true
 				},
 				{
 					"id": "showcase-showcases-supply-inspector",
 					"kind": "showcase",
 					"path": "/showcases/supply/inspector",
 					"covers": [],
-					"environments": ["browser"]
+					"environments": ["browser"],
+					"appRoute": true
 				}
 			],
 			"emulation_notes": [
@@ -31151,7 +31155,8 @@
 					"kind": "showcase",
 					"path": "/showcases/experiences",
 					"covers": [],
-					"environments": ["browser"]
+					"environments": ["browser"],
+					"appRoute": true
 				}
 			],
 			"emulation_notes": [
