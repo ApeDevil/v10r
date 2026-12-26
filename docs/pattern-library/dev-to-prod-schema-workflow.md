@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** workflow — perform it as a procedure against an existing project; nothing builds on it
 
-**Category:** Database Operations · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** low — dev-time workflow/config, no runtime dependency
+**Category:** Database Operations · **Tier:** light · **Maturity (derived):** implemented · **Risk:** low — dev-time workflow/config, no runtime dependency
 
 Move database structure changes from development to production without losing data: drizzle-kit push while data is disposable; once production holds real data, a change is reviewed SQL, a diff computed offline and rehearsed on a branch copy, or versioned generate/migrate files. A person reads every statement: drops, renames (a diff shows a drop and an add) and new NOT NULLs are the dangerous ones, and production must still match the schema the diff started from.
 

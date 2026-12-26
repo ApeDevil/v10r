@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Data Velocity · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** medium — a projection that outlives its rebuild path becomes a second source of truth
+**Category:** Data Velocity · **Tier:** light · **Maturity (derived):** implemented · **Risk:** medium — a projection that outlives its rebuild path becomes a second source of truth
 
 Frequently-read views are served from a purpose-built projection instead of rebuilding the same joins per request — analytics rollups and the per-locale prerendered search shards.
 

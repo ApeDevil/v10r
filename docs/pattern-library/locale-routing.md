@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Internationalization (i18n) · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** low — routing/redirect logic only
+**Category:** Internationalization (i18n) · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — routing/redirect logic only
 
 URL-based locale routing using an optional [[locale=locale]] catch-all segment and a param matcher, with the unprefixed default locale (en) 308-redirected from /en/* to keep canonical URLs.
 
@@ -35,8 +35,8 @@ URL-based locale routing using an optional [[locale=locale]] catch-all segment a
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/params.test.ts` (1 selected test group) — unassessed · claims: The locale param matcher returns { value } for en, de and ru and returns issues for blog, admin, api, EN, de-DE and the empty segment. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/params.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/params.test.ts))
-- unit-test `src/routes/sitemap-blog.xml/sitemap-blog.test.ts` (1 selected test group) — unassessed · claims: The blog sitemap names a post only in the locales it is published in. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/sitemap-blog.xml/sitemap-blog.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/sitemap-blog.xml/sitemap-blog.test.ts))
+- unit-test `src/params.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: The locale param matcher returns { value } for en, de and ru and returns issues for blog, admin, api, EN, de-DE and the empty segment. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/params.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/params.test.ts))
+- unit-test `src/routes/sitemap-blog.xml/sitemap-blog.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: The blog sitemap names a post only in the locales it is published in. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/sitemap-blog.xml/sitemap-blog.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/sitemap-blog.xml/sitemap-blog.test.ts))
 
 ## Proof
 

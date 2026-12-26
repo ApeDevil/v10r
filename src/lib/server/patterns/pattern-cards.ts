@@ -63,14 +63,20 @@ export interface PatternArea {
 	cards: PatternCard[];
 }
 
+const showcaseCardOf = (path: string) => showcasePage(path).match(/^\/showcases\/([^/]+)/)?.[1];
+
+const isPublicDemo = (path: string) => {
+	const card = showcaseCardOf(path);
+	return !NOT_PUBLIC.test(path) && (!card || SHOWCASE_PLATES.has(card));
+};
+
 export function liveDemoOf(record: PatternRecord): string | null {
-	return record.evidence.find((entry) => entry.kind === 'showcase' && !NOT_PUBLIC.test(entry.path))?.path ?? null;
+	return record.evidence.find((entry) => entry.kind === 'showcase' && isPublicDemo(entry.path))?.path ?? null;
 }
 
 export function plateOf(record: PatternRecord): string {
 	const demo = liveDemoOf(record);
-	const showcase = demo && showcasePage(demo).match(/^\/showcases\/([^/]+)/)?.[1];
-	return showcase && SHOWCASE_PLATES.has(showcase) ? showcase : CATEGORY_PLATE[record.category];
+	return (demo && showcaseCardOf(demo)) || CATEGORY_PLATE[record.category];
 }
 
 const wordsOf = (text: string) =>

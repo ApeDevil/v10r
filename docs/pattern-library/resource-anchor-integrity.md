@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Truth & Evidence · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** low — build-time only
+**Category:** Truth & Evidence · **Tier:** light · **Maturity (derived):** demonstrated · 0/5 invariants verified · **Risk:** low — build-time only
 
 Every #fragment a registry doc ref names must be a heading the page renders, checked through the renderer's own slugger, and every path an agent instruction file routes to must exist — a narrow, build-time slice of W3C-style resource anchoring.
 
@@ -39,20 +39,20 @@ Every #fragment a registry doc ref names must be a heading the page renders, che
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/docs/heading-anchors.test.ts` — unassessed · claims: headingAnchors returns github-slugger ids for one fixture, including underscores, non-ASCII letters, slash runs, -1 de-duplication, and skipping a heading inside a code fence; every registry fragment names a heading left once the page moves its title line to the header, and a renamed heading or a link to the title is reported. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/docs/heading-anchors.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/docs/heading-anchors.test.ts))
-- unit-test `src/lib/agent-instructions.gate.test.ts` — unassessed · claims: Every backticked repo path in AGENTS.md, CLAUDE.md and .claude/skills markdown resolves to an existing file or directory, after a non-empty-scan control of at least 3 files and more than 50 mentions. The instruction files carry no zero-width, bidi-override or Unicode tag characters, and the detector is shown to flag U+202E and U+E0041. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/agent-instructions.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/agent-instructions.gate.test.ts))
-- unit-test `src/lib/server/blog/pipeline.test.ts` (1 selected test group) — unassessed · claims: The page renderer gives headings the ids headingAnchors computes, on one fixture with punctuation, non-ASCII letters, links, duplicates and a code fence. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/blog/pipeline.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/blog/pipeline.test.ts))
+- unit-test `src/lib/docs/heading-anchors.test.ts` — supports claims only (passed, current; covers no invariant) · claims: headingAnchors returns github-slugger ids for one fixture, including underscores, non-ASCII letters, slash runs, -1 de-duplication, and skipping a heading inside a code fence; every registry fragment names a heading left once the page moves its title line to the header, and a renamed heading or a link to the title is reported. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/docs/heading-anchors.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/docs/heading-anchors.test.ts))
+- unit-test `src/lib/agent-instructions.gate.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Every backticked repo path in AGENTS.md, CLAUDE.md and .claude/skills markdown resolves to an existing file or directory, after a non-empty-scan control of at least 3 files and more than 50 mentions. The instruction files carry no zero-width, bidi-override or Unicode tag characters, and the detector is shown to flag U+202E and U+E0041. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/agent-instructions.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/agent-instructions.gate.test.ts))
+- unit-test `src/lib/server/blog/pipeline.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: The page renderer gives headings the ids headingAnchors computes, on one fixture with punctuation, non-ASCII letters, links, duplicates and a code fence. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/blog/pipeline.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/blog/pipeline.test.ts))
 
 ## Invariants
 
 
 Inherited from [Source-of-truth gate](/docs/pattern-library/source-of-truth-gate) (specializes); the status is this record's own verification:
 
-- `one-fact-one-owner` [unassessed] One fact, one owner. A second writable copy is a defect, not a configuration option.
-- `four-copy-kinds` [unassessed] Every non-owner copy is typed, imported, generated with a check, or drift-tested — there is no fifth kind.
-- `non-empty-scan` [unassessed] A drift test asserts its own scan was non-empty; an empty list must not pass vacuously.
-- `exemptions-shrink` [unassessed] Exemption lists fail when an entry no longer applies, so allowances only shrink.
-- `owner-read-loud` [unassessed] Reading the owner succeeds or fails loudly; it never silently substitutes another source.
+- `one-fact-one-owner` [not verified] One fact, one owner. A second writable copy is a defect, not a configuration option.
+- `four-copy-kinds` [not verified] Every non-owner copy is typed, imported, generated with a check, or drift-tested — there is no fifth kind.
+- `non-empty-scan` [not verified] A drift test asserts its own scan was non-empty; an empty list must not pass vacuously.
+- `exemptions-shrink` [not verified] Exemption lists fail when an entry no longer applies, so allowances only shrink.
+- `owner-read-loud` [not verified] Reading the owner succeeds or fails loudly; it never silently substitutes another source.
 
 ## Relationships
 

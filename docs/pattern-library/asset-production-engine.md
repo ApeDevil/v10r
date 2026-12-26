@@ -10,7 +10,7 @@ category: "3D"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** 3D · **Tier:** deep · **Maturity (derived):** unassessed · **Risk:** medium — real CPU per run, bounded by the budget; checks prove file and surface integrity, never structural strength
+**Category:** 3D · **Tier:** deep · **Maturity (derived):** demonstrated · 3/7 invariants verified, 4 partial · **Risk:** medium — real CPU per run, bounded by the budget; checks prove file and surface integrity, never structural strength
 
 One untrusted structured request in, one checked GLB or the reasons there is none out: a generator builds a mesh from bounded parameters, the budget is checked from an exact estimate before building and from the real mesh after, an inspector proves every shell closed and outward, and a DOM-free writer emits byte-stable GLB with its provenance in asset.extras and reads it back — pure computation, so the same engine runs on a server, in a worker and in a browser.
 
@@ -45,26 +45,26 @@ One untrusted structured request in, one checked GLB or the reasons there is non
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/asset-production/engine.test.ts` (1 selected test group) — unassessed · covers strict-request · claims: Unknown generators, extra fields and out-of-bound parameters are refused by the strict schema before any geometry exists. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/asset-production/engine.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/asset-production/engine.test.ts))
-- unit-test `src/lib/asset-production/engine.test.ts` (3 selected test groups) — unassessed · covers budget-before-build ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/asset-production/engine.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/asset-production/engine.test.ts))
-- unit-test `src/lib/asset-production/engine.test.ts` (1 selected test group) — unassessed · covers same-bytes (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/asset-production/engine.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/asset-production/engine.test.ts))
-- unit-test `src/lib/asset-production/glb.test.ts` — unassessed · covers glb-inspection (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/asset-production/glb.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/asset-production/glb.test.ts))
-- unit-test `src/lib/asset-production/inspect.test.ts` — unassessed · covers glb-inspection (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/asset-production/inspect.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/asset-production/inspect.test.ts))
-- unit-test `src/lib/asset-production/engine.test.ts` (1 selected test group) — unassessed · covers findings-no-bytes (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/asset-production/engine.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/asset-production/engine.test.ts))
-- unit-test `src/lib/asset-production/engine.test.ts` (1 selected test group) — unassessed · covers framework-free-core ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/asset-production/engine.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/asset-production/engine.test.ts))
-- unit-test `src/lib/server/asset-production/isolated-process.test.ts` (3 selected test groups) — unassessed · covers same-bytes (partly), runs-everywhere (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/asset-production/isolated-process.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/asset-production/isolated-process.test.ts))
-- unit-test `src/lib/server/asset-production/run-job.test.ts` (1 selected test group) — unassessed · covers same-bytes (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/asset-production/run-job.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/asset-production/run-job.test.ts))
-- unit-test `src/lib/asset-production/engine.test.ts` (2 selected test groups) — unassessed · covers glb-inspection (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/asset-production/engine.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/asset-production/engine.test.ts))
+- unit-test `src/lib/asset-production/engine.test.ts` (1 selected test group) — verifies (passed, current) · covers strict-request · claims: Unknown generators, extra fields and out-of-bound parameters are refused by the strict schema before any geometry exists. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/asset-production/engine.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/asset-production/engine.test.ts))
+- unit-test `src/lib/asset-production/engine.test.ts` (3 selected test groups) — verifies (passed, current) · covers budget-before-build ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/asset-production/engine.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/asset-production/engine.test.ts))
+- unit-test `src/lib/asset-production/engine.test.ts` (1 selected test group) — partially verifies (passed, current) · covers same-bytes (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/asset-production/engine.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/asset-production/engine.test.ts))
+- unit-test `src/lib/asset-production/glb.test.ts` — partially verifies (passed, current) · covers glb-inspection (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/asset-production/glb.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/asset-production/glb.test.ts))
+- unit-test `src/lib/asset-production/inspect.test.ts` — partially verifies (passed, current) · covers glb-inspection (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/asset-production/inspect.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/asset-production/inspect.test.ts))
+- unit-test `src/lib/asset-production/engine.test.ts` (1 selected test group) — partially verifies (passed, current) · covers findings-no-bytes (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/asset-production/engine.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/asset-production/engine.test.ts))
+- unit-test `src/lib/asset-production/engine.test.ts` (1 selected test group) — verifies (passed, current) · covers framework-free-core ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/asset-production/engine.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/asset-production/engine.test.ts))
+- unit-test `src/lib/server/asset-production/isolated-process.test.ts` (3 selected test groups) — partially verifies (passed, current) · covers same-bytes (partly), runs-everywhere (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/asset-production/isolated-process.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/asset-production/isolated-process.test.ts))
+- unit-test `src/lib/server/asset-production/run-job.test.ts` (1 selected test group) — partially verifies (passed, current) · covers same-bytes (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/asset-production/run-job.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/asset-production/run-job.test.ts))
+- unit-test `src/lib/asset-production/engine.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers glb-inspection (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/asset-production/engine.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/asset-production/engine.test.ts))
 
 ## Invariants
 
-- `strict-request` [unassessed] Callers ask through one strict request schema — a generator id and bounded parameters; no request can name a script, a file or an engine flag.
-- `budget-before-build` [unassessed] The budget is checked from an exact estimate before anything is built and from the real mesh after; an over-budget request costs one arithmetic pass.
-- `same-bytes` [unassessed] Same request, same bytes — in-process or in a worker, on V8 or JSC; the label is presentation and never enters the derivation key.
-- `glb-inspection` [unassessed] Every exported GLB passes inspection (closed outward shells, finite values, declared envelope) and its own read-back gate; tests hold it to the Khronos validator with zero errors and warnings.
-- `findings-no-bytes` [unassessed] Findings are data with a fixed severity per code; a refused or failed run returns no bytes, and a cancelled one keeps nothing.
-- `framework-free-core` [unassessed] The core imports no framework, DOM or runtime API.
-- `runs-everywhere` [unassessed] The same engine runs in a function, a worker process, a terminal and a browser.
+- `strict-request` [verified] Callers ask through one strict request schema — a generator id and bounded parameters; no request can name a script, a file or an engine flag.
+- `budget-before-build` [verified] The budget is checked from an exact estimate before anything is built and from the real mesh after; an over-budget request costs one arithmetic pass.
+- `same-bytes` [partially verified] Same request, same bytes — in-process or in a worker, on V8 or JSC; the label is presentation and never enters the derivation key.
+- `glb-inspection` [partially verified] Every exported GLB passes inspection (closed outward shells, finite values, declared envelope) and its own read-back gate; tests hold it to the Khronos validator with zero errors and warnings.
+- `findings-no-bytes` [partially verified] Findings are data with a fixed severity per code; a refused or failed run returns no bytes, and a cancelled one keeps nothing.
+- `framework-free-core` [verified] The core imports no framework, DOM or runtime API.
+- `runs-everywhere` [partially verified] The same engine runs in a function, a worker process, a terminal and a browser.
 
 ## Emulation notes
 

@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Content & Blog · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** medium — persists user-generated content, moderation authority
+**Category:** Content & Blog · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** medium — persists user-generated content, moderation authority
 
 A flat, per-locale comment system with a short author edit window and admin moderation (hide/unhide/remove).
 
@@ -40,7 +40,7 @@ A flat, per-locale comment system with a short author edit window and admin mode
 
 _What each check covers and its current result (generated ledger)._
 
-- db-test `src/lib/server/blog/comments/moderation.pglite.test.ts` (3 selected test groups) — unassessed · claims: A removed comment stays removed through hide, unhide and an edit already in flight; only the author edits or deletes a comment, inside the window. A hidden comment is seen by its author only, and an unpublished post shows and accepts no comments. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/blog/comments/moderation.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/blog/comments/moderation.pglite.test.ts))
+- db-test `src/lib/server/blog/comments/moderation.pglite.test.ts` (3 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: A removed comment stays removed through hide, unhide and an edit already in flight; only the author edits or deletes a comment, inside the window. A hidden comment is seen by its author only, and an unpublished post shows and accepts no comments. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/blog/comments/moderation.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/blog/comments/moderation.pglite.test.ts))
 
 ## Proof
 

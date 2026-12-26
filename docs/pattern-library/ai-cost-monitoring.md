@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** low — read-only admin reporting over existing telemetry
+**Category:** AI · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — read-only admin reporting over existing telemetry
 
 Chat and image telemetry stay in two tables and are merged in application code into one admin view, which derives a reference token cost at read time from a hand-maintained price table, never a real bill.
 
@@ -43,7 +43,7 @@ Chat and image telemetry stay in two tables and are merged in application code i
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/server/ai/usage-summary.test.ts` — unassessed · claims: Totals are input plus output only, unpriced rows stay null and are named as partial coverage, and unreported tokens never become zero. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/usage-summary.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/usage-summary.test.ts))
+- unit-test `src/lib/server/ai/usage-summary.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Totals are input plus output only, unpriced rows stay null and are named as partial coverage, and unreported tokens never become zero. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/usage-summary.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/usage-summary.test.ts))
 
 ## Proof
 

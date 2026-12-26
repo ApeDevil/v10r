@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Anti-Abuse · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** medium — throttling correctness affects both abuse defense and legitimate-user access
+**Category:** Anti-Abuse · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** medium — throttling correctness affects both abuse defense and legitimate-user access
 
 A sliding-window rate limiter factory that produces per-purpose limiters (email, IP, comments, grants). A shared key-value store (Upstash Redis) enforces each cap globally, across every instance; when the store is unavailable an in-process limiter with the same caps takes over, which bounds each key per instance only, so losing the store costs precision, never availability. A store that is merely slow is a separate policy: the request passes by default, or is refused where the limiter opts in.
 
@@ -42,9 +42,9 @@ A sliding-window rate limiter factory that produces per-purpose limiters (email,
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/server/http/rate-limit.test.ts` (4 selected test groups) — unassessed · claims: When Redis is unconfigured or throws, a production limiter counts in process memory: it admits up to the cap, then refuses. The local window slides, and it forgets the oldest key past its key ceiling. A Redis answer slower than the deadline follows the limiter's onTimeout policy, separate from onError. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/rate-limit.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/rate-limit.test.ts))
-- unit-test `src/lib/server/abuse/ip-bucket.test.ts` (2 selected test groups) — unassessed · claims: IPv6 callers share one bucket per /64, IPv4-mapped addresses key as IPv4, and an unknown address still gets a bucket. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/abuse/ip-bucket.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/abuse/ip-bucket.test.ts))
-- unit-test `src/lib/server/abuse/rate-limit/per-email.test.ts` (2 selected test groups) — unassessed · claims: The email limit is checked without using a slot and charged only on a send, under the same key. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/abuse/rate-limit/per-email.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/abuse/rate-limit/per-email.test.ts))
+- unit-test `src/lib/server/http/rate-limit.test.ts` (4 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: When Redis is unconfigured or throws, a production limiter counts in process memory: it admits up to the cap, then refuses. The local window slides, and it forgets the oldest key past its key ceiling. A Redis answer slower than the deadline follows the limiter's onTimeout policy, separate from onError. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/rate-limit.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/rate-limit.test.ts))
+- unit-test `src/lib/server/abuse/ip-bucket.test.ts` (2 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: IPv6 callers share one bucket per /64, IPv4-mapped addresses key as IPv4, and an unknown address still gets a bucket. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/abuse/ip-bucket.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/abuse/ip-bucket.test.ts))
+- unit-test `src/lib/server/abuse/rate-limit/per-email.test.ts` (2 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: The email limit is checked without using a slot and charged only on a send, under the same key. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/abuse/rate-limit/per-email.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/abuse/rate-limit/per-email.test.ts))
 
 ## Proof
 

@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Architecture & Request Pipeline · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** low — structural pattern, no external services
+**Category:** Architecture & Request Pipeline · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — structural pattern, no external services
 
 Classifies errors into expected, unexpected, form, and API categories, each with its own mechanism: error() in a load, handleError for faults, fail() in an action, a returned apiError() in an endpoint.
 
@@ -37,8 +37,8 @@ Classifies errors into expected, unexpected, form, and API categories, each with
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/server/http/error-report.test.ts` — unassessed · claims: handleError gives faults an errorId and one log line and leaves errors thrown on purpose with their own body. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/error-report.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/error-report.test.ts))
-- unit-test `src/lib/server/http/error-envelope.gate.test.ts` (1 selected test group) — unassessed · claims: Every endpoint under /api returns the { error: { code, message } } envelope and never throws the framework error. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/error-envelope.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/error-envelope.gate.test.ts))
+- unit-test `src/lib/server/http/error-report.test.ts` — supports claims only (passed, current; covers no invariant) · claims: handleError gives faults an errorId and one log line and leaves errors thrown on purpose with their own body. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/error-report.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/error-report.test.ts))
+- unit-test `src/lib/server/http/error-envelope.gate.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Every endpoint under /api returns the { error: { code, message } } envelope and never throws the framework error. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/error-envelope.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/error-envelope.gate.test.ts))
 
 ## Proof
 

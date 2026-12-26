@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Databases & Storage · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** low — documentation over existing tables
+**Category:** Databases & Storage · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — documentation over existing tables
 
 A four-rung ladder — last write, transaction time (revision rows), valid time (periods, non-overlap by exclusion constraint), bitemporal — climbed only as far as a question someone actually asks; bitemporal only for auditable retroactive corrections.
 
@@ -48,7 +48,7 @@ A four-rung ladder — last write, transaction time (revision rows), valid time 
 
 _What each check covers and its current result (generated ledger)._
 
-- db-test `src/lib/server/db/showcase/temporal.pglite.test.ts` — unassessed · claims: Two adjacent half-open periods give their shared instant to the later one only, as-of reads compare instants rather than wall clocks, and a period that ends at or before its start is refused. The exclusion constraint the doc describes, applied to PGlite with btree_gist, refuses overlapping periods of one entity and accepts adjacent ones and other entities. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/showcase/temporal.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/showcase/temporal.pglite.test.ts))
+- db-test `src/lib/server/db/showcase/temporal.pglite.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Two adjacent half-open periods give their shared instant to the later one only, as-of reads compare instants rather than wall clocks, and a period that ends at or before its start is refused. The exclusion constraint the doc describes, applied to PGlite with btree_gist, refuses overlapping periods of one entity and accepts adjacent ones and other entities. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/showcase/temporal.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/showcase/temporal.pglite.test.ts))
 
 ## Proof
 

@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Admin & Privacy · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** medium — HMAC cookie and code claiming must resist forgery/replay
+**Category:** Admin & Privacy · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** medium — HMAC cookie and code claiming must resist forgery/replay
 
 A short-lived, single-use pairing code and QR flow that attributes a phone's anonymous pageviews to an admin's identity via an HMAC-signed cookie, without logging the phone in.
 
@@ -40,8 +40,8 @@ A short-lived, single-use pairing code and QR flow that attributes a phone's ano
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/server/pairing/cookie.test.ts` — unassessed · claims: verifyOwnerCookie round-trips a freshly signed cookie, including an admin id containing dots. It returns null for a tampered payload, a flipped signature character, an expired cookie, a cookie signed before PAIRING_SECRET rotated, and a ticket signed for another subkey purpose. Malformed input returns null rather than a partial payload. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/pairing/cookie.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/pairing/cookie.test.ts))
-- db-test `src/lib/server/pairing/codes.pglite.test.ts` — unassessed · claims: One of two simultaneous claims wins; expired, spent, unknown and misshapen codes are refused with a reason however often retried; revoking kills an unclaimed code and untags a phone that already claimed it, for its own admin only. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/pairing/codes.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/pairing/codes.pglite.test.ts))
+- unit-test `src/lib/server/pairing/cookie.test.ts` — supports claims only (passed, current; covers no invariant) · claims: verifyOwnerCookie round-trips a freshly signed cookie, including an admin id containing dots. It returns null for a tampered payload, a flipped signature character, an expired cookie, a cookie signed before PAIRING_SECRET rotated, and a ticket signed for another subkey purpose. Malformed input returns null rather than a partial payload. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/pairing/cookie.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/pairing/cookie.test.ts))
+- db-test `src/lib/server/pairing/codes.pglite.test.ts` — supports claims only (passed, current; covers no invariant) · claims: One of two simultaneous claims wins; expired, spent, unknown and misshapen codes are refused with a reason however often retried; revoking kills an unclaimed code and untags a phone that already claimed it, for its own admin only. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/pairing/codes.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/pairing/codes.pglite.test.ts))
 
 ## Proof
 

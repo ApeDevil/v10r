@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Runtime Velocity · **Tier:** deep · **Maturity (derived):** unassessed · **Risk:** low — delivery concerns only; a wrong fallback is a cosmetic shift
+**Category:** Runtime Velocity · **Tier:** deep · **Maturity (derived):** demonstrated · 1/4 invariants verified, 2 partial · **Risk:** low — delivery concerns only; a wrong fallback is a cosmetic shift
 
 Keeping images and fonts from dominating page load: metric-matched fallback faces generated from the font files, fonts deliberately not preloaded, and an R2 image redirect the CDN can actually cache (s-maxage, URL stable per presign window).
 
@@ -41,16 +41,16 @@ Keeping images and fonts from dominating page load: metric-matched fallback face
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/styles/font-fallbacks.gate.test.ts` — unassessed · covers fallback-where-measured (partly), metrics-generated-not-tuned · claims: Each fallback face sits directly after its web font in every registered and app.css font stack. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/styles/font-fallbacks.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/styles/font-fallbacks.gate.test.ts))
-- unit-test `src/lib/server/store/blog/public-image-url.test.ts` — unassessed · covers cdn-media-s-maxage (partly) · claims: Presigned blog-image URLs are byte-identical within a 15-minute window and differ in the next one. The presigned URL stays valid at least as long as max-age + s-maxage + stale-while-revalidate, and at most seven days. A key outside the blog/ prefix is refused. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/store/blog/public-image-url.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/store/blog/public-image-url.test.ts))
-- unit-test `src/routes/api/blog/assets/[id]/image/public-image-redirect.test.ts` — unassessed · covers cdn-media-s-maxage (partly) · claims: A rate-limited, missing or failed image response carries no Cache-Control from the handler. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/blog/assets/[id]/image/public-image-redirect.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/blog/assets/[id]/image/public-image-redirect.test.ts))
+- unit-test `src/lib/styles/font-fallbacks.gate.test.ts` — verifies (passed, current) · covers fallback-where-measured (partly), metrics-generated-not-tuned · claims: Each fallback face sits directly after its web font in every registered and app.css font stack. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/styles/font-fallbacks.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/styles/font-fallbacks.gate.test.ts))
+- unit-test `src/lib/server/store/blog/public-image-url.test.ts` — partially verifies (passed, current) · covers cdn-media-s-maxage (partly) · claims: Presigned blog-image URLs are byte-identical within a 15-minute window and differ in the next one. The presigned URL stays valid at least as long as max-age + s-maxage + stale-while-revalidate, and at most seven days. A key outside the blog/ prefix is refused. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/store/blog/public-image-url.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/store/blog/public-image-url.test.ts))
+- unit-test `src/routes/api/blog/assets/[id]/image/public-image-redirect.test.ts` — partially verifies (passed, current) · covers cdn-media-s-maxage (partly) · claims: A rate-limited, missing or failed image response carries no Cache-Control from the handler. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/blog/assets/[id]/image/public-image-redirect.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/blog/assets/[id]/image/public-image-redirect.test.ts))
 
 ## Invariants
 
-- `fallback-where-measured` [unassessed] A web font gets a fallback face only where measurement shows it reduces the shift at swap.
-- `metrics-generated-not-tuned` [unassessed] Fallback metrics are generated from the installed font files, never hand-tuned.
-- `fonts-not-preloaded` [unassessed] Fonts are not preloaded by default; a preload is justified by a measurement.
-- `cdn-media-s-maxage` [unassessed] A media response meant for the CDN carries s-maxage and sets no cookie.
+- `fallback-where-measured` [partially verified] A web font gets a fallback face only where measurement shows it reduces the shift at swap.
+- `metrics-generated-not-tuned` [verified] Fallback metrics are generated from the installed font files, never hand-tuned.
+- `fonts-not-preloaded` [not verified] Fonts are not preloaded by default; a preload is justified by a measurement.
+- `cdn-media-s-maxage` [partially verified] A media response meant for the CDN carries s-maxage and sets no cookie.
 
 ## Emulation notes
 

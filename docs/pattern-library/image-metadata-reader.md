@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** medium — external LLM providers with quota limits
+**Category:** AI · **Tier:** light · **Maturity (derived):** demonstrated (health: 2 unverified-showcase) · **Risk:** medium — external LLM providers with quota limits
 
 A vision-capable LLM proposes title, caption, alt text, keywords, and category for an uploaded image, which a human reviews and approves before anything persists.
 
@@ -47,7 +47,7 @@ A vision-capable LLM proposes title, caption, alt text, keywords, and category f
 
 _What each check covers and its current result (generated ledger)._
 
-- db-test `src/lib/server/imagemeta/save-metadata.pglite.test.ts` (1 selected test group) — unassessed · claims: Saving is owner-scoped, stores coordinates only on opt-in, and records unedited model text as an AI draft ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/imagemeta/save-metadata.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/imagemeta/save-metadata.pglite.test.ts))
+- db-test `src/lib/server/imagemeta/save-metadata.pglite.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Saving is owner-scoped, stores coordinates only on opt-in, and records unedited model text as an AI draft ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/imagemeta/save-metadata.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/imagemeta/save-metadata.pglite.test.ts))
 
 ## Proof
 

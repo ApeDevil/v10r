@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Internationalization (i18n) · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** low — build-time compiled output, no runtime service
+**Category:** Internationalization (i18n) · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — build-time compiled output, no runtime service
 
 Compile-time translated messages via Paraglide JS v2 in inlang's message format, authored as per-language JSON files that compile to typed functions.
 
@@ -35,7 +35,7 @@ Compile-time translated messages via Paraglide JS v2 in inlang's message format,
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/i18n/plurals.test.ts` — unassessed · claims: No en, de or ru message contains ICU plural or select syntax, and every counted variant message carries each CLDR category of its locale or a catch-all. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/i18n/plurals.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/i18n/plurals.test.ts))
+- unit-test `src/lib/i18n/plurals.test.ts` — supports claims only (passed, current; covers no invariant) · claims: No en, de or ru message contains ICU plural or select syntax, and every counted variant message carries each CLDR category of its locale or a catch-all. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/i18n/plurals.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/i18n/plurals.test.ts))
 
 ## Proof
 

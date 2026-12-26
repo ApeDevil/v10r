@@ -10,7 +10,7 @@ category: "Velocity Measurement"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Velocity Measurement · **Tier:** deep · **Maturity (derived):** unassessed · **Risk:** low — a measurement harness, not runtime code
+**Category:** Velocity Measurement · **Tier:** deep · **Maturity (derived):** demonstrated · 1/5 invariants verified, 2 partial · **Risk:** low — a measurement harness, not runtime code
 
 Representative paths driven under one adverse condition at a time — cold cache, expiry burst, hanging dependency, failing dependency, concurrency, refusal — with the deterministic columns gated and the timings only reported. A system is not proven fast because localhost is fast.
 
@@ -47,15 +47,15 @@ Representative paths driven under one adverse condition at a time — cold cache
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/server/perf/scenarios.gate.test.ts` — unassessed · covers deterministic-columns-compared, one-code-path (partly), no-shared-cache-tier (partly) · claims: Every declared scenario runs and has a committed result. The slow-dependency scenario ends deadline-exceeded in under 200ms. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/scenarios.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/scenarios.gate.test.ts))
+- unit-test `src/lib/server/perf/scenarios.gate.test.ts` — verifies (passed, current) · covers deterministic-columns-compared, one-code-path (partly), no-shared-cache-tier (partly) · claims: Every declared scenario runs and has a committed result. The slow-dependency scenario ends deadline-exceeded in under 200ms. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/scenarios.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/scenarios.gate.test.ts))
 
 ## Invariants
 
-- `deterministic-columns-compared` [unassessed] Deterministic and reported columns are kept apart: origin counts and outcomes are compared with the committed run, latency never is. The one timing assertion is an order-of-magnitude bound on a hanging dependency.
-- `unreproducible-only-reported` [unassessed] A scenario that cannot be measured reproducibly is reported, not gated — the same stance that keeps cold-start time off the ratchet list.
-- `one-code-path` [unassessed] The recorded numbers and the asserted numbers come from one code path, so the committed file cannot describe a run nobody checked.
-- `no-shared-cache-tier` [unassessed] The harness runs without the shared cache tier, so a lab measurement never depends on whether a network service was reachable.
-- `uncovered-conditions-named` [unassessed] Uncovered conditions are named rather than left blank — a grid with unstated gaps reads as full coverage.
+- `deterministic-columns-compared` [verified] Deterministic and reported columns are kept apart: origin counts and outcomes are compared with the committed run, latency never is. The one timing assertion is an order-of-magnitude bound on a hanging dependency.
+- `unreproducible-only-reported` [not verified] A scenario that cannot be measured reproducibly is reported, not gated — the same stance that keeps cold-start time off the ratchet list.
+- `one-code-path` [partially verified] The recorded numbers and the asserted numbers come from one code path, so the committed file cannot describe a run nobody checked.
+- `no-shared-cache-tier` [partially verified] The harness runs without the shared cache tier, so a lab measurement never depends on whether a network service was reachable.
+- `uncovered-conditions-named` [not verified] Uncovered conditions are named rather than left blank — a grid with unstated gaps reads as full coverage.
 
 ## Emulation notes
 

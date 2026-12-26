@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Notifications · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** low — user-scoped preference writes only
+**Category:** Notifications · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — user-scoped preference writes only
 
 The settings UI renders a channel-by-notification-type matrix backed by a form schema, letting a user toggle which channels receive which notification types.
 
@@ -42,8 +42,8 @@ The settings UI renders a channel-by-notification-type matrix backed by a form s
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/server/notifications/settings-matrix.test.ts` — unassessed · claims: Form, stored row and router describe the same cells, and each toggle switches exactly its own channel for its own type. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/settings-matrix.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/settings-matrix.test.ts))
-- unit-test `src/lib/server/notifications/router.test.ts` — unassessed · claims: Security alerts always route to email, through a global mute and the never digest as well; types without a push column never route to push. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/router.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/router.test.ts))
+- unit-test `src/lib/server/notifications/settings-matrix.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Form, stored row and router describe the same cells, and each toggle switches exactly its own channel for its own type. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/settings-matrix.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/settings-matrix.test.ts))
+- unit-test `src/lib/server/notifications/router.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Security alerts always route to email, through a global mute and the never digest as well; types without a push column never route to push. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/router.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/router.test.ts))
 
 ## Proof
 

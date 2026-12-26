@@ -10,7 +10,7 @@ category: "Data Velocity"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Data Velocity · **Tier:** deep · **Maturity (derived):** unassessed · **Risk:** medium — the staleness window is a correctness decision, not a tuning knob
+**Category:** Data Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 1/4 invariants verified, 3 partial · **Risk:** medium — the staleness window is a correctness decision, not a tuning knob
 
 A value past its TTL but inside its stale window is returned immediately and refreshed behind the response; a failing refresh leaves the stale value in place rather than turning a slow dependency into a 500.
 
@@ -44,9 +44,9 @@ A value past its TTL but inside its stale window is returned immediately and ref
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/server/cache/swr.test.ts` (1 selected test group) — unassessed · covers explicit-stale-window (partly), revalidation-never-blocks (partly), cold-miss-throws · claims: A cold read computes and reports tier origin; a second read is served from the local tier without recomputing. 50 concurrent cold readers trigger one compute. A failing background refresh leaves the stale value servable on the next read. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/swr.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/swr.test.ts))
-- unit-test `src/lib/server/cache/swr.shared.test.ts` — unassessed · covers revalidation-never-blocks (partly) · claims: Four instances with one stale key run the origin once between them; the other three adopt the stored refresh. 50 concurrent stale readers on one instance send 3 Redis commands (GET, claim, write) instead of one claim each. A failing refresh keeps the stale value served, and another instance refreshes once the claim lapses; a TTL shorter than 30 s still refreshes every TTL. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/swr.shared.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/swr.shared.test.ts))
-- unit-test `src/lib/server/cache/stale-window.gate.test.ts` — unassessed · covers stale-not-security-state (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/stale-window.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/stale-window.gate.test.ts))
+- unit-test `src/lib/server/cache/swr.test.ts` (1 selected test group) — verifies (passed, current) · covers explicit-stale-window (partly), revalidation-never-blocks (partly), cold-miss-throws · claims: A cold read computes and reports tier origin; a second read is served from the local tier without recomputing. 50 concurrent cold readers trigger one compute. A failing background refresh leaves the stale value servable on the next read. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/swr.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/swr.test.ts))
+- unit-test `src/lib/server/cache/swr.shared.test.ts` — partially verifies (passed, current) · covers revalidation-never-blocks (partly) · claims: Four instances with one stale key run the origin once between them; the other three adopt the stored refresh. 50 concurrent stale readers on one instance send 3 Redis commands (GET, claim, write) instead of one claim each. A failing refresh keeps the stale value served, and another instance refreshes once the claim lapses; a TTL shorter than 30 s still refreshes every TTL. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/swr.shared.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/swr.shared.test.ts))
+- unit-test `src/lib/server/cache/stale-window.gate.test.ts` — partially verifies (passed, current) · covers stale-not-security-state (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/stale-window.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/stale-window.gate.test.ts))
 
 ## Proof
 
@@ -54,10 +54,10 @@ _What each check covers and its current result (generated ledger)._
 
 ## Invariants
 
-- `explicit-stale-window` [unassessed] The staleness window is explicit per policy — a value with no declared window is never served stale.
-- `revalidation-never-blocks` [unassessed] Revalidation never blocks the stale response.
-- `stale-not-security-state` [unassessed] A stale value is never mistaken for authoritative security state.
-- `cold-miss-throws` [unassessed] A cold miss with a failing origin throws: there is no stale value to fall back to, so the error is the only honest answer.
+- `explicit-stale-window` [partially verified] The staleness window is explicit per policy — a value with no declared window is never served stale.
+- `revalidation-never-blocks` [partially verified] Revalidation never blocks the stale response.
+- `stale-not-security-state` [partially verified] A stale value is never mistaken for authoritative security state.
+- `cold-miss-throws` [verified] A cold miss with a failing origin throws: there is no stale value to fall back to, so the error is the only honest answer.
 
 ## Emulation notes
 

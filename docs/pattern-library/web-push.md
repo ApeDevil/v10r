@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** PWA · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** medium — no PII in the payload and subscriptions are capped and pruned, but the server posts to an endpoint the browser supplied, so check its host before storing it
+**Category:** PWA · **Tier:** light · **Maturity (derived):** demonstrated · **Risk:** medium — no PII in the payload and subscriptions are capped and pruned, but the server posts to an endpoint the browser supplied, so check its host before storing it
 
 Web push uses one Declarative Web Push JSON payload carrying no PII (brand title, generic body, same-origin navigate path) so real content only loads after tap-through session auth, delivered synchronously and bypassing the outbox.
 
@@ -41,8 +41,8 @@ Web push uses one Declarative Web Push JSON payload carrying no PII (brand title
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/server/notifications/channels/web-push.test.ts` — unassessed · claims: The payload is the declarative shape with nothing beyond the generic line. A send reaches every device of the user; 404 and 410 remove the subscription before the send answers, and a passing failure keeps it. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/channels/web-push.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/channels/web-push.test.ts))
-- unit-test `src/lib/pwa/service-worker.test.ts` (1 selected test group) — unassessed · claims: The worker always shows a notification, even for a payload it cannot read; a tap reuses a tab it controls and otherwise opens a window. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/pwa/service-worker.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/pwa/service-worker.test.ts))
+- unit-test `src/lib/server/notifications/channels/web-push.test.ts` — supports claims only (passed, current; covers no invariant) · claims: The payload is the declarative shape with nothing beyond the generic line. A send reaches every device of the user; 404 and 410 remove the subscription before the send answers, and a passing failure keeps it. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/channels/web-push.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/channels/web-push.test.ts))
+- unit-test `src/lib/pwa/service-worker.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: The worker always shows a notification, even for a payload it cannot read; a tap reuses a tab it controls and otherwise opens a window. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/pwa/service-worker.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/pwa/service-worker.test.ts))
 
 ## Relationships
 

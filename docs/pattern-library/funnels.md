@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Analytics · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** low — read-only aggregate query
+**Category:** Analytics · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — read-only aggregate query
 
 Funnel conversion counts each session once per step, and only when it reached every earlier step first, in one query, so neither a reload nor a visit out of order inflates a step.
 
@@ -36,7 +36,7 @@ Funnel conversion counts each session once per step, and only when it reached ev
 
 _What each check covers and its current result (generated ledger)._
 
-- db-test `src/lib/server/analytics/session-paths.pglite.test.ts` (1 selected test group) — unassessed · claims: A session counts for a step only after every step before it, once however often it reloads, so a later step never exceeds an earlier one. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/analytics/session-paths.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/analytics/session-paths.pglite.test.ts))
+- db-test `src/lib/server/analytics/session-paths.pglite.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: A session counts for a step only after every step before it, once however often it reloads, so a later step never exceeds an earlier one. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/analytics/session-paths.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/analytics/session-paths.pglite.test.ts))
 
 ## Proof
 

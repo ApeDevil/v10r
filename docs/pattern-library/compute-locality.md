@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Runtime Velocity · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** medium — a locality change is a deployment change
+**Category:** Runtime Velocity · **Tier:** light · **Maturity (derived):** demonstrated · **Risk:** medium — a locality change is a deployment change
 
 A locality map derived from the environment rather than typed into a table: which region each system runs in, which of them are not observable at all, and the cross-region hops one request actually pays.
 
@@ -35,7 +35,7 @@ A locality map derived from the environment rather than typed into a table: whic
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/server/perf/locality.test.ts` — unassessed · claims: neonRegion and upstashRegion extract the region from synthetic hosts and return null when none is derivable. describeLocality output contains neither the password, the endpoint id nor the Upstash host it was derived from. describeLocality lists all five providers and distinguishes configured-but-not-derivable from not configured. R2 is the only non-blocking critical-path hop and every hop has a note. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/locality.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/locality.test.ts))
+- unit-test `src/lib/server/perf/locality.test.ts` — supports claims only (passed, current; covers no invariant) · claims: neonRegion and upstashRegion extract the region from synthetic hosts and return null when none is derivable. describeLocality output contains neither the password, the endpoint id nor the Upstash host it was derived from. describeLocality lists all five providers and distinguishes configured-but-not-derivable from not configured. R2 is the only non-blocking critical-path hop and every hop has a note. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/locality.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/locality.test.ts))
 
 ## Relationships
 

@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** workflow — perform it as a procedure against an existing project; nothing builds on it
 
-**Category:** Database Operations · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** medium — external managed service (Neon control plane), admin-only destructive op
+**Category:** Database Operations · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** medium — external managed service (Neon control plane), admin-only destructive op
 
 Resets the dev Neon Postgres branch from its production parent through Neon's control-plane API, recording each run in a ledger and surfacing it at an admin-only page.
 
@@ -42,8 +42,8 @@ Resets the dev Neon Postgres branch from its production parent through Neon's co
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/server/neon/branches.test.ts` — unassessed · claims: With a stubbed Neon API, a default, protected or root branch is refused as the reset target, so swapped branch ids cannot overwrite production. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/neon/branches.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/neon/branches.test.ts))
-- db-test `src/lib/server/dbops/operations.pglite.test.ts` — unassessed · claims: One refresh may be in flight at a time; a repeated idempotency key replays without a second restore; every terminal Neon status ends the operation and frees the slot. The public view of an operation carries no branch or operation ids. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/dbops/operations.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/dbops/operations.pglite.test.ts))
+- unit-test `src/lib/server/neon/branches.test.ts` — supports claims only (passed, current; covers no invariant) · claims: With a stubbed Neon API, a default, protected or root branch is refused as the reset target, so swapped branch ids cannot overwrite production. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/neon/branches.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/neon/branches.test.ts))
+- db-test `src/lib/server/dbops/operations.pglite.test.ts` — supports claims only (passed, current; covers no invariant) · claims: One refresh may be in flight at a time; a repeated idempotency key replays without a second restore; every terminal Neon status ends the operation and frees the slot. The public view of an operation carries no branch or operation ids. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/dbops/operations.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/dbops/operations.pglite.test.ts))
 
 ## Proof
 

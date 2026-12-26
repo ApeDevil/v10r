@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Anti-Abuse · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** medium — abuse-prevention layer; bypass reduces spam defense
+**Category:** Anti-Abuse · **Tier:** light · **Maturity (derived):** demonstrated (health: 2 unverified-showcase) · **Risk:** medium — abuse-prevention layer; bypass reduces spam defense
 
 A no-interaction bot check combining a hidden form field bots tend to fill with a minimum elapsed-time threshold between render and submit.
 
@@ -41,7 +41,7 @@ A no-interaction bot check combining a hidden form field bots tend to fill with 
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/server/abuse/honeypot.test.ts` (1 selected test group) — unassessed · claims: A filled trap field, a submission under the minimum fill time, and a missing, non-finite or future render time are refused; a clean submission at the minimum is admitted. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/abuse/honeypot.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/abuse/honeypot.test.ts))
+- unit-test `src/lib/server/abuse/honeypot.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: A filled trap field, a submission under the minimum fill time, and a missing, non-finite or future render time are refused; a clean submission at the minimum is admitted. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/abuse/honeypot.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/abuse/honeypot.test.ts))
 
 ## Proof
 

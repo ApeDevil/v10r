@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Content & Blog · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** low — parsing/rendering pipeline, no db writes
+**Category:** Content & Blog · **Tier:** light · **Maturity (derived):** demonstrated · **Risk:** low — parsing/rendering pipeline, no db writes
 
 A remark/rehype-based markdown rendering pipeline that sanitizes its output and adds custom directive syntax for embeds.
 
@@ -39,8 +39,8 @@ A remark/rehype-based markdown rendering pipeline that sanitizes its output and 
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/server/blog/pipeline.test.ts` (1 selected test group) — unassessed · claims: renderBlogPost emits heading ids that equal the extracted TOC ids (depth >= 2, non-empty text), never prefixes them with user-content-, and slugs punctuation-heavy headings to the expected ids. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/blog/pipeline.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/blog/pipeline.test.ts))
-- unit-test `src/lib/server/blog/hostile-markdown.test.ts` — unassessed · claims: Seventeen hostile inputs (script, event handlers, svg, encoded and reference javascript: links, code languages, directive attributes, footnotes) leave no running tag, handler, unsafe address or style in the output. A failed highlighter start marks that render as failed and is retried by the next one. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/blog/hostile-markdown.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/blog/hostile-markdown.test.ts))
+- unit-test `src/lib/server/blog/pipeline.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: renderBlogPost emits heading ids that equal the extracted TOC ids (depth >= 2, non-empty text), never prefixes them with user-content-, and slugs punctuation-heavy headings to the expected ids. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/blog/pipeline.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/blog/pipeline.test.ts))
+- unit-test `src/lib/server/blog/hostile-markdown.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Seventeen hostile inputs (script, event handlers, svg, encoded and reference javascript: links, code languages, directive attributes, footnotes) leave no running tag, handler, unsafe address or style in the output. A failed highlighter start marks that render as failed and is retried by the next one. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/blog/hostile-markdown.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/blog/hostile-markdown.test.ts))
 
 ## Relationships
 

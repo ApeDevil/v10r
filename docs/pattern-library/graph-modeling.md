@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Databases & Storage · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** medium — external managed service (Neo4j Aura)
+**Category:** Databases & Storage · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** medium — external managed service (Neo4j Aura)
 
 Defines how entities and their relationships are represented as nodes and edges in the Neo4j graph.
 
@@ -41,7 +41,7 @@ Defines how entities and their relationships are represented as nodes and edges 
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/server/graph/schema.gate.test.ts` — unassessed · claims: Every label and relationship type named in the application Cypher is declared, every retrieval relationship has a reader, and setup statements derive from the declaration. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/graph/schema.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/graph/schema.gate.test.ts))
+- unit-test `src/lib/server/graph/schema.gate.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Every label and relationship type named in the application Cypher is declared, every retrieval relationship has a reader, and setup statements derive from the declaration. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/graph/schema.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/graph/schema.gate.test.ts))
 
 ## Proof
 
