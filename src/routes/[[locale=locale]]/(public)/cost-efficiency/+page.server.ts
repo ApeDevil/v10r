@@ -15,11 +15,12 @@ import { DAILY_TOKEN_CAP, OUTAGE_INSTANCE_TOKEN_CAP, SITE_DAILY_TOKEN_CAP } from
 import { allocationLenses, costDiscipline, costEvidence, dataLenses } from '#lib/server/docs/cost-discipline.ts';
 import { getManifest } from '#lib/server/docs/loader.ts';
 import { resourceAdaptation } from '#lib/server/docs/resource-adaptation.ts';
+import { catalogueTerms, DOCTRINE_CATALOGUES, translateDrawing } from '#lib/server/doctrine-translation/index.ts';
 import { DYNAMIC_RENDER_BUDGET, RENDER_BUDGET } from '#lib/server/http/render-budget.ts';
 import { narrateHtml, narrationTemplateHtml, wholeReadingHtml } from '#lib/server/narration/index.ts';
 import { principleView } from '#lib/server/patterns/index.ts';
 import budgets from '#lib/server/perf/budgets.json' with { type: 'json' };
-import { disciplineSlots } from '../_sections/discipline-slots.ts';
+import { disciplineSlots, withoutHydrationMarks } from '../_sections/discipline-slots.ts';
 import CostEquation from './_components/CostEquation.svelte';
 import Contracts from './_perspectives/Contracts.svelte';
 import Evidence from './_perspectives/Evidence.svelte';
@@ -143,21 +144,29 @@ export const load = ({ locals }) => {
 	// Read aloud decides from the drawn text itself (`#lib/server/narration/`): a substantial section
 	// gets a control beside its heading; the header holds one that reads the perspective in view. The
 	// page places the one template.
-	const narrated = (html: string) => narrateHtml(html, { lang: locale, template: false }).html;
+	const catalogue = DOCTRINE_CATALOGUES['/cost-efficiency'];
+	const terms = catalogueTerms(catalogue, locale);
+	const narrated = (html: string) =>
+		narrateHtml(translateDrawing(withoutHydrationMarks(html), { locale, catalogue, copy }), {
+			lang: locale,
+			template: false,
+		}).html;
 	const disciplineDoc = principle.docs.find((doc) => doc.path.endsWith('cost-efficient-design.md'))?.href;
 
 	return {
-		title: 'Cost-Efficient Design',
+		title: copy.page.title,
 		/** The page's own words, the lab's and the examples' (`page-copy.ts`); the perspectives carry theirs as drawn. */
 		copy: { page: copy.page, lab: copy.lab, amplification: copy.amplification, examples: copy.examples },
-		slots: disciplineSlots('/ced', locale, {
+		slots: disciplineSlots('/cost-efficiency', locale, {
 			Picture: CostEquation,
 			drawing: { equation: costEquation(discipline, locale) },
 			credoLabel: m.ced_credo_label({}, { locale }),
 			credo: locale === baseLocale ? discipline.credo : m.ced_credo({}, { locale }),
 			background: m.ced_description({}, { locale }),
 		}),
-		growth: discipline.growth.map((row) => ({ growth: row.growth, defect: row.defect })),
+		growth: discipline.growth.map((row) => ({ growth: terms[row.growth] ?? row.growth, defect: row.defect })),
+		/** Said by the browser-drawn parts above what they quote from English records; none in English. */
+		referenceNote: locale === baseLocale ? null : m.nav_discipline_reference_note({}, { locale }),
 		perspectives: CED_PERSPECTIVES.map((perspective) => ({
 			id: perspective.id,
 			title: perspective.title({}, { locale }),

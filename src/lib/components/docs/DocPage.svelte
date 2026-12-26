@@ -7,6 +7,7 @@ import type { DocEntry } from '#lib/docs/types.ts';
 import { attachReadAloud } from '#lib/read-aloud/attach.ts';
 import { DOCUMENT_TARGETS } from '#lib/read-aloud/prose.ts';
 import type { TocEntry } from '#lib/server/blog/types.ts';
+import EnglishNote from './EnglishNote.svelte';
 
 interface Breadcrumb {
 	label: string;
@@ -106,6 +107,7 @@ const chipSections = $derived(toc.filter((t) => t.depth === 2).map((t) => ({ id:
 		</PageHeader>
 	</div>
 
+	{#if lang === DOCS_LANG}<EnglishNote />{/if}
 	{@render children?.()}
 
 	{#if foldedAs}

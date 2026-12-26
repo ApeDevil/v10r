@@ -1,13 +1,11 @@
 /**
- * What on `/code-garden` can be read aloud: the introduction and the sections whose prose carries
- * the doctrine. Each entry is an element id the page draws; a control reads exactly those elements,
+ * Which sections on `/code-garden` have their own Read aloud control: those whose prose carries the
+ * doctrine. Each entry is an element id the page draws; a control reads exactly those elements,
  * in this order. Short labels, links, tables, drawings and code are not reading targets, and a
  * perspective made of code and its captions (Expression) has none. Another page opts in with its
  * own inventory; nothing here applies elsewhere.
  */
 import type { GardenPerspectiveId } from './perspectives.ts';
-
-export const GARDEN_INTRO_TARGETS = ['garden-intro', 'garden-credo'] as const;
 
 /** The prose sections of each perspective, as the ids of their `<section>` elements. */
 export const GARDEN_READING_SECTIONS = {

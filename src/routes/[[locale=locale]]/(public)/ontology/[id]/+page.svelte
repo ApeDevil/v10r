@@ -15,6 +15,7 @@
  * so a reader without scripts gets the plan too.
  */
 import { BackLink, PageHeader } from '#lib/components/composites/index.ts';
+import EnglishNote from '#lib/components/docs/EnglishNote.svelte';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import { Badge, Button } from '#lib/components/primitives/index.ts';
 import AtlasPerspectives from '#lib/components/viz/atlas/AtlasPerspectives.svelte';
@@ -210,9 +211,11 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 	<PageHeader
 		title={anatomy.title}
 		description={anatomy.summary}
-		breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Foundation', href: '/foundation' }, { label: 'Ontology', href: stage(reader.stage) }, { label: anatomy.title }]}
+		breadcrumbs={[{ label: m.nav_home(), href: '/' }, { label: m.nav_foundation(), href: '/foundation' }, { label: m.nav_ontology(), href: stage(reader.stage) }, { label: anatomy.title }]}
 		compact
 	/>
+	<EnglishNote />
+	<div class="record-page" lang="en">
 
 	<div class="controls">
 		<Button href={stage(reader.stage)} variant="outline" size="sm">
@@ -220,6 +223,7 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 			Back to {stageLabel}
 		</Button>
 		<AtlasPerspectives
+			label="Atlas perspectives"
 			perspectives={data.perspectives}
 			current="anatomy"
 			hrefOf={(perspective) => (perspective === 'anatomy' ? read({}) : stage(perspective))}
@@ -594,6 +598,7 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 		</div>
 		{/if}
 	</section>
+	</div>
 	<BackLink href="/ontology" label={m.nav_ontology()} />
 </PageContainer>
 

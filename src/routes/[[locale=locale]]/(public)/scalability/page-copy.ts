@@ -1,11 +1,11 @@
 /**
  * The words of the `/scalability` page, resolved in the build for the locale being written. Only
  * `+page.server.ts` imports this module's values, so the words travel in the file's data, once, in
- * one language, instead of in the script in all three (the placement `/ced` and `/code-garden`
+ * one language, instead of in the script in all three (the placement `/cost-efficiency` and `/code-garden`
  * use). Components import only its types.
  *
- * The model's own words (resource labels, transition signals, failure notes, flows) are English
- * and are quoted as written, marked `lang="en"` where they are shown.
+ * The model's own words (resource labels, transition signals, failure notes, flows) are English in
+ * the model and are shown through the page's `terms` (`scale-term.ts`).
  */
 import type { Locale } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
@@ -22,8 +22,6 @@ import {
 
 /** One page-level message per key: `demandLead` reads `scale_demand_lead`. */
 const FLAT = [
-	'title',
-	'english_note',
 	'rules_heading',
 	'spectrum_heading',
 	'spectrum_lead',
@@ -186,6 +184,7 @@ const EXAMPLES = ['quiet-site', 'growing-audience', 'launch-spike'] as const;
 type Words<T extends readonly string[]> = Record<T[number], string>;
 
 export interface ScaleCopy extends Flat {
+	title: string;
 	kinds: Words<typeof CAPACITY_EVIDENCE_KINDS>;
 	kindTexts: Words<typeof CAPACITY_EVIDENCE_KINDS>;
 	classes: Words<typeof WORKLOAD_CLASSES>;
@@ -268,6 +267,7 @@ export function scaleCopy(locale: Locale): ScaleCopy {
 	const flat = Object.fromEntries(FLAT.map((key) => [camel(key), say(key)])) as Flat;
 	return {
 		...flat,
+		title: m.nav_scalability({}, { locale }),
 		kinds: group('kind', CAPACITY_EVIDENCE_KINDS),
 		kindTexts: Object.fromEntries(CAPACITY_EVIDENCE_KINDS.map((id) => [id, say(`kind_${id}_text`)])) as Words<
 			typeof CAPACITY_EVIDENCE_KINDS

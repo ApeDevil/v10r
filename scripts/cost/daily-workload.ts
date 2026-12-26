@@ -102,7 +102,7 @@ export const REQUEST_CLASSES: readonly RequestClass[] = [
 	},
 	{
 		name: 'localized page',
-		address: '/de/ced',
+		address: '/de/cost-efficiency',
 		client: BROWSER_CLIENT,
 		expect: 'file',
 		why: 'prerendered per locale',

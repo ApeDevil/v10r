@@ -23,7 +23,6 @@ describe('the Read aloud inventory of /code-garden', () => {
 		expect(names).toHaveLength(2);
 		expect(new Set(names).size).toBe(2);
 		for (const name of names) expect(name).toMatch(/^Vorlesen: /);
-		expect(de.readAloudIntro.name).toBe(`Vorlesen: ${de.title}`);
 	});
 
 	it('starts hidden, so a page read without script shows no control that cannot work', () => {

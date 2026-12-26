@@ -2,24 +2,21 @@
 /**
  * Self-Expressive Code Garden: the public face of the Self-Expressive Project doctrine, beside the
  * Ontology and Cost Efficiency, as six perspectives (`perspectives.ts`). Each is drawn in the build
- * (`+page.server.ts`, `_perspectives/`) and placed here as HTML, so this script holds only the tabs;
- * the doctrine is quoted in English from its canonical page and carries `lang="en"`.
+ * (`+page.server.ts`, `_perspectives/`) and placed here as HTML, so this script holds only the tabs.
  *
  * A perspective is a fragment of the one file (`/code-garden#health`), never a query: switching costs
  * no request. Without script the fragment alone chooses what shows (`:target`), and with none every
  * link still works; with script the same fragment drives the tabs. Nothing here moves on its own, so
  * there is no motion to reduce.
  *
- * Read aloud (`reading-targets.ts`): the introduction and the prose sections carry a control; the
- * script reveals them, and the narration loads only when a reader first starts one. Changing the
+ * Read aloud: the header's control reads the perspective in view, and the prose sections
+ * (`reading-targets.ts`) carry one each; the script reveals them, and the narration loads only when a reader first starts one. Changing the
  * perspective or leaving the page stops it.
  */
 
 import { PerspectiveTabs } from '#lib/components/composites/index.ts';
-import { ReadAloud } from '#lib/components/composites/read-aloud/index.ts';
 import { stopReadAloud } from '#lib/read-aloud/attach.ts';
 import DisciplinePage from '../_sections/DisciplinePage.svelte';
-import { GARDEN_INTRO_TARGETS } from './reading-targets.ts';
 
 let { data } = $props();
 const copy = $derived(data.copy);
@@ -40,13 +37,20 @@ $effect(() => {
 	follow();
 	scripted = true;
 });
+
+/** The header's whole reading reads the perspective in view. */
+let whole = $state<HTMLElement>();
+$effect(() => {
+	const control = whole?.querySelector<HTMLElement>('[data-read-aloud]');
+	if (control) control.dataset.readAloud = current || first;
+});
 </script>
 
 <svelte:window onhashchange={follow} />
 
-<DisciplinePage current="/code-garden" title={copy.title} slots={data.slots} introId="garden-intro">
+<DisciplinePage current="/code-garden" title={copy.title} slots={data.slots}>
 	{#snippet listen()}
-		<ReadAloud target={GARDEN_INTRO_TARGETS} labels={data.readAloudIntro} />
+		<div class="read-aloud-whole" bind:this={whole}>{@html data.wholeReading}</div>
 	{/snippet}
 
 	<div class="garden">
@@ -78,12 +82,13 @@ $effect(() => {
 				</ul>
 			</section>
 		{/if}
+		{@html data.narrationTemplate}
 	</div>
 </DisciplinePage>
 
 <style>
 	/* The perspectives are drawn in the build and placed as HTML, so their styles reach them as
-	   :global under .garden. The vocabulary follows /ced: a plate is a drawing in a ruled frame, a
+	   :global under .garden. The vocabulary follows /cost-efficiency: a plate is a drawing in a ruled frame, a
 	   tag says what kind of claim stands beside it. */
 	.garden :global(.cell-label) {
 		display: block;

@@ -103,7 +103,7 @@ describe('Adaptive Content Narration over composed markup', () => {
 		expect(control).toContain('data-read-aloud-whole=""');
 		expect(control).toContain('data-read-aloud-section="System flow"');
 		expect(narrationTemplateHtml('ru')).toContain('Читать вслух');
-		expect(narrationTemplateHtml('en', 'document')).toContain('Read whole page');
+		expect(narrationTemplateHtml('en', 'document')).toContain('Read aloud: the whole page, {section}');
 	});
 
 	it('offers no whole reading on a region without enough prose', () => {
@@ -131,8 +131,10 @@ describe('Listening to a whole document', () => {
 		// Two models, section first: the document control is dressed from the second.
 		const template = /<template data-read-aloud-template="">([\s\S]*?)<\/template>/.exec(html)?.[1] ?? '';
 		expect(template.match(/<button/g)).toHaveLength(2);
-		expect(template.indexOf('Read aloud: {section}')).toBeLessThan(template.indexOf('Read whole page'));
-		expect(template).toContain('data-read-aloud-name="Read the whole page aloud: {section}"');
+		expect(template.indexOf('Read aloud: {section}')).toBeLessThan(
+			template.indexOf('Read aloud: the whole page, {section}'),
+		);
+		expect(template).toContain('data-read-aloud-name="Read aloud: the whole page, {section}"');
 	});
 
 	it('offers it where every section is short, and not where the document is all code', async () => {

@@ -97,7 +97,14 @@ const stations = disciplines.map((discipline, index) => ({ ...discipline, numera
 			display: none;
 		}
 		.name {
+			max-width: none;
 			white-space: nowrap;
+		}
+		li:first-child .name {
+			align-self: flex-start;
+		}
+		li:last-child .name {
+			align-self: flex-end;
 		}
 		li:not(.here) .name {
 			position: absolute;

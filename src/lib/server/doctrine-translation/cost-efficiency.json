@@ -1,0 +1,434 @@
+{
+	"eliminate": {
+		"de": "vermeiden",
+		"ru": "устранить"
+	},
+	"Elimination.": {
+		"de": "Vermeiden.",
+		"ru": "Устранение."
+	},
+	"Does this have to happen at run time at all?": {
+		"de": "Muss das überhaupt zur Laufzeit geschehen?",
+		"ru": "Нужно ли это вообще делать во время выполнения?"
+	},
+	"A page that is the same for every visitor is a file. A result known at build time is computed at build time.": {
+		"de": "Eine Seite, die für alle gleich ist, ist eine Datei. Ein Ergebnis, das beim Bauen bekannt ist, wird beim Bauen berechnet.",
+		"ru": "Страница, одинаковая для всех посетителей, — это файл. Результат, известный при сборке, вычисляется при сборке."
+	},
+	"minimize": {
+		"de": "verringern",
+		"ru": "сократить"
+	},
+	"Reuse.": {
+		"de": "Wiederverwenden.",
+		"ru": "Повторное использование."
+	},
+	"Is the result already there?": {
+		"de": "Ist das Ergebnis schon da?",
+		"ru": "Есть ли результат уже?"
+	},
+	"Cache, derive once per change, coalesce equal requests. Not a remote cache where recomputing is cheaper than asking it.": {
+		"de": "Zwischenspeichern, einmal je Änderung ableiten, gleiche Anfragen zusammenlegen. Kein entfernter Cache, wo neu berechnen billiger ist als nachfragen.",
+		"ru": "Кэшировать, выводить один раз на изменение, объединять одинаковые запросы. Не ставить удалённый кэш там, где пересчитать дешевле, чем спросить."
+	},
+	"Placement.": {
+		"de": "Der richtige Ort.",
+		"ru": "Размещение."
+	},
+	"Where is it cheapest to run and still correct?": {
+		"de": "Wo ist es am billigsten und trotzdem richtig?",
+		"ru": "Где это выполнить дешевле всего, но по-прежнему правильно?"
+	},
+	"The visitor's browser, the build, a workstation, the CDN, a function, the database. Security and the device decide with cost.": {
+		"de": "Im Browser des Besuchers, beim Bauen, auf einer Workstation, im CDN, in einer Funktion, in der Datenbank. Sicherheit und Gerät entscheiden mit den Kosten.",
+		"ru": "Браузер посетителя, сборка, рабочая станция, CDN, функция, база данных. Вместе со стоимостью решают безопасность и устройство."
+	},
+	"Reduction.": {
+		"de": "Verkleinern.",
+		"ru": "Уменьшение."
+	},
+	"Is the work itself as small as it can be?": {
+		"de": "Ist die Arbeit selbst so klein, wie sie sein kann?",
+		"ru": "Настолько ли мала сама работа, насколько возможно?"
+	},
+	"Queries, batches, payloads.": {
+		"de": "Abfragen, Stapel, Nutzdaten.",
+		"ru": "Запросы, пакеты, объём данных."
+	},
+	"bound": {
+		"de": "begrenzen",
+		"ru": "ограничить"
+	},
+	"Containment.": {
+		"de": "Eindämmen.",
+		"ru": "Сдерживание."
+	},
+	"What is the most it can do?": {
+		"de": "Was kann es höchstens tun?",
+		"ru": "Сколько самое большее это может сделать?"
+	},
+	"Time, input size, output size, fan-out, retries, concurrency, the number of distinct addresses.": {
+		"de": "Zeit, Größe der Eingabe, Größe der Ausgabe, Auffächerung, Wiederholungen, Gleichzeitigkeit, die Zahl verschiedener Adressen.",
+		"ru": "Время, размер ввода, размер вывода, разветвление, повторы, параллельность, число разных адресов."
+	},
+	"Degradation.": {
+		"de": "Nachlassen.",
+		"ru": "Деградация."
+	},
+	"What happens when a dependency or an allowance is gone?": {
+		"de": "Was geschieht, wenn eine Abhängigkeit oder ein Kontingent weg ist?",
+		"ru": "Что происходит, когда зависимость или лимит недоступны?"
+	},
+	"Less is done: an older result, a local count, a refusal that costs nothing downstream. Never more work, and never a way around a security or integrity check.": {
+		"de": "Es geschieht weniger: ein älteres Ergebnis, eine örtliche Zählung, eine Ablehnung, die nachgelagert nichts kostet. Nie mehr Arbeit und nie ein Weg um eine Prüfung der Sicherheit oder Integrität herum.",
+		"ru": "Делается меньше: более старый результат, локальный подсчёт, отказ, который ничего не стоит дальше по цепочке. Никогда не больше работы и никогда не обход проверки безопасности или целостности."
+	},
+	"verify": {
+		"de": "prüfen",
+		"ru": "проверить"
+	},
+	"Verification.": {
+		"de": "Prüfen.",
+		"ru": "Проверка."
+	},
+	"What would fail if this stopped being true?": {
+		"de": "Was würde fehlschlagen, wenn das nicht mehr stimmte?",
+		"ru": "Что упадёт, если это перестанет быть правдой?"
+	},
+	"A structural check on the build or the source is preferred to a timing.": {
+		"de": "Eine Prüfung am Aufbau von Build oder Quelltext ist besser als eine Zeitmessung.",
+		"ru": "Структурная проверка сборки или исходного кода лучше замера времени."
+	},
+	"Unbounded address space": {
+		"de": "Unbegrenzter Adressraum",
+		"ru": "Неограниченное пространство адресов"
+	},
+	"O(1) per request": {
+		"de": "O(1) je Anfrage",
+		"ru": "O(1) на запрос"
+	},
+	"O(n) in something the caller controls": {
+		"de": "O(n) in etwas, das der Aufrufer bestimmt",
+		"ru": "O(n) от того, чем управляет вызывающий"
+	},
+	"Amplified on failure": {
+		"de": "Bei Fehlern verstärkt",
+		"ru": "Усиливается при сбоях"
+	},
+	"No runtime work on our side per request": {
+		"de": "Keine Laufzeitarbeit auf unserer Seite je Anfrage",
+		"ru": "Никакой работы на нашей стороне на запрос"
+	},
+	"A public page served as a file": {
+		"de": "Eine öffentliche Seite, ausgeliefert als Datei",
+		"ru": "Публичная страница, отдаваемая файлом"
+	},
+	"A bounded amount of work per request": {
+		"de": "Eine begrenzte Menge Arbeit je Anfrage",
+		"ru": "Ограниченный объём работы на запрос"
+	},
+	"A search, a form post": {
+		"de": "Eine Suche, ein abgeschicktes Formular",
+		"ru": "Поиск, отправка формы"
+	},
+	"Work grows with caller input": {
+		"de": "Die Arbeit wächst mit der Eingabe des Aufrufers",
+		"ru": "Работа растёт вместе с вводом вызывающего"
+	},
+	"A fan-out over a list the caller sent": {
+		"de": "Eine Auffächerung über eine Liste, die der Aufrufer geschickt hat",
+		"ru": "Разветвление по списку, который прислал вызывающий"
+	},
+	"The caller can mint new work by following links": {
+		"de": "Der Aufrufer kann neue Arbeit erzeugen, indem er Links folgt",
+		"ru": "Вызывающий может порождать новую работу, переходя по ссылкам"
+	},
+	"The Explorer's condition links before December 2026": {
+		"de": "Die Bedingungslinks des Explorers vor Dezember 2026",
+		"ru": "Ссылки с условиями в Explorer до декабря 2026 года"
+	},
+	"A failure causes more work, not less": {
+		"de": "Ein Fehler verursacht mehr Arbeit, nicht weniger",
+		"ru": "Сбой вызывает больше работы, а не меньше"
+	},
+	"A retry per request against an exhausted quota": {
+		"de": "Eine Wiederholung je Anfrage gegen ein erschöpftes Kontingent",
+		"ru": "Повтор на каждый запрос при исчерпанной квоте"
+	},
+	"Question": {
+		"de": "Frage",
+		"ru": "Вопрос"
+	},
+	"What crosses a boundary for this operation, and is any of it unused, repeated or larger than it must be?": {
+		"de": "Was überquert bei diesem Vorgang eine Grenze, und ist etwas davon ungenutzt, wiederholt oder größer als nötig?",
+		"ru": "Что при этой операции пересекает границу и нет ли там неиспользуемого, повторного или большего, чем нужно?"
+	},
+	"What is computed for this operation, and is any of it repeated, done for rows nobody gets, or done where its inputs are not?": {
+		"de": "Was wird für diesen Vorgang berechnet, und geschieht etwas davon mehrfach, für Zeilen, die niemand bekommt, oder fern von seinen Eingaben?",
+		"ru": "Что вычисляется для этой операции и не делается ли что-то повторно, для строк, которые никто не получит, или вдали от входных данных?"
+	},
+	"Unit per useful operation": {
+		"de": "Einheit je nützlichem Vorgang",
+		"ru": "Единица на полезную операцию"
+	},
+	"Requests, and decoded and encoded bytes, per class of bytes; bytes handed to the GPU": {
+		"de": "Anfragen sowie dekodierte und kodierte Bytes je Byteklasse; Bytes, die an die GPU gehen",
+		"ru": "Запросы, а также декодированные и кодированные байты по классам; байты, переданные GPU"
+	},
+	"CPU time per layer (script, style, layout, function, query), memory peak, function runs, statements; at rest, frames and CPU per second": {
+		"de": "CPU-Zeit je Schicht (Skript, Stil, Layout, Funktion, Abfrage), Speicherspitze, Funktionsläufe, Anweisungen; im Ruhezustand Bilder und CPU je Sekunde",
+		"ru": "Время CPU по слоям (скрипт, стили, разметка, функция, запрос), пик памяти, запуски функций, операторы; в покое — кадры и CPU в секунду"
+	},
+	"Eliminate and reuse": {
+		"de": "Vermeiden und wiederverwenden",
+		"ru": "Устранить и использовать повторно"
+	},
+	"Do not move what the view does not use; reuse what moved while it is valid (immutable files, the client's cache)": {
+		"de": "Nicht bewegen, was die Ansicht nicht nutzt; Bewegtes wiederverwenden, solange es gültig ist (unveränderliche Dateien, der Cache des Clients)",
+		"ru": "Не перемещать то, что экран не использует; использовать перемещённое повторно, пока оно верно (неизменяемые файлы, кэш клиента)"
+	},
+	"Compute at build time or once per change; reuse a result keyed by every input that changes it": {
+		"de": "Beim Bauen oder einmal je Änderung berechnen; ein Ergebnis wiederverwenden, dessen Schlüssel jede Eingabe enthält, die es ändert",
+		"ru": "Вычислять при сборке или один раз на изменение; повторно использовать результат, ключ которого содержит все влияющие на него входные данные"
+	},
+	"Place and reduce": {
+		"de": "Platzieren und verkleinern",
+		"ru": "Разместить и уменьшить"
+	},
+	"Select and limit at the source; send a large value once; encode for how often a body is served": {
+		"de": "An der Quelle auswählen und begrenzen; einen großen Wert einmal schicken; so kodieren, wie oft ein Inhalt ausgeliefert wird",
+		"ru": "Выбирать и ограничивать у источника; отправлять большое значение один раз; кодировать с учётом того, как часто содержимое отдаётся"
+	},
+	"Run where the inputs are and the output is smallest; evaluate expensive output after the limit": {
+		"de": "Dort ausführen, wo die Eingaben sind und die Ausgabe am kleinsten ist; teure Ausgaben erst nach der Begrenzung berechnen",
+		"ru": "Выполнять там, где лежат входные данные, а вывод меньше всего; дорогой вывод вычислять после ограничения"
+	},
+	"Bound and verify": {
+		"de": "Begrenzen und prüfen",
+		"ru": "Ограничить и проверить"
+	},
+	"A ceiling per class of bytes on the built output": {
+		"de": "Eine Obergrenze je Byteklasse für das gebaute Ergebnis",
+		"ru": "Потолок для каждого класса байтов на результате сборки"
+	},
+	"A budget per frame, render or statement; the plan or profile before a rewrite": {
+		"de": "Ein Budget je Bild, Darstellung oder Anweisung; vor einer Umschreibung der Abfrageplan oder das Profil",
+		"ru": "Бюджет на кадр, отрисовку или оператор; план запроса или профиль — до переписывания"
+	},
+	"Found here": {
+		"de": "Hier gefunden",
+		"ru": "Найдено здесь"
+	},
+	"The search shard on every page load, a 407 KB favicon, unbounded classes, a whole thread read per chat turn, every glyph buffer re-sent per picture (fixed, findings 31–39)": {
+		"de": "Der Suchindex bei jedem Seitenaufruf, ein 407 KB großes Favicon, unbegrenzte Klassen, ein ganzer Verlauf je Chat-Zug, jeder Glyphenpuffer je Bild neu geschickt (behoben, Befunde 31–39)",
+		"ru": "Поисковый индекс при каждой загрузке страницы, фавикон в 407 КБ, классы без потолка, чтение всей переписки на каждый ход чата, повторная отправка всех буферов глифов на каждый кадр (исправлено, находки 31–39)"
+	},
+	"Style and layout outweigh script on file pages; a shell transition on hydration; 3D loops drawing nothing at 60 frames a second; a rank computed twice (fixed, 36–41); every file page view still runs one function": {
+		"de": "Stil und Layout wiegen auf Dateiseiten schwerer als Skript; ein Übergang der App-Hülle bei der Hydrierung; 3D-Schleifen, die mit 60 Bildern je Sekunde nichts zeichnen; eine doppelt berechnete Rangfolge (behoben, 36–41); jeder Aufruf einer Dateiseite startet noch eine Funktion",
+		"ru": "На файловых страницах стили и разметка весят больше скрипта; переход оболочки при гидратации; 3D-циклы, которые впустую рисуют 60 кадров в секунду; дважды вычисленный ранг (исправлено, 36–41); каждый просмотр файловой страницы всё ещё запускает одну функцию"
+	},
+	"Measured with": {
+		"de": "Gemessen mit",
+		"ru": "Чем измерено"
+	},
+	"A request census per operation: the browser's network log against scripts/perf/serve-build-output.ts, encodings estimated where none was sent": {
+		"de": "Eine Zählung der Anfragen je Vorgang: das Netzwerkprotokoll des Browsers gegen scripts/perf/serve-build-output.ts, Kodierungen geschätzt, wo keine gesendet wurde",
+		"ru": "Перепись запросов на операцию: сетевой журнал браузера с scripts/perf/serve-build-output.ts; кодирование оценено там, где его не было"
+	},
+	"CDP Performance.getMetrics per layer, EXPLAIN (VERBOSE) for where in a plan work is done, CPU per function run from the same server": {
+		"de": "CDP Performance.getMetrics je Schicht, EXPLAIN (VERBOSE) für die Stelle im Plan, an der gearbeitet wird, CPU je Funktionslauf vom selben Server",
+		"ru": "CDP Performance.getMetrics по слоям, EXPLAIN (VERBOSE) — где в плане делается работа, CPU на запуск функции с того же сервера"
+	},
+	"Risk when overdone": {
+		"de": "Risiko bei Übertreibung",
+		"ru": "Риск при избытке"
+	},
+	"Moving less by computing more on a weak device; a cache that serves what changed; an encoding that breaks a fallback": {
+		"de": "Weniger bewegen, indem ein schwaches Gerät mehr rechnet; ein Cache, der Veraltetes ausliefert; eine Kodierung, die einen Ersatzweg bricht",
+		"ru": "Перемещать меньше ценой вычислений на слабом устройстве; кэш, отдающий устаревшее; кодирование, ломающее запасной путь"
+	},
+	"Rewriting what a planner or compiler already does; trading the output for speed; optimizing the layer that is easy to see instead of the largest": {
+		"de": "Umschreiben, was Planer oder Compiler schon tun; die Ausgabe gegen Tempo tauschen; die gut sichtbare Schicht optimieren statt der größten",
+		"ru": "Переписывать то, что уже делает планировщик или компилятор; менять результат на скорость; оптимизировать заметный слой вместо самого большого"
+	},
+	"Held here by": {
+		"de": "Hier gehalten durch",
+		"ru": "Что держит это здесь"
+	},
+	"The shard loaded on first use (search.svelte.test.ts); a ceiling for every served class (served-file-class.ts, budgets.json); the graph seed vector bound once (graph.pglite.test.ts); listPosts projection; the window-scoped turn read; changed glyph ranges only (upload-ranges.test.ts); the census reader": {
+		"de": "Der Suchindex lädt erst bei der ersten Nutzung (search.svelte.test.ts); eine Obergrenze für jede ausgelieferte Klasse (served-file-class.ts, budgets.json); der Startvektor der Graphsuche einmal gebunden (graph.pglite.test.ts); die Projektion in listPosts; das auf ein Fenster begrenzte Lesen eines Chat-Zugs; nur geänderte Glyphenbereiche (upload-ranges.test.ts); der Leser der Zählung",
+		"ru": "Индекс загружается при первом использовании (search.svelte.test.ts); потолок для каждого отдаваемого класса (served-file-class.ts, budgets.json); начальный вектор графа связан один раз (graph.pglite.test.ts); проекция listPosts; чтение хода в пределах окна; только изменённые диапазоны глифов (upload-ranges.test.ts); чтение переписи"
+	},
+	"The planner's postponement of ts_headline and the rank computed once (queries.pglite.test.ts); the docs lane's token prefilter; the sleeping frame loop of every 3D canvas (frame-loop-sleep.test.ts); static delivery's gate": {
+		"de": "Der Planer verschiebt ts_headline, und die Rangfolge wird einmal berechnet (queries.pglite.test.ts); der Token-Vorfilter der Dokumentsuche; die schlafende Bildschleife jeder 3D-Fläche (frame-loop-sleep.test.ts); die Prüfung der statischen Auslieferung",
+		"ru": "Планировщик откладывает ts_headline, а ранг вычисляется один раз (queries.pglite.test.ts); предварительный фильтр токенов в поиске по документам; засыпающий цикл кадров каждого 3D-холста (frame-loop-sleep.test.ts); проверка статической отдачи"
+	},
+	"Movement: what crosses a boundary per useful operation, moved when used, selected at the source and under a ceiling per class of bytes.": {
+		"de": "Bewegung: was je nützlichem Vorgang eine Grenze überquert, bewegt bei Gebrauch, ausgewählt an der Quelle und unter einer Obergrenze je Byteklasse.",
+		"ru": "Перемещение: что пересекает границу на полезную операцию — при использовании, с отбором у источника и под потолком для каждого класса байтов."
+	},
+	"Computation: what is done on data per useful operation, expensive output after the limit and the plan before a rewrite.": {
+		"de": "Berechnung: was je nützlichem Vorgang mit Daten getan wird, teure Ausgaben nach der Begrenzung und der Plan vor der Umschreibung.",
+		"ru": "Вычисление: что делается с данными на полезную операцию — дорогой вывод после ограничения, план до переписывания."
+	},
+	"Resource Entitlement": {
+		"de": "Berechtigung an Ressourcen",
+		"ru": "Право на ресурсы"
+	},
+	"Allocation: who may spend a scarce resource, per caller class from validated identity, with public reading open to all.": {
+		"de": "Zuteilung: wer eine knappe Ressource ausgeben darf, je Aufruferklasse aus geprüfter Identität; öffentliches Lesen bleibt für alle offen.",
+		"ru": "Распределение: кто может тратить дефицитный ресурс — по классу вызывающего из проверенной личности; публичное чтение открыто всем."
+	},
+	"Data Meaning Efficiency": {
+		"de": "Effizienz der Datenbedeutung",
+		"ru": "Экономия смысла данных"
+	},
+	"Meaning: a count kept as an aggregate where a count is enough, every measure declared, unknown never zero.": {
+		"de": "Bedeutung: eine Zahl als Aggregat, wo eine Zahl genügt, jede Messgröße deklariert, Unbekanntes nie null.",
+		"ru": "Смысл: число хранится как агрегат там, где достаточно числа, каждая мера объявлена, неизвестное никогда не ноль."
+	},
+	"Identity: who is this?": {
+		"de": "Identität: Wer ist das?",
+		"ru": "Личность: кто это?"
+	},
+	"a server-validated session (locals.user and locals.session naming the same account)": {
+		"de": "eine vom Server geprüfte Sitzung (locals.user und locals.session nennen dasselbe Konto)",
+		"ru": "проверенная сервером сессия (locals.user и locals.session называют одну учётную запись)"
+	},
+	"a cookie's shape, a header, a client claim, or a user agent alone": {
+		"de": "die Form eines Cookies, ein Header, eine Behauptung des Clients oder ein User-Agent allein",
+		"ru": "вид cookie, заголовок, заявление клиента или один лишь user agent"
+	},
+	"Entitlement: what may this caller spend?": {
+		"de": "Berechtigung: Was darf dieser Aufrufer ausgeben?",
+		"ru": "Право: сколько может потратить этот вызывающий?"
+	},
+	"the caller's class in RESOURCE_ALLOWANCES": {
+		"de": "die Klasse des Aufrufers in RESOURCE_ALLOWANCES",
+		"ru": "класс вызывающего в RESOURCE_ALLOWANCES"
+	},
+	"analytics consent, payment, or an account's age": {
+		"de": "Einwilligung zur Analyse, Bezahlung oder das Alter eines Kontos",
+		"ru": "согласие на аналитику, оплата или возраст учётной записи"
+	},
+	"Consent: may we measure this visit?": {
+		"de": "Einwilligung: Dürfen wir diesen Besuch messen?",
+		"ru": "Согласие: можно ли измерять этот визит?"
+	},
+	"the analytics consent tier (locals.consentTier)": {
+		"de": "die Stufe der Einwilligung zur Analyse (locals.consentTier)",
+		"ru": "уровень согласия на аналитику (locals.consentTier)"
+	},
+	"entitlement. The entitlement domain never reads consent, and a test fails if its source mentions it": {
+		"de": "die Berechtigung. Die Berechtigungsdomäne liest die Einwilligung nie, und ein Test schlägt fehl, wenn ihr Quelltext sie erwähnt",
+		"ru": "право на ресурсы. Область прав никогда не читает согласие, и тест падает, если её код его упоминает"
+	},
+	"Cost: what does the operation spend?": {
+		"de": "Kosten: Was gibt der Vorgang aus?",
+		"ru": "Стоимость: сколько тратит операция?"
+	},
+	"the census (§3–§4) and the bounds in the table": {
+		"de": "die Zählung (§3–§4) und die Grenzen in der Tabelle",
+		"ru": "перепись (§3–§4) и пределы в таблице"
+	},
+	"guesses. Every number in the table is a constant that some enforcing code already uses": {
+		"de": "Vermutungen. Jede Zahl in der Tabelle ist eine Konstante, die durchsetzender Code schon verwendet",
+		"ru": "догадки. Каждое число в таблице — константа, которую уже использует исполняющий код"
+	},
+	"Who may spend this resource, and how much, before it is spent?": {
+		"de": "Wer darf diese Ressource ausgeben, und wie viel, bevor sie ausgegeben ist?",
+		"ru": "Кто может тратить этот ресурс и сколько — до того, как он потрачен?"
+	},
+	"What decision does this datum serve, and does the count say what it counts?": {
+		"de": "Welcher Entscheidung dient dieses Datum, und sagt die Zahl, was sie zählt?",
+		"ru": "Какому решению служит это данное и говорит ли число, что оно считает?"
+	},
+	"Unit": {
+		"de": "Einheit",
+		"ru": "Единица"
+	},
+	"Function runs, provider tokens and limiter calls per operation and caller class": {
+		"de": "Funktionsläufe, Anbieter-Token und Limiter-Aufrufe je Vorgang und Aufruferklasse",
+		"ru": "Запуски функций, токены провайдера и вызовы ограничителя на операцию и класс вызывающего"
+	},
+	"Statements and rows written per request, identifiers kept, measures shown per window": {
+		"de": "Anweisungen und geschriebene Zeilen je Anfrage, behaltene Kennungen, gezeigte Messgrößen je Zeitfenster",
+		"ru": "Операторы и записанные строки на запрос, сохранённые идентификаторы, показанные меры на окно"
+	},
+	"Stays open": {
+		"de": "Bleibt offen",
+		"ru": "Остаётся открытым"
+	},
+	"Pages, documents and Markdown for agents, as files, to every caller, crawlers included": {
+		"de": "Seiten, Dokumente und Markdown für Agenten, als Dateien, für jeden Aufrufer, auch für Crawler",
+		"ru": "Страницы, документы и Markdown для агентов — файлами, для любого вызывающего, включая краулеров"
+	},
+	"Security and audit lanes, which keep their own purpose and retention": {
+		"de": "Sicherheits- und Prüfspuren, die ihren eigenen Zweck und ihre eigene Aufbewahrung behalten",
+		"ru": "Журналы безопасности и аудита, которые сохраняют своё назначение и срок хранения"
+	},
+	"Decided by": {
+		"de": "Entscheidend ist",
+		"ru": "Чем решается"
+	},
+	"The caller's class, from what the server validated: a session, a declared user agent; never consent, payment or a client claim": {
+		"de": "Die Klasse des Aufrufers aus dem, was der Server geprüft hat: eine Sitzung, ein deklarierter User-Agent; nie Einwilligung, Bezahlung oder eine Behauptung des Clients",
+		"ru": "Класс вызывающего по тому, что проверил сервер: сессия, объявленный user agent; никогда — согласие, оплата или заявление клиента"
+	},
+	"The decision the measure serves; a count without an identifier where a count is enough": {
+		"de": "Die Entscheidung, der die Messgröße dient; eine Zahl ohne Kennung, wo eine Zahl genügt",
+		"ru": "Решение, которому служит мера; число без идентификатора там, где достаточно числа"
+	},
+	"One allowance per operation and class, each naming the code that enforces it; a test fails on a class without one": {
+		"de": "Ein Kontingent je Vorgang und Klasse, jedes nennt den Code, der es durchsetzt; ein Test schlägt bei einer Klasse ohne Kontingent fehl",
+		"ru": "Один лимит на операцию и класс, каждый называет исполняющий его код; тест падает, если у класса лимита нет"
+	},
+	"Unit, population, window, coverage and freshness on every measure; shares only of a part over its whole": {
+		"de": "Einheit, Grundgesamtheit, Zeitfenster, Abdeckung und Aktualität an jeder Messgröße; Anteile nur von einem Teil am Ganzen",
+		"ru": "Единица, совокупность, окно, охват и свежесть у каждой меры; доли — только части от её целого"
+	},
+	"Fails when absent": {
+		"de": "Folge, wenn es fehlt",
+		"ru": "Что ломается без этого"
+	},
+	"A crawler spends a pool people share; an account becomes a promise of unlimited spend": {
+		"de": "Ein Crawler gibt aus, was Menschen teilen; ein Konto wird zum Versprechen unbegrenzter Ausgaben",
+		"ru": "Краулер тратит общий для людей запас; учётная запись превращается в обещание безлимитных трат"
+	},
+	"Rows written per render nobody confirms; counts of different populations read against each other": {
+		"de": "Zeilen, je Darstellung geschrieben, die niemand bestätigt; Zahlen verschiedener Grundgesamtheiten gegeneinander gelesen",
+		"ru": "На каждую отрисовку пишутся строки, которые никто не подтверждает; числа разных совокупностей сравнивают между собой"
+	},
+	"A login wall over public knowledge; a quota on reading": {
+		"de": "Eine Anmeldeschranke vor öffentlichem Wissen; ein Kontingent für das Lesen",
+		"ru": "Стена входа перед открытыми знаниями; квота на чтение"
+	},
+	"Too little kept to explain a discrepancy, then more collected to explain it": {
+		"de": "Zu wenig behalten, um eine Abweichung zu erklären, dann mehr sammeln, um sie zu erklären",
+		"ru": "Хранить слишком мало, чтобы объяснить расхождение, а потом собирать больше ради объяснения"
+	},
+	"resolveCaller (caller.test.ts), RESOURCE_ALLOWANCES (resource-allowances.test.ts), admitOperation (admission.test.ts)": {
+		"de": "resolveCaller (caller.test.ts), RESOURCE_ALLOWANCES (resource-allowances.test.ts), admitOperation (admission.test.ts)",
+		"ru": "resolveCaller (caller.test.ts), RESOURCE_ALLOWANCES (resource-allowances.test.ts), admitOperation (admission.test.ts)"
+	},
+	"The page-request counter (page-request-buffer.pglite.test.ts), the measure model (measure-comparison.test.ts)": {
+		"de": "Der Zähler der Seitenanfragen (page-request-buffer.pglite.test.ts), das Modell der Messgrößen (measure-comparison.test.ts)",
+		"ru": "Счётчик запросов страниц (page-request-buffer.pglite.test.ts), модель мер (measure-comparison.test.ts)"
+	},
+	"Resource-Adaptive Architecture": {
+		"de": "Ressourcenadaptive Architektur",
+		"ru": "Архитектура, адаптивная к ресурсам"
+	},
+	"The reading over time: criticality per operation, budgets in layers, and optional work prepared as pressure rises.": {
+		"de": "Der Blick über die Zeit: Kritikalität je Vorgang, Budgets in Schichten und optionale Arbeit, die vorbereitet wird, wenn der Druck steigt.",
+		"ru": "Взгляд во времени: критичность каждой операции, бюджеты слоями и необязательная работа, подготовленная при росте нагрузки."
+	},
+	"Intent-Driven Execution": {
+		"de": "Absichtsgesteuerte Ausführung",
+		"ru": "Выполнение по намерению"
+	},
+	"The reading of when work starts: a guess never runs a function, and work started on intent ends itself.": {
+		"de": "Der Blick darauf, wann Arbeit beginnt: Eine Vermutung startet nie eine Funktion, und auf Absicht begonnene Arbeit endet von selbst.",
+		"ru": "Взгляд на то, когда начинается работа: догадка никогда не запускает функцию, а начатая по намерению работа завершается сама."
+	}
+}

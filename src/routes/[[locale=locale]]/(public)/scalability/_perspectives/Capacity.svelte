@@ -9,7 +9,12 @@ import type { ScaleEvaluation } from '#lib/scalability/scale-evaluation.ts';
 import { band, factor, figure, share } from '../figures.ts';
 import type { ScaleCopy } from '../page-copy.ts';
 
-let { evaluation, copy, locale }: { evaluation: ScaleEvaluation; copy: ScaleCopy; locale: string } = $props();
+let {
+	evaluation,
+	copy,
+	term,
+	locale,
+}: { evaluation: ScaleEvaluation; copy: ScaleCopy; term: (text: string) => string; locale: string } = $props();
 
 const capacity = $derived(evaluation.capacity);
 const bottleneck = $derived(capacity.bottleneck);
@@ -20,7 +25,7 @@ const at = (value: number) => Math.min(1, Math.max(0, value / 2));
 {#if bottleneck}
 	<p class="headline" data-binding={bottleneck.binding ? 'true' : undefined}>
 		{bottleneck.binding ? copy.capacityBinding : copy.capacityFirst}
-		<strong lang="en">{capacity.resources.find((entry) => entry.id === bottleneck.resource)?.label}</strong>
+		<strong>{term(capacity.resources.find((entry) => entry.id === bottleneck.resource)?.label ?? '')}</strong>
 		·
 		{copy.headroom}
 		<strong>{factor(bottleneck.headroomFactor.value, locale)}</strong>
@@ -38,7 +43,7 @@ const at = (value: number) => Math.min(1, Math.max(0, value / 2));
 	{#each capacity.resources as resource (resource.id)}
 		<li data-bottleneck={bottleneck?.resource === resource.id ? 'true' : undefined}>
 			<div class="resource-head">
-				<span class="resource-name" lang="en">{resource.label}</span>
+				<span class="resource-name">{term(resource.label)}</span>
 				<span class="tag" data-kind="constraint">{copy.constraints[resource.constraint]}</span>
 				<span class="muted">{resource.window === 'month' ? copy.windowMonth : copy.windowPeak}</span>
 			</div>
@@ -54,7 +59,7 @@ const at = (value: number) => Math.min(1, Math.max(0, value / 2));
 				<span>
 					{copy.used}
 					<strong>{figure(resource.used.value, locale)}</strong>
-					<span lang="en">{resource.used.unit}</span>
+					{term(resource.used.unit)}
 					<span class="tag" data-kind={resource.used.kind}>{copy.kinds[resource.used.kind]}</span>
 				</span>
 				{#if resource.limit}

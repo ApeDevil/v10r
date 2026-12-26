@@ -21,7 +21,7 @@ const drawnAs = (render: 'svg' | '3d', motion: 'on' | 'off') => ({
 });
 
 export const WORKLOADS: Record<string, EnergyWorkload> = {
-	'idle-document': { rhythm: 'idle', path: '/ced', seconds: 20 },
+	'idle-document': { rhythm: 'idle', path: '/cost-efficiency', seconds: 20 },
 	'idle-scene': { rhythm: 'idle', path: PRODUCT_BROWSER, seconds: 20, storage: drawnAs('svg', 'off') },
 	'interaction-unfold': {
 		rhythm: 'interaction',

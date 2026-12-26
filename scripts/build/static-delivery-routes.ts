@@ -2,7 +2,7 @@
  * Write static delivery into the deployment's routing table (`.vercel/output/config.json`).
  *
  * The build writes every public page as a file, and Vercel serves a file before it looks at any
- * function. That is the point (#lib/server/http/static-delivery.ts), and it leaves six things
+ * function. That is the point (#lib/server/http/static-delivery.ts), and it leaves seven things
  * this step adds to the table, ahead of the file lookup:
  *
  *  1. A request the file cannot answer goes to the route's function: a visitor whose shell is
@@ -21,7 +21,8 @@
  *  5. The table stays small. The adapter writes two routes per page file; a few thousand pages
  *     would pass Vercel's limit on routes per deployment, so those pairs are folded into a few
  *     routes that match the same paths.
- *  6. Page views of `FORM_PAGE_FILES` and `SIGNED_OUT_PAGE_FILES` are answered ahead of their functions.
+ *  6. The former address of a page (`MOVED_PAGES`) is a permanent redirect, in every language.
+ *  7. Page views of `FORM_PAGE_FILES` and `SIGNED_OUT_PAGE_FILES` are answered ahead of their functions.
  *
  * Runs after `vite build` and `carry-vercel-json.ts`, as part of `bun run build`. It refuses a
  * table it has already written, and a table whose shape it does not recognise.
@@ -35,6 +36,7 @@ import {
 	CROSS_ORIGIN_FILES,
 	FORM_PAGE_FILES,
 	formPageFile,
+	MOVED_PAGES,
 	PAGE_FILE_HEADERS,
 	REQUEST_STATE,
 	type RequestState,
@@ -277,6 +279,12 @@ export function staticDeliveryRoutes(config: BuildOutputConfig, facts: StaticDel
 		})),
 	];
 
+	const moved: Route[] = Object.entries(MOVED_PAGES).map(([from, to]) => ({
+		src: `^(/(?:${LOCALES.join('|')}))?${escape(from)}/?$`,
+		status: 308,
+		headers: { Location: `$1${to}` },
+	}));
+
 	const headers: Route[] = [
 		{ src: PAGE_SRC, headers: { ...PAGE_SECURITY_HEADERS }, continue: true },
 		...Object.entries(PAGE_FILE_HEADERS).map(([path, pageHeaders]) => ({
@@ -306,7 +314,7 @@ export function staticDeliveryRoutes(config: BuildOutputConfig, facts: StaticDel
 		{ src: `^(${body})/$`, status: 308, headers: { Location: '$1' } },
 	]);
 
-	const composed = [...always, ...headers, ...formPageRoutes(visitor), ...signedOutPageRoutes(visitor), ...stateFiles, ...toFunction, ...markdown, ...adapters, ...files, ...routes.slice(filesystem)];
+	const composed = [...always, ...headers, ...moved, ...formPageRoutes(visitor), ...signedOutPageRoutes(visitor), ...stateFiles, ...toFunction, ...markdown, ...adapters, ...files, ...routes.slice(filesystem)];
 	if (composed.length > MAX_ROUTES)
 		throw new Error(`static-delivery-routes: ${composed.length} routes, Vercel accepts ${MAX_ROUTES}`);
 	return { ...config, routes: composed };

@@ -16,7 +16,7 @@ type Words = (inputs: Record<string, never>, options: { locale: Locale }) => str
 const DISCIPLINE_WORDS: Record<DisciplineHref, { label: Words; why: Words }> = {
 	'/ontology': { label: m.nav_ontology, why: m.home_discipline_ontology_why },
 	'/code-garden': { label: m.nav_code_garden, why: m.home_discipline_code_garden_why },
-	'/ced': { label: m.nav_ced, why: m.home_discipline_ced_why },
+	'/cost-efficiency': { label: m.nav_ced, why: m.home_discipline_ced_why },
 	'/scalability': { label: m.nav_scalability, why: m.home_discipline_scalability_why },
 	'/assurance': { label: m.nav_assurance, why: m.home_discipline_assurance_why },
 };

@@ -40,9 +40,9 @@ afterEach(() => {
 
 describe('reusePageData', () => {
 	it('asks the network for the first copy of a file page and the browser cache for every later one', async () => {
-		await read('/ced/__data.json?x-sveltekit-invalidated=001');
-		await read('/ced/__data.json?x-sveltekit-invalidated=001');
-		await read('/ced/__data.json?x-sveltekit-invalidated=001');
+		await read('/cost-efficiency/__data.json?x-sveltekit-invalidated=001');
+		await read('/cost-efficiency/__data.json?x-sveltekit-invalidated=001');
+		await read('/cost-efficiency/__data.json?x-sveltekit-invalidated=001');
 		expect(modes()).toEqual(['default', 'force-cache', 'force-cache']);
 	});
 
@@ -64,18 +64,18 @@ describe('reusePageData', () => {
 
 	it('does not reuse what a function answered at a file address, nor a failure', async () => {
 		answer = respond(RENDERED);
-		await read('/ced/__data.json');
+		await read('/cost-efficiency/__data.json');
 		answer = respond(FILE, 503);
-		await read('/ced/__data.json');
-		await read('/ced/__data.json');
+		await read('/cost-efficiency/__data.json');
+		await read('/cost-efficiency/__data.json');
 		expect(modes()).toEqual(['default', 'default', 'default']);
 	});
 
 	it('passes every other request through untouched', async () => {
 		const init = { method: 'POST' };
 		await window.fetch('/api/feedback', init);
-		await window.fetch('https://elsewhere.test/ced/__data.json');
-		await window.fetch('https://elsewhere.test/ced/__data.json');
+		await window.fetch('https://elsewhere.test/cost-efficiency/__data.json');
+		await window.fetch('https://elsewhere.test/cost-efficiency/__data.json');
 		expect(network.mock.calls[0]).toEqual(['/api/feedback', init]);
 		expect(modes()).toEqual(['default', 'default', 'default']);
 	});
@@ -84,26 +84,26 @@ describe('reusePageData', () => {
 		answer = () => {
 			throw new TypeError('offline');
 		};
-		await expect(read('/ced/__data.json')).rejects.toThrow('offline');
+		await expect(read('/cost-efficiency/__data.json')).rejects.toThrow('offline');
 		answer = respond(FILE);
-		await read('/ced/__data.json');
+		await read('/cost-efficiency/__data.json');
 		expect(modes()).toEqual(['default', 'default']);
 	});
 
 	it('starts over instead of remembering ever more addresses', async () => {
-		for (let page = 0; page < REMEMBERED_PAGES; page++) await read(`/ced/__data.json?q=${page}`);
-		await read('/ced/__data.json?q=0');
-		await read('/ced/__data.json?q=one-more');
-		await read('/ced/__data.json?q=0');
+		for (let page = 0; page < REMEMBERED_PAGES; page++) await read(`/cost-efficiency/__data.json?q=${page}`);
+		await read('/cost-efficiency/__data.json?q=0');
+		await read('/cost-efficiency/__data.json?q=one-more');
+		await read('/cost-efficiency/__data.json?q=0');
 		expect(modes().slice(REMEMBERED_PAGES)).toEqual(['force-cache', 'default', 'default']);
 	});
 
 	it('forgets every address and puts the original fetch back when the layout goes away', async () => {
-		await read('/ced/__data.json');
+		await read('/cost-efficiency/__data.json');
 		stop();
 		expect(window.fetch).toBe(network);
 		stop = reusePageData();
-		await read('/ced/__data.json');
+		await read('/cost-efficiency/__data.json');
 		expect(modes()).toEqual(['default', 'default']);
 	});
 });

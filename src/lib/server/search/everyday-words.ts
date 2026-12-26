@@ -41,7 +41,11 @@ export const EVERYDAY_WORDS: Readonly<Record<string, WordsByLanguage>> = {
 		ru: 'права, роли, доступ',
 	},
 	'/showcases/auth/users': { en: 'user management, accounts', de: 'Benutzerverwaltung', ru: 'пользователи' },
-	'/ced': { en: 'costs, money, cheap, bill, savings', de: 'Kosten, Geld, sparen', ru: 'расходы, экономия, деньги' },
+	'/cost-efficiency': {
+		en: 'costs, money, cheap, bill, savings',
+		de: 'Kosten, Geld, sparen',
+		ru: 'расходы, экономия, деньги',
+	},
 	'/scalability': { en: 'scaling, growth, traffic, load', de: 'Skalierung, Wachstum, Last', ru: 'масштаб, нагрузка' },
 	'/assurance': { en: 'testing, quality, verification', de: 'Tests, Qualität', ru: 'тесты, качество' },
 	'/code-garden': { en: 'clean code, refactoring, naming', de: 'sauberer Code', ru: 'чистый код' },

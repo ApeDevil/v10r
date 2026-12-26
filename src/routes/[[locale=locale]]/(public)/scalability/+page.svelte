@@ -29,9 +29,11 @@ import Evolution from './_perspectives/Evolution.svelte';
 import Flow from './_perspectives/Flow.svelte';
 import Resilience from './_perspectives/Resilience.svelte';
 import { factor, figure, share } from './figures.ts';
+import { scaleTerm } from './scale-term.ts';
 
 let { data } = $props();
 const copy = $derived(data.copy);
+const term = (text: string) => scaleTerm(data.terms, text);
 const locale = $derived(data.locale ?? 'en');
 const currency = $derived(data.prices.currency);
 const first = $derived(data.perspectives[0].id);
@@ -251,15 +253,15 @@ $effect(() => {
 			<div class="verdict" aria-live="polite" aria-busy={computing}>
 				{#if reading.problems.length > 0}
 					<p><strong>{copy.labProblems}</strong></p>
-					<ul lang="en">
-						{#each reading.problems as problem (problem.field)}<li>{problem.message}</li>{/each}
+					<ul>
+						{#each reading.problems as problem (problem.field)}<li>{term(problem.message)}</li>{/each}
 					</ul>
 				{:else if summary}
 					<p>
 						<strong>{copy.architectures[reading.setting.architecture]}</strong> ·
 						{#if summary.bottleneck}
 							{summary.bottleneck.binding ? copy.labSummaryBinding : copy.labSummaryFirst}
-							<strong lang="en">{summary.label}</strong>
+							<strong>{term(summary.label ?? '')}</strong>
 							({copy.headroom} {factor(summary.bottleneck.headroomFactor.value, locale)})
 						{:else}
 							{copy.labSummaryNone}
@@ -270,7 +272,7 @@ $effect(() => {
 				{/if}
 			</div>
 
-			<Comparison {reading} {copy} {locale} {currency} />
+			<Comparison {reading} {copy} {term} {locale} {currency} />
 		</section>
 
 		<PerspectiveTabs perspectives={data.perspectives} current={current || first} label={copy.tabsAria} />
@@ -291,15 +293,15 @@ $effect(() => {
 					{:else if perspective.id === 'demand'}
 						<Demand {evaluation} {copy} {locale} />
 					{:else if perspective.id === 'flow'}
-						<Flow {evaluation} {facts} {copy} {locale} />
+						<Flow {evaluation} {facts} {copy} {term} {locale} />
 					{:else if perspective.id === 'capacity'}
-						<Capacity {evaluation} {copy} {locale} />
+						<Capacity {evaluation} {copy} {term} {locale} />
 					{:else if perspective.id === 'economics'}
 						<Economics {evaluation} {copy} {locale} {currency} pricesChecked={data.pricesChecked} />
 					{:else if perspective.id === 'resilience'}
-						<Resilience {evaluation} {copy} {locale} />
+						<Resilience {evaluation} {copy} {term} {locale} />
 					{:else}
-						<Evolution {evaluation} {copy} {locale} />
+						<Evolution {evaluation} {copy} {term} {locale} />
 					{/if}
 				</section>
 			{/each}
@@ -313,7 +315,7 @@ $effect(() => {
 
 <style>
 	/* The spectrum is drawn in the build and placed as HTML, and the perspectives are child
-	   components, so their styles reach them as :global under .scale. The vocabulary follows /ced
+	   components, so their styles reach them as :global under .scale. The vocabulary follows /cost-efficiency
 	   and /code-garden: a plate is a drawing in a ruled frame, a tag says what kind of claim stands
 	   beside it. */
 	.scale :global(.cell-label) {

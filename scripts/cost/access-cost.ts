@@ -668,7 +668,7 @@ export type AccessSeed =
 	| 'crawler-hit-written-each-time';
 
 export const ACCESS_SEEDS: Readonly<Record<AccessSeed, string>> = {
-	'published-page-rendered': 'a page the home page links to (/ced) is rendered by an undeclared function',
+	'published-page-rendered': 'a page the home page links to (/cost-efficiency) is rendered by an undeclared function',
 	'form-page-queries': 'a form showcase page queries the database on every anonymous view',
 	'refused-token-reads-database': 'a call without a token reads the database before it is refused',
 	'ping-writes-rows': 'every keep-alive ping writes a telemetry row again (the state before #316)',
@@ -685,8 +685,8 @@ export function seededSite(site: CrawlSite, seed: AccessSeed): CrawlSite {
 		async answer(address, client, run, request) {
 			const answer = await site.answer(address, client, run, request);
 			const path = address.split('?')[0];
-			if (seed === 'published-page-rendered' && /^(?:\/(?:de|ru))?\/ced$/.test(path))
-				return { ...answer, answeredBy: 'function', target: `${PUBLIC_PAGES}/ced`, serviceCalls: [] };
+			if (seed === 'published-page-rendered' && /^(?:\/(?:de|ru))?\/cost-efficiency$/.test(path))
+				return { ...answer, answeredBy: 'function', target: `${PUBLIC_PAGES}/cost-efficiency`, serviceCalls: [] };
 			if (!run || answer.answeredBy !== 'function') return answer;
 			if (seed === 'form-page-queries' && path === '/showcases/name-check' && !request)
 				return extra(answer, 'database', 1);
