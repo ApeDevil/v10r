@@ -1,4 +1,5 @@
 <script lang="ts">
+import { PageHeader } from '#lib/components/composites/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import { Button, Input } from '#lib/components/primitives/index.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
