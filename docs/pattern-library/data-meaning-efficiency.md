@@ -1,6 +1,6 @@
 ---
 title: "Data Meaning Efficiency"
-description: "Data is kept only for a stated purpose, as a count where a count is enough."
+description: "Collects only the data that a decision really needs."
 category: "Analytics"
 ---
 
@@ -10,7 +10,7 @@ category: "Analytics"
 
 **Kind:** principle — apply it to the work; it builds nothing and is never a step to build first
 
-**Category:** Analytics · **Tier:** deep · **Maturity (derived):** demonstrated · 0/4 invariants verified, 4 partial · **Risk:** low — a reading of what is kept; the lanes it references carry the collection code
+**Category:** Analytics · **Tier:** deep · **Maturity (derived):** unassessed · **Risk:** low — a reading of what is kept; the lanes it references carry the collection code
 
 Cost-Efficient Design read for what a kept datum is for. A count that serves a decision is kept as an aggregate without an identifier; a row exists only for a purpose that needs one. Every measure states its unit, population, window, coverage and freshness; measures of different populations are never added or divided; what was not collected, not imported or not yet flushed is shown as unknown, never as zero. Fewer writes and fewer identifiers, and numbers that can be read.
 
@@ -44,15 +44,15 @@ Cost-Efficient Design read for what a kept datum is for. A count that serves a d
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/server/analytics/measure-comparison.test.ts` (3 selected test groups) — partially verifies (passed, current) · covers declared-measure (partly), like-with-like (partly), unknown-not-zero (partly) · claims: The comparison keeps six kinds apart in one UTC window, gives no share over a zero denominator or across populations, and reports missing or unflushed data as unknown instead of zero. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/analytics/measure-comparison.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/analytics/measure-comparison.test.ts))
-- db-test `src/lib/server/analytics/page-request-buffer.pglite.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers aggregate-first (partly) · claims: Rendered requests fold into day, route and country counters with no identifier, written once per interval and summed on flush; bot readers sum hits instead of counting rows. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/analytics/page-request-buffer.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/analytics/page-request-buffer.pglite.test.ts))
+- unit-test `src/lib/server/analytics/measure-comparison.test.ts` (3 selected test groups) — unassessed · covers declared-measure (partly), like-with-like (partly), unknown-not-zero (partly) · claims: The comparison keeps six kinds apart in one UTC window, gives no share over a zero denominator or across populations, and reports missing or unflushed data as unknown instead of zero. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/analytics/measure-comparison.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/analytics/measure-comparison.test.ts))
+- db-test `src/lib/server/analytics/page-request-buffer.pglite.test.ts` (2 selected test groups) — unassessed · covers aggregate-first (partly) · claims: Rendered requests fold into day, route and country counters with no identifier, written once per interval and summed on flush; bot readers sum hits instead of counting rows. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/analytics/page-request-buffer.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/analytics/page-request-buffer.pglite.test.ts))
 
 ## Invariants
 
-- `aggregate-first` [partially verified] Where a decision needs a count, the count is kept as an aggregate without an identifier; a per-request row with an identifier exists only for a purpose that needs it, such as a consented session or security.
-- `declared-measure` [partially verified] Every measure shown states its unit, its population, its window, what it cannot see and how fresh it is.
-- `like-with-like` [partially verified] A share or comparison is formed only of a part over its whole in the same unit and population, never over a zero denominator; counts of different populations are shown side by side, never added or divided.
-- `unknown-not-zero` [partially verified] Data not collected, not imported or not yet flushed is shown as such, never as zero, and a total over the known parts is a lower bound.
+- `aggregate-first` [unassessed] Where a decision needs a count, the count is kept as an aggregate without an identifier; a per-request row with an identifier exists only for a purpose that needs it, such as a consented session or security.
+- `declared-measure` [unassessed] Every measure shown states its unit, its population, its window, what it cannot see and how fresh it is.
+- `like-with-like` [unassessed] A share or comparison is formed only of a part over its whole in the same unit and population, never over a zero denominator; counts of different populations are shown side by side, never added or divided.
+- `unknown-not-zero` [unassessed] Data not collected, not imported or not yet flushed is shown as such, never as zero, and a total over the known parts is a lower bound.
 
 ## Emulation notes
 

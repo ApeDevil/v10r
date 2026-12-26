@@ -1,6 +1,6 @@
 ---
 title: "Agentic architecture"
-description: "One core of tools, approvals and traces stays in charge while each AI standard is only an adapter to it."
+description: "Opens an app to AI assistants without building the app a second time."
 category: "Architecture & Request Pipeline"
 ---
 
@@ -10,7 +10,7 @@ category: "Architecture & Request Pipeline"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unscoped · 1 unverified-showcase) · 0/4 invariants verified, 4 partial · **Risk:** medium — many young standards; contained because each is an optional adapter with its own gate
+**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** unassessed · **Risk:** medium — many young standards; contained because each is an optional adapter with its own gate
 
 How an application becomes AI-accessible, AI-interactive and AI-adaptive without a second architecture per standard: the tool catalogue, orchestrator, approval gate, untrusted-content boundary and turn trace stay authoritative, and MCP, A2A, AG-UI, A2UI, WebMCP, Agent Skills and OpenTelemetry are adapters that translate into them and never decide. A living matrix grades every technology (upstream, SDK and implementation maturity kept apart) with an adoption decision and a reassessment trigger.
 
@@ -47,13 +47,13 @@ How an application becomes AI-accessible, AI-interactive and AI-adaptive without
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/server/ai/mcp-client/mcp-client.gate.test.ts` — partially verifies (passed, current) · covers doors-end-in-existing (partly), hints-only-raise-risk (partly), remote-answer-is-claim (partly) · claims: Every projected MCP tool is reach external, resultOrigin user, executor server, mcp_-namespaced and approval-gated unless listed read-only and pinned, and a gated tool's AI SDK execute never touches the peer client. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/mcp-client/mcp-client.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/mcp-client/mcp-client.gate.test.ts))
-- unit-test `src/lib/generative-ui/generative-ui.gate.test.ts` — supports claims only (passed, current; covers no invariant) · claims: The generative UI sources (more than ten files) never import lit, lit-registering @a2ui/web_core barrels, the basic catalog or a framework renderer, and @a2ui/agent appears only under src/lib/server or scripts. The lazy generative-surface entry points reach no @a2ui/ module through static runtime imports. No generative UI .svelte file uses {@html}, and the catalog's Text schema is an app zod 3 ZodType that rejects an unknown onClick key. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/generative-ui/generative-ui.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/generative-ui/generative-ui.gate.test.ts))
-- unit-test `src/lib/client-actions/webmcp.test.ts` — partially verifies (passed, current) · covers doors-end-in-existing (partly), hints-only-raise-risk (partly) · claims: WebMCP publishes only consented read/view actions, refuses destructive, unknown-risk and unscoped actions, and enforces a per-minute call budget. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/client-actions/webmcp.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/client-actions/webmcp.test.ts))
-- browser-test `tests/browser/interop-lab.spec.ts` — passed, scope not established (counts for nothing) · scope not established ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/interop-lab.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/interop-lab.spec.ts))
-- unit-test `src/lib/server/ai/agentic-doors.gate.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers doors-end-in-existing (partly), maturity-graded-separately (partly) · claims: Each scanned door imports the mechanism it ends in, and the technology matrix keeps upstream, SDK and implementation maturity in separate, filled columns. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/agentic-doors.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/agentic-doors.gate.test.ts))
-- unit-test `src/lib/server/a2a/external-adapter.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers remote-answer-is-claim (partly) · claims: An approved delegation runs once and its answer comes back as unverified, untrusted content; an answer that fails validation never becomes a report. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/a2a/external-adapter.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/a2a/external-adapter.test.ts))
-- db-test `src/routes/api/ai/approval-authority.pglite.test.ts` (1 selected test group) — partially verifies (passed, current) · covers remote-answer-is-claim (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/ai/approval-authority.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/ai/approval-authority.pglite.test.ts))
+- unit-test `src/lib/server/ai/mcp-client/mcp-client.gate.test.ts` — unassessed · covers doors-end-in-existing (partly), hints-only-raise-risk (partly), remote-answer-is-claim (partly) · claims: Every projected MCP tool is reach external, resultOrigin user, executor server, mcp_-namespaced and approval-gated unless listed read-only and pinned, and a gated tool's AI SDK execute never touches the peer client. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/mcp-client/mcp-client.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/mcp-client/mcp-client.gate.test.ts))
+- unit-test `src/lib/generative-ui/generative-ui.gate.test.ts` — unassessed · claims: The generative UI sources (more than ten files) never import lit, lit-registering @a2ui/web_core barrels, the basic catalog or a framework renderer, and @a2ui/agent appears only under src/lib/server or scripts. The lazy generative-surface entry points reach no @a2ui/ module through static runtime imports. No generative UI .svelte file uses {@html}, and the catalog's Text schema is an app zod 3 ZodType that rejects an unknown onClick key. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/generative-ui/generative-ui.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/generative-ui/generative-ui.gate.test.ts))
+- unit-test `src/lib/client-actions/webmcp.test.ts` — unassessed · covers doors-end-in-existing (partly), hints-only-raise-risk (partly) · claims: WebMCP publishes only consented read/view actions, refuses destructive, unknown-risk and unscoped actions, and enforces a per-minute call budget. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/client-actions/webmcp.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/client-actions/webmcp.test.ts))
+- browser-test `tests/browser/interop-lab.spec.ts` — unassessed · scope not established ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/interop-lab.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/interop-lab.spec.ts))
+- unit-test `src/lib/server/ai/agentic-doors.gate.test.ts` (2 selected test groups) — unassessed · covers doors-end-in-existing (partly), maturity-graded-separately (partly) · claims: Each scanned door imports the mechanism it ends in, and the technology matrix keeps upstream, SDK and implementation maturity in separate, filled columns. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/agentic-doors.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/agentic-doors.gate.test.ts))
+- unit-test `src/lib/server/a2a/external-adapter.test.ts` (2 selected test groups) — unassessed · covers remote-answer-is-claim (partly) · claims: An approved delegation runs once and its answer comes back as unverified, untrusted content; an answer that fails validation never becomes a report. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/a2a/external-adapter.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/a2a/external-adapter.test.ts))
+- db-test `src/routes/api/ai/approval-authority.pglite.test.ts` (1 selected test group) — unassessed · covers remote-answer-is-claim (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/ai/approval-authority.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/ai/approval-authority.pglite.test.ts))
 
 ## Proof
 
@@ -61,10 +61,10 @@ _What each check covers and its current result (generated ledger)._
 
 ## Invariants
 
-- `doors-end-in-existing` [partially verified] No standard gets its own tool registry, orchestrator, permission system or trace; every door ends in an existing mechanism.
-- `hints-only-raise-risk` [partially verified] Risk is assigned by the application from what an operation does; a protocol hint (annotation, skill tag, button, frontend-tool declaration) may raise a risk, never lower it.
-- `remote-answer-is-claim` [partially verified] A remote agent's or external tool's answer is a claim: validated, bounded, wrapped as untrusted content, never an authorization input and never shown as verified.
-- `maturity-graded-separately` [partially verified] Upstream maturity, SDK maturity and implementation maturity are recorded separately; an experiment is never graded proven.
+- `doors-end-in-existing` [unassessed] No standard gets its own tool registry, orchestrator, permission system or trace; every door ends in an existing mechanism.
+- `hints-only-raise-risk` [unassessed] Risk is assigned by the application from what an operation does; a protocol hint (annotation, skill tag, button, frontend-tool declaration) may raise a risk, never lower it.
+- `remote-answer-is-claim` [unassessed] A remote agent's or external tool's answer is a claim: validated, bounded, wrapped as untrusted content, never an authorization input and never shown as verified.
+- `maturity-graded-separately` [unassessed] Upstream maturity, SDK maturity and implementation maturity are recorded separately; an experiment is never graded proven.
 
 ## Emulation notes
 

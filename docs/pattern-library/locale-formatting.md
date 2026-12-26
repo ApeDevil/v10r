@@ -1,6 +1,6 @@
 ---
 title: "Formatting & CLDR plural correctness"
-description: "Dates, numbers, currencies and plurals are formatted for the reader's language with the native Intl API."
+description: "Shows dates, numbers and prices the way each language writes them."
 category: "Internationalization (i18n)"
 ---
 
@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Internationalization (i18n) · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — presentation formatting only
+**Category:** Internationalization (i18n) · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** low — presentation formatting only
 
 Locale-explicit date, number, currency, percent, and relative-time formatting on the native Intl API: the server uses a fixed region per language, the browser the reader's own.
 
@@ -38,7 +38,7 @@ Locale-explicit date, number, currency, percent, and relative-time formatting on
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/i18n/formatting.test.ts` (3 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: Dates, numbers, currency and relative times follow the given language, with Russian day forms and an explicit time zone. A server ignores the host's own languages; a browser uses the reader's region only for the page's language. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/i18n/formatting.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/i18n/formatting.test.ts))
+- unit-test `src/lib/i18n/formatting.test.ts` (3 selected test groups) — unassessed · claims: Dates, numbers, currency and relative times follow the given language, with Russian day forms and an explicit time zone. A server ignores the host's own languages; a browser uses the reader's region only for the page's language. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/i18n/formatting.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/i18n/formatting.test.ts))
 
 ## Proof
 

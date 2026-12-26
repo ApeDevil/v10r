@@ -1,6 +1,6 @@
 ---
 title: "Bot decision & abuse audit"
-description: "Every anti-abuse check answers with the same type of decision, and each blocked request is logged once."
+description: "Records why a request was refused as a bot, so mistakes can be found."
 category: "Anti-Abuse"
 ---
 
@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Anti-Abuse · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** medium — central point for abuse-signal correctness and auditability
+**Category:** Anti-Abuse · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** medium — central point for abuse-signal correctness and auditability
 
 A shared Decision type for the anti-abuse layers (captcha, honeypot, rate limits), one place that turns a denial into a response, and one structured log line per blocked request.
 
@@ -39,8 +39,8 @@ A shared Decision type for the anti-abuse layers (captcha, honeypot, rate limits
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/server/abuse/audit.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: A denial from the captcha, honeypot or rate limit writes one parseable structured log line; an allowed request writes nothing. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/abuse/audit.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/abuse/audit.test.ts))
-- unit-test `src/lib/server/abuse/decision.test.ts` (2 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: A denial becomes an API or auth-client error response with its status and retry time; answering an allowed decision throws. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/abuse/decision.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/abuse/decision.test.ts))
+- unit-test `src/lib/server/abuse/audit.test.ts` (1 selected test group) — unassessed · claims: A denial from the captcha, honeypot or rate limit writes one parseable structured log line; an allowed request writes nothing. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/abuse/audit.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/abuse/audit.test.ts))
+- unit-test `src/lib/server/abuse/decision.test.ts` (2 selected test groups) — unassessed · claims: A denial becomes an API or auth-client error response with its status and retry time; answering an allowed decision throws. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/abuse/decision.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/abuse/decision.test.ts))
 
 ## Proof
 

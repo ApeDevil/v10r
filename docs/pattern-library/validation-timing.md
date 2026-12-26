@@ -1,6 +1,6 @@
 ---
 title: "Validation timing"
-description: "Three moments to check a field are compared: while typing, after a pause, and on leaving the field."
+description: "Decides when a form points out a mistake: while typing, after leaving a field, or on sending."
 category: "Forms & Validation"
 ---
 
@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Forms & Validation · **Tier:** light · **Maturity (derived):** demonstrated (health: 3 unverified-showcase) · **Risk:** low — client/server validation only
+**Category:** Forms & Validation · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** low — client/server validation only
 
 Demonstrates the three Superforms validation timing strategies: realtime (oninput), debounced async server checks, and onblur/server-only validation.
 
@@ -36,7 +36,7 @@ Demonstrates the three Superforms validation timing strategies: realtime (oninpu
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: A taken username is refused on submit even when the availability hint never ran. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts))
+- unit-test `src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts` (1 selected test group) — unassessed · claims: A taken username is refused on submit even when the availability hint never ran. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts))
 
 ## Proof
 

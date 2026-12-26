@@ -1,6 +1,6 @@
 ---
 title: "No-waterfall data loading"
-description: "Requests that do not depend on each other run at the same time."
+description: "Loads things side by side instead of one after the other."
 category: "Data Velocity"
 ---
 
@@ -10,7 +10,7 @@ category: "Data Velocity"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Data Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 0/3 invariants verified, 2 partial · **Risk:** low — a reordering of awaits, with no contract change
+**Category:** Data Velocity · **Tier:** deep · **Maturity (derived):** unassessed · **Risk:** low — a reordering of awaits, with no contract change
 
 Independent operations execute concurrently; sequential waiting requires a real dependency. The same round trips happen either way — only the waiting is removed, which is why the fix is free.
 
@@ -47,8 +47,8 @@ Independent operations execute concurrently; sequential waiting requires a real 
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/server/showcases/velocity/measurements.test.ts` — partially verifies (passed, current) · covers no-accidental-waterfalls (partly) · claims: The showcase measurements show cache (3 to 1 origin calls), stampede collapse to one rebuild, deferred tail work, stale-while-revalidate with zero origin calls, a breaker stopping at its threshold, bulkhead isolation and a deadline-bounded chain. Every measurement reports both arms with labels and at least two caveat lines, and the waterfall spans match the reported figures. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/showcases/velocity/measurements.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/showcases/velocity/measurements.test.ts))
-- db-test `src/lib/server/db/query-budget.gate.pglite.test.ts` — partially verifies (passed, current) · covers no-hot-path-n-plus-one (partly) · claims: A deliberate per-row read is caught as growing with the row count. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/query-budget.gate.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/query-budget.gate.pglite.test.ts))
+- unit-test `src/lib/server/showcases/velocity/measurements.test.ts` — unassessed · covers no-accidental-waterfalls (partly) · claims: The showcase measurements show cache (3 to 1 origin calls), stampede collapse to one rebuild, deferred tail work, stale-while-revalidate with zero origin calls, a breaker stopping at its threshold, bulkhead isolation and a deadline-bounded chain. Every measurement reports both arms with labels and at least two caveat lines, and the waterfall spans match the reported figures. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/showcases/velocity/measurements.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/showcases/velocity/measurements.test.ts))
+- db-test `src/lib/server/db/query-budget.gate.pglite.test.ts` — unassessed · covers no-hot-path-n-plus-one (partly) · claims: A deliberate per-row read is caught as growing with the row count. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/query-budget.gate.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/query-budget.gate.pglite.test.ts))
 
 ## Proof
 
@@ -56,9 +56,9 @@ _What each check covers and its current result (generated ledger)._
 
 ## Invariants
 
-- `no-accidental-waterfalls` [partially verified] Independent awaits on latency-sensitive paths do not form accidental waterfalls.
-- `no-hot-path-n-plus-one` [partially verified] N+1 access patterns do not exist on hot paths.
-- `bounded-fan-out` [not verified] Parallelization stays bounded where fan-out could overload a dependency — `Promise.all` over an unbounded list is a load test aimed at your own database.
+- `no-accidental-waterfalls` [unassessed] Independent awaits on latency-sensitive paths do not form accidental waterfalls.
+- `no-hot-path-n-plus-one` [unassessed] N+1 access patterns do not exist on hot paths.
+- `bounded-fan-out` [unassessed] Parallelization stays bounded where fan-out could overload a dependency — `Promise.all` over an unbounded list is a load test aimed at your own database.
 
 ## Emulation notes
 

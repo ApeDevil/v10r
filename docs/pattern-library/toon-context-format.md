@@ -1,6 +1,6 @@
 ---
 title: "TOON token-efficient context format"
-description: "A compact format for table rows in prompts was measured and not adopted."
+description: "A shorter way to write tables for an AI, tested and not adopted."
 category: "AI"
 ---
 
@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** light · **Maturity (derived):** planned · **Risk:** low — a prompt format; the main risk is adopting it for a saving the data does not give
+**Category:** AI · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** low — a prompt format; the main risk is adopting it for a saving the data does not give
 
 TOON writes uniform rows as one field list plus values, so field names are not repeated in a prompt. Evaluated and not adopted here: the prompt context is prose, where it saves almost nothing.
 

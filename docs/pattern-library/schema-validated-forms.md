@@ -1,6 +1,6 @@
 ---
 title: "Schema-validated forms"
-description: "One schema per form validates on the server and helps in the browser, and the form works without JavaScript."
+description: "Forms that check their input in the browser and again on the server, from one set of rules."
 category: "Forms & Validation"
 ---
 
@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Forms & Validation · **Tier:** light · **Maturity (derived):** demonstrated (health: 6 unverified-showcase) · **Risk:** low — form validation only, no external services
+**Category:** Forms & Validation · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** low — form validation only, no external services
 
 The default form stack: one schema per form (Valibot) validated on the server and enhanced on the client (Superforms), type-safe and progressive-enhancement friendly, with the confirm-before-submit, reset-after-submit and edit-existing-data variants layered on the same flow.
 
@@ -40,8 +40,8 @@ The default form stack: one schema per form (Valibot) validated on the server an
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/schemas/input-boundary.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Every text field has a limit and refuses what PostgreSQL text cannot hold. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/schemas/input-boundary.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/schemas/input-boundary.test.ts))
-- unit-test `src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts` (2 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: An invalid post returns the submitted values with one error per bad field, and labels and errors reach their controls. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts))
+- unit-test `src/lib/schemas/input-boundary.test.ts` (1 selected test group) — unassessed · claims: Every text field has a limit and refuses what PostgreSQL text cannot hold. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/schemas/input-boundary.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/schemas/input-boundary.test.ts))
+- unit-test `src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts` (2 selected test groups) — unassessed · claims: An invalid post returns the submitted values with one error per bad field, and labels and errors reach their controls. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts))
 
 ## Proof
 

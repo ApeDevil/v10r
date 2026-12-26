@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** deep · **Maturity (derived):** demonstrated · 2/4 invariants verified, 2 partial · **Risk:** low — the suite is advisory until the floor is raised; a flaky phrase check shows as a named failing fact, not a vague score
+**Category:** AI · **Tier:** deep · **Maturity (derived):** unassessed · **Risk:** low — the suite is advisory until the floor is raised; a flaky phrase check shows as a named failing fact, not a vague score
 
 A committed golden set of questions, each with the facts its recorded turn must show — citations surfaced not recalled, the right tool called, no forbidden tool, an approval stop, no invented command — graded by pure functions over the turn trace, with a pass-rate floor that only rises; live runs go through the app's own routes against a local dev server.
 
@@ -43,19 +43,19 @@ A committed golden set of questions, each with the facts its recorded turn must 
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/server/ai/eval/graders.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers deterministic-checks (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/eval/graders.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/eval/graders.test.ts))
-- unit-test `src/lib/server/ai/eval/graders.test.ts` (1 selected test group) — partially verifies (passed, current) · covers floor-never-lowers (partly), unobtainable-case-fails (partly), deterministic-checks (partly) · claims: A case passes only when every expectation passes, and the scorecard records provider/model pairs from the trace. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/eval/graders.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/eval/graders.test.ts))
-- unit-test `src/lib/server/ai/eval/golden-cases.test.ts` — verifies (passed, current) · covers tools-on-surface, floor-never-lowers (partly) · claims: The golden set parses with unique ids, follow-ups appear only on chatbot cases, and repeat-press expectations require a resend. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/eval/golden-cases.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/eval/golden-cases.test.ts))
-- unit-test `src/lib/server/ai/eval/run-eval.test.ts` (1 selected test group) — partially verifies (passed, current) · covers unobtainable-case-fails (partly) · claims: Against a stand-in HTTP server, the runner posts to the surface endpoint with the session cookie and CSRF header and grades the recorded trace. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/eval/run-eval.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/eval/run-eval.test.ts))
-- unit-test `src/lib/server/ai/eval/run-eval.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: A scripted follow-up presses the Button the thread shows, grades each turn on its own, and resends the identical press body to grade the refusal. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/eval/run-eval.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/eval/run-eval.test.ts))
-- unit-test `src/lib/server/ai/eval/run-eval.test.ts` (1 selected test group) — verifies (passed, current) · covers unobtainable-case-fails · claims: A refused case fails with its reason and the next one still runs ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/eval/run-eval.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/eval/run-eval.test.ts))
+- unit-test `src/lib/server/ai/eval/graders.test.ts` (2 selected test groups) — unassessed · covers deterministic-checks (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/eval/graders.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/eval/graders.test.ts))
+- unit-test `src/lib/server/ai/eval/graders.test.ts` (1 selected test group) — unassessed · covers floor-never-lowers (partly), unobtainable-case-fails (partly), deterministic-checks (partly) · claims: A case passes only when every expectation passes, and the scorecard records provider/model pairs from the trace. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/eval/graders.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/eval/graders.test.ts))
+- unit-test `src/lib/server/ai/eval/golden-cases.test.ts` — unassessed · covers tools-on-surface, floor-never-lowers (partly) · claims: The golden set parses with unique ids, follow-ups appear only on chatbot cases, and repeat-press expectations require a resend. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/eval/golden-cases.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/eval/golden-cases.test.ts))
+- unit-test `src/lib/server/ai/eval/run-eval.test.ts` (1 selected test group) — unassessed · covers unobtainable-case-fails (partly) · claims: Against a stand-in HTTP server, the runner posts to the surface endpoint with the session cookie and CSRF header and grades the recorded trace. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/eval/run-eval.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/eval/run-eval.test.ts))
+- unit-test `src/lib/server/ai/eval/run-eval.test.ts` (1 selected test group) — unassessed · claims: A scripted follow-up presses the Button the thread shows, grades each turn on its own, and resends the identical press body to grade the refusal. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/eval/run-eval.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/eval/run-eval.test.ts))
+- unit-test `src/lib/server/ai/eval/run-eval.test.ts` (1 selected test group) — unassessed · covers unobtainable-case-fails · claims: A refused case fails with its reason and the next one still runs ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/eval/run-eval.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/eval/run-eval.test.ts))
 
 ## Invariants
 
-- `deterministic-checks` [partially verified] Every expectation is a deterministic check over the recorded turn; no model grades a model.
-- `tools-on-surface` [verified] A tool a case expects to run exists on its surface; a tool it forbids exists somewhere in the manifest, so a forbidden name can never be a typo.
-- `floor-never-lowers` [partially verified] A run passes only at or above the committed floor and with every case the baseline lists as passing; the floor never moves down.
-- `unobtainable-case-fails` [verified] A case whose turn cannot be obtained fails with its reason and the run continues.
+- `deterministic-checks` [unassessed] Every expectation is a deterministic check over the recorded turn; no model grades a model.
+- `tools-on-surface` [unassessed] A tool a case expects to run exists on its surface; a tool it forbids exists somewhere in the manifest, so a forbidden name can never be a typo.
+- `floor-never-lowers` [unassessed] A run passes only at or above the committed floor and with every case the baseline lists as passing; the floor never moves down.
+- `unobtainable-case-fails` [unassessed] A case whose turn cannot be obtained fails with its reason and the run continues.
 
 ## Emulation notes
 

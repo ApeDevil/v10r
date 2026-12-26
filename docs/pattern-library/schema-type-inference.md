@@ -1,6 +1,6 @@
 ---
 title: "Schema and type inference"
-description: "Tables are defined in TypeScript, one Postgres schema per domain, and their types follow from them."
+description: "Describes the database once, so code that does not fit it is caught early."
 category: "Databases & Storage"
 ---
 
@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Databases & Storage · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** medium — external managed service (Neon Postgres)
+**Category:** Databases & Storage · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** medium — external managed service (Neon Postgres)
 
 Drizzle table definitions split across pgSchema() namespaces, one per domain, and re-exported from a single schema index for compile-time type inference.
 
@@ -41,7 +41,7 @@ Drizzle table definitions split across pgSchema() namespaces, one per domain, an
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/server/db/schema-filter.gate.test.ts` — supports claims only (passed, current; covers no invariant) · claims: The drizzle-kit schemaFilter lists exactly the declared pgSchema namespaces, so a new namespace cannot be left out of a push. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/schema-filter.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/schema-filter.gate.test.ts))
+- unit-test `src/lib/server/db/schema-filter.gate.test.ts` — unassessed · claims: The drizzle-kit schemaFilter lists exactly the declared pgSchema namespaces, so a new namespace cannot be left out of a push. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/schema-filter.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/schema-filter.gate.test.ts))
 
 ## Proof
 

@@ -1,6 +1,6 @@
 ---
 title: "Latency tracing"
-description: "Every layer reports its time, and the part that no layer explains is shown too."
+description: "Shows where the time goes while a page loads."
 category: "Velocity Measurement"
 ---
 
@@ -10,7 +10,7 @@ category: "Velocity Measurement"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Velocity Measurement · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 3/5 invariants verified, 1 partial · **Risk:** medium — it sits on every request, and the header is client-readable
+**Category:** Velocity Measurement · **Tier:** deep · **Maturity (derived):** unassessed · **Risk:** medium — it sits on every request, and the header is client-readable
 
 Every layer records spans into a request-scoped recorder stamped by the outermost handler; `Server-Timing` renders them for callers who already see internals, and `unattributed` reports the wall-clock time no span claimed.
 
@@ -47,9 +47,9 @@ Every layer records spans into a request-scoped recorder stamped by the outermos
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/server/http/request-timing.test.ts` — verifies (passed, current) · covers span-cost-capped (partly), unattributed-is-floor, detail-only-insiders (partly), span-names-sanitized · claims: span() returns the work result and records a span, including when the work throws. readServerTimingMetric parses dur values tolerantly, rejects negative or malformed values, and reads back what toServerTimingHeader writes. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/request-timing.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/request-timing.test.ts))
-- unit-test `src/lib/server/security/handle-chain.gate.test.ts` (3 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: A source scan of hooks.server.ts asserts requestTiming is first in the sequence() chain and only requestTiming, requestDeadline and queryCensus sit above securityHeaders. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/security/handle-chain.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/security/handle-chain.gate.test.ts))
-- unit-test `src/lib/server/http/request-timing.hook.test.ts` — verifies (passed, current) · covers detail-only-insiders · claims: A request answered before the caller is identified, and a response a shared cache may store, carry the total alone. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/request-timing.hook.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/request-timing.hook.test.ts))
+- unit-test `src/lib/server/http/request-timing.test.ts` — unassessed · covers span-cost-capped (partly), unattributed-is-floor, detail-only-insiders (partly), span-names-sanitized · claims: span() returns the work result and records a span, including when the work throws. readServerTimingMetric parses dur values tolerantly, rejects negative or malformed values, and reads back what toServerTimingHeader writes. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/request-timing.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/request-timing.test.ts))
+- unit-test `src/lib/server/security/handle-chain.gate.test.ts` (3 selected test groups) — unassessed · claims: A source scan of hooks.server.ts asserts requestTiming is first in the sequence() chain and only requestTiming, requestDeadline and queryCensus sit above securityHeaders. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/security/handle-chain.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/security/handle-chain.gate.test.ts))
+- unit-test `src/lib/server/http/request-timing.hook.test.ts` — unassessed · covers detail-only-insiders · claims: A request answered before the caller is identified, and a response a shared cache may store, carry the total alone. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/request-timing.hook.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/request-timing.hook.test.ts))
 
 ## Proof
 
@@ -57,11 +57,11 @@ _What each check covers and its current result (generated ledger)._
 
 ## Invariants
 
-- `span-cost-capped` [partially verified] Instrumentation does not materially damage performance — a span is one clock pair and one push, and the span list is capped so instrumenting inside a loop degrades to silence rather than to unbounded memory.
-- `unattributed-is-floor` [verified] `unattributed` is a FLOOR, not a figure: concurrent spans overlap, so their durations can sum past the wall clock and the value clamps at zero. A zero means 'spans covered it', never 'nothing was missed'.
-- `detail-only-insiders` [verified] Full span detail is disclosure — it maps internal architecture and hands out a timing oracle — so it goes only to callers who already see internals.
-- `span-names-sanitized` [verified] Span names are sanitized to header tokens; a raw name would inject a delimiter and corrupt every field after it.
-- `coverage-stated` [not verified] Coverage is stated, not implied: prerendered routes never reach the handler on a CDN-served deployment.
+- `span-cost-capped` [unassessed] Instrumentation does not materially damage performance — a span is one clock pair and one push, and the span list is capped so instrumenting inside a loop degrades to silence rather than to unbounded memory.
+- `unattributed-is-floor` [unassessed] `unattributed` is a FLOOR, not a figure: concurrent spans overlap, so their durations can sum past the wall clock and the value clamps at zero. A zero means 'spans covered it', never 'nothing was missed'.
+- `detail-only-insiders` [unassessed] Full span detail is disclosure — it maps internal architecture and hands out a timing oracle — so it goes only to callers who already see internals.
+- `span-names-sanitized` [unassessed] Span names are sanitized to header tokens; a raw name would inject a delimiter and corrupt every field after it.
+- `coverage-stated` [unassessed] Coverage is stated, not implied: prerendered routes never reach the handler on a CDN-served deployment.
 
 ## Emulation notes
 

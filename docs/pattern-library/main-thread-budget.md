@@ -1,6 +1,6 @@
 ---
 title: "Main-thread budget"
-description: "Heavy browser work moves to a worker only where a measurement shows that it helps."
+description: "Moves heavy calculations aside so that the page keeps responding."
 category: "Runtime Velocity"
 ---
 
@@ -10,7 +10,7 @@ category: "Runtime Velocity"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Runtime Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 2 unverified-showcase) · 0/4 invariants verified, 1 partial · **Risk:** medium — a worker boundary is a serialization contract
+**Category:** Runtime Velocity · **Tier:** deep · **Maturity (derived):** unassessed · **Risk:** medium — a worker boundary is a serialization contract
 
 Expensive browser work moves off the main thread only where measurement justifies it: cheap stays inline, noticeable CPU work goes to a Web Worker, and WASM is reached for last — benchmarked against a line-for-line JS implementation including transfer cost.
 
@@ -48,8 +48,8 @@ Expensive browser work moves off the main thread only where measurement justifie
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/wasm/kernel-parity.test.ts` — partially verifies (passed, current) · covers parity-before-speed (partly) · claims: The vendored kernel_bg.wasm compiles from bytes and runs under Node. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/wasm/kernel-parity.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/wasm/kernel-parity.test.ts))
-- unit-test `src/lib/wasm/filters.test.ts` — supports claims only (passed, current; covers no invariant) · claims: The JavaScript reference filters give known values, and the benchmark statistics are tested as pure functions. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/wasm/filters.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/wasm/filters.test.ts))
+- unit-test `src/lib/wasm/kernel-parity.test.ts` — unassessed · covers parity-before-speed (partly) · claims: The vendored kernel_bg.wasm compiles from bytes and runs under Node. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/wasm/kernel-parity.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/wasm/kernel-parity.test.ts))
+- unit-test `src/lib/wasm/filters.test.ts` — unassessed · claims: The JavaScript reference filters give known values, and the benchmark statistics are tested as pure functions. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/wasm/filters.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/wasm/filters.test.ts))
 
 ## Proof
 
@@ -58,10 +58,10 @@ _What each check covers and its current result (generated ledger)._
 
 ## Invariants
 
-- `compute-not-blocking-input` [not verified] Heavy compute does not unnecessarily block user input.
-- `boundaries-justified-measured` [not verified] Worker and WASM boundaries are justified by measurement, not by expectation.
-- `transfer-cost-benchmarked` [not verified] Serialization and transfer costs are inside the benchmark — without them a WASM comparison measures two different problems.
-- `parity-before-speed` [partially verified] Parity between the fast implementation and the reference one is proven before speed is claimed.
+- `compute-not-blocking-input` [unassessed] Heavy compute does not unnecessarily block user input.
+- `boundaries-justified-measured` [unassessed] Worker and WASM boundaries are justified by measurement, not by expectation.
+- `transfer-cost-benchmarked` [unassessed] Serialization and transfer costs are inside the benchmark — without them a WASM comparison measures two different problems.
+- `parity-before-speed` [unassessed] Parity between the fast implementation and the reference one is proven before speed is claimed.
 
 ## Emulation notes
 

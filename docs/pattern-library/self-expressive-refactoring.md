@@ -1,6 +1,6 @@
 ---
 title: "Self-Expressive Refactoring"
-description: "A codebase is reworked in small safe steps until its names, structure and rules explain it."
+description: "Steps to turn code that is hard to read into code that explains itself."
 category: "Truth & Evidence"
 ---
 
@@ -10,7 +10,7 @@ category: "Truth & Evidence"
 
 **Kind:** workflow — perform it as a procedure against an existing project; nothing builds on it
 
-**Category:** Truth & Evidence · **Tier:** deep · **Maturity (derived):** implemented · 0/9 invariants verified · **Risk:** medium — a behaviour-preserving discipline; a careless rename or move can change public semantics, which the entry conditions, the behaviour check and the stop criteria guard against
+**Category:** Truth & Evidence · **Tier:** deep · **Maturity (derived):** unassessed · **Risk:** medium — a behaviour-preserving discipline; a careless rename or move can change public semantics, which the entry conditions, the behaviour check and the stop criteria guard against
 
 Transform an existing codebase into a self-expressive one in bounded, behaviour-preserving increments: discover the architecture and intent, name each concept once, express it in structure, encode rules in declarations, constraints and tests, prune what they now hold, verify, and hand the area to continuous cultivation. Each increment touches one concept, is accepted on its own evidence and reverts whole; known behaviour is kept, unknown intent is recorded as a question, and defects are reported rather than fixed inside the refactor.
 
@@ -45,15 +45,15 @@ Transform an existing codebase into a self-expressive one in bounded, behaviour-
 
 ## Invariants
 
-- `increment-bounded` [not verified] Each increment changes one concept toward its owner, is one reviewable change accepted on its own evidence, and reverts whole; there is no rewrite step.
-- `behaviour-preserved` [not verified] An increment keeps the implemented behaviour and every public semantic (interface, response, stored format, identifier, URL); a behaviour change is a separate goal.
-- `characterize-first` [not verified] Behaviour an increment must keep is held by a test, a gate or a compiler comparison before the change; where none holds it, characterization tests come first and change nothing else.
-- `intent-not-inferred` [not verified] A refactor never decides intended behaviour: contradictions and candidate defects are reported to their owners, and a concept whose intent is unknown is not renamed or reshaped until it is known.
-- `one-name-everywhere` [not verified] A concept is named from the canonical vocabulary before it is moved, and a rename reaches every reference, string contract and document, with no alias for the old name.
-- `knowledge-retained` [not verified] Nothing is pruned until a nearer owner holds what it carried; in doubt it stays, and comment pruning follows the comment-free rule and its exceptions.
-- `boundaries-respected` [not verified] Protected, separately authorized, generated, vendored, checksum-pinned and concurrently edited files are listed before an increment and left out, each with its reason.
-- `claims-measured` [not verified] Results are reported as what was measured; no rename, comment or file count is a target, and comprehension or agent efficiency is claimed only when measured.
-- `ends-in-cultivation` [not verified] An area is finished when its rules are held by gates or written review questions and new work enters through continuous cultivation.
+- `increment-bounded` [unassessed] Each increment changes one concept toward its owner, is one reviewable change accepted on its own evidence, and reverts whole; there is no rewrite step.
+- `behaviour-preserved` [unassessed] An increment keeps the implemented behaviour and every public semantic (interface, response, stored format, identifier, URL); a behaviour change is a separate goal.
+- `characterize-first` [unassessed] Behaviour an increment must keep is held by a test, a gate or a compiler comparison before the change; where none holds it, characterization tests come first and change nothing else.
+- `intent-not-inferred` [unassessed] A refactor never decides intended behaviour: contradictions and candidate defects are reported to their owners, and a concept whose intent is unknown is not renamed or reshaped until it is known.
+- `one-name-everywhere` [unassessed] A concept is named from the canonical vocabulary before it is moved, and a rename reaches every reference, string contract and document, with no alias for the old name.
+- `knowledge-retained` [unassessed] Nothing is pruned until a nearer owner holds what it carried; in doubt it stays, and comment pruning follows the comment-free rule and its exceptions.
+- `boundaries-respected` [unassessed] Protected, separately authorized, generated, vendored, checksum-pinned and concurrently edited files are listed before an increment and left out, each with its reason.
+- `claims-measured` [unassessed] Results are reported as what was measured; no rename, comment or file count is a target, and comprehension or agent efficiency is claimed only when measured.
+- `ends-in-cultivation` [unassessed] An area is finished when its rules are held by gates or written review questions and new work enters through continuous cultivation.
 
 ## Emulation notes
 

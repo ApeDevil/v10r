@@ -1,6 +1,6 @@
 ---
 title: "Deadline propagation"
-description: "Each request gets one time budget, and every step may use only what is left of it."
+description: "Gives every request a time limit that all its steps share."
 category: "Runtime Velocity"
 ---
 
@@ -10,7 +10,7 @@ category: "Runtime Velocity"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Runtime Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 2/5 invariants verified, 3 partial · **Risk:** medium — a wrong deadline turns a slow success into a failure
+**Category:** Runtime Velocity · **Tier:** deep · **Maturity (derived):** unassessed · **Risk:** medium — a wrong deadline turns a slow success into a failure
 
 A latency budget stamped once at the edge, from which every downstream operation takes what is LEFT rather than a fresh window of its own — so the request has a stated bound instead of the sum of independently-chosen timeouts.
 
@@ -45,11 +45,11 @@ A latency budget stamped once at the edge, from which every downstream operation
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/server/http/deadline.test.ts` — verifies (passed, current) · covers every-timeout-bounded (partly), child-clamped-to-parent (partly), bounds-wait-not-work · claims: remainingMs only shrinks and floors at zero; an expired or zero budget refuses to start work. run() aborts the signal it handed the work with a DeadlineExceededError reason and mints AbortSignal.timeout with whole milliseconds. With timers firing 8ms early, run() does not reject before the deadline has expired. DeadlineExceededError maps to status 504. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/deadline.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/deadline.test.ts))
-- unit-test `src/lib/server/store/storage-outage.test.ts` (1 selected test group) — partially verifies (passed, current) · covers retry-shares-budget (partly), every-timeout-bounded (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/store/storage-outage.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/store/storage-outage.test.ts))
-- unit-test `src/lib/server/retrieval/embedding-outage.test.ts` (1 selected test group) — partially verifies (passed, current) · covers every-timeout-bounded (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/embedding-outage.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/embedding-outage.test.ts))
-- unit-test `src/lib/server/resilience/retry.test.ts` (1 selected test group) — verifies (passed, current) · covers retry-shares-budget ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/resilience/retry.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/resilience/retry.test.ts))
-- db-test `src/lib/server/jobs/bot-ranges-refresh.pglite.test.ts` — partially verifies (passed, current) · covers fallback-per-leaf (partly) · claims: Hanging feeds spend one shared budget: only the first source's three documents are requested, and the failure names the exhausted run. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/bot-ranges-refresh.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/bot-ranges-refresh.pglite.test.ts))
+- unit-test `src/lib/server/http/deadline.test.ts` — unassessed · covers every-timeout-bounded (partly), child-clamped-to-parent (partly), bounds-wait-not-work · claims: remainingMs only shrinks and floors at zero; an expired or zero budget refuses to start work. run() aborts the signal it handed the work with a DeadlineExceededError reason and mints AbortSignal.timeout with whole milliseconds. With timers firing 8ms early, run() does not reject before the deadline has expired. DeadlineExceededError maps to status 504. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/deadline.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/deadline.test.ts))
+- unit-test `src/lib/server/store/storage-outage.test.ts` (1 selected test group) — unassessed · covers retry-shares-budget (partly), every-timeout-bounded (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/store/storage-outage.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/store/storage-outage.test.ts))
+- unit-test `src/lib/server/retrieval/embedding-outage.test.ts` (1 selected test group) — unassessed · covers every-timeout-bounded (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/embedding-outage.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/embedding-outage.test.ts))
+- unit-test `src/lib/server/resilience/retry.test.ts` (1 selected test group) — unassessed · covers retry-shares-budget ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/resilience/retry.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/resilience/retry.test.ts))
+- db-test `src/lib/server/jobs/bot-ranges-refresh.pglite.test.ts` — unassessed · covers fallback-per-leaf (partly) · claims: Hanging feeds spend one shared budget: only the first source's three documents are requested, and the failure names the exhausted run. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/bot-ranges-refresh.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/bot-ranges-refresh.pglite.test.ts))
 
 ## Proof
 
@@ -57,11 +57,11 @@ _What each check covers and its current result (generated ledger)._
 
 ## Invariants
 
-- `every-timeout-bounded` [partially verified] Every timeout value is bounded — there is no operation whose wait is unstated.
-- `child-clamped-to-parent` [partially verified] A child operation may not exceed its parent's deadline, whatever it asks for. The clamp is in one place so no call site can opt out of it.
-- `retry-shares-budget` [verified] A retry consumes the same budget as the attempt it replaces. This is the rule that makes retry-plus-timeout composable instead of multiplicative.
-- `fallback-per-leaf` [partially verified] Fallback behaviour is defined per leaf, not inherited. What to return when the budget runs out is domain knowledge.
-- `bounds-wait-not-work` [verified] A deadline bounds the WAIT, not the work: an operation that ignores its AbortSignal still runs to completion, so its promise must carry a catch before anything races it.
+- `every-timeout-bounded` [unassessed] Every timeout value is bounded — there is no operation whose wait is unstated.
+- `child-clamped-to-parent` [unassessed] A child operation may not exceed its parent's deadline, whatever it asks for. The clamp is in one place so no call site can opt out of it.
+- `retry-shares-budget` [unassessed] A retry consumes the same budget as the attempt it replaces. This is the rule that makes retry-plus-timeout composable instead of multiplicative.
+- `fallback-per-leaf` [unassessed] Fallback behaviour is defined per leaf, not inherited. What to return when the budget runs out is domain knowledge.
+- `bounds-wait-not-work` [unassessed] A deadline bounds the WAIT, not the work: an operation that ignores its AbortSignal still runs to completion, so its promise must carry a catch before anything races it.
 
 ## Emulation notes
 

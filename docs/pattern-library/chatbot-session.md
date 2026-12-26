@@ -1,6 +1,6 @@
 ---
 title: "Persistent minimizable chatbot session"
-description: "The conversation with the chatbot stays open while the reader moves from page to page."
+description: "Keeps a chat open while you move from page to page."
 category: "AI"
 ---
 
@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — client-side state only, no external calls
+**Category:** AI · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** low — client-side state only, no external calls
 
 A client-side Svelte state machine keeps Vely's conversation alive across page navigation, minimizing the panel instead of closing it when the user follows a link.
 
@@ -44,7 +44,7 @@ A client-side Svelte state machine keeps Vely's conversation alive across page n
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/state/chatbot-conversation.svelte.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: A page can host the thread: opening does not dock it, a thread started there is parked when the visitor leaves, and reset keeps the host. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/chatbot-conversation.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/chatbot-conversation.svelte.test.ts))
+- unit-test `src/lib/state/chatbot-conversation.svelte.test.ts` (1 selected test group) — unassessed · claims: A page can host the thread: opening does not dock it, a thread started there is parked when the visitor leaves, and reset keeps the host. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/chatbot-conversation.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/chatbot-conversation.svelte.test.ts))
 
 ## Proof
 

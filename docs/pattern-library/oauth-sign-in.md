@@ -1,6 +1,6 @@
 ---
 title: "OAuth sign-in"
-description: "People sign in with GitHub or Google, and provider tokens are encrypted when stored."
+description: "Sign-in with a GitHub or Google account."
 category: "Identity & Access"
 ---
 
@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Identity & Access · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** medium — external managed service (OAuth identity providers)
+**Category:** Identity & Access · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** medium — external managed service (OAuth identity providers)
 
 Sign-in via OAuth 2.0 providers, GitHub and Google, configured as Better Auth social providers, with provider tokens encrypted at rest.
 
@@ -44,7 +44,7 @@ Sign-in via OAuth 2.0 providers, GitHub and Google, configured as Better Auth so
 
 _What each check covers and its current result (generated ledger)._
 
-- db-test `src/lib/server/auth/oauth-sign-in.pglite.test.ts` — supports claims only (passed, current; covers no invariant) · claims: The callback refuses a made-up or replayed state and a different browser; a return address on another site is refused; an existing account is linked only when both sides verified the address; the provider token is stored encrypted. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/oauth-sign-in.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/oauth-sign-in.pglite.test.ts))
+- db-test `src/lib/server/auth/oauth-sign-in.pglite.test.ts` — unassessed · claims: The callback refuses a made-up or replayed state and a different browser; a return address on another site is refused; an existing account is linked only when both sides verified the address; the provider token is stored encrypted. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/oauth-sign-in.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/oauth-sign-in.pglite.test.ts))
 
 ## Proof
 

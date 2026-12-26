@@ -1,6 +1,6 @@
 ---
 title: "Provenance record"
-description: "A value records its source, what produced it and on whose behalf."
+description: "Records where a piece of information came from."
 category: "Derivation & Provenance"
 ---
 
@@ -10,7 +10,7 @@ category: "Derivation & Provenance"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Derivation & Provenance · **Tier:** deep · **Maturity (derived):** demonstrated · 0/4 invariants verified, 4 partial · **Risk:** low — mostly columns you already have; the failure mode is pointing provenance at mutable ids
+**Category:** Derivation & Provenance · **Tier:** deep · **Maturity (derived):** unassessed · **Risk:** low — mostly columns you already have; the failure mode is pointing provenance at mutable ids
 
 Where a value came from is recorded with the W3C PROV-DM core only: the entity pinned to a revision or content hash, the activity with its transform version, and the agent (human, software or AI, on whose behalf) — with an explicit erasure decision per trail.
 
@@ -49,18 +49,18 @@ Where a value came from is recorded with the W3C PROV-DM core only: the entity p
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/schemas/image-metadata.test.ts` — supports claims only (passed, current; covers no invariant) · claims: imageMetadataSaveSchema requires a title and alt text, rejects unknown categories, over 25 keywords and out-of-range GPS, and defaults caption and includeLocation; imageAnalysisSchema accepts null AI fields but requires a confidence bucket per field; analysisIsEmpty and emptyImageMetadata behave as named. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/schemas/image-metadata.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/schemas/image-metadata.test.ts))
-- unit-test `src/lib/server/ai/trace/recorder.test.ts` — partially verifies (passed, current) · covers revision-or-hash (partly), evidence-append-only (partly) · claims: The recorder snapshot carries every trace key while withholding block text, tool I/O and tool definitions; model calls join request and response per attempt; tool executions merge by call id with caps and compaction; citations mark grounded items; history outlines never quote text. persist writes the trace once with a profileVersion hashed from stable blocks only, and a write failure is logged without rejecting. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/trace/recorder.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/trace/recorder.test.ts))
-- db-test `src/lib/server/admin/audit-csv.pglite.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: streamAuditLogCsv prefixes formula-leading values (=, @) with a quote so no CSV field starts with =, + or @. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/admin/audit-csv.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/admin/audit-csv.pglite.test.ts))
-- db-test `src/lib/server/imagemeta/save-metadata.pglite.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers ai-human-distinguished (partly) · claims: The browser cannot present unedited model text as human ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/imagemeta/save-metadata.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/imagemeta/save-metadata.pglite.test.ts))
-- unit-test `src/lib/server/db/soft-references.gate.test.ts` (1 selected test group) — partially verifies (passed, current) · covers erasure-decision-stated (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/soft-references.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/soft-references.gate.test.ts))
+- unit-test `src/lib/schemas/image-metadata.test.ts` — unassessed · claims: imageMetadataSaveSchema requires a title and alt text, rejects unknown categories, over 25 keywords and out-of-range GPS, and defaults caption and includeLocation; imageAnalysisSchema accepts null AI fields but requires a confidence bucket per field; analysisIsEmpty and emptyImageMetadata behave as named. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/schemas/image-metadata.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/schemas/image-metadata.test.ts))
+- unit-test `src/lib/server/ai/trace/recorder.test.ts` — unassessed · covers revision-or-hash (partly), evidence-append-only (partly) · claims: The recorder snapshot carries every trace key while withholding block text, tool I/O and tool definitions; model calls join request and response per attempt; tool executions merge by call id with caps and compaction; citations mark grounded items; history outlines never quote text. persist writes the trace once with a profileVersion hashed from stable blocks only, and a write failure is logged without rejecting. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/trace/recorder.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/trace/recorder.test.ts))
+- db-test `src/lib/server/admin/audit-csv.pglite.test.ts` (1 selected test group) — unassessed · claims: streamAuditLogCsv prefixes formula-leading values (=, @) with a quote so no CSV field starts with =, + or @. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/admin/audit-csv.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/admin/audit-csv.pglite.test.ts))
+- db-test `src/lib/server/imagemeta/save-metadata.pglite.test.ts` (2 selected test groups) — unassessed · covers ai-human-distinguished (partly) · claims: The browser cannot present unedited model text as human ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/imagemeta/save-metadata.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/imagemeta/save-metadata.pglite.test.ts))
+- unit-test `src/lib/server/db/soft-references.gate.test.ts` (1 selected test group) — unassessed · covers erasure-decision-stated (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/soft-references.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/soft-references.gate.test.ts))
 
 ## Invariants
 
-- `revision-or-hash` [partially verified] Provenance points at a revision or content hash, never only at a mutable id.
-- `ai-human-distinguished` [partially verified] AI and human authorship are distinguished at the field or row where they differ.
-- `erasure-decision-stated` [partially verified] Each trail states its erasure decision in the schema — cascade, set null, or retained without a foreign key.
-- `evidence-append-only` [partially verified] The records a claim rests on (revisions, AI proposals, turn traces, audit rows) are append-only; a current-state attribution on a row may be replaced and is checked against them.
+- `revision-or-hash` [unassessed] Provenance points at a revision or content hash, never only at a mutable id.
+- `ai-human-distinguished` [unassessed] AI and human authorship are distinguished at the field or row where they differ.
+- `erasure-decision-stated` [unassessed] Each trail states its erasure decision in the schema — cascade, set null, or retained without a foreign key.
+- `evidence-append-only` [unassessed] The records a claim rests on (revisions, AI proposals, turn traces, audit rows) are append-only; a current-state attribution on a row may be replaced and is checked against them.
 
 ## Emulation notes
 

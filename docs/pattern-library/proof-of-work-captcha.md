@@ -1,6 +1,6 @@
 ---
 title: "ALTCHA proof-of-work captcha"
-description: "The browser solves a small puzzle that the server checks, with no outside captcha service."
+description: "Keeps bots out without picture puzzles."
 category: "Anti-Abuse"
 ---
 
@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Anti-Abuse · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** medium — bot/abuse defense; misconfiguration or kill-switch misuse weakens protection
+**Category:** Anti-Abuse · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** medium — bot/abuse defense; misconfiguration or kill-switch misuse weakens protection
 
 A self-hosted proof-of-work captcha where the client solves a CPU-bound puzzle and the server verifies the signed challenge via altcha-lib, checks that the answer meets the required prefix (altcha-lib 2.0 does not in random mode, later releases do), and accepts it once within five minutes.
 
@@ -41,8 +41,8 @@ A self-hosted proof-of-work captcha where the client solves a CPU-bound puzzle a
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/server/abuse/altcha.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: A solved challenge is accepted once: its replay, on this instance or another, and all but one of several simultaneous submissions are refused. A challenge expires after five minutes, before the record of its use does. When Redis fails, one instance keeps accepting solutions and refusing replays. A first use costs one Redis command; an edited or foreign-signed challenge costs none. A correctly derived answer that misses the required prefix is refused without using up its challenge. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/abuse/altcha.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/abuse/altcha.test.ts))
-- unit-test `src/lib/server/abuse/decision.test.ts` (2 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: Without a signing key verification refuses; a production build refuses to start in dry_run or off mode or with a placeholder key. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/abuse/decision.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/abuse/decision.test.ts))
+- unit-test `src/lib/server/abuse/altcha.test.ts` (1 selected test group) — unassessed · claims: A solved challenge is accepted once: its replay, on this instance or another, and all but one of several simultaneous submissions are refused. A challenge expires after five minutes, before the record of its use does. When Redis fails, one instance keeps accepting solutions and refusing replays. A first use costs one Redis command; an edited or foreign-signed challenge costs none. A correctly derived answer that misses the required prefix is refused without using up its challenge. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/abuse/altcha.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/abuse/altcha.test.ts))
+- unit-test `src/lib/server/abuse/decision.test.ts` (2 selected test groups) — unassessed · claims: Without a signing key verification refuses; a production build refuses to start in dry_run or off mode or with a placeholder key. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/abuse/decision.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/abuse/decision.test.ts))
 
 ## Proof
 

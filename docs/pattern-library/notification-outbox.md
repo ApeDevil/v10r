@@ -1,6 +1,6 @@
 ---
 title: "Notification router, outbox and delivery worker"
-description: "A notification is queued for each channel and retried until it is delivered or gives up."
+description: "Makes sure a notification is sent once, even when a service is down for a while."
 category: "Notifications"
 ---
 
@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Notifications · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — internal queue/dispatch, no direct external call from the router itself
+**Category:** Notifications · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** low — internal queue/dispatch, no direct external call from the router itself
 
 sendNotification() writes an in-app record, evaluates the settings matrix per channel, then queues outbox rows delivered by an in-process worker on containers or a cron sweep on Vercel. Once a row is queued, delivery is retried and at-least-once; the queueing itself runs after the response.
 
@@ -50,9 +50,9 @@ sendNotification() writes an in-app record, evaluates the settings matrix per ch
 
 _What each check covers and its current result (generated ledger)._
 
-- db-test `src/lib/server/notifications/outbox.pglite.test.ts` — supports claims only (passed, current; covers no invariant) · claims: createDeliveries writes one immediately-due pending row per channel; claimDeliveries moves due pending rows to processing with attempts incremented and never hands one row to two sequential claimers. markSent and markFailed apply only under a matching attempts fence; failures requeue with backoff, dead-letter at the budget, or fail when not retryable. reclaimStaleDeliveries requeues lapsed processing rows with CLAIM_EXPIRED, without bumping attempts, and leaves every other status alone. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/outbox.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/outbox.pglite.test.ts))
-- db-test `src/lib/server/jobs/notification-delivery.pglite.test.ts` — supports claims only (passed, current; covers no invariant) · claims: The delivery worker sends a pending row and marks it sent, holds a failed row until its backoff elapses, and fails rows with no channel (NO_CHANNEL) or no recipient (NO_RECIPIENT) while counting the attempt. A throwing provider is contained to its own row as WORKER_ERROR, a Telegram 403 deactivates the account, a lapsed claim is reclaimed before draining, and overlapping drains in one process do not stack. One run drains several batches, stops claiming once its time budget is spent and leaves the rest due; every retry of a delivery carries the same idempotency key. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/notification-delivery.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/notification-delivery.pglite.test.ts))
-- unit-test `src/lib/server/notifications/send.test.ts` — supports claims only (passed, current; covers no invariant) · claims: A failing external route never fails sendNotification; push skips the outbox; quiet hours drop external channels but keep the in-app record, and security alerts are exempt. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/send.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/send.test.ts))
+- db-test `src/lib/server/notifications/outbox.pglite.test.ts` — unassessed · claims: createDeliveries writes one immediately-due pending row per channel; claimDeliveries moves due pending rows to processing with attempts incremented and never hands one row to two sequential claimers. markSent and markFailed apply only under a matching attempts fence; failures requeue with backoff, dead-letter at the budget, or fail when not retryable. reclaimStaleDeliveries requeues lapsed processing rows with CLAIM_EXPIRED, without bumping attempts, and leaves every other status alone. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/outbox.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/outbox.pglite.test.ts))
+- db-test `src/lib/server/jobs/notification-delivery.pglite.test.ts` — unassessed · claims: The delivery worker sends a pending row and marks it sent, holds a failed row until its backoff elapses, and fails rows with no channel (NO_CHANNEL) or no recipient (NO_RECIPIENT) while counting the attempt. A throwing provider is contained to its own row as WORKER_ERROR, a Telegram 403 deactivates the account, a lapsed claim is reclaimed before draining, and overlapping drains in one process do not stack. One run drains several batches, stops claiming once its time budget is spent and leaves the rest due; every retry of a delivery carries the same idempotency key. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/notification-delivery.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/notification-delivery.pglite.test.ts))
+- unit-test `src/lib/server/notifications/send.test.ts` — unassessed · claims: A failing external route never fails sendNotification; push skips the outbox; quiet hours drop external channels but keep the in-app record, and security alerts are exempt. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/send.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/send.test.ts))
 
 ## Proof
 

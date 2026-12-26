@@ -1,6 +1,6 @@
 ---
 title: "Software Assurance"
-description: "Evidence with a stated scope shows that software does what it should and is fit for its use."
+description: "Says what has been checked, how it was checked, and what is still open."
 category: "Truth & Evidence"
 ---
 
@@ -10,7 +10,7 @@ category: "Truth & Evidence"
 
 **Kind:** principle — apply it to the work; it builds nothing and is never a step to build first
 
-**Category:** Truth & Evidence · **Tier:** deep · **Maturity (derived):** demonstrated · 0/4 invariants verified, 4 partial · **Risk:** low — a review discipline; the evidence model and the tests carry the code
+**Category:** Truth & Evidence · **Tier:** deep · **Maturity (derived):** unassessed · **Risk:** low — a review discipline; the evidence model and the tests carry the code
 
 Knowing, with stated confidence, that software does what it is specified to do (verification) and that what it does is fit for its use (validation). Testing is a method that serves both; formal verification proves specified properties of a model; evidence carries its scope, provenance, freshness and limits. Neither passing tests nor a proof alone shows universal correctness or fitness for use, so every claim names its kind, its scope and what it leaves open.
 
@@ -44,14 +44,14 @@ Knowing, with stated confidence, that software does what it is specified to do (
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `pattern-library/evidence/derive-maturity.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers scope-stated (partly), fresh-only (partly), demonstration-not-verification (partly), absence-not-proof (partly) · claims: The registry's derived maturity counts only applicable evidence: fresh, passed, scoped, observed in its declared environments; demonstrations never verify, and a record with no invariants is never proven. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/pattern-library/evidence/derive-maturity.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/pattern-library/evidence/derive-maturity.test.ts))
+- unit-test `pattern-library/evidence/derive-maturity.test.ts` (2 selected test groups) — unassessed · covers scope-stated (partly), fresh-only (partly), demonstration-not-verification (partly), absence-not-proof (partly) · claims: The registry's derived maturity counts only applicable evidence: fresh, passed, scoped, observed in its declared environments; demonstrations never verify, and a record with no invariants is never proven. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/pattern-library/evidence/derive-maturity.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/pattern-library/evidence/derive-maturity.test.ts))
 
 ## Invariants
 
-- `scope-stated` [partially verified] Evidence counts only for the scope it states (the invariants or claims it covers, the environments it ran in); a result with no stated scope supports nothing, and partial coverage never stands for the whole.
-- `fresh-only` [partially verified] Evidence about code or a claim that changed since it ran is stale and supports nothing until it runs again.
-- `demonstration-not-verification` [partially verified] A demonstration (a showcase, a measurement, a live check) shows behaviour under stated conditions and never verifies an invariant.
-- `absence-not-proof` [partially verified] A claim with no executed evidence is unassessed, never true: a check that did not run is not a pass, and a record with no invariants is never proven.
+- `scope-stated` [unassessed] Evidence counts only for the scope it states (the invariants or claims it covers, the environments it ran in); a result with no stated scope supports nothing, and partial coverage never stands for the whole.
+- `fresh-only` [unassessed] Evidence about code or a claim that changed since it ran is stale and supports nothing until it runs again.
+- `demonstration-not-verification` [unassessed] A demonstration (a showcase, a measurement, a live check) shows behaviour under stated conditions and never verifies an invariant.
+- `absence-not-proof` [unassessed] A claim with no executed evidence is unassessed, never true: a check that did not run is not a pass, and a record with no invariants is never proven.
 
 ## Emulation notes
 

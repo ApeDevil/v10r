@@ -4,7 +4,7 @@
 
 **Kind:** principle — apply it to the work; it builds nothing and is never a step to build first
 
-**Category:** Interaction Velocity · **Tier:** deep · **Maturity (derived):** demonstrated · 0/8 invariants verified, 3 partial · **Risk:** low — a click into a rendered page waits for its render instead of overlapping a hover; nothing is refused
+**Category:** Interaction Velocity · **Tier:** deep · **Maturity (derived):** unassessed · **Risk:** low — a click into a rendered page waits for its render instead of overlapping a hover; nothing is refused
 
 Data Computation Efficiency read for when work starts. Work a reader may never need waits for the sign that they need it (a committed navigation, an explicit start, a remembered sign-in, the first scroll); a guess may cost transfer from a file, never a function run; and work started on intent bounds itself and ends without the reader.
 
@@ -39,23 +39,23 @@ Data Computation Efficiency read for when work starts. Work a reader may never n
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/nav/preload-policy.test.ts` (1 selected test group) — partially verifies (passed, current) · covers no-run-on-guess (partly) · claims: Data of pages served as files is preloaded; data a function would answer, including file pages carrying server-only request state, is held back. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/nav/preload-policy.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/nav/preload-policy.test.ts))
-- unit-test `src/lib/state/account-shell.svelte.test.ts` (1 selected test group) — partially verifies (passed, current) · covers request-on-signal (partly) · claims: A file page asks the account endpoint only with a remembered or pending sign-in, once per document, and forgets a sign-in the server refuses. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/account-shell.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/account-shell.svelte.test.ts))
-- unit-test `src/lib/server/showcases/live-analytics/stream.test.ts` (1 selected test group) — partially verifies (passed, current) · covers work-ends-itself (partly) · claims: The demo stream ends itself before the function limit, releases its slot on leave and refuses past its per-instance ceiling with a retry hint. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/showcases/live-analytics/stream.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/showcases/live-analytics/stream.test.ts))
+- unit-test `src/lib/nav/preload-policy.test.ts` (1 selected test group) — unassessed · covers no-run-on-guess (partly) · claims: Data of pages served as files is preloaded; data a function would answer, including file pages carrying server-only request state, is held back. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/nav/preload-policy.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/nav/preload-policy.test.ts))
+- unit-test `src/lib/state/account-shell.svelte.test.ts` (1 selected test group) — unassessed · covers request-on-signal (partly) · claims: A file page asks the account endpoint only with a remembered or pending sign-in, once per document, and forgets a sign-in the server refuses. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/account-shell.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/account-shell.svelte.test.ts))
+- unit-test `src/lib/server/showcases/live-analytics/stream.test.ts` (1 selected test group) — unassessed · covers work-ends-itself (partly) · claims: The demo stream ends itself before the function limit, releases its slot on leave and refuses past its per-instance ceiling with a retry hint. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/showcases/live-analytics/stream.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/showcases/live-analytics/stream.test.ts))
 
 ## Invariants
 
-- `no-run-on-guess` [partially verified] A speculative load (hover, press, viewport) never starts a function run: data a function would answer loads only on the committed navigation, and links to files keep their preload.
-- `request-on-signal` [partially verified] A per-visitor request from a page served as a file is made only when a signal kept in the browser says it can answer something; without the signal the page asks nothing.
-- `work-ends-itself` [partially verified] Long work started on intent is bounded per instance and ends by itself before the platform's limit, releasing its slot when the reader leaves; resuming is the reader's act.
+- `no-run-on-guess` [unassessed] A speculative load (hover, press, viewport) never starts a function run: data a function would answer loads only on the committed navigation, and links to files keep their preload.
+- `request-on-signal` [unassessed] A per-visitor request from a page served as a file is made only when a signal kept in the browser says it can answer something; without the signal the page asks nothing.
+- `work-ends-itself` [unassessed] Long work started on intent is bounded per instance and ends by itself before the platform's limit, releasing its slot when the reader leaves; resuming is the reader's act.
 
 Inherited from [Data Computation Efficiency](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/data-computation-efficiency.md) (specializes); the status is this record's own verification:
 
-- `expensive-output-after-limit` [not verified] Expensive per-row output (highlighting, formatting, serialization) is computed for the rows an operation returns, not the rows it matched: after the sort and the limit.
-- `plan-before-rewrite` [not verified] A computation is rewritten for cost only after its plan or profile shows the cost where the rewrite would remove it, and the rewritten output is shown equal; a planner, compiler or browser may already do the work.
-- `dominant-cost-first` [not verified] The whole operation is measured in each layer's unit (script, style, layout, function, statement), and the largest measured cost is worked on first; a smaller layer is not optimized because it is easier to see.
-- `floor-stated` [not verified] Every delivery mode states the computation that remains per operation when nothing else runs; a page served as a file still costs the work that records its view.
-- `still-when-unchanged` [not verified] Work repeated per frame or tick runs only while it can change the output; a loop that draws nothing stops, and the input that can change the output wakes it.
+- `expensive-output-after-limit` [unassessed] Expensive per-row output (highlighting, formatting, serialization) is computed for the rows an operation returns, not the rows it matched: after the sort and the limit.
+- `plan-before-rewrite` [unassessed] A computation is rewritten for cost only after its plan or profile shows the cost where the rewrite would remove it, and the rewritten output is shown equal; a planner, compiler or browser may already do the work.
+- `dominant-cost-first` [unassessed] The whole operation is measured in each layer's unit (script, style, layout, function, statement), and the largest measured cost is worked on first; a smaller layer is not optimized because it is easier to see.
+- `floor-stated` [unassessed] Every delivery mode states the computation that remains per operation when nothing else runs; a page served as a file still costs the work that records its view.
+- `still-when-unchanged` [unassessed] Work repeated per frame or tick runs only while it can change the output; a loop that draws nothing stops, and the input that can change the output wakes it.
 
 ## Emulation notes
 

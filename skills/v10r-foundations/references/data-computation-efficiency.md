@@ -4,7 +4,7 @@
 
 **Kind:** principle — apply it to the work; it builds nothing and is never a step to build first
 
-**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** demonstrated · 0/5 invariants verified, 3 partial · **Risk:** low — a review lens; the records it references carry the code
+**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** unassessed · **Risk:** low — a review lens; the records it references carry the code
 
 Cost-Efficient Design read for the work done on data (in the browser, the build, a function, the database), measured per useful operation in each layer's own unit. Expensive per-row output is computed for the rows returned, a rewrite waits for the plan or profile that shows the cost it removes and an equal output, the largest measured layer is worked on first, and every delivery mode states the work left when nothing else runs. Reuse and placement are held by the records it references; judged with Data Movement Efficiency on the whole operation.
 
@@ -38,18 +38,18 @@ Cost-Efficient Design read for the work done on data (in the browser, the build,
 
 _What each check covers and its current result (generated ledger)._
 
-- db-test `src/lib/server/blog/queries.pglite.test.ts` (1 selected test group) — partially verifies (passed, current) · covers expensive-output-after-limit (partly), plan-before-rewrite (partly) · claims: On a fixture matching more rows than the limit, the ranked search computes ts_headline above its sort, and a CTE that moves the headline after the limit returns identical rows. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/blog/queries.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/blog/queries.pglite.test.ts))
-- unit-test `src/lib/server/search/adapters/docs.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers plan-before-rewrite (partly) · claims: Scoring only the documents that contain every query token returns the same results, badges and scores as scoring the whole corpus. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/search/adapters/docs.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/search/adapters/docs.test.ts))
-- unit-test `src/lib/showcases/3d/static-scene/frame-loop-sleep.test.ts` (1 selected test group) — partially verifies (passed, current) · covers still-when-unchanged (partly) · claims: The loop stops after a run of frames that draw nothing, once the frame is over, and a wake restarts the same loop. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/showcases/3d/static-scene/frame-loop-sleep.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/showcases/3d/static-scene/frame-loop-sleep.test.ts))
-- db-test `src/lib/server/blog/queries.pglite.test.ts` (1 selected test group) — partially verifies (passed, current) · covers plan-before-rewrite (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/blog/queries.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/blog/queries.pglite.test.ts))
+- db-test `src/lib/server/blog/queries.pglite.test.ts` (1 selected test group) — unassessed · covers expensive-output-after-limit (partly), plan-before-rewrite (partly) · claims: On a fixture matching more rows than the limit, the ranked search computes ts_headline above its sort, and a CTE that moves the headline after the limit returns identical rows. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/blog/queries.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/blog/queries.pglite.test.ts))
+- unit-test `src/lib/server/search/adapters/docs.test.ts` (2 selected test groups) — unassessed · covers plan-before-rewrite (partly) · claims: Scoring only the documents that contain every query token returns the same results, badges and scores as scoring the whole corpus. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/search/adapters/docs.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/search/adapters/docs.test.ts))
+- unit-test `src/lib/showcases/3d/static-scene/frame-loop-sleep.test.ts` (1 selected test group) — unassessed · covers still-when-unchanged (partly) · claims: The loop stops after a run of frames that draw nothing, once the frame is over, and a wake restarts the same loop. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/showcases/3d/static-scene/frame-loop-sleep.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/showcases/3d/static-scene/frame-loop-sleep.test.ts))
+- db-test `src/lib/server/blog/queries.pglite.test.ts` (1 selected test group) — unassessed · covers plan-before-rewrite (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/blog/queries.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/blog/queries.pglite.test.ts))
 
 ## Invariants
 
-- `expensive-output-after-limit` [partially verified] Expensive per-row output (highlighting, formatting, serialization) is computed for the rows an operation returns, not the rows it matched: after the sort and the limit.
-- `plan-before-rewrite` [partially verified] A computation is rewritten for cost only after its plan or profile shows the cost where the rewrite would remove it, and the rewritten output is shown equal; a planner, compiler or browser may already do the work.
-- `dominant-cost-first` [not verified] The whole operation is measured in each layer's unit (script, style, layout, function, statement), and the largest measured cost is worked on first; a smaller layer is not optimized because it is easier to see.
-- `floor-stated` [not verified] Every delivery mode states the computation that remains per operation when nothing else runs; a page served as a file still costs the work that records its view.
-- `still-when-unchanged` [partially verified] Work repeated per frame or tick runs only while it can change the output; a loop that draws nothing stops, and the input that can change the output wakes it.
+- `expensive-output-after-limit` [unassessed] Expensive per-row output (highlighting, formatting, serialization) is computed for the rows an operation returns, not the rows it matched: after the sort and the limit.
+- `plan-before-rewrite` [unassessed] A computation is rewritten for cost only after its plan or profile shows the cost where the rewrite would remove it, and the rewritten output is shown equal; a planner, compiler or browser may already do the work.
+- `dominant-cost-first` [unassessed] The whole operation is measured in each layer's unit (script, style, layout, function, statement), and the largest measured cost is worked on first; a smaller layer is not optimized because it is easier to see.
+- `floor-stated` [unassessed] Every delivery mode states the computation that remains per operation when nothing else runs; a page served as a file still costs the work that records its view.
+- `still-when-unchanged` [unassessed] Work repeated per frame or tick runs only while it can change the output; a loop that draws nothing stops, and the input that can change the output wakes it.
 
 ## Emulation notes
 

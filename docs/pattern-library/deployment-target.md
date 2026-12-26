@@ -1,6 +1,6 @@
 ---
 title: "Deployment target"
-description: "The app deploys to Vercel's Node.js functions and stays ready for a move to a Bun container."
+description: "How the app gets from the repository to a running website."
 category: "Architecture & Request Pipeline"
 ---
 
@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Architecture & Request Pipeline · **Tier:** light · **Maturity (derived):** demonstrated · **Risk:** medium — deployment configuration spans external hosting targets (Vercel, Koyeb)
+**Category:** Architecture & Request Pipeline · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** medium — deployment configuration spans external hosting targets (Vercel, Koyeb)
 
 Covers the deployment setup — Vercel Node.js serverless is the one wired target (adapter-vercel hardcoded); a Bun container target (Koyeb) is a planned portability goal the job system and env parity already accommodate.
 
@@ -38,7 +38,7 @@ Covers the deployment setup — Vercel Node.js serverless is the one wired targe
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/deployment-target.gate.test.ts` (2 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: adapter-vercel is configured for one Node runtime, one region and a default duration; no route overrides runtime or region, or runs longer than 90 s. vercel.json schedules exactly the daily sweep and one daily cron per standalone job, each answered by an existing route. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/deployment-target.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/deployment-target.gate.test.ts))
+- unit-test `src/lib/deployment-target.gate.test.ts` (2 selected test groups) — unassessed · claims: adapter-vercel is configured for one Node runtime, one region and a default duration; no route overrides runtime or region, or runs longer than 90 s. vercel.json schedules exactly the daily sweep and one daily cron per standalone job, each answered by an existing route. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/deployment-target.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/deployment-target.gate.test.ts))
 
 ---
 

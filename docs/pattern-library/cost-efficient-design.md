@@ -1,6 +1,6 @@
 ---
 title: "Cost-Efficient Design"
-description: "Seven questions remove needless work first, then limit what the rest may cost."
+description: "Asks what every feature costs to run before it is built."
 category: "Architecture & Request Pipeline"
 ---
 
@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** principle — apply it to the work; it builds nothing and is never a step to build first
 
-**Category:** Architecture & Request Pipeline · **Tier:** light · **Maturity (derived):** planned · **Risk:** low — a review discipline; the patterns it references carry the code
+**Category:** Architecture & Request Pipeline · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** low — a review discipline; the patterns it references carry the code
 
 Cost is a quality of software: the cost of an operation is demand × amplification × resources per unit × unit price, and the design work is on amplification and resources. Seven questions in order (eliminate, reuse, place, reduce, contain, degrade, verify) and a resource-consumption contract per claim; efficiency is not safety, which needs a limit outside the application.
 

@@ -1,6 +1,6 @@
 ---
 title: "Fluid responsive styling"
-description: "Type and spacing scale with the screen, and components adapt to the width of their container."
+description: "Text and spacing that adapt smoothly from a phone to a large screen."
 category: "UI Components & Design System"
 ---
 
@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** UI Components & Design System · **Tier:** light · **Maturity (derived):** demonstrated · **Risk:** low — frontend only
+**Category:** UI Components & Design System · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** low — frontend only
 
 A UnoCSS-driven mobile-first strategy combining clamp()-based fluid typography/spacing, media-query breakpoints for page layout, and container queries for self-contained component responsiveness.
 
@@ -40,8 +40,8 @@ A UnoCSS-driven mobile-first strategy combining clamp()-based fluid typography/s
 
 _What each check covers and its current result (generated ledger)._
 
-- browser-test `tests/browser/ui-showcases.spec.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Headings shrink from 1440 to 390 px in order, without overflow. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/ui-showcases.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/ui-showcases.spec.ts))
-- unit-test `src/lib/styles/tokens.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Every fluid type size has a rem term and a maximum within 2.5 times its minimum. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/styles/tokens.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/styles/tokens.test.ts))
+- browser-test `tests/browser/ui-showcases.spec.ts` (1 selected test group) — unassessed · claims: Headings shrink from 1440 to 390 px in order, without overflow. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/ui-showcases.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/ui-showcases.spec.ts))
+- unit-test `src/lib/styles/tokens.test.ts` (1 selected test group) — unassessed · claims: Every fluid type size has a rem term and a maximum within 2.5 times its minimum. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/styles/tokens.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/styles/tokens.test.ts))
 
 ## Proof
 

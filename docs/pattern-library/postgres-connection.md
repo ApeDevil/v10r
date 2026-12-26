@@ -1,6 +1,6 @@
 ---
 title: "Postgres client and connection"
-description: "One Drizzle client on the Neon serverless driver is the app's only way into Postgres."
+description: "Connects the app to its main database."
 category: "Databases & Storage"
 ---
 
@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Databases & Storage · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** medium — external managed service (Neon Postgres)
+**Category:** Databases & Storage · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** medium — external managed service (Neon Postgres)
 
 Sets up the Drizzle client for PostgreSQL using the Neon serverless driver as the app's single database connection entrypoint.
 

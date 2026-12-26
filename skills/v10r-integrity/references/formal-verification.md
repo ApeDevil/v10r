@@ -4,7 +4,7 @@
 
 **Kind:** workflow — perform it as a procedure against an existing project; nothing builds on it
 
-**Category:** Truth & Evidence · **Tier:** deep · **Maturity (derived):** planned · 0/3 invariants verified · **Risk:** low in Velociraptor (performed nowhere yet); high cost to maintain wherever it is adopted
+**Category:** Truth & Evidence · **Tier:** deep · **Maturity (derived):** unassessed · **Risk:** low in Velociraptor (performed nowhere yet); high cost to maintain wherever it is adopted
 
 Prove that a specified property holds for every input a model allows, with the proof checked by a machine. Performed on the few properties whose risk earns it: a specification, a proof, a link from the model to the running code, the trusted assumptions, and the empirical validation that the property is the needed one. Lean, Coq/Rocq, Isabelle, Dafny, TLA+ and SMT solvers are optional tools; Velociraptor runs none and claims no proof.
 
@@ -35,9 +35,9 @@ Prove that a specified property holds for every input a model allows, with the p
 
 ## Invariants
 
-- `model-not-code` [not verified] A proof is reported as a proof of its model; it covers the running code only through a stated link (code extracted from the proof, code verified in place, or a check of the code against the model).
-- `trusted-base-stated` [not verified] A formal claim states its specification, its trusted assumptions and the inputs it excludes; an admitted lemma, an axiom added for convenience or a solver timeout is never reported as part of a proof.
-- `validation-kept` [not verified] A proof never replaces validation: the tests and the observation in use that check the property is the needed one stay.
+- `model-not-code` [unassessed] A proof is reported as a proof of its model; it covers the running code only through a stated link (code extracted from the proof, code verified in place, or a check of the code against the model).
+- `trusted-base-stated` [unassessed] A formal claim states its specification, its trusted assumptions and the inputs it excludes; an admitted lemma, an axiom added for convenience or a solver timeout is never reported as part of a proof.
+- `validation-kept` [unassessed] A proof never replaces validation: the tests and the observation in use that check the property is the needed one stay.
 
 ## Emulation notes
 

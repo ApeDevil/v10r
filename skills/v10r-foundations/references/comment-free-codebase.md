@@ -4,7 +4,7 @@
 
 **Kind:** principle — apply it to the work; it builds nothing and is never a step to build first
 
-**Category:** Docs & Agent Experience · **Tier:** deep · **Maturity (derived):** planned · 0/6 invariants verified · **Risk:** low — a review discipline; a careless strip can delete a directive or an external constraint, which the behaviour check and the exception table guard against
+**Category:** Docs & Agent Experience · **Tier:** deep · **Maturity (derived):** unassessed · **Risk:** low — a review discipline; a careless strip can delete a directive or an external constraint, which the behaviour check and the exception table guard against
 
 Source code carries no comments by default: names, structure, types, schemas, constraints, tests and owning documents carry the meaning, and a comment stays only as an essential exception (a tool directive, a required legal notice, interface metadata a consumer reads, a local external constraint nothing nearer can hold). An existing codebase is cultivated by evidence-led pruning that preserves behaviour and essential knowledge; review holds the rule, and no count is a target.
 
@@ -37,12 +37,12 @@ Source code carries no comments by default: names, structure, types, schemas, co
 
 ## Invariants
 
-- `absent-by-default` [not verified] Source carries no comment unless it is an essential exception: a directive a tool reads, a required legal notice, interface metadata a consumer reads with no other source, or a local external constraint the code cannot express or test cheaply.
-- `alternatives-first` [not verified] A comment is kept only after a canonical name, a smaller function or clearer structure, a type, a schema or constraint, a test or gate, and the owning document have each failed to carry its knowledge, in that order.
-- `never-narrate-or-remember` [not verified] No comment narrates what the code does, restates a rationale owned elsewhere, records history, provenance or a to-do, or holds commented-out code.
-- `knowledge-preserved` [not verified] Pruning loses no essential knowledge: an indispensable comment stays, trimmed of history; a rationale in doubt stays until its owner is found; a comment a gate reads changes only with that gate.
-- `behaviour-preserved` [not verified] A pruning change is comment-only, shown for each changed file by an identical syntax tree with comments stripped; compiled output alone hides a changed type.
-- `no-count-target` [not verified] No comment count is an objective: neither a removal share nor a remaining total; comprehension or token gains are claimed only when measured.
+- `absent-by-default` [unassessed] Source carries no comment unless it is an essential exception: a directive a tool reads, a required legal notice, interface metadata a consumer reads with no other source, or a local external constraint the code cannot express or test cheaply.
+- `alternatives-first` [unassessed] A comment is kept only after a canonical name, a smaller function or clearer structure, a type, a schema or constraint, a test or gate, and the owning document have each failed to carry its knowledge, in that order.
+- `never-narrate-or-remember` [unassessed] No comment narrates what the code does, restates a rationale owned elsewhere, records history, provenance or a to-do, or holds commented-out code.
+- `knowledge-preserved` [unassessed] Pruning loses no essential knowledge: an indispensable comment stays, trimmed of history; a rationale in doubt stays until its owner is found; a comment a gate reads changes only with that gate.
+- `behaviour-preserved` [unassessed] A pruning change is comment-only, shown for each changed file by an identical syntax tree with comments stripped; compiled output alone hides a changed type.
+- `no-count-target` [unassessed] No comment count is an objective: neither a removal share nor a remaining total; comprehension or token gains are claimed only when measured.
 
 ## Emulation notes
 

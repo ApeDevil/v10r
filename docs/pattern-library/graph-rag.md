@@ -1,6 +1,6 @@
 ---
 title: "Graph RAG pipeline"
-description: "Search by meaning is combined with a knowledge graph to give answers that can be explained."
+description: "Finds AI answers through text and through the links between facts."
 category: "AI"
 ---
 
@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** medium — external LLM providers with quota limits
+**Category:** AI · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** medium — external LLM providers with quota limits
 
 Vector-similarity chunk retrieval is combined with Neo4j knowledge-graph traversal across three parallel tiers, fused by reciprocal rank fusion, for more explainable answers.
 

@@ -1,6 +1,6 @@
 ---
 title: "Auth forms"
-description: "The forms for signing in by magic link, code or OAuth are built directly on the Better Auth client."
+description: "Sign-in and sign-up forms that work without a password."
 category: "Forms & Validation"
 ---
 
@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Forms & Validation · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** medium — authentication flow, delegated to Better Auth client
+**Category:** Forms & Validation · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** medium — authentication flow, delegated to Better Auth client
 
 Passwordless login (magic link + OTP) and OAuth forms built directly on the Better Auth client instead of Superforms, since Better Auth already handles rate limiting and token validation.
 

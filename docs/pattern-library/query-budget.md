@@ -1,6 +1,6 @@
 ---
 title: "Query budget and N+1 proof"
-description: "Tests count database queries and fail when their number grows with the data."
+description: "Counts how often a page asks the database and stops it from creeping up."
 category: "Data Velocity"
 ---
 
@@ -10,7 +10,7 @@ category: "Data Velocity"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Data Velocity · **Tier:** deep · **Maturity (derived):** demonstrated · 2/6 invariants verified, 2 partial · **Risk:** low — measurement and gating only; the runtime census changes no behaviour
+**Category:** Data Velocity · **Tier:** deep · **Maturity (derived):** unassessed · **Risk:** low — measurement and gating only; the runtime census changes no behaviour
 
 Database round trips counted per request by the driver's own logger, and per operation by a gate that runs each one over two data sizes — because N+1 is a claim about how cost SCALES, which no single request can settle.
 
@@ -46,18 +46,18 @@ Database round trips counted per request by the driver's own logger, and per ope
 
 _What each check covers and its current result (generated ledger)._
 
-- db-test `src/lib/server/db/query-budget.gate.pglite.test.ts` — verifies (passed, current) · covers n-plus-one-is-scaling, flat-round-trips (partly), budget-is-measured · claims: The gate drives exactly the set of registered budgeted operations, through the same census logger the production db wires up. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/query-budget.gate.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/query-budget.gate.pglite.test.ts))
-- unit-test `src/lib/server/db/query-census.test.ts` — partially verifies (passed, current) · covers census-free-outside-scope (partly), n-plus-one-is-scaling (partly) · claims: The census counts every statement in its scope at any async depth, including through queryCensusLogger.logQuery, reports the most repeated shape, and keeps counting after it stops recording shapes at MAX_OBSERVED_SHAPES. queryShape normalises whitespace, literals and numbers, keeps different statements apart and bounds the shape to 300 characters. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/query-census.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/query-census.test.ts))
-- db-test `src/lib/server/perf/screen-read-growth.pglite.test.ts` (3 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: Each listed screen sends the same statements and reads a bounded number of rows at 200 and 2,000 rows; exact totals are left out. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/screen-read-growth.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/screen-read-growth.pglite.test.ts))
+- db-test `src/lib/server/db/query-budget.gate.pglite.test.ts` — unassessed · covers n-plus-one-is-scaling, flat-round-trips (partly), budget-is-measured · claims: The gate drives exactly the set of registered budgeted operations, through the same census logger the production db wires up. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/query-budget.gate.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/query-budget.gate.pglite.test.ts))
+- unit-test `src/lib/server/db/query-census.test.ts` — unassessed · covers census-free-outside-scope (partly), n-plus-one-is-scaling (partly) · claims: The census counts every statement in its scope at any async depth, including through queryCensusLogger.logQuery, reports the most repeated shape, and keeps counting after it stops recording shapes at MAX_OBSERVED_SHAPES. queryShape normalises whitespace, literals and numbers, keeps different statements apart and bounds the shape to 300 characters. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/query-census.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/query-census.test.ts))
+- db-test `src/lib/server/perf/screen-read-growth.pglite.test.ts` (3 selected test groups) — unassessed · claims: Each listed screen sends the same statements and reads a bounded number of rows at 200 and 2,000 rows; exact totals are left out. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/screen-read-growth.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/screen-read-growth.pglite.test.ts))
 
 ## Invariants
 
-- `n-plus-one-is-scaling` [verified] N+1 is defined by SCALING, not by repetition: the same statement twice may be two legitimate lookups, and only a second data size can tell them apart.
-- `budget-is-measured` [verified] A declared budget is the number that was measured on the day it was accepted, never an estimate.
-- `flat-round-trips` [partially verified] A registered operation costs the same number of round trips at any row count.
-- `census-free-outside-scope` [partially verified] Instrumentation is free when nobody is counting — outside a census scope the observer is one context lookup and a return.
-- `unregistered-means-unmeasured` [not verified] The absence of an operation from the registry means nobody measured it, never that it is fine.
-- `seqscan-reported-first` [not verified] A vector query that fell back to a sequential scan is reported as an unused index, ahead of its milliseconds — the two have different fixes.
+- `n-plus-one-is-scaling` [unassessed] N+1 is defined by SCALING, not by repetition: the same statement twice may be two legitimate lookups, and only a second data size can tell them apart.
+- `budget-is-measured` [unassessed] A declared budget is the number that was measured on the day it was accepted, never an estimate.
+- `flat-round-trips` [unassessed] A registered operation costs the same number of round trips at any row count.
+- `census-free-outside-scope` [unassessed] Instrumentation is free when nobody is counting — outside a census scope the observer is one context lookup and a return.
+- `unregistered-means-unmeasured` [unassessed] The absence of an operation from the registry means nobody measured it, never that it is fine.
+- `seqscan-reported-first` [unassessed] A vector query that fell back to a sequential scan is reported as an unused index, ahead of its milliseconds — the two have different fixes.
 
 ## Emulation notes
 

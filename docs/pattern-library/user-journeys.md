@@ -1,6 +1,6 @@
 ---
 title: "User journeys"
-description: "One database query ranks the steps that visitors take from page to page."
+description: "Shows which page visitors open next."
 category: "Analytics"
 ---
 
@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Analytics · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — client beacon posts to a first-party endpoint only
+**Category:** Analytics · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** low — client beacon posts to a first-party endpoint only
 
 Page-to-page journeys are computed in Postgres with a LEAD() window function over consecutive pageviews in a session and shown as a ranked table of page-to-page steps rather than an aggregate flow diagram.
 
@@ -41,7 +41,7 @@ Page-to-page journeys are computed in Postgres with a LEAD() window function ove
 
 _What each check covers and its current result (generated ledger)._
 
-- db-test `src/lib/server/analytics/session-paths.pglite.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Steps follow each session in time order, never join two visitors, and leave out reloads, unconfirmed and debug-owned sessions. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/analytics/session-paths.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/analytics/session-paths.pglite.test.ts))
+- db-test `src/lib/server/analytics/session-paths.pglite.test.ts` (1 selected test group) — unassessed · claims: Steps follow each session in time order, never join two visitors, and leave out reloads, unconfirmed and debug-owned sessions. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/analytics/session-paths.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/analytics/session-paths.pglite.test.ts))
 
 ## Proof
 

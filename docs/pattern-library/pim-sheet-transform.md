@@ -1,6 +1,6 @@
 ---
 title: "PIM sheet transform with AI agents"
-description: "An AI agent writes the recipe that turns a supplier's sheet into an import file, and code runs it."
+description: "Turns a supplier's product list into the format your system imports."
 category: "Office Workflows"
 ---
 
@@ -10,7 +10,7 @@ category: "Office Workflows"
 
 **Kind:** workflow — perform it as a procedure against an existing project; nothing builds on it
 
-**Category:** Office Workflows · **Tier:** deep · **Maturity (derived):** demonstrated · 0/6 invariants verified, 6 partial · **Risk:** low — the engine is pure and every run is reproducible from input + recipe; the residual risk is a recipe that runs cleanly but maps a value wrongly (e.g. a colour), which the change log and a person's review are there to catch
+**Category:** Office Workflows · **Tier:** deep · **Maturity (derived):** unassessed · **Risk:** low — the engine is pure and every run is reproducible from input + recipe; the residual risk is a recipe that runs cleanly but maps a value wrongly (e.g. a colour), which the change log and a person's review are there to catch
 
 Supplier Excel/CSV product exports become a target's import sheet without the model touching a row: the agent reads a bounded column profile and proposes a typed transform recipe, a column walk refuses imagined columns, code runs the recipe over every row (unreadable values left unchanged and listed by source line), and a target-schema check over the full output is the definition of done — in a bounded propose → run → check → revise loop, in-app, or from a terminal agent with the `pim` program over plain job folders (no git, no repo; one dated output folder per run).
 
@@ -56,21 +56,21 @@ Supplier Excel/CSV product exports become a target's import sheet without the mo
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/server/pim/recipe-proposal.test.ts` — partially verifies (passed, current) · covers model-writes-only-recipe (partly), missing-column-refused-whole (partly), schema-check-is-done (partly) · claims: Supplier text reaches the prompt HTML-escaped inside the data block, so a closing </sheet-profile> tag appears exactly once. Remaining failures are fed back grouped by column and rule with row counts, usage is summed across rounds, and a model call failure is returned as reason 'error' rather than thrown. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/pim/recipe-proposal.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/pim/recipe-proposal.test.ts))
-- unit-test `src/lib/server/pim/transform-recipe.test.ts` — partially verifies (passed, current) · covers missing-column-refused-whole (partly), unreadable-left-reported (partly), model-writes-only-recipe (partly), values-stay-text (partly) · claims: The worked recipe yields the target columns in a stable order, removes the duplicate row and names line 9, logs every changed cell with line and op index, leaves its input untouched and is deterministic. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/pim/transform-recipe.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/pim/transform-recipe.test.ts))
-- unit-test `src/lib/server/pim/target-schema.test.ts` — partially verifies (passed, current) · covers schema-check-is-done (partly) · claims: targetSchemaSchema refuses an enum without values, a measure without a unit, and a key that is not an attribute; checkSheet reports missing and extra columns. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/pim/target-schema.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/pim/target-schema.test.ts))
-- unit-test `src/lib/server/pim/sheet-workbook.test.ts` — partially verifies (passed, current) · covers values-stay-text (partly) · claims: writeWorkbook writes several sheets and readWorkbookTable reads one by name. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/pim/sheet-workbook.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/pim/sheet-workbook.test.ts))
-- unit-test `src/lib/server/pim/sheet-profile.test.ts` — supports claims only (passed, current; covers no invariant) · claims: profileSheet describes each column by fill, distinct values and shape, its serialised size grows less than 10% from 20 to 20,000 rows, and sample values are capped at PROFILE_VALUE_LENGTH. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/pim/sheet-profile.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/pim/sheet-profile.test.ts))
-- unit-test `src/lib/server/pim/job-folder.test.ts` — partially verifies (passed, current) · covers runs-never-overwrite (partly), missing-column-refused-whole (partly) · claims: An --out file that exists is refused, the export itself included; a Windows-1252 export and a recipe with a byte order mark are read. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/pim/job-folder.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/pim/job-folder.test.ts))
+- unit-test `src/lib/server/pim/recipe-proposal.test.ts` — unassessed · covers model-writes-only-recipe (partly), missing-column-refused-whole (partly), schema-check-is-done (partly) · claims: Supplier text reaches the prompt HTML-escaped inside the data block, so a closing </sheet-profile> tag appears exactly once. Remaining failures are fed back grouped by column and rule with row counts, usage is summed across rounds, and a model call failure is returned as reason 'error' rather than thrown. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/pim/recipe-proposal.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/pim/recipe-proposal.test.ts))
+- unit-test `src/lib/server/pim/transform-recipe.test.ts` — unassessed · covers missing-column-refused-whole (partly), unreadable-left-reported (partly), model-writes-only-recipe (partly), values-stay-text (partly) · claims: The worked recipe yields the target columns in a stable order, removes the duplicate row and names line 9, logs every changed cell with line and op index, leaves its input untouched and is deterministic. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/pim/transform-recipe.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/pim/transform-recipe.test.ts))
+- unit-test `src/lib/server/pim/target-schema.test.ts` — unassessed · covers schema-check-is-done (partly) · claims: targetSchemaSchema refuses an enum without values, a measure without a unit, and a key that is not an attribute; checkSheet reports missing and extra columns. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/pim/target-schema.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/pim/target-schema.test.ts))
+- unit-test `src/lib/server/pim/sheet-workbook.test.ts` — unassessed · covers values-stay-text (partly) · claims: writeWorkbook writes several sheets and readWorkbookTable reads one by name. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/pim/sheet-workbook.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/pim/sheet-workbook.test.ts))
+- unit-test `src/lib/server/pim/sheet-profile.test.ts` — unassessed · claims: profileSheet describes each column by fill, distinct values and shape, its serialised size grows less than 10% from 20 to 20,000 rows, and sample values are capped at PROFILE_VALUE_LENGTH. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/pim/sheet-profile.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/pim/sheet-profile.test.ts))
+- unit-test `src/lib/server/pim/job-folder.test.ts` — unassessed · covers runs-never-overwrite (partly), missing-column-refused-whole (partly) · claims: An --out file that exists is refused, the export itself included; a Windows-1252 export and a recipe with a byte order mark are read. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/pim/job-folder.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/pim/job-folder.test.ts))
 
 ## Invariants
 
-- `model-writes-only-recipe` [partially verified] The model never writes a cell; its only output is a recipe, and a recipe only does what its typed ops do.
-- `missing-column-refused-whole` [partially verified] A recipe that reads a column which does not exist when its op runs is refused whole, before any row is touched.
-- `unreadable-left-reported` [partially verified] An op never guesses: a value it cannot read is left unchanged and reported with its source line.
-- `schema-check-is-done` [partially verified] Done means the target-schema check over every row passes, not that the model says so.
-- `values-stay-text` [partially verified] Every value stays text from file to file; nothing becomes a number unless an op says so.
-- `runs-never-overwrite` [partially verified] A run never overwrites an earlier one; each output folder carries the recipe and target that produced it.
+- `model-writes-only-recipe` [unassessed] The model never writes a cell; its only output is a recipe, and a recipe only does what its typed ops do.
+- `missing-column-refused-whole` [unassessed] A recipe that reads a column which does not exist when its op runs is refused whole, before any row is touched.
+- `unreadable-left-reported` [unassessed] An op never guesses: a value it cannot read is left unchanged and reported with its source line.
+- `schema-check-is-done` [unassessed] Done means the target-schema check over every row passes, not that the model says so.
+- `values-stay-text` [unassessed] Every value stays text from file to file; nothing becomes a number unless an op says so.
+- `runs-never-overwrite` [unassessed] A run never overwrites an earlier one; each output folder carries the recipe and target that produced it.
 
 ## Emulation notes
 

@@ -1,6 +1,6 @@
 ---
 title: "Polyglot freshness"
-description: "References between Postgres and Neo4j stay valid because every deletion leaves a cleanup to complete."
+description: "Keeps two databases in agreement when something is deleted or changed."
 category: "Databases & Storage"
 ---
 
@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Databases & Storage · **Tier:** light · **Maturity (derived):** demonstrated · **Risk:** medium — spans two external managed services (Postgres, Neo4j)
+**Category:** Databases & Storage · **Tier:** light · **Maturity (derived):** unassessed · **Risk:** medium — spans two external managed services (Postgres, Neo4j)
 
 Keeps references between Postgres and Neo4j valid without cross-store foreign keys: retire the Postgres row first, record a graph-cleanup obligation, close it only after an empty read-back, and reconcile the rest.
 
@@ -42,8 +42,8 @@ Keeps references between Postgres and Neo4j valid without cross-store foreign ke
 
 _What each check covers and its current result (generated ledger)._
 
-- db-test `src/lib/server/retrieval/retirement.pglite.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Against PGlite with a fake graph: content leaves retrieval even when Neo4j is down, the cleanup obligation stays open until an empty read-back, and a graph write that lands after retirement reopens it. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/retirement.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/retirement.pglite.test.ts))
-- unit-test `src/lib/server/retrieval/graph-reconciliation.test.ts` — supports claims only (passed, current; covers no invariant) · claims: The plan removes only what no live document of the same owner supports, reports unfinished and other-owner footprints instead of deleting them, binds its digest to its scope, and fails closed on malformed inventories. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/graph-reconciliation.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/graph-reconciliation.test.ts))
+- db-test `src/lib/server/retrieval/retirement.pglite.test.ts` — unassessed · claims: Against PGlite with a fake graph: content leaves retrieval even when Neo4j is down, the cleanup obligation stays open until an empty read-back, and a graph write that lands after retirement reopens it. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/retirement.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/retirement.pglite.test.ts))
+- unit-test `src/lib/server/retrieval/graph-reconciliation.test.ts` — unassessed · claims: The plan removes only what no live document of the same owner supports, reports unfinished and other-owner footprints instead of deleting them, binds its digest to its scope, and fails closed on malformed inventories. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/graph-reconciliation.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/graph-reconciliation.test.ts))
 
 ## Relationships
 
