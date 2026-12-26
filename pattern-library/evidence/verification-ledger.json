@@ -27002,15 +27002,15 @@
 					"chromium"
 				]
 			},
-			"executedAt": "2026-12-25T19:12:29.028Z",
-			"contentIdentity": "b612a88c6562260614ca810783ea2aae",
+			"executedAt": "2026-12-26T09:22:50.903Z",
+			"contentIdentity": "7103c6cf2ae589484b2304281d6581c3",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "fb827e67-4805-4d9e-89dd-92b2e56f5f05"
+			"run": "5cda213f-8244-4468-ac2a-b42462c08ca4"
 		},
 		{
 			"evidence": "responsive-sidebar/sidebar-geometry",
