@@ -1,4 +1,4 @@
-export interface PlantedRegression {
+export interface CountRegression {
 	what: string;
 	file: string;
 	from: string;
@@ -7,7 +7,7 @@ export interface PlantedRegression {
 	worsens: string[];
 }
 
-export const PLANTED_REGRESSIONS: readonly PlantedRegression[] = [
+export const COUNT_REGRESSIONS: readonly CountRegression[] = [
 	{
 		what: 'the planner no longer asks when another record clearly outranks its pick (#528 undone in part)',
 		file: 'pattern-library/planner.ts',

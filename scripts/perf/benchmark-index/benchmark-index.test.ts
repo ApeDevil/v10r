@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import recorded from './benchmark-index.json';
 import { type Benchmark, compareCount, indexProblems } from './benchmark-index.ts';
 import { asOnePose, COUNTED_BENCHMARKS, outlinesWritten } from './counted-benchmarks.ts';
-import { PLANTED_REGRESSIONS } from './planted-regressions.ts';
+import { COUNT_REGRESSIONS } from './planted-regressions.ts';
 
 const ROOT = resolve(import.meta.dirname, '../../..');
 const benchmarks = recorded as Benchmark[];
@@ -72,10 +72,10 @@ describe('a comparison', () => {
 
 describe('the planted regressions', () => {
 	it('worsen every counted benchmark at least once', () => {
-		expect([...new Set(PLANTED_REGRESSIONS.flatMap(({ worsens }) => worsens))].sort()).toEqual([...counted].sort());
+		expect([...new Set(COUNT_REGRESSIONS.flatMap(({ worsens }) => worsens))].sort()).toEqual([...counted].sort());
 	});
 
-	it.each(PLANTED_REGRESSIONS)('$file still holds the place once: $what', ({ file, from }) => {
+	it.each(COUNT_REGRESSIONS)('$file still holds the place once: $what', ({ file, from }) => {
 		expect(readFileSync(join(ROOT, file), 'utf8').split(from)).toHaveLength(2);
 	});
 });

@@ -27,9 +27,9 @@ export interface Benchmark {
 	gate?: string;
 }
 
-export type Outcome = 'equal' | 'better' | 'worse';
+export type CountOutcome = 'equal' | 'better' | 'worse';
 
-export function compareCount({ value: baseline, better }: CountBaseline, value: number): Outcome {
+export function compareCount({ value: baseline, better }: CountBaseline, value: number): CountOutcome {
 	if (!Number.isFinite(value)) throw new Error('a count that was not measured cannot be compared');
 	if (value === baseline) return 'equal';
 	return value < baseline === (better === 'less') ? 'better' : 'worse';

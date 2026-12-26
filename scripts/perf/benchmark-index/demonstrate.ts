@@ -3,8 +3,8 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import type { Outcome } from './benchmark-index.ts';
-import { PLANTED_REGRESSIONS } from './planted-regressions.ts';
+import type { CountOutcome } from './benchmark-index.ts';
+import { COUNT_REGRESSIONS } from './planted-regressions.ts';
 
 const ROOT = resolve(import.meta.dirname, '../../..');
 const COMPARED = ['mcp', 'pattern-library', 'scripts', 'src/lib', 'docs', 'package.json', 'tsconfig.json'];
@@ -35,8 +35,8 @@ function copyOfTree(): string {
 function compareIn(tree: string): Comparison {
 	const run = spawnSync('bun', ['scripts/perf/benchmark-index/compare.ts', '--json'], { cwd: tree, encoding: 'utf8' });
 	if (!run.stdout.startsWith('[')) throw new Error(`the comparison did not run: ${run.stderr}`);
-	const rows = JSON.parse(run.stdout) as { id: string; baseline: number; value: number; outcome: Outcome }[];
-	const named = (outcome: Outcome) => rows.filter((row) => row.outcome === outcome).map((row) => row.id);
+	const rows = JSON.parse(run.stdout) as { id: string; baseline: number; value: number; outcome: CountOutcome }[];
+	const named = (outcome: CountOutcome) => rows.filter((row) => row.outcome === outcome).map((row) => row.id);
 	return {
 		exit: run.status,
 		worse: named('worse'),
@@ -47,7 +47,7 @@ function compareIn(tree: string): Comparison {
 
 const at = process.argv.indexOf('--only');
 const only = at === -1 ? '' : (process.argv[at + 1] ?? '');
-const planted = PLANTED_REGRESSIONS.filter(({ file }) => file.includes(only));
+const planted = COUNT_REGRESSIONS.filter(({ file }) => file.includes(only));
 if (planted.length === 0) throw new Error(`no planted regression touches ${only}`);
 
 const copy = copyOfTree();
