@@ -15,7 +15,6 @@ import type {
 	DeviceSignInStatusWire,
 	StartedDeviceSignInWire,
 } from '#lib/device-sign-in/device-sign-in-wire.ts';
-import { refreshAll } from '$app/navigation';
 import type { DeviceSignInRequestCopy } from '../../device-sign-in-copy.ts';
 
 interface Props {
@@ -130,7 +129,6 @@ const redeem = () =>
 		const answer = await deviceSignInCall<DeviceSignInRedemptionWire>('/session', 'POST');
 		const outcome = redemptionOutcome(answer);
 		if (outcome === 'signed-in') {
-			await refreshAll();
 			continueAfterSignIn(returnTo);
 			return;
 		}
