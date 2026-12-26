@@ -25480,7 +25480,7 @@
 			"lane": "playwright",
 			"result": "passed",
 			"counts": {
-				"passed": 64,
+				"passed": 65,
 				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
@@ -25492,7 +25492,7 @@
 			"covers": [
 				{
 					"invariant": "section-eligibility",
-					"partial": "a built docs page shows one control per substantial h2 beside its heading, none on a short section or a subsection, no duplicates; /ced shows controls decided from its drawn perspectives; mocked speech, Chromium only"
+					"partial": "a built docs page shows one control per substantial h2 beside its heading, none on a short section or a subsection, no duplicates; /cost-efficiency shows controls decided from its drawn perspectives; mocked speech, Chromium only"
 				},
 				{
 					"invariant": "whole-reading",
@@ -25500,7 +25500,7 @@
 				},
 				{
 					"invariant": "reader-starts-reading",
-					"partial": "start, Stop, switching between controls, a perspective change and client-side route changes, including one between two documents that re-wires the new one; with speechSynthesis mocked, in Chromium only; a /ced perspective switch stops its reading"
+					"partial": "start, Stop, switching between controls, a perspective change and client-side route changes, including one between two documents that re-wires the new one; with speechSynthesis mocked, in Chromium only; a /cost-efficiency perspective switch stops its reading"
 				},
 				{
 					"invariant": "on-device-voice-only",
@@ -25508,7 +25508,7 @@
 				},
 				{
 					"invariant": "rendered-prose-only",
-					"partial": "the Code Garden introduction in German and English blocks in reading order without breadcrumbs, control or label; a docs section read with its subsection and stopping before the next, in English on /de; a German tutorial with German voices; mocked playback; a /ced perspective read whole without other perspectives' text or code names; the landing page's heading, line and explanation without its cards in en, de and ru"
+					"partial": "the Code Garden introduction in German and English blocks in reading order without breadcrumbs, control or label; a docs section read with its subsection and stopping before the next, in English on /de; a German tutorial with German voices; mocked playback; a /cost-efficiency perspective read whole without other perspectives' text or code names; the landing page's heading, line and explanation without its cards in en, de and ru"
 				},
 				{
 					"invariant": "nothing-leaves-the-device",
@@ -25524,7 +25524,7 @@
 				},
 				{
 					"invariant": "reading-controls-in-place",
-					"partial": "no group on a quiet page, one beside the reading control; pause speaks nothing, resume speaks the rest of the block from the reported word, twice in a row, and from the block's start without boundaries; each speed step re-speaks from that word at the new rate, none while paused, back to 1x after four, kept for the next reading; Stop, another control, completion with focus return and navigation remove it; keyboard; words in en, de and ru on docs, a tutorial, /code-garden, the landing page and /ced; 44 px and no overflow on phones; absent without speech synthesis; boundaries and playback mocked, Chromium only"
+					"partial": "no group on a quiet page, one beside the reading control; pause speaks nothing, resume speaks the rest of the block from the reported word, twice in a row, and from the block's start without boundaries; each speed step re-speaks from that word at the new rate, none while paused, back to 1x after four, kept for the next reading; Stop, another control, completion with focus return and navigation remove it; keyboard; words in en, de and ru on docs, a tutorial, /code-garden, the landing page and /cost-efficiency; 44 px and no overflow on phones; absent without speech synthesis; boundaries and playback mocked, Chromium only"
 				},
 				{
 					"invariant": "voice-assistance",
@@ -25547,8 +25547,8 @@
 					"chromium"
 				]
 			},
-			"executedAt": "2026-12-26T10:21:59.666Z",
-			"contentIdentity": "a4986308f8a88f3570f41957a87cbb84",
+			"executedAt": "2026-12-26T12:39:38.919Z",
+			"contentIdentity": "8a4dfebb9cfb8525adccbe6f48334642",
 			"packages": {},
 			"invariantDigests": {
 				"read-aloud#section-eligibility": "425dd4a09aaf4ca1",
@@ -25567,7 +25567,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "89d6eb69-c588-47b2-8407-b0194595fae1"
+			"run": "6693ddb7-4dd6-4581-a705-949415d9fc14"
 		},
 		{
 			"evidence": "read-aloud/read-aloud-showcase-browser",
@@ -25603,8 +25603,8 @@
 					"chromium"
 				]
 			},
-			"executedAt": "2026-12-26T10:20:31.110Z",
-			"contentIdentity": "d30b9c6a53982096ec6fdbe491628682",
+			"executedAt": "2026-12-26T12:42:29.646Z",
+			"contentIdentity": "5a557b2ea4ea4fc8542f45d4a798b9b9",
 			"packages": {},
 			"invariantDigests": {
 				"read-aloud#verified-provisioning": "21ee6305eebefc6b"
@@ -25613,7 +25613,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "114697ac-226c-4e65-a463-0c8d714706a4"
+			"run": "a41ad744-3e6e-4f36-8b70-b53f409f0a52"
 		},
 		{
 			"evidence": "read-aloud/runtime-kept-once",
@@ -25785,8 +25785,8 @@
 					"chromium"
 				]
 			},
-			"executedAt": "2026-12-26T10:20:31.110Z",
-			"contentIdentity": "78cb81d5585e5eac838731cc6dfde0a4",
+			"executedAt": "2026-12-26T12:39:38.919Z",
+			"contentIdentity": "9ed474094079e5a0f68301dcf77bc178",
 			"packages": {},
 			"invariantDigests": {
 				"read-aloud#nothing-leaves-the-device": "be992e8c0fb5631a",
@@ -25797,7 +25797,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "114697ac-226c-4e65-a463-0c8d714706a4"
+			"run": "6693ddb7-4dd6-4581-a705-949415d9fc14"
 		},
 		{
 			"evidence": "read-aloud/voice-assistance-markup",
