@@ -1,16 +1,12 @@
 <script lang="ts">
 import { authClient } from '#lib/auth-client.ts';
-import { Button, Input, Spinner } from '#lib/components/primitives/index.ts';
+import { Button, OneTimeCodeInput, Spinner } from '#lib/components/primitives/index.ts';
 import { continueAfterSignIn } from '#lib/continue-after-sign-in.ts';
 import { authErrorMessage } from '#lib/errors/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 
 let { data } = $props();
 
-// ONE input, styled as segments. A multi-box pattern (maxlength per box) breaks
-// iOS QuickType's code insertion — it's a text INSERTION, not a paste event, so
-// per-box maxlength truncates the autofilled 6 digits. A single input keeps
-// autocomplete="one-time-code" fully functional on every platform.
 let otp = $state('');
 let verifying = $state(false);
 let resending = $state(false);
@@ -18,13 +14,6 @@ let error = $state<string | null>(null);
 let resendCooldown = $state(0);
 
 let isComplete = $derived(otp.length === 6);
-
-function handleInput(event: Event) {
-	const input = event.target as HTMLInputElement;
-	otp = input.value.replace(/\D/g, '').slice(0, 6);
-	// Reflect sanitization back (letters/spaces from a sloppy paste vanish).
-	input.value = otp;
-}
 
 async function handleVerify() {
 	if (!isComplete) return;
@@ -106,16 +95,11 @@ async function handleResend() {
 			onsubmit={(e) => { e.preventDefault(); handleVerify(); }}
 		>
 			<div class="otp-inputs">
-				<Input
-					type="text"
-					inputmode="numeric"
-					maxlength={6}
-					value={otp}
-					class="otp-code"
-					autocomplete="one-time-code"
+				<OneTimeCodeInput
+					bind:value={otp}
+					label={m.auth_verify_code_aria_label()}
 					disabled={verifying}
-					aria-label={m.auth_verify_code_aria_label()}
-					oninput={handleInput}
+					error={!!error}
 				/>
 			</div>
 
@@ -217,39 +201,6 @@ async function handleResend() {
 		text-align: center;
 		font-size: 0.8125rem;
 		color: var(--color-muted);
-	}
-
-	/* Overrides the Input field look: one centred, wide-tracked code box. */
-	.otp-inputs :global(.otp-code) {
-		width: 100%;
-		max-width: 16rem;
-		height: 3.5rem;
-		text-align: center;
-		font-size: 1.75rem;
-		font-weight: 600;
-		font-family: monospace;
-		/* Segment illusion: wide tracking reads as six slots without splitting
-		   the input (which would break iOS one-time-code insertion). */
-		letter-spacing: 0.45em;
-		/* Recenter: letter-spacing adds a trailing gap after the last glyph. */
-		padding-left: 0.45em;
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		background: var(--color-bg);
-		color: var(--color-fg);
-		outline: none;
-		transition: border-color 0.15s;
-	}
-
-	.otp-inputs :global(.otp-code:focus) {
-		outline: none;
-		border: 1px solid var(--color-primary);
-		border-radius: var(--radius-md);
-		box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 25%, transparent);
-	}
-
-	.otp-inputs :global(.otp-code:disabled) {
-		opacity: 0.5;
 	}
 
 	.verify-footer {
