@@ -41,9 +41,11 @@ interface Props {
 	records: { id: string; title: string; why: string }[];
 	/** The canonical page that declares the resource-consumption contracts. */
 	contractsHref: string | null;
+	/** What a translated page says above its English quotes; null on the English page. */
+	referenceNote: string | null;
 }
 
-let { locale, copy, prices, records, contractsHref }: Props = $props();
+let { locale, copy, prices, records, contractsHref, referenceNote }: Props = $props();
 
 /** What the reader typed, per input; the engine bounds it (`boundedScenario`) before it counts. */
 const initial = () => ({
@@ -208,6 +210,7 @@ const moneyOf = (value: number | null) =>
 <p class="note">{copy.omitted}</p>
 <details>
 	<summary>{copy.assumptions}</summary>
+	{#if referenceNote}<p class="note">{referenceNote}</p>{/if}
 	<ul class="plain" lang="en">
 		{#each prices.assumptions as assumption (assumption)}<li>{assumption}</li>{/each}
 		{#each prices.sources as source (source)}<li><a href={source} rel="external noopener">{source}</a></li>{/each}
@@ -215,6 +218,7 @@ const moneyOf = (value: number | null) =>
 </details>
 
 <h3>{copy.records}</h3>
+{#if referenceNote}<p class="note">{referenceNote}</p>{/if}
 <ul class="plain">
 	{#each records as record (record.id)}
 		<li><a href={localizeHref(anatomyHref(record.id))} lang="en">{record.title}</a> <span class="note" lang="en">{record.why}</span></li>

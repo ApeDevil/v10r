@@ -1,21 +1,20 @@
 /**
  * The words of the `/code-garden` page, resolved in the build for the locale being written. Only
  * `+page.server.ts` imports this, so the page's words travel in its file's data, once, in one
- * language, instead of in its script in all three (the same placement `/ced` uses). Components
+ * language, instead of in its script in all three (the same placement `/cost-efficiency` uses). Components
  * import only the type.
  */
 import type { Locale } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 
 const WORDS = {
-	title: m.garden_title,
+	title: m.nav_code_garden,
 	leadIntention: m.garden_lead_intention,
 	leadGrowth: m.garden_lead_growth,
 	leadGates: m.garden_lead_gates,
 	credoLabel: m.garden_credo_label,
 	tabsAria: m.garden_tabs_aria,
 	tabsNote: m.garden_tabs_note,
-	englishNote: m.garden_english_note,
 	openDoctrine: m.garden_open_doctrine,
 	ontology: m.nav_ontology,
 	garden: m.nav_code_garden,

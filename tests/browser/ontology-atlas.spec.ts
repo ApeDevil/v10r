@@ -261,7 +261,7 @@ test('the selected record titles the page through history and clearing, and a la
 	const heading = page.locator('aside.card h2');
 	await expect(heading).toBeVisible();
 	const first = await heading.textContent();
-	await expect(page).toHaveTitle(new RegExp(`^${await heading.textContent()} — Ontology Atlas`));
+	await expect(page).toHaveTitle(new RegExp(`^${await heading.textContent()} — Ontologie`));
 	const summary = page.locator('aside.card p.summary');
 	await expect(summary).not.toBeEmpty();
 	const rateLimiting = await summary.textContent();
@@ -289,15 +289,15 @@ test('the selected record titles the page through history and clearing, and a la
 	await page.goBack();
 	await expect(page).toHaveURL(/id=layered-rag/);
 	await expect(heading).not.toHaveText(first ?? '');
-	await expect(page).toHaveTitle(new RegExp(`^${await heading.textContent()} — Ontology Atlas`));
+	await expect(page).toHaveTitle(new RegExp(`^${await heading.textContent()} — Ontologie`));
 	await expect(summary).not.toHaveText(rateLimiting ?? '');
 
-	await page.getByRole('link', { name: 'Clear the selection' }).click();
+	await page.getByRole('link', { name: 'Auswahl aufheben' }).click();
 	await expect(heading).toHaveCount(0);
-	await expect(page).toHaveTitle(/^Ontology Atlas — /);
+	await expect(page).toHaveTitle(/^Ontologie — /);
 	await page.goBack();
 	await expect(heading).toBeVisible();
-	await expect(page).toHaveTitle(new RegExp(`^${await heading.textContent()} — Ontology Atlas`));
+	await expect(page).toHaveTitle(new RegExp(`^${await heading.textContent()} — Ontologie`));
 });
 
 test('the selected record’s card leaves the Wheel’s ring uncovered', async ({ page }) => {

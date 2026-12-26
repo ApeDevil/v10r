@@ -68,7 +68,7 @@ _What each check covers and its current result (generated ledger)._
 ## Emulation notes
 
 - Measure one useful operation on the built output, not files: list each transfer with its class, who needs it (the view or an interaction), decoded bytes and encoded bytes, and mark an encoding you estimated or could not observe. src/lib/ced/movement-census.ts reads such a list.
-- Give every class of bytes a ceiling where the build measures it. A ratchet on scripts alone let a 407 KB favicon and a 287 KB search index on every page go unnoticed here; once both moved only when used (a 2 KB raster, the index on the palette's first use) a cold view moved a third fewer decoded bytes (1,949 to 1,288 KB on /ced).
+- Give every class of bytes a ceiling where the build measures it. A ratchet on scripts alone let a 407 KB favicon and a 287 KB search index on every page go unnoticed here; once both moved only when used (a 2 KB raster, the index on the palette's first use) a cold view moved a third fewer decoded bytes (1,949 to 1,288 KB on /cost-efficiency).
 - Count requests as well as bytes. After that third came off, a cold view still made about 130 requests, four in five of them script chunks, and a CDN that bills or caps by request is bound by the count, not the size. Grouping chunks by route created import cycles that crashed hydration (#239): check the chunk graph and the console, not only bytes.
 - Declare a content type the delivery layer compresses for every prerendered non-HTML file; an extensionless file may be served as application/octet-stream and moved uncompressed.
 - Choose the encoding by how often a body is encoded against how often it is served: the highest level once at build time for immutable files, a cheap level per request for dynamic bodies.

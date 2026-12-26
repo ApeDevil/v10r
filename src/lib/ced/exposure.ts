@@ -5,7 +5,7 @@
  * findings of this repository's audit it covers (by number in `docs/foundation/cost-exposure-inventory.md`)
  * and the amplification example that illustrates it, if one does.
  *
- * Classification only: every fact it points at lives in its own source. The `/ced` page checks each
+ * Classification only: every fact it points at lives in its own source. The `/cost-efficiency` page checks each
  * reference at build time, and `exposure.test.ts` holds that every finding of the inventory is placed.
  */
 import { type AmplificationExampleId, GROWTH, type Growth } from './amplification.ts';

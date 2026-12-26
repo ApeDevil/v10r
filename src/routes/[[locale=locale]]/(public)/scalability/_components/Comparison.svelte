@@ -12,9 +12,11 @@ import type { ScaleCopy } from '../page-copy.ts';
 let {
 	reading,
 	copy,
+	term,
 	locale,
 	currency,
-}: { reading: LaboratoryReading; copy: ScaleCopy; locale: string; currency: string } = $props();
+}: { reading: LaboratoryReading; copy: ScaleCopy; term: (text: string) => string; locale: string; currency: string } =
+	$props();
 
 const best = (rows: LaboratoryRow<string>[]) =>
 	Math.max(
@@ -28,7 +30,7 @@ const best = (rows: LaboratoryRow<string>[]) =>
 {#snippet cells(summary: OutcomeSummary, top: number)}
 	<td>
 		{#if summary.bottleneck}
-			<span lang="en">{summary.bottleneck.label}</span>
+			{term(summary.bottleneck.label)}
 		{:else}
 			{copy.capacityNone}
 		{/if}
@@ -75,7 +77,7 @@ const best = (rows: LaboratoryRow<string>[]) =>
 					{:else if 'unavailable' in row}
 						<td colspan="5" class="muted">{row.unavailable === 'no-hosts' ? copy.unavailableNoHosts : copy.unavailableNothingCacheable}</td>
 					{:else}
-						<td colspan="5" class="muted" lang="en">{row.problems.map((problem) => problem.message).join('; ')}</td>
+						<td colspan="5" class="muted">{row.problems.map((problem) => term(problem.message)).join('; ')}</td>
 					{/if}
 				</tr>
 			{/each}
@@ -95,7 +97,7 @@ const best = (rows: LaboratoryRow<string>[]) =>
 					{#if 'summary' in row}
 						{@render cells(row.summary, best(reading.alternatives))}
 					{:else if 'problems' in row}
-						<td colspan="5" class="muted" lang="en">{row.problems.map((problem) => problem.message).join('; ')}</td>
+						<td colspan="5" class="muted">{row.problems.map((problem) => term(problem.message)).join('; ')}</td>
 					{/if}
 				</tr>
 			{/each}

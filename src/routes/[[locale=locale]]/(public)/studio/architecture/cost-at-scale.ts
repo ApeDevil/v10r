@@ -124,7 +124,7 @@ export function costAtScale(
 			),
 		},
 		locale,
-		lab: localizeHref('/ced#lab', { locale }),
+		lab: localizeHref('/cost-efficiency#lab', { locale }),
 		demand: DEMAND_LEVELS.map(asks),
 		deliveries: deliveriesAtScale(prices).map((entry) => ({
 			delivery: entry.delivery,

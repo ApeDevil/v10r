@@ -6,7 +6,7 @@ import { expect, test } from '@playwright/test';
  * directions. They are drawn in the build, so they work before and without script.
  */
 
-const DISCIPLINES = ['/ontology', '/code-garden', '/ced', '/scalability', '/assurance'];
+const DISCIPLINES = ['/ontology', '/code-garden', '/cost-efficiency', '/scalability', '/assurance'];
 
 for (const locale of ['', '/de', '/ru']) {
 	test(`gateways link to the canonical discipline pages (${locale || '/en'})`, async ({ page }) => {

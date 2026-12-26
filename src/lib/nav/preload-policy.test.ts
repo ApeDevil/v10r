@@ -5,7 +5,14 @@ const preloadsFile = (path: string, cookies = '') => dataPreloadIsFile(new URL(p
 
 describe('dataPreloadIsFile', () => {
 	it('preloads data of pages served as files', () => {
-		for (const path of ['/', '/ced', '/de/ced', '/ru/ontology', '/ontology/static-delivery', '/showcases/forms'])
+		for (const path of [
+			'/',
+			'/cost-efficiency',
+			'/de/cost-efficiency',
+			'/ru/ontology',
+			'/ontology/static-delivery',
+			'/showcases/forms',
+		])
 			expect(preloadsFile(path), path).toBe(true);
 	});
 
@@ -39,6 +46,6 @@ describe('dataPreloadIsFile', () => {
 		expect(preloadsFile('/ontology/static-delivery?view=anatomy')).toBe(true);
 		expect(preloadsFile('/ontology', 'theme=dark; atlas-perspective=wheel')).toBe(false);
 		expect(preloadsFile('/ontology', 'theme=dark')).toBe(true);
-		expect(preloadsFile('/ced?perspective=wheel')).toBe(true);
+		expect(preloadsFile('/cost-efficiency?perspective=wheel')).toBe(true);
 	});
 });

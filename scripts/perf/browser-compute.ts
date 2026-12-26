@@ -6,7 +6,7 @@
  *
  *   bun run build && node --experimental-strip-types scripts/perf/serve-build-output.ts --port 4180 &
  *   node --experimental-strip-types scripts/perf/browser-compute.ts --origin http://localhost:4180 \
- *     [--runs 5] [--paths /,/ced,/ontology] [--viewport 1440x900] [--reduced-motion] [--sidebar-width 240] [--json]
+ *     [--runs 5] [--paths /,/cost-efficiency,/ontology] [--viewport 1440x900] [--reduced-motion] [--sidebar-width 240] [--json]
  *
  * `--sidebar-width` sets the shell's width cookie before the first visit, as a reader who once
  * resized the sidebar has it; without it the probe sees a first-time reader's shell.
@@ -227,7 +227,7 @@ async function main() {
 	const origin = argument('origin') ?? 'http://localhost:4180';
 	if (!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) throw new Error('Only a local origin is probed.');
 	const runs = Number(argument('runs') ?? 5);
-	const paths = (argument('paths') ?? '/,/ced,/ontology').split(',');
+	const paths = (argument('paths') ?? '/,/cost-efficiency,/ontology').split(',');
 	const [width, height] = (argument('viewport') ?? '1440x900').split('x').map(Number);
 	const settle = Number(argument('settle') ?? 2500);
 	const reducedMotion = process.argv.includes('--reduced-motion') ? 'reduce' : 'no-preference';

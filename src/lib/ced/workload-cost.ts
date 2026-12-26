@@ -1,7 +1,7 @@
 /**
  * Workload cost: what a walk of the built deployment would cost at a dated price list, scaled by
  * how often it happens. The ONE calculation engine of Cost-Efficient Design: the command line
- * (`scripts/cost/workload-cost.ts`) prices a measured walk with it, the lab on `/ced` prices an
+ * (`scripts/cost/workload-cost.ts`) prices a measured walk with it, the lab on `/cost-efficiency` prices an
  * illustrative one (`delivery-scenario.ts`) with it, in the browser. Pure: no file, network or
  * clock, so both run the same code.
  *

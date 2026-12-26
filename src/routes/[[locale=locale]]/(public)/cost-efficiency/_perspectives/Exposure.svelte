@@ -46,7 +46,7 @@ const page = $derived(view.copy.page);
 							</summary>
 							<ul class="finding-list" lang="en">
 								{#each mode.findings as finding (finding.number)}
-									<li><span class="pip" data-state={finding.state} data-severity={finding.severity}>{finding.number}</span> {finding.finding} <span class="muted">({finding.severity}, {words[finding.state]})</span></li>
+									<li><span class="pip" data-state={finding.state} data-severity={finding.severity}>{finding.number}</span> {finding.finding} <span class="muted">({finding.severity}, <span>{words[finding.state]}</span>)</span></li>
 								{/each}
 							</ul>
 						</details>

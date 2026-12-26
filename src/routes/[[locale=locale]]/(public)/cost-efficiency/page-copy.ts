@@ -1,5 +1,5 @@
 /**
- * The words of the `/ced` page, resolved in the build for the locale being written. Only
+ * The words of the `/cost-efficiency` page, resolved in the build for the locale being written. Only
  * `+page.server.ts` imports this, so the page's prose travels in its file's data, once, in one
  * language, instead of in its script in all three: a message called in a component ships every
  * locale's text to every visitor. That is Cost-Efficient Design applied to the page that teaches it
@@ -23,7 +23,7 @@ function resolve<T extends Messages>(messages: T, locale: Locale): Resolved<T> {
 }
 
 const PAGE = {
-	title: m.ced_title,
+	title: m.nav_ced,
 	contentsAria: m.ced_contents_aria,
 	purposeAtlas: m.ced_purpose_atlas,
 	purposeOneOntology: m.ced_purpose_one_ontology,

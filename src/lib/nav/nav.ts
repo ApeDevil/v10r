@@ -74,7 +74,7 @@ export const navItems: NavItem[] = [
 	},
 	{
 		href: '/foundation',
-		label: m.docs_section_foundation_title,
+		label: m.nav_foundation,
 		icon: 'i-lucide-compass',
 		children: disciplines,
 	},

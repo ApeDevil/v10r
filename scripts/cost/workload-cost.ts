@@ -1,7 +1,7 @@
 /**
  * Workload cost on the command line: prices a measured walk of the built deployment with the
  * shared engine (`#lib/ced/workload-cost.ts`) and the dated price list beside it
- * (`src/lib/ced/prices.json`), the same code the lab on `/ced` runs in the browser.
+ * (`src/lib/ced/prices.json`), the same code the lab on `/cost-efficiency` runs in the browser.
  *
  *   curl -s localhost:4173/__build-output/stats > walk.json
  *   bun run scripts/cost/workload-cost.ts walk.json --times 30

@@ -170,6 +170,7 @@ const I18N_AREAS = [
 	'home',
 	'nav',
 	'notif',
+	'ontology',
 	'pair',
 	'perf',
 	'primitives',

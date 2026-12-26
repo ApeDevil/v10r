@@ -5,7 +5,7 @@ import { load } from './+page.server';
 type Loaded = Exclude<Awaited<ReturnType<typeof load>>, void>;
 const page = (locale: 'en' | 'de' | 'ru') => load({ locals: { locale } } as never) as Loaded;
 
-describe('the perspectives of /ced', () => {
+describe('the perspectives of /cost-efficiency', () => {
 	it('draws each of the six in the build, in every language, with every earlier anchor kept', () => {
 		for (const locale of ['en', 'de', 'ru'] as const) {
 			const data = page(locale);
@@ -42,7 +42,7 @@ describe('the perspectives of /ced', () => {
 	});
 });
 
-describe('data movement and data computation on /ced', () => {
+describe('data movement and data computation on /cost-efficiency', () => {
 	it('draws both lenses after the lab, with the measured view read against the ceilings', () => {
 		for (const locale of ['en', 'de', 'ru'] as const) {
 			const after = page(locale).perspectives.find((perspective) => perspective.id === 'tradeoffs')?.after ?? '';
@@ -59,7 +59,7 @@ describe('data movement and data computation on /ced', () => {
 	});
 });
 
-describe('resource entitlement and data meaning on /ced', () => {
+describe('resource entitlement and data meaning on /cost-efficiency', () => {
 	it('draws who may spend what, the four questions and the program evidence in Contracts, in every language', () => {
 		for (const locale of ['en', 'de', 'ru'] as const) {
 			const contracts = page(locale).perspectives.find((perspective) => perspective.id === 'contracts')?.html ?? '';

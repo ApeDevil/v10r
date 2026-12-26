@@ -4,7 +4,7 @@
  * Each **amplification example** sets one design that lets an ask grow beside one that bounds it,
  * computes both per ask from bounded inputs, and turns a month of asks into the counters of a walk,
  * so the shared engine (`workload-cost.ts`) prices them like a measurement. Pure: no request, no
- * clock; the `/ced` page runs it in the browser.
+ * clock; the `/cost-efficiency` page runs it in the browser.
  *
  * Nothing here is measured or enforced. The inputs are a reader's assumptions, bounded by each
  * example's `inputs`; the limits a design names are the declared ones of this repository only where
@@ -206,7 +206,7 @@ export const AMPLIFICATION_EXAMPLES: readonly AmplificationExample[] = [
 /**
  * What bounds each example in this repository: the registry records that describe the bound, and the
  * resource-consumption contract that holds it, named by a word of its "where" cell in the canonical
- * page's contract table; null where no gate holds it. One table for every reader: `/ced` checks each
+ * page's contract table; null where no gate holds it. One table for every reader: `/cost-efficiency` checks each
  * record is still a reference of the principle and each contract still in the table, and Architecture
  * Engineering matches a decision's alternatives to an example by these records (`decision-cost.ts`).
  */

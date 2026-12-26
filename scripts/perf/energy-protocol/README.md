@@ -23,7 +23,7 @@ All in a 1280 × 900 window, a fresh browser each, after six seconds to settle.
 
 | Name | Window | Input |
 |---|--:|---|
-| `idle-document` | 20 s | `/ced` at rest |
+| `idle-document` | 20 s | `/cost-efficiency` at rest |
 | `idle-scene` | 20 s | the heat pump in the product browser, SVG, motion off, at rest |
 | `interaction-unfold` | 24 s | the same scene, unfolded and collapsed four times, one click every 3 s |
 | `sustained-ambient-svg` | 30 s | the same scene with its ambient motion |

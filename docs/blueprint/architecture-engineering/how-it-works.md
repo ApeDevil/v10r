@@ -123,7 +123,7 @@ moving between them keeps every edit:
 
 The overview's **Cost at scale** section is the decision catalogue's economic side
 (`src/lib/ced/decision-cost.ts`). It computes nothing of its own: each alternative is matched to the
-Cost-Efficient Design comparisons that already exist on `/ced` (a delivery of the Cost Engineering
+Cost-Efficient Design comparisons that already exist on `/cost-efficiency` (a delivery of the Cost Engineering
 Lab by where it runs: on the device = files, in a server request = a render per ask, behind
 `hierarchical-cache` = a cached render; an amplification example by the registry records both
 name), and the one engine prices them at the one dated price list, at three demand levels. An
