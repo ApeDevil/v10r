@@ -1,6 +1,6 @@
 ---
 title: "GDPR data rights"
-description: "One report of the personal data the app holds about a user, and erasure of the account across Postgres, the graph and object storage. A gate fails when a…"
+description: "Users can export their personal data and delete their account from every store."
 category: "Admin & Privacy"
 ---
 

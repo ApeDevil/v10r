@@ -1,6 +1,6 @@
 ---
 title: "User journeys"
-description: "Page-to-page journeys are computed in Postgres with a LEAD() window function over consecutive pageviews in a session and shown as a ranked table of…"
+description: "One database query ranks the steps that visitors take from page to page."
 category: "Analytics"
 ---
 

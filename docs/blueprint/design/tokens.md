@@ -27,7 +27,7 @@ No hardcoded values in components. Change a token once, updates everywhere.
 
 ### Chrome colours and the colour-token gate
 
-Stage 8D. Five colours are deliberately the same in every palette and theme, because what they
+Five colours are deliberately the same in every palette and theme, because what they
 sit on is not the palette: `--color-scrim` and `--color-scrim-strong` (`bg-scrim`,
 `bg-scrim-strong`: the dimmer behind a dialog, drawer or lightbox), `--color-on-media` (text and
 icons on photos and media chrome), `--color-thumb` (the knob of a slider, switch or colour input)
@@ -37,7 +37,7 @@ surface's pair (`text-on-primary`, `text-on-warning`), never `text-white`.
 
 ### Warning: `warning-fg` and `on-warning`
 
-Stage 8E. Two concepts, two tokens, as `primary` and `on-primary`:
+Two concepts, two tokens, as `primary` and `on-primary`:
 
 | Token | Use | Surfaces |
 |---|---|---|

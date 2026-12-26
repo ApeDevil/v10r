@@ -1,6 +1,6 @@
 ---
 title: "Desk mobile chrome"
-description: "Phone chrome for the dock workspace: a scrollable top tab strip of open panel instances, a bottom-right controls pill (commands sheet + panels drawer) sitting…"
+description: "On a phone the workspace shows its panels as tabs with one small bar of controls."
 category: "Desk Workspace"
 ---
 

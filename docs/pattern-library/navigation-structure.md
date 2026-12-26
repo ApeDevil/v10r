@@ -1,6 +1,6 @@
 ---
 title: "Navigation structure & progressive disclosure"
-description: "Nav items whose main click always navigates, while subpages or section anchors are revealed progressively: a hover flyout on desktop, a chevron on mobile."
+description: "A click on a menu item always navigates, and its subpages open on hover or behind a chevron."
 category: "App Shell & Navigation"
 ---
 

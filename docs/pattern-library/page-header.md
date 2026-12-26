@@ -1,6 +1,6 @@
 ---
 title: "Page header"
-description: "A per-page header component (breadcrumbs, title, actions) rendered inside the main content area instead of a global header, keeping page-specific chrome…"
+description: "Each page draws its own breadcrumbs, title and actions inside the content area."
 category: "App Shell & Navigation"
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Optimistic mutation"
-description: "The confirmed value and the pending intents are stored separately and the UI reads the fold of one over the other, so a failed mutation rolls back exactly …"
+description: "The screen shows a change at once and takes back exactly that change if it fails."
 category: "Interaction Velocity"
 ---
 

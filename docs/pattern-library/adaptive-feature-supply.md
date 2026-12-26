@@ -1,6 +1,6 @@
 ---
 title: "Adaptive feature supply"
-description: "A workspace declares every panel and nested tool up front and supplies each one's code when it is first opened, with one deterministic rule each for…"
+description: "Panels can load their code on first use, but loading them with the page tested better."
 category: "Desk Workspace"
 ---
 

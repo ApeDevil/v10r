@@ -1,6 +1,6 @@
 ---
 title: "AI daily token budget"
-description: "A per-user daily token cap, under a site-wide one, that prevents a single authenticated user from exhausting AI quota through cost-amplification abuse. A…"
+description: "A daily limit per user and for the whole site keeps AI use from running up a bill."
 category: "Anti-Abuse"
 ---
 

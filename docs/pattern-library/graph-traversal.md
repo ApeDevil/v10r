@@ -1,6 +1,6 @@
 ---
 title: "Graph traversal"
-description: "Runs Cypher traversal queries, such as shortest-path and multi-hop lookups, over the modeled graph."
+description: "Cypher queries find shortest paths and connections several steps away in the graph."
 category: "Databases & Storage"
 ---
 

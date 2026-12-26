@@ -1,6 +1,6 @@
 ---
 title: "Graph RAG pipeline"
-description: "Vector-similarity chunk retrieval is combined with Neo4j knowledge-graph traversal across three parallel tiers, fused by reciprocal rank fusion, for more…"
+description: "Search by meaning is combined with a knowledge graph to give answers that can be explained."
 category: "AI"
 ---
 

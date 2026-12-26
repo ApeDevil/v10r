@@ -1,6 +1,6 @@
 ---
 title: "Spreadsheet panel"
-description: "A spreadsheet file type managed through the desk's unified file registry, editable in a dual-mode (grid/panel) UI, with one formula evaluator shared by the…"
+description: "A spreadsheet in the workspace shares one formula engine between the grid and the assistant."
 category: "Desk Workspace"
 ---
 

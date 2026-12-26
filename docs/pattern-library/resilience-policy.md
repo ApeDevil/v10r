@@ -1,6 +1,6 @@
 ---
 title: "Resilience policy"
-description: "Four separate decisions about an unhealthy dependency — should we call it, how much of the pool may it hold, is this work worth doing under pressure, and is…"
+description: "Four separate rules decide how to treat a service that is slow or failing."
 category: "Runtime Velocity"
 ---
 

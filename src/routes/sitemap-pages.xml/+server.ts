@@ -5,6 +5,9 @@ import {
 	PACKAGE_PATHS,
 	publicationPaths,
 } from '#lib/experiences/product-browser-publication-paths.ts';
+import { DISCIPLINE_HREFS } from '#lib/nav/disciplines.ts';
+import { baseLocale } from '#lib/paraglide/runtime.js';
+import { getManifest } from '#lib/server/docs/manifest.ts';
 import { REDIRECT_HREFS } from '#lib/server/search/adapters/_redirects.ts';
 import { HEAT_PUMP_CLASSES } from '#lib/showcases/3d/product-browser/heat-pump-taxonomy.ts';
 import { showcases } from '#lib/showcases/catalog/registry.ts';
@@ -26,6 +29,7 @@ const BASE_PATHS = [
 	'/docs/system-abstraction',
 	'/feedback',
 	'/foundation',
+	...DISCIPLINE_HREFS,
 ];
 
 /**
@@ -44,6 +48,13 @@ function showcasePaths(): string[] {
 	}
 	for (const href of REDIRECT_HREFS) out.delete(href);
 	return [...out].sort();
+}
+
+/** Every published document. Its text is English in each language's address, so only that address is named. */
+function documentPaths(): string[] {
+	return Object.values(getManifest())
+		.flat()
+		.map(({ section, slug }) => `/docs/${section}/${slug}`);
 }
 
 /** The workflow hub and every tutorial, from the catalog. */
@@ -101,7 +112,10 @@ export const GET: RequestHandler = () => {
 			(PRODUCT_BROWSER_IMAGES.get(path) ?? []).map((image) => SITEMAP_ORIGIN + image),
 		),
 	);
-	return new Response(urlset([...blocks, packageBlock(SITEMAP_ORIGIN)]), {
+	const documentBlocks = documentPaths().map((path) =>
+		localizedUrlBlocks(SITEMAP_ORIGIN, path, null, [], [baseLocale]),
+	);
+	return new Response(urlset([...blocks, ...documentBlocks, packageBlock(SITEMAP_ORIGIN)]), {
 		headers: { 'Content-Type': 'application/xml' },
 	});
 };

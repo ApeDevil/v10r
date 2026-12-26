@@ -1,6 +1,6 @@
 ---
 title: "Temporal data modeling"
-description: "A four-rung ladder — last write, transaction time (revision rows), valid time (periods, non-overlap by exclusion constraint), bitemporal — climbed only as far…"
+description: "Four ways to keep history in a table are used only as far as a real question needs them."
 category: "Databases & Storage"
 ---
 

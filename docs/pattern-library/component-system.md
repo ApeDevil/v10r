@@ -1,6 +1,6 @@
 ---
 title: "Component-first UI system"
-description: "A layered component system — Bits UI → primitives (styled atoms) → composites (business logic) → layout (structural wrappers) — styled entirely through CVA →…"
+description: "Components are built in layers, from styled atoms to page structure, and take every style from design tokens."
 category: "UI Components & Design System"
 ---
 
@@ -10,7 +10,7 @@ category: "UI Components & Design System"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** UI Components & Design System · **Tier:** deep · **Maturity (derived):** demonstrated · 0/3 invariants verified, 2 partial · **Risk:** low — frontend only
+**Category:** UI Components & Design System · **Tier:** deep · **Maturity (derived):** implemented (health: 4 stale · 8 unverified-showcase) · 0/3 invariants verified · **Risk:** low — frontend only
 
 A layered component system — Bits UI → primitives (styled atoms) → composites (business logic) → layout (structural wrappers) — styled entirely through CVA → UnoCSS → design-token CSS variables.
 
@@ -59,10 +59,10 @@ A layered component system — Bits UI → primitives (styled atoms) → composi
 
 _What each check covers and its current result (generated ledger)._
 
-- browser-test `tests/browser/ui-showcases.spec.ts` (8 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: Inputs, alerts, stacks, swatches, table sorting, menus and splits work. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/ui-showcases.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/ui-showcases.spec.ts))
-- unit-test `src/lib/component-first.gate.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers no-raw-elements (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/component-first.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/component-first.gate.test.ts))
-- unit-test `src/lib/color-token.gate.test.ts` (1 selected test group) — partially verifies (passed, current) · covers token-styling-pipeline (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/color-token.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/color-token.gate.test.ts))
-- unit-test `src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Inside a FormField, inputs, selects, switches and checkboxes have labels and descriptions that point at real elements; a select is named by its label and value and described by its error. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts))
+- browser-test `tests/browser/ui-showcases.spec.ts` (8 selected test groups) — stale · claims: Inputs, alerts, stacks, swatches, table sorting, menus and splits work. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/ui-showcases.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/ui-showcases.spec.ts))
+- unit-test `src/lib/component-first.gate.test.ts` (2 selected test groups) — stale · covers no-raw-elements (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/component-first.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/component-first.gate.test.ts))
+- unit-test `src/lib/color-token.gate.test.ts` (1 selected test group) — stale · covers token-styling-pipeline (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/color-token.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/color-token.gate.test.ts))
+- unit-test `src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts` (1 selected test group) — stale · claims: Inside a FormField, inputs, selects, switches and checkboxes have labels and descriptions that point at real elements; a select is named by its label and value and described by its error. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts))
 
 ## Proof
 
@@ -77,8 +77,8 @@ _What each check covers and its current result (generated ledger)._
 
 ## Invariants
 
-- `no-raw-elements` [partially verified] Never use raw HTML elements when a project component exists — raw <input>/<button>/<select> bypass the design system.
-- `token-styling-pipeline` [partially verified] Styling flows through CVA → UnoCSS utilities → token-backed CSS variables; components never hardcode colors or spacing.
+- `no-raw-elements` [not verified] Never use raw HTML elements when a project component exists — raw <input>/<button>/<select> bypass the design system.
+- `token-styling-pipeline` [not verified] Styling flows through CVA → UnoCSS utilities → token-backed CSS variables; components never hardcode colors or spacing.
 - `zero-margin-gap-layout` [not verified] Components are zero-margin; layout is gap-based on the spacing scale.
 
 ## Emulation notes
