@@ -187,9 +187,9 @@
 		"de": "Pattern",
 		"ru": "паттерн"
 	},
-	"Take the locale prefix of a path. A page path written for one locale and read back must be the same path: /cost-efficiency written for German is /de/cost-efficiency, and reading /de/cost-efficiency back gives /ced. Three examples are easy to write, and they pass.": {
-		"de": "Nehmen wir das Sprachpräfix eines Pfads. Ein Seitenpfad, der für eine Sprache geschrieben und wieder gelesen wird, muss derselbe Pfad sein: /cost-efficiency wird auf Deutsch zu /de/cost-efficiency, und /de/cost-efficiency gelesen ergibt wieder /ced. Drei Beispiele sind schnell geschrieben, und sie bestehen.",
-		"ru": "Возьмём языковой префикс пути. Путь страницы, записанный для языка и прочитанный обратно, должен остаться тем же: /cost-efficiency для немецкого — это /de/cost-efficiency, а чтение /de/cost-efficiency снова даёт /ced. Три примера написать легко, и они проходят."
+	"Take the locale prefix of a path. A page path written for one locale and read back must be the same path: /cost-efficiency written for German is /de/cost-efficiency, and reading /de/cost-efficiency back gives /cost-efficiency. Three examples are easy to write, and they pass.": {
+		"de": "Nehmen wir das Sprachpräfix eines Pfads. Ein Seitenpfad, der für eine Sprache geschrieben und wieder gelesen wird, muss derselbe Pfad sein: /cost-efficiency wird auf Deutsch zu /de/cost-efficiency, und /de/cost-efficiency gelesen ergibt wieder /cost-efficiency. Drei Beispiele sind schnell geschrieben, und sie bestehen.",
+		"ru": "Возьмём языковой префикс пути. Путь страницы, записанный для языка и прочитанный обратно, должен остаться тем же: /cost-efficiency для немецкого — это /de/cost-efficiency, а чтение /de/cost-efficiency снова даёт /cost-efficiency. Три примера написать легко, и они проходят."
 	},
 	"The invariant rests on assumptions, and they are part of the claim: paths are site-relative and start with a slash; the locale set is English, German and Russian; the base locale has no prefix; no page path begins with a locale's own segment. Change an assumption and the invariant may no longer hold, however many examples pass.": {
 		"de": "Die Invariante beruht auf Annahmen, und sie gehören zur Aussage: Pfade gelten innerhalb der Website und beginnen mit einem Schrägstrich; die Sprachen sind Englisch, Deutsch und Russisch; die Grundsprache hat kein Präfix; kein Seitenpfad beginnt mit dem Segment einer Sprache. Ändert sich eine Annahme, gilt die Invariante vielleicht nicht mehr, wie viele Beispiele auch bestehen.",

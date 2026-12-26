@@ -4,7 +4,7 @@ description: "v10r reference patterns for Features in SvelteKit + TypeScript app
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "5b7b882430034076"
+  registry-digest: "916c24b524f6e6a7"
   generated: "true"
 ---
 
@@ -96,7 +96,7 @@ Maturity is derived from the evidence, never declared: **proven** = every declar
 - Comments (`comments`, **demonstrated**) — A flat, per-locale comment system with a short author edit window and admin moderation…
 - Markdown pipeline and custom syntax (`markdown-pipeline`, **demonstrated**) — A remark/rehype-based markdown rendering pipeline that sanitizes its output and adds custom…
 - Markdown editor (`markdown-editor`, **demonstrated**) — A plain-text markdown editor panel with immutable saves, a publish confirmation and a live…
-- Prerendered docs site (`prerendered-docs-site`, **demonstrated**) — A documentation site prerendered from the repository's own markdown, which lists only published…
+- Prerendered docs site (`prerendered-docs-site`, **implemented**) — A documentation site prerendered from the repository's own markdown, which lists only published…
 
 ### Desk Workspace
 

@@ -97,6 +97,7 @@ const stations = disciplines.map((discipline, index) => ({ ...discipline, numera
 			display: none;
 		}
 		.name {
+			max-width: none;
 			white-space: nowrap;
 		}
 		li:first-child .name {
