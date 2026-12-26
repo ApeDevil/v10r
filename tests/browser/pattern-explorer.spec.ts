@@ -121,7 +121,7 @@ test('a record with a guarantee no check covers keeps the page that was sent', a
 	page.on('console', (message) => {
 		if (message.text().includes('hydration')) redrawn.push(message.text());
 	});
-	await page.goto('/ontology/layered-rag?view=evidence');
+	await page.goto('/ontology/toasts?view=evidence');
 	const uncovered = page.locator('[data-reading="evidence"] ul.invariants li').filter({ hasNotText: / · (by|gap)/ });
 	await expect(uncovered.first()).toBeVisible();
 	await expect(perspective(page, 'Evidence')).toHaveAttribute('aria-current', 'page');
