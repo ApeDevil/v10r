@@ -264,6 +264,7 @@
 	"shell_main_navigation": "Main navigation",
 	"shell_open_menu": "Open menu",
 	"shell_close_menu": "Close menu",
+	"shell_keep_menu_open": "Keep menu open",
 	"nav_section_scroll_more": "More sections: scroll sideways",
 	"docs_index_title": "Documentation",
 	"docs_index_description": "Reference docs for how Velociraptor is built: the pattern library, stack decisions, and the principles behind them.",

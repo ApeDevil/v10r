@@ -264,6 +264,7 @@
 	"shell_main_navigation": "Основная навигация",
 	"shell_open_menu": "Открыть меню",
 	"shell_close_menu": "Закрыть меню",
+	"shell_keep_menu_open": "Не закрывать меню",
 	"nav_section_scroll_more": "Ещё разделы: прокрутите в сторону",
 	"docs_index_title": "Документация",
 	"docs_index_description": "Справочная документация о том, как устроен Velociraptor: библиотека паттернов, решения по стеку и принципы, лежащие в их основе.",

@@ -1,11 +1,13 @@
 <script lang="ts">
 import { MediaQuery } from 'svelte/reactivity';
+import * as m from '#lib/paraglide/messages.js';
 import { accountShellOf } from '#lib/state/account-shell.svelte.ts';
 import { getSidebar } from '#lib/state/sidebar.svelte.ts';
 import { useSurface } from '#lib/styles/elevation.ts';
 import { cn } from '#lib/utils/cn.ts';
 import { page } from '$app/state';
 import DiceRollButton from './DiceRollButton.svelte';
+import SidebarAction from './SidebarAction.svelte';
 import SidebarLogo from './SidebarLogo.svelte';
 import SidebarNav from './SidebarNav.svelte';
 import SidebarTriggers from './SidebarTriggers.svelte';
@@ -39,9 +41,7 @@ function handleMouseEnter() {
 }
 
 function handleMouseLeave() {
-	if (!sidebar.pinned) {
-		sidebar.collapse();
-	}
+	sidebar.collapse();
 }
 
 function handleClick() {
@@ -55,13 +55,10 @@ function handleClick() {
 	}
 }
 
-// Unpin and collapse when leaving desktop
-$effect(() => {
-	if (!isDesktop.current && sidebar.pinned) {
-		sidebar.togglePin(); // Unpin
-		sidebar.collapse();
-	}
-});
+function handlePin(event: MouseEvent) {
+	event.stopPropagation();
+	sidebar.togglePin();
+}
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions, a11y_no_static_element_interactions -->
@@ -92,6 +89,14 @@ $effect(() => {
 			variant="rail"
 			forceExpanded={sidebar.expanded}
 		/>
+		<div class="pin">
+			<SidebarAction
+				expanded={sidebar.expanded}
+				label={sidebar.pinned ? m.shell_close_menu() : m.shell_keep_menu_open()}
+				icon={sidebar.pinned ? 'i-lucide-chevrons-left' : 'i-lucide-chevrons-right'}
+				onclick={handlePin}
+			/>
+		</div>
 	</div>
 </aside>
 
@@ -114,7 +119,15 @@ $effect(() => {
 		height: var(--sidebar-item-size);
 	}
 
+	.pin {
+		display: none;
+	}
+
 	@media (min-width: 1024px) {
+		.pin {
+			display: block;
+		}
+
 		:global(:root[data-sidebar-restore]) aside {
 			width: var(--sidebar-expanded-width) !important;
 		}
