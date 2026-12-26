@@ -7,59 +7,6 @@ import { templateController } from '#lib/showcases/privacy/template-controller.t
 
 let { data } = $props();
 
-const principles = [
-	{
-		title: 'Data minimization',
-		body: 'We collect the smallest amount of data that lets the site work. No raw IPs, no third-party trackers, no fingerprinting.',
-		icon: 'i-lucide-minimize-2',
-		article: 'Art. 5(1)(c)',
-	},
-	{
-		title: 'Purpose limitation',
-		body: 'Each field has one stated purpose — operate the site, prevent abuse, or respond to your feedback. Nothing is repurposed silently.',
-		icon: 'i-lucide-target',
-		article: 'Art. 5(1)(b)',
-	},
-	{
-		title: 'Storage limitation',
-		body: 'Telemetry deletes itself on a daily cron. Consent records keep the legally-required proof window. Feedback you sent stays until you ask us to remove it.',
-		icon: 'i-lucide-timer',
-		article: 'Art. 5(1)(e)',
-	},
-	{
-		title: 'Transparency',
-		body: 'This page is the accountability surface. Every category we collect is documented with its lawful basis, in plain language, before you have to ask.',
-		icon: 'i-lucide-eye',
-		article: 'Art. 5(1)(a)',
-	},
-];
-
-const subPages = [
-	{
-		href: '/showcases/privacy/data',
-		icon: 'i-lucide-database',
-		title: 'What we collect',
-		body: 'Every field on every category, with the lawful basis spelled out.',
-	},
-	{
-		href: '/showcases/privacy/retention',
-		icon: 'i-lucide-timer',
-		title: 'How long we keep it',
-		body: `Every window we enforce, straight from the schedule — events ${data.retention.events}d, consent ${data.retention.consent}d.`,
-	},
-	{
-		href: '/showcases/privacy/rights',
-		icon: 'i-lucide-scale',
-		title: 'Your rights',
-		body: 'Access, erasure, objection — and how to exercise them.',
-	},
-	{
-		href: '/showcases/privacy/cookies',
-		icon: 'i-lucide-cookie',
-		title: 'Cookies',
-		body: 'The full inventory: name, category, duration, purpose.',
-	},
-];
 const sections = $derived([
 	{ id: 'privacy-controller', label: m.showcase_privacy_section_controller() },
 	{ id: 'privacy-principles', label: m.showcase_privacy_section_principles() },
@@ -84,7 +31,8 @@ const sections = $derived([
 			The data categories, cookies and rights on the next four pages describe what this codebase really does,
 			and every retention window is read from <code>src/lib/server/retention/schedule.ts</code>, so a changed
 			window changes the number on the page. The controller below is a template value: fill it from your own
-			operator record.
+			operator record. Who runs this site, and how to reach them, is on the
+			<a href={localizeHref('/impressum')}>legal notice</a>.
 		</p>
 	</section>
 
@@ -92,6 +40,7 @@ const sections = $derived([
 		<header class="section-head">
 			<h3 class="section-title">{m.showcase_privacy_section_controller()}</h3>
 			<Tag variant="muted" size="sm" label="GDPR Art. 13(1)(a)" />
+			<Tag variant="muted" size="sm" label={data.templateLabel} />
 		</header>
 		<dl class="controller-grid">
 			<div class="controller-row">
@@ -104,7 +53,7 @@ const sections = $derived([
 			</div>
 			<div class="controller-row">
 				<dt>Contact</dt>
-				<dd><a href="mailto:{templateController.email}">{templateController.email}</a></dd>
+				<dd>{templateController.email}</dd>
 			</div>
 			<div class="controller-row">
 				<dt>Scope</dt>
@@ -128,7 +77,7 @@ const sections = $derived([
 			<Tag variant="muted" size="sm" label="GDPR Art. 5" />
 		</header>
 		<div class="principle-grid">
-			{#each principles as p}
+			{#each data.principles as p}
 				<article class="principle-card">
 					<span class="principle-icon {p.icon}" aria-hidden="true"></span>
 					<div class="principle-body">
@@ -145,7 +94,7 @@ const sections = $derived([
 			<h3 class="section-title">{m.showcase_privacy_section_subpages()}</h3>
 		</header>
 		<div class="subpage-grid">
-			{#each subPages as s}
+			{#each data.subPages as s}
 				<a class="subpage-card" href={s.href}>
 					<span class="subpage-icon {s.icon}" aria-hidden="true"></span>
 					<h4>{s.title}</h4>

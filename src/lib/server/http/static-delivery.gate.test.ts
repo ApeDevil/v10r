@@ -7,7 +7,6 @@ import {
 	dynamicPublicRoute,
 	FORM_PAGE_FILES,
 	REQUEST_STATE,
-	SIGN_IN_FIRST_PAGES,
 	SIGNED_OUT_PAGE_FILES,
 } from './static-delivery.ts';
 
@@ -114,21 +113,17 @@ describe('static delivery gate', () => {
 			expect(FORM_PAGE_FILES, route).not.toContain(route);
 			expect(dynamicPublicRoute(route), route).toBe(route);
 			const server = existsSync(join(PUBLIC_DIR, route, '+page.server.ts')) ? pageServer(route) : '';
+			expect(readingLayouts(route), `${route}: a layout load reads the visitor`).toEqual([]);
+			if (/\blocals\b/.test(server)) {
+				expect(server, route).toMatch(
+					/export const load: PageServerLoad = async \(\{ locals \}\) => \{\s*if \(!locals\.user\)\s*return \{/,
+				);
+				continue;
+			}
 			if (server) expect(visitorIndependentLoads(route), route).toBe(true);
 			expect(server, route).not.toMatch(/Date\.now|new Date|Math\.random|randomUUID|getRequestEvent/);
 			const account = pageComponent(route).match(/(?:page\.data|\bdata)\.(?!form\b)\w+/g);
 			expect(new Set(account?.map((read) => read.split('.').at(-1))), route).toEqual(new Set(['session']));
-			expect(readingLayouts(route), `${route}: a layout load reads the visitor`).toEqual([]);
-		}
-	});
-
-	it('a page whose visitors the routing table sends to sign-in does so first in its load (#414)', () => {
-		for (const route of SIGN_IN_FIRST_PAGES) {
-			expect(DYNAMIC_PUBLIC_ROUTES[route], route).toBe('form');
-			expect(pageServer(route), route).toMatch(
-				/export const load: PageServerLoad = async \(\{ locals \}\) => \{\s*if \(!locals\.user\) redirect\(303, localizeHref\('\/auth\/login'\)\);/,
-			);
-			expect(readingLayouts(route), `${route}: a layout load reads the visitor`).toEqual([]);
 		}
 	});
 

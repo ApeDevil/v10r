@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Card } from '#lib/components/composites/index.ts';
+import { Card, SampleDataNotice } from '#lib/components/composites/index.ts';
 import { Cluster, Stack } from '#lib/components/layout/index.ts';
 import { Badge, Typography } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
@@ -35,6 +35,10 @@ const LANE_LABEL: Record<string, () => string> = {
 <Stack gap="6">
 	<p class="lead">{m.showcase_obs_overview_lead()}</p>
 
+	{#if data.sampleNotice}
+		<SampleDataNotice>{data.sampleNotice}</SampleDataNotice>
+	{/if}
+
 	<Card>
 		<Stack gap="3">
 			<Stack gap="1">
@@ -42,27 +46,23 @@ const LANE_LABEL: Record<string, () => string> = {
 				<p class="text-muted text-fluid-sm">{m.showcase_obs_overview_field_desc()}</p>
 			</Stack>
 
-			{#if data.vitals.length === 0}
-				<p class="text-muted text-fluid-sm">{m.perf_empty()}</p>
-			{:else}
-				<div class="grid">
-					{#each data.vitals as v (v.metric)}
-						<div class="stat" class:provisional={v.provisional}>
-							<Cluster justify="between" align="center">
-								<span class="stat-label">{v.metric}</span>
-								<Badge variant={verdictVariant(v.verdict)}>{verdictLabel(v.verdict)}</Badge>
-							</Cluster>
-							<span class="stat-value">{formatVital(v.metric, v.p75)}</span>
-							<span class="stat-meta">
-								{m.perf_samples({ count: v.samples })}
-								{#if v.provisional}
-									· <em>{m.perf_provisional()}</em>
-								{/if}
-							</span>
-						</div>
-					{/each}
-				</div>
-			{/if}
+			<div class="grid">
+				{#each data.vitals as v (v.metric)}
+					<div class="stat" class:provisional={v.provisional}>
+						<Cluster justify="between" align="center">
+							<span class="stat-label">{v.metric}</span>
+							<Badge variant={verdictVariant(v.verdict)}>{verdictLabel(v.verdict)}</Badge>
+						</Cluster>
+						<span class="stat-value">{formatVital(v.metric, v.p75)}</span>
+						<span class="stat-meta">
+							{m.perf_samples({ count: v.samples })}
+							{#if v.provisional}
+								· <em>{m.perf_provisional()}</em>
+							{/if}
+						</span>
+					</div>
+				{/each}
+			</div>
 		</Stack>
 	</Card>
 
@@ -73,27 +73,23 @@ const LANE_LABEL: Record<string, () => string> = {
 				<p class="text-muted text-fluid-sm">{m.showcase_obs_overview_origin_desc()}</p>
 			</Stack>
 
-			{#if data.origins.total === 0}
-				<p class="text-muted text-fluid-sm">{m.perf_empty()}</p>
-			{:else}
-				<div class="origin-strip" role="img" aria-label={m.admin_perf_origin_share({ pct: String(data.origins.prodShare) })}>
-					{#each data.origins.census as row (row.origin)}
-						<div class="origin-seg origin-{row.origin}" style="flex-grow: {row.samples}"></div>
-					{/each}
-				</div>
-				<Cluster gap="4" wrap>
-					{#each data.origins.census as row (row.origin)}
-						<span class="origin-key">
-							<span class="origin-dot origin-{row.origin}" aria-hidden="true"></span>
-							{LANE_LABEL[row.origin]?.() ?? row.origin}
-							<strong>{row.samples}</strong>
-						</span>
-					{/each}
-				</Cluster>
-				<p class="text-muted text-fluid-sm">
-					{m.showcase_obs_overview_origin_note({ pct: String(data.origins.prodShare) })}
-				</p>
-			{/if}
+			<div class="origin-strip" role="img" aria-label={m.admin_perf_origin_share({ pct: String(data.origins.prodShare) })}>
+				{#each data.origins.census as row (row.origin)}
+					<div class="origin-seg origin-{row.origin}" style="flex-grow: {row.samples}"></div>
+				{/each}
+			</div>
+			<Cluster gap="4" wrap>
+				{#each data.origins.census as row (row.origin)}
+					<span class="origin-key">
+						<span class="origin-dot origin-{row.origin}" aria-hidden="true"></span>
+						{LANE_LABEL[row.origin]?.() ?? row.origin}
+						<strong>{row.samples}</strong>
+					</span>
+				{/each}
+			</Cluster>
+			<p class="text-muted text-fluid-sm">
+				{m.showcase_obs_overview_origin_note({ pct: String(data.origins.prodShare) })}
+			</p>
 		</Stack>
 	</Card>
 

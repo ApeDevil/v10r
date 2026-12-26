@@ -4,7 +4,7 @@ import { dynamicSchema } from '#lib/schemas/showcase/patterns.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async () => {
-	const form = await superValidate({ title: '', tags: [] as string[] }, valibot(dynamicSchema));
+	const form = await superValidate({ title: '', tags: [] as string[] }, valibot(dynamicSchema), { errors: false });
 	return { form };
 };
 

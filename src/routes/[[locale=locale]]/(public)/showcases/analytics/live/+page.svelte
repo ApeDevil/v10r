@@ -1,4 +1,5 @@
 <script lang="ts">
+import { onMount } from 'svelte';
 import { Button } from '#lib/components/primitives/index.ts';
 import { getFormattingLocale } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
@@ -12,6 +13,8 @@ import {
 	type SyntheticEvent,
 	syntheticEvent,
 	syntheticEventDelayMs,
+	syntheticHistory,
+	syntheticSessionCount,
 } from '#lib/showcases/analytics/synthetic-event.ts';
 import { page } from '$app/state';
 import MetricCard from '../_components/MetricCard.svelte';
@@ -34,6 +37,13 @@ function addEvent(event: SyntheticEvent) {
 	events = [{ ...event, id: ++received }, ...events].slice(0, 50);
 	minuteBuckets[minuteBuckets.length - 1]++;
 }
+
+onMount(() => {
+	const history = syntheticHistory();
+	events = history.events.map((event) => ({ ...event, id: ++received }));
+	minuteBuckets = history.minuteBuckets;
+	activeSessions = syntheticSessionCount();
+});
 
 $effect(() => {
 	session = startLiveStreamSession({
@@ -142,13 +152,7 @@ const eventTypeIcon: Record<string, string> = {
 		description={m.showcase_analytics_live_desc_feed()}
 	>
 		{#snippet chart()}
-			{#if events.length === 0}
-				<div class="empty-feed">
-					<span class="i-lucide-radio text-icon-lg" aria-hidden="true"></span>
-					<p>{m.showcase_analytics_live_empty_title()}</p>
-					<p class="text-fluid-xs">{m.showcase_analytics_live_empty_desc()}</p>
-				</div>
-			{:else}
+			{#if events.length > 0}
 				<div class="event-feed" role="log" aria-live="polite" aria-label={m.showcase_analytics_live_aria_feed()}>
 					{#each events as event (event.id)}
 						<div class="event-row">
@@ -237,16 +241,6 @@ const eventTypeIcon: Record<string, string> = {
 		.live-metrics {
 			grid-template-columns: 1fr;
 		}
-	}
-
-	.empty-feed {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: var(--spacing-2);
-		padding: var(--spacing-8) 0;
-		color: var(--color-muted);
-		text-align: center;
 	}
 
 	.event-feed {

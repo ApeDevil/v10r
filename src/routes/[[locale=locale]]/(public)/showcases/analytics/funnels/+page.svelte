@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Alert } from '#lib/components/composites/index.ts';
+import { SampleDataNotice } from '#lib/components/composites/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import DateRangePresets from '../_components/DateRangePresets.svelte';
 import FunnelChart from '../_components/FunnelChart.svelte';
@@ -9,15 +9,9 @@ import ChartSection from '../_sections/ChartSection.svelte';
 let { data } = $props();
 
 const overallConversion = $derived(
-	data.funnel.length >= 2 ? Math.round((data.funnel[data.funnel.length - 1].count / data.funnel[0].count) * 100) : 0,
+	Math.round((data.funnel[data.funnel.length - 1].count / data.funnel[0].count) * 100),
 );
 </script>
-
-{#if data.error}
-	<Alert variant="error" title={m.showcase_analytics_shared_error_title()}>
-		<code>{data.error}</code>
-	</Alert>
-{/if}
 
 <div class="funnels-layout">
 	<div class="funnels-controls">
@@ -29,66 +23,64 @@ const overallConversion = $derived(
 		</div>
 	</div>
 
-	{#if data.funnel.length > 0}
-		<div class="conversion-banner">
-			<span class="conversion-label">{m.showcase_analytics_funnels_conversion_label()}</span>
-			<span class="conversion-value">{overallConversion}%</span>
-			<span class="conversion-detail">
-				{m.showcase_analytics_funnels_conversion_visitors({ count: data.funnel[0].count.toLocaleString() })}
-				&rarr;
-				{m.showcase_analytics_funnels_conversion_signups({ count: data.funnel[data.funnel.length - 1].count.toLocaleString() })}
-			</span>
-		</div>
-
-		<ChartSection
-			title={m.showcase_analytics_funnels_chart_funnel()}
-			description={m.showcase_analytics_funnels_desc_funnel()}
-		>
-			{#snippet chart()}
-				<FunnelChart steps={data.funnel} />
-			{/snippet}
-		</ChartSection>
-
-		<ChartSection title={m.showcase_analytics_funnels_chart_breakdown()} description={m.showcase_analytics_funnels_desc_breakdown()}>
-			{#snippet chart()}
-				<table class="funnel-table" aria-label={m.showcase_analytics_funnels_aria_table()}>
-					<thead>
-						<tr>
-							<th scope="col">{m.showcase_analytics_funnels_col_step()}</th>
-							<th scope="col">{m.showcase_analytics_funnels_col_path()}</th>
-							<th scope="col" class="numeric">{m.showcase_analytics_funnels_col_sessions()}</th>
-							<th scope="col" class="numeric">{m.showcase_analytics_funnels_col_rate()}</th>
-							<th scope="col" class="numeric">{m.showcase_analytics_funnels_col_dropoff()}</th>
-						</tr>
-					</thead>
-					<tbody>
-						{#each data.funnel as step, i}
-							{@const prev = i > 0 ? data.funnel[i - 1].count : step.count}
-							{@const dropoff = i > 0 ? prev - step.count : 0}
-							{@const dropPct = prev > 0 ? Math.round((dropoff / prev) * 100) : 0}
-							<tr>
-								<td class="step-label">{step.label}</td>
-								<td><code>{step.path}</code></td>
-								<td class="numeric">{step.count.toLocaleString()}</td>
-								<td class="numeric">{step.rate}%</td>
-								<td class="numeric dropoff">
-									{#if i > 0}
-										-{dropoff.toLocaleString()} ({dropPct}%)
-									{:else}
-										—
-									{/if}
-								</td>
-							</tr>
-						{/each}
-					</tbody>
-				</table>
-			{/snippet}
-		</ChartSection>
-	{:else if !data.error}
-		<Alert variant="info" title={m.showcase_analytics_funnels_alert_title()}>
-			<p>{m.showcase_analytics_funnels_alert_desc()}</p>
-		</Alert>
+	{#if data.sampleNotice}
+		<SampleDataNotice>{data.sampleNotice}</SampleDataNotice>
 	{/if}
+
+	<div class="conversion-banner">
+		<span class="conversion-label">{m.showcase_analytics_funnels_conversion_label()}</span>
+		<span class="conversion-value">{overallConversion}%</span>
+		<span class="conversion-detail">
+			{m.showcase_analytics_funnels_conversion_visitors({ count: data.funnel[0].count.toLocaleString() })}
+			&rarr;
+			{m.showcase_analytics_funnels_conversion_connects({ count: data.funnel[data.funnel.length - 1].count.toLocaleString() })}
+		</span>
+	</div>
+
+	<ChartSection
+		title={m.showcase_analytics_funnels_chart_funnel()}
+		description={m.showcase_analytics_funnels_desc_funnel()}
+	>
+		{#snippet chart()}
+			<FunnelChart steps={data.funnel} />
+		{/snippet}
+	</ChartSection>
+
+	<ChartSection title={m.showcase_analytics_funnels_chart_breakdown()} description={m.showcase_analytics_funnels_desc_breakdown()}>
+		{#snippet chart()}
+			<table class="funnel-table" aria-label={m.showcase_analytics_funnels_aria_table()}>
+				<thead>
+					<tr>
+						<th scope="col">{m.showcase_analytics_funnels_col_step()}</th>
+						<th scope="col">{m.showcase_analytics_funnels_col_path()}</th>
+						<th scope="col" class="numeric">{m.showcase_analytics_funnels_col_sessions()}</th>
+						<th scope="col" class="numeric">{m.showcase_analytics_funnels_col_rate()}</th>
+						<th scope="col" class="numeric">{m.showcase_analytics_funnels_col_dropoff()}</th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each data.funnel as step, i}
+						{@const prev = i > 0 ? data.funnel[i - 1].count : step.count}
+						{@const dropoff = i > 0 ? prev - step.count : 0}
+						{@const dropPct = prev > 0 ? Math.round((dropoff / prev) * 100) : 0}
+						<tr>
+							<td class="step-label">{step.label}</td>
+							<td><code>{step.path}</code></td>
+							<td class="numeric">{step.count.toLocaleString()}</td>
+							<td class="numeric">{step.rate}%</td>
+							<td class="numeric dropoff">
+								{#if i > 0}
+									-{dropoff.toLocaleString()} ({dropPct}%)
+								{:else}
+									—
+								{/if}
+							</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		{/snippet}
+	</ChartSection>
 </div>
 
 <style>

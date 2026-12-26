@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Card, DiagGrid, DiagRow, EmptyState, NavSection } from '#lib/components/composites/index.ts';
+import { Card, DiagGrid, DiagRow, EmptyState, NavSection, SignInNotice } from '#lib/components/composites/index.ts';
 import { Cluster, Stack } from '#lib/components/layout/index.ts';
 import { Badge, Button, Spinner } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
@@ -13,15 +13,17 @@ let { data } = $props();
 
 let refreshing = $state(false);
 
-let sseStatus = $state<NotificationStreamStatus>('connecting');
+let streamStatus = $state<NotificationStreamStatus>('connecting');
+const sseStatus = $derived(data.signedOut ? 'connected' : streamStatus);
 let unreadCount = $state(0);
 let lastEvent = $state<{ type: string; time: string } | null>(null);
 let reconnect = $state<() => void>();
 
 $effect(() => {
+	if (data.signedOut) return;
 	const stream = followNotificationStream({
 		onStatus: (status) => {
-			sseStatus = status;
+			streamStatus = status;
 		},
 		onUnread: (count) => {
 			unreadCount = count;
@@ -43,6 +45,10 @@ const sections = $derived([
 <NavSection {sections} />
 
 <Stack gap="6">
+	{#if data.signedOut}
+		<SignInNotice />
+	{/if}
+
 	<Card id="pipeline-sse">
 		{#snippet header()}
 			<h2 class="text-fluid-lg font-semibold">{m.showcase_notifications_pipeline_card_sse()}</h2>
@@ -92,7 +98,7 @@ const sections = $derived([
 						};
 					}}
 				>
-					<Button type="submit" variant="outline" size="sm" disabled={refreshing}>
+					<Button type="submit" variant="outline" size="sm" disabled={data.signedOut || refreshing}>
 						{#if refreshing}
 							<Spinner size="xs" class="mr-2" />
 						{/if}

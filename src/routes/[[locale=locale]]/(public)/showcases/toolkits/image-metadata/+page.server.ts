@@ -17,7 +17,24 @@ import {
 import { getVisionProvider, loadProviderRegistry } from '#lib/server/ai/index.ts';
 import { ImageMetaError, ingestImage, saveImageMetadata } from '#lib/server/imagemeta/index.ts';
 import { getImagemetaReadUrl } from '#lib/server/store/image.ts';
+import { SAMPLE_IMAGE } from '../sample-image';
 import type { Actions, PageServerLoad } from './$types';
+
+const signInFirst = () =>
+	localizeHref(`/auth/login?returnTo=${encodeURIComponent('/showcases/toolkits/image-metadata')}`);
+
+const sampleForm = () =>
+	superValidate(
+		{
+			...emptyImageMetadata(''),
+			title: SAMPLE_IMAGE.title,
+			caption: SAMPLE_IMAGE.caption,
+			altText: SAMPLE_IMAGE.altText,
+			keywords: [...SAMPLE_IMAGE.keywords],
+		},
+		valibot(imageMetadataSaveSchema),
+		{ errors: false },
+	);
 
 /**
  * Defensively parse the `fieldProvenance` JSON hidden field into a complete
@@ -47,12 +64,13 @@ function parseProvenance(raw: FormDataEntryValue | null): FieldProvenance {
 }
 
 export const load: PageServerLoad = async ({ locals }) => {
-	if (!locals.user) redirect(303, localizeHref('/auth/login'));
+	if (!locals.user) return { form: await sampleForm(), aiAvailable: false, sample: SAMPLE_IMAGE };
 
 	const form = await superValidate(emptyImageMetadata(''), valibot(imageMetadataSaveSchema));
 
 	return {
 		form,
+		sample: null,
 		aiAvailable: await loadProviderRegistry()
 			.then((registry) => !!getVisionProvider(registry, locals.user?.id))
 			.catch(() => false),
@@ -66,7 +84,7 @@ export const actions: Actions = {
 	 * into the hidden field and reads exif for the GPS opt-in row.
 	 */
 	upload: async ({ request, locals }) => {
-		if (!locals.user) redirect(303, localizeHref('/auth/login'));
+		if (!locals.user) redirect(303, signInFirst());
 
 		const formData = await request.formData();
 		const file = formData.get('image');
@@ -103,7 +121,7 @@ export const actions: Actions = {
 	 * nested field), parsed defensively above.
 	 */
 	save: async ({ request, locals }) => {
-		if (!locals.user) redirect(303, localizeHref('/auth/login'));
+		if (!locals.user) redirect(303, signInFirst());
 
 		const formData = await request.formData();
 		const form = await superValidate(formData, valibot(imageMetadataSaveSchema));

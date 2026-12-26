@@ -186,22 +186,6 @@ describe('staticDeliveryRoutes', () => {
 		}
 	});
 
-	it('sends a visitor without a session to sign-in in their language, and leaves everyone else to the page (#414)', () => {
-		const fromFunction = { answeredBy: 'function', target: `${PUBLIC_ROUTE_PREFIX}/showcases/notifications/send` };
-		for (const prefix of ['', '/de', '/ru']) {
-			const page = `${prefix}/showcases/notifications/send`;
-			for (const cookie of ['', 'PARAGLIDE_LOCALE=ru', 'better-auth.session_token=forged', 'v10r_debug_owner=1']) {
-				const answer = request(page, { cookie });
-				expect(answer).toMatchObject({ answeredBy: 'route', status: 303 });
-				expect(answer.headers).toMatchObject({ Location: `${prefix}/auth/login`, 'Cache-Control': 'private, no-store' });
-			}
-			for (const name of ['better-auth.session_token', '__Secure-better-auth.session_token'])
-				expect(request(page, { cookie: `a=b; ${name}=${signed}; c=d` })).toMatchObject(fromFunction);
-			expect(request(page, {}, 'POST')).toMatchObject(fromFunction);
-			expect(request(`${page}/__data.json`)).toMatchObject(fromFunction);
-		}
-	});
-
 	it('redirects the trailing-slash address of a page file', () => {
 		const answer = request('/ru/docs/stack/redis/');
 		expect(answer).toMatchObject({ answeredBy: 'route', status: 308 });

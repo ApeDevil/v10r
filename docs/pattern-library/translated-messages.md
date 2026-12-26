@@ -10,7 +10,7 @@ category: "Internationalization (i18n)"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Internationalization (i18n) · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 2/3 invariants verified · **Risk:** low — build-time compiled output, no runtime service
+**Category:** Internationalization (i18n) · **Tier:** deep · **Maturity (derived):** implemented (health: 1 invalid-observation · 1 unverified-showcase) · 0/3 invariants verified · **Risk:** low — build-time compiled output, no runtime service
 
 Compile-time translated messages via Paraglide JS v2 in inlang's message format, authored as per-language JSON files that compile to typed functions.
 
@@ -44,7 +44,7 @@ Compile-time translated messages via Paraglide JS v2 in inlang's message format,
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/i18n/plurals.test.ts` — verifies (passed, current) · covers every-plural-form, no-foreign-syntax · claims: No en, de or ru message contains ICU plural or select syntax, and every counted variant message carries each CLDR category of its locale or a catch-all. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/i18n/plurals.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/i18n/plurals.test.ts))
+- unit-test `src/lib/i18n/plurals.test.ts` — invalid observation · covers every-plural-form, no-foreign-syntax · claims: No en, de or ru message contains ICU plural or select syntax, and every counted variant message carries each CLDR category of its locale or a catch-all. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/i18n/plurals.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/i18n/plurals.test.ts))
 
 ## Proof
 
@@ -52,8 +52,8 @@ _What each check covers and its current result (generated ledger)._
 
 ## Invariants
 
-- `every-plural-form` [verified] A counted message has a form for each plural category of its language, or a catch-all.
-- `no-foreign-syntax` [verified] No message uses ICU plural or select syntax, which this message format prints as plain text.
+- `every-plural-form` [not verified] A counted message has a form for each plural category of its language, or a catch-all.
+- `no-foreign-syntax` [not verified] No message uses ICU plural or select syntax, which this message format prints as plain text.
 - `locale-is-passed` [not verified] Server code gets the locale as an argument; it never reads it from a page or a global while answering.
 
 ## Emulation notes

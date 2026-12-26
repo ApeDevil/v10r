@@ -37,7 +37,7 @@ Every public page is a file on the CDN unless a typed declaration says why it mu
 
 ## Code
 
-- `src/lib/server/http/static-delivery.ts` — DYNAMIC_PUBLIC_ROUTES, REQUEST_STATE, FORM_PAGE_FILES, SIGN_IN_FIRST_PAGES ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/static-delivery.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/static-delivery.ts))
+- `src/lib/server/http/static-delivery.ts` — DYNAMIC_PUBLIC_ROUTES, REQUEST_STATE, FORM_PAGE_FILES, SIGNED_OUT_PAGE_FILES ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/static-delivery.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/static-delivery.ts))
 - `src/lib/server/http/render-budget.ts` — RENDER_BUDGET for request state, DYNAMIC_RENDER_BUDGET for dynamic pages ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/render-budget.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/render-budget.ts))
 - `src/lib/server/http/render-budget.hook.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/render-budget.hook.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/render-budget.hook.ts))
 - `scripts/build/static-delivery-routes.ts` — Writes the declarations into the deployment routing table ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/build/static-delivery-routes.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/build/static-delivery-routes.ts))

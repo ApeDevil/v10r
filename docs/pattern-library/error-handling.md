@@ -10,7 +10,7 @@ category: "Architecture & Request Pipeline"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** proven (health: 1 unverified-showcase) · 4/4 invariants verified · **Risk:** low — structural pattern, no external services
+**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** implemented (health: 2 invalid-observation · 1 unverified-showcase) · 0/4 invariants verified · **Risk:** low — structural pattern, no external services
 
 Classifies errors into expected, unexpected, form, and API categories, each with its own mechanism: error() in a load, handleError for faults, fail() in an action, a returned apiError() in an endpoint.
 
@@ -41,10 +41,10 @@ Classifies errors into expected, unexpected, form, and API categories, each with
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/server/http/error-report.test.ts` — verifies (passed, current) · covers faults-logged-once, log-has-no-message · claims: handleError gives faults an errorId and one log line and leaves errors thrown on purpose with their own body. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/error-report.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/error-report.test.ts))
-- unit-test `src/lib/server/http/error-envelope.gate.test.ts` (1 selected test group) — verifies (passed, current) · covers one-api-shape, endpoints-return-errors · claims: Every endpoint under /api returns the { error: { code, message } } envelope and never throws the framework error. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/error-envelope.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/error-envelope.gate.test.ts))
+- unit-test `src/lib/server/http/error-report.test.ts` — invalid observation · covers faults-logged-once, log-has-no-message · claims: handleError gives faults an errorId and one log line and leaves errors thrown on purpose with their own body. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/error-report.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/error-report.test.ts))
+- unit-test `src/lib/server/http/error-envelope.gate.test.ts` (1 selected test group) — invalid observation · covers one-api-shape, endpoints-return-errors · claims: Every endpoint under /api returns the { error: { code, message } } envelope and never throws the framework error. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/error-envelope.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/error-envelope.gate.test.ts))
 
 ## Proof
 
@@ -52,10 +52,10 @@ _What each check covers and its current result (generated ledger; proven = every
 
 ## Invariants
 
-- `faults-logged-once` [verified] An unexpected error gets an id and one log line; an error thrown on purpose gets neither.
-- `log-has-no-message` [verified] The log line holds the error’s type and stack frames, never its text, which may repeat a secret or a query.
-- `one-api-shape` [verified] Every endpoint answers an error as { error: { code, message } }, except where a protocol defines the body.
-- `endpoints-return-errors` [verified] An endpoint returns its error; it never throws the framework’s, whose body has another shape.
+- `faults-logged-once` [not verified] An unexpected error gets an id and one log line; an error thrown on purpose gets neither.
+- `log-has-no-message` [not verified] The log line holds the error’s type and stack frames, never its text, which may repeat a secret or a query.
+- `one-api-shape` [not verified] Every endpoint answers an error as { error: { code, message } }, except where a protocol defines the body.
+- `endpoints-return-errors` [not verified] An endpoint returns its error; it never throws the framework’s, whose body has another shape.
 
 ## Emulation notes
 

@@ -11,9 +11,7 @@ const animationNames = ['Survey', 'Walk', 'Run'];
 </script>
 <div class="page">
 	<ShowcaseHead />
-</div>
 
-<div class="controls">
 	<ToggleGroup
 		items={animationNames.map((anim) => ({ value: anim }))}
 		bind:value={() => currentAnimation, (v) => { if (v) currentAnimation = v; }}
@@ -50,30 +48,5 @@ const animationNames = ['Survey', 'Walk', 'Run'];
 	.container {
 		width: 100%;
 		height: 100vh;
-	}
-	.controls {
-		position: absolute;
-		top: var(--spacing-4);
-		left: var(--spacing-4);
-		z-index: 5;
-		display: flex;
-		gap: var(--spacing-2);
-	}
-	.controls :global(.toggle-group) {
-		gap: var(--spacing-2);
-	}
-	.controls :global(.toggle-group .toggle-group-item) {
-		height: auto;
-		padding: var(--spacing-2) var(--spacing-4);
-		background: var(--color-subtle);
-		color: var(--color-fg);
-		border: none;
-		border-radius: var(--radius-sm);
-		font-weight: 400;
-		cursor: pointer;
-	}
-	.controls :global(.toggle-group .toggle-group-item[data-state='on']) {
-		background: var(--color-primary);
-		color: var(--color-bg);
 	}
 </style>

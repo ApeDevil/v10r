@@ -63,6 +63,16 @@ describe('font view bound', () => {
 		expect(fontFaces(css).map((face) => face.subset)).toEqual(['latin', 'cyrillic']);
 	});
 
+	it('names the file alone, whether the stylesheet addresses it relatively or from the root', () => {
+		const rule = (address: string) => `@font-face{font-family:Inter;src:url(${address}) format("woff2")}`;
+		for (const address of [
+			'./inter-latin-wght-normal.x.woff2',
+			'/_app/immutable/assets/inter-latin-wght-normal.x.woff2',
+		]) {
+			expect(fontFaces(rule(address)).map((face) => face.file)).toEqual(['inter-latin-wght-normal.x.woff2']);
+		}
+	});
+
 	it('takes the heaviest locale and grows when a style gains a face', () => {
 		const subsets = { en: ['latin'], ru: ['latin', 'cyrillic'] };
 		expect(fontViewBytes(fontFaces(css), sizes, styles, subsets)).toEqual({ bytes: 70_000, style: 'T1', locale: 'ru' });

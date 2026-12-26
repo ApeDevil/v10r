@@ -14,12 +14,9 @@ $effect(() => {
 });
 </script>
 
-<svelte:head>
-	<title>{page.status} — {m.showcase_auth_title()}</title>
-</svelte:head>
-
 <ErrorDisplay
 	status={page.status}
+	title={m.showcase_auth_error_heading()}
 	message={page.error?.message}
 	errorId={page.error?.errorId}
 >

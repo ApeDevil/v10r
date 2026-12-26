@@ -1,24 +1,25 @@
 import { fail } from '@sveltejs/kit';
+import * as m from '#lib/paraglide/messages.js';
 import { ipLimitKey } from '#lib/server/abuse/index.ts';
 import { classifyCacheError } from '#lib/server/cache/errors.ts';
 import { commandFields } from '#lib/server/http/command-form.ts';
 import { setString, slideTtl } from '#lib/server/showcases/cache/mutations.ts';
-import { checkRateLimit, getTtlSnapshot, listShowcaseEntries } from '#lib/server/showcases/cache/queries.ts';
+import { checkRateLimit, getTtlSnapshot } from '#lib/server/showcases/cache/queries.ts';
+import { showcaseView } from '#lib/server/showcases/cache/showcase-view.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async () => {
-	try {
-		const allEntries = await listShowcaseEntries();
-		// The listing already carries each TTL: no second command per key.
-		const snapshots = allEntries
-			.filter((e) => e.key.includes(':ttl:') || e.ttl > 0)
-			.map((e) => ({ key: e.key, remainingSeconds: e.ttl, isExpired: e.ttl === -2 }));
+	const { entries, sample } = await showcaseView();
+	// The listing already carries each TTL: no second command per key.
+	const snapshots = entries
+		.filter((e) => e.key.includes(':ttl:') || e.ttl > 0)
+		.map((e) => ({ key: e.key, remainingSeconds: e.ttl, isExpired: e.ttl === -2 }));
 
-		return { snapshots };
-	} catch (err) {
-		const cacheErr = classifyCacheError(err);
-		return { snapshots: [], error: cacheErr.message };
-	}
+	return {
+		snapshots,
+		sample,
+		sampleNotice: sample ? m.showcase_db_cache_sample() : null,
+	};
 };
 
 /** A free-text field: absent or a file reads as empty, never as a cast `null`. */

@@ -19,6 +19,8 @@ const PRESETS: Record<string, string> = {
 
 const VALID_TYPES = Object.keys(PRESETS);
 
+const signInFirst = () => localizeHref(`/auth/login?returnTo=${encodeURIComponent('/showcases/notifications/send')}`);
+
 /**
  * A send fans out to every channel the account connected: email, Telegram, Discord, web push.
  * Email and the bots have free quotas, so a showcase send is bounded per account.
@@ -26,16 +28,17 @@ const VALID_TYPES = Object.keys(PRESETS);
 const sendLimiter = createLimiter('rl:showcase:notification-send', 10, '1 h');
 
 export const load: PageServerLoad = async ({ locals }) => {
-	if (!locals.user) redirect(303, localizeHref('/auth/login'));
+	if (!locals.user) return { signedOut: true, notificationTypes: VALID_TYPES };
 
 	return {
+		signedOut: false,
 		notificationTypes: VALID_TYPES,
 	};
 };
 
 export const actions: Actions = {
 	quickSend: async ({ request, locals }) => {
-		if (!locals.user) redirect(303, localizeHref('/auth/login'));
+		if (!locals.user) redirect(303, signInFirst());
 		if (!(await sendLimiter.limit(locals.user.id)).success) {
 			return fail(429, { error: 'Ten showcase sends an hour. Try again later.' });
 		}
@@ -58,7 +61,7 @@ export const actions: Actions = {
 	},
 
 	customSend: async ({ request, locals }) => {
-		if (!locals.user) redirect(303, localizeHref('/auth/login'));
+		if (!locals.user) redirect(303, signInFirst());
 		if (!(await sendLimiter.limit(locals.user.id)).success) {
 			return fail(429, { error: 'Ten showcase sends an hour. Try again later.' });
 		}

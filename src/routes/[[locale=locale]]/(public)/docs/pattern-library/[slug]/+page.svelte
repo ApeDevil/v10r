@@ -20,6 +20,7 @@ const RELATION = { builds_on: 'foundation', composes: 'part of the procedure', r
 	]}
 	backHref="/docs/pattern-library"
 	backLabel="Pattern Library"
+	foldedAs={data.lead?.copy.details}
 >
 	{#if data.lead}<PatternLead {...data.lead} />{/if}
 </DocPage>

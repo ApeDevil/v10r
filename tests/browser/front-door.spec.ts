@@ -108,3 +108,12 @@ test('the menu leads to Patterns, and the footer to the blog', async ({ page }) 
 	await expect(menu.locator('[aria-current="page"]')).toHaveText('Patterns');
 	await expect(page.locator('footer').getByRole('link', { name: 'Blog' })).toHaveAttribute('href', '/blog');
 });
+
+test('a pattern page opens with plain words and keeps the full record closed', async ({ page }) => {
+	await page.goto('/docs/pattern-library/toasts');
+	await expect(page.getByRole('heading', { name: 'Use it', exact: true })).toBeVisible();
+	const code = page.getByRole('heading', { name: 'Code', exact: true });
+	await expect(code).toBeHidden();
+	await page.getByText('The full record, in English').click();
+	await expect(code).toBeVisible();
+});

@@ -8,6 +8,8 @@ import { addressPattern, dataPreloadIsFile, RENDERED_ADDRESSES, RENDERED_REQUEST
 const LOCALE_DIR = join(process.cwd(), 'src/routes/[[locale=locale]]');
 const PUBLIC_DIR = join(LOCALE_DIR, '(public)');
 const ANONYMOUS_RENDERED = ['/auth/*'];
+/** The browser's router never matches these (`src/params.ts`), so it asks for no data there. */
+const isUnrouted = (route: string) => route.includes('=unrouted]');
 
 function pageRoutes(dir: string, root: string): string[] {
 	const here = existsSync(join(dir, '+page.svelte')) ? [dir.slice(root.length) || '/'] : [];
@@ -33,7 +35,9 @@ const preloadsFile = (path: string, cookies = '') => dataPreloadIsFile(new URL(p
 describe('preload policy gate', () => {
 	it('holds data back for every declared rendered public route, and for sign-in', () => {
 		const declared = [...Object.keys(DYNAMIC_PUBLIC_ROUTES), ...ANONYMOUS_RENDERED];
-		const samples = declared.map((route) => addressOf(route.replace(/\/\*$/, '/sample')));
+		const samples = declared
+			.filter((route) => !isUnrouted(route))
+			.map((route) => addressOf(route.replace(/\/\*$/, '/sample')));
 		expect(samples.filter((path) => preloadsFile(path))).toEqual([]);
 	});
 

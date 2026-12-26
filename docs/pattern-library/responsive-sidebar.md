@@ -10,7 +10,7 @@ category: "App Shell & Navigation"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** App Shell & Navigation · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 3/4 invariants verified · **Risk:** low — structural pattern, no external services
+**Category:** App Shell & Navigation · **Tier:** deep · **Maturity (derived):** implemented (health: 2 invalid-observation · 1 unverified-showcase) · 0/4 invariants verified · **Risk:** low — structural pattern, no external services
 
 Implements an asymmetric responsive sidebar — a persistent hover-expanding rail on desktop and an off-canvas thumb-accessible drawer on mobile, triggered by a FAB.
 
@@ -45,8 +45,8 @@ Implements an asymmetric responsive sidebar — a persistent hover-expanding rai
 
 _What each check covers and its current result (generated ledger)._
 
-- browser-test `tests/browser/frontend-contracts.spec.ts` (1 selected test group) — verifies (passed, current) · covers drawer-yields · claims: The mobile drawer yields to a dialog opened from it ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/frontend-contracts.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/frontend-contracts.spec.ts))
-- unit-test `src/lib/state/sidebar-width.test.ts` (1 selected test group) — verifies (passed, current) · covers first-paint-width, bad-width-ignored · claims: The width drawn before hydration is the width the hydrated shell sets ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/sidebar-width.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/sidebar-width.test.ts))
+- browser-test `tests/browser/frontend-contracts.spec.ts` (1 selected test group) — invalid observation · covers drawer-yields · claims: The mobile drawer yields to a dialog opened from it ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/frontend-contracts.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/frontend-contracts.spec.ts))
+- unit-test `src/lib/state/sidebar-width.test.ts` (1 selected test group) — invalid observation · covers first-paint-width, bad-width-ignored · claims: The width drawn before hydration is the width the hydrated shell sets ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/sidebar-width.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/sidebar-width.test.ts))
 
 ## Proof
 
@@ -54,9 +54,9 @@ _What each check covers and its current result (generated ledger)._
 
 ## Invariants
 
-- `first-paint-width` [verified] The width drawn before the script runs is the width the running shell sets, for every width a visitor can choose.
-- `bad-width-ignored` [verified] A stored width that is not a whole number in range counts as none.
-- `drawer-yields` [verified] The phone drawer gives way to a dialog opened from it, and focus comes back when the dialog closes.
+- `first-paint-width` [not verified] The width drawn before the script runs is the width the running shell sets, for every width a visitor can choose.
+- `bad-width-ignored` [not verified] A stored width that is not a whole number in range counts as none.
+- `drawer-yields` [not verified] The phone drawer gives way to a dialog opened from it, and focus comes back when the dialog closes.
 - `pinned-stays-open` [not verified] A pinned sidebar does not collapse when the pointer or the focus leaves it.
 
 ## Emulation notes

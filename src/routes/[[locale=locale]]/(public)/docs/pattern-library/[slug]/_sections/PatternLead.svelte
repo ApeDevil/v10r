@@ -25,7 +25,6 @@ interface Props {
 		| 'needs'
 		| 'neededBy'
 		| 'services'
-		| 'details'
 		| 'copy'
 		| 'copied',
 		string
@@ -91,8 +90,6 @@ let { plate, live, buildable, use, copy }: Props = $props();
 		{@render links(copy.needs, use.buildsOn)}
 		{@render links(copy.neededBy, use.neededBy)}
 	</dl>
-
-	<p class="details">{copy.details}</p>
 </div>
 
 <style>
@@ -156,12 +153,5 @@ let { plate, live, buildable, use, copy }: Props = $props();
 	.lead a:not(:global(.bg-primary)) {
 		color: var(--color-primary);
 		text-underline-offset: 0.2em;
-	}
-
-	.details {
-		padding-top: var(--spacing-4);
-		border-top: 1px solid var(--color-border);
-		font-size: var(--text-sm);
-		color: var(--color-muted);
 	}
 </style>

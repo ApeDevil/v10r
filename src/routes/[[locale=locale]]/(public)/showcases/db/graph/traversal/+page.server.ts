@@ -9,6 +9,8 @@ import {
 	getNodeWithConnections,
 	getRecommendations,
 } from '#lib/server/showcases/graph/queries.ts';
+import { readFilledGraph } from '#lib/server/showcases/graph/refill.ts';
+import { graphOutage } from '../outage';
 import type { Actions, PageServerLoad } from './$types';
 
 const WRITE_PATTERN = /\b(CREATE|MERGE|SET|DELETE|DETACH|REMOVE|DROP|CALL\s+\{)\b/i;
@@ -19,13 +21,13 @@ export const load: PageServerLoad = async ({ locals }) => {
 	// Every other query on this page is label-scoped to the demo graph (see queries.ts).
 	const admin = isAdmin(locals.user);
 	try {
-		const nodes = await getAllNodes();
+		const nodes = await readFilledGraph(getAllNodes, (all) => all.length === 0);
 		return { nodes, isAdmin: admin };
 	} catch {
 		return {
 			nodes: [],
 			isAdmin: admin,
-			error: 'Unknown database error',
+			outage: graphOutage(),
 		};
 	}
 };
