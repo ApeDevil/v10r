@@ -38,6 +38,7 @@ export { default as Input } from './input/Input.svelte';
 export { Kbd } from './kbd';
 export { LogoFooter, LogoHero } from './logo';
 export { ModeChip } from './mode-chip';
+export { default as OneTimeCodeInput } from './one-time-code-input/OneTimeCodeInput.svelte';
 export { Pane, PaneGroup, PaneResizer } from './pane';
 export { Popover } from './popover';
 export { Progress } from './progress';
