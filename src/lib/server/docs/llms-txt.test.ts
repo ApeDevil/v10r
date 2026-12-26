@@ -12,7 +12,7 @@ const docsPaths = files.flatMap((file) =>
 	[...file.matchAll(/\(https:\/\/www\.v10r\.dev(\/docs\/[^)]+\.md)\)/g)].map(([, path]) => path),
 );
 
-describe('/llms.txt', () => {
+describe('buildLlmsTxt', () => {
 	it('is small enough to be read whole', () => {
 		expect(map.length).toBeLessThan(LLMS_TXT_MAX_CHARS);
 	});
@@ -40,27 +40,29 @@ describe('/llms.txt', () => {
 	it('gives each area its own file name', () => {
 		expect(new Set(areas.map(({ id }) => id)).size).toBe(areas.length);
 	});
-});
 
-describe('the map and its area files together', () => {
-	it('link every published document', () => {
+	it('is deterministic', () => {
+		expect(buildLlmsTxt(getManifest())).toBe(map);
+	});
+
+	it('links every published document', () => {
 		const published = Object.values(getManifest()).flat().map(markdownHrefFor);
 		expect(published.length).toBeGreaterThan(100);
 		expect(new Set(docsPaths)).toEqual(new Set([...published, ...ROOT_DOCS.map(({ slug }) => `/docs/${slug}.md`)]));
 	});
 
-	it('link only addresses that answer with Markdown', () => {
+	it('links only addresses that answer with Markdown', () => {
 		for (const path of docsPaths) expect(resolveMarkdownRequest(path), path).not.toBeNull();
 	});
 
-	it('describe every link in complete sentences', () => {
+	it('describes every link in complete sentences', () => {
 		for (const line of linkLines) {
 			expect(line).toMatch(/^- \[[^\]]+\]\(https:\/\/www\.v10r\.dev\/\S+\): .+[.!?]$/);
 			expect(line).not.toContain('…');
 		}
 	});
 
-	it('never name a document without a page', () => {
+	it('never names a document without a page', () => {
 		for (const blocked of [...UNPUBLISHED_DOCS, ...UNPUBLISHED_PREFIXES])
 			for (const file of files) expect(file).not.toContain(blocked);
 	});
