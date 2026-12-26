@@ -2,11 +2,14 @@ import type { Locale } from '#lib/i18n/index.ts';
 import { showcases } from '#lib/showcases/catalog/registry.ts';
 import lexiconJson from '#patterns/lexicon.json';
 import type { Lexicon } from '#patterns/lexicon.ts';
+import { graphOf } from '#patterns/pattern-graph.ts';
 import { INFRASTRUCTURE_NEEDS, needDeclaration } from '#patterns/schema.ts';
 import type { Catalog } from './catalog';
 import { PLAIN_WORDS } from './plain-words';
 import { PATTERN_BY_ID, type PatternRecord, REGISTRY } from './registry';
 import { showcasePage } from './shown-at';
+
+const graph = graphOf(REGISTRY);
 
 const NOT_PUBLIC = /^\/(admin|account|api|pair)(\/|$)|\[/;
 
@@ -128,7 +131,7 @@ export interface PatternUse {
 	neededBy: Array<{ id: string; title: string }>;
 }
 
-const named = ({ id, title }: PatternRecord) => ({ id, title });
+const named = (id: string) => ({ id, title: graph.byId.get(id)?.title ?? id });
 
 export function patternUse(record: PatternRecord): PatternUse {
 	const services = record.needs.map(needDeclaration).filter((entry) => entry.level === 'required');
@@ -136,11 +139,7 @@ export function patternUse(record: PatternRecord): PatternUse {
 		when: record.when_to_use,
 		avoid: record.avoid_when,
 		services: services.map(({ need }) => INFRASTRUCTURE_NEEDS.find((entry) => entry.id === need)?.title ?? need),
-		buildsOn: REGISTRY.patterns
-			.filter((entry) => record.builds_on.some((relation) => relation.id === entry.id))
-			.map(named),
-		neededBy: REGISTRY.patterns
-			.filter((entry) => entry.builds_on.some((relation) => relation.id === record.id))
-			.map(named),
+		buildsOn: graph.edgesFrom(record.id, 'builds_on').map((edge) => named(edge.to)),
+		neededBy: graph.edgesTo(record.id, 'builds_on').map((edge) => named(edge.from)),
 	};
 }
