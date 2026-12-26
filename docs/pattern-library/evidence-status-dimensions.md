@@ -1,6 +1,6 @@
 ---
 title: "Evidence status dimensions"
-description: "\"How sure are we?\" is several questions — what the evidence suggests, how far we looked, who produced it and how confident they were, whether the reference…"
+description: "Says how sure a result is, and why."
 category: "Truth & Evidence"
 ---
 

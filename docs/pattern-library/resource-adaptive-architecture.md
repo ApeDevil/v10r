@@ -1,6 +1,6 @@
 ---
 title: "Resource-Adaptive Architecture"
-description: "Cost-Efficient Design read for how service changes as resources run short. Every operation declares its criticality; every scarce resource is bounded in…"
+description: "Keeps the important parts running when resources get short."
 category: "Anti-Abuse"
 ---
 

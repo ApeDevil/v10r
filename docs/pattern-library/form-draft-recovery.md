@@ -1,6 +1,6 @@
 ---
 title: "Form draft recovery"
-description: "What a person types into a form is kept in localStorage per account and form, stripped of credential-like fields, offered back after a closed tab or crash…"
+description: "Brings back what you typed when a page closes too early."
 category: "Forms & Validation"
 ---
 

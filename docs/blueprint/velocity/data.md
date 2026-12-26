@@ -232,7 +232,7 @@ canonical writes → source of truth → projection → optimized read model →
 
 **Where v10r already does this.** `analytics.aggregates` (rollups the dashboards read instead
 of scanning `analytics.events`) and the per-locale prerendered search index shards. (A Neo4j
-catalog projection used to sit here; nothing read it, so Stage 8C removed it rather than keep a
+catalog projection used to sit here; nothing read it, so it was removed rather than kept as a
 projection without a reader.)
 
 **Invariants.**

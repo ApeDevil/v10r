@@ -1,6 +1,6 @@
 ---
 title: "Neo4j connection"
-description: "Connects to a managed Neo4j Aura database over its HTTP Query API via fetch, with no driver, session, or connection pool."
+description: "Connects the app to a graph database, which stores how things are linked."
 category: "Databases & Storage"
 ---
 

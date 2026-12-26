@@ -1,6 +1,6 @@
 ---
 title: "Cross-device sign-in"
-description: "A signed-in desktop shows a QR code, the phone scans it and shows six digits, and the desktop types them to approve: the phone gets its own session that can…"
+description: "Signs you in on one device by confirming a code or a passkey on another."
 category: "Identity & Access"
 ---
 

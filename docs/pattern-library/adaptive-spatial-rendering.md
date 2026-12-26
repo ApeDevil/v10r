@@ -1,6 +1,6 @@
 ---
 title: "Adaptive spatial rendering"
-description: "One canonical spatial model (small solids as plain data) and one state are drawn by derived render backends: SVG complete in the server response, WebGL added…"
+description: "Draws the same 3D object as a picture, an animation or a full 3D view."
 category: "3D"
 ---
 

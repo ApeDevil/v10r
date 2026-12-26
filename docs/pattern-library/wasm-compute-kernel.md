@@ -1,6 +1,6 @@
 ---
 title: "WebAssembly compute kernel"
-description: "Rust crate compiled to wasm in an ephemeral container, artifacts vendored into src/lib/wasm/kernel/, loaded via ?url + explicit init with zero Vite plugins…"
+description: "Runs heavy calculations in the browser with fast Rust code."
 category: "Architecture & Request Pipeline"
 ---
 

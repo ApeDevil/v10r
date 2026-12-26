@@ -1,6 +1,6 @@
 ---
 title: "Data retention policy & purge jobs"
-description: "One schedule states how long each kind of record is kept; the jobs that delete, the privacy page and the gates all read it. A coverage gate fails when a table…"
+description: "Says how long each kind of data is kept, and deletes it on time."
 category: "Admin & Privacy"
 ---
 

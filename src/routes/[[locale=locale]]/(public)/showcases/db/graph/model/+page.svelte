@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Alert, Card, ConfirmDialog, NavSection } from '#lib/components/composites/index.ts';
+import { Alert, Card, ConfirmDialog, SectionList } from '#lib/components/composites/index.ts';
 import { Cluster, Stack } from '#lib/components/layout/index.ts';
 import {
 	Badge,
@@ -75,7 +75,7 @@ function handleActionResult() {
 			<p>Use the Reset Data button to seed the graph, or check your Neo4j connection.</p>
 		</Alert>
 	{:else}
-		<NavSection {sections} ariaLabel="Model sections" />
+		<SectionList {sections} />
 
 		<Stack gap="6">
 			<section id="labels">

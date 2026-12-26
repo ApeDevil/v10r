@@ -1,6 +1,6 @@
 ---
 title: "Service-worker caching contract"
-description: "The custom service worker precaches only the icons and the offline page's own assets (parsed from its HTML), fills the rest of the hashed build cache-first as…"
+description: "Shows a helpful page when the connection is gone."
 category: "PWA"
 ---
 

@@ -2,6 +2,7 @@
 import { Button } from '#lib/components/primitives/button/index.ts';
 import { LogoFooter } from '#lib/components/primitives/logo/index.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
+import { blogNavItem } from '#lib/nav/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { getConsent } from '#lib/state/consent.svelte.ts';
 
@@ -18,6 +19,7 @@ const consent = getConsent();
 			</p>
 		</div>
 		<nav class="flex gap-4 flex-wrap items-center justify-center md:justify-end">
+			<a href={localizeHref(blogNavItem.href)} class="footer-link">{blogNavItem.label()}</a>
 			<a href={localizeHref('/credits')} class="footer-link">{m.footer_credits()}</a>
 			<!-- The label stays "Impressum" in every locale: § 5 DDG requires the page be
 			     *leicht erkennbar*, and German case law has been unkind to creative labels.

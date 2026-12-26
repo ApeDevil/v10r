@@ -24,7 +24,6 @@ async function getLastJobRun(slug: string) {
 
 export const load: PageServerLoad = async () => {
 	return {
-		title: 'Retention — Admin & Privacy',
 		retention: scheduledRetentionRows(),
 		jobs: safeDeferPromise(
 			Promise.all([getLastJobRun('analytics-cleanup'), getLastJobRun('analytics-rollup')]).then(

@@ -1,6 +1,6 @@
 ---
 title: "Locale routing"
-description: "URL-based locale routing using an optional [[locale=locale]] catch-all segment and a param matcher, with the unprefixed default locale (en) 308-redirected…"
+description: "Gives each language its own web address, such as /de for German."
 category: "Internationalization (i18n)"
 ---
 

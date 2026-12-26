@@ -1,6 +1,6 @@
 ---
 title: "Data Computation Efficiency"
-description: "Cost-Efficient Design read for the work done on data (in the browser, the build, a function, the database), measured per useful operation in each layer's own…"
+description: "Does each calculation once, in the cheapest place that fits."
 category: "Architecture & Request Pipeline"
 ---
 
@@ -59,7 +59,7 @@ _What each check covers and its current result (generated ledger)._
 
 ## Emulation notes
 
-- Measure the browser in its layers, not as one number, and trace before you choose: on this repository's file pages style and layout outweighed script (97 and 46 ms against 40 ms on /ced), and the largest removable piece on /ontology was neither the page nor the stylesheet but a shell transition running on hydration (about 230 ms of main thread, #108; removed in #236). Containment and content-visibility gained nothing there.
+- Measure the browser in its layers, not as one number, and trace before you choose: on this repository's file pages style and layout outweighed script (97 and 46 ms against 40 ms on /cost-efficiency), and the largest removable piece on /ontology was neither the page nor the stylesheet but a shell transition running on hydration (about 230 ms of main thread, #108; removed in #236). Containment and content-visibility gained nothing there.
 - A loop that renders on demand can still tick: the static scene drew nothing at rest but its frame loop ran 60 times a second (19 ms CPU per second); stopping it after still frames brought that to 0.2 ms with identical pictures (#110), and a still model in the viewer from about 1,000 ms (#233). Stop it after the frame callback returns, since the renderer requests the next frame afterwards.
 - Read the plan before moving work in a query: EXPLAIN (VERBOSE) shows on which node an expression is computed. PostgreSQL (since 9.6) evaluates output expressions after the sort and the limit unless ORDER BY, GROUP BY or DISTINCT refers to them: a hand-written CTE gained nothing for the headline, while the rank, which orders the rows, was computed twice until the query was rewritten.
 - State the floor: a page served as a file here still runs one function per view, the landing ping that records it (4–15 ms CPU locally). Zero render is not zero work.

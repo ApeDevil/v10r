@@ -1,6 +1,6 @@
 ---
 title: "Scroll-driven spatial transformation"
-description: "The reader's scroll position, read as one rounded progress along a path of poses, continuously and reversibly drives the transformation, assembly, disassembly…"
+description: "A drawing that changes shape as you scroll, forwards and back."
 category: "3D"
 ---
 

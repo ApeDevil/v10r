@@ -1,6 +1,6 @@
 ---
 title: "Markdown editor"
-description: "A plain-text markdown editor panel with immutable saves, a publish confirmation and a live server-rendered preview."
+description: "Write formatted text and see the result beside it."
 category: "Content & Blog"
 ---
 

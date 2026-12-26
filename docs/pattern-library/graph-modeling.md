@@ -1,6 +1,6 @@
 ---
 title: "Graph modeling"
-description: "Defines how entities and their relationships are represented as nodes and edges in the Neo4j graph."
+description: "Stores things and the links between them as a network."
 category: "Databases & Storage"
 ---
 

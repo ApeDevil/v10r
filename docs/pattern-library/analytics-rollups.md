@@ -1,6 +1,6 @@
 ---
 title: "Rollup & cleanup jobs"
-description: "Two scheduled jobs aggregate yesterday's events into a daily_page_stats table and enforce each table's own retention window from the shared schedule across…"
+description: "Turns raw visits into daily totals and deletes the raw data."
 category: "Analytics"
 ---
 

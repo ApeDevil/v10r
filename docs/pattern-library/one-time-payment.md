@@ -1,6 +1,6 @@
 ---
 title: "One-time payment"
-description: "A single card payment through the provider’s hosted checkout: the server fixes the amount, opens an attempt and sends the visitor away; only the provider’s…"
+description: "Takes a single card payment on the payment company's own page and believes only its signed confirmation."
 category: "External Integrations"
 ---
 

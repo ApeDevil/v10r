@@ -1,3 +1,7 @@
+---
+description: "Every AI turn records what was available, used and cited, and its owner can open it as a graph."
+---
+
 # Turn trace
 
 > **Status: BUILT 2026-09-12 (Phases 1, 3 and 5 of the AI context + trace refactor),

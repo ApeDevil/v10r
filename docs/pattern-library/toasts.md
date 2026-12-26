@@ -1,6 +1,6 @@
 ---
 title: "Toasts"
-description: "Ephemeral, stacking feedback messages (success/error/warning/info) shown in response to user-initiated actions, distinct from the persistent notification…"
+description: "Short messages that confirm an action, such as \"Saved\", and then go away."
 category: "App Shell & Navigation"
 ---
 

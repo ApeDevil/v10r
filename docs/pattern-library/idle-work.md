@@ -1,6 +1,6 @@
 ---
 title: "Idle and speculative work"
-description: "Useful non-critical preparation performed after the page is interactive: preloading probable code, hydrating embeds on intersection, and the PWA's idle update…"
+description: "Prepares the next step while the browser has nothing else to do."
 category: "Interaction Velocity"
 ---
 

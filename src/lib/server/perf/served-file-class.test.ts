@@ -19,7 +19,10 @@ describe('served file class', () => {
 			encoding: 'unknown',
 		});
 		expect(classifyServedFile('api/search-index/en')).toMatchObject({ byteClass: 'data', encoding: 'gzip' });
-		expect(classifyServedFile('de/ced/__data.json')).toMatchObject({ byteClass: 'data', cache: 'revalidated' });
+		expect(classifyServedFile('de/cost-efficiency/__data.json')).toMatchObject({
+			byteClass: 'data',
+			cache: 'revalidated',
+		});
 		expect(classifyServedFile('docs/foundation/prd.md').byteClass).toBe('document');
 		expect(classifyServedFile('_app/immutable/assets/manifold.x.wasm').byteClass).toBe('script');
 	});

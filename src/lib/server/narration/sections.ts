@@ -43,7 +43,7 @@ import {
 export interface WholeReading {
 	/** The ids of the elements it reads, in reading order (a document's title block and its text). */
 	targets: readonly string[];
-	/** `document` for a document's own words ("Read whole page"), `section` for a region of a page. */
+	/** `document` for a document's own words ("the whole page"), `section` for a region of a page. */
 	mode: ReadingMode;
 	/** What its accessible name says it reads; by default the first heading of its first target. */
 	label?: string;

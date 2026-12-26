@@ -1,6 +1,6 @@
 ---
 title: "Software Assurance"
-description: "Knowing, with stated confidence, that software does what it is specified to do (verification) and that what it does is fit for its use (validation). Testing…"
+description: "Says what has been checked, how it was checked, and what is still open."
 category: "Truth & Evidence"
 ---
 

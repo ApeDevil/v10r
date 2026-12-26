@@ -1,6 +1,6 @@
 ---
 title: "Static delivery"
-description: "Every public page is a file on the CDN unless a typed declaration says why it must be rendered, with what request state, and under which render budget. A…"
+description: "Serves pages as ready-made files, which is fast and costs almost nothing."
 category: "Architecture & Request Pipeline"
 ---
 

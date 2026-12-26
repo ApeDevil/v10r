@@ -1,6 +1,6 @@
 ---
 title: "Grounded retrieval with a corpus map"
-description: "One shared retrieve() kernel (embed → tiers → RRF fusion) under a single user_id tenant filter, composed per turn by the chatbot profile: a deterministic…"
+description: "Finds the right passages for an AI answer, from several sources at once."
 category: "AI"
 ---
 

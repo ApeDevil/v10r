@@ -1,6 +1,6 @@
 ---
 title: "External service runtime"
-description: "A separately deployed service — reference: the Rust/Axum runtime lab, an order-rules engine, in its own OCI container — is reached only through one…"
+description: "Connects a separate service, written in another language, to the app safely."
 category: "Architecture & Request Pipeline"
 ---
 

@@ -2,12 +2,14 @@
 import { Button } from '#lib/components/primitives/button/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { type ConsentTier, getConsent } from '#lib/state/consent.svelte.ts';
+import { getSidebar } from '#lib/state/sidebar.svelte.ts';
 import { getToast } from '#lib/state/toast.svelte.ts';
 import { whenIdle } from '#lib/utils/when-idle.ts';
 import { browser } from '$app/env';
 import { offerReload } from './offer-reload.ts';
 
 const consent = getConsent();
+const sidebar = getSidebar();
 
 let showCustomize = $state(false);
 let analyticsOn = $state(false);
@@ -46,6 +48,7 @@ $effect(() => {
 {#if visible}
 	<div
 		class="consent-banner"
+		class:beside-sidebar={sidebar.pinned}
 		role="dialog"
 		aria-label={m.consent_banner_aria()}
 		aria-modal="false"
@@ -213,6 +216,12 @@ $effect(() => {
 	.meta-link:hover,
 	.meta-link:focus-visible {
 		color: var(--color-fg);
+	}
+
+	@media (min-width: 1024px) {
+		.consent-banner.beside-sidebar {
+			left: var(--sidebar-expanded-width);
+		}
 	}
 
 	@media (max-width: 640px) {

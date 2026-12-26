@@ -1,6 +1,6 @@
 ---
 title: "Visitor style resolution"
-description: "Per-visitor palette, typography and radius resolution: a randomizer over pre-validated, WCAG-compliant sets, a manual picker and optional saved custom…"
+description: "Gives each visitor a colour theme, or lets them pick one."
 category: "App Shell & Navigation"
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Step-up verification"
-description: "TOTP or a backup code re-verifies the signed-in user right before a sensitive action; success stamps a short-lived proof for that session only, in a shared…"
+description: "Asks for one more proof right before something sensitive happens."
 category: "Identity & Access"
 ---
 

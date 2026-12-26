@@ -8,7 +8,7 @@
  *
  *   bun run build && node --experimental-strip-types scripts/perf/serve-build-output.ts --port 4180 &
  *   node --experimental-strip-types scripts/perf/shell-hydration-probe.ts --origin http://localhost:4180 \
- *     [--paths /ced,/ontology] [--pictures <dir>] [--json]
+ *     [--paths /cost-efficiency,/ontology] [--pictures <dir>] [--json]
  *   node --experimental-strip-types scripts/perf/shell-hydration-probe.ts --compare <dirA> <dirB>
  *
  * The style cookie is fixed so every visit draws the same palette. It refuses any origin but this
@@ -23,7 +23,7 @@ interface ReaderState {
 	name: string;
 	viewport: { width: number; height: number };
 	widthCookie?: string;
-	layout?: { expanded: boolean; pinned: boolean };
+	layout?: { open: boolean };
 	reducedMotion?: boolean;
 }
 
@@ -32,12 +32,12 @@ const READER_STATES: ReaderState[] = [
 	{ name: 'width-160', viewport: { width: 1440, height: 900 }, widthCookie: '160' },
 	{ name: 'width-240', viewport: { width: 1440, height: 900 }, widthCookie: '240' },
 	{ name: 'width-320', viewport: { width: 1440, height: 900 }, widthCookie: '320' },
-	{ name: 'pinned', viewport: { width: 1440, height: 900 }, layout: { expanded: true, pinned: true } },
+	{ name: 'pinned', viewport: { width: 1440, height: 900 }, layout: { open: true } },
 	{
 		name: 'pinned-width-320',
 		viewport: { width: 1440, height: 900 },
 		widthCookie: '320',
-		layout: { expanded: true, pinned: true },
+		layout: { open: true },
 	},
 	{ name: 'fresh-reduced-motion', viewport: { width: 1440, height: 900 }, reducedMotion: true },
 	{ name: 'tablet', viewport: { width: 800, height: 1000 } },
@@ -209,7 +209,7 @@ async function main() {
 	if (dirs >= 0) return compare(process.argv[dirs + 1], process.argv[dirs + 2]);
 	const origin = argument('origin') ?? 'http://localhost:4180';
 	if (!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) throw new Error('Only a local origin is probed.');
-	const paths = (argument('paths') ?? '/ced,/ontology').split(',');
+	const paths = (argument('paths') ?? '/cost-efficiency,/ontology').split(',');
 	const pictures = argument('pictures');
 	if (pictures) mkdirSync(pictures, { recursive: true });
 	const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });

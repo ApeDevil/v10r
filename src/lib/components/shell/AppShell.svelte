@@ -5,8 +5,11 @@ import { ToastContainer } from '#lib/components/composites/toast/index.ts';
 import { DESK_PANELS } from '#lib/desk/panels.ts';
 import type { Locale } from '#lib/i18n/index.ts';
 import { localizeHref } from '#lib/i18n/runtime.ts';
+import { navItems } from '#lib/nav/index.ts';
 import * as m from '#lib/paraglide/messages.js';
-import type { SearchResult } from '#lib/search/types.ts';
+import { toResult } from '#lib/search/match.ts';
+import { popularPatterns } from '#lib/search/popular-patterns.ts';
+import { type SearchResult, searchGroupOf } from '#lib/search/types.ts';
 import type { ResolvedAnnouncement } from '#lib/server/admin/announcements.ts';
 import { chatbotConversation } from '#lib/state/chatbot-conversation.svelte.ts';
 import { resetDeskBotSessions } from '#lib/state/desk-bot-session-registry.ts';
@@ -176,7 +179,7 @@ const SURFACE_ICON: Record<string, string> = {
 function toItem(r: SearchResult): CommandPaletteItem {
 	return {
 		id: r.id,
-		type: r.surface,
+		type: searchGroupOf(r),
 		label: r.title,
 		icon: r.icon ?? SURFACE_ICON[r.surface] ?? 'i-lucide-file',
 		href: localizeHref(r.path) + (r.anchor ?? ''),
@@ -196,6 +199,17 @@ const searchResultItems = $derived.by<CommandPaletteItem[]>(() => {
 	return Array.from(byDest.values()).map(toItem);
 });
 
+const suggestedItems = $derived<CommandPaletteItem[]>([
+	...navItems.map((item) => ({
+		id: `page-${item.href}`,
+		type: 'page' as const,
+		label: item.label(),
+		icon: item.icon,
+		href: localizeHref(item.href),
+	})),
+	...popularPatterns(search.records).map((record) => toItem(toResult(record, 0))),
+]);
+
 const panelSearchItems = $derived(
 	Object.values(DESK_PANELS).map((p) => ({
 		id: `desk-${p.type}`,
@@ -213,8 +227,7 @@ const panelSearchItems = $derived(
 );
 
 const searchItems = $derived<CommandPaletteItem[]>([
-	...searchResultItems,
-	...panelSearchItems,
+	...(searchQuery.trim() ? [...searchResultItems, ...panelSearchItems] : suggestedItems),
 	{
 		id: 'toggle-theme',
 		type: 'action' as const,
@@ -258,7 +271,8 @@ const searchItems = $derived<CommandPaletteItem[]>([
 		class={cn(
 			'flex-1 min-w-0 flex flex-col overflow-x-clip md:pl-[var(--sidebar-rail-width)]',
 			'transition-[padding] duration-fast motion-reduce:transition-none',
-			chatDocked && 'md:pr-[28rem]'
+			chatDocked && 'md:pr-[28rem]',
+			sidebar.pinned && 'beside-sidebar'
 		)}
 	>
 		{#if announcements.length > 0}
@@ -299,3 +313,16 @@ const searchItems = $derived<CommandPaletteItem[]>([
 {/if}
 
 <SessionMonitor />
+
+<style>
+	@media (min-width: 1024px) {
+		main.beside-sidebar,
+		:global(:root[data-sidebar-restore]) main {
+			padding-left: var(--sidebar-expanded-width);
+		}
+	}
+
+	:global(:root[data-sidebar-restore]) main {
+		transition: none;
+	}
+</style>

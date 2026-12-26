@@ -8,10 +8,15 @@ import type { ScaleEvaluation } from '#lib/scalability/scale-evaluation.ts';
 import { figure, share } from '../figures.ts';
 import type { ScaleCopy } from '../page-copy.ts';
 
-let { evaluation, copy, locale }: { evaluation: ScaleEvaluation; copy: ScaleCopy; locale: string } = $props();
+let {
+	evaluation,
+	copy,
+	term,
+	locale,
+}: { evaluation: ScaleEvaluation; copy: ScaleCopy; term: (text: string) => string; locale: string } = $props();
 
 const resilience = $derived(evaluation.resilience);
-const labelOf = (id: string) => evaluation.capacity.resources.find((entry) => entry.id === id)?.label ?? id;
+const labelOf = (id: string) => term(evaluation.capacity.resources.find((entry) => entry.id === id)?.label ?? id);
 const DAYS = 730 / 24;
 </script>
 
@@ -50,9 +55,9 @@ const DAYS = 730 / 24;
 		{#each resilience.spent as spent (spent.allowance)}
 			<li>
 				<span class="tag" data-kind="consequence" data-severity={spent.consequence}>{copy.consequences[spent.consequence]}</span>
-				<strong lang="en">{labelOf(spent.allowance)}</strong>
+				<strong>{labelOf(spent.allowance)}</strong>
 				{copy.lastsDays.replace('{days}', figure(Math.min(1, spent.lastsShareOfMonth) * DAYS, locale))}
-				<span class="muted" lang="en">{spent.whenSpent}</span>
+				<span class="muted">{term(spent.whenSpent)}</span>
 				{#if spent.affectedClasses.length > 0}
 					<span>{copy.affects} {spent.affectedClasses.map((entry) => copy.classes[entry]).join(', ')}</span>
 				{/if}
@@ -74,7 +79,7 @@ const DAYS = 730 / 24;
 			{#if failure.peakHostUtilisation !== null}
 				<span>{copy.hostsAtPeak} {share(failure.peakHostUtilisation, locale)}</span>
 			{/if}
-			<span class="muted" lang="en">{failure.note}</span>
+			<span class="muted">{term(failure.note)}</span>
 		</li>
 	{/each}
 </ul>

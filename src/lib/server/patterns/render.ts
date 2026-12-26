@@ -24,6 +24,7 @@ import { needsSummary } from '#patterns/infrastructure-needs.ts';
 import { graphOf } from '#patterns/pattern-graph.ts';
 import { ADOPTION_SEMANTICS, maturityOf } from '#patterns/schema.ts';
 import { headingAnchors } from '../../docs/heading-anchors.server';
+import recordSentences from './record-sentences.json' with { type: 'json' };
 import type { PatternRecord, Registry, RegRef } from './registry';
 
 export interface RenderOpts {
@@ -303,6 +304,11 @@ export function patternPageSourceUrl(id: string): string {
 	return `${REPO_GITHUB}/blob/main/${PATTERN_PAGES_DIR}/${id}.md`;
 }
 
+/** The record in one plain sentence, from `record-sentences.json`; a record without one shows its clipped summary. */
+export function sentenceOf(pattern: Pick<PatternRecord, 'id' | 'summary'>): string {
+	return (recordSentences as Record<string, string>)[pattern.id] ?? frontmatterDescription(pattern.summary);
+}
+
 /** One generated docs page per pattern record — pointers, never copied prose. */
 export function renderPatternPage(pattern: PatternRecord, registry: Registry, opts: RenderOpts): string {
 	const links: PatternLinkStyle = {
@@ -314,7 +320,7 @@ export function renderPatternPage(pattern: PatternRecord, registry: Registry, op
 	return [
 		'---',
 		`title: ${JSON.stringify(pattern.title)}`,
-		`description: ${JSON.stringify(frontmatterDescription(pattern.summary))}`,
+		`description: ${JSON.stringify(sentenceOf(pattern))}`,
 		// The docs manifest reads this as the entry's group — it drives the
 		// category grouping in /llms.txt and any grouped section listing.
 		`category: ${JSON.stringify(categoryTitle(registry, pattern.category))}`,

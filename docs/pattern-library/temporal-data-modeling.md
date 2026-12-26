@@ -1,6 +1,6 @@
 ---
 title: "Temporal data modeling"
-description: "A four-rung ladder — last write, transaction time (revision rows), valid time (periods, non-overlap by exclusion constraint), bitemporal — climbed only as far…"
+description: "Remembers what was true when, for data that changes over time."
 category: "Databases & Storage"
 ---
 

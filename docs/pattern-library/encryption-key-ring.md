@@ -1,6 +1,6 @@
 ---
 title: "Encryption key ring"
-description: "Stored credentials are AES-256-GCM envelopes that name the key sealing them (a derived key id), opened by a ring of current and previous keys, so rotating…"
+description: "Stores passwords and keys encrypted, and lets you change the key."
 category: "Admin & Privacy"
 ---
 

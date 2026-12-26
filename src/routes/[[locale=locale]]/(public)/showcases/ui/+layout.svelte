@@ -1,10 +1,8 @@
 <script lang="ts">
 import type { Snippet } from 'svelte';
-import { NavTab, PageHeader, ShowcaseDocs } from '#lib/components/composites/index.ts';
-import { PageContainer } from '#lib/components/layout/index.ts';
+import { ShowcaseLayout } from '#lib/components/composites/index.ts';
 import { IconButton } from '#lib/components/primitives/index.ts';
 import { getTheme } from '#lib/state/theme.svelte.ts';
-import { getShowcaseCard, getShowcaseTabs, showcaseBreadcrumbs } from '../showcases';
 
 let { children }: { children: Snippet } = $props();
 const theme = getTheme();
@@ -12,26 +10,11 @@ const theme = getTheme();
 function toggleTheme() {
 	theme.setMode(theme.isDark ? 'light' : 'dark');
 }
-
-const card = getShowcaseCard('/showcases/ui');
-const tabs = getShowcaseTabs('/showcases/ui');
 </script>
 
-<PageContainer class="py-7">
-	<PageHeader
-		title={card.title()}
-		description={card.description()}
-		breadcrumbs={showcaseBreadcrumbs(card)}
-	>
-		<ShowcaseDocs />
-	</PageHeader>
-
-	<NavTab {tabs} ariaLabel={(card.ariaLabel ?? card.title)()} />
-
-	<div class="pt-6">
-		{@render children()}
-	</div>
-</PageContainer>
+<ShowcaseLayout>
+	{@render children()}
+</ShowcaseLayout>
 
 <IconButton
 	variant="solid"
@@ -78,9 +61,8 @@ const tabs = getShowcaseTabs('/showcases/ui');
 
 	@media (min-width: 768px) {
 		:global(.showcase-theme-fab) {
-			top: var(--spacing-7);
 			right: var(--spacing-7);
-			bottom: auto;
+			bottom: var(--spacing-7);
 			left: auto;
 			width: 56px;
 			height: 56px;

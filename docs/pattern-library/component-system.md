@@ -1,6 +1,6 @@
 ---
 title: "Component-first UI system"
-description: "A layered component system — Bits UI → primitives (styled atoms) → composites (business logic) → layout (structural wrappers) — styled entirely through CVA →…"
+description: "Ready-made buttons, fields, menus and cards that all look and behave alike."
 category: "UI Components & Design System"
 ---
 

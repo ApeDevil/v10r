@@ -1,6 +1,6 @@
 /**
- * The words and links of the landing page's drawn sections (engineering disciplines, showcases,
- * stack), resolved in the build for the locale being written. Only `+page.server.ts` imports this
+ * The words and links of the landing page's drawn sections (engineering disciplines,
+ * showcases), resolved in the build for the locale being written. Only `+page.server.ts` imports this
  * module's values, so the words travel in the file once, in one language, instead of in the script
  * in all three. Components import only its types.
  */
@@ -16,7 +16,7 @@ type Words = (inputs: Record<string, never>, options: { locale: Locale }) => str
 const DISCIPLINE_WORDS: Record<DisciplineHref, { label: Words; why: Words }> = {
 	'/ontology': { label: m.nav_ontology, why: m.home_discipline_ontology_why },
 	'/code-garden': { label: m.nav_code_garden, why: m.home_discipline_code_garden_why },
-	'/ced': { label: m.nav_ced, why: m.home_discipline_ced_why },
+	'/cost-efficiency': { label: m.nav_ced, why: m.home_discipline_ced_why },
 	'/scalability': { label: m.nav_scalability, why: m.home_discipline_scalability_why },
 	'/assurance': { label: m.nav_assurance, why: m.home_discipline_assurance_why },
 };
@@ -40,12 +40,6 @@ export interface ShowcaseDirection {
 	more: string | null;
 }
 
-export interface Capability {
-	icon: string;
-	label: string;
-	desc: string;
-}
-
 export interface HomeGateways {
 	disciplines: {
 		title: string;
@@ -62,11 +56,6 @@ export interface HomeGateways {
 		patternsLink: string;
 		patternsCta: string;
 		patternsDesc: string;
-	};
-	taxonomy: {
-		title: string;
-		subtitle: string;
-		zones: Array<{ name: string; capabilities: Capability[] }>;
 	};
 }
 
@@ -112,84 +101,6 @@ export function homeGateways(locale: Locale): HomeGateways {
 			patternsLink: href('/docs/pattern-library'),
 			patternsCta: m.home_showcase_patterns_cta({}, opts),
 			patternsDesc: m.home_showcase_patterns_desc({}, opts),
-		},
-		taxonomy: {
-			title: m.home_taxonomy_title({}, opts),
-			subtitle: m.home_taxonomy_subtitle({}, opts),
-			zones: [
-				{
-					name: m.home_taxonomy_zone_runtime({}, opts),
-					capabilities: [
-						{ icon: 'i-lucide-zap', label: m.home_taxonomy_cap_runtime_label({}, opts), desc: 'Bun' },
-						{
-							icon: 'i-lucide-container',
-							label: m.home_taxonomy_cap_containers_label({}, opts),
-							desc: 'Podman (rootless)',
-						},
-						{
-							icon: 'i-lucide-rocket',
-							label: m.home_taxonomy_cap_deployment_label({}, opts),
-							desc: 'Container / Serverless',
-						},
-					],
-				},
-				{
-					name: m.home_taxonomy_zone_structure({}, opts),
-					capabilities: [
-						{ icon: 'i-lucide-blocks', label: m.home_taxonomy_cap_framework_label({}, opts), desc: 'SvelteKit 3' },
-						{
-							icon: 'i-lucide-sparkles',
-							label: m.home_taxonomy_cap_reactive_ui_label({}, opts),
-							desc: 'Svelte 5 runes',
-						},
-						{ icon: 'i-lucide-check-check', label: m.home_taxonomy_cap_lint_label({}, opts), desc: 'Biome' },
-					],
-				},
-				{
-					name: m.home_taxonomy_zone_data({}, opts),
-					capabilities: [
-						{
-							icon: 'i-lucide-database',
-							label: m.home_taxonomy_cap_relational_db_label({}, opts),
-							desc: 'PostgreSQL via Neon',
-						},
-						{ icon: 'i-lucide-share-2', label: m.home_taxonomy_cap_graph_db_label({}, opts), desc: 'Neo4j Aura' },
-						{ icon: 'i-lucide-layers', label: m.home_taxonomy_cap_orm_label({}, opts), desc: 'Drizzle' },
-						{ icon: 'i-lucide-cloud', label: m.home_taxonomy_cap_storage_label({}, opts), desc: 'Cloudflare R2' },
-					],
-				},
-				{
-					name: m.home_taxonomy_zone_interface({}, opts),
-					capabilities: [
-						{ icon: 'i-lucide-paintbrush', label: m.home_taxonomy_cap_atomic_css_label({}, opts), desc: 'UnoCSS' },
-						{ icon: 'i-lucide-component', label: m.home_taxonomy_cap_headless_ui_label({}, opts), desc: 'Bits UI' },
-						{ icon: 'i-lucide-box', label: m.home_taxonomy_cap_3d_label({}, opts), desc: 'Three.js + Threlte' },
-					],
-				},
-				{
-					name: m.home_taxonomy_zone_behavior({}, opts),
-					capabilities: [
-						{ icon: 'i-lucide-shield', label: m.home_taxonomy_cap_auth_label({}, opts), desc: 'Better Auth' },
-						{
-							icon: 'i-lucide-file-check',
-							label: m.home_taxonomy_cap_forms_label({}, opts),
-							desc: 'Superforms + Valibot',
-						},
-						{ icon: 'i-lucide-languages', label: m.home_taxonomy_cap_i18n_label({}, opts), desc: 'Paraglide' },
-					],
-				},
-				{
-					name: m.home_taxonomy_zone_intelligence({}, opts),
-					capabilities: [
-						{ icon: 'i-lucide-brain', label: m.home_taxonomy_cap_llm_label({}, opts), desc: 'Vercel AI SDK' },
-						{
-							icon: 'i-lucide-network',
-							label: m.home_taxonomy_cap_graph_rag_label({}, opts),
-							desc: 'Recursive retrieval',
-						},
-					],
-				},
-			],
 		},
 	};
 }

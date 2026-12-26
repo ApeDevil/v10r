@@ -53,7 +53,6 @@ export function loadKernel(): Promise<Kernel> {
 
 export const load: PageServerLoad = async () => {
 	return {
-		title: 'WebAssembly - Showcases',
 		snippets: {
 			kernel: await highlight(KERNEL_RS, 'rust'),
 			build: await highlight(BUILD_SH, 'bash'),

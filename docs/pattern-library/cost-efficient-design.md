@@ -1,6 +1,6 @@
 ---
 title: "Cost-Efficient Design"
-description: "Cost is a quality of software: the cost of an operation is demand × amplification × resources per unit × unit price, and the design work is on amplification…"
+description: "Asks what every feature costs to run before it is built."
 category: "Architecture & Request Pipeline"
 ---
 
@@ -35,7 +35,7 @@ Cost is a quality of software: the cost of an operation is demand × amplificati
 
 - [docs/foundation/cost-efficient-design.md](/docs/foundation/cost-efficient-design) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/foundation/cost-efficient-design.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/foundation/cost-efficient-design.md))
 - [docs/stack/ops/cost-safety.md](/docs/stack/cost-safety) — The rules, the incident and how to stop a project by hand ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/stack/ops/cost-safety.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/stack/ops/cost-safety.md))
-- [docs/foundation/cost-exposure-inventory.md](/docs/foundation/cost-exposure-inventory) — This repository audited against the principle (CED-02) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/foundation/cost-exposure-inventory.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/foundation/cost-exposure-inventory.md))
+- `docs/foundation/cost-exposure-inventory.md` — This repository audited against the principle (CED-02) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/foundation/cost-exposure-inventory.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/foundation/cost-exposure-inventory.md))
 - [docs/foundation/cost-efficient-design-adoption.md](/docs/foundation/cost-efficient-design-adoption) — Order, transfer and the evidence adopting projects reported back ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/foundation/cost-efficient-design-adoption.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/foundation/cost-efficient-design-adoption.md))
 
 ## Relationships

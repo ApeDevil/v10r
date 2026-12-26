@@ -116,7 +116,6 @@ function timeAgo(dateStr: string): string {
 	.notification-time {
 		font-size: var(--text-fluid-xs);
 		color: var(--color-muted);
-		opacity: 0.7;
 	}
 
 	.notification-card :global(.mark-read-btn) {

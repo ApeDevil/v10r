@@ -1,6 +1,6 @@
 ---
 title: "Postgres client and connection"
-description: "Sets up the Drizzle client for PostgreSQL using the Neon serverless driver as the app's single database connection entrypoint."
+description: "Connects the app to its main database."
 category: "Databases & Storage"
 ---
 

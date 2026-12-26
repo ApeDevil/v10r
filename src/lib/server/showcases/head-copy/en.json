@@ -1,0 +1,654 @@
+{
+	"/showcases/shell/sidebar": {
+		"title": "Sidebar menu",
+		"see": "The menu on the left with live read-outs of its state: open, pinned or closed.",
+		"use": "Your app has more pages than fit in a top bar.",
+		"first": "Press Expand, then Toggle Pin, and watch the menu follow."
+	},
+	"/showcases/shell/style": {
+		"title": "Colors, fonts and shapes",
+		"see": "Controls that change the look of the whole site at once: light or dark, colors, fonts and corners.",
+		"use": "Visitors should be able to pick a look and find it again next time.",
+		"first": "Pick another palette and watch every page part change."
+	},
+	"/showcases/shell/toasts": {
+		"title": "Toast messages",
+		"see": "Short messages that appear in a corner and leave by themselves.",
+		"use": "You want to confirm something without stopping the person's work.",
+		"first": "Press Success, then Show Multiple."
+	},
+	"/showcases/shell/modals": {
+		"title": "Windows on top of the page",
+		"see": "Search, assistant and shortcut windows that open over the page, one at a time.",
+		"use": "A task needs full attention for a moment and then returns to the page.",
+		"first": "Open Quick Search, then press Escape to close it."
+	},
+	"/showcases/shell/shortcuts": {
+		"title": "Keyboard shortcuts",
+		"see": "All key combinations of this site, grouped by what they do.",
+		"use": "People use your app all day and want to be faster than the mouse.",
+		"first": "Press ? to open the overview from anywhere."
+	},
+	"/showcases/shell/errors": {
+		"title": "When something breaks",
+		"see": "A part of the page that crashes on purpose while the rest keeps working.",
+		"use": "One broken part must not take the whole page down.",
+		"first": "Press Crash this component, then Retry."
+	},
+	"/showcases/shell/session": {
+		"title": "Expiring sign-ins",
+		"see": "The warning before a sign-in runs out, and the window to sign in again without losing the page.",
+		"use": "People leave your app open for hours and come back to unfinished work.",
+		"first": "Press Simulate Warning, then Simulate Expiry."
+	},
+	"/showcases/ui/components/primitives": {
+		"title": "Basic components",
+		"see": "Buttons, inputs, badges, dialogs and other small parts in all their variants.",
+		"use": "You need a standard control that looks and behaves the same everywhere.",
+		"first": "Click through the buttons, then tab through the inputs with the keyboard."
+	},
+	"/showcases/ui/components/composites": {
+		"title": "Combined components",
+		"see": "Cards, alerts, empty states and other parts put together from the basic ones.",
+		"use": "Several small parts keep appearing together and should be built once.",
+		"first": "Scroll to the alerts and compare the four kinds."
+	},
+	"/showcases/ui/layouts": {
+		"title": "Page layouts and surfaces",
+		"see": "Ways to arrange content on a page, and how a surface can look raised or sunken.",
+		"use": "You start a new page and want even spacing without custom code.",
+		"first": "Make the window narrower and watch the columns fold."
+	},
+	"/showcases/ui/tables": {
+		"title": "Data tables",
+		"see": "Six tables, from simple sorting to search, filters, pages and row selection.",
+		"use": "People need to find, compare or pick rows in a long list.",
+		"first": "Click a column heading, then type in a search field."
+	},
+	"/showcases/ui/menus": {
+		"title": "Menus and command palette",
+		"see": "Drop-down menus, right-click menus, a selection bar and a search window for commands.",
+		"use": "There are more actions than buttons that fit.",
+		"first": "Open the command palette and type a few letters."
+	},
+	"/showcases/ui/cards": {
+		"title": "Cards with quiet actions",
+		"see": "Cards whose buttons stay calm until you reach the card, on a mouse, a keyboard or a phone.",
+		"use": "Many cards on one page would otherwise shout with buttons.",
+		"first": "Move over a card, or scroll on a phone, and watch its buttons take color."
+	},
+	"/showcases/ui/splits/resizable": {
+		"title": "Resizable panes",
+		"see": "Areas side by side with a divider you can drag, including one that remembers its size.",
+		"use": "People want to decide how much room each part of the screen gets.",
+		"first": "Drag a divider, or focus it and use the arrow keys."
+	},
+	"/showcases/ui/splits/reorderable": {
+		"title": "Panes you can rearrange",
+		"see": "Areas you can put in another order; one example keeps the order after a reload.",
+		"use": "Everyone who uses your screen works in a different order.",
+		"first": "Drag a grip in the tab bar to another place."
+	},
+	"/showcases/ui/dock": {
+		"title": "Workbench with movable tabs",
+		"see": "A work area like in a code editor, with tabs you can move, split and close.",
+		"use": "People keep several tools open next to each other.",
+		"first": "Drag a tab to the edge of another panel."
+	},
+	"/showcases/ui/decorative/ornaments": {
+		"title": "Ornaments",
+		"see": "Small drawn marks, dividers and frames that give a page character.",
+		"use": "A page feels plain but does not need a photo.",
+		"first": "Compare the dividers and pick the quietest one that works."
+	},
+	"/showcases/ui/decorative/backgrounds": {
+		"title": "Background patterns",
+		"see": "Dots, grids, glows and grain that sit behind content without hurting reading.",
+		"use": "An area such as a page opening needs depth.",
+		"first": "Look at each With Content example: the text has to stay readable."
+	},
+	"/showcases/ui/typography": {
+		"title": "Text sizes and fonts",
+		"see": "All text sizes, and a tool to try heading and body fonts together.",
+		"use": "You choose fonts or wonder which size a heading should have.",
+		"first": "Pick two fonts and press the swap button."
+	},
+	"/showcases/ui/tokens": {
+		"title": "Design values",
+		"see": "The named colors, distances, corners and shadows the whole site is built from.",
+		"use": "A design should change in one place instead of in a hundred.",
+		"first": "Find a color you like and note its name, not its number."
+	},
+	"/showcases/forms/basics/contact": {
+		"title": "Contact form",
+		"see": "A plain contact form that also works when scripts are switched off.",
+		"use": "People should be able to write to you from any browser.",
+		"first": "Send it empty, then fill in what it asks for."
+	},
+	"/showcases/forms/basics/settings": {
+		"title": "Settings form",
+		"see": "A settings page in three parts with one Save button that wakes up only after a change.",
+		"use": "People change a few of many settings.",
+		"first": "Change the display name and watch the Save button."
+	},
+	"/showcases/forms/validation/realtime": {
+		"title": "Checks while you type",
+		"see": "A sign-up form that shows password strength and problems as you go.",
+		"use": "Rules are strict and people should not learn them only after sending.",
+		"first": "Type a short password, then make it stronger."
+	},
+	"/showcases/forms/validation/async": {
+		"title": "Is this name still free?",
+		"see": "A user name field that asks the server and answers beside the field.",
+		"use": "Only the server knows whether an entry is allowed.",
+		"first": "Type admin, then a name of your own."
+	},
+	"/showcases/forms/validation/server": {
+		"title": "Errors found by the server",
+		"see": "A form whose problems only show after sending, each next to the right field.",
+		"use": "A rule cannot be checked in the browser, such as an expired code.",
+		"first": "Enter the invite code EXPIRED1 and send."
+	},
+	"/showcases/forms/patterns/wizard": {
+		"title": "Wizard form",
+		"see": "A long form split into three steps, each checked before the next one opens.",
+		"use": "A form is too long for one screen.",
+		"first": "Press Next with empty fields, then fill them in."
+	},
+	"/showcases/forms/patterns/dynamic": {
+		"title": "Lists that grow",
+		"see": "A form where you add and remove as many tags as you need.",
+		"use": "You cannot know in advance how many entries someone has.",
+		"first": "Type a tag, press Enter, then remove it again."
+	},
+	"/showcases/forms/patterns/dependent": {
+		"title": "Fields that depend on each other",
+		"see": "Country, state and city: each choice narrows the next one.",
+		"use": "One answer decides which other answers make sense.",
+		"first": "Choose a country and open the next field."
+	},
+	"/showcases/forms/advanced/confirm": {
+		"title": "Confirm before deleting",
+		"see": "A delete form that asks you to type a word and then asks once more.",
+		"use": "An action cannot be undone.",
+		"first": "Type DELETE. Nothing real is deleted."
+	},
+	"/showcases/forms/advanced/reset": {
+		"title": "Form that clears itself",
+		"see": "A feedback form that thanks you and is empty again after sending.",
+		"use": "People send the same form several times in a row.",
+		"first": "Rate something, write a sentence and send it."
+	},
+	"/showcases/forms/advanced/edit": {
+		"title": "Edit something that exists",
+		"see": "A filled-in profile form that notices whether you changed anything.",
+		"use": "People come back to correct a detail.",
+		"first": "Change the name, then put it back: Save switches off again."
+	},
+	"/showcases/forms/advanced/draft": {
+		"title": "Unsent text comes back",
+		"see": "A message form that offers your text again after a reload or a closed tab.",
+		"use": "People write longer texts and losing one would hurt.",
+		"first": "Type a sentence, reload the page and accept the offer."
+	},
+	"/showcases/forms/auth": {
+		"title": "Sign-in and sign-up forms",
+		"see": "The screens around an account: signing in, creating an account, entering a code. All of it is simulated.",
+		"use": "Your app needs accounts and you want proven screens.",
+		"first": "Enter any e-mail address and request a code."
+	},
+	"/showcases/viz": {
+		"use": "You have numbers or relations and wonder how to show them.",
+		"first": "Open Charts and compare the same kind of data as bars and as lines."
+	},
+	"/showcases/viz/charts": {
+		"title": "Charts",
+		"see": "Bars, lines, areas, pies, gauges and more, each with its numbers as a table.",
+		"use": "You compare amounts or show how something changes over time.",
+		"first": "Switch the data set at the top and watch the charts follow."
+	},
+	"/showcases/viz/plots": {
+		"title": "Scatter plots and heat maps",
+		"see": "Many measurements at once, as points or as colored fields.",
+		"use": "You look for patterns, clusters or busy hours in a lot of data.",
+		"first": "Point at a field in the activity map to read its value."
+	},
+	"/showcases/viz/diagrams": {
+		"title": "Flow diagrams",
+		"see": "Processes drawn as boxes and arrows: a sign-in, an order, a release.",
+		"use": "A process is easier to follow as a picture than as text.",
+		"first": "Zoom in and drag the diagram around."
+	},
+	"/showcases/viz/graphs": {
+		"title": "Networks and trees",
+		"see": "Who is connected to whom, and what belongs to what.",
+		"use": "The connections matter more than the single items.",
+		"first": "Drag a dot in the network, then click it to see its connections."
+	},
+	"/showcases/viz/maps": {
+		"title": "Maps",
+		"see": "Maps with markers, info windows and colored regions.",
+		"use": "The place is part of the answer.",
+		"first": "Click a marker, then point at a state."
+	},
+	"/showcases/3d": {
+		"use": "People should look at a thing from all sides or put it together themselves.",
+		"first": "Open the 3D Product Browser and click a picture to unfold it."
+	},
+	"/showcases/3d/static-scene": {
+		"title": "3D object to turn",
+		"see": "One 3D model with light and shadow that you can turn with the mouse or a finger.",
+		"use": "A product should be seen from every side.",
+		"first": "Drag to turn it and scroll to come closer."
+	},
+	"/showcases/3d/animated-scene": {
+		"title": "Moving 3D figure",
+		"see": "A fox that looks around, walks and runs.",
+		"use": "A figure or machine should show how it moves.",
+		"first": "Switch between the movements above the picture."
+	},
+	"/showcases/3d/compose": {
+		"title": "Assemble products from parts",
+		"see": "Heating parts or shelves that you connect; the page says which parts fit.",
+		"use": "Customers put together something from matching parts.",
+		"first": "Add a part, connect it and read what the check says."
+	},
+	"/showcases/3d/produce": {
+		"title": "Make a 3D file from a form",
+		"see": "Enter the sizes of a ring-shaped frame and get a finished, checked 3D file to download.",
+		"use": "You need many similar parts in different sizes.",
+		"first": "Change a size, start the run and turn the result."
+	},
+	"/showcases/3d/mcp": {
+		"title": "Describe a shape, get a 3D part",
+		"see": "Solid parts an AI assistant built from a description, and the steps behind them.",
+		"use": "You want an assistant to design parts that can be repeated exactly.",
+		"first": "Pick an example and open its link in the viewer."
+	},
+	"/showcases/3d/product-browser": {
+		"title": "3D Product Browser",
+		"see": "Heating products as small pictures that unfold into their kinds.",
+		"use": "A product range is easier to browse by looking than by reading.",
+		"first": "Click a picture to unfold it, then press Escape to go back."
+	},
+	"/showcases/3d/product-browser/glyphs": {
+		"title": "Glyph laboratory",
+		"see": "Every small picture of the product browser, at each size and in each moment of its movement.",
+		"use": "You draw your own set of pictures and want them to match.",
+		"first": "Move the Unfold position slider."
+	},
+	"/showcases/3d/intention-to-architecture": {
+		"title": "From Intention to Architecture",
+		"see": "A story told by scrolling: a building grows from an idea into a finished structure.",
+		"use": "A complex idea should be understood step by step.",
+		"first": "Scroll slowly and watch the parts come together."
+	},
+	"/showcases/supply": {
+		"use": "A page has heavy parts that many visitors never open.",
+		"first": "Read the comparison table, then open the calculator with your own numbers."
+	},
+	"/showcases/supply/inspector": {
+		"title": "What was loaded, and when",
+		"see": "Example visits to the Desk, written by hand: which parts were fetched and which were not.",
+		"use": "You want to see whether loading later really saved something.",
+		"first": "Pick an example visit and step through it."
+	},
+	"/showcases/i18n": {
+		"use": "People who speak different languages use your product.",
+		"first": "Switch the language at the top of the page and compare dates and numbers."
+	},
+	"/showcases/pwa": {
+		"use": "People use your site often and want it as an app, also with a weak connection.",
+		"first": "Read the install state for this device, then switch off the network and reload."
+	},
+	"/showcases/wasm": {
+		"use": "A calculation in the browser is slow and you wonder whether faster code pays off.",
+		"first": "Start the benchmark and compare the two times."
+	},
+	"/showcases/read-aloud": {
+		"use": "People want to listen instead of read, or cannot read well.",
+		"first": "Press play next to the first heading."
+	},
+	"/showcases/cycle/form": {
+		"title": "A form on its way",
+		"see": "What happens between pressing a button in a form and seeing the answer.",
+		"use": "You want to understand or explain where a form spends its time.",
+		"first": "Enter a word and press Run Cycle."
+	},
+	"/showcases/cycle/api": {
+		"title": "A background request on its way",
+		"see": "The same journey for a request a page sends without reloading.",
+		"use": "A page talks to the server while people keep working.",
+		"first": "Switch on Simulate Error, run it and see where it stops."
+	},
+	"/showcases/cycle/ai": {
+		"title": "An AI answer on its way",
+		"see": "How a question becomes an answer: searching, choosing passages, writing.",
+		"use": "You want to know why an AI answer takes as long as it does.",
+		"first": "Ask a question and find the longest bar."
+	},
+	"/showcases/jobs": {
+		"use": "Something has to happen every night without anyone pressing a button.",
+		"first": "Look at the list of jobs and the times of the last runs."
+	},
+	"/showcases/workers": {
+		"use": "A long calculation freezes the page, or a pile of tasks must be worked off later.",
+		"first": "Drop in a picture and run it both ways: watch the animation stop or keep going."
+	},
+	"/showcases/notifications/send": {
+		"title": "Send a notification",
+		"see": "A small console that sends you test messages. You need to be signed in.",
+		"use": "You want to check what your messages look like before others get them.",
+		"first": "Press one of the Quick Fire buttons."
+	},
+	"/showcases/notifications/pipeline": {
+		"title": "Did it arrive?",
+		"see": "The latest messages with the state of every delivery, updated live. You need to be signed in.",
+		"use": "Someone says they never got a message.",
+		"first": "Send a test message first, then find it in the list here."
+	},
+	"/showcases/notifications/channels": {
+		"title": "Ways to reach people",
+		"see": "Which channels are set up here, and which ones you connected.",
+		"use": "You decide whether to reach people by app, e-mail or chat.",
+		"first": "Check which channels are marked as configured."
+	},
+	"/showcases/db/relational/connection": {
+		"title": "PostgreSQL: is it reachable?",
+		"see": "Whether the main database answers, and how fast.",
+		"use": "You connect an app to a database that sleeps when nobody uses it.",
+		"first": "Press Re-test twice: the second answer is usually faster."
+	},
+	"/showcases/db/relational/types": {
+		"title": "PostgreSQL: kinds of data",
+		"see": "Real examples of every kind of value a table can hold, from numbers to date ranges.",
+		"use": "You plan a table and wonder which type fits.",
+		"first": "Compare how the same amount looks as an exact and as a rounded number."
+	},
+	"/showcases/db/relational/mutability": {
+		"title": "PostgreSQL: change, keep, undo",
+		"see": "Rows you can edit, rows that remember every version, and a bin you can restore from.",
+		"use": "People change data and somebody will ask what it was before.",
+		"first": "Edit an entry under Versioned Records and read its history."
+	},
+	"/showcases/db/graph/connection": {
+		"title": "Neo4j: is it reachable?",
+		"see": "Whether the network database answers, how fast, and how much it holds.",
+		"use": "You connect an app to a network database in the cloud.",
+		"first": "Press Re-test and compare the times."
+	},
+	"/showcases/db/graph/model": {
+		"title": "Neo4j: what is stored",
+		"see": "A map of technologies and how they relate.",
+		"use": "Your data is mostly about connections.",
+		"first": "Filter the picture to one kind of entry."
+	},
+	"/showcases/db/graph/traversal": {
+		"title": "Neo4j: following connections",
+		"see": "Neighbors, the shortest way between two entries, and suggestions.",
+		"use": "You want to answer how two things are related.",
+		"first": "Choose two entries and press Find Path."
+	},
+	"/showcases/db/storage/connection": {
+		"title": "File storage: is it reachable?",
+		"see": "Whether the file storage answers, how fast, and what it holds.",
+		"use": "Your app keeps pictures or documents.",
+		"first": "Press Re-test and look at the number of objects."
+	},
+	"/showcases/db/storage/objects": {
+		"title": "File storage: looking inside",
+		"see": "The stored files with their details, and links that stop working after a while.",
+		"use": "People may download a file, but not forever.",
+		"first": "Create a link that expires and open it."
+	},
+	"/showcases/db/storage/transfer": {
+		"title": "File storage: sending files",
+		"see": "An upload that goes straight to the storage, and downloads of only a part.",
+		"use": "People upload files and your server should not carry them.",
+		"first": "Upload a small picture."
+	},
+	"/showcases/db/cache/connection": {
+		"title": "Fast memory: is it reachable?",
+		"see": "Whether the short-term memory answers, and how fast.",
+		"use": "Your app asks for the same things again and again.",
+		"first": "Press Re-test and compare with the database pages."
+	},
+	"/showcases/db/cache/patterns": {
+		"title": "Fast memory: what it can hold",
+		"see": "Counters, rankings, lists and simple values, all changeable.",
+		"use": "You need a ranking or a counter that many people use at once.",
+		"first": "Raise a counter, then add someone to the ranking."
+	},
+	"/showcases/db/cache/ephemeral": {
+		"title": "Fast memory: things that expire",
+		"see": "Entries that count down and vanish, and a limit on how often you may ask.",
+		"use": "Something is only valid for a while, such as a code or a sign-in.",
+		"first": "Create an entry that lives for a few seconds and watch it go."
+	},
+	"/showcases/analytics/overview": {
+		"title": "Visits at a glance",
+		"see": "Visits, visitors, devices and countries over time, drawn from sample data.",
+		"use": "You want to know whether people come, and to which pages.",
+		"first": "Change the time range and watch the numbers."
+	},
+	"/showcases/analytics/journeys": {
+		"title": "Paths through the site",
+		"see": "Which page follows which, and where people arrive and leave.",
+		"use": "You wonder how people really move through your site.",
+		"first": "Find the most common step between two pages."
+	},
+	"/showcases/analytics/funnels": {
+		"title": "Where people drop off",
+		"see": "The way from first visit to sign-up, with the loss at each step.",
+		"use": "Many people start something and few finish it.",
+		"first": "Look for the step with the largest drop."
+	},
+	"/showcases/analytics/live": {
+		"title": "Visits as they happen",
+		"see": "A stream of events that keeps moving, with made-up demo data.",
+		"use": "You launch something and want to watch the first minutes.",
+		"first": "Wait a few seconds until the first events appear."
+	},
+	"/showcases/analytics/privacy": {
+		"title": "What happens to visit data",
+		"see": "How visitors decided about consent, how long data stays and what protects it.",
+		"use": "Someone asks what you do with visitor data.",
+		"first": "Compare the storage times of single events and daily totals."
+	},
+	"/showcases/analytics/my-data": {
+		"title": "What this site sees of you",
+		"see": "Everything the statistics can notice about your own visit, sorted by what you agreed to.",
+		"use": "You want to show visitors honestly what is recorded.",
+		"first": "Press Show My Data."
+	},
+	"/showcases/velocity/overview": {
+		"title": "What makes an app feel fast",
+		"see": "The order in which to look for speed, from cheap to expensive.",
+		"use": "Your app feels slow and you do not know where to begin.",
+		"first": "Read the ladder from the top and stop at the first step you have not done."
+	},
+	"/showcases/velocity/interaction": {
+		"title": "Answers before the server replies",
+		"see": "The same action twice: one waits for the server, the other shows the result at once.",
+		"use": "Saving or scrolling feels sluggish.",
+		"first": "Click a task in both columns and compare."
+	},
+	"/showcases/velocity/data": {
+		"title": "Getting data without waiting",
+		"see": "Slow and fast ways to fetch the same data, measured while you watch.",
+		"use": "A page waits for several answers, one after the other.",
+		"first": "Press Run everything and compare the bars."
+	},
+	"/showcases/velocity/runtime": {
+		"title": "Staying fast when a helper fails",
+		"see": "What happens to a page when a service behind it is slow or gone.",
+		"use": "Your app depends on services you do not control.",
+		"first": "Press Run everything and compare with and without protection."
+	},
+	"/showcases/name-check": {
+		"use": "You are choosing a name for a brand, product or project.",
+		"first": "Type a name you have in mind and start the check."
+	},
+	"/showcases/lexicon": {
+		"use": "People use other words than your product does.",
+		"first": "Type a request in your own words, or pick an example."
+	},
+	"/showcases/dynamic-attributes": {
+		"use": "Every user wants to note down different things.",
+		"first": "Add an attribute, give it a name and a value, then rename it."
+	},
+	"/showcases/external-service": {
+		"use": "Part of your app runs somewhere else and can fail.",
+		"first": "Call the service, then start one of the failure drills."
+	},
+	"/showcases/payment-walkthrough": {
+		"use": "You want to take payments and need to explain or check the steps.",
+		"first": "Choose a story and step through it to the end."
+	},
+	"/showcases/observability/overview": {
+		"title": "How fast it is for visitors",
+		"see": "Loading times measured on real visits, next to the weight of the last build.",
+		"use": "You want to know whether your site is quick for others, not only for you.",
+		"first": "Check how many samples stand behind each number."
+	},
+	"/showcases/observability/honesty": {
+		"title": "Numbers you can trust",
+		"see": "How test visits made the figures look better than they were, and how that was found.",
+		"use": "A statistic looks a little too good.",
+		"first": "Compare the reported and the actual figure."
+	},
+	"/showcases/observability/budgets": {
+		"title": "Limits that hold",
+		"see": "Upper limits for the size of the site; the build stops when one is broken.",
+		"use": "A site gets a bit heavier with every change and nobody notices.",
+		"first": "Look for the limit with the least room left."
+	},
+	"/showcases/ai/chatbot": {
+		"title": "An assistant that answers",
+		"see": "Ask about this site and see where each answer comes from. A recorded example is there without signing in.",
+		"use": "People ask questions your documents already answer.",
+		"first": "Follow the recorded answer through the graph, step by step."
+	},
+	"/showcases/ai/deskbot": {
+		"title": "An assistant that acts",
+		"see": "An assistant that can change files, but only after a person agrees.",
+		"use": "An AI should do work for people, not just talk.",
+		"first": "Open the approval section and follow one change from proposal to yes."
+	},
+	"/showcases/toolkits/image-kit": {
+		"title": "Prepare a picture",
+		"see": "Upload a picture and get a title, a description and matching crops. You need to be signed in; the picture is not kept.",
+		"use": "You publish many pictures and each needs texts and formats.",
+		"first": "Upload a picture and press Run."
+	},
+	"/showcases/toolkits/image-metadata": {
+		"title": "Describe a picture",
+		"see": "AI suggests title, description and keywords; you correct and save them. You need to be signed in.",
+		"use": "Pictures should be findable and readable for blind people.",
+		"first": "Upload a picture and press Analyze image."
+	},
+	"/showcases/mcp": {
+		"use": "You work with an AI coding tool and want it to know these patterns.",
+		"first": "Pick one of the three ways under Connect, then ask your tool for a pattern."
+	},
+	"/showcases/interop": {
+		"use": "Assistants and programs from different makers have to work together.",
+		"first": "Read the table What is real here, then run the review."
+	},
+	"/showcases/ax": {
+		"use": "AI tools read your site or project and should find the right things.",
+		"first": "Press Fetch /llms.txt to see what an AI tool gets."
+	},
+	"/showcases/auth/authn": {
+		"title": "Signing in without a password",
+		"see": "A sign-in by link or code, played through without sending anything.",
+		"use": "People should get in without remembering another password.",
+		"first": "Enter any address and press Magic link."
+	},
+	"/showcases/auth/authz": {
+		"title": "Who may see what",
+		"see": "Switch between roles and see which doors open.",
+		"use": "Not everyone may see or change everything.",
+		"first": "Change the simulated role and watch the table."
+	},
+	"/showcases/auth/users": {
+		"title": "Managing users",
+		"see": "A user list where you can block people or look through their eyes. All of them are invented.",
+		"use": "Someone has to help users or stop abuse.",
+		"first": "Block a user, then unblock them."
+	},
+	"/showcases/cross-device": {
+		"use": "Someone wants to sign in on a computer they do not own, or has only a phone at hand.",
+		"first": "Start on a computer and have your phone ready."
+	},
+	"/showcases/abuse": {
+		"title": "Protection at a glance",
+		"see": "Which protections are switched on right now, and which part of the site each one guards.",
+		"use": "Your site has forms that robots will find.",
+		"first": "Check the mode at the top, then open one of the tabs."
+	},
+	"/showcases/abuse/captcha": {
+		"title": "Robot check without puzzles",
+		"see": "A check the browser solves by itself; you only click once.",
+		"use": "Robots flood your sign-in, but nobody should have to look for traffic lights.",
+		"first": "Tick the box and wait for Verified."
+	},
+	"/showcases/abuse/honeypot": {
+		"title": "Trap field for robots",
+		"see": "An invisible form field that only robots fill in, and a minimum time for filling the form.",
+		"use": "You want to stop simple robots without anyone noticing.",
+		"first": "Read which forms are protected this way."
+	},
+	"/showcases/abuse/rate-limits": {
+		"title": "How often is too often?",
+		"see": "Every limit of this site: what may be done how often.",
+		"use": "One visitor should not use up what is meant for all.",
+		"first": "Compare the limit for signing in with the one for feedback."
+	},
+	"/showcases/abuse/ai-budget": {
+		"title": "Daily limit for AI",
+		"see": "How much of the daily AI allowance is used up, and when it starts again.",
+		"use": "AI calls cost money and one person could use them all.",
+		"first": "Sign in to see your own use today."
+	},
+	"/showcases/privacy": {
+		"title": "Privacy at a glance",
+		"see": "Who is responsible, which rules apply and where the details are. This is an example, not legal advice.",
+		"use": "Your site collects anything at all about people.",
+		"first": "Follow one of the links to the detail pages."
+	},
+	"/showcases/privacy/data": {
+		"title": "What is collected",
+		"see": "Every kind of data this site keeps, with the reason and an example.",
+		"use": "People ask what you know about them.",
+		"first": "Find the row for your own situation."
+	},
+	"/showcases/privacy/retention": {
+		"title": "How long data is kept",
+		"see": "The storage time of every kind of data, read live from the rules that delete it.",
+		"use": "Data must not lie around forever.",
+		"first": "Look at when the last clean-up ran."
+	},
+	"/showcases/privacy/rights": {
+		"title": "Your rights",
+		"see": "The rights people have over their data and how to use them.",
+		"use": "You need to explain rights without legal language.",
+		"first": "Read what to expect after a request."
+	},
+	"/showcases/privacy/cookies": {
+		"title": "Cookies",
+		"see": "The complete list of cookies: name, purpose and how long they last.",
+		"use": "Visitors want to know what is stored in their browser.",
+		"first": "Compare which cookies need your consent."
+	},
+	"/showcases/admin": {
+		"use": "One person runs a service and users need to trust them.",
+		"first": "Read the four hard guarantees."
+	},
+	"/showcases/experiences": {
+		"title": "Portable Experiences Lab",
+		"see": "Six small examples, from a picture to the 3D product browser, that people and AI assistants can both use.",
+		"use": "The same content should work on a website and inside an AI chat.",
+		"first": "Open an example and change a value: the address changes with it."
+	}
+}

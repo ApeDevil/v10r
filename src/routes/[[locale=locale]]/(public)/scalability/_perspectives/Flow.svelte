@@ -11,8 +11,15 @@ let {
 	evaluation,
 	facts,
 	copy,
+	term,
 	locale,
-}: { evaluation: ScaleEvaluation; facts: ArchitectureFacts; copy: ScaleCopy; locale: string } = $props();
+}: {
+	evaluation: ScaleEvaluation;
+	facts: ArchitectureFacts;
+	copy: ScaleCopy;
+	term: (text: string) => string;
+	locale: string;
+} = $props();
 
 const flow = $derived(evaluation.flow);
 const most = $derived(Math.max(...flow.flows.map((entry) => entry.perMonth), 1));
@@ -65,8 +72,8 @@ const classes = $derived(evaluation.demand.classes.filter((entry) => entry.suppo
 	</table>
 </div>
 <p class="muted">{copy.flowNote}</p>
-<dl class="flows" lang="en">
-	<div><dt lang={locale}>{copy.flowRequest}</dt><dd>{facts.flows.request}</dd></div>
-	<div><dt lang={locale}>{copy.flowData}</dt><dd>{facts.flows.data}</dd></div>
-	<div><dt lang={locale}>{copy.flowCompute}</dt><dd>{facts.flows.compute}</dd></div>
+<dl class="flows">
+	<div><dt>{copy.flowRequest}</dt><dd>{term(facts.flows.request)}</dd></div>
+	<div><dt>{copy.flowData}</dt><dd>{term(facts.flows.data)}</dd></div>
+	<div><dt>{copy.flowCompute}</dt><dd>{term(facts.flows.compute)}</dd></div>
 </dl>

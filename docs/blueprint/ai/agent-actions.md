@@ -1,3 +1,7 @@
+---
+description: "One assistant turn acts on stored data and on the open page through one contract and one catalogue."
+---
+
 # Agent actions
 
 How one assistant turn acts on both sides of the wire — server tools on stored data, client

@@ -17,7 +17,7 @@ const perspective = (page: Page, label: string) =>
 test('the old address opens the Atlas with every record in its finder', async ({ page }) => {
 	await page.goto(EXPLORER);
 	await expect(page).toHaveURL(/\/ontology$/);
-	await expect(page.getByRole('heading', { name: 'Ontology Atlas' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Ontology', level: 1 })).toBeVisible();
 	const total = Number(((await tally(page).textContent()) ?? '').match(/(\d+) records/)?.[1]);
 	expect(total).toBeGreaterThan(100);
 	await expect(filed(page)).toHaveCount(total);
@@ -121,7 +121,7 @@ test('a record with a guarantee no check covers keeps the page that was sent', a
 	page.on('console', (message) => {
 		if (message.text().includes('hydration')) redrawn.push(message.text());
 	});
-	await page.goto('/ontology/toasts?view=evidence');
+	await page.goto('/ontology/comment-free-codebase?view=evidence');
 	const uncovered = page.locator('[data-reading="evidence"] ul.invariants li').filter({ hasNotText: / · (by|gap)/ });
 	await expect(uncovered.first()).toBeVisible();
 	await expect(perspective(page, 'Evidence')).toHaveAttribute('aria-current', 'page');

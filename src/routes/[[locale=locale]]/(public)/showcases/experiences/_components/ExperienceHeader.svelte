@@ -1,5 +1,5 @@
 <script lang="ts">
-import { PageHeader, ShowcaseDocs } from '#lib/components/composites/index.ts';
+import { PageHeader } from '#lib/components/composites/index.ts';
 import { Badge } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 
@@ -23,5 +23,4 @@ let { code, title, summary }: Props = $props();
 	]}
 >
 	<Badge variant="secondary">{code}</Badge>
-	<ShowcaseDocs />
 </PageHeader>

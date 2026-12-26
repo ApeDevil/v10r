@@ -1,6 +1,6 @@
 ---
 title: "Cost & usage monitoring"
-description: "Chat and image telemetry stay in two tables and are merged in application code into one admin view, which derives a reference token cost at read time from a…"
+description: "Shows how much the AI features are used and what they would cost."
 category: "AI"
 ---
 

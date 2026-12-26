@@ -1,6 +1,6 @@
 ---
 title: "Tonal elevation engine"
-description: "A pure, SSR-safe TypeScript engine that computes each surface's relative depth (parent level + 1) via Svelte context and stamps it as a data-elevation…"
+description: "Panels, menus and dialogs get lighter or darker by themselves to show what lies on top."
 category: "UI Components & Design System"
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Passkeys"
-description: "WebAuthn passkeys as a phishing-resistant first-factor sign-in credential on the passwordless session layer, with every passkey change recorded through one…"
+description: "Sign-in with a fingerprint, a face or the device PIN."
 category: "Identity & Access"
 ---
 

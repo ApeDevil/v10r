@@ -1,6 +1,6 @@
 ---
 title: "Agent-harness audit lens"
-description: "A conceptual audit lens (not a module): for each agent-harness primitive (step cap, compaction, approval gate) name the one slice that owns it, among profile…"
+description: "A checklist for reviewing how an AI assistant is kept under control."
 category: "AI"
 ---
 

@@ -1,3 +1,7 @@
+---
+description: "The showcase lets a reader type a request and see which words point at which concept."
+---
+
 # Showcase — the Domain Lexicon at `/showcases/lexicon` (LE-5b)
 
 LE-5b (#104) lets a reader type a request and watch the shared resolver read it: which phrase points

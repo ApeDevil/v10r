@@ -4,7 +4,7 @@ description: "v10r reference patterns for Foundations in SvelteKit + TypeScript 
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "4ee93b30871e1416"
+  registry-digest: "cb2a989d7d966b18"
   generated: "true"
 ---
 
@@ -68,7 +68,7 @@ Maturity is derived from the evidence, never declared: **proven** = every declar
   - Avoid when: Every page is personal (behind sign-in) — there is nothing to serve as a file
 - **[Bounded address space](references/bounded-address-space.md)** (**demonstrated**) — The number of distinct addresses a non-interactive client can make the server render is finite and small: each public route…
   - Avoid when: The route is never linked and never read by crawlers — but a shared link is enough to make it linked
-- **[Resource-consumption contract](references/resource-consumption-contract.md)** (**implemented**) — A claim about what an operation costs ("this page runs no function", "this route renders at most 60 times a minute") is a typed…
+- **[Resource-consumption contract](references/resource-consumption-contract.md)** (**demonstrated**) — A claim about what an operation costs ("this page runs no function", "this route renders at most 60 times a minute") is a typed…
   - Avoid when: No test can hold the declaration true — then it is documentation, and belongs in a doc
 - Bounded observability (`bounded-observability`, **demonstrated**) — What the application logs and records for operators grows with time, not with traffic: a failure…
 

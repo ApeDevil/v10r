@@ -7,20 +7,19 @@ interface Props {
 	picture: string;
 	credoLabel: string;
 	credo: string;
-	credoId?: string;
 	walkLabel: string;
 	steps: readonly WalkStep[];
 	deeper: string;
 	background?: string;
 }
 
-let { discipline, picture, credoLabel, credo, credoId, walkLabel, steps, deeper, background }: Props = $props();
+let { discipline, picture, credoLabel, credo, walkLabel, steps, deeper, background }: Props = $props();
 </script>
 
 <div class="discipline-lead" id="discipline-lead" data-discipline={discipline.slice(1)}>
 	<figure>
 		<div class="lead-picture" data-read-aloud-skip>{@html picture}</div>
-		<figcaption id={credoId}><span class="lead-label" data-read-aloud-skip>{credoLabel}</span> {credo}</figcaption>
+		<figcaption><span class="lead-label" data-read-aloud-skip>{credoLabel}</span> {credo}</figcaption>
 	</figure>
 	<ol class="lead-walk" aria-label={walkLabel}>
 		{#each steps as step (step.href)}

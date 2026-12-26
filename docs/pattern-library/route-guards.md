@@ -1,6 +1,6 @@
 ---
 title: "Route guards & per-route authorization"
-description: "Server-side guard functions that check a user's capability grants or admin status before allowing access to a route or API endpoint."
+description: "Makes sure that only the right people can open a page."
 category: "Identity & Access"
 ---
 

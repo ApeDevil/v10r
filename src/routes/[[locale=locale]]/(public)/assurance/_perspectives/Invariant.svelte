@@ -21,7 +21,7 @@ const MODE = {
 		<pre><code>for every path p without a locale prefix, every locale l:
   read(write(p, l)) = p
 
-examples:  write("/ced", de) = "/de/ced"    read("/de/ced") = "/ced"</code></pre>
+examples:  write("/cost-efficiency", de) = "/de/cost-efficiency"    read("/de/cost-efficiency") = "/cost-efficiency"</code></pre>
 	</figure>
 	<p lang="en">{example.prose[2]}</p>
 </section>

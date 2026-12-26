@@ -1,6 +1,6 @@
 ---
 title: "No-waterfall data loading"
-description: "Independent operations execute concurrently; sequential waiting requires a real dependency. The same round trips happen either way — only the waiting is…"
+description: "Loads things side by side instead of one after the other."
 category: "Data Velocity"
 ---
 

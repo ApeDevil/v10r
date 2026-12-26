@@ -19,7 +19,7 @@ const PLATE = { width: 200, height: 88, scale: 0.48 } as const;
 export const PLATE_FRAMES: Record<DisciplineHref, { x: number; y: number }> = {
 	'/ontology': { x: 8, y: 22 },
 	'/code-garden': { x: 112, y: 22 },
-	'/ced': { x: 216, y: 22 },
+	'/cost-efficiency': { x: 216, y: 22 },
 	'/scalability': { x: 60, y: 88 },
 	'/assurance': { x: 164, y: 88 },
 };
@@ -49,7 +49,7 @@ const ANCHORS: Record<DisciplineHref, readonly Point[]> = {
 		[82, 32],
 		[120, 22],
 	],
-	'/ced': [
+	'/cost-efficiency': [
 		[128, 34],
 		[16, 72],
 		[72, 58],
@@ -75,7 +75,7 @@ const ANCHORS: Record<DisciplineHref, readonly Point[]> = {
 const GROUP_OF: Record<DisciplineHref, string> = {
 	'/ontology': 'onto',
 	'/code-garden': 'garden',
-	'/ced': 'cost',
+	'/cost-efficiency': 'cost',
 	'/scalability': 'scale',
 	'/assurance': 'assure',
 };
@@ -85,7 +85,7 @@ const memberOf = (discipline: DisciplineHref, index: number) => `${GROUP_OF[disc
 const MOTIF_CENTERS: Record<DisciplineHref, Point> = {
 	'/ontology': [44, 92],
 	'/code-garden': [102, 56],
-	'/ced': [160, 100],
+	'/cost-efficiency': [160, 100],
 	'/scalability': [218, 56],
 	'/assurance': [276, 92],
 };
@@ -143,7 +143,7 @@ const DUPLICATES: readonly { id: string; twin: string }[] = (
 	[
 		['/ontology', 3],
 		['/code-garden', 4],
-		['/ced', 2],
+		['/cost-efficiency', 2],
 		['/scalability', 2],
 		['/assurance', 1],
 		['/ontology', 4],

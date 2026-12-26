@@ -27,7 +27,7 @@ Use `$derived` 90% of the time. Use `$effect` only for true side effects.
 
 ## State conventions
 
-Stage 8D (F-6, F-7, F-12). Every piece of state has **one owner**, and its kind says where that
+Every piece of state has **one owner**, and its kind says where that
 owner lives, how it is named and whether it survives a reload. Six kinds:
 
 | Kind | Owner and place | Naming | Survives | Examples |
@@ -35,7 +35,7 @@ owner lives, how it is named and whether it survives a reload. Six kinds:
 | **App-wide** | One factory in `src/lib/state/`, provided by the root layout through context (module singleton only for portaled layers, stated in its header) | `<thing>.svelte.ts`, `create<Thing>State` / `get<Thing>` | the page | theme, sidebar, modals, toast, layer stack, chatbot conversation |
 | **Feature-owned** | The feature that renders it: a factory beside the feature (`*.state.svelte.ts`), provided by the feature's layout or created by its root component | `<concept>.state.svelte.ts`, `create<Concept>` | the feature's lifetime | open record, rendered surface, architecture studio, selection |
 | **Component-local** | The component: `$state` inside it, never exported | local names | the component | an open popover, a hover |
-| **Persisted preference** | One authority per preference, named in the owner's header: a cookie when the server must render it (sidebar width, theme), browser storage when only this device needs it (rail/pin), the account row when it follows the person | the preference's name | reloads | `sidebar-width` cookie (`state/sidebar-width.ts`), `sidebar-state` localStorage |
+| **Persisted preference** | One authority per preference, named in the owner's header: a cookie when the server must render it (sidebar width, theme), browser storage when only this device needs it (sidebar open or closed), the account row when it follows the person | the preference's name | reloads | `sidebar-width` cookie (`state/sidebar-width.ts`), `sidebar-state` localStorage |
 | **Transient interaction** | The component or feature owner; never persisted | verb-ish (`mobileOpen`, `dragging`) | nothing | drawer open, drag in progress, focus |
 | **Server-derived** | The load function or form action; the client reads it from `data` / `page` and derives, never copies it into its own `$state` | the server's name | navigation | session user, announcements, admin rows |
 
@@ -579,7 +579,7 @@ Language switching requires route navigation. See [i18n.md](./i18n.md) for the f
 
 ## Overlays
 
-Stage 8D (F-11). Two mechanisms, two jobs, no conflict:
+Two mechanisms, two jobs, no conflict:
 
 - **`layer-stack.svelte.ts` owns dismissal order** for every dismissible floating layer: one
   Escape or outside click peels exactly the top layer; a layer opened from another records its

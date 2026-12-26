@@ -1,6 +1,6 @@
 ---
 title: "State management"
-description: "Establishes v10r's rune-based state strategy — $state/$derived for component state, .svelte.ts modules or the Context API for shared state, with an SSR-safety…"
+description: "Clear rules for where a page keeps what it knows, so visitors never see each other's data."
 category: "Architecture & Request Pipeline"
 ---
 

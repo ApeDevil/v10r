@@ -202,7 +202,7 @@ const eventTypeIcon: Record<string, string> = {
 	}
 
 	.connection-status.connecting {
-		color: var(--color-warning);
+		color: var(--color-warning-fg);
 		border-color: var(--color-warning);
 	}
 

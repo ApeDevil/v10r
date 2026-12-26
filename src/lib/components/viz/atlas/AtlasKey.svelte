@@ -3,18 +3,18 @@
 import AtlasMarks from './AtlasMarks.svelte';
 
 const LINES = [
-	{ type: 'builds_on', level: '', label: 'builds on', note: 'the arrow points at the foundation' },
-	{ type: 'composes', level: 'required', label: 'composes, required', note: 'the diamond sits on the whole' },
-	{
-		type: 'composes',
-		level: 'conditional',
-		label: 'composes, conditional',
-		note: 'part of it when its condition holds',
-	},
-	{ type: 'composes', level: 'optional', label: 'composes, optional', note: 'may be left out' },
-	{ type: 'specializes', level: '', label: 'specializes', note: 'the triangle points at the general record' },
-	{ type: 'references', level: '', label: 'references', note: 'context only, never a step' },
+	{ type: 'builds_on', level: '', label: 'keyBuildsOn' },
+	{ type: 'composes', level: 'required', label: 'keyRequired' },
+	{ type: 'composes', level: 'conditional', label: 'keyConditional' },
+	{ type: 'composes', level: 'optional', label: 'keyOptional' },
+	{ type: 'specializes', level: '', label: 'keySpecializes' },
+	{ type: 'references', level: '', label: 'keyReferences' },
 ] as const;
+
+type LineWord = (typeof LINES)[number]['label'];
+type MarkWord = 'markDeep' | 'markLight' | 'markPrinciple' | 'markWorkflow' | 'markDemonstrated' | 'markFree';
+
+let { words }: { words: Record<LineWord | `${LineWord}Note` | MarkWord, string> } = $props();
 </script>
 
 <div class="key">
@@ -25,21 +25,21 @@ const LINES = [
 				<svg viewBox="0 0 56 12" aria-hidden="true">
 					<path class="relationship {line.type} {line.level}" d="M7,6 L49,6" />
 				</svg>
-				<span><strong>{line.label}</strong>: {line.note}</span>
+				<span><strong>{words[line.label]}</strong>: {words[`${line.label}Note`]}</span>
 			</li>
 		{/each}
 	</ul>
 	<ul class="marks">
-		<li><svg viewBox="-8 -8 16 16" aria-hidden="true"><circle class="mark deep" r="5" /></svg>pattern, deep card</li>
-		<li><svg viewBox="-8 -8 16 16" aria-hidden="true"><circle class="mark" r="5" /></svg>pattern, light row</li>
+		<li><svg viewBox="-8 -8 16 16" aria-hidden="true"><circle class="mark deep" r="5" /></svg>{words.markDeep}</li>
+		<li><svg viewBox="-8 -8 16 16" aria-hidden="true"><circle class="mark" r="5" /></svg>{words.markLight}</li>
 		<li>
-			<svg viewBox="-8 -8 16 16" aria-hidden="true"><polygon class="mark" points="5.4,3.1 0,6.2 -5.4,3.1 -5.4,-3.1 0,-6.2 5.4,-3.1" /></svg>principle
+			<svg viewBox="-8 -8 16 16" aria-hidden="true"><polygon class="mark" points="5.4,3.1 0,6.2 -5.4,3.1 -5.4,-3.1 0,-6.2 5.4,-3.1" /></svg>{words.markPrinciple}
 		</li>
-		<li><svg viewBox="-8 -8 16 16" aria-hidden="true"><rect class="mark" x="-4.6" y="-4.6" width="9.2" height="9.2" rx="1.5" /></svg>workflow</li>
+		<li><svg viewBox="-8 -8 16 16" aria-hidden="true"><rect class="mark" x="-4.6" y="-4.6" width="9.2" height="9.2" rx="1.5" /></svg>{words.markWorkflow}</li>
 		<li>
-			<svg viewBox="-8 -8 16 16" aria-hidden="true"><circle class="ring" r="7" /><circle class="mark deep" r="4.4" /></svg>demonstrated
+			<svg viewBox="-8 -8 16 16" aria-hidden="true"><circle class="ring" r="7" /><circle class="mark deep" r="4.4" /></svg>{words.markDemonstrated}
 		</li>
-		<li><svg viewBox="-8 -8 16 16" aria-hidden="true"><circle class="mark free" r="5" /></svg>in no relationship</li>
+		<li><svg viewBox="-8 -8 16 16" aria-hidden="true"><circle class="mark free" r="5" /></svg>{words.markFree}</li>
 	</ul>
 </div>
 

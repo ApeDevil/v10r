@@ -1,6 +1,6 @@
 ---
 title: "Multi-client core"
-description: "One backend operations layer (#lib/server/[domain]/) serves four clients — human UI, AI tools, REST API, background jobs — via thin wrappers, with zero…"
+description: "Write a feature once and use it from the website, an API, background jobs and an AI assistant."
 category: "Architecture & Request Pipeline"
 ---
 

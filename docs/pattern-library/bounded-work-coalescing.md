@@ -1,6 +1,6 @@
 ---
 title: "Bounded work coalescing"
-description: "Expensive work is admitted in one step: a request whose whole identity (every output-changing input and the owner's scope) matches a run in flight joins it…"
+description: "Shares expensive work between equal requests and limits how much runs at once."
 category: "Runtime Velocity"
 ---
 

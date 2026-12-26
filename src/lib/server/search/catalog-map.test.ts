@@ -35,7 +35,7 @@ describe('formatCatalogMap', () => {
 		expect(line('Showcases')).toContain('Dynamic Attributes');
 		expect(line('Showcases')).toContain('Desk');
 		expect(line('Showcases')).toContain('3D');
-		expect(line('Docs')).toContain('Pattern Library');
+		expect(line('Patterns')).toContain('Pattern Library');
 	});
 
 	it('is localized: a German prompt names the German labels the catalog matches', () => {

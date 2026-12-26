@@ -1,10 +1,3 @@
-/**
- * Pure resolver mapping a de-localized showcase pathname to the `/docs/...`
- * links registered against the nearest ancestor node in the showcase tree.
- *
- * No SvelteKit imports — callers (the `ShowcaseDocs` composite) own
- * de-localizing `page.url.pathname` before calling in.
- */
 import { type ShowcaseDocLink, showcases } from './registry';
 
 interface DocsNode {

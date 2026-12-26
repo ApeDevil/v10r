@@ -46,7 +46,7 @@ function handleKeyDown(e: KeyboardEvent) {
 
 	.strip-icon {
 		font-size: 14px;
-		color: var(--color-warning);
+		color: var(--color-warning-fg);
 		flex-shrink: 0;
 	}
 

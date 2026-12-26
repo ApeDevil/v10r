@@ -9,7 +9,12 @@ import type { ScaleEvaluation } from '#lib/scalability/scale-evaluation.ts';
 import { band, figure } from '../figures.ts';
 import type { ScaleCopy } from '../page-copy.ts';
 
-let { evaluation, copy, locale }: { evaluation: ScaleEvaluation; copy: ScaleCopy; locale: string } = $props();
+let {
+	evaluation,
+	copy,
+	term,
+	locale,
+}: { evaluation: ScaleEvaluation; copy: ScaleCopy; term: (text: string) => string; locale: string } = $props();
 
 const evolution = $derived(evaluation.evolution);
 /** A range strip runs from half the range's low end to twice its high end, log scale. */
@@ -30,20 +35,20 @@ const place = (value: number, low: number, high: number) => {
 				<span class="tag" data-kind="constraint">{copy.constraints[criterion.constraint]}</span>
 				<span class="tag" data-kind={criterion.criterionKind}>{copy.kinds[criterion.criterionKind]}</span>
 			</div>
-			<p lang="en">{criterion.signal}</p>
+			<p>{term(criterion.signal)}</p>
 			{#if criterion.range && criterion.value}
 				{@const range = criterion.range}
-				<span class="strip" role="img" aria-label="{copy.positions[criterion.position ?? 'within']}: {figure(criterion.value.value, locale)} {range.unit}">
+				<span class="strip" role="img" aria-label="{copy.positions[criterion.position ?? 'within']}: {figure(criterion.value.value, locale)} {term(range.unit)}">
 					<span class="span" style:--from={place(range.low, range.low, range.high)} style:--to={place(range.high, range.low, range.high)}></span>
 					<span class="marker" style:--at={place(criterion.value.value, range.low, range.high)}></span>
 				</span>
 				<p class="muted">
 					{copy.now} <strong>{figure(criterion.value.value, locale)}</strong>
-					· {copy.range} {band(range.low, range.high, locale)} <span lang="en">{range.unit}</span>
+					· {copy.range} {band(range.low, range.high, locale)} {term(range.unit)}
 					· <strong>{copy.positions[criterion.position ?? 'within']}</strong>
 				</p>
 			{:else if criterion.range}
-				<p class="muted">{copy.range} {band(criterion.range.low, criterion.range.high, locale)} <span lang="en">{criterion.range.unit}</span> · {copy.notComputed}</p>
+				<p class="muted">{copy.range} {band(criterion.range.low, criterion.range.high, locale)} {term(criterion.range.unit)} · {copy.notComputed}</p>
 			{:else}
 				<p class="muted">{copy.yesOrNo}</p>
 			{/if}

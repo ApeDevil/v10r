@@ -1,6 +1,6 @@
 ---
 title: "Session lifecycle UI"
-description: "Shell-level UI for authentication session state: an expiry warning, a sign-in-again dialog, and one account per document."
+description: "Warns people before their sign-in ends and lets them sign in again without losing the page."
 category: "App Shell & Navigation"
 ---
 

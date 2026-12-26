@@ -1,6 +1,6 @@
 ---
 title: "Translated messages"
-description: "Compile-time translated messages via Paraglide JS v2 in inlang's message format, authored as per-language JSON files that compile to typed functions."
+description: "Every text of the app in several languages, with a check that none is missing."
 category: "Internationalization (i18n)"
 ---
 

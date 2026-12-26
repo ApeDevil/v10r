@@ -1,6 +1,6 @@
 ---
 title: "Schema and type inference"
-description: "Drizzle table definitions split across pgSchema() namespaces, one per domain, and re-exported from a single schema index for compile-time type inference."
+description: "Describes the database once, so code that does not fit it is caught early."
 category: "Databases & Storage"
 ---
 

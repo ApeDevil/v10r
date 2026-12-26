@@ -1,6 +1,6 @@
 ---
 title: "REST API conventions"
-description: "Defines the file-based +server.ts convention for REST endpoints: Valibot validation, one returned error envelope (never error()), bounded pagination and bodies."
+description: "Every API address checks its input and answers errors in the same way."
 category: "Architecture & Request Pipeline"
 ---
 

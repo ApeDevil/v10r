@@ -1,6 +1,6 @@
 ---
 title: "Chatbot site awareness"
-description: "Server-resolved page context is injected as a passive block into the chatbot's prompt so deictic questions like \"how does this work?\" resolve to the page the…"
+description: "Lets the assistant know which page you are looking at."
 category: "AI"
 ---
 

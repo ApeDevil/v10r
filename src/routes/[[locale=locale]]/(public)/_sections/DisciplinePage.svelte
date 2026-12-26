@@ -13,12 +13,11 @@ interface Props {
 	current: DisciplineHref;
 	title: string;
 	slots: DisciplineSlots;
-	introId?: string;
 	listen: Snippet;
 	children: Snippet;
 }
 
-let { current, title, slots, introId, listen, children }: Props = $props();
+let { current, title, slots, listen, children }: Props = $props();
 
 let reading: HTMLElement | undefined = $state();
 $effect(() => (reading ? attachReadAloud(reading) : undefined));
@@ -26,20 +25,18 @@ $effect(() => (reading ? attachReadAloud(reading) : undefined));
 
 <PageContainer width="wide" class="pt-7">
 	<div bind:this={reading}>
-		<div id={introId}>
-			<PageHeader
-				{title}
-				description={slots.summary}
-				breadcrumbs={[{ label: m.nav_home(), href: '/' }, { label: m.docs_section_foundation_title(), href: '/foundation' }, { label: title }]}
-				compact
-			>
-				{@render listen()}
-			</PageHeader>
-		</div>
+		<PageHeader
+			{title}
+			description={slots.summary}
+			breadcrumbs={[{ label: m.nav_home(), href: '/' }, { label: m.nav_foundation(), href: '/foundation' }, { label: title }]}
+			compact
+		>
+			{@render listen()}
+		</PageHeader>
 		<DisciplineMap {current} />
 		{@html slots.lead}
 		{@render children()}
 	</div>
 
-	<BackLink href="/foundation" label={m.docs_section_foundation_title()} />
+	<BackLink href="/foundation" label={m.nav_foundation()} />
 </PageContainer>

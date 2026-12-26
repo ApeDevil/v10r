@@ -1,5 +1,5 @@
 <script lang="ts">
-import { NavSection } from '#lib/components/composites/index.ts';
+import { SectionList } from '#lib/components/composites/index.ts';
 import type { PaneDefinition } from '#lib/components/composites/reorderable-panes/index.ts';
 import { Card, ReorderablePaneLayout } from '#lib/components/index.ts';
 import * as m from '#lib/paraglide/messages.js';
@@ -44,7 +44,7 @@ const verticalPanes: PaneDefinition[] = [
 	{ id: 'terminal', label: 'Terminal', defaultSize: 40, minSize: 20 },
 ];
 </script>
-<NavSection {sections} />
+<SectionList {sections} />
 
 <main class="content">
 	<section id="splits-reorderable-basic">

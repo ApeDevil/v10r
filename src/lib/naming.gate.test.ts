@@ -152,6 +152,7 @@ function declaredNames(source: string): string[] {
 const I18N_AREAS = [
 	'account',
 	'admin',
+	'agent',
 	'ai',
 	'assurance',
 	'attributes',
@@ -169,6 +170,7 @@ const I18N_AREAS = [
 	'home',
 	'nav',
 	'notif',
+	'ontology',
 	'pair',
 	'perf',
 	'primitives',
@@ -178,6 +180,7 @@ const I18N_AREAS = [
 	'shell',
 	'showcase',
 	'studio',
+	'tour',
 	'viz',
 	'workflow',
 ];

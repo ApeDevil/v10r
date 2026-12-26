@@ -1,6 +1,6 @@
 ---
 title: "Asset production pipeline"
-description: "A structured, validated request becomes a checked 3D asset through the asset production engine, and one job shape around it — report, PROV-DM provenance, the…"
+description: "Follows a 3D model from the request to the finished, checked file."
 category: "3D"
 ---
 

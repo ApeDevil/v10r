@@ -1,6 +1,6 @@
 ---
 title: "Responsive sidebar"
-description: "Implements an asymmetric responsive sidebar — a persistent hover-expanding rail on desktop and an off-canvas thumb-accessible drawer on mobile, triggered by a…"
+description: "A side menu on a computer that becomes a drawer within thumb's reach on a phone."
 category: "App Shell & Navigation"
 ---
 

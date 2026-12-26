@@ -7,6 +7,16 @@ export {
 	servedAgentSkillDiscovery,
 } from './agent-skill-discovery';
 export { buildCatalog, type Catalog, type CatalogCategory, type CatalogGroup, type CatalogPattern } from './catalog';
+export {
+	liveDemoOf,
+	type PatternArea,
+	type PatternCard,
+	type PatternUse,
+	patternAreas,
+	patternUse,
+	plateOf,
+	spreadOut,
+} from './pattern-cards';
 export { type PrincipleDoc, type PrincipleReference, type PrincipleView, principleView } from './principle-view';
 export {
 	CATEGORIES,
