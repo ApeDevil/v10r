@@ -8,11 +8,9 @@ import { getLocale, localizeHref } from '#lib/i18n/index.ts';
 import { loadAdoptionWords } from '#lib/showcases/supply/supply-adoption-catalogs.ts';
 import type { SupplyAdoptionWords } from '#lib/showcases/supply/supply-adoption-words.ts';
 import { browser } from '$app/env';
-import { getShowcaseCard } from '../showcases';
 
 let { data } = $props();
 
-const card = getShowcaseCard('/showcases/supply');
 const findings = $derived(data.findings);
 
 const locale = getLocale();
@@ -37,7 +35,7 @@ async function openCalculator() {
 }
 </script>
 
-<ShowcaseLayout {card}>
+<ShowcaseLayout>
 	<div class="page">
 		<div class="intro">
 			<p>{findings.lede}</p>

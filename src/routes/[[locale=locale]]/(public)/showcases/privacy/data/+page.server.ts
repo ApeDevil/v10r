@@ -197,4 +197,4 @@ const categories: DataCategory[] = [
 	},
 ];
 
-export const load: PageServerLoad = () => ({ title: 'Data we collect — Privacy & Your Data', categories });
+export const load: PageServerLoad = () => ({ categories });

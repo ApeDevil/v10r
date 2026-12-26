@@ -30,9 +30,6 @@ import {
 	showcaseKinds,
 } from '#lib/showcases/dynamic-attributes/showcase-records.ts';
 import { createDocumentDrafts, removeUserDocumentDrafts } from '#lib/state/document-drafts.ts';
-import { getShowcaseCard } from '../showcases';
-
-const card = getShowcaseCard('/showcases/dynamic-attributes');
 
 /**
  * Two editors of one record, in one page: each is a full record session (undo, debounced
@@ -193,7 +190,7 @@ const sections = $derived([
 	{/if}
 {/snippet}
 
-<ShowcaseLayout {card}>
+<ShowcaseLayout>
 	<Stack gap="6">
 		<p class="lede">{m.showcase_dynamic_attributes_lede()}</p>
 

@@ -21,12 +21,9 @@ import {
 	nameCheckFormSchema,
 } from '#lib/schemas/name-check.ts';
 import { page } from '$app/state';
-import { getShowcaseCard } from '../showcases';
 import type { PageProps } from './$types';
 
 let { data, form: actionResult }: PageProps = $props();
-
-const card = getShowcaseCard('/showcases/name-check');
 
 // svelte-ignore state_referenced_locally
 const {
@@ -77,7 +74,7 @@ const sections = $derived([
 ]);
 </script>
 
-<ShowcaseLayout {card}>
+<ShowcaseLayout>
 	<Stack gap="6">
 		<p class="lede">{copy.lede}</p>
 

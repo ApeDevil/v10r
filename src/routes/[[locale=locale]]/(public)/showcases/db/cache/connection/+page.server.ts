@@ -9,7 +9,6 @@ async function measureConnection(fresh = false) {
 		const info = await verifyConnection(fresh);
 
 		return {
-			title: 'Connection - Cache - Showcases',
 			connected: true,
 			latencyMs: info.latencyMs,
 			keyCount: info.keyCount,

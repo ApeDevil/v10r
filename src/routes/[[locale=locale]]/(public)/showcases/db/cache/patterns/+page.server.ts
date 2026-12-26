@@ -19,7 +19,7 @@ export const load: PageServerLoad = async () => {
 	try {
 		const entries = await listShowcaseEntries();
 
-		return { title: 'Patterns - Cache - Showcases', entries, stats: showcaseStats(entries) };
+		return { entries, stats: showcaseStats(entries) };
 	} catch (err) {
 		const cacheErr = classifyCacheError(err);
 		return {

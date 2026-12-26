@@ -24,7 +24,6 @@ export const load: PageServerLoad = async ({ locals }) => {
 
 	const provider = await visionProviderFor(locals.user.id);
 	return {
-		title: 'Image Kit - Toolkits - Showcases',
 		aiAvailable: !!provider,
 	};
 };

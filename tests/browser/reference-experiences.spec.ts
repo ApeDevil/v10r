@@ -294,7 +294,7 @@ test('the lab lists every experience and round, and what this browser offers', a
 
 test('the 3D hub links to the lab without a global navigation entry', async ({ page }) => {
 	await page.goto('/showcases/3d');
-	await page.getByRole('link', { name: /Portable experiences/ }).click();
+	await page.getByRole('link', { name: /Portable Experiences Lab/ }).click();
 	await expect(page).toHaveURL(/\/showcases\/experiences$/);
 });
 

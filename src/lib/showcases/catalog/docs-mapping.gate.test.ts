@@ -7,8 +7,8 @@
  *                      carries a malformed label.
  *   2. COVERAGE     — a leaf showcase route (a page a visitor can actually
  *                      land on) resolves to zero doc links via
- *                      `resolveShowcaseDocs`, i.e. the `ShowcaseDocs`
- *                      composite silently renders nothing.
+ *                      `resolveShowcaseDocs`, i.e. the showcase head
+ *                      silently renders no Docs control.
  *   3. NO-DEAD-WEIGHT — a node re-declares the exact same doc set its nearest
  *                      docs-bearing ancestor already carries, which
  *                      `resolveShowcaseDocs`'s ancestor-fallback would have
@@ -123,9 +123,8 @@ describe('showcase → docs mapping gate', () => {
 
 		it('every docs label is non-empty and at most 3 words', () => {
 			const offenders = links
-				.filter(({ link }) => link.label !== undefined)
 				.filter(({ link }) => {
-					const trimmed = (link.label as string).trim();
+					const trimmed = link.label.trim();
 					return trimmed.length === 0 || trimmed.split(/\s+/).length > 3;
 				})
 				.map(({ node, link }) => `${node.href} → ${link.href} — label ${JSON.stringify(link.label)}`);

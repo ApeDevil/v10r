@@ -14,7 +14,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 			getFullGraph(),
 		]);
 
-		return { title: 'Model - Graph - Showcases', labels, relTypes, graphData, isAdmin: admin };
+		return { labels, relTypes, graphData, isAdmin: admin };
 	} catch {
 		return {
 			labels: [],

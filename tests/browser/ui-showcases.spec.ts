@@ -11,7 +11,7 @@ import { expect, styleCookie, test } from './fixed-conditions.ts';
 /** The section bar marks the section in view from the browser only, so a marked chip means the page answers clicks. */
 async function open(page: Page, path: string) {
 	await page.goto(path);
-	await expect(page.getByRole('navigation').locator('button[aria-current="true"]').first()).toBeVisible();
+	await expect(page.getByRole('navigation').locator('[aria-current="true"]').first()).toBeVisible();
 }
 
 const css = (target: Locator, property: string) =>
