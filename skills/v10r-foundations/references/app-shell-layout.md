@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** App Shell & Navigation · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 1/3 invariants verified, 1 partial · **Risk:** low — structural pattern, no external services
+**Category:** App Shell & Navigation · **Tier:** deep · **Maturity (derived):** implemented (health: 1 invalid-observation · 1 unverified-showcase) · 0/3 invariants verified · **Risk:** low — structural pattern, no external services
 
 Defines the app shell's structural layout — a collapsible sidebar for primary navigation, a main content area, and a persistent footer, with no global header.
 
@@ -38,7 +38,7 @@ Defines the app shell's structural layout — a collapsible sidebar for primary 
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/state/sidebar-restore.test.ts` (1 selected test group) — verifies (passed, current) · covers open-sidebar-reserved (partly), reserve-lifts-once · claims: A stored open sidebar is reserved before hydration ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/sidebar-restore.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/sidebar-restore.test.ts))
+- unit-test `src/lib/state/sidebar-restore.test.ts` (1 selected test group) — invalid observation · covers open-sidebar-reserved (partly), reserve-lifts-once · claims: A stored open sidebar is reserved before hydration ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/sidebar-restore.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/sidebar-restore.test.ts))
 
 ## Proof
 
@@ -46,8 +46,8 @@ _What each check covers and its current result (generated ledger)._
 
 ## Invariants
 
-- `open-sidebar-reserved` [partially verified] A sidebar the visitor left open has its space before the first paint, so the page does not jump when the script starts.
-- `reserve-lifts-once` [verified] The reserve is lifted once, by the first style the running shell writes, and is never set for a visitor without a stored open sidebar.
+- `open-sidebar-reserved` [not verified] A sidebar the visitor left open has its space before the first paint, so the page does not jump when the script starts.
+- `reserve-lifts-once` [not verified] The reserve is lifted once, by the first style the running shell writes, and is never set for a visitor without a stored open sidebar.
 - `one-main-with-skip-link` [not verified] A page has one main landmark, and the first thing the keyboard reaches is a link to it.
 
 ## Emulation notes
