@@ -1,6 +1,6 @@
 ---
 title: "Hierarchical cache"
-description: "A read walks outward from process memory to Redis to the origin. The policy declares namespace, TTL, stale window and scope, and `cacheKey` refuses both scope…"
+description: "Keeps answers close at hand, so slow sources are asked less often."
 category: "Data Velocity"
 ---
 

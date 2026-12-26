@@ -1,3 +1,7 @@
+---
+description: "SvelteKit-native REST and server actions, plus the services the app connects to."
+---
+
 # API & Services
 
 API patterns and service integrations — SvelteKit-native REST + server actions, plus an in-app analytics collector, console-based error handling, Resend email, and a custom cron-driven job runner. See the `api-design` skill for contract patterns.

@@ -1,6 +1,6 @@
 ---
 title: "Markdown pipeline and custom syntax"
-description: "A remark/rehype-based markdown rendering pipeline that sanitizes its output and adds custom directive syntax for embeds."
+description: "Turns simply formatted text into safe web pages."
 category: "Content & Blog"
 ---
 

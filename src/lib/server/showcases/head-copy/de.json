@@ -1,0 +1,654 @@
+{
+	"/showcases/shell/sidebar": {
+		"title": "Seitenmenü",
+		"see": "Das Menü links mit einer Live-Anzeige seines Zustands: offen, angeheftet oder geschlossen.",
+		"use": "Ihre App hat mehr Seiten, als in eine Leiste oben passen.",
+		"first": "Drücken Sie „Expand“, dann „Toggle Pin“, und beobachten Sie das Menü."
+	},
+	"/showcases/shell/style": {
+		"title": "Farben, Schriften und Formen",
+		"see": "Schalter, die das Aussehen der ganzen Website auf einmal ändern: hell oder dunkel, Farben, Schriften und Ecken.",
+		"use": "Besucher sollen ein Aussehen wählen und es beim nächsten Mal wiederfinden.",
+		"first": "Wählen Sie eine andere Palette und sehen Sie zu, wie sich alles mitändert."
+	},
+	"/showcases/shell/toasts": {
+		"title": "Kurze Meldungen",
+		"see": "Kurze Meldungen, die in einer Ecke erscheinen und von selbst verschwinden.",
+		"use": "Sie möchten etwas bestätigen, ohne die Arbeit zu unterbrechen.",
+		"first": "Drücken Sie „Success“, dann „Show Multiple“."
+	},
+	"/showcases/shell/modals": {
+		"title": "Fenster über der Seite",
+		"see": "Such-, Assistenten- und Kürzelfenster, die sich über der Seite öffnen, immer nur eines.",
+		"use": "Eine Aufgabe braucht kurz die volle Aufmerksamkeit, danach geht es auf der Seite weiter.",
+		"first": "Öffnen Sie die Schnellsuche und schließen Sie sie mit Escape."
+	},
+	"/showcases/shell/shortcuts": {
+		"title": "Tastenkürzel",
+		"see": "Alle Tastenkombinationen dieser Website, nach Zweck geordnet.",
+		"use": "Menschen arbeiten den ganzen Tag mit Ihrer App und wollen schneller sein als mit der Maus.",
+		"first": "Drücken Sie ?, um die Übersicht von überall zu öffnen."
+	},
+	"/showcases/shell/errors": {
+		"title": "Wenn etwas kaputtgeht",
+		"see": "Ein Teil der Seite, der mit Absicht abstürzt, während der Rest weiterläuft.",
+		"use": "Ein defekter Teil darf nicht die ganze Seite mitreißen.",
+		"first": "Drücken Sie „Crash this component“, dann „Retry“."
+	},
+	"/showcases/shell/session": {
+		"title": "Ablaufende Anmeldung",
+		"see": "Die Warnung, bevor eine Anmeldung abläuft, und das Fenster zum erneuten Anmelden, ohne die Seite zu verlieren.",
+		"use": "Menschen lassen Ihre App stundenlang offen und kehren zu angefangener Arbeit zurück.",
+		"first": "Drücken Sie „Simulate Warning“, dann „Simulate Expiry“."
+	},
+	"/showcases/ui/components/primitives": {
+		"title": "Einfache Bausteine",
+		"see": "Knöpfe, Eingabefelder, Marken, Dialoge und andere kleine Teile in allen Varianten.",
+		"use": "Sie brauchen ein Bedienelement, das überall gleich aussieht und sich gleich verhält.",
+		"first": "Klicken Sie die Knöpfe durch und gehen Sie dann mit der Tabulatortaste durch die Felder."
+	},
+	"/showcases/ui/components/composites": {
+		"title": "Zusammengesetzte Bausteine",
+		"see": "Karten, Hinweise, leere Zustände und andere Teile, die aus den einfachen bestehen.",
+		"use": "Mehrere kleine Teile tauchen immer wieder zusammen auf und sollen nur einmal gebaut werden.",
+		"first": "Gehen Sie zu den Hinweisen und vergleichen Sie die vier Arten."
+	},
+	"/showcases/ui/layouts": {
+		"title": "Seitenaufbau und Flächen",
+		"see": "Möglichkeiten, Inhalte anzuordnen, und wie eine Fläche erhaben oder vertieft wirkt.",
+		"use": "Sie beginnen eine neue Seite und möchten gleichmäßige Abstände ohne Sonderlösungen.",
+		"first": "Machen Sie das Fenster schmaler und beobachten Sie die Spalten."
+	},
+	"/showcases/ui/tables": {
+		"title": "Datentabellen",
+		"see": "Sechs Tabellen, vom einfachen Sortieren bis zu Suche, Filtern, Seiten und Auswahl.",
+		"use": "Menschen müssen in einer langen Liste etwas finden, vergleichen oder auswählen.",
+		"first": "Klicken Sie auf eine Spaltenüberschrift und tippen Sie dann in ein Suchfeld."
+	},
+	"/showcases/ui/menus": {
+		"title": "Menüs und Befehlssuche",
+		"see": "Ausklappmenüs, Kontextmenüs, eine Auswahlleiste und ein Suchfenster für Befehle.",
+		"use": "Es gibt mehr Aktionen, als Knöpfe Platz haben.",
+		"first": "Öffnen Sie die Befehlssuche und tippen Sie ein paar Buchstaben."
+	},
+	"/showcases/ui/cards": {
+		"title": "Karten mit ruhigen Knöpfen",
+		"see": "Karten, deren Knöpfe ruhig bleiben, bis Sie die Karte erreichen, mit Maus, Tastatur oder Telefon.",
+		"use": "Viele Karten auf einer Seite würden sonst mit ihren Knöpfen schreien.",
+		"first": "Fahren Sie über eine Karte oder scrollen Sie am Telefon, und die Knöpfe bekommen Farbe."
+	},
+	"/showcases/ui/splits/resizable": {
+		"title": "Verstellbare Bereiche",
+		"see": "Bereiche nebeneinander mit einer ziehbaren Trennlinie; einer davon merkt sich seine Größe.",
+		"use": "Menschen wollen selbst entscheiden, wie viel Platz jeder Teil bekommt.",
+		"first": "Ziehen Sie an einer Trennlinie oder nutzen Sie die Pfeiltasten."
+	},
+	"/showcases/ui/splits/reorderable": {
+		"title": "Umsortierbare Bereiche",
+		"see": "Bereiche, deren Reihenfolge Sie ändern können; ein Beispiel behält sie nach dem Neuladen.",
+		"use": "Jeder arbeitet in einer anderen Reihenfolge.",
+		"first": "Ziehen Sie einen Griff in der Leiste an eine andere Stelle."
+	},
+	"/showcases/ui/dock": {
+		"title": "Arbeitsfläche mit beweglichen Reitern",
+		"see": "Eine Arbeitsfläche wie in einem Code-Editor, mit Reitern zum Verschieben, Teilen und Schließen.",
+		"use": "Menschen haben mehrere Werkzeuge nebeneinander offen.",
+		"first": "Ziehen Sie einen Reiter an den Rand eines anderen Bereichs."
+	},
+	"/showcases/ui/decorative/ornaments": {
+		"title": "Verzierungen",
+		"see": "Kleine gezeichnete Zeichen, Trenner und Rahmen, die einer Seite Charakter geben.",
+		"use": "Eine Seite wirkt kahl, braucht aber kein Foto.",
+		"first": "Vergleichen Sie die Trenner und nehmen Sie den ruhigsten, der reicht."
+	},
+	"/showcases/ui/decorative/backgrounds": {
+		"title": "Hintergrundmuster",
+		"see": "Punkte, Gitter, Lichtschein und Körnung hinter dem Inhalt, ohne das Lesen zu stören.",
+		"use": "Ein Bereich, etwa der Seitenanfang, braucht Tiefe.",
+		"first": "Sehen Sie sich die Beispiele „With Content“ an: Der Text muss lesbar bleiben."
+	},
+	"/showcases/ui/typography": {
+		"title": "Schriftgrößen und Schriften",
+		"see": "Alle Schriftgrößen und ein Werkzeug, um Überschrift und Fließtext zusammen auszuprobieren.",
+		"use": "Sie wählen Schriften aus oder fragen sich, wie groß eine Überschrift sein soll.",
+		"first": "Wählen Sie zwei Schriften und vertauschen Sie sie."
+	},
+	"/showcases/ui/tokens": {
+		"title": "Gestaltungswerte",
+		"see": "Die benannten Farben, Abstände, Ecken und Schatten, aus denen die ganze Website besteht.",
+		"use": "Ein Design soll sich an einer Stelle ändern lassen statt an hundert.",
+		"first": "Suchen Sie eine Farbe und merken Sie sich ihren Namen, nicht ihre Nummer."
+	},
+	"/showcases/forms/basics/contact": {
+		"title": "Kontaktformular",
+		"see": "Ein einfaches Kontaktformular, das auch ohne Skripte funktioniert.",
+		"use": "Menschen sollen Ihnen aus jedem Browser schreiben können.",
+		"first": "Senden Sie es leer ab und füllen Sie dann aus, was fehlt."
+	},
+	"/showcases/forms/basics/settings": {
+		"title": "Einstellungsformular",
+		"see": "Eine Einstellungsseite in drei Teilen mit einem Speichern-Knopf, der erst nach einer Änderung aufwacht.",
+		"use": "Menschen ändern einige von vielen Einstellungen.",
+		"first": "Ändern Sie den Anzeigenamen und beobachten Sie den Speichern-Knopf."
+	},
+	"/showcases/forms/validation/realtime": {
+		"title": "Prüfung beim Tippen",
+		"see": "Ein Anmeldeformular, das Passwortstärke und Probleme sofort zeigt.",
+		"use": "Die Regeln sind streng und sollen nicht erst nach dem Absenden sichtbar werden.",
+		"first": "Tippen Sie ein kurzes Passwort und machen Sie es dann stärker."
+	},
+	"/showcases/forms/validation/async": {
+		"title": "Ist der Name noch frei?",
+		"see": "Ein Feld für den Benutzernamen, das den Server fragt und die Antwort daneben zeigt.",
+		"use": "Nur der Server weiß, ob eine Eingabe erlaubt ist.",
+		"first": "Tippen Sie „admin“ und danach einen eigenen Namen."
+	},
+	"/showcases/forms/validation/server": {
+		"title": "Fehler, die der Server findet",
+		"see": "Ein Formular, dessen Probleme erst nach dem Absenden erscheinen, jeweils am richtigen Feld.",
+		"use": "Eine Regel lässt sich im Browser nicht prüfen, etwa ein abgelaufener Code.",
+		"first": "Geben Sie den Einladungscode EXPIRED1 ein und senden Sie ab."
+	},
+	"/showcases/forms/patterns/wizard": {
+		"title": "Formular in Schritten",
+		"see": "Ein langes Formular in drei Schritten; jeder wird geprüft, bevor der nächste aufgeht.",
+		"use": "Ein Formular ist zu lang für einen Bildschirm.",
+		"first": "Gehen Sie mit leeren Feldern weiter und füllen Sie sie dann aus."
+	},
+	"/showcases/forms/patterns/dynamic": {
+		"title": "Listen, die wachsen",
+		"see": "Ein Formular, in dem Sie beliebig viele Schlagwörter hinzufügen und entfernen.",
+		"use": "Sie wissen vorher nicht, wie viele Einträge jemand hat.",
+		"first": "Tippen Sie ein Schlagwort, drücken Sie Enter und entfernen Sie es wieder."
+	},
+	"/showcases/forms/patterns/dependent": {
+		"title": "Felder, die voneinander abhängen",
+		"see": "Land, Bundesland und Stadt: Jede Wahl engt die nächste ein.",
+		"use": "Eine Antwort entscheidet, welche weiteren Antworten sinnvoll sind.",
+		"first": "Wählen Sie ein Land und öffnen Sie das nächste Feld."
+	},
+	"/showcases/forms/advanced/confirm": {
+		"title": "Vor dem Löschen bestätigen",
+		"see": "Ein Löschformular, das ein getipptes Wort verlangt und dann noch einmal fragt.",
+		"use": "Eine Aktion lässt sich nicht rückgängig machen.",
+		"first": "Tippen Sie DELETE. Es wird nichts Echtes gelöscht."
+	},
+	"/showcases/forms/advanced/reset": {
+		"title": "Formular, das sich leert",
+		"see": "Ein Feedback-Formular, das sich bedankt und nach dem Absenden wieder leer ist.",
+		"use": "Menschen senden dasselbe Formular mehrmals hintereinander.",
+		"first": "Vergeben Sie eine Bewertung, schreiben Sie einen Satz und senden Sie ihn."
+	},
+	"/showcases/forms/advanced/edit": {
+		"title": "Bestehendes bearbeiten",
+		"see": "Ein ausgefülltes Profilformular, das merkt, ob Sie etwas geändert haben.",
+		"use": "Menschen kommen zurück, um eine Kleinigkeit zu berichtigen.",
+		"first": "Ändern Sie den Namen und stellen Sie ihn zurück: Speichern schaltet sich wieder ab."
+	},
+	"/showcases/forms/advanced/draft": {
+		"title": "Nicht gesendeter Text kehrt zurück",
+		"see": "Ein Nachrichtenformular, das Ihren Text nach dem Neuladen oder Schließen wieder anbietet.",
+		"use": "Menschen schreiben längere Texte, und ein Verlust täte weh.",
+		"first": "Tippen Sie einen Satz, laden Sie die Seite neu und nehmen Sie das Angebot an."
+	},
+	"/showcases/forms/auth": {
+		"title": "Anmelde- und Registrierungsformulare",
+		"see": "Die Masken rund um ein Konto: anmelden, Konto anlegen, Code eingeben. Alles ist simuliert.",
+		"use": "Ihre App braucht Konten und Sie möchten bewährte Masken.",
+		"first": "Geben Sie irgendeine E-Mail-Adresse ein und fordern Sie einen Code an."
+	},
+	"/showcases/viz": {
+		"use": "Sie haben Zahlen oder Beziehungen und fragen sich, wie man sie zeigt.",
+		"first": "Öffnen Sie die Diagramme und vergleichen Sie ähnliche Daten als Balken und als Linien."
+	},
+	"/showcases/viz/charts": {
+		"title": "Diagramme",
+		"see": "Balken, Linien, Flächen, Kreise, Anzeigen und mehr, jeweils mit den Zahlen als Tabelle.",
+		"use": "Sie vergleichen Mengen oder zeigen eine Entwicklung.",
+		"first": "Wechseln Sie oben den Datensatz und beobachten Sie die Diagramme."
+	},
+	"/showcases/viz/plots": {
+		"title": "Punktwolken und Wärmekarten",
+		"see": "Viele Messwerte auf einmal, als Punkte oder als farbige Felder.",
+		"use": "Sie suchen Muster, Häufungen oder Stoßzeiten in vielen Daten.",
+		"first": "Zeigen Sie auf ein Feld der Aktivitätskarte, um den Wert zu lesen."
+	},
+	"/showcases/viz/diagrams": {
+		"title": "Ablaufdiagramme",
+		"see": "Abläufe als Kästen und Pfeile: eine Anmeldung, eine Bestellung, eine Veröffentlichung.",
+		"use": "Ein Ablauf ist als Bild leichter zu verstehen als als Text.",
+		"first": "Zoomen Sie hinein und ziehen Sie das Diagramm umher."
+	},
+	"/showcases/viz/graphs": {
+		"title": "Netze und Bäume",
+		"see": "Wer mit wem verbunden ist und was wozu gehört.",
+		"use": "Die Verbindungen sind wichtiger als die einzelnen Dinge.",
+		"first": "Ziehen Sie einen Punkt im Netz und klicken Sie ihn an, um seine Verbindungen zu sehen."
+	},
+	"/showcases/viz/maps": {
+		"title": "Landkarten",
+		"see": "Karten mit Markierungen, Infofenstern und eingefärbten Gebieten.",
+		"use": "Der Ort ist ein Teil der Antwort.",
+		"first": "Klicken Sie auf eine Markierung und zeigen Sie dann auf einen Bundesstaat."
+	},
+	"/showcases/3d": {
+		"use": "Menschen sollen etwas von allen Seiten sehen oder selbst zusammensetzen.",
+		"first": "Öffnen Sie den 3D-Produktbrowser und klicken Sie auf ein Bild, um es aufzuklappen."
+	},
+	"/showcases/3d/static-scene": {
+		"title": "3D-Objekt zum Drehen",
+		"see": "Ein 3D-Modell mit Licht und Schatten, das Sie mit Maus oder Finger drehen.",
+		"use": "Ein Produkt soll von jeder Seite zu sehen sein.",
+		"first": "Drehen Sie es durch Ziehen und kommen Sie durch Scrollen näher."
+	},
+	"/showcases/3d/animated-scene": {
+		"title": "Bewegte 3D-Figur",
+		"see": "Ein Fuchs, der sich umschaut, geht und rennt.",
+		"use": "Eine Figur oder Maschine soll zeigen, wie sie sich bewegt.",
+		"first": "Wechseln Sie über dem Bild zwischen den Bewegungen."
+	},
+	"/showcases/3d/compose": {
+		"title": "Produkte aus Teilen zusammensetzen",
+		"see": "Heizungsteile oder Regale, die Sie verbinden; die Seite sagt, was zusammenpasst.",
+		"use": "Kunden stellen etwas aus passenden Teilen zusammen.",
+		"first": "Fügen Sie ein Teil hinzu, verbinden Sie es und lesen Sie das Ergebnis der Prüfung."
+	},
+	"/showcases/3d/produce": {
+		"title": "Aus einem Formular eine 3D-Datei machen",
+		"see": "Geben Sie die Maße eines ringförmigen Rahmens ein und laden Sie eine fertige, geprüfte 3D-Datei herunter.",
+		"use": "Sie brauchen viele ähnliche Teile in verschiedenen Größen.",
+		"first": "Ändern Sie ein Maß, starten Sie den Lauf und drehen Sie das Ergebnis."
+	},
+	"/showcases/3d/mcp": {
+		"title": "Form beschreiben, 3D-Teil erhalten",
+		"see": "Feste Körper, die ein KI-Assistent aus einer Beschreibung gebaut hat, und die Schritte dahinter.",
+		"use": "Ein Assistent soll Teile entwerfen, die sich genau wiederholen lassen.",
+		"first": "Wählen Sie ein Beispiel und öffnen Sie seinen Link im Betrachter."
+	},
+	"/showcases/3d/product-browser": {
+		"title": "3D-Produktbrowser",
+		"see": "Heizprodukte als kleine Bilder, die sich in ihre Arten aufklappen.",
+		"use": "Ein Sortiment lässt sich durch Ansehen leichter durchstöbern als durch Lesen.",
+		"first": "Klicken Sie auf ein Bild, um es aufzuklappen, und drücken Sie Escape, um zurückzugehen."
+	},
+	"/showcases/3d/product-browser/glyphs": {
+		"title": "Glyphen-Labor",
+		"see": "Jedes kleine Bild des Produktbrowsers, in jeder Größe und in jedem Moment seiner Bewegung.",
+		"use": "Sie zeichnen eine eigene Bilderreihe, die zusammenpassen soll.",
+		"first": "Bewegen Sie den Regler für das Aufklappen."
+	},
+	"/showcases/3d/intention-to-architecture": {
+		"title": "Von der Absicht zur Architektur",
+		"see": "Eine Geschichte zum Scrollen: Ein Gebäude wächst von der Idee zum fertigen Bau.",
+		"use": "Eine schwierige Idee soll Schritt für Schritt verständlich werden.",
+		"first": "Scrollen Sie langsam und sehen Sie zu, wie die Teile zusammenfinden."
+	},
+	"/showcases/supply": {
+		"use": "Eine Seite hat schwere Teile, die viele Besucher nie öffnen.",
+		"first": "Lesen Sie die Vergleichstabelle und öffnen Sie dann den Rechner mit Ihren eigenen Zahlen."
+	},
+	"/showcases/supply/inspector": {
+		"title": "Was wurde wann geladen?",
+		"see": "Beispielbesuche im Desk, von Hand geschrieben: welche Teile geholt wurden und welche nicht.",
+		"use": "Sie möchten sehen, ob späteres Laden wirklich etwas gespart hat.",
+		"first": "Wählen Sie einen Beispielbesuch und gehen Sie ihn durch."
+	},
+	"/showcases/i18n": {
+		"use": "Menschen mit verschiedenen Sprachen nutzen Ihr Produkt.",
+		"first": "Wechseln Sie oben auf der Seite die Sprache und vergleichen Sie Datum und Zahlen."
+	},
+	"/showcases/pwa": {
+		"use": "Menschen nutzen Ihre Website oft und möchten sie als App, auch bei schwacher Verbindung.",
+		"first": "Lesen Sie den Installationsstand Ihres Geräts, schalten Sie dann das Netz ab und laden Sie neu."
+	},
+	"/showcases/wasm": {
+		"use": "Eine Berechnung im Browser ist langsam und Sie fragen sich, ob schnellerer Code sich lohnt.",
+		"first": "Starten Sie den Benchmark und vergleichen Sie die beiden Zeiten."
+	},
+	"/showcases/read-aloud": {
+		"use": "Menschen möchten lieber hören als lesen oder können schlecht lesen.",
+		"first": "Drücken Sie neben der ersten Überschrift auf Abspielen."
+	},
+	"/showcases/cycle/form": {
+		"title": "Ein Formular unterwegs",
+		"see": "Was zwischen dem Knopfdruck in einem Formular und der Antwort geschieht.",
+		"use": "Sie möchten verstehen oder erklären, wo ein Formular seine Zeit lässt.",
+		"first": "Geben Sie ein Wort ein und drücken Sie „Run Cycle“."
+	},
+	"/showcases/cycle/api": {
+		"title": "Eine Anfrage im Hintergrund unterwegs",
+		"see": "Derselbe Weg für eine Anfrage, die eine Seite ohne Neuladen stellt.",
+		"use": "Eine Seite spricht mit dem Server, während Menschen weiterarbeiten.",
+		"first": "Schalten Sie „Simulate Error“ ein, starten Sie und sehen Sie, wo es stehen bleibt."
+	},
+	"/showcases/cycle/ai": {
+		"title": "Eine KI-Antwort unterwegs",
+		"see": "Wie aus einer Frage eine Antwort wird: suchen, Stellen auswählen, schreiben.",
+		"use": "Sie möchten wissen, warum eine KI-Antwort so lange dauert.",
+		"first": "Stellen Sie eine Frage und suchen Sie den längsten Balken."
+	},
+	"/showcases/jobs": {
+		"use": "Etwas muss jede Nacht passieren, ohne dass jemand einen Knopf drückt.",
+		"first": "Sehen Sie sich die Liste der Aufgaben und die Zeiten der letzten Läufe an."
+	},
+	"/showcases/workers": {
+		"use": "Eine lange Berechnung lässt die Seite einfrieren, oder viele Aufgaben sollen später abgearbeitet werden.",
+		"first": "Legen Sie ein Bild ab und starten Sie beide Wege: Hält die Animation an oder läuft sie weiter?"
+	},
+	"/showcases/notifications/send": {
+		"title": "Benachrichtigung senden",
+		"see": "Ein kleines Pult, das Ihnen Testnachrichten schickt. Dafür müssen Sie angemeldet sein.",
+		"use": "Sie möchten prüfen, wie Ihre Nachrichten aussehen, bevor andere sie bekommen.",
+		"first": "Drücken Sie einen der Knöpfe unter „Quick Fire“."
+	},
+	"/showcases/notifications/pipeline": {
+		"title": "Ist es angekommen?",
+		"see": "Die letzten Nachrichten mit dem Stand jeder Zustellung, live. Dafür müssen Sie angemeldet sein.",
+		"use": "Jemand sagt, er habe eine Nachricht nie bekommen.",
+		"first": "Senden Sie zuerst eine Testnachricht und suchen Sie sie dann hier in der Liste."
+	},
+	"/showcases/notifications/channels": {
+		"title": "Wege zu den Menschen",
+		"see": "Welche Kanäle hier eingerichtet sind und welche Sie verbunden haben.",
+		"use": "Sie entscheiden, ob Sie Menschen per App, E-Mail oder Chat erreichen.",
+		"first": "Sehen Sie nach, welche Kanäle als eingerichtet markiert sind."
+	},
+	"/showcases/db/relational/connection": {
+		"title": "PostgreSQL: Ist sie erreichbar?",
+		"see": "Ob die Hauptdatenbank antwortet und wie schnell.",
+		"use": "Sie verbinden eine App mit einer Datenbank, die schläft, wenn niemand sie nutzt.",
+		"first": "Testen Sie zweimal: Die zweite Antwort ist meist schneller."
+	},
+	"/showcases/db/relational/types": {
+		"title": "PostgreSQL: Arten von Daten",
+		"see": "Echte Beispiele für alles, was eine Tabelle speichern kann, von Zahlen bis zu Zeiträumen.",
+		"use": "Sie planen eine Tabelle und fragen sich, welcher Typ passt.",
+		"first": "Vergleichen Sie, wie derselbe Betrag genau und gerundet aussieht."
+	},
+	"/showcases/db/relational/mutability": {
+		"title": "PostgreSQL: ändern, behalten, zurückholen",
+		"see": "Zeilen zum Bearbeiten, Zeilen, die sich jede Fassung merken, und ein Papierkorb zum Wiederherstellen.",
+		"use": "Menschen ändern Daten, und jemand wird fragen, was vorher dort stand.",
+		"first": "Bearbeiten Sie einen versionierten Eintrag und lesen Sie seinen Verlauf."
+	},
+	"/showcases/db/graph/connection": {
+		"title": "Neo4j: Ist sie erreichbar?",
+		"see": "Ob die Netzdatenbank antwortet, wie schnell und wie viel sie enthält.",
+		"use": "Sie verbinden eine App mit einer Netzdatenbank in der Cloud.",
+		"first": "Testen Sie erneut und vergleichen Sie die Zeiten."
+	},
+	"/showcases/db/graph/model": {
+		"title": "Neo4j: Was ist gespeichert?",
+		"see": "Eine Landkarte von Technologien und ihren Beziehungen.",
+		"use": "Bei Ihren Daten geht es vor allem um Verbindungen.",
+		"first": "Beschränken Sie das Bild auf eine Art von Einträgen."
+	},
+	"/showcases/db/graph/traversal": {
+		"title": "Neo4j: Verbindungen folgen",
+		"see": "Nachbarn, der kürzeste Weg zwischen zwei Einträgen und Vorschläge.",
+		"use": "Sie möchten beantworten, wie zwei Dinge zusammenhängen.",
+		"first": "Wählen Sie zwei Einträge und lassen Sie den Weg suchen."
+	},
+	"/showcases/db/storage/connection": {
+		"title": "Dateispeicher: Ist er erreichbar?",
+		"see": "Ob der Dateispeicher antwortet, wie schnell und was er enthält.",
+		"use": "Ihre App bewahrt Bilder oder Dokumente auf.",
+		"first": "Testen Sie erneut und sehen Sie sich die Zahl der Objekte an."
+	},
+	"/showcases/db/storage/objects": {
+		"title": "Dateispeicher: ein Blick hinein",
+		"see": "Die gespeicherten Dateien mit ihren Angaben und Links, die nach einer Weile ablaufen.",
+		"use": "Menschen dürfen eine Datei herunterladen, aber nicht für immer.",
+		"first": "Erstellen Sie einen ablaufenden Link und öffnen Sie ihn."
+	},
+	"/showcases/db/storage/transfer": {
+		"title": "Dateispeicher: Dateien übertragen",
+		"see": "Ein Hochladen direkt in den Speicher und ein Herunterladen nur eines Teils.",
+		"use": "Menschen laden Dateien hoch, und Ihr Server soll sie nicht tragen müssen.",
+		"first": "Laden Sie ein kleines Bild hoch."
+	},
+	"/showcases/db/cache/connection": {
+		"title": "Schneller Speicher: Ist er erreichbar?",
+		"see": "Ob das Kurzzeitgedächtnis antwortet und wie schnell.",
+		"use": "Ihre App fragt immer wieder nach denselben Dingen.",
+		"first": "Testen Sie erneut und vergleichen Sie mit den Datenbankseiten."
+	},
+	"/showcases/db/cache/patterns": {
+		"title": "Schneller Speicher: Was passt hinein?",
+		"see": "Zähler, Ranglisten, Listen und einfache Werte, alle änderbar.",
+		"use": "Sie brauchen eine Rangliste oder einen Zähler, den viele zugleich nutzen.",
+		"first": "Erhöhen Sie einen Zähler und nehmen Sie dann jemanden in die Rangliste auf."
+	},
+	"/showcases/db/cache/ephemeral": {
+		"title": "Schneller Speicher: Dinge mit Ablauf",
+		"see": "Einträge, die herunterzählen und verschwinden, und eine Grenze, wie oft Sie fragen dürfen.",
+		"use": "Etwas gilt nur eine Zeit lang, etwa ein Code oder eine Anmeldung.",
+		"first": "Legen Sie einen Eintrag für wenige Sekunden an und sehen Sie zu, wie er verschwindet."
+	},
+	"/showcases/analytics/overview": {
+		"title": "Besuche auf einen Blick",
+		"see": "Besuche, Besucher, Geräte und Länder im Zeitverlauf, aus Beispieldaten.",
+		"use": "Sie möchten wissen, ob Menschen kommen und auf welche Seiten.",
+		"first": "Ändern Sie den Zeitraum und beobachten Sie die Zahlen."
+	},
+	"/showcases/analytics/journeys": {
+		"title": "Wege durch die Website",
+		"see": "Welche Seite auf welche folgt und wo Menschen ankommen und gehen.",
+		"use": "Sie fragen sich, wie sich Menschen wirklich durch Ihre Website bewegen.",
+		"first": "Suchen Sie den häufigsten Schritt zwischen zwei Seiten."
+	},
+	"/showcases/analytics/funnels": {
+		"title": "Wo Menschen abspringen",
+		"see": "Der Weg vom ersten Besuch bis zur Registrierung, mit dem Verlust bei jedem Schritt.",
+		"use": "Viele beginnen etwas und wenige beenden es.",
+		"first": "Suchen Sie den Schritt mit dem größten Verlust."
+	},
+	"/showcases/analytics/live": {
+		"title": "Besuche in diesem Moment",
+		"see": "Ein laufender Strom von Ereignissen mit erfundenen Beispieldaten.",
+		"use": "Sie veröffentlichen etwas und möchten die ersten Minuten verfolgen.",
+		"first": "Warten Sie ein paar Sekunden, bis die ersten Ereignisse erscheinen."
+	},
+	"/showcases/analytics/privacy": {
+		"title": "Was mit Besuchsdaten geschieht",
+		"see": "Wie Besucher über die Einwilligung entschieden haben, wie lange Daten bleiben und was sie schützt.",
+		"use": "Jemand fragt, was Sie mit Besucherdaten tun.",
+		"first": "Vergleichen Sie die Speicherdauer einzelner Ereignisse und der Tageswerte."
+	},
+	"/showcases/analytics/my-data": {
+		"title": "Was diese Website von Ihnen sieht",
+		"see": "Alles, was die Statistik über Ihren Besuch bemerken kann, geordnet nach Ihrer Zustimmung.",
+		"use": "Sie möchten Besuchern ehrlich zeigen, was erfasst wird.",
+		"first": "Lassen Sie sich Ihre Daten anzeigen."
+	},
+	"/showcases/velocity/overview": {
+		"title": "Was eine App schnell wirken lässt",
+		"see": "Die Reihenfolge, in der man nach Tempo sucht, von billig bis teuer.",
+		"use": "Ihre App wirkt langsam und Sie wissen nicht, wo Sie anfangen sollen.",
+		"first": "Lesen Sie die Leiter von oben und halten Sie beim ersten Schritt, der noch fehlt."
+	},
+	"/showcases/velocity/interaction": {
+		"title": "Reagieren, bevor der Server antwortet",
+		"see": "Dieselbe Aktion zweimal: Die eine wartet auf den Server, die andere zeigt das Ergebnis sofort.",
+		"use": "Speichern oder Scrollen fühlt sich zäh an.",
+		"first": "Klicken Sie in beiden Spalten auf eine Aufgabe und vergleichen Sie."
+	},
+	"/showcases/velocity/data": {
+		"title": "Daten ohne Warten holen",
+		"see": "Langsame und schnelle Wege zu denselben Daten, gemessen, während Sie zusehen.",
+		"use": "Eine Seite wartet auf mehrere Antworten nacheinander.",
+		"first": "Lassen Sie alles laufen und vergleichen Sie die Balken."
+	},
+	"/showcases/velocity/runtime": {
+		"title": "Schnell bleiben, wenn ein Dienst ausfällt",
+		"see": "Was mit einer Seite geschieht, wenn ein Dienst dahinter langsam oder weg ist.",
+		"use": "Ihre App hängt von Diensten ab, die Sie nicht in der Hand haben.",
+		"first": "Lassen Sie alles laufen und vergleichen Sie mit und ohne Schutz."
+	},
+	"/showcases/name-check": {
+		"use": "Sie suchen einen Namen für eine Marke, ein Produkt oder ein Projekt.",
+		"first": "Tippen Sie einen Namen ein und starten Sie die Prüfung."
+	},
+	"/showcases/lexicon": {
+		"use": "Menschen benutzen andere Wörter als Ihr Produkt.",
+		"first": "Tippen Sie eine Anfrage in eigenen Worten oder wählen Sie ein Beispiel."
+	},
+	"/showcases/dynamic-attributes": {
+		"use": "Jeder Nutzer möchte etwas anderes notieren.",
+		"first": "Fügen Sie ein Attribut hinzu, geben Sie ihm Namen und Wert und benennen Sie es dann um."
+	},
+	"/showcases/external-service": {
+		"use": "Ein Teil Ihrer App läuft anderswo und kann ausfallen.",
+		"first": "Rufen Sie den Dienst auf und starten Sie dann eine der Störungsübungen."
+	},
+	"/showcases/payment-walkthrough": {
+		"use": "Sie möchten Zahlungen annehmen und die Schritte erklären oder prüfen.",
+		"first": "Wählen Sie eine Geschichte und gehen Sie sie bis zum Ende durch."
+	},
+	"/showcases/observability/overview": {
+		"title": "Wie schnell es für Besucher ist",
+		"see": "Ladezeiten echter Besuche neben dem Gewicht der letzten Fassung.",
+		"use": "Sie möchten wissen, ob Ihre Website auch für andere schnell ist.",
+		"first": "Sehen Sie nach, wie viele Messungen hinter jeder Zahl stehen."
+	},
+	"/showcases/observability/honesty": {
+		"title": "Zahlen, denen man trauen kann",
+		"see": "Wie Testbesuche die Werte schöner machten, als sie waren, und wie das auffiel.",
+		"use": "Eine Statistik sieht ein wenig zu gut aus.",
+		"first": "Vergleichen Sie den gemeldeten mit dem tatsächlichen Wert."
+	},
+	"/showcases/observability/budgets": {
+		"title": "Grenzen, die halten",
+		"see": "Obergrenzen für die Größe der Website; der Bau stoppt, wenn eine überschritten wird.",
+		"use": "Eine Website wird mit jeder Änderung etwas schwerer und niemand merkt es.",
+		"first": "Suchen Sie die Grenze mit dem wenigsten Spielraum."
+	},
+	"/showcases/ai/chatbot": {
+		"title": "Ein Assistent, der antwortet",
+		"see": "Fragen Sie etwas über diese Website und sehen Sie, woher jede Antwort kommt. Ein aufgezeichnetes Beispiel gibt es ohne Anmeldung.",
+		"use": "Menschen stellen Fragen, die Ihre Dokumente schon beantworten.",
+		"first": "Folgen Sie der aufgezeichneten Antwort Schritt für Schritt durch das Netz."
+	},
+	"/showcases/ai/deskbot": {
+		"title": "Ein Assistent, der handelt",
+		"see": "Ein Assistent, der Dateien ändern kann, aber erst, wenn ein Mensch zustimmt.",
+		"use": "Eine KI soll Arbeit erledigen, nicht nur reden.",
+		"first": "Gehen Sie zum Abschnitt über Freigaben und folgen Sie einer Änderung vom Vorschlag bis zum Ja."
+	},
+	"/showcases/toolkits/image-kit": {
+		"title": "Ein Bild vorbereiten",
+		"see": "Laden Sie ein Bild hoch und erhalten Sie Titel, Beschreibung und passende Zuschnitte. Dafür müssen Sie angemeldet sein; das Bild wird nicht behalten.",
+		"use": "Sie veröffentlichen viele Bilder, und jedes braucht Texte und Formate.",
+		"first": "Laden Sie ein Bild hoch und drücken Sie „Run“."
+	},
+	"/showcases/toolkits/image-metadata": {
+		"title": "Ein Bild beschreiben",
+		"see": "Die KI schlägt Titel, Beschreibung und Schlagwörter vor; Sie berichtigen und speichern. Dafür müssen Sie angemeldet sein.",
+		"use": "Bilder sollen auffindbar und für blinde Menschen verständlich sein.",
+		"first": "Laden Sie ein Bild hoch und lassen Sie es analysieren."
+	},
+	"/showcases/mcp": {
+		"use": "Sie arbeiten mit einem KI-Programmierwerkzeug, das diese Muster kennen soll.",
+		"first": "Wählen Sie unter „Verbinden“ einen der drei Wege und fragen Sie Ihr Werkzeug nach einem Muster."
+	},
+	"/showcases/interop": {
+		"use": "Assistenten und Programme verschiedener Hersteller müssen zusammenarbeiten.",
+		"first": "Lesen Sie zuerst die Tabelle, was hier echt ist, und starten Sie dann die Prüfung."
+	},
+	"/showcases/ax": {
+		"use": "KI-Werkzeuge lesen Ihre Website oder Ihr Projekt und sollen das Richtige finden.",
+		"first": "Rufen Sie /llms.txt ab und sehen Sie, was ein KI-Werkzeug bekommt."
+	},
+	"/showcases/auth/authn": {
+		"title": "Anmelden ohne Passwort",
+		"see": "Eine Anmeldung per Link oder Code, durchgespielt, ohne etwas zu verschicken.",
+		"use": "Menschen sollen hineinkommen, ohne sich noch ein Passwort zu merken.",
+		"first": "Geben Sie irgendeine Adresse ein und fordern Sie den Link an."
+	},
+	"/showcases/auth/authz": {
+		"title": "Wer was sehen darf",
+		"see": "Wechseln Sie die Rolle und sehen Sie, welche Türen aufgehen.",
+		"use": "Nicht jeder darf alles sehen oder ändern.",
+		"first": "Ändern Sie die simulierte Rolle und beobachten Sie die Tabelle."
+	},
+	"/showcases/auth/users": {
+		"title": "Nutzer verwalten",
+		"see": "Eine Nutzerliste, in der Sie jemanden sperren oder durch seine Augen sehen können. Alle sind erfunden.",
+		"use": "Jemand muss Nutzern helfen oder Missbrauch stoppen.",
+		"first": "Sperren Sie einen Nutzer und heben Sie die Sperre wieder auf."
+	},
+	"/showcases/cross-device": {
+		"use": "Jemand möchte sich an einem fremden Computer anmelden oder hat nur das Telefon zur Hand.",
+		"first": "Beginnen Sie am Computer und halten Sie Ihr Telefon bereit."
+	},
+	"/showcases/abuse": {
+		"title": "Schutz auf einen Blick",
+		"see": "Welche Schutzmaßnahmen gerade eingeschaltet sind und was jede bewacht.",
+		"use": "Ihre Website hat Formulare, die Roboter finden werden.",
+		"first": "Sehen Sie oben nach dem Modus und öffnen Sie dann einen der Reiter."
+	},
+	"/showcases/abuse/captcha": {
+		"title": "Roboterprüfung ohne Rätsel",
+		"see": "Eine Prüfung, die der Browser selbst löst; Sie klicken nur einmal.",
+		"use": "Roboter überfluten Ihre Anmeldung, aber niemand soll Ampeln suchen müssen.",
+		"first": "Setzen Sie das Häkchen und warten Sie auf die Bestätigung."
+	},
+	"/showcases/abuse/honeypot": {
+		"title": "Fallenfeld für Roboter",
+		"see": "Ein unsichtbares Formularfeld, das nur Roboter ausfüllen, und eine Mindestzeit für das Ausfüllen.",
+		"use": "Sie möchten einfache Roboter stoppen, ohne dass jemand etwas merkt.",
+		"first": "Lesen Sie, welche Formulare so geschützt sind."
+	},
+	"/showcases/abuse/rate-limits": {
+		"title": "Wie oft ist zu oft?",
+		"see": "Jede Grenze dieser Website: was wie oft getan werden darf.",
+		"use": "Ein Besucher soll nicht aufbrauchen, was für alle gedacht ist.",
+		"first": "Vergleichen Sie die Grenze für die Anmeldung mit der für Feedback."
+	},
+	"/showcases/abuse/ai-budget": {
+		"title": "Tagesgrenze für KI",
+		"see": "Wie viel vom täglichen KI-Vorrat verbraucht ist und wann er neu beginnt.",
+		"use": "KI-Aufrufe kosten Geld, und eine Person könnte alle verbrauchen.",
+		"first": "Melden Sie sich an, um Ihren Verbrauch von heute zu sehen."
+	},
+	"/showcases/privacy": {
+		"title": "Datenschutz auf einen Blick",
+		"see": "Wer verantwortlich ist, welche Regeln gelten und wo die Einzelheiten stehen. Ein Beispiel, keine Rechtsberatung.",
+		"use": "Ihre Website erfasst irgendetwas über Menschen.",
+		"first": "Folgen Sie einem der Links zu den Einzelheiten."
+	},
+	"/showcases/privacy/data": {
+		"title": "Was erfasst wird",
+		"see": "Jede Art von Daten, die diese Website speichert, mit Grund und Beispiel.",
+		"use": "Menschen fragen, was Sie über sie wissen.",
+		"first": "Suchen Sie die Zeile, die auf Sie zutrifft."
+	},
+	"/showcases/privacy/retention": {
+		"title": "Wie lange Daten bleiben",
+		"see": "Die Speicherdauer jeder Art von Daten, direkt aus den Löschregeln gelesen.",
+		"use": "Daten dürfen nicht ewig herumliegen.",
+		"first": "Sehen Sie nach, wann zuletzt aufgeräumt wurde."
+	},
+	"/showcases/privacy/rights": {
+		"title": "Ihre Rechte",
+		"see": "Welche Rechte Menschen an ihren Daten haben und wie man sie nutzt.",
+		"use": "Sie müssen Rechte ohne Juristensprache erklären.",
+		"first": "Lesen Sie, was nach einer Anfrage geschieht."
+	},
+	"/showcases/privacy/cookies": {
+		"title": "Cookies",
+		"see": "Die vollständige Liste der Cookies: Name, Zweck und Dauer.",
+		"use": "Besucher möchten wissen, was in ihrem Browser gespeichert wird.",
+		"first": "Vergleichen Sie, welche Cookies Ihre Zustimmung brauchen."
+	},
+	"/showcases/admin": {
+		"use": "Eine Person betreibt einen Dienst, und die Nutzer müssen ihr vertrauen können.",
+		"first": "Lesen Sie die vier festen Garantien."
+	},
+	"/showcases/experiences": {
+		"title": "Labor für portable Erlebnisse",
+		"see": "Sechs kleine Beispiele, vom Bild bis zum 3D-Produktbrowser, die Menschen und KI-Assistenten nutzen können.",
+		"use": "Derselbe Inhalt soll auf einer Website und in einem KI-Chat funktionieren.",
+		"first": "Öffnen Sie ein Beispiel und ändern Sie einen Wert: Die Adresse ändert sich mit."
+	}
+}

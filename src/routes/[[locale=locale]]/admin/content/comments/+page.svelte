@@ -98,7 +98,7 @@ $effect(() => {
 		border-radius: var(--radius-md);
 	}
 	.comment.moderated {
-		opacity: 0.7;
+		--color-fg: var(--color-muted);
 	}
 	.head {
 		display: flex;

@@ -74,7 +74,7 @@ A resy (specs/vendor docs) + scout (field reports) pass audited the update and p
 
 In `display-mode: standalone` (installed app) the login page reorders: **email OTP primary** (completes fully in-app) → **passkey** (conditional-UI autofill already makes it effectively-first for enrolled users) → magic link demoted with a caveat → GitHub/Google visible-but-demoted ("opens in your browser"). Browser-mode login is unchanged.
 
-Why: on iOS the emailed magic link opens in **Safari's cookie jar**, not the installed app's — the user gets logged into the wrong container (Outline hit exactly this in production; their fix converged on OTP). The verify page uses ONE `<input autocomplete="one-time-code" maxlength="6">` styled as segments — per-box `maxlength` patterns truncate iOS QuickType's code *insertion* (it is not a paste event). An interrupted flow leaves a 10-minute `localStorage` marker; the login page offers a resume card.
+Why: on iOS the emailed magic link opens in **Safari's cookie jar**, not the installed app's — the user gets logged into the wrong container (Outline hit exactly this in production; their fix converged on OTP). The verify page uses `OneTimeCodeInput`: one box per digit drawn over ONE `<input autocomplete="one-time-code">` — separate inputs with a per-box `maxlength` truncate iOS QuickType's code *insertion* (it is not a paste event). An interrupted flow leaves a 10-minute `localStorage` marker; the login page offers a resume card.
 
 ## Open item: Google OAuth inside the installed iOS app
 

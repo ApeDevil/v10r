@@ -47,7 +47,7 @@ export function classifyCacheError(err: unknown): CacheError {
 	if (message.includes('timeout') || message.includes('ETIMEDOUT') || name === 'TimeoutError') {
 		return new CacheError('timeout', SAFE, 'TIMEOUT');
 	}
-	if (message.includes('rate') || message.includes('429')) {
+	if (message.includes('rate') || message.includes('429') || message.includes('max requests limit')) {
 		return new CacheError('limit', SAFE, '429');
 	}
 	if (name === 'TypeError' || message.includes('fetch failed')) {

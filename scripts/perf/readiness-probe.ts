@@ -58,7 +58,7 @@ const GROUPS: ProbeGroup[] = [
 				expect: { answeredBy: 'file', status: 200 },
 			},
 			{ name: 'German page', path: '/de/ontology', headers: navigation, expect: { answeredBy: 'file', status: 200 } },
-			{ name: 'CED page', path: '/ced', headers: navigation, expect: { answeredBy: 'file', status: 200 } },
+			{ name: 'CED page', path: '/cost-efficiency', headers: navigation, expect: { answeredBy: 'file', status: 200 } },
 			{ name: 'llms.txt', path: '/llms.txt', expect: { answeredBy: 'file', status: 200 } },
 			{ name: 'robots.txt', path: '/robots.txt', expect: { answeredBy: 'file', status: 200 } },
 			{ name: 'sitemap index', path: '/sitemap.xml', expect: { answeredBy: 'file', status: 200 } },

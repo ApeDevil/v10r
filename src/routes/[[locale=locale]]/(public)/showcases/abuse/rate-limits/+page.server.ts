@@ -70,7 +70,6 @@ export const load: PageServerLoad = async () => {
 	];
 
 	return {
-		title: 'Rate Limits - Anti-Abuse - Showcases',
 		rows,
 	};
 };

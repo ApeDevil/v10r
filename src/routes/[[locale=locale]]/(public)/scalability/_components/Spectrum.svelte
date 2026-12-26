@@ -62,7 +62,7 @@ const GLYPH: Record<string, string> = {
 			{#if column.into}
 				<p class="spectrum-into">
 					<span class="cell-label">{copy.spectrumWhy}</span>
-					<span lang="en">{column.into.signal}</span>
+					<span>{column.into.signal}</span>
 					<span class="spectrum-strategies">{column.into.strategies.join(' · ')}</span>
 				</p>
 			{:else}
@@ -72,14 +72,14 @@ const GLYPH: Record<string, string> = {
 				{#each column.nodes as node (node.id)}
 					<li data-fresh={node.fresh ? 'true' : undefined} data-hypothetical={node.hypothetical ? 'true' : undefined}>
 						<svg class="spectrum-glyph" aria-hidden="true" focusable="false"><use href="#sa-{GLYPH[node.kind] ?? 'service'}" /></svg>
-						<span lang="en">{node.label}</span>
+						<span>{node.label}</span>
 						{#if node.fresh}<span class="sr-only">({copy.spectrumAppears})</span>{/if}
 						{#if node.hypothetical}<span class="sr-only">({copy.spectrumHypothetical})</span>{/if}
 					</li>
 				{/each}
 			</ul>
 			{#if column.gone.length > 0}
-				<p class="spectrum-gone"><span class="cell-label">{copy.spectrumGone}</span> <span lang="en">{column.gone.join(', ')}</span></p>
+				<p class="spectrum-gone"><span class="cell-label">{copy.spectrumGone}</span> <span>{column.gone.join(', ')}</span></p>
 			{/if}
 			<p class="spectrum-standing">
 				<strong>{column.standingUnits}</strong> {copy.spectrumStanding} · <strong>{column.regions}</strong> {copy.spectrumRegions}

@@ -10,7 +10,7 @@ The sidebar adapts asymmetrically for ergonomics:
 
 | Viewport | Position | Behavior |
 |----------|----------|----------|
-| **Desktop** | Left | Persistent rail, expands on hover |
+| **Desktop** | Left | Open beside the page from 1200px on a first visit; closed, a rail that expands on hover |
 | **Mobile** | Right | Off-canvas drawer, thumb-accessible |
 
 ### Desktop: Rail + Expand
@@ -27,9 +27,10 @@ Collapsed (Rail):          Expanded (Hover):
 
 Dimensions from [../design/tokens.md](../design/tokens.md#sidebar):
 - **Rail width:** `--sidebar-rail-width` — derived from the expanded width by `sidebarGeometry()` (`state/sidebar-width.ts`); `app.css` holds the default width's geometry, and `app.html` sets a stored width's before the first paint.
-- **Restored open sidebar:** the rail/pin preference lives in `localStorage` (`sidebar-state`), which only the browser can read, so a page is drawn with the rail closed. When the stored layout is open, `app.html` marks the root `data-sidebar-restore` before the first paint: the rail is drawn at its expanded width on desktop and nothing inside it transitions. The marker is lifted at the first root style write after it, the sidebar state's geometry effect, which runs after hydration has drawn the open shell. Lifting it forces a layout first, because a CSS transition starts from the style after a change: lifting the marker in the same style update would animate the shell open anyway. No cookie or server read is added, so file-served pages stay shared.
+- **Open or closed:** from 1200px the sidebar starts open, so a first visitor reads every menu name. The button at its bottom closes it or keeps it open, and that choice is stored on the device (`localStorage`, `sidebar-state`); nothing is stored before the visitor decides. An open sidebar stands beside the page (`main` is padded by its width); a rail expanded by hover lies over it. Below 1024px there is no room to keep it open, and a stored choice waits for a wider window.
+- **Open before hydration:** a page is served with the rail closed, because only the browser knows the window and the choice. When the sidebar will be open, `app.html` marks the root `data-sidebar-restore` before the first paint: the rail is drawn at its expanded width, the page is padded beside it, and nothing transitions. The marker is lifted at the first root style write after it, the sidebar state's geometry effect, which runs after hydration has drawn the open shell. Lifting it forces a layout first, because a CSS transition starts from the style after a change: lifting the marker in the same style update would animate the shell open anyway. No cookie or server read is added, so file-served pages stay shared.
 - **Expanded width:** `--sidebar-expanded-width` — user-configurable 160–320px (default 240px).
-- **Trigger:** Hover or click to pin open
+- **Trigger:** Hover to look, or the button at the bottom to keep it open
 - **Position:** Left side (LTR reading flow)
 
 ### Mobile: Right-Side Drawer

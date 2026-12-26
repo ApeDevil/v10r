@@ -1,6 +1,6 @@
 ---
 title: "Resource Entitlement"
-description: "Cost-Efficient Design read for who may spend a scarce resource. Public knowledge is a file for every caller, crawlers included; only work that costs per…"
+description: "Decides who may use something scarce, and how much of it."
 category: "Anti-Abuse"
 ---
 

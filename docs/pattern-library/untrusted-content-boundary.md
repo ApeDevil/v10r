@@ -1,6 +1,6 @@
 ---
 title: "Untrusted-content boundary"
-description: "Every AI tool declares where its result comes from and whether it can send data out; user-origin results reach the model as one escaped <untrusted-content>…"
+description: "Stops hidden instructions in a text from steering the AI assistant."
 category: "AI"
 ---
 

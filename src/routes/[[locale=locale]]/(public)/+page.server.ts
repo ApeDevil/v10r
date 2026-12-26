@@ -1,11 +1,10 @@
 import { render } from 'svelte/server';
 import ReadAloud from '#lib/components/composites/read-aloud/ReadAloud.svelte';
-import { SITE_ORIGIN } from '#lib/experiences/experience-address.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
+import { CONNECT_COMMAND } from '#lib/mcp/pattern-library-connection.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { readAloudLabels } from '#lib/read-aloud/labels.ts';
 import { readingControlsHtml } from '#lib/server/narration/index.ts';
-import CapabilityTaxonomy from './_sections/CapabilityTaxonomy.svelte';
 import ConnectInvitation from './_sections/ConnectInvitation.svelte';
 import DisciplineGateways from './_sections/DisciplineGateways.svelte';
 import EmergenceNarrative from './_sections/EmergenceNarrative.svelte';
@@ -23,8 +22,7 @@ const drawn = (body: string) => body.replace(/<!--[\s\S]*?-->/g, '');
  * locale being built, and placed as HTML, so neither its component nor its words ship in script;
  * so are the reading controls (pause, speed) the narration places beside it while it reads.
  *
- * The discipline gateways, the showcase overview and the stack are static links and drawings: they
- * are drawn here too and placed as HTML, so they cost the page no script and their words travel
+ * The discipline gateways and the showcase overview are static links and drawings: they are drawn here too and placed as HTML, so they cost the page no script and their words travel
  * once, in the locale being built.
  *
  * So is the spatial narrative between the hero and the gateways (`_sections/emergence-narrative.ts`):
@@ -48,8 +46,8 @@ export const load = ({ locals }) => {
 			render(ConnectInvitation, {
 				props: {
 					lead: m.home_instances_connect_lead({}, { locale: locals.locale }),
-					command: `claude mcp add --transport http v10r ${SITE_ORIGIN}/api/mcp/public`,
-					link: `${localizeHref('/showcases/mcp', { locale: locals.locale })}#connect`,
+					command: CONNECT_COMMAND,
+					link: localizeHref('/use-with-your-agent', { locale: locals.locale }),
 					linkLabel: m.home_instances_connect_link({}, { locale: locals.locale }),
 				},
 			}).body,
@@ -68,6 +66,5 @@ export const load = ({ locals }) => {
 		),
 		disciplines: drawn(render(DisciplineGateways, { props: { disciplines: sections.disciplines } }).body),
 		showcases: drawn(render(ShowcaseOverview, { props: { showcases: sections.showcases } }).body),
-		taxonomy: drawn(render(CapabilityTaxonomy, { props: { taxonomy: sections.taxonomy } }).body),
 	};
 };

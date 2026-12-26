@@ -23,7 +23,6 @@ const rows = [...registry.patterns]
 export const load: PageServerLoad = ({ locals }) => {
 	return {
 		connect: connectCopy(locals.locale),
-		title: 'Pattern MCP - Showcases',
 		stats: computeStats(registry),
 		dag: toDagData(registry),
 		patterns: rows,

@@ -174,7 +174,11 @@ Every route group should have an `+error.svelte` file for graceful error handlin
 | `/+error.svelte` | Root fallback | Generic error, "Go home" link |
 | `/account/+error.svelte` | Authenticated area | Maintains app shell, "Back to dashboard" |
 | `/auth/+error.svelte` | Auth flows | Clean layout, "Try again" link |
-| `/showcases/+error.svelte` | Showcase area | Shows error within showcase layout |
+| `/(public)/+error.svelte` | Every public page, showcases included | A plain sentence in the reader's language, search, and links to Showcases, Pattern Library and Docs |
+
+An address no route owns reaches `/(public)/[...path=unrouted]`, so an unknown page is answered with 404 inside the
+site's own frame and language. The `unrouted` matcher (`src/params.ts`) accepts nothing in the browser: a link to a file
+or an endpoint stays an ordinary navigation.
 
 ### Error Boundary File Structure
 
@@ -188,8 +192,8 @@ src/routes/
 │   ├── login/+page.svelte
 │   └── verify/+page.svelte
 │
-├── showcase/
-│   ├── +error.svelte          # Showcase-specific errors
+├── (public)/
+│   ├── +error.svelte          # Public pages, unknown addresses
 │   ├── +layout.svelte
 │   └── ...
 │

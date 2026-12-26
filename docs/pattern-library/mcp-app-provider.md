@@ -1,6 +1,6 @@
 ---
 title: "MCP App provider"
-description: "Serve one read-only MCP tool with a ui:// View through the official ext-apps helpers: a self-contained, network-less HTML View built apart from the app…"
+description: "Adds an interactive view to a tool that AI chats can open."
 category: "AI"
 ---
 

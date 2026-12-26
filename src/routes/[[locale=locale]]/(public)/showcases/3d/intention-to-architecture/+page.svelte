@@ -3,8 +3,7 @@ import GlyphNarrative from '#lib/components/3d/glyphs/GlyphNarrative.svelte';
 import '#lib/components/3d/glyphs/glyph-narrative.css';
 // Each component from its own module, not the barrels: the page's preload list stays its own.
 import BackLink from '#lib/components/composites/back-link/BackLink.svelte';
-import PageHeader from '#lib/components/composites/page-header/PageHeader.svelte';
-import ShowcaseDocs from '#lib/components/composites/showcase-docs/ShowcaseDocs.svelte';
+import ShowcaseHead from '#lib/components/composites/showcase-head/ShowcaseHead.svelte';
 import PageContainer from '#lib/components/layout/PageContainer.svelte';
 import * as m from '#lib/paraglide/messages.js';
 
@@ -22,18 +21,7 @@ const WITHOUT_SCRIPTS =
 </svelte:head>
 
 <PageContainer width="wide" class="pt-7">
-	<PageHeader
-		title={narrative.copy.title}
-		description={narrative.copy.lede}
-		breadcrumbs={[
-			{ label: m.nav_home(), href: '/' },
-			{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
-			{ label: m.showcase_3d_title(), href: '/showcases/3d' },
-			{ label: narrative.copy.title }
-		]}
-	>
-		<ShowcaseDocs />
-	</PageHeader>
+	<ShowcaseHead />
 
 	<GlyphNarrative {...narrative} />
 

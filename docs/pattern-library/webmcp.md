@@ -1,6 +1,6 @@
 ---
 title: "WebMCP publication of client actions"
-description: "Publishes existing client-action contracts to the browser's own agent through document.modelContext when it exists: same schema, runner, timeouts and bounded…"
+description: "Offers a page's actions to an AI assistant built into the browser."
 category: "AI"
 ---
 

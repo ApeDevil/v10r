@@ -3,7 +3,7 @@
  * "Cost at scale": the decision catalogue's economic side, computed in the build (`../cost-at-scale.ts`)
  * and shown as text: this component formats nothing and runs no engine, so it costs the page markup,
  * not script. Drawn in the build by `+page.server.ts` and placed as HTML, so its styles are the
- * page's, under `.cost`. The interactive version of the same comparisons is the lab on `/ced`.
+ * page's, under `.cost`. The interactive version of the same comparisons is the lab on `/cost-efficiency`.
  */
 import { Body, Cell, Header, HeaderCell, Row, Table } from '#lib/components/primitives/index.ts';
 import type { CostAtScale } from '../cost-at-scale.ts';

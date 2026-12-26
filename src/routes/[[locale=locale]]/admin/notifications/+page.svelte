@@ -807,7 +807,7 @@ function resetComposeForm() {
 
 	.severity-option.active.severity-warning {
 		background: color-mix(in srgb, var(--color-warning) 20%, transparent);
-		color: var(--color-warning);
+		color: var(--color-warning-fg);
 	}
 
 	.severity-option.active.severity-critical {

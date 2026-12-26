@@ -1,5 +1,5 @@
 /**
- * The Cost-Efficient Design discipline as the `/ced` page shows it: the credo, the cost model and
+ * The Cost-Efficient Design discipline as the `/cost-efficiency` page shows it: the credo, the cost model and
  * the seven questions grouped by the credo's four steps.
  *
  * Read from the canonical page, `docs/foundation/cost-efficient-design.md`, never written a second

@@ -1,6 +1,6 @@
 ---
 title: "Honeypot"
-description: "A no-interaction bot check combining a hidden form field bots tend to fill with a minimum elapsed-time threshold between render and submit."
+description: "A hidden field that only bots fill in, which gives them away."
 category: "Anti-Abuse"
 ---
 
@@ -46,7 +46,7 @@ _What each check covers and its current result (generated ledger)._
 ## Proof
 
 - [`/showcases/abuse/honeypot`](/showcases/abuse/honeypot)
-- [`/feedback`](/feedback) (app route, no showcase) — Feedback capture
+- `/feedback` (app route, outside the showcase catalog) — Feedback capture
 
 ## Relationships
 

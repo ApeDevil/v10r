@@ -225,7 +225,7 @@ drifts, and the gates are the profile's "verified by" row. Prices are kept apart
 `src/lib/ced/workload-cost.ts`, turns a walk into resource units and then money, scaled by demand;
 it applies no allowance, credit, tier or billing increment, so it compares designs and does not
 predict a bill. `scripts/cost/workload-cost.ts` runs it on a measured walk of the built deployment;
-the Cost Engineering Lab on `/ced` runs it in the browser on an illustrative one
+the Cost Engineering Lab on `/cost-efficiency` runs it in the browser on an illustrative one
 (`src/lib/ced/delivery-scenario.ts`: a file, a cached render, a render per view), with no request
 to the server. Beside it, the **amplification examples** (`src/lib/ced/amplification.ts`) put a design
 that lets one ask grow next to one that bounds it (input-dependent work, a crawler's address space,
@@ -313,7 +313,7 @@ Three rules hold for both:
 
 ### One page view, measured
 
-A cold view of `/ced` on the built deployment, by class of bytes: medians of five runs at `main`
+A cold view of `/cost-efficiency` on the built deployment, by class of bytes: medians of five runs at `main`
 `54d574a` (issue #121), served by `scripts/perf/serve-build-output.ts` in a cloud container to
 headless Chromium, with the probe and the five workloads of issue #75 so the two revisions compare.
 Sizes in KB of 1,024 bytes. "Encoded" is estimated by compressing each captured body with brotli
@@ -332,7 +332,7 @@ is a PNG, already compressed.
 Read with `src/lib/ced/movement-census.ts` against the ceilings of `budgets.json`: nothing moves
 before the interaction that needs it, and every class is held by a ceiling. The search shard
 (48.9 KB gzip, bounded by `search_shard_kb`) now moves when the palette is first used, as JSON.
-The `/ced` page draws this table.
+The `/cost-efficiency` page draws this table.
 
 **Before and after.** The same probe at `3a7b167` (issue #75) and at `54d574a`, after #103 (shard on
 use), #105 (raster favicon), #107, #109, #110 and #120. Medians of five runs; requests are every
@@ -342,11 +342,11 @@ size because its encoding was unknown; the range gives both readings.
 | Workload | Requests | Decoded KB before → after | Encoded KB before → after | Script, style, layout ms before → after |
 |---|---|---|---|---|
 | `/` cold | 127 → 127 | 1,951 → 1,303 | 592–834 → 428 | 41, 167, 93 → 31, 100, 48 |
-| `/ced` cold | 129 → 130 | 1,949 → 1,288 | 563–805 → 408 | 40, 97, 46 → 33, 64, 29 |
+| `/cost-efficiency` cold | 129 → 130 | 1,949 → 1,288 | 563–805 → 408 | 40, 97, 46 → 33, 64, 29 |
 | `/ontology` cold | 131 → 130 | 2,168 → 1,501 | 561–803 → 413 | 48, 133, 200 → 26, 100, 149 |
 | Product browser cold | 150 → 150 | 2,524 → 1,844 | 679–921 → 537 | 258, 85, 24 → 145, 56, 20 |
-| `/ced` repeat | 5 → 4 not cached | 913 → 257 | 205–447 → 58 | 23, 60, 33 → 13, 34, 17 |
-| `/`→`/ced` client navigation | 8 → 8 | 511 → 125 | 132 → 30 | 18, 27, 17 → 18, 24, 12 |
+| `/cost-efficiency` repeat | 5 → 4 not cached | 913 → 257 | 205–447 → 58 | 23, 60, 33 → 13, 34, 17 |
+| `/`→`/cost-efficiency` client navigation | 8 → 8 | 511 → 125 | 132 → 30 | 18, 27, 17 → 18, 24, 12 |
 
 Eliminated: the shard on every full load (287 KB decoded) and 405 KB of favicon SVG. Moved
 elsewhere: the shard, to the palette's first use. Left: about 130 requests per cold view, which no
@@ -447,7 +447,7 @@ derivation in the source) or unknown.
 | Share of the 6–11 December bill caused by analytics | — | Not attributable: per-route usage is not retained | unknown | — |
 | Sitemap, robots and llms.txt as build files (census C2, #199) | One function run per crawler fetch; the sitemap is 249 KB uncompressed | Prerendered files; `robots.txt` wrote 12–28 log lines per window before the deploy and none after | measured | deployed |
 | Atlas reader parameters as files (#200) | `?perspective=wheel`: a function, 69 ms and 84.5 KB compressed per address | Every perspective, plate and anatomy address in three locales is a file (one `x-vercel-id` hop) | measured | deployed |
-| Function runs of a file page view below consent (#197) | 1 (the landing ping) | 0 on `/`, `/ced` and a phone's `/ontology` | measured | deployed |
+| Function runs of a file page view below consent (#197) | 1 (the landing ping) | 0 on `/`, `/cost-efficiency` and a phone's `/ontology` | measured | deployed |
 | Signed-in readers served files (census C5, #203) | Every public page and client navigation renders per request for a signed-in reader: 12 function runs, 586 KB of function output for 2 document loads and 5 client navigations | The same files as anyone; the account is one private, never-stored request per document (`GET /api/account/shell`): 2–4 runs (2 of them the landing pings every reader sends), 138 B, on the same journey | measured | tested |
 
 Program #163 and the first pieces of #195 run on the production domain since 13 December 12:46

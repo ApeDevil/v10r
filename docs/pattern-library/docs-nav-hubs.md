@@ -1,6 +1,6 @@
 ---
 title: "Docs navigation hubs"
-description: "An AI-optimized docs tree where every directory's README.md is a navigation hub with topic tables, so agents read index → target file, never everything."
+description: "Documentation with a signpost in every folder, so people and AI tools find the right page."
 category: "Docs & Agent Experience"
 ---
 

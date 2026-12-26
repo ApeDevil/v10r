@@ -1,6 +1,6 @@
 ---
 title: "Dev-to-prod schema workflow"
-description: "Move database structure changes from development to production without losing data: drizzle-kit push while data is disposable; once production holds real…"
+description: "Changes the structure of a live database without losing data."
 category: "Database Operations"
 ---
 

@@ -17,7 +17,6 @@ import type { PageServerLoad } from './$types';
  * The load hands over the constants; the measurements run when the visitor asks.
  */
 export const load: PageServerLoad = () => ({
-	title: 'Runtime - Velocity - Showcases',
 	breakerCallers: BREAKER_CALLERS,
 	failingMs: FAILING_MS,
 	poolSize: POOL_SIZE,

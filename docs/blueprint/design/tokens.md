@@ -27,17 +27,17 @@ No hardcoded values in components. Change a token once, updates everywhere.
 
 ### Chrome colours and the colour-token gate
 
-Stage 8D. Five colours are deliberately the same in every palette and theme, because what they
+Five colours are deliberately the same in every palette and theme, because what they
 sit on is not the palette: `--color-scrim` and `--color-scrim-strong` (`bg-scrim`,
 `bg-scrim-strong`: the dimmer behind a dialog, drawer or lightbox), `--color-on-media` (text and
 icons on photos and media chrome), `--color-thumb` (the knob of a slider, switch or colour input)
-and `--color-scan-surface` (the light ground a QR code needs). `--chart-label-on-fill` is the
-label on a series-coloured viz shape. Text on a filled status or primary surface uses that
+and `--color-scan-surface` (the light ground a QR code needs). A label inside a
+viz shape is `--color-fg` on a light tint of the series colour, whose full strength draws the edge. Text on a filled status or primary surface uses that
 surface's pair (`text-on-primary`, `text-on-warning`), never `text-white`.
 
 ### Warning: `warning-fg` and `on-warning`
 
-Stage 8E. Two concepts, two tokens, as `primary` and `on-primary`:
+Two concepts, two tokens, as `primary` and `on-primary`:
 
 | Token | Use | Surfaces |
 |---|---|---|
@@ -493,13 +493,13 @@ Global CSS variables defined in `app.css`. All colors are **OKLCH**, not hex. Va
   /* Colors - Light mode (OKLCH: lightness chroma hue) */
   --color-bg: oklch(0.88 0.015 240);
   --color-fg: oklch(0.35 0.06 210);
-  --color-muted: oklch(0.45 0.02 260);
+  --color-muted: oklch(0.415 0.02 260);
   --color-border: oklch(1 0 0);
   --color-primary: oklch(0.42 0.27 290);
   --color-primary-hover: oklch(0.52 0.16 60); /* warm gold, not a blue */
-  --color-success: oklch(0.47 0.14 150);
+  --color-success: oklch(0.43 0.14 150);
   --color-warning: oklch(0.6 0.16 70);
-  --color-error: oklch(0.5 0.2 25);
+  --color-error: oklch(0.455 0.2 25);
 
   /* Layout */
   --sidebar-rail-width: 56px;
@@ -521,11 +521,11 @@ Global CSS variables defined in `app.css`. All colors are **OKLCH**, not hex. Va
   --color-fg: oklch(0.78 0.1 175);
   --color-muted: oklch(0.78 0.015 240);
   --color-border: oklch(0.32 0.015 250);
-  --color-primary: oklch(0.58 0.24 290);
+  --color-primary: oklch(0.715 0.24 290);
   --color-primary-hover: oklch(0.93 0.1 95);
-  --color-success: oklch(0.62 0.17 150);
+  --color-success: oklch(0.66 0.17 150);
   --color-warning: oklch(0.8 0.15 85);
-  --color-error: oklch(0.6 0.2 25);
+  --color-error: oklch(0.685 0.2 25);
 }
 
 /* Respect reduced motion preference */
@@ -672,9 +672,14 @@ This ensures text scales properly at 200% browser zoom per WCAG 1.4.4.
 
 ### Color Contrast
 
-`src/lib/styles/text-contrast.test.ts` holds, for every palette in both themes: fg, body, heading and muted at 4.5:1 on every surface, field borders at 3:1, `error-fg` on `error-bg` at 4.5:1.
+`src/lib/styles/text-contrast.test.ts` holds, for every palette in both themes, at 4.5:1: the text tokens, primary, accent and the status hues on every surface; each of those hues on a 12% tint of itself; and each text token on the fill made for it. Field borders hold 3:1.
 
-`--color-error` and `--color-primary` are fills and accents, not text on a tint: `--color-error` on `--color-error-bg` is about 2:1 in the light theme. An error message uses `--color-error-fg`.
+`bun run quality:legibility` reads the painted pages: it opens every kind of public page of a build in every palette, light and dark, and names each text below 4.5:1 and each switch, radio button or checkbox without a name. Run it after a change to a colour, a tint or an opacity; it takes a bit over a minute.
+
+- A text is quieter through `--color-muted`, never through `opacity`: muted is already the faintest readable text.
+- `--color-warning` is a fill and an edge; a warning text is `--color-warning-fg`.
+- `--color-error` is not readable on `--color-error-bg`: that fill takes `--color-error-fg`, a badge uses `--color-error-light`.
+- A link inside a coloured notice takes the notice's colour, not the primary.
 
 ---
 

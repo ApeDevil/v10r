@@ -23,10 +23,8 @@ import {
 } from '#lib/showcases/external-service/types.ts';
 import type { SubmitFunction } from '$app/forms';
 import { enhance } from '$app/forms';
-import { getShowcaseCard } from '../showcases';
 
 let { data, form } = $props();
-const card = getShowcaseCard('/showcases/external-service');
 
 /** Copy resolved on the server in the visitor's locale (`labels.ts`), not shipped per locale. */
 const copy = $derived(data.copy);
@@ -177,7 +175,7 @@ const sections = $derived([
 	</div>
 {/snippet}
 
-<ShowcaseLayout {card}>
+<ShowcaseLayout>
 	<NavSection {sections} />
 
 	<Stack gap="6">

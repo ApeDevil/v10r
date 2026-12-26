@@ -83,6 +83,7 @@ const SCOPE_INFO = [
 					</div>
 					<Switch
 						size="sm"
+						aria-label={info.label}
 						checked={enabled}
 						disabled={'alwaysOn' in info && info.alwaysOn}
 						onCheckedChange={(checked) => {
@@ -150,7 +151,7 @@ const SCOPE_INFO = [
 
 	.warning-icon {
 		font-size: 14px;
-		color: var(--color-warning);
+		color: var(--color-warning-fg);
 	}
 
 	.scope-desc {

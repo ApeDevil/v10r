@@ -1,6 +1,6 @@
 ---
 title: "Admin area, guards & data-table pattern"
-description: "The overall admin area architecture — a vertical sidebar, route guards, and a canonical data-table pattern reused across admin pages."
+description: "The pages where administrators look after users, data and settings."
 category: "Admin & Privacy"
 ---
 

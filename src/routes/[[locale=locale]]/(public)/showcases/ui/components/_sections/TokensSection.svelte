@@ -233,7 +233,7 @@ const colorCombos = [
 			{
 				name: 'Warning tint',
 				bg: 'color-mix(in srgb, var(--color-warning) 10%, transparent)',
-				fg: 'var(--color-warning)',
+				fg: 'var(--color-warning-fg)',
 				usage: 'Badge',
 			},
 			{
@@ -244,7 +244,7 @@ const colorCombos = [
 			},
 			{
 				name: 'Muted tint',
-				bg: 'color-mix(in srgb, var(--color-muted) 20%, transparent)',
+				bg: 'color-mix(in srgb, var(--color-muted) 15%, transparent)',
 				fg: 'var(--color-muted)',
 				usage: 'Badge secondary',
 			},
@@ -390,10 +390,10 @@ const colorCombos = [
 								<div class="combo-sample" style="color: {combo.fg};">
 									{combo.name}
 								</div>
-								<div class="combo-meta" style="color: color-mix(in srgb, {combo.fg} 70%, transparent);">
+								<div class="combo-meta" style="color: {combo.fg};">
 									{combo.usage}
 								</div>
-								<div class="combo-vars" style="color: color-mix(in srgb, {combo.fg} 55%, transparent);">
+								<div class="combo-vars" style="color: {combo.fg};">
 									{combo.bg} + {combo.fg}
 								</div>
 							</div>

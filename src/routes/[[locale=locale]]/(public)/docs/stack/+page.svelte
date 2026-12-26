@@ -1,6 +1,7 @@
 <script lang="ts">
 import { BackLink, PageHeader } from '#lib/components/composites/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
+import StackOverview from './_sections/StackOverview.svelte';
 
 let { data } = $props();
 </script>
@@ -10,6 +11,8 @@ let { data } = $props();
 		description="Every tool, why it was chosen, and how to use it."
 		breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Docs', href: '/docs' }, { label: 'Stack' }]}
 	/>
+
+	<StackOverview overview={data.overview} />
 
 	<div class="stack">
 		{#each data.layers as layer (layer.layer)}

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { params } from './params';
 
 /** The router's own call: a matcher is a Standard Schema, and only `issues` refuses. */
@@ -15,5 +15,21 @@ describe('locale param matcher', () => {
 		for (const segment of ['blog', 'admin', 'api', 'EN', 'de-DE', '']) {
 			expect(match(segment)).toHaveProperty('issues');
 		}
+	});
+});
+
+describe('unrouted param matcher', () => {
+	const matchUnrouted = (path: string) => params.unrouted['~standard'].validate(path);
+
+	afterEach(() => vi.unstubAllGlobals());
+
+	it('takes any address on the server', () => {
+		vi.stubGlobal('window', undefined);
+		expect(matchUnrouted('no/such/page')).toEqual({ value: 'no/such/page' });
+	});
+
+	it('refuses every address in the browser, so links to files stay plain navigations', () => {
+		vi.stubGlobal('window', {});
+		expect(matchUnrouted('llms.txt')).toHaveProperty('issues');
 	});
 });

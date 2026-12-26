@@ -18,4 +18,11 @@ export const params = defineParams({
 	 * stripBaseLocalePrefix (308 → /) before reaching routing.
 	 */
 	locale: (param: string) => (isLocale(param) ? param : undefined),
+
+	/**
+	 * An address no other route answers, for the page that says so inside the site's shell.
+	 * The browser's router must refuse it: a link to a file or an endpoint (`/llms.txt`) matches
+	 * no page there either, and has to stay a plain navigation.
+	 */
+	unrouted: (path: string) => (typeof window === 'undefined' ? path : undefined),
 });

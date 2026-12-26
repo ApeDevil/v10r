@@ -75,7 +75,7 @@ test('a phone reads it without sideways scrolling of the page', async ({ browser
 	const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true });
 	const page = await context.newPage();
 	await page.goto(`/de${PAGE}`);
-	await expect(page.locator('h1')).toContainText('Maßstabsgerechte Architektur');
+	await expect(page.locator('h1')).toHaveText('Skalierbarkeit');
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 	await context.close();
 });

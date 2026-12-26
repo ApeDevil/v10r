@@ -249,10 +249,10 @@ test.describe('spatial narrative on the Adaptive Spatial Rendering blueprint', (
 		await page.goto('/showcases/3d');
 		const card = page.getByRole('link', { name: /From Intention to Architecture/ });
 		await expect(card).toHaveAttribute('href', PAGE);
-		// The hub's cards lead to showcases only; documentation is behind the Documentation buttons.
-		await expect(page.locator('main a[href^="/docs/"]:not(.showcase-docs a)')).toHaveCount(0);
+		// The hub's cards lead to showcases only; documentation is behind the header's Docs control.
+		await expect(page.locator('main a[href^="/docs/"]:not(.header-actions a)')).toHaveCount(0);
 		await page.goto(PAGE);
-		await expect(page.locator('.showcase-docs a')).toHaveAttribute(
+		await expect(page.locator('.header-actions a[href^="/docs/blueprint/"]')).toHaveAttribute(
 			'href',
 			'/docs/blueprint/3d/scroll-driven-spatial-transformation',
 		);

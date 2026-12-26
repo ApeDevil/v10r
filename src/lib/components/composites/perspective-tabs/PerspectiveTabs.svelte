@@ -70,7 +70,6 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 		font-family: var(--font-mono, ui-monospace, monospace);
 		font-size: var(--text-xs);
 		letter-spacing: 0.08em;
-		opacity: 0.6;
 		min-width: 1.4em;
 	}
 	.name {

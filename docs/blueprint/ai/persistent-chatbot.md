@@ -1,3 +1,7 @@
+---
+description: "The chatbot can be minimized and keeps its conversation while the reader changes pages."
+---
+
 # Persistent / Minimizable Chatbot
 
 > **Status: BUILT + browser-verified, 2026-06-27.** Converged verdict

@@ -1,6 +1,6 @@
 ---
 title: "Source-of-truth gate"
-description: "Every fact has exactly one owner; every other copy is typed, imported, generated with a --check, or bound by a drift test with a non-empty control — and…"
+description: "Makes sure that every fact is written down in one place only."
 category: "Truth & Evidence"
 ---
 

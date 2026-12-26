@@ -11,7 +11,7 @@ const mockItems = [
 
 export const load: PageServerLoad = async () => {
 	const form = await superValidate(valibot(confirmSchema));
-	return { title: 'Confirm - Advanced - Showcases', form, items: mockItems };
+	return { form, items: mockItems };
 };
 
 export const actions: Actions = {

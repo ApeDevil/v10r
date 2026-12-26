@@ -1,5 +1,5 @@
 <script lang="ts">
-import { BackLink, BoundaryFallback, NavSection, PageHeader, ShowcaseDocs } from '#lib/components/composites/index.ts';
+import { BackLink, BoundaryFallback, NavSection, ShowcaseHead } from '#lib/components/composites/index.ts';
 import { Body, Cell, Header, HeaderCell, Row, Table } from '#lib/components/primitives/table/index.ts';
 import { VizDemoCard } from '#lib/components/showcases/viz-demo/index.ts';
 import type { DagData, KnowledgeData, NetworkData, SankeyData, TreeData } from '#lib/components/viz/graph/index.ts';
@@ -411,18 +411,7 @@ function flattenTree(
 }
 </script>
 <div class="page">
-	<PageHeader
-		title={m.showcase_viz_graphs_title()}
-		description={m.showcase_viz_graphs_description()}
-		breadcrumbs={[
-			{ label: m.nav_home(), href: '/' },
-			{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
-			{ label: m.showcase_viz_breadcrumb(), href: '/showcases/viz' },
-			{ label: m.showcase_viz_graphs_breadcrumb() }
-		]}
-	>
-		<ShowcaseDocs />
-	</PageHeader>
+	<ShowcaseHead />
 
 	<NavSection {sections} />
 
@@ -895,7 +884,7 @@ function flattenTree(
 	{/snippet}
 	</svelte:boundary>
 
-	<BackLink href="/showcases/viz" label={m.showcase_viz_breadcrumb()} />
+	<BackLink href="/showcases/viz" label={m.showcase_viz_title()} />
 </div>
 
 <style>

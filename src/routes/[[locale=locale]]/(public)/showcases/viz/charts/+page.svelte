@@ -1,5 +1,5 @@
 <script lang="ts">
-import { BackLink, BoundaryFallback, NavSection, PageHeader, ShowcaseDocs } from '#lib/components/composites/index.ts';
+import { BackLink, BoundaryFallback, NavSection, ShowcaseHead } from '#lib/components/composites/index.ts';
 import { Body, Cell, Header, HeaderCell, Row, Table } from '#lib/components/primitives/table/index.ts';
 import { VizDemoCard } from '#lib/components/showcases/viz-demo/index.ts';
 import { getVizPalette, toRgba, vizColor } from '#lib/components/viz/_shared/theme-bridge.ts';
@@ -352,18 +352,7 @@ const treemapNested: TreemapNode = {
 };
 </script>
 <div class="page">
-	<PageHeader
-		title={m.showcase_viz_charts_title()}
-		description={m.showcase_viz_charts_description()}
-		breadcrumbs={[
-			{ label: m.nav_home(), href: '/' },
-			{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
-			{ label: m.showcase_viz_breadcrumb(), href: '/showcases/viz' },
-			{ label: m.showcase_viz_charts_breadcrumb() }
-		]}
-	>
-		<ShowcaseDocs />
-	</PageHeader>
+	<ShowcaseHead />
 
 	<NavSection {sections} />
 
@@ -881,7 +870,7 @@ const treemapNested: TreemapNode = {
 	{/snippet}
 	</svelte:boundary>
 
-	<BackLink href="/showcases/viz" label={m.showcase_viz_breadcrumb()} />
+	<BackLink href="/showcases/viz" label={m.showcase_viz_title()} />
 </div>
 
 <style>

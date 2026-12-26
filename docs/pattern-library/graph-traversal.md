@@ -1,6 +1,6 @@
 ---
 title: "Graph traversal"
-description: "Runs Cypher traversal queries, such as shortest-path and multi-hop lookups, over the modeled graph."
+description: "Answers questions such as \"how are these two connected?\"."
 category: "Databases & Storage"
 ---
 

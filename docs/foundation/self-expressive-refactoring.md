@@ -1,3 +1,7 @@
+---
+description: "How an existing codebase is made self-expressive in bounded steps that each preserve its behaviour."
+---
+
 # Self-Expressive Refactoring
 
 How an existing codebase, legacy or simply grown without the discipline, is turned into a

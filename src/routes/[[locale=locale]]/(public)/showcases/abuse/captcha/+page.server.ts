@@ -4,7 +4,6 @@ import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async () => {
 	return {
-		title: 'Captcha - Anti-Abuse - Showcases',
 		mode: BOT_DETECTION_MODE,
 		hmacConfigured: ALTCHA_HMAC_KEY.length >= 32,
 		hmacKeyLength: ALTCHA_HMAC_KEY.length,

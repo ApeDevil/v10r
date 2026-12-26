@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Card, EmptyState, NavSection, PageHeader, ShowcaseDocs } from '#lib/components/composites/index.ts';
+import { Card, EmptyState, NavSection, ShowcaseHead } from '#lib/components/composites/index.ts';
 import { PageContainer, Stack } from '#lib/components/layout/index.ts';
 import { Badge } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
@@ -24,17 +24,7 @@ const sections = $derived([
 ]);
 </script>
 <PageContainer class="py-7">
-	<PageHeader
-		title={m.showcase_jobs_title()}
-		description={m.showcase_jobs_description()}
-		breadcrumbs={[
-			{ label: m.nav_home(), href: '/' },
-			{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
-			{ label: m.showcase_jobs_title() }
-		]}
-	>
-		<ShowcaseDocs />
-	</PageHeader>
+	<ShowcaseHead />
 
 	<NavSection {sections} />
 

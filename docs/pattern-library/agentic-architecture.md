@@ -1,6 +1,6 @@
 ---
 title: "Agentic architecture"
-description: "How an application becomes AI-accessible, AI-interactive and AI-adaptive without a second architecture per standard: the tool catalogue, orchestrator…"
+description: "Opens an app to AI assistants without building the app a second time."
 category: "Architecture & Request Pipeline"
 ---
 
@@ -35,8 +35,8 @@ How an application becomes AI-accessible, AI-interactive and AI-adaptive without
 ## Docs
 
 - `docs/blueprint/architecture/agentic-architecture/README.md` — Conceptual model, domains, topology ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/architecture/agentic-architecture/README.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/architecture/agentic-architecture/README.md))
-- [docs/blueprint/architecture/agentic-architecture/matrix.md](/docs/blueprint/architecture/agentic-architecture/matrix) — The technology matrix ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/architecture/agentic-architecture/matrix.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/architecture/agentic-architecture/matrix.md))
-- [docs/blueprint/architecture/agentic-architecture/decision-record.md](/docs/blueprint/architecture/agentic-architecture/decision-record) — Decisions AA1–AA14 ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/architecture/agentic-architecture/decision-record.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/architecture/agentic-architecture/decision-record.md))
+- `docs/blueprint/architecture/agentic-architecture/matrix.md` — The technology matrix ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/architecture/agentic-architecture/matrix.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/architecture/agentic-architecture/matrix.md))
+- `docs/blueprint/architecture/agentic-architecture/decision-record.md` — Decisions AA1–AA14 ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/architecture/agentic-architecture/decision-record.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/architecture/agentic-architecture/decision-record.md))
 - [docs/blueprint/architecture/agentic-architecture/security.md](/docs/blueprint/architecture/agentic-architecture/security) — One trust model across every door ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/architecture/agentic-architecture/security.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/architecture/agentic-architecture/security.md))
 
 ## Code

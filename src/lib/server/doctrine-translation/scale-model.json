@@ -1,0 +1,586 @@
+{
+	"Browser": {
+		"de": "Browser",
+		"ru": "Браузер"
+	},
+	"CDN + static files": {
+		"de": "CDN + statische Dateien",
+		"ru": "CDN + статические файлы"
+	},
+	"Computation worker": {
+		"de": "Rechen-Worker",
+		"ru": "Вычислительный воркер"
+	},
+	"Wasm kernel": {
+		"de": "Wasm-Kern",
+		"ru": "Ядро на Wasm"
+	},
+	"CDN + assets": {
+		"de": "CDN + Assets",
+		"ru": "CDN + ресурсы"
+	},
+	"Server functions (render every page)": {
+		"de": "Serverfunktionen (stellen jede Seite dar)",
+		"ru": "Серверные функции (отрисовывают каждую страницу)"
+	},
+	"Postgres (scale-to-zero)": {
+		"de": "Postgres (fährt auf null herunter)",
+		"ru": "Postgres (засыпает до нуля)"
+	},
+	"Vercel CDN + static files": {
+		"de": "Vercel CDN + statische Dateien",
+		"ru": "Vercel CDN + статические файлы"
+	},
+	"Browser workers (showcases)": {
+		"de": "Browser-Worker (Showcases)",
+		"ru": "Воркеры браузера (витрины)"
+	},
+	"SvelteKit functions (Vercel fra1)": {
+		"de": "SvelteKit-Funktionen (Vercel fra1)",
+		"ru": "Функции SvelteKit (Vercel fra1)"
+	},
+	"Vercel cron + outbox jobs": {
+		"de": "Vercel-Cron + Outbox-Jobs",
+		"ru": "Vercel cron + задания outbox"
+	},
+	"Postgres (Neon Free, scale-to-zero)": {
+		"de": "Postgres (Neon Free, fährt auf null herunter)",
+		"ru": "Postgres (Neon Free, засыпает до нуля)"
+	},
+	"Redis (Upstash Free)": {
+		"de": "Redis (Upstash Free)",
+		"ru": "Redis (Upstash Free)"
+	},
+	"Neo4j (Aura Free)": {
+		"de": "Neo4j (Aura Free)",
+		"ru": "Neo4j (Aura Free)"
+	},
+	"Object storage (Cloudflare R2)": {
+		"de": "Objektspeicher (Cloudflare R2)",
+		"ru": "Объектное хранилище (Cloudflare R2)"
+	},
+	"AI providers (free tiers)": {
+		"de": "KI-Anbieter (Gratistarife)",
+		"ru": "Провайдеры ИИ (бесплатные тарифы)"
+	},
+	"Runtime lab (Render Free)": {
+		"de": "Laufzeitlabor (Render Free)",
+		"ru": "Лаборатория среды выполнения (Render Free)"
+	},
+	"CDN + static files + cached pages": {
+		"de": "CDN + statische Dateien + zwischengespeicherte Seiten",
+		"ru": "CDN + статические файлы + кэшированные страницы"
+	},
+	"App hosts (always-on, load-balanced)": {
+		"de": "App-Hosts (immer an, mit Lastverteilung)",
+		"ru": "Хосты приложения (всегда включены, с балансировкой)"
+	},
+	"API service (scaled on its own)": {
+		"de": "API-Dienst (eigenständig skaliert)",
+		"ru": "Сервис API (масштабируется отдельно)"
+	},
+	"Managed message queue": {
+		"de": "Verwaltete Nachrichtenwarteschlange",
+		"ru": "Управляемая очередь сообщений"
+	},
+	"Workers (queue consumers)": {
+		"de": "Worker (lesen die Warteschlange)",
+		"ru": "Воркеры (читают очередь)"
+	},
+	"Postgres primary (always-on)": {
+		"de": "Postgres-Primärinstanz (immer an)",
+		"ru": "Основной Postgres (всегда включён)"
+	},
+	"Postgres read replica": {
+		"de": "Postgres-Lesereplikat",
+		"ru": "Реплика Postgres для чтения"
+	},
+	"Shared cache": {
+		"de": "Gemeinsamer Cache",
+		"ru": "Общий кэш"
+	},
+	"Global CDN + static files": {
+		"de": "Globales CDN + statische Dateien",
+		"ru": "Глобальный CDN + статические файлы"
+	},
+	"Global traffic routing (DNS / anycast)": {
+		"de": "Globale Verkehrslenkung (DNS / Anycast)",
+		"ru": "Глобальная маршрутизация (DNS / anycast)"
+	},
+	"App hosts (region #)": {
+		"de": "App-Hosts (Region #)",
+		"ru": "Хосты приложения (регион #)"
+	},
+	"Postgres primary (region #)": {
+		"de": "Postgres-Primärinstanz (Region #)",
+		"ru": "Основной Postgres (регион #)"
+	},
+	"Postgres replica (region #, promotable)": {
+		"de": "Postgres-Replikat (Region #, kann übernehmen)",
+		"ru": "Реплика Postgres (регион #, может стать основной)"
+	},
+	"Regional cache (region #)": {
+		"de": "Regionaler Cache (Region #)",
+		"ru": "Региональный кэш (регион #)"
+	},
+	"Browser → CDN edge → file. A miss at the edge fetches the file once from the origin store.": {
+		"de": "Browser → CDN-Rand → Datei. Fehlt sie am Rand, wird sie einmal vom Ursprungsspeicher geholt.",
+		"ru": "Браузер → край CDN → файл. При промахе на краю файл один раз берётся из исходного хранилища."
+	},
+	"Content lives in the repository and the build output; the reader keeps nothing.": {
+		"de": "Inhalte liegen im Repository und im Build-Ergebnis; beim Leser bleibt nichts.",
+		"ru": "Содержимое живёт в репозитории и результате сборки; у читателя ничего не хранится."
+	},
+	"At build time only; the browser renders HTML and CSS.": {
+		"de": "Nur beim Bauen; der Browser stellt HTML und CSS dar.",
+		"ru": "Только при сборке; браузер отображает HTML и CSS."
+	},
+	"Browser → CDN for the application and data files; interaction never leaves the device.": {
+		"de": "Browser → CDN für Anwendung und Datendateien; die Interaktion verlässt das Gerät nie.",
+		"ru": "Браузер → CDN за приложением и файлами данных; взаимодействие не покидает устройство."
+	},
+	"Published data as files; the reader’s own state in the browser (local storage, IndexedDB).": {
+		"de": "Veröffentlichte Daten als Dateien; der eigene Stand des Lesers im Browser (Local Storage, IndexedDB).",
+		"ru": "Опубликованные данные — файлы; собственное состояние читателя — в браузере (local storage, IndexedDB)."
+	},
+	"On the device: main thread for UI, a worker (and wasm) for heavy work.": {
+		"de": "Auf dem Gerät: Hauptthread für die Oberfläche, ein Worker (und Wasm) für schwere Arbeit.",
+		"ru": "На устройстве: основной поток для интерфейса, воркер (и wasm) для тяжёлой работы."
+	},
+	"Browser → server function → database → rendered page. Assets from the CDN.": {
+		"de": "Browser → Serverfunktion → Datenbank → dargestellte Seite. Assets vom CDN.",
+		"ru": "Браузер → серверная функция → база данных → готовая страница. Ресурсы — из CDN."
+	},
+	"One relational database is the source of truth.": {
+		"de": "Eine relationale Datenbank ist die Quelle der Wahrheit.",
+		"ru": "Источник истины — одна реляционная база данных."
+	},
+	"A render per page view on the server; the browser hydrates.": {
+		"de": "Eine Darstellung je Seitenaufruf auf dem Server; der Browser hydriert.",
+		"ru": "Одна отрисовка на просмотр страницы на сервере; браузер выполняет гидратацию."
+	},
+	"Most requests: browser → CDN file. Request state: browser → function within a render budget, else a redirect to the file or a cheap refusal.": {
+		"de": "Die meisten Anfragen: Browser → CDN-Datei. Zustand der Anfrage: Browser → Funktion innerhalb eines Darstellungsbudgets, sonst Weiterleitung zur Datei oder eine billige Ablehnung.",
+		"ru": "Большинство запросов: браузер → файл CDN. Состояние запроса: браузер → функция в пределах бюджета отрисовок, иначе перенаправление на файл или дешёвый отказ."
+	},
+	"Postgres for accounts, content and telemetry; Redis for shared limits; Neo4j for the retrieval graph; R2 for uploads.": {
+		"de": "Postgres für Konten, Inhalte und Telemetrie; Redis für gemeinsame Grenzen; Neo4j für den Retrieval-Graphen; R2 für Uploads.",
+		"ru": "Postgres — учётные записи, контент и телеметрия; Redis — общие лимиты; Neo4j — граф для поиска; R2 — загрузки."
+	},
+	"Build time for public pages; bounded serverless renders; the device for showcases and 3D; free-tier AI providers.": {
+		"de": "Beim Bauen für öffentliche Seiten; begrenzte serverlose Darstellungen; das Gerät für Showcases und 3D; KI-Anbieter im Gratistarif.",
+		"ru": "Сборка — для публичных страниц; ограниченные бессерверные отрисовки; устройство — для витрин и 3D; провайдеры ИИ на бесплатных тарифах."
+	},
+	"Public: browser → CDN. Per-reader: browser → load balancer → app host. Search and agents: browser → API service. Long work: app → queue → worker.": {
+		"de": "Öffentlich: Browser → CDN. Je Leser: Browser → Lastverteiler → App-Host. Suche und Agenten: Browser → API-Dienst. Lange Arbeit: App → Warteschlange → Worker.",
+		"ru": "Публичное: браузер → CDN. Для читателя: браузер → балансировщик → хост приложения. Поиск и агенты: браузер → сервис API. Долгая работа: приложение → очередь → воркер."
+	},
+	"Writes to the primary; reads from the replica (with lag); shared state in the cache.": {
+		"de": "Schreiben auf die Primärinstanz; Lesen vom Replikat (mit Verzögerung); gemeinsamer Zustand im Cache.",
+		"ru": "Запись — в основную базу; чтение — из реплики (с задержкой); общее состояние — в кэше."
+	},
+	"Always-on hosts sized for peak at a target utilisation; workers drain the queue at their own pace.": {
+		"de": "Immer laufende Hosts, für die Spitze bei einer Zielauslastung bemessen; Worker leeren die Warteschlange in ihrem Tempo.",
+		"ru": "Постоянно работающие хосты, рассчитанные на пик при целевой загрузке; воркеры разбирают очередь в своём темпе."
+	},
+	"Public: browser → nearest CDN edge. Dynamic: browser → global routing → nearest healthy region. Writes go to the primary region.": {
+		"de": "Öffentlich: Browser → nächster CDN-Rand. Dynamisch: Browser → globale Lenkung → nächste gesunde Region. Schreibvorgänge gehen in die Primärregion.",
+		"ru": "Публичное: браузер → ближайший край CDN. Динамическое: браузер → глобальная маршрутизация → ближайший исправный регион. Записи идут в основной регион."
+	},
+	"One primary region for writes; an asynchronous replica in the second region serves reads and stands by (RPO = replication lag).": {
+		"de": "Eine Primärregion für Schreibvorgänge; ein asynchrones Replikat in der zweiten Region bedient Lesezugriffe und steht bereit (RPO = Replikationsverzögerung).",
+		"ru": "Один основной регион для записи; асинхронная реплика во втором регионе обслуживает чтение и стоит в резерве (RPO = задержка репликации)."
+	},
+	"Hosts in both regions, each sized to carry the whole load if the other fails.": {
+		"de": "Hosts in beiden Regionen, jede so bemessen, dass sie allein die ganze Last trägt, wenn die andere ausfällt.",
+		"ru": "Хосты в обоих регионах; каждый рассчитан на всю нагрузку, если другой откажет."
+	},
+	"Browser application": {
+		"de": "Browseranwendung",
+		"ru": "Приложение в браузере"
+	},
+	"Browser worker": {
+		"de": "Browser-Worker",
+		"ru": "Воркер браузера"
+	},
+	"WebAssembly module": {
+		"de": "WebAssembly-Modul",
+		"ru": "Модуль WebAssembly"
+	},
+	"Application server": {
+		"de": "Anwendungsserver",
+		"ru": "Сервер приложения"
+	},
+	"API endpoint": {
+		"de": "API-Endpunkt",
+		"ru": "Конечная точка API"
+	},
+	"Background worker": {
+		"de": "Hintergrund-Worker",
+		"ru": "Фоновый воркер"
+	},
+	"Compute service": {
+		"de": "Rechendienst",
+		"ru": "Вычислительный сервис"
+	},
+	"Relational database": {
+		"de": "Relationale Datenbank",
+		"ru": "Реляционная база данных"
+	},
+	"Graph database": {
+		"de": "Graphdatenbank",
+		"ru": "Графовая база данных"
+	},
+	"Cache": {
+		"de": "Cache",
+		"ru": "Кэш"
+	},
+	"Object storage": {
+		"de": "Objektspeicher",
+		"ru": "Объектное хранилище"
+	},
+	"External service": {
+		"de": "Externer Dienst",
+		"ru": "Внешний сервис"
+	},
+	"Readers need to compute, configure or explore something that differs per reader, and the inputs are public.": {
+		"de": "Leser müssen etwas berechnen, einstellen oder erkunden, das bei jedem anders ist, und die Eingaben sind öffentlich.",
+		"ru": "Читателям нужно вычислять, настраивать или исследовать что-то своё, а входные данные публичны."
+	},
+	"The work needs a secret, an authorization decision or data the reader may not see.": {
+		"de": "Die Arbeit braucht ein Geheimnis, eine Entscheidung über Berechtigungen oder Daten, die der Leser nicht sehen darf.",
+		"ru": "Работе нужен секрет, решение об авторизации или данные, которые читателю видеть нельзя."
+	},
+	"Readers share mutable data (accounts, comments, writes).": {
+		"de": "Leser teilen veränderliche Daten (Konten, Kommentare, Schreibvorgänge).",
+		"ru": "У читателей есть общие изменяемые данные (учётные записи, комментарии, записи)."
+	},
+	"Pages that are the same for every reader are rendered per view.": {
+		"de": "Seiten, die für alle gleich sind, werden bei jedem Aufruf dargestellt.",
+		"ru": "Страницы, одинаковые для всех, отрисовываются при каждом просмотре."
+	},
+	"Database queries spread across the day keep a scale-to-zero compute awake.": {
+		"de": "Über den Tag verteilte Datenbankabfragen halten eine Instanz wach, die sonst auf null herunterfährt.",
+		"ru": "Запросы к базе, разбросанные по дню, не дают вычислениям заснуть до нуля."
+	},
+	"Crawlers or agents can reach renders; spend follows traffic nobody controls.": {
+		"de": "Crawler oder Agenten erreichen Darstellungen; die Ausgaben folgen einem Verkehr, den niemand steuert.",
+		"ru": "Краулеры или агенты добираются до отрисовок; траты следуют за трафиком, которым никто не управляет."
+	},
+	"The database is awake most of the month anyway: a scale-to-zero plan no longer saves its idle time, and an always-on compute becomes the honest price.": {
+		"de": "Die Datenbank ist ohnehin den größten Teil des Monats wach: Ein Tarif, der auf null herunterfährt, spart keine Leerlaufzeit mehr, und eine immer laufende Instanz wird zum ehrlichen Preis.",
+		"ru": "База и так не спит большую часть месяца: тариф с засыпанием до нуля больше не экономит простой, и честной ценой становятся постоянно включённые вычисления."
+	},
+	"A unit of work must run longer than a function may.": {
+		"de": "Eine Arbeitseinheit muss länger laufen, als eine Funktion darf.",
+		"ru": "Единица работы должна выполняться дольше, чем разрешено функции."
+	},
+	"Sustained request-state rendering above what render budgets admit, with demand that is legitimate.": {
+		"de": "Dauerhaft mehr Darstellungen nach Anfragezustand, als die Budgets zulassen, bei berechtigter Nachfrage.",
+		"ru": "Устойчиво больше отрисовок по состоянию запроса, чем допускают бюджеты, при законном спросе."
+	},
+	"Standing hosts cost less than serverless at the same sustained utilisation.": {
+		"de": "Ständig laufende Hosts kosten bei gleicher dauerhafter Auslastung weniger als serverlose Ausführung.",
+		"ru": "Постоянные хосты при той же устойчивой загрузке стоят меньше бессерверных вычислений."
+	},
+	"The recovery objective for a whole-region outage is minutes, not hours.": {
+		"de": "Das Wiederherstellungsziel beim Ausfall einer ganzen Region sind Minuten, nicht Stunden.",
+		"ru": "Цель восстановления при отказе целого региона — минуты, а не часы."
+	},
+	"Readers are far enough away that the propagation floor alone exceeds the dynamic-request latency objective.": {
+		"de": "Die Leser sind so weit entfernt, dass allein die Laufzeit des Signals das Latenzziel dynamischer Anfragen überschreitet.",
+		"ru": "Читатели так далеко, что одно лишь время прохождения сигнала превышает цель по задержке динамических запросов."
+	},
+	"Data must stay in a jurisdiction (residency).": {
+		"de": "Daten müssen in einem Rechtsraum bleiben.",
+		"ru": "Данные должны оставаться в пределах юрисдикции."
+	},
+	"Dynamic features are unused, or their quotas are spent while their readers are few.": {
+		"de": "Dynamische Funktionen werden nicht genutzt, oder ihre Kontingente sind verbraucht, obwohl sie wenige Leser haben.",
+		"ru": "Динамические функции не используются, или их квоты исчерпаны, хотя читателей мало."
+	},
+	"CDN requests per session drive the first cost step.": {
+		"de": "CDN-Anfragen je Sitzung treiben den ersten Kostensprung.",
+		"ru": "Первый скачок стоимости вызывают запросы к CDN на сессию."
+	},
+	"The second region’s standing capacity buys a recovery objective nobody needs.": {
+		"de": "Die ständige Kapazität der zweiten Region kauft ein Wiederherstellungsziel, das niemand braucht.",
+		"ru": "Постоянная мощность второго региона оплачивает цель восстановления, которая никому не нужна."
+	},
+	"random queries/day": {
+		"de": "zufällige Abfragen/Tag",
+		"ru": "случайных запросов/день"
+	},
+	"% of the month awake": {
+		"de": "% des Monats wach",
+		"ru": "% месяца без сна"
+	},
+	"seconds per job": {
+		"de": "Sekunden je Job",
+		"ru": "секунд на задание"
+	},
+	"renders/s per core (measured)": {
+		"de": "Darstellungen/s je Kern (gemessen)",
+		"ru": "отрисовок/с на ядро (измерено)"
+	},
+	"ms round-trip floor (6,000–16,500 km)": {
+		"de": "ms Mindestlaufzeit hin und zurück (6.000–16.500 km)",
+		"ru": "мс минимум туда и обратно (6 000–16 500 км)"
+	},
+	"sessions/month at the 1 M request allowance (v10r ±30 %)": {
+		"de": "Sitzungen/Monat beim Kontingent von 1 Mio. Anfragen (v10r ±30 %)",
+		"ru": "сессий/месяц при лимите 1 млн запросов (v10r ±30 %)"
+	},
+	"CDN requests (Flat Rate CDN, Vercel Pro)": {
+		"de": "CDN-Anfragen (Flat Rate CDN, Vercel Pro)",
+		"ru": "Запросы к CDN (Flat Rate CDN, Vercel Pro)"
+	},
+	"requests/month": {
+		"de": "Anfragen/Monat",
+		"ru": "запросов/месяц"
+	},
+	"billed on demand at the CDN request price; nothing fails": {
+		"de": "nach Verbrauch zum Preis je CDN-Anfrage berechnet; nichts fällt aus",
+		"ru": "оплата по факту по цене запроса к CDN; ничего не отказывает"
+	},
+	"Data transfer (Flat Rate CDN, Vercel Pro)": {
+		"de": "Datenübertragung (Flat Rate CDN, Vercel Pro)",
+		"ru": "Передача данных (Flat Rate CDN, Vercel Pro)"
+	},
+	"GB/month": {
+		"de": "GB/Monat",
+		"ru": "ГБ/месяц"
+	},
+	"billed on demand; nothing fails": {
+		"de": "nach Verbrauch berechnet; nichts fällt aus",
+		"ru": "оплата по факту; ничего не отказывает"
+	},
+	"Usage credit included in the Pro fee": {
+		"de": "Im Pro-Preis enthaltenes Nutzungsguthaben",
+		"ru": "Кредит на использование, включённый в тариф Pro"
+	},
+	"USD/month": {
+		"de": "USD/Monat",
+		"ru": "USD/месяц"
+	},
+	"usage billed on demand; no hard stop configured in this repository": {
+		"de": "Nutzung nach Verbrauch berechnet; in diesem Repository ist kein harter Stopp eingerichtet",
+		"ru": "использование оплачивается по факту; жёсткая остановка в этом репозитории не настроена"
+	},
+	"Function maximum duration (Pro, without the 1,800 s beta)": {
+		"de": "Höchstdauer einer Funktion (Pro, ohne die Beta mit 1.800 s)",
+		"ru": "Максимальная длительность функции (Pro, без бета-режима 1 800 с)"
+	},
+	"seconds per invocation": {
+		"de": "Sekunden je Aufruf",
+		"ru": "секунд на вызов"
+	},
+	"the invocation is cut off": {
+		"de": "der Aufruf wird abgebrochen",
+		"ru": "вызов обрывается"
+	},
+	"Neon Free compute": {
+		"de": "Neon Free: Rechenzeit",
+		"ru": "Neon Free: вычисления"
+	},
+	"CU-hours/month": {
+		"de": "CU-Stunden/Monat",
+		"ru": "CU-часов/месяц"
+	},
+	"compute suspended until the next period; every database-backed path fails (SQLSTATE 53000)": {
+		"de": "Rechenzeit bis zum nächsten Zeitraum ausgesetzt; jeder Weg mit Datenbank schlägt fehl (SQLSTATE 53000)",
+		"ru": "вычисления приостановлены до следующего периода; любой путь, использующий базу, отказывает (SQLSTATE 53000)"
+	},
+	"Neon Free storage": {
+		"de": "Neon Free: Speicher",
+		"ru": "Neon Free: хранилище"
+	},
+	"GB": {
+		"de": "GB",
+		"ru": "ГБ"
+	},
+	"writes refused": {
+		"de": "Schreibvorgänge abgelehnt",
+		"ru": "записи отклоняются"
+	},
+	"Upstash Redis Free commands": {
+		"de": "Upstash Redis Free: Befehle",
+		"ru": "Upstash Redis Free: команды"
+	},
+	"commands/month": {
+		"de": "Befehle/Monat",
+		"ru": "команд/месяц"
+	},
+	"observed: commands refused; v10r limiters fall back to per-instance counting": {
+		"de": "beobachtet: Befehle abgelehnt; die Limiter von v10r zählen dann je Instanz",
+		"ru": "наблюдалось: команды отклоняются; ограничители v10r переходят к подсчёту на экземпляр"
+	},
+	"Cloudflare R2 Free storage": {
+		"de": "Cloudflare R2 Free: Speicher",
+		"ru": "Cloudflare R2 Free: хранилище"
+	},
+	"GB-month": {
+		"de": "GB-Monate",
+		"ru": "ГБ-месяцев"
+	},
+	"billed by Cloudflare": {
+		"de": "von Cloudflare berechnet",
+		"ru": "оплачивается по счёту Cloudflare"
+	},
+	"Groq free tier tokens (gpt-oss-120b)": {
+		"de": "Groq-Gratistarif: Token (gpt-oss-120b)",
+		"ru": "Бесплатный тариф Groq: токены (gpt-oss-120b)"
+	},
+	"tokens/day": {
+		"de": "Token/Tag",
+		"ru": "токенов/день"
+	},
+	"requests refused with 429 until the window resets": {
+		"de": "Anfragen mit 429 abgelehnt, bis das Zeitfenster neu beginnt",
+		"ru": "запросы отклоняются с кодом 429, пока окно не сбросится"
+	},
+	"Queueing delay is not modelled: utilisation above one means saturation, and the excess is refused or waits without bound.": {
+		"de": "Wartezeiten in Schlangen sind nicht modelliert: Eine Auslastung über eins heißt Sättigung, und der Überschuss wird abgelehnt oder wartet unbegrenzt.",
+		"ru": "Задержка в очереди не моделируется: загрузка выше единицы означает насыщение, а излишек отклоняется или ждёт без предела."
+	},
+	"Serverless concurrency is not limited here: the platform chooses the instance count, and no source states a ceiling for this plan.": {
+		"de": "Serverlose Gleichzeitigkeit ist hier nicht begrenzt: Die Plattform wählt die Zahl der Instanzen, und keine Quelle nennt eine Obergrenze für diesen Tarif.",
+		"ru": "Бессерверная параллельность здесь не ограничена: число экземпляров выбирает платформа, и ни один источник не называет потолка для этого тарифа."
+	},
+	"Every profile but current Velociraptor is illustrative; its work counters are modelled, not measured.": {
+		"de": "Jedes Profil außer dem heutigen Velociraptor dient der Veranschaulichung; seine Arbeitszähler sind modelliert, nicht gemessen.",
+		"ru": "Все профили, кроме нынешнего Velociraptor, иллюстративны; их счётчики работы смоделированы, а не измерены."
+	},
+	"Prices are list prices before any allowance or credit; host and database hours are counted, not priced.": {
+		"de": "Preise sind Listenpreise vor Kontingent oder Guthaben; Host- und Datenbankstunden werden gezählt, nicht bepreist.",
+		"ru": "Цены — прейскурантные, до лимитов и кредитов; часы хостов и базы подсчитаны, но не оценены в деньгах."
+	},
+	"Spending is assumed even across the month; a burst spends an allowance sooner.": {
+		"de": "Der Verbrauch gilt als gleichmäßig über den Monat verteilt; ein Schub verbraucht ein Kontingent früher.",
+		"ru": "Расход считается равномерным в течение месяца; всплеск исчерпывает лимит раньше."
+	},
+	"Local CPU stands in for platform CPU within about ±2×.": {
+		"de": "Lokale CPU steht für die CPU der Plattform, auf etwa ±2× genau.",
+		"ru": "Локальный CPU заменяет CPU платформы с точностью примерно ±2×."
+	},
+	"Function runs in the peak hour": {
+		"de": "Funktionsläufe in der Spitzenstunde",
+		"ru": "Запуски функций в пиковый час"
+	},
+	"runs/s": {
+		"de": "Läufe/s",
+		"ru": "запусков/с"
+	},
+	"Database queries in the peak hour": {
+		"de": "Datenbankabfragen in der Spitzenstunde",
+		"ru": "Запросы к базе в пиковый час"
+	},
+	"queries/s": {
+		"de": "Abfragen/s",
+		"ru": "запросов/с"
+	},
+	"Host CPU in the peak hour (# hosts × # cores)": {
+		"de": "Host-CPU in der Spitzenstunde (Hosts × Kerne: # × #)",
+		"ru": "CPU хостов в пиковый час (хосты × ядра: # × #)"
+	},
+	"cores busy": {
+		"de": "Kerne ausgelastet",
+		"ru": "занятых ядер"
+	},
+	"Classes whose useful outcome needs the database fail; file pages keep working.": {
+		"de": "Klassen, deren Nutzen die Datenbank braucht, fallen aus; Dateiseiten laufen weiter.",
+		"ru": "Классы, чей полезный результат требует базы, отказывают; файловые страницы продолжают работать."
+	},
+	"The only host is gone: host-served work fails until it returns.": {
+		"de": "Der einzige Host ist weg: Arbeit auf dem Host schlägt fehl, bis er zurück ist.",
+		"ru": "Единственный хост пропал: работа на хосте отказывает, пока он не вернётся."
+	},
+	"The remaining # hosts carry the peak; above # the excess is refused or waits.": {
+		"de": "Verbleibende Hosts, die die Spitze tragen: #; über # wird der Überschuss abgelehnt oder wartet.",
+		"ru": "Оставшиеся хосты, несущие пик: #; выше # излишек отклоняется или ждёт."
+	},
+	"The surviving region takes all traffic; writes within the replication lag may be lost.": {
+		"de": "Die verbliebene Region übernimmt den ganzen Verkehr; Schreibvorgänge innerhalb der Replikationsverzögerung können verloren gehen.",
+		"ru": "Уцелевший регион принимает весь трафик; записи в пределах задержки репликации могут потеряться."
+	},
+	"monthly.reading must be a finite number": {
+		"de": "monthly.reading muss eine endliche Zahl sein",
+		"ru": "monthly.reading должно быть конечным числом"
+	},
+	"monthly.reading must be within #–#": {
+		"de": "monthly.reading muss zwischen # und # liegen",
+		"ru": "monthly.reading должно быть в пределах #–#"
+	},
+	"monthly.write must be a finite number": {
+		"de": "monthly.write muss eine endliche Zahl sein",
+		"ru": "monthly.write должно быть конечным числом"
+	},
+	"monthly.write must be within #–#": {
+		"de": "monthly.write muss zwischen # und # liegen",
+		"ru": "monthly.write должно быть в пределах #–#"
+	},
+	"monthly.agent-call must be a finite number": {
+		"de": "monthly.agent-call muss eine endliche Zahl sein",
+		"ru": "monthly.agent-call должно быть конечным числом"
+	},
+	"monthly.agent-call must be within #–#": {
+		"de": "monthly.agent-call muss zwischen # und # liegen",
+		"ru": "monthly.agent-call должно быть в пределах #–#"
+	},
+	"monthly.crawler-fetch must be a finite number": {
+		"de": "monthly.crawler-fetch muss eine endliche Zahl sein",
+		"ru": "monthly.crawler-fetch должно быть конечным числом"
+	},
+	"monthly.crawler-fetch must be within #–#": {
+		"de": "monthly.crawler-fetch muss zwischen # und # liegen",
+		"ru": "monthly.crawler-fetch должно быть в пределах #–#"
+	},
+	"peakToAverage must be a finite number": {
+		"de": "peakToAverage muss eine endliche Zahl sein",
+		"ru": "peakToAverage должно быть конечным числом"
+	},
+	"peakToAverage must be within #–#": {
+		"de": "peakToAverage muss zwischen # und # liegen",
+		"ru": "peakToAverage должно быть в пределах #–#"
+	},
+	"edgeCacheShare must be a finite number": {
+		"de": "edgeCacheShare muss eine endliche Zahl sein",
+		"ru": "edgeCacheShare должно быть конечным числом"
+	},
+	"edgeCacheShare must be within #–#": {
+		"de": "edgeCacheShare muss zwischen # und # liegen",
+		"ru": "edgeCacheShare должно быть в пределах #–#"
+	},
+	"requestsPerSessionFactor must be a finite number": {
+		"de": "requestsPerSessionFactor muss eine endliche Zahl sein",
+		"ru": "requestsPerSessionFactor должно быть конечным числом"
+	},
+	"requestsPerSessionFactor must be within #.#–#": {
+		"de": "requestsPerSessionFactor muss zwischen #,# und # liegen",
+		"ru": "requestsPerSessionFactor должно быть в пределах #,#–#"
+	},
+	"backgroundQueriesFactor must be a finite number": {
+		"de": "backgroundQueriesFactor muss eine endliche Zahl sein",
+		"ru": "backgroundQueriesFactor должно быть конечным числом"
+	},
+	"backgroundQueriesFactor must be within #–#": {
+		"de": "backgroundQueriesFactor muss zwischen # und # liegen",
+		"ru": "backgroundQueriesFactor должно быть в пределах #–#"
+	},
+	"hostsPerRegion must be a finite number": {
+		"de": "hostsPerRegion muss eine endliche Zahl sein",
+		"ru": "hostsPerRegion должно быть конечным числом"
+	},
+	"hostsPerRegion must be within #–#": {
+		"de": "hostsPerRegion muss zwischen # und # liegen",
+		"ru": "hostsPerRegion должно быть в пределах #–#"
+	},
+	"coresPerHost must be a finite number": {
+		"de": "coresPerHost muss eine endliche Zahl sein",
+		"ru": "coresPerHost должно быть конечным числом"
+	},
+	"coresPerHost must be within #–#": {
+		"de": "coresPerHost muss zwischen # und # liegen",
+		"ru": "coresPerHost должно быть в пределах #–#"
+	}
+}

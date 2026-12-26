@@ -1,6 +1,6 @@
 ---
 title: "ALTCHA proof-of-work captcha"
-description: "A self-hosted proof-of-work captcha where the client solves a CPU-bound puzzle and the server verifies the signed challenge via altcha-lib, checks that the…"
+description: "Keeps bots out without picture puzzles."
 category: "Anti-Abuse"
 ---
 

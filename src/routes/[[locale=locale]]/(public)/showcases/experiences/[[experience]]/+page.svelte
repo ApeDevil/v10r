@@ -1,6 +1,6 @@
 <script lang="ts">
 import { detectModelContext } from '#lib/client-actions/model-context.ts';
-import { Alert, PageHeader, ShowcaseDocs } from '#lib/components/composites/index.ts';
+import { Alert, ShowcaseHead } from '#lib/components/composites/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import { Badge, Button } from '#lib/components/primitives/index.ts';
 import { ROUND_CONFIGURATIONS } from '#lib/experiences/experiment-rounds.ts';
@@ -58,17 +58,7 @@ const yesNo = (value: boolean) => (value ? m.showcase_experiences_yes() : m.show
 	{/if}
 {:else if lab}
 	<PageContainer width="default" class="pt-7">
-		<PageHeader
-			title={m.showcase_experiences_title()}
-			description={m.showcase_experiences_description()}
-			breadcrumbs={[
-				{ label: m.nav_home(), href: '/' },
-				{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
-				{ label: m.showcase_experiences_breadcrumb() },
-			]}
-		>
-			<ShowcaseDocs />
-		</PageHeader>
+		<ShowcaseHead />
 
 		<div class="lab">
 			<Alert variant="info" title={m.showcase_experiences_experimental_title()} description={m.showcase_experiences_experimental_body()} />

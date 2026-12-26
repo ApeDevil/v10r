@@ -66,6 +66,7 @@ let { selected, look = 'card', class: className, children, type = 'button', ...r
 	}
 
 	.selectable-card-card.selected {
+		--color-muted: var(--color-on-primary-container);
 		border-color: var(--color-primary);
 		background: var(--color-primary-container);
 	}

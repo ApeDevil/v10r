@@ -1,0 +1,74 @@
+{
+	"Name the workload before the architecture.": {
+		"de": "Zuerst die Last benennen, dann die Architektur.",
+		"ru": "Сначала назовите нагрузку, потом архитектуру."
+	},
+	"Units a month per class, and how much busier the busiest hour is. Demand nobody can describe is not a reason to add a part.": {
+		"de": "Einheiten im Monat je Klasse und wie viel stärker die stärkste Stunde ist. Nachfrage, die niemand beschreiben kann, ist kein Grund für ein weiteres Teil.",
+		"ru": "Единицы в месяц по классам и насколько нагруженнее самый загруженный час. Спрос, который никто не может описать, — не причина добавлять часть."
+	},
+	"Ask whether the simplest profile can do the work.": {
+		"de": "Fragen, ob das einfachste Profil die Arbeit schafft.",
+		"ru": "Спросите, справится ли самый простой профиль."
+	},
+	"A capability (writes, a secret, shared data, long jobs, residency) can rule a profile out; load rarely does. A high-traffic static site never needs a platform.": {
+		"de": "Eine Fähigkeit (Schreiben, ein Geheimnis, gemeinsame Daten, lange Jobs, Standort der Daten) kann ein Profil ausschließen; Last tut das selten. Eine statische Website mit viel Verkehr braucht nie eine Plattform.",
+		"ru": "Профиль может исключить требуемая возможность (запись, секрет, общие данные, долгие задания, место хранения); нагрузка — редко. Статическому сайту с большим трафиком платформа не нужна никогда."
+	},
+	"Find what binds first, by kind.": {
+		"de": "Herausfinden, was zuerst bindet, nach Art.",
+		"ru": "Найдите, что упрётся первым, по видам."
+	},
+	"Read the four constraints apart: a spent free-tier quota is economic, a saturated core is performance, a crawler that can make the server spend is safety, a job longer than a function may run is capability. The first to bind under the configured demand is the one to work on.": {
+		"de": "Die vier Grenzen getrennt lesen: Ein verbrauchtes Gratiskontingent ist wirtschaftlich, ein ausgelasteter Kern ist Leistung, ein Crawler, der den Server zu Ausgaben treibt, ist Sicherheit, ein Job, der länger läuft als eine Funktion darf, ist Fähigkeit. An der Grenze, die bei der eingestellten Nachfrage zuerst bindet, wird gearbeitet.",
+		"ru": "Читайте четыре ограничения порознь: исчерпанная бесплатная квота — экономика, насыщенное ядро — производительность, краулер, заставляющий сервер тратить, — безопасность, задание дольше предела функции — возможности. Работать надо над тем, которое при заданном спросе упрётся первым."
+	},
+	"Remove work before adding capacity.": {
+		"de": "Arbeit entfernen, bevor Kapazität dazukommt.",
+		"ru": "Уберите работу, прежде чем добавлять мощность."
+	},
+	"Each later strategy multiplies whatever work is left. Fewer requests per session, batched background writes, files instead of renders: these move every limit at once.": {
+		"de": "Jede spätere Strategie vervielfacht die Arbeit, die übrig ist. Weniger Anfragen je Sitzung, gebündelte Schreibvorgänge im Hintergrund, Dateien statt Darstellungen: Das verschiebt alle Grenzen auf einmal.",
+		"ru": "Каждая следующая стратегия умножает оставшуюся работу. Меньше запросов на сессию, фоновые записи пачками, файлы вместо отрисовок — это сдвигает сразу все пределы."
+	},
+	"Bound what demand you do not control.": {
+		"de": "Nachfrage begrenzen, die man nicht steuert.",
+		"ru": "Ограничьте спрос, которым не управляете."
+	},
+	"Crawlers and agents arrive regardless of plan; a path that turns their traffic into spend gets a budget before it gets capacity.": {
+		"de": "Crawler und Agenten kommen in jedem Tarif; ein Weg, der ihren Verkehr in Ausgaben verwandelt, bekommt ein Budget, bevor er Kapazität bekommt.",
+		"ru": "Краулеры и агенты приходят при любом тарифе; путь, который превращает их трафик в траты, сначала получает бюджет, а уже потом мощность."
+	},
+	"Prefer the change cheapest to reverse.": {
+		"de": "Die Änderung bevorzugen, die sich am billigsten zurücknehmen lässt.",
+		"ru": "Предпочитайте изменение, которое дешевле всего отменить."
+	},
+	"Cache, then scale up, then clone, then queue, split, replicate, partition, distribute, orchestrate. Each step adds standing parts that run with no visitor.": {
+		"de": "Zwischenspeichern, dann größere Rechner, dann mehrere gleiche, dann Warteschlange, Aufteilung, Replikation, Partitionierung, Verteilung, Orchestrierung. Jeder Schritt bringt Teile, die auch ohne Besucher laufen.",
+		"ru": "Кэш, затем более мощная машина, затем копии, затем очередь, разделение, репликация, секционирование, распределение, оркестрация. Каждый шаг добавляет части, которые работают и без посетителей."
+	},
+	"Expand on a sustained signal with evidence, not on a forecast.": {
+		"de": "Auf ein anhaltendes Signal mit Nachweis hin erweitern, nicht auf eine Prognose.",
+		"ru": "Расширяйтесь по устойчивому сигналу с подтверждением, а не по прогнозу."
+	},
+	"A transition criterion is a condition on an observable signal with its evidence kind. A range is where a cost step or a failure mode begins, not a target.": {
+		"de": "Ein Übergangskriterium ist eine Bedingung an ein beobachtbares Signal, mit der Art seines Nachweises. Ein Bereich zeigt, wo ein Kostensprung oder eine Fehlerart beginnt; er ist kein Ziel.",
+		"ru": "Критерий перехода — условие на наблюдаемый сигнал с указанием вида подтверждения. Диапазон показывает, где начинается скачок стоимости или вид отказа; это не цель."
+	},
+	"Simplify on the same signals.": {
+		"de": "Auf dieselben Signale hin vereinfachen.",
+		"ru": "Упрощайте по тем же сигналам."
+	},
+	"When the signal that justified a part falls back below its range, or the part's capability goes unused while its quota is spent, take the part away.": {
+		"de": "Fällt das Signal, das ein Teil gerechtfertigt hat, wieder unter seinen Bereich, oder bleibt die Fähigkeit des Teils ungenutzt, während sein Kontingent verbraucht wird, kommt das Teil weg.",
+		"ru": "Когда сигнал, оправдавший часть, опускается ниже своего диапазона или её возможность не используется, а квота тратится, уберите эту часть."
+	},
+	"State what is unknown.": {
+		"de": "Sagen, was unbekannt ist.",
+		"ru": "Называйте неизвестное."
+	},
+	"A crossover with no price, a limit no source states, a coefficient nobody fitted: each stays unknown, and the decision says it was made without it.": {
+		"de": "Ein Übergang ohne Preis, eine Grenze, die keine Quelle nennt, ein Koeffizient, den niemand angepasst hat: Jedes bleibt unbekannt, und die Entscheidung sagt, dass sie ohne es getroffen wurde.",
+		"ru": "Переход без цены, предел, которого не называет ни один источник, коэффициент, который никто не подбирал: всё это остаётся неизвестным, и решение говорит, что принято без него."
+	}
+}

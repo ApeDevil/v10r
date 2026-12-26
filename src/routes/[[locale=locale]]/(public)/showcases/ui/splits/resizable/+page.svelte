@@ -1,5 +1,5 @@
 <script lang="ts">
-import { NavSection } from '#lib/components/composites/index.ts';
+import { SectionList } from '#lib/components/composites/index.ts';
 import { Card } from '#lib/components/index.ts';
 import { Pane, PaneGroup, PaneResizer } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
@@ -13,7 +13,7 @@ const sections = $derived([
 	{ id: 'splits-resizable-minimal', label: m.showcase_ui_resizable_section_minimal() },
 ]);
 </script>
-<NavSection {sections} />
+<SectionList {sections} />
 
 <main class="content">
 	<section id="splits-resizable-horizontal">

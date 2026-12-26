@@ -1,6 +1,6 @@
 ---
 title: "Jobs and scheduling"
-description: "A slug → {execute, cadence} job registry with a unified runner. The registry owns what runs and how often it is due (daily | weekly); the platform owns only…"
+description: "Runs regular work in the background, such as a nightly clean-up."
 category: "Jobs & Scheduling"
 ---
 
@@ -65,7 +65,7 @@ _What each check covers and its current result (generated ledger)._
 ## Proof
 
 - [`/showcases/jobs`](/showcases/jobs)
-- [`/admin/jobs`](/admin/jobs) (app route, no showcase) — Registered jobs
+- `/admin/jobs` (app route, outside the showcase catalog) — Registered jobs
 
 ## Invariants
 

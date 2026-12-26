@@ -120,7 +120,7 @@ const REFUSALS: Record<string, string> = {
 	}
 
 	.hint {
-		opacity: 0.75;
+		color: var(--color-muted);
 	}
 
 	.refusal {

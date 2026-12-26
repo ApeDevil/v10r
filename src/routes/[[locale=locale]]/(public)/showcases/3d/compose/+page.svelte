@@ -1,7 +1,7 @@
 <script lang="ts">
 import { CompositionEditor } from '#lib/components/3d/composition/index.ts';
 import { Alert } from '#lib/components/composites/index.ts';
-import { BackLink, PageHeader, ShowcaseDocs } from '#lib/components/index.ts';
+import { BackLink, ShowcaseHead } from '#lib/components/index.ts';
 import { ToggleGroup } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { createPortStandardRegistry } from '#lib/product-composition/index.ts';
@@ -33,18 +33,7 @@ let fixture = $state<keyof typeof FIXTURES>('heating');
 </script>
 
 <div class="page">
-	<PageHeader
-		title={m.showcase_3d_compose_title()}
-		description={m.showcase_3d_compose_description()}
-		breadcrumbs={[
-			{ label: m.nav_home(), href: '/' },
-			{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
-			{ label: m.showcase_3d_breadcrumb(), href: '/showcases/3d' },
-			{ label: m.showcase_3d_compose_breadcrumb() },
-		]}
-	>
-		<ShowcaseDocs />
-	</PageHeader>
+	<ShowcaseHead />
 
 	<Alert
 		variant="warning"

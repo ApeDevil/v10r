@@ -72,7 +72,7 @@ _What each check covers and its current result (generated ledger)._
 
 **Builds on (must be available; the target’s own equivalent satisfies it)**
 
-- [Schema-validated forms](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/schema-validated-forms.md) — Drafts are kept per form and stripped to the form’s schema shape.
+- [Schema-validated forms](schema-validated-forms.md) — Drafts are kept per form and stripped to the form’s schema shape.
 
 **Applies (principles to review the work against)**
 

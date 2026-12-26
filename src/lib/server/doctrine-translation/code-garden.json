@@ -1,0 +1,566 @@
+{
+	"A self-expressive codebase is not built once; it grows. Directories, files, modules, types, functions and variables are held together by one ontology of names and relationships, and every change either keeps that ontology coherent or erodes it. The Code Garden is the principle seen over time: the facets above say what a healthy codebase looks like, the sections below say how it stays that way while people and agents keep adding to it. Its public face is the /code-garden page, beside the Ontology (semantic coherence) and Cost-Efficient Design (resource efficiency); this page stays the owner of the doctrine, and that page reads it.": {
+		"de": "Eine selbsterklärende Codebasis wird nicht einmal gebaut; sie wächst. Verzeichnisse, Dateien, Module, Typen, Funktionen und Variablen hält eine gemeinsame Ontologie aus Namen und Beziehungen zusammen, und jede Änderung erhält diese Ontologie schlüssig oder höhlt sie aus. Der Code-Garten ist das Prinzip über die Zeit betrachtet: Die Facetten oben sagen, wie eine gesunde Codebasis aussieht, die Abschnitte unten, wie sie so bleibt, während Menschen und Agenten weiter an ihr bauen. Ihr öffentliches Gesicht ist die Seite /code-garden, neben der Ontologie (Schlüssigkeit der Bedeutung) und dem kosteneffizienten Design (sparsamer Umgang mit Ressourcen); die Dokumentseite bleibt Eigentümerin der Lehre, und /code-garden liest sie.",
+		"ru": "Самовыразительная кодовая база не строится один раз — она растёт. Каталоги, файлы, модули, типы, функции и переменные держит вместе одна онтология имён и связей, и каждое изменение либо сохраняет её цельность, либо размывает её. Сад кода — это тот же принцип, увиденный во времени: грани выше говорят, как выглядит здоровая кодовая база, разделы ниже — как она остаётся такой, пока люди и агенты продолжают её дополнять. Её публичное лицо — страница /code-garden рядом с Онтологией (цельность смысла) и экономичным проектированием (бережное обращение с ресурсами); владельцем учения остаётся страница документации, а /code-garden её читает."
+	},
+	"Code expresses behavior. Structure expresses architecture. Schema expresses the domain. Constraints express the rules. Documentation explains the why.": {
+		"de": "Code drückt Verhalten aus. Struktur drückt Architektur aus. Das Schema drückt die Domäne aus. Einschränkungen drücken die Regeln aus. Dokumentation erklärt das Warum.",
+		"ru": "Код выражает поведение. Структура выражает архитектуру. Схема выражает предметную область. Ограничения выражают правила. Документация объясняет, почему."
+	},
+	"Self-expressive code": {
+		"de": "Selbsterklärender Code",
+		"ru": "Самовыразительный код"
+	},
+	"Functions, types and modules communicate their purpose without explanatory comments. A name says what a thing is; one concept has one name.": {
+		"de": "Funktionen, Typen und Module zeigen ihren Zweck ohne erklärende Kommentare. Ein Name sagt, was etwas ist; ein Konzept hat einen Namen.",
+		"ru": "Функции, типы и модули передают своё назначение без поясняющих комментариев. Имя говорит, что это такое; у одного понятия одно имя."
+	},
+	"System-reflective architecture": {
+		"de": "Architektur, die das System spiegelt",
+		"ru": "Архитектура, отражающая систему"
+	},
+	"The codebase structure mirrors the product and domain architecture. Reading src/lib/server/ reads the product's domains; reading a route reads a thin adapter around one of them.": {
+		"de": "Der Aufbau der Codebasis spiegelt die Architektur von Produkt und Domäne. Wer src/lib/server/ liest, liest die Domänen des Produkts; wer eine Route liest, liest einen dünnen Adapter um eine von ihnen.",
+		"ru": "Структура кодовой базы отражает архитектуру продукта и предметной области. Читая src/lib/server/, вы читаете области продукта; читая маршрут, вы читаете тонкий адаптер вокруг одной из них."
+	},
+	"Self-expressive data model": {
+		"de": "Selbsterklärendes Datenmodell",
+		"ru": "Самовыразительная модель данных"
+	},
+	"Tables, columns, relationships and constraints communicate their meaning directly; the database structure mirrors the domain model. A rule that can be a CHECK, a foreign key or an enum is not a comment.": {
+		"de": "Tabellen, Spalten, Beziehungen und Einschränkungen zeigen ihre Bedeutung direkt; der Aufbau der Datenbank spiegelt das Domänenmodell. Eine Regel, die ein CHECK, ein Fremdschlüssel oder ein Enum sein kann, ist kein Kommentar.",
+		"ru": "Таблицы, столбцы, связи и ограничения передают свой смысл напрямую; структура базы данных отражает модель предметной области. Правило, которое может быть CHECK, внешним ключом или перечислением, — не комментарий."
+	},
+	"Comment-free by default": {
+		"de": "Von Haus aus kommentarfrei",
+		"ru": "Без комментариев по умолчанию"
+	},
+	"Source code carries no comments. Names, structure, types, schemas, constraints, tests and documentation carry the meaning; a comment is an exception, written only when it is indispensable.": {
+		"de": "Quellcode trägt keine Kommentare. Namen, Struktur, Typen, Schemas, Einschränkungen, Tests und Dokumentation tragen die Bedeutung; ein Kommentar ist eine Ausnahme und wird nur geschrieben, wenn er unverzichtbar ist.",
+		"ru": "Исходный код не содержит комментариев. Смысл несут имена, структура, типы, схемы, ограничения, тесты и документация; комментарий — исключение, его пишут, только когда без него не обойтись."
+	},
+	"One source of truth": {
+		"de": "Eine Quelle der Wahrheit",
+		"ru": "Один источник истины"
+	},
+	"A fact or rule has one authoritative owner; everything else references it.": {
+		"de": "Eine Tatsache oder Regel hat einen maßgeblichen Eigentümer; alles andere verweist darauf.",
+		"ru": "У факта или правила один полномочный владелец; всё остальное ссылается на него."
+	},
+	"Each level answers a narrower question, and each should answer it by its name alone. The example column follows one fact of this repository, the retention schedule, from the top down.": {
+		"de": "Jede Ebene beantwortet eine engere Frage, und jede sollte sie allein durch ihren Namen beantworten. Die Beispielspalte folgt einer Tatsache dieses Repositorys, dem Aufbewahrungsplan, von oben nach unten.",
+		"ru": "Каждый уровень отвечает на более узкий вопрос, и отвечать он должен одним своим именем. Столбец с примером ведёт один факт этого репозитория — график хранения — сверху вниз."
+	},
+	"Repository": {
+		"de": "Repository",
+		"ru": "Репозиторий"
+	},
+	"which product this is and where its domains live": {
+		"de": "welches Produkt das ist und wo seine Domänen liegen",
+		"ru": "что это за продукт и где живут его области"
+	},
+	"Domain": {
+		"de": "Domäne",
+		"ru": "Область"
+	},
+	"one responsibility, entered through its barrel": {
+		"de": "eine Verantwortung, betreten durch ihr Barrel",
+		"ru": "одна ответственность, вход через её barrel-файл"
+	},
+	"Module": {
+		"de": "Modul",
+		"ru": "Модуль"
+	},
+	"the one owner of one fact": {
+		"de": "der eine Eigentümer einer Tatsache",
+		"ru": "единственный владелец одного факта"
+	},
+	"Type": {
+		"de": "Typ",
+		"ru": "Тип"
+	},
+	"the shape of the fact, held by the compiler": {
+		"de": "die Form der Tatsache, gehalten vom Compiler",
+		"ru": "форма факта, которую держит компилятор"
+	},
+	"Function": {
+		"de": "Funktion",
+		"ru": "Функция"
+	},
+	"one behavior, named for what it returns": {
+		"de": "ein Verhalten, benannt nach dem, was sie zurückgibt",
+		"ru": "одно поведение, названное по тому, что она возвращает"
+	},
+	"Variable": {
+		"de": "Variable",
+		"ru": "Переменная"
+	},
+	"the data itself, declared once": {
+		"de": "die Daten selbst, einmal deklariert",
+		"ru": "сами данные, объявленные один раз"
+	},
+	"The levels form a tree; the dependencies do not. A reader also needs to know who leans on what, and the architecture gate decides which edges may exist: adapters call a domain through its barrel, domains call down and never across.": {
+		"de": "Die Ebenen bilden einen Baum, die Abhängigkeiten nicht. Wer liest, muss auch wissen, wer sich auf was stützt, und die Architekturprüfung entscheidet, welche Kanten es geben darf: Adapter rufen eine Domäne durch ihr Barrel auf, Domänen rufen nach unten und nie quer.",
+		"ru": "Уровни образуют дерево, зависимости — нет. Читателю нужно знать и то, кто на что опирается, а какие рёбра допустимы, решает архитектурная проверка: адаптеры вызывают область через её barrel-файл, области вызывают вниз и никогда не вбок."
+	},
+	"the public privacy page shows the same rules the jobs enforce": {
+		"de": "die öffentliche Datenschutzseite zeigt dieselben Regeln, die die Jobs durchsetzen",
+		"ru": "публичная страница о приватности показывает те же правила, которые исполняют задания"
+	},
+	"a sweep reads its window; it never carries one": {
+		"de": "ein Aufräumlauf liest seine Frist; er trägt nie eine eigene",
+		"ru": "очистка читает свой срок и никогда не носит собственного"
+	},
+	"reader-facing wording is keyed by the rule's stable id": {
+		"de": "der Wortlaut für Leser hängt an der stabilen ID der Regel",
+		"ru": "формулировка для читателя привязана к стабильному идентификатору правила"
+	},
+	"the gate holds both ends: every rule names a job, no job hard-codes a window": {
+		"de": "die Prüfung hält beide Enden: Jede Regel nennt einen Job, kein Job schreibt eine Frist fest",
+		"ru": "проверка держит оба конца: каждое правило называет задание, ни одно задание не зашивает срок в код"
+	},
+	"File types are a convention, not a law; what decides is the responsibility a piece of knowledge has. A new agent should learn how the system works from the source alone, without narration that someone has to keep in step and without an earlier agent's memory. Markdown says what was intended and why.": {
+		"de": "Dateitypen sind eine Gewohnheit, kein Gesetz; entscheidend ist, welche Verantwortung ein Stück Wissen hat. Ein neuer Agent soll allein aus dem Quelltext lernen, wie das System arbeitet, ohne Nacherzählung, die jemand nachführen muss, und ohne das Gedächtnis eines früheren Agenten. Markdown sagt, was beabsichtigt war und warum.",
+		"ru": "Типы файлов — договорённость, а не закон; решает то, какую ответственность несёт фрагмент знания. Новый агент должен понять, как работает система, из одного исходного кода — без пересказа, который кто-то обязан поддерживать, и без памяти прежнего агента. Markdown говорит, что было задумано и почему."
+	},
+	"Code is not correct because it exists. The requirement it serves is kept independently, in the issue, the doc or the test, so the implementation can be checked against what was intended.": {
+		"de": "Code ist nicht richtig, weil es ihn gibt. Die Anforderung, der er dient, wird unabhängig festgehalten, im Issue, im Dokument oder im Test, damit sich die Umsetzung an der Absicht prüfen lässt.",
+		"ru": "Код верен не потому, что он существует. Требование, которому он служит, хранится отдельно — в задаче, документе или тесте, — чтобы реализацию можно было сверить с замыслом."
+	},
+	"Intention": {
+		"de": "Absicht",
+		"ru": "Замысел"
+	},
+	"goals, objectives, decisions, rationale, research, governance": {
+		"de": "Ziele, Vorgaben, Entscheidungen, Begründungen, Recherche, Regeln der Zusammenarbeit",
+		"ru": "цели, задачи, решения, обоснования, исследования, правила управления"
+	},
+	"Markdown: docs/, issues, CLAUDE.md": {
+		"de": "Markdown: docs/, Issues, CLAUDE.md",
+		"ru": "Markdown: docs/, задачи, CLAUDE.md"
+	},
+	"a decision the code can hold as a constraint moves into the code": {
+		"de": "eine Entscheidung, die der Code als Einschränkung halten kann, zieht in den Code um",
+		"ru": "решение, которое код может удержать как ограничение, переезжает в код"
+	},
+	"Declaration": {
+		"de": "Deklaration",
+		"ru": "Декларация"
+	},
+	"domain knowledge stated as data": {
+		"de": "Domänenwissen, als Daten formuliert",
+		"ru": "знание предметной области, записанное как данные"
+	},
+	"structured definitions: pattern-library/registry.json, src/lib/server/retention/schedule.ts, src/lib/server/db/schema/": {
+		"de": "strukturierte Definitionen: pattern-library/registry.json, src/lib/server/retention/schedule.ts, src/lib/server/db/schema/",
+		"ru": "структурированные определения: pattern-library/registry.json, src/lib/server/retention/schedule.ts, src/lib/server/db/schema/"
+	},
+	"a definition only one function reads can stay inside that function": {
+		"de": "eine Definition, die nur eine Funktion liest, darf in dieser Funktion bleiben",
+		"ru": "определение, которое читает только одна функция, может остаться внутри неё"
+	},
+	"Implementation": {
+		"de": "Umsetzung",
+		"ru": "Реализация"
+	},
+	"behavior": {
+		"de": "Verhalten",
+		"ru": "поведение"
+	},
+	"source code and schemas": {
+		"de": "Quellcode und Schemas",
+		"ru": "исходный код и схемы"
+	},
+	"public documentation, pattern pages and user guidance are product content with their own purpose, not narration of the code": {
+		"de": "öffentliche Dokumentation, Pattern-Seiten und Anleitungen sind Produktinhalt mit eigenem Zweck, keine Nacherzählung des Codes",
+		"ru": "публичная документация, страницы паттернов и руководства — содержание продукта со своим назначением, а не пересказ кода"
+	},
+	"Evidence": {
+		"de": "Nachweis",
+		"ru": "Подтверждение"
+	},
+	"expected behavior and enforced rules": {
+		"de": "erwartetes Verhalten und durchgesetzte Regeln",
+		"ru": "ожидаемое поведение и соблюдаемые правила"
+	},
+	"tests, gates and contracts": {
+		"de": "Tests, Prüfungen und Verträge",
+		"ru": "тесты, проверки и контракты"
+	},
+	"a check too costly to automate stays a review question, written down as one": {
+		"de": "eine Prüfung, deren Automatisierung zu teuer wäre, bleibt eine Frage im Review und wird als solche aufgeschrieben",
+		"ru": "проверка, которую слишком дорого автоматизировать, остаётся вопросом для ревью и записывается именно так"
+	},
+	"a name": {
+		"de": "einen Namen",
+		"ru": "имя"
+	},
+	"Does this concept already have one? Is this word already spoken for?": {
+		"de": "Hat dieses Konzept schon einen? Ist dieses Wort schon vergeben?",
+		"ru": "Есть ли уже имя у этого понятия? Не занято ли это слово?"
+	},
+	"naming.md — read it, then add to it": {
+		"de": "naming.md — lesen, dann ergänzen",
+		"ru": "naming.md — прочитать, затем дополнить"
+	},
+	"a file": {
+		"de": "eine Datei",
+		"ru": "файл"
+	},
+	"Which responsibility owns it, and which layer?": {
+		"de": "Welche Verantwortung besitzt sie, und auf welcher Schicht?",
+		"ru": "Чья это ответственность и на каком слое?"
+	},
+	"codebase-organization.md → Where does a new file go?": {
+		"de": "codebase-organization.md → Wohin gehört eine neue Datei?",
+		"ru": "codebase-organization.md → Куда поместить новый файл?"
+	},
+	"a table or column": {
+		"de": "eine Tabelle oder Spalte",
+		"ru": "таблицу или столбец"
+	},
+	"Can the rule be a constraint, a foreign key, an enum — instead of a comment or a runtime check?": {
+		"de": "Kann die Regel eine Einschränkung, ein Fremdschlüssel oder ein Enum sein — statt eines Kommentars oder einer Prüfung zur Laufzeit?",
+		"ru": "Может ли правило быть ограничением, внешним ключом, перечислением — вместо комментария или проверки во время выполнения?"
+	},
+	"blueprint/data/README.md": {
+		"de": "blueprint/data/README.md",
+		"ru": "blueprint/data/README.md"
+	},
+	"a rule or constant": {
+		"de": "eine Regel oder Konstante",
+		"ru": "правило или константу"
+	},
+	"Who owns it? Does a domain policy file already?": {
+		"de": "Wem gehört sie? Hat eine Richtliniendatei der Domäne sie schon?",
+		"ru": "Кто им владеет? Нет ли его уже в файле политики области?"
+	},
+	"server/[domain]/config.ts, never a shared constants module": {
+		"de": "server/[domain]/config.ts, nie ein gemeinsames Konstantenmodul",
+		"ru": "server/[domain]/config.ts, но никогда не общий модуль констант"
+	},
+	"a comment": {
+		"de": "einen Kommentar",
+		"ru": "комментарий"
+	},
+	"Have a better name, a type, a schema, a constraint, a test or the owning doc failed to carry it? Is it one of the exceptions?": {
+		"de": "Konnten ein besserer Name, ein Typ, ein Schema, eine Einschränkung, ein Test oder das zuständige Dokument ihn nicht tragen? Ist er eine der Ausnahmen?",
+		"ru": "Не справились ли с этим лучшее имя, тип, схема, ограничение, тест или профильный документ? Относится ли он к исключениям?"
+	},
+	"Comment discipline; if not, write no comment": {
+		"de": "Regeln für Kommentare; wenn nicht, keinen Kommentar schreiben",
+		"ru": "Правила комментирования; если нет — не писать комментарий"
+	},
+	"a doc": {
+		"de": "ein Dokument",
+		"ru": "документ"
+	},
+	"Is this the owner of the fact, or a summary of another owner?": {
+		"de": "Ist es Eigentümer der Tatsache oder Zusammenfassung eines anderen Eigentümers?",
+		"ru": "Это владелец факта или пересказ другого владельца?"
+	},
+	"Reference the owner; hubs route, they do not summarize": {
+		"de": "Auf den Eigentümer verweisen; Übersichtsseiten leiten weiter, sie fassen nicht zusammen",
+		"ru": "Сослаться на владельца; страницы-узлы направляют, а не пересказывают"
+	},
+	"work at run time — a page, an endpoint, a metered call, a retry, a log line": {
+		"de": "Arbeit zur Laufzeit — eine Seite, einen Endpunkt, einen abgerechneten Aufruf, eine Wiederholung, eine Protokollzeile",
+		"ru": "работу во время выполнения — страницу, конечную точку, тарифицируемый вызов, повтор, строку журнала"
+	},
+	"How does its cost grow with demand, and which declared limit with a gate bounds it?": {
+		"de": "Wie wachsen die Kosten mit der Nachfrage, und welche deklarierte Grenze mit einer Prüfung hält sie?",
+		"ru": "Как растёт стоимость вместе со спросом и какой объявленный предел с проверкой её ограничивает?"
+	},
+	"cost-efficient-design.md — the same principle applied to economic behavior": {
+		"de": "cost-efficient-design.md — dasselbe Prinzip, angewandt auf wirtschaftliches Verhalten",
+		"ru": "cost-efficient-design.md — тот же принцип применительно к экономике"
+	},
+	"A name instead of a narrating comment": {
+		"de": "Ein Name statt eines nacherzählenden Kommentars",
+		"ru": "Имя вместо комментария-пересказа"
+	},
+	"trialHasEnded(account, now): boolean. The signature says it; the comment that said it is gone.": {
+		"de": "trialHasEnded(account, now): boolean. Die Signatur sagt es; der Kommentar, der es sagte, ist weg.",
+		"ru": "trialHasEnded(account, now): boolean. Об этом говорит сигнатура; комментарий, который это говорил, исчез."
+	},
+	"The body speaks in the domain’s unit, days, and names the policy instead of hiding it in a product of milliseconds.": {
+		"de": "Der Rumpf spricht in der Einheit der Domäne, in Tagen, und nennt die Regel beim Namen, statt sie in einem Produkt aus Millisekunden zu verstecken.",
+		"ru": "Тело говорит на языке предметной области, в днях, и называет правило, а не прячет его в произведении миллисекунд."
+	},
+	"None needed here. Had the 14 days come from a contract, one line where TRIAL_DAYS is declared would say so: that is a why.": {
+		"de": "Hier nicht nötig. Kämen die 14 Tage aus einem Vertrag, stünde das in einer Zeile dort, wo TRIAL_DAYS deklariert ist: Das ist ein Warum.",
+		"ru": "Здесь не нужно. Если бы 14 дней следовали из договора, об этом сказала бы одна строка там, где объявлено TRIAL_DAYS: это и есть «почему»."
+	},
+	"A test: an account created 15 days ago has an ended trial; one created today does not.": {
+		"de": "Ein Test: Bei einem vor 15 Tagen angelegten Konto ist die Testphase vorbei, bei einem heute angelegten nicht.",
+		"ru": "Тест: у учётной записи, созданной 15 дней назад, пробный период закончился; у созданной сегодня — нет."
+	},
+	"A rule the schema holds, not a comment": {
+		"de": "Eine Regel, die das Schema hält, kein Kommentar",
+		"ru": "Правило держит схема, а не комментарий"
+	},
+	"The enum’s name and members: the rule is part of the data model, readable in the schema.": {
+		"de": "Name und Mitglieder des Enums: Die Regel ist Teil des Datenmodells, lesbar im Schema.",
+		"ru": "Имя и значения перечисления: правило — часть модели данных и читается в схеме."
+	},
+	"The column is declared with the enum; nothing else has to remember the list.": {
+		"de": "Die Spalte ist mit dem Enum deklariert; sonst muss sich niemand die Liste merken.",
+		"ru": "Столбец объявлен с этим перечислением; больше никому не нужно помнить список."
+	},
+	"Only what the schema cannot say, such as why a member must never be renamed while stored rows use it.": {
+		"de": "Nur was das Schema nicht sagen kann, etwa warum ein Mitglied nie umbenannt werden darf, solange gespeicherte Zeilen es nutzen.",
+		"ru": "Только то, чего схема сказать не может, например почему значение нельзя переименовывать, пока его используют сохранённые строки."
+	},
+	"The database refuses a fourth value. A client-side mirror of an enum is bound by a drift test, as src/lib/types/db-enums.drift.test.ts binds this repository’s.": {
+		"de": "Die Datenbank lehnt einen vierten Wert ab. Das Abbild eines Enums im Client wird durch einen Drift-Test gebunden, so wie src/lib/types/db-enums.drift.test.ts es in diesem Repository tut.",
+		"ru": "База данных отвергает четвёртое значение. Копию перечисления на клиенте связывает тест на расхождение, как это делает src/lib/types/db-enums.drift.test.ts в этом репозитории."
+	},
+	"One owner instead of a window in every job": {
+		"de": "Ein Eigentümer statt einer Frist in jedem Job",
+		"ru": "Один владелец вместо срока в каждом задании"
+	},
+	"A retention rule with a stable id, read by name: retentionCutoff('analytics-events').": {
+		"de": "Eine Aufbewahrungsregel mit stabiler ID, gelesen über ihren Namen: retentionCutoff('analytics-events').",
+		"ru": "Правило хранения со стабильным идентификатором, которое читают по имени: retentionCutoff('analytics-events')."
+	},
+	"The window is declared once in the schedule; the job, the public privacy page and the reader-facing copy all read it.": {
+		"de": "Die Frist ist einmal im Plan deklariert; der Job, die öffentliche Datenschutzseite und der Text für Leser lesen alle dort.",
+		"ru": "Срок объявлен один раз в графике; задание, публичная страница о приватности и текст для читателя берут его оттуда."
+	},
+	"Kept above the row in the schedule: “60 days carry the 30-day dashboard range and a month of comparison; the 90-day range reads the rollups.” The code cannot say that; the comment must.": {
+		"de": "Steht über der Zeile im Plan: „60 Tage tragen den 30-Tage-Bereich des Dashboards und einen Monat Vergleich; der 90-Tage-Bereich liest die Zusammenfassungen.“ Der Code kann das nicht sagen; der Kommentar muss es.",
+		"ru": "Хранится над строкой в графике: «60 дней покрывают 30-дневный диапазон панели и месяц для сравнения; 90-дневный диапазон читает сводки». Код этого сказать не может; комментарий должен."
+	},
+	"src/lib/server/retention/schedule.gate.test.ts fails when a job hard-codes a window, or a rule names a job that does not exist.": {
+		"de": "src/lib/server/retention/schedule.gate.test.ts schlägt fehl, wenn ein Job eine Frist fest einschreibt oder eine Regel einen Job nennt, den es nicht gibt.",
+		"ru": "src/lib/server/retention/schedule.gate.test.ts падает, если задание зашивает срок в код или правило называет несуществующее задание."
+	},
+	"A bucket file — utils.ts, helpers.ts, shared.ts, core.ts": {
+		"de": "Eine Sammeldatei — utils.ts, helpers.ts, shared.ts, core.ts",
+		"ru": "Файл-свалка — utils.ts, helpers.ts, shared.ts, core.ts"
+	},
+	"The name says nothing about the responsibility; everything unrelated ends up inside": {
+		"de": "Der Name sagt nichts über die Verantwortung; alles, was nicht zusammengehört, landet darin",
+		"ru": "Имя ничего не говорит об ответственности; внутрь попадает всё несвязанное"
+	},
+	"Name the file for what it owns": {
+		"de": "Die Datei nach dem benennen, was ihr gehört",
+		"ru": "Назвать файл по тому, чем он владеет"
+	},
+	"A comment that narrates, repeats or remembers": {
+		"de": "Ein Kommentar, der nacherzählt, wiederholt oder erinnert",
+		"ru": "Комментарий, который пересказывает, повторяет или вспоминает"
+	},
+	"It restates what the code says, or records a history the code no longer has; two statements of one thing drift apart": {
+		"de": "Er sagt noch einmal, was der Code sagt, oder hält eine Geschichte fest, die der Code nicht mehr hat; zwei Aussagen über dasselbe laufen auseinander",
+		"ru": "Он повторяет то, что говорит код, или хранит историю, которой в коде уже нет; два описания одного и того же расходятся"
+	},
+	"Rename, restructure, constrain or test; put a decision in its doc; otherwise delete it": {
+		"de": "Umbenennen, umbauen, einschränken oder testen; eine Entscheidung gehört in ihr Dokument; sonst löschen",
+		"ru": "Переименовать, перестроить, ограничить или проверить тестом; решение поместить в его документ; иначе удалить"
+	},
+	"A god-config module": {
+		"de": "Ein allmächtiges Konfigurationsmodul",
+		"ru": "Всеведущий модуль конфигурации"
+	},
+	"A hundred constants with no owner; every domain reaches into it and the import graph becomes one knot": {
+		"de": "Hundert Konstanten ohne Eigentümer; jede Domäne greift hinein, und der Importgraph wird zu einem Knoten",
+		"ru": "Сотня констант без владельца; в него тянется каждая область, и граф импортов превращается в узел"
+	},
+	"Policy belongs to its domain": {
+		"de": "Eine Richtlinie gehört zu ihrer Domäne",
+		"ru": "Политика принадлежит своей области"
+	},
+	"A mirror without a drift test": {
+		"de": "Ein Abbild ohne Drift-Test",
+		"ru": "Копия без теста на расхождение"
+	},
+	"The copy is right on the day it is made": {
+		"de": "Die Kopie stimmt an dem Tag, an dem sie entsteht",
+		"ru": "Копия верна в тот день, когда её сделали"
+	},
+	"Bind it, or derive it": {
+		"de": "Binden oder ableiten",
+		"ru": "Связать её или выводить автоматически"
+	},
+	"A doc that summarizes another doc": {
+		"de": "Ein Dokument, das ein anderes zusammenfasst",
+		"ru": "Документ, который пересказывает другой документ"
+	},
+	"A second source of truth, one refactor behind the first": {
+		"de": "Eine zweite Quelle der Wahrheit, einen Umbau hinter der ersten",
+		"ru": "Второй источник истины, на один рефакторинг отстающий от первого"
+	},
+	"Link to the owner": {
+		"de": "Auf den Eigentümer verlinken",
+		"ru": "Дать ссылку на владельца"
+	},
+	"A canonical name reused for a second concept": {
+		"de": "Ein feststehender Name, der ein zweites Konzept bezeichnet",
+		"ru": "Устоявшееся имя, взятое для второго понятия"
+	},
+	"A reader who learned the word once now guesses wrong half the time": {
+		"de": "Wer das Wort einmal gelernt hat, rät jetzt in der Hälfte der Fälle falsch",
+		"ru": "Читатель, однажды выучивший слово, теперь в половине случаев угадывает неверно"
+	},
+	"One name, one concept — pick a new word": {
+		"de": "Ein Name, ein Konzept — ein neues Wort wählen",
+		"ru": "Одно имя — одно понятие; выберите новое слово"
+	},
+	"A rule enforced by convention alone": {
+		"de": "Eine Regel, die nur aus Gewohnheit gilt",
+		"ru": "Правило, которое держится только на договорённости"
+	},
+	"Convention is prose; it drifts like prose": {
+		"de": "Eine Gewohnheit ist Prosa; sie verschwimmt wie Prosa",
+		"ru": "Договорённость — это проза, и расплывается она как проза"
+	},
+	"Make it a gate where it can be one": {
+		"de": "Zur Prüfung machen, wo es geht",
+		"ru": "Сделать из него проверку там, где это возможно"
+	},
+	"Growth without care is how a codebase loses its shape: a second name for a concept, a copy of a fact, an allowance nobody removes. Cultivation is the continuous work that keeps the ontology coherent, and every change passes through it.": {
+		"de": "Wachstum ohne Pflege ist der Weg, auf dem eine Codebasis ihre Form verliert: ein zweiter Name für ein Konzept, eine Kopie einer Tatsache, eine Ausnahme, die niemand entfernt. Pflege ist die fortlaufende Arbeit, die die Ontologie schlüssig hält, und jede Änderung durchläuft sie.",
+		"ru": "Рост без ухода — так кодовая база теряет форму: второе имя для понятия, копия факта, послабление, которое никто не убирает. Возделывание — непрерывная работа, которая сохраняет цельность онтологии, и через неё проходит каждое изменение."
+	},
+	"Discover": {
+		"de": "Entdecken",
+		"ru": "Исследовать"
+	},
+	"read the hubs, the vocabulary and the gates before adding anything": {
+		"de": "Übersichtsseiten, Vokabular und Prüfungen lesen, bevor etwas dazukommt",
+		"ru": "прочитать страницы-узлы, словарь и проверки, прежде чем что-то добавлять"
+	},
+	"the existing owner is found, or its absence is certain": {
+		"de": "der vorhandene Eigentümer ist gefunden oder es ist sicher, dass es keinen gibt",
+		"ru": "существующий владелец найден или точно известно, что его нет"
+	},
+	"Extend": {
+		"de": "Erweitern",
+		"ru": "Расширить"
+	},
+	"grow the owner, under its canonical name": {
+		"de": "den Eigentümer wachsen lassen, unter seinem feststehenden Namen",
+		"ru": "нарастить владельца под его устоявшимся именем"
+	},
+	"one owner holds the new fact and nothing restates it": {
+		"de": "ein Eigentümer hält die neue Tatsache, und nichts wiederholt sie",
+		"ru": "новый факт хранит один владелец, и ничто его не повторяет"
+	},
+	"Consolidate": {
+		"de": "Zusammenführen",
+		"ru": "Объединить"
+	},
+	"merge two owners of one fact": {
+		"de": "zwei Eigentümer einer Tatsache vereinen",
+		"ru": "свести двух владельцев одного факта в одного"
+	},
+	"the copy is deleted, or derived and bound by a drift test": {
+		"de": "die Kopie ist gelöscht oder abgeleitet und durch einen Drift-Test gebunden",
+		"ru": "копия удалена либо выводится автоматически и связана тестом на расхождение"
+	},
+	"Prune": {
+		"de": "Beschneiden",
+		"ru": "Подрезать"
+	},
+	"remove what no longer earns its place: dead code, stale allowances, every comment that is not an exception in Comment discipline": {
+		"de": "entfernen, was seinen Platz nicht mehr verdient: toten Code, überholte Ausnahmen, jeden Kommentar, der keine Ausnahme nach den Regeln für Kommentare ist",
+		"ru": "убрать то, что больше не заслуживает места: мёртвый код, устаревшие послабления, каждый комментарий, который не входит в исключения из правил комментирования"
+	},
+	"the gates still pass and an allowance list is shorter": {
+		"de": "die Prüfungen laufen weiter durch, und eine Ausnahmeliste ist kürzer",
+		"ru": "проверки по-прежнему проходят, а список послаблений стал короче"
+	},
+	"Verify": {
+		"de": "Prüfen",
+		"ru": "Проверить"
+	},
+	"run the gates, and add one where a rule held by convention can be executed": {
+		"de": "die Prüfungen laufen lassen und eine hinzufügen, wo eine Regel aus Gewohnheit ausführbar werden kann",
+		"ru": "запустить проверки и добавить новую там, где правило по договорённости можно сделать исполняемым"
+	},
+	"bun run validate passes, and a new gate fails on the violation it names": {
+		"de": "bun run validate läuft durch, und eine neue Prüfung schlägt bei dem Verstoß fehl, den sie nennt",
+		"ru": "bun run validate проходит, а новая проверка падает на том нарушении, которое называет"
+	},
+	"Cultivation is not an excuse for more: no abstraction before a second use, no registry beside an existing one, no growth without a bound, no check that guards nothing.": {
+		"de": "Pflege ist keine Ausrede für mehr: keine Abstraktion vor der zweiten Verwendung, kein Register neben einem vorhandenen, kein Wachstum ohne Grenze, keine Prüfung, die nichts bewacht.",
+		"ru": "Возделывание — не повод для лишнего: никаких абстракций до второго применения, никаких реестров рядом с существующим, никакого роста без предела, никаких проверок, которые ничего не охраняют."
+	},
+	"A codebase that did not grow this way is brought here first, one behaviour-preserving increment at a time, by Self-Expressive Refactoring; its last stage hands each area over to this cycle.": {
+		"de": "Eine Codebasis, die nicht so gewachsen ist, wird zuerst hierher gebracht, in kleinen Schritten, die das Verhalten erhalten: durch selbsterklärendes Refactoring. Dessen letzte Stufe übergibt jeden Bereich an diesen Kreislauf.",
+		"ru": "Кодовую базу, которая росла иначе, сначала приводят сюда — небольшими шагами, сохраняющими поведение, с помощью самовыразительного рефакторинга; его последний этап передаёт каждый участок этому циклу."
+	},
+	"Health is read from evidence, not from a score. Each signal says what to look at and what holds it here; where no gate exists, the signal is a review question, and it says so.": {
+		"de": "Gesundheit wird an Nachweisen abgelesen, nicht an einer Punktzahl. Jedes Zeichen sagt, worauf zu achten ist und was es hier hält; wo es keine Prüfung gibt, ist das Zeichen eine Frage für das Review und sagt das auch.",
+		"ru": "О здоровье судят по подтверждениям, а не по баллам. Каждый признак говорит, на что смотреть и что его здесь держит; где проверки нет, признак остаётся вопросом для ревью и прямо об этом говорит."
+	},
+	"Naming coherence": {
+		"de": "Schlüssige Namen",
+		"ru": "Согласованность имён"
+	},
+	"one concept, one name; no retired term returns": {
+		"de": "ein Konzept, ein Name; kein ausgemusterter Begriff kehrt zurück",
+		"ru": "одно понятие — одно имя; ни один отставной термин не возвращается"
+	},
+	"Dependency boundaries": {
+		"de": "Grenzen der Abhängigkeiten",
+		"ru": "Границы зависимостей"
+	},
+	"domains framework-free, entered through barrels, calling down and not across": {
+		"de": "Domänen ohne Framework, betreten durch Barrels, mit Aufrufen nach unten und nicht quer",
+		"ru": "области без фреймворков, вход через barrel-файлы, вызовы вниз, а не вбок"
+	},
+	"Duplication": {
+		"de": "Doppelungen",
+		"ru": "Дублирование"
+	},
+	"one owner per fact; every mirror bound to its source": {
+		"de": "ein Eigentümer je Tatsache; jedes Abbild an seine Quelle gebunden",
+		"ru": "один владелец на факт; каждая копия связана с источником"
+	},
+	"Invariant coverage": {
+		"de": "Abdeckung der Invarianten",
+		"ru": "Покрытие инвариантов"
+	},
+	"a rule that can be a constraint, a schema or a gate is one": {
+		"de": "eine Regel, die eine Einschränkung, ein Schema oder eine Prüfung sein kann, ist es auch",
+		"ru": "правило, которое может быть ограничением, схемой или проверкой, ими и является"
+	},
+	"Single ownership of policy": {
+		"de": "Ein Eigentümer je Richtlinie",
+		"ru": "Один владелец у политики"
+	},
+	"a policy is read from its owner, never re-declared where it is used": {
+		"de": "eine Richtlinie wird bei ihrem Eigentümer gelesen, nie dort neu deklariert, wo sie gebraucht wird",
+		"ru": "политику читают у её владельца и никогда не объявляют заново там, где она используется"
+	},
+	"Discoverability": {
+		"de": "Auffindbarkeit",
+		"ru": "Находимость"
+	},
+	"every docs directory routes through a hub; a reader reaches the owner of a fact in a few hops": {
+		"de": "jedes Dokumentationsverzeichnis führt über eine Übersichtsseite; wer liest, erreicht den Eigentümer einer Tatsache in wenigen Schritten",
+		"ru": "каждый каталог документации ведёт через страницу-узел; читатель доходит до владельца факта за несколько переходов"
+	},
+	"Meaningful tests": {
+		"de": "Aussagekräftige Tests",
+		"ru": "Осмысленные тесты"
+	},
+	"a test names the behavior it protects and fails for that reason alone": {
+		"de": "ein Test nennt das Verhalten, das er schützt, und schlägt nur aus diesem Grund fehl",
+		"ru": "тест называет поведение, которое защищает, и падает только по этой причине"
+	},
+	"Comment discipline": {
+		"de": "Regeln für Kommentare",
+		"ru": "Правила комментирования"
+	},
+	"each comment in a diff is an exception from Comment discipline; none narrates, repeats or remembers": {
+		"de": "jeder Kommentar in einem Diff ist eine Ausnahme nach den Regeln für Kommentare; keiner erzählt nach, wiederholt oder erinnert",
+		"ru": "каждый комментарий в изменениях — исключение из правил комментирования; ни один не пересказывает, не повторяет и не вспоминает"
+	},
+	"A passing gate proves the rule it encodes, nothing more. No suite proves a program correct, and no count of comments or Markdown files measures health: an exception that holds an external constraint is worth keeping, and a doc that records a decision is the only place that decision lives.": {
+		"de": "Eine bestandene Prüfung belegt die Regel, die sie enthält, mehr nicht. Keine Testsammlung beweist, dass ein Programm richtig ist, und keine Zahl von Kommentaren oder Markdown-Dateien misst Gesundheit: Eine Ausnahme, die eine äußere Bedingung festhält, ist es wert, behalten zu werden, und ein Dokument, das eine Entscheidung festhält, ist der einzige Ort, an dem diese Entscheidung lebt.",
+		"ru": "Пройденная проверка доказывает правило, которое в ней записано, и не более. Ни один набор тестов не доказывает правильность программы, и ни число комментариев, ни число файлов Markdown не измеряет здоровье: исключение, которое хранит внешнее ограничение, стоит сохранить, а документ, записавший решение, — единственное место, где это решение живёт."
+	}
+}

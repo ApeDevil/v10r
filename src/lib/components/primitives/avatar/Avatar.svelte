@@ -39,7 +39,7 @@ let initials = $derived(
 	{#if src && !imageError}
 		<img {src} {alt} class="h-full w-full object-cover" onerror={() => (imageError = true)} />
 	{:else}
-		<span class="font-medium text-muted">{initials}</span>
+		<span class="font-medium text-fg">{initials}</span>
 	{/if}
 </div>
 

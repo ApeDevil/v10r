@@ -14,9 +14,10 @@ export function markdownSection(markdown: string, heading: string): string {
 	return end < 0 ? body : body.slice(0, end);
 }
 
-/** Markdown inline code, strong and emphasis read as plain text; whitespace collapsed. */
+/** Markdown links, inline code, strong and emphasis read as plain text; whitespace collapsed. */
 export function plainText(text: string): string {
 	return text
+		.replace(/\[([^\]]+)\]\([^()\s]+\)/g, '$1')
 		.replace(/`([^`]*)`/g, '$1')
 		.replace(/\*\*([^*]*)\*\*/g, '$1')
 		.replace(/\*([^*\s][^*]*)\*/g, '$1')

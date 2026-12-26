@@ -5,11 +5,11 @@ import { locales } from '#lib/i18n/index.ts';
 import { costDiscipline } from '#lib/server/docs/cost-discipline.ts';
 import { load as loadAssurance } from '../assurance/+page.server';
 import Assurance from '../assurance/+page.svelte';
-import { load as loadCed } from '../ced/+page.server';
-import Ced from '../ced/+page.svelte';
-import { costEquation } from '../ced/cost-equation';
 import { load as loadGarden } from '../code-garden/+page.server';
 import CodeGarden from '../code-garden/+page.svelte';
+import { load as loadCed } from '../cost-efficiency/+page.server';
+import Ced from '../cost-efficiency/+page.svelte';
+import { costEquation } from '../cost-efficiency/cost-equation';
 import { load as loadScalability } from '../scalability/+page.server';
 import Scalability from '../scalability/+page.svelte';
 

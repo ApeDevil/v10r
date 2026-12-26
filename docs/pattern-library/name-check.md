@@ -1,6 +1,6 @@
 ---
 title: "Name check"
-description: "Checks a proposed name against trademark registries, company registers and domains through a protected public endpoint: the IP limiter runs before any…"
+description: "Checks whether a name is still free as a trademark, a company and a web address."
 category: "External Integrations"
 ---
 

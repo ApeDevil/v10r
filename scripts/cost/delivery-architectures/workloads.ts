@@ -62,7 +62,7 @@ export const mintedAddresses = (): string[] =>
 /** What a signed-in reader opens: pages for everyone, a form, a page of live data and their own settings. */
 export const JOURNEY = [
 	'/',
-	'/ced',
+	'/cost-efficiency',
 	'/ontology',
 	'/ontology/rate-limiting',
 	'/docs/foundation/principles',
@@ -109,7 +109,7 @@ export const STATEFUL_REQUESTS: readonly StatefulRequest[] = [
 	},
 	{
 		name: 'custom palette',
-		address: '/ced',
+		address: '/cost-efficiency',
 		client: withHeaders({ cookie: 'v10r_style=%7B%22pid%22%3A%22CP_ab%22%7D' }),
 		holds: ({ answeredBy }) => answeredBy === 'function',
 	},

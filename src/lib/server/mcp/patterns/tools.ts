@@ -79,4 +79,4 @@ export const publicPatternRegistry: ToolRegistry = {
 	},
 };
 
-export const PUBLIC_MCP_INSTRUCTIONS = `Hosted, read-only mirror of the v10r pattern library. ${QUERY_WORKFLOW} On this endpoint get_file_excerpt reads only files cited by deep pattern cards. Read-only: no state is mutated.`;
+export const PUBLIC_MCP_INSTRUCTIONS = `Hosted, read-only mirror of the v10r pattern library. ${QUERY_WORKFLOW} On this endpoint get_file_excerpt reads the files and directories pattern cards cite. Read-only: no state is mutated.`;

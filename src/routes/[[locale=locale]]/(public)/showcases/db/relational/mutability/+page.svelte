@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Alert, Card, ConfirmDialog, FormField, NavSection } from '#lib/components/composites/index.ts';
+import { Alert, Card, ConfirmDialog, FormField, SectionList } from '#lib/components/composites/index.ts';
 import { Cluster, Stack } from '#lib/components/layout/index.ts';
 import {
 	Badge,
@@ -109,7 +109,7 @@ let appendSeverity = $state('info');
 			{/snippet}
 		</Alert>
 	{:else}
-		<NavSection {sections} ariaLabel="Mutability patterns" />
+		<SectionList {sections} />
 
 		{#if actionResult?.message && !actionResult?.success}
 			<Alert variant="error" class="mb-4">

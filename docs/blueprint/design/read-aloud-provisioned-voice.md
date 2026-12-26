@@ -1,3 +1,7 @@
+---
+description: "A reader can agree to download a neural voice from its public source and use it in the browser."
+---
+
 # Read aloud: the provisioned voice
 
 A **provisioned voice** is a neural voice that the reader's browser downloads straight from its

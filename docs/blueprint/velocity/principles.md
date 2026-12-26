@@ -1,3 +1,7 @@
+---
+description: "Velocity is the architecture for removing latency, not a collection of micro-optimizations."
+---
+
 # Velocity
 
 Velocity is the architecture for removing latency, not a collection of micro-optimizations.

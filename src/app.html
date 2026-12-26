@@ -56,17 +56,20 @@
 					d.setProperty('--sidebar-item-size', `${item}px`);
 					d.setProperty('--sidebar-icon-size', `${icon}px`);
 				}
+				let open;
 				try {
-					if (JSON.parse(localStorage.getItem('sidebar-state'))?.expanded) {
-						const r = document.documentElement;
-						r.dataset.sidebarRestore = '';
-						new MutationObserver((_, o) => {
-							o.disconnect();
-							document.body.offsetWidth;
-							delete r.dataset.sidebarRestore;
-						}).observe(r, { attributeFilter: ['style'] });
-					}
+					open = JSON.parse(localStorage.getItem('sidebar-state'))?.open;
 				} catch {}
+				// MIRROR of SIDEBAR_PIN.openFrom in src/lib/state/sidebar.svelte.ts (held equal by sidebar-restore.test.ts)
+				if (open ?? window.matchMedia('(min-width: 1200px)').matches) {
+					const r = document.documentElement;
+					r.dataset.sidebarRestore = '';
+					new MutationObserver((_, o) => {
+						o.disconnect();
+						document.body.offsetWidth;
+						delete r.dataset.sidebarRestore;
+					}).observe(r, { attributeFilter: ['style'] });
+				}
 			})();
 		</script>
 	</head>

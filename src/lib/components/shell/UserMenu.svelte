@@ -3,6 +3,7 @@
 
 import { localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
+import { recheckAccount } from '#lib/state/account-shell.svelte.ts';
 import { getToast } from '#lib/state/toast.svelte.ts';
 import { cn } from '#lib/utils/cn.ts';
 import { page } from '$app/state';
@@ -114,6 +115,7 @@ const triggerClass = $derived(
 			href={localizeHref('/auth/login')}
 			onclick={(event) => {
 				event.currentTarget.search = `?returnTo=${encodeURIComponent(page.url.pathname + page.url.search)}`;
+				void recheckAccount();
 			}}
 			class={cn(
 				'flex items-center gap-3 p-3 w-full bg-primary rounded-md text-on-primary font-semibold no-underline',

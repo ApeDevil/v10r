@@ -1,6 +1,6 @@
 ---
 title: "Settings matrix"
-description: "The settings UI renders a channel-by-notification-type matrix backed by a form schema, letting a user toggle which channels receive which notification types."
+description: "Lets people choose which messages reach them, and where."
 category: "Notifications"
 ---
 
@@ -47,7 +47,7 @@ _What each check covers and its current result (generated ledger)._
 
 ## Proof
 
-- [`/account/notifications/settings`](/account/notifications/settings) (app route, no showcase)
+- `/account/notifications/settings` (app route, outside the showcase catalog)
 
 ## Relationships
 

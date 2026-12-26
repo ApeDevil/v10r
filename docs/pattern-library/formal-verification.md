@@ -1,6 +1,6 @@
 ---
 title: "Formal verification"
-description: "Prove that a specified property holds for every input a model allows, with the proof checked by a machine. Performed on the few properties whose risk earns…"
+description: "A way to prove that a small, critical part cannot go wrong."
 category: "Truth & Evidence"
 ---
 

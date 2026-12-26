@@ -343,7 +343,7 @@ const sections = $derived([
 	}
 
 	.cron-card.pending {
-		opacity: 0.6;
+		border-style: dashed;
 	}
 
 	.cron-icon {
@@ -355,7 +355,7 @@ const sections = $derived([
 	}
 
 	.cron-card.warn .cron-icon {
-		color: var(--color-warning);
+		color: var(--color-warning-fg);
 	}
 
 	.cron-card.fail .cron-icon {

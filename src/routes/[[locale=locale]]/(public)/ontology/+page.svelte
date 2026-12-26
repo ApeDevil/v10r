@@ -9,7 +9,7 @@
  * every picture is a shareable link.
  */
 import { BackLink, DisciplineMap, PageHeader } from '#lib/components/composites/index.ts';
-import { ReadAloud } from '#lib/components/composites/read-aloud/index.ts';
+import '#lib/components/composites/read-aloud/read-aloud.css';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import { Badge, Button, Input } from '#lib/components/primitives/index.ts';
 import AtlasIndex from '#lib/components/viz/atlas/AtlasIndex.svelte';
@@ -23,12 +23,17 @@ import { ATLAS_PACE_KEY, type AtlasPace, focusTiers, isAtlasPace, PACE_REACH } f
 import { atlasMatches, atlasReaderState } from '#lib/ontology/atlas-reader-state.ts';
 import { type AtlasRecordDetails, recordDetailsOf } from '#lib/ontology/atlas-record-details.ts';
 import * as m from '#lib/paraglide/messages.js';
+import { baseLocale } from '#lib/paraglide/runtime.js';
 import { attachReadAloud } from '#lib/read-aloud/attach.ts';
 import { setCookie } from '#lib/utils/cookies.ts';
 import { goto, invalidate, preloadData } from '$app/navigation';
 import { page } from '$app/state';
 
 let { data } = $props();
+const copy = $derived(data.copy);
+const term = (text: string) => data.terms[text] ?? text;
+const fill = (text: string, values: Record<string, string | number>) =>
+	text.replace(/\{(\w+)\}/g, (whole, name: string) => String(values[name] ?? whole));
 
 let intro: HTMLElement | undefined = $state();
 let filedOpen = $state(true);
@@ -70,7 +75,7 @@ const known = $derived(selected && found[selected.id]);
 $effect(() => {
 	const { title } = document;
 	document.title =
-		(selected ? `${selected.title} — Ontology Atlas` : data.title) + title.slice(title.lastIndexOf(' - '));
+		(selected ? `${selected.title} — ${m.nav_ontology()}` : data.title) + title.slice(title.lastIndexOf(' - '));
 });
 const chain = $derived(known?.chain ?? []);
 const view = $derived.by(() => {
@@ -146,11 +151,11 @@ $effect(() => {
 /** Without scripts the pace and the filters cannot change: the stage shows everything and offers neither. */
 const WITHOUT_SCRIPTS =
 	'<style>.pace,.refine{display:none!important}.stage.guided .record,.stage.guided .record .label.far{opacity:1!important}.stage.guided .relationship{opacity:.5!important}.stage.guided .record.landmark .label{font-size:calc(var(--size) * var(--label-scale, 1))!important}</style>';
-const PACE_LABEL: Record<AtlasPace, string> = {
-	landmarks: 'Landmarks',
-	neighbourhood: 'Neighbourhood',
-	everything: 'Everything',
-};
+const PACE_LABEL = $derived<Record<AtlasPace, string>>({
+	landmarks: copy.paceLandmarks,
+	neighbourhood: copy.paceNeighbourhood,
+	everything: copy.paceEverything,
+});
 const perspective = $derived(view.perspective);
 const drawnLinks = $derived(
 	view.atlas.relationships.filter((relationship) => view.relationshipTypes.includes(relationship.type)),
@@ -192,48 +197,51 @@ function toggled(type: string): string[] {
 	return next.length === view.options.relationshipTypes.length ? [] : next;
 }
 
-const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
-	builds_on: { out: 'builds on', in: 'is built on by' },
-	composes: { out: 'is made of', in: 'is part of' },
-	specializes: { out: 'is a kind of', in: 'is specialized by' },
-	references: { out: 'references', in: 'is referenced by' },
-};
+const RELATIONSHIP_LABEL = $derived<Record<string, { out: string; in: string }>>({
+	builds_on: { out: copy.buildsOnOut, in: copy.buildsOnIn },
+	composes: { out: copy.composesOut, in: copy.composesIn },
+	specializes: { out: copy.specializesOut, in: copy.specializesIn },
+	references: { out: copy.referencesOut, in: copy.referencesIn },
+});
 </script>
 
 <PageContainer width="wide" class="pt-7">
-	<div id="atlas-intro" lang="en" bind:this={intro}>
+	<div id="atlas-intro" bind:this={intro}>
 		<PageHeader
-			title="Ontology Atlas"
+			title={m.nav_ontology()}
 			description={data.description}
-			breadcrumbs={[{ label: m.nav_home(), href: '/' }, { label: m.docs_section_foundation_title(), href: '/foundation' }, { label: m.nav_ontology() }]}
+			breadcrumbs={[{ label: m.nav_home(), href: '/' }, { label: m.nav_foundation(), href: '/foundation' }, { label: m.nav_ontology() }]}
 			compact
 		>
-			<ReadAloud target={['atlas-intro']} labels={data.readAloudIntro} />
+			<div class="read-aloud-whole">{@html data.wholeReading}</div>
 		</PageHeader>
+		{@html data.narrationTemplate}
 	</div>
 	<DisciplineMap current="/ontology" />
 
 	{#if view.projectionRefused}
 		<p class="notice" role="alert">
-			Maturity is unassessed: the verification projection does not belong to this registry ({view.projectionRefused[0]}).
+			{fill(copy.projectionRefused, { reason: view.projectionRefused[0] })}
 		</p>
 	{/if}
 	{#if reader?.id && !selected}
-		<p class="notice" role="alert">No record has the id “{reader.id}”. Ids are never aliased: search for it.</p>
+		<p class="notice" role="alert">{fill(copy.unknownRecord, { id: reader.id })}</p>
 	{/if}
 
+	{#if data.locale !== baseLocale}<p class="muted mb-4">{copy.englishNote}</p>{/if}
 	<div class="opening">
 	<div class="controls">
 		<AtlasPerspectives
+			label={copy.perspectivesAria}
 			perspectives={view.perspectives}
 			current={perspective}
 			hrefOf={(perspective) =>
 				perspective === 'anatomy' && selected ? open(selected.id) : href({ perspective })}
 		/>
 		<form method="get" action={localizeHref('/ontology')} class="search" role="search">
-			<label for="atlas-q" class="label">Search</label>
-			<Input id="atlas-q" name="q" type="search" value={view.filters.q} placeholder="e.g. background jobs" />
-			<Button type="submit" variant="outline" size="sm">Search</Button>
+			<label for="atlas-q" class="label">{copy.search}</label>
+			<Input id="atlas-q" name="q" type="search" value={view.filters.q} placeholder={copy.searchExample} />
+			<Button type="submit" variant="outline" size="sm">{copy.search}</Button>
 			{#if view.chosen}<Input type="hidden" name="perspective" value={view.perspective} />{/if}
 			{#if selected}<Input type="hidden" name="id" value={selected.id} />{/if}
 			{#if view.filters.kind}<Input type="hidden" name="kind" value={view.filters.kind} />{/if}
@@ -246,27 +254,31 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 		<p class="question">{question}</p>
 		<p class="tally" aria-live="polite">
 			{#if view.matches}
-				{view.matches.length} of {view.counts.records} records{view.filters.q ? ` match “${view.filters.q}”` : ' remain'}.
+				{fill(view.filters.q ? copy.tallyMatch : copy.tallyRemain, {
+					matched: view.matches.length,
+					records: view.counts.records,
+					query: view.filters.q,
+				})}
 				{#if view.matches.length > 0 && view.matches[0] !== selected?.id}
-					Best match:
-					<a href={open(view.matches[0])} data-id={view.matches[0]}>{titles.get(view.matches[0])}</a>.
+					{copy.bestMatch}
+					<a href={open(view.matches[0])} data-id={view.matches[0]} lang="en">{titles.get(view.matches[0])}</a>.
 				{/if}
-				<a href={href({ q: null, kind: null, maturity: null, group: null })} data-sveltekit-reset="false">Clear</a>
+				<a href={href({ q: null, kind: null, maturity: null, group: null })} data-sveltekit-reset="false">{copy.clear}</a>
 			{:else}
-				{view.counts.records} records, {view.counts.freeStanding} of them in no relationship.
+				{fill(copy.tally, { records: view.counts.records, free: view.counts.freeStanding })}
 			{/if}
 		</p>
-		{#if view.lexicalNote}<p class="tally">{view.lexicalNote}</p>{/if}
+		{#if view.lexicalNote}<p class="tally" lang="en">{view.lexicalNote}</p>{/if}
 	</div>
 
 	<noscript>{@html WITHOUT_SCRIPTS}</noscript>
 	{#if view.layout && !selected && !view.matches}
 		<div class="pace" class:touring>
 			<a class="tour-link" href="#tour">
-				<span class="i-lucide-compass" aria-hidden="true"></span> New here? Start with the 1-minute tour
+				<span class="i-lucide-compass" aria-hidden="true"></span> {copy.tourStart}
 			</a>
-			<div class="pace-choice" role="group" aria-label="How much to show">
-				<span class="label">Show</span>
+			<div class="pace-choice" role="group" aria-label={copy.paceAria}>
+				<span class="label">{copy.paceShow}</span>
 				{#each Object.entries(PACE_LABEL) as [id, text] (id)}
 					<Button
 						size="sm"
@@ -278,7 +290,7 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 			</div>
 			{#if guided}
 				<p class="muted" aria-live="polite">
-					{inFocus} of {view.counts.records} in focus
+					{fill(copy.inFocus, { focus: inFocus, records: view.counts.records })}
 				</p>
 			{/if}
 		</div>
@@ -295,6 +307,7 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 						landmarks={view.landmarks}
 						recordHref={open}
 						leaveHref={href()}
+						{term}
 					/>
 				{/await}
 			{/if}
@@ -314,32 +327,38 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 					landmarks={view.landmarks}
 					recordHref={open}
 					onopen={(id) => goto(open(id))}
-					label={`The ontology as ${perspective}: ${view.counts.records} records and ${view.counts.relationships} relationships. Every record is a link; the list below holds the same records.`}
+					label={fill(copy.stageAria, {
+						perspective: data.terms[perspective] ?? perspective,
+						records: view.counts.records,
+						relationships: view.counts.relationships,
+					})}
+					words={copy}
+					{term}
 				/>
 			</div>
 
 			{#if selected}
 				{@const group = view.atlas.groups.find((entry) => entry.id === selected.group)}
-				<aside class="card" aria-label="Selected record">
+				<aside class="card" aria-label={copy.selectedAria}>
 					<header>
 						<p class="eyebrow">{group?.title} › {group?.categories.find((category) => category.id === selected.category)?.title}</p>
-						<h2>{selected.title}</h2>
+						<h2 lang="en">{selected.title}</h2>
 						<p class="badges">
-							<Badge variant="outline">{selected.kind}</Badge>
-							<Badge variant="secondary">{selected.tier}</Badge>
-							<span title="Derived from evidence; not a quality score">{selected.maturity}</span>
+							<Badge variant="outline">{term(selected.kind)}</Badge>
+							<Badge variant="secondary">{term(selected.tier)}</Badge>
+							<span title={copy.maturityOrigin}>{term(selected.maturity)}</span>
 						</p>
-						<a class="close" href={href({ id: null })} aria-label="Clear the selection" data-sveltekit-reset="false">
+						<a class="close" href={href({ id: null })} aria-label={copy.selectionClear} data-sveltekit-reset="false">
 							<span class="i-lucide-x" aria-hidden="true"></span>
 						</a>
 					</header>
-					<p class="summary">{known?.summary}</p>
+					<p class="summary" lang="en">{known?.summary}</p>
 					<p class="actions">
-						<Button href={open(selected.id)} size="sm">Open anatomy</Button>
-						<Button href="/docs/pattern-library/{selected.id}" size="sm" variant="outline">Pattern page</Button>
+						<Button href={open(selected.id)} size="sm">{copy.openAnatomy}</Button>
+						<Button href="/docs/pattern-library/{selected.id}" size="sm" variant="outline">{copy.patternPage}</Button>
 					</p>
 					{#if !view.atlas.relationships.some((relationship) => relationship.from === selected.id || relationship.to === selected.id)}
-						<p class="muted">In no relationship: it stands on its own.</p>
+						<p class="muted">{copy.standsAlone}</p>
 					{/if}
 					{#each view.options.relationshipTypes as type (type)}
 						{@const out = view.atlas.relationships.filter((relationship) => relationship.from === selected.id && relationship.type === type)}
@@ -349,9 +368,9 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 							<ul>
 								{#each out as relationship (relationship.to)}
 									<li>
-										<a href={href({ id: relationship.to })} data-sveltekit-reset="false">{titles.get(relationship.to) ?? relationship.to}</a>
-										{#if relationship.level}<span class="muted">{relationship.level}{relationship.when ? `, when ${relationship.when}` : ''}</span>{/if}
-										{#if relationship.inheritedFrom}<span class="muted">inherited from {relationship.inheritedFrom}</span>{/if}
+										<a href={href({ id: relationship.to })} data-sveltekit-reset="false" lang="en">{titles.get(relationship.to) ?? relationship.to}</a>
+										{#if relationship.level}<span class="muted">{term(relationship.level)}{relationship.when ? fill(copy.condition, { condition: relationship.when }) : ''}</span>{/if}
+										{#if relationship.inheritedFrom}<span class="muted">{fill(copy.inherited, { record: relationship.inheritedFrom })}</span>{/if}
 									</li>
 								{/each}
 							</ul>
@@ -361,59 +380,56 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 							<ul>
 								{#each arriving as relationship (relationship.from)}
 									<li>
-										<a href={href({ id: relationship.from })} data-sveltekit-reset="false">{titles.get(relationship.from) ?? relationship.from}</a>
-										{#if relationship.level}<span class="muted">{relationship.level}</span>{/if}
+										<a href={href({ id: relationship.from })} data-sveltekit-reset="false" lang="en">{titles.get(relationship.from) ?? relationship.from}</a>
+										{#if relationship.level}<span class="muted">{term(relationship.level)}</span>{/if}
 									</li>
 								{/each}
 							</ul>
 						{/if}
 					{/each}
 					{#if chain.length > 0}
-						<p class="muted">Adopting it builds {chain.length} record{chain.length === 1 ? '' : 's'} beneath it, lit on the stage.</p>
+						<p class="muted">{fill(chain.length === 1 ? copy.chainOne : copy.chainMany, { count: chain.length })}</p>
 					{/if}
 				</aside>
 			{/if}
 		</div>
 
 		<details class="fold key-fold">
-			<summary>Key and controls</summary>
-			<p class="hint">Hover or focus a record for its relationships; select it to keep them lit, double-click to open it. Zoom with Ctrl or ⌘ and scroll, a pinch, or + and −; drag or use the arrow keys to pan; 0 resets.</p>
-			<AtlasKey />
+			<summary>{copy.keyHeading}</summary>
+			<p class="hint">{copy.keyHint}</p>
+			<AtlasKey words={copy} />
 		</details>
 	{:else}
 		<section class="choose" aria-labelledby="choose-heading">
-			<h2 id="choose-heading">Choose a record to open</h2>
-			<p class="muted">
-				Anatomy opens one record: what it is made of, what it stands on, what rests on it and what has been shown about it.
-				Search above, or pick from the list.
-			</p>
+			<h2 id="choose-heading">{copy.chooseHeading}</h2>
+			<p class="muted">{copy.chooseBody}</p>
 		</section>
 	{/if}
 
 	</div>
 
 	<details class="fold refine" open={Boolean(narrowing.q || narrowing.kind || narrowing.maturity || narrowing.group || narrowing.rel.length > 0)}>
-	<summary>Refine</summary>
-	<nav class="filters" aria-label="Filters">
+	<summary>{copy.refine}</summary>
+	<nav class="filters" aria-label={copy.filtersAria}>
 		<div class="filter-row">
-			<span class="label">Kind</span>
-			<a href={href({ kind: null })} aria-current={view.filters.kind === '' ? 'true' : undefined} data-sveltekit-reset="false">all</a>
+			<span class="label">{copy.filterKind}</span>
+			<a href={href({ kind: null })} aria-current={view.filters.kind === '' ? 'true' : undefined} data-sveltekit-reset="false">{copy.filterAll}</a>
 			{#each view.options.kinds as kind (kind)}
-				<a href={href({ kind })} aria-current={view.filters.kind === kind ? 'true' : undefined} data-sveltekit-reset="false">{kind}</a>
+				<a href={href({ kind })} aria-current={view.filters.kind === kind ? 'true' : undefined} data-sveltekit-reset="false">{term(kind)}</a>
 			{/each}
 		</div>
 		<div class="filter-row">
-			<span class="label">Maturity</span>
-			<a href={href({ maturity: null })} aria-current={view.filters.maturity === '' ? 'true' : undefined} data-sveltekit-reset="false">all</a>
+			<span class="label">{copy.filterMaturity}</span>
+			<a href={href({ maturity: null })} aria-current={view.filters.maturity === '' ? 'true' : undefined} data-sveltekit-reset="false">{copy.filterAll}</a>
 			{#each view.options.maturities as maturity (maturity)}
 				<a href={href({ maturity })} aria-current={view.filters.maturity === maturity ? 'true' : undefined} data-sveltekit-reset="false"
-					>{maturity}</a
+					>{term(maturity)}</a
 				>
 			{/each}
 		</div>
 		<div class="filter-row">
-			<span class="label">Group</span>
-			<a href={href({ group: null })} aria-current={view.filters.group === '' ? 'true' : undefined} data-sveltekit-reset="false">all</a>
+			<span class="label">{copy.filterGroup}</span>
+			<a href={href({ group: null })} aria-current={view.filters.group === '' ? 'true' : undefined} data-sveltekit-reset="false">{copy.filterAll}</a>
 			{#each view.options.groups as group (group.id)}
 				<a href={href({ group: group.id })} aria-current={view.filters.group === group.id ? 'true' : undefined} data-sveltekit-reset="false"
 					>{group.title}</a
@@ -422,14 +438,13 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 		</div>
 		{#if view.layout}
 			<div class="filter-row">
-				<span class="label">Relationships drawn</span>
+				<span class="label">{copy.filterRelationships}</span>
 				{#each view.options.relationshipTypes as type (type)}
 					<a
 						href={href({ rel: toggled(type) })}
 						aria-current={view.relationshipTypes.includes(type) ? 'true' : undefined}
-						title={view.relationshipTypes.includes(type) ? 'Drawn: follow to hide' : 'Hidden: follow to draw'}
-						data-sveltekit-reset="false">{type.replace('_', ' ')}</a
-
+						title={view.relationshipTypes.includes(type) ? copy.relationshipDrawn : copy.relationshipHidden}
+						data-sveltekit-reset="false">{term(type.replace('_', ' '))}</a
 					>
 				{/each}
 			</div>
@@ -438,27 +453,29 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 	</details>
 
 	<section class="filed" aria-labelledby="filed-heading">
-		<h2 id="filed-heading">Every record, as filed</h2>
-		<p class="muted">Filing is navigation: a neighbour in a category is not a dependency. Each record opens its anatomy.</p>
+		<h2 id="filed-heading">{copy.filedHeading}</h2>
+		<p class="muted">{copy.filedBody}</p>
 		<details class="filed-list" bind:open={filedOpen}>
-			<summary>{view.counts.records} records by category</summary>
+			<summary>{fill(copy.filedSummary, { records: view.counts.records })}</summary>
 			<AtlasIndex
 				groups={view.atlas.groups}
 				records={view.atlas.records}
 				matches={view.matches}
 				selected={selected?.id ?? null}
 				recordHref={open}
+				words={copy}
+				{term}
 			/>
 		</details>
 	</section>
 	<footer class="colophon">
-		<span>{view.counts.records} records</span>
-		<span>{view.counts.relationships} relationships</span>
-		<span>{view.counts.groups} groups, {view.counts.categories} categories</span>
-		<span>{view.counts.freeStanding} free-standing</span>
-		<span title="Content identity of the registry drawn: the same registry the MCP tools read">registry <code>{view.registryDigest}</code></span>
+		<span>{fill(copy.countRecords, { count: view.counts.records })}</span>
+		<span>{fill(copy.countRelationships, { count: view.counts.relationships })}</span>
+		<span>{fill(copy.countGroups, { groups: view.counts.groups, categories: view.counts.categories })}</span>
+		<span>{fill(copy.countFree, { count: view.counts.freeStanding })}</span>
+		<span title={copy.registryIdentity}>{copy.registry} <code>{view.registryDigest}</code></span>
 	</footer>
-	<BackLink href="/foundation" label={m.docs_section_foundation_title()} />
+	<BackLink href="/foundation" label={m.nav_foundation()} />
 </PageContainer>
 
 <style>

@@ -1,6 +1,6 @@
 ---
 title: "Deskbot approval gate"
-description: "Write/destructive desk tools never mutate inside the agent loop; they return a requiresApproval sentinel that becomes a proposal (PlanCard), executed only via…"
+description: "The assistant proposes a change, and nothing happens until a person says yes."
 category: "AI"
 ---
 

@@ -132,7 +132,7 @@ function resetSession() {
 	}
 
 	.status-valid { color: var(--color-success); }
-	.status-warning { color: var(--color-warning); }
+	.status-warning { color: var(--color-warning-fg); }
 	.status-expired { color: var(--color-error); }
 	.status-revoked { color: var(--color-muted); }
 

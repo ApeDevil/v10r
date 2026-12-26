@@ -1,6 +1,6 @@
 ---
 title: "Retrieval ingest/search endpoints"
-description: "The RAG corpus is fed and queried through /api/retrieval/* HTTP endpoints plus a unified ingest door: the app runtime and the Bun docs-ingest script share the…"
+description: "Feeds documents to the AI assistant's knowledge and searches them."
 category: "AI"
 ---
 

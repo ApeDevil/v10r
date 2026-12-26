@@ -30,7 +30,7 @@ interface Props {
 	/**
 	 * 'filter' (default): the palette filters ALL items by the query (self-contained,
 	 * e.g. the showcase demo). 'search': command items (panel/action/recent) are
-	 * filtered; search surfaces (page/showcase/section/doc/blog) arrive pre-matched.
+	 * filtered; search surfaces (page/showcase/section/pattern/doc/blog) arrive pre-matched.
 	 */
 	mode?: 'filter' | 'search';
 	/** Server lane in flight (search mode) — shows a loading row. */
@@ -78,12 +78,12 @@ let grouped = $derived.by(() => {
 	};
 
 	if (!q) {
-		// Launcher view: recents + panels + actions only.
 		return {
 			recent: command('recent'),
-			pages: [] as CommandPaletteItem[],
+			pages: surface('page'),
 			showcase: [] as CommandPaletteItem[],
 			section: [] as CommandPaletteItem[],
+			pattern: surface('pattern'),
 			doc: [] as CommandPaletteItem[],
 			blog: [] as CommandPaletteItem[],
 			panel: command('panel'),
@@ -96,6 +96,7 @@ let grouped = $derived.by(() => {
 		pages: surface('page').slice(0, 6),
 		showcase: surface('showcase').slice(0, 5),
 		section: surface('section').slice(0, 5),
+		pattern: surface('pattern').slice(0, 5),
 		doc: surface('doc').slice(0, 5),
 		blog: surface('blog').slice(0, 5),
 		panel: command('panel').slice(0, 4),
@@ -103,12 +104,15 @@ let grouped = $derived.by(() => {
 	};
 });
 
+let hasQuery = $derived(query.trim().length > 0);
+
 let groups = $derived(
 	[
 		{ key: 'recent', heading: 'Recent', items: grouped.recent },
 		{ key: 'pages', heading: 'Pages', items: grouped.pages },
 		{ key: 'showcase', heading: 'Showcases', items: grouped.showcase },
 		{ key: 'section', heading: 'Elements', items: grouped.section },
+		{ key: 'pattern', heading: hasQuery ? 'Patterns' : 'Popular patterns', items: grouped.pattern },
 		{ key: 'doc', heading: 'Docs', items: grouped.doc },
 		{ key: 'blog', heading: 'Blog', items: grouped.blog },
 		{ key: 'panel', heading: 'Panels', items: grouped.panel },
@@ -117,7 +121,6 @@ let groups = $derived(
 );
 
 let total = $derived(groups.reduce((n, g) => n + g.items.length, 0));
-let hasQuery = $derived(query.trim().length > 0);
 
 /** Split a snippet into plain + highlighted segments (no `{@html}`). */
 function segments(snippet: string, highlight?: [number, number][]) {

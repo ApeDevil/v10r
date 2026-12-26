@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Alert, Card, NavSection } from '#lib/components/composites/index.ts';
+import { Alert, Card, SectionList } from '#lib/components/composites/index.ts';
 import { Stack } from '#lib/components/layout/index.ts';
 import {
 	Badge,
@@ -84,13 +84,10 @@ function formatValue(val: unknown): string {
 	return String(val);
 }
 </script>
-{#if data.error}
-		<Alert variant="error" title="Database Error">
-			<code>{data.error}</code>
-			<p>Seed the graph from the <a href="/showcases/db/graph/model">Model</a> page first.</p>
-		</Alert>
+{#if data.outage}
+		<Alert variant="info" title={data.outage.title} description={data.outage.description} />
 	{:else}
-		<NavSection {sections} ariaLabel="Traversal sections" />
+		<SectionList {sections} />
 
 		<Stack gap="6">
 			<section id="browse">

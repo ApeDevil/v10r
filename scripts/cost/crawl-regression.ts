@@ -147,7 +147,12 @@ export interface CrawlPlan {
 
 const LOCALES = ['', '/de', '/ru'] as const;
 const RECORDS = ['agentic-architecture', 'rate-limiting', 'toasts'] as const;
-const SIGNED_OUT_PAGES = ['/showcases/ai/chatbot', '/showcases/forms/advanced/draft'] as const;
+const SIGNED_OUT_PAGES = [
+	'/showcases/ai/chatbot',
+	'/showcases/forms/advanced/draft',
+	'/showcases/notifications/send',
+	'/showcases/toolkits/image-kit',
+] as const;
 const COND = 'agentic-architecture%2Fcomposes%2Fag-ui-endpoint%3Asatisfied';
 const COND_SECOND = 'agentic-architecture%2Fcomposes%2Fagent-to-agent%3Aunsatisfied';
 
@@ -222,12 +227,7 @@ function dynamicCases(): CrawlCase[] {
 			`${locale}/ontology/agentic-architecture?from=strata&view=adoption&settle=${COND}&q=agent&settle=${COND_SECOND}`,
 		);
 	}
-	for (const locale of LOCALES) {
-		add('form page data', `${locale}/showcases/forms/basics/contact/__data.json`);
-		add('page that needs an account: only sign-in is rendered', `${locale}/showcases/notifications/send`, {
-			databaseCalls: locale === '' ? 1 : 0,
-		});
-	}
+	for (const locale of LOCALES) add('form page data', `${locale}/showcases/forms/basics/contact/__data.json`);
 	for (const page of SIGNED_OUT_PAGES) {
 		add('signed-out page, data', `/de${page}/__data.json`);
 		add('signed-out page, custom palette', `/ru${page}`, { cookie: 'v10r_style=%7B%22pid%22%3A%22CP_ab%22%7D' });

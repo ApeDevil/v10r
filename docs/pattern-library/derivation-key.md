@@ -1,6 +1,6 @@
 ---
 title: "Derivation key"
-description: "A derived output stores derivationKey(transform@version, inputs) beside itself and is current exactly while a recomputed key matches — catching the code…"
+description: "Notices when a calculated result is out of date."
 category: "Derivation & Provenance"
 ---
 

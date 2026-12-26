@@ -1,6 +1,6 @@
 ---
 title: "Quick search command palette"
-description: "A universal search combining an instant client-side lane with a debounced server-side full-text-search lane, surfaced via a Cmd+K command palette and a…"
+description: "One search box for the whole site, opened with a keyboard shortcut."
 category: "App Shell & Navigation"
 ---
 
@@ -48,8 +48,8 @@ _What each check covers and its current result (generated ledger)._
 
 ## Proof
 
-- [`/search`](/search) (app route, no showcase)
-- [`/api/search`](/api/search) (app route, no showcase) — GET
+- `/search` (app route, outside the showcase catalog)
+- `/api/search` (app route, outside the showcase catalog) — GET
 
 ## Relationships
 

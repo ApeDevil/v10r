@@ -1,3 +1,7 @@
+---
+description: "Names, structure, schemas and constraints explain the system, so source code needs no comments by default."
+---
+
 # Self-Expressive Project
 
 The codebase and the database explain the system themselves — names, structure, schemas, relationships, constraints — so source code needs no comments by default and documentation explains the why. A developer who reads the project understands how the product works and how its concepts relate without being told.

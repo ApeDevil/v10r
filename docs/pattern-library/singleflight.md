@@ -1,6 +1,6 @@
 ---
 title: "Singleflight stampede protection"
-description: "Concurrent callers for one key share one execution, and across instances a refresh claim stops N instances refreshing the same stale key N times — but a cold…"
+description: "When many people ask the same thing at once, the work is done only once."
 category: "Data Velocity"
 ---
 

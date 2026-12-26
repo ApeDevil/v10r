@@ -1,3 +1,7 @@
+---
+description: "One orchestrator serves two assistants, a read-only chatbot and a deskbot that can act."
+---
+
 # AI Surfaces: chatbot & deskbot
 
 The AI subsystem serves **two product surfaces** through **one orchestrator**. They are told apart by an explicit `surface` discriminant — not by implicit request-flag truthiness.

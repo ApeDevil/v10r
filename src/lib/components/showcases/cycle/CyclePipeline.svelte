@@ -274,7 +274,7 @@ function stageDescription(id: string): string {
 	}
 
 	.boundary-label {
-		font-size: 7.5px;
+		font-size: 8px;
 		fill: var(--color-muted);
 		letter-spacing: 0.1em;
 		font-weight: 600;
@@ -325,7 +325,7 @@ function stageDescription(id: string): string {
 		filter: brightness(1.15) saturate(1.2);
 	}
 
-	.pill-dimmed {
+	.pill-dimmed :is(.pill-rect, .pill-icon) {
 		opacity: 0.35;
 	}
 
@@ -369,25 +369,25 @@ function stageDescription(id: string): string {
 	}
 
 	.pill-label {
-		font-size: 10px;
+		font-size: 11px;
 		font-weight: 500;
 		fill: var(--color-fg);
 		pointer-events: none;
 	}
 
 	.label-dimmed {
-		opacity: 0.45;
+		fill: var(--color-muted);
 	}
 
 	.pill-duration {
-		font-size: 8px;
+		font-size: 9px;
 		fill: var(--color-muted);
 		font-variant-numeric: tabular-nums;
 		pointer-events: none;
 	}
 
 	.stopped-label {
-		font-size: 8.5px;
+		font-size: 9px;
 		fill: var(--color-error-fg);
 		font-weight: 500;
 		pointer-events: none;
@@ -419,7 +419,7 @@ function stageDescription(id: string): string {
 
 	.badge-check {
 		fill: none;
-		stroke: var(--color-on-primary-container);
+		stroke: var(--color-on-primary);
 		stroke-width: 1.5;
 		stroke-linecap: round;
 		stroke-linejoin: round;

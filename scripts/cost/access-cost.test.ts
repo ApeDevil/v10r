@@ -39,8 +39,8 @@ interface Page {
 
 const PUBLISHED: Readonly<Record<string, Page>> = {
 	'/': {},
-	'/ced': {},
-	'/de/ced': {},
+	'/cost-efficiency': {},
+	'/de/cost-efficiency': {},
 	'/showcases/name-check': { target: `${PUBLIC_PAGES}/showcases/name-check` },
 	'/de/showcases/name-check': { target: `${PUBLIC_PAGES}/showcases/name-check` },
 	'/showcases/analytics/overview': {
@@ -112,10 +112,14 @@ describe('access cost check', () => {
 	});
 
 	it('fails a published address that an undeclared function answers, and says how to settle it', async () => {
-		const report = await checkAccess(site({ '/de/ced': { target: `${PUBLIC_PAGES}/ced` } }), plan(), published);
+		const report = await checkAccess(
+			site({ '/de/cost-efficiency': { target: `${PUBLIC_PAGES}/cost-efficiency` } }),
+			plan(),
+			published,
+		);
 		expect(report.failures).toHaveLength(2);
 		expect(report.failures[0]).toContain(
-			`browser /de/ced: ordinary browsing runs the function ${PUBLIC_PAGES}/ced, which is not a declared exception`,
+			`browser /de/cost-efficiency: ordinary browsing runs the function ${PUBLIC_PAGES}/cost-efficiency, which is not a declared exception`,
 		);
 		expect(report.failures[0]).toContain('DYNAMIC_PUBLIC_ROUTES');
 	});
@@ -129,7 +133,7 @@ describe('access cost check', () => {
 		const redirecting: CrawlSite = {
 			answer: async (address, client, run, request) =>
 				address === '/showcases/forms'
-					? { ...answer(undefined, run), status: 303, location: '/ced' }
+					? { ...answer(undefined, run), status: 303, location: '/cost-efficiency' }
 					: site().answer(address, client, run, request),
 		};
 		const report = await checkAccess(redirecting, plan(), ['/showcases/forms']);
@@ -221,9 +225,11 @@ describe('declared exceptions', () => {
 	});
 
 	it('fails a plan whose service work names a route that is no longer dynamic', async () => {
-		const stale = plan({ serviceWork: { ...ANONYMOUS_SERVICE_WORK, '/ced': { database: 1, reason: 'stale row' } } });
+		const stale = plan({
+			serviceWork: { ...ANONYMOUS_SERVICE_WORK, '/cost-efficiency': { database: 1, reason: 'stale row' } },
+		});
 		expect((await checkAccess(site(), stale, published)).failures).toContain(
-			'ANONYMOUS_SERVICE_WORK names /ced, which DYNAMIC_PUBLIC_ROUTES does not declare',
+			'ANONYMOUS_SERVICE_WORK names /cost-efficiency, which DYNAMIC_PUBLIC_ROUTES does not declare',
 		);
 	});
 
@@ -243,20 +249,23 @@ describe('declared exceptions', () => {
 describe('published addresses and modeled cost', () => {
 	it('reads each location of the sitemaps once, with its query', () => {
 		const sitemap =
-			'<url><loc>https://www.v10r.dev/de/ced</loc></url><url><loc>https://www.v10r.dev/x?a=1&amp;b=2</loc></url>';
-		expect(sitemapAddresses(sitemap, sitemap)).toEqual(['/de/ced', '/x?a=1&b=2']);
+			'<url><loc>https://www.v10r.dev/de/cost-efficiency</loc></url><url><loc>https://www.v10r.dev/x?a=1&amp;b=2</loc></url>';
+		expect(sitemapAddresses(sitemap, sitemap)).toEqual(['/de/cost-efficiency', '/x?a=1&b=2']);
 	});
 
 	it('adds what each home page links to, and leaves the sign-in entry to its access case', async () => {
 		const home: CrawlSite = {
 			answer: async (address) => ({
 				...answer({}, false),
-				body: address === '/de' ? '<a href="/de/ced">c</a><a href="/de/auth/login">in</a>' : '<a href="/ced">c</a>',
+				body:
+					address === '/de'
+						? '<a href="/de/cost-efficiency">c</a><a href="/de/auth/login">in</a>'
+						: '<a href="/cost-efficiency">c</a>',
 			}),
 		};
 		const addresses = await publishedAddresses(home, ['<loc>https://www.v10r.dev/docs</loc>'], ['/', '/de']);
-		expect(addresses).toEqual(['/docs', '/', '/ced', '/de', '/de/ced', '/de/auth/login']);
-		const report = await checkAccess(site(), plan(), ['/de/auth/login', '/ced']);
+		expect(addresses).toEqual(['/docs', '/', '/cost-efficiency', '/de', '/de/cost-efficiency', '/de/auth/login']);
+		const report = await checkAccess(site(), plan(), ['/de/auth/login', '/cost-efficiency']);
 		expect(report.browsing).toMatchObject({ requests: 2, files: 2 });
 	});
 

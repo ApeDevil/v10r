@@ -48,7 +48,6 @@ function agentSkillRows(): AgentSkillRow[] {
 
 export const load: PageServerLoad = ({ url }) => {
 	return {
-		title: 'Agentic Interoperability Lab - Showcases',
 		agentCard: buildArchitectureReviewCard(url.origin),
 		reviewModel: sampleReviewModel(),
 		agentSkills: agentSkillRows(),

@@ -1,6 +1,6 @@
 ---
 title: "Validation timing"
-description: "Demonstrates the three Superforms validation timing strategies: realtime (oninput), debounced async server checks, and onblur/server-only validation."
+description: "Decides when a form points out a mistake: while typing, after leaving a field, or on sending."
 category: "Forms & Validation"
 ---
 

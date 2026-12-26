@@ -865,7 +865,7 @@ src/lib/server/
 ## Phase 3 — Catalog Resource projection (retired)
 
 The showcase registry used to be projected into Neo4j as `:Resource` nodes with `PART_OF` edges
-(`db:catalog-sync`). Nothing ever read them, so Stage 8C removed the projection instead of inventing a
+(`db:catalog-sync`). Nothing ever read them, so the projection was removed instead of inventing a
 consumer for it (R-4): the showcase registry and the quick-search catalog answer every structural
 question directly. The live vocabulary is [neo4j.md → Vocabulary](../../stack/data/neo4j.md#vocabulary).
 

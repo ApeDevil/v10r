@@ -68,6 +68,9 @@ export function createSearchEngine() {
 	}
 
 	return {
+		get records() {
+			return records;
+		},
 		get instant() {
 			return instant;
 		},

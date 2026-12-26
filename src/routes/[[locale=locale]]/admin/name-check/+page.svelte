@@ -178,13 +178,13 @@ function keyStatusVariant(status: Connection['keyStatus']): 'success' | 'error' 
 						<Cluster gap="2" align="center">
 							<Switch
 								id="enabled-{c.vendor}"
+								label={copy.enabled}
 								checked={draft.enabled}
 								onCheckedChange={(checked) => {
 									draft.enabled = checked;
 									touched(c.vendor);
 								}}
 							/>
-							<label for="enabled-{c.vendor}" class="field-label">{copy.enabled}</label>
 						</Cluster>
 
 						{#if c.vendor === 'euipo'}
@@ -341,11 +341,6 @@ function keyStatusVariant(status: Connection['keyStatus']): 'success' | 'error' 
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
 		gap: var(--spacing-4);
-	}
-
-	.field-label {
-		font-size: var(--text-fluid-sm);
-		font-weight: 500;
 	}
 
 	.health-dot {

@@ -227,7 +227,7 @@ function isLow(p: ProviderQuota): boolean {
 		vertical-align: top;
 	}
 	tr.dim {
-		opacity: 0.6;
+		color: var(--color-muted);
 	}
 	.provider-name {
 		font-weight: 600;
@@ -249,7 +249,7 @@ function isLow(p: ProviderQuota): boolean {
 		font-weight: 600;
 	}
 	.num.low {
-		color: var(--color-warning);
+		color: var(--color-warning-fg);
 	}
 	.unit {
 		font-weight: 400;
@@ -287,7 +287,7 @@ function isLow(p: ProviderQuota): boolean {
 		color: var(--color-success);
 	}
 	.text-warning {
-		color: var(--color-warning);
+		color: var(--color-warning-fg);
 	}
 	.text-error {
 		color: var(--color-error);

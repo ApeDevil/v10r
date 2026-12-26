@@ -150,7 +150,7 @@ function dimmed(name: string): boolean {
 	}
 
 	.erd-pk {
-		background: color-mix(in srgb, var(--color-primary) 18%, transparent);
+		background: color-mix(in srgb, var(--color-primary) 12%, transparent);
 		color: var(--color-primary);
 	}
 
@@ -207,7 +207,7 @@ function dimmed(name: string): boolean {
 	}
 
 	.erd-ondelete.nofk {
-		color: var(--color-warning);
+		color: var(--color-warning-fg);
 	}
 
 	.erd-edge-note {

@@ -48,9 +48,8 @@ function getTopColor(node: HierarchyRectangularNode<TreemapNode>): string {
 	return vizColor(palette, idx);
 }
 
-function getCellOpacity(node: HierarchyRectangularNode<TreemapNode>): number {
-	// Deeper = more transparent for visual hierarchy
-	return Math.max(0.5, 1 - (node.depth - 1) * 0.15);
+function getCellTint(node: HierarchyRectangularNode<TreemapNode>): string {
+	return `${Math.max(12, 28 - (node.depth - 1) * 6)}%`;
 }
 
 function computeLayout() {
@@ -203,8 +202,8 @@ function canShowValue(node: HierarchyRectangularNode<TreemapNode>): boolean {
 						width={cellW}
 						height={cellH}
 						rx="2"
-						fill={getTopColor(cell)}
-						opacity={getCellOpacity(cell)}
+						style:--series={getTopColor(cell)}
+						style:--tint={getCellTint(cell)}
 						class="cell-rect"
 						class:hovered={hoveredId === cell.data.id}
 					/>
@@ -312,18 +311,19 @@ function canShowValue(node: HierarchyRectangularNode<TreemapNode>): boolean {
 	}
 
 	.cell-rect {
-		transition: opacity 0.1s ease;
+		fill: color-mix(in oklab, var(--series) var(--tint), var(--surface-1));
+		stroke: var(--series);
+		stroke-width: 1;
 	}
 
 	.cell-rect.hovered {
-		opacity: 1 !important;
-		filter: brightness(1.15);
+		stroke-width: 2.5;
 	}
 
 	.cell-label {
 		font-size: 11px;
 		font-weight: 600;
-		fill: var(--chart-label-on-fill);
+		fill: var(--color-fg);
 		pointer-events: none;
 		user-select: none;
 	}
@@ -331,7 +331,7 @@ function canShowValue(node: HierarchyRectangularNode<TreemapNode>): boolean {
 	.cell-value {
 		font-size: 10px;
 		font-weight: 400;
-		fill: color-mix(in srgb, var(--chart-label-on-fill) 80%, transparent);
+		fill: var(--color-fg);
 		pointer-events: none;
 		user-select: none;
 	}

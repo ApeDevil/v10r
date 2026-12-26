@@ -39,6 +39,7 @@ let displayItems = $derived(items.flatMap((item, i) => (i < items.length - 1 ? [
 	style:font-size={fontSize}
 	style:font-weight={fontWeight}
 	aria-hidden="true"
+	data-ornament
 >
 	<div
 		class="marquee-track"

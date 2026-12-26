@@ -14,7 +14,6 @@ const agentsMdModules = import.meta.glob('/AGENTS.md', {
 
 export const load: PageServerLoad = () => {
 	return {
-		title: 'Agent Experience',
 		agentsMd: agentsMdModules['/AGENTS.md'] ?? '',
 	};
 };

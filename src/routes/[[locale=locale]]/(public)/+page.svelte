@@ -113,15 +113,15 @@ $effect(() => {
 			<p class="summary">{m.home_hero_summary()}</p>
 
 			<div class="entry-paths">
-				<a class="entry-path entry-path-primary focus-ring" href={localizeHref('/showcases')}>
+				<a class="entry-path entry-path-primary focus-ring" href={localizeHref('/tour')}>
+					<span class="entry-icon i-lucide-compass" aria-hidden="true"></span>
+					<span>{m.home_hero_path_tour()}</span>
+				</a>
+				<a class="entry-path focus-ring" href={localizeHref('/showcases')}>
 					<span class="entry-icon i-lucide-play" aria-hidden="true"></span>
 					<span>{m.home_hero_path_showcases()}</span>
 				</a>
-				<a class="entry-path focus-ring" href="#home-disciplines-title">
-					<span class="entry-icon i-lucide-compass" aria-hidden="true"></span>
-					<span>{m.home_hero_path_method()}</span>
-				</a>
-				<a class="entry-tour focus-ring" href={localizeHref('/ontology#tour')}>{m.home_hero_path_tour()}</a>
+				<a class="entry-agent focus-ring" href={localizeHref('/use-with-your-agent')}>{m.home_hero_path_agent()}</a>
 			</div>
 		</div>
 
@@ -143,6 +143,12 @@ $effect(() => {
 	<Divider motif="crosshair" width="content" />
 </div>
 
+<InstancesSection readAloud={data.readAloud} connect={data.connect} />
+
+<div class="divider-wrap">
+	<Divider motif="crosshair" width="content" />
+</div>
+
 {@html data.disciplines}
 
 <div class="divider-wrap">
@@ -150,19 +156,6 @@ $effect(() => {
 </div>
 
 {@html data.showcases}
-
-<div class="divider-wrap">
-	<Divider motif="crosshair" width="content" />
-</div>
-
-<InstancesSection readAloud={data.readAloud} connect={data.connect} />
-
-<div class="divider-wrap">
-	<Divider motif="crosshair" width="content" />
-</div>
-
-{@html data.taxonomy}
-
 
 <div class="divider-wrap">
 	<Divider motif="crosshair" width="content" />
@@ -435,7 +428,7 @@ v          10            r</pre>
 		background: var(--color-primary-hover);
 	}
 
-	.entry-tour {
+	.entry-agent {
 		flex-basis: 100%;
 		width: fit-content;
 		padding-block: var(--spacing-3);

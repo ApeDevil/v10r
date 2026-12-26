@@ -78,7 +78,7 @@ function getEdgeOpacity(link: DagLayoutLink): number {
 }
 
 function getNodeOpacity(node: DagLayoutNode): number {
-	if (!selectedNodeId) return 0.9;
+	if (!selectedNodeId) return 1;
 	if (selectedNodeId === node.id) return 1;
 	const connected = layoutLinks.some(
 		(l) =>
@@ -191,7 +191,7 @@ let announcement = $derived.by(() => {
 						width="80"
 						height="28"
 						rx="6"
-						fill={getNodeColor(node)}
+						style:--series={getNodeColor(node)}
 						class="node-rect"
 						class:selected={selectedNodeId === node.id}
 					/>
@@ -257,13 +257,13 @@ let announcement = $derived.by(() => {
 	}
 
 	.node-rect {
-		stroke: var(--surface-1);
+		fill: color-mix(in oklab, var(--series) 24%, var(--surface-1));
+		stroke: var(--series);
 		stroke-width: 2;
-		transition: opacity 0.15s ease;
 	}
 
 	.node-rect:hover {
-		opacity: 1;
+		stroke-width: 3;
 	}
 
 	.node-rect.selected {
@@ -275,7 +275,7 @@ let announcement = $derived.by(() => {
 		text-anchor: middle;
 		dominant-baseline: central;
 		font-size: 11px;
-		fill: var(--chart-label-on-fill);
+		fill: var(--color-fg);
 		pointer-events: none;
 		user-select: none;
 		font-weight: 500;

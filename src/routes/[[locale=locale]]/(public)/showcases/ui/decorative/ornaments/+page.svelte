@@ -1,5 +1,5 @@
 <script lang="ts">
-import { NavSection } from '#lib/components/composites/index.ts';
+import { SectionList } from '#lib/components/composites/index.ts';
 import {
 	Asterism,
 	ConcentricRings,
@@ -38,7 +38,7 @@ const frameVariants = ['bracket', 'double', 'inset', 'cross'] as const;
 const ringShapes = ['circle', 'square', 'hexagon'] as const;
 const ringCounts = [2, 3, 4, 5, 6, 7, 8] as const;
 </script>
-<NavSection {sections} />
+<SectionList {sections} />
 
 <main class="content">
 	<section id="dec-geometric-mark" class="section">

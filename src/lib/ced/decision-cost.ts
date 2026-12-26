@@ -1,7 +1,7 @@
 /**
  * Decision cost: the economic side of an Architecture Engineering decision, read from the
  * Cost-Efficient Design engine and never computed a second time. Each alternative of the decision
- * catalogue is matched to the comparisons that already exist on `/ced`:
+ * catalogue is matched to the comparisons that already exist on `/cost-efficiency`:
  *
  * - a **delivery** of the Cost Engineering Lab (`delivery-scenario.ts`), by where the alternative runs:
  *   on the device it reaches the device as files (`static`), in a server request it is a render per

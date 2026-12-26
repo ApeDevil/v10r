@@ -245,7 +245,7 @@ function formatCooldown(isoString: string): string {
 
 	.status-badge.cooldown {
 		background: color-mix(in srgb, var(--color-warning) 12%, transparent);
-		color: var(--color-warning);
+		color: var(--color-warning-fg);
 	}
 
 	.warning-strip {
@@ -257,7 +257,7 @@ function formatCooldown(isoString: string): string {
 
 	.warning-text {
 		font-size: 12px;
-		color: var(--color-warning);
+		color: var(--color-warning-fg);
 	}
 
 	.reset-link {

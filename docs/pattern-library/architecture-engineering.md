@@ -1,6 +1,6 @@
 ---
 title: "Architecture Engineering"
-description: "A deterministic decision discipline for where code runs, how parts talk, where data lives and how it ships. Versioned decision records (problem, alternatives…"
+description: "Helps you decide where code runs and where data lives, and shows the reason for each choice."
 category: "Architecture & Request Pipeline"
 ---
 
@@ -35,8 +35,8 @@ A deterministic decision discipline for where code runs, how parts talk, where d
 ## Docs
 
 - [docs/blueprint/architecture-engineering/how-it-works.md](/docs/blueprint/architecture-engineering/how-it-works) — The discipline: domains, decision records and rule evaluation, the architecture model, checks, comparison, evidence ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/architecture-engineering/how-it-works.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/architecture-engineering/how-it-works.md))
-- [docs/blueprint/architecture-engineering/plan.md](/docs/blueprint/architecture-engineering/plan) — Contracts, invariants, phases and progress record ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/architecture-engineering/plan.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/architecture-engineering/plan.md))
-- [docs/blueprint/architecture-engineering/research.md](/docs/blueprint/architecture-engineering/research) — Internal inventory, names already spoken for, external research with sources ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/architecture-engineering/research.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/architecture-engineering/research.md))
+- `docs/blueprint/architecture-engineering/plan.md` — Contracts, invariants, phases and progress record ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/architecture-engineering/plan.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/architecture-engineering/plan.md))
+- `docs/blueprint/architecture-engineering/research.md` — Internal inventory, names already spoken for, external research with sources ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/architecture-engineering/research.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/architecture-engineering/research.md))
 
 ## Code
 
@@ -67,10 +67,10 @@ _What each check covers and its current result (generated ledger)._
 
 ## Proof
 
-- [`/studio/architecture`](/studio/architecture) (app route, no showcase)
-- [`/studio/architecture/explore`](/studio/architecture/explore) (app route, no showcase)
-- [`/studio/architecture/design`](/studio/architecture/design) (app route, no showcase)
-- [`/studio/architecture/engineer`](/studio/architecture/engineer) (app route, no showcase)
+- `/studio/architecture` (app route, outside the showcase catalog)
+- `/studio/architecture/explore` (app route, outside the showcase catalog)
+- `/studio/architecture/design` (app route, outside the showcase catalog)
+- `/studio/architecture/engineer` (app route, outside the showcase catalog)
 
 ## Invariants
 

@@ -1,3 +1,7 @@
+---
+description: "The same backend logic serves pages, AI agents, the REST API and background jobs."
+---
+
 # Multi-Client Core Architecture
 
 The same backend logic must serve four client types: human UI (SvelteKit form actions and load functions), AI agents (Vercel AI SDK tool calls), external API (REST endpoints), and background jobs. The naive path is duplication — a form action, an API endpoint, and a tool each re-implementing the same operation. This document formalizes the pattern already in the codebase to prevent that.

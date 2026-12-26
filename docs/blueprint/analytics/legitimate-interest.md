@@ -1,3 +1,7 @@
+---
+description: "The assessment behind the anonymous analytics lane: its purpose, necessity and balance of interests."
+---
+
 # Legitimate Interest Assessment — anonymous analytics lane
 
 ## Status: on file, narrowed by RPA2-02 (#197)

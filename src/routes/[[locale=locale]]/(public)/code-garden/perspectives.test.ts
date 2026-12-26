@@ -27,7 +27,7 @@ describe('the perspectives of /code-garden', () => {
 	it('links its sibling disciplines and the canonical doctrine in the locale being built', () => {
 		const philosophy = page('de').perspectives.find((perspective) => perspective.id === 'philosophy')?.html ?? '';
 		expect(philosophy).toContain('href="/de/ontology"');
-		expect(philosophy).toContain('href="/de/ced"');
+		expect(philosophy).toContain('href="/de/cost-efficiency"');
 		expect(philosophy).toContain('href="/de/docs/foundation/self-expressive-project"');
 	});
 

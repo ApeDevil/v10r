@@ -1,3 +1,7 @@
+---
+description: "The app uses tools of outside MCP servers without a second tool registry."
+---
+
 # MCP client — consuming external tools without a second registry
 
 **Maturity: built, wired to the deskbot** through the external-operations door

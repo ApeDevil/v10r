@@ -1,6 +1,6 @@
 ---
 title: "Asset production engine"
-description: "One untrusted structured request in, one checked GLB or the reasons there is none out: a generator builds a mesh from bounded parameters, the budget is…"
+description: "Builds a 3D model from a description and checks it before use."
 category: "3D"
 ---
 

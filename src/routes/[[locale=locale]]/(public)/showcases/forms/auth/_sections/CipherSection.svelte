@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Button, GeometricMark, GridPattern, Input, Spinner, TickMarks } from '#lib/components/index.ts';
+import { Button, GeometricMark, GridPattern, OneTimeCodeInput, Spinner, TickMarks } from '#lib/components/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 
 const simulate = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -11,12 +11,6 @@ let error = $state<string | null>(null);
 let resendCooldown = $state(0);
 
 let isComplete = $derived(otp.length === 6);
-
-function handleInput(event: Event) {
-	const input = event.target as HTMLInputElement;
-	otp = input.value.replace(/\D/g, '').slice(0, 6);
-	input.value = otp;
-}
 
 async function handleVerify() {
 	if (!isComplete) return;
@@ -61,7 +55,7 @@ function reset() {
 		{m.showcase_forms_auth_section_cipher()}
 	</h2>
 	<p class="section-description">
-		6-digit OTP verification in one input, so code autofill, paste and backspace work as the browser does them.
+		One box per digit, drawn over a single input, so code autofill, paste and backspace work as the browser does them.
 		Try code <strong>123456</strong> for a successful verification.
 	</p>
 
@@ -97,15 +91,11 @@ function reset() {
 					{:else}
 						<form class="otp-form" onsubmit={(e) => { e.preventDefault(); handleVerify(); }}>
 							<div class="otp-inputs">
-								<Input
-									inputmode="numeric"
-									value={otp}
-									class="otp-code"
-									autocomplete="one-time-code"
+								<OneTimeCodeInput
+									bind:value={otp}
+									label={m.auth_verify_code_aria_label()}
 									disabled={verifying}
 									error={!!error}
-									aria-label={m.auth_verify_code_aria_label()}
-									oninput={handleInput}
 								/>
 							</div>
 							<Button
@@ -247,17 +237,6 @@ function reset() {
 	.otp-inputs {
 		display: flex;
 		justify-content: center;
-	}
-
-	.otp-inputs :global(.otp-code) {
-		max-width: 16rem;
-		height: 3.5rem;
-		padding-left: 0.45em;
-		text-align: center;
-		font-size: 1.5rem;
-		font-weight: 600;
-		font-family: monospace;
-		letter-spacing: 0.45em;
 	}
 
 	.cipher-footer {

@@ -1,3 +1,7 @@
+---
+description: "How users set appearance, language, privacy and accessibility."
+---
+
 # Settings & Preferences
 
 User configuration for appearance, language, privacy, and accessibility. This page covers both:

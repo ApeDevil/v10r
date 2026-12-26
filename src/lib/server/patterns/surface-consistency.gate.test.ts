@@ -16,7 +16,7 @@
  * projection's decision, never one it reconstructs).
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { basename, dirname, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { patternLibraryRow } from '#lib/server/ai/tools/search-pattern-library.ts';
 import {
@@ -48,6 +48,7 @@ const ROOT = resolve(import.meta.dirname, '../../../..');
 const ids = REGISTRY.patterns.map((pattern) => pattern.id);
 const graph = graphOf(REGISTRY);
 const SKILLS = resolve(ROOT, 'skills');
+const SHOWCASE_ROUTES = resolve(ROOT, 'src/routes/[[locale=locale]]/(public)/showcases');
 const skillReferences = (id: string) =>
 	readdirSync(SKILLS, { withFileTypes: true })
 		.filter((entry) => entry.isDirectory())
@@ -194,6 +195,20 @@ describe('the showcase projection', () => {
 			expect(shown, pathname).toEqual(citing);
 			for (const entry of patternsShownAt(pathname)) expect(entry.maturity).toBe(maturityOf(REGISTRY, entry.id));
 		}
+	});
+
+	it('every showcase page has a record that describes it', () => {
+		const cited = new Set(showcasePages());
+		const pages = readdirSync(SHOWCASE_ROUTES, { recursive: true, encoding: 'utf8' })
+			.filter((path) => basename(path) === '+page.svelte')
+			.map((path) =>
+				['/showcases', ...dirname(path).split('/')]
+					.filter((segment) => !['.', ''].includes(segment) && !/^(\(.*\)|\[\[.*\]\]|\[\.\.\..*\])$/.test(segment))
+					.join('/'),
+			)
+			.filter((page) => page !== '/showcases');
+		expect(pages.length).toBeGreaterThan(80);
+		expect(pages.filter((page) => !cited.has(page))).toEqual([]);
 	});
 
 	it('a page no record cites gets nothing, never a guess', () => {

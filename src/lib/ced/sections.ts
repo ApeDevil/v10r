@@ -1,7 +1,7 @@
 /**
- * The sections of the Cost-Efficient Design page (`/ced`) and the perspectives that hold them: the
+ * The sections of the Cost-Efficient Design page (`/cost-efficiency`) and the perspectives that hold them: the
  * page's tabs, anchors and headings read from these two lists, so they cannot drift. Order = display
- * order. A section keeps its anchor when it moves into a perspective, so an address like `/ced#lab`
+ * order. A section keeps its anchor when it moves into a perspective, so an address like `/cost-efficiency#lab`
  * still opens what it named: the perspective that holds it. The main navigation links the page alone,
  * like the Ontology, and keeps these labels out of the shell every page loads. The page's server load
  * resolves the titles in the build, so no script carries them.
@@ -45,7 +45,7 @@ export const CED_SECTIONS: readonly CedSection[] = [
 export type CedPerspectiveId = 'overview' | 'flow' | 'exposure' | 'tradeoffs' | 'contracts' | 'evidence';
 
 /**
- * One way of looking at the discipline: a tab of the page, addressed by its fragment (`/ced#flow`),
+ * One way of looking at the discipline: a tab of the page, addressed by its fragment (`/cost-efficiency#flow`),
  * never by a query, so the six are one file and no address is rendered per request. The first is
  * the default. `sections` are the earlier sections it holds, by their anchors.
  */

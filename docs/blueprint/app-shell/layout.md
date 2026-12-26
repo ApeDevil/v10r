@@ -214,15 +214,15 @@ What happens when viewport resizes across breakpoints:
 
 | State | Behavior |
 |-------|----------|
-| Sidebar pinned | Keep expanded |
-| Sidebar collapsed | Stay as rail, hover-expand now works |
+| The visitor left the sidebar open, or never chose (from 1200px) | Open beside the page |
+| Sidebar closed | Stay as rail, hover-expand now works |
 
 ### Desktop → Tablet/Mobile
 
 | State | Behavior |
 |-------|----------|
 | Sidebar expanded | Collapse to rail (tablet) or hide (mobile) |
-| Sidebar pinned | Unpin, collapse |
+| Sidebar pinned | Rail; the choice is kept and applies again on a wider window |
 
 ```svelte
 <script lang="ts">
@@ -232,21 +232,12 @@ What happens when viewport resizes across breakpoints:
   const sidebar = getSidebar();
 
   const isMobile = new MediaQuery('(max-width: 767px)', false);
-  const isDesktop = new MediaQuery('(min-width: 1025px)', true);
 
   // Handle breakpoint transitions
   $effect(() => {
     if (isMobile.current) {
       // Mobile: close drawer if was open, reset sidebar state
       sidebar.closeMobile();
-      sidebar.collapse();
-    }
-  });
-
-  $effect(() => {
-    if (!isDesktop.current && sidebar.pinned) {
-      // Leaving desktop: unpin to prevent stuck expanded state
-      sidebar.togglePin();
       sidebar.collapse();
     }
   });

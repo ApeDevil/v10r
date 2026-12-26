@@ -131,7 +131,7 @@ const fmt = (n: number) => n.toLocaleString();
 		gap: var(--spacing-2);
 		margin: var(--spacing-1) 0;
 		font-size: var(--text-fluid-xs);
-		color: var(--color-warning);
+		color: var(--color-warning-fg);
 	}
 
 	.boundary::before,
@@ -165,7 +165,7 @@ const fmt = (n: number) => n.toLocaleString();
 
 	.escape-note span {
 		flex-shrink: 0;
-		color: var(--color-warning);
+		color: var(--color-warning-fg);
 		margin-top: 0.1rem;
 	}
 </style>

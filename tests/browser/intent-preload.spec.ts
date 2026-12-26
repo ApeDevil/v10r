@@ -1,7 +1,7 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 const RENDERED = '/showcases/forms/basics/contact';
-const FILE = '/ced';
+const FILE = '/cost-efficiency';
 
 async function openWithLinks(page: Page): Promise<string[]> {
 	const dataRequests: string[] = [];
@@ -167,7 +167,7 @@ test.describe('returning to a page', () => {
 
 test('a second choice made while the first still loads wins', async ({ page }) => {
 	await openWithLinks(page);
-	await page.route(/\/ced\/__data\.json/, async (route) => {
+	await page.route(/\/cost-efficiency\/__data\.json/, async (route) => {
 		await new Promise((done) => setTimeout(done, 800));
 		await route.continue();
 	});

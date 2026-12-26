@@ -69,7 +69,7 @@ function selectRange(value: Preset) {
 	}
 
 	.range-presets :global(.toggle-group .toggle-group-item[data-state='on']) {
-		color: var(--color-on-primary-container);
+		color: var(--color-on-primary);
 		background: var(--color-primary);
 		border-color: var(--color-primary);
 	}

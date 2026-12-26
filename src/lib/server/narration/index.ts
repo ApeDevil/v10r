@@ -17,6 +17,7 @@ import {
 	wholePlace,
 } from './sections.ts';
 
+export { parseFragment, serializeFragment } from './html-fragment.ts';
 export type { NarrateOptions, NarrationReport, WholeReading } from './sections.ts';
 export { narrateTree, narrationTemplate, readingControlsTemplate } from './sections.ts';
 export { voiceAssistanceHtml } from './voice-assistance.ts';

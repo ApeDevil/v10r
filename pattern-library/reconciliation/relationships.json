@@ -2743,6 +2743,15 @@
 				"type": "builds_on"
 			},
 			"why": "Each page renders through the markdown pipeline. December 2026 review."
+		},
+		{
+			"from": "cross-device-sign-in",
+			"to": "passkeys",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The phone's passkey signs the desktop in; the credential itself is the passkeys record. New record, issue 20, December 2026."
 		}
 	]
 }

@@ -1,0 +1,221 @@
+{
+	"note": "Everyday requests as a person types them, written before the everyday table and scored by everyday-requests.test.ts. An empty list means that no record covers the request.",
+	"requests": [
+		{
+			"request": "multi language website",
+			"first": ["locale-routing", "translated-messages"]
+		},
+		{
+			"request": "internationalization",
+			"first": ["locale-routing", "translated-messages"]
+		},
+		{
+			"request": "i18n",
+			"first": ["locale-routing", "translated-messages"]
+		},
+		{
+			"request": "make my site available in German and English",
+			"first": ["locale-routing", "translated-messages"]
+		},
+		{
+			"request": "payment",
+			"first": ["one-time-payment"]
+		},
+		{
+			"request": "accept a one-time card payment",
+			"first": ["one-time-payment"]
+		},
+		{
+			"request": "donation button",
+			"first": ["one-time-payment"]
+		},
+		{
+			"request": "authentication",
+			"first": ["passwordless-auth", "oauth-sign-in"]
+		},
+		{
+			"request": "user login",
+			"first": ["passwordless-auth", "oauth-sign-in", "auth-forms"]
+		},
+		{
+			"request": "login page",
+			"first": ["auth-forms", "passwordless-auth"]
+		},
+		{
+			"request": "sign in with Google",
+			"first": ["oauth-sign-in"]
+		},
+		{
+			"request": "user registration",
+			"first": ["passwordless-auth", "auth-forms", "oauth-sign-in"]
+		},
+		{
+			"request": "two factor authentication",
+			"first": ["step-up-verification"]
+		},
+		{
+			"request": "user roles and permissions",
+			"first": ["route-guards", "grant-requests"]
+		},
+		{
+			"request": "dark mode",
+			"first": ["visitor-style-resolution"]
+		},
+		{
+			"request": "dark theme toggle",
+			"first": ["visitor-style-resolution"]
+		},
+		{
+			"request": "contact form",
+			"first": ["schema-validated-forms"]
+		},
+		{
+			"request": "form with validation",
+			"first": ["schema-validated-forms", "validation-timing"]
+		},
+		{
+			"request": "multi step form",
+			"first": ["multi-step-forms"]
+		},
+		{
+			"request": "blog",
+			"first": ["blog-engine"]
+		},
+		{
+			"request": "add a blog to my website",
+			"first": ["blog-engine"]
+		},
+		{
+			"request": "comments section",
+			"first": ["comments"]
+		},
+		{
+			"request": "file upload",
+			"first": ["file-uploads"]
+		},
+		{
+			"request": "upload profile pictures",
+			"first": ["file-uploads"]
+		},
+		{
+			"request": "site search",
+			"first": ["command-palette"]
+		},
+		{
+			"request": "email notifications",
+			"first": ["notification-channels", "notification-outbox"]
+		},
+		{
+			"request": "push notifications",
+			"first": ["web-push"]
+		},
+		{
+			"request": "toast messages",
+			"first": ["toasts"]
+		},
+		{
+			"request": "popup dialog",
+			"first": ["modal-layer-stack"]
+		},
+		{
+			"request": "mobile menu",
+			"first": ["responsive-sidebar"]
+		},
+		{
+			"request": "navigation bar",
+			"first": ["navigation-structure", "app-shell-layout", "responsive-sidebar"]
+		},
+		{
+			"request": "admin dashboard",
+			"first": ["admin-area"]
+		},
+		{
+			"request": "charts and graphs",
+			"first": ["data-visualization"]
+		},
+		{
+			"request": "interactive map",
+			"first": ["data-visualization"]
+		},
+		{
+			"request": "cookie banner",
+			"first": ["consent-cookies"]
+		},
+		{
+			"request": "delete my account",
+			"first": ["gdpr-data-rights"]
+		},
+		{
+			"request": "visitor statistics",
+			"first": ["pageview-collector"]
+		},
+		{
+			"request": "stop spam submissions",
+			"first": ["honeypot", "proof-of-work-captcha"]
+		},
+		{
+			"request": "rate limit my API",
+			"first": ["rate-limiting"]
+		},
+		{
+			"request": "AI chatbot",
+			"first": ["ai-surfaces", "chatbot-session"]
+		},
+		{
+			"request": "background jobs",
+			"first": ["job-scheduling"]
+		},
+		{
+			"request": "installable app",
+			"first": ["web-app-manifest"]
+		},
+		{
+			"request": "works offline",
+			"first": ["service-worker-caching"]
+		},
+		{
+			"request": "loading spinner",
+			"first": ["loading-states"]
+		},
+		{
+			"request": "error page",
+			"first": ["error-handling"]
+		},
+		{
+			"request": "database connection",
+			"first": ["postgres-connection"]
+		},
+		{
+			"request": "documentation site",
+			"first": ["prerendered-docs-site"]
+		},
+		{
+			"request": "spreadsheet editor",
+			"first": ["desk-spreadsheet-panel"]
+		},
+		{
+			"request": "3D model viewer",
+			"first": ["model-viewer-customizer"]
+		},
+		{
+			"request": "sign in on another device with a QR code",
+			"first": ["cross-device-sign-in"]
+		},
+		{
+			"request": "subscription billing",
+			"first": []
+		},
+		{
+			"request": "newsletter",
+			"first": []
+		},
+		{
+			"request": "booking calendar",
+			"first": []
+		},
+		{
+			"request": "shopping cart",
+			"first": []
+		}
+	]
+}

@@ -1,6 +1,6 @@
 ---
 title: "Critical rendering path"
-description: "What the first viewport needs paints from the server HTML and its render-blocking CSS: no hydration gate on visible content, and a late-discovered LCP graphic…"
+description: "Makes the first thing you see appear as early as possible."
 category: "Runtime Velocity"
 ---
 

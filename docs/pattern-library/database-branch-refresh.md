@@ -1,6 +1,6 @@
 ---
 title: "Database branch refresh from production"
-description: "Resets the dev Neon Postgres branch from its production parent through Neon's control-plane API, recording each run in a ledger and surfacing it at an…"
+description: "Resets the test database to a fresh copy of the real one."
 category: "Database Operations"
 ---
 
@@ -47,7 +47,7 @@ _What each check covers and its current result (generated ledger)._
 
 ## Proof
 
-- [`/admin/db`](/admin/db) (app route, no showcase)
+- `/admin/db` (app route, outside the showcase catalog)
 
 ## Relationships
 

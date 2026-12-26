@@ -1,6 +1,6 @@
 ---
 title: "Node graphs"
-description: "D3-powered network, tree, DAG, Sankey, and knowledge-graph layout components, rendered as SVG by Svelte while D3 only computes positions."
+description: "Draws networks, trees and flows with a tidy arrangement."
 category: "Data Viz"
 ---
 

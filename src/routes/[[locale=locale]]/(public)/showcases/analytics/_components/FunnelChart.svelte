@@ -109,7 +109,7 @@ const funnelAriaLabel = $derived(
 	.funnel-count {
 		font-size: var(--text-fluid-xs);
 		font-weight: 600;
-		color: var(--color-on-primary-container);
+		color: var(--color-on-primary);
 		white-space: nowrap;
 		font-variant-numeric: tabular-nums;
 	}

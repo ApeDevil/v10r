@@ -19,7 +19,7 @@ interface Props {
 	/** The ids of the elements it reads, in reading order. */
 	target: readonly string[];
 	labels: ReadAloudLabels;
-	/** It reads a whole document from its title on ("Read whole page"), not one section. */
+	/** It reads a whole document from its title on ("the whole page"), not one section. */
 	whole?: boolean;
 	children?: Snippet;
 }

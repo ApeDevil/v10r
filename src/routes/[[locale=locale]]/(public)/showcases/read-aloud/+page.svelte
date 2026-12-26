@@ -13,11 +13,9 @@ import { provisioningOpen } from '#lib/showcases/read-aloud/provisioning-release
 import { RUNTIME_SOURCES, sourcePage } from '#lib/showcases/read-aloud/source-availability.ts';
 import type { DemoState } from '#lib/showcases/read-aloud/voice-demo.ts';
 import { THORSTEN_CC0 } from '#lib/showcases/read-aloud/voice-manifest.ts';
-import { getShowcaseCard } from '../showcases';
 
 let { data } = $props();
 
-const card = getShowcaseCard('/showcases/read-aloud');
 const view = $derived(data.readAloud);
 const copy = $derived(view.copy);
 const voice = THORSTEN_CC0;
@@ -109,7 +107,7 @@ async function openSetup() {
 }
 </script>
 
-<ShowcaseLayout {card}>
+<ShowcaseLayout>
 	<div class="page" bind:this={root}>
 		<p class="lede">{copy.lede}</p>
 

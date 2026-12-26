@@ -1,6 +1,6 @@
 ---
 title: "Agent experience surfaces"
-description: "Five derived surfaces make the repo consumable by coding agents: a root AGENTS.md contract, raw-markdown doc variants with Accept negotiation, an /llms.txt…"
+description: "Makes a project easy to read for AI coding tools."
 category: "Docs & Agent Experience"
 ---
 

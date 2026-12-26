@@ -1,6 +1,6 @@
 ---
 title: "Resource anchor integrity"
-description: "Every #fragment a registry doc ref names must be a heading the page renders, checked through the renderer's own slugger, and every path an agent instruction…"
+description: "Finds links that point to a section that no longer exists."
 category: "Truth & Evidence"
 ---
 

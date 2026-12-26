@@ -1,0 +1,330 @@
+{
+	"Strata": {
+		"de": "Schichten",
+		"ru": "Слои"
+	},
+	"Wheel": {
+		"de": "Rad",
+		"ru": "Колесо"
+	},
+	"Plate": {
+		"de": "Tafel",
+		"ru": "Таблица"
+	},
+	"Constellation": {
+		"de": "Sternbild",
+		"ru": "Созвездие"
+	},
+	"Anatomy": {
+		"de": "Anatomie",
+		"ru": "Анатомия"
+	},
+	"strata": {
+		"de": "Schichten",
+		"ru": "слои"
+	},
+	"wheel": {
+		"de": "Rad",
+		"ru": "колесо"
+	},
+	"plate": {
+		"de": "Tafel",
+		"ru": "таблица"
+	},
+	"constellation": {
+		"de": "Sternbild",
+		"ru": "созвездие"
+	},
+	"What rests on what? Filed across, depth upward. Whatever a record builds on or may be made of lies below it; dashed and dotted lines are parts it takes only on a condition or by choice, so not everything beneath a record is mandatory.": {
+		"de": "Was ruht auf was? Quer nach Ablage, die Tiefe nach oben. Worauf ein Eintrag aufbaut oder woraus er bestehen kann, liegt unter ihm; gestrichelte und gepunktete Linien sind Teile, die er nur unter einer Bedingung oder nach Wahl aufnimmt. Nicht alles unter einem Eintrag ist also Pflicht.",
+		"ru": "Что на чём держится? По горизонтали — разделы, по вертикали — глубина. То, на что запись опирается или из чего может состоять, лежит под ней; штриховые и пунктирные линии — части, которые она берёт лишь при условии или по выбору, поэтому не всё под записью обязательно."
+	},
+	"Which parts of the ontology lean on which? Filed around the ring, relationships bundled through the centre.": {
+		"de": "Welche Teile der Ontologie stützen sich auf welche? Rund um den Ring nach Ablage, die Beziehungen gebündelt durch die Mitte.",
+		"ru": "Какие части онтологии опираются на какие? Разделы расположены по кольцу, связи собраны в пучки через центр."
+	},
+	"Where is everything? Every record named inside its category frame.": {
+		"de": "Wo ist was? Jeder Eintrag steht mit Namen im Rahmen seiner Kategorie.",
+		"ru": "Где что находится? Каждая запись подписана в рамке своей категории."
+	},
+	"What clusters, and around which hubs? Only the lines are relationships: distance between unlinked records means nothing.": {
+		"de": "Was bildet Gruppen, und um welche Zentren? Nur die Linien sind Beziehungen: Der Abstand zwischen unverbundenen Einträgen bedeutet nichts.",
+		"ru": "Что собирается в группы и вокруг каких центров? Связи — только линии: расстояние между несвязанными записями ничего не значит."
+	},
+	"What is one record made of, what does it stand on, and what has been shown about it?": {
+		"de": "Woraus besteht ein Eintrag, worauf steht er, und was wurde über ihn gezeigt?",
+		"ru": "Из чего состоит одна запись, на чём она стоит и что о ней показано?"
+	},
+	"pattern": {
+		"de": "Pattern",
+		"ru": "паттерн"
+	},
+	"principle": {
+		"de": "Prinzip",
+		"ru": "принцип"
+	},
+	"workflow": {
+		"de": "Workflow",
+		"ru": "рабочий процесс"
+	},
+	"light": {
+		"de": "kurz",
+		"ru": "кратко"
+	},
+	"deep": {
+		"de": "ausführlich",
+		"ru": "подробно"
+	},
+	"planned": {
+		"de": "geplant",
+		"ru": "запланировано"
+	},
+	"implemented": {
+		"de": "umgesetzt",
+		"ru": "реализовано"
+	},
+	"demonstrated": {
+		"de": "gezeigt",
+		"ru": "показано"
+	},
+	"proven": {
+		"de": "nachgewiesen",
+		"ru": "подтверждено"
+	},
+	"unassessed": {
+		"de": "nicht bewertet",
+		"ru": "не оценено"
+	},
+	"required": {
+		"de": "erforderlich",
+		"ru": "обязательно"
+	},
+	"conditional": {
+		"de": "bedingt",
+		"ru": "при условии"
+	},
+	"optional": {
+		"de": "optional",
+		"ru": "по желанию"
+	},
+	"builds on": {
+		"de": "baut auf",
+		"ru": "опирается на"
+	},
+	"composes": {
+		"de": "setzt zusammen",
+		"ru": "включает"
+	},
+	"specializes": {
+		"de": "spezialisiert",
+		"ru": "уточняет"
+	},
+	"references": {
+		"de": "verweist auf",
+		"ru": "ссылается на"
+	},
+	"Foundations": {
+		"de": "Fundamente",
+		"ru": "Фундамент"
+	},
+	"Data": {
+		"de": "Daten",
+		"ru": "Данные"
+	},
+	"Identity & Safety": {
+		"de": "Identität & Sicherheit",
+		"ru": "Идентификация и безопасность"
+	},
+	"Intelligence": {
+		"de": "Intelligenz",
+		"ru": "Интеллект"
+	},
+	"Features": {
+		"de": "Funktionen",
+		"ru": "Функции"
+	},
+	"Velocity": {
+		"de": "Geschwindigkeit",
+		"ru": "Скорость"
+	},
+	"Integrity": {
+		"de": "Integrität",
+		"ru": "Целостность"
+	},
+	"Architecture & Request Pipeline": {
+		"de": "Architektur & Request-Pipeline",
+		"ru": "Архитектура и конвейер запросов"
+	},
+	"App Shell & Navigation": {
+		"de": "App-Shell & Navigation",
+		"ru": "Каркас приложения и навигация"
+	},
+	"UI Components & Design System": {
+		"de": "UI-Komponenten & Designsystem",
+		"ru": "Компоненты интерфейса и дизайн-система"
+	},
+	"Forms & Validation": {
+		"de": "Formulare & Validierung",
+		"ru": "Формы и валидация"
+	},
+	"Internationalization (i18n)": {
+		"de": "Internationalisierung (i18n)",
+		"ru": "Интернационализация (i18n)"
+	},
+	"Docs & Agent Experience": {
+		"de": "Dokumentation & Agent Experience",
+		"ru": "Документация и удобство для агентов"
+	},
+	"Databases & Storage": {
+		"de": "Datenbanken & Speicher",
+		"ru": "Базы данных и хранение"
+	},
+	"Database Operations": {
+		"de": "Datenbankbetrieb",
+		"ru": "Эксплуатация баз данных"
+	},
+	"Identity & Access": {
+		"de": "Identität & Zugriff",
+		"ru": "Идентификация и доступ"
+	},
+	"Anti-Abuse": {
+		"de": "Missbrauchsschutz",
+		"ru": "Защита от злоупотреблений"
+	},
+	"Admin & Privacy": {
+		"de": "Verwaltung & Datenschutz",
+		"ru": "Администрирование и приватность"
+	},
+	"AI": {
+		"de": "KI",
+		"ru": "ИИ"
+	},
+	"Office Workflows": {
+		"de": "Office-Workflows",
+		"ru": "Офисные процессы"
+	},
+	"Analytics": {
+		"de": "Analytik",
+		"ru": "Аналитика"
+	},
+	"Notifications": {
+		"de": "Benachrichtigungen",
+		"ru": "Уведомления"
+	},
+	"Jobs & Scheduling": {
+		"de": "Jobs & Zeitplanung",
+		"ru": "Задания и расписание"
+	},
+	"PWA": {
+		"de": "PWA",
+		"ru": "PWA"
+	},
+	"Data Viz": {
+		"de": "Datenvisualisierung",
+		"ru": "Визуализация данных"
+	},
+	"3D": {
+		"de": "3D",
+		"ru": "3D"
+	},
+	"Content & Blog": {
+		"de": "Inhalte & Blog",
+		"ru": "Контент и блог"
+	},
+	"Desk Workspace": {
+		"de": "Desk-Arbeitsbereich",
+		"ru": "Рабочее пространство Desk"
+	},
+	"External Integrations": {
+		"de": "Externe Integrationen",
+		"ru": "Внешние интеграции"
+	},
+	"Interaction Velocity": {
+		"de": "Geschwindigkeit der Interaktion",
+		"ru": "Скорость взаимодействия"
+	},
+	"Data Velocity": {
+		"de": "Geschwindigkeit der Daten",
+		"ru": "Скорость данных"
+	},
+	"Runtime Velocity": {
+		"de": "Geschwindigkeit der Laufzeit",
+		"ru": "Скорость выполнения"
+	},
+	"Velocity Measurement": {
+		"de": "Messung der Geschwindigkeit",
+		"ru": "Измерение скорости"
+	},
+	"Truth & Evidence": {
+		"de": "Wahrheit & Nachweise",
+		"ru": "Истина и подтверждения"
+	},
+	"Derivation & Provenance": {
+		"de": "Ableitung & Herkunft",
+		"ru": "Вывод и происхождение"
+	},
+	"Durable Execution": {
+		"de": "Dauerhafte Ausführung",
+		"ru": "Надёжное выполнение"
+	},
+	"How to read this map": {
+		"de": "So lesen Sie diese Karte",
+		"ru": "Как читать эту карту"
+	},
+	"This is the whole map": {
+		"de": "Das ist die ganze Karte",
+		"ru": "Это вся карта"
+	},
+	"Each of the # dots is one idea or working part you can reuse. A line means that two of them belong together.": {
+		"de": "Jeder der # Punkte ist eine Idee oder ein fertiger Teil, den Sie wiederverwenden können. Eine Linie heißt, dass zwei von ihnen zusammengehören.",
+		"ru": "Каждая точка (всего #) — это идея или готовая часть, которую можно использовать снова. Линия означает, что две из них связаны."
+	},
+	"A rule for every feature: ask what each use costs before you build it. Many patterns follow from it.": {
+		"de": "Eine Regel für jede Funktion: vor dem Bauen fragen, was jede Nutzung kostet. Viele Patterns folgen daraus.",
+		"ru": "Правило для любой функции: прежде чем строить, спросите, сколько стоит каждое использование. Из него следуют многие паттерны."
+	},
+	"A working part: it caps how often one visitor can do something, so nobody can overload the site.": {
+		"de": "Ein fertiger Teil: Er begrenzt, wie oft ein Besucher etwas tun kann, damit niemand die Website überlastet.",
+		"ru": "Готовая часть: она ограничивает, как часто один посетитель может что-то делать, чтобы никто не перегрузил сайт."
+	},
+	"A way to judge: what has been shown to work, how it was shown, and what is still open.": {
+		"de": "Eine Art zu urteilen: was nachweislich funktioniert, wie das gezeigt wurde und was noch offen ist.",
+		"ru": "Способ судить: что доказанно работает, как это показано и что ещё открыто."
+	},
+	"One of the best places to start.": {
+		"de": "Einer der besten Orte für den Anfang.",
+		"ru": "Одно из лучших мест для начала."
+	},
+	"Connected to # more.": {
+		"de": "Verbunden mit # weiteren.",
+		"ru": "Связей с другими: #."
+	},
+	"Your turn": {
+		"de": "Jetzt Sie",
+		"ru": "Ваша очередь"
+	},
+	"Select any dot to see what it is for and what it connects to. Strata, Wheel and Plate draw the same dots in other ways.": {
+		"de": "Wählen Sie einen Punkt, um zu sehen, wofür er da ist und womit er verbunden ist. Schichten, Rad und Tafel zeichnen dieselben Punkte auf andere Weise.",
+		"ru": "Выберите любую точку, чтобы увидеть, для чего она и с чем связана. «Слои», «Колесо» и «Таблица» рисуют те же точки по-другому."
+	},
+	"Back": {
+		"de": "Zurück",
+		"ru": "Назад"
+	},
+	"Next": {
+		"de": "Weiter",
+		"ru": "Далее"
+	},
+	"Explore the map": {
+		"de": "Die Karte erkunden",
+		"ru": "Изучить карту"
+	},
+	"Open it": {
+		"de": "Öffnen",
+		"ru": "Открыть"
+	},
+	"Leave the tour": {
+		"de": "Tour verlassen",
+		"ru": "Выйти из тура"
+	}
+}

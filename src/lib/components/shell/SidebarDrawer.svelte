@@ -202,6 +202,7 @@ function handleOverlayClick() {
 	}
 
 	.sidebar-drawer {
+		padding-bottom: var(--consent-banner-height, 0px);
 		animation: slideIn var(--duration-normal) var(--ease-default);
 	}
 

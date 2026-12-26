@@ -1,6 +1,6 @@
 ---
 title: "Asset rights manifest"
-description: "Every third-party file the app ships carries one AssetRights record (author, SPDX license, source) owned by the module that uses it, derived into every…"
+description: "Keeps track of who made each picture and font, and its licence."
 category: "Truth & Evidence"
 ---
 
@@ -50,7 +50,7 @@ _What each check covers and its current result (generated ledger)._
 
 ## Proof
 
-- [`/credits`](/credits) (app route, no showcase) — Models & Photos section, rendered from assetCredits
+- `/credits` (app route, outside the showcase catalog) — Models & Photos section, rendered from assetCredits
 
 ## Invariants
 

@@ -119,7 +119,7 @@ const MATCHES = [
 	}
 
 	.verdict[data-tone='warning'] .verdict-icon {
-		color: var(--color-warning);
+		color: var(--color-warning-fg);
 	}
 
 	.verdict[data-tone='error'] .verdict-icon {

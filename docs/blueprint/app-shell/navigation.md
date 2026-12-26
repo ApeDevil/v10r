@@ -31,11 +31,12 @@ Level 0: Nav Item (top-level page)
 
 ## Top Level
 
-The sidebar's top level is `navItems` in `src/lib/nav/nav.ts`: Home, Foundation, Showcases,
-Workflows, Studio, Docs, Blog, and Admin for administrators. It stays short enough to fit a phone's
+The sidebar's top level is `navItems` in `src/lib/nav/nav.ts`: Home, Patterns, Showcases,
+Foundation, Workflows, Studio, Docs, and Admin for administrators. The blog is linked from the footer. It stays short enough to fit a phone's
 drawer without scrolling, so a new page joins an existing entry's `children` instead of adding a row.
 
-- An entry is highlighted on its own page and on every page below it or below one of its children.
+- One entry is highlighted: the one whose own or child address is the longest match for the page, so
+  a pattern page highlights Patterns and not Docs.
 - `menu` holds the rows to show when `children` is too long to scan. Showcases lists its five
   areas, each linking to its section of the hub; search, the assistant and the highlight still read
   every showcase from `children`.

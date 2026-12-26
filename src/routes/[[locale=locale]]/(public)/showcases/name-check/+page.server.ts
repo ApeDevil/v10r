@@ -42,7 +42,7 @@ export const load: PageServerLoad = async () => {
 	);
 	// Labels resolve here, in the request's locale, so the client ships components rather
 	// than a three-language dictionary (see `#lib/name-check/labels.ts`).
-	return { title: 'Name Check - Showcases', form, labels: nameCheckLabels() };
+	return { form, labels: nameCheckLabels() };
 };
 
 export const actions: Actions = {

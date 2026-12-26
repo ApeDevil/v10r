@@ -441,7 +441,7 @@ function share(value: number, max: number) {
 
 	/* A percentile over too few samples is drawn quieter than one that earned it. */
 	.vital-card.provisional .stat-value {
-		opacity: 0.65;
+		color: var(--color-muted);
 	}
 
 	.stat-label {
@@ -507,7 +507,7 @@ function share(value: number, max: number) {
 	}
 
 	.data-table tr.empty {
-		opacity: 0.5;
+		color: var(--color-muted);
 	}
 
 	.bar-cell {

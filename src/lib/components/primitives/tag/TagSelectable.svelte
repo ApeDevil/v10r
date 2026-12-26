@@ -55,12 +55,12 @@ let {
 
 	.tag-selectable:global(.bg-muted):global([data-state='on']) {
 		background-color: var(--color-primary);
-		color: var(--color-on-primary-container);
+		color: var(--color-on-primary);
 	}
 
 	.tag-selectable:global(.border):global([data-state='on']) {
 		background-color: var(--color-primary);
-		color: var(--color-on-primary-container);
+		color: var(--color-on-primary);
 		border-color: var(--color-primary);
 	}
 

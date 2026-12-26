@@ -1,7 +1,7 @@
 /**
  * One principle record as a page lays it out: its own summary, the records it references with the
  * reason it gives for each, and its documents. Derived from the registry, never hand-kept, so a
- * page that presents a principle (the `/ced` page presents `cost-efficient-design`) moves with the
+ * page that presents a principle (the `/cost-efficiency` page presents `cost-efficient-design`) moves with the
  * record: a reference added to the record appears on the page without an edit.
  */
 import { graphOf } from '#patterns/pattern-graph.ts';

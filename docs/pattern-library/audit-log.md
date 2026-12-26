@@ -1,6 +1,6 @@
 ---
 title: "Audit log"
-description: "An audit trail of privileged admin actions: who did what to which record, when. A change and its trail row can commit in one transaction, a database trigger…"
+description: "Records what administrators changed, and when."
 category: "Admin & Privacy"
 ---
 
@@ -48,7 +48,7 @@ _What each check covers and its current result (generated ledger)._
 
 ## Proof
 
-- [`/admin`](/admin) (app route, no showcase)
+- `/admin` (app route, outside the showcase catalog)
 
 ## Relationships
 

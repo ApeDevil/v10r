@@ -334,7 +334,7 @@ function reset() {
 	}
 
 	.text-warning {
-		color: var(--color-warning);
+		color: var(--color-warning-fg);
 	}
 
 	.text-success {

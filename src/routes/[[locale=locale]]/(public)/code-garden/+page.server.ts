@@ -10,10 +10,11 @@ import { readAloudLabels } from '#lib/read-aloud/labels.ts';
 import { getManifest } from '#lib/server/docs/loader.ts';
 import { ROOT_DOCS } from '#lib/server/docs/markdown-urls.ts';
 import { SELF_EXPRESSIVE_SOURCE, selfExpressiveDoctrine } from '#lib/server/docs/self-expressive-doctrine.ts';
-import { readingControlsHtml } from '#lib/server/narration/index.ts';
+import { DOCTRINE_CATALOGUES, translateDrawing } from '#lib/server/doctrine-translation/index.ts';
+import { narrationTemplateHtml, wholeReadingHtml } from '#lib/server/narration/index.ts';
 import { docsUrlFor } from '#lib/server/patterns/index.ts';
 import { retentionSchedule } from '#lib/server/retention/index.ts';
-import { disciplineSlots } from '../_sections/discipline-slots.ts';
+import { disciplineSlots, withoutHydrationMarks } from '../_sections/discipline-slots.ts';
 import GrowthLoop from './_components/GrowthLoop.svelte';
 import Cultivation from './_perspectives/Cultivation.svelte';
 import Expression from './_perspectives/Expression.svelte';
@@ -28,7 +29,7 @@ import { GARDEN_PERSPECTIVES, type GardenPerspectiveId } from './perspectives.ts
 
 /**
  * Each perspective is drawn here, in the build, with `svelte/server`, and placed by the page as HTML,
- * as `/ced` does: the markup travels in the file and the page's script holds only the tabs.
+ * as `/cost-efficiency` does: the markup travels in the file and the page's script holds only the tabs.
  */
 const DRAWN: Record<GardenPerspectiveId, Component<{ view: GardenView }>> = {
 	philosophy: Philosophy,
@@ -65,6 +66,8 @@ export const load = ({ locals }) => {
 		const url = docsUrlFor(path, served.has(path));
 		return url ? localizeHref(url, { locale }) : null;
 	};
+	const translated = (html: string) =>
+		translateDrawing(html, { locale, catalogue: DOCTRINE_CATALOGUES['/code-garden'], copy });
 	const reportedComments = doctrine.facets.find((facet) => facet.facet === 'Comment-free by default')?.enforcedBy;
 	if (!reportedComments) error(500, `${SELF_EXPRESSIVE_SOURCE} no longer has the facet "Comment-free by default"`);
 	const gates = new Set([
@@ -78,7 +81,7 @@ export const load = ({ locals }) => {
 		examples: EXPRESSION_EXAMPLES,
 		hrefs: {
 			ontology: localizeHref('/ontology', { locale }),
-			ced: localizeHref('/ced', { locale }),
+			ced: localizeHref('/cost-efficiency', { locale }),
 			doctrine: docHref(SELF_EXPRESSIVE_SOURCE),
 		},
 		measured: {
@@ -103,19 +106,16 @@ export const load = ({ locals }) => {
 			drawing: { copy },
 			credoLabel: copy.credoLabel,
 			credo: locale === baseLocale ? doctrine.gardenCredo : m.garden_credo({}, { locale }),
-			credoId: 'garden-credo',
 		}),
-		/** The introduction's Read aloud control; the sections carry theirs as drawn. */
-		readAloudIntro: readAloudLabels(copy.title, locale),
-		perspectives: GARDEN_PERSPECTIVES.map((perspective, index) => ({
+		perspectives: GARDEN_PERSPECTIVES.map((perspective) => ({
 			id: perspective.id,
 			title: perspective.title({}, { locale }),
 			question: perspective.question({}, { locale }),
 			icon: perspective.icon,
-			// The first perspective's markup also carries the page's reading controls (pause, speed):
-			// drawn here, so neither they nor their words ship in the page's script.
-			html: render(DRAWN[perspective.id], { props: { view } }).body + (index === 0 ? readingControlsHtml(locale) : ''),
+			html: translated(withoutHydrationMarks(render(DRAWN[perspective.id], { props: { view } }).body)),
 		})),
+		narrationTemplate: narrationTemplateHtml(locale, 'document'),
+		wholeReading: wholeReadingHtml({ targets: [GARDEN_PERSPECTIVES[0].id], mode: 'document', label: copy.title }),
 		further: FURTHER.flatMap((path) => {
 			const href = docHref(path);
 			return href ? [{ title: served.get(path) ?? path, href }] : [];

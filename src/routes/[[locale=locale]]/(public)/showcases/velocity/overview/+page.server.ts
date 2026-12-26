@@ -8,7 +8,6 @@ import type { PageServerLoad } from './$types';
  * that says nothing.
  */
 export const load: PageServerLoad = () => ({
-	title: 'Velocity - Showcases',
 	originMs: ORIGIN_MS,
 	stampedeCallers: STAMPEDE_CALLERS,
 });

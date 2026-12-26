@@ -2,12 +2,14 @@
 import { Button } from '#lib/components/primitives/button/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { type ConsentTier, getConsent } from '#lib/state/consent.svelte.ts';
+import { getSidebar } from '#lib/state/sidebar.svelte.ts';
 import { getToast } from '#lib/state/toast.svelte.ts';
 import { whenIdle } from '#lib/utils/when-idle.ts';
 import { browser } from '$app/env';
 import { offerReload } from './offer-reload.ts';
 
 const consent = getConsent();
+const sidebar = getSidebar();
 
 let showCustomize = $state(false);
 let analyticsOn = $state(false);
@@ -19,6 +21,13 @@ function accept(tier: ConsentTier) {
 }
 
 const visible = $derived(browser && (consent.needsBanner || consent.bannerOpen));
+
+let height = $state(0);
+$effect(() => {
+	if (!visible) return;
+	document.documentElement.style.setProperty('--consent-banner-height', `${height}px`);
+	return () => document.documentElement.style.removeProperty('--consent-banner-height');
+});
 
 const toast = getToast();
 let ConsentOptions: typeof import('./ConsentOptions.svelte').default | null = $state(null);
@@ -46,6 +55,8 @@ $effect(() => {
 {#if visible}
 	<div
 		class="consent-banner"
+		bind:offsetHeight={height}
+		class:beside-sidebar={sidebar.pinned}
 		role="dialog"
 		aria-label={m.consent_banner_aria()}
 		aria-modal="false"
@@ -107,16 +118,9 @@ $effect(() => {
 		max-height: 100dvh;
 		overflow-y: auto;
 		padding-bottom: var(--safe-bottom);
-		/* Inverted theme: flip against the page so the banner pops. The remapped tokens
-		   cascade into the child Button/Switch primitives, keeping them legible. Primary
-		   (icon + Accept-all) is intentionally left as the page accent. */
-		background: var(--surface-inverse);
-		--color-fg: var(--fg-inverse);
-		--color-muted: var(--muted-inverse);
-		--color-border: var(--border-inverse);
-		backdrop-filter: blur(8px);
-		-webkit-backdrop-filter: blur(8px);
+		background: var(--surface-2);
 		border-top: 1px solid var(--color-border);
+		box-shadow: var(--shadow-lg);
 		animation: consent-slide-in var(--duration-normal) var(--ease-out) both;
 	}
 
@@ -215,17 +219,40 @@ $effect(() => {
 		color: var(--color-fg);
 	}
 
+	@media (min-width: 1024px) {
+		.consent-banner.beside-sidebar {
+			left: var(--sidebar-expanded-width);
+		}
+	}
+
 	@media (max-width: 640px) {
+		.consent-inner {
+			padding: var(--spacing-3) var(--spacing-4);
+		}
+
 		.consent-body {
-			flex-direction: column;
-			align-items: stretch;
+			gap: var(--spacing-2);
+		}
+
+		.consent-icon {
+			display: none;
+		}
+
+		.consent-text {
+			flex-basis: 100%;
+			gap: 0;
+			line-height: 1.4;
+		}
+
+		.consent-headline,
+		.consent-blurb {
+			font-size: var(--text-fluid-xs);
 		}
 
 		.consent-actions {
-			flex-direction: column;
-		}
-
-		.consent-actions :global(button) {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: var(--spacing-2);
 			width: 100%;
 		}
 	}

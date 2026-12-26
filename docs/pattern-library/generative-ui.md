@@ -1,6 +1,6 @@
 ---
 title: "Generative UI"
-description: "The model composes interfaces as A2UI v1.0 data from a closed catalog the application defines; a policy and the official validator refuse anything outside it…"
+description: "An AI assistant puts together a small screen from approved building blocks."
 category: "AI"
 ---
 

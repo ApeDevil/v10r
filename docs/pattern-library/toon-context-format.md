@@ -1,6 +1,6 @@
 ---
 title: "TOON token-efficient context format"
-description: "TOON writes uniform rows as one field list plus values, so field names are not repeated in a prompt. Evaluated and not adopted here: the prompt context is…"
+description: "A shorter way to write tables for an AI, tested and not adopted."
 category: "AI"
 ---
 

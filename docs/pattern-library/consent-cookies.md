@@ -1,6 +1,6 @@
 ---
 title: "Consent & cookies"
-description: "Client-side consent state and a consent banner component that gate non-essential cookie and storage writes, as ePrivacy/TDDDG require."
+description: "A cookie banner that is respected: nothing optional is stored before a yes."
 category: "Admin & Privacy"
 ---
 

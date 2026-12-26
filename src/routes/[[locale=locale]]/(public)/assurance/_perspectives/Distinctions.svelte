@@ -25,10 +25,7 @@ const doctrine = $derived(view.doctrine);
 			</li>
 		{/each}
 	</ul>
-	<p class="muted" data-read-aloud-skip>
-		{copy.englishNote}
-		{#if view.hrefs.doctrine}<a href={view.hrefs.doctrine}>{copy.openDoctrine}</a>{/if}
-	</p>
+	{#if view.hrefs.doctrine}<p class="muted" data-read-aloud-skip><a href={view.hrefs.doctrine}>{copy.openDoctrine}</a></p>{/if}
 </section>
 
 <section aria-labelledby="limits-heading">

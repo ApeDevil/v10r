@@ -99,7 +99,7 @@ somewhere. Evidence is bounded (§7) and never includes registry text beyond the
 
 ## 8. What stays as it is
 
-Canonical-id lookup stays strict. Selection keeps the Slice 4.1 contract: only a name, a declared
+Canonical-id lookup stays strict. Selection keeps the planner's contract: only a name, a declared
 capability, or a keyword said in full may authorize adoption; a lexical match only changes which
 candidates are found and how they are explained. Planner uncertainty (`ambiguous`, `insufficient`,
 `unmatched`), capability evidence and stdio/HTTP parity are preserved and re-measured in each piece.

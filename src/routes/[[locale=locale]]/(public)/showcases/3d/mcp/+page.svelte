@@ -7,7 +7,7 @@
  */
 import { applyModelPatch, tryEncodeModelLink } from '#lib/asset-production/modeling/index.ts';
 import { ModelViewer } from '#lib/components/3d/index.ts';
-import { Alert, BackLink, Card, PageHeader, ShowcaseDocs } from '#lib/components/composites/index.ts';
+import { Alert, BackLink, Card, ShowcaseHead } from '#lib/components/composites/index.ts';
 import { Button, ToggleGroup } from '#lib/components/primitives/index.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
@@ -56,18 +56,7 @@ function applyPatch() {
 </script>
 
 <div class="page">
-	<PageHeader
-		title={copy.title}
-		description={copy.description}
-		breadcrumbs={[
-			{ label: m.nav_home(), href: '/' },
-			{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
-			{ label: m.showcase_3d_breadcrumb(), href: '/showcases/3d' },
-			{ label: copy.breadcrumb },
-		]}
-	>
-		<ShowcaseDocs />
-	</PageHeader>
+	<ShowcaseHead />
 
 	<Alert variant="info" title={copy.scopeTitle} description={copy.scopeBody} />
 

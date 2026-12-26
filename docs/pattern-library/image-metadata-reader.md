@@ -1,6 +1,6 @@
 ---
 title: "Image metadata reader"
-description: "A vision-capable LLM proposes title, caption, alt text, keywords, and category for an uploaded image, which a human reviews and approves before anything…"
+description: "An AI suggests a title and description for a picture, and a person approves them."
 category: "AI"
 ---
 

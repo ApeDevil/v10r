@@ -1,6 +1,6 @@
 ---
 title: "Self-Expressive Refactoring"
-description: "Transform an existing codebase into a self-expressive one in bounded, behaviour-preserving increments: discover the architecture and intent, name each concept…"
+description: "Steps to turn code that is hard to read into code that explains itself."
 category: "Truth & Evidence"
 ---
 

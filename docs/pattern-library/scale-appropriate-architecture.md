@@ -1,6 +1,6 @@
 ---
 title: "Scale-Appropriate Architecture"
-description: "An architecture is appropriate when it serves the demand it actually has, within its constraints, at the least standing complexity, and keeps a way back. Name…"
+description: "Builds for the number of users you have, with a plan for more."
 category: "Architecture & Request Pipeline"
 ---
 
@@ -61,8 +61,8 @@ _What each check covers and its current result (generated ledger)._
 
 ## Proof
 
-- [`/scalability`](/scalability) (app route, no showcase)
-- [`/studio/architecture`](/studio/architecture) (app route, no showcase) — Fit at scale section of the Studio overview
+- `/scalability` (app route, outside the showcase catalog)
+- `/studio/architecture` (app route, outside the showcase catalog) — Fit at scale section of the Studio overview
 
 ## Invariants
 

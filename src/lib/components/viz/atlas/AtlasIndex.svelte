@@ -23,9 +23,13 @@ interface Props {
 	matches?: string[] | null;
 	selected?: string | null;
 	recordHref: (id: string) => string;
+	/** `filedDegree` holds `{outgoing}` and `{incoming}`. */
+	words: { filedEmpty: string; filedDegree: string };
+	/** The registry's word for a kind or a maturity, in the page's language. */
+	term: (word: string) => string;
 }
 
-let { groups, records, matches = null, selected = null, recordHref }: Props = $props();
+let { groups, records, matches = null, selected = null, recordHref, words, term }: Props = $props();
 
 const kept = $derived(matches ? new Set(matches) : null);
 const filed = $derived.by(() => {
@@ -46,7 +50,7 @@ const filed = $derived.by(() => {
 </script>
 
 {#if filed.length === 0}
-	<p class="empty">No record matches. Clear the search or a filter.</p>
+	<p class="empty">{words.filedEmpty}</p>
 {/if}
 <div class="index">
 	{#each filed as group (group.id)}
@@ -66,11 +70,11 @@ const filed = $derived.by(() => {
 									data-sveltekit-reset="false"
 								>
 									<span class="mark" aria-hidden="true"></span>
-									<span class="title">{record.title}</span>
+									<span class="title" lang="en">{record.title}</span>
 									<span class="meta">
-										{record.kind === 'pattern' ? '' : `${record.kind} · `}{record.maturity}{record.freeStanding
+										{record.kind === 'pattern' ? '' : `${term(record.kind)} · `}{term(record.maturity)}{record.freeStanding
 											? ''
-											: ` · ${record.outgoing} out, ${record.incoming} in`}
+											: ` · ${words.filedDegree.replace('{outgoing}', String(record.outgoing)).replace('{incoming}', String(record.incoming))}`}
 									</span>
 								</a>
 							</li>

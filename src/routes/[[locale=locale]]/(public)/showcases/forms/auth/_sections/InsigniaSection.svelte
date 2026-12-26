@@ -147,7 +147,7 @@ const mockUser = {
 		height: 3rem;
 		border-radius: var(--radius-full);
 		background: var(--color-primary);
-		color: var(--color-on-primary-container);
+		color: var(--color-on-primary);
 		display: flex;
 		align-items: center;
 		justify-content: center;

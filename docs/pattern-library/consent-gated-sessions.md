@@ -1,6 +1,6 @@
 ---
 title: "Consent-gated sessions"
-description: "A session id cookie exists only at the analytics consent tier. Below it no session is written and a stale id is deleted; the page view adds to a counter that…"
+description: "Links visits together only for people who agreed to it."
 category: "Analytics"
 ---
 

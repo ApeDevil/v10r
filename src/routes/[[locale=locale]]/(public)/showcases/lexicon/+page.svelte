@@ -10,11 +10,9 @@ import { localizeHref } from '#lib/i18n/index.ts';
 import type { LexiconReader } from '#lib/showcases/lexicon/lexicon-reader.ts';
 import lexiconUrl from '#patterns/lexicon.json?url';
 import type { Lexicon } from '#patterns/lexicon.ts';
-import { getShowcaseCard } from '../showcases';
 
 let { data } = $props();
 
-const card = getShowcaseCard('/showcases/lexicon');
 const lexicon = $derived(data.lexicon);
 const copy = $derived(lexicon.copy);
 
@@ -55,7 +53,7 @@ const contextOptions = $derived([{ value: '', label: copy.context_none }, ...lex
 const reading = $derived(reader && request.trim() !== '' ? reader(request, context ? [context] : []) : null);
 </script>
 
-<ShowcaseLayout {card}>
+<ShowcaseLayout>
 	<div class="page">
 		<p class="lede">{copy.lede}</p>
 

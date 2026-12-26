@@ -64,6 +64,9 @@ interface Props {
 	/** Opens a record (a double click on its mark). */
 	onopen?: (id: string) => void;
 	label: string;
+	words: { zoomAria: string; zoomIn: string; zoomOut: string; zoomReset: string };
+	/** The registry's word for a kind or a maturity, in the page's language. */
+	term: (word: string) => string;
 }
 
 let {
@@ -82,6 +85,8 @@ let {
 	recordHref,
 	onopen,
 	label,
+	words,
+	term,
 }: Props = $props();
 
 const MIN_ZOOM = 1;
@@ -365,7 +370,7 @@ const step = (factor: number) => zoomAt(STAGE.width / 2, STAGE.height / 2, zoom.
 						class:match={matched?.has(record.id) ?? false}
 						href={recordHref(record.id)}
 						rel="nofollow"
-						aria-label="{record.title}, {record.kind}, {record.maturity}"
+						aria-label="{record.title}, {term(record.kind)}, {term(record.maturity)}"
 						aria-current={record.id === selected ? 'true' : undefined}
 						data-id={record.id}
 						data-sveltekit-reset="false"
@@ -406,11 +411,11 @@ const step = (factor: number) => zoomAt(STAGE.width / 2, STAGE.height / 2, zoom.
 			</g>
 		</g>
 	</svg>
-	<div class="zoom" role="group" aria-label="Zoom">
-		<IconButton icon="i-lucide-plus" label="Zoom in" size="sm" variant="outline" onclick={() => step(1.5)} />
+	<div class="zoom" role="group" aria-label={words.zoomAria}>
+		<IconButton icon="i-lucide-plus" label={words.zoomIn} size="sm" variant="outline" onclick={() => step(1.5)} />
 		<IconButton
 			icon="i-lucide-minus"
-			label="Zoom out"
+			label={words.zoomOut}
 			size="sm"
 			variant="outline"
 			disabled={zoom.k === 1}
@@ -418,7 +423,7 @@ const step = (factor: number) => zoomAt(STAGE.width / 2, STAGE.height / 2, zoom.
 		/>
 		<IconButton
 			icon="i-lucide-maximize"
-			label="Reset the view"
+			label={words.zoomReset}
 			size="sm"
 			variant="outline"
 			disabled={zoom.k === home.k && zoom.x === home.x && zoom.y === home.y}

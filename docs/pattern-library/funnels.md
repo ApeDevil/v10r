@@ -1,6 +1,6 @@
 ---
 title: "Funnels"
-description: "Funnel conversion counts each session once per step, and only when it reached every earlier step first, in one query, so neither a reload nor a visit out of…"
+description: "Shows at which step people give up, for example before signing up."
 category: "Analytics"
 ---
 

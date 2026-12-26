@@ -1,171 +1,221 @@
 <script lang="ts">
-import { BackLink, PageHeader } from '#lib/components/composites/index.ts';
+import { PageHeader } from '#lib/components/composites/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
+import { Button, Input } from '#lib/components/primitives/index.ts';
+import { localizeHref } from '#lib/i18n/index.ts';
+import plates from '../../showcases/showcase-plates.svg?no-inline';
+import PatternCard from './_components/PatternCard.svelte';
+import { searchPatterns } from './pattern-search.ts';
 
 let { data } = $props();
 
-const counts = $derived(data.catalog.counts);
-const description = $derived(
-	`Every pattern in v10r — ${counts.total} records across ${counts.categories} categories, with its purpose in one line. ` +
-		`${counts.deep} deep-tier patterns carry invariants and emulation notes on their pages; the rest are index cards pointing at docs, code, and proof.`,
+const copy = $derived(data.copy);
+const all = $derived(
+	data.areas.flatMap((area) => [...area.first, ...area.rest].map((card) => ({ ...card, area: area.id }))),
 );
+const maturityName = $derived(new Map(copy.maturities.map((entry) => [entry.id, entry.name])));
+const maturitiesInUse = $derived(copy.maturities.filter((entry) => all.some((card) => card.maturity === entry.id)));
+
+let query = $state('');
+let area = $state<string | null>(null);
+let maturity = $state<string | null>(null);
+let liveOnly = $state(false);
+
+const filtering = $derived(query.trim() !== '' || area !== null || maturity !== null || liveOnly);
+const found = $derived(
+	searchPatterns(
+		all.filter(
+			(card) =>
+				(area === null || card.area === area) &&
+				(maturity === null || card.maturity === maturity) &&
+				(!liveOnly || card.live !== null),
+		),
+		query,
+	),
+);
+
+function clear() {
+	query = '';
+	area = null;
+	maturity = null;
+	liveOnly = false;
+}
 </script>
+
+{#snippet choice(label: string, pressed: boolean, choose: () => void)}
+	<Button size="sm" variant={pressed ? 'default' : 'outline'} aria-pressed={pressed} onclick={choose}>{label}</Button>
+{/snippet}
+
+{#snippet grid(cards: (typeof all)[number][] | (typeof data.areas)[number]['first'])}
+	<ul class="cards">
+		{#each cards as card (card.id)}
+			<li>
+				<PatternCard
+					{card}
+					{plates}
+					maturity={maturityName.get(card.maturity) ?? card.maturity}
+					seeLive={copy.seeLive}
+					use={copy.use}
+				/>
+			</li>
+		{/each}
+	</ul>
+{/snippet}
 
 <PageContainer width="wide" class="pt-7">
 	<PageHeader
-		title="Pattern Library"
-		{description}
-		breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Docs', href: '/docs' }, { label: 'Pattern Library' }]}
+		title={copy.title}
+		description={copy.lead}
+		breadcrumbs={[{ label: copy.home, href: '/' }, { label: copy.title }]}
 	/>
 
-	<p class="explore">
-		Maturity is derived from executed evidence, not a quality score; health says whether that evidence is current.
-		<a href="/ontology">Open the Ontology Atlas</a> to search, filter and follow any record's
-		composition, dependencies, evidence and adoption plan.
+	<search class="finder">
+		<label for="pattern-query">{copy.searchLabel}</label>
+		<Input id="pattern-query" type="search" bind:value={query} placeholder={copy.searchExample} autocomplete="off" />
+		<div class="filters" role="group" aria-label={copy.area}>
+			<span>{copy.area}</span>
+			{#each data.areas as entry (entry.id)}
+				{@render choice(entry.label, area === entry.id, () => (area = area === entry.id ? null : entry.id))}
+			{/each}
+		</div>
+		<div class="filters" role="group" aria-label={copy.maturity}>
+			<span>{copy.maturity}</span>
+			{#each maturitiesInUse as entry (entry.id)}
+				{@render choice(entry.name, maturity === entry.id, () => (maturity = maturity === entry.id ? null : entry.id))}
+			{/each}
+			{@render choice(copy.live, liveOnly, () => (liveOnly = !liveOnly))}
+		</div>
+		<details>
+			<summary>{copy.legend}</summary>
+			<dl>
+				{#each copy.maturities as entry (entry.id)}
+					<dt>{entry.name}</dt>
+					<dd>{entry.means}</dd>
+				{/each}
+			</dl>
+		</details>
+		{#if copy.english}<p class="note">{copy.english}</p>{/if}
+	</search>
+
+	<p class="tally" aria-live="polite">
+		{#if filtering}
+			{found.length} / {all.length}
+			<Button size="sm" variant="link" onclick={clear}>{copy.clear}</Button>
+		{/if}
 	</p>
 
-	<div class="catalog">
-		{#each data.catalog.groups as group (group.title)}
-			<section class="group">
-				<h2>{group.title}</h2>
-				{#each group.categories as category (category.title)}
-					<section class="category">
-						<h3>{category.title}</h3>
-						<dl>
-							{#each category.patterns as pattern (pattern.id)}
-								<a class="row" href={pattern.href}>
-									<dt>
-										{pattern.title}
-										{#if pattern.tier === 'deep'}<span class="tier">deep</span>{/if}
-									</dt>
-									<dd>
-										{pattern.summary}
-										<span class="grade">
-											maturity {pattern.maturity}{pattern.health !== 'healthy' ? ` · health ${pattern.health}` : ''}
-										</span>
-									</dd>
-								</a>
-							{/each}
-						</dl>
-					</section>
-				{/each}
+	{#if filtering}
+		{#if found.length > 0}{@render grid(found)}{:else}<p>{copy.none}</p>{/if}
+	{:else}
+		{#each data.areas as entry (entry.id)}
+			<section aria-labelledby="area-{entry.id}">
+				<h2 id="area-{entry.id}">{entry.label}</h2>
+				{@render grid(entry.first)}
+				{#if entry.rest.length > 0}
+					<details>
+						<summary>{entry.more}</summary>
+						{@render grid(entry.rest)}
+					</details>
+				{/if}
 			</section>
 		{/each}
-	</div>
+	{/if}
 
-	<BackLink href="/docs" label="Docs" />
+	<p class="atlas"><a class="focus-ring" href={localizeHref('/ontology')}>{copy.atlas}</a></p>
 </PageContainer>
 
 <style>
-	.explore {
-		font-size: var(--text-sm);
-		color: var(--color-muted);
-		margin: 0 0 var(--spacing-6);
-		max-width: 48rem;
+	.finder {
+		display: grid;
+		gap: var(--spacing-4);
 	}
 
-	.explore a {
-		color: var(--color-primary);
-	}
-
-	.grade {
-		display: block;
-		font-size: var(--text-xs);
-		margin-top: var(--spacing-1);
-	}
-
-	.catalog {
-		margin-bottom: var(--spacing-7);
-	}
-
-	.group {
-		margin-top: var(--spacing-7);
-	}
-	.group:first-child {
-		margin-top: 0;
-	}
-
-	.group h2 {
-		font-size: var(--text-xs);
-		font-weight: 600;
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
-		color: var(--color-muted);
-		margin: 0 0 var(--spacing-3);
-		scroll-margin-top: var(--spacing-6);
-	}
-
-	.category {
-		margin-top: var(--spacing-5);
-	}
-
-	.category h3 {
+	label {
 		font-size: var(--text-h3);
 		font-weight: 600;
-		color: var(--color-fg);
-		margin: 0 0 var(--spacing-2);
+	}
+
+	.filters {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--spacing-2);
+	}
+
+	.filters span {
+		flex-basis: 100%;
+		font-size: var(--text-sm);
+		color: var(--color-muted);
+	}
+
+	summary {
+		width: fit-content;
+		padding-block: var(--spacing-3);
+		color: var(--color-primary);
+		cursor: pointer;
 	}
 
 	dl {
-		margin: 0;
-		padding: 0;
-		display: flex;
-		flex-direction: column;
-	}
-
-	.row {
 		display: grid;
-		grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
-		gap: var(--spacing-5);
-		align-items: baseline;
-		padding: var(--spacing-3) var(--spacing-4);
-		border-left: 2px solid transparent;
-		text-decoration: none;
-		color: inherit;
-		transition: background-color var(--duration-fast), border-color var(--duration-fast);
-	}
-
-	.row:hover {
-		background-color: color-mix(in srgb, var(--color-muted) 8%, transparent);
-		border-left-color: var(--color-accent, var(--color-primary));
-	}
-
-	.row:focus-visible {
-		outline: 2px solid var(--color-primary);
-		outline-offset: -2px;
-	}
-
-	dt {
-		font-size: var(--text-base);
-		font-weight: 600;
-		color: var(--color-fg);
+		grid-template-columns: max-content minmax(0, 1fr);
+		gap: var(--spacing-2) var(--spacing-4);
 		margin: 0;
-	}
-
-	dd {
 		font-size: var(--text-sm);
-		color: var(--color-muted);
-		margin: 0;
 		line-height: 1.5;
 	}
 
-	.tier {
-		display: inline-block;
-		vertical-align: middle;
-		margin-left: var(--spacing-2);
-		padding: 0 var(--spacing-2);
-		font-size: var(--text-xs);
+	dt {
 		font-weight: 600;
-		letter-spacing: 0.04em;
-		color: var(--color-primary);
-		background-color: color-mix(in srgb, var(--color-primary) 12%, transparent);
-		border-radius: 999px;
 	}
 
-	@media (max-width: 640px) {
-		.row {
-			grid-template-columns: 1fr;
-			gap: var(--spacing-1);
-		}
+	dd {
+		margin: 0;
+	}
+
+	.note {
+		margin: 0;
+		font-size: var(--text-sm);
+		color: var(--color-muted);
+	}
+
+	.tally {
+		display: flex;
+		align-items: center;
+		gap: var(--spacing-3);
+		min-height: 2.5rem;
+		margin: var(--spacing-3) 0;
+	}
+
+	section {
+		margin-bottom: var(--spacing-7);
+	}
+
+	h2 {
+		margin: 0 0 var(--spacing-4);
+		font-size: var(--text-h2);
+		font-weight: 600;
+		scroll-margin-top: 5rem;
+	}
+
+	.cards {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+		gap: var(--spacing-4);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.cards li {
+		display: grid;
+	}
+
+	details > .cards {
+		margin-top: var(--spacing-3);
+	}
+
+	.atlas a {
+		color: var(--color-primary);
+		text-underline-offset: 0.2em;
 	}
 </style>

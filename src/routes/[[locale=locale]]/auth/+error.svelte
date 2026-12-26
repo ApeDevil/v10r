@@ -7,10 +7,6 @@ import { goto } from '$app/navigation';
 import { page } from '$app/state';
 </script>
 
-<svelte:head>
-	<title>{page.status} — {m.auth_error_title()}</title>
-</svelte:head>
-
 <ErrorDisplay
 	status={page.status}
 	message={page.error?.message}

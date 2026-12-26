@@ -114,7 +114,7 @@ export function pressureView(adaptation: ResourceAdaptation, locale: Locale) {
 			status: { kind: row.status, name: say(STATUS_NAME[row.status]) },
 		})),
 		links: {
-			ced: `${localizeHref('/ced', { locale })}#budgets`,
+			ced: `${localizeHref('/cost-efficiency', { locale })}#budgets`,
 			assurance: `${localizeHref('/assurance', { locale })}#criticality`,
 		},
 	};

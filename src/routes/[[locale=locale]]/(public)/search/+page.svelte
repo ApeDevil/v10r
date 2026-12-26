@@ -3,35 +3,38 @@ import { BackLink, PageHeader } from '#lib/components/composites/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import { localizeHref } from '#lib/i18n/runtime.ts';
 import * as m from '#lib/paraglide/messages.js';
-import { type SearchResult, type SearchSurface, SURFACE_ORDER } from '#lib/search/types.ts';
+import { SEARCH_GROUP_ORDER, type SearchGroup, type SearchResult, searchGroupOf } from '#lib/search/types.ts';
 import type { PageProps } from './$types';
 
 let { data }: PageProps = $props();
 
-const GROUP_LABEL: Record<SearchSurface, string> = {
+const GROUP_LABEL: Record<SearchGroup, string> = {
 	page: 'Pages',
 	showcase: 'Showcases',
 	section: 'Elements',
+	pattern: 'Patterns',
 	doc: 'Docs',
 	blog: 'Blog',
 };
 
-const SURFACE_ICON: Record<SearchSurface, string> = {
+const GROUP_ICON: Record<SearchGroup, string> = {
 	page: 'i-lucide-file-text',
 	showcase: 'i-lucide-view',
 	section: 'i-lucide-component',
+	pattern: 'i-lucide-library',
 	doc: 'i-lucide-book-open',
 	blog: 'i-lucide-newspaper',
 };
 
 const grouped = $derived.by(() => {
-	const map = new Map<SearchSurface, SearchResult[]>();
+	const map = new Map<SearchGroup, SearchResult[]>();
 	for (const r of data.results) {
-		const arr = map.get(r.surface) ?? [];
+		const group = searchGroupOf(r);
+		const arr = map.get(group) ?? [];
 		arr.push(r);
-		map.set(r.surface, arr);
+		map.set(group, arr);
 	}
-	return SURFACE_ORDER.filter((s) => map.has(s)).map((s) => ({ surface: s, items: map.get(s) ?? [] }));
+	return SEARCH_GROUP_ORDER.filter((name) => map.has(name)).map((name) => ({ name, items: map.get(name) ?? [] }));
 });
 
 function hrefFor(r: SearchResult): string {
@@ -69,14 +72,14 @@ function segments(snippet: string, highlight?: [number, number][]) {
 	{:else if data.results.length === 0}
 		<p class="search-empty">No results found for “{data.q}”.</p>
 	{:else}
-		{#each grouped as group (group.surface)}
+		{#each grouped as group (group.name)}
 			<section class="search-group">
-				<h2 class="search-group-heading">{GROUP_LABEL[group.surface]}</h2>
+				<h2 class="search-group-heading">{GROUP_LABEL[group.name]}</h2>
 				<ul class="search-list">
 					{#each group.items as r (r.id)}
 						<li>
 							<a class="search-result" href={hrefFor(r)}>
-								<span class={`${r.icon ?? SURFACE_ICON[r.surface]} search-result-icon`} aria-hidden="true"></span>
+								<span class={`${r.icon ?? GROUP_ICON[r.surface]} search-result-icon`} aria-hidden="true"></span>
 								<span class="search-result-body">
 									<span class="search-result-title">
 										{r.title}

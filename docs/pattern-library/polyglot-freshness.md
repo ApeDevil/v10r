@@ -1,6 +1,6 @@
 ---
 title: "Polyglot freshness"
-description: "Keeps references between Postgres and Neo4j valid without cross-store foreign keys: retire the Postgres row first, record a graph-cleanup obligation, close it…"
+description: "Keeps two databases in agreement when something is deleted or changed."
 category: "Databases & Storage"
 ---
 

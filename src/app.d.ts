@@ -46,6 +46,7 @@ declare global {
 			style: import('#lib/styles/random/types.ts').ResolvedStyle;
 			/** Per-page title fragment. Layout renders `${title} - ${BRAND_NAME}`. Omit on the homepage and the layout falls back to BRAND_NAME alone. */
 			title?: string;
+			showcaseHead?: import('#lib/showcases/head.ts').ShowcaseHead | null;
 		}
 		interface PageState {
 			viewerOpen?: boolean;

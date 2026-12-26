@@ -1,7 +1,9 @@
+import type { SearchGroup } from '#lib/search/types.ts';
+
 /** Display group for an item. Command items (panel/action/recent) are filtered
- *  client-side; search surfaces (page/showcase/section/doc/blog) arrive already
+ *  client-side; search surfaces (page/showcase/section/pattern/doc/blog) arrive already
  *  matched by the search engine and are rendered as-is. */
-export type CommandPaletteItemType = 'page' | 'action' | 'recent' | 'panel' | 'showcase' | 'section' | 'doc' | 'blog';
+export type CommandPaletteItemType = SearchGroup | 'action' | 'recent' | 'panel';
 
 export interface CommandPaletteItem {
 	id: string;

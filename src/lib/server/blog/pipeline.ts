@@ -17,7 +17,7 @@ import { isLocale } from '#lib/i18n/index.ts';
 import { DOCUMENT_TARGETS } from '#lib/read-aloud/prose.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
 import { wholeReadingHtml } from '#lib/server/narration/index.ts';
-import { getHighlighter } from '#lib/server/shiki.ts';
+import { CODE_THEMES, getHighlighter } from '#lib/server/shiki.ts';
 import {
 	type NarrationOptions,
 	type NarrationReport,
@@ -96,9 +96,7 @@ async function buildProcessor(): Promise<BlogProcessor> {
 			.use(remarkRehype, { allowDangerousHtml: true })
 			.use(rehypeSlug)
 			.use(rehypeToc)
-			.use(rehypeShikiFromHighlighter, highlighter, {
-				themes: { light: 'github-light', dark: 'github-dark' },
-			})
+			.use(rehypeShikiFromHighlighter, highlighter, CODE_THEMES)
 			.use(rehypeRewriteR2)
 			.use(rehypeResolveLinks)
 			.use(rehypeSanitize, blogSanitizeSchema)

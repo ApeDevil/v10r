@@ -1,6 +1,6 @@
 ---
 title: "Grant requests"
-description: "A request-approve-expire workflow where users request a named capability, an admin approves or denies it, and pending requests auto-expire after 14 days."
+description: "People ask for access, an administrator decides, and requests expire."
 category: "Identity & Access"
 ---
 

@@ -70,6 +70,7 @@
 		"cost:settled": "node --experimental-strip-types scripts/cost/settled-window.ts",
 		"perf:snapshot": "NODE_ENV=production bun run build && NODE_ENV=production bun run scripts/perf/snapshot.ts",
 		"quality:opacity": "bun run scripts/quality/no-token-opacity.ts",
+		"quality:legibility": "node --experimental-strip-types scripts/frontend/legibility/run.ts",
 		"perf:cold-start": "bash scripts/perf/cold-start.sh",
 		"perf:scenarios": "bun run scripts/perf/scenarios.ts",
 		"afs:break-even": "bun scripts/afs/break-even/run.ts",

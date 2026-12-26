@@ -333,7 +333,7 @@ function canEdit(c: PublicComment): boolean {
 		background: var(--color-bg);
 	}
 	.comment.moderated {
-		opacity: 0.6;
+		--color-fg: var(--color-muted);
 	}
 	.comment-head {
 		display: flex;
@@ -350,9 +350,6 @@ function canEdit(c: PublicComment): boolean {
 		padding: 2px 6px;
 		background: color-mix(in srgb, var(--color-muted) 15%, transparent);
 		border-radius: var(--radius-sm);
-	}
-	.edited {
-		opacity: 0.6;
 	}
 	.comment-body {
 		margin: 0;

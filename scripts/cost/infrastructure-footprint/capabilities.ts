@@ -31,7 +31,12 @@ export const CAPABILITIES: readonly FootprintCapability[] = [
 		name: 'Read a page, in three languages',
 		smallest: 'static-only',
 		async use(visitor) {
-			for (const address of ['/ced', '/de/ced', '/ru/ced', '/docs/foundation/principles']) {
+			for (const address of [
+				'/cost-efficiency',
+				'/de/cost-efficiency',
+				'/ru/cost-efficiency',
+				'/docs/foundation/principles',
+			]) {
 				const answer = await visitor.ask(address);
 				if (answer.answeredBy !== 'file') return refused(`${address} is not a file`);
 			}

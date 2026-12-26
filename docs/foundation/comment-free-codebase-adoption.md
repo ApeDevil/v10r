@@ -1,3 +1,7 @@
+---
+description: "How to carry the comment-free default into another project, prune an existing codebase and hold the rule in review."
+---
+
 # Adopting a Comment-Free Codebase
 
 How to carry the comment-free default into another project: the rule an agent follows, how to prune

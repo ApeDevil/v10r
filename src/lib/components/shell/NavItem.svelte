@@ -7,7 +7,7 @@
 
 import { untrack } from 'svelte';
 import { IconButton } from '#lib/components/primitives/icon-button/index.ts';
-import { deLocalizeHref, localizeHref } from '#lib/i18n/index.ts';
+import { localizeHref } from '#lib/i18n/index.ts';
 import type { LabelFn, NavChild } from '#lib/nav/index.ts';
 import { cn } from '#lib/utils/cn.ts';
 import { page } from '$app/state';
@@ -22,6 +22,7 @@ interface Props {
 	label: LabelFn;
 	children?: NavChild[];
 	menu?: NavChild[];
+	active?: boolean;
 	forceExpanded?: boolean;
 	useFlyout?: boolean;
 	class?: string;
@@ -33,18 +34,13 @@ let {
 	label,
 	children = [],
 	menu = children,
+	active = false,
 	forceExpanded = false,
 	useFlyout = true,
 	class: className,
 }: Props = $props();
 
 let isDropdownOpen = $state(false);
-
-const isActive = $derived.by(() => {
-	const path = deLocalizeHref(page.url.pathname);
-	const covers = (root: string) => path === root || (root !== '/' && path.startsWith(`${root}/`));
-	return covers(href) || children.some((child) => covers(child.href));
-});
 
 function toggleDropdown(e: MouseEvent) {
 	e.preventDefault();
@@ -70,7 +66,7 @@ const hasDropdownChildren = $derived(menu.length > 0 && !useFlyout);
 {#snippet navLink()}
 	<NavLink
 		href={localizeHref(href)}
-		active={isActive}
+		{active}
 		style="min-height: var(--sidebar-item-size)"
 		class={cn(
 			'flex items-center no-underline text-muted rounded-md transition-all duration-fast whitespace-nowrap relative hover:bg-fg-alpha hover:text-fg focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 motion-reduce:transition-none',
@@ -107,7 +103,7 @@ const hasDropdownChildren = $derived(menu.length > 0 && !useFlyout);
 					class={cn(
 						'absolute right-0 text-icon-sm transition-all duration-fast motion-reduce:transition-none',
 						isDropdownOpen && 'rotate-90 motion-reduce:rotate-0',
-						isActive && 'nav-active-chevron'
+						active && 'nav-active-chevron'
 					)}
 					onclick={toggleDropdown}
 					label={isDropdownOpen ? 'Close submenu' : 'Open submenu'}

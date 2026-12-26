@@ -132,6 +132,16 @@ describe('staticDeliveryRoutes', () => {
 		expect(personal).toMatchObject({ answeredBy: 'function', target: `${PUBLIC_ROUTE_PREFIX}/impressum` });
 	});
 
+	it('sends the former address of a moved page to the present one, in every language', () => {
+		for (const [from, to] of [
+			['/ced', '/cost-efficiency'],
+			['/de/ced', '/de/cost-efficiency'],
+			['/ru/ced/', '/ru/cost-efficiency'],
+		])
+			expect(request(from)).toMatchObject({ answeredBy: 'route', status: 308, headers: { Location: to } });
+		expect(request('/ced-notes').status).not.toBe(308);
+	});
+
 	it('sends the web app manifest of each language as a manifest (#317)', () => {
 		for (const address of ['/manifest.webmanifest', '/de/manifest.webmanifest']) {
 			const answer = request(address);
@@ -171,22 +181,6 @@ describe('staticDeliveryRoutes', () => {
 				expect(request(page, { cookie: `a=b; ${name}=${signed}; c=d` })).toMatchObject(fromFunction);
 			for (const cookie of ['v10r_debug_owner=1', 'v10r_style=%7B%22pid%22%3A%22CP_ab12%22%7D'])
 				expect(request(page, { cookie })).toMatchObject(fromFunction);
-			expect(request(page, {}, 'POST')).toMatchObject(fromFunction);
-			expect(request(`${page}/__data.json`)).toMatchObject(fromFunction);
-		}
-	});
-
-	it('sends a visitor without a session to sign-in in their language, and leaves everyone else to the page (#414)', () => {
-		const fromFunction = { answeredBy: 'function', target: `${PUBLIC_ROUTE_PREFIX}/showcases/notifications/send` };
-		for (const prefix of ['', '/de', '/ru']) {
-			const page = `${prefix}/showcases/notifications/send`;
-			for (const cookie of ['', 'PARAGLIDE_LOCALE=ru', 'better-auth.session_token=forged', 'v10r_debug_owner=1']) {
-				const answer = request(page, { cookie });
-				expect(answer).toMatchObject({ answeredBy: 'route', status: 303 });
-				expect(answer.headers).toMatchObject({ Location: `${prefix}/auth/login`, 'Cache-Control': 'private, no-store' });
-			}
-			for (const name of ['better-auth.session_token', '__Secure-better-auth.session_token'])
-				expect(request(page, { cookie: `a=b; ${name}=${signed}; c=d` })).toMatchObject(fromFunction);
 			expect(request(page, {}, 'POST')).toMatchObject(fromFunction);
 			expect(request(`${page}/__data.json`)).toMatchObject(fromFunction);
 		}

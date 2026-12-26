@@ -1,7 +1,7 @@
 <script lang="ts">
 import { MODELS, MODELS_BY_ID } from '#lib/3d/models.ts';
 import { SceneCard, ViewerDialog } from '#lib/components/3d/index.ts';
-import { BackLink, NavGrid, PageHeader, ShowcaseDocs } from '#lib/components/composites/index.ts';
+import { BackLink, NavGrid, ShowcaseHead } from '#lib/components/composites/index.ts';
 import { LinkCard } from '#lib/components/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
@@ -46,17 +46,7 @@ function closeViewer() {
 }
 </script>
 <PageContainer width="default" class="pt-7">
-	<PageHeader
-		title={m.showcase_3d_title()}
-		description={m.showcase_3d_description()}
-		breadcrumbs={[
-			{ label: m.nav_home(), href: '/' },
-			{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
-			{ label: m.showcase_3d_title() }
-		]}
-	>
-		<ShowcaseDocs />
-	</PageHeader>
+	<ShowcaseHead />
 
 	<NavGrid>
 		{#each MODELS as model (model.id)}

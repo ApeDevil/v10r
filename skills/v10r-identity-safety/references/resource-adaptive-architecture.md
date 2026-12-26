@@ -70,7 +70,7 @@ _What each check covers and its current result (generated ledger)._
 - [Scale-Appropriate Architecture](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/scale-appropriate-architecture.md) — The binding limits of the scale model are the allowances whose share is read as pressure.
 - [Software Assurance](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/software-assurance.md) — Criticality decides how strongly a claim is held: essential guarantees are tested and never degrade, optional ones may.
 - [AI daily token budget](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/ai-token-budget.md) — The hard caps the pressure reads and never replaces: optional work is refused while the shared budget is unreadable.
-- [Rate limiting](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/rate-limiting.md) — The inner layers: per address and per class, falling back to one count per instance only where that is declared.
+- [Rate limiting](rate-limiting.md) — The inner layers: per address and per class, falling back to one count per instance only where that is declared.
 - [Resilience policy](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/resilience-policy.md) — One call's retries and deadlines; the pressure read backs off with jitter instead of retrying.
 - [Static delivery](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/static-delivery.md) — What never degrades: a page the same for everyone is a file and spends no scarce resource.
 - [Intent-Driven Execution](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/intent-driven-execution.md) — The other half of program #195: work that waits for intent spends nothing until it is needed, this bounds it once it runs.

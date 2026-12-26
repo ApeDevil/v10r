@@ -1,6 +1,6 @@
 ---
 title: "Virtualized rendering"
-description: "A long list costs the size of the viewport instead of the size of the data; the windowing arithmetic lives in a pure module so its edge cases are testable…"
+description: "Scrolls through thousands of rows as smoothly as through twenty."
 category: "Interaction Velocity"
 ---
 

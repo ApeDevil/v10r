@@ -22,10 +22,19 @@ interface Props {
 	error: string;
 	multimodal?: boolean;
 	multimodalAvailable: boolean;
+	rerunnable?: boolean;
 	onrun: () => void;
 }
 
-let { embed, loading, error, multimodal = $bindable(false), multimodalAvailable, onrun }: Props = $props();
+let {
+	embed,
+	loading,
+	error,
+	multimodal = $bindable(false),
+	multimodalAvailable,
+	rerunnable = true,
+	onrun,
+}: Props = $props();
 
 let canvasEl = $state<HTMLCanvasElement | null>(null);
 
@@ -96,14 +105,14 @@ function barWidth(n: number): number {
 			label="Embed the image itself (multimodal)"
 			disabled={!multimodalAvailable || loading}
 		/>
-		<Button type="button" variant="outline" size="sm" onclick={onrun} disabled={loading}>
+		<Button type="button" variant="outline" size="sm" onclick={onrun} disabled={!rerunnable || loading}>
 			{#if loading}<Spinner size="sm" class="mr-2" />{/if}
 			<span class="i-lucide-refresh-cw text-icon-sm mr-1" aria-hidden="true"></span>
 			Re-embed
 		</Button>
 	</div>
 
-	{#if !multimodalAvailable}
+	{#if rerunnable && !multimodalAvailable}
 		<p class="text-fluid-xs text-muted">
 			Multimodal image embedding needs a preview model that isn't configured — showing the text-caption embedding.
 		</p>
@@ -160,6 +169,7 @@ function barWidth(n: number): number {
 			</ul>
 		</section>
 
+		{#if embed.vector}
 		<section class="embed-block" aria-labelledby="embed-heatmap-h">
 			<h4 id="embed-heatmap-h" class="text-fluid-sm font-semibold">
 				The vector, dimension by dimension
@@ -196,6 +206,7 @@ function barWidth(n: number): number {
 				lands among a tiny fixed set of concepts.
 			</p>
 		</section>
+		{/if}
 	{/if}
 </div>
 

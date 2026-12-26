@@ -32,7 +32,7 @@ const CRITICAL_PAIRS: Array<{ fg: keyof PaletteColors; bg: keyof PaletteColors; 
 	{ fg: 'fg', bg: 'bg', minRatio: 4.5 },
 	{ fg: 'body', bg: 'bg', minRatio: 4.5 },
 	{ fg: 'heading', bg: 'bg', minRatio: 4.5 },
-	{ fg: 'muted', bg: 'bg', minRatio: 3 },
+	{ fg: 'muted', bg: 'bg', minRatio: 4.5 },
 	{ fg: 'on-primary-container', bg: 'primary-container', minRatio: 4.5 },
 	{ fg: 'on-secondary', bg: 'secondary', minRatio: 4.5 },
 	{ fg: 'on-primary', bg: 'primary', minRatio: 4.5 },

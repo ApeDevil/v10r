@@ -1,6 +1,6 @@
 ---
 title: "Turn trace as OpenTelemetry GenAI spans"
-description: "Projects a recorded turn trace onto invoke_agent, chat and execute_tool spans with GenAI semantic-convention names, v10r facts under v10r.*, and no content by…"
+description: "Shows how an AI assistant behaves in daily use."
 category: "AI"
 ---
 

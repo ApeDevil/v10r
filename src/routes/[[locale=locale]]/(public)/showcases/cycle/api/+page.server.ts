@@ -1,8 +1,6 @@
 import { executeCycle } from '#lib/server/showcases/cycle/index.ts';
 import type { SimulateError } from '#lib/showcases/cycle/types.ts';
-import type { Actions, PageServerLoad } from './$types';
-
-export const load: PageServerLoad = async () => ({});
+import type { Actions } from './$types';
 
 export const actions: Actions = {
 	run: async ({ request }) => {
@@ -14,7 +12,6 @@ export const actions: Actions = {
 		const result = await executeCycle({ label, simulateError }, 'api');
 
 		return {
-			title: 'API Cycle - Request Cycle - Showcases',
 			trace: result.trace,
 			success: result.success,
 			error: result.error,

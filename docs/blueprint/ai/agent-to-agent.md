@@ -1,3 +1,7 @@
+---
+description: "The app serves a specialist agent over A2A and delegates to agents on its list with approval."
+---
+
 # Agent to agent — A2A specialist agents
 
 **Maturity: built** (server, client, assistant-driven delegation and a cross-language interop

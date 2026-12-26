@@ -1,6 +1,6 @@
 /**
  * The words of the MCP 3D showcase, resolved in the build for the locale being written (as the 3D
- * hub's `spatial-copy.ts` and `/ced`'s `page-copy.ts` do). Only `+page.server.ts` imports this:
+ * hub's `spatial-copy.ts` and `/cost-efficiency`'s `page-copy.ts` do). Only `+page.server.ts` imports this:
  * the page's prose travels in its data in one language, instead of in its script in all three.
  * The component imports only the type.
  *
@@ -13,7 +13,6 @@ import * as m from '#lib/paraglide/messages.js';
 type Message = (inputs: Record<string, never>, options: { locale: Locale }) => string;
 
 const MCP_3D = {
-	breadcrumb: m.showcase_3d_mcp_breadcrumb,
 	catABody: m.showcase_3d_mcp_cat_a_body,
 	catATitle: m.showcase_3d_mcp_cat_a_title,
 	catBBody: m.showcase_3d_mcp_cat_b_body,
@@ -57,10 +56,8 @@ const MCP_3D = {
 	connectRevoke: m.showcase_3d_mcp_connect_revoke,
 	definitionHeading: (_: unknown, options: { locale: Locale }) =>
 		m.showcase_3d_mcp_definition_heading({ bytes: '{bytes}' }, options),
-	description: m.showcase_3d_mcp_description,
 	scopeBody: m.showcase_3d_mcp_scope_body,
 	scopeTitle: m.showcase_3d_mcp_scope_title,
-	title: m.showcase_3d_mcp_title,
 } satisfies Record<string, Message>;
 
 export type Mcp3dCopy = { [Key in keyof typeof MCP_3D]: string };

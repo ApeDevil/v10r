@@ -94,13 +94,12 @@ in `#lib/server/http/static-delivery.ts`:
   only in a browser that remembers a sign-in (`#lib/state/account-shell.svelte.ts`, #203). A page
   served as a file never reads the account in its load (`static-delivery.gate.test.ts`).
 
-A page declared dynamic has no file, so each request is a render, with three exceptions (#414, #532).
+A page declared dynamic has no file, so each request is a render, with two exceptions (#414, #532).
 `FORM_PAGE_FILES` names the form pages whose load takes no argument and whose component reads no account: the build writes their blank
 form as a file (`scripts/build/form-page-files.ts`), and only a post, a client navigation's data
 request or a personal shell runs the function. `SIGNED_OUT_PAGE_FILES` names pages that differ only by
-account: their file answers a request without a session-shaped cookie, the function every other. `SIGN_IN_FIRST_PAGES` names the pages that do nothing
-for a visitor without an account but send them to sign-in: the routing table sends them there when
-no cookie has the shape of a session, and the page's load still decides for every other request.
+account: their file answers a request without a session-shaped cookie, the function every other. A showcase
+that only works with an account belongs here too: signed out, its load returns an example and nothing else.
 Each such page renders at most 60 times per minute per instance for all visitors without an account
 together, and as often for each account (`DYNAMIC_RENDER_BUDGET`, hook `dynamicRenderBudget`); past that the request gets a 503 before its load reads anything.
 

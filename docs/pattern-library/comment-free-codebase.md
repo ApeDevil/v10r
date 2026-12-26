@@ -1,6 +1,6 @@
 ---
 title: "Comment-Free Codebase"
-description: "Source code carries no comments by default: names, structure, types, schemas, constraints, tests and owning documents carry the meaning, and a comment stays…"
+description: "Code whose names explain it, so it needs almost no comments."
 category: "Docs & Agent Experience"
 ---
 

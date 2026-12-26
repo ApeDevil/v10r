@@ -1,6 +1,6 @@
 ---
 title: "Design philosophy & three-tier theming"
-description: "Five content-first, accessibility-driven design principles paired with a three-tier token system (primitives → semantic tokens → component usage) flowing from…"
+description: "Five design rules and named colours that keep every page consistent."
 category: "UI Components & Design System"
 ---
 

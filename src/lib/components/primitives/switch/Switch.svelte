@@ -4,15 +4,19 @@ import { enclosingFormField } from '#lib/components/primitives/form-field-contex
 import { cn } from '#lib/utils/cn.ts';
 import { type SwitchVariants, switchRootVariants, switchThumbVariants } from './switch';
 
-interface Props extends SwitchVariants {
-	id?: string;
-	checked?: boolean;
-	disabled?: boolean;
-	label?: string;
-	class?: string;
-	/** Callback fired when checked state changes. Use instead of bind:checked in list contexts. */
-	onCheckedChange?: (checked: boolean) => void;
-}
+type Name = { label: string; 'aria-label'?: never } | { label?: never; 'aria-label': string };
+
+type Props = Name &
+	SwitchVariants & {
+		id?: string;
+		checked?: boolean;
+		disabled?: boolean;
+		/** Names the switch where its visible label alone does not say what it switches. */
+		'aria-labelledby'?: string;
+		class?: string;
+		/** Callback fired when checked state changes. Use instead of bind:checked in list contexts. */
+		onCheckedChange?: (checked: boolean) => void;
+	};
 
 let {
 	id: propId,
@@ -20,6 +24,8 @@ let {
 	disabled = false,
 	size = 'md',
 	label,
+	'aria-label': ariaLabel,
+	'aria-labelledby': ariaLabelledby,
 	class: className,
 	onCheckedChange,
 }: Props = $props();
@@ -36,7 +42,7 @@ const id = propId ?? field?.fieldId ?? uid;
 			bind:checked
 			{disabled}
 			{id}
-			aria-labelledby={field?.labelId}
+			aria-labelledby={ariaLabelledby ?? field?.labelId ?? `${id}-label`}
 			aria-describedby={field?.describedBy}
 			{onCheckedChange}
 			class={cn(switchRootVariants({ size }))}
@@ -44,6 +50,7 @@ const id = propId ?? field?.fieldId ?? uid;
 			<SwitchPrimitive.Thumb class={cn(switchThumbVariants({ size }))} />
 		</SwitchPrimitive.Root>
 		<label
+			id="{id}-label"
 			for={id}
 			class={cn('text-fluid-sm text-fg cursor-pointer select-none', {
 				'opacity-50 cursor-not-allowed': disabled
@@ -57,6 +64,9 @@ const id = propId ?? field?.fieldId ?? uid;
 		<SwitchPrimitive.Root
 			bind:checked
 			{disabled}
+			{id}
+			aria-label={ariaLabel}
+			aria-describedby={field?.describedBy}
 			{onCheckedChange}
 			class={cn(switchRootVariants({ size }), className)}
 		>

@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Alert, Card, ConfirmDialog, NavSection } from '#lib/components/composites/index.ts';
+import { Alert, Card, ConfirmDialog, SectionList } from '#lib/components/composites/index.ts';
 import { Cluster, Stack } from '#lib/components/layout/index.ts';
 import {
 	Badge,
@@ -69,13 +69,10 @@ function handleActionResult() {
 	};
 }
 </script>
-{#if data.error}
-		<Alert variant="error" title="Database Error">
-			<code>{data.error}</code>
-			<p>Use the Reset Data button to seed the graph, or check your Neo4j connection.</p>
-		</Alert>
+{#if data.outage}
+		<Alert variant="info" title={data.outage.title} description={data.outage.description} />
 	{:else}
-		<NavSection {sections} ariaLabel="Model sections" />
+		<SectionList {sections} />
 
 		<Stack gap="6">
 			<section id="labels">
@@ -113,7 +110,7 @@ function handleActionResult() {
 							</Table>
 						</div>
 					{:else}
-						<Typography variant="muted" as="p">No labels found. Use Reset Data to seed the graph.</Typography>
+						<Typography variant="muted" as="p">{data.fillingNote}</Typography>
 					{/if}
 				</Card>
 			</section>
@@ -153,7 +150,7 @@ function handleActionResult() {
 							</Table>
 						</div>
 					{:else}
-						<Typography variant="muted" as="p">No relationship types found. Use Reset Data to seed the graph.</Typography>
+						<Typography variant="muted" as="p">{data.fillingNote}</Typography>
 					{/if}
 				</Card>
 			</section>
@@ -185,7 +182,7 @@ function handleActionResult() {
 							ariaLabel="Tech stack knowledge graph"
 						/>
 					{:else}
-						<Typography variant="muted" as="p">No graph data. Click Reset Data to seed the knowledge graph.</Typography>
+						<Typography variant="muted" as="p">{data.fillingNote}</Typography>
 					{/if}
 				</Card>
 			</section>

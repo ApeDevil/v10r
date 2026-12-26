@@ -2,7 +2,7 @@
  * Resource-adaptive operation as the canonical page states it (`docs/foundation/cost-efficient-design.md`,
  * "Resource-adaptive operation"): criticality, budgets in layers, what each dependency's failure
  * changes, what each safety and privacy claim rests on, the billed units per day and the work that
- * waits for intent. Three public pages each draw one part of it (`/ced`, `/scalability`,
+ * waits for intent. Three public pages each draw one part of it (`/cost-efficiency`, `/scalability`,
  * `/assurance`); none writes it a second time. A table that no longer reads throws, so a page that
  * disagrees with its source fails the build.
  */

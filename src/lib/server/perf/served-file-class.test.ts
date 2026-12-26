@@ -19,7 +19,10 @@ describe('served file class', () => {
 			encoding: 'unknown',
 		});
 		expect(classifyServedFile('api/search-index/en')).toMatchObject({ byteClass: 'data', encoding: 'gzip' });
-		expect(classifyServedFile('de/ced/__data.json')).toMatchObject({ byteClass: 'data', cache: 'revalidated' });
+		expect(classifyServedFile('de/cost-efficiency/__data.json')).toMatchObject({
+			byteClass: 'data',
+			cache: 'revalidated',
+		});
 		expect(classifyServedFile('docs/foundation/prd.md').byteClass).toBe('document');
 		expect(classifyServedFile('_app/immutable/assets/manifold.x.wasm').byteClass).toBe('script');
 	});
@@ -58,6 +61,16 @@ describe('font view bound', () => {
 
 	it('reads only faces that fetch a file, with their subset', () => {
 		expect(fontFaces(css).map((face) => face.subset)).toEqual(['latin', 'cyrillic']);
+	});
+
+	it('names the file alone, whether the stylesheet addresses it relatively or from the root', () => {
+		const rule = (address: string) => `@font-face{font-family:Inter;src:url(${address}) format("woff2")}`;
+		for (const address of [
+			'./inter-latin-wght-normal.x.woff2',
+			'/_app/immutable/assets/inter-latin-wght-normal.x.woff2',
+		]) {
+			expect(fontFaces(rule(address)).map((face) => face.file)).toEqual(['inter-latin-wght-normal.x.woff2']);
+		}
 	});
 
 	it('takes the heaviest locale and grows when a style gains a face', () => {

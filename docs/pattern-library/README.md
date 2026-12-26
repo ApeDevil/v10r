@@ -2,7 +2,7 @@
 
 > Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-One page per pattern record — 196 patterns (86 deep cards / 110 index rows) across 29 categories. Each page points to the docs that explain the pattern, the code that implements it, and the showcase that proves it; **bold** entries are deep-tier cards with invariants and emulation notes.
+One page per pattern record — 198 patterns (105 deep cards / 93 index rows) across 29 categories. Each page points to the docs that explain the pattern, the code that implements it, and the showcase that proves it; **bold** entries are deep-tier cards with invariants and emulation notes.
 
 This README is the GitHub navigation hub; in-app, this directory is the Pattern Library docs section — the catalog lives at `/docs/pattern-library` and every page below at `/docs/pattern-library/<id>`.
 
@@ -11,7 +11,7 @@ This README is the GitHub navigation hub; in-app, this directory is the Pattern 
 - [**Multi-client core**](./multi-client-core.md)
 - [Middleware hook chain](./middleware-hook-chain.md)
 - [REST API conventions](./rest-api-conventions.md)
-- [Error handling](./error-handling.md)
+- [**Error handling**](./error-handling.md)
 - [State management](./state-management.md)
 - [Deployment target](./deployment-target.md)
 - [Testing infrastructure](./testing-infrastructure.md)
@@ -35,18 +35,18 @@ This README is the GitHub navigation hub; in-app, this directory is the Pattern 
 
 ### App Shell & Navigation
 
-- [Shell layout](./app-shell-layout.md)
-- [Responsive sidebar](./responsive-sidebar.md)
+- [**Shell layout**](./app-shell-layout.md)
+- [**Responsive sidebar**](./responsive-sidebar.md)
 - [Navigation structure & progressive disclosure](./navigation-structure.md)
 - [Keyboard shortcuts registry + help modal](./keyboard-shortcuts.md)
-- [Modals & layer stack](./modal-layer-stack.md)
-- [Toasts](./toasts.md)
+- [**Modals & layer stack**](./modal-layer-stack.md)
+- [**Toasts**](./toasts.md)
 - [Session lifecycle UI](./session-lifecycle-ui.md)
-- [Loading states](./loading-states.md)
+- [**Loading states**](./loading-states.md)
 - [Empty states](./empty-states.md)
 - [Page header](./page-header.md)
 - [Quick search command palette](./command-palette.md)
-- [Visitor style resolution](./visitor-style-resolution.md)
+- [**Visitor style resolution**](./visitor-style-resolution.md)
 
 ### UI Components & Design System
 
@@ -61,18 +61,18 @@ This README is the GitHub navigation hub; in-app, this directory is the Pattern 
 
 ### Forms & Validation
 
-- [Schema-validated forms](./schema-validated-forms.md)
+- [**Schema-validated forms**](./schema-validated-forms.md)
 - [Validation timing](./validation-timing.md)
 - [Multi-step and dynamic forms](./multi-step-forms.md)
-- [Auth forms](./auth-forms.md)
-- [File uploads](./file-uploads.md)
+- [**Auth forms**](./auth-forms.md)
+- [**File uploads**](./file-uploads.md)
 - [**Dynamic attributes**](./dynamic-attributes.md)
 - [**Form draft recovery**](./form-draft-recovery.md)
 
 ### Internationalization (i18n)
 
-- [Locale routing](./locale-routing.md)
-- [Translated messages](./translated-messages.md)
+- [**Locale routing**](./locale-routing.md)
+- [**Translated messages**](./translated-messages.md)
 - [Formatting & CLDR plural correctness](./locale-formatting.md)
 - [Translated database content](./translated-database-content.md)
 
@@ -104,18 +104,19 @@ This README is the GitHub navigation hub; in-app, this directory is the Pattern 
 
 ### Identity & Access
 
-- [Passwordless auth](./passwordless-auth.md)
-- [OAuth sign-in](./oauth-sign-in.md)
-- [Route guards & per-route authorization](./route-guards.md)
+- [**Passwordless auth**](./passwordless-auth.md)
+- [**OAuth sign-in**](./oauth-sign-in.md)
+- [**Route guards & per-route authorization**](./route-guards.md)
 - [Grant requests](./grant-requests.md)
 - [Passkeys](./passkeys.md)
 - [Step-up verification](./step-up-verification.md)
+- [**Cross-device sign-in**](./cross-device-sign-in.md)
 
 ### Anti-Abuse
 
 - [ALTCHA proof-of-work captcha](./proof-of-work-captcha.md)
 - [Honeypot](./honeypot.md)
-- [Rate limiting](./rate-limiting.md)
+- [**Rate limiting**](./rate-limiting.md)
 - [AI daily token budget](./ai-token-budget.md)
 - [Bot decision & abuse audit](./bot-decision-audit.md)
 - [**Resource Entitlement**](./resource-entitlement.md)
@@ -210,7 +211,7 @@ This README is the GitHub navigation hub; in-app, this directory is the Pattern 
 
 ### Content & Blog
 
-- [Blog engine](./blog-engine.md)
+- [**Blog engine**](./blog-engine.md)
 - [Comments](./comments.md)
 - [Markdown pipeline and custom syntax](./markdown-pipeline.md)
 - [Markdown editor](./markdown-editor.md)
@@ -230,6 +231,7 @@ This README is the GitHub navigation hub; in-app, this directory is the Pattern 
 
 - [**Multi-source aggregation**](./multi-source-aggregation.md)
 - [**Name check**](./name-check.md)
+- [**One-time payment**](./one-time-payment.md)
 
 ### Interaction Velocity
 

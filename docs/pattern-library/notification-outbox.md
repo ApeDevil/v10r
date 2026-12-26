@@ -1,6 +1,6 @@
 ---
 title: "Notification router, outbox and delivery worker"
-description: "sendNotification() writes an in-app record, evaluates the settings matrix per channel, then queues outbox rows delivered by an in-process worker on containers…"
+description: "Makes sure a notification is sent once, even when a service is down for a while."
 category: "Notifications"
 ---
 

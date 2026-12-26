@@ -1,3 +1,7 @@
+---
+description: "Navigate a product hierarchy through small 3D pictures that say what each product class is."
+---
+
 # 3D Product Browser: Functional Glyphs
 
 Navigating a product hierarchy through small 3D pictures that say what a product class *is*:

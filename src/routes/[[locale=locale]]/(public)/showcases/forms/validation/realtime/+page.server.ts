@@ -5,7 +5,7 @@ import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async () => {
 	const form = await superValidate(valibot(realtimeSchema));
-	return { title: 'Realtime - Validation - Showcases', form };
+	return { form };
 };
 
 export const actions: Actions = {

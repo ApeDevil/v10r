@@ -1,6 +1,6 @@
 ---
 title: "Pattern MCP"
-description: "A read-only local stdio MCP server that exposes v10r's curated pattern registry (docs, code, tests, invariants) to coding agents so they can emulate patterns…"
+description: "Lets an AI coding tool on your computer read this library."
 category: "Architecture & Request Pipeline"
 ---
 

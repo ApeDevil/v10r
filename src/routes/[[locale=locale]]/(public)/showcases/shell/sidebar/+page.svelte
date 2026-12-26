@@ -39,8 +39,9 @@ const sections = $derived([
 	<p>Resize the browser window to see the sidebar behavior change:</p>
 	<ul>
 		<li><strong>Mobile (&lt;768px):</strong> Drawer + FAB (bottom-right)</li>
-		<li><strong>Tablet (768-1023px):</strong> Rail with click-to-expand</li>
-		<li><strong>Desktop (1024px+):</strong> Rail with hover-to-expand</li>
+		<li><strong>Tablet (768-1023px):</strong> Rail that opens on hover</li>
+		<li><strong>Small desktop (1024-1199px):</strong> Rail that opens on hover; a button keeps it open</li>
+		<li><strong>Desktop (1200px+):</strong> Open from the first visit, until the reader closes it</li>
 	</ul>
 </section>
 
@@ -65,7 +66,7 @@ const sections = $derived([
 	</ul>
 
 	<p class="note">
-		Try expanding the sidebar (hover on desktop, click on tablet) to see the navigation dropdowns
+		Open the sidebar to see the navigation dropdowns
 		and user menu. The chevron rotates 90° when open.
 	</p>
 </section>

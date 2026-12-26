@@ -1,3 +1,7 @@
+---
+description: "An assistant describes a solid as data, never as code, and one deterministic engine builds it."
+---
+
 # Parametric Modeling (MCP 3D)
 
 An assistant describes a solid as a **parametric model** — a typed feature graph of

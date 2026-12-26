@@ -1,5 +1,5 @@
 <script lang="ts">
-import { BackLink, NavSection, PageHeader, ShowcaseDocs } from '#lib/components/composites/index.ts';
+import { BackLink, NavSection, ShowcaseHead } from '#lib/components/composites/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import { ErrorCode, errorMessage } from '#lib/errors/index.ts';
 import {
@@ -80,17 +80,7 @@ const sections = $derived([
 </script>
 {#key currentLocale}
 <PageContainer class="py-7">
-	<PageHeader
-		title={m.showcase_i18n_title()}
-		description={m.showcase_i18n_description()}
-		breadcrumbs={[
-			{ label: m.nav_home(), href: '/' },
-			{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
-			{ label: m.showcase_i18n_title() }
-		]}
-	>
-		<ShowcaseDocs />
-	</PageHeader>
+	<ShowcaseHead />
 
 	<NavSection {sections} />
 

@@ -1,3 +1,7 @@
+---
+description: "A review heuristic for a menu, toolbar or page that has grown past a handful of actions."
+---
+
 # Explosive Discovery — Nested Depth
 
 A review heuristic for a menu, toolbar or page that has grown past a handful of unrelated

@@ -1,3 +1,7 @@
+---
+description: "How a SvelteKit app calls a separately deployed backend through one contract and one typed client."
+---
+
 # External service: a separately deployed backend behind a typed client
 
 How a SvelteKit app calls a backend that is **its own process, built, deployed and scaled on its own** — through one authoritative contract, one server-only service client, and a failure model that keeps the rest of the app alive when that process is not. The reference is a small Rust/Axum service, the **runtime lab** (`services/runtime-lab/`, an order-lifecycle rules engine), the service client is `src/lib/server/showcases/external-service/`, and the live proof is `/showcases/external-service`.

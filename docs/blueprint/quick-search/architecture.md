@@ -57,13 +57,13 @@ The `/search` page server load applies the same logic (static match + `searchCon
 
 ## Result Grouping
 
-Results are grouped by `SearchSurface` in a fixed display order defined in `#lib/search/types.ts`:
+Results are grouped by `searchGroupOf(result)` (the surface, with the pattern records apart from the other docs) in a fixed display order defined in `#lib/search/types.ts`: what a visitor opens first, then text about it.
 
 ```ts
-export const SURFACE_ORDER: SearchSurface[] = ['page', 'showcase', 'section', 'doc', 'blog'];
+export const SEARCH_GROUP_ORDER: SearchGroup[] = ['page', 'showcase', 'section', 'pattern', 'doc', 'blog'];
 ```
 
-The palette caps per-group: pages → 6, showcases → 5, sections → 5, docs → 5, blog → 5, panels → 4, actions → 3.
+The palette caps per-group: pages → 6, showcases → 5, sections → 5, patterns → 5, docs → 5, blog → 5, panels → 4, actions → 3.
 
 ## Surfaces and Their Sources
 
@@ -74,7 +74,7 @@ The palette caps per-group: pages → 6, showcases → 5, sections → 5, docs �
 | `section` | `showcaseSections` (deep-link anchors) | A |
 | `doc` | Markdown manifest (titles in A, full body in B) | A + B |
 | `blog` | Postgres FTS on `blog.revision` | B only |
-| `panel` | `DESK_PANELS` config (client, always) | client |
+| `panel` | `DESK_PANELS` config, only for a query that names one | client |
 | `action` | Hardcoded: toggle-theme, shortcuts, ai-assistant | client |
 
 ## API Endpoints
@@ -106,6 +106,6 @@ Lane-A shard. Prerendered at build time. Returns `SearchRecord[]` (titles only, 
 
 - `SearchRecord` — indexed item (what goes into the shard and the in-memory corpus)
 - `SearchResult` — ranked hit (what the palette, `/search` page, and `/api/search` all return)
-- `SearchSurface`, `Locale`, `SURFACE_ORDER`
+- `SearchSurface`, `SearchGroup`, `searchGroupOf`, `SEARCH_GROUP_ORDER`, `Locale`
 
-`#lib/search/match.ts` — pure lexical matcher used by Lane A (browser) and by the `/search` SSR load. Unicode-aware tokenization, AND semantics, phrase-bonus, locale-fallback rank penalty.
+`#lib/search/match.ts` — pure lexical matcher used by Lane A (browser) and by the `/search` SSR load. Unicode-aware tokenization, AND semantics, phrase-bonus, a weight per surface, locale-fallback rank penalty. Words that only make a question ("what is", "how to") are dropped while another word is left, a hyphenated word counts as one term ("sign-in" finds "sign in" and "signin"), and each address is listed once.

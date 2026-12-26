@@ -1,6 +1,6 @@
 ---
 title: "Full-screen model viewer and customizer"
-description: "A full-screen model viewer and GLTF customizer (materials, parts, morph targets, presets) that resets the app layout while open."
+description: "Look at a 3D model from all sides and change its colours and parts."
 category: "3D"
 ---
 
@@ -50,7 +50,7 @@ _What each check covers and its current result (generated ledger)._
 
 ## Proof
 
-- `/showcases/3d/[model]` (app route, no showcase)
+- `/showcases/3d/[model]` (app route, outside the showcase catalog)
 
 ## Relationships
 

@@ -29,23 +29,28 @@ export function atlasTour(
 	records: readonly { id: string; title: string }[],
 	links: readonly Link[],
 	landmarks: readonly string[],
+	say: (text: string) => string = (text) => text,
 ): TourStop[] {
 	const titles = new Map(records.map(({ id, title }) => [id, title]));
 	return [
 		{
 			focus: 'everything',
-			title: 'This is the whole map',
-			text: `Each of the ${records.length} dots is one idea or working part you can reuse. A line means that two of them belong together.`,
+			title: say('This is the whole map'),
+			text: say(
+				'Each of the # dots is one idea or working part you can reuse. A line means that two of them belong together.',
+			).replace('#', String(records.length)),
 		},
 		...landmarks.map((id) => ({
 			focus: id,
 			title: titles.get(id) ?? id,
-			text: `${LANDMARK_WORDS[id] ?? 'One of the best places to start.'} Connected to ${connected(id, links)} more.`,
+			text: `${say(LANDMARK_WORDS[id] ?? 'One of the best places to start.')} ${say('Connected to # more.').replace('#', String(connected(id, links)))}`,
 		})),
 		{
 			focus: null,
-			title: 'Your turn',
-			text: 'Select any dot to see what it is for and what it connects to. Strata, Wheel and Plate draw the same dots in other ways.',
+			title: say('Your turn'),
+			text: say(
+				'Select any dot to see what it is for and what it connects to. Strata, Wheel and Plate draw the same dots in other ways.',
+			),
 		},
 	];
 }

@@ -47,11 +47,12 @@ describe('the /scalability page', () => {
 		expect(reading.alternatives).toHaveLength(6);
 	});
 
-	it('quotes the doctrine from its canonical page, the credo in the language of the page', () => {
+	it('says the doctrine and the credo in the language of the page', () => {
 		expect(page('en').slots.lead).toContain('Name the demand.');
+		expect(page('en').doctrineHtml).toContain('<strong>Name the workload before the architecture.</strong>');
 		const { doctrineHtml, slots } = page('de');
 		expect(slots.lead).toContain('Benenne die Nachfrage.');
-		expect(doctrineHtml).toContain('<strong>Name the workload before the architecture.</strong>');
+		expect(doctrineHtml).toContain('<strong>Zuerst die Last benennen, dann die Architektur.</strong>');
 	});
 
 	it('shows an evidence kind beside the numbers, and never a user count', () => {

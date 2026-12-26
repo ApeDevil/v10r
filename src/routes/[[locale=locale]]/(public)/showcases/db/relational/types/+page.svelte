@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Alert, Card, ConfirmDialog, NavSection } from '#lib/components/composites/index.ts';
+import { Alert, Card, ConfirmDialog, SectionList } from '#lib/components/composites/index.ts';
 import { Stack } from '#lib/components/layout/index.ts';
 import {
 	Badge,
@@ -49,7 +49,7 @@ function formatValue(val: unknown): string {
 			{/snippet}
 		</Alert>
 	{:else}
-		<NavSection {sections} ariaLabel="Type categories" />
+		<SectionList {sections} />
 
 		<Stack gap="7">
 			<section id="numeric">

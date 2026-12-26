@@ -18,8 +18,6 @@ export const COLOR_DATA_SOURCES: Readonly<Record<string, string>> = {
 		'sample content: generated placeholder slides for the gallery demo',
 	'src/routes/[[locale=locale]]/(public)/showcases/ui/tables/_sections/ObservatorySection.svelte':
 		'palette definition: the showcase demonstrates a table re-themed by overriding tokens locally',
-	'src/routes/[[locale=locale]]/(public)/showcases/ui/components/_sections/ElevationSection.svelte':
-		'palette definition: the showcase pins a fixed palette to compare elevation levels',
 };
 
 export type ColorExceptionKind =
@@ -40,6 +38,11 @@ export interface ColorLiteralException {
 }
 
 export const COLOR_LITERAL_EXCEPTIONS: readonly ColorLiteralException[] = [
+	{
+		id: 'src/lib/server/shiki.ts::#66707b::4d3da531',
+		kind: 'data',
+		reason: "the comment colour inside Shiki's light theme, named here only to be replaced by --color-muted.",
+	},
 	{
 		id: 'src/lib/components/3d/PartHighlightLayer.svelte::#ffffff::def08004',
 		kind: '3d-material',

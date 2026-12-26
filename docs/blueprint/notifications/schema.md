@@ -171,7 +171,7 @@ CREATE TYPE notification_channel AS ENUM (
 
 `push` is a valid enum value (shared with `notification_settings` and the router), but no row in `notification_deliveries` ever carries it — push delivery is synchronous and never touches the outbox.
 
-A row being retried is `pending` with `attempts > 0` and a future `next_attempt_at`; derive a "retrying" label at read time. The never-produced `skipped` and `retrying` members were removed by an explicit migration (POE Stage 8B, P-15).
+A row being retried is `pending` with `attempts > 0` and a future `next_attempt_at`; derive a "retrying" label at read time. The never-produced `skipped` and `retrying` members were removed by an explicit migration (P-15).
 
 **Indexes:**
 - `notification_id` - lookup deliveries for a notification

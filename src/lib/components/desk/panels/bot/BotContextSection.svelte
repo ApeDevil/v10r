@@ -122,6 +122,7 @@ function truncateContent(content: string): { text: string; totalLines: number; t
 							<span class="entry-tokens">~{chip.context.tokenEstimate} tok</span>
 							<Switch
 								size="sm"
+								aria-label={chip.context.label}
 								checked={isIncluded}
 								onCheckedChange={(checked) => handleToggle(chip.context.panelId, chip.status, checked)}
 							/>
@@ -196,7 +197,7 @@ function truncateContent(content: string): { text: string; totalLines: number; t
 	}
 
 	.token-label.warning {
-		color: var(--color-warning);
+		color: var(--color-warning-fg);
 	}
 
 	.token-label.error {
@@ -282,7 +283,7 @@ function truncateContent(content: string): { text: string; totalLines: number; t
 	.stale-dot {
 		font-size: 8px;
 		line-height: 1;
-		color: var(--color-warning);
+		color: var(--color-warning-fg);
 	}
 
 	.entry-actions {

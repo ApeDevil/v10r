@@ -1,6 +1,6 @@
 ---
 title: "Pageview collector hook"
-description: "A hooks.server.ts middleware stage that runs last in the hook sequence and records public GET pageviews into separate anonymous and authenticated lanes, only…"
+description: "Counts page visits without following people."
 category: "Analytics"
 ---
 

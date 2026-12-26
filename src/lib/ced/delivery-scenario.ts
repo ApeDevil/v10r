@@ -2,7 +2,7 @@
  * A delivery scenario: an illustrative month of page views, turned into the counters a measured
  * walk has (`BuildOutputStats`) for one way of delivering the page, so the shared engine
  * (`workload-cost.ts`) prices it exactly as it prices a measurement. Nothing here is measured: the
- * inputs are assumptions a reader sets on `/ced`, bounded by `SCENARIO_BOUNDS`.
+ * inputs are assumptions a reader sets on `/cost-efficiency`, bounded by `SCENARIO_BOUNDS`.
  *
  * - `static`: the page is a file. Every request is answered by the CDN; no function runs.
  * - `cached`: a function renders the page and the CDN keeps the result; a cache hit is answered

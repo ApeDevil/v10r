@@ -1,5 +1,6 @@
 import { error, redirect } from '@sveltejs/kit';
 import { ATLAS_PERSPECTIVE_COOKIE } from '#lib/ontology/atlas-layout.ts';
+import * as m from '#lib/paraglide/messages.js';
 import { admitRender, RENDER_REFUSED } from '#lib/server/http/render-budget.ts';
 import { requestQuery } from '#lib/server/http/request-query.ts';
 import { anatomyPage } from '#lib/server/patterns/atlas/anatomy-view.ts';
@@ -27,5 +28,5 @@ export const load = async ({ params, url, cookies, request, locals }) => {
 	);
 	if (!page)
 		error(404, `No record has the id “${params.id.slice(0, 120)}”. Ids are never aliased: search the Atlas for it.`);
-	return { title: `${page.anatomy.title} — Ontology Atlas`, ...page };
+	return { title: `${page.anatomy.title} — ${m.nav_ontology({}, { locale: locals.locale })}`, ...page };
 };

@@ -11,7 +11,7 @@ import { expect, styleCookie, test } from './fixed-conditions.ts';
 /** The section bar marks the section in view from the browser only, so a marked chip means the page answers clicks. */
 async function open(page: Page, path: string) {
 	await page.goto(path);
-	await expect(page.getByRole('navigation').locator('button[aria-current="true"]').first()).toBeVisible();
+	await expect(page.getByRole('navigation').locator('[aria-current="true"]').first()).toBeVisible();
 }
 
 const css = (target: Locator, property: string) =>
@@ -162,7 +162,7 @@ test.describe('tokens', () => {
 		expect(light.length).toBeGreaterThan(30);
 		expect(light.filter(({ alpha }) => alpha === 0)).toEqual([]);
 
-		await page.getByRole('button', { name: 'Toggle theme' }).click();
+		await page.getByRole('button', { name: 'Theme: Light' }).click();
 		await expect(page.locator('html')).toHaveClass(/dark/);
 		const dark = async () => new Map((await painted()).map(({ name, lightness }) => [name, lightness]));
 		const before = new Map(light.map(({ name, lightness }) => [name, lightness]));

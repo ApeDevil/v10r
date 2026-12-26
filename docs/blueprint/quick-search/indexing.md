@@ -33,9 +33,13 @@ Card and sublink titles are Paraglide message functions resolved per index shard
 
 Sections produce `surface: 'section'` records with `anchor: '#anchorId'` for deep linking. Keywords come from curated `section.keywords` arrays.
 
+### Everyday words
+
+`everyday-words.ts` holds what people type for a page whose title says it another way ("login" for Authentication), per address in English, German and Russian. `buildSearchIndex` adds them to the keywords of the page and showcase records. A test fails when an address in the list is not in the index. `visitor-searches.test.ts` holds the searches that have to list the expected page among the first two.
+
 ### `docs.ts`
 
-Source: build-time markdown manifest (`#lib/server/docs/manifest.ts`).
+Source: build-time markdown manifest (`#lib/server/docs/manifest.ts`). It leaves out the documents without a page and the working papers named in `#lib/docs/unpublished-docs.ts`, so neither lane can find them.
 
 Two output modes:
 - **Lane A** (`docTitleRecords`): title + description, no body. `localeFallback: true` for non-EN locales.
@@ -66,7 +70,10 @@ Page (`pages.ts`) and showcase (`showcases.ts`) records are not locale-fallbacks
 ```ts
 function buildSearchIndex(locale: Locale): SearchRecord[] {
   // Pins Paraglide locale so nav labels render in the right language.
-  return [...pageRecords(locale), ...showcaseRecords(locale), ...docTitleRecords(locale)];
+  return [
+    ...withEverydayWords([...pageRecords(locale), ...showcaseRecords(locale)], locale),
+    ...docTitleRecords(locale),
+  ];
 }
 ```
 

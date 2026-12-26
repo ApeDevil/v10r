@@ -162,7 +162,7 @@ function statusVariant(status: Status) {
 	}
 
 	.star.filled {
-		color: var(--color-warning);
+		color: var(--color-warning-fg);
 	}
 
 	:global(.empty-text) {

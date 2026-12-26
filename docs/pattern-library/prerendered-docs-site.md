@@ -1,6 +1,6 @@
 ---
 title: "Prerendered docs site"
-description: "A documentation site prerendered from the repository's own markdown, which lists only published files and stops the build when a page does not render."
+description: "A documentation website built from plain text files."
 category: "Content & Blog"
 ---
 
@@ -38,7 +38,7 @@ _What each check covers and its current result (generated ledger)._
 
 ## Proof
 
-- [`/docs`](/docs) (app route, no showcase)
+- `/docs` (app route, outside the showcase catalog)
 
 ## Relationships
 

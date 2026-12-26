@@ -1,5 +1,5 @@
 <script lang="ts">
-import { NavSection } from '#lib/components/composites/index.ts';
+import { SectionList } from '#lib/components/composites/index.ts';
 import type { ComponentDoc } from '#lib/components/composites/info-dialog/types.ts';
 import * as m from '#lib/paraglide/messages.js';
 import ActionsSection from '../_sections/ActionsSection.svelte';
@@ -51,7 +51,7 @@ const actionsDocs: Record<string, ComponentDoc> = $derived({
 	},
 });
 </script>
-<NavSection {sections} />
+<SectionList {sections} />
 
 <main class="content">
 	<ActionsSection docs={actionsDocs} />

@@ -1,3 +1,7 @@
+---
+description: "How the app warns before a session ends, asks to sign in again and clears the previous account."
+---
+
 # Session Lifecycle
 
 How the app shell reacts to the state of the visitor's session: a warning before it ends, a

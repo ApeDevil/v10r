@@ -26,7 +26,6 @@ export const load: PageServerLoad = async () => {
 		]);
 
 		return {
-			title: 'Type System - Relational - Showcases',
 			specimens,
 			temporals,
 			documents,

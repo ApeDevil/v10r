@@ -9,13 +9,14 @@ interface Props {
 	landmarks: string[];
 	recordHref: (id: string) => string;
 	leaveHref: string;
+	term: (english: string) => string;
 }
 
-let { focus = $bindable(), records, relationships, landmarks, recordHref, leaveHref }: Props = $props();
+let { focus = $bindable(), records, relationships, landmarks, recordHref, leaveHref, term }: Props = $props();
 
 let card: HTMLElement | undefined = $state();
 let at = $state(0);
-const stops = $derived(atlasTour(records, relationships, landmarks));
+const stops = $derived(atlasTour(records, relationships, landmarks, term));
 const stop = $derived(stops[at]);
 const last = $derived(at === stops.length - 1);
 $effect(() => {
@@ -24,22 +25,22 @@ $effect(() => {
 $effect(() => card?.scrollIntoView());
 </script>
 
-<aside bind:this={card} aria-label="Tour of the map">
-	<p class="count">{at + 1} of {stops.length}</p>
+<aside bind:this={card} aria-label={term('How to read this map')}>
+	<p class="count">{at + 1} / {stops.length}</p>
 	<div aria-live="polite">
 		<h2>{stop.title}</h2>
 		<p>{stop.text}</p>
 	</div>
 	<div class="steps">
-		{#if at > 0}<Button size="sm" variant="outline" onclick={() => (at -= 1)}>Back</Button>{/if}
+		{#if at > 0}<Button size="sm" variant="outline" onclick={() => (at -= 1)}>{term('Back')}</Button>{/if}
 		{#if last}
-			<Button size="sm" href={leaveHref} data-sveltekit-reset="false">Explore the map</Button>
+			<Button size="sm" href={leaveHref} data-sveltekit-reset="false">{term('Explore the map')}</Button>
 		{:else}
-			<Button size="sm" onclick={() => (at += 1)}>Next</Button>
+			<Button size="sm" onclick={() => (at += 1)}>{term('Next')}</Button>
 			{#if stop.focus && landmarks.includes(stop.focus)}
-				<a href={recordHref(stop.focus)}>Open it</a>
+				<a href={recordHref(stop.focus)}>{term('Open it')}</a>
 			{/if}
-			<a href={leaveHref} data-sveltekit-reset="false">Leave the tour</a>
+			<a href={leaveHref} data-sveltekit-reset="false">{term('Leave the tour')}</a>
 		{/if}
 	</div>
 </aside>

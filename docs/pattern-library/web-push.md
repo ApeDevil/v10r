@@ -1,6 +1,6 @@
 ---
 title: "Web push channel"
-description: "Web push uses one Declarative Web Push JSON payload carrying no PII (brand title, generic body, same-origin navigate path) so real content only loads after…"
+description: "Sends messages to a phone or computer even when the site is closed."
 category: "PWA"
 ---
 

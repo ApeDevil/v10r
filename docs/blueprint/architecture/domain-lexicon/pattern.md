@@ -1,3 +1,7 @@
+---
+description: "What the Domain Lexicon promises as a pattern, the evidence behind it and how another project adopts it."
+---
+
 # Pattern — the Domain Lexicon as a reusable pattern (LE-6)
 
 LE-6 (#106) turns what LE-0 to LE-5b built into the registry record `domain-lexicon`: the promises

@@ -1,6 +1,6 @@
 ---
 title: "Screen read model"
-description: "Frequently-read views are served from a purpose-built projection instead of rebuilding the same joins per request — analytics rollups and the per-locale…"
+description: "Keeps the data of a busy page ready in the shape that the page needs."
 category: "Data Velocity"
 ---
 

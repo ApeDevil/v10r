@@ -18,6 +18,7 @@
  *
  * Framework-free and filesystem-free, like every module the offline MCP bundle carries.
  */
+import type { EverydaySet } from './everyday-requests.ts';
 import { targetProvides } from './infrastructure-needs.ts';
 import {
 	type Adoption,
@@ -31,6 +32,8 @@ import {
 } from './pattern-graph.ts';
 import type { EntityKind, PatternRecord, PatternTier, Registry } from './schema.ts';
 import {
+	everydayReadingOf,
+	isNamedExactly,
 	type LexicalExpansion,
 	lexicalExpansion,
 	meetsAPhrase,
@@ -42,12 +45,13 @@ import {
 
 /**
  * What matched, strongest first: a name is a lookup; a capability a promise the record makes;
+ * `everyday` a curated phrase of `everyday-requests.json`;
  * `overlap` most of the request in the record's own name and capabilities, though no whole phrase
  * ("crash-safe multi-step work" in "Durable step execution" / "crash recovery"); a keyword a
  * contextual term; text a description that mentions the words; `semantic` a meaning
  * match from an embedding lane — discovery evidence only, never ownership.
  */
-export const EVIDENCE = ['name', 'capability', 'overlap', 'keyword', 'text', 'semantic'] as const;
+export const EVIDENCE = ['name', 'capability', 'everyday', 'overlap', 'keyword', 'text', 'semantic'] as const;
 export type Evidence = (typeof EVIDENCE)[number];
 
 export interface Candidate {
@@ -74,6 +78,8 @@ export interface Candidate {
 	meetsPhrase: boolean;
 	/** For keyword evidence: the share of the request's terms the matched keyword makes up. */
 	keywordShare: number;
+	/** Its place among the records an everyday phrase of the request names, when one does. */
+	place: number | null;
 }
 
 /**
@@ -101,13 +107,14 @@ function phraseFit(
 }
 
 /**
- * The strongest evidence, in this order: a complete name, a complete declared capability, a
+ * The strongest evidence, in this order: a complete name, a complete declared capability, an everyday phrase, a
  * partial name, a partial capability, a keyword (complete, then partial), other text. A keyword
  * is a contextual term, never a promise, so it never outranks a capability or a name.
  */
 const EVIDENCE_ORDER = [
 	['name', true],
 	['capability', true],
+	['everyday', true],
 	['name', false],
 	['capability', false],
 	['overlap', false],
@@ -153,6 +160,7 @@ function evidenceOf(
 		name.viaSynonym = false;
 	}
 	const found: Record<Evidence, { complete: string[]; partial: string[]; viaSynonym: boolean }> = {
+		everyday: { complete: hit.everyday ? [hit.everyday.phrase] : [], partial: [], viaSynonym: false },
 		name: { complete: name.complete.slice(0, 1), partial: name.partial.slice(0, 1), viaSynonym: name.viaSynonym },
 		capability,
 		keyword,
@@ -201,9 +209,8 @@ export function discover(
 	const lexical = scorePatterns(request, registry.patterns).map((hit): Candidate => {
 		const { viaSynonym, ...evidence } = evidenceOf(request, hit, expansion);
 		return {
-			exact:
-				hit.pattern.id === request.trim().toLowerCase().replace(/\s+/g, '-') ||
-				hit.pattern.title.toLowerCase() === request.trim().toLowerCase(),
+			exact: isNamedExactly(hit.pattern, request),
+			place: hit.everyday?.place ?? null,
 			id: hit.pattern.id,
 			title: hit.pattern.title,
 			kind: hit.pattern.kind,
@@ -253,6 +260,7 @@ export function discover(
 				synonyms: [],
 				meetsPhrase: false,
 				keywordShare: 0,
+				place: null,
 				similarity: hit.similarity,
 			};
 		});
@@ -297,7 +305,7 @@ const rankOf = (candidate: Pick<Candidate, 'evidence' | 'complete'>) =>
  * Scattered words (`meetsPhrase` false) still make a rival; `ownersOf` never lets them lead.
  */
 function authorizes(candidate: Candidate): boolean {
-	if (candidate.exact) return true;
+	if (candidate.exact || candidate.place !== null) return true;
 	if (candidate.declaredStrength === 'weak') return false;
 	if (candidate.evidence === 'name' || candidate.evidence === 'capability') return true;
 	if (candidate.evidence === 'overlap') return candidate.declaredStrength === 'strong';
@@ -305,10 +313,13 @@ function authorizes(candidate: Candidate): boolean {
 	return candidate.evidence === 'keyword' && candidate.complete && candidate.keywordShare >= 0.5;
 }
 
+const placeOf = (candidate: Candidate) => candidate.place ?? Number.MAX_SAFE_INTEGER;
+
 /** Strongest evidence first, then score; semantic-only candidates last, by similarity. */
 function byEvidence(a: Candidate, b: Candidate): number {
 	return (
 		Number(b.exact) - Number(a.exact) ||
+		placeOf(a) - placeOf(b) ||
 		rankOf(a) - rankOf(b) ||
 		// The request's own words before the lexicon's, at the same evidence class.
 		Number(a.synonyms.length > 0 && a.evidence !== 'text') - Number(b.synonyms.length > 0 && b.evidence !== 'text') ||
@@ -322,6 +333,7 @@ function ownersOf(all: readonly Candidate[]): Candidate[] {
 	const top = Math.max(0, ...all.map((candidate) => candidate.score));
 	const leads = (candidate: Candidate) =>
 		candidate.exact ||
+		candidate.place !== null ||
 		(candidate.complete && candidate.declaredStrength === 'strong') ||
 		candidate.score >= top * OWNER_SCORE_SHARE;
 	return all.filter((candidate) => authorizes(candidate) && candidate.meetsPhrase && leads(candidate)).sort(byEvidence);
@@ -354,6 +366,8 @@ export function rankCandidates(all: readonly Candidate[]): Candidate[] {
 
 export type Selection =
 	| { request: string; status: 'selected'; chosen: Candidate; reason: string }
+	| { request: string; status: 'set'; set: EverydaySet; chosen: Candidate[]; reason: string }
+	| { request: string; status: 'uncovered'; topic: string; nearest: readonly string[]; reason: string }
 	/** Several records match with equally strong ownership evidence. */
 	| { request: string; status: 'ambiguous'; candidates: Candidate[]; reason: string }
 	/** Candidates exist, but none names the request or declares it: related, not established. */
@@ -363,9 +377,11 @@ export type Selection =
 
 export function select(registry: Registry, request: string, semantic?: SemanticHits): Selection {
 	const all = discover(registry, request, Number.POSITIVE_INFINITY, semantic);
-	if (all.length === 0) {
+	if (all.length === 0 && everydayReadingOf(request, registry.patterns)?.kind !== 'uncovered') {
 		return { request, status: 'unmatched', candidates: [], reason: 'nothing in the registry relates to it' };
 	}
+	const everyday = selectEveryday(registry, request, all);
+	if (everyday) return everyday;
 	const [best] = ownersOf(all);
 	const rest = all.filter((candidate) => candidate !== best && authorizes(candidate)).sort(byEvidence);
 	if (!best) {
@@ -464,9 +480,40 @@ export function select(registry: Registry, request: string, semantic?: SemanticH
 	};
 }
 
+function selectEveryday(registry: Registry, request: string, all: readonly Candidate[]): Selection | undefined {
+	const reading = everydayReadingOf(request, registry.patterns);
+	if (!reading) return undefined;
+	if (reading.kind === 'uncovered') {
+		return {
+			request,
+			status: 'uncovered',
+			topic: reading.topic,
+			nearest: reading.records,
+			reason: `no record covers ${reading.topic}`,
+		};
+	}
+	const named = all.filter((candidate) => candidate.place !== null).sort(byEvidence);
+	const [chosen] = named;
+	if (!chosen) return undefined;
+	if (reading.kind === 'topic') {
+		return {
+			request,
+			status: 'ambiguous',
+			candidates: named.slice(0, RECOVERY_CANDIDATES),
+			reason: `"${reading.phrase}" is a topic that ${named.length} records answer in different ways`,
+		};
+	}
+	const reason = `it is registered for the everyday request "${reading.phrase}"`;
+	return reading.kind === 'set'
+		? { request, status: 'set', set: reading.set, chosen: named, reason }
+		: { request, status: 'selected', chosen, reason };
+}
+
 function evidenceText(candidate: Candidate): string {
 	const via = candidate.synonyms.length > 0 ? ` (through the synonym ${candidate.synonyms.join(', ')})` : '';
 	switch (candidate.evidence) {
+		case 'everyday':
+			return `the everyday phrase "${candidate.matched[0]}"`;
 		case 'name':
 			return `its name${via}`;
 		case 'capability':

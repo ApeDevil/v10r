@@ -9,9 +9,17 @@ import { ensureConstraints } from './constraints';
 export async function reseedGraph(): Promise<void> {
 	await cypher('MATCH (n) WHERE any(l IN labels(n) WHERE l IN $demo) DETACH DELETE n', { demo: graphLabels('demo') });
 
+	await fillEmptyGraph();
+}
+
+/** One statement checks and creates, and the demo labels' uniqueness constraints refuse a second fill that overlaps it. */
+export async function fillEmptyGraph(): Promise<void> {
 	await ensureConstraints();
 
-	await cypher(`
+	await cypher(
+		`
+		OPTIONAL MATCH (existing) WHERE any(l IN labels(existing) WHERE l IN $demo)
+		WITH count(existing) AS present WHERE present = 0
 		CREATE (lRuntime:Layer {name: 'Runtime', description: 'JavaScript/TypeScript execution environment', order: 1})
 		CREATE (lFramework:Layer {name: 'Framework', description: 'Application framework and component model', order: 2})
 		CREATE (lDatabase:Layer {name: 'Database', description: 'Data persistence and querying', order: 3})
@@ -114,5 +122,7 @@ export async function reseedGraph(): Promise<void> {
 		CREATE (cSsr)-[:REQUIRES]->(cReactivity)
 		CREATE (cGraphTraversal)-[:REQUIRES]->(cTypeSafety)
 		CREATE (cSessionAuth)-[:REQUIRES]->(cValidation)
-	`);
+	`,
+		{ demo: graphLabels('demo') },
+	);
 }

@@ -149,9 +149,12 @@ onMount(async () => {
 	}
 
 	.flow-wrapper :global(.svelte-flow) {
+		--background-color: var(--surface-1);
 		--xy-background-color: var(--surface-1);
 		--xy-node-border-radius: 999px;
 		--xy-node-color: var(--color-fg);
+		--xy-edge-label-color: var(--color-fg);
+		--xy-edge-label-background-color: var(--surface-1);
 		--xy-edge-stroke: var(--color-border);
 		--xy-edge-stroke-width: 2;
 		--xy-edge-stroke-selected: var(--color-primary);

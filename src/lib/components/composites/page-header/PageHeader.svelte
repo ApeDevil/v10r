@@ -19,6 +19,7 @@ interface Props {
 	headerHeight?: number;
 	class?: string;
 	children?: import('svelte').Snippet;
+	details?: import('svelte').Snippet;
 }
 
 let {
@@ -30,6 +31,7 @@ let {
 	headerHeight = $bindable(0),
 	class: className,
 	children,
+	details,
 }: Props = $props();
 
 const processedBreadcrumbs = $derived(
@@ -77,6 +79,8 @@ const processedBreadcrumbs = $derived(
 			</div>
 		{/if}
 	</div>
+
+	{@render details?.()}
 </header>
 
 <style>

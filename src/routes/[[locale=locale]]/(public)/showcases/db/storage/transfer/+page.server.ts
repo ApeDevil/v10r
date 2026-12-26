@@ -4,11 +4,7 @@ import { confirmUpload, generateUploadUrl } from '#lib/server/showcases/store/mu
 import { getObjectRange } from '#lib/server/showcases/store/queries.ts';
 import { classifyS3Error } from '#lib/server/store/errors.ts';
 import { formatBytes } from '#lib/server/store/types.ts';
-import type { Actions, PageServerLoad } from './$types';
-
-export const load: PageServerLoad = async () => {
-	return { title: 'Transfer - Storage - Showcases' };
-};
+import type { Actions } from './$types';
 
 /** A free-text field: absent or a file reads as empty, never as a cast `null`. */
 function formText(form: FormData, name: string): string {

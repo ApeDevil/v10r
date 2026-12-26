@@ -21,7 +21,6 @@ export const load: PageServerLoad = async ({ locals }) => {
 	}
 
 	return {
-		title: 'AI Budget - Anti-Abuse - Showcases',
 		dailyCap: DAILY_TOKEN_CAP,
 		signedIn: !!user,
 		usedToday: used,

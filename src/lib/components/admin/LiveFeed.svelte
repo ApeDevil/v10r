@@ -188,10 +188,7 @@ onMount(() => {
 				aria-label="Filter by path"
 			/>
 			{#if pairedActive || pairedSessions > 0}
-				<label class="paired-toggle">
-					<Switch bind:checked={filterPaired} />
-					<span>Show paired only</span>
-				</label>
+				<Switch bind:checked={filterPaired} label="Show paired only" />
 			{/if}
 		</div>
 	</header>
@@ -323,16 +320,7 @@ onMount(() => {
 		height: auto;
 		padding: var(--spacing-1) var(--spacing-2);
 		font-size: var(--text-fluid-xs);
-	}
-	.paired-toggle {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--spacing-2);
-		font-size: var(--text-fluid-xs);
-		color: var(--color-muted);
-		white-space: nowrap;
-	}
-	.feed-body {
+	}	.feed-body {
 		min-height: 8rem;
 	}
 	.feed-table {

@@ -14,19 +14,16 @@ import type { LabelFn } from '../../nav/types';
 import * as m from '../../paraglide/messages.js';
 import { type ShowcaseDomainId, type ShowcaseHref, showcaseDirectory } from './directory.ts';
 
-/** A doc link surfaced by the `ShowcaseDocs` composite (see `resolve-docs.ts`).
- *  Every button reads "Documentation" (`showcase_docs_button`); `label` names the
- *  target doc and is the *disambiguator* — hover tooltip plus accessible name —
- *  which only shows when a node registers more than one link. Labels stay plain
- *  strings: docs are English-only and the docs gate pins them. */
 export interface ShowcaseDocLink {
 	href: string;
-	label?: string;
+	label: string;
 }
 
 export interface ShowcaseSublink {
 	label: LabelFn;
 	href: string;
+	/** True when the page only shows an example until the visitor signs in. */
+	needsAccount?: boolean;
 	children?: ShowcaseSublink[];
 	/** In-app `/docs/...` pages that explain this sublink's pattern. */
 	docs?: ShowcaseDocLink[];
@@ -37,8 +34,6 @@ export interface ShowcaseCard {
 	icon: string;
 	title: LabelFn;
 	description: LabelFn;
-	/** Breadcrumb label when it differs from `title` (falls back to `title`). */
-	breadcrumbLabel?: LabelFn;
 	/** Tab-bar aria label (falls back to `title`). */
 	ariaLabel?: LabelFn;
 	domain: ShowcaseDomainId;
@@ -53,7 +48,6 @@ const showcaseDetails: Record<ShowcaseHref, ShowcaseDetails> = {
 	'/showcases/shell': {
 		icon: 'i-lucide-layout',
 		description: m.showcase_shell_description,
-		breadcrumbLabel: m.showcase_shell_breadcrumb,
 		ariaLabel: m.showcase_shell_aria,
 		docs: [{ href: '/docs/blueprint/app-shell/sidebar', label: 'Sidebar' }],
 		sublinks: [
@@ -96,7 +90,6 @@ const showcaseDetails: Record<ShowcaseHref, ShowcaseDetails> = {
 	'/showcases/ui': {
 		icon: 'i-lucide-palette',
 		description: m.showcase_ui_description,
-		breadcrumbLabel: m.showcase_ui_breadcrumb,
 		ariaLabel: m.showcase_ui_aria,
 		docs: [
 			{ href: '/docs/blueprint/design/components', label: 'Components' },
@@ -242,8 +235,7 @@ const showcaseDetails: Record<ShowcaseHref, ShowcaseDetails> = {
 	'/showcases/viz': {
 		icon: 'i-lucide-bar-chart-3',
 		description: m.showcase_viz_description,
-		breadcrumbLabel: m.showcase_viz_breadcrumb,
-		docs: [{ href: '/docs/stack/viz', label: 'Data Viz' }],
+		docs: [{ href: '/docs/stack/viz', label: 'Data visualization' }],
 		sublinks: [
 			{ label: m.showcase_viz_tab_charts, href: '/showcases/viz/charts' },
 			{ label: m.showcase_viz_tab_plots, href: '/showcases/viz/plots' },
@@ -351,7 +343,6 @@ const showcaseDetails: Record<ShowcaseHref, ShowcaseDetails> = {
 	'/showcases/cycle': {
 		icon: 'i-lucide-orbit',
 		description: m.showcase_cycle_description,
-		breadcrumbLabel: m.showcase_cycle_breadcrumb,
 		ariaLabel: m.showcase_cycle_aria,
 		docs: [{ href: '/docs/blueprint/middleware', label: 'Middleware' }],
 		sublinks: [
@@ -397,8 +388,8 @@ const showcaseDetails: Record<ShowcaseHref, ShowcaseDetails> = {
 		ariaLabel: m.showcase_notifications_aria,
 		docs: [{ href: '/docs/blueprint/notifications/routing', label: 'Notification Routing' }],
 		sublinks: [
-			{ label: m.showcase_notifications_tab_send, href: '/showcases/notifications/send' },
-			{ label: m.showcase_notifications_tab_pipeline, href: '/showcases/notifications/pipeline' },
+			{ label: m.showcase_notifications_tab_send, href: '/showcases/notifications/send', needsAccount: true },
+			{ label: m.showcase_notifications_tab_pipeline, href: '/showcases/notifications/pipeline', needsAccount: true },
 			{
 				label: m.showcase_notifications_tab_channels,
 				href: '/showcases/notifications/channels',
@@ -409,7 +400,6 @@ const showcaseDetails: Record<ShowcaseHref, ShowcaseDetails> = {
 	'/showcases/db': {
 		icon: 'i-lucide-server',
 		description: m.showcase_db_description,
-		breadcrumbLabel: m.showcase_db_breadcrumb,
 		ariaLabel: m.showcase_db_aria,
 		docs: [{ href: '/docs/blueprint/db/relational', label: 'Relational DB' }],
 		sublinks: [
@@ -588,10 +578,11 @@ const showcaseDetails: Record<ShowcaseHref, ShowcaseDetails> = {
 		ariaLabel: m.showcase_toolkits_aria,
 		docs: [{ href: '/docs/blueprint/ai/image-kit', label: 'Image Kit' }],
 		sublinks: [
-			{ label: m.showcase_toolkits_tab_image_kit, href: '/showcases/toolkits/image-kit' },
+			{ label: m.showcase_toolkits_tab_image_kit, href: '/showcases/toolkits/image-kit', needsAccount: true },
 			{
 				label: m.showcase_toolkits_tab_image_metadata,
 				href: '/showcases/toolkits/image-metadata',
+				needsAccount: true,
 				docs: [{ href: '/docs/blueprint/ai/image-metadata', label: 'Image Metadata' }],
 			},
 		],
@@ -659,7 +650,6 @@ const showcaseDetails: Record<ShowcaseHref, ShowcaseDetails> = {
 	'/showcases/abuse': {
 		icon: 'i-lucide-shield-alert',
 		description: m.showcase_abuse_description,
-		breadcrumbLabel: m.showcase_abuse_breadcrumb,
 		ariaLabel: m.showcase_abuse_aria,
 		docs: [
 			{ href: '/docs/blueprint/abuse/rate-limits', label: 'Rate Limits' },

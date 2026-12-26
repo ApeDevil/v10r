@@ -25,7 +25,9 @@ describe('resolveShowcaseDocs', () => {
 	it('inherits the parent card docs for a leaf sublink that carries none of its own', () => {
 		// 'viz/charts' has no `docs` of its own, but the 'viz' card does — the
 		// ancestor-fallback must surface the card's docs rather than [].
-		expect(resolveShowcaseDocs('/showcases/viz/charts')).toEqual([{ href: '/docs/stack/viz', label: 'Data Viz' }]);
+		expect(resolveShowcaseDocs('/showcases/viz/charts')).toEqual([
+			{ href: '/docs/stack/viz', label: 'Data visualization' },
+		]);
 	});
 
 	it('returns [] when no node in the entire tree matches, even ancestrally', () => {

@@ -93,7 +93,7 @@ let { data, isConnectable }: NodeProps<Node<ArchitectureNodeData>> = $props();
 	}
 
 	.warning {
-		color: var(--color-warning);
+		color: var(--color-warning-fg);
 	}
 
 	:global(.svelte-flow__node.selected) .node {

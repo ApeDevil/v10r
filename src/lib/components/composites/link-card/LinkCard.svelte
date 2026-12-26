@@ -2,11 +2,13 @@
 import type { Snippet } from 'svelte';
 import type { HTMLAttributes } from 'svelte/elements';
 import { localizeHref } from '#lib/i18n/index.ts';
+import * as m from '#lib/paraglide/messages.js';
 import { cn } from '#lib/utils/cn.ts';
 
 interface Sublink {
 	label: string;
 	href: string;
+	needsAccount?: boolean;
 }
 
 interface Props extends HTMLAttributes<HTMLDivElement> {
@@ -59,6 +61,9 @@ let { href, title, description, icon, plate, sublinks, children, class: classNam
 			{#each sublinks as sublink}
 				<a href={localizeHref(sublink.href)} class="sublink">
 					<span class="i-lucide-arrow-right sublink-icon" aria-hidden="true"></span>{sublink.label}
+					{#if sublink.needsAccount}
+						<span class="i-lucide-lock sublink-icon" role="img" aria-label={m.composites_link_card_needs_account()}></span>
+					{/if}
 				</a>
 			{/each}
 		</div>

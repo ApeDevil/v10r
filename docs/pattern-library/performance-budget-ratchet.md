@@ -1,6 +1,6 @@
 ---
 title: "Performance budget and ratchet"
-description: "Two thresholds with different jobs: targets are where we want to be and never fail a build, ceilings sit just above the value measured when they were accepted…"
+description: "Sets size and speed limits that stop the site from getting slower over time."
 category: "Velocity Measurement"
 ---
 

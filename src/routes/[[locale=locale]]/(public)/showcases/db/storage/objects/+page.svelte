@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Alert, Card, NavSection } from '#lib/components/composites/index.ts';
+import { Alert, Card, SectionList } from '#lib/components/composites/index.ts';
 import { Stack } from '#lib/components/layout/index.ts';
 import {
 	Badge,
@@ -95,7 +95,7 @@ $effect(() => {
 {#if data.error}
 		<Alert variant="error" title="Error" description={data.error} />
 	{:else}
-		<NavSection {sections} ariaLabel="Object operations" />
+		<SectionList {sections} />
 
 		<Stack gap="7">
 			<section id="browser">
