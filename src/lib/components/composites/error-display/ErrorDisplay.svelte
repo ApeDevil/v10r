@@ -1,6 +1,5 @@
 <script lang="ts">
 import type { Snippet } from 'svelte';
-import { BRAND_NAME } from '#lib/branding.ts';
 import { Button } from '#lib/components/primitives/index.ts';
 import { feedbackFormHref } from '#lib/feedback/source.ts';
 import { deLocalizeHref, localizeHref } from '#lib/i18n/index.ts';
@@ -55,7 +54,7 @@ function copyErrorId() {
 </script>
 
 <svelte:head>
-	<title>{title ?? heading} - {BRAND_NAME}</title>
+	<title>{title ?? heading}</title>
 </svelte:head>
 
 <div class="error-display" role="alert">

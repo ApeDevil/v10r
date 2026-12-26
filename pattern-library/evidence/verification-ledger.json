@@ -2298,19 +2298,17 @@
 			"record": "agent-skills",
 			"kind": "unit-test",
 			"lane": "vitest",
-			"result": "failed",
+			"result": "passed",
 			"counts": {
-				"passed": 0,
-				"failed": 1,
+				"passed": 1,
+				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
 				"skipped": 0,
 				"missing": 0
 			},
 			"missing": [],
-			"failures": [
-				"committed skills/ tree > matches the registry (run bun run skills:build) and is spec-valid: v10r-architecture-selection/SKILL.md: expected '---\\nname: v10r-architecture-selectio…' to be '---\\nname: v10r-architecture-selectio…' // Object.is equality"
-			],
+			"failures": [],
 			"covers": [
 				{
 					"invariant": "skills-generated-gated"
@@ -2331,7 +2329,7 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
+			"executedAt": "2026-12-25T20:43:11.071Z",
 			"contentIdentity": "aad9d6922eb9965b87783ccb9825158e",
 			"packages": {},
 			"invariantDigests": {
@@ -2342,7 +2340,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "436e1a68-e7b1-4177-9d18-e45eefe462aa"
 		},
 		{
 			"evidence": "agent-skills/renderer",
@@ -7393,8 +7391,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "97ac88cb0e7a13eb9a8dabcc77312a39",
+			"executedAt": "2026-12-25T19:25:10.459Z",
+			"contentIdentity": "0369f3f870ab10981841fd32060a716c",
 			"packages": {},
 			"invariantDigests": {
 				"component-system#token-styling-pipeline": "4e565cfe241d89af"
@@ -7403,7 +7401,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
 		},
 		{
 			"evidence": "component-system/component-first-gate",
@@ -7438,8 +7436,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "d28550403d7391724b4a3a7319802899",
+			"executedAt": "2026-12-25T19:25:10.459Z",
+			"contentIdentity": "c9958dd28fbf1eb2ccf6432b9b2f34f3",
 			"packages": {},
 			"invariantDigests": {
 				"component-system#no-raw-elements": "8084f962bf54a11e"
@@ -7448,7 +7446,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
 		},
 		{
 			"evidence": "component-system/form-field-wiring",
@@ -7478,15 +7476,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "32e6ec3dc54942842dfdb979ed6da97c",
+			"executedAt": "2026-12-25T19:25:10.459Z",
+			"contentIdentity": "3696b035abf2adddd1d07f4159b9df2f",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
 		},
 		{
 			"evidence": "component-system/ui-showcases",
@@ -7593,15 +7591,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "57b8aaa2003d75289a4fa8f7297accf2",
+			"executedAt": "2026-12-24T13:27:36.631Z",
+			"contentIdentity": "8147ef9c920f041e0fb6a5055fd77513",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "69787cf2-b706-4f77-9f05-54abed8d0d60"
 		},
 		{
 			"evidence": "consent-cookies/session-cookie-gate",
@@ -7633,8 +7631,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "bf2d58a2d6b3483818a7f594591298ab",
+			"executedAt": "2026-12-24T13:27:36.631Z",
+			"contentIdentity": "be356e04e6be1b1863f1df07eae20fc7",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"drizzle-orm": "0.45.2"
@@ -7644,7 +7642,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "69787cf2-b706-4f77-9f05-54abed8d0d60"
 		},
 		{
 			"evidence": "consent-gated-sessions/consent-gates-session",
@@ -8255,8 +8253,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "b360552944a5b65de209973a92e1e417",
+			"executedAt": "2026-12-25T19:25:10.459Z",
+			"contentIdentity": "5598727e67d8d882b87f19b4f6001e30",
 			"packages": {},
 			"invariantDigests": {
 				"data-movement-efficiency#sent-once": "133ec327510325dd"
@@ -8265,7 +8263,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
 		},
 		{
 			"evidence": "data-movement-efficiency/extensionless-json-type",
@@ -8274,7 +8272,7 @@
 			"lane": "vitest",
 			"result": "passed",
 			"counts": {
-				"passed": 27,
+				"passed": 28,
 				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
@@ -8300,8 +8298,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "28091dc30fd48d48a379d373070bbd36",
+			"executedAt": "2026-12-25T17:08:13.303Z",
+			"contentIdentity": "8958202f5d472a1041ddf37e11bc5f12",
 			"packages": {},
 			"invariantDigests": {
 				"data-movement-efficiency#declared-type": "9d28667c47c862fc"
@@ -8310,7 +8308,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "c716758a-f1a6-42f2-a6c6-4092bfe3fb65"
 		},
 		{
 			"evidence": "data-movement-efficiency/glyph-upload-ranges",
@@ -8345,8 +8343,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "74c217f355d389b38c029a221ae582e2",
+			"executedAt": "2026-12-25T12:58:08.538Z",
+			"contentIdentity": "03371e46d5f5a06034585f506f49112b",
 			"packages": {},
 			"invariantDigests": {
 				"data-movement-efficiency#sent-once": "133ec327510325dd"
@@ -8355,7 +8353,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "82efd9b8-473a-4c1f-9cb6-8401f386c13c"
 		},
 		{
 			"evidence": "data-movement-efficiency/graph-seed-vector-once",
@@ -8392,8 +8390,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "29b4f7a41a5bfa30fe4145a85440f118",
+			"executedAt": "2026-12-25T12:58:08.538Z",
+			"contentIdentity": "aad6a7c01b3c208d922fb9ab68d6a47a",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"drizzle-orm": "0.45.2"
@@ -8405,7 +8403,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "82efd9b8-473a-4c1f-9cb6-8401f386c13c"
 		},
 		{
 			"evidence": "data-movement-efficiency/latest-revision-projection",
@@ -8442,8 +8440,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "1ad339153ae1beacecebad4b0a3e1aa3",
+			"executedAt": "2026-12-25T12:58:08.538Z",
+			"contentIdentity": "2211bcf03c70ab8ac13add9290033731",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"drizzle-orm": "0.45.2"
@@ -8455,7 +8453,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "82efd9b8-473a-4c1f-9cb6-8401f386c13c"
 		},
 		{
 			"evidence": "data-movement-efficiency/movement-census-unit",
@@ -8494,8 +8492,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "f1d9fc05cb3279275d899e3a317989dc",
+			"executedAt": "2026-12-25T12:58:08.538Z",
+			"contentIdentity": "fcddbd61c0159d78e52ead532d49daf2",
 			"packages": {},
 			"invariantDigests": {
 				"data-movement-efficiency#moved-when-used": "af776e3d7f6fe5d9",
@@ -8505,7 +8503,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "82efd9b8-473a-4c1f-9cb6-8401f386c13c"
 		},
 		{
 			"evidence": "data-movement-efficiency/search-shard-on-use",
@@ -8540,8 +8538,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "5d4b593e34cb0aa60e38bcafd1d823e1",
+			"executedAt": "2026-12-25T12:58:08.538Z",
+			"contentIdentity": "d6ec12d38ad416a4277caa51e9f9e19e",
 			"packages": {},
 			"invariantDigests": {
 				"data-movement-efficiency#moved-when-used": "af776e3d7f6fe5d9"
@@ -8550,7 +8548,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "82efd9b8-473a-4c1f-9cb6-8401f386c13c"
 		},
 		{
 			"evidence": "data-movement-efficiency/served-file-class",
@@ -8585,8 +8583,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "b38512aac1ea25c58cd9769c5911823c",
+			"executedAt": "2026-12-25T12:58:08.538Z",
+			"contentIdentity": "bd8f93cbf4b20eabfc3fab7645f57587",
 			"packages": {},
 			"invariantDigests": {
 				"data-movement-efficiency#every-class-bounded": "f9b00ab2b8e0710c"
@@ -8595,7 +8593,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "82efd9b8-473a-4c1f-9cb6-8401f386c13c"
 		},
 		{
 			"evidence": "data-movement-efficiency/tier-one-late-materialization",
@@ -8632,8 +8630,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "42d15309c4e3c3cf9b8e47810a0f94eb",
+			"executedAt": "2026-12-25T12:58:08.538Z",
+			"contentIdentity": "d10e6c663b8f439be4701dcdc517d71a",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"drizzle-orm": "0.45.2"
@@ -8645,7 +8643,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "82efd9b8-473a-4c1f-9cb6-8401f386c13c"
 		},
 		{
 			"evidence": "data-movement-efficiency/trace-frames-changed-keys",
@@ -8680,8 +8678,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "f8153d70fe99c12aa80b24536955b690",
+			"executedAt": "2026-12-25T12:58:08.538Z",
+			"contentIdentity": "c892d15cf0674971f38274f3f8f02bfb",
 			"packages": {},
 			"invariantDigests": {
 				"data-movement-efficiency#sent-once": "133ec327510325dd"
@@ -8690,7 +8688,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "82efd9b8-473a-4c1f-9cb6-8401f386c13c"
 		},
 		{
 			"evidence": "data-movement-efficiency/window-scoped-tool-rows",
@@ -8727,8 +8725,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "e5ee241e41e69f8631da788e11a7f472",
+			"executedAt": "2026-12-25T12:58:08.538Z",
+			"contentIdentity": "76a86bba821fc65a8a73effe389b210c",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"drizzle-orm": "0.45.2"
@@ -8740,7 +8738,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "82efd9b8-473a-4c1f-9cb6-8401f386c13c"
 		},
 		{
 			"evidence": "data-retention/retention-live-rows",
@@ -8932,15 +8930,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "f4d404889c3b654e18b772cdc68f4722",
+			"executedAt": "2026-12-24T11:17:13.846Z",
+			"contentIdentity": "c9de6ff1cc50922a35416227a8b1dc92",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "2f516010-90e1-43a3-badd-444413a273ef"
 		},
 		{
 			"evidence": "data-visualization/simple-chart-axis",
@@ -8970,15 +8968,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "25651d095b616b4471a8c1589723e6c5",
+			"executedAt": "2026-12-24T11:17:13.846Z",
+			"contentIdentity": "3ca5e72e36d36a00bf813fa8781c0e2c",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "2f516010-90e1-43a3-badd-444413a273ef"
 		},
 		{
 			"evidence": "data-visualization/viz-lifecycle",
@@ -9008,15 +9006,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "621977f515252c8c2fc3b624ea2ce7f4",
+			"executedAt": "2026-12-24T11:17:13.846Z",
+			"contentIdentity": "b364f2045b366ef1fdf308492299c5c0",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "2f516010-90e1-43a3-badd-444413a273ef"
 		},
 		{
 			"evidence": "database-bootstrap-seed/seed-rerun",
@@ -9815,15 +9813,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "0f600a8c974ef2af1d0360e3de977d43",
+			"executedAt": "2026-12-24T01:17:25.246Z",
+			"contentIdentity": "a36639cf1ea26e8e6a8353f04694cc47",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "428202e9-108c-4a49-a244-267107bef904"
 		},
 		{
 			"evidence": "design-philosophy/ui-showcases",
@@ -9892,15 +9890,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "0f713b8d0fd06a7210b470b8cbcbcc38",
+			"executedAt": "2026-12-24T01:17:25.246Z",
+			"contentIdentity": "2d5589a23169de236e95d3a59df674bc",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "428202e9-108c-4a49-a244-267107bef904"
 		},
 		{
 			"evidence": "design-tokens/token-scales",
@@ -9930,15 +9928,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "00b42204a4e119c8f2a83cf27f9d8e32",
+			"executedAt": "2026-12-24T01:17:25.246Z",
+			"contentIdentity": "1320e17f6f759a631c5764448629f250",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "428202e9-108c-4a49-a244-267107bef904"
 		},
 		{
 			"evidence": "design-tokens/ui-showcases",
@@ -16195,8 +16193,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T21:07:56.066Z",
-			"contentIdentity": "b252957a5d6bb7ec9117770f6d40383b",
+			"executedAt": "2026-12-26T09:17:29.512Z",
+			"contentIdentity": "37a46d66b80fb210fdbd738fc28635df",
 			"packages": {},
 			"invariantDigests": {
 				"heavy-dependency-quarantine#heavy-off-shared-baseline": "7f015cab8caa4c3d",
@@ -16206,7 +16204,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "22268a70-a21a-41cb-95d9-15baafd22060"
+			"run": "6646053e-6c5a-445f-8f6d-7c0596a7df53"
 		},
 		{
 			"evidence": "hierarchical-cache/account-isolation",
@@ -16241,8 +16239,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "3efb4fc2d8ec59188bc40cd3f59edfb9",
+			"executedAt": "2026-12-25T19:25:10.459Z",
+			"contentIdentity": "199bc0b6472f0b46f7d6c40bce20faae",
 			"packages": {},
 			"invariantDigests": {
 				"hierarchical-cache#values-closed-to-readers": "477366392aeb0e99"
@@ -16251,7 +16249,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
 		},
 		{
 			"evidence": "hierarchical-cache/style-cookie-scope",
@@ -16281,15 +16279,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "551f51fd934b35b4ac054d25773f2bec",
+			"executedAt": "2026-12-25T08:43:57.080Z",
+			"contentIdentity": "3bae5244341f56ca70c77e1e01f2849e",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "ada9b157-2b5c-4873-8536-1cb73392e7f2"
 		},
 		{
 			"evidence": "hierarchical-cache/tiered-cache-policy",
@@ -16339,8 +16337,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "69e8d002b51cd0700123049cff3f26e9",
+			"executedAt": "2026-12-25T08:43:57.080Z",
+			"contentIdentity": "d41d1241a03d0670b108a465cb5ac2a5",
 			"packages": {},
 			"invariantDigests": {
 				"hierarchical-cache#declared-owner-scope": "83c295005624243b",
@@ -16353,7 +16351,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "ada9b157-2b5c-4873-8536-1cb73392e7f2"
 		},
 		{
 			"evidence": "hierarchical-cache/tiered-shared",
@@ -16392,8 +16390,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "2fc169f3c8e3b227ace3e99a28e36ad7",
+			"executedAt": "2026-12-25T08:43:57.080Z",
+			"contentIdentity": "5503cae245bfc9203ce5d1dd294567f3",
 			"packages": {},
 			"invariantDigests": {
 				"hierarchical-cache#no-redis-always-miss": "53e863b1402c1c57",
@@ -16403,7 +16401,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "ada9b157-2b5c-4873-8536-1cb73392e7f2"
 		},
 		{
 			"evidence": "honeypot/honeypot-checks",
@@ -16607,7 +16605,7 @@
 			"lane": "vitest",
 			"result": "passed",
 			"counts": {
-				"passed": 11,
+				"passed": 13,
 				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
@@ -16633,8 +16631,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T08:43:57.080Z",
-			"contentIdentity": "f3768c3dff8d6efcd7e4242950424f44",
+			"executedAt": "2026-12-26T09:17:29.512Z",
+			"contentIdentity": "24f979c766c02ce4bf41a82b51495693",
 			"packages": {},
 			"invariantDigests": {
 				"intent-driven-execution#request-on-signal": "85e1ec115c6aee34"
@@ -16643,7 +16641,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "ada9b157-2b5c-4873-8536-1cb73392e7f2"
+			"run": "6646053e-6c5a-445f-8f6d-7c0596a7df53"
 		},
 		{
 			"evidence": "intent-driven-execution/preload-policy",
@@ -16678,8 +16676,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T08:43:57.080Z",
-			"contentIdentity": "fdb2d04c9ab4884e38ec45b0443d871c",
+			"executedAt": "2026-12-26T09:17:29.512Z",
+			"contentIdentity": "e877902fe885e0124ad8cbb55caa27db",
 			"packages": {},
 			"invariantDigests": {
 				"intent-driven-execution#no-run-on-guess": "4f2a51a509a3ec70"
@@ -16688,7 +16686,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "ada9b157-2b5c-4873-8536-1cb73392e7f2"
+			"run": "6646053e-6c5a-445f-8f6d-7c0596a7df53"
 		},
 		{
 			"evidence": "intent-driven-execution/stream-ends",
@@ -16723,8 +16721,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T08:43:57.080Z",
-			"contentIdentity": "445d1d18a68db0bd2f21d36c583a83bf",
+			"executedAt": "2026-12-26T09:17:29.512Z",
+			"contentIdentity": "096de0a8a6158b885522488ad28ce214",
 			"packages": {},
 			"invariantDigests": {
 				"intent-driven-execution#work-ends-itself": "284c2c73a4a48322"
@@ -16733,7 +16731,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "ada9b157-2b5c-4873-8536-1cb73392e7f2"
+			"run": "6646053e-6c5a-445f-8f6d-7c0596a7df53"
 		},
 		{
 			"evidence": "intent-preloading/intent-preload-browser",
@@ -16899,15 +16897,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "879c59ec8f500daf5dbb58bc0f1ecc49",
+			"executedAt": "2026-12-25T19:25:10.459Z",
+			"contentIdentity": "beb5dc809c6fe4eb2301671109319505",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
 		},
 		{
 			"evidence": "job-scheduling/jobs-due-on",
@@ -16950,8 +16948,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "93ba80e2963c52f7752f45bd81b79132",
+			"executedAt": "2026-12-25T19:25:10.459Z",
+			"contentIdentity": "4640640feb39c35ad41430b18eea39a2",
 			"packages": {},
 			"invariantDigests": {
 				"job-scheduling#registry-owns-cadence": "6f2188de90ed6954",
@@ -16962,7 +16960,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
 		},
 		{
 			"evidence": "job-scheduling/persistent-scheduler",
@@ -16997,8 +16995,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "342e721005281db0ecdfddcaa5f405cd",
+			"executedAt": "2026-12-25T19:25:10.459Z",
+			"contentIdentity": "158558d35ed2cc5e3417335b05822c2c",
 			"packages": {},
 			"invariantDigests": {
 				"job-scheduling#registry-order-run-order": "ab618073583b43e5"
@@ -17007,7 +17005,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
 		},
 		{
 			"evidence": "job-scheduling/retention-sweeps-idempotent",
@@ -17044,8 +17042,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "ca5950bf94f5b0ab75a97029cb951838",
+			"executedAt": "2026-12-25T19:25:10.459Z",
+			"contentIdentity": "a1de75f059cb6cda35130d884eac2868",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"drizzle-orm": "0.45.2"
@@ -17057,7 +17055,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
 		},
 		{
 			"evidence": "job-scheduling/retention-sweeps-live-rows",
@@ -17089,8 +17087,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "3038fcb9d7a9759619b2fdef3e7d80f4",
+			"executedAt": "2026-12-25T19:25:10.459Z",
+			"contentIdentity": "c0ebd0503da54659260d53cb20f08109",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"drizzle-orm": "0.45.2"
@@ -17100,7 +17098,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
 		},
 		{
 			"evidence": "job-scheduling/runner-claim-and-log",
@@ -17141,8 +17139,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "d58cfd85ec9c963d9ec26ea67583746b",
+			"executedAt": "2026-12-25T19:25:10.459Z",
+			"contentIdentity": "ee62b216676f913cfc10a6afcc3f79aa",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"drizzle-orm": "0.45.2"
@@ -17155,7 +17153,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
 		},
 		{
 			"evidence": "keyboard-shortcuts/keyboard-dispatch",
@@ -17223,15 +17221,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "67e0cbc601a0f8d038eea4b6f632d188",
+			"executedAt": "2026-12-25T19:25:10.459Z",
+			"contentIdentity": "fc65d9301f8e9fbb8221b0692fe3c180",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
 		},
 		{
 			"evidence": "latency-tracing/request-timing-disclosure",
@@ -17265,8 +17263,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "d367adad1c41d045ca6ed48c665450bc",
+			"executedAt": "2026-12-25T15:31:41.644Z",
+			"contentIdentity": "764bbf744b9b3df0c71eaa39161a975f",
 			"packages": {},
 			"invariantDigests": {
 				"latency-tracing#detail-only-insiders": "bd436d540c1265d6"
@@ -17275,7 +17273,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "c17bda29-f692-476e-82bb-2153f48ece90"
 		},
 		{
 			"evidence": "latency-tracing/request-timing-unit",
@@ -17320,8 +17318,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "e003abff2703547af9ff51da1a03b1d3",
+			"executedAt": "2026-12-25T15:31:41.644Z",
+			"contentIdentity": "8f757f9e6a944bb0cdadd1433abbf7f8",
 			"packages": {},
 			"invariantDigests": {
 				"latency-tracing#span-cost-capped": "6687f4bdcd5ba0d0",
@@ -17333,7 +17331,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "c17bda29-f692-476e-82bb-2153f48ece90"
 		},
 		{
 			"evidence": "latent-cards/center-engagement",
@@ -18238,15 +18236,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "0677d0272385da213f2fd05b78324bd2",
+			"executedAt": "2026-12-25T19:25:10.459Z",
+			"contentIdentity": "025542cda11fdc9a0b97a6c657ab23eb",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
 		},
 		{
 			"evidence": "locale-routing/locale-matcher",
@@ -18276,15 +18274,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "83070005eb6a6cc553c7f5a0a02609fb",
+			"executedAt": "2026-12-25T19:25:10.459Z",
+			"contentIdentity": "bdf79ebb701c23c7865012cb0ad35842",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
 		},
 		{
 			"evidence": "main-thread-budget/kernel-parity-unit",
@@ -18527,20 +18525,17 @@
 			"record": "mcp-app-provider",
 			"kind": "unit-test",
 			"lane": "vitest",
-			"result": "failed",
+			"result": "passed",
 			"counts": {
-				"passed": 19,
-				"failed": 2,
+				"passed": 21,
+				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
 				"skipped": 0,
 				"missing": 0
 			},
 			"missing": [],
-			"failures": [
-				"explorePatterns — perspectives (one graph, one projection, one planner) > evidence is the projection, never a second derivation: multi-client-core: expected 'unassessed' to be undefined // Object.is equality",
-				"explorePatterns — perspectives (one graph, one projection, one planner) > a check shows the derivation decision as is: a gap is never a failure, a demonstration never verification: multi-client-core/handle-chain-order: expected 'unassessed' to be undefined // Object.is equality"
-			],
+			"failures": [],
 			"covers": [
 				{
 					"invariant": "text-answer-complete",
@@ -18552,13 +18547,13 @@
 			],
 			"observed": {
 				"runner": "vitest 4.1.12",
-				"runtime": "node 22.24.0",
+				"runtime": "node 22.23.5",
 				"platform": "linux-x64",
 				"environments": [
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
+			"executedAt": "2026-12-17T13:15:53.020Z",
 			"contentIdentity": "d52eeeef21b4476639fc7fe011b93d0e",
 			"packages": {},
 			"invariantDigests": {
@@ -18566,9 +18561,9 @@
 			},
 			"provenance": {
 				"by": "cloud",
-				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+				"command": "bun run patterns:evidence --run"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "7f6597c2-8f1e-432b-a0d8-17b6b0c4e7b7"
 		},
 		{
 			"evidence": "mcp-app-provider/explorer-registry-wiring",
@@ -20367,8 +20362,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "c319b5ee13bc10b5acfb83ec17754b25",
+			"executedAt": "2026-12-25T19:25:10.459Z",
+			"contentIdentity": "e5ac194056ba424b9477cde83b1bc877",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"drizzle-orm": "0.45.2"
@@ -20378,7 +20373,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
 		},
 		{
 			"evidence": "middleware-hook-chain/handle-chain-order",
@@ -20408,15 +20403,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "0e9da94d7e03f3db036abfa80a9b62e6",
+			"executedAt": "2026-12-25T19:25:10.459Z",
+			"contentIdentity": "7f04747e1648ca94521774384b2ccc7e",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
 		},
 		{
 			"evidence": "middleware-hook-chain/hook-answers-by-returning",
@@ -20446,15 +20441,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "069891f7e2c11a68916b1a9ef6e310c6",
+			"executedAt": "2026-12-25T15:31:41.644Z",
+			"contentIdentity": "784142f0124820c12b33c34305e81e37",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "c17bda29-f692-476e-82bb-2153f48ece90"
 		},
 		{
 			"evidence": "modal-layer-stack/app-dialogs-exclusive",
@@ -20719,8 +20714,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "473658fce4374fab38a5ddf05f68b84b",
+			"executedAt": "2026-12-26T09:17:29.512Z",
+			"contentIdentity": "f5f8441b9b1b161be3be02108edb7a1f",
 			"packages": {},
 			"invariantDigests": {
 				"multi-client-core#domains-framework-free": "b68cc3f480d65c05"
@@ -20729,7 +20724,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "6646053e-6c5a-445f-8f6d-7c0596a7df53"
 		},
 		{
 			"evidence": "multi-client-core/csrf-transport-gate",
@@ -20759,15 +20754,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "07186731933a7bdd63d953b2fbbf5385",
+			"executedAt": "2026-12-26T09:17:29.512Z",
+			"contentIdentity": "4ec1cf2de301b59d4819c0673c777b2a",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "6646053e-6c5a-445f-8f6d-7c0596a7df53"
 		},
 		{
 			"evidence": "multi-client-core/handle-chain-order",
@@ -20797,15 +20792,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "beaccf8c156dec4f9fa62771777edcc2",
+			"executedAt": "2026-12-26T09:17:29.512Z",
+			"contentIdentity": "a0e69dbfa275e8f3f5b2be7faa987485",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "6646053e-6c5a-445f-8f6d-7c0596a7df53"
 		},
 		{
 			"evidence": "multi-client-core/multi-client-tool-adapter",
@@ -20844,8 +20839,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "68c277bc48e1010c69598f03997af5e5",
+			"executedAt": "2026-12-26T09:17:29.512Z",
+			"contentIdentity": "363b4defa9ff88f55c957b05a0e7ab62",
 			"packages": {},
 			"invariantDigests": {
 				"multi-client-core#tools-return-errors": "a90875d68877a420",
@@ -20855,7 +20850,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "6646053e-6c5a-445f-8f6d-7c0596a7df53"
 		},
 		{
 			"evidence": "multi-client-core/profile-manifest-equivalence",
@@ -20890,8 +20885,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "4de2347bb971699866edac32bcff0bec",
+			"executedAt": "2026-12-26T09:17:29.512Z",
+			"contentIdentity": "7834732b68b3c37faa62d4623af222f5",
 			"packages": {},
 			"invariantDigests": {
 				"multi-client-core#manifest-fail-closed": "2e9252bdbca1b092"
@@ -20900,7 +20895,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "6646053e-6c5a-445f-8f6d-7c0596a7df53"
 		},
 		{
 			"evidence": "multi-client-core/signed-out-turn",
@@ -20937,8 +20932,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "c07b80b62db9bf2fea1a918c55249bf2",
+			"executedAt": "2026-12-26T09:17:29.512Z",
+			"contentIdentity": "fabe9a6f7511f91885660db32c15492e",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"drizzle-orm": "0.45.2"
@@ -20950,7 +20945,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "6646053e-6c5a-445f-8f6d-7c0596a7df53"
 		},
 		{
 			"evidence": "multi-source-aggregation/check-fanout",
@@ -21426,8 +21421,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "986d011b782bbc7b2aec6eecf044142c",
+			"executedAt": "2026-12-25T15:31:41.644Z",
+			"contentIdentity": "f75c1fabdf79f2bf094f400e11ff6383",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"drizzle-orm": "0.45.2"
@@ -21439,7 +21434,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "c17bda29-f692-476e-82bb-2153f48ece90"
 		},
 		{
 			"evidence": "no-waterfall-loading/velocity-measurements",
@@ -21474,8 +21469,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "27eb97ab481d43ba6e5c8ae0b6f6d6df",
+			"executedAt": "2026-12-25T15:31:41.644Z",
+			"contentIdentity": "384a03d2acb10868b4b298537f04ff17",
 			"packages": {},
 			"invariantDigests": {
 				"no-waterfall-loading#no-accidental-waterfalls": "c85785da69ec7a42"
@@ -21484,7 +21479,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "c17bda29-f692-476e-82bb-2153f48ece90"
 		},
 		{
 			"evidence": "node-graph-layout/dag-layout",
@@ -22446,217 +22441,17 @@
 			"record": "pattern-index",
 			"kind": "unit-test",
 			"lane": "vitest",
-			"result": "failed",
+			"result": "passed",
 			"counts": {
-				"passed": 596,
-				"failed": 199,
+				"passed": 795,
+				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
 				"skipped": 0,
 				"missing": 0
 			},
 			"missing": [],
-			"failures": [
-				"every surface names the same records > the projection is attached (otherwise every surface would read \"unassessed\"): expected [ Array(1) ] to deeply equal []",
-				"multi-client-core reads the same on every surface > maturity and health: expected '---\\ntitle: \"Multi-client core\"\\ndesc…' to contain '**Maturity (derived):** unassessed'",
-				"middleware-hook-chain reads the same on every surface > maturity and health: expected '---\\ntitle: \"Middleware hook chain\"\\n…' to contain '**Maturity (derived):** unassessed'",
-				"rest-api-conventions reads the same on every surface > maturity and health: expected '---\\ntitle: \"REST API conventions\"\\nd…' to contain '**Maturity (derived):** unassessed'",
-				"error-handling reads the same on every surface > maturity and health: expected '---\\ntitle: \"Error handling\"\\ndescrip…' to contain '**Maturity (derived):** unassessed'",
-				"state-management reads the same on every surface > maturity and health: expected '---\\ntitle: \"State management\"\\ndescr…' to contain '**Maturity (derived):** unassessed'",
-				"deployment-target reads the same on every surface > maturity and health: expected '---\\ntitle: \"Deployment target\"\\ndesc…' to contain '**Maturity (derived):** unassessed'",
-				"testing-infrastructure reads the same on every surface > maturity and health: expected '---\\ntitle: \"Testing infrastructure\"\\…' to contain '**Maturity (derived):** unassessed'",
-				"pattern-mcp reads the same on every surface > maturity and health: expected '---\\ntitle: \"Pattern MCP\"\\ndescriptio…' to contain '**Maturity (derived):** unassessed'",
-				"hosted-mcp reads the same on every surface > maturity and health: expected '---\\ntitle: \"Hosted MCP\"\\ndescription…' to contain '**Maturity (derived):** unassessed'",
-				"mcp-protocol-evolution reads the same on every surface > maturity and health: expected '---\\ntitle: \"MCP protocol evolution\"\\…' to contain '**Maturity (derived):** unassessed'",
-				"mcp-authorization reads the same on every surface > maturity and health: expected '---\\ntitle: \"MCP authorization\"\\ndesc…' to contain '**Maturity (derived):** unassessed'",
-				"agentic-architecture reads the same on every surface > maturity and health: expected '---\\ntitle: \"Agentic architecture\"\\nd…' to contain '**Maturity (derived):** unassessed'",
-				"wasm-compute-kernel reads the same on every surface > maturity and health: expected '---\\ntitle: \"WebAssembly compute kern…' to contain '**Maturity (derived):** unassessed'",
-				"external-service-runtime reads the same on every surface > maturity and health: expected '---\\ntitle: \"External service runtime…' to contain '**Maturity (derived):** unassessed'",
-				"architecture-engineering reads the same on every surface > maturity and health: expected '---\\ntitle: \"Architecture Engineering…' to contain '**Maturity (derived):** unassessed'",
-				"app-shell-layout reads the same on every surface > maturity and health: expected '---\\ntitle: \"Shell layout\"\\ndescripti…' to contain '**Maturity (derived):** unassessed'",
-				"responsive-sidebar reads the same on every surface > maturity and health: expected '---\\ntitle: \"Responsive sidebar\"\\ndes…' to contain '**Maturity (derived):** unassessed'",
-				"navigation-structure reads the same on every surface > maturity and health: expected '---\\ntitle: \"Navigation structure & p…' to contain '**Maturity (derived):** unassessed'",
-				"keyboard-shortcuts reads the same on every surface > maturity and health: expected '---\\ntitle: \"Keyboard shortcuts regis…' to contain '**Maturity (derived):** unassessed'",
-				"modal-layer-stack reads the same on every surface > maturity and health: expected '---\\ntitle: \"Modals & layer stack\"\\nd…' to contain '**Maturity (derived):** unassessed'",
-				"toasts reads the same on every surface > maturity and health: expected '---\\ntitle: \"Toasts\"\\ndescription: \"E…' to contain '**Maturity (derived):** unassessed'",
-				"session-lifecycle-ui reads the same on every surface > maturity and health: expected '---\\ntitle: \"Session lifecycle UI\"\\nd…' to contain '**Maturity (derived):** unassessed'",
-				"loading-states reads the same on every surface > maturity and health: expected '---\\ntitle: \"Loading states\"\\ndescrip…' to contain '**Maturity (derived):** unassessed'",
-				"empty-states reads the same on every surface > maturity and health: expected '---\\ntitle: \"Empty states\"\\ndescripti…' to contain '**Maturity (derived):** unassessed'",
-				"page-header reads the same on every surface > maturity and health: expected '---\\ntitle: \"Page header\"\\ndescriptio…' to contain '**Maturity (derived):** unassessed'",
-				"command-palette reads the same on every surface > maturity and health: expected '---\\ntitle: \"Quick search command pal…' to contain '**Maturity (derived):** unassessed'",
-				"component-system reads the same on every surface > maturity and health: expected '---\\ntitle: \"Component-first UI syste…' to contain '**Maturity (derived):** unassessed'",
-				"design-philosophy reads the same on every surface > maturity and health: expected '---\\ntitle: \"Design philosophy & thre…' to contain '**Maturity (derived):** unassessed'",
-				"explosive-discovery reads the same on every surface > maturity and health: expected '---\\ntitle: \"Explosive Discovery — ne…' to contain '**Maturity (derived):** unassessed'",
-				"latent-cards reads the same on every surface > maturity and health: expected '---\\ntitle: \"Latent Cards — actions t…' to contain '**Maturity (derived):** unassessed'",
-				"read-aloud reads the same on every surface > maturity and health: expected '---\\ntitle: \"Read aloud\"\\ndescription…' to contain '**Maturity (derived):** unassessed'",
-				"design-tokens reads the same on every surface > maturity and health: expected '---\\ntitle: \"Design tokens\"\\ndescript…' to contain '**Maturity (derived):** unassessed'",
-				"tonal-elevation reads the same on every surface > maturity and health: expected '---\\ntitle: \"Tonal elevation engine\"\\…' to contain '**Maturity (derived):** unassessed'",
-				"fluid-styling reads the same on every surface > maturity and health: expected '---\\ntitle: \"Fluid responsive styling…' to contain '**Maturity (derived):** unassessed'",
-				"schema-validated-forms reads the same on every surface > maturity and health: expected '---\\ntitle: \"Schema-validated forms\"\\…' to contain '**Maturity (derived):** unassessed'",
-				"validation-timing reads the same on every surface > maturity and health: expected '---\\ntitle: \"Validation timing\"\\ndesc…' to contain '**Maturity (derived):** unassessed'",
-				"multi-step-forms reads the same on every surface > maturity and health: expected '---\\ntitle: \"Multi-step and dynamic f…' to contain '**Maturity (derived):** unassessed'",
-				"auth-forms reads the same on every surface > maturity and health: expected '---\\ntitle: \"Auth forms\"\\ndescription…' to contain '**Maturity (derived):** unassessed'",
-				"file-uploads reads the same on every surface > maturity and health: expected '---\\ntitle: \"File uploads\"\\ndescripti…' to contain '**Maturity (derived):** unassessed'",
-				"locale-routing reads the same on every surface > maturity and health: expected '---\\ntitle: \"Locale routing\"\\ndescrip…' to contain '**Maturity (derived):** unassessed'",
-				"translated-messages reads the same on every surface > maturity and health: expected '---\\ntitle: \"Translated messages\"\\nde…' to contain '**Maturity (derived):** unassessed'",
-				"locale-formatting reads the same on every surface > maturity and health: expected '---\\ntitle: \"Formatting & CLDR plural…' to contain '**Maturity (derived):** unassessed'",
-				"translated-database-content reads the same on every surface > maturity and health: expected '---\\ntitle: \"Translated database cont…' to contain '**Maturity (derived):** unassessed'",
-				"docs-nav-hubs reads the same on every surface > maturity and health: expected '---\\ntitle: \"Docs navigation hubs\"\\nd…' to contain '**Maturity (derived):** unassessed'",
-				"pattern-index reads the same on every surface > maturity and health: expected '---\\ntitle: \"Pattern Index\"\\ndescript…' to contain '**Maturity (derived):** unassessed'",
-				"agent-experience reads the same on every surface > maturity and health: expected '---\\ntitle: \"Agent experience surface…' to contain '**Maturity (derived):** unassessed'",
-				"resource-anchor-integrity reads the same on every surface > maturity and health: expected '---\\ntitle: \"Resource anchor integrit…' to contain '**Maturity (derived):** unassessed'",
-				"agent-skills reads the same on every surface > maturity and health: expected '---\\ntitle: \"Agent Skills generated f…' to contain '**Maturity (derived):** unassessed'",
-				"comment-free-codebase reads the same on every surface > maturity and health: expected '---\\ntitle: \"Comment-Free Codebase\"\\n…' to contain '**Maturity (derived):** unassessed'",
-				"self-expressive-refactoring reads the same on every surface > maturity and health: expected '---\\ntitle: \"Self-Expressive Refactor…' to contain '**Maturity (derived):** unassessed'",
-				"postgres-connection reads the same on every surface > maturity and health: expected '---\\ntitle: \"Postgres client and conn…' to contain '**Maturity (derived):** unassessed'",
-				"schema-type-inference reads the same on every surface > maturity and health: expected '---\\ntitle: \"Schema and type inferenc…' to contain '**Maturity (derived):** unassessed'",
-				"queries-mutations-split reads the same on every surface > maturity and health: expected '---\\ntitle: \"Queries/mutations split\"…' to contain '**Maturity (derived):** unassessed'",
-				"neo4j-connection reads the same on every surface > maturity and health: expected '---\\ntitle: \"Neo4j connection\"\\ndescr…' to contain '**Maturity (derived):** unassessed'",
-				"graph-modeling reads the same on every surface > maturity and health: expected '---\\ntitle: \"Graph modeling\"\\ndescrip…' to contain '**Maturity (derived):** unassessed'",
-				"graph-traversal reads the same on every surface > maturity and health: expected '---\\ntitle: \"Graph traversal\"\\ndescri…' to contain '**Maturity (derived):** unassessed'",
-				"polyglot-freshness reads the same on every surface > maturity and health: expected '---\\ntitle: \"Polyglot freshness\"\\ndes…' to contain '**Maturity (derived):** unassessed'",
-				"object-storage-adapter reads the same on every surface > maturity and health: expected '---\\ntitle: \"Object storage adapter\"\\…' to contain '**Maturity (derived):** unassessed'",
-				"temporal-data-modeling reads the same on every surface > maturity and health: expected '---\\ntitle: \"Temporal data modeling\"\\…' to contain '**Maturity (derived):** unassessed'",
-				"dev-to-prod-schema-workflow reads the same on every surface > maturity and health: expected '---\\ntitle: \"Dev-to-prod schema workf…' to contain '**Maturity (derived):** unassessed'",
-				"database-branch-refresh reads the same on every surface > maturity and health: expected '---\\ntitle: \"Database branch refresh …' to contain '**Maturity (derived):** unassessed'",
-				"database-bootstrap-seed reads the same on every surface > maturity and health: expected '---\\ntitle: \"Database bootstrap and s…' to contain '**Maturity (derived):** unassessed'",
-				"passwordless-auth reads the same on every surface > maturity and health: expected '---\\ntitle: \"Passwordless auth\"\\ndesc…' to contain '**Maturity (derived):** unassessed'",
-				"oauth-sign-in reads the same on every surface > maturity and health: expected '---\\ntitle: \"OAuth sign-in\"\\ndescript…' to contain '**Maturity (derived):** unassessed'",
-				"route-guards reads the same on every surface > maturity and health: expected '---\\ntitle: \"Route guards & per-route…' to contain '**Maturity (derived):** unassessed'",
-				"grant-requests reads the same on every surface > maturity and health: expected '---\\ntitle: \"Grant requests\"\\ndescrip…' to contain '**Maturity (derived):** unassessed'",
-				"passkeys reads the same on every surface > maturity and health: expected '---\\ntitle: \"Passkeys\"\\ndescription: …' to contain '**Maturity (derived):** unassessed'",
-				"step-up-verification reads the same on every surface > maturity and health: expected '---\\ntitle: \"Step-up verification\"\\nd…' to contain '**Maturity (derived):** unassessed'",
-				"proof-of-work-captcha reads the same on every surface > maturity and health: expected '---\\ntitle: \"ALTCHA proof-of-work cap…' to contain '**Maturity (derived):** unassessed'",
-				"honeypot reads the same on every surface > maturity and health: expected '---\\ntitle: \"Honeypot\"\\ndescription: …' to contain '**Maturity (derived):** unassessed'",
-				"rate-limiting reads the same on every surface > maturity and health: expected '---\\ntitle: \"Rate limiting\"\\ndescript…' to contain '**Maturity (derived):** unassessed'",
-				"ai-token-budget reads the same on every surface > maturity and health: expected '---\\ntitle: \"AI daily token budget\"\\n…' to contain '**Maturity (derived):** unassessed'",
-				"bot-decision-audit reads the same on every surface > maturity and health: expected '---\\ntitle: \"Bot decision & abuse aud…' to contain '**Maturity (derived):** unassessed'",
-				"admin-area reads the same on every surface > maturity and health: expected '---\\ntitle: \"Admin area, guards & dat…' to contain '**Maturity (derived):** unassessed'",
-				"gdpr-data-rights reads the same on every surface > maturity and health: expected '---\\ntitle: \"GDPR data rights\"\\ndescr…' to contain '**Maturity (derived):** unassessed'",
-				"consent-cookies reads the same on every surface > maturity and health: expected '---\\ntitle: \"Consent & cookies\"\\ndesc…' to contain '**Maturity (derived):** unassessed'",
-				"data-retention reads the same on every surface > maturity and health: expected '---\\ntitle: \"Data retention policy & …' to contain '**Maturity (derived):** unassessed'",
-				"debug-pairing reads the same on every surface > maturity and health: expected '---\\ntitle: \"Cross-device debug pairi…' to contain '**Maturity (derived):** unassessed'",
-				"visitor-style-resolution reads the same on every surface > maturity and health: expected '---\\ntitle: \"Visitor style resolution…' to contain '**Maturity (derived):** unassessed'",
-				"audit-log reads the same on every surface > maturity and health: expected '---\\ntitle: \"Audit log\"\\ndescription:…' to contain '**Maturity (derived):** unassessed'",
-				"ai-tool-harness reads the same on every surface > maturity and health: expected '---\\ntitle: \"AI tool manifest and har…' to contain '**Maturity (derived):** unassessed'",
-				"ai-surfaces reads the same on every surface > maturity and health: expected '---\\ntitle: \"AI surfaces\"\\ndescriptio…' to contain '**Maturity (derived):** unassessed'",
-				"deskbot-approval-gate reads the same on every surface > maturity and health: expected '---\\ntitle: \"Deskbot approval gate\"\\n…' to contain '**Maturity (derived):** unassessed'",
-				"layered-rag reads the same on every surface > maturity and health: expected '---\\ntitle: \"Grounded retrieval with …' to contain '**Maturity (derived):** unassessed'",
-				"retrieval-endpoints reads the same on every surface > maturity and health: expected '---\\ntitle: \"Retrieval ingest/search …' to contain '**Maturity (derived):** unassessed'",
-				"domain-lexicon reads the same on every surface > maturity and health: expected '---\\ntitle: \"Domain Lexicon\"\\ndescrip…' to contain '**Maturity (derived):** unassessed'",
-				"chatbot-session reads the same on every surface > maturity and health: expected '---\\ntitle: \"Persistent minimizable c…' to contain '**Maturity (derived):** unassessed'",
-				"provider-routing reads the same on every surface > maturity and health: expected '---\\ntitle: \"Provider registry & rout…' to contain '**Maturity (derived):** unassessed'",
-				"chatbot-site-awareness reads the same on every surface > maturity and health: expected '---\\ntitle: \"Chatbot site awareness\"\\…' to contain '**Maturity (derived):** unassessed'",
-				"graph-rag reads the same on every surface > maturity and health: expected '---\\ntitle: \"Graph RAG pipeline\"\\ndes…' to contain '**Maturity (derived):** unassessed'",
-				"turn-trace reads the same on every surface > maturity and health: expected '---\\ntitle: \"Turn trace and turn grap…' to contain '**Maturity (derived):** unassessed'",
-				"image-metadata-reader reads the same on every surface > maturity and health: expected '---\\ntitle: \"Image metadata reader\"\\n…' to contain '**Maturity (derived):** unassessed'",
-				"ai-cost-monitoring reads the same on every surface > maturity and health: expected '---\\ntitle: \"Cost & usage monitoring\"…' to contain '**Maturity (derived):** unassessed'",
-				"toon-context-format reads the same on every surface > maturity and health: expected '---\\ntitle: \"TOON token-efficient con…' to contain '**Maturity (derived):** unassessed'",
-				"ai-deskbot reads the same on every surface > maturity and health: expected '---\\ntitle: \"Deskbot\"\\ndescription: \"…' to contain '**Maturity (derived):** unassessed'",
-				"agent-harness-lens reads the same on every surface > maturity and health: expected '---\\ntitle: \"Agent-harness audit lens…' to contain '**Maturity (derived):** unassessed'",
-				"pageview-collector reads the same on every surface > maturity and health: expected '---\\ntitle: \"Pageview collector hook\"…' to contain '**Maturity (derived):** unassessed'",
-				"consent-gated-sessions reads the same on every surface > maturity and health: expected '---\\ntitle: \"Consent-gated sessions\"\\…' to contain '**Maturity (derived):** unassessed'",
-				"user-journeys reads the same on every surface > maturity and health: expected '---\\ntitle: \"User journeys\"\\ndescript…' to contain '**Maturity (derived):** unassessed'",
-				"funnels reads the same on every surface > maturity and health: expected '---\\ntitle: \"Funnels\"\\ndescription: \"…' to contain '**Maturity (derived):** unassessed'",
-				"analytics-rollups reads the same on every surface > maturity and health: expected '---\\ntitle: \"Rollup & cleanup jobs\"\\n…' to contain '**Maturity (derived):** unassessed'",
-				"notification-outbox reads the same on every surface > maturity and health: expected '---\\ntitle: \"Notification router, out…' to contain '**Maturity (derived):** unassessed'",
-				"notification-channels reads the same on every surface > maturity and health: expected '---\\ntitle: \"Channel providers\"\\ndesc…' to contain '**Maturity (derived):** unassessed'",
-				"notification-stream reads the same on every surface > maturity and health: expected '---\\ntitle: \"In-app SSE stream & noti…' to contain '**Maturity (derived):** unassessed'",
-				"notification-settings-matrix reads the same on every surface > maturity and health: expected '---\\ntitle: \"Settings matrix\"\\ndescri…' to contain '**Maturity (derived):** unassessed'",
-				"job-scheduling reads the same on every surface > maturity and health: expected '---\\ntitle: \"Jobs and scheduling\"\\nde…' to contain '**Maturity (derived):** unassessed'",
-				"web-app-manifest reads the same on every surface > maturity and health: expected '---\\ntitle: \"Localized manifest & ins…' to contain '**Maturity (derived):** unassessed'",
-				"service-worker-caching reads the same on every surface > maturity and health: expected '---\\ntitle: \"Service-worker caching c…' to contain '**Maturity (derived):** unassessed'",
-				"pwa-update-flow reads the same on every surface > maturity and health: expected '---\\ntitle: \"Update flow\"\\ndescriptio…' to contain '**Maturity (derived):** unassessed'",
-				"web-push reads the same on every surface > maturity and health: expected '---\\ntitle: \"Web push channel\"\\ndescr…' to contain '**Maturity (derived):** unassessed'",
-				"data-visualization reads the same on every surface > maturity and health: expected '---\\ntitle: \"Data visualization\"\\ndes…' to contain '**Maturity (derived):** unassessed'",
-				"node-graph-layout reads the same on every surface > maturity and health: expected '---\\ntitle: \"Node graphs\"\\ndescriptio…' to contain '**Maturity (derived):** unassessed'",
-				"threlte-integration reads the same on every surface > maturity and health: expected '---\\ntitle: \"Threlte integration\"\\nde…' to contain '**Maturity (derived):** unassessed'",
-				"model-viewer-customizer reads the same on every surface > maturity and health: expected '---\\ntitle: \"Full-screen model viewer…' to contain '**Maturity (derived):** unassessed'",
-				"product-connection-engine reads the same on every surface > maturity and health: expected '---\\ntitle: \"Product composition engi…' to contain '**Maturity (derived):** unassessed'",
-				"asset-production-engine reads the same on every surface > maturity and health: expected '---\\ntitle: \"Asset production engine\"…' to contain '**Maturity (derived):** unassessed'",
-				"asset-production-pipeline reads the same on every surface > maturity and health: expected '---\\ntitle: \"Asset production pipelin…' to contain '**Maturity (derived):** unassessed'",
-				"agentic-parametric-modeling reads the same on every surface > maturity and health: expected '---\\ntitle: \"Agentic parametric model…' to contain '**Maturity (derived):** unassessed'",
-				"adaptive-spatial-rendering reads the same on every surface > maturity and health: expected '---\\ntitle: \"Adaptive spatial renderi…' to contain '**Maturity (derived):** unassessed'",
-				"scroll-driven-spatial-transformation reads the same on every surface > maturity and health: expected '---\\ntitle: \"Scroll-driven spatial tr…' to contain '**Maturity (derived):** unassessed'",
-				"blog-engine reads the same on every surface > maturity and health: expected '---\\ntitle: \"Blog engine\"\\ndescriptio…' to contain '**Maturity (derived):** unassessed'",
-				"comments reads the same on every surface > maturity and health: expected '---\\ntitle: \"Comments\"\\ndescription: …' to contain '**Maturity (derived):** unassessed'",
-				"markdown-pipeline reads the same on every surface > maturity and health: expected '---\\ntitle: \"Markdown pipeline and cu…' to contain '**Maturity (derived):** unassessed'",
-				"markdown-editor reads the same on every surface > maturity and health: expected '---\\ntitle: \"Markdown editor\"\\ndescri…' to contain '**Maturity (derived):** unassessed'",
-				"prerendered-docs-site reads the same on every surface > maturity and health: expected '---\\ntitle: \"Prerendered docs site\"\\n…' to contain '**Maturity (derived):** unassessed'",
-				"desk-workspace reads the same on every surface > maturity and health: expected '---\\ntitle: \"Desk workspace\"\\ndescrip…' to contain '**Maturity (derived):** unassessed'",
-				"desk-spreadsheet-panel reads the same on every surface > maturity and health: expected '---\\ntitle: \"Spreadsheet panel\"\\ndesc…' to contain '**Maturity (derived):** unassessed'",
-				"desk-mobile-chrome reads the same on every surface > maturity and health: expected '---\\ntitle: \"Desk mobile chrome\"\\ndes…' to contain '**Maturity (derived):** unassessed'",
-				"desk-panel-menus reads the same on every surface > maturity and health: expected '---\\ntitle: \"Composed panel menus\"\\nd…' to contain '**Maturity (derived):** unassessed'",
-				"desk-ai-effects reads the same on every surface > maturity and health: expected '---\\ntitle: \"AI desk effects\"\\ndescri…' to contain '**Maturity (derived):** unassessed'",
-				"desk-explorer reads the same on every surface > maturity and health: expected '---\\ntitle: \"Explorer panel\"\\ndescrip…' to contain '**Maturity (derived):** unassessed'",
-				"adaptive-feature-supply reads the same on every surface > maturity and health: expected '---\\ntitle: \"Adaptive feature supply\"…' to contain '**Maturity (derived):** unassessed'",
-				"optimistic-mutation reads the same on every surface > maturity and health: expected '---\\ntitle: \"Optimistic mutation\"\\nde…' to contain '**Maturity (derived):** unassessed'",
-				"intent-preloading reads the same on every surface > maturity and health: expected '---\\ntitle: \"Intent-based preloading\"…' to contain '**Maturity (derived):** unassessed'",
-				"intent-driven-execution reads the same on every surface > maturity and health: expected '---\\ntitle: \"Intent-Driven Execution\"…' to contain '**Maturity (derived):** unassessed'",
-				"virtualized-rendering reads the same on every surface > maturity and health: expected '---\\ntitle: \"Virtualized rendering\"\\n…' to contain '**Maturity (derived):** unassessed'",
-				"idle-work reads the same on every surface > maturity and health: expected '---\\ntitle: \"Idle and speculative wor…' to contain '**Maturity (derived):** unassessed'",
-				"hierarchical-cache reads the same on every surface > maturity and health: expected '---\\ntitle: \"Hierarchical cache\"\\ndes…' to contain '**Maturity (derived):** unassessed'",
-				"stale-while-revalidate reads the same on every surface > maturity and health: expected '---\\ntitle: \"Stale-while-revalidate\"\\…' to contain '**Maturity (derived):** unassessed'",
-				"singleflight reads the same on every surface > maturity and health: expected '---\\ntitle: \"Singleflight stampede pr…' to contain '**Maturity (derived):** unassessed'",
-				"no-waterfall-loading reads the same on every surface > maturity and health: expected '---\\ntitle: \"No-waterfall data loadin…' to contain '**Maturity (derived):** unassessed'",
-				"screen-read-model reads the same on every surface > maturity and health: expected '---\\ntitle: \"Screen read model\"\\ndesc…' to contain '**Maturity (derived):** unassessed'",
-				"query-budget reads the same on every surface > maturity and health: expected '---\\ntitle: \"Query budget and N+1 pro…' to contain '**Maturity (derived):** unassessed'",
-				"critical-path-deferred-tail reads the same on every surface > maturity and health: expected '---\\ntitle: \"Critical path / deferred…' to contain '**Maturity (derived):** unassessed'",
-				"critical-rendering-path reads the same on every surface > maturity and health: expected '---\\ntitle: \"Critical rendering path\"…' to contain '**Maturity (derived):** unassessed'",
-				"heavy-dependency-quarantine reads the same on every surface > maturity and health: expected '---\\ntitle: \"Heavy dependency quarant…' to contain '**Maturity (derived):** unassessed'",
-				"side-effect-free-components reads the same on every surface > maturity and health: expected '---\\ntitle: \"Side-effect-free compone…' to contain '**Maturity (derived):** unassessed'",
-				"main-thread-budget reads the same on every surface > maturity and health: expected '---\\ntitle: \"Main-thread budget\"\\ndes…' to contain '**Maturity (derived):** unassessed'",
-				"resilience-policy reads the same on every surface > maturity and health: expected '---\\ntitle: \"Resilience policy\"\\ndesc…' to contain '**Maturity (derived):** unassessed'",
-				"bounded-work-coalescing reads the same on every surface > maturity and health: expected '---\\ntitle: \"Bounded work coalescing\"…' to contain '**Maturity (derived):** unassessed'",
-				"data-movement-efficiency reads the same on every surface > maturity and health: expected '---\\ntitle: \"Data Movement Efficiency…' to contain '**Maturity (derived):** unassessed'",
-				"data-computation-efficiency reads the same on every surface > maturity and health: expected '---\\ntitle: \"Data Computation Efficie…' to contain '**Maturity (derived):** unassessed'",
-				"resource-entitlement reads the same on every surface > maturity and health: expected '---\\ntitle: \"Resource Entitlement\"\\nd…' to contain '**Maturity (derived):** unassessed'",
-				"resource-adaptive-architecture reads the same on every surface > maturity and health: expected '---\\ntitle: \"Resource-Adaptive Archit…' to contain '**Maturity (derived):** unassessed'",
-				"data-meaning-efficiency reads the same on every surface > maturity and health: expected '---\\ntitle: \"Data Meaning Efficiency\"…' to contain '**Maturity (derived):** unassessed'",
-				"scale-appropriate-architecture reads the same on every surface > maturity and health: expected '---\\ntitle: \"Scale-Appropriate Archit…' to contain '**Maturity (derived):** unassessed'",
-				"asset-delivery-pipeline reads the same on every surface > maturity and health: expected '---\\ntitle: \"Asset delivery pipeline\"…' to contain '**Maturity (derived):** unassessed'",
-				"compute-locality reads the same on every surface > maturity and health: expected '---\\ntitle: \"Compute and data localit…' to contain '**Maturity (derived):** unassessed'",
-				"deadline-propagation reads the same on every surface > maturity and health: expected '---\\ntitle: \"Deadline propagation\"\\nd…' to contain '**Maturity (derived):** unassessed'",
-				"latency-tracing reads the same on every surface > maturity and health: expected '---\\ntitle: \"Latency tracing\"\\ndescri…' to contain '**Maturity (derived):** unassessed'",
-				"performance-budget-ratchet reads the same on every surface > maturity and health: expected '---\\ntitle: \"Performance budget and r…' to contain '**Maturity (derived):** unassessed'",
-				"scenario-harness reads the same on every surface > maturity and health: expected '---\\ntitle: \"Performance scenario har…' to contain '**Maturity (derived):** unassessed'",
-				"multi-source-aggregation reads the same on every surface > maturity and health: expected '---\\ntitle: \"Multi-source aggregation…' to contain '**Maturity (derived):** unassessed'",
-				"name-check reads the same on every surface > maturity and health: expected '---\\ntitle: \"Name check\"\\ndescription…' to contain '**Maturity (derived):** unassessed'",
-				"source-of-truth-gate reads the same on every surface > maturity and health: expected '---\\ntitle: \"Source-of-truth gate\"\\nd…' to contain '**Maturity (derived):** unassessed'",
-				"evidence-status-dimensions reads the same on every surface > maturity and health: expected '---\\ntitle: \"Evidence status dimensio…' to contain '**Maturity (derived):** unassessed'",
-				"software-assurance reads the same on every surface > maturity and health: expected '---\\ntitle: \"Software Assurance\"\\ndes…' to contain '**Maturity (derived):** unassessed'",
-				"risk-proportionate-assurance reads the same on every surface > maturity and health: expected '---\\ntitle: \"Risk-Proportionate Assur…' to contain '**Maturity (derived):** unassessed'",
-				"formal-verification reads the same on every surface > maturity and health: expected '---\\ntitle: \"Formal verification\"\\nde…' to contain '**Maturity (derived):** unassessed'",
-				"derivation-key reads the same on every surface > maturity and health: expected '---\\ntitle: \"Derivation key\"\\ndescrip…' to contain '**Maturity (derived):** unassessed'",
-				"reproducible-artifact-build reads the same on every surface > maturity and health: expected '---\\ntitle: \"Reproducible artifact bu…' to contain '**Maturity (derived):** unassessed'",
-				"provenance-record reads the same on every surface > maturity and health: expected '---\\ntitle: \"Provenance record\"\\ndesc…' to contain '**Maturity (derived):** unassessed'",
-				"durable-step-execution reads the same on every surface > maturity and health: expected '---\\ntitle: \"Durable step execution\"\\…' to contain '**Maturity (derived):** unassessed'",
-				"versioned-document-session reads the same on every surface > maturity and health: expected '---\\ntitle: \"Versioned document sessi…' to contain '**Maturity (derived):** unassessed'",
-				"dynamic-attributes reads the same on every surface > maturity and health: expected '---\\ntitle: \"Dynamic attributes\"\\ndes…' to contain '**Maturity (derived):** unassessed'",
-				"asset-rights-manifest reads the same on every surface > maturity and health: expected '---\\ntitle: \"Asset rights manifest\"\\n…' to contain '**Maturity (derived):** unassessed'",
-				"encryption-key-ring reads the same on every surface > maturity and health: expected '---\\ntitle: \"Encryption key ring\"\\nde…' to contain '**Maturity (derived):** unassessed'",
-				"url-search-state reads the same on every surface > maturity and health: expected '---\\ntitle: \"URL state\"\\ndescription:…' to contain '**Maturity (derived):** unassessed'",
-				"form-draft-recovery reads the same on every surface > maturity and health: expected '---\\ntitle: \"Form draft recovery\"\\nde…' to contain '**Maturity (derived):** unassessed'",
-				"untrusted-content-boundary reads the same on every surface > maturity and health: expected '---\\ntitle: \"Untrusted-content bounda…' to contain '**Maturity (derived):** unassessed'",
-				"agent-actions reads the same on every surface > maturity and health: expected '---\\ntitle: \"Agent actions\"\\ndescript…' to contain '**Maturity (derived):** unassessed'",
-				"mcp-client reads the same on every surface > maturity and health: expected '---\\ntitle: \"MCP client\"\\ndescription…' to contain '**Maturity (derived):** unassessed'",
-				"mcp-app-provider reads the same on every surface > maturity and health: expected '---\\ntitle: \"MCP App provider\"\\ndescr…' to contain '**Maturity (derived):** unassessed'",
-				"portable-experience reads the same on every surface > maturity and health: expected '---\\ntitle: \"Portable interactive exp…' to contain '**Maturity (derived):** unassessed'",
-				"agent-to-agent reads the same on every surface > maturity and health: expected '---\\ntitle: \"Agent to agent\"\\ndescrip…' to contain '**Maturity (derived):** unassessed'",
-				"generative-ui reads the same on every surface > maturity and health: expected '---\\ntitle: \"Generative UI\"\\ndescript…' to contain '**Maturity (derived):** unassessed'",
-				"webmcp reads the same on every surface > maturity and health: expected '---\\ntitle: \"WebMCP publication of cl…' to contain '**Maturity (derived):** unassessed'",
-				"ag-ui-endpoint reads the same on every surface > maturity and health: expected '---\\ntitle: \"AG-UI endpoint over the …' to contain '**Maturity (derived):** unassessed'",
-				"agent-observability reads the same on every surface > maturity and health: expected '---\\ntitle: \"Turn trace as OpenTeleme…' to contain '**Maturity (derived):** unassessed'",
-				"ai-eval-regression-suite reads the same on every surface > maturity and health: expected '---\\ntitle: \"AI eval regression suite…' to contain '**Maturity (derived):** unassessed'",
-				"pim-sheet-transform reads the same on every surface > maturity and health: expected '---\\ntitle: \"PIM sheet transform with…' to contain '**Maturity (derived):** unassessed'",
-				"cost-efficient-design reads the same on every surface > maturity and health: expected '---\\ntitle: \"Cost-Efficient Design\"\\n…' to contain '**Maturity (derived):** unassessed'",
-				"static-delivery reads the same on every surface > maturity and health: expected '---\\ntitle: \"Static delivery\"\\ndescri…' to contain '**Maturity (derived):** unassessed'",
-				"bounded-address-space reads the same on every surface > maturity and health: expected '---\\ntitle: \"Bounded address space\"\\n…' to contain '**Maturity (derived):** unassessed'",
-				"resource-consumption-contract reads the same on every surface > maturity and health: expected '---\\ntitle: \"Resource-consumption con…' to contain '**Maturity (derived):** unassessed'",
-				"bounded-observability reads the same on every surface > maturity and health: expected '---\\ntitle: \"Bounded observability\"\\n…' to contain '**Maturity (derived):** unassessed'",
-				"evidence decisions: every surface words the decision the derivation made > each evidence line carries the wording of its projected decision: multi-client-core/handle-chain-order has no decision",
-				"evidence decisions: every surface words the decision the derivation made > a showcase never reads as verification, and one that counts names the check it counts through: expected 0 to be greater than 0"
-			],
+			"failures": [],
 			"covers": [
 				{
 					"invariant": "stale-index-blocked",
@@ -22674,7 +22469,7 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
+			"executedAt": "2026-12-25T20:43:11.071Z",
 			"contentIdentity": "d3a3805f9e82247341c322130165f155",
 			"packages": {},
 			"invariantDigests": {
@@ -22684,224 +22479,24 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "436e1a68-e7b1-4177-9d18-e45eefe462aa"
 		},
 		{
 			"evidence": "pattern-index/surface-consistency",
 			"record": "pattern-index",
 			"kind": "unit-test",
 			"lane": "vitest",
-			"result": "failed",
+			"result": "passed",
 			"counts": {
-				"passed": 596,
-				"failed": 199,
+				"passed": 795,
+				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
 				"skipped": 0,
 				"missing": 0
 			},
 			"missing": [],
-			"failures": [
-				"every surface names the same records > the projection is attached (otherwise every surface would read \"unassessed\"): expected [ Array(1) ] to deeply equal []",
-				"multi-client-core reads the same on every surface > maturity and health: expected '---\\ntitle: \"Multi-client core\"\\ndesc…' to contain '**Maturity (derived):** unassessed'",
-				"middleware-hook-chain reads the same on every surface > maturity and health: expected '---\\ntitle: \"Middleware hook chain\"\\n…' to contain '**Maturity (derived):** unassessed'",
-				"rest-api-conventions reads the same on every surface > maturity and health: expected '---\\ntitle: \"REST API conventions\"\\nd…' to contain '**Maturity (derived):** unassessed'",
-				"error-handling reads the same on every surface > maturity and health: expected '---\\ntitle: \"Error handling\"\\ndescrip…' to contain '**Maturity (derived):** unassessed'",
-				"state-management reads the same on every surface > maturity and health: expected '---\\ntitle: \"State management\"\\ndescr…' to contain '**Maturity (derived):** unassessed'",
-				"deployment-target reads the same on every surface > maturity and health: expected '---\\ntitle: \"Deployment target\"\\ndesc…' to contain '**Maturity (derived):** unassessed'",
-				"testing-infrastructure reads the same on every surface > maturity and health: expected '---\\ntitle: \"Testing infrastructure\"\\…' to contain '**Maturity (derived):** unassessed'",
-				"pattern-mcp reads the same on every surface > maturity and health: expected '---\\ntitle: \"Pattern MCP\"\\ndescriptio…' to contain '**Maturity (derived):** unassessed'",
-				"hosted-mcp reads the same on every surface > maturity and health: expected '---\\ntitle: \"Hosted MCP\"\\ndescription…' to contain '**Maturity (derived):** unassessed'",
-				"mcp-protocol-evolution reads the same on every surface > maturity and health: expected '---\\ntitle: \"MCP protocol evolution\"\\…' to contain '**Maturity (derived):** unassessed'",
-				"mcp-authorization reads the same on every surface > maturity and health: expected '---\\ntitle: \"MCP authorization\"\\ndesc…' to contain '**Maturity (derived):** unassessed'",
-				"agentic-architecture reads the same on every surface > maturity and health: expected '---\\ntitle: \"Agentic architecture\"\\nd…' to contain '**Maturity (derived):** unassessed'",
-				"wasm-compute-kernel reads the same on every surface > maturity and health: expected '---\\ntitle: \"WebAssembly compute kern…' to contain '**Maturity (derived):** unassessed'",
-				"external-service-runtime reads the same on every surface > maturity and health: expected '---\\ntitle: \"External service runtime…' to contain '**Maturity (derived):** unassessed'",
-				"architecture-engineering reads the same on every surface > maturity and health: expected '---\\ntitle: \"Architecture Engineering…' to contain '**Maturity (derived):** unassessed'",
-				"app-shell-layout reads the same on every surface > maturity and health: expected '---\\ntitle: \"Shell layout\"\\ndescripti…' to contain '**Maturity (derived):** unassessed'",
-				"responsive-sidebar reads the same on every surface > maturity and health: expected '---\\ntitle: \"Responsive sidebar\"\\ndes…' to contain '**Maturity (derived):** unassessed'",
-				"navigation-structure reads the same on every surface > maturity and health: expected '---\\ntitle: \"Navigation structure & p…' to contain '**Maturity (derived):** unassessed'",
-				"keyboard-shortcuts reads the same on every surface > maturity and health: expected '---\\ntitle: \"Keyboard shortcuts regis…' to contain '**Maturity (derived):** unassessed'",
-				"modal-layer-stack reads the same on every surface > maturity and health: expected '---\\ntitle: \"Modals & layer stack\"\\nd…' to contain '**Maturity (derived):** unassessed'",
-				"toasts reads the same on every surface > maturity and health: expected '---\\ntitle: \"Toasts\"\\ndescription: \"E…' to contain '**Maturity (derived):** unassessed'",
-				"session-lifecycle-ui reads the same on every surface > maturity and health: expected '---\\ntitle: \"Session lifecycle UI\"\\nd…' to contain '**Maturity (derived):** unassessed'",
-				"loading-states reads the same on every surface > maturity and health: expected '---\\ntitle: \"Loading states\"\\ndescrip…' to contain '**Maturity (derived):** unassessed'",
-				"empty-states reads the same on every surface > maturity and health: expected '---\\ntitle: \"Empty states\"\\ndescripti…' to contain '**Maturity (derived):** unassessed'",
-				"page-header reads the same on every surface > maturity and health: expected '---\\ntitle: \"Page header\"\\ndescriptio…' to contain '**Maturity (derived):** unassessed'",
-				"command-palette reads the same on every surface > maturity and health: expected '---\\ntitle: \"Quick search command pal…' to contain '**Maturity (derived):** unassessed'",
-				"component-system reads the same on every surface > maturity and health: expected '---\\ntitle: \"Component-first UI syste…' to contain '**Maturity (derived):** unassessed'",
-				"design-philosophy reads the same on every surface > maturity and health: expected '---\\ntitle: \"Design philosophy & thre…' to contain '**Maturity (derived):** unassessed'",
-				"explosive-discovery reads the same on every surface > maturity and health: expected '---\\ntitle: \"Explosive Discovery — ne…' to contain '**Maturity (derived):** unassessed'",
-				"latent-cards reads the same on every surface > maturity and health: expected '---\\ntitle: \"Latent Cards — actions t…' to contain '**Maturity (derived):** unassessed'",
-				"read-aloud reads the same on every surface > maturity and health: expected '---\\ntitle: \"Read aloud\"\\ndescription…' to contain '**Maturity (derived):** unassessed'",
-				"design-tokens reads the same on every surface > maturity and health: expected '---\\ntitle: \"Design tokens\"\\ndescript…' to contain '**Maturity (derived):** unassessed'",
-				"tonal-elevation reads the same on every surface > maturity and health: expected '---\\ntitle: \"Tonal elevation engine\"\\…' to contain '**Maturity (derived):** unassessed'",
-				"fluid-styling reads the same on every surface > maturity and health: expected '---\\ntitle: \"Fluid responsive styling…' to contain '**Maturity (derived):** unassessed'",
-				"schema-validated-forms reads the same on every surface > maturity and health: expected '---\\ntitle: \"Schema-validated forms\"\\…' to contain '**Maturity (derived):** unassessed'",
-				"validation-timing reads the same on every surface > maturity and health: expected '---\\ntitle: \"Validation timing\"\\ndesc…' to contain '**Maturity (derived):** unassessed'",
-				"multi-step-forms reads the same on every surface > maturity and health: expected '---\\ntitle: \"Multi-step and dynamic f…' to contain '**Maturity (derived):** unassessed'",
-				"auth-forms reads the same on every surface > maturity and health: expected '---\\ntitle: \"Auth forms\"\\ndescription…' to contain '**Maturity (derived):** unassessed'",
-				"file-uploads reads the same on every surface > maturity and health: expected '---\\ntitle: \"File uploads\"\\ndescripti…' to contain '**Maturity (derived):** unassessed'",
-				"locale-routing reads the same on every surface > maturity and health: expected '---\\ntitle: \"Locale routing\"\\ndescrip…' to contain '**Maturity (derived):** unassessed'",
-				"translated-messages reads the same on every surface > maturity and health: expected '---\\ntitle: \"Translated messages\"\\nde…' to contain '**Maturity (derived):** unassessed'",
-				"locale-formatting reads the same on every surface > maturity and health: expected '---\\ntitle: \"Formatting & CLDR plural…' to contain '**Maturity (derived):** unassessed'",
-				"translated-database-content reads the same on every surface > maturity and health: expected '---\\ntitle: \"Translated database cont…' to contain '**Maturity (derived):** unassessed'",
-				"docs-nav-hubs reads the same on every surface > maturity and health: expected '---\\ntitle: \"Docs navigation hubs\"\\nd…' to contain '**Maturity (derived):** unassessed'",
-				"pattern-index reads the same on every surface > maturity and health: expected '---\\ntitle: \"Pattern Index\"\\ndescript…' to contain '**Maturity (derived):** unassessed'",
-				"agent-experience reads the same on every surface > maturity and health: expected '---\\ntitle: \"Agent experience surface…' to contain '**Maturity (derived):** unassessed'",
-				"resource-anchor-integrity reads the same on every surface > maturity and health: expected '---\\ntitle: \"Resource anchor integrit…' to contain '**Maturity (derived):** unassessed'",
-				"agent-skills reads the same on every surface > maturity and health: expected '---\\ntitle: \"Agent Skills generated f…' to contain '**Maturity (derived):** unassessed'",
-				"comment-free-codebase reads the same on every surface > maturity and health: expected '---\\ntitle: \"Comment-Free Codebase\"\\n…' to contain '**Maturity (derived):** unassessed'",
-				"self-expressive-refactoring reads the same on every surface > maturity and health: expected '---\\ntitle: \"Self-Expressive Refactor…' to contain '**Maturity (derived):** unassessed'",
-				"postgres-connection reads the same on every surface > maturity and health: expected '---\\ntitle: \"Postgres client and conn…' to contain '**Maturity (derived):** unassessed'",
-				"schema-type-inference reads the same on every surface > maturity and health: expected '---\\ntitle: \"Schema and type inferenc…' to contain '**Maturity (derived):** unassessed'",
-				"queries-mutations-split reads the same on every surface > maturity and health: expected '---\\ntitle: \"Queries/mutations split\"…' to contain '**Maturity (derived):** unassessed'",
-				"neo4j-connection reads the same on every surface > maturity and health: expected '---\\ntitle: \"Neo4j connection\"\\ndescr…' to contain '**Maturity (derived):** unassessed'",
-				"graph-modeling reads the same on every surface > maturity and health: expected '---\\ntitle: \"Graph modeling\"\\ndescrip…' to contain '**Maturity (derived):** unassessed'",
-				"graph-traversal reads the same on every surface > maturity and health: expected '---\\ntitle: \"Graph traversal\"\\ndescri…' to contain '**Maturity (derived):** unassessed'",
-				"polyglot-freshness reads the same on every surface > maturity and health: expected '---\\ntitle: \"Polyglot freshness\"\\ndes…' to contain '**Maturity (derived):** unassessed'",
-				"object-storage-adapter reads the same on every surface > maturity and health: expected '---\\ntitle: \"Object storage adapter\"\\…' to contain '**Maturity (derived):** unassessed'",
-				"temporal-data-modeling reads the same on every surface > maturity and health: expected '---\\ntitle: \"Temporal data modeling\"\\…' to contain '**Maturity (derived):** unassessed'",
-				"dev-to-prod-schema-workflow reads the same on every surface > maturity and health: expected '---\\ntitle: \"Dev-to-prod schema workf…' to contain '**Maturity (derived):** unassessed'",
-				"database-branch-refresh reads the same on every surface > maturity and health: expected '---\\ntitle: \"Database branch refresh …' to contain '**Maturity (derived):** unassessed'",
-				"database-bootstrap-seed reads the same on every surface > maturity and health: expected '---\\ntitle: \"Database bootstrap and s…' to contain '**Maturity (derived):** unassessed'",
-				"passwordless-auth reads the same on every surface > maturity and health: expected '---\\ntitle: \"Passwordless auth\"\\ndesc…' to contain '**Maturity (derived):** unassessed'",
-				"oauth-sign-in reads the same on every surface > maturity and health: expected '---\\ntitle: \"OAuth sign-in\"\\ndescript…' to contain '**Maturity (derived):** unassessed'",
-				"route-guards reads the same on every surface > maturity and health: expected '---\\ntitle: \"Route guards & per-route…' to contain '**Maturity (derived):** unassessed'",
-				"grant-requests reads the same on every surface > maturity and health: expected '---\\ntitle: \"Grant requests\"\\ndescrip…' to contain '**Maturity (derived):** unassessed'",
-				"passkeys reads the same on every surface > maturity and health: expected '---\\ntitle: \"Passkeys\"\\ndescription: …' to contain '**Maturity (derived):** unassessed'",
-				"step-up-verification reads the same on every surface > maturity and health: expected '---\\ntitle: \"Step-up verification\"\\nd…' to contain '**Maturity (derived):** unassessed'",
-				"proof-of-work-captcha reads the same on every surface > maturity and health: expected '---\\ntitle: \"ALTCHA proof-of-work cap…' to contain '**Maturity (derived):** unassessed'",
-				"honeypot reads the same on every surface > maturity and health: expected '---\\ntitle: \"Honeypot\"\\ndescription: …' to contain '**Maturity (derived):** unassessed'",
-				"rate-limiting reads the same on every surface > maturity and health: expected '---\\ntitle: \"Rate limiting\"\\ndescript…' to contain '**Maturity (derived):** unassessed'",
-				"ai-token-budget reads the same on every surface > maturity and health: expected '---\\ntitle: \"AI daily token budget\"\\n…' to contain '**Maturity (derived):** unassessed'",
-				"bot-decision-audit reads the same on every surface > maturity and health: expected '---\\ntitle: \"Bot decision & abuse aud…' to contain '**Maturity (derived):** unassessed'",
-				"admin-area reads the same on every surface > maturity and health: expected '---\\ntitle: \"Admin area, guards & dat…' to contain '**Maturity (derived):** unassessed'",
-				"gdpr-data-rights reads the same on every surface > maturity and health: expected '---\\ntitle: \"GDPR data rights\"\\ndescr…' to contain '**Maturity (derived):** unassessed'",
-				"consent-cookies reads the same on every surface > maturity and health: expected '---\\ntitle: \"Consent & cookies\"\\ndesc…' to contain '**Maturity (derived):** unassessed'",
-				"data-retention reads the same on every surface > maturity and health: expected '---\\ntitle: \"Data retention policy & …' to contain '**Maturity (derived):** unassessed'",
-				"debug-pairing reads the same on every surface > maturity and health: expected '---\\ntitle: \"Cross-device debug pairi…' to contain '**Maturity (derived):** unassessed'",
-				"visitor-style-resolution reads the same on every surface > maturity and health: expected '---\\ntitle: \"Visitor style resolution…' to contain '**Maturity (derived):** unassessed'",
-				"audit-log reads the same on every surface > maturity and health: expected '---\\ntitle: \"Audit log\"\\ndescription:…' to contain '**Maturity (derived):** unassessed'",
-				"ai-tool-harness reads the same on every surface > maturity and health: expected '---\\ntitle: \"AI tool manifest and har…' to contain '**Maturity (derived):** unassessed'",
-				"ai-surfaces reads the same on every surface > maturity and health: expected '---\\ntitle: \"AI surfaces\"\\ndescriptio…' to contain '**Maturity (derived):** unassessed'",
-				"deskbot-approval-gate reads the same on every surface > maturity and health: expected '---\\ntitle: \"Deskbot approval gate\"\\n…' to contain '**Maturity (derived):** unassessed'",
-				"layered-rag reads the same on every surface > maturity and health: expected '---\\ntitle: \"Grounded retrieval with …' to contain '**Maturity (derived):** unassessed'",
-				"retrieval-endpoints reads the same on every surface > maturity and health: expected '---\\ntitle: \"Retrieval ingest/search …' to contain '**Maturity (derived):** unassessed'",
-				"domain-lexicon reads the same on every surface > maturity and health: expected '---\\ntitle: \"Domain Lexicon\"\\ndescrip…' to contain '**Maturity (derived):** unassessed'",
-				"chatbot-session reads the same on every surface > maturity and health: expected '---\\ntitle: \"Persistent minimizable c…' to contain '**Maturity (derived):** unassessed'",
-				"provider-routing reads the same on every surface > maturity and health: expected '---\\ntitle: \"Provider registry & rout…' to contain '**Maturity (derived):** unassessed'",
-				"chatbot-site-awareness reads the same on every surface > maturity and health: expected '---\\ntitle: \"Chatbot site awareness\"\\…' to contain '**Maturity (derived):** unassessed'",
-				"graph-rag reads the same on every surface > maturity and health: expected '---\\ntitle: \"Graph RAG pipeline\"\\ndes…' to contain '**Maturity (derived):** unassessed'",
-				"turn-trace reads the same on every surface > maturity and health: expected '---\\ntitle: \"Turn trace and turn grap…' to contain '**Maturity (derived):** unassessed'",
-				"image-metadata-reader reads the same on every surface > maturity and health: expected '---\\ntitle: \"Image metadata reader\"\\n…' to contain '**Maturity (derived):** unassessed'",
-				"ai-cost-monitoring reads the same on every surface > maturity and health: expected '---\\ntitle: \"Cost & usage monitoring\"…' to contain '**Maturity (derived):** unassessed'",
-				"toon-context-format reads the same on every surface > maturity and health: expected '---\\ntitle: \"TOON token-efficient con…' to contain '**Maturity (derived):** unassessed'",
-				"ai-deskbot reads the same on every surface > maturity and health: expected '---\\ntitle: \"Deskbot\"\\ndescription: \"…' to contain '**Maturity (derived):** unassessed'",
-				"agent-harness-lens reads the same on every surface > maturity and health: expected '---\\ntitle: \"Agent-harness audit lens…' to contain '**Maturity (derived):** unassessed'",
-				"pageview-collector reads the same on every surface > maturity and health: expected '---\\ntitle: \"Pageview collector hook\"…' to contain '**Maturity (derived):** unassessed'",
-				"consent-gated-sessions reads the same on every surface > maturity and health: expected '---\\ntitle: \"Consent-gated sessions\"\\…' to contain '**Maturity (derived):** unassessed'",
-				"user-journeys reads the same on every surface > maturity and health: expected '---\\ntitle: \"User journeys\"\\ndescript…' to contain '**Maturity (derived):** unassessed'",
-				"funnels reads the same on every surface > maturity and health: expected '---\\ntitle: \"Funnels\"\\ndescription: \"…' to contain '**Maturity (derived):** unassessed'",
-				"analytics-rollups reads the same on every surface > maturity and health: expected '---\\ntitle: \"Rollup & cleanup jobs\"\\n…' to contain '**Maturity (derived):** unassessed'",
-				"notification-outbox reads the same on every surface > maturity and health: expected '---\\ntitle: \"Notification router, out…' to contain '**Maturity (derived):** unassessed'",
-				"notification-channels reads the same on every surface > maturity and health: expected '---\\ntitle: \"Channel providers\"\\ndesc…' to contain '**Maturity (derived):** unassessed'",
-				"notification-stream reads the same on every surface > maturity and health: expected '---\\ntitle: \"In-app SSE stream & noti…' to contain '**Maturity (derived):** unassessed'",
-				"notification-settings-matrix reads the same on every surface > maturity and health: expected '---\\ntitle: \"Settings matrix\"\\ndescri…' to contain '**Maturity (derived):** unassessed'",
-				"job-scheduling reads the same on every surface > maturity and health: expected '---\\ntitle: \"Jobs and scheduling\"\\nde…' to contain '**Maturity (derived):** unassessed'",
-				"web-app-manifest reads the same on every surface > maturity and health: expected '---\\ntitle: \"Localized manifest & ins…' to contain '**Maturity (derived):** unassessed'",
-				"service-worker-caching reads the same on every surface > maturity and health: expected '---\\ntitle: \"Service-worker caching c…' to contain '**Maturity (derived):** unassessed'",
-				"pwa-update-flow reads the same on every surface > maturity and health: expected '---\\ntitle: \"Update flow\"\\ndescriptio…' to contain '**Maturity (derived):** unassessed'",
-				"web-push reads the same on every surface > maturity and health: expected '---\\ntitle: \"Web push channel\"\\ndescr…' to contain '**Maturity (derived):** unassessed'",
-				"data-visualization reads the same on every surface > maturity and health: expected '---\\ntitle: \"Data visualization\"\\ndes…' to contain '**Maturity (derived):** unassessed'",
-				"node-graph-layout reads the same on every surface > maturity and health: expected '---\\ntitle: \"Node graphs\"\\ndescriptio…' to contain '**Maturity (derived):** unassessed'",
-				"threlte-integration reads the same on every surface > maturity and health: expected '---\\ntitle: \"Threlte integration\"\\nde…' to contain '**Maturity (derived):** unassessed'",
-				"model-viewer-customizer reads the same on every surface > maturity and health: expected '---\\ntitle: \"Full-screen model viewer…' to contain '**Maturity (derived):** unassessed'",
-				"product-connection-engine reads the same on every surface > maturity and health: expected '---\\ntitle: \"Product composition engi…' to contain '**Maturity (derived):** unassessed'",
-				"asset-production-engine reads the same on every surface > maturity and health: expected '---\\ntitle: \"Asset production engine\"…' to contain '**Maturity (derived):** unassessed'",
-				"asset-production-pipeline reads the same on every surface > maturity and health: expected '---\\ntitle: \"Asset production pipelin…' to contain '**Maturity (derived):** unassessed'",
-				"agentic-parametric-modeling reads the same on every surface > maturity and health: expected '---\\ntitle: \"Agentic parametric model…' to contain '**Maturity (derived):** unassessed'",
-				"adaptive-spatial-rendering reads the same on every surface > maturity and health: expected '---\\ntitle: \"Adaptive spatial renderi…' to contain '**Maturity (derived):** unassessed'",
-				"scroll-driven-spatial-transformation reads the same on every surface > maturity and health: expected '---\\ntitle: \"Scroll-driven spatial tr…' to contain '**Maturity (derived):** unassessed'",
-				"blog-engine reads the same on every surface > maturity and health: expected '---\\ntitle: \"Blog engine\"\\ndescriptio…' to contain '**Maturity (derived):** unassessed'",
-				"comments reads the same on every surface > maturity and health: expected '---\\ntitle: \"Comments\"\\ndescription: …' to contain '**Maturity (derived):** unassessed'",
-				"markdown-pipeline reads the same on every surface > maturity and health: expected '---\\ntitle: \"Markdown pipeline and cu…' to contain '**Maturity (derived):** unassessed'",
-				"markdown-editor reads the same on every surface > maturity and health: expected '---\\ntitle: \"Markdown editor\"\\ndescri…' to contain '**Maturity (derived):** unassessed'",
-				"prerendered-docs-site reads the same on every surface > maturity and health: expected '---\\ntitle: \"Prerendered docs site\"\\n…' to contain '**Maturity (derived):** unassessed'",
-				"desk-workspace reads the same on every surface > maturity and health: expected '---\\ntitle: \"Desk workspace\"\\ndescrip…' to contain '**Maturity (derived):** unassessed'",
-				"desk-spreadsheet-panel reads the same on every surface > maturity and health: expected '---\\ntitle: \"Spreadsheet panel\"\\ndesc…' to contain '**Maturity (derived):** unassessed'",
-				"desk-mobile-chrome reads the same on every surface > maturity and health: expected '---\\ntitle: \"Desk mobile chrome\"\\ndes…' to contain '**Maturity (derived):** unassessed'",
-				"desk-panel-menus reads the same on every surface > maturity and health: expected '---\\ntitle: \"Composed panel menus\"\\nd…' to contain '**Maturity (derived):** unassessed'",
-				"desk-ai-effects reads the same on every surface > maturity and health: expected '---\\ntitle: \"AI desk effects\"\\ndescri…' to contain '**Maturity (derived):** unassessed'",
-				"desk-explorer reads the same on every surface > maturity and health: expected '---\\ntitle: \"Explorer panel\"\\ndescrip…' to contain '**Maturity (derived):** unassessed'",
-				"adaptive-feature-supply reads the same on every surface > maturity and health: expected '---\\ntitle: \"Adaptive feature supply\"…' to contain '**Maturity (derived):** unassessed'",
-				"optimistic-mutation reads the same on every surface > maturity and health: expected '---\\ntitle: \"Optimistic mutation\"\\nde…' to contain '**Maturity (derived):** unassessed'",
-				"intent-preloading reads the same on every surface > maturity and health: expected '---\\ntitle: \"Intent-based preloading\"…' to contain '**Maturity (derived):** unassessed'",
-				"intent-driven-execution reads the same on every surface > maturity and health: expected '---\\ntitle: \"Intent-Driven Execution\"…' to contain '**Maturity (derived):** unassessed'",
-				"virtualized-rendering reads the same on every surface > maturity and health: expected '---\\ntitle: \"Virtualized rendering\"\\n…' to contain '**Maturity (derived):** unassessed'",
-				"idle-work reads the same on every surface > maturity and health: expected '---\\ntitle: \"Idle and speculative wor…' to contain '**Maturity (derived):** unassessed'",
-				"hierarchical-cache reads the same on every surface > maturity and health: expected '---\\ntitle: \"Hierarchical cache\"\\ndes…' to contain '**Maturity (derived):** unassessed'",
-				"stale-while-revalidate reads the same on every surface > maturity and health: expected '---\\ntitle: \"Stale-while-revalidate\"\\…' to contain '**Maturity (derived):** unassessed'",
-				"singleflight reads the same on every surface > maturity and health: expected '---\\ntitle: \"Singleflight stampede pr…' to contain '**Maturity (derived):** unassessed'",
-				"no-waterfall-loading reads the same on every surface > maturity and health: expected '---\\ntitle: \"No-waterfall data loadin…' to contain '**Maturity (derived):** unassessed'",
-				"screen-read-model reads the same on every surface > maturity and health: expected '---\\ntitle: \"Screen read model\"\\ndesc…' to contain '**Maturity (derived):** unassessed'",
-				"query-budget reads the same on every surface > maturity and health: expected '---\\ntitle: \"Query budget and N+1 pro…' to contain '**Maturity (derived):** unassessed'",
-				"critical-path-deferred-tail reads the same on every surface > maturity and health: expected '---\\ntitle: \"Critical path / deferred…' to contain '**Maturity (derived):** unassessed'",
-				"critical-rendering-path reads the same on every surface > maturity and health: expected '---\\ntitle: \"Critical rendering path\"…' to contain '**Maturity (derived):** unassessed'",
-				"heavy-dependency-quarantine reads the same on every surface > maturity and health: expected '---\\ntitle: \"Heavy dependency quarant…' to contain '**Maturity (derived):** unassessed'",
-				"side-effect-free-components reads the same on every surface > maturity and health: expected '---\\ntitle: \"Side-effect-free compone…' to contain '**Maturity (derived):** unassessed'",
-				"main-thread-budget reads the same on every surface > maturity and health: expected '---\\ntitle: \"Main-thread budget\"\\ndes…' to contain '**Maturity (derived):** unassessed'",
-				"resilience-policy reads the same on every surface > maturity and health: expected '---\\ntitle: \"Resilience policy\"\\ndesc…' to contain '**Maturity (derived):** unassessed'",
-				"bounded-work-coalescing reads the same on every surface > maturity and health: expected '---\\ntitle: \"Bounded work coalescing\"…' to contain '**Maturity (derived):** unassessed'",
-				"data-movement-efficiency reads the same on every surface > maturity and health: expected '---\\ntitle: \"Data Movement Efficiency…' to contain '**Maturity (derived):** unassessed'",
-				"data-computation-efficiency reads the same on every surface > maturity and health: expected '---\\ntitle: \"Data Computation Efficie…' to contain '**Maturity (derived):** unassessed'",
-				"resource-entitlement reads the same on every surface > maturity and health: expected '---\\ntitle: \"Resource Entitlement\"\\nd…' to contain '**Maturity (derived):** unassessed'",
-				"resource-adaptive-architecture reads the same on every surface > maturity and health: expected '---\\ntitle: \"Resource-Adaptive Archit…' to contain '**Maturity (derived):** unassessed'",
-				"data-meaning-efficiency reads the same on every surface > maturity and health: expected '---\\ntitle: \"Data Meaning Efficiency\"…' to contain '**Maturity (derived):** unassessed'",
-				"scale-appropriate-architecture reads the same on every surface > maturity and health: expected '---\\ntitle: \"Scale-Appropriate Archit…' to contain '**Maturity (derived):** unassessed'",
-				"asset-delivery-pipeline reads the same on every surface > maturity and health: expected '---\\ntitle: \"Asset delivery pipeline\"…' to contain '**Maturity (derived):** unassessed'",
-				"compute-locality reads the same on every surface > maturity and health: expected '---\\ntitle: \"Compute and data localit…' to contain '**Maturity (derived):** unassessed'",
-				"deadline-propagation reads the same on every surface > maturity and health: expected '---\\ntitle: \"Deadline propagation\"\\nd…' to contain '**Maturity (derived):** unassessed'",
-				"latency-tracing reads the same on every surface > maturity and health: expected '---\\ntitle: \"Latency tracing\"\\ndescri…' to contain '**Maturity (derived):** unassessed'",
-				"performance-budget-ratchet reads the same on every surface > maturity and health: expected '---\\ntitle: \"Performance budget and r…' to contain '**Maturity (derived):** unassessed'",
-				"scenario-harness reads the same on every surface > maturity and health: expected '---\\ntitle: \"Performance scenario har…' to contain '**Maturity (derived):** unassessed'",
-				"multi-source-aggregation reads the same on every surface > maturity and health: expected '---\\ntitle: \"Multi-source aggregation…' to contain '**Maturity (derived):** unassessed'",
-				"name-check reads the same on every surface > maturity and health: expected '---\\ntitle: \"Name check\"\\ndescription…' to contain '**Maturity (derived):** unassessed'",
-				"source-of-truth-gate reads the same on every surface > maturity and health: expected '---\\ntitle: \"Source-of-truth gate\"\\nd…' to contain '**Maturity (derived):** unassessed'",
-				"evidence-status-dimensions reads the same on every surface > maturity and health: expected '---\\ntitle: \"Evidence status dimensio…' to contain '**Maturity (derived):** unassessed'",
-				"software-assurance reads the same on every surface > maturity and health: expected '---\\ntitle: \"Software Assurance\"\\ndes…' to contain '**Maturity (derived):** unassessed'",
-				"risk-proportionate-assurance reads the same on every surface > maturity and health: expected '---\\ntitle: \"Risk-Proportionate Assur…' to contain '**Maturity (derived):** unassessed'",
-				"formal-verification reads the same on every surface > maturity and health: expected '---\\ntitle: \"Formal verification\"\\nde…' to contain '**Maturity (derived):** unassessed'",
-				"derivation-key reads the same on every surface > maturity and health: expected '---\\ntitle: \"Derivation key\"\\ndescrip…' to contain '**Maturity (derived):** unassessed'",
-				"reproducible-artifact-build reads the same on every surface > maturity and health: expected '---\\ntitle: \"Reproducible artifact bu…' to contain '**Maturity (derived):** unassessed'",
-				"provenance-record reads the same on every surface > maturity and health: expected '---\\ntitle: \"Provenance record\"\\ndesc…' to contain '**Maturity (derived):** unassessed'",
-				"durable-step-execution reads the same on every surface > maturity and health: expected '---\\ntitle: \"Durable step execution\"\\…' to contain '**Maturity (derived):** unassessed'",
-				"versioned-document-session reads the same on every surface > maturity and health: expected '---\\ntitle: \"Versioned document sessi…' to contain '**Maturity (derived):** unassessed'",
-				"dynamic-attributes reads the same on every surface > maturity and health: expected '---\\ntitle: \"Dynamic attributes\"\\ndes…' to contain '**Maturity (derived):** unassessed'",
-				"asset-rights-manifest reads the same on every surface > maturity and health: expected '---\\ntitle: \"Asset rights manifest\"\\n…' to contain '**Maturity (derived):** unassessed'",
-				"encryption-key-ring reads the same on every surface > maturity and health: expected '---\\ntitle: \"Encryption key ring\"\\nde…' to contain '**Maturity (derived):** unassessed'",
-				"url-search-state reads the same on every surface > maturity and health: expected '---\\ntitle: \"URL state\"\\ndescription:…' to contain '**Maturity (derived):** unassessed'",
-				"form-draft-recovery reads the same on every surface > maturity and health: expected '---\\ntitle: \"Form draft recovery\"\\nde…' to contain '**Maturity (derived):** unassessed'",
-				"untrusted-content-boundary reads the same on every surface > maturity and health: expected '---\\ntitle: \"Untrusted-content bounda…' to contain '**Maturity (derived):** unassessed'",
-				"agent-actions reads the same on every surface > maturity and health: expected '---\\ntitle: \"Agent actions\"\\ndescript…' to contain '**Maturity (derived):** unassessed'",
-				"mcp-client reads the same on every surface > maturity and health: expected '---\\ntitle: \"MCP client\"\\ndescription…' to contain '**Maturity (derived):** unassessed'",
-				"mcp-app-provider reads the same on every surface > maturity and health: expected '---\\ntitle: \"MCP App provider\"\\ndescr…' to contain '**Maturity (derived):** unassessed'",
-				"portable-experience reads the same on every surface > maturity and health: expected '---\\ntitle: \"Portable interactive exp…' to contain '**Maturity (derived):** unassessed'",
-				"agent-to-agent reads the same on every surface > maturity and health: expected '---\\ntitle: \"Agent to agent\"\\ndescrip…' to contain '**Maturity (derived):** unassessed'",
-				"generative-ui reads the same on every surface > maturity and health: expected '---\\ntitle: \"Generative UI\"\\ndescript…' to contain '**Maturity (derived):** unassessed'",
-				"webmcp reads the same on every surface > maturity and health: expected '---\\ntitle: \"WebMCP publication of cl…' to contain '**Maturity (derived):** unassessed'",
-				"ag-ui-endpoint reads the same on every surface > maturity and health: expected '---\\ntitle: \"AG-UI endpoint over the …' to contain '**Maturity (derived):** unassessed'",
-				"agent-observability reads the same on every surface > maturity and health: expected '---\\ntitle: \"Turn trace as OpenTeleme…' to contain '**Maturity (derived):** unassessed'",
-				"ai-eval-regression-suite reads the same on every surface > maturity and health: expected '---\\ntitle: \"AI eval regression suite…' to contain '**Maturity (derived):** unassessed'",
-				"pim-sheet-transform reads the same on every surface > maturity and health: expected '---\\ntitle: \"PIM sheet transform with…' to contain '**Maturity (derived):** unassessed'",
-				"cost-efficient-design reads the same on every surface > maturity and health: expected '---\\ntitle: \"Cost-Efficient Design\"\\n…' to contain '**Maturity (derived):** unassessed'",
-				"static-delivery reads the same on every surface > maturity and health: expected '---\\ntitle: \"Static delivery\"\\ndescri…' to contain '**Maturity (derived):** unassessed'",
-				"bounded-address-space reads the same on every surface > maturity and health: expected '---\\ntitle: \"Bounded address space\"\\n…' to contain '**Maturity (derived):** unassessed'",
-				"resource-consumption-contract reads the same on every surface > maturity and health: expected '---\\ntitle: \"Resource-consumption con…' to contain '**Maturity (derived):** unassessed'",
-				"bounded-observability reads the same on every surface > maturity and health: expected '---\\ntitle: \"Bounded observability\"\\n…' to contain '**Maturity (derived):** unassessed'",
-				"evidence decisions: every surface words the decision the derivation made > each evidence line carries the wording of its projected decision: multi-client-core/handle-chain-order has no decision",
-				"evidence decisions: every surface words the decision the derivation made > a showcase never reads as verification, and one that counts names the check it counts through: expected 0 to be greater than 0"
-			],
+			"failures": [],
 			"covers": [
 				{
 					"invariant": "surfaces-agree",
@@ -22919,7 +22514,7 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
+			"executedAt": "2026-12-25T20:43:11.071Z",
 			"contentIdentity": "7d053112824b15435642edd5d13bb9ba",
 			"packages": {},
 			"invariantDigests": {
@@ -22929,7 +22524,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "436e1a68-e7b1-4177-9d18-e45eefe462aa"
 		},
 		{
 			"evidence": "pattern-mcp/stdio-tools-and-security",
@@ -23002,8 +22597,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T01:26:58.984Z",
-			"contentIdentity": "cdb3cffc0d276f2ef8ef60e7ea1a2b80",
+			"executedAt": "2026-12-26T09:17:29.512Z",
+			"contentIdentity": "4e9befdca6f612ab1da1e733fc4d30a7",
 			"packages": {},
 			"invariantDigests": {
 				"performance-budget-ratchet#dev-lab-field-separate": "27797934ec849643"
@@ -23012,7 +22607,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "3bf3e496-c36f-44e2-b2d9-cbe5d353e3c3"
+			"run": "6646053e-6c5a-445f-8f6d-7c0596a7df53"
 		},
 		{
 			"evidence": "performance-budget-ratchet/held-results",
@@ -23042,15 +22637,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T01:50:33.514Z",
-			"contentIdentity": "184257e6b6b500170c98b9beed1845a3",
+			"executedAt": "2026-12-26T09:17:29.512Z",
+			"contentIdentity": "885d3e8667b3c6ec08f19f9051a471d5",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "f9308f84-c2a0-45aa-b77c-8de3165ecdf8"
+			"run": "6646053e-6c5a-445f-8f6d-7c0596a7df53"
 		},
 		{
 			"evidence": "performance-budget-ratchet/snapshot-ratchet-gate",
@@ -23092,8 +22687,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T01:26:58.984Z",
-			"contentIdentity": "9695a2ba5d546dbb307704fc931804dd",
+			"executedAt": "2026-12-26T09:17:29.512Z",
+			"contentIdentity": "154115d0464b6d2c8d98e1a57e9d4121",
 			"packages": {},
 			"invariantDigests": {
 				"performance-budget-ratchet#targets-distinct-from-gates": "8c01014be35ed8b2",
@@ -23104,7 +22699,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "3bf3e496-c36f-44e2-b2d9-cbe5d353e3c3"
+			"run": "6646053e-6c5a-445f-8f6d-7c0596a7df53"
 		},
 		{
 			"evidence": "pim-sheet-transform/bounded-profile",
@@ -27215,8 +26810,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "e648f744707f21b6fbd02bcb02df545c",
+			"executedAt": "2026-12-26T09:17:29.512Z",
+			"contentIdentity": "6b2f7353f284a07a4e3ddad2f68e7c72",
 			"packages": {},
 			"invariantDigests": {
 				"resource-consumption-contract#unknown-not-zero": "776a255a7f724142",
@@ -27226,7 +26821,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "6646053e-6c5a-445f-8f6d-7c0596a7df53"
 		},
 		{
 			"evidence": "resource-entitlement/admission-order",
@@ -27407,15 +27002,15 @@
 					"chromium"
 				]
 			},
-			"executedAt": "2026-12-25T19:12:29.028Z",
-			"contentIdentity": "b612a88c6562260614ca810783ea2aae",
+			"executedAt": "2026-12-26T09:22:50.903Z",
+			"contentIdentity": "7103c6cf2ae589484b2304281d6581c3",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "fb827e67-4805-4d9e-89dd-92b2e56f5f05"
+			"run": "5cda213f-8244-4468-ac2a-b42462c08ca4"
 		},
 		{
 			"evidence": "responsive-sidebar/sidebar-geometry",
@@ -27445,15 +27040,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "7557dc594c01752681148569afec4bdb",
+			"executedAt": "2026-12-26T09:17:29.512Z",
+			"contentIdentity": "90ee0e8f0e21fc98efeafa3928b56972",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "6646053e-6c5a-445f-8f6d-7c0596a7df53"
 		},
 		{
 			"evidence": "rest-api-conventions/api-error-envelope",
@@ -27483,15 +27078,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "979a03ccd64145aad7a2d9d91815ff32",
+			"executedAt": "2026-12-25T17:08:13.303Z",
+			"contentIdentity": "71dfb164a835294ae657484f94f72c21",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "c716758a-f1a6-42f2-a6c6-4092bfe3fb65"
 		},
 		{
 			"evidence": "rest-api-conventions/bounded-body",
@@ -27521,15 +27116,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "24c64c836eebfadb3c8662ba6d83ecf9",
+			"executedAt": "2026-12-25T17:08:13.303Z",
+			"contentIdentity": "f889e0bcb76189a07d858a4ec2027e59",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "c716758a-f1a6-42f2-a6c6-4092bfe3fb65"
 		},
 		{
 			"evidence": "rest-api-conventions/bounded-pagination",
@@ -27559,15 +27154,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "069bfc9e4d65bd681a1611d7b568777b",
+			"executedAt": "2026-12-25T17:08:13.303Z",
+			"contentIdentity": "681f90cfd37fc418a2d7066ff1237460",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "c716758a-f1a6-42f2-a6c6-4092bfe3fb65"
 		},
 		{
 			"evidence": "rest-api-conventions/csrf-transport-gate",
@@ -27597,15 +27192,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "86f9bb8a3ecabb2eef4f6cc4819ae166",
+			"executedAt": "2026-12-25T19:25:10.459Z",
+			"contentIdentity": "54ace0e3669abddd082012fb9e6db613",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
 		},
 		{
 			"evidence": "rest-api-conventions/page-parameter-gate",
@@ -27635,15 +27230,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "abce093c95124d3dd2c8efe1996404e6",
+			"executedAt": "2026-12-25T17:08:13.303Z",
+			"contentIdentity": "8f542943409fd5910e9db9831e2f471e",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "c716758a-f1a6-42f2-a6c6-4092bfe3fb65"
 		},
 		{
 			"evidence": "rest-api-conventions/rate-limit-posture",
@@ -27673,15 +27268,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "44fae16955d82191180c4b5ff11f15e6",
+			"executedAt": "2026-12-25T17:08:13.303Z",
+			"contentIdentity": "928600faadad74fd1a64d2495ad72a70",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "c716758a-f1a6-42f2-a6c6-4092bfe3fb65"
 		},
 		{
 			"evidence": "retrieval-endpoints/docs-corpus-store",
@@ -28861,15 +28456,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "40356b79aa6bc6319bbc761100b2d52c",
+			"executedAt": "2026-12-25T19:25:10.459Z",
+			"contentIdentity": "1001a0a81d7ffd6ee36334d76d23de5f",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
 		},
 		{
 			"evidence": "service-worker-caching/worker-as-shipped",
@@ -28899,15 +28494,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "a08b2f1f186b165bdfdf2b603a8e5061",
+			"executedAt": "2026-12-25T19:25:10.459Z",
+			"contentIdentity": "7c26dedebbb9ca2209ea7cd5b55bc72a",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
 		},
 		{
 			"evidence": "session-lifecycle-ui/account-change-drops-thread",
@@ -29911,15 +29506,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T19:25:10.459Z",
-			"contentIdentity": "5770ac555cbd888b0bbd2862ff44bc1c",
+			"executedAt": "2026-12-26T09:17:29.512Z",
+			"contentIdentity": "68a871bcf53550151fcdd7fa5c53525d",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
+			"run": "6646053e-6c5a-445f-8f6d-7c0596a7df53"
 		},
 		{
 			"evidence": "state-management/layer-stack",
@@ -29949,15 +29544,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T19:25:10.459Z",
-			"contentIdentity": "9de52f52dc8d984f526b7723881c129c",
+			"executedAt": "2026-12-26T09:17:29.512Z",
+			"contentIdentity": "6ead3a0d11cfa9285b398067747bd03b",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
+			"run": "6646053e-6c5a-445f-8f6d-7c0596a7df53"
 		},
 		{
 			"evidence": "state-management/module-state-gate",
@@ -29987,15 +29582,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T19:25:10.459Z",
-			"contentIdentity": "6830fa7324ae20fc6656975ece330593",
+			"executedAt": "2026-12-26T09:17:29.512Z",
+			"contentIdentity": "d36428dde8b14c6a63ef877f84b6d812",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
+			"run": "6646053e-6c5a-445f-8f6d-7c0596a7df53"
 		},
 		{
 			"evidence": "static-delivery/dynamic-render-budget-hook",
@@ -30030,8 +29625,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "ad5c05baff37ca37bb7722c684e927a2",
+			"executedAt": "2026-12-25T19:25:10.459Z",
+			"contentIdentity": "b0852fda45bf3c7e89800062b2c052da",
 			"packages": {},
 			"invariantDigests": {
 				"static-delivery#dynamic-render-budgeted": "b209d31fda5f29f4"
@@ -30040,7 +29635,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
 		},
 		{
 			"evidence": "static-delivery/render-budget",
@@ -30078,8 +29673,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "cf269e93913912f3d7b47e5a9e93ffae",
+			"executedAt": "2026-12-25T19:25:10.459Z",
+			"contentIdentity": "5b99b31f1393a8de89a6772f1f4d0d3c",
 			"packages": {},
 			"invariantDigests": {
 				"static-delivery#request-state-budgeted": "f1cf70408f02cfd9",
@@ -30089,7 +29684,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
 		},
 		{
 			"evidence": "static-delivery/static-delivery-gate",
@@ -30098,7 +29693,7 @@
 			"lane": "vitest",
 			"result": "passed",
 			"counts": {
-				"passed": 11,
+				"passed": 12,
 				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
@@ -30128,8 +29723,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "c82cb62f8d78658898118d0dc64fa857",
+			"executedAt": "2026-12-25T19:25:10.459Z",
+			"contentIdentity": "5500396ff323de934ce8603f497f64e4",
 			"packages": {},
 			"invariantDigests": {
 				"static-delivery#file-unless-declared": "e529e3ca2d6ebddf",
@@ -30139,7 +29734,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
 		},
 		{
 			"evidence": "static-delivery/static-delivery-routes",
@@ -30148,7 +29743,7 @@
 			"lane": "vitest",
 			"result": "passed",
 			"counts": {
-				"passed": 29,
+				"passed": 30,
 				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
@@ -30174,8 +29769,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "92d4286053381e69b589dbb9ef31bf48",
+			"executedAt": "2026-12-25T19:25:10.459Z",
+			"contentIdentity": "54f2c90c32ddbc38dea0244f1b63fb92",
 			"packages": {},
 			"invariantDigests": {
 				"static-delivery#declared-state-only": "b6a7795dce7cd273"
@@ -30184,7 +29779,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "32ff8b31-eb95-493a-afbb-2bbf51935a1a"
 		},
 		{
 			"evidence": "step-up-verification/single-use-code",
@@ -30572,15 +30167,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "6e263f79ff20cbc696f5915f570ff61d",
+			"executedAt": "2026-12-24T01:17:25.246Z",
+			"contentIdentity": "63aa2663dffc5d129d2a544569440b47",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "428202e9-108c-4a49-a244-267107bef904"
 		},
 		{
 			"evidence": "tonal-elevation/elevation-hardcode-guard",
@@ -30610,15 +30205,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "1cc8c7ec45e31f0c34870fdcf520798a",
+			"executedAt": "2026-12-24T01:17:25.246Z",
+			"contentIdentity": "4ba7f94d39c1f8852d9d722d064a4d10",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "428202e9-108c-4a49-a244-267107bef904"
 		},
 		{
 			"evidence": "tonal-elevation/surface-nesting",
@@ -30648,15 +30243,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "1b4e749a927edd7ec99d8d9b32e4c39f",
+			"executedAt": "2026-12-24T01:17:25.246Z",
+			"contentIdentity": "508e1b0176b162e1f0c8fc5a1dca76cd",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "428202e9-108c-4a49-a244-267107bef904"
 		},
 		{
 			"evidence": "tonal-elevation/ui-showcases",
@@ -30763,15 +30358,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:09:12.908Z",
-			"contentIdentity": "d86abea7ae90e9514f6921448ffba150",
+			"executedAt": "2026-12-25T12:58:08.538Z",
+			"contentIdentity": "3e329efb5d9f341e17627cfcafdacae9",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d58b2a78-863d-46da-8c36-16b2a9aedcb8"
+			"run": "82efd9b8-473a-4c1f-9cb6-8401f386c13c"
 		},
 		{
 			"evidence": "turn-trace/inspector-projection",
