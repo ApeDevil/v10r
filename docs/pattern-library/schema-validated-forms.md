@@ -10,7 +10,7 @@ category: "Forms & Validation"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Forms & Validation · **Tier:** deep · **Maturity (derived):** implemented (health: 2 invalid-observation · 6 unverified-showcase) · 0/4 invariants verified · **Risk:** low — form validation only, no external services
+**Category:** Forms & Validation · **Tier:** deep · **Maturity (derived):** demonstrated (health: 6 unverified-showcase) · 1/4 invariants verified, 3 partial · **Risk:** low — form validation only, no external services
 
 The default form stack: one schema per form (Valibot) validated on the server and enhanced on the client (Superforms), type-safe and progressive-enhancement friendly, with the confirm-before-submit, reset-after-submit and edit-existing-data variants layered on the same flow.
 
@@ -44,8 +44,8 @@ The default form stack: one schema per form (Valibot) validated on the server an
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/schemas/input-boundary.test.ts` (1 selected test group) — invalid observation · covers text-is-bounded · claims: Every text field has a limit and refuses what PostgreSQL text cannot hold. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/schemas/input-boundary.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/schemas/input-boundary.test.ts))
-- unit-test `src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts` (2 selected test groups) — invalid observation · covers server-decides (partly), input-comes-back (partly), errors-reach-controls (partly) · claims: An invalid post returns the submitted values with one error per bad field, and labels and errors reach their controls. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts))
+- unit-test `src/lib/schemas/input-boundary.test.ts` (1 selected test group) — verifies (passed, current) · covers text-is-bounded · claims: Every text field has a limit and refuses what PostgreSQL text cannot hold. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/schemas/input-boundary.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/schemas/input-boundary.test.ts))
+- unit-test `src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers server-decides (partly), input-comes-back (partly), errors-reach-controls (partly) · claims: An invalid post returns the submitted values with one error per bad field, and labels and errors reach their controls. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts))
 
 ## Proof
 
@@ -58,10 +58,10 @@ _What each check covers and its current result (generated ledger)._
 
 ## Invariants
 
-- `server-decides` [not verified] The server checks every post against the schema, whatever the browser already checked.
-- `input-comes-back` [not verified] An invalid post answers with the submitted values and one error for each bad field.
-- `errors-reach-controls` [not verified] A label and an error are tied to the control they are about, and an error adds to the field’s description.
-- `text-is-bounded` [not verified] Every text field has a longest length and refuses characters the database cannot store.
+- `server-decides` [partially verified] The server checks every post against the schema, whatever the browser already checked.
+- `input-comes-back` [partially verified] An invalid post answers with the submitted values and one error for each bad field.
+- `errors-reach-controls` [partially verified] A label and an error are tied to the control they are about, and an error adds to the field’s description.
+- `text-is-bounded` [verified] Every text field has a longest length and refuses characters the database cannot store.
 
 ## Emulation notes
 

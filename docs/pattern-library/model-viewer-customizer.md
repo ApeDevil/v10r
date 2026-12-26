@@ -50,7 +50,7 @@ _What each check covers and its current result (generated ledger)._
 
 ## Proof
 
-- `/showcases/3d/[model]` (app route, no showcase)
+- `/showcases/3d/[model]` (app route, outside the showcase catalog)
 
 ## Relationships
 

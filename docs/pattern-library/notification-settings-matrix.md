@@ -47,7 +47,7 @@ _What each check covers and its current result (generated ledger)._
 
 ## Proof
 
-- [`/account/notifications/settings`](/account/notifications/settings) (app route, no showcase)
+- `/account/notifications/settings` (app route, outside the showcase catalog)
 
 ## Relationships
 

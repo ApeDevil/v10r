@@ -47,7 +47,7 @@ _What each check covers and its current result (generated ledger)._
 
 ## Proof
 
-- [`/account/security`](/account/security) (app route, no showcase)
+- `/account/security` (app route, outside the showcase catalog)
 
 ## Relationships
 

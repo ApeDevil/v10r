@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** External Integrations · **Tier:** deep · **Maturity (derived):** implemented (health: 4 not-run · 1 unverified-showcase) · 0/6 invariants verified · **Risk:** high — money; v10r proves the flow in test mode and against a stand-in, never with a live key
+**Category:** External Integrations · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 5/6 invariants verified, 1 partial · **Risk:** high — money; v10r proves the flow in test mode and against a stand-in, never with a live key
 
 A single card payment through the provider’s hosted checkout: the server fixes the amount, opens an attempt and sends the visitor away; only the provider’s signed event, never the return page, marks it paid, and it counts once. v10r runs it in Stripe’s test mode only.
 
@@ -43,10 +43,10 @@ A single card payment through the provider’s hosted checkout: the server fixes
 
 _What each check covers and its current result (generated ledger)._
 
-- db-test `src/lib/server/payments/payments.pglite.test.ts` — not executed · covers credited-once, settled-is-final, server-fixes-amount, retry-is-same-attempt ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/payments/payments.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/payments/payments.pglite.test.ts))
-- db-test `src/lib/server/payments/stripe-sandbox.pglite.test.ts` — not executed · covers signed-event-decides (partly), credited-once, owner-reads-own ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/payments/stripe-sandbox.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/payments/stripe-sandbox.pglite.test.ts))
-- unit-test `src/lib/server/payments/stripe.adapter.test.ts` (1 selected test group) — not executed · covers signed-event-decides (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/payments/stripe.adapter.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/payments/stripe.adapter.test.ts))
-- unit-test `src/lib/server/payments/attempt-lifecycle.exhaustive.test.ts` — not executed · covers settled-is-final ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/payments/attempt-lifecycle.exhaustive.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/payments/attempt-lifecycle.exhaustive.test.ts))
+- db-test `src/lib/server/payments/payments.pglite.test.ts` — verifies (passed, current) · covers credited-once, settled-is-final, server-fixes-amount, retry-is-same-attempt ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/payments/payments.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/payments/payments.pglite.test.ts))
+- db-test `src/lib/server/payments/stripe-sandbox.pglite.test.ts` — verifies (passed, current) · covers signed-event-decides (partly), credited-once, owner-reads-own ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/payments/stripe-sandbox.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/payments/stripe-sandbox.pglite.test.ts))
+- unit-test `src/lib/server/payments/stripe.adapter.test.ts` (1 selected test group) — partially verifies (passed, current) · covers signed-event-decides (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/payments/stripe.adapter.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/payments/stripe.adapter.test.ts))
+- unit-test `src/lib/server/payments/attempt-lifecycle.exhaustive.test.ts` — verifies (passed, current) · covers settled-is-final ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/payments/attempt-lifecycle.exhaustive.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/payments/attempt-lifecycle.exhaustive.test.ts))
 
 ## Proof
 
@@ -54,12 +54,12 @@ _What each check covers and its current result (generated ledger)._
 
 ## Invariants
 
-- `signed-event-decides` [not verified] Only an event whose signature was verified marks a payment paid. The return page reads and changes nothing.
-- `credited-once` [not verified] An attempt earns at most one credit, however often, in whatever order or at the same time its events arrive.
-- `settled-is-final` [not verified] Paid, failed and expired never change again; money that arrives after a failure or an expiry is reported as a conflict, not credited.
-- `server-fixes-amount` [not verified] The server checks amount and currency before anything is written or sent, and an event with another amount is recorded without credit.
-- `retry-is-same-attempt` [not verified] The same request key leads to the same attempt and the same checkout; after an unclear answer the retry reuses the provider’s idempotency key.
-- `owner-reads-own` [not verified] An attempt is shown only to the person who started it.
+- `signed-event-decides` [partially verified] Only an event whose signature was verified marks a payment paid. The return page reads and changes nothing.
+- `credited-once` [verified] An attempt earns at most one credit, however often, in whatever order or at the same time its events arrive.
+- `settled-is-final` [verified] Paid, failed and expired never change again; money that arrives after a failure or an expiry is reported as a conflict, not credited.
+- `server-fixes-amount` [verified] The server checks amount and currency before anything is written or sent, and an event with another amount is recorded without credit.
+- `retry-is-same-attempt` [verified] The same request key leads to the same attempt and the same checkout; after an unclear answer the retry reuses the provider’s idempotency key.
+- `owner-reads-own` [verified] An attempt is shown only to the person who started it.
 
 ## Emulation notes
 

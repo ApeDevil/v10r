@@ -10,7 +10,7 @@ category: "Forms & Validation"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Forms & Validation · **Tier:** deep · **Maturity (derived):** implemented (health: 3 invalid-observation · 1 unverified-showcase) · 0/4 invariants verified · **Risk:** medium — accepts user files; the store enforces type and size through the signature
+**Category:** Forms & Validation · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 2/4 invariants verified, 2 partial · **Risk:** medium — accepts user files; the store enforces type and size through the signature
 
 Direct-to-storage uploads: the server checks type and size, signs a one-object address and a ticket, and records the file only after reading back what was stored.
 
@@ -44,9 +44,9 @@ Direct-to-storage uploads: the server checks type and size, signs a one-object a
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/server/store/blog/upload-ticket.test.ts` (1 selected test group) — invalid observation · covers ticket-names-one-upload · claims: verifyUploadTicket returns the issuance claims and refuses a ticket presented by another user, for another key, expired, forged, signed for another purpose, or with its bound user swapped. The ticket carries the size limit chosen at issuance (50 MB for a model MIME, 10 MB for an image) rather than a re-derived one. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/store/blog/upload-ticket.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/store/blog/upload-ticket.test.ts))
-- unit-test `src/lib/server/store/blog/upload-issuance.test.ts` (1 selected test group) — invalid observation · covers type-and-size-signed (partly), server-names-the-object · claims: The signed address covers content type and length, and the object's name and extension never come from the caller's file name. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/store/blog/upload-issuance.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/store/blog/upload-issuance.test.ts))
-- unit-test `src/routes/api/blog/assets/asset-lifecycle.test.ts` (2 selected test groups) — invalid observation · covers recorded-after-reading-back (partly) · claims: Confirming refuses and deletes an object of another type or too many bytes, and refuses another user's ticket. Deleting an asset a post still shows keeps its object; a store failure after the row is gone does not fail the request. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/blog/assets/asset-lifecycle.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/blog/assets/asset-lifecycle.test.ts))
+- unit-test `src/lib/server/store/blog/upload-ticket.test.ts` (1 selected test group) — verifies (passed, current) · covers ticket-names-one-upload · claims: verifyUploadTicket returns the issuance claims and refuses a ticket presented by another user, for another key, expired, forged, signed for another purpose, or with its bound user swapped. The ticket carries the size limit chosen at issuance (50 MB for a model MIME, 10 MB for an image) rather than a re-derived one. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/store/blog/upload-ticket.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/store/blog/upload-ticket.test.ts))
+- unit-test `src/lib/server/store/blog/upload-issuance.test.ts` (1 selected test group) — verifies (passed, current) · covers type-and-size-signed (partly), server-names-the-object · claims: The signed address covers content type and length, and the object's name and extension never come from the caller's file name. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/store/blog/upload-issuance.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/store/blog/upload-issuance.test.ts))
+- unit-test `src/routes/api/blog/assets/asset-lifecycle.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers recorded-after-reading-back (partly) · claims: Confirming refuses and deletes an object of another type or too many bytes, and refuses another user's ticket. Deleting an asset a post still shows keeps its object; a store failure after the row is gone does not fail the request. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/blog/assets/asset-lifecycle.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/blog/assets/asset-lifecycle.test.ts))
 
 ## Proof
 
@@ -54,10 +54,10 @@ _What each check covers and its current result (generated ledger)._
 
 ## Invariants
 
-- `ticket-names-one-upload` [not verified] A confirmation counts only with a ticket the server signed for this user, this object and a short time.
-- `type-and-size-signed` [not verified] The upload address is signed for one content type and one length, so the store refuses any other file.
-- `server-names-the-object` [not verified] Name and extension of the stored object come from the server, never from the visitor’s file name.
-- `recorded-after-reading-back` [not verified] A file is recorded only after the server read type and size of what was stored; a wrong object is deleted.
+- `ticket-names-one-upload` [verified] A confirmation counts only with a ticket the server signed for this user, this object and a short time.
+- `type-and-size-signed` [partially verified] The upload address is signed for one content type and one length, so the store refuses any other file.
+- `server-names-the-object` [verified] Name and extension of the stored object come from the server, never from the visitor’s file name.
+- `recorded-after-reading-back` [partially verified] A file is recorded only after the server read type and size of what was stored; a wrong object is deleted.
 
 ## Emulation notes
 

@@ -285,7 +285,7 @@ describe('renderPatternPage', () => {
 		);
 		expect(live).toContain('([live](https://www.v10r.dev/api/alpha))');
 		expect(live).not.toContain('main/https:');
-		expect(live).toContain('- `/alpha/[id]` (app route, no showcase)');
+		expect(live).toContain('- `/alpha/[id]` (app route, outside the showcase catalog)');
 	});
 	it('drops #fragments from host links but keeps them in the shown label', () => {
 		const fragmented = makePattern({
@@ -374,7 +374,7 @@ describe('renderPatternReference', () => {
 		expect(reference).toContain('[`/showcases/alpha`](https://www.v10r.dev/showcases/alpha)');
 		const light = renderPatternReference(LIGHT, REGISTRY, '> note', (id) => `${id}.md`);
 		expect(light).toContain('- [Deep pattern](alpha-deep.md)');
-		expect(light).toContain('`/admin/alpha` (app route, no showcase) — POST');
+		expect(light).toContain('`/admin/alpha` (app route, outside the showcase catalog) — POST');
 	});
 });
 

@@ -48,8 +48,8 @@ _What each check covers and its current result (generated ledger)._
 
 ## Proof
 
-- [`/search`](/search) (app route, no showcase)
-- [`/api/search`](/api/search) (app route, no showcase) — GET
+- `/search` (app route, outside the showcase catalog)
+- `/api/search` (app route, outside the showcase catalog) — GET
 
 ## Relationships
 

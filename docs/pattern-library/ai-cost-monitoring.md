@@ -47,7 +47,7 @@ _What each check covers and its current result (generated ledger)._
 
 ## Proof
 
-- [`/admin/ai`](/admin/ai) (app route, no showcase)
+- `/admin/ai` (app route, outside the showcase catalog)
 
 ## Relationships
 

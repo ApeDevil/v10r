@@ -51,7 +51,7 @@ _What each check covers and its current result (generated ledger)._
 
 ## Proof
 
-- `/showcases/experiences` (app route, no showcase)
+- `/showcases/experiences` (app route, outside the showcase catalog)
 
 ## Invariants
 

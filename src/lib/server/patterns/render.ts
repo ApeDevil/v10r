@@ -252,12 +252,15 @@ function pageRefLines(refs: RegRef[]): string {
 		.join('\n');
 }
 
+const OUTSIDE_CATALOG = ' (app route, outside the showcase catalog)';
+
 function pageProofLines(refs: RegRef[]): string {
 	return refs
 		.map((ref) => {
-			const suffix = ref.kind === 'approute' ? ' (app route, no showcase)' : '';
+			const suffix = ref.kind === 'approute' ? OUTSIDE_CATALOG : '';
 			const note = ref.note ? ` — ${ref.note}` : '';
-			const shown = ref.path.includes('[') ? `\`${ref.path}\`` : `[\`${ref.path}\`](${ref.path})`;
+			const linked = ref.kind !== 'approute' && !ref.path.includes('[');
+			const shown = linked ? `[\`${ref.path}\`](${ref.path})` : `\`${ref.path}\``;
 			return `- ${shown}${suffix}${note}`;
 		})
 		.join('\n');
@@ -289,7 +292,7 @@ function portableProofLines(refs: RegRef[]): string {
 	return refs
 		.map((ref) => {
 			const note = ref.note ? ` — ${ref.note}` : '';
-			if (ref.kind === 'approute') return `- \`${ref.path}\` (app route, no showcase)${note}`;
+			if (ref.kind === 'approute') return `- \`${ref.path}\`${OUTSIDE_CATALOG}${note}`;
 			return `- [\`${ref.path}\`](${SITE_ORIGIN}${ref.path})${note}`;
 		})
 		.join('\n');

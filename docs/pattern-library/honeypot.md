@@ -46,7 +46,7 @@ _What each check covers and its current result (generated ledger)._
 ## Proof
 
 - [`/showcases/abuse/honeypot`](/showcases/abuse/honeypot)
-- [`/feedback`](/feedback) (app route, no showcase) — Feedback capture
+- `/feedback` (app route, outside the showcase catalog) — Feedback capture
 
 ## Relationships
 

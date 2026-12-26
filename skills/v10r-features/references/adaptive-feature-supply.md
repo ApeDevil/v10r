@@ -57,9 +57,9 @@ _What each check covers and its current result (generated ledger)._
 ## Proof
 
 - [`/showcases/supply`](https://www.v10r.dev/showcases/supply) — The findings page, with the calculator
-- `/showcases/supply/desk/adaptive` (app route, no showcase)
-- `/showcases/supply/desk/eager` (app route, no showcase)
-- `/showcases/supply/inspector` (app route, no showcase)
+- `/showcases/supply/desk/adaptive` (app route, outside the showcase catalog)
+- `/showcases/supply/desk/eager` (app route, outside the showcase catalog)
+- `/showcases/supply/inspector` (app route, outside the showcase catalog)
 
 ## Invariants
 
