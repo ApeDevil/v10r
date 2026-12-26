@@ -22597,8 +22597,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T21:07:56.066Z",
-			"contentIdentity": "2087230ef6285c32de8a05f1f0683767",
+			"executedAt": "2026-12-26T01:26:58.984Z",
+			"contentIdentity": "cdb3cffc0d276f2ef8ef60e7ea1a2b80",
 			"packages": {},
 			"invariantDigests": {
 				"performance-budget-ratchet#dev-lab-field-separate": "27797934ec849643"
@@ -22607,23 +22607,25 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "22268a70-a21a-41cb-95d9-15baafd22060"
+			"run": "3bf3e496-c36f-44e2-b2d9-cbe5d353e3c3"
 		},
 		{
 			"evidence": "performance-budget-ratchet/held-results",
 			"record": "performance-budget-ratchet",
 			"kind": "unit-test",
 			"lane": "vitest",
-			"result": "passed",
+			"result": "incomplete",
 			"counts": {
-				"passed": 61,
+				"passed": 7,
 				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
 				"skipped": 0,
-				"missing": 0
+				"missing": 1
 			},
-			"missing": [],
+			"missing": [
+				"the results of Engineering Extremes"
+			],
 			"failures": [],
 			"covers": [],
 			"declaredEnvironments": [
@@ -22637,15 +22639,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T21:07:56.066Z",
-			"contentIdentity": "80bcf0316ac5721f6b60ba8b34d03110",
+			"executedAt": "2026-12-26T01:26:58.984Z",
+			"contentIdentity": "cc43482b47b92d452852ebcb1deee558",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "22268a70-a21a-41cb-95d9-15baafd22060"
+			"run": "3bf3e496-c36f-44e2-b2d9-cbe5d353e3c3"
 		},
 		{
 			"evidence": "performance-budget-ratchet/snapshot-ratchet-gate",
@@ -22687,8 +22689,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-25T21:07:56.066Z",
-			"contentIdentity": "0ca46e1499221899c448be0f604c26ca",
+			"executedAt": "2026-12-26T01:26:58.984Z",
+			"contentIdentity": "9695a2ba5d546dbb307704fc931804dd",
 			"packages": {},
 			"invariantDigests": {
 				"performance-budget-ratchet#targets-distinct-from-gates": "8c01014be35ed8b2",
@@ -22699,7 +22701,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "22268a70-a21a-41cb-95d9-15baafd22060"
+			"run": "3bf3e496-c36f-44e2-b2d9-cbe5d353e3c3"
 		},
 		{
 			"evidence": "pim-sheet-transform/bounded-profile",
