@@ -5,66 +5,85 @@
 	"summary": {
 		"maturity": {
 			"planned": 5,
-			"implemented": 7,
-			"demonstrated": 182,
+			"implemented": 9,
+			"demonstrated": 180,
 			"proven": 2
 		},
 		"health": {
+			"failed": 1,
 			"not-run": 5,
-			"stale": 3,
+			"stale": 19,
 			"unscoped": 9,
-			"unverified-showcase": 159
+			"unverified-showcase": 171
 		},
 		"invariants": {
-			"verified": 83,
-			"partial": 300,
-			"unverified": 54,
-			"failing": 0
+			"verified": 81,
+			"partial": 288,
+			"unverified": 66,
+			"failing": 2
 		}
 	},
 	"records": {
 		"multi-client-core": {
-			"maturity": "demonstrated",
-			"reason": "shown working; 3 of 4 invariants not verified",
+			"maturity": "implemented",
+			"reason": "code exists; no applicable evidence with a stated scope",
 			"invariants": [
 				{
 					"invariant": "multi-client-core#domains-framework-free",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"multi-client-core/architecture-gate-framework-free"
-					],
-					"gap": "Static import scan (static and dynamic specifiers) of src/lib/server: no @sveltejs/kit (any entry point) or $app/ import outside the adapter shapes (server/http/**, *.hook.ts, *.adapter.ts), with an empty ratchet and planted violations. $app/env variable reads are ratcheted separately (26 recorded) and the dev/building flags are allowed, so the literal 'nothing from $app/' is not asserted; a re-export through a non-domain module is not followed."
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "multi-client-core#tools-return-errors",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"multi-client-core/multi-client-tool-adapter"
-					],
-					"gap": "Every manifest tool that calls a domain is run with that domain rejecting: all return { error } without the driver text. Tools that reach no domain are not run."
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "multi-client-core#manifest-fail-closed",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"multi-client-core/profile-manifest-equivalence"
-					],
-					"gap": "Each profile, fully granted, mounts exactly the TOOL_MANIFEST tools of its surface (infrastructure tools set aside), so a tool absent from the manifest is not mounted; that AI tools get a narrower permission set than the human UI is not asserted."
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "multi-client-core#userid-by-closure",
 					"inherited": false,
-					"status": "verified",
-					"by": [
-						"multi-client-core/multi-client-tool-adapter",
-						"multi-client-core/signed-out-turn"
-					]
+					"status": "unverified",
+					"by": []
 				}
 			],
 			"health": [
+				{
+					"evidence": "multi-client-core/handle-chain-order",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "multi-client-core/csrf-transport-gate",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "multi-client-core/architecture-gate-framework-free",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "multi-client-core/profile-manifest-equivalence",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "multi-client-core/multi-client-tool-adapter",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "multi-client-core/signed-out-turn",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
 				{
 					"evidence": "multi-client-core/showcase-showcases-cycle-form",
 					"state": "unverified-showcase",
@@ -85,57 +104,45 @@
 				{
 					"evidence": "multi-client-core/handle-chain-order",
 					"kind": "unit-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/csrf-transport-gate",
 					"kind": "unit-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/architecture-gate-framework-free",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"multi-client-core#domains-framework-free"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/profile-manifest-equivalence",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"multi-client-core#manifest-fail-closed"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
@@ -174,34 +181,23 @@
 				{
 					"evidence": "multi-client-core/multi-client-tool-adapter",
 					"kind": "unit-test",
-					"decision": "verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
-					"verifies": [
-						"multi-client-core#userid-by-closure"
-					],
-					"partial": [
-						"multi-client-core#tools-return-errors"
-					],
-					"observed": [
-						"node"
-					],
+					"verifies": [],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/signed-out-turn",
 					"kind": "db-test",
-					"decision": "verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
-					"verifies": [
-						"multi-client-core#userid-by-closure"
-					],
+					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node",
-						"pglite"
-					],
+					"observed": [],
 					"unobserved": []
 				}
 			]
@@ -2587,26 +2583,20 @@
 			]
 		},
 		"component-system": {
-			"maturity": "demonstrated",
-			"reason": "shown working; 3 of 3 invariants not verified",
+			"maturity": "implemented",
+			"reason": "code exists; no applicable evidence with a stated scope",
 			"invariants": [
 				{
 					"invariant": "component-system#no-raw-elements",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"component-system/component-first-gate"
-					],
-					"gap": "Every native control outside the primitive layer must be a listed disposition; the list allows named exceptions."
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "component-system#token-styling-pipeline",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"component-system/color-token-gate"
-					],
-					"gap": "Colour literals only, with listed data sources and exceptions; spacing literals are not checked."
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "component-system#zero-margin-gap-layout",
@@ -2615,17 +2605,78 @@
 					"by": []
 				}
 			],
-			"health": [],
+			"health": [
+				{
+					"evidence": "component-system/ui-showcases",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "component-system/component-first-gate",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "component-system/color-token-gate",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "component-system/form-field-wiring",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "component-system/showcase-showcases-ui-components",
+					"state": "unverified-showcase",
+					"detail": "its check component-system/ui-showcases has no applicable passing result"
+				},
+				{
+					"evidence": "component-system/showcase-showcases-ui-layouts",
+					"state": "unverified-showcase",
+					"detail": "its check component-system/ui-showcases has no applicable passing result"
+				},
+				{
+					"evidence": "component-system/showcase-showcases-ui-tokens",
+					"state": "unverified-showcase",
+					"detail": "its check component-system/ui-showcases has no applicable passing result"
+				},
+				{
+					"evidence": "component-system/showcase-showcases-ui-components-primitives",
+					"state": "unverified-showcase",
+					"detail": "its check component-system/ui-showcases has no applicable passing result"
+				},
+				{
+					"evidence": "component-system/showcase-showcases-ui-components-composites",
+					"state": "unverified-showcase",
+					"detail": "its check component-system/ui-showcases has no applicable passing result"
+				},
+				{
+					"evidence": "component-system/showcase-showcases-ui-tables",
+					"state": "unverified-showcase",
+					"detail": "its check component-system/ui-showcases has no applicable passing result"
+				},
+				{
+					"evidence": "component-system/showcase-showcases-ui-menus",
+					"state": "unverified-showcase",
+					"detail": "its check component-system/ui-showcases has no applicable passing result"
+				},
+				{
+					"evidence": "component-system/showcase-showcases-ui-splits",
+					"state": "unverified-showcase",
+					"detail": "its check component-system/ui-showcases has no applicable passing result"
+				}
+			],
 			"evidence": [
 				{
 					"evidence": "component-system/showcase-showcases-ui-components",
 					"kind": "showcase",
-					"decision": "demonstrates",
-					"counts": true,
+					"decision": "unverified-showcase",
+					"counts": false,
 					"result": "none",
 					"via": {
 						"evidence": "component-system/ui-showcases",
-						"decision": "supports-claims"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -2635,12 +2686,12 @@
 				{
 					"evidence": "component-system/showcase-showcases-ui-layouts",
 					"kind": "showcase",
-					"decision": "demonstrates",
-					"counts": true,
+					"decision": "unverified-showcase",
+					"counts": false,
 					"result": "none",
 					"via": {
 						"evidence": "component-system/ui-showcases",
-						"decision": "supports-claims"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -2650,12 +2701,12 @@
 				{
 					"evidence": "component-system/showcase-showcases-ui-tokens",
 					"kind": "showcase",
-					"decision": "demonstrates",
-					"counts": true,
+					"decision": "unverified-showcase",
+					"counts": false,
 					"result": "none",
 					"via": {
 						"evidence": "component-system/ui-showcases",
-						"decision": "supports-claims"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -2665,12 +2716,12 @@
 				{
 					"evidence": "component-system/showcase-showcases-ui-components-primitives",
 					"kind": "showcase",
-					"decision": "demonstrates",
-					"counts": true,
+					"decision": "unverified-showcase",
+					"counts": false,
 					"result": "none",
 					"via": {
 						"evidence": "component-system/ui-showcases",
-						"decision": "supports-claims"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -2680,12 +2731,12 @@
 				{
 					"evidence": "component-system/showcase-showcases-ui-components-composites",
 					"kind": "showcase",
-					"decision": "demonstrates",
-					"counts": true,
+					"decision": "unverified-showcase",
+					"counts": false,
 					"result": "none",
 					"via": {
 						"evidence": "component-system/ui-showcases",
-						"decision": "supports-claims"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -2695,12 +2746,12 @@
 				{
 					"evidence": "component-system/showcase-showcases-ui-tables",
 					"kind": "showcase",
-					"decision": "demonstrates",
-					"counts": true,
+					"decision": "unverified-showcase",
+					"counts": false,
 					"result": "none",
 					"via": {
 						"evidence": "component-system/ui-showcases",
-						"decision": "supports-claims"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -2710,12 +2761,12 @@
 				{
 					"evidence": "component-system/showcase-showcases-ui-menus",
 					"kind": "showcase",
-					"decision": "demonstrates",
-					"counts": true,
+					"decision": "unverified-showcase",
+					"counts": false,
 					"result": "none",
 					"via": {
 						"evidence": "component-system/ui-showcases",
-						"decision": "supports-claims"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -2725,12 +2776,12 @@
 				{
 					"evidence": "component-system/showcase-showcases-ui-splits",
 					"kind": "showcase",
-					"decision": "demonstrates",
-					"counts": true,
+					"decision": "unverified-showcase",
+					"counts": false,
 					"result": "none",
 					"via": {
 						"evidence": "component-system/ui-showcases",
-						"decision": "supports-claims"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -2740,58 +2791,45 @@
 				{
 					"evidence": "component-system/ui-showcases",
 					"kind": "browser-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "component-system/component-first-gate",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"component-system#no-raw-elements"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "component-system/color-token-gate",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"component-system#token-styling-pipeline"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "component-system/form-field-wiring",
 					"kind": "unit-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node"
-					],
+					"observed": [],
 					"unobserved": []
 				}
 			]
@@ -3161,58 +3199,45 @@
 					"by": [
 						"read-aloud/eligibility-policy",
 						"read-aloud/pipeline-narration",
-						"read-aloud/composed-narration",
-						"read-aloud/read-aloud-browser"
+						"read-aloud/composed-narration"
 					],
-					"gap": "the policy itself: the threshold boundary, sums of blocks, language weighing for de and ru, link-only blocks, overrides and determinism; on synthetic blocks; rendered markdown: one control per substantial section at the boundary, subsections read with their section, the highest rank as section rank, code/tables/link lists not counted, the lead without a control, author overrides, a newly added section inheriting, no change without narration; build-rendered markup: sections drawn in their own <section> decided by the policy, a newly added composed section inheriting, tables/code/skipped parts not counted, heading overrides, per-language template; the markup written back unchanged; on synthetic fragments; a built docs page shows one control per substantial h2 beside its heading, none on a short section or a subsection, no duplicates; /ced shows controls decided from its drawn perspectives; mocked speech, Chromium only"
+					"gap": "the policy itself: the threshold boundary, sums of blocks, language weighing for de and ru, link-only blocks, overrides and determinism; on synthetic blocks; rendered markdown: one control per substantial section at the boundary, subsections read with their section, the highest rank as section rank, code/tables/link lists not counted, the lead without a control, author overrides, a newly added section inheriting, no change without narration; build-rendered markup: sections drawn in their own <section> decided by the policy, a newly added composed section inheriting, tables/code/skipped parts not counted, heading overrides, per-language template; the markup written back unchanged; on synthetic fragments"
 				},
 				{
 					"invariant": "read-aloud#whole-reading",
 					"inherited": false,
 					"status": "partial",
 					"by": [
-						"read-aloud/composed-narration",
-						"read-aloud/read-aloud-browser"
+						"read-aloud/composed-narration"
 					],
-					"gap": "a whole-document place before the lead with two template models, offered where every section is short and not on a document of code, never sections marked skipped, a document marked never without one; a region reading named by its label; on synthetic documents; a built docs page reads title, description, every section and the last one in order, no table cell or code listing, no block twice in a row, each section block once; switching with section controls and pagehide; a document of short sections; English on /ru, German words for a German tutorial; 44 px and no overflow on a phone; absent without script; mocked speech, Chromium only"
+					"gap": "a whole-document place before the lead with two template models, offered where every section is short and not on a document of code, never sections marked skipped, a document marked never without one; a region reading named by its label; on synthetic documents"
 				},
 				{
 					"invariant": "read-aloud#reader-starts-reading",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"read-aloud/read-aloud-browser"
-					],
-					"gap": "start, Stop, switching between controls, a perspective change and client-side route changes, including one between two documents that re-wires the new one; with speechSynthesis mocked, in Chromium only; a /ced perspective switch stops its reading"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "read-aloud#on-device-voice-only",
 					"inherited": false,
 					"status": "partial",
 					"by": [
-						"read-aloud/local-voice-choice",
-						"read-aloud/read-aloud-browser"
+						"read-aloud/local-voice-choice"
 					],
-					"gap": "the choice itself: only localService voices, exact tag before language, null when none; a chosen voice honoured only while listed, on-device and of its language; on synthetic voice lists; a network-only voice list speaks nothing and offers Voice setup, recovering on voiceschanged; a chosen voice is honoured and a stale, foreign or unreadable choice falls back; mocked voices"
+					"gap": "the choice itself: only localService voices, exact tag before language, null when none; a chosen voice honoured only while listed, on-device and of its language; on synthetic voice lists"
 				},
 				{
 					"invariant": "read-aloud#rendered-prose-only",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"read-aloud/read-aloud-browser"
-					],
-					"gap": "the Code Garden introduction in German and English blocks in reading order without breadcrumbs, control or label; a docs section read with its subsection and stopping before the next, in English on /de; a German tutorial with German voices; mocked playback; a /ced perspective read whole without other perspectives' text or code names; the landing page's heading, line and explanation without its cards in en, de and ru"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "read-aloud#nothing-leaves-the-device",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"read-aloud/read-aloud-browser",
-						"read-aloud/voice-assistance-browser"
-					],
-					"gap": "no request after activation except same-origin scripts, and with Voice Assistance open only its same-origin guidance file; nothing requested and no voice listed before a reader asks; with speechSynthesis mocked, so a real engine's own traffic is not observed; reading and Voice Assistance contact no other origin; declining the download offer sends nothing and keeps nothing; after agreement only api.github.com and huggingface.co are contacted, and a model that is not the pinned one is refused and not kept (stand-in responses, no real download)"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "read-aloud#reading-without-it",
@@ -3221,40 +3246,31 @@
 					"by": [
 						"read-aloud/garden-inventory",
 						"read-aloud/pipeline-narration",
-						"read-aloud/composed-narration",
-						"read-aloud/read-aloud-browser"
+						"read-aloud/composed-narration"
 					],
-					"gap": "every control in the built /code-garden HTML starts hidden, and the controls match the inventory exactly in en, de and ru; pipeline controls start hidden and carry no hydration markers; author raw HTML never survives sanitizing; whole and section places start hidden; no visible control and fragment navigation intact without script; Voice setup without speechSynthesis"
+					"gap": "every control in the built /code-garden HTML starts hidden, and the controls match the inventory exactly in en, de and ru; pipeline controls start hidden and carry no hydration markers; author raw HTML never survives sanitizing; whole and section places start hidden"
 				},
 				{
 					"invariant": "read-aloud#state-never-stuck",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"read-aloud/read-aloud-browser"
-					],
-					"gap": "completion, an utterance failure (reported in Voice Assistance with its code), cancellation and a late voice list return the control to a true state and name"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "read-aloud#reading-controls-in-place",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"read-aloud/read-aloud-browser"
-					],
-					"gap": "no group on a quiet page, one beside the reading control; pause speaks nothing, resume speaks the rest of the block from the reported word, twice in a row, and from the block's start without boundaries; each speed step re-speaks from that word at the new rate, none while paused, back to 1x after four, kept for the next reading; Stop, another control, completion with focus return and navigation remove it; keyboard; words in en, de and ru on docs, a tutorial, /code-garden, the landing page and /ced; 44 px and no overflow on phones; absent without speech synthesis; boundaries and playback mocked, Chromium only"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "read-aloud#voice-assistance",
 					"inherited": false,
 					"status": "partial",
 					"by": [
-						"read-aloud/read-aloud-browser",
-						"read-aloud/voice-assistance-browser",
 						"read-aloud/voice-condition",
 						"read-aloud/voice-assistance-markup"
 					],
-					"gap": "a network-only, empty, late or mixed-language voice list and an absent API open one dialog with the matching condition and missing languages in the page's language; setup opened on the platform the user agent names, another chosen by hand; Check voices again waits for a late list and returns the control without reading; Escape and Back to reading return focus; a failed utterance; fits a 360 px phone with 44 px targets in ru; mocked speech, Chromium only; a section reading's Change voice opens the shared dialog, and I hear nothing in it shows the checks, while the browser reports speech; a missing German voice offers setup and the optional download; mocked voices; the reported condition from what the browser lists: unsupported, pending, empty, network-only, missing languages of a mixed-language target, error, ready; counts; on synthetic voice lists; the build-drawn dialog in en, de and ru: one modal dialog with its own styles, every condition, view and platform, no script; Linux commands the reader runs and official and upstream links; previews in their own language"
+					"gap": "the reported condition from what the browser lists: unsupported, pending, empty, network-only, missing languages of a mixed-language target, error, ready; counts; on synthetic voice lists; the build-drawn dialog in en, de and ru: one modal dialog with its own styles, every condition, view and platform, no script; Linux commands the reader runs and official and upstream links; previews in their own language"
 				},
 				{
 					"invariant": "read-aloud#voice-choice",
@@ -3262,11 +3278,9 @@
 					"status": "partial",
 					"by": [
 						"read-aloud/local-voice-choice",
-						"read-aloud/read-aloud-browser",
-						"read-aloud/voice-assistance-browser",
 						"read-aloud/voice-choice-storage"
 					],
-					"gap": "a stale, network or foreign chosen voice falls back to the automatic choice; on synthetic voice lists; the reading controls' settings pause the reading and open Voices; a chosen on-device voice previews its fixed sentence, applies on resume, persists across a reload and resets to automatic; network voices are never offered; mocked speech, Chromium only; the same sample played and stopped with each voice, a chosen voice kept and used by the next reading; mocked voices; a choice per language kept, returned to automatic and forgotten; unreadable entries and missing storage read as no choice and never throw; storage stubbed"
+					"gap": "a stale, network or foreign chosen voice falls back to the automatic choice; on synthetic voice lists; a choice per language kept, returned to automatic and forgotten; unreadable entries and missing storage read as no choice and never throw; storage stubbed"
 				},
 				{
 					"invariant": "read-aloud#verified-provisioning",
@@ -3276,13 +3290,33 @@
 						"read-aloud/voice-provisioning",
 						"read-aloud/runtime-source-check",
 						"read-aloud/runtime-kept-once",
-						"read-aloud/opt-in-capability-contract",
-						"read-aloud/read-aloud-showcase-browser"
+						"read-aloud/opt-in-capability-contract"
 					],
-					"gap": "configuration then model fetched directly with anonymous options, kept with their digests only on a pin match; caps, 429/5xx, redirect and configuration refusals keep nothing; cancel; a storage refusal clears what was written; a kept model that no longer matches is detected; injected fetch, real SHA-256; every pinned upstream commit confirmed anonymously before any download; a removed commit stops it and is told apart from a blocked, rate-limited or unexpected answer; cancel; injected fetch; a runtime file fetched once from this site and read from the voice cache after that; over-cap or failed fetches keep nothing; a removed file told from a blocked one by a bodiless check; earlier versions pruned; in-memory Cache Storage; the runtime files are declared as an opt-in capability that no ordinary page loads, and the edge rule path matches every runtime file and nothing else; nothing requested before agreement or on opening the offer; the source check before a direct GET without body or cookie; a model that is not the pinned one refused and nothing kept; cancel; removed and blocked sources and runtime files told apart before any download; a corrupted kept voice deleted without a request; a second start after a reload transfers none of the runtime; upstream answered by stand-ins, Chromium on the dev server only"
+					"gap": "configuration then model fetched directly with anonymous options, kept with their digests only on a pin match; caps, 429/5xx, redirect and configuration refusals keep nothing; cancel; a storage refusal clears what was written; a kept model that no longer matches is detected; injected fetch, real SHA-256; every pinned upstream commit confirmed anonymously before any download; a removed commit stops it and is told apart from a blocked, rate-limited or unexpected answer; cancel; injected fetch; a runtime file fetched once from this site and read from the voice cache after that; over-cap or failed fetches keep nothing; a removed file told from a blocked one by a bodiless check; earlier versions pruned; in-memory Cache Storage; the runtime files are declared as an opt-in capability that no ordinary page loads, and the edge rule path matches every runtime file and nothing else"
 				}
 			],
-			"health": [],
+			"health": [
+				{
+					"evidence": "read-aloud/read-aloud-browser",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "read-aloud/voice-assistance-browser",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "read-aloud/read-aloud-showcase-browser",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "read-aloud/read-aloud-showcase",
+					"state": "unverified-showcase",
+					"detail": "its check read-aloud/read-aloud-showcase-browser has no applicable passing result"
+				}
+			],
 			"evidence": [
 				{
 					"evidence": "read-aloud/local-voice-choice",
@@ -3366,45 +3400,23 @@
 				{
 					"evidence": "read-aloud/read-aloud-browser",
 					"kind": "browser-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"read-aloud#section-eligibility",
-						"read-aloud#whole-reading",
-						"read-aloud#reader-starts-reading",
-						"read-aloud#on-device-voice-only",
-						"read-aloud#rendered-prose-only",
-						"read-aloud#nothing-leaves-the-device",
-						"read-aloud#reading-without-it",
-						"read-aloud#state-never-stuck",
-						"read-aloud#reading-controls-in-place",
-						"read-aloud#voice-assistance",
-						"read-aloud#voice-choice"
-					],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "read-aloud/voice-assistance-browser",
 					"kind": "browser-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"read-aloud#nothing-leaves-the-device",
-						"read-aloud#voice-assistance",
-						"read-aloud#voice-choice"
-					],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
@@ -3528,28 +3540,23 @@
 				{
 					"evidence": "read-aloud/read-aloud-showcase-browser",
 					"kind": "browser-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"read-aloud#verified-provisioning"
-					],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "read-aloud/read-aloud-showcase",
 					"kind": "showcase",
-					"decision": "demonstrates",
-					"counts": true,
+					"decision": "unverified-showcase",
+					"counts": false,
 					"result": "none",
 					"via": {
 						"evidence": "read-aloud/read-aloud-showcase-browser",
-						"decision": "partially-verifies"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -7748,7 +7755,18 @@
 					]
 				}
 			],
-			"health": [],
+			"health": [
+				{
+					"evidence": "domain-lexicon/lexicon-showcase-browser",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "domain-lexicon/lexicon-showcase",
+					"state": "unverified-showcase",
+					"detail": "its check domain-lexicon/lexicon-showcase-browser has no applicable passing result"
+				}
+			],
 			"evidence": [
 				{
 					"evidence": "domain-lexicon/lexicon-integrity",
@@ -7838,29 +7856,23 @@
 				{
 					"evidence": "domain-lexicon/lexicon-showcase-browser",
 					"kind": "browser-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"domain-lexicon#explicit-outcomes",
-						"domain-lexicon#ambiguity-stays-open"
-					],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "domain-lexicon/lexicon-showcase",
 					"kind": "showcase",
-					"decision": "demonstrates",
-					"counts": true,
+					"decision": "unverified-showcase",
+					"counts": false,
 					"result": "none",
 					"via": {
 						"evidence": "domain-lexicon/lexicon-showcase-browser",
-						"decision": "partially-verifies"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -10585,10 +10597,9 @@
 					"inherited": false,
 					"status": "partial",
 					"by": [
-						"adaptive-spatial-rendering/product-browser-browser",
-						"adaptive-spatial-rendering/spatial-narrative-browser"
+						"adaptive-spatial-rendering/product-browser-browser"
 					],
-					"gap": "the stage's SVG is in the document with JavaScript disabled and navigation works through its links; in Chromium only; the first frame and every chapter's still picture are in the document, and with JavaScript disabled the stills carry the narrative; in Chromium only"
+					"gap": "the stage's SVG is in the document with JavaScript disabled and navigation works through its links; in Chromium only"
 				},
 				{
 					"invariant": "adaptive-spatial-rendering#capability-probed",
@@ -10596,10 +10607,9 @@
 					"status": "partial",
 					"by": [
 						"adaptive-spatial-rendering/product-browser-browser",
-						"adaptive-spatial-rendering/spatial-demo-browser",
-						"adaptive-spatial-rendering/spatial-narrative-browser"
+						"adaptive-spatial-rendering/spatial-demo-browser"
 					],
-					"gap": "the SVG preference never defines window.__THREE__ and a page without WebGL stays on SVG; the probe's software-renderer refusal is not exercised on real hardware; without WebGL the demonstration draws SVG alone and makes no canvas; the hub's own model cards load three.js anyway, so the engine's absence is asserted on the product browser, not here; without WebGL no three.js or canvas module is requested and asking for 3D says it is not available"
+					"gap": "the SVG preference never defines window.__THREE__ and a page without WebGL stays on SVG; the probe's software-renderer refusal is not exercised on real hardware; without WebGL the demonstration draws SVG alone and makes no canvas; the hub's own model cards load three.js anyway, so the engine's absence is asserted on the product browser, not here"
 				},
 				{
 					"invariant": "adaptive-spatial-rendering#same-picture-both-backends",
@@ -10640,10 +10650,9 @@
 					"status": "partial",
 					"by": [
 						"adaptive-spatial-rendering/product-browser-browser",
-						"adaptive-spatial-rendering/spatial-demo-browser",
-						"adaptive-spatial-rendering/spatial-narrative-browser"
+						"adaptive-spatial-rendering/spatial-demo-browser"
 					],
-					"gap": "a lost WebGL context shows the same class in SVG, navigation continues, and restoring returns to WebGL; after a lost context the step still changes and the SVG keeps the picture; after a lost context the SVG draws the same progress and scrolling carries on"
+					"gap": "a lost WebGL context shows the same class in SVG, navigation continues, and restoring returns to WebGL; after a lost context the step still changes and the SVG keeps the picture"
 				},
 				{
 					"invariant": "adaptive-spatial-rendering#no-idle-rendering",
@@ -10651,13 +10660,23 @@
 					"status": "partial",
 					"by": [
 						"adaptive-spatial-rendering/product-browser-browser",
-						"adaptive-spatial-rendering/spatial-demo-browser",
-						"adaptive-spatial-rendering/spatial-narrative-browser"
+						"adaptive-spatial-rendering/spatial-demo-browser"
 					],
-					"gap": "the canvas frame count holds still at rest, and 100 navigation cycles keep one geometry; on SwiftShader, not a phone; the canvas frame count holds still at rest and grows only across a step change; the canvas frame count holds still while the progress does not change, and choosing still pictures releases the canvas and stops reading the scroll; on SwiftShader"
+					"gap": "the canvas frame count holds still at rest, and 100 navigation cycles keep one geometry; on SwiftShader, not a phone; the canvas frame count holds still at rest and grows only across a step change"
 				}
 			],
-			"health": [],
+			"health": [
+				{
+					"evidence": "adaptive-spatial-rendering/spatial-narrative-browser",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "adaptive-spatial-rendering/showcase-showcases-3d-intention-to-architecture",
+					"state": "unverified-showcase",
+					"detail": "its check adaptive-spatial-rendering/spatial-narrative-browser has no applicable passing result"
+				}
+			],
 			"evidence": [
 				{
 					"evidence": "adaptive-spatial-rendering/kernel-transitions",
@@ -10792,12 +10811,12 @@
 				{
 					"evidence": "adaptive-spatial-rendering/showcase-showcases-3d-intention-to-architecture",
 					"kind": "showcase",
-					"decision": "demonstrates",
-					"counts": true,
+					"decision": "unverified-showcase",
+					"counts": false,
 					"result": "none",
 					"via": {
 						"evidence": "adaptive-spatial-rendering/spatial-narrative-browser",
-						"decision": "partially-verifies"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -10838,20 +10857,12 @@
 				{
 					"evidence": "adaptive-spatial-rendering/spatial-narrative-browser",
 					"kind": "browser-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"adaptive-spatial-rendering#svg-baseline-first",
-						"adaptive-spatial-rendering#capability-probed",
-						"adaptive-spatial-rendering#fallback-keeps-state",
-						"adaptive-spatial-rendering#no-idle-rendering"
-					],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
@@ -10880,10 +10891,9 @@
 					"inherited": false,
 					"status": "partial",
 					"by": [
-						"scroll-driven-spatial-transformation/kernel-narrative",
-						"scroll-driven-spatial-transformation/spatial-narrative-browser"
+						"scroll-driven-spatial-transformation/kernel-narrative"
 					],
-					"gap": "progress from a reading line is clamped and monotonic, each chapter holds its own pose, and sampling forward, backward or out of order gives the same pose with no jump; on synthetic poses; forward and back return to the identical first frame, the same scroll place reached two ways draws the same frame, and a chapter reached by scroll or by the chapter list equals its still; reduced motion shows chapter poses only"
+					"gap": "progress from a reading line is clamped and monotonic, each chapter holds its own pose, and sampling forward, backward or out of order gives the same pose with no jump; on synthetic poses"
 				},
 				{
 					"invariant": "scroll-driven-spatial-transformation#stable-geometric-identities",
@@ -10906,11 +10916,8 @@
 				{
 					"invariant": "scroll-driven-spatial-transformation#narrative-without-motion",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"scroll-driven-spatial-transformation/spatial-narrative-browser"
-					],
-					"gap": "without scripts every chapter and its still picture are in the document, reduced motion shows chapter poses only, and still pictures replace the moving one and can be left again; in Chromium only"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "scroll-driven-spatial-transformation#scroll-never-taken",
@@ -10926,10 +10933,9 @@
 					"inherited": false,
 					"status": "partial",
 					"by": [
-						"scroll-driven-spatial-transformation/intention-to-architecture-family",
-						"scroll-driven-spatial-transformation/spatial-narrative-browser"
+						"scroll-driven-spatial-transformation/intention-to-architecture-family"
 					],
-					"gap": "the busiest frame of the whole path stays a G3 glyph (64 solids, 2,500 triangles) and every station fits the glyph transfer budget; with still pictures nothing listens to the scroll or draws, and the canvas draws only while the progress changes; on SwiftShader, not a phone"
+					"gap": "the busiest frame of the whole path stays a G3 glyph (64 solids, 2,500 triangles) and every station fits the glyph transfer budget"
 				},
 				{
 					"invariant": "adaptive-spatial-rendering#one-canonical-model",
@@ -10980,17 +10986,28 @@
 					"by": []
 				}
 			],
-			"health": [],
+			"health": [
+				{
+					"evidence": "scroll-driven-spatial-transformation/spatial-narrative-browser",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "scroll-driven-spatial-transformation/showcase-showcases-3d-intention-to-architecture",
+					"state": "unverified-showcase",
+					"detail": "its check scroll-driven-spatial-transformation/spatial-narrative-browser has no applicable passing result"
+				}
+			],
 			"evidence": [
 				{
 					"evidence": "scroll-driven-spatial-transformation/showcase-showcases-3d-intention-to-architecture",
 					"kind": "showcase",
-					"decision": "demonstrates",
-					"counts": true,
+					"decision": "unverified-showcase",
+					"counts": false,
 					"result": "none",
 					"via": {
 						"evidence": "scroll-driven-spatial-transformation/spatial-narrative-browser",
-						"decision": "partially-verifies"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -11032,19 +11049,12 @@
 				{
 					"evidence": "scroll-driven-spatial-transformation/spatial-narrative-browser",
 					"kind": "browser-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"scroll-driven-spatial-transformation#narrative-progress-is-state",
-						"scroll-driven-spatial-transformation#narrative-without-motion",
-						"scroll-driven-spatial-transformation#bounded-scroll-work"
-					],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
@@ -19558,16 +19568,15 @@
 		},
 		"static-delivery": {
 			"maturity": "demonstrated",
-			"reason": "shown working; 3 of 4 invariants not verified",
+			"reason": "shown working; 4 of 4 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "static-delivery#file-unless-declared",
 					"inherited": false,
-					"status": "partial",
+					"status": "failing",
 					"by": [
 						"static-delivery/static-delivery-gate"
-					],
-					"gap": "Reads every public route file: a route saying prerender = false must be declared, and a declared route must say it; the built output itself is checked by the routing-table test."
+					]
 				},
 				{
 					"invariant": "static-delivery#declared-state-only",
@@ -19581,9 +19590,9 @@
 				{
 					"invariant": "static-delivery#request-state-budgeted",
 					"inherited": false,
-					"status": "verified",
+					"status": "failing",
 					"by": [
-						"static-delivery/render-budget"
+						"static-delivery/static-delivery-gate"
 					]
 				},
 				{
@@ -19597,22 +19606,23 @@
 					"gap": "The per-page instance counter refuses past its limit, and each account has a counter of its own; where it runs in the request is asserted by the hook test.; Past the budget the hook answers 503 without calling resolve; that it runs after sessionPopulate is held by the handle-chain gate."
 				}
 			],
-			"health": [],
+			"health": [
+				{
+					"evidence": "static-delivery/static-delivery-gate",
+					"state": "failed",
+					"detail": "static delivery gate > a form page written as a file never reads the visitor (#414): /showcases/db/storage/transfer: expected 'import { fail } from \\'@sveltejs/kit\\…' to match /export const load: PageServerLoad = a…/; static delivery gate > a page with a signed-out file differs between readers by the session alone (#532): /showcases/ai/chatbot: a layout load reads the visitor: expected [ Array(1) ] to deeply equal []; static delivery gate > a page whose visitors the routing table sends to sign-in does so first in its load (#414): /showcases/notifications/pipeline: a layout load reads the visitor: expected [ Array(1) ] to deeply equal []"
+				}
+			],
 			"evidence": [
 				{
 					"evidence": "static-delivery/static-delivery-gate",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
-					"result": "passed",
+					"decision": "failed",
+					"counts": false,
+					"result": "failed",
 					"verifies": [],
-					"partial": [
-						"static-delivery#file-unless-declared",
-						"static-delivery#request-state-budgeted"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
@@ -19633,12 +19643,10 @@
 				{
 					"evidence": "static-delivery/render-budget",
 					"kind": "unit-test",
-					"decision": "verifies",
+					"decision": "partially-verifies",
 					"counts": true,
 					"result": "passed",
-					"verifies": [
-						"static-delivery#request-state-budgeted"
-					],
+					"verifies": [],
 					"partial": [
 						"static-delivery#dynamic-render-budgeted"
 					],
