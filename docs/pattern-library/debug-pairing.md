@@ -1,6 +1,6 @@
 ---
 title: "Cross-device debug pairing"
-description: "A short-lived, single-use pairing code and QR flow that attributes a phone's anonymous pageviews to an admin's identity via an HMAC-signed cookie, without…"
+description: "An admin pairs a phone by QR code to see its page views without signing in on it."
 category: "Admin & Privacy"
 ---
 

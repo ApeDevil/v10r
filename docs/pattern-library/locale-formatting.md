@@ -1,6 +1,6 @@
 ---
 title: "Formatting & CLDR plural correctness"
-description: "Locale-explicit date, number, currency, percent, and relative-time formatting on the native Intl API: the server uses a fixed region per language, the browser…"
+description: "Dates, numbers, currencies and plurals are formatted for the reader's language with the native Intl API."
 category: "Internationalization (i18n)"
 ---
 

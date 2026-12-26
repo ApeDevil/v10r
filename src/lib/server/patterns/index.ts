@@ -14,7 +14,6 @@ export {
 	type PatternUse,
 	patternAreas,
 	patternUse,
-	plainWordsOf,
 	plateOf,
 	spreadOut,
 } from './pattern-cards';

@@ -1,6 +1,6 @@
 ---
 title: "Versioned document session"
-description: "A browser-edited document stays server-authoritative: debounced serialised saves carrying their base version, compare-and-swap rejection as an explicit…"
+description: "Edits are saved with their version, so two editors never overwrite each other unnoticed."
 category: "Durable Execution"
 ---
 

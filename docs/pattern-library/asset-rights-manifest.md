@@ -1,6 +1,6 @@
 ---
 title: "Asset rights manifest"
-description: "Every third-party file the app ships carries one AssetRights record (author, SPDX license, source) owned by the module that uses it, derived into every…"
+description: "Every third-party file has its author, licence and source on record."
 category: "Truth & Evidence"
 ---
 

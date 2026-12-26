@@ -2,14 +2,7 @@ import { error } from '@sveltejs/kit';
 import type { Locale } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { renderDoc } from '#lib/server/docs/loader.ts';
-import {
-	liveDemoOf,
-	PATTERN_BY_ID,
-	type PatternRecord,
-	patternUse,
-	plainWordsOf,
-	plateOf,
-} from '#lib/server/patterns/index.ts';
+import { liveDemoOf, PATTERN_BY_ID, type PatternRecord, patternUse, plateOf } from '#lib/server/patterns/index.ts';
 import { workflowsApplying } from '#lib/server/workflows/index.ts';
 import { findWorkflow } from '#lib/workflows/catalog.ts';
 
@@ -48,7 +41,6 @@ export const load = async ({ params, locals: { locale } }) => {
 		html: rendered.html,
 		toc: rendered.toc,
 		wholeReading: rendered.wholeReading,
-		plain: record && plainWordsOf(record.id),
 		lead: record ? patternLead(record, locale) : null,
 		appliedBy: workflowsApplying(params.slug).map((entry) => ({
 			...entry,

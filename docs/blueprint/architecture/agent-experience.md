@@ -11,7 +11,7 @@ v10r's consumption model *is* agent-mediated — the PRD's thesis is that an AI 
 | Surface | Consumer | Mechanism |
 |---------|----------|-----------|
 | `.md` docs layer | any HTTP agent (Claude Code, Cursor, and OpenCode send `Accept: text/markdown` today) | every published `/docs/**` page serves raw markdown at its URL + `.md`; the clean URL honors `Accept: text/markdown` with a redirect |
-| `/llms.txt` | agents navigating the docs (llmstxt.org shape) | curated URL map of the whole published corpus, plus an in-band "Instructions for LLM agents" block |
+| `/llms.txt` and `/llms/<area>.txt` | agents navigating the docs (llmstxt.org shape) | one screen: what this is, an in-band "Instructions for LLM agents" block, how to connect, and a link per area; each area file lists its published documents with one sentence each |
 | Hosted MCP (`POST /api/mcp/public`) | MCP clients without repo access | nine read-only pattern tools, every error carrying a `## Next actions` recovery block |
 | Stdio MCP (`mcp/server.ts`) | coding agents with the repo cloned | the same nine tools in an ephemeral, network-isolated container |
 
@@ -26,7 +26,8 @@ Every artifact derives from an existing single source of truth, because a parall
 | Artifact | Derived from |
 |----------|--------------|
 | `.md` responses | `getManifest()` / `getRawMarkdown()` (`src/lib/server/docs/manifest.ts`) — the raw glob is consulted only after a manifest hit, so a blocked or draft doc is structurally unreachable (`src/lib/server/docs/markdown-urls.ts`) |
-| `/llms.txt` | `buildLlmsTxt(getManifest())` — it cannot drift from the docs, and its test round-trips every emitted URL through the `.md` resolver |
+| `/llms.txt`, `/llms/<area>.txt` | `buildLlmsTxt(getManifest())` and `llmsAreas(getManifest())`: they cannot drift from the docs, and their test holds the map under 10,000 characters, every document in one area file and every address through the `.md` resolver |
+| The sentence of a pattern in those files, the search and the page head | `src/lib/server/patterns/record-sentences.json`: written by hand, one complete sentence of at most 120 characters per record, and a test fails for a record without one |
 | `validate_snippet` rules | `mcp/snippet-rules.json` (shared by both MCP runtimes) + the `--color-*` names extracted from `src/app.css` at load time |
 | README Pattern Index (the marker-delimited region) | `pattern-library/registry.json` via `scripts/patterns/build-derived.ts` (`patterns:build`; staleness gated by `patterns:check`) |
 | `docs/pattern-library/*.md` (one page per pattern in its own docs section, → `/docs`, RAG, `/llms.txt`) | the same registry + generator — pointer pages only, never copied prose |
@@ -101,6 +102,6 @@ turn, and the cited route already lands on the right page.
 ## Known limitations and anti-goals
 
 - `Cross-Origin-Resource-Policy: same-site` is stamped on every response, so a *browser-context* cross-origin fetch of `/llms.txt` or a `.md` page is blocked. CLI and server-side fetches — the actual agent path — are unaffected. Deliberate: weakening the header for everyone to serve one edge case is the wrong trade.
-- **No `llms-full.txt`.** The size-ladder pattern serves frameworks with millions of consumers; here it would be a second corpus to maintain.
+- **No `llms-full.txt`.** An agent reads the one area file it needs. The text of every document in one file would cost each reader the whole corpus.
 - **No SEO motivation.** Google states Search ignores llms.txt; two 100k+-domain studies found zero citation effect. These surfaces exist for agents already fetching v10r, not for crawlers.
 - **English only, locale-invariant.** The docs corpus is English by design; `.md` URLs are unprefixed and locale-prefixed variants 308 to them.

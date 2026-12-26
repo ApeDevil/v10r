@@ -1,3 +1,7 @@
+---
+description: "A quiet control reads a text aloud with a voice that the device already has."
+---
+
 # Read aloud
 
 On-demand narration of substantial prose with the browser's own speech synthesis: a quiet control

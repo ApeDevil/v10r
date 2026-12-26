@@ -1,6 +1,6 @@
 ---
 title: "Audit log"
-description: "An audit trail of privileged admin actions: who did what to which record, when. A change and its trail row can commit in one transaction, a database trigger…"
+description: "Every privileged admin action is recorded with who, what and when, and records cannot be edited."
 category: "Admin & Privacy"
 ---
 

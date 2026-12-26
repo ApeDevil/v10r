@@ -1,6 +1,6 @@
 ---
 title: "Auth forms"
-description: "Passwordless login (magic link + OTP) and OAuth forms built directly on the Better Auth client instead of Superforms, since Better Auth already handles rate…"
+description: "The forms for signing in by magic link, code or OAuth are built directly on the Better Auth client."
 category: "Forms & Validation"
 ---
 

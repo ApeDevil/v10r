@@ -1,6 +1,6 @@
 ---
 title: "Virtualized rendering"
-description: "A long list costs the size of the viewport instead of the size of the data; the windowing arithmetic lives in a pure module so its edge cases are testable…"
+description: "A long list draws only the rows that fit on the screen."
 category: "Interaction Velocity"
 ---
 

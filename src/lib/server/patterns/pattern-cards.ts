@@ -5,8 +5,8 @@ import type { Lexicon } from '#patterns/lexicon.ts';
 import { graphOf } from '#patterns/pattern-graph.ts';
 import { INFRASTRUCTURE_NEEDS, needDeclaration } from '#patterns/schema.ts';
 import type { Catalog } from './catalog';
-import { PLAIN_WORDS } from './plain-words';
 import { PATTERN_BY_ID, type PatternRecord, REGISTRY } from './registry';
+import { sentenceOf } from './render';
 import { showcasePage } from './shown-at';
 
 const graph = graphOf(REGISTRY);
@@ -73,8 +73,6 @@ export function plateOf(record: PatternRecord): string {
 	return showcase && SHOWCASE_PLATES.has(showcase) ? showcase : CATEGORY_PLATE[record.category];
 }
 
-export const plainWordsOf = (id: string): string => PLAIN_WORDS[id] ?? '';
-
 const wordsOf = (text: string) =>
 	text
 		.toLowerCase()
@@ -98,7 +96,7 @@ export function patternAreas(catalog: Catalog, locale: Locale): PatternArea[] {
 			.flatMap((category) => category.patterns)
 			.map(({ id, title, maturity }) => {
 				const record = PATTERN_BY_ID.get(id) as PatternRecord;
-				const plain = plainWordsOf(id);
+				const plain = sentenceOf(record);
 				return {
 					id,
 					title,

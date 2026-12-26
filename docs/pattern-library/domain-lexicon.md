@@ -1,6 +1,6 @@
 ---
 title: "Domain Lexicon"
-description: "One reviewed file says which words, in which language and as which kind of label, point at the concepts a canonical registry already owns; a small…"
+description: "One reviewed list links everyday words in three languages to the patterns they mean."
 category: "AI"
 ---
 

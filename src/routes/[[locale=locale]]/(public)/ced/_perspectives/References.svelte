@@ -3,6 +3,7 @@
  * Below the perspectives, on every one: the records the principle references and the canonical
  * guidance and measuring tools, so the detail is one step from any view.
  */
+import { repositoryFileHref } from '#lib/docs/repository-links.ts';
 import type { CedView } from './view.ts';
 
 let {
@@ -35,7 +36,7 @@ const page = $derived(view.copy.page);
 			<ul class="docs">
 				{#each view.principle.docs as doc (doc.path)}
 					<li>
-						{#if doc.href}<a href={docHref(doc.href)}><code>{doc.path}</code></a>{:else}<code>{doc.path}</code>{/if}
+						<a href={doc.href ? docHref(doc.href) : repositoryFileHref(doc.path)}><code>{doc.path}</code></a>
 						{#if doc.note}<span class="muted" lang="en">{doc.note}</span>{/if}
 					</li>
 				{/each}

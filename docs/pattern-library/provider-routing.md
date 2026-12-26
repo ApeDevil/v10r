@@ -1,6 +1,6 @@
 ---
 title: "Provider registry & routing"
-description: "Picks a chat, tool-calling or vision provider per turn, pauses a rate-limited one through a breaker shared over Redis, and moves to the next provider only…"
+description: "Each AI turn picks a provider and moves to the next one when a limit is reached."
 category: "AI"
 ---
 

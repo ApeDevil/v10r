@@ -1,3 +1,7 @@
+---
+description: "Daily token caps per account and for the whole site keep AI use from running up a cost."
+---
+
 # AI Daily Token Budget
 
 Daily token caps that prevent cost amplification: one per account, so a single user cannot

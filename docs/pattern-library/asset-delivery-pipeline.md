@@ -1,6 +1,6 @@
 ---
 title: "Asset delivery pipeline"
-description: "Keeping images and fonts from dominating page load: metric-matched fallback faces generated from the font files, fonts deliberately not preloaded, and an R2…"
+description: "Images and fonts are served so that they neither delay nor shift the page."
 category: "Runtime Velocity"
 ---
 

@@ -1,3 +1,7 @@
+---
+description: "How to carry Cost-Efficient Design into another project, and which modules are the smallest useful copy."
+---
+
 # Adopting Cost-Efficient Design
 
 How to carry [Cost-Efficient Design](./cost-efficient-design.md) into another project: what to put

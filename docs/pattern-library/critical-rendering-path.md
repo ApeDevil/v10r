@@ -1,6 +1,6 @@
 ---
 title: "Critical rendering path"
-description: "What the first viewport needs paints from the server HTML and its render-blocking CSS: no hydration gate on visible content, and a late-discovered LCP graphic…"
+description: "The first screen is drawn from the server's HTML, without waiting for JavaScript."
 category: "Runtime Velocity"
 ---
 

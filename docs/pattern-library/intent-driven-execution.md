@@ -1,6 +1,6 @@
 ---
 title: "Intent-Driven Execution"
-description: "Data Computation Efficiency read for when work starts. Work a reader may never need waits for the sign that they need it (a committed navigation, an explicit…"
+description: "Work that a reader may never need waits for a sign that they need it."
 category: "Interaction Velocity"
 ---
 

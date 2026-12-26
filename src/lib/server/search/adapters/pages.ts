@@ -53,13 +53,7 @@ export function pageRecords(locale: Locale): SearchRecord[] {
 
 	// Public pages not in the nav registry.
 	push('/tour', m.tour_title({}, { locale }), 'i-lucide-compass', []);
-	push(
-		'/use-with-your-agent',
-		m.agent_start_title({}, { locale }),
-		'i-lucide-bot',
-		[],
-		['mcp', 'claude code', 'codex'],
-	);
+	push('/use-with-your-agent', m.agent_start_title({}, { locale }), 'i-lucide-bot', []);
 	push('/auth/login', m.nav_log_in(), 'i-lucide-key', []);
 
 	return out;

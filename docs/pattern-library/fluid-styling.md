@@ -1,6 +1,6 @@
 ---
 title: "Fluid responsive styling"
-description: "A UnoCSS-driven mobile-first strategy combining clamp()-based fluid typography/spacing, media-query breakpoints for page layout, and container queries for…"
+description: "Type and spacing scale with the screen, and components adapt to the width of their container."
 category: "UI Components & Design System"
 ---
 

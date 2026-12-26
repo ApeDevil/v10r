@@ -1,6 +1,6 @@
 ---
 title: "Turn trace and turn graph"
-description: "Every chatbot and deskbot turn records what was available, considered, included per model call, executed and cited — from the actual execution, never a second…"
+description: "Every AI turn records what was available, used and cited, and its owner can open it as a graph."
 category: "AI"
 ---
 

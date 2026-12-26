@@ -1,6 +1,6 @@
 ---
 title: "Scale-Appropriate Architecture"
-description: "An architecture is appropriate when it serves the demand it actually has, within its constraints, at the least standing complexity, and keeps a way back. Name…"
+description: "An architecture fits the demand it really has, with the least complexity and a way back."
 category: "Architecture & Request Pipeline"
 ---
 
