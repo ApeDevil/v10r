@@ -6,7 +6,7 @@ export const pillColorVariants = {
 	muted: 'bg-surface-1 text-muted',
 	success: 'bg-success-light text-success',
 	warning: 'bg-warning-light text-warning-fg',
-	error: 'bg-error-bg text-error',
+	error: 'bg-error-light text-error',
 	outline: 'border border-solid border-fg text-fg',
 };
 

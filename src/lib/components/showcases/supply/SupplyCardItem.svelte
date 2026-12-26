@@ -164,7 +164,6 @@ const prefix = $derived(
 	}
 
 	.changed {
-		color: var(--color-primary);
 		font-weight: 600;
 	}
 

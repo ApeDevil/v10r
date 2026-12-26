@@ -32,6 +32,7 @@ let {
 <span
 	class={cn('tag', tagVariants({ variant, size, shape }), className)}
 	class:disabled
+	data-disabled={disabled || undefined}
 	role={ondismiss ? 'group' : undefined}
 	aria-label={label}
 	{...rest}

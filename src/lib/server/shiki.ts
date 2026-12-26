@@ -27,7 +27,10 @@ let highlighterPromise: Promise<HighlighterCore> | null = null;
 export function getHighlighter(): Promise<HighlighterCore> {
 	if (!highlighterPromise) {
 		highlighterPromise = createHighlighterCore({
-			themes: [import('shiki/themes/github-light.mjs'), import('shiki/themes/github-dark.mjs')],
+			themes: [
+				import('shiki/themes/github-light-high-contrast.mjs'),
+				import('shiki/themes/github-dark-high-contrast.mjs'),
+			],
 			langs: [
 				import('shiki/langs/svelte.mjs'),
 				import('shiki/langs/typescript.mjs'),
@@ -45,10 +48,16 @@ export function getHighlighter(): Promise<HighlighterCore> {
 	return highlighterPromise;
 }
 
+/** Comments in the light theme are darkened to stay readable on the tinted surfaces of the palettes. */
+export const CODE_THEMES = {
+	themes: { light: 'github-light-high-contrast', dark: 'github-dark-high-contrast' },
+	colorReplacements: { 'github-light-high-contrast': { '#66707b': '#49525b' } },
+};
+
 export async function highlight(code: string, lang: string): Promise<string> {
 	const hl = await getHighlighter();
 	return hl.codeToHtml(code, {
 		lang,
-		themes: { light: 'github-light', dark: 'github-dark' },
+		...CODE_THEMES,
 	});
 }

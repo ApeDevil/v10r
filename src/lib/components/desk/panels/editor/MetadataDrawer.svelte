@@ -264,7 +264,7 @@ function isTagSelected(tagId: string): boolean {
 
 	.tag-chip.tag-selected {
 		background: var(--color-primary);
-		color: var(--color-on-primary-container);
+		color: var(--color-on-primary);
 		border-color: var(--color-primary);
 	}
 

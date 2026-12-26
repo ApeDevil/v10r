@@ -168,7 +168,7 @@ function onKeydown(e: KeyboardEvent, i: number) {
 	}
 
 	.band {
-		font-size: 10px;
+		font-size: 11px;
 		font-weight: 600;
 		text-transform: uppercase;
 		letter-spacing: 0.06em;
@@ -218,7 +218,7 @@ function onKeydown(e: KeyboardEvent, i: number) {
 	}
 
 	.label-text.dimmed {
-		opacity: 0.4;
+		color: var(--color-muted);
 	}
 
 	.track {
@@ -279,7 +279,7 @@ function onKeydown(e: KeyboardEvent, i: number) {
 		position: absolute;
 		top: 50%;
 		transform: translateY(-50%);
-		font-size: 10px;
+		font-size: 11px;
 		color: var(--color-muted);
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
