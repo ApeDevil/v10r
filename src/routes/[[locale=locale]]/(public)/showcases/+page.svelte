@@ -49,7 +49,7 @@ const sections = $derived(domainGroups.map((g) => ({ id: g.domain.id, label: g.d
 								plate={plateOf(card.href)}
 								title={card.title()}
 								description={card.description()}
-								sublinks={card.sublinks?.map((s) => ({ label: s.label(), href: s.href }))}
+								sublinks={card.sublinks?.map((s) => ({ label: s.label(), href: s.href, needsAccount: s.needsAccount }))}
 							/>
 						{/each}
 					</NavGrid>

@@ -184,7 +184,7 @@ export const COMPONENT_FIRST_EXCEPTIONS: Record<string, ControlDisposition> = {
 		disposition: 'justified',
 		why: 'Honeypot field: it must be a plain native input that people never see and bots fill.',
 	},
-	'src/routes/[[locale=locale]]/(public)/showcases/notifications/send/+page.svelte::button::71d6c8c4': {
+	'src/routes/[[locale=locale]]/(public)/showcases/notifications/send/+page.svelte::button::8dc3baa3': {
 		disposition: 'specialized',
 		why: "Quick-send card: each card is its form's submit button with icon, title and description.",
 	},

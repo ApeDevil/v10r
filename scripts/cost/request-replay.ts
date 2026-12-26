@@ -3,7 +3,7 @@
  *   node --experimental-strip-types scripts/cost/request-replay.ts [output directory]
  *
  * Routes every published address through the build's own table for each kind of visitor and counts
- * what answers. Then asks for each form page and sign-in-first page twice, once as the table
+ * what answers. Then asks for each form page twice, once as the table
  * answers it and once from its function, and fails when a visitor would notice the difference.
  */
 import { readFileSync } from 'node:fs';
@@ -29,7 +29,6 @@ function declaredPages(name: string): string[] {
 }
 
 const FORM_PAGE_FILES = declaredPages('FORM_PAGE_FILES');
-const SIGN_IN_FIRST_PAGES = declaredPages('SIGN_IN_FIRST_PAGES');
 const LANGUAGES = ['', '/de', '/ru'];
 const SIGN_IN = /^(?:\/(?:de|ru))?\/auth\//;
 const withCookie = (name: string, cookie: string): CrawlClient => ({
@@ -109,27 +108,6 @@ if (import.meta.main) {
 			for (const [what, answer] of Object.entries({ post, data }))
 				if (answer.answeredBy !== 'function')
 					differences.push(`${what} ${address}: answered by a ${answer.answeredBy}`);
-		}
-		for (const path of SIGN_IN_FIRST_PAGES) {
-			const address = `${prefix}${path}`;
-			for (const client of SHARED_SHELL) {
-				const answer = await site.answer(address, client, true);
-				const own = await site.answer(
-					address,
-					{
-						name: client.name,
-						headers: { ...client.headers, cookie: `${client.headers.cookie ?? ''}; ${SIGNED_IN_COOKIE}` },
-					},
-					true,
-				);
-				compared++;
-				if (answer.answeredBy !== (client === SIGNED_IN ? 'function' : 'route'))
-					differences.push(`${client.name} ${address}: answered by a ${answer.answeredBy}`);
-				if (answer.status !== own.status || answer.location !== own.location)
-					differences.push(
-						`${client.name} ${address}: ${answer.status} ${answer.location}, the page says ${own.status} ${own.location}`,
-					);
-			}
 		}
 	}
 	console.log(`${compared} answers compared with the page's function: ${differences.length} difference(s)`);

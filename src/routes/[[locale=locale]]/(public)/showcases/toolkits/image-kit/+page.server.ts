@@ -9,6 +9,9 @@ import { ImageMetaError } from '#lib/server/imagemeta/index.ts';
 import { estimatePreRunCost, ingestEphemeralImage } from '#lib/server/showcases/image-kit/index.ts';
 import { getImagekitReadUrl } from '#lib/server/showcases/image-kit/storage.ts';
 import type { Actions, PageServerLoad } from './$types';
+import { SAMPLE_RUN } from './sample-run';
+
+const signInFirst = () => localizeHref(`/auth/login?returnTo=${encodeURIComponent('/showcases/toolkits/image-kit')}`);
 
 /** The vision provider for this user, or null — including when the settings cannot be read. */
 async function visionProviderFor(userId: string): Promise<ProviderEntry | null> {
@@ -20,11 +23,12 @@ async function visionProviderFor(userId: string): Promise<ProviderEntry | null> 
 }
 
 export const load: PageServerLoad = async ({ locals }) => {
-	if (!locals.user) redirect(303, localizeHref('/auth/login'));
+	if (!locals.user) return { aiAvailable: false, sample: SAMPLE_RUN };
 
 	const provider = await visionProviderFor(locals.user.id);
 	return {
 		aiAvailable: !!provider,
+		sample: null,
 	};
 };
 
@@ -35,7 +39,7 @@ export const actions: Actions = {
 	 * imageId into its state and gates the Run button on it.
 	 */
 	upload: async ({ request, locals }) => {
-		if (!locals.user) redirect(303, localizeHref('/auth/login'));
+		if (!locals.user) redirect(303, signInFirst());
 
 		const formData = await request.formData();
 		const file = formData.get('image');

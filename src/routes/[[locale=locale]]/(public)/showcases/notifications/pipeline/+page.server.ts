@@ -6,6 +6,7 @@ import { notificationDeliveries } from '#lib/server/db/schema/notifications/deli
 import { notifications } from '#lib/server/db/schema/notifications/notifications.ts';
 import { renderNotification } from '#lib/server/notifications/render-message.ts';
 import type { Actions, PageServerLoad } from './$types';
+import { SAMPLE_DELIVERIES } from './sample-deliveries';
 
 type DeliveryBadgeVariant = 'success' | 'secondary' | 'warning' | 'error';
 
@@ -22,6 +23,9 @@ interface GroupedNotification {
 	channels: (ChannelDelivery | null)[];
 }
 
+const signInFirst = () =>
+	localizeHref(`/auth/login?returnTo=${encodeURIComponent('/showcases/notifications/pipeline')}`);
+
 const EXTERNAL_CHANNELS = ['email', 'telegram', 'discord'];
 
 const DELIVERY_VARIANT: Record<string, DeliveryBadgeVariant> = {
@@ -29,6 +33,20 @@ const DELIVERY_VARIANT: Record<string, DeliveryBadgeVariant> = {
 	sent: 'success',
 	failed: 'error',
 };
+
+const channelDelivery = (status: string): ChannelDelivery => ({
+	status,
+	variant: DELIVERY_VARIANT[status] ?? 'secondary',
+});
+
+const sampleNotifications = (locale: string): GroupedNotification[] =>
+	SAMPLE_DELIVERIES.map(({ type, messageKey, age, statuses }, index) => ({
+		id: `sample-${index}`,
+		type,
+		title: renderNotification(messageKey, {}, locale),
+		age,
+		channels: statuses.map((status) => (status ? channelDelivery(status) : null)),
+	}));
 
 function age(createdAt: Date, now: number): string {
 	const mins = Math.floor((now - createdAt.getTime()) / 60000);
@@ -74,8 +92,7 @@ async function loadRecentNotifications(userId: string, locale: string): Promise<
 
 		const slot = row.deliveryChannel ? EXTERNAL_CHANNELS.indexOf(row.deliveryChannel) : -1;
 		if (slot >= 0 && !grouped.channels[slot]) {
-			const status = row.deliveryStatus ?? 'pending';
-			grouped.channels[slot] = { status, variant: DELIVERY_VARIANT[status] ?? 'secondary' };
+			grouped.channels[slot] = channelDelivery(row.deliveryStatus ?? 'pending');
 		}
 	}
 
@@ -83,16 +100,16 @@ async function loadRecentNotifications(userId: string, locale: string): Promise<
 }
 
 export const load: PageServerLoad = async ({ locals }) => {
-	if (!locals.user) redirect(303, localizeHref('/auth/login'));
+	if (!locals.user) return { signedOut: true, recentNotifications: sampleNotifications(locals.locale) };
 
 	const recentNotifications = await loadRecentNotifications(locals.user.id, locals.locale);
 
-	return { recentNotifications };
+	return { signedOut: false, recentNotifications };
 };
 
 export const actions: Actions = {
 	refresh: async ({ locals }) => {
-		if (!locals.user) redirect(303, localizeHref('/auth/login'));
+		if (!locals.user) redirect(303, signInFirst());
 
 		const recentNotifications = await loadRecentNotifications(locals.user.id, locals.locale);
 

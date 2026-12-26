@@ -22,7 +22,7 @@
  *     would pass Vercel's limit on routes per deployment, so those pairs are folded into a few
  *     routes that match the same paths.
  *  6. The former address of a page (`MOVED_PAGES`) is a permanent redirect, in every language.
- *  7. Page views of `FORM_PAGE_FILES`, `SIGNED_OUT_PAGE_FILES` and `SIGN_IN_FIRST_PAGES` are answered ahead of their functions.
+ *  7. Page views of `FORM_PAGE_FILES` and `SIGNED_OUT_PAGE_FILES` are answered ahead of their functions.
  *
  * Runs after `vite build` and `carry-vercel-json.ts`, as part of `bun run build`. It refuses a
  * table it has already written, and a table whose shape it does not recognise.
@@ -42,7 +42,6 @@ import {
 	type RequestState,
 	requestStateFile,
 	SESSION_COOKIE_PATTERN,
-	SIGN_IN_FIRST_PAGES,
 	SIGNED_OUT_PAGE_FILES,
 	signedOutPageFile,
 	VISITOR_COOKIE_PATTERN,
@@ -199,16 +198,6 @@ export function signedOutPageRoutes(visitor: RouteCondition): Route[] {
 	}));
 }
 
-export function signInRoutes(): Route[] {
-	return SIGN_IN_FIRST_PAGES.map((path) => ({
-		src: anyLanguage(path),
-		...PAGE_VIEW,
-		missing: [SESSION],
-		status: 303,
-		headers: { Location: '$1/auth/login', 'Cache-Control': 'private, no-store' },
-	}));
-}
-
 export interface StaticDeliveryFacts {
 	/** Docs pages that have a Markdown file beside them, as page paths (`/docs/stack/redis`). */
 	markdownDocs: readonly string[];
@@ -325,7 +314,7 @@ export function staticDeliveryRoutes(config: BuildOutputConfig, facts: StaticDel
 		{ src: `^(${body})/$`, status: 308, headers: { Location: '$1' } },
 	]);
 
-	const composed = [...always, ...headers, ...moved, ...formPageRoutes(visitor), ...signedOutPageRoutes(visitor), ...signInRoutes(), ...stateFiles, ...toFunction, ...markdown, ...adapters, ...files, ...routes.slice(filesystem)];
+	const composed = [...always, ...headers, ...moved, ...formPageRoutes(visitor), ...signedOutPageRoutes(visitor), ...stateFiles, ...toFunction, ...markdown, ...adapters, ...files, ...routes.slice(filesystem)];
 	if (composed.length > MAX_ROUTES)
 		throw new Error(`static-delivery-routes: ${composed.length} routes, Vercel accepts ${MAX_ROUTES}`);
 	return { ...config, routes: composed };

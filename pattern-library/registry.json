@@ -5615,7 +5615,7 @@
 						},
 						{
 							"invariant": "rendered-prose-only",
-							"partial": "the Code Garden introduction in German and English blocks in reading order without breadcrumbs, control or label; a docs section read with its subsection and stopping before the next, in English on /de; a German tutorial with German voices; mocked playback; a /cost-efficiency perspective read whole without other perspectives' text or code names; the landing page's heading, line and explanation without its cards in en, de and ru"
+							"partial": "the Code Garden introduction in German and its blocks in reading order without breadcrumbs, control or label; a docs section read with its subsection and stopping before the next, in English on /de; a German tutorial with German voices; mocked playback; a /cost-efficiency perspective read whole without other perspectives' text or code names; the landing page's heading, line and explanation without its cards in en, de and ru"
 						},
 						{
 							"invariant": "nothing-leaves-the-device",
@@ -31736,7 +31736,7 @@
 			"code": [
 				{
 					"path": "src/lib/server/http/static-delivery.ts",
-					"note": "DYNAMIC_PUBLIC_ROUTES, REQUEST_STATE, FORM_PAGE_FILES, SIGN_IN_FIRST_PAGES"
+					"note": "DYNAMIC_PUBLIC_ROUTES, REQUEST_STATE, FORM_PAGE_FILES, SIGNED_OUT_PAGE_FILES"
 				},
 				{
 					"path": "src/lib/server/http/render-budget.ts",

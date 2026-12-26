@@ -37,7 +37,7 @@ function recordHistory(ms: number) {
 							testing = true;
 							return async ({ update }) => {
 								await update();
-								recordHistory(data.latencyMs);
+								if (data.connected) recordHistory(data.latencyMs);
 								testing = false;
 							};
 						}}
@@ -59,17 +59,19 @@ function recordHistory(ms: number) {
 					{#if data.connected}
 						<Badge variant="success">Connected</Badge>
 					{:else}
-						<Badge variant="error">Error</Badge>
+						<Badge variant="warning">Not answering</Badge>
 					{/if}
 				</div>
 
-				<div class="diag-row">
-					<span class="diag-label">Query Latency</span>
-					<span class="diag-value">
-						<code>{data.latencyMs}ms</code>
-						<Badge variant={tierVariant}>{tierLabel}</Badge>
-					</span>
-				</div>
+				{#if data.connected}
+					<div class="diag-row">
+						<span class="diag-label">Query Latency</span>
+						<span class="diag-value">
+							<code>{data.latencyMs}ms</code>
+							<Badge variant={tierVariant}>{tierLabel}</Badge>
+						</span>
+					</div>
+				{/if}
 
 				<div class="diag-row">
 					<span class="diag-label">Measured At</span>
@@ -152,11 +154,8 @@ function recordHistory(ms: number) {
 					<p class="hint">Click Re-test to measure latency without a full page reload. Consecutive tests should show warm latency.</p>
 				</div>
 			</Card>
-		{:else}
-			<Alert variant="error" title="Connection Error">
-				<code>{data.error}</code>
-				<p>Check that <code>NEO4J_URI</code>, <code>NEO4J_USERNAME</code>, and <code>NEO4J_PASSWORD</code> are set in <code>.env</code> and point to a valid Neo4j Aura instance.</p>
-			</Alert>
+		{:else if data.outage}
+			<Alert variant="info" title={data.outage.title} description={data.outage.description} />
 		{/if}
 	</Stack>
 

@@ -4,7 +4,7 @@
  * enum key.
  */
 
-import { Alert, Card, FormField, NavSection, TagInput } from '#lib/components/composites/index.ts';
+import { Alert, Card, FormField, NavSection, SignInNotice, TagInput } from '#lib/components/composites/index.ts';
 import { Cluster, Stack } from '#lib/components/layout/index.ts';
 import { Badge, Button, FileInput, Input, Select, Spinner, Textarea } from '#lib/components/primitives/index.ts';
 import {
@@ -24,12 +24,16 @@ import {
 	type VisionResponse,
 } from '#lib/schemas/showcase/image-kit.ts';
 import { enhance } from '$app/forms';
+import PhotoCredit from '../_components/PhotoCredit.svelte';
 import ApproveDialog from './_components/ApproveDialog.svelte';
 import CropStudio from './_components/CropStudio.svelte';
 import EmbedViz from './_components/EmbedViz.svelte';
 import type { PageProps } from './$types';
 
 let { data }: PageProps = $props();
+
+// svelte-ignore state_referenced_locally
+const sample = data.sample;
 
 interface CropRect {
 	left: number;
@@ -46,21 +50,25 @@ interface EditFields {
 }
 
 let imageId = $state('');
-let previewUrl = $state('');
-let imageDims = $state<{ width: number; height: number }>({ width: 0, height: 0 });
+let previewUrl = $state<string>(sample?.image.previewUrl ?? '');
+let imageDims = $state<{ width: number; height: number }>(sample?.image ?? { width: 0, height: 0 });
 let estimate = $state<PreRunEstimate | null>(null);
 let uploading = $state(false);
 let uploadError = $state('');
 
 type ToolState = 'idle' | 'running' | 'done' | 'error';
-let visionState = $state<ToolState>('idle');
+let visionState = $state<ToolState>(sample ? 'done' : 'idle');
 let visionError = $state('');
-let embedState = $state<ToolState>('idle');
+let embedState = $state<ToolState>(sample ? 'done' : 'idle');
 let embedError = $state('');
 let liveStatus = $state('');
 
-let fields = $state<EditFields>({ title: '', caption: '', altText: '', keywords: [], category: '' });
-let confidence = $state<Partial<Record<MetadataFieldKey, ConfidenceTier>>>({});
+let fields = $state<EditFields>(
+	sample
+		? { ...sample.fields, keywords: [...sample.fields.keywords] }
+		: { title: '', caption: '', altText: '', keywords: [], category: '' },
+);
+let confidence = $state<Partial<Record<MetadataFieldKey, ConfidenceTier>>>(sample?.image.confidence ?? {});
 let touched = $state<Record<MetadataFieldKey, boolean>>({
 	title: false,
 	caption: false,
@@ -68,10 +76,10 @@ let touched = $state<Record<MetadataFieldKey, boolean>>({
 	keywords: false,
 	category: false,
 });
-let crops = $state<CropFrame[]>([]);
-let cropNote = $state<string | null>(null);
+let crops = $state<CropFrame[]>(sample?.crops ?? []);
+let cropNote = $state<string | null>(sample?.cropNote ?? null);
 let currentRects = $state<Partial<Record<CropRatio, CropRect>>>({});
-let embed = $state<EmbedOk | null>(null);
+let embed = $state<EmbedOk | null>(sample?.embed ?? null);
 let multimodal = $state(false);
 let usage = $state<AnalyzeUsage | null>(null);
 let cost = $state<CostEstimate | null>(null);
@@ -264,6 +272,10 @@ async function finishKit() {
 <Stack gap="6">
 	<div aria-live="polite" class="sr-only">{liveStatus}</div>
 
+	{#if sample}
+		<SignInNotice />
+	{/if}
+
 	<Card>
 		{#snippet header()}
 			<h2 class="text-fluid-lg font-semibold">1. Upload an image</h2>
@@ -305,7 +317,7 @@ async function finishKit() {
 			<Stack gap="4">
 				<FileInput label="Choose image" icon="i-lucide-image" name="image" accept="image/png,image/jpeg,image/webp" showSelection />
 				<Cluster gap="3">
-					<Button type="submit" variant="primary" disabled={uploading}>
+					<Button type="submit" variant="primary" disabled={!!sample || uploading}>
 						{#if uploading}<Spinner size="sm" class="mr-2" />{/if}
 						Upload
 					</Button>
@@ -319,8 +331,9 @@ async function finishKit() {
 
 		{#if previewUrl}
 			<div class="preview mt-4">
-				<img src={previewUrl} alt="Uploaded preview" class="preview-img" />
+				<img src={previewUrl} alt={sample?.image.altText ?? 'Uploaded preview'} class="preview-img" />
 			</div>
+			{#if sample}<PhotoCredit credit={sample.image.credit} />{/if}
 		{/if}
 	</Card>
 
@@ -338,7 +351,9 @@ async function finishKit() {
 					Run
 				</Button>
 
-				{#if !data.aiAvailable}
+				{#if sample}
+					<span class="text-fluid-xs text-muted">The results below come from the example picture.</span>
+				{:else if !data.aiAvailable}
 					<span class="text-fluid-xs text-muted">No vision-capable AI provider is connected — analysis is unavailable.</span>
 				{:else if !hasImage}
 					<span class="text-fluid-xs text-muted">Upload an image first.</span>
@@ -461,7 +476,7 @@ async function finishKit() {
 			{/snippet}
 
 			{#if visionState === 'done' && crops.length > 0}
-				<CropStudio {imageId} {previewUrl} image={imageDims} {crops} {cropNote} bind:currentRects />
+				<CropStudio {imageId} {previewUrl} image={imageDims} {crops} {cropNote} comparable={!sample} bind:currentRects />
 			{:else if visionState === 'running'}
 				<div class="skeleton-box"></div>
 			{:else}
@@ -489,6 +504,7 @@ async function finishKit() {
 					error={embedError}
 					bind:multimodal
 					multimodalAvailable={data.aiAvailable}
+					rerunnable={!sample}
 					onrun={runEmbed}
 				/>
 			{:else}
@@ -499,7 +515,7 @@ async function finishKit() {
 		</Card>
 	</section>
 
-	{#if hasResults && visionState === 'done'}
+	{#if visionState === 'done' && !sample}
 		<Cluster gap="3">
 			<Button type="button" variant="primary" onclick={() => (showApprove = true)}>
 				<span class="i-lucide-check text-icon-sm mr-1" aria-hidden="true"></span>

@@ -4,7 +4,9 @@ import { feedbackFormSchema } from '#lib/schemas/showcase/advanced.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async () => {
-	const form = await superValidate({ rating: 3, comment: '', recommend: false }, valibot(feedbackFormSchema));
+	const form = await superValidate({ rating: 3, comment: '', recommend: false }, valibot(feedbackFormSchema), {
+		errors: false,
+	});
 	return { form };
 };
 

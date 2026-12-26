@@ -146,7 +146,7 @@ export function fontFaces(css: string): FontFace[] {
 	for (const rule of css.matchAll(/@font-face\{([^}]*)\}/g)) {
 		if (!/url\((?!data:)/.test(rule[1])) continue;
 		const family = rule[1].match(/font-family:\s*"?([^;"]+)"?;/)?.[1]?.trim();
-		const file = rule[1].match(/url\(\.?\/?([^)]+\.woff2?)\)/)?.[1];
+		const file = rule[1].match(/url\((?:[^)]*\/)?([^)/]+\.woff2?)\)/)?.[1];
 		if (!family || !file) throw new Error(`Unreadable @font-face rule: ${rule[0].slice(0, 120)}`);
 		const subset = file.match(/-(latin-ext|latin|cyrillic-ext|cyrillic|greek-ext|greek|vietnamese)-/)?.[1];
 		if (!subset) throw new Error(`Font file ${file} names no known subset`);

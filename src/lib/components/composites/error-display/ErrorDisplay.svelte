@@ -9,13 +9,14 @@ import { page } from '$app/state';
 
 interface Props {
 	status: number;
+	title?: string;
 	message?: string;
 	errorId?: string;
 	actions?: Snippet;
 	children?: Snippet;
 }
 
-let { status, message, errorId, actions, children }: Props = $props();
+let { status, title, message, errorId, actions, children }: Props = $props();
 
 const icon = $derived.by(() => {
 	if (status === 404) return 'i-lucide-compass';
@@ -30,8 +31,9 @@ const heading = $derived.by(() => {
 	if (status >= 500) return m.composites_error_display_500_heading();
 	return m.composites_error_display_default_heading();
 });
+const detail = $derived(status === 404 ? m.composites_error_display_404_message() : message);
 
-const showMessage = $derived(message && !message.includes('\n') && message.length < 200);
+const showMessage = $derived(detail && !detail.includes('\n') && detail.length < 200);
 
 let copied = $state(false);
 
@@ -51,6 +53,10 @@ function copyErrorId() {
 }
 </script>
 
+<svelte:head>
+	<title>{title ?? heading}</title>
+</svelte:head>
+
 <div class="error-display" role="alert">
 	<code class="error-badge">{status}</code>
 
@@ -61,7 +67,7 @@ function copyErrorId() {
 	<h1 class="error-heading">{heading}</h1>
 
 	{#if showMessage}
-		<p class="error-message">{message}</p>
+		<p class="error-message">{detail}</p>
 	{/if}
 
 	{#if errorId && status >= 500}
