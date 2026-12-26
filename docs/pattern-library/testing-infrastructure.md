@@ -1,6 +1,6 @@
 ---
 title: "Testing infrastructure"
-description: "Two vitest lanes over one config: a fast `unit` lane and a `db` lane whose files restore a PGlite datadir snapshot built once per run, plus the…"
+description: "Unit tests, database tests on a prebuilt snapshot, and gates that hold architecture and naming rules."
 category: "Architecture & Request Pipeline"
 ---
 

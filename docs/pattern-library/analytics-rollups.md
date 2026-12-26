@@ -1,6 +1,6 @@
 ---
 title: "Rollup & cleanup jobs"
-description: "Two scheduled jobs aggregate yesterday's events into a daily_page_stats table and enforce each table's own retention window from the shared schedule across…"
+description: "Nightly jobs turn yesterday's events into daily totals and delete what is past its time."
 category: "Analytics"
 ---
 

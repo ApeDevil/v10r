@@ -1,3 +1,7 @@
+---
+description: "One interactive experience works on the website, in browser agents and in AI conversations."
+---
+
 # Portable Interactive Experiences
 
 One interactive experience — the 3D Product Browser — that a person or an agent can discover,

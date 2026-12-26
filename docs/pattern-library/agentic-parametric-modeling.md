@@ -1,6 +1,6 @@
 ---
 title: "Agentic parametric modeling"
-description: "An assistant describes a solid as a typed feature graph — parameters, operations, outputs — never as code; one deterministic Manifold (WASM) kernel, run as a…"
+description: "An assistant describes a solid as data, and one kernel builds and checks it."
 category: "3D"
 ---
 

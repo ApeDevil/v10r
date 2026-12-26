@@ -1,6 +1,6 @@
 ---
 title: "Product composition engine"
-description: "Reusable 3D products with typed connection ports join into an editable assembly: a framework-free core keeps definitions, occurrences, ports, couplings…"
+description: "3D parts with typed connectors join into one product that can be edited."
 category: "3D"
 ---
 

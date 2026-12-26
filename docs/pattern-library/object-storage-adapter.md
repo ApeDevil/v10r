@@ -1,6 +1,6 @@
 ---
 title: "Object storage adapter"
-description: "S3-compatible object storage on Cloudflare R2, accessed via @aws-sdk/client-s3 with presigned URLs for direct client uploads and downloads."
+description: "Files live in Cloudflare R2, and browsers upload and download them through signed addresses."
 category: "Databases & Storage"
 ---
 

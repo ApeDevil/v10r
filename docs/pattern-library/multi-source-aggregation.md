@@ -1,6 +1,6 @@
 ---
 title: "Multi-source aggregation"
-description: "One honest report from several unreliable upstreams: concurrent per-source deadlines, a breaker, bulkhead and daily quota per source, and a coverage row per…"
+description: "One report combines unreliable sources and says which of them answered."
 category: "External Integrations"
 ---
 

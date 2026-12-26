@@ -1,6 +1,6 @@
 ---
 title: "Database branch refresh from production"
-description: "Resets the dev Neon Postgres branch from its production parent through Neon's control-plane API, recording each run in a ledger and surfacing it at an…"
+description: "The development database is reset from production, and every run is recorded."
 category: "Database Operations"
 ---
 

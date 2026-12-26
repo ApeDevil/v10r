@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
+import { DISCIPLINE_HREFS } from '#lib/nav/disciplines.ts';
+import { getManifest } from '#lib/server/docs/manifest.ts';
 
 vi.mock('$app/env/private', async (original) => ({
 	...(await original<Record<string, unknown>>()),
@@ -10,6 +12,21 @@ const { GET: robots } = await import('../robots.txt/+server');
 
 const call = (handler: unknown, path: string) =>
 	(handler as (event: { url: URL }) => Promise<Response>)({ url: new URL(`https://www.v10r.dev${path}`) });
+
+describe('the sitemap of the pages', () => {
+	it('names the five disciplines in every language and every published document once, in English', async () => {
+		const xml = await (await call(sitemap, '/sitemap-pages.xml')).text();
+		const locs = new Set([...xml.matchAll(/<loc>https:\/\/www\.v10r\.dev([^<]*)<\/loc>/g)].map(([, path]) => path));
+		for (const href of DISCIPLINE_HREFS)
+			for (const prefix of ['', '/de', '/ru']) expect(locs, prefix + href).toContain(prefix + href);
+		const documents = Object.values(getManifest()).flat();
+		expect(documents.length).toBeGreaterThan(300);
+		for (const { section, slug } of documents) {
+			expect(locs).toContain(`/docs/${section}/${slug}`);
+			expect(locs).not.toContain(`/de/docs/${section}/${slug}`);
+		}
+	});
+});
 
 describe('the product browser in the sitemap and robots.txt', () => {
 	it('lists every class page with its stage picture and its own glyph picture', async () => {

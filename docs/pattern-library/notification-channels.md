@@ -1,6 +1,6 @@
 ---
 title: "Channel providers"
-description: "Email (Resend), Telegram (bot API), Discord (bot DMs after an OAuth2 link) and Web Push each implement one method, send(), which is cut off after five seconds…"
+description: "Email, Telegram, Discord and web push sit behind one send function with a time limit."
 category: "Notifications"
 ---
 

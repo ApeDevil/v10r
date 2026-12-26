@@ -1,6 +1,6 @@
 ---
 title: "Database bootstrap and seed"
-description: "Scripts and seed modules that fill a database with baseline and demo data and can run again. Reference rows (tags, domains) are updated to the code's version…"
+description: "Seed scripts fill a database with base and demo data and can run again without undoing edits."
 category: "Database Operations"
 ---
 

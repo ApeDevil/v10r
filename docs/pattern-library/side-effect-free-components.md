@@ -1,6 +1,6 @@
 ---
 title: "Side-effect-free component tree"
-description: "Compiled Svelte components run code at module scope, so the bundler keeps every component a barrel re-exports. Declaring the component directory side-effect…"
+description: "Marking components as free of side effects lets the build drop the unused ones."
 category: "Runtime Velocity"
 ---
 

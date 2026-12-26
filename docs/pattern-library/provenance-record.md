@@ -1,6 +1,6 @@
 ---
 title: "Provenance record"
-description: "Where a value came from is recorded with the W3C PROV-DM core only: the entity pinned to a revision or content hash, the activity with its transform version…"
+description: "A value records its source, what produced it and on whose behalf."
 category: "Derivation & Provenance"
 ---
 

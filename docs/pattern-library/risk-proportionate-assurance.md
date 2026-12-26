@@ -1,6 +1,6 @@
 ---
 title: "Risk-Proportionate Assurance"
-description: "Choose the least costly combination of evidence sufficient for the risk of a change, read from its consequence, likelihood and exposure, uncertainty…"
+description: "The risk of a change decides how much evidence it needs before release."
 category: "Truth & Evidence"
 ---
 

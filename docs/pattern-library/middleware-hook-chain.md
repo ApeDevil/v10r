@@ -1,6 +1,6 @@
 ---
 title: "Middleware hook chain"
-description: "The ordered SvelteKit hook chain in src/hooks.server.ts (recorders, security headers, cheap refusals, i18n, auth, CSRF, session, consent, guards) is the…"
+description: "One ordered chain of SvelteKit hooks handles headers, language, sign-in and guards for every request."
 category: "Architecture & Request Pipeline"
 ---
 

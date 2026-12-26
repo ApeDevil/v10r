@@ -191,6 +191,8 @@ const PUBLIC_SURFACES: Record<string, string> = {
 		'Public example-folder zip for a workflow tutorial. Built only from files bundled at build time under content/workflows for catalog slugs; no data access, no user input reaches a path.',
 	'llms.txt/+server.ts':
 		'Agent-facing URL map built from the published docs manifest only — blocked and draft docs are unreachable because it never touches the raw glob. Same published-only resolution as the sitemap.',
+	'llms/[area].txt/+server.ts':
+		'One area of the agent-facing URL map, from the same published manifest; an unknown area is 404. No data access.',
 	'robots.txt/+server.ts': 'Static, environment-aware robots policy. No data access.',
 	'sitemap-blog.xml/+server.ts': 'Public URL index of the blog over published posts only, same resolution as the feed.',
 	'sitemap-pages.xml/+server.ts':

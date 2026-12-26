@@ -1,6 +1,6 @@
 ---
 title: "Bot decision & abuse audit"
-description: "A shared Decision type for the anti-abuse layers (captcha, honeypot, rate limits), one place that turns a denial into a response, and one structured log line…"
+description: "Every anti-abuse check answers with the same type of decision, and each blocked request is logged once."
 category: "Anti-Abuse"
 ---
 

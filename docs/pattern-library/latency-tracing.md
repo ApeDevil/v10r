@@ -1,6 +1,6 @@
 ---
 title: "Latency tracing"
-description: "Every layer records spans into a request-scoped recorder stamped by the outermost handler; `Server-Timing` renders them for callers who already see internals…"
+description: "Every layer reports its time, and the part that no layer explains is shown too."
 category: "Velocity Measurement"
 ---
 

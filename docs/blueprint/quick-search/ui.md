@@ -1,3 +1,7 @@
+---
+description: "The command palette, its two modes and the search page."
+---
+
 # Search UI
 
 ## CommandPalette Component
@@ -31,13 +35,13 @@ interface Props {
 | Mode | Behavior |
 |------|----------|
 | `'filter'` (default) | Self-contained. Filters ALL items by query client-side. Use for demos (e.g., showcase page). |
-| `'search'` | Real universal search. Command items (panel/action/recent) are filtered client-side; search-surface items (page/showcase/section/doc/blog) arrive pre-matched and are rendered as-is. |
+| `'search'` | Real universal search. Command items (panel/action/recent) are filtered client-side; search-surface items (page/showcase/section/pattern/doc/blog) arrive pre-matched and are rendered as-is. |
 
 `AppShell.svelte` always uses `mode="search"`.
 
 ### Item Types
 
-`CommandPaletteItemType = 'page' | 'action' | 'recent' | 'panel' | 'showcase' | 'section' | 'doc' | 'blog'`
+`CommandPaletteItemType = 'page' | 'action' | 'recent' | 'panel' | 'showcase' | 'section' | 'pattern' | 'doc' | 'blog'`
 
 Items carry optional `snippet` (plain text) and `highlight` ([start, end] ranges) for rich search result display. Highlights are rendered with `<mark>` — never `{@html}`.
 
@@ -47,7 +51,7 @@ Items carry optional `secondary` for a hover-revealed icon button (e.g., "Open i
 
 ### Launcher View vs Query View
 
-When the query is empty, the palette shows only recents, panels, and actions. Search-surface groups (pages, showcases, docs, blog) are hidden. When query is non-empty, all groups appear (capped per group).
+With an empty query the palette lists what it is given as recents, pages, patterns, panels and actions; `AppShell` gives it the main pages of the navigation and the patterns of `#lib/search/popular-patterns.ts`. With a query all groups appear (capped per group), and the Desk panels are among them only when their name matches.
 
 ### "Search Everything" Escape Hatch
 
@@ -90,14 +94,14 @@ Standard Bits UI Command keyboard behavior:
 />
 ```
 
-`searchItems` merges: deduped search results + desk panel items + hardcoded actions (toggle theme, keyboard shortcuts, AI assistant).
+`searchItems` merges: deduped search results + desk panel items (or, without a query, the suggestions) + hardcoded actions (toggle theme, keyboard shortcuts, AI assistant).
 
 ## `/search` Page
 
 Route: `src/routes/[[locale=locale]]/(public)/search/+page.svelte`
 Load: `src/routes/[[locale=locale]]/(public)/search/+page.server.ts`
 
-A dedicated full-page search view. Accepts `?q=` query param. Results are grouped by surface in the same `SURFACE_ORDER` as the palette. The page is `noindex` (meta robots).
+A dedicated full-page search view. Accepts `?q=` query param. Results are grouped by surface in the same `SEARCH_GROUP_ORDER` as the palette. The page is `noindex` (meta robots).
 
 The load function runs both lanes server-side (no client fetch): `match(buildSearchIndex(locale), q, 50)` for static hits, `searchContent(q, { locale, limit: 50 })` for server hits. Same merge logic as the palette (server result wins for richer snippet), then sorted by descending score.
 

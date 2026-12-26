@@ -1,6 +1,6 @@
 ---
 title: "Pattern Index"
-description: "A generated table in README.md mapping every repo pattern to the doc that explains it, the code that implements it, and the showcase page that proves it …"
+description: "A generated table maps every pattern to its doc, its code and its showcase."
 category: "Docs & Agent Experience"
 ---
 

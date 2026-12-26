@@ -1,6 +1,6 @@
 ---
 title: "Deskbot"
-description: "An agentic AI surface embedded in the desk workspace calls desk-mutating tools, with writes routed through the harness's proposal-and-approval gate."
+description: "An assistant inside the workspace works with its files and asks before it changes them."
 category: "AI"
 ---
 

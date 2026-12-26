@@ -1,6 +1,6 @@
 ---
 title: "Agent actions"
-description: "Every action the assistant may take is one tool-catalogue entry with a risk (what it changes) and an executor (server or client). A client action has no…"
+description: "Every action the assistant may take is one entry with its risk and the place where it runs."
 category: "AI"
 ---
 

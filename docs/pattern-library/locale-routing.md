@@ -1,6 +1,6 @@
 ---
 title: "Locale routing"
-description: "URL-based locale routing using an optional [[locale=locale]] catch-all segment and a param matcher, with the unprefixed default locale (en) 308-redirected…"
+description: "The language is part of the address, and English has no prefix."
 category: "Internationalization (i18n)"
 ---
 

@@ -1,70 +1,67 @@
 import { describe, expect, it } from 'vitest';
 import { UNPUBLISHED_DOCS, UNPUBLISHED_PREFIXES } from '#lib/docs/unpublished-docs.ts';
-import { buildLlmsTxt, PROD_ORIGIN } from './llms-txt';
+import { buildLlmsArea, buildLlmsTxt, LLMS_TXT_MAX_CHARS, llmsAreas, PROD_ORIGIN } from './llms-txt';
 import { getManifest } from './manifest';
-import { ROOT_DOCS, resolveMarkdownRequest } from './markdown-urls';
+import { markdownHrefFor, ROOT_DOCS, resolveMarkdownRequest } from './markdown-urls';
 
-const output = () => buildLlmsTxt(getManifest());
+const map = buildLlmsTxt(getManifest());
+const areas = llmsAreas(getManifest());
+const files = [map, ...areas.map((area) => buildLlmsArea(area))];
+const linkLines = files.flatMap((file) => file.split('\n').filter((line) => line.startsWith('- [')));
+const docsPaths = files.flatMap((file) =>
+	[...file.matchAll(/\(https:\/\/www\.v10r\.dev(\/docs\/[^)]+\.md)\)/g)].map(([, path]) => path),
+);
 
-describe('buildLlmsTxt', () => {
+describe('/llms.txt', () => {
+	it('is small enough to be read whole', () => {
+		expect(map.length).toBeLessThan(LLMS_TXT_MAX_CHARS);
+	});
+
 	it('follows the llmstxt.org shape: H1 first, blockquote summary next', () => {
-		const lines = output().split('\n');
+		const lines = map.split('\n').filter((line) => line.trim() !== '');
 		expect(lines[0]).toBe('# Velociraptor (v10r)');
-		const firstNonBlank = lines.slice(1).find((l) => l.trim() !== '');
-		expect(firstNonBlank).toMatch(/^> /);
+		expect(lines[1]).toMatch(/^> /);
 	});
 
-	it('carries every required section', () => {
-		const text = output();
-		for (const heading of [
+	it('says the rules and how to connect, then links each area, the patterns first', () => {
+		const headings = map.split('\n').filter((line) => line.startsWith('## '));
+		expect(headings).toEqual([
 			'## Instructions for LLM agents',
-			'## Architecture entry points',
+			'## How to connect',
 			'## Pattern Library',
-			'## Foundation',
-			'## Blueprint',
-			'## Stack',
+			'## Documentation',
+			'## Heat pump product browser',
 			'## Optional',
-		]) {
-			expect(text).toContain(heading);
-		}
-		for (const doc of ROOT_DOCS) {
-			expect(text).toContain(`[${doc.title}](${PROD_ORIGIN}/docs/${doc.slug}.md)`);
-		}
-		// The pattern library is the product — it leads the section list.
-		expect(text.indexOf('## Pattern Library')).toBeLessThan(text.indexOf('## Foundation'));
+		]);
+		for (const { id, title } of areas) expect(map).toContain(`[${title}](${PROD_ORIGIN}/llms/${id}.txt)`);
+		for (const doc of ROOT_DOCS) expect(map).toContain(`[${doc.title}](${PROD_ORIGIN}/docs/${doc.slug}.md)`);
 	});
 
-	it('every link line is well-formed', () => {
-		const linkLines = output()
-			.split('\n')
-			.filter((l) => l.startsWith('- ['));
-		expect(linkLines.length).toBeGreaterThan(100);
+	it('gives each area its own file name', () => {
+		expect(new Set(areas.map(({ id }) => id)).size).toBe(areas.length);
+	});
+});
+
+describe('the map and its area files together', () => {
+	it('link every published document', () => {
+		const published = Object.values(getManifest()).flat().map(markdownHrefFor);
+		expect(published.length).toBeGreaterThan(100);
+		expect(new Set(docsPaths)).toEqual(new Set([...published, ...ROOT_DOCS.map(({ slug }) => `/docs/${slug}.md`)]));
+	});
+
+	it('link only addresses that answer with Markdown', () => {
+		for (const path of docsPaths) expect(resolveMarkdownRequest(path), path).not.toBeNull();
+	});
+
+	it('describe every link in complete sentences', () => {
 		for (const line of linkLines) {
-			expect(line).toMatch(/^- \[[^\]]+\]\(https:\/\/www\.v10r\.dev\/\S+\): .+$/);
+			expect(line).toMatch(/^- \[[^\]]+\]\(https:\/\/www\.v10r\.dev\/\S+\): .+[.!?]$/);
+			expect(line).not.toContain('…');
 		}
 	});
 
-	// The registry-completeness property: the map and the .md layer must agree.
-	// A slug-rule change in the manifest breaks this here, at gate time.
-	it('every emitted docs URL resolves through the markdown layer', () => {
-		const urls = [...output().matchAll(/\(https:\/\/www\.v10r\.dev(\/docs\/[^)]+\.md)\)/g)].map((m) => m[1]);
-		expect(urls.length).toBeGreaterThan(100);
-		for (const path of urls) {
-			expect(resolveMarkdownRequest(path), path).not.toBeNull();
-		}
-	});
-
-	it('never mentions a blocked doc', () => {
-		const text = output();
-		for (const blocked of [...UNPUBLISHED_DOCS, ...UNPUBLISHED_PREFIXES]) {
-			expect(text).not.toContain(blocked);
-		}
-		// Pattern summaries may MENTION README.md as prose (docs-nav-hubs and
-		// pattern-index are ABOUT that convention) — but no URL may link to one.
-		expect(text).not.toMatch(/\(https:\/\/[^)]*README\.md\)/i);
-	});
-
-	it('is deterministic', () => {
-		expect(output()).toBe(output());
+	it('never name a document without a page', () => {
+		for (const blocked of [...UNPUBLISHED_DOCS, ...UNPUBLISHED_PREFIXES])
+			for (const file of files) expect(file).not.toContain(blocked);
 	});
 });
