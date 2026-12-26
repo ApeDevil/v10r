@@ -100,6 +100,10 @@ function handleClose() {
 		margin: 0;
 	}
 
+	.alert-content :global(a) {
+		color: inherit;
+	}
+
 	.alert-body {
 		padding-top: var(--spacing-1);
 	}

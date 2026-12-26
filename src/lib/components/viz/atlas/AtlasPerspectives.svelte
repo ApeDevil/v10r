@@ -77,7 +77,6 @@ let { perspectives, current, hrefOf }: Props = $props();
 		font-family: var(--font-mono, ui-monospace, monospace);
 		font-size: var(--text-xs);
 		letter-spacing: 0.08em;
-		opacity: 0.6;
 		min-width: 1.4em;
 	}
 	.icon {

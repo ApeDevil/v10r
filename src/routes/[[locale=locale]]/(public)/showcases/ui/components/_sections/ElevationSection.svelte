@@ -16,7 +16,9 @@
  * Theme + palette are scoped LOCALLY (the app's own `.dark` class + `data-palette`
  * attribute stamped on each stage), so the demo never fights the page's theme FAB.
  */
+
 import { Button, Cluster, Dialog, Select, Surface, Switch, ToggleGroup } from '#lib/components/index.ts';
+import { getStyle } from '#lib/state/style.svelte.ts';
 import { ContrastReadout, DemoCard, RungStack } from '../_components';
 import type { Rung } from '../_components/RungStack.svelte';
 
@@ -70,6 +72,8 @@ const RUNGS = [
 	{ value: '4', label: 'E4' },
 ];
 
+const pageStyle = getStyle();
+
 let dark = $state(false);
 let paletteSel = $state('auto');
 let rungStr = $state('2'); // string for ToggleGroup's bindable contract
@@ -79,7 +83,7 @@ let channels = $state({ rim: true, glow: true, fill: true });
 let dialogOpen = $state(false);
 
 const theme = $derived(dark ? 'dark' : 'light');
-const palette = $derived(paletteSel === 'auto' ? '' : paletteSel);
+const palette = $derived(paletteSel === 'auto' ? pageStyle.paletteId : paletteSel);
 const rung = $derived(Number(rungStr));
 const vision = $derived(visionSel as 'none' | 'grayscale' | 'blur' | 'forced');
 </script>
@@ -166,7 +170,7 @@ const vision = $derived(visionSel as 'none' | 'grayscale' | 'blur' | 'forced');
 		>
 			<div class="inspector">
 				{#snippet pane(cls: string, name: string)}
-					<div class={`ins-pane ${cls}`}>
+					<div class={`ins-pane ${cls}`} data-palette={palette}>
 						<span class="ins-mode">{name}</span>
 						{#each LADDER as r (r.e)}
 							<div class="ins-swatch" data-elevation={r.e === 0 ? undefined : String(r.e)}>
@@ -180,7 +184,7 @@ const vision = $derived(visionSel as 'none' | 'grayscale' | 'blur' | 'forced');
 					</div>
 				{/snippet}
 				<div class="inspector-grid">
-					{@render pane('force-light', 'Light')}
+					{@render pane('', 'Light')}
 					{@render pane('dark', 'Dark')}
 				</div>
 			</div>
@@ -191,7 +195,7 @@ const vision = $derived(visionSel as 'none' | 'grayscale' | 'blur' | 'forced');
 			description="A coverer must sit exactly one rung above what it covers. Toggle “Prefer correct stepping” to spotlight the right pattern."
 		>
 			<div class="skip-grid">
-				<figure class={`mini-fig ${correct ? 'is-dim' : 'is-active'}`}>
+				<figure class={`mini-fig ${correct ? '' : 'is-active'}`}>
 					<RungStack rungs={SKIP} {theme} {palette} {channels} {vision} />
 					<figcaption class="fig-bad">
 						<span class="i-lucide-x" aria-hidden="true"></span>
@@ -202,7 +206,7 @@ const vision = $derived(visionSel as 'none' | 'grayscale' | 'blur' | 'forced');
 						</span>
 					</figcaption>
 				</figure>
-				<figure class={`mini-fig ${correct ? 'is-active' : 'is-dim'}`}>
+				<figure class={`mini-fig ${correct ? 'is-active' : ''}`}>
 					<RungStack rungs={STEP} {theme} {palette} {channels} {vision} />
 					<figcaption class="fig-good">
 						<span class="i-lucide-check" aria-hidden="true"></span>
@@ -398,21 +402,22 @@ const vision = $derived(visionSel as 'none' | 'grayscale' | 'blur' | 'forced');
 		border-color: var(--color-border);
 	}
 
-	/* force-light: re-declare the base LIGHT token values so the light island stays
-	   light even when the page is dark (or on a non-default palette). Direct
-	   declarations here out-rank the inherited .dark / [data-palette] values. Mirrors
-	   src/app.css :root — kept in sync by hand. The dark island needs no counterpart:
-	   the app's own `.dark` class already declares every base dark token directly on
-	   the element, overriding any inherited palette. */
-	.force-light {
-		--color-bg: oklch(0.88 0.015 240);
-		--color-fg: oklch(0.35 0.06 210);
-		--color-muted: oklch(0.45 0.02 260);
-		--color-border: oklch(1 0 0);
-		--color-primary: oklch(0.42 0.27 290);
-		--surface-1: oklch(0.9 0.01 240);
-		--surface-2: oklch(0.94 0.008 240);
-		--surface-3: oklch(1 0 0);
+	/* A custom property built from others is computed where it is declared, on <html>, so an
+	   island with its own theme declares the derived ones again. */
+	:global(.elevation-showcase [data-palette]) {
+		--surface-0: var(--color-bg);
+		--glow-rest-hue: color-mix(in oklab, var(--color-primary) 80%, var(--color-muted));
+		--e1-bg: var(--surface-1);
+		--e1-border: color-mix(in srgb, var(--color-border) 40%, var(--color-muted) 60%);
+		--e2-bg: var(--surface-2);
+		--e2-border: color-mix(in srgb, var(--color-border) 22%, var(--color-muted) 78%);
+		--e3-bg: color-mix(in srgb, var(--surface-2) 35%, var(--surface-3) 65%);
+		--e3-border: color-mix(in srgb, var(--color-border) 12%, var(--color-muted) 88%);
+		--e4-bg: var(--surface-3);
+		--e4-border: var(--color-muted);
+		color: var(--color-fg);
+	}
+	:global(.elevation-showcase [data-palette]:not(.dark)) {
 		--e1-shadow: 0 1px 3px color-mix(in oklab, var(--glow-rest-hue) 10%, transparent),
 			0 0 10px 0 color-mix(in oklab, var(--glow-rest-hue) 5%, transparent);
 		--e2-shadow: 0 3px 8px -1px color-mix(in oklab, var(--glow-rest-hue) 12%, transparent),
@@ -421,9 +426,6 @@ const vision = $derived(visionSel as 'none' | 'grayscale' | 'blur' | 'forced');
 			0 0 20px 2px color-mix(in oklab, var(--glow-rest-hue) 9%, transparent);
 		--e4-shadow: 0 10px 20px -5px color-mix(in oklab, var(--glow-rest-hue) 18%, transparent),
 			0 0 24px 3px color-mix(in oklab, var(--glow-rest-hue) 11%, transparent);
-		/* --glow-rest-hue / --e3-bg / --e4-bg inherit :root's formulas and resolve through this
-		   island's own --color-primary / --color-muted / --surface-2/3, so the light drop-glow and
-		   the pure-white E4 fill render correctly even on a dark page. */
 	}
 
 	.chip {
@@ -467,14 +469,10 @@ const vision = $derived(visionSel as 'none' | 'grayscale' | 'blur' | 'forced');
 		padding: var(--spacing-4);
 		border-radius: var(--radius-lg);
 		border: 1px solid var(--color-border);
-		transition: opacity var(--duration-normal) var(--ease-default);
 	}
 	.mini-fig.is-active {
 		outline: 2px solid var(--color-primary);
 		outline-offset: -1px;
-	}
-	.mini-fig.is-dim {
-		opacity: 0.6;
 	}
 	.fig-bad,
 	.fig-good {

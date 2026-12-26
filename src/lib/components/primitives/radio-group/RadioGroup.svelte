@@ -17,19 +17,18 @@ interface Option {
 	disabled?: boolean;
 }
 
-interface Props {
+type Name = { legend: string; 'aria-label'?: never } | { legend?: never; 'aria-label': string };
+
+type Props = Name & {
 	options: Option[];
 	value?: string;
 	name?: string;
 	required?: boolean;
 	disabled?: boolean;
 	orientation?: 'vertical' | 'horizontal';
-	/** Visible group label. */
-	legend?: string;
-	'aria-label'?: string;
 	onchange?: (value: string) => void;
 	class?: string;
-}
+};
 
 let {
 	options,
@@ -63,12 +62,12 @@ const groupId = $props.id();
 		{#each options as option (option.value)}
 			{@const itemId = `${groupId}-${option.value}`}
 			<div class="flex items-start gap-2">
-				<RadioGroupPrimitive.Item id={itemId} value={option.value} disabled={option.disabled} class="radio-item">
+				<RadioGroupPrimitive.Item id={itemId} aria-labelledby="{itemId}-label" value={option.value} disabled={option.disabled} class="radio-item">
 					{#snippet children({ checked })}
 						<span class="radio-dot" class:checked aria-hidden="true"></span>
 					{/snippet}
 				</RadioGroupPrimitive.Item>
-				<label for={itemId} class="flex cursor-pointer flex-col text-fluid-sm text-fg">
+				<label id="{itemId}-label" for={itemId} class="flex cursor-pointer flex-col text-fluid-sm text-fg">
 					<span>{option.label}</span>
 					{#if option.description}<span class="text-fluid-xs text-muted">{option.description}</span>{/if}
 				</label>

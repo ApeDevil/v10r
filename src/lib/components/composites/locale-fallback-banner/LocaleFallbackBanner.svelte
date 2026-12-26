@@ -44,7 +44,7 @@ let dismissed = $state(false);
 		flex-shrink: 0;
 		margin-top: var(--spacing-1);
 		font-size: var(--text-fluid-base);
-		color: var(--color-warning);
+		color: var(--color-warning-fg);
 	}
 
 	.text {

@@ -251,13 +251,13 @@ function isBusy(provider: string, kind: 'save' | 'test' | 'remove'): boolean {
 						<Cluster gap="2" align="center">
 							<Switch
 								id="enabled-{c.provider}"
+								label={m.admin_ai_models_provider_enabled()}
 								checked={draft.enabled}
 								onCheckedChange={(checked) => {
 									draft.enabled = checked;
 									touched(c.provider);
 								}}
 							/>
-							<label for="enabled-{c.provider}" class="field-label">{m.admin_ai_models_provider_enabled()}</label>
 						</Cluster>
 
 						<FormField
@@ -519,11 +519,6 @@ function isBusy(provider: string, kind: 'save' | 'test' | 'remove'): boolean {
 		gap: var(--spacing-4);
 	}
 
-	.field-label {
-		font-size: var(--text-fluid-sm);
-		font-weight: 500;
-	}
-
 	.health-dot {
 		width: 8px;
 		height: 8px;
@@ -544,7 +539,7 @@ function isBusy(provider: string, kind: 'save' | 'test' | 'remove'): boolean {
 		align-items: flex-start;
 		gap: var(--spacing-2);
 		font-size: var(--text-fluid-xs);
-		color: var(--color-warning);
+		color: var(--color-warning-fg);
 	}
 
 	.card-error {

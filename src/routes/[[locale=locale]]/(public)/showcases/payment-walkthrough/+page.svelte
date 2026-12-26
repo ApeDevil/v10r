@@ -296,10 +296,15 @@ $effect(() => {
 	}
 
 	.message.upcoming {
-		opacity: 0.35;
+		color: var(--color-muted);
+	}
+
+	.message.upcoming .arrow {
+		--stroke: dashed;
 	}
 
 	.message.current {
+		--color-muted: var(--color-on-primary-container);
 		background: var(--color-primary-container);
 		color: var(--color-on-primary-container);
 	}
@@ -327,7 +332,7 @@ $effect(() => {
 		position: absolute;
 		inset-inline: calc(100% / (2 * var(--lanes)));
 		inset-block-end: 0;
-		border-block-end: 2px solid currentcolor;
+		border-block-end: 2px var(--stroke, solid) currentcolor;
 	}
 
 	.arrow[data-direction='right']::before,
