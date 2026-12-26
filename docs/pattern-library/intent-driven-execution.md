@@ -10,7 +10,7 @@ category: "Interaction Velocity"
 
 **Kind:** principle — apply it to the work; it builds nothing and is never a step to build first
 
-**Category:** Interaction Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 stale) · 0/8 invariants verified, 2 partial · **Risk:** low — a click into a rendered page waits for its render instead of overlapping a hover; nothing is refused
+**Category:** Interaction Velocity · **Tier:** deep · **Maturity (derived):** demonstrated · 0/8 invariants verified, 3 partial · **Risk:** low — a click into a rendered page waits for its render instead of overlapping a hover; nothing is refused
 
 Data Computation Efficiency read for when work starts. Work a reader may never need waits for the sign that they need it (a committed navigation, an explicit start, a remembered sign-in, the first scroll); a guess may cost transfer from a file, never a function run; and work started on intent bounds itself and ends without the reader.
 
@@ -45,13 +45,13 @@ Data Computation Efficiency read for when work starts. Work a reader may never n
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/nav/preload-policy.test.ts` (1 selected test group) — stale · covers no-run-on-guess (partly) · claims: Data of pages served as files is preloaded; data a function would answer, including file pages carrying server-only request state, is held back. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/nav/preload-policy.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/nav/preload-policy.test.ts))
+- unit-test `src/lib/nav/preload-policy.test.ts` (1 selected test group) — partially verifies (passed, current) · covers no-run-on-guess (partly) · claims: Data of pages served as files is preloaded; data a function would answer, including file pages carrying server-only request state, is held back. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/nav/preload-policy.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/nav/preload-policy.test.ts))
 - unit-test `src/lib/state/account-shell.svelte.test.ts` (1 selected test group) — partially verifies (passed, current) · covers request-on-signal (partly) · claims: A file page asks the account endpoint only with a remembered or pending sign-in, once per document, and forgets a sign-in the server refuses. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/account-shell.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/account-shell.svelte.test.ts))
 - unit-test `src/lib/server/showcases/live-analytics/stream.test.ts` (1 selected test group) — partially verifies (passed, current) · covers work-ends-itself (partly) · claims: The demo stream ends itself before the function limit, releases its slot on leave and refuses past its per-instance ceiling with a retry hint. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/showcases/live-analytics/stream.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/showcases/live-analytics/stream.test.ts))
 
 ## Invariants
 
-- `no-run-on-guess` [not verified] A speculative load (hover, press, viewport) never starts a function run: data a function would answer loads only on the committed navigation, and links to files keep their preload.
+- `no-run-on-guess` [partially verified] A speculative load (hover, press, viewport) never starts a function run: data a function would answer loads only on the committed navigation, and links to files keep their preload.
 - `request-on-signal` [partially verified] A per-visitor request from a page served as a file is made only when a signal kept in the browser says it can answer something; without the signal the page asks nothing.
 - `work-ends-itself` [partially verified] Long work started on intent is bounded per instance and ends by itself before the platform's limit, releasing its slot when the reader leaves; resuming is the reader's act.
 
