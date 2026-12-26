@@ -9,7 +9,7 @@ const RELATION = { builds_on: 'foundation', composes: 'part of the procedure', r
 </script>
 
 <DocPage
-	entry={data.entry}
+	entry={{ ...data.entry, description: data.plain ?? data.entry.description }}
 	html={data.html}
 	toc={data.toc}
 	wholeReading={data.wholeReading}

@@ -166,6 +166,12 @@ const copy = $derived(data.copy);
 		max-height: 10rem;
 	}
 
+	.panel a {
+		width: fit-content;
+		color: var(--color-primary);
+		text-underline-offset: 0.2em;
+	}
+
 	.field {
 		display: flex;
 		gap: var(--spacing-3);

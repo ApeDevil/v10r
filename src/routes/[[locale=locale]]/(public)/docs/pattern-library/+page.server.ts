@@ -1,6 +1,6 @@
 import type { Locale } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
-import { buildCatalog, patternAreas } from '#lib/server/patterns/index.ts';
+import { buildCatalog, patternAreas, spreadOut } from '#lib/server/patterns/index.ts';
 
 type Words = (inputs: Record<string, never>, options: { locale: Locale }) => string;
 
@@ -18,6 +18,8 @@ function finderCopy(locale: Locale, count: number) {
 	const opts = { locale };
 	return {
 		title: m.docs_section_pattern_library_title({}, opts),
+		home: m.nav_home({}, opts),
+		docs: m.nav_docs({}, opts),
 		lead: m.docs_pattern_finder_lead({ count }, opts),
 		searchLabel: m.docs_pattern_finder_search_label({}, opts),
 		searchExample: m.docs_pattern_finder_search_example({}, opts),
@@ -60,13 +62,16 @@ const FIRST_CARDS = 6;
 
 export const load = ({ locals: { locale } }) => {
 	const catalog = buildCatalog();
-	const areas = patternAreas(catalog, locale).map(({ id, cards }) => ({
-		id,
-		label: AREA_LABEL[id]({}, { locale }),
-		first: cards.slice(0, FIRST_CARDS),
-		rest: cards.slice(FIRST_CARDS),
-		more: m.docs_pattern_finder_more({ count: cards.length - FIRST_CARDS }, { locale }),
-	}));
+	const areas = patternAreas(catalog, locale).map(({ id, cards }) => {
+		const first = spreadOut(cards).slice(0, FIRST_CARDS);
+		return {
+			id,
+			label: AREA_LABEL[id]({}, { locale }),
+			first,
+			rest: cards.filter((card) => !first.includes(card)),
+			more: m.docs_pattern_finder_more({ count: cards.length - first.length }, { locale }),
+		};
+	});
 	return {
 		title: `${m.docs_section_pattern_library_title({}, { locale })} — Docs`,
 		copy: finderCopy(locale, catalog.counts.total),

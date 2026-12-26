@@ -16,7 +16,6 @@ import { findWorkflow } from '#lib/workflows/catalog.ts';
 function patternLead(record: PatternRecord, locale: Locale) {
 	const opts = { locale };
 	return {
-		plain: plainWordsOf(record.id),
 		plate: plateOf(record),
 		live: liveDemoOf(record),
 		buildable: record.kind === 'pattern',
@@ -49,6 +48,7 @@ export const load = async ({ params, locals: { locale } }) => {
 		html: rendered.html,
 		toc: rendered.toc,
 		wholeReading: rendered.wholeReading,
+		plain: record && plainWordsOf(record.id),
 		lead: record ? patternLead(record, locale) : null,
 		appliedBy: workflowsApplying(params.slug).map((entry) => ({
 			...entry,

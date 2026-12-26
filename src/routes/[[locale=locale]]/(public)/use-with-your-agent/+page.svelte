@@ -108,7 +108,8 @@ const tool = $derived(copy.tools.find((entry) => entry.id === chosen) ?? copy.to
 		margin-block: var(--spacing-7);
 	}
 
-	.onward a:not(:global(.button-link)) {
+	.onward > a {
+		color: var(--color-primary);
 		text-underline-offset: 0.2em;
 	}
 </style>

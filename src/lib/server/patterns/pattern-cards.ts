@@ -48,6 +48,7 @@ export interface PatternCard {
 	id: string;
 	title: string;
 	plain: string;
+	category: string;
 	plate: string;
 	live: string | null;
 	maturity: string;
@@ -99,6 +100,7 @@ export function patternAreas(catalog: Catalog, locale: Locale): PatternArea[] {
 					id,
 					title,
 					plain,
+					category: record.category,
 					plate: plateOf(record),
 					live: liveDemoOf(record),
 					maturity,
@@ -106,6 +108,16 @@ export function patternAreas(catalog: Catalog, locale: Locale): PatternArea[] {
 				};
 			}),
 	}));
+}
+
+/** One card with a live demo from each category in turn, so the first cards show an area's range. */
+export function spreadOut(cards: readonly PatternCard[]): PatternCard[] {
+	const byCategory = new Map<string, PatternCard[]>();
+	for (const card of [...cards.filter((entry) => entry.live), ...cards.filter((entry) => !entry.live)])
+		byCategory.set(card.category, [...(byCategory.get(card.category) ?? []), card]);
+	const columns = [...byCategory.values()];
+	const rows = Math.max(...columns.map((column) => column.length));
+	return Array.from({ length: rows }, (_, row) => columns.flatMap((column) => column[row] ?? [])).flat();
 }
 
 export interface PatternUse {

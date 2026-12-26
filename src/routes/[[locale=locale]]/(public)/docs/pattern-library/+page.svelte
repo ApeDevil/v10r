@@ -66,7 +66,7 @@ function clear() {
 	<PageHeader
 		title={copy.title}
 		description={copy.lead}
-		breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Docs', href: '/docs' }, { label: copy.title }]}
+		breadcrumbs={[{ label: copy.home, href: '/' }, { label: copy.docs, href: '/docs' }, { label: copy.title }]}
 	/>
 
 	<search class="finder">
@@ -122,7 +122,7 @@ function clear() {
 	{/if}
 
 	<p class="atlas"><a class="focus-ring" href={localizeHref('/ontology')}>{copy.atlas}</a></p>
-	<BackLink href="/docs" label="Docs" />
+	<BackLink href="/docs" label={copy.docs} />
 </PageContainer>
 
 <style>
@@ -216,6 +216,7 @@ function clear() {
 	}
 
 	.atlas a {
+		color: var(--color-primary);
 		text-underline-offset: 0.2em;
 	}
 </style>

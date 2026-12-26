@@ -10,7 +10,6 @@ interface Link {
 }
 
 interface Props {
-	plain: string;
 	plate: string;
 	live: string | null;
 	buildable: boolean;
@@ -33,7 +32,7 @@ interface Props {
 	>;
 }
 
-let { plain, plate, live, buildable, use, copy }: Props = $props();
+let { plate, live, buildable, use, copy }: Props = $props();
 </script>
 
 {#snippet links(label: string, entries: Link[])}
@@ -53,7 +52,6 @@ let { plain, plate, live, buildable, use, copy }: Props = $props();
 	<div class="opening">
 		<svg viewBox="0 0 200 88" aria-hidden="true"><use href="{plates}#{plate}" /></svg>
 		<div>
-			<p class="plain" lang="en">{plain}</p>
 			{#if live}<Button href={localizeHref(live)} variant="primary" icon="i-lucide-play">{copy.seeLive}</Button>{/if}
 		</div>
 	</div>
@@ -130,11 +128,6 @@ let { plain, plate, live, buildable, use, copy }: Props = $props();
 		line-height: 1.5;
 	}
 
-	.plain {
-		margin-bottom: var(--spacing-4);
-		font-size: var(--text-h3);
-	}
-
 	dl {
 		display: grid;
 		gap: var(--spacing-4);
@@ -160,7 +153,8 @@ let { plain, plate, live, buildable, use, copy }: Props = $props();
 		margin-bottom: var(--spacing-3);
 	}
 
-	a {
+	.lead a:not(:global(.bg-primary)) {
+		color: var(--color-primary);
 		text-underline-offset: 0.2em;
 	}
 

@@ -16,6 +16,7 @@ export {
 	patternUse,
 	plainWordsOf,
 	plateOf,
+	spreadOut,
 } from './pattern-cards';
 export { type PrincipleDoc, type PrincipleReference, type PrincipleView, principleView } from './principle-view';
 export {

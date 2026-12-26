@@ -40,6 +40,23 @@ const href = $derived(localizeHref(`/docs/pattern-library/${card.id}`));
 		max-height: 5.5rem;
 	}
 
+	@media (max-width: 639px) {
+		article {
+			grid-template-columns: 5rem minmax(0, 1fr);
+			column-gap: var(--spacing-4);
+		}
+
+		svg {
+			grid-row: 1 / 3;
+			align-self: start;
+		}
+
+		.maturity,
+		.actions {
+			grid-column: 2;
+		}
+	}
+
 	h3,
 	p {
 		margin: 0;
