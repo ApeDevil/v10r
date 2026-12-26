@@ -1888,18 +1888,16 @@
 			"record": "agent-experience",
 			"kind": "unit-test",
 			"lane": "vitest",
-			"result": "incomplete",
+			"result": "passed",
 			"counts": {
-				"passed": 0,
+				"passed": 9,
 				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
 				"skipped": 0,
-				"missing": 1
+				"missing": 0
 			},
-			"missing": [
-				"buildLlmsTxt"
-			],
+			"missing": [],
 			"failures": [],
 			"covers": [
 				{
@@ -1918,8 +1916,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T09:40:20.062Z",
-			"contentIdentity": "d6fcd4ffb57e529a61d87719df64458e",
+			"executedAt": "2026-12-26T09:53:44.947Z",
+			"contentIdentity": "11e9e45863f04dd4a6a7b7cebcb3fe6c",
 			"packages": {},
 			"invariantDigests": {
 				"agent-experience#surfaces-derived": "d95274b925d3e5f7"
@@ -1928,7 +1926,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "792ff0b0-715c-4984-9146-5c68b1b46858"
+			"run": "a95a0e1d-8902-4017-889e-57a521ac235d"
 		},
 		{
 			"evidence": "agent-experience/next-actions",
@@ -7517,15 +7515,15 @@
 					"chromium"
 				]
 			},
-			"executedAt": "2026-12-25T21:03:53.248Z",
-			"contentIdentity": "d2c2a7f3c7e53f84b1c00aeb56a69d40",
+			"executedAt": "2026-12-26T09:47:00.921Z",
+			"contentIdentity": "f6004ee3fea07900514bbbfdc44bb2f8",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "0bf7c83c-77d4-485c-bf6d-1698f4dec8d7"
+			"run": "3c0e0a9a-0609-4931-8d24-7667776416f7"
 		},
 		{
 			"evidence": "compute-locality/locality-unit",
@@ -22294,15 +22292,15 @@
 					"chromium"
 				]
 			},
-			"executedAt": "2026-12-25T19:10:54.009Z",
-			"contentIdentity": "4d8ccb6c67da4ff1acfd69c08d0ed819",
+			"executedAt": "2026-12-26T09:47:00.921Z",
+			"contentIdentity": "27c909b05a79a62ed1a53d241e3c8ae3",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "32244bab-9c3e-4433-99f2-3d7edbfc2f68"
+			"run": "3c0e0a9a-0609-4931-8d24-7667776416f7"
 		},
 		{
 			"evidence": "pattern-index/docs-links",
@@ -22354,17 +22352,19 @@
 			"record": "pattern-index",
 			"kind": "browser-test",
 			"lane": "playwright",
-			"result": "passed",
+			"result": "failed",
 			"counts": {
-				"passed": 9,
-				"failed": 0,
+				"passed": 8,
+				"failed": 1,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
 				"skipped": 0,
 				"missing": 0
 			},
 			"missing": [],
-			"failures": [],
+			"failures": [
+				"a record with a guarantee no check covers keeps the page that was sent: Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed"
+			],
 			"covers": [],
 			"declaredEnvironments": [
 				"browser"
@@ -22378,15 +22378,15 @@
 					"chromium"
 				]
 			},
-			"executedAt": "2026-12-25T19:10:54.009Z",
-			"contentIdentity": "ef761746618df6e44fe3541dc46f8539",
+			"executedAt": "2026-12-26T09:47:00.921Z",
+			"contentIdentity": "8479569d03930780c53ff152228e09f3",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "32244bab-9c3e-4433-99f2-3d7edbfc2f68"
+			"run": "3c0e0a9a-0609-4931-8d24-7667776416f7"
 		},
 		{
 			"evidence": "pattern-index/renderers",
@@ -27004,15 +27004,15 @@
 					"chromium"
 				]
 			},
-			"executedAt": "2026-12-25T19:12:29.028Z",
-			"contentIdentity": "b612a88c6562260614ca810783ea2aae",
+			"executedAt": "2026-12-26T09:47:00.921Z",
+			"contentIdentity": "f53cf7d7cab72e6f28e20ef0552a1d9e",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "fb827e67-4805-4d9e-89dd-92b2e56f5f05"
+			"run": "3c0e0a9a-0609-4931-8d24-7667776416f7"
 		},
 		{
 			"evidence": "responsive-sidebar/sidebar-geometry",
