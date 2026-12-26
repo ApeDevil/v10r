@@ -7,7 +7,7 @@
  */
 
 import type { Locale } from '#lib/i18n/index.ts';
-import { navItems } from '#lib/nav/index.ts';
+import { blogNavItem, navItems } from '#lib/nav/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { searchRecordId } from '#lib/search/resource-key.ts';
 import type { SearchRecord } from '#lib/search/types.ts';
@@ -39,7 +39,7 @@ export function pageRecords(locale: Locale): SearchRecord[] {
 		});
 	};
 
-	for (const item of navItems) {
+	for (const item of [...navItems, blogNavItem]) {
 		push(item.href, item.label(), item.icon, [], item.keywords);
 		if (item.children) {
 			// The child's group (a showcase domain, a workflow category, a Studio area) joins the

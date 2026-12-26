@@ -91,3 +91,20 @@ for (const path of [
 		expect(overflow).toBeLessThanOrEqual(0);
 	});
 }
+
+test('the menu leads to Patterns, and the footer to the blog', async ({ page }) => {
+	await page.setViewportSize({ width: 1366, height: 768 });
+	await page.goto('/docs/pattern-library/toasts');
+	const menu = page.getByRole('navigation', { name: 'Main navigation' });
+	await expect(menu.getByRole('listitem')).toHaveText([
+		'Home',
+		'Patterns',
+		'Showcases',
+		'Foundation',
+		'Workflows',
+		'Studio',
+		'Docs',
+	]);
+	await expect(menu.locator('[aria-current="page"]')).toHaveText('Patterns');
+	await expect(page.locator('footer').getByRole('link', { name: 'Blog' })).toHaveAttribute('href', '/blog');
+});

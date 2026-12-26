@@ -14,7 +14,7 @@
  * top-level section is written by hand (`SECTION_PURPOSE`).
  */
 import type { Locale } from '#lib/i18n/index.ts';
-import { type NavItem, navItems } from '#lib/nav/index.ts';
+import { blogNavItem, type NavItem, navItems } from '#lib/nav/index.ts';
 import { getLocale, overwriteGetLocale } from '#lib/paraglide/runtime.js';
 import type { SearchSurface } from '#lib/search/types.ts';
 import { buildSearchIndex } from './query';
@@ -25,7 +25,8 @@ import { buildSearchIndex } from './query';
  */
 export const SECTION_PURPOSE: Readonly<Record<string, string>> = {
 	'/': 'the landing page: what Velociraptor (v10r) is, a full-stack SvelteKit pattern library whose proven patterns an AI agent reads and adapts to a new project (emulation, not cloning), and its capability taxonomy',
-	'/foundation': 'the engineering disciplines everything here stands on',
+	'/docs/pattern-library': 'the Pattern Library',
+	'/foundation': 'the engineering disciplines behind it',
 	'/ontology':
 		'the Ontology Atlas: every pattern, workflow and principle of the library and the relationships between them (builds on, composes, specializes, references), drawn as five perspectives of one ontology (Strata, Wheel, Plate, Constellation, Anatomy); opening a record shows what it is made of, what it stands on and its evidence',
 	'/code-garden':
@@ -41,7 +42,7 @@ export const SECTION_PURPOSE: Readonly<Record<string, string>> = {
 	'/studio':
 		'interactive tools for engineering a system before building it; each area has an overview and working modes',
 	'/docs': 'the documentation behind every pattern, for developers',
-	'/blog': 'articles about the project',
+	'/blog': 'articles',
 };
 
 type SectionEntry = Pick<NavItem, 'href' | 'label' | 'children'>;
@@ -64,7 +65,7 @@ function sectionLines(locale: Locale): string[] {
 	const original = getLocale;
 	overwriteGetLocale(() => locale);
 	try {
-		return navItems
+		return [...navItems, blogNavItem]
 			.flatMap((item): SectionEntry[] => [item, ...(item.children ?? [])])
 			.filter((entry) => SECTION_PURPOSE[entry.href])
 			.map(sectionLine);

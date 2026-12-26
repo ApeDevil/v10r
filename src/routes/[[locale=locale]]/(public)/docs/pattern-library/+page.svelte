@@ -1,5 +1,4 @@
 <script lang="ts">
-import { BackLink, PageHeader } from '#lib/components/composites/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import { Button, Input } from '#lib/components/primitives/index.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
@@ -66,7 +65,7 @@ function clear() {
 	<PageHeader
 		title={copy.title}
 		description={copy.lead}
-		breadcrumbs={[{ label: copy.home, href: '/' }, { label: copy.docs, href: '/docs' }, { label: copy.title }]}
+		breadcrumbs={[{ label: copy.home, href: '/' }, { label: copy.title }]}
 	/>
 
 	<search class="finder">
@@ -122,7 +121,6 @@ function clear() {
 	{/if}
 
 	<p class="atlas"><a class="focus-ring" href={localizeHref('/ontology')}>{copy.atlas}</a></p>
-	<BackLink href="/docs" label={copy.docs} />
 </PageContainer>
 
 <style>

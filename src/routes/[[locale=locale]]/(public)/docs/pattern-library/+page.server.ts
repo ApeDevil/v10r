@@ -19,7 +19,6 @@ function finderCopy(locale: Locale, count: number) {
 	return {
 		title: m.docs_section_pattern_library_title({}, opts),
 		home: m.nav_home({}, opts),
-		docs: m.nav_docs({}, opts),
 		lead: m.docs_pattern_finder_lead({ count }, opts),
 		searchLabel: m.docs_pattern_finder_search_label({}, opts),
 		searchExample: m.docs_pattern_finder_search_example({}, opts),

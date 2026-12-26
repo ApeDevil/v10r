@@ -15,6 +15,10 @@ export const UNLINKED_NAV_SECTIONS: Readonly<Record<string, UnlinkedNavSection>>
 			'Listed by its documents: every published doc is linked as Markdown under Architecture entry points, Pattern Library, Foundation, Blueprint and Stack (docs/blueprint/architecture/agent-experience.md).',
 		rationale: 'recorded',
 	},
+	'/docs/pattern-library': {
+		reason: 'Listed by its records: every pattern is linked as Markdown under Pattern Library.',
+		rationale: 'recorded',
+	},
 	'/ontology': { reason: 'Not linked; no reason is recorded.', rationale: 'unconfirmed' },
 	'/workflows': { reason: 'Not linked; no reason is recorded.', rationale: 'unconfirmed' },
 	'/studio': { reason: 'Not linked; no reason is recorded.', rationale: 'unconfirmed' },
