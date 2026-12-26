@@ -161,6 +161,11 @@ const chipSections = $derived(toc.filter((t) => t.depth === 2).map((t) => ({ id:
 		transition: transform var(--duration-fast);
 	}
 
+	.record > .read-aloud-whole {
+		justify-content: flex-start;
+		margin-bottom: var(--spacing-4);
+	}
+
 	.record[open] .chevron {
 		transform: rotate(90deg);
 	}
