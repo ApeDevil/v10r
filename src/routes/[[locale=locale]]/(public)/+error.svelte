@@ -18,12 +18,12 @@ const modals = getModals();
 		<div class="elsewhere">
 			<Button variant="outline" onclick={() => modals.open('quickSearch')}>
 				<span class="i-lucide-search mr-2" aria-hidden="true"></span>
-				{m.error_elsewhere_search()}
+				{m.errors_elsewhere_search()}
 			</Button>
 			<p class="elsewhere-links">
-				<a href={localizeHref('/showcases')}>{m.error_elsewhere_showcases()}</a>
-				<a href={localizeHref('/docs/pattern-library')}>{m.error_elsewhere_patterns()}</a>
-				<a href={localizeHref('/docs')}>{m.error_elsewhere_docs()}</a>
+				<a href={localizeHref('/showcases')}>{m.errors_elsewhere_showcases()}</a>
+				<a href={localizeHref('/docs/pattern-library')}>{m.errors_elsewhere_patterns()}</a>
+				<a href={localizeHref('/docs')}>{m.errors_elsewhere_docs()}</a>
 			</p>
 		</div>
 	{/if}

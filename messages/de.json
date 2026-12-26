@@ -6305,8 +6305,8 @@
 	"composites_sign_in_notice_body": "Du siehst hier ein Beispiel. Zum Ausprobieren brauchst du ein Konto.",
 	"composites_sign_in_notice_action": "Anmelden und ausprobieren",
 	"composites_link_card_needs_account": "braucht ein Konto",
-	"error_elsewhere_search": "Diese Website durchsuchen",
-	"error_elsewhere_showcases": "Showcases ansehen",
-	"error_elsewhere_patterns": "Patterns durchstöbern",
-	"error_elsewhere_docs": "Dokumentation lesen"
+	"errors_elsewhere_search": "Diese Website durchsuchen",
+	"errors_elsewhere_showcases": "Showcases ansehen",
+	"errors_elsewhere_patterns": "Patterns durchstöbern",
+	"errors_elsewhere_docs": "Dokumentation lesen"
 }

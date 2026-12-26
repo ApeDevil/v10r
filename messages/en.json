@@ -6305,8 +6305,8 @@
 	"composites_sign_in_notice_body": "You are looking at an example. Trying it yourself needs an account.",
 	"composites_sign_in_notice_action": "Sign in to try it",
 	"composites_link_card_needs_account": "needs an account",
-	"error_elsewhere_search": "Search this site",
-	"error_elsewhere_showcases": "See the showcases",
-	"error_elsewhere_patterns": "Browse the patterns",
-	"error_elsewhere_docs": "Read the documentation"
+	"errors_elsewhere_search": "Search this site",
+	"errors_elsewhere_showcases": "See the showcases",
+	"errors_elsewhere_patterns": "Browse the patterns",
+	"errors_elsewhere_docs": "Read the documentation"
 }

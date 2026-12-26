@@ -6305,8 +6305,8 @@
 	"composites_sign_in_notice_body": "Вы видите пример. Чтобы попробовать самому, нужна учётная запись.",
 	"composites_sign_in_notice_action": "Войти и попробовать",
 	"composites_link_card_needs_account": "нужна учётная запись",
-	"error_elsewhere_search": "Поиск по сайту",
-	"error_elsewhere_showcases": "Посмотреть демонстрации",
-	"error_elsewhere_patterns": "Открыть паттерны",
-	"error_elsewhere_docs": "Читать документацию"
+	"errors_elsewhere_search": "Поиск по сайту",
+	"errors_elsewhere_showcases": "Посмотреть демонстрации",
+	"errors_elsewhere_patterns": "Открыть паттерны",
+	"errors_elsewhere_docs": "Читать документацию"
 }
