@@ -63,13 +63,15 @@ function recordHistory(ms: number) {
 					{/if}
 				</div>
 
-				<div class="diag-row">
-					<span class="diag-label">Query Latency</span>
-					<span class="diag-value">
-						<code>{data.latencyMs}ms</code>
-						<Badge variant={tierVariant}>{tierLabel}</Badge>
-					</span>
-				</div>
+				{#if data.connected}
+					<div class="diag-row">
+						<span class="diag-label">Query Latency</span>
+						<span class="diag-value">
+							<code>{data.latencyMs}ms</code>
+							<Badge variant={tierVariant}>{tierLabel}</Badge>
+						</span>
+					</div>
+				{/if}
 
 				<div class="diag-row">
 					<span class="diag-label">Measured At</span>

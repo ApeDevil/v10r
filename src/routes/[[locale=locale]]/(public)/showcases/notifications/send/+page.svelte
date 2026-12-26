@@ -226,6 +226,7 @@ const sections = $derived([
 	}
 
 	.quick-icon {
+		display: flex;
 		font-size: var(--text-fluid-lg);
 		color: var(--color-muted);
 	}
