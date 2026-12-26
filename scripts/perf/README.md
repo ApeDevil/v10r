@@ -47,6 +47,9 @@ Its output is asserted by `src/lib/server/perf/snapshot.gate.test.ts` inside
 
 Which measured results a gate holds, and which stay advice: [held-results/README.md](./held-results/README.md).
 
+Which benchmarks exist, and how a revision compares with the recorded counts (`bun run bench:compare`):
+[benchmark-index/README.md](./benchmark-index/README.md).
+
 ## Run
 
 ```bash

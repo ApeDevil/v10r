@@ -1,5 +1,7 @@
 # Engineering excellence: results of program #397
 
+What was still open at the end of the programs that followed: `../excellence-iii/README.md`.
+
 Forty-seven goals (#398 to #444, December 2026) looked for the limits of this library and either improved it or
 showed why the present design stays. This is the reconciled result. Per-goal reports with method, tables and raw
 data are on the issues; the lab code is in the directories named below.
@@ -10,8 +12,8 @@ data are on the issues; the lab code is in the directories named below.
 ## Decision
 
 Keep the library's 196 records and its architecture. Take over the measured improvements, which are already on
-`main`; correct 102 cards where a trial, a measurement or a test showed a wrong, missing or repeated statement; hold
-29 results with a gate, check 7 by hand and leave 10 as advice (`scripts/perf/held-results/README.md`). Reject the rest, with the
+`main`; correct 102 cards where a trial, a measurement or a test showed a wrong, missing or repeated statement; name
+for each result a gate, a check by hand or only advice (`scripts/perf/held-results/README.md`). Reject the rest, with the
 reason beside each. Nothing here claims to be better than other libraries: only #409 compared one, on resilience.
 
 ## How to read the numbers
@@ -85,7 +87,8 @@ agent opened by 41 to 61 %; it did not raise correctness.
 
 - **#398** The least page for one screen is 83 KB in 4 requests; the live one is 337 KB in 130. Kept: the difference
   buys navigation, themes and languages.
-- **#403** Seventy-six index files could go; the browser would receive the same bytes. Kept, removal is #475.
+- **#403** Seventy-six index files could go; the browser would receive the same bytes. Kept; #475 measured the removal and advises
+  against it.
 - **#404** The AWS SDK stays: writing it by hand saves 2.9 % of function storage.
 - **#407** Agents read 19 % fewer repository bytes with equal results, or 47 % fewer with one of 12 answers wrong, and their
   final context shrank by 4 and 9 %. The target was 75 %. Ordinary discovery stays.
@@ -104,7 +107,7 @@ agent opened by 41 to 61 %; it did not raise correctness.
   blur took 170 ms where a better JavaScript algorithm took 29.
 - **#419, #423, #428 to #433, #444** Correctness and trial results; their findings are in the cards or below.
 
-Repairs from this program's findings are on `main` too: #466, #468, #469, #472 and #473.
+Repairs from this program's findings are on `main` too: #466 to #469, #472 and #473.
 
 ## Results of program #506 that were on `main` when this landed
 
@@ -156,7 +159,6 @@ of the 54 need the service's container, which did not run here.
 
 Faults found and not repaired here, because each needs its own change:
 
-- `classifyDbError` answers 500, not 409, for a duplicate key (#428).
 - Exact totals, deep pages and the delivery log without a filter still read more as data grows (#400, #473).
 - A create form needs an idempotency key, and drafts never expire (#426). Three or more lost answers in a row can
   still make a client conflict with itself (#425).
@@ -176,7 +178,6 @@ Decisions for the owner:
 - Repair four weaknesses of the starting design (#424)? A dropped live connection, a WebSocket tied to the wrong
   decision, a job queue tied to the data store, and alternatives that add nothing.
 - Serve the 60 product browser class pages as files, for about 1 MB (#414)?
-- Remove the index files (#475)?
 
 Proposed and not taken: a rule that every question set has a check that silence fails (#529), because v10r's own set
 does not enforce it, so it stays advice on the card; a scope for the interop lab checks (needs its own assertions), a Redis lane as evidence

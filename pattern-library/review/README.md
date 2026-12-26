@@ -5,7 +5,8 @@ Development record of the review of every pattern, principle and workflow (start
 improved, verified retained), research with sources, verification, adoption result, open gaps. No product
 surface reads this directory.
 
-**Results of the whole program**, with gains, costs, kept designs and open gaps: `engineering-extremes/README.md`.
+**Final report on all three excellence programs** (#397, #465, #506), with every goal, the remaining risks and what a
+release needs: `excellence-iii/README.md`. Results of #397 record by record: `engineering-extremes/README.md`.
 
 ## Resume
 
