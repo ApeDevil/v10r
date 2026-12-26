@@ -16,7 +16,7 @@ const mockSettings = {
 
 export const load: PageServerLoad = async () => {
 	const form = await superValidate(mockSettings, valibot(settingsSchema));
-	return { title: 'Settings - Basics - Showcases', form };
+	return { form };
 };
 
 export const actions: Actions = {

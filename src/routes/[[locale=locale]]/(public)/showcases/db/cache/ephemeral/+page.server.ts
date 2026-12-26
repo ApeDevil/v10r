@@ -14,7 +14,7 @@ export const load: PageServerLoad = async () => {
 			.filter((e) => e.key.includes(':ttl:') || e.ttl > 0)
 			.map((e) => ({ key: e.key, remainingSeconds: e.ttl, isExpired: e.ttl === -2 }));
 
-		return { title: 'Ephemeral - Cache - Showcases', snapshots };
+		return { snapshots };
 	} catch (err) {
 		const cacheErr = classifyCacheError(err);
 		return { snapshots: [], error: cacheErr.message };

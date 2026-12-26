@@ -20,7 +20,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 	const admin = isAdmin(locals.user);
 	try {
 		const nodes = await getAllNodes();
-		return { title: 'Traversal - Graph - Showcases', nodes, isAdmin: admin };
+		return { nodes, isAdmin: admin };
 	} catch {
 		return {
 			nodes: [],

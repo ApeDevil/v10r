@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Alert, Card, FormField, NavSection } from '#lib/components/composites/index.ts';
+import { Alert, Card, FormField, SectionList } from '#lib/components/composites/index.ts';
 import { Cluster, Stack } from '#lib/components/layout/index.ts';
 import {
 	Badge,
@@ -92,7 +92,7 @@ const typeBadgeVariant = (type: string) => {
 			<p>Seed the cache from the <a href="/showcases/db/cache/connection">Connection</a> page first.</p>
 		</Alert>
 	{:else}
-		<NavSection {sections} ariaLabel="Pattern sections" />
+		<SectionList {sections} />
 
 		<Stack gap="6">
 			<section id="overview">

@@ -7,7 +7,7 @@ import {
 	LazyGenerativeSurface,
 	localizedGenerativeSurfaceLabels,
 } from '#lib/components/composites/generative-surface/index.ts';
-import { BackLink, NavSection, PageHeader, ShowcaseDocs } from '#lib/components/composites/index.ts';
+import { BackLink, NavSection, ShowcaseHead } from '#lib/components/composites/index.ts';
 import { Badge, Button, Select, Switch } from '#lib/components/primitives/index.ts';
 import { Body, Cell, Header, HeaderCell, Row, Table } from '#lib/components/primitives/table/index.ts';
 import {
@@ -231,17 +231,7 @@ function depthOf(id: string, spans: { id: string; parentId: string | null }[]): 
 </script>
 
 <div class="page">
-	<PageHeader
-		title={m.showcase_interop_title()}
-		description={m.showcase_interop_description()}
-		breadcrumbs={[
-			{ label: m.nav_home(), href: '/' },
-			{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
-			{ label: m.showcase_interop_title() },
-		]}
-	>
-		<ShowcaseDocs />
-	</PageHeader>
+	<ShowcaseHead />
 
 	<NavSection {sections} />
 

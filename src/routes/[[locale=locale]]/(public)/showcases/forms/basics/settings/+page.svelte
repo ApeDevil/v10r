@@ -1,7 +1,7 @@
 <script lang="ts">
 import { superForm } from 'sveltekit-superforms';
 import { valibotClient } from 'sveltekit-superforms/adapters';
-import { Alert, Card, FormField, NavSection } from '#lib/components/composites/index.ts';
+import { Alert, Card, FormField, SectionList } from '#lib/components/composites/index.ts';
 import { Stack } from '#lib/components/layout/index.ts';
 import { Button, Checkbox, Input, Select, Spinner, Switch } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
@@ -48,7 +48,7 @@ const sections = $derived([
 	{ id: 'settings-notifications', label: m.showcase_forms_settings_heading_notifications() },
 ]);
 </script>
-<NavSection {sections} />
+<SectionList {sections} />
 
 <Stack gap="6">
 	{#if $formMessage}

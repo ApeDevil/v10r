@@ -1,11 +1,4 @@
 {
-	"page": {
-		"documentTitle": "Supply Inspector - Showcases",
-		"title": "Supply Inspector",
-		"description": "Was mit Code und Daten geschieht, während jemand ein Desk-Panel und sein verschachteltes Werkzeug entdeckt, öffnet, nutzt, schließt und wieder öffnet. Gezeichnet aus einem von Hand geschriebenen Protokoll, einmal mit allem sofort und einmal bei Bedarf.",
-		"home": "Startseite",
-		"showcases": "Showcases"
-	},
 	"places": {
 		"desk": { "name": "Desk", "holds": "Was zu sehen ist und gewählt werden kann" },
 		"server": { "name": "Server", "holds": "Die ausgelieferten Dateien" },

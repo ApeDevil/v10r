@@ -223,7 +223,7 @@ A working showcase proves a feature. But "proven by use" and "found in the catal
 
 ### Meta-chrome exception
 
-Some composites **are** the showcase's own chrome — `NavSection`, `PageHeader`, `ShowcaseLayout`, `NavTab`. Mounting one inside a demo card re-instantiates the page's own frame: duplicate scroll observers, colliding `<nav>` landmarks, a second sticky context, or the PageHeader singleton-context hang. **Document meta-chrome by contract: keep the `ComponentDoc`, swap the live demo for a static facsimile, and point to the real instance already on the page. Never mount a second live copy.** `NavSection` is the worked example (`_sections/NavigationSection.svelte`).
+Some composites **are** the showcase's own chrome — `NavSection`, `SectionList`, `PageHeader`, `ShowcaseHead`, `ShowcaseLayout`, `NavTab`. Mounting one inside a demo card re-instantiates the page's own frame: duplicate scroll observers, colliding `<nav>` landmarks, a second sticky context, or the PageHeader singleton-context hang. **Document meta-chrome by contract: keep the `ComponentDoc`, swap the live demo for a static facsimile, and point to the real instance already on the page. Never mount a second live copy.** `NavSection` is the worked example (`_sections/NavigationSection.svelte`).
 
 **Triage test:** does the component couple to **window scroll**, a **document-global lookup** (`getElementById`), a **singleton context**, or a **colliding landmark**? Yes → document by contract — unless that behavior goes dormant inside the static demo box. Only chrome that actively fights the page needs the facsimile. `PageHeader` is the contrast: it is chrome, but its scroll-coupling sleeps in a non-scrolling box and it manages its own margins, so it live-demos safely (the `chrome={false}` prop is the escape hatch for the singleton clash). No → ordinary live demo.
 
@@ -235,7 +235,9 @@ The composites catalog has drifted from the barrel: ~30 composites exported, onl
 |-----------|---------|--------|
 | `NavSection` | Meta-chrome (scroll, sticky context, `<nav>`) | Documented by contract ✅ |
 | `PageHeader` | Chrome, but scroll-coupling stays dormant in a static demo box | Live demo ✅ (`chrome={false}` escape hatch) |
-| `ShowcaseLayout` | Meta-chrome (nests PageHeader + NavTab) | Pending |
+| `ShowcaseHead` | Meta-chrome (reads the current showcase's title, purpose, docs and pattern from page data) | Pending |
+| `ShowcaseLayout` | Meta-chrome (nests ShowcaseHead + NavTab) | Pending |
+| `SectionList` | Meta-chrome (scroll, sticky context, `<nav>`) | Pending |
 | `NavTab` | Meta-chrome (sticky, landmark) | Pending |
 | `NavGrid` | Benign (`<nav>` grid wrapper) | Live demo |
 | `Dock`, `DiagGrid` | Triage pending | Pending |

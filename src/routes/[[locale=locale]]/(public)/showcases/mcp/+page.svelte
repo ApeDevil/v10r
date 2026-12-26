@@ -9,7 +9,7 @@ import {
 	NavGrid,
 	NavSection,
 	PageHeader,
-	ShowcaseDocs,
+	ShowcaseHead,
 } from '#lib/components/composites/index.ts';
 import { LinkCard } from '#lib/components/index.ts';
 import { Body, Cell, Header, HeaderCell, Row, Table } from '#lib/components/primitives/table/index.ts';
@@ -107,17 +107,7 @@ const handshakeEdges: Edge[] = [
 </script>
 
 <div class="page">
-	<PageHeader
-		title={m.showcase_mcp_title()}
-		description={m.showcase_mcp_description()}
-		breadcrumbs={[
-			{ label: m.nav_home(), href: '/' },
-			{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
-			{ label: m.showcase_mcp_title() }
-		]}
-	>
-		<ShowcaseDocs />
-	</PageHeader>
+	<ShowcaseHead />
 
 	<NavSection {sections} />
 

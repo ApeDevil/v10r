@@ -1,5 +1,5 @@
 <script lang="ts">
-import { NavSection } from '#lib/components/composites/index.ts';
+import { SectionList } from '#lib/components/composites/index.ts';
 import {
 	DotPattern,
 	FadeMask,
@@ -30,7 +30,7 @@ const glowPositions = ['center', 'top', 'bottom', 'top-left', 'top-right', 'bott
 const glowSizes = ['sm', 'md', 'lg', 'full'] as const;
 const lineVariants = ['scanline', 'hatch', 'crosshatch'] as const;
 </script>
-<NavSection {sections} />
+<SectionList {sections} />
 
 <main class="content">
 	<section id="bg-dot-pattern" class="section">

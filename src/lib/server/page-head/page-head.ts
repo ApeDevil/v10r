@@ -1,6 +1,6 @@
 import { BRAND_NAME } from '#lib/branding.ts';
 import { escapeXmlAttr, escapeXmlText } from '#lib/utils/xml.ts';
-import { isCardDescription, pageSummary } from './page-summary.ts';
+import { pageSummary } from './page-summary.ts';
 
 const HEADER_DESCRIPTION = /<header class="page-header[^>]*>[\s\S]*?<p class="description[^>]*>([^<]*)<\/p>/;
 
@@ -26,7 +26,7 @@ export function withPageHead(html: string, path: string): string {
 
 	const drawn = headerDescription(html);
 	const summary = pageSummary(path);
-	const description = drawn && !(summary && isCardDescription(drawn)) ? drawn : (summary?.description ?? drawn);
+	const description = drawn ?? summary?.description;
 	const added = [
 		...(isShell ? [`<title>${escapeXmlText(summary ? `${summary.title} - ${BRAND_NAME}` : BRAND_NAME)}</title>`] : []),
 		...(description && !describes ? [`<meta name="description" content="${escapeXmlAttr(description)}" />`] : []),

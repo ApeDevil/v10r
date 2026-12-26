@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Card, DiagGrid, NavSection, PageHeader, ShowcaseDocs } from '#lib/components/composites/index.ts';
+import { Card, DiagGrid, NavSection, ShowcaseHead } from '#lib/components/composites/index.ts';
 import CodeBlock from '#lib/components/composites/info-dialog/CodeBlock.svelte';
 import { PageContainer, Stack } from '#lib/components/layout/index.ts';
 import { Badge } from '#lib/components/primitives/index.ts';
@@ -24,17 +24,7 @@ const retryCurve = $derived(
 </script>
 
 <PageContainer class="py-7">
-	<PageHeader
-		title={m.showcase_workers_title()}
-		description={m.showcase_workers_description()}
-		breadcrumbs={[
-			{ label: m.nav_home(), href: '/' },
-			{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
-			{ label: m.showcase_workers_title() }
-		]}
-	>
-		<ShowcaseDocs />
-	</PageHeader>
+	<ShowcaseHead />
 
 	<NavSection {sections} />
 

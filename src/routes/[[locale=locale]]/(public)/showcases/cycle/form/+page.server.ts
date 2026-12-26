@@ -7,7 +7,7 @@ import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async () => {
 	const form = await superValidate(valibot(cycleSchema));
-	return { title: 'Form Cycle - Request Cycle - Showcases', form };
+	return { form };
 };
 
 export const actions: Actions = {
