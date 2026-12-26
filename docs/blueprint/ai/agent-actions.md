@@ -135,8 +135,6 @@ engine.
 - Six client actions per user turn (`DESK_ARRANGE_MAX_ACTIONS_PER_TURN`); past it the
   capability deactivates and the model has to answer.
 
-**8. Emulation.** See [Emulating it elsewhere](#emulating-it-elsewhere).
-
 ## Cross-surface behaviour
 
 | Concern | What happens |
@@ -197,9 +195,7 @@ should see them; neither is needed for the in-app assistant, and neither is wire
 
 ## What is not claimed
 
-- No live model run was recorded for this pattern in the session that built it (the cloud
-  environment has no database or provider key). The proof is the unit and gate lanes listed
-  below; the registry grades it `implemented`, not `proven`, until a browser-verified turn is.
+- No live model run is recorded; the proof is the unit and gate lanes listed below.
 - A turn with client actions spans two requests, so it is stored as two assistant rows and two
   traces: the first holds the server tools of the first request, the second the settled action
   and the answer. The thread shows one message; the inspector opens the latest trace.

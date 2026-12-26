@@ -50,7 +50,7 @@ caller or not per instance), **open** (a caller can drive it without limit), **n
 | Domain | Reached by | Metered resources | Bound | Verdict |
 |---|---|---|---|---|
 | a2a | anyone | CPU | 30/min per address, 10 s, 512 KB, delegation depth 1 | bounded |
-| abuse | anyone | Redis | captcha 30/min; per-email limit fails closed | bounded |
+| abuse | anyone | Redis | captcha 30/min; per-email limit refuses while Redis is slow, counts per instance without it | bounded |
 | admin, dbops, neon, monitoring | admin | Postgres, Neon API | admin only; audit export 10/min | bounded |
 | ai | signed in | model, Postgres, Redis | 20/min, account and site token budgets, step and output caps; every model call listed in the metered-call gate | bounded |
 | analytics | anyone | Postgres, Redis | 30 to 120/min per address; bot hits batched, one write per instance per 30 s | bounded |

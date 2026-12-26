@@ -405,7 +405,7 @@ the case where the first attempt may have succeeded unseen.
 | Mechanism | Where |
 |---|---|
 | Circuit breaker | `ai/providers.ts` — provider cooldown, the domain's policy and vocabulary over `resilience/breaker.ts` |
-| Timeout vs failure policy | `http/rate-limit.ts` — `onTimeout` (Upstash slow) and `onError` (Upstash down) are separate decisions, because fail-closed protects a limiter guarding unbounded work and merely deletes a feature guarding best-effort work |
+| Timeout vs failure policy | `http/rate-limit.ts` — `onTimeout` (Upstash slow) and `onError` (Upstash down) are separate decisions, because refusing while it is slow costs a few requests and refusing while it is down stops the site: an outage counts per instance instead |
 | Graceful degradation | `sessionPopulate` degrades an authenticated request to anonymous on a Neon outage — privileges only ever drop, never widen |
 | Stale fallback | `stale-if-error` in [`data.md`](./data.md#stale-while-revalidate) |
 | Load shedding | the analytics pageview limiter, deliberately `onError: 'open'` and *inside* the deferred block, so a Redis outage degrades collection and cannot touch rendering |

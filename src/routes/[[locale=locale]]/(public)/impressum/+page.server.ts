@@ -9,14 +9,7 @@ import type { PageServerLoad } from './$types';
  *
  * ## Deliberately NOT rate limited
  *
- * Every other public write path in this app sits behind `createLimiter`. This
- * one must not. `createLimiter` fails CLOSED — no Redis in production, or a
- * hard Upstash error at runtime, and it returns 429 for everything. On any
- * other route that is a correct trade. Here it would turn an Upstash blip into
- * a breach of § 5 DDG "ständig verfügbar", which is the one property this page
- * exists to have. A limiter that can 429 the legally mandated page is worse
- * than the scraping it would prevent — and scrapers fetch it once anyway, so
- * the limiter never sees the traffic pattern it is built to catch.
+ * A limiter can answer 429, and § 5 DDG requires this page to be "ständig verfügbar".
  *
  * Scraper defence lives where it actually works: `robots.txt` blocks the AI
  * crawlers from fetching at all, and the headers below keep the address out of

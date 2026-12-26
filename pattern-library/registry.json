@@ -2029,7 +2029,9 @@
 				"Include offline_access in each resource's allowedScopes, or the first refresh returns no rotated refresh token.",
 				"Link clients to the resources at registration (clientRegistrationDefaultResources), or authorize fails with invalid_target.",
 				"Upstream delete-consent leaves refresh tokens alive; revoke tokens yourself.",
-				"The PRM resource must equal the URL the user pastes, exactly (Claude compares them)."
+				"The PRM resource must equal the URL the user pastes, exactly (Claude compares them).",
+				"If another server issues the tokens, rebuild only the resource half (resource-access.ts, application-authorizations.ts, application-identity.ts); it sends no email.",
+				"Give the key read and the liveness query a time limit of your own: here only an error becomes 503, and silence waits."
 			],
 			"risk": "high — an authorization server; verified in-process against the real library, and its deployed discovery and challenge by a read-only probe; the full flow with a real MCP host is not recorded as evidence"
 		},
@@ -2877,7 +2879,7 @@
 					"claims": [
 						{
 							"scope": "security",
-							"claim": "Through the real createLimiter, the lab's limiter policy refuses a request when the limiter store is slow, failing or absent."
+							"claim": "The lab's limiter policy refuses while the limiter store is slow, and counts up to the cap per instance when it fails or is absent."
 						}
 					],
 					"environments": ["node"],
@@ -28964,11 +28966,14 @@
 			"emulation_notes": [
 				"Do not build a second registry or a push channel first: the turn's own response stream already ends in the one browser that asked. With the AI SDK that is a tool without execute plus onToolCall and addToolOutput.",
 				"Write your own sendAutomaticallyWhen. The stock 'last assistant message is complete with tool calls' predicate also fires on steps that ended on a server tool and would resend a turn waiting at an approval.",
+				"Before you continue, look for an open approval in the whole step: the session here still misses one beside a settled client action.",
 				"On a continuation, start the stream with the client's existing assistant message id, or the SDK client appends a second bubble.",
 				"Declare each action once (name, input schema, timeout) in a module neither side's framework appears in; derive the model-facing schema and the client-side validation from it.",
 				"Let the model supply ids only; have the handler fetch names and types from an owner-scoped route as the signed-in user.",
 				"Give the agent less than the user where a human would be asked first (unsaved work, the conversation's own panel).",
 				"Bound client actions per user turn — each result starts another model request.",
+				"Check the abort signal after every wait, or an action reported as timed out still acts.",
+				"The thread comes from the browser here. If your server keeps it, store open calls and claim each result and decision once.",
 				"WebMCP registerTool or a UI SDK action list can be generated from the same contracts for external agents; treat them as optional adapters, not as the architecture."
 			],
 			"risk": "medium — a browser executes model-chosen operations; held to view-only changes by a gate test"
@@ -29457,7 +29462,9 @@
 			"emulation_notes": [
 				"Validate structuredContent yourself with the SDK's validator: the SDK's callTool throws on a mismatch, which would turn a bad peer into a failed turn.",
 				"Give write-risk tools an execute that returns the approval sentinel; a tool with no execute is a client action in the AI SDK.",
-				"Start from peer-tools.ts, projection.ts and peer-call.ts, not the module's index: with the shared egress files that is 14 files and the official client, while the index also loads the operator directory and its database.",
+				"Start from peer-tools.ts, projection.ts and peer-call.ts, not the module's index, which also loads a database: 14 files run, 2 more hold types; the package is @modelcontextprotocol/client 2.4, with ai for types only.",
+				"Known gaps in those files: listTools() reads all pages itself, so the page bound does nothing until the client gets listMaxPages; and one validator remembers schemas by $id, so use a new one for each schema.",
+				"Compare projected names without regard to case. Sending at most once needs a stored claim and a mark before the send: external-operations.md.",
 				"To fetch any address a user supplies (webhook, link preview, tool server), take only the egress files: egress-address.ts, pinned-fetch.ts and peer-egress.ts in server/http. Where users, not operators, name the address, list no private exceptions."
 			],
 			"risk": "high if wired without review — contained by default-write risk, fingerprint pins and the egress guard"

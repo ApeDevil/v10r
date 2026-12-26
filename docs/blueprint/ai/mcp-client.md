@@ -1,10 +1,9 @@
 # MCP client — consuming external tools without a second registry
 
 **Maturity: built, wired to the deskbot** through the external-operations door
-([external-operations.md](./external-operations.md)): operator peer directory, disclosure
-authorization, persistent claim. Domain, gates, adversarial tests, an interop run against an
-independently implemented Python server (20/20) and a PGlite run against the real Python peer
-exist on `claude/cloud/agentic-architecture`; no live peer has been used through the UI yet.
+([external-operations.md](./external-operations.md)): operators manage peers at
+`/admin/ai/peers`, and every activated tool is gated (`readOnlyTools` is always empty there). No
+live peer has been used through the UI yet.
 
 ## Problem
 
@@ -159,20 +158,6 @@ cannot pin (everything stays approval-gated, which may be the honest answer).
 - A refused term settles the operation `refused`, including a transient `peer_unreachable`:
   the approval is spent — re-approve.
 - `succeeded` is the peer's report; nothing observes the remote effect.
-- `@modelcontextprotocol/client` is still a devDependency, although the deskbot now imports
-  it at runtime: moving it to `dependencies` re-hoists zod and changes the stdio bundle's
-  inputs, so the move needs `mcp:bundle:build` and a production build, which this change did
-  not run.
-
-## Wired into the deskbot
-
-Built 2026-11-24 ([external-operations.md](./external-operations.md)):
-
-- **Peer directory.** `peer-directory.ts` over `ai.mcp_peer` / `ai.mcp_peer_tool`, managed
-  at `/admin/ai/peers`. Every activated tool is listed under its pin, with `readOnlyTools`
-  always empty.
-- **Operation adapter.** `createMcpOperationAdapter` in `operation-adapter.ts` re-checks
-  revocation, permission, endpoint and contract at verify and again before the send.
-- **Capability.** `external-tools` mounts the peer tools as gated tools.
-- **Card.** `ExternalOperationCard` shows the disclosure.
-- **Approval.** The approve route runs the persistent claim.
+- Two bounds do not hold yet. The SDK reads all pages of a tool list itself, up to 64, so the
+  8-page bound never applies. One validator serves all schemas and remembers them by `$id`, so
+  two schemas with one `$id` are both judged by the first.

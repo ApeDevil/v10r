@@ -75,7 +75,9 @@ _What each check covers and its current result (generated ledger)._
 
 - Validate structuredContent yourself with the SDK's validator: the SDK's callTool throws on a mismatch, which would turn a bad peer into a failed turn.
 - Give write-risk tools an execute that returns the approval sentinel; a tool with no execute is a client action in the AI SDK.
-- Start from peer-tools.ts, projection.ts and peer-call.ts, not the module's index: with the shared egress files that is 14 files and the official client, while the index also loads the operator directory and its database.
+- Start from peer-tools.ts, projection.ts and peer-call.ts, not the module's index, which also loads a database: 14 files run, 2 more hold types; the package is @modelcontextprotocol/client 2.4, with ai for types only.
+- Known gaps in those files: listTools() reads all pages itself, so the page bound does nothing until the client gets listMaxPages; and one validator remembers schemas by $id, so use a new one for each schema.
+- Compare projected names without regard to case. Sending at most once needs a stored claim and a mark before the send: external-operations.md.
 - To fetch any address a user supplies (webhook, link preview, tool server), take only the egress files: egress-address.ts, pinned-fetch.ts and peer-egress.ts in server/http. Where users, not operators, name the address, list no private exceptions.
 
 ## Relationships

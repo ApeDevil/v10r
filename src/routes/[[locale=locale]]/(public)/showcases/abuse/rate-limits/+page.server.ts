@@ -12,7 +12,7 @@ interface LimiterRow {
 	prefix: string;
 	max: number;
 	window: string;
-	keyedOn: 'IP' | 'sha256(email)' | 'IP + path';
+	keyedOn: 'IP' | 'sha256(email)' | 'user id';
 	surface: string;
 	scope: string;
 }
@@ -20,12 +20,12 @@ interface LimiterRow {
 export const load: PageServerLoad = async () => {
 	const rows: LimiterRow[] = [
 		{
-			prefix: 'rl:auth (Better Auth wrapper)',
+			prefix: 'ratelimit:auth',
 			max: authPolicy.RATE_LIMIT_MAX,
 			window: authPolicy.RATE_LIMIT_WINDOW,
 			keyedOn: 'IP',
-			surface: '/api/auth/sign-in/*',
-			scope: 'Coarse per-IP gate on sign-in endpoints',
+			surface: '/api/auth/*',
+			scope: 'Coarse per-IP gate on credential checks and sends; callbacks and OAuth steps have their own buckets',
 		},
 		{
 			prefix: PER_EMAIL_LIMIT_PREFIX,
@@ -47,7 +47,7 @@ export const load: PageServerLoad = async () => {
 			prefix: aiPolicy.RATE_LIMIT_PREFIX,
 			max: aiPolicy.RATE_LIMIT_MAX,
 			window: aiPolicy.RATE_LIMIT_WINDOW,
-			keyedOn: 'IP',
+			keyedOn: 'user id',
 			surface: '/api/ai/{chatbot,deskbot}',
 			scope: 'Per-user rate limit on chat completions (in addition to per-user daily token cap)',
 		},

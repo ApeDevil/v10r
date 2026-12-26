@@ -391,7 +391,7 @@ rate-limit call that already runs.
 | Entry points | `FeedbackBand` on showcases/workflows/docs pages; the 5xx `ErrorDisplay` links to `/feedback?from=…&err=<errorId>` | `src/lib/components/composites/feedback-band/`, `error-display/ErrorDisplay.svelte` |
 | Persistence | `feedback.feedback` table: status enum `new · read · archived`, DB `CHECK` length backstops, status/date indexes | `src/lib/server/db/schema/feedback/index.ts` |
 | Idempotency | unique `nonce`; a replayed submit returns the existing id | `src/lib/server/feedback/index.ts` `submitFeedback` |
-| Abuse protection | honeypot plus a 2 s fill floor; per-IP limit of 3/h via `createLimiter` (Upstash, fail-closed in production) | `#lib/server/abuse`, `#lib/server/feedback/config.ts` |
+| Abuse protection | honeypot plus a 2 s fill floor; per-IP limit of 3/h via `createLimiter` (Upstash; per instance without it) | `#lib/server/abuse`, `#lib/server/feedback/config.ts` |
 | Safe technical context | `sanitizeFeedbackSource` (same-origin path only, ≤512 chars); `errorId` shape-checked; analytics journey linked only when consent set `_v10r_sid` | `src/lib/feedback/source.ts` |
 | Admin inbox | `/admin/feedback` list (paginated, status filter) plus a detail page with journey, status change and delete | `src/routes/[[locale=locale]]/admin/feedback/` |
 | Admin authorization | `requireAdmin` (page/actions) and `guardApi*` (endpoints), backed by the `ADMIN_USER_ID` allowlist; non-admins get 404 | `src/lib/server/http/guards.ts` |
