@@ -85,7 +85,7 @@ describe('publicPatternRegistry.dispatch', () => {
 	});
 
 	it('reports an uncovered capability as a no-match that still names the closest overlaps', () => {
-		const result = publicPatternRegistry.dispatch('search_patterns', { query: 'stripe billing webhooks' }) as {
+		const result = publicPatternRegistry.dispatch('search_patterns', { query: 'warehouse inventory barcode' }) as {
 			content: { text: string }[];
 			isError?: boolean;
 			diag?: string;

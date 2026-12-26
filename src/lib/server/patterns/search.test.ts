@@ -72,7 +72,7 @@ describe('ranking', () => {
 	});
 
 	it('grades an uncovered capability weak instead of answering it confidently', () => {
-		for (const query of ['kubernetes helm chart deployment', 'stripe payment checkout']) {
+		for (const query of ['kubernetes helm chart deployment', 'warehouse inventory barcode']) {
 			const best = top(query);
 			expect(best === undefined || best.strength === 'weak', query).toBe(true);
 		}

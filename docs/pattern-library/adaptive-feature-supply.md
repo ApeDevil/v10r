@@ -10,7 +10,7 @@ category: "Desk Workspace"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Desk Workspace · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 0/7 invariants verified, 7 partial · **Risk:** low — a wrong choice costs waiting time, not data, as long as edits live outside the component
+**Category:** Desk Workspace · **Tier:** deep · **Maturity (derived):** demonstrated (health: 4 unverified-showcase) · 0/7 invariants verified, 7 partial · **Risk:** low — a wrong choice costs waiting time, not data, as long as edits live outside the component
 
 A workspace declares every panel and nested tool up front and supplies each one's code when it is first opened, with one deterministic rule each for discovery, supply, initialization, suspension and retention. The Desk comparison found less startup code but slower first openings, so loading everything with the page stays the better choice there.
 
@@ -63,6 +63,9 @@ _What each check covers and its current result (generated ledger)._
 ## Proof
 
 - [`/showcases/supply`](/showcases/supply) — The findings page, with the calculator
+- [`/showcases/supply/desk/adaptive`](/showcases/supply/desk/adaptive)
+- [`/showcases/supply/desk/eager`](/showcases/supply/desk/eager)
+- [`/showcases/supply/inspector`](/showcases/supply/inspector)
 
 ## Invariants
 

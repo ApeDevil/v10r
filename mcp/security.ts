@@ -4,9 +4,17 @@
  * traversal/symlink containment and a secret denylist on top. Client-supplied
  * roots are advisory in MCP — the server owns this boundary.
  */
-import { readFileSync, realpathSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { isAbsolute, resolve, sep } from 'node:path';
-import { type ExcerptRequest, type RenderedExcerpt, renderExcerpt, splitFragment } from '../pattern-library/excerpt.ts';
+import {
+	type DirectoryListing,
+	type ExcerptRequest,
+	MAX_LISTED_FILES,
+	type RenderedExcerpt,
+	renderDirectory,
+	renderExcerpt,
+	splitFragment,
+} from '../pattern-library/excerpt.ts';
 
 export const DEFAULT_ROOT = process.env.V10R_ROOT ?? '/v10r';
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
@@ -56,12 +64,31 @@ export function resolveSafe(userPath: string, root: string = DEFAULT_ROOT): Safe
 	return { ok: true, abs };
 }
 
+const isDenied = (name: string) =>
+	name.startsWith('.') || DENY_SEGMENTS.includes(name) || DENY_NAME_PATTERNS.some((pattern) => pattern.test(name));
+
+export function filesUnder(directory: string, root: string = DEFAULT_ROOT): string[] {
+	return readdirSync(resolve(root, directory), { withFileTypes: true })
+		.filter((entry) => !isDenied(entry.name))
+		.flatMap((entry) => {
+			const path = `${directory}/${entry.name}`;
+			if (entry.isDirectory()) return filesUnder(path, root);
+			return entry.isFile() ? [path] : [];
+		})
+		.sort();
+}
+
+export function directoryListing(directory: string, root: string = DEFAULT_ROOT): DirectoryListing {
+	const files = filesUnder(directory, root);
+	return { total: files.length, files: files.slice(0, MAX_LISTED_FILES) };
+}
+
 /** `requested` may carry the `#fragment` cards print; it is the request's section unless one is given. */
 export function readExcerpt(
 	requested: string,
 	request: ExcerptRequest = {},
 	root: string = DEFAULT_ROOT,
-): RenderedExcerpt | { ok: false; reason: 'unreadable'; text: string } {
+): RenderedExcerpt | { ok: true; text: string } | { ok: false; reason: 'unreadable'; text: string } {
 	const { file: userPath, fragment } = splitFragment(typeof requested === 'string' ? requested : '');
 	const safe = resolveSafe(userPath, root);
 	if (!safe.ok) {
@@ -69,11 +96,8 @@ export function readExcerpt(
 	}
 	const stats = statSync(safe.abs);
 	if (stats.isDirectory()) {
-		return {
-			ok: false,
-			reason: 'unreadable',
-			text: `'${userPath}' is a directory — pass a file path (see the pattern's code[] entries).`,
-		};
+		const directory = userPath.replace(/\/+$/, '');
+		return { ok: true, text: renderDirectory(directory, directoryListing(directory, root)) };
 	}
 	if (stats.size > MAX_FILE_BYTES) {
 		return {

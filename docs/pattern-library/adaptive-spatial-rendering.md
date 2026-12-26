@@ -10,7 +10,7 @@ category: "3D"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** 3D · **Tier:** deep · **Maturity (derived):** demonstrated · 0/8 invariants verified, 8 partial · **Risk:** low — frontend only, public and read-only; three.js stays lazy
+**Category:** 3D · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 0/8 invariants verified, 8 partial · **Risk:** low — frontend only, public and read-only; three.js stays lazy
 
 One canonical spatial model (small solids as plain data) and one state are drawn by derived render backends: SVG complete in the server response, WebGL added only where a capability probe succeeds, both from one pose and one face list with the same shading, so transitions are pure functions drawn by either backend and a failed or lost GPU context falls back to the same picture in SVG.
 
@@ -65,6 +65,7 @@ _What each check covers and its current result (generated ledger)._
 - [`/showcases/3d/product-browser`](/showcases/3d/product-browser) — The first exhibit and reference implementation
 - [`/showcases/3d`](/showcases/3d) — The second exhibit: the parcel route, in the section Adaptive Spatial Rendering, beyond products
 - [`/showcases/3d/intention-to-architecture`](/showcases/3d/intention-to-architecture) — The third exhibit: From Intention to Architecture, the reference exhibit of its specialization scroll-driven-spatial-transformation
+- [`/showcases/3d/product-browser/glyphs`](/showcases/3d/product-browser/glyphs)
 
 ## Invariants
 

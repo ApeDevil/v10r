@@ -8,11 +8,9 @@ category: "App Shell & Navigation"
 
 > Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation._
-
 **Kind:** pattern — build it in the target project
 
-**Category:** App Shell & Navigation · **Tier:** light · **Maturity (derived):** demonstrated · **Risk:** low — structural pattern, no external services
+**Category:** App Shell & Navigation · **Tier:** deep · **Maturity (derived):** demonstrated · 2/4 invariants verified, 2 partial · **Risk:** low — structural pattern, no external services
 
 Defines visual feedback for initial load, navigation, data fetch, action, and streaming states using skeleton screens and a navigation progress bar.
 
@@ -25,6 +23,10 @@ Defines visual feedback for initial load, navigation, data fetch, action, and st
 ## Avoid when
 
 - The answer usually arrives within a moment: a placeholder that flashes is worse than none
+
+## Alternatives
+
+- **Show the last known content while fetching** — prefer when a stale answer is more useful than a grey box
 
 ## Docs
 
@@ -39,12 +41,26 @@ Defines visual feedback for initial load, navigation, data fetch, action, and st
 
 _What each check covers and its current result (generated ledger)._
 
-- browser-test `tests/browser/ui-showcases.spec.ts` (2 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: A running action is disabled and announced; skeletons take space and are announced. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/ui-showcases.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/ui-showcases.spec.ts))
-- unit-test `src/lib/components/primitives/skeleton/skeleton.render.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Placeholders are hidden from assistive technology and render the same on server and client ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/primitives/skeleton/skeleton.render.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/primitives/skeleton/skeleton.render.test.ts))
+- browser-test `tests/browser/ui-showcases.spec.ts` (2 selected test groups) — verifies (passed, current) · covers running-action-locked, placeholder-keeps-space (partly) · claims: A running action is disabled and announced; skeletons take space and are announced. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/ui-showcases.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/ui-showcases.spec.ts))
+- unit-test `src/lib/components/primitives/skeleton/skeleton.render.test.ts` (1 selected test group) — verifies (passed, current) · covers wait-said-once, same-on-both-sides (partly) · claims: Placeholders are hidden from assistive technology and render the same on server and client ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/primitives/skeleton/skeleton.render.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/primitives/skeleton/skeleton.render.test.ts))
 
 ## Proof
 
 - [`/showcases/ui/components/primitives`](/showcases/ui/components/primitives) — Skeleton variants in the data-display section
+
+## Invariants
+
+- `wait-said-once` [verified] A screen reader hears once that something loads; the placeholder bars are hidden from it.
+- `same-on-both-sides` [partially verified] A placeholder draws the same picture on the server and in the browser.
+- `running-action-locked` [verified] A button whose action runs is disabled and says so.
+- `placeholder-keeps-space` [partially verified] A placeholder takes room, so the page does not jump when the content arrives.
+
+## Emulation notes
+
+- Never draw random widths while rendering: server and browser disagree and the framework complains or redraws. Take them from a fixed list.
+- Wait about 200 ms before showing a placeholder and then keep it for about half a second, or fast answers flicker.
+- A navigation bar that creeps towards the end is a sign of life, not a measurement; do not print its number.
+- Respect reduced motion: the shimmer stops, the placeholder stays.
 
 ## Relationships
 

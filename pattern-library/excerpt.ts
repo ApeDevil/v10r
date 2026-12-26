@@ -27,6 +27,21 @@ export type RenderedExcerpt =
 	| { ok: true; text: string; shownFrom: number; shownTo: number }
 	| { ok: false; text: string; reason: 'beyond_eof' | 'no_section' };
 
+export const MAX_LISTED_FILES = 200;
+
+export interface DirectoryListing {
+	total: number;
+	files: readonly string[];
+}
+
+export function renderDirectory(path: string, listing: DirectoryListing, unread = ''): string {
+	const more =
+		listing.total > listing.files.length
+			? `\n… ${listing.total - listing.files.length} more — name a subdirectory.`
+			: '';
+	return `# ${path}/ (directory, ${listing.total} files)\n${listing.files.map((file) => `- ${file}`).join('\n')}${more}\n\n${unread || 'Read one with get_file_excerpt and its full path as listed.'}`;
+}
+
 export interface ExcerptRequest {
 	startLine?: number;
 	lineCount?: number;

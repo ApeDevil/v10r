@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Admin & Privacy · **Tier:** light · **Maturity (derived):** demonstrated (health: 4 unverified-showcase) · **Risk:** medium — legal-compliance surface; incomplete data collection breaches GDPR obligations
+**Category:** Admin & Privacy · **Tier:** light · **Maturity (derived):** demonstrated (health: 5 unverified-showcase) · **Risk:** medium — legal-compliance surface; incomplete data collection breaches GDPR obligations
 
 One report of the personal data the app holds about a user, and erasure of the account across Postgres, the graph and object storage. A gate fails when a table with a user_id column, or an owning foreign key to the user, is neither read by the report nor registered with the reason; the register also names the known gaps. Erasure removes outside copies first and the account row last, so a store that cannot confirm deletion stops it and it can run again. A visitor page shows cookie state, live request metadata and the same report.
 
@@ -58,6 +58,7 @@ _What each check covers and its current result (generated ledger)._
 - [`/showcases/privacy/rights`](/showcases/privacy/rights)
 - [`/showcases/auth/users`](/showcases/auth/users) — User management
 - [`/showcases/analytics/my-data`](/showcases/analytics/my-data) — Visitor "my data" transparency
+- [`/showcases/privacy`](/showcases/privacy)
 
 ## Relationships
 

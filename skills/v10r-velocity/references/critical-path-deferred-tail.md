@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Runtime Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 2/5 invariants verified, 2 partial · **Risk:** medium — work moved off the response must be genuinely optional to it
+**Category:** Runtime Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 2 unverified-showcase) · 2/5 invariants verified, 2 partial · **Risk:** medium — work moved off the response must be genuinely optional to it
 
 Only work the caller's intent depends on runs before the response; analytics, indexing, outbox routing and telemetry run after it through one wrapper that owns the platform's survival rule and the catch-before-handoff rule.
 
@@ -48,6 +48,7 @@ _What each check covers and its current result (generated ledger)._
 ## Proof
 
 - [`/showcases/velocity/data`](https://www.v10r.dev/showcases/velocity/data)
+- [`/showcases/velocity/overview`](https://www.v10r.dev/showcases/velocity/overview)
 
 ## Invariants
 

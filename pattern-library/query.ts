@@ -17,6 +17,7 @@
  */
 
 import { ARCHITECTURE_QUERIES, ARCHITECTURE_TOOLS } from './architecture-queries.ts';
+import { EVERYDAY_REQUESTS, type EverydaySet, setsNamedBy } from './everyday-requests.ts';
 import { DERIVED_MATURITIES } from './evidence/derive-maturity.ts';
 import {
 	coverageSummary,
@@ -47,7 +48,7 @@ import {
 import { MAX_ARG_CHARS, type NextAction, type QueryDiag, type QueryOutcome, type ToolDef } from './query-contract.ts';
 import type { PatternRecord, Registry, RegRef } from './schema.ts';
 import { ADOPTION_SEMANTICS, maturityOf, type NEED_LEVELS, verificationOf } from './schema.ts';
-import { lexicalResolution, type Scored, scorePatterns, unreadWords } from './search.ts';
+import { everydayReadingOf, lexicalResolution, type Scored, scorePatterns, unreadWords } from './search.ts';
 
 export {
 	MAX_ARG_CHARS,
@@ -199,7 +200,7 @@ export const QUERY_TOOLS: ToolDef[] = [
 	{
 		name: 'get_file_excerpt',
 		description:
-			'A bounded excerpt of a file a get_pattern or trace_capability answer names (hosted: only files deep cards reference).',
+			'A bounded excerpt of a file a get_pattern or trace_capability answer names or, for a directory, its files.',
 		inputSchema: {
 			type: 'object',
 			additionalProperties: false,
@@ -339,7 +340,7 @@ export const QUERY_WORKFLOW =
 	'for cards (ids for several, sections for part of one; invariants MUST hold when emulating) and choose canonical ids. ' +
 	"For a natural-language request, split it into capabilities, search each, read the likely cards' fitness and choose " +
 	'ids yourself. Assemble: recommend_emulation_plan with "ids" for an exact, deterministic plan (or "capabilities" — ' +
-	'each selected only on name or declared-capability evidence, otherwise returned with candidates to read); settle open conditions with "conditions" by the ids it ' +
+	'each selected only on name, declared-capability or registered everyday evidence, a ready-made set such as "app with login" as a whole, otherwise returned with candidates to read); settle open conditions with "conditions" by the ids it ' +
 	'prints, adopt optional parts with "select", describe the target with target_infra / target_lacks / target_has. ' +
 	'Patterns are implemented, workflows performed, principles applied (never steps). get_file_excerpt for exact evidence ' +
 	'(section = one heading or declaration); validate_snippet to check code you wrote (loop until clean); ' +
@@ -500,15 +501,26 @@ function noMatchHelp(registry: Registry, what: string): string {
  * them (measured on the holdout sets), so the answer says "check before concluding it is absent"
  * and points the next call at the closest candidate.
  */
+function nearestRecords(registry: Registry, request: string): string | undefined {
+	const reading = everydayReadingOf(request, registry.patterns);
+	if (reading?.kind !== 'uncovered') return undefined;
+	const { byId } = viewOf(registry);
+	const rows = reading.records.map((id) => `- \`${id}\` — ${byId.get(id)?.title}`);
+	return `No record covers "${request}" (${reading.topic}): build it without a pattern. The nearest records cover only a part or a neighbour of it:\n\n${rows.join('\n')}`;
+}
+
 function noMatch(
 	registry: Registry,
 	what: string,
+	asked: string,
 	closest: readonly Scored[] = [],
 	row: (hit: Scored, index: number) => string = (hit) =>
 		`- \`${hit.pattern.id}\` — ${hit.pattern.title} (${matchLine(hit)})`,
 	lexical = '',
 ): QueryOutcome {
 	const appended = lexical ? `\n\n${lexical}` : '';
+	const nearest = nearestRecords(registry, asked);
+	if (nearest) return failure(`${nearest}${appended}`, 'empty', [LIST_EVERYTHING]);
 	if (closest.length === 0) {
 		return failure(`${noMatchHelp(registry, what)}${appended}`, 'empty', [
 			LIST_EVERYTHING,
@@ -675,7 +687,7 @@ function patternCard(
 		withheld.length > 0
 			? `_Not shown: ${withheld.map(({ section, size }) => `${section} (${size})`).join(', ')}${withheld.some(({ section }) => section === 'invariants') ? ' — the invariants MUST hold when emulating; read them before writing code' : ''}. Request them with sections._`
 			: pattern.tier === 'light'
-				? '_Index record — its docs are the explanation. This guide does not serve them: read a doc at https://www.v10r.dev/<path without .md>.md and code at https://github.com/ApeDevil/v10r/blob/main/<path>._'
+				? '_Index record — its docs and code are the explanation: read each with get_file_excerpt (a directory answers with its files)._'
 				: '';
 	return [cardHeader(registry, pattern, needs, graph), ...shown, footer].filter((part) => part.length > 0).join('\n\n');
 }
@@ -695,7 +707,8 @@ function sectionSize(pattern: PatternRecord, section: CardSection): number {
 }
 
 function matchLine(hit: Scored): string {
-	return `${hit.strength}: ${matchedTermsText(hit)}`;
+	const said = [hit.everyday ? `everyday request "${hit.everyday.phrase}"` : '', matchedTermsText(hit)];
+	return `${hit.strength}: ${said.filter((part) => part.length > 0).join('; ')}`;
 }
 
 /**
@@ -752,6 +765,14 @@ function oneOf<T extends string>(value: unknown, allowed: readonly T[]): T | und
 	return typeof value === 'string' && (allowed as readonly string[]).includes(value) ? (value as T) : undefined;
 }
 
+const setLine = (set: EverydaySet) => `- "${set.phrases[0]}" — ${set.title}: ${idList(set.records)}`;
+
+function setsNote(query: string): string {
+	const sets = setsNamedBy(query);
+	if (sets.length === 0) return '';
+	return `Ready-made set(s), adopted whole when recommend_emulation_plan gets the quoted name in "capabilities":\n${sets.map(setLine).join('\n')}`;
+}
+
 /** `query: "*"` with no filter: the category map. Every pattern is one filtered call from here. */
 function categoryMap(registry: Registry): string {
 	const lines = registry.categories.map((category) => {
@@ -759,7 +780,7 @@ function categoryMap(registry: Registry): string {
 		const deep = members.filter((pattern) => pattern.tier === 'deep').length;
 		return `- \`${category.id}\` — ${category.title}: ${members.length} pattern(s)${deep > 0 ? `, ${deep} deep` : ''}`;
 	});
-	return `The v10r pattern library: ${registry.patterns.length} patterns in ${registry.categories.length} categories.\n\n${lines.join('\n')}\n\nNext: search_patterns with a query, or query "${BROWSE_QUERY}" plus a category / tier / maturity filter to list patterns.`;
+	return `The v10r pattern library: ${registry.patterns.length} patterns in ${registry.categories.length} categories.\n\n${lines.join('\n')}\n\nReady-made sets, adopted whole when recommend_emulation_plan gets the quoted name in "capabilities":\n${EVERYDAY_REQUESTS.sets.map(setLine).join('\n')}\n\nNext: search_patterns with a query, or query "${BROWSE_QUERY}" plus a category / tier / maturity filter to list patterns.`;
 }
 
 export function searchPatterns(registry: Registry, args: Record<string, unknown>): QueryOutcome {
@@ -825,11 +846,15 @@ export function searchPatterns(registry: Registry, args: Record<string, unknown>
 		.filter((hit) => keep(hit.pattern))
 		.slice(0, limit);
 	const resolution = lexicalResolution(query, registry.patterns, category ? [category] : []);
-	const lexical = readingNote(registry, query, resolution, args.terms === true);
+	const sets = setsNote(query);
+	const lexical = [sets, readingNote(registry, query, resolution, args.terms === true)]
+		.filter((note) => note.length > 0)
+		.join('\n\n');
 	if (scored.length === 0 || scored[0].strength === 'weak') {
 		return noMatch(
 			registry,
 			`"${query}"`,
+			query,
 			scored,
 			(hit, index) =>
 				searchRow(
@@ -960,10 +985,10 @@ export function traceCapability(registry: Registry, args: Record<string, unknown
 	// only mentions it in a keyword or its description is context. Owners are traced first.
 	const candidates = discover(registry, capability, 10).filter((candidate) => strong.has(candidate.id));
 	const owns = (candidate: Candidate) =>
-		candidate.complete && (candidate.evidence === 'name' || candidate.evidence === 'capability');
+		candidate.complete && (['name', 'capability', 'everyday'] as string[]).includes(candidate.evidence);
 	const scored = [...candidates.filter(owns), ...candidates.filter((candidate) => !owns(candidate))].slice(0, 3);
 	const lexical = readingNote(registry, capability);
-	if (scored.length === 0) return noMatch(registry, `capability "${capability}"`, all, undefined, lexical);
+	if (scored.length === 0) return noMatch(registry, `capability "${capability}"`, capability, all, undefined, lexical);
 	const { byId } = viewOf(registry);
 	const bridged = new Map(all.map((hit) => [hit.pattern.id, bridgedTermsText(hit)]));
 	const owned = scored.some(owns);
@@ -972,7 +997,7 @@ export function traceCapability(registry: Registry, args: Record<string, unknown
 		return [
 			`## ${pattern.title} (\`${pattern.id}\`)`,
 			owns(candidate)
-				? `**Owns it:** ${candidate.evidence === 'name' ? 'its name is the capability' : `declares the capability "${candidate.matched[0]}"`}.`
+				? `**Owns it:** ${candidate.evidence === 'name' ? 'its name is the capability' : candidate.evidence === 'everyday' ? `registered for the everyday request "${candidate.matched[0]}"` : `declares the capability "${candidate.matched[0]}"`}.`
 				: `**Relevant, does not own it${owned ? '; named only, get_pattern for its card' : ''}:** matches only ${candidate.evidence === 'keyword' ? `its keyword "${candidate.matched[0]}"` : candidate.evidence === 'text' ? 'its description' : `part of its ${candidate.evidence} ("${candidate.matched[0]}")`}.`,
 			bridged.get(pattern.id) ? `**Through the lexicon:** ${bridged.get(pattern.id)}.` : '',
 			...(owned && !owns(candidate) ? [] : tracedKnowledge(registry, pattern)),
@@ -996,6 +1021,12 @@ function selectionText(selection: Selection): string {
 		const { chosen } = selection;
 		return `"${selection.request}" → \`${chosen.id}\` (${chosen.kind}, ${chosen.tier}): ${selection.reason}.`;
 	}
+	if (selection.status === 'set') {
+		return `"${selection.request}" → the ready-made set "${selection.set.title}": ${idList(selection.chosen.map((candidate) => candidate.id))}. ${selection.reason.charAt(0).toUpperCase()}${selection.reason.slice(1)}; leave out what the target does not need with "exclude".`;
+	}
+	if (selection.status === 'uncovered') {
+		return `"${selection.request}" → **not covered**: ${selection.reason}. Build it without a pattern; nearest: ${idList(selection.nearest)}.`;
+	}
 	if (selection.status === 'ambiguous') {
 		return `"${selection.request}" → **ambiguous**, nothing adopted for it: ${selection.reason}. Candidates: ${candidateList(selection.candidates)}. Recover: read them (get_pattern with ids, sections ["fitness"]) and call again with "ids" naming the one you mean.`;
 	}
@@ -1004,6 +1035,8 @@ function selectionText(selection: Selection): string {
 	}
 	return `"${selection.request}" → **unmatched**: ${selection.reason}. The registry may not cover it: build it without a pattern, or search with other terms.`;
 }
+
+const idList = (ids: readonly string[]) => ids.map((id) => `\`${id}\``).join(', ');
 
 /** Candidates with what each matched on: the evidence an agent decides with. */
 function candidateList(candidates: readonly Candidate[]): string {
@@ -1242,9 +1275,9 @@ export function recommendPlan(
 	const roots = new Map<string, string[]>();
 	for (const id of ids as string[]) if (byId.has(id)) roots.set(id, [...(roots.get(id) ?? []), 'id']);
 	for (const selection of selections) {
-		if (selection.status !== 'selected') continue;
-		const id = selection.chosen.id;
-		roots.set(id, [...(roots.get(id) ?? []), selection.request]);
+		const chosen =
+			selection.status === 'selected' ? [selection.chosen] : selection.status === 'set' ? selection.chosen : [];
+		for (const { id } of chosen) roots.set(id, [...(roots.get(id) ?? []), selection.request]);
 	}
 	if (roots.size === 0) {
 		if (unknownIds.length > 0 && selections.length === 0) return unknownIdsOutcome(registry, unknownIds);

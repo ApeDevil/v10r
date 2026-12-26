@@ -13,22 +13,25 @@
  */
 
 import { REGISTRY } from '#lib/server/patterns/index.ts';
-import { type ExcerptRequest, renderExcerpt, splitFragment } from '#patterns/excerpt.ts';
+import { type ExcerptRequest, renderDirectory, renderExcerpt, splitFragment } from '#patterns/excerpt.ts';
 import { registryDigest } from '#patterns/registry-digest.ts';
 import snapshotJson from '../../../../../mcp/public-excerpts.snapshot.json';
 import type { NextAction, ToolDiag } from '../types';
-import { EXCERPT_ALLOWLIST, isAllowlisted } from './allowlist';
+import { directoryPath, EXCERPT_ALLOWLIST, MAX_SERVED_DIRECTORY_BYTES } from './allowlist';
+import { type ExcerptSnapshot, unpackExcerpt } from './excerpt-snapshot';
 
-export { EXCERPT_ALLOWLIST, isAllowlisted };
-
-interface ExcerptSnapshot {
-	/** `registryDigest(REGISTRY)` of the registry the snapshot was built from. */
-	registryDigest: string;
-	files: Record<string, string>;
-}
+export { EXCERPT_ALLOWLIST };
 
 const SNAPSHOT = snapshotJson as unknown as ExcerptSnapshot;
 const SNAPSHOT_FILES: Record<string, string> = SNAPSHOT.files ?? {};
+export const CITED_DIRECTORIES = new Map(Object.entries(SNAPSHOT.directories ?? {}));
+const SERVED_IN_DIRECTORIES: ReadonlySet<string> = new Set(
+	[...CITED_DIRECTORIES.values()].filter((directory) => directory.served).flatMap((directory) => directory.files),
+);
+
+/** Whether a card cites the file by name or cites a directory, small enough to serve, that holds it. */
+export const isAllowlisted = (path: string): boolean =>
+	EXCERPT_ALLOWLIST.has(path) || (SERVED_IN_DIRECTORIES.has(path) && path in SNAPSHOT_FILES);
 
 /**
  * Whether the bundled snapshot was built from the registry this deployment serves. A snapshot of
@@ -50,6 +53,8 @@ export type ExcerptResult =
 	| { ok: true; text: string }
 	| { ok: false; text: string; diag: ToolDiag; next: readonly NextAction[] };
 
+const GITHUB_BLOB = 'https://github.com/ApeDevil/v10r/blob/main';
+
 /** `path` may carry the `#fragment` cards print; it is the request's section unless one is given. */
 export function readAllowlistedExcerpt(requested: string, request: ExcerptRequest = {}): ExcerptResult {
 	const { file: path, fragment } = splitFragment(typeof requested === 'string' ? requested : '');
@@ -69,14 +74,21 @@ export function readAllowlistedExcerpt(requested: string, request: ExcerptReques
 			next: [{ tool: 'get_pattern', why: 'pattern cards list the repo-relative paths this tool can read.' }],
 		};
 	}
+	const directory = SNAPSHOT_MATCHES_REGISTRY ? CITED_DIRECTORIES.get(directoryPath(path)) : undefined;
+	if (directory) {
+		const unread = directory.served
+			? ''
+			: `This directory is too large to serve here: read its files at ${GITHUB_BLOB}/<path>, or the ones a card names with get_file_excerpt.`;
+		return { ok: true, text: renderDirectory(directoryPath(path), directory, unread) };
+	}
 	if (!isAllowlisted(path)) {
 		return {
 			ok: false,
-			text: `'${path}' is not an allowlisted file. The hosted endpoint only excerpts files referenced by deep-tier pattern records — a light record's paths and the files inside a listed directory are not served here. Read docs as raw markdown at https://www.v10r.dev/<docs-path-without-.md>.md and code at https://github.com/ApeDevil/v10r/blob/main/<path>.`,
+			text: `'${path}' is not an allowlisted file. The hosted endpoint excerpts the files pattern cards name and the files of the directories they name, except directories over ${MAX_SERVED_DIRECTORY_BYTES / 1024} KB. Read docs as raw markdown at https://www.v10r.dev/<docs-path-without-.md>.md and code at ${GITHUB_BLOB}/<path>.`,
 			diag: 'not_found',
 			next: [
 				{ tool: 'trace_capability', why: 'trace the capability to find which registry files cover it.' },
-				{ tool: 'get_pattern', why: 'a deep record’s card lists the files this tool reads.' },
+				{ tool: 'get_pattern', why: 'a pattern’s card lists the files and directories this tool reads.' },
 			],
 		};
 	}
@@ -94,7 +106,7 @@ export function readAllowlistedExcerpt(requested: string, request: ExcerptReques
 			],
 		};
 	}
-	const rendered = renderExcerpt(path, content, { ...request, section: request.section ?? fragment });
+	const rendered = renderExcerpt(path, unpackExcerpt(content), { ...request, section: request.section ?? fragment });
 	if (!rendered.ok) {
 		return rendered.reason === 'no_section'
 			? {

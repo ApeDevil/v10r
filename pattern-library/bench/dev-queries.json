@@ -451,9 +451,9 @@
 		},
 		{
 			"id": "d65",
-			"kind": "missing",
+			"kind": "synonym",
 			"query": "stripe payment checkout",
-			"relevant": [],
+			"relevant": ["one-time-payment"],
 			"acceptable": []
 		},
 		{

@@ -129,7 +129,7 @@ describe('MCP SDK interoperability (real client over HTTP)', () => {
 		try {
 			const result = await client.callTool({
 				name: 'search_patterns',
-				arguments: { query: 'stripe billing webhooks' },
+				arguments: { query: 'warehouse inventory barcode' },
 			});
 			expect(result.isError).toBe(true);
 			expect(result).not.toHaveProperty('diag');

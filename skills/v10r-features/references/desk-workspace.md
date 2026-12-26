@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Desk Workspace · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 1/6 invariants verified, 4 partial · **Risk:** medium — persists workspace layout locally and via the file registry; browser storage outlives a session, so its keys must carry the user
+**Category:** Desk Workspace · **Tier:** deep · **Maturity (derived):** demonstrated (health: 3 unverified-showcase) · 1/6 invariants verified, 4 partial · **Risk:** medium — persists workspace layout locally and via the file registry; browser storage outlives a session, so its keys must carry the user
 
 A full-page multi-panel workspace on a binary split-tree dock: resizable panes, drag-and-drop tabs, a panel-type registry, typed cross-panel pub/sub (DeskBus), one persisted desktop tree with total focus derivation, and a mobile chrome that is a projection over the same state — never a second layout.
 
@@ -63,6 +63,8 @@ _What each check covers and its current result (generated ledger)._
 
 - [`/showcases/desk`](https://www.v10r.dev/showcases/desk)
 - [`/showcases/ui/dock`](https://www.v10r.dev/showcases/ui/dock) — The same DockLayout in a Card, with mobileChrome="bar"
+- [`/showcases/ui/splits/reorderable`](https://www.v10r.dev/showcases/ui/splits/reorderable)
+- [`/showcases/ui/splits/resizable`](https://www.v10r.dev/showcases/ui/splits/resizable)
 
 ## Invariants
 

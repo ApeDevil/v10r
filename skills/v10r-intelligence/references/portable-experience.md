@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** deep · **Maturity (derived):** demonstrated · 0/6 invariants verified, 6 partial · **Risk:** low — public, read-only, bundled data; local per-instance limits and an off switch
+**Category:** AI · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 0/6 invariants verified, 6 partial · **Risk:** low — public, read-only, bundled data; local per-instance limits and an off switch
 
 One interactive experience (a picture, a form, a calculator, a 3D browser) declared once as a contract (state schema, actions with input schemas, snapshot, description, address codec) and offered through several exposures that all run that contract: the website page, WebMCP site tools, an open read-only MCP server with an MCP Apps View, and plain state-JSON and picture links. The state travels as the page's own URL, so a handoff between a person, a browser agent and an AI host is stateless and reproducible.
 
@@ -48,6 +48,10 @@ _What each check covers and its current result (generated ledger)._
 - unit-test `src/routes/api/experiences/experience-reads.test.ts` — supports claims only (passed, current; covers no invariant) · claims: State and picture routes answer an unknown experience, an unknown class and an over-long query with controlled 404/400/414 responses, pictures carry a deny-all CSP, the round switch never redirects off the site, and EXPERIENCES_SURFACE=off withdraws them. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/experiences/experience-reads.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/experiences/experience-reads.test.ts))
 - browser-test `tests/browser/reference-experiences.spec.ts` — partially verifies (passed, current) · covers mechanisms-isolated (partly), fallback-same-picture (partly), one-contract-validation (partly) · claims: Chromium's declarative WebMCP derives a tool from the E2 form, the agent fills it, the person submits, and the page answers through respondWith with the contract's snapshot. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/reference-experiences.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/reference-experiences.spec.ts))
 - unit-test `src/lib/experiences/experience-site-tools.test.ts` — partially verifies (passed, current) · covers one-contract-validation (partly) · claims: Every contract action plus a handoff is registered with read-only ones marked, all are withdrawn through one signal, a looping agent is stopped by the budget, and a tool the browser refuses is not reported as published. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/experiences/experience-site-tools.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/experiences/experience-site-tools.test.ts))
+
+## Proof
+
+- [`/showcases/experiences`](https://www.v10r.dev/showcases/experiences)
 
 ## Invariants
 

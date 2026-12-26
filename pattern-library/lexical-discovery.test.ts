@@ -56,7 +56,7 @@ describe('lexical discovery', () => {
 
 	it('never adopts through a lexicon word that is only part of a record phrase', () => {
 		// "registration" (a sign-up word) is one word of mcp-authorization's "client registration".
-		expect(select(registry, 'signup').status).not.toBe('selected');
+		expect(select(registry, 'signup')).toMatchObject({ chosen: { id: 'passwordless-auth' } });
 	});
 
 	it('still answers an unknown request with nothing, in any script', () => {

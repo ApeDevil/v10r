@@ -14,7 +14,7 @@
  * - Activation precision. A group is a domain an agent can recognise from a task ("AI",
  *   "data", "performance"); a one-pattern category is too narrow to be worth a trigger.
  * - Body budget. The largest group's index (titles, maturity, one-line summary and
- *   use/avoid lines) fits the spec's <500 lines / <5000 tokens; the per-pattern detail
+ *   use/avoid lines, of which a group too large for both keeps the avoid line) fits the spec's <500 lines / <5000 tokens; the per-pattern detail
  *   lives in `references/<id>.md`, loaded only when the agent picks that pattern.
  *
  * References exist for DEEP records only: they are the ones with invariants and emulation
@@ -24,10 +24,12 @@
  * Pure and deterministic (no timestamps, registry order throughout); the script
  * `scripts/agent-skills/build.ts` owns all I/O. Vite-free leaf like `render.ts`.
  */
+import { estimateTokens } from '#lib/components/desk/desk-context.pure.ts';
 import { needsSummary, ownNeeds } from '#patterns/infrastructure-needs.ts';
 import { graphOf } from '#patterns/pattern-graph.ts';
 import { registryDigest } from '#patterns/registry-digest.ts';
 import { INFRASTRUCTURE_NEEDS, maturityOf } from '#patterns/schema.ts';
+import { AGENT_SKILL_BODY_MAX_TOKENS, splitSkillFile } from './agent-skill-spec';
 import type { PatternRecord, RegGroup, Registry } from './registry';
 import { clipAtWord, patternPageSourceUrl, renderPatternReference } from './render';
 
@@ -115,7 +117,10 @@ function maturityTag(registry: Registry, pattern: PatternRecord): string {
 	return pattern.kind === 'pattern' ? maturity : `${pattern.kind}, ${maturity}`;
 }
 
-function indexRow(registry: Registry, pattern: PatternRecord): string[] {
+const ROW_GUIDANCE = ['full', 'fitness', 'none'] as const;
+type RowGuidance = (typeof ROW_GUIDANCE)[number];
+
+function indexRow(registry: Registry, pattern: PatternRecord, guidance: RowGuidance): string[] {
 	const own = needsSummary(ownNeeds(pattern));
 	const needs = own.length > 0 ? ` · needs ${own}` : '';
 	if (pattern.tier === 'light') {
@@ -123,15 +128,22 @@ function indexRow(registry: Registry, pattern: PatternRecord): string[] {
 			`- ${pattern.title} (\`${pattern.id}\`, ${maturityTag(registry, pattern)}) — ${clipAtWord(pattern.summary, LIGHT_SUMMARY_MAX)}`,
 		];
 	}
-	const rows = [
+	const use = `  - ${clipAtWord(pattern.when_to_use, DEEP_LINE_MAX)}`;
+	const avoid = pattern.avoid_when.slice(0, 1).map((when) => `  - Avoid when: ${clipAtWord(when, DEEP_LINE_MAX)}`);
+	const guidanceLines = { full: [use, ...avoid], fitness: avoid, none: [] }[guidance];
+	return [
 		`- **[${pattern.title}](references/${pattern.id}.md)** (${maturityTag(registry, pattern)}${needs}) — ${clipAtWord(pattern.summary, DEEP_LINE_MAX)}`,
-		`  - ${clipAtWord(pattern.when_to_use, DEEP_LINE_MAX)}`,
+		...guidanceLines,
 	];
-	if (pattern.avoid_when.length > 0) rows.push(`  - Avoid when: ${clipAtWord(pattern.avoid_when[0], DEEP_LINE_MAX)}`);
-	return rows;
 }
 
 function renderGroupSkill(registry: Registry, group: RegGroup): string {
+	const versions = ROW_GUIDANCE.map((guidance) => groupSkillText(registry, group, guidance));
+	const fits = (text: string) => estimateTokens(splitSkillFile(text)?.body ?? text) <= AGENT_SKILL_BODY_MAX_TOKENS;
+	return versions.find(fits) ?? versions[versions.length - 1];
+}
+
+function groupSkillText(registry: Registry, group: RegGroup, guidance: RowGuidance): string {
 	const name = agentSkillNameFor(group.id);
 	const patterns = patternsInGroup(registry, group.id);
 	const categories = registry.categories.filter((c) => c.group === group.id);
@@ -164,7 +176,7 @@ function renderGroupSkill(registry: Registry, group: RegGroup): string {
 		const inCategory = patterns.filter((p) => p.category === category.id);
 		if (inCategory.length === 0) continue;
 		lines.push('', `### ${category.title}`, '');
-		for (const pattern of inCategory) lines.push(...indexRow(registry, pattern));
+		for (const pattern of inCategory) lines.push(...indexRow(registry, pattern, guidance));
 	}
 	lines.push('');
 	return lines.join('\n');

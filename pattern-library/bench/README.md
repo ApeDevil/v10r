@@ -15,6 +15,18 @@ as independent. The rule and the procedure: `docs/blueprint/architecture/pattern
 | `workflows.json` | Scripted agent workflows (an oracle that knows the answer): interface token cost, not choice quality. |
 | `baseline.json`, `results.json` | Retrieval bench baseline and the latest run. |
 
+## Everyday requests
+
+| File | Status |
+|---|---|
+| `everyday-requests.json` | 54 requests in a visitor's plain words, written before `../everyday-requests.json` and then tuned against. Regression only: `../everyday-requests.test.ts` holds the result. |
+
+The `topics` of `../everyday-requests.json` (menu, search, layout, …) were chosen after reading which
+ambiguous requests of the sets on this page the first version adopted wrongly, so those sets measure
+them no longer independently. Since the `one-time-payment` record exists (December 2026), the "no
+record covers payments" labels in the language and ambiguity sets are out of date for a single
+payment; they still hold for subscriptions. `dev-queries.json` was relabelled, the frozen sets were not.
+
 ## Plan composition (`bun run patterns:bench`)
 
 | File | Status |

@@ -77,7 +77,7 @@ describe('a search describes what matches and names the rest', () => {
 	});
 
 	it('still describes weak matches when nothing better exists', () => {
-		const text = answer('search_patterns', { query: 'stripe billing webhooks' });
+		const text = answer('search_patterns', { query: 'warehouse inventory barcode' });
 		expect(text).toContain('No strong match');
 		expect(text).toContain('avoid when');
 	});

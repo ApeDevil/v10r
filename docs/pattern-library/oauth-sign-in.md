@@ -8,11 +8,9 @@ category: "Identity & Access"
 
 > Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation._
-
 **Kind:** pattern — build it in the target project
 
-**Category:** Identity & Access · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** medium — external managed service (OAuth identity providers)
+**Category:** Identity & Access · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 4/5 invariants verified, 1 partial · **Risk:** medium — external managed service (OAuth identity providers)
 
 Sign-in via OAuth 2.0 providers, GitHub and Google, configured as Better Auth social providers, with provider tokens encrypted at rest.
 
@@ -44,11 +42,26 @@ Sign-in via OAuth 2.0 providers, GitHub and Google, configured as Better Auth so
 
 _What each check covers and its current result (generated ledger)._
 
-- db-test `src/lib/server/auth/oauth-sign-in.pglite.test.ts` — supports claims only (passed, current; covers no invariant) · claims: The callback refuses a made-up or replayed state and a different browser; a return address on another site is refused; an existing account is linked only when both sides verified the address; the provider token is stored encrypted. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/oauth-sign-in.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/oauth-sign-in.pglite.test.ts))
+- db-test `src/lib/server/auth/oauth-sign-in.pglite.test.ts` — verifies (passed, current) · covers answer-belongs-to-browser, return-stays-on-site, link-needs-both-verified, tokens-encrypted (partly), identity-scopes-only · claims: The callback refuses a made-up or replayed state and a different browser; a return address on another site is refused; an existing account is linked only when both sides verified the address; the provider token is stored encrypted. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/oauth-sign-in.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/oauth-sign-in.pglite.test.ts))
 
 ## Proof
 
 - [`/showcases/auth/authn`](/showcases/auth/authn)
+
+## Invariants
+
+- `answer-belongs-to-browser` [verified] The provider’s answer counts only in the browser that started, with the state it was given, and once.
+- `return-stays-on-site` [verified] A return address on another site is refused.
+- `link-needs-both-verified` [verified] A provider account joins an existing one only when both sides verified the email address.
+- `tokens-encrypted` [partially verified] The provider’s tokens are stored encrypted.
+- `identity-scopes-only` [verified] The request asks for identity scopes and nothing else.
+
+## Emulation notes
+
+- Register one callback address per environment. Preview addresses change with every build, so sign-in by a provider usually works only on the fixed ones.
+- Keep the provider’s own user id as the key. An email address can change hands.
+- If you never call the provider’s API, do not store its tokens at all.
+- Keep a second way in. A visitor who loses the provider account otherwise loses yours.
 
 ## Relationships
 

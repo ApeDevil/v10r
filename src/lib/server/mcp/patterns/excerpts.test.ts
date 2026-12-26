@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { PATTERNS } from '#lib/server/patterns/index.ts';
-import { deriveExcerptAllowlist, excerptPath, isFileRef } from './allowlist';
+import { deriveCitedDirectories, deriveExcerptAllowlist, excerptPath, isFileRef } from './allowlist';
 import {
+	CITED_DIRECTORIES,
 	EXCERPT_ALLOWLIST,
 	isAllowlisted,
 	readAllowlistedExcerpt,
@@ -22,39 +23,38 @@ describe('EXCERPT_ALLOWLIST', () => {
 		expect([...EXCERPT_ALLOWLIST].sort()).toEqual(deriveExcerptAllowlist());
 	});
 
-	it('derives from DEEP-tier records only — light index refs never grow the snapshot', () => {
-		// `excerptPath` rather than `ref.path`: a ref may carry a `#heading`, and the FILE
-		// is what gets excerpted. Re-implementing that here is precisely the drift this
-		// test exists to catch, so it uses the same helper the derivation does.
-		const deepFilePaths = new Set(
-			PATTERNS.filter((p) => p.tier === 'deep')
-				.flatMap((p) => [
-					...p.docs,
-					...p.code,
-					...p.evidence.map((entry) => ({
-						path: entry.path,
-						kind: entry.kind === 'showcase' || entry.kind === 'live-check' ? ('route' as const) : ('file' as const),
-					})),
-				])
-				.filter((ref) => isFileRef(ref))
-				.map((ref) => excerptPath(ref.path)),
-		);
-		for (const path of EXCERPT_ALLOWLIST) {
-			expect(deepFilePaths.has(path), `${path} is not referenced by any deep record`).toBe(true);
+	it('holds every file any card names, index cards included', () => {
+		for (const pattern of PATTERNS) {
+			for (const ref of [...pattern.docs, ...pattern.code].filter(isFileRef)) {
+				expect(readAllowlistedExcerpt(excerptPath(ref.path)).ok, `${pattern.id}: ${ref.path}`).toBe(true);
+			}
 		}
-		// And a light-only docs ref is NOT allowlisted (falls to the not_found branch).
-		const lightOnly = PATTERNS.filter((p) => p.tier === 'light')
-			.flatMap((p) => p.docs)
-			.filter((ref) => isFileRef(ref))
-			.map((ref) => excerptPath(ref.path))
-			.find((path) => !deepFilePaths.has(path));
-		expect(lightOnly).toBeTruthy();
-		if (lightOnly) {
-			expect(isAllowlisted(lightOnly)).toBe(false);
-			const result = readAllowlistedExcerpt(lightOnly);
-			expect(result.ok).toBe(false);
-			expect(result.text).toMatch(/deep-tier|not an allowlisted file/);
+	});
+
+	it('answers every directory a card names with its files', () => {
+		for (const path of deriveCitedDirectories()) {
+			const answer = readAllowlistedExcerpt(path);
+			expect(answer.ok, path).toBe(true);
+			expect(answer.text).toContain(`# ${path}/ (directory`);
 		}
+	});
+
+	it('serves the files of a cited directory up to the size limit and names where the rest are', () => {
+		const large = readAllowlistedExcerpt('src/lib/server');
+		expect(large.text).toMatch(/too large to serve/);
+		for (const directory of CITED_DIRECTORIES.values()) {
+			if (!directory.served) continue;
+			expect(directory.files.length).toBe(directory.total);
+			expect(directory.files.some((path) => readAllowlistedExcerpt(path).ok)).toBe(true);
+		}
+	});
+
+	it('lets an agent read all of "Toasts" from the server alone', () => {
+		const toasts = PATTERNS.find((pattern) => pattern.id === 'toasts');
+		const cited = (toasts?.code ?? []).map((ref) => excerptPath(ref.path));
+		const read = cited.flatMap((path) => CITED_DIRECTORIES.get(path)?.files ?? [path]);
+		expect(read).toContain('src/lib/components/composites/toast/ToastContainer.svelte');
+		for (const path of read) expect(readAllowlistedExcerpt(path).ok, path).toBe(true);
 	});
 });
 

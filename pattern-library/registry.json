@@ -743,13 +743,19 @@
 		{
 			"id": "error-handling",
 			"kind": "pattern",
-			"tier": "light",
+			"tier": "deep",
 			"title": "Error handling",
+			"short_title": "Errors",
 			"category": "architecture",
 			"summary": "Classifies errors into expected, unexpected, form, and API categories, each with its own mechanism: error() in a load, handleError for faults, fail() in an action, a returned apiError() in an endpoint.",
 			"when_to_use": "Reach for it when deciding how to surface a failure from a load function, form action, or API endpoint.",
-			"avoid_when": [],
-			"alternatives": [],
+			"avoid_when": ["A script or a job without a visitor: let it fail loudly and keep the message"],
+			"alternatives": [
+				{
+					"approach": "Problem details (RFC 9457)",
+					"prefer_when": "outside clients already read application/problem+json"
+				}
+			],
 			"needs": [],
 			"capabilities": ["error classification", "error handling"],
 			"keywords": ["error handling", "fail", "handleerror", "status codes", "expected/unexpected/form/api"],
@@ -780,7 +786,24 @@
 					"note": "The API error envelope"
 				}
 			],
-			"invariants": [],
+			"invariants": [
+				{
+					"key": "faults-logged-once",
+					"text": "An unexpected error gets an id and one log line; an error thrown on purpose gets neither."
+				},
+				{
+					"key": "log-has-no-message",
+					"text": "The log line holds the error’s type and stack frames, never its text, which may repeat a secret or a query."
+				},
+				{
+					"key": "one-api-shape",
+					"text": "Every endpoint answers an error as { error: { code, message } }, except where a protocol defines the body."
+				},
+				{
+					"key": "endpoints-return-errors",
+					"text": "An endpoint returns its error; it never throws the framework’s, whose body has another shape."
+				}
+			],
 			"evidence": [
 				{
 					"id": "showcase-showcases-shell-errors",
@@ -793,7 +816,14 @@
 					"id": "error-report",
 					"kind": "unit-test",
 					"path": "src/lib/server/http/error-report.test.ts",
-					"covers": [],
+					"covers": [
+						{
+							"invariant": "faults-logged-once"
+						},
+						{
+							"invariant": "log-has-no-message"
+						}
+					],
 					"claims": [
 						{
 							"scope": "capability",
@@ -808,7 +838,14 @@
 					"kind": "unit-test",
 					"path": "src/lib/server/http/error-envelope.gate.test.ts",
 					"tests": ["API error envelope"],
-					"covers": [],
+					"covers": [
+						{
+							"invariant": "one-api-shape"
+						},
+						{
+							"invariant": "endpoints-return-errors"
+						}
+					],
 					"claims": [
 						{
 							"scope": "capability",
@@ -818,7 +855,12 @@
 					"environments": ["node"]
 				}
 			],
-			"emulation_notes": [],
+			"emulation_notes": [
+				"Show the id on the error page. It joins what a visitor reports to the one log line.",
+				"Answer 404, not 403, for a record that belongs to someone else: 403 confirms that it exists.",
+				"Decide by who can act: the visitor can fix it (form errors), the visitor should know (a page with a status), only you can fix it (id and log).",
+				"Give codes stable names and treat messages as text that may change; clients branch on the code."
+			],
 			"risk": "low — structural pattern, no external services"
 		},
 		{
@@ -3567,15 +3609,21 @@
 		{
 			"id": "app-shell-layout",
 			"kind": "pattern",
-			"tier": "light",
+			"tier": "deep",
 			"title": "Shell layout",
+			"short_title": "App Shell",
 			"category": "app-shell",
 			"summary": "Defines the app shell's structural layout — a collapsible sidebar for primary navigation, a main content area, and a persistent footer, with no global header.",
 			"when_to_use": "Reach for it when building or modifying the top-level app shell wrapper or its breakpoint/z-index behavior.",
 			"avoid_when": [
 				"A content site with a handful of pages: a plain top navigation needs no rail, drawer or shell state"
 			],
-			"alternatives": [],
+			"alternatives": [
+				{
+					"approach": "Top bar with a few links",
+					"prefer_when": "there are at most five destinations and they fit in one row"
+				}
+			],
 			"needs": [],
 			"capabilities": ["shell layout", "sidebar-first navigation"],
 			"keywords": ["app shell", "layout", "breakpoints", "z-index", "no global header", "sidebar-first"],
@@ -3616,9 +3664,29 @@
 				{
 					"path": "src/app.html",
 					"note": "Restores the sidebar before first paint"
+				},
+				{
+					"path": "src/lib/components/shell/Sidebar.svelte"
+				},
+				{
+					"path": "src/lib/state/sidebar-restore.test.ts",
+					"note": "Runs the inline step as written"
 				}
 			],
-			"invariants": [],
+			"invariants": [
+				{
+					"key": "open-sidebar-reserved",
+					"text": "A sidebar the visitor left open has its space before the first paint, so the page does not jump when the script starts."
+				},
+				{
+					"key": "reserve-lifts-once",
+					"text": "The reserve is lifted once, by the first style the running shell writes, and is never set for a visitor without a stored open sidebar."
+				},
+				{
+					"key": "one-main-with-skip-link",
+					"text": "A page has one main landmark, and the first thing the keyboard reaches is a link to it."
+				}
+			],
 			"evidence": [
 				{
 					"id": "showcase-showcases-shell",
@@ -3632,7 +3700,15 @@
 					"kind": "unit-test",
 					"path": "src/lib/state/sidebar-restore.test.ts",
 					"tests": ["sidebar restore before hydration"],
-					"covers": [],
+					"covers": [
+						{
+							"invariant": "open-sidebar-reserved",
+							"partial": "the inline step and the marker its styles read; no browser measures the jump"
+						},
+						{
+							"invariant": "reserve-lifts-once"
+						}
+					],
 					"claims": [
 						{
 							"scope": "capability",
@@ -3642,19 +3718,30 @@
 					"environments": ["node"]
 				}
 			],
-			"emulation_notes": [],
+			"emulation_notes": [
+				"The restore step is a few lines of inline script in the document head. Anything later, a module included, runs after the first paint.",
+				"Name the layers (sidebar, drawer, dialog, toast) as tokens in one place. Loose z-index numbers end in a race.",
+				"Use 100dvh for the shell height; 100vh hides the footer behind a phone’s address bar.",
+				"Mount the shell once per layout group and clean up its timers when it goes: a visitor who switches groups otherwise collects them."
+			],
 			"risk": "low — structural pattern, no external services"
 		},
 		{
 			"id": "responsive-sidebar",
 			"kind": "pattern",
-			"tier": "light",
+			"tier": "deep",
 			"title": "Responsive sidebar",
+			"short_title": "Sidebar",
 			"category": "app-shell",
 			"summary": "Implements an asymmetric responsive sidebar — a persistent hover-expanding rail on desktop and an off-canvas thumb-accessible drawer on mobile, triggered by a FAB.",
 			"when_to_use": "Reach for it when adapting primary navigation to different viewport sizes or adjusting sidebar width/expand behavior.",
 			"avoid_when": ["Fewer than about five destinations: a visible row of links costs no extra tap"],
-			"alternatives": [],
+			"alternatives": [
+				{
+					"approach": "Tab bar at the bottom",
+					"prefer_when": "a phone app has three to five equal destinations"
+				}
+			],
 			"needs": [
 				{
 					"need": "service-worker",
@@ -3692,9 +3779,30 @@
 				},
 				{
 					"path": "src/lib/state/sidebar-width.ts"
+				},
+				{
+					"path": "src/app.html",
+					"note": "The inline copy of the size formula"
 				}
 			],
-			"invariants": [],
+			"invariants": [
+				{
+					"key": "first-paint-width",
+					"text": "The width drawn before the script runs is the width the running shell sets, for every width a visitor can choose."
+				},
+				{
+					"key": "bad-width-ignored",
+					"text": "A stored width that is not a whole number in range counts as none."
+				},
+				{
+					"key": "drawer-yields",
+					"text": "The phone drawer gives way to a dialog opened from it, and focus comes back when the dialog closes."
+				},
+				{
+					"key": "pinned-stays-open",
+					"text": "A pinned sidebar does not collapse when the pointer or the focus leaves it."
+				}
+			],
 			"evidence": [
 				{
 					"id": "showcase-showcases-shell-sidebar",
@@ -3708,7 +3816,11 @@
 					"kind": "browser-test",
 					"path": "tests/browser/frontend-contracts.spec.ts",
 					"tests": ["overlays > the mobile drawer yields to a dialog opened from it, and focus comes home"],
-					"covers": [],
+					"covers": [
+						{
+							"invariant": "drawer-yields"
+						}
+					],
 					"claims": [
 						{
 							"scope": "capability",
@@ -3723,7 +3835,14 @@
 					"kind": "unit-test",
 					"path": "src/lib/state/sidebar-width.test.ts",
 					"tests": ["sidebar width"],
-					"covers": [],
+					"covers": [
+						{
+							"invariant": "first-paint-width"
+						},
+						{
+							"invariant": "bad-width-ignored"
+						}
+					],
 					"claims": [
 						{
 							"scope": "capability",
@@ -3733,7 +3852,12 @@
 					"environments": ["node"]
 				}
 			],
-			"emulation_notes": [],
+			"emulation_notes": [
+				"Keep the width in a cookie, not in localStorage: the server and the inline script both have to read it. It is a device setting; a width that suits a monitor does not suit a laptop.",
+				"The size formula exists twice, in the module and in the inline script. The test that evaluates one against the other is what keeps the copy honest.",
+				"Hover opens the rail only where a mouse hovers. On a tablet the same rail opens by a tap.",
+				"Put the drawer’s button at the bottom of the phone screen, inside the safe area; the top left corner is the hardest place for a thumb."
+			],
 			"risk": "low — structural pattern, no external services"
 		},
 		{
@@ -3868,8 +3992,9 @@
 		{
 			"id": "modal-layer-stack",
 			"kind": "pattern",
-			"tier": "light",
+			"tier": "deep",
 			"title": "Modals & layer stack",
+			"short_title": "Layer Stack",
 			"category": "app-shell",
 			"summary": "One shared stack for dialogs, menus and other overlays: Escape closes only the topmost open layer, focus returns to what opened it, and the layers below stay open until they are on top (quick search, shortcuts help, session expiry).",
 			"when_to_use": "Reach for it when opening a new modal that must coexist with, or stack above, other overlays.",
@@ -3912,9 +4037,30 @@
 				},
 				{
 					"path": "src/lib/state/layer-stack.svelte.ts"
+				},
+				{
+					"path": "src/lib/state/layer-stack.svelte.test.ts",
+					"note": "Every ordering rule as an example"
 				}
 			],
-			"invariants": [],
+			"invariants": [
+				{
+					"key": "top-layer-only",
+					"text": "One Escape or outside click closes only the layer that was on top when the key or button went down."
+				},
+				{
+					"key": "own-menus-do-not-cover",
+					"text": "A layer does not give way to one opened from inside it, however deep."
+				},
+				{
+					"key": "one-app-dialog",
+					"text": "Of the app-wide dialogs at most one is open, and one that was replaced cannot close its replacement."
+				},
+				{
+					"key": "focus-returns",
+					"text": "Closing a dialog returns the focus to what opened it."
+				}
+			],
 			"evidence": [
 				{
 					"id": "showcase-showcases-shell-modals",
@@ -3928,7 +4074,15 @@
 					"kind": "unit-test",
 					"path": "src/lib/state/layer-stack.svelte.test.ts",
 					"tests": ["layerStack"],
-					"covers": [],
+					"covers": [
+						{
+							"invariant": "top-layer-only",
+							"partial": "the order the handlers ask for; no key is pressed"
+						},
+						{
+							"invariant": "own-menus-do-not-cover"
+						}
+					],
 					"claims": [
 						{
 							"scope": "capability",
@@ -3942,7 +4096,11 @@
 					"kind": "unit-test",
 					"path": "src/lib/state/modals.svelte.test.ts",
 					"tests": ["app-level dialogs"],
-					"covers": [],
+					"covers": [
+						{
+							"invariant": "one-app-dialog"
+						}
+					],
 					"claims": [
 						{
 							"scope": "capability",
@@ -3956,7 +4114,16 @@
 					"kind": "browser-test",
 					"path": "tests/browser/frontend-contracts.spec.ts",
 					"tests": ["overlays > Escape closes an app-level dialog and focus returns to its trigger"],
-					"covers": [],
+					"covers": [
+						{
+							"invariant": "top-layer-only",
+							"partial": "Escape on one dialog, no stack of several"
+						},
+						{
+							"invariant": "focus-returns",
+							"partial": "one app-wide dialog"
+						}
+					],
 					"claims": [
 						{
 							"scope": "capability",
@@ -3967,14 +4134,20 @@
 					"routes": ["/showcases/shell/modals"]
 				}
 			],
-			"emulation_notes": [],
+			"emulation_notes": [
+				"Record the top layer in the capture phase of keydown and pointerdown. A library layer may already have closed itself when your own handler runs, and then the layer below looks like the top.",
+				"Remember who opened a layer when it opens. Walking the chain later fails once the layer in the middle has closed.",
+				"Do not register tooltips, toasts or a consent banner: they are not layers a visitor closes with Escape.",
+				"One stack per browser tab, as a module singleton, because portals leave the component tree. It holds no visitor data, so the server may load the module."
+			],
 			"risk": "low — structural pattern, no external services"
 		},
 		{
 			"id": "toasts",
 			"kind": "pattern",
-			"tier": "light",
+			"tier": "deep",
 			"title": "Toasts",
+			"short_title": "Toasts",
 			"category": "app-shell",
 			"summary": "Ephemeral, stacking feedback messages (success/error/warning/info) shown in response to user-initiated actions, distinct from the persistent notification center.",
 			"when_to_use": "Reach for it when giving immediate feedback for a user action such as a save, delete, or copy, optionally with an undo affordance.",
@@ -4004,9 +4177,30 @@
 				},
 				{
 					"path": "src/lib/state/toast.svelte.ts"
+				},
+				{
+					"path": "src/lib/state/toast.svelte.test.ts",
+					"note": "The lifetime rules as runnable examples"
 				}
 			],
-			"invariants": [],
+			"invariants": [
+				{
+					"key": "clock-starts-on-screen",
+					"text": "A toast’s time starts when it is on screen. One waiting behind the visible stack never expires unseen."
+				},
+				{
+					"key": "clock-stops-for-reader",
+					"text": "The clock stops while the pointer or the focus is on a toast, then gives it the full time again, so its action can be reached."
+				},
+				{
+					"key": "persistent-until-removed",
+					"text": "A toast with duration 0 stays until it is removed, and removing any toast clears its timer."
+				},
+				{
+					"key": "region-exists-first",
+					"text": "The live region is in the page before the first toast; a region added together with its message may not be announced."
+				}
+			],
 			"evidence": [
 				{
 					"id": "showcase-showcases-shell-toasts",
@@ -4020,7 +4214,19 @@
 					"kind": "unit-test",
 					"path": "src/lib/state/toast.svelte.test.ts",
 					"tests": ["toast lifetime"],
-					"covers": [],
+					"covers": [
+						{
+							"invariant": "clock-starts-on-screen",
+							"partial": "the state only; that the container starts the clock on mount is not run"
+						},
+						{
+							"invariant": "clock-stops-for-reader",
+							"partial": "the state only; the pointer and focus handlers are not run"
+						},
+						{
+							"invariant": "persistent-until-removed"
+						}
+					],
 					"claims": [
 						{
 							"scope": "capability",
@@ -4030,7 +4236,12 @@
 					"environments": ["node"]
 				}
 			],
-			"emulation_notes": [],
+			"emulation_notes": [
+				"Two files are the pattern: the state (a list, one timer per toast, `countDown`, `hold`, `remove`) and one container that renders the oldest five. In React, countDown belongs in the mount effect of a toast and hold in its cleanup.",
+				"Create the state once per request in the root layout and hand it down through context. A module-level list on the server is shared by all visitors.",
+				"Pass duration 0 when the toast holds the only Undo, or repeat the action in the page: five seconds is short for a screen reader or a slow hand.",
+				"Raise the toast after the server confirmed the action, or word it as pending; “Saved” before the answer is a lie the next toast has to take back."
+			],
 			"risk": "low — structural pattern, no external services"
 		},
 		{
@@ -4131,13 +4342,20 @@
 		{
 			"id": "loading-states",
 			"kind": "pattern",
-			"tier": "light",
+			"tier": "deep",
 			"title": "Loading states",
+			"short_title": "Loading",
 			"category": "app-shell",
 			"summary": "Defines visual feedback for initial load, navigation, data fetch, action, and streaming states using skeleton screens and a navigation progress bar.",
 			"when_to_use": "Reach for it when a page or component needs perceived-performance feedback while data or a route is loading.",
 			"avoid_when": ["The answer usually arrives within a moment: a placeholder that flashes is worse than none"],
-			"alternatives": [],
+			"alternatives": [
+				{
+					"approach": "Show the last known content while fetching",
+					"prefer_when": "a stale answer is more useful than a grey box",
+					"pattern": "stale-while-revalidate"
+				}
+			],
 			"needs": [],
 			"capabilities": ["loading skeletons", "navigation progress"],
 			"keywords": ["loading states", "skeleton", "progress bar", "perceived performance", "skeletons", "nav progress"],
@@ -4159,7 +4377,24 @@
 					"path": "src/lib/components/shell/NavigationProgress.svelte"
 				}
 			],
-			"invariants": [],
+			"invariants": [
+				{
+					"key": "wait-said-once",
+					"text": "A screen reader hears once that something loads; the placeholder bars are hidden from it."
+				},
+				{
+					"key": "same-on-both-sides",
+					"text": "A placeholder draws the same picture on the server and in the browser."
+				},
+				{
+					"key": "running-action-locked",
+					"text": "A button whose action runs is disabled and says so."
+				},
+				{
+					"key": "placeholder-keeps-space",
+					"text": "A placeholder takes room, so the page does not jump when the content arrives."
+				}
+			],
 			"evidence": [
 				{
 					"id": "showcase-showcases-ui-components-primitives",
@@ -4176,7 +4411,15 @@
 					"path": "tests/browser/ui-showcases.spec.ts",
 					"tests": ["components > a running action is disabled", "components > skeletons take space"],
 					"routes": ["/showcases/ui/components/primitives"],
-					"covers": [],
+					"covers": [
+						{
+							"invariant": "running-action-locked"
+						},
+						{
+							"invariant": "placeholder-keeps-space",
+							"partial": "that a placeholder has a size; the content that follows is not measured"
+						}
+					],
 					"claims": [
 						{
 							"scope": "capability",
@@ -4191,7 +4434,15 @@
 					"kind": "unit-test",
 					"path": "src/lib/components/primitives/skeleton/skeleton.render.test.ts",
 					"tests": ["skeletons"],
-					"covers": [],
+					"covers": [
+						{
+							"invariant": "wait-said-once"
+						},
+						{
+							"invariant": "same-on-both-sides",
+							"partial": "two server renders agree; no browser draws it"
+						}
+					],
 					"claims": [
 						{
 							"scope": "capability",
@@ -4201,7 +4452,12 @@
 					"environments": ["node"]
 				}
 			],
-			"emulation_notes": [],
+			"emulation_notes": [
+				"Never draw random widths while rendering: server and browser disagree and the framework complains or redraws. Take them from a fixed list.",
+				"Wait about 200 ms before showing a placeholder and then keep it for about half a second, or fast answers flicker.",
+				"A navigation bar that creeps towards the end is a sign of life, not a measurement; do not print its number.",
+				"Respect reduced motion: the shimmer stops, the placeholder stays."
+			],
 			"risk": "low — structural pattern, no external services"
 		},
 		{
@@ -6136,15 +6392,26 @@
 		{
 			"id": "schema-validated-forms",
 			"kind": "pattern",
-			"tier": "light",
+			"tier": "deep",
 			"title": "Schema-validated forms",
+			"short_title": "Forms",
 			"category": "forms",
 			"summary": "The default form stack: one schema per form (Valibot) validated on the server and enhanced on the client (Superforms), type-safe and progressive-enhancement friendly, with the confirm-before-submit, reset-after-submit and edit-existing-data variants layered on the same flow.",
 			"when_to_use": "Use as the default for any non-auth form (CRUD, settings, contact) needing server-validated, progressively-enhanced submission, including forms that confirm before submitting, clear after success or pre-populate from existing data.",
 			"avoid_when": [
 				"A command that only names its target (delete, approve) — read it with commandFields instead of a form schema"
 			],
-			"alternatives": [],
+			"alternatives": [
+				{
+					"approach": "One command posted by a button",
+					"prefer_when": "the post names a target and carries no text"
+				},
+				{
+					"approach": "Several steps with one schema each",
+					"prefer_when": "the form is long and each step can be checked by itself",
+					"pattern": "multi-step-forms"
+				}
+			],
 			"needs": [],
 			"capabilities": [
 				"form validation",
@@ -6192,16 +6459,41 @@
 				{
 					"path": "src/lib/components/composites/form-field",
 					"kind": "dir"
+				},
+				{
+					"path": "src/lib/schemas/input-boundary.test.ts",
+					"note": "The gate over every text field"
 				}
 			],
-			"invariants": [],
+			"invariants": [
+				{
+					"key": "server-decides",
+					"text": "The server checks every post against the schema, whatever the browser already checked."
+				},
+				{
+					"key": "input-comes-back",
+					"text": "An invalid post answers with the submitted values and one error for each bad field."
+				},
+				{
+					"key": "errors-reach-controls",
+					"text": "A label and an error are tied to the control they are about, and an error adds to the field’s description."
+				},
+				{
+					"key": "text-is-bounded",
+					"text": "Every text field has a longest length and refuses characters the database cannot store."
+				}
+			],
 			"evidence": [
 				{
 					"id": "input-boundary",
 					"kind": "unit-test",
 					"path": "src/lib/schemas/input-boundary.test.ts",
 					"tests": ["every text field a form or route accepts"],
-					"covers": [],
+					"covers": [
+						{
+							"invariant": "text-is-bounded"
+						}
+					],
 					"claims": [
 						{
 							"scope": "security",
@@ -6262,7 +6554,20 @@
 					"kind": "unit-test",
 					"path": "src/routes/[[locale=locale]]/(public)/showcases/forms/forms.test.ts",
 					"tests": ["form fields reach the control they describe", "the server decides what the browser only suggests"],
-					"covers": [],
+					"covers": [
+						{
+							"invariant": "server-decides",
+							"partial": "the showcase forms"
+						},
+						{
+							"invariant": "input-comes-back",
+							"partial": "one contact form"
+						},
+						{
+							"invariant": "errors-reach-controls",
+							"partial": "select and text fields"
+						}
+					],
 					"claims": [
 						{
 							"scope": "capability",
@@ -6273,7 +6578,12 @@
 					"note": "Server actions and server render"
 				}
 			],
-			"emulation_notes": [],
+			"emulation_notes": [
+				"Keep one schema per form in a file both sides may import, and put rules that need the database (is this name taken) in the action, after the schema passed.",
+				"Make the form work without script first, then enhance it. A post that only works through fetch loses the visitor’s text when the script fails.",
+				"Never send a password or a card number back with the submitted values.",
+				"In React the same shape is a server action, a Zod or Valibot schema and a state that carries values and errors."
+			],
 			"risk": "low — form validation only, no external services"
 		},
 		{
@@ -6436,13 +6746,20 @@
 		{
 			"id": "auth-forms",
 			"kind": "pattern",
-			"tier": "light",
+			"tier": "deep",
 			"title": "Auth forms",
+			"short_title": "Auth Forms",
 			"category": "forms",
 			"summary": "Passwordless login (magic link + OTP) and OAuth forms built directly on the Better Auth client instead of Superforms, since Better Auth already handles rate limiting and token validation.",
 			"when_to_use": "Use for any authentication entry point (email login, OTP verification, OAuth) instead of wiring the flow through Superforms.",
-			"avoid_when": [],
-			"alternatives": [],
+			"avoid_when": ["The app sits behind a company sign-in page: redirect there and build no form"],
+			"alternatives": [
+				{
+					"approach": "Schema-validated form posted to your own action",
+					"prefer_when": "the sign-in logic is yours and not an auth library’s",
+					"pattern": "schema-validated-forms"
+				}
+			],
 			"needs": [],
 			"capabilities": ["passwordless login", "oauth forms"],
 			"keywords": ["better auth", "magic link", "otp", "oauth", "better auth client", "not superforms"],
@@ -6471,9 +6788,38 @@
 				{
 					"path": "src/routes/[[locale=locale]]/auth/verify/+page.svelte",
 					"note": "One labelled one-time-code input"
+				},
+				{
+					"path": "src/routes/[[locale=locale]]/auth/login/+page.server.ts",
+					"note": "Checks the return address"
+				},
+				{
+					"path": "src/lib/utils/safe-path.ts",
+					"note": "The address check"
+				},
+				{
+					"path": "src/lib/continue-after-sign-in.ts",
+					"note": "Page or outside request: how the browser leaves"
 				}
 			],
-			"invariants": [],
+			"invariants": [
+				{
+					"key": "return-stays-on-site",
+					"text": "After sign-in the visitor goes only to an address on this site; any other return address is replaced by the account page."
+				},
+				{
+					"key": "outside-request-resumes",
+					"text": "A sign-in that an outside application asked for goes back to exactly that request, query included."
+				},
+				{
+					"key": "code-entry-takes-a-paste",
+					"text": "A pasted or autofilled one-time code fills the whole code, and only digits are kept."
+				},
+				{
+					"key": "server-decides",
+					"text": "Expiry, wrong guesses and sending limits are decided by the auth server; the form only shows the answer."
+				}
+			],
 			"evidence": [
 				{
 					"id": "showcase-showcases-forms-auth",
@@ -6481,23 +6827,73 @@
 					"path": "/showcases/forms/auth",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "return-address",
+					"kind": "unit-test",
+					"path": "src/lib/utils/safe-path.test.ts",
+					"tests": ["sanitizeInternalPath"],
+					"covers": [
+						{
+							"invariant": "return-stays-on-site",
+							"partial": "the address check itself; that both pages call it is not run"
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "resumed-request",
+					"kind": "unit-test",
+					"path": "src/lib/server/auth/authorization-request.test.ts",
+					"tests": ["authorizationResumePath"],
+					"covers": [
+						{
+							"invariant": "outside-request-resumes",
+							"partial": "the path that is carried through sign-in; the browser’s last step is not run"
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "server-answers",
+					"kind": "db-test",
+					"path": "src/lib/server/auth/email-sign-in.pglite.test.ts",
+					"tests": ["email code", "magic link"],
+					"covers": [
+						{
+							"invariant": "server-decides",
+							"partial": "expiry and wrong guesses; the sending limits are not reached here"
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
-			"emulation_notes": [],
+			"emulation_notes": [
+				"The address check runs again where the redirect happens, on the login page and on the code page. Checking it only where the link is written leaves an open redirect.",
+				"Answer a known and an unknown address with the same words. A “no such account” message on the form undoes what the server hides.",
+				"Test the code entry with a real paste and with a phone’s one-time-code suggestion. Several boxes that each accept one character drop the other five.",
+				"With another auth library keep the two pages (ask for the address, enter the code) and swap the client calls."
+			],
 			"risk": "medium — authentication flow, delegated to Better Auth client"
 		},
 		{
 			"id": "file-uploads",
 			"kind": "pattern",
-			"tier": "light",
+			"tier": "deep",
 			"title": "File uploads",
+			"short_title": "Uploads",
 			"category": "forms",
 			"summary": "Direct-to-storage uploads: the server checks type and size, signs a one-object address and a ticket, and records the file only after reading back what was stored.",
 			"when_to_use": "Use when signed-in users upload images or models that the app stores and later serves.",
 			"avoid_when": [
 				"Anonymous uploads, or files whose content must be verified: the type is the client's signed claim, not read from the bytes."
 			],
-			"alternatives": [],
+			"alternatives": [
+				{
+					"approach": "Post the file through your own server",
+					"prefer_when": "files are small and must be inspected or changed before they are stored"
+				}
+			],
 			"needs": [
 				"object-storage",
 				{
@@ -6531,16 +6927,41 @@
 				{
 					"path": "src/routes/api/blog/assets",
 					"kind": "dir"
+				},
+				{
+					"path": "src/lib/server/store/blog/mutations.ts",
+					"note": "Signs the address and the ticket, reads the object back"
 				}
 			],
-			"invariants": [],
+			"invariants": [
+				{
+					"key": "ticket-names-one-upload",
+					"text": "A confirmation counts only with a ticket the server signed for this user, this object and a short time."
+				},
+				{
+					"key": "type-and-size-signed",
+					"text": "The upload address is signed for one content type and one length, so the store refuses any other file."
+				},
+				{
+					"key": "server-names-the-object",
+					"text": "Name and extension of the stored object come from the server, never from the visitor’s file name."
+				},
+				{
+					"key": "recorded-after-reading-back",
+					"text": "A file is recorded only after the server read type and size of what was stored; a wrong object is deleted."
+				}
+			],
 			"evidence": [
 				{
 					"id": "upload-ticket",
 					"kind": "unit-test",
 					"path": "src/lib/server/store/blog/upload-ticket.test.ts",
 					"tests": ["verifyUploadTicket"],
-					"covers": [],
+					"covers": [
+						{
+							"invariant": "ticket-names-one-upload"
+						}
+					],
 					"claims": [
 						{
 							"scope": "security",
@@ -6564,7 +6985,15 @@
 					"id": "upload-issuance",
 					"kind": "unit-test",
 					"path": "src/lib/server/store/blog/upload-issuance.test.ts",
-					"covers": [],
+					"covers": [
+						{
+							"invariant": "type-and-size-signed",
+							"partial": "what the signature covers; no real store refuses here"
+						},
+						{
+							"invariant": "server-names-the-object"
+						}
+					],
 					"claims": [
 						{
 							"scope": "security",
@@ -6579,7 +7008,12 @@
 					"id": "asset-lifecycle",
 					"kind": "unit-test",
 					"path": "src/routes/api/blog/assets/asset-lifecycle.test.ts",
-					"covers": [],
+					"covers": [
+						{
+							"invariant": "recorded-after-reading-back",
+							"partial": "against a stand-in for the store"
+						}
+					],
 					"claims": [
 						{
 							"scope": "security",
@@ -6595,19 +7029,31 @@
 					"note": "Database and store are fakes."
 				}
 			],
-			"emulation_notes": [],
+			"emulation_notes": [
+				"Many signers leave content type and length out of the signature unless you name them as signed headers. Read the signed address and look for both.",
+				"Allow a fixed list of types that maps to extensions. SVG is a document that can run script; leave it out or serve it as a download.",
+				"Uploads that nobody confirms stay in the store. Sweep them, or let the store expire a prefix.",
+				"The browser needs a CORS rule on the bucket for the PUT and for the content-type header; this is the usual first failure.",
+				"Behind a small body limit (serverless functions often take 4.5 MB) this direct way is the only one for large files."
+			],
 			"risk": "medium — accepts user files; the store enforces type and size through the signature"
 		},
 		{
 			"id": "locale-routing",
 			"kind": "pattern",
-			"tier": "light",
+			"tier": "deep",
 			"title": "Locale routing",
+			"short_title": "Locale Routes",
 			"category": "i18n",
 			"summary": "URL-based locale routing using an optional [[locale=locale]] catch-all segment and a param matcher, with the unprefixed default locale (en) 308-redirected from /en/* to keep canonical URLs.",
 			"when_to_use": "Use when adding or reasoning about localized routes so URLs stay canonical and SEO-safe across locales.",
-			"avoid_when": [],
-			"alternatives": [],
+			"avoid_when": ["One language with no second one planned: the prefix costs every link a helper"],
+			"alternatives": [
+				{
+					"approach": "One domain or subdomain per language",
+					"prefer_when": "the languages are run as separate sites with their own content"
+				}
+			],
 			"needs": [],
 			"capabilities": ["locale routing", "canonical redirects"],
 			"keywords": ["locale", "routing", "param matcher", "paraglide", "optional catch-all", "matcher", "308 canonical"],
@@ -6627,16 +7073,45 @@
 				{
 					"path": "src/lib/utils/safe-path.ts",
 					"note": "Refuses a return address outside the site"
+				},
+				{
+					"path": "src/hooks.server.ts",
+					"note": "stripBaseLocalePrefix and the locale handle"
+				},
+				{
+					"path": "src/lib/i18n/runtime.ts",
+					"note": "The locales and the link helper"
 				}
 			],
-			"invariants": [],
+			"invariants": [
+				{
+					"key": "known-locales-only",
+					"text": "The optional first segment matches a supported locale and nothing else, so /blog or /api never becomes a language."
+				},
+				{
+					"key": "one-address-per-page",
+					"text": "The base language has one address, without a prefix; /en/… answers with a permanent redirect to it."
+				},
+				{
+					"key": "redirect-stays-on-site",
+					"text": "The redirect that drops the prefix checks its target, so /en//other.site never leads away."
+				},
+				{
+					"key": "only-published-languages-listed",
+					"text": "A sitemap names a page only in the languages it exists in."
+				}
+			],
 			"evidence": [
 				{
 					"id": "locale-matcher",
 					"kind": "unit-test",
 					"path": "src/params.test.ts",
 					"tests": ["locale param matcher"],
-					"covers": [],
+					"covers": [
+						{
+							"invariant": "known-locales-only"
+						}
+					],
 					"claims": [
 						{
 							"scope": "capability",
@@ -6656,7 +7131,12 @@
 					"id": "blog-sitemap-locales",
 					"kind": "unit-test",
 					"path": "src/routes/sitemap-blog.xml/sitemap-blog.test.ts",
-					"covers": [],
+					"covers": [
+						{
+							"invariant": "only-published-languages-listed",
+							"partial": "blog posts only"
+						}
+					],
 					"claims": [
 						{
 							"scope": "capability",
@@ -6665,21 +7145,47 @@
 					],
 					"environments": ["node"],
 					"tests": ["the blog sitemap > names only the addresses a partly translated post answers at"]
+				},
+				{
+					"id": "redirect-target",
+					"kind": "unit-test",
+					"path": "src/lib/utils/safe-path.test.ts",
+					"tests": ["sanitizeInternalPath"],
+					"covers": [
+						{
+							"invariant": "redirect-stays-on-site",
+							"partial": "the target check the hook calls; the hook itself is not run"
+						}
+					],
+					"environments": ["node"]
 				}
 			],
-			"emulation_notes": [],
+			"emulation_notes": [
+				"The matcher returns the value or undefined. A matcher that returns false matches every segment, because false is a value too.",
+				"Redirect in the first request hook, before sign-in and rate limits, and use 308 so that a post stays a post.",
+				"In Next.js the same rules are a [locale] segment, generateStaticParams for the known languages and a middleware redirect for the base prefix.",
+				"Give every page its hreflang links and a self-pointing canonical; without them the languages compete with each other in search.",
+				"Link through one helper that adds the prefix. A bare /about in a German page sends the reader back to English."
+			],
 			"risk": "low — routing/redirect logic only"
 		},
 		{
 			"id": "translated-messages",
 			"kind": "pattern",
-			"tier": "light",
+			"tier": "deep",
 			"title": "Translated messages",
+			"short_title": "Messages",
 			"category": "i18n",
 			"summary": "Compile-time translated messages via Paraglide JS v2 in inlang's message format, authored as per-language JSON files that compile to typed functions.",
 			"when_to_use": "Use when adding or editing any user-facing translatable string.",
-			"avoid_when": [],
-			"alternatives": [],
+			"avoid_when": ["The text comes from editors or the database: compiled messages change only with a release"],
+			"alternatives": [
+				{
+					"approach": "Translations stored with the content",
+					"prefer_when": "editors change the text without a release",
+					"pattern": "translated-database-content"
+				}
+			],
 			"needs": [],
 			"capabilities": ["compiled messages", "plural variants"],
 			"keywords": ["paraglide", "i18n messages", "plural", "translations", "paraglide js", "compile-time"],
@@ -6700,9 +7206,35 @@
 					"path": "messages",
 					"kind": "dir",
 					"note": "generated `src/lib/paraglide/` is gitignored"
+				},
+				{
+					"path": "project.inlang/settings.json",
+					"note": "Languages, base language and message format"
+				},
+				{
+					"path": "src/lib/i18n",
+					"kind": "dir",
+					"note": "Locale helpers around the compiled messages"
+				},
+				{
+					"path": "src/lib/i18n/plurals.test.ts",
+					"note": "The plural check, reusable with other files"
 				}
 			],
-			"invariants": [],
+			"invariants": [
+				{
+					"key": "every-plural-form",
+					"text": "A counted message has a form for each plural category of its language, or a catch-all."
+				},
+				{
+					"key": "no-foreign-syntax",
+					"text": "No message uses ICU plural or select syntax, which this message format prints as plain text."
+				},
+				{
+					"key": "locale-is-passed",
+					"text": "Server code gets the locale as an argument; it never reads it from a page or a global while answering."
+				}
+			],
 			"evidence": [
 				{
 					"id": "showcase-showcases-i18n",
@@ -6715,7 +7247,14 @@
 					"id": "plural-forms",
 					"kind": "unit-test",
 					"path": "src/lib/i18n/plurals.test.ts",
-					"covers": [],
+					"covers": [
+						{
+							"invariant": "every-plural-form"
+						},
+						{
+							"invariant": "no-foreign-syntax"
+						}
+					],
 					"claims": [
 						{
 							"scope": "capability",
@@ -6726,7 +7265,13 @@
 					"note": "Titles are built at runtime, so the whole file is selected."
 				}
 			],
-			"emulation_notes": [],
+			"emulation_notes": [
+				"Russian needs one, few and many. Take the categories from Intl.PluralRules and let a test compare them with the files, because an English speaker cannot see the gap.",
+				"Name keys by place and purpose (shell_search), not by the English text, or a reworded sentence renames its key everywhere.",
+				"Never glue translated fragments into a sentence; word order differs. One message with parameters per sentence.",
+				"A new key needs a rebuild of the compiled messages; a running dev server may answer 500 until it restarts.",
+				"Let a gate fail on a key that one language lacks. The fallback to the base language hides the hole from everyone who reads English."
+			],
 			"risk": "low — build-time compiled output, no runtime service"
 		},
 		{
@@ -8929,8 +9474,9 @@
 		{
 			"id": "passwordless-auth",
 			"kind": "pattern",
-			"tier": "light",
+			"tier": "deep",
 			"title": "Passwordless auth",
+			"short_title": "Passwordless",
 			"category": "identity",
 			"summary": "Session-based authentication through Better Auth with a magic link or a six-digit code, each its own single-use email that expires in five minutes, with no passwords stored.",
 			"when_to_use": "Use as the primary sign-in method to avoid password-related breach risk and reset friction.",
@@ -8971,7 +9517,28 @@
 					"note": "The one function to replace for another mail provider (RESEND_API_KEY, RESEND_FROM_EMAIL)"
 				}
 			],
-			"invariants": [],
+			"invariants": [
+				{
+					"key": "works-once-and-expires",
+					"text": "A code or a link signs in once and dies after five minutes."
+				},
+				{
+					"key": "few-guesses",
+					"text": "After three wrong guesses a code is dead, the right one included."
+				},
+				{
+					"key": "bound-to-address",
+					"text": "A code works only for the address it was sent to."
+				},
+				{
+					"key": "same-answer-for-everyone",
+					"text": "A request for a known and an unknown address gets the same status and body."
+				},
+				{
+					"key": "banned-gets-nothing",
+					"text": "A banned account gets no session from a valid code or link."
+				}
+			],
 			"evidence": [
 				{
 					"id": "showcase-showcases-auth-authn",
@@ -8984,7 +9551,24 @@
 					"id": "email-sign-in",
 					"kind": "db-test",
 					"path": "src/lib/server/auth/email-sign-in.pglite.test.ts",
-					"covers": [],
+					"covers": [
+						{
+							"invariant": "works-once-and-expires"
+						},
+						{
+							"invariant": "few-guesses"
+						},
+						{
+							"invariant": "bound-to-address"
+						},
+						{
+							"invariant": "same-answer-for-everyone",
+							"partial": "status and body; the time the answer takes is not compared"
+						},
+						{
+							"invariant": "banned-gets-nothing"
+						}
+					],
 					"claims": [
 						{
 							"scope": "security",
@@ -9000,14 +9584,21 @@
 					"note": "Real Better Auth instance and Postgres; the mail sender is a fake. Response time is not compared."
 				}
 			],
-			"emulation_notes": [],
+			"emulation_notes": [
+				"Limit sending by address and by network, and charge a slot only when an email leaves, or a stranger can lock someone out of their inbox.",
+				"Mail scanners open links. Let the link lead to a page with a button if your users’ mail is scanned, or offer the code.",
+				"With the mail provider down, a link request fails here but a code request still answers success. Watch the send log, or nobody tells you.",
+				"Six digits are safe only together with few guesses and a short life. Keep all three.",
+				"Send one email per request, a code or a link. Two ways in one email double what a stolen inbox gives."
+			],
 			"risk": "medium — external managed service (email delivery)"
 		},
 		{
 			"id": "oauth-sign-in",
 			"kind": "pattern",
-			"tier": "light",
+			"tier": "deep",
 			"title": "OAuth sign-in",
+			"short_title": "OAuth",
 			"category": "identity",
 			"summary": "Sign-in via OAuth 2.0 providers, GitHub and Google, configured as Better Auth social providers, with provider tokens encrypted at rest.",
 			"when_to_use": "Offer it alongside magic link/OTP as an alternative sign-in path for users who prefer an existing provider account.",
@@ -9055,7 +9646,28 @@
 					"kind": "dir"
 				}
 			],
-			"invariants": [],
+			"invariants": [
+				{
+					"key": "answer-belongs-to-browser",
+					"text": "The provider’s answer counts only in the browser that started, with the state it was given, and once."
+				},
+				{
+					"key": "return-stays-on-site",
+					"text": "A return address on another site is refused."
+				},
+				{
+					"key": "link-needs-both-verified",
+					"text": "A provider account joins an existing one only when both sides verified the email address."
+				},
+				{
+					"key": "tokens-encrypted",
+					"text": "The provider’s tokens are stored encrypted."
+				},
+				{
+					"key": "identity-scopes-only",
+					"text": "The request asks for identity scopes and nothing else."
+				}
+			],
 			"evidence": [
 				{
 					"id": "showcase-showcases-auth-authn",
@@ -9068,7 +9680,24 @@
 					"id": "oauth-sign-in",
 					"kind": "db-test",
 					"path": "src/lib/server/auth/oauth-sign-in.pglite.test.ts",
-					"covers": [],
+					"covers": [
+						{
+							"invariant": "answer-belongs-to-browser"
+						},
+						{
+							"invariant": "return-stays-on-site"
+						},
+						{
+							"invariant": "link-needs-both-verified"
+						},
+						{
+							"invariant": "tokens-encrypted",
+							"partial": "the access token of one provider"
+						},
+						{
+							"invariant": "identity-scopes-only"
+						}
+					],
 					"claims": [
 						{
 							"scope": "security",
@@ -9080,14 +9709,20 @@
 					"note": "Real Better Auth instance and Postgres; provider HTTP answers are faked, so no live provider is exercised."
 				}
 			],
-			"emulation_notes": [],
+			"emulation_notes": [
+				"Register one callback address per environment. Preview addresses change with every build, so sign-in by a provider usually works only on the fixed ones.",
+				"Keep the provider’s own user id as the key. An email address can change hands.",
+				"If you never call the provider’s API, do not store its tokens at all.",
+				"Keep a second way in. A visitor who loses the provider account otherwise loses yours."
+			],
 			"risk": "medium — external managed service (OAuth identity providers)"
 		},
 		{
 			"id": "route-guards",
 			"kind": "pattern",
-			"tier": "light",
+			"tier": "deep",
 			"title": "Route guards & per-route authorization",
+			"short_title": "Route Guards",
 			"category": "identity",
 			"summary": "Server-side guard functions that check a user's capability grants or admin status before allowing access to a route or API endpoint.",
 			"when_to_use": "Use on any route or endpoint that must restrict access beyond plain authentication: admin pages answer 404 to non-admins, JSON endpoints answer 401 or 403.",
@@ -9095,7 +9730,12 @@
 				"A layout load is the only guard: it runs before neither endpoints nor form actions, so guard each of those itself",
 				"The return address is checked only when written: check it against your own origin again after sign-in, or it is an open redirect"
 			],
-			"alternatives": [],
+			"alternatives": [
+				{
+					"approach": "Row-level security in the database",
+					"prefer_when": "several programs read the same tables and all must obey the same rule"
+				}
+			],
 			"needs": [],
 			"capabilities": ["authorization guards"],
 			"keywords": ["route guards", "authorization", "admin gate", "403/404"],
@@ -9111,16 +9751,45 @@
 			"code": [
 				{
 					"path": "src/lib/server/http/guards.ts"
+				},
+				{
+					"path": "src/lib/server/security/authz-coverage.gate.test.ts",
+					"note": "The test that lists every door"
 				}
 			],
-			"invariants": [],
+			"invariants": [
+				{
+					"key": "refusal-fits-the-door",
+					"text": "A page guard redirects to sign-in or answers 404; an endpoint guard returns 401 or 403 and never throws."
+				},
+				{
+					"key": "not-yours-is-missing",
+					"text": "A record that belongs to someone else answers like one that does not exist."
+				},
+				{
+					"key": "no-list-no-admin",
+					"text": "With the list of administrators unset nobody is one, and an id counts only as a whole."
+				},
+				{
+					"key": "revoked-is-out",
+					"text": "A revoked session or grant is refused on the next request, also while the shared store is down."
+				},
+				{
+					"key": "every-door-names-a-guard",
+					"text": "Every endpoint and form action names a guard or stands on a list with a reason."
+				}
+			],
 			"evidence": [
 				{
 					"id": "authorization-boundary",
 					"kind": "db-test",
 					"path": "src/lib/server/auth/authorization-boundary.pglite.test.ts",
 					"tests": ["role and ownership matrix through the request pipeline", "a revoked session"],
-					"covers": [],
+					"covers": [
+						{
+							"invariant": "revoked-is-out"
+						}
+					],
 					"claims": [
 						{
 							"scope": "security",
@@ -9140,7 +9809,17 @@
 					"id": "guards",
 					"kind": "unit-test",
 					"path": "src/lib/server/http/guards.test.ts",
-					"covers": [],
+					"covers": [
+						{
+							"invariant": "refusal-fits-the-door"
+						},
+						{
+							"invariant": "not-yours-is-missing"
+						},
+						{
+							"invariant": "no-list-no-admin"
+						}
+					],
 					"claims": [
 						{
 							"scope": "security",
@@ -9153,7 +9832,11 @@
 					"id": "guard-coverage",
 					"kind": "unit-test",
 					"path": "src/lib/server/security/authz-coverage.gate.test.ts",
-					"covers": [],
+					"covers": [
+						{
+							"invariant": "every-door-names-a-guard"
+						}
+					],
 					"claims": [
 						{
 							"scope": "security",
@@ -9164,7 +9847,12 @@
 					"note": "Source scan; authorization-boundary runs the protected handlers."
 				}
 			],
-			"emulation_notes": [],
+			"emulation_notes": [
+				"Return the checked user from the guard and use that value. The type then proves that the check ran.",
+				"Put the owner into the query itself (where id and owner match). A check after the read is one forgotten line away from a leak.",
+				"Give administrators by an immutable id, not by email address: an address can be claimed again.",
+				"A test that lists every route file and looks for a guard finds the new endpoint nobody protected. Start it with a list of reasons, not of file names."
+			],
 			"risk": "low — application-level authorization logic, no external calls"
 		},
 		{
@@ -9480,6 +10168,139 @@
 			"risk": "medium — security gate; must never pass without a real verification, with or without its shared store"
 		},
 		{
+			"id": "cross-device-sign-in",
+			"kind": "pattern",
+			"tier": "deep",
+			"title": "Cross-device sign-in",
+			"short_title": "Cross-device",
+			"category": "identity",
+			"summary": "A signed-in desktop shows a QR code, the phone scans it and shows six digits, and the desktop types them to approve: the phone gets its own session that can be ended alone. The other way round, a passkey on the phone signs the desktop in.",
+			"when_to_use": "Use when people should bring a phone into an account that is open on the desktop, or use a phone passkey on a desktop, without typing an address or a password.",
+			"avoid_when": [
+				"An email code is good enough: this adds a second screen, a poll and a code to a sign-in people do rarely",
+				"The code would be read out or photographed by strangers: the approval protects against a wrong scan, not against a tricked owner"
+			],
+			"alternatives": [
+				{
+					"approach": "Email link or code opened on the phone",
+					"prefer_when": "the phone already has the mailbox",
+					"pattern": "passwordless-auth"
+				},
+				{
+					"approach": "A synced passkey",
+					"prefer_when": "both devices belong to the same platform account",
+					"pattern": "passkeys"
+				}
+			],
+			"needs": ["relational-db"],
+			"capabilities": ["cross-device sign-in", "qr code sign-in", "session transfer"],
+			"keywords": ["qr", "scan", "second device", "phone sign-in", "hybrid transport", "device linking"],
+			"builds_on": [],
+			"composes": [],
+			"specializes": null,
+			"references": [
+				{
+					"id": "passkeys",
+					"why": "The same credential on one device; here the phone holds it for the desktop."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/blueprint/security/cross-device-sign-in.md"
+				}
+			],
+			"code": [
+				{
+					"path": "src/lib/server/showcases/cross-device",
+					"kind": "dir",
+					"note": "Runs on demo accounts, apart from v10r’s own sign-in"
+				},
+				{
+					"path": "src/lib/showcases/cross-device",
+					"kind": "dir",
+					"note": "Polling and the page’s states"
+				}
+			],
+			"invariants": [
+				{
+					"key": "scan-grants-nothing",
+					"text": "A scan alone gives no session. The desktop that started must type the code the phone shows, and the phone must agree to the account it is told."
+				},
+				{
+					"key": "used-once-and-short",
+					"text": "A transfer works once, for the browser that claimed it, and dies after minutes; of two at once exactly one wins."
+				},
+				{
+					"key": "guesses-are-bounded",
+					"text": "A few wrong codes close the transfer, also when they arrive together."
+				},
+				{
+					"key": "only-digests-stored",
+					"text": "Handles, codes and tokens are stored as digests, never as they are."
+				},
+				{
+					"key": "phone-session-stands-alone",
+					"text": "The phone’s session is its own: ending it leaves the desktop signed in, and ending the desktop’s before the last step stops the transfer."
+				},
+				{
+					"key": "passkey-verifies-the-person",
+					"text": "The phone passkey signs in only when the authenticator verified the person, not just a touch."
+				}
+			],
+			"evidence": [
+				{
+					"id": "session-transfer",
+					"kind": "db-test",
+					"path": "src/lib/server/showcases/cross-device/session-transfer.pglite.test.ts",
+					"covers": [
+						{
+							"invariant": "scan-grants-nothing"
+						},
+						{
+							"invariant": "used-once-and-short"
+						},
+						{
+							"invariant": "guesses-are-bounded"
+						},
+						{
+							"invariant": "only-digests-stored"
+						},
+						{
+							"invariant": "phone-session-stands-alone"
+						}
+					],
+					"environments": ["node", "pglite"]
+				},
+				{
+					"id": "phone-passkey",
+					"kind": "db-test",
+					"path": "src/lib/server/showcases/cross-device/demo-passkeys.pglite.test.ts",
+					"covers": [
+						{
+							"invariant": "passkey-verifies-the-person",
+							"partial": "with a stand-in authenticator, no real phone"
+						}
+					],
+					"environments": ["node", "pglite"]
+				},
+				{
+					"id": "showcase-showcases-cross-device",
+					"kind": "showcase",
+					"path": "/showcases/cross-device",
+					"covers": [],
+					"environments": ["browser"]
+				}
+			],
+			"emulation_notes": [
+				"Put the handle behind the # of the address in the QR code. A fragment is not sent to the server, so it reaches no access log; the page posts it and removes it from the address bar.",
+				"The code travels from the phone to the desktop, never the other way. A code shown on the desktop could be read by whoever tricked the owner into scanning.",
+				"Do each step as one UPDATE that names the stage it expects. Two requests at once then cannot both win.",
+				"Say who will be signed in, and who will be signed out, on the phone before it agrees.",
+				"Poll slowly and stop when the transfer ends; an open tab otherwise asks all night."
+			],
+			"risk": "high — hands out sessions; the threats are listed in the design page and v10r runs it on demo accounts only"
+		},
+		{
 			"id": "proof-of-work-captcha",
 			"kind": "pattern",
 			"tier": "light",
@@ -9668,15 +10489,22 @@
 		{
 			"id": "rate-limiting",
 			"kind": "pattern",
-			"tier": "light",
+			"tier": "deep",
 			"title": "Rate limiting",
+			"short_title": "Rate Limits",
 			"category": "anti-abuse",
 			"summary": "A sliding-window rate limiter factory that produces per-purpose limiters (email, IP, comments, grants). A shared key-value store (Upstash Redis) enforces each cap globally, across every instance; when the store is unavailable an in-process limiter with the same caps takes over, which bounds each key per instance only, so losing the store costs precision, never availability. A store that is merely slow is a separate policy: the request passes by default, or is refused where the limiter opts in.",
 			"when_to_use": "Use whenever an endpoint or action needs abuse-resistant request throttling that keeps bounding callers when the shared store is out of quota or down.",
 			"avoid_when": [
+				"Only a few known callers reach the endpoint: a cap on body size and a deadline are enough",
 				"Login attempts under the default slow-store policy: a slow store lets the request pass. Opt into refusal or decide by the in-process count, and key on account plus address, account, and address separately, so an office behind one address is not locked out"
 			],
-			"alternatives": [],
+			"alternatives": [
+				{
+					"approach": "Limits at the edge or in the firewall",
+					"prefer_when": "the traffic should never reach your code"
+				}
+			],
 			"needs": [
 				{
 					"need": "key-value-store",
@@ -9708,7 +10536,28 @@
 					"note": "One key per IPv6 network, not per address"
 				}
 			],
-			"invariants": [],
+			"invariants": [
+				{
+					"key": "store-loss-still-counts",
+					"text": "When the shared store is missing or fails, production counts in its own memory with the same cap instead of refusing or admitting everyone."
+				},
+				{
+					"key": "slow-is-its-own-policy",
+					"text": "An answer that comes too late follows its own rule, admit or refuse, chosen for each limiter."
+				},
+				{
+					"key": "memory-is-bounded",
+					"text": "The counts in memory have a largest number of keys; the oldest is forgotten first."
+				},
+				{
+					"key": "key-is-a-network",
+					"text": "A caller’s key covers the IPv6 network a visitor owns, and an unknown address still has a key."
+				},
+				{
+					"key": "peek-costs-nothing",
+					"text": "Asking whether an email may be sent uses no slot; sending one does, under the same key."
+				}
+			],
 			"evidence": [
 				{
 					"id": "showcase-showcases-abuse-rate-limits",
@@ -9727,7 +10576,17 @@
 						"createLimiter peek (read without consuming)",
 						"createLocalLimiter"
 					],
-					"covers": [],
+					"covers": [
+						{
+							"invariant": "store-loss-still-counts"
+						},
+						{
+							"invariant": "slow-is-its-own-policy"
+						},
+						{
+							"invariant": "memory-is-bounded"
+						}
+					],
 					"claims": [
 						{
 							"scope": "capability",
@@ -9750,7 +10609,11 @@
 					"kind": "unit-test",
 					"path": "src/lib/server/abuse/ip-bucket.test.ts",
 					"tests": ["normalizeIpKey", "ipLimitKey"],
-					"covers": [],
+					"covers": [
+						{
+							"invariant": "key-is-a-network"
+						}
+					],
 					"claims": [
 						{
 							"scope": "capability",
@@ -9764,7 +10627,11 @@
 					"kind": "unit-test",
 					"path": "src/lib/server/abuse/rate-limit/per-email.test.ts",
 					"tests": ["checkEmailRateLimit", "recordEmailSend"],
-					"covers": [],
+					"covers": [
+						{
+							"invariant": "peek-costs-nothing"
+						}
+					],
 					"claims": [
 						{
 							"scope": "capability",
@@ -9774,7 +10641,13 @@
 					"environments": ["node"]
 				}
 			],
-			"emulation_notes": [],
+			"emulation_notes": [
+				"Give each purpose its own limiter and prefix. One shared bucket lets a busy search lock the sign-in.",
+				"Answer 429 with Retry-After and the same body shape as every other error.",
+				"Take the caller’s address from the platform’s trusted header, not from the first entry of X-Forwarded-For, which a caller can write.",
+				"Refuse on a slow store only where few guesses matter (a six-digit code). Everywhere else a slow store would shut out all visitors.",
+				"One instance needs no shared store: the limiter in memory is the whole pattern."
+			],
 			"risk": "medium — throttling correctness affects both abuse defense and legitimate-user access"
 		},
 		{
@@ -10236,6 +11109,13 @@
 						}
 					],
 					"environments": ["node", "pglite"]
+				},
+				{
+					"id": "showcase-showcases-privacy",
+					"kind": "showcase",
+					"path": "/showcases/privacy",
+					"covers": [],
+					"environments": ["browser"]
 				}
 			],
 			"emulation_notes": [],
@@ -10541,8 +11421,9 @@
 		{
 			"id": "visitor-style-resolution",
 			"kind": "pattern",
-			"tier": "light",
+			"tier": "deep",
 			"title": "Visitor style resolution",
+			"short_title": "Visitor Style",
 			"category": "app-shell",
 			"summary": "Per-visitor palette, typography and radius resolution: a randomizer over pre-validated, WCAG-compliant sets, a manual picker and optional saved custom palettes, kept orthogonal to the dark/light theme and deliberately without a site-wide brand lock.",
 			"when_to_use": "Use when a visitor's own style preference should drive theming instead of a fixed site-wide brand, or when playground surfaces benefit from memorable visual variation without harming accessibility.",
@@ -10560,7 +11441,14 @@
 					"why": "v10r persists the picked style in Postgres; a cookie serves the pattern equally"
 				}
 			],
-			"capabilities": ["style resolution", "custom palettes", "randomizer", "style randomization", "palette selection"],
+			"capabilities": [
+				"style resolution",
+				"custom palettes",
+				"randomizer",
+				"style randomization",
+				"palette selection",
+				"light and dark theme"
+			],
 			"keywords": [
 				"theming",
 				"palette",
@@ -10628,9 +11516,30 @@
 				{
 					"path": "src/lib/state/style.svelte.ts",
 					"note": "The picked style in the browser"
+				},
+				{
+					"path": "src/app.html",
+					"note": "Sets theme and style before the first paint"
 				}
 			],
-			"invariants": [],
+			"invariants": [
+				{
+					"key": "one-choice-one-change",
+					"text": "Changing the palette, the type or the corners leaves the other choices alone, and none of them touches light or dark."
+				},
+				{
+					"key": "registered-styles-only",
+					"text": "A random pick comes from the registered, checked sets and from nothing else."
+				},
+				{
+					"key": "file-page-matches-server",
+					"text": "A page served as a file resolves theme and style from the same cookies the server reads."
+				},
+				{
+					"key": "theme-before-paint",
+					"text": "Light or dark is set before the first paint; “system” follows the device while the page is open."
+				}
+			],
 			"evidence": [
 				{
 					"id": "showcase-showcases-shell-style",
@@ -10678,7 +11587,16 @@
 					"kind": "unit-test",
 					"path": "src/lib/state/device-shell.test.ts",
 					"tests": ["device shell"],
-					"covers": [],
+					"covers": [
+						{
+							"invariant": "registered-styles-only",
+							"partial": "that the ids are the same; the contrast of the sets is checked elsewhere"
+						},
+						{
+							"invariant": "file-page-matches-server",
+							"partial": "registered styles; a custom palette is resolved by the server"
+						}
+					],
 					"claims": [
 						{
 							"scope": "capability",
@@ -10692,7 +11610,12 @@
 					"kind": "unit-test",
 					"path": "src/lib/styles/random/style-config.test.ts",
 					"tests": ["mergeStyleConfig"],
-					"covers": [],
+					"covers": [
+						{
+							"invariant": "one-choice-one-change",
+							"partial": "the three style choices; that the theme is separate is not run"
+						}
+					],
 					"claims": [
 						{
 							"scope": "capability",
@@ -10700,9 +11623,29 @@
 						}
 					],
 					"environments": ["node"]
+				},
+				{
+					"id": "showcase-showcases-ui-decorative-backgrounds",
+					"kind": "showcase",
+					"path": "/showcases/ui/decorative/backgrounds",
+					"covers": [],
+					"environments": ["browser"]
+				},
+				{
+					"id": "showcase-showcases-ui-decorative-ornaments",
+					"kind": "showcase",
+					"path": "/showcases/ui/decorative/ornaments",
+					"covers": [],
+					"environments": ["browser"]
 				}
 			],
-			"emulation_notes": [],
+			"emulation_notes": [
+				"Only light and dark needed? Take the theme part alone: three modes (light, dark, system), a cookie, one class on the root element set by an inline script, and colours as custom properties.",
+				"Set the class in the document head. Set by the running app, every dark reader gets a white flash.",
+				"Name colours by role (surface, text, primary) and define each role for both themes. A component that names a colour is wrong in one of them.",
+				"Set color-scheme together with the class, or scrollbars and form controls stay light.",
+				"Clean a visitor’s own palette against a list of allowed names and a strict colour format before it reaches a style element."
+			],
 			"risk": "low — cosmetic per-visitor theming, no sensitive data involved"
 		},
 		{
@@ -15297,6 +16240,13 @@
 						}
 					],
 					"environments": ["node"]
+				},
+				{
+					"id": "showcase-showcases-viz",
+					"kind": "showcase",
+					"path": "/showcases/viz",
+					"covers": [],
+					"environments": ["browser"]
 				}
 			],
 			"emulation_notes": [],
@@ -17456,6 +18406,13 @@
 						}
 					],
 					"environments": ["node"]
+				},
+				{
+					"id": "showcase-showcases-3d-product-browser-glyphs",
+					"kind": "showcase",
+					"path": "/showcases/3d/product-browser/glyphs",
+					"covers": [],
+					"environments": ["browser"]
 				}
 			],
 			"emulation_notes": [
@@ -17696,13 +18653,26 @@
 		{
 			"id": "blog-engine",
 			"kind": "pattern",
-			"tier": "light",
+			"tier": "deep",
 			"title": "Blog engine",
+			"short_title": "Blog",
 			"category": "content",
 			"summary": "A DB-backed blog system with posts, immutable revisions, and locale-aware publishing supporting multiple authors.",
 			"when_to_use": "Use when building a real content/blog section that needs draft/publish workflows and per-locale revisions.",
-			"avoid_when": [],
-			"alternatives": [],
+			"avoid_when": [
+				"A handful of posts by one developer: markdown files in the repository, built into pages, need no database"
+			],
+			"alternatives": [
+				{
+					"approach": "Markdown files built into static pages",
+					"prefer_when": "the authors work in the repository and a release per post is fine",
+					"pattern": "prerendered-docs-site"
+				},
+				{
+					"approach": "A hosted content system",
+					"prefer_when": "editors need previews, roles and media handling from day one"
+				}
+			],
 			"needs": [
 				"relational-db",
 				{
@@ -17744,7 +18714,28 @@
 					"kind": "dir"
 				}
 			],
-			"invariants": [],
+			"invariants": [
+				{
+					"key": "readers-see-published",
+					"text": "Readers get the published revision in their language; a later draft stays out of sight."
+				},
+				{
+					"key": "unrendered-is-not-published",
+					"text": "A revision that could not be rendered keeps its text and cannot be published."
+				},
+				{
+					"key": "own-images-only",
+					"text": "Publishing makes the post’s own images public and never another author’s."
+				},
+				{
+					"key": "unpublish-keeps-thread",
+					"text": "A post with comments can be taken offline, and its thread stays."
+				},
+				{
+					"key": "addresses-are-real",
+					"text": "The list of public addresses names a post only in the languages it is published in, and no draft."
+				}
+			],
 			"evidence": [
 				{
 					"id": "showcase-blog",
@@ -17758,7 +18749,23 @@
 					"id": "publication",
 					"kind": "db-test",
 					"path": "src/lib/server/blog/publication.pglite.test.ts",
-					"covers": [],
+					"covers": [
+						{
+							"invariant": "readers-see-published"
+						},
+						{
+							"invariant": "unrendered-is-not-published"
+						},
+						{
+							"invariant": "own-images-only"
+						},
+						{
+							"invariant": "unpublish-keeps-thread"
+						},
+						{
+							"invariant": "addresses-are-real"
+						}
+					],
 					"claims": [
 						{
 							"scope": "capability",
@@ -17770,11 +18777,21 @@
 						}
 					],
 					"environments": ["node", "pglite"],
-					"tests": ["publishing a revision", "the images of a published post", "unpublishing a post"],
+					"tests": [
+						"publishing a revision",
+						"the images of a published post",
+						"unpublishing a post",
+						"the addresses of published posts"
+					],
 					"note": "Runs on PGlite."
 				}
 			],
-			"emulation_notes": [],
+			"emulation_notes": [
+				"Never edit a published text in place. Save a new revision and move one pointer; the way back is the same pointer.",
+				"Render the markdown when it is saved and store the HTML. Readers then cost one read, and a broken text fails for its author and not for them.",
+				"Start with one language and one author if that is what you have: the revision table and the published pointer are the part worth taking.",
+				"Give every post a stable address and redirect the old one when its title changes."
+			],
 			"risk": "medium — persists content revisions across locales, multi-author permissions"
 		},
 		{
@@ -18442,6 +19459,20 @@
 						}
 					],
 					"environments": ["node"]
+				},
+				{
+					"id": "showcase-showcases-ui-splits-reorderable",
+					"kind": "showcase",
+					"path": "/showcases/ui/splits/reorderable",
+					"covers": [],
+					"environments": ["browser"]
+				},
+				{
+					"id": "showcase-showcases-ui-splits-resizable",
+					"kind": "showcase",
+					"path": "/showcases/ui/splits/resizable",
+					"covers": [],
+					"environments": ["browser"]
 				}
 			],
 			"emulation_notes": [
@@ -19347,6 +20378,27 @@
 					],
 					"environments": ["browser"],
 					"note": "Runs via bun run test:browser against a production build, outside validate."
+				},
+				{
+					"id": "showcase-showcases-supply-desk-adaptive",
+					"kind": "showcase",
+					"path": "/showcases/supply/desk/adaptive",
+					"covers": [],
+					"environments": ["browser"]
+				},
+				{
+					"id": "showcase-showcases-supply-desk-eager",
+					"kind": "showcase",
+					"path": "/showcases/supply/desk/eager",
+					"covers": [],
+					"environments": ["browser"]
+				},
+				{
+					"id": "showcase-showcases-supply-inspector",
+					"kind": "showcase",
+					"path": "/showcases/supply/inspector",
+					"covers": [],
+					"environments": ["browser"]
 				}
 			],
 			"emulation_notes": [
@@ -21143,6 +22195,13 @@
 					"id": "showcase-showcases-velocity-data",
 					"kind": "showcase",
 					"path": "/showcases/velocity/data",
+					"covers": [],
+					"environments": ["browser"]
+				},
+				{
+					"id": "showcase-showcases-velocity-overview",
+					"kind": "showcase",
+					"path": "/showcases/velocity/overview",
 					"covers": [],
 					"environments": ["browser"]
 				}
@@ -24422,7 +25481,11 @@
 					"id": "held-results",
 					"kind": "unit-test",
 					"path": "scripts/perf/held-results/held-results.test.ts",
-					"tests": ["a count limit", "the measured counts of this tree", "the results of the three excellence programs"],
+					"tests": [
+						"a count limit",
+						"the measured counts of this tree",
+						"the results of the three excellence programs"
+					],
 					"covers": [],
 					"claims": [
 						{
@@ -24997,6 +26060,181 @@
 				"Put the rate limiter in the route before the fan-out, and keep it bounded when its store is down (a local count, never a pass-through): a check spends every live source's quota, so an unprotected endpoint is a quota-exhaustion lever."
 			],
 			"risk": "medium — upstream contracts change without notice; EUIPO subscription approval takes days and its Sandbox runs on separate hosts"
+		},
+		{
+			"id": "one-time-payment",
+			"kind": "pattern",
+			"tier": "deep",
+			"title": "One-time payment",
+			"short_title": "Payment",
+			"category": "integrations",
+			"summary": "A single card payment through the provider’s hosted checkout: the server fixes the amount, opens an attempt and sends the visitor away; only the provider’s signed event, never the return page, marks it paid, and it counts once. v10r runs it in Stripe’s test mode only.",
+			"when_to_use": "Use to take one payment for a fixed or bounded amount: a donation, a ticket, a small shop order, without handling card data yourself.",
+			"avoid_when": [
+				"Subscriptions, saved cards or refunds are the job: this record has no billing cycle, stored method or money going back",
+				"Payment is taken in person or by invoice"
+			],
+			"alternatives": [
+				{
+					"approach": "A payment link made in the provider’s dashboard",
+					"prefer_when": "a few products, and nobody needs the result in your database"
+				},
+				{
+					"approach": "A merchant of record (sells in its own name and handles sales tax)",
+					"prefer_when": "you sell digital goods to many countries"
+				}
+			],
+			"needs": [
+				"relational-db",
+				"external-api",
+				{
+					"need": "key-value-store",
+					"level": "implementation",
+					"why": "v10r limits deliveries to the webhook address with its shared limiter"
+				}
+			],
+			"capabilities": ["one-time payments", "hosted checkout", "payment webhooks"],
+			"keywords": ["payment", "stripe", "checkout", "webhook signature", "donation", "idempotency key", "card", "pay"],
+			"builds_on": [],
+			"composes": [],
+			"specializes": null,
+			"references": [],
+			"docs": [
+				{
+					"path": "docs/blueprint/payments/walkthrough.md"
+				}
+			],
+			"code": [
+				{
+					"path": "src/lib/server/payments/contract.ts",
+					"note": "Attempt, provider and store as provider-neutral types"
+				},
+				{
+					"path": "src/lib/server/payments/contribution.ts",
+					"note": "Start an attempt, record an event"
+				},
+				{
+					"path": "src/lib/server/payments/attempt-lifecycle.ts",
+					"note": "What an event may change"
+				},
+				{
+					"path": "src/lib/server/payments/sql-payment-store.ts",
+					"note": "The rules again as database constraints"
+				},
+				{
+					"path": "src/lib/server/payments/stripe.adapter.ts",
+					"note": "Test-mode checkout and signature check"
+				},
+				{
+					"path": "src/routes/api/webhooks/stripe/+server.ts"
+				}
+			],
+			"invariants": [
+				{
+					"key": "signed-event-decides",
+					"text": "Only an event whose signature was verified marks a payment paid. The return page reads and changes nothing."
+				},
+				{
+					"key": "credited-once",
+					"text": "An attempt earns at most one credit, however often, in whatever order or at the same time its events arrive."
+				},
+				{
+					"key": "settled-is-final",
+					"text": "Paid, failed and expired never change again; money that arrives after a failure or an expiry is reported as a conflict, not credited."
+				},
+				{
+					"key": "server-fixes-amount",
+					"text": "The server checks amount and currency before anything is written or sent, and an event with another amount is recorded without credit."
+				},
+				{
+					"key": "retry-is-same-attempt",
+					"text": "The same request key leads to the same attempt and the same checkout; after an unclear answer the retry reuses the provider’s idempotency key."
+				},
+				{
+					"key": "owner-reads-own",
+					"text": "An attempt is shown only to the person who started it."
+				}
+			],
+			"evidence": [
+				{
+					"id": "payment-core",
+					"kind": "db-test",
+					"path": "src/lib/server/payments/payments.pglite.test.ts",
+					"covers": [
+						{
+							"invariant": "credited-once"
+						},
+						{
+							"invariant": "settled-is-final"
+						},
+						{
+							"invariant": "server-fixes-amount"
+						},
+						{
+							"invariant": "retry-is-same-attempt"
+						}
+					],
+					"environments": ["node", "pglite"]
+				},
+				{
+					"id": "hosted-checkout",
+					"kind": "db-test",
+					"path": "src/lib/server/payments/stripe-sandbox.pglite.test.ts",
+					"covers": [
+						{
+							"invariant": "signed-event-decides",
+							"partial": "against a stand-in for Stripe; no real delivery arrives"
+						},
+						{
+							"invariant": "credited-once"
+						},
+						{
+							"invariant": "owner-reads-own"
+						}
+					],
+					"environments": ["node", "pglite"]
+				},
+				{
+					"id": "delivery-signature",
+					"kind": "unit-test",
+					"path": "src/lib/server/payments/stripe.adapter.test.ts",
+					"tests": ["reading a Stripe sandbox delivery"],
+					"covers": [
+						{
+							"invariant": "signed-event-decides",
+							"partial": "the signature check; signed here with a test secret"
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "every-status-and-event",
+					"kind": "unit-test",
+					"path": "src/lib/server/payments/attempt-lifecycle.exhaustive.test.ts",
+					"covers": [
+						{
+							"invariant": "settled-is-final"
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "showcase-showcases-payment-walkthrough",
+					"kind": "showcase",
+					"path": "/showcases/payment-walkthrough",
+					"covers": [],
+					"environments": ["browser"]
+				}
+			],
+			"emulation_notes": [
+				"Check the signature over the raw body, before any JSON parsing. A parsed and re-written body has another signature.",
+				"Store the event id with a unique constraint in the same transaction as the credit. Providers send events again, out of order, and two at once.",
+				"Answer the provider quickly with 2xx once the event is recorded, also for one that changes nothing. Any other answer makes it try again for days.",
+				"Show “we are confirming your payment” on the return page until the event arrived; it can take minutes with bank methods.",
+				"Money is whole cents as an integer with its currency, never a decimal number.",
+				"Before real money: a live key, receipts, refunds, tax and the legal texts are yours to add. v10r has run none of them."
+			],
+			"risk": "high — money; v10r proves the flow in test mode and against a stand-in, never with a live key"
 		},
 		{
 			"id": "source-of-truth-gate",
@@ -29907,6 +31145,13 @@
 						}
 					],
 					"environments": ["node"]
+				},
+				{
+					"id": "showcase-showcases-experiences",
+					"kind": "showcase",
+					"path": "/showcases/experiences",
+					"covers": [],
+					"environments": ["browser"]
 				}
 			],
 			"emulation_notes": [

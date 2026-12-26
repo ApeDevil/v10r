@@ -69,7 +69,7 @@ _What each check covers and its current result (generated ledger)._
 **References (context only, never a step)**
 
 - [Static delivery](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/static-delivery.md) — What stays open: a page that is the same for every caller is a file, and no entitlement decides who reads it.
-- [Rate limiting](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/rate-limiting.md) — The bounds per address and per class the admission walks; a limiter that still counts when its store is gone.
+- [Rate limiting](rate-limiting.md) — The bounds per address and per class the admission walks; a limiter that still counts when its store is gone.
 - [AI daily token budget](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/ai-token-budget.md) — The pool an admitted model call is charged to: the account's own, or the one people without an account share.
 - [Data Meaning Efficiency](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/data-meaning-efficiency.md) — The other half of the program: who may spend is decided apart from what is measured, and neither reads the other.
 - [Consent-gated sessions](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/consent-gated-sessions.md) — Analytics consent is its own question; declining it never removes an allowance.

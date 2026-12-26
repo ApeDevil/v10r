@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Data Viz · **Tier:** light · **Maturity (derived):** demonstrated (health: 4 unverified-showcase) · **Risk:** low — frontend only
+**Category:** Data Viz · **Tier:** light · **Maturity (derived):** demonstrated (health: 5 unverified-showcase) · **Risk:** low — frontend only
 
 Svelte components over specialised renderers, each loaded only in the browser: Chart.js charts and scatter plots with an SSR-safe canvas lifecycle, dependency-free SVG mini charts, a canvas heatmap, @xyflow flow and state diagrams, MapLibre maps with GeoJSON choropleths, and a waterfall of timed spans.
 
@@ -59,6 +59,7 @@ _What each check covers and its current result (generated ledger)._
 - [`/showcases/viz/plots`](/showcases/viz/plots) — Plots
 - [`/showcases/viz/diagrams`](/showcases/viz/diagrams) — Diagrams
 - [`/showcases/viz/maps`](/showcases/viz/maps) — Maps
+- [`/showcases/viz`](/showcases/viz)
 
 ## Relationships
 

@@ -4,7 +4,7 @@
  * (`excerpts.ts`) and by the build-time snapshot generator (`scripts/mcp/build-public-excerpts.ts`)
  * — one source of truth, so the snapshot and the runtime gate can never disagree.
  */
-import { DEEP_PATTERNS, type RegRef } from '#lib/server/patterns/index.ts';
+import { PATTERNS, type RegRef } from '#lib/server/patterns/index.ts';
 
 /** Files this size or larger are never snapshotted/served. */
 export const MAX_FILE_BYTES = 2 * 1024 * 1024;
@@ -39,36 +39,37 @@ export function isFileRef(ref: RegRef): boolean {
 	return !path.endsWith('/') && last.includes('.');
 }
 
-/**
- * Sorted, deduplicated list of registry-referenced, non-secret file paths.
- *
- * DEEP tier only. Measured before the two-tier split: including the 125 light
- * index rows would pull ~93 docs files (1.28 MB) + ~57 code files (0.38 MB)
- * into the committed snapshot — 73 files / 784 KB → ~220 files / ~2.5 MB inlined
- * into the Vercel function bundle, with every docs edit dirtying the snapshot.
- * Light-record docs stay agent-reachable as raw markdown via the public `.md`
- * layer (`/docs/<path>.md`) at zero bundle cost.
- */
-export function deriveExcerptAllowlist(): string[] {
-	const allow = new Set<string>();
-	for (const pattern of DEEP_PATTERNS) {
+export const MAX_SERVED_DIRECTORY_BYTES = 128 * 1024;
+
+const isSecretPath = (path: string) => SECRET_DENY.some((rx) => rx.test(path));
+
+function citedRefs(): RegRef[] {
+	return PATTERNS.flatMap((pattern) => [
+		...pattern.docs,
+		...pattern.code,
 		// Evidence files (tests, specs, scripts) are excerptable; showcase routes and live endpoints are not files.
-		const evidenceRefs: RegRef[] = pattern.evidence
+		...pattern.evidence
 			.filter((entry) => entry.kind !== 'showcase' && entry.kind !== 'live-check')
-			.map((entry) => ({ path: entry.path, kind: 'file' }));
-		for (const ref of [...pattern.docs, ...pattern.code, ...evidenceRefs]) {
-			if (!isFileRef(ref)) continue;
-			const path = excerptPath(ref.path);
-			if (SECRET_DENY.some((rx) => rx.test(path))) continue;
-			allow.add(path);
-		}
-	}
-	return [...allow].sort();
+			.map((entry): RegRef => ({ path: entry.path, kind: 'file' })),
+	]);
 }
 
-/** The exact set of repo-relative paths the hosted endpoint will excerpt. */
+/** Sorted, deduplicated, non-secret file paths that any registry record cites. */
+export function deriveExcerptAllowlist(): string[] {
+	const cited = citedRefs()
+		.filter(isFileRef)
+		.map((ref) => excerptPath(ref.path));
+	return [...new Set(cited)].filter((path) => !isSecretPath(path)).sort();
+}
+
+export function deriveCitedDirectories(): string[] {
+	const cited = citedRefs()
+		.filter((ref) => ref.kind === 'dir')
+		.map((ref) => directoryPath(ref.path));
+	return [...new Set(cited)].filter((path) => !isSecretPath(path)).sort();
+}
+
+export const directoryPath = (path: string) => excerptPath(path).replace(/\/+$/, '');
+
+/** The files that cards cite by name; the files of a cited directory are in the snapshot's own list. */
 export const EXCERPT_ALLOWLIST: ReadonlySet<string> = new Set(deriveExcerptAllowlist());
-
-export function isAllowlisted(path: string): boolean {
-	return EXCERPT_ALLOWLIST.has(path);
-}

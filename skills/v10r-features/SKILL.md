@@ -1,10 +1,10 @@
 ---
 name: v10r-features
-description: "v10r reference patterns for Features in SvelteKit + TypeScript apps (Analytics; Notifications; Jobs & Scheduling; PWA; Data Viz; 3D; Content & Blog; Desk Workspace; External Integrations). Use when designing, building or reviewing: pageview tracking, consent management, user journeys, funnel analysis, scheduled rollup, notification routing, channel providers, sse stream, settings matrix, background jobs, web manifest, service worker, update prompt, web push, bar/line/pie charts, force-directed layout, declarative three.js scenes — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 39 patterns, 12 with full emulation cards."
+description: "v10r reference patterns for Features in SvelteKit + TypeScript apps (Analytics; Notifications; Jobs & Scheduling; PWA; Data Viz; 3D; Content & Blog; Desk Workspace; External Integrations). Use when designing, building or reviewing: pageview tracking, consent management, user journeys, funnel analysis, scheduled rollup, notification routing, channel providers, sse stream, settings matrix, background jobs, web manifest, service worker, update prompt, web push, bar/line/pie charts, force-directed layout, declarative three.js scenes — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 40 patterns, 14 with full emulation cards."
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "5b7b882430034076"
+  registry-digest: "56038313496c5884"
   generated: "true"
 ---
 
@@ -92,7 +92,9 @@ Maturity is derived from the evidence, never declared: **proven** = every declar
 
 ### Content & Blog
 
-- Blog engine (`blog-engine`, **demonstrated**) — A DB-backed blog system with posts, immutable revisions, and locale-aware publishing supporting…
+- **[Blog engine](references/blog-engine.md)** (proven · needs required relational-db · conditional object-storage) — A DB-backed blog system with posts, immutable revisions, and locale-aware publishing supporting multiple authors.
+  - Use when building a real content/blog section that needs draft/publish workflows and per-locale revisions.
+  - Avoid when: A handful of posts by one developer: markdown files in the repository, built into pages, need no database
 - Comments (`comments`, **demonstrated**) — A flat, per-locale comment system with a short author edit window and admin moderation…
 - Markdown pipeline and custom syntax (`markdown-pipeline`, **demonstrated**) — A remark/rehype-based markdown rendering pipeline that sanitizes its output and adds custom…
 - Markdown editor (`markdown-editor`, **demonstrated**) — A plain-text markdown editor panel with immutable saves, a publish confirmation and a live…
@@ -120,3 +122,6 @@ Maturity is derived from the evidence, never declared: **proven** = every declar
 - **[Name check](references/name-check.md)** (**demonstrated** · needs conditional key-value-store) — Checks a proposed name against trademark registries, company registers and domains through a protected public endpoint: the IP…
   - Use when users check a proposed product or company name against several registries at once and need an honest, partial-coverage…
   - Avoid when: The caller needs an authoritative verdict such as legal clearance — the report only describes what was found and where it could…
+- **[One-time payment](references/one-time-payment.md)** (**demonstrated** · needs required relational-db, external-api · v10r's implementation uses key-value-store) — A single card payment through the provider’s hosted checkout: the server fixes the amount, opens an attempt and sends the…
+  - Use to take one payment for a fixed or bounded amount: a donation, a ticket, a small shop order, without handling card data…
+  - Avoid when: Subscriptions, saved cards or refunds are the job: this record has no billing cycle, stored method or money going back
