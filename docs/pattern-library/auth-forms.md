@@ -10,7 +10,7 @@ category: "Forms & Validation"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Forms & Validation · **Tier:** deep · **Maturity (derived):** implemented (health: 4 not-run · 1 unverified-showcase) · 0/4 invariants verified · **Risk:** medium — authentication flow, delegated to Better Auth client
+**Category:** Forms & Validation · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 1/4 invariants verified, 3 partial · **Risk:** medium — authentication flow, delegated to Better Auth client
 
 Passwordless login (magic link + OTP) and OAuth forms built directly on the Better Auth client instead of Superforms, since Better Auth already handles rate limiting and token validation.
 
@@ -48,10 +48,10 @@ Passwordless login (magic link + OTP) and OAuth forms built directly on the Bett
 
 _What each check covers and its current result (generated ledger)._
 
-- browser-test `tests/browser/one-time-code-input.spec.ts` (1 selected test group) — not executed · covers code-entry-takes-a-paste ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/one-time-code-input.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/one-time-code-input.spec.ts))
-- unit-test `src/lib/utils/safe-path.test.ts` (1 selected test group) — not executed · covers return-stays-on-site (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/utils/safe-path.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/utils/safe-path.test.ts))
-- unit-test `src/lib/server/auth/authorization-request.test.ts` (1 selected test group) — not executed · covers outside-request-resumes (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/authorization-request.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/authorization-request.test.ts))
-- db-test `src/lib/server/auth/email-sign-in.pglite.test.ts` (2 selected test groups) — not executed · covers server-decides (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/email-sign-in.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/email-sign-in.pglite.test.ts))
+- browser-test `tests/browser/one-time-code-input.spec.ts` (1 selected test group) — verifies (passed, current) · covers code-entry-takes-a-paste ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/one-time-code-input.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/one-time-code-input.spec.ts))
+- unit-test `src/lib/utils/safe-path.test.ts` (1 selected test group) — partially verifies (passed, current) · covers return-stays-on-site (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/utils/safe-path.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/utils/safe-path.test.ts))
+- unit-test `src/lib/server/auth/authorization-request.test.ts` (1 selected test group) — partially verifies (passed, current) · covers outside-request-resumes (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/authorization-request.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/authorization-request.test.ts))
+- db-test `src/lib/server/auth/email-sign-in.pglite.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers server-decides (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/email-sign-in.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/email-sign-in.pglite.test.ts))
 
 ## Proof
 
@@ -59,10 +59,10 @@ _What each check covers and its current result (generated ledger)._
 
 ## Invariants
 
-- `return-stays-on-site` [not verified] After sign-in the visitor goes only to an address on this site; any other return address is replaced by the account page.
-- `outside-request-resumes` [not verified] A sign-in that an outside application asked for goes back to exactly that request, query included.
-- `code-entry-takes-a-paste` [not verified] A pasted or autofilled one-time code fills the whole code, and only digits are kept.
-- `server-decides` [not verified] Expiry, wrong guesses and sending limits are decided by the auth server; the form only shows the answer.
+- `return-stays-on-site` [partially verified] After sign-in the visitor goes only to an address on this site; any other return address is replaced by the account page.
+- `outside-request-resumes` [partially verified] A sign-in that an outside application asked for goes back to exactly that request, query included.
+- `code-entry-takes-a-paste` [verified] A pasted or autofilled one-time code fills the whole code, and only digits are kept.
+- `server-decides` [partially verified] Expiry, wrong guesses and sending limits are decided by the auth server; the form only shows the answer.
 
 ## Emulation notes
 

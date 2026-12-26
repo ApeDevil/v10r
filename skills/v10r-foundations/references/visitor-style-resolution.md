@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** App Shell & Navigation · **Tier:** deep · **Maturity (derived):** implemented (health: 1 stale · 2 invalid-observation · 5 unverified-showcase) · 0/4 invariants verified · **Risk:** low — cosmetic per-visitor theming, no sensitive data involved
+**Category:** App Shell & Navigation · **Tier:** deep · **Maturity (derived):** demonstrated (health: 4 unverified-showcase) · 0/4 invariants verified, 3 partial · **Risk:** low — cosmetic per-visitor theming, no sensitive data involved
 
 Per-visitor palette, typography and radius resolution: a randomizer over pre-validated, WCAG-compliant sets, a manual picker and optional saved custom palettes, kept orthogonal to the dark/light theme and deliberately without a site-wide brand lock.
 
@@ -44,9 +44,9 @@ Per-visitor palette, typography and radius resolution: a randomizer over pre-val
 
 _What each check covers and its current result (generated ledger)._
 
-- browser-test `tests/browser/ui-showcases.spec.ts` (1 selected test group) — stale · claims: Ornaments take the primary colour of the visitor's palette. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/ui-showcases.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/ui-showcases.spec.ts))
-- unit-test `src/lib/state/device-shell.test.ts` (1 selected test group) — invalid observation · covers registered-styles-only (partly), file-page-matches-server (partly) · claims: A static page resolves theme, width and style from the cookies the server reads ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/device-shell.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/device-shell.test.ts))
-- unit-test `src/lib/styles/random/style-config.test.ts` (1 selected test group) — invalid observation · covers one-choice-one-change (partly) · claims: Changing one style dimension leaves the others alone ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/styles/random/style-config.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/styles/random/style-config.test.ts))
+- browser-test `tests/browser/ui-showcases.spec.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Ornaments take the primary colour of the visitor's palette. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/ui-showcases.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/ui-showcases.spec.ts))
+- unit-test `src/lib/state/device-shell.test.ts` (1 selected test group) — partially verifies (passed, current) · covers registered-styles-only (partly), file-page-matches-server (partly) · claims: A static page resolves theme, width and style from the cookies the server reads ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/device-shell.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/device-shell.test.ts))
+- unit-test `src/lib/styles/random/style-config.test.ts` (1 selected test group) — partially verifies (passed, current) · covers one-choice-one-change (partly) · claims: Changing one style dimension leaves the others alone ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/styles/random/style-config.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/styles/random/style-config.test.ts))
 
 ## Proof
 
@@ -58,9 +58,9 @@ _What each check covers and its current result (generated ledger)._
 
 ## Invariants
 
-- `one-choice-one-change` [not verified] Changing the palette, the type or the corners leaves the other choices alone, and none of them touches light or dark.
-- `registered-styles-only` [not verified] A random pick comes from the registered, checked sets and from nothing else.
-- `file-page-matches-server` [not verified] A page served as a file resolves theme and style from the same cookies the server reads.
+- `one-choice-one-change` [partially verified] Changing the palette, the type or the corners leaves the other choices alone, and none of them touches light or dark.
+- `registered-styles-only` [partially verified] A random pick comes from the registered, checked sets and from nothing else.
+- `file-page-matches-server` [partially verified] A page served as a file resolves theme and style from the same cookies the server reads.
 - `theme-before-paint` [not verified] Light or dark is set before the first paint; “system” follows the device while the page is open.
 
 ## Emulation notes

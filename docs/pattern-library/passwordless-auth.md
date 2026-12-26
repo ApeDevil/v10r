@@ -10,7 +10,7 @@ category: "Identity & Access"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Identity & Access · **Tier:** deep · **Maturity (derived):** implemented (health: 1 invalid-observation · 1 unverified-showcase) · 0/5 invariants verified · **Risk:** medium — external managed service (email delivery)
+**Category:** Identity & Access · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 4/5 invariants verified, 1 partial · **Risk:** medium — external managed service (email delivery)
 
 Session-based authentication through Better Auth with a magic link or a six-digit code, each its own single-use email that expires in five minutes, with no passwords stored.
 
@@ -45,7 +45,7 @@ Session-based authentication through Better Auth with a magic link or a six-digi
 
 _What each check covers and its current result (generated ledger)._
 
-- db-test `src/lib/server/auth/email-sign-in.pglite.test.ts` — invalid observation · covers works-once-and-expires, few-guesses, bound-to-address, same-answer-for-everyone (partly), banned-gets-nothing · claims: A code and a link each sign in once and expire; a code dies after three wrong guesses and works only for its own address; known and unknown addresses get the same answer; a banned account gets no session. With the mail provider failing, a link request answers 500 while a code request still answers success. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/email-sign-in.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/email-sign-in.pglite.test.ts))
+- db-test `src/lib/server/auth/email-sign-in.pglite.test.ts` — verifies (passed, current) · covers works-once-and-expires, few-guesses, bound-to-address, same-answer-for-everyone (partly), banned-gets-nothing · claims: A code and a link each sign in once and expire; a code dies after three wrong guesses and works only for its own address; known and unknown addresses get the same answer; a banned account gets no session. With the mail provider failing, a link request answers 500 while a code request still answers success. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/email-sign-in.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/email-sign-in.pglite.test.ts))
 
 ## Proof
 
@@ -53,11 +53,11 @@ _What each check covers and its current result (generated ledger)._
 
 ## Invariants
 
-- `works-once-and-expires` [not verified] A code or a link signs in once and dies after five minutes.
-- `few-guesses` [not verified] After three wrong guesses a code is dead, the right one included.
-- `bound-to-address` [not verified] A code works only for the address it was sent to.
-- `same-answer-for-everyone` [not verified] A request for a known and an unknown address gets the same status and body.
-- `banned-gets-nothing` [not verified] A banned account gets no session from a valid code or link.
+- `works-once-and-expires` [verified] A code or a link signs in once and dies after five minutes.
+- `few-guesses` [verified] After three wrong guesses a code is dead, the right one included.
+- `bound-to-address` [verified] A code works only for the address it was sent to.
+- `same-answer-for-everyone` [partially verified] A request for a known and an unknown address gets the same status and body.
+- `banned-gets-nothing` [verified] A banned account gets no session from a valid code or link.
 
 ## Emulation notes
 
