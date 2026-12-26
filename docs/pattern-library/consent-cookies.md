@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Admin & Privacy · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 stale · 1 unverified-showcase) · **Risk:** medium — consent bugs cause non-compliant cookie writes
+**Category:** Admin & Privacy · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** medium — consent bugs cause non-compliant cookie writes
 
 Client-side consent state and a consent banner component that gate non-essential cookie and storage writes, as ePrivacy/TDDDG require.
 
@@ -36,7 +36,7 @@ Client-side consent state and a consent banner component that gate non-essential
 _What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/state/consent.svelte.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Consent starts undecided and resets to undecided, never to a granted tier. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/consent.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/consent.svelte.test.ts))
-- db-test `src/lib/server/analytics/analytics.pglite.test.ts` (2 selected test groups) — stale · claims: A missing, unknown or retired tier counts as no consent. The analytics session cookie is set only with analytics consent and deleted on the next request after it is withdrawn. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/analytics/analytics.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/analytics/analytics.pglite.test.ts))
+- db-test `src/lib/server/analytics/analytics.pglite.test.ts` (2 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: A missing, unknown or retired tier counts as no consent. The analytics session cookie is set only with analytics consent and deleted on the next request after it is withdrawn. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/analytics/analytics.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/analytics/analytics.pglite.test.ts))
 
 ## Proof
 
