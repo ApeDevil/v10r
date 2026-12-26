@@ -29992,19 +29992,17 @@
 			"record": "testing-infrastructure",
 			"kind": "unit-test",
 			"lane": "vitest",
-			"result": "failed",
+			"result": "passed",
 			"counts": {
-				"passed": 63,
-				"failed": 1,
+				"passed": 64,
+				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
 				"skipped": 0,
 				"missing": 0
 			},
 			"missing": [],
-			"failures": [
-				"naming gate > gives every i18n key a namespace: prefix the key with its area — the key space is flat and global: expected [ 'error_elsewhere_search', …(3) ] to deeply equal []"
-			],
+			"failures": [],
 			"covers": [],
 			"declaredEnvironments": [
 				"node"
@@ -30017,7 +30015,7 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T10:26:37.758Z",
+			"executedAt": "2026-12-26T10:35:11.390Z",
 			"contentIdentity": "47b7cda79f4297b7055be94ab1540d1f",
 			"packages": {},
 			"invariantDigests": {},
@@ -30025,7 +30023,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "5fe06f3b-0bd9-42bc-89b9-e3d770e3aa42"
+			"run": "3b038892-2edb-47f8-b10c-a27b23d3ca8e"
 		},
 		{
 			"evidence": "threlte-integration/frame-loop-sleep",
