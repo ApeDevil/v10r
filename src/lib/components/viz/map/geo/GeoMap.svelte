@@ -157,7 +157,7 @@ onMount(async () => {
 
 	.unavailable-icon {
 		font-size: 1.5rem;
-		color: var(--color-warning);
+		color: var(--color-warning-fg);
 		margin-bottom: var(--spacing-3);
 	}
 
