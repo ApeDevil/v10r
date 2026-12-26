@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Content & Blog · **Tier:** deep · **Maturity (derived):** implemented (health: 1 invalid-observation · 1 unverified-showcase) · 0/5 invariants verified · **Risk:** medium — persists content revisions across locales, multi-author permissions
+**Category:** Content & Blog · **Tier:** deep · **Maturity (derived):** proven (health: 1 unverified-showcase) · 5/5 invariants verified · **Risk:** medium — persists content revisions across locales, multi-author permissions
 
 A DB-backed blog system with posts, immutable revisions, and locale-aware publishing supporting multiple authors.
 
@@ -36,9 +36,9 @@ A DB-backed blog system with posts, immutable revisions, and locale-aware publis
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger)._
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- db-test `src/lib/server/blog/publication.pglite.test.ts` (4 selected test groups) — invalid observation · covers readers-see-published, unrendered-is-not-published, own-images-only, unpublish-keeps-thread, addresses-are-real · claims: Readers get the published revision of their locale; a later draft stays out of the post page. A revision that could not be rendered is refused, publishing makes the post's own images public and no other author's, and a commented post can be unpublished. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/blog/publication.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/blog/publication.pglite.test.ts))
+- db-test `src/lib/server/blog/publication.pglite.test.ts` (4 selected test groups) — verifies (passed, current) · covers readers-see-published, unrendered-is-not-published, own-images-only, unpublish-keeps-thread, addresses-are-real · claims: Readers get the published revision of their locale; a later draft stays out of the post page. A revision that could not be rendered is refused, publishing makes the post's own images public and no other author's, and a commented post can be unpublished. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/blog/publication.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/blog/publication.pglite.test.ts))
 
 ## Proof
 
@@ -46,11 +46,11 @@ _What each check covers and its current result (generated ledger)._
 
 ## Invariants
 
-- `readers-see-published` [not verified] Readers get the published revision in their language; a later draft stays out of sight.
-- `unrendered-is-not-published` [not verified] A revision that could not be rendered keeps its text and cannot be published.
-- `own-images-only` [not verified] Publishing makes the post’s own images public and never another author’s.
-- `unpublish-keeps-thread` [not verified] A post with comments can be taken offline, and its thread stays.
-- `addresses-are-real` [not verified] The list of public addresses names a post only in the languages it is published in, and no draft.
+- `readers-see-published` [verified] Readers get the published revision in their language; a later draft stays out of sight.
+- `unrendered-is-not-published` [verified] A revision that could not be rendered keeps its text and cannot be published.
+- `own-images-only` [verified] Publishing makes the post’s own images public and never another author’s.
+- `unpublish-keeps-thread` [verified] A post with comments can be taken offline, and its thread stays.
+- `addresses-are-real` [verified] The list of public addresses names a post only in the languages it is published in, and no draft.
 
 ## Emulation notes
 

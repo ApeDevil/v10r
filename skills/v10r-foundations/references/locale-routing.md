@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Internationalization (i18n) · **Tier:** deep · **Maturity (derived):** implemented (health: 2 invalid-observation · 1 not-run · 1 unverified-showcase) · 0/4 invariants verified · **Risk:** low — routing/redirect logic only
+**Category:** Internationalization (i18n) · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 1/4 invariants verified, 2 partial · **Risk:** low — routing/redirect logic only
 
 URL-based locale routing using an optional [[locale=locale]] catch-all segment and a param matcher, with the unprefixed default locale (en) 308-redirected from /en/* to keep canonical URLs.
 
@@ -37,9 +37,9 @@ URL-based locale routing using an optional [[locale=locale]] catch-all segment a
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/params.test.ts` (1 selected test group) — invalid observation · covers known-locales-only · claims: The locale param matcher returns { value } for en, de and ru and returns issues for blog, admin, api, EN, de-DE and the empty segment. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/params.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/params.test.ts))
-- unit-test `src/routes/sitemap-blog.xml/sitemap-blog.test.ts` (1 selected test group) — invalid observation · covers only-published-languages-listed (partly) · claims: The blog sitemap names a post only in the locales it is published in. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/sitemap-blog.xml/sitemap-blog.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/sitemap-blog.xml/sitemap-blog.test.ts))
-- unit-test `src/lib/utils/safe-path.test.ts` (1 selected test group) — not executed · covers redirect-stays-on-site (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/utils/safe-path.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/utils/safe-path.test.ts))
+- unit-test `src/params.test.ts` (1 selected test group) — verifies (passed, current) · covers known-locales-only · claims: The locale param matcher returns { value } for en, de and ru and returns issues for blog, admin, api, EN, de-DE and the empty segment. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/params.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/params.test.ts))
+- unit-test `src/routes/sitemap-blog.xml/sitemap-blog.test.ts` (1 selected test group) — partially verifies (passed, current) · covers only-published-languages-listed (partly) · claims: The blog sitemap names a post only in the locales it is published in. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/sitemap-blog.xml/sitemap-blog.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/sitemap-blog.xml/sitemap-blog.test.ts))
+- unit-test `src/lib/utils/safe-path.test.ts` (1 selected test group) — partially verifies (passed, current) · covers redirect-stays-on-site (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/utils/safe-path.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/utils/safe-path.test.ts))
 
 ## Proof
 
@@ -47,10 +47,10 @@ _What each check covers and its current result (generated ledger)._
 
 ## Invariants
 
-- `known-locales-only` [not verified] The optional first segment matches a supported locale and nothing else, so /blog or /api never becomes a language.
+- `known-locales-only` [verified] The optional first segment matches a supported locale and nothing else, so /blog or /api never becomes a language.
 - `one-address-per-page` [not verified] The base language has one address, without a prefix; /en/… answers with a permanent redirect to it.
-- `redirect-stays-on-site` [not verified] The redirect that drops the prefix checks its target, so /en//other.site never leads away.
-- `only-published-languages-listed` [not verified] A sitemap names a page only in the languages it exists in.
+- `redirect-stays-on-site` [partially verified] The redirect that drops the prefix checks its target, so /en//other.site never leads away.
+- `only-published-languages-listed` [partially verified] A sitemap names a page only in the languages it exists in.
 
 ## Emulation notes
 
