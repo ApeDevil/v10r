@@ -8,11 +8,9 @@ category: "Anti-Abuse"
 
 > Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-_Index card — the docs below are the canonical explanation._
-
 **Kind:** pattern — build it in the target project
 
-**Category:** Anti-Abuse · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** medium — throttling correctness affects both abuse defense and legitimate-user access
+**Category:** Anti-Abuse · **Tier:** deep · **Maturity (derived):** proven (health: 1 unverified-showcase) · 5/5 invariants verified · **Risk:** medium — throttling correctness affects both abuse defense and legitimate-user access
 
 A sliding-window rate limiter factory that produces per-purpose limiters (email, IP, comments, grants). A shared key-value store (Upstash Redis) enforces each cap globally, across every instance; when the store is unavailable an in-process limiter with the same caps takes over, which bounds each key per instance only, so losing the store costs precision, never availability. A store that is merely slow is a separate policy: the request passes by default, or is refused where the limiter opts in.
 
@@ -26,7 +24,12 @@ A sliding-window rate limiter factory that produces per-purpose limiters (email,
 
 ## Avoid when
 
+- Only a few known callers reach the endpoint: a cap on body size and a deadline are enough
 - Login attempts under the default slow-store policy: a slow store lets the request pass. Opt into refusal or decide by the in-process count, and key on account plus address, account, and address separately, so an office behind one address is not locked out
+
+## Alternatives
+
+- **Limits at the edge or in the firewall** — prefer when the traffic should never reach your code
 
 ## Docs
 
@@ -40,15 +43,31 @@ A sliding-window rate limiter factory that produces per-purpose limiters (email,
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger)._
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/server/http/rate-limit.test.ts` (4 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: When Redis is unconfigured or throws, a production limiter counts in process memory: it admits up to the cap, then refuses. The local window slides, and it forgets the oldest key past its key ceiling. A Redis answer slower than the deadline follows the limiter's onTimeout policy, separate from onError. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/rate-limit.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/rate-limit.test.ts))
-- unit-test `src/lib/server/abuse/ip-bucket.test.ts` (2 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: IPv6 callers share one bucket per /64, IPv4-mapped addresses key as IPv4, and an unknown address still gets a bucket. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/abuse/ip-bucket.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/abuse/ip-bucket.test.ts))
-- unit-test `src/lib/server/abuse/rate-limit/per-email.test.ts` (2 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: The email limit is checked without using a slot and charged only on a send, under the same key. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/abuse/rate-limit/per-email.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/abuse/rate-limit/per-email.test.ts))
+- unit-test `src/lib/server/http/rate-limit.test.ts` (4 selected test groups) — verifies (passed, current) · covers store-loss-still-counts, slow-is-its-own-policy, memory-is-bounded · claims: When Redis is unconfigured or throws, a production limiter counts in process memory: it admits up to the cap, then refuses. The local window slides, and it forgets the oldest key past its key ceiling. A Redis answer slower than the deadline follows the limiter's onTimeout policy, separate from onError. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/rate-limit.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/rate-limit.test.ts))
+- unit-test `src/lib/server/abuse/ip-bucket.test.ts` (2 selected test groups) — verifies (passed, current) · covers key-is-a-network · claims: IPv6 callers share one bucket per /64, IPv4-mapped addresses key as IPv4, and an unknown address still gets a bucket. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/abuse/ip-bucket.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/abuse/ip-bucket.test.ts))
+- unit-test `src/lib/server/abuse/rate-limit/per-email.test.ts` (2 selected test groups) — verifies (passed, current) · covers peek-costs-nothing · claims: The email limit is checked without using a slot and charged only on a send, under the same key. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/abuse/rate-limit/per-email.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/abuse/rate-limit/per-email.test.ts))
 
 ## Proof
 
 - [`/showcases/abuse/rate-limits`](/showcases/abuse/rate-limits)
+
+## Invariants
+
+- `store-loss-still-counts` [verified] When the shared store is missing or fails, production counts in its own memory with the same cap instead of refusing or admitting everyone.
+- `slow-is-its-own-policy` [verified] An answer that comes too late follows its own rule, admit or refuse, chosen for each limiter.
+- `memory-is-bounded` [verified] The counts in memory have a largest number of keys; the oldest is forgotten first.
+- `key-is-a-network` [verified] A caller’s key covers the IPv6 network a visitor owns, and an unknown address still has a key.
+- `peek-costs-nothing` [verified] Asking whether an email may be sent uses no slot; sending one does, under the same key.
+
+## Emulation notes
+
+- Give each purpose its own limiter and prefix. One shared bucket lets a busy search lock the sign-in.
+- Answer 429 with Retry-After and the same body shape as every other error.
+- Take the caller’s address from the platform’s trusted header, not from the first entry of X-Forwarded-For, which a caller can write.
+- Refuse on a slow store only where few guesses matter (a six-digit code). Everywhere else a slow store would shut out all visitors.
+- One instance needs no shared store: the limiter in memory is the whole pattern.
 
 ## Relationships
 

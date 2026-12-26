@@ -20,6 +20,7 @@
  * `pattern-library/bench/` holds the relevance sets this was measured against.
  */
 
+import { type EverydayReading, everydayReading, nearestToUncoveredPart } from './everyday-requests.ts';
 import intentsJson from './intents.json';
 import lexiconJson from './lexicon.json';
 import {
@@ -296,6 +297,7 @@ export interface Scored {
 	ownCoverage: number;
 	/** The same share over the naming fields plus keywords: what is NOT only in the description. */
 	structuredCoverage: number;
+	everyday?: { phrase: string; place: number };
 	/** Query words that matched only through the lexicon: what was said, the record's phrase, and the concept and label that bridged them. */
 	viaSynonym: { said: string; matched: string; phrase: string; concept: string; label: Alternative['label'] }[];
 }
@@ -441,11 +443,64 @@ function strengthOf(coverage: number): MatchStrength {
 	return coverage >= PARTIAL_COVERAGE ? 'partial' : 'weak';
 }
 
+export function isNamedExactly(pattern: PatternRecord, request: string): boolean {
+	const said = request.trim().toLowerCase();
+	return pattern.id === said.replace(/\s+/g, '-') || pattern.title.toLowerCase() === said;
+}
+
+export function everydayReadingOf(request: string, patterns: readonly PatternRecord[]): EverydayReading | undefined {
+	return patterns.some((pattern) => isNamedExactly(pattern, request)) ? undefined : everydayReading(request);
+}
+
 /**
  * Rank `patterns` (the corpus — pass the whole registry and filter the result, so IDF and the
  * cached index stay stable) for `query`. Records that match nothing are absent.
  */
 export function scorePatterns(query: string, patterns: readonly PatternRecord[]): Scored[] {
+	const reading = everydayReadingOf(query, patterns);
+	const hits = lexicalHits(query, patterns);
+	if (reading) return inEverydayOrder(hits, reading, patterns);
+	const nearest = nearestToUncoveredPart(query);
+	return nearest.size === 0 ? hits : hits.map((hit) => (nearest.has(hit.pattern.id) ? asWeak(hit) : hit));
+}
+
+const asWeak = (hit: Scored): Scored => ({ ...hit, strength: 'weak', declaredStrength: 'weak' });
+
+function inEverydayOrder(
+	hits: readonly Scored[],
+	reading: EverydayReading,
+	patterns: readonly PatternRecord[],
+): Scored[] {
+	if (reading.kind === 'uncovered') return hits.map(asWeak);
+	const byId = new Map(patterns.map((pattern) => [pattern.id, pattern]));
+	const found = new Map(hits.map((hit) => [hit.pattern.id, hit]));
+	const best = Math.max(1, ...hits.map((hit) => hit.score));
+	const named = reading.records.flatMap((id, place): Scored[] => {
+		const pattern = byId.get(id);
+		if (!pattern) return [];
+		const hit = found.get(id);
+		return [
+			{
+				pattern,
+				score: best,
+				declaredScore: hit?.declaredScore ?? 0,
+				matchedTerms: hit?.matchedTerms ?? [],
+				matchedFields: ['everyday', ...(hit?.matchedFields ?? [])],
+				coverage: hit?.coverage ?? 0,
+				strength: 'strong',
+				declaredStrength: hit?.declaredStrength ?? 'weak',
+				ownCoverage: hit?.ownCoverage ?? 0,
+				structuredCoverage: hit?.structuredCoverage ?? 0,
+				viaSynonym: hit?.viaSynonym ?? [],
+				everyday: { phrase: reading.phrase, place },
+			},
+		];
+	});
+	const isNamed = new Set(named.map((hit) => hit.pattern.id));
+	return [...named, ...hits.filter((hit) => !isNamed.has(hit.pattern.id))];
+}
+
+function lexicalHits(query: string, patterns: readonly PatternRecord[]): Scored[] {
 	const lexical = lexicalExpansion(query, patterns);
 	const typed = tokenizePatternQuery(lexical.literal);
 	const byStem = new Map<string, string>();

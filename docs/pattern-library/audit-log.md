@@ -48,7 +48,7 @@ _What each check covers and its current result (generated ledger)._
 
 ## Proof
 
-- [`/admin`](/admin) (app route, no showcase)
+- `/admin` (app route, outside the showcase catalog)
 
 ## Relationships
 

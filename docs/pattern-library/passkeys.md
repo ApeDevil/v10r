@@ -47,7 +47,7 @@ _What each check covers and its current result (generated ledger)._
 
 ## Proof
 
-- [`/account/security`](/account/security) (app route, no showcase)
+- `/account/security` (app route, outside the showcase catalog)
 
 ## Relationships
 
@@ -62,6 +62,7 @@ _What each check covers and its current result (generated ledger)._
 **Referenced by**
 
 - [Step-up verification](/docs/pattern-library/step-up-verification)
+- [Cross-device sign-in](/docs/pattern-library/cross-device-sign-in)
 
 
 ---

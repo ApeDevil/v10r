@@ -7,27 +7,27 @@ Every pattern in an adoption relationship, in a valid build order (foundations a
 | # | Pattern | Agent skill | Builds on | Composes | Specializes | Needs |
 |---|---|---|---|---|---|---|
 | 1 | `state-management` (light) | `v10r-foundations` | — | — | — | v10r's implementation uses llm-provider |
-| 2 | `responsive-sidebar` (light) | `v10r-foundations` | — | — | — | v10r's implementation uses service-worker |
+| 2 | `responsive-sidebar` (deep) | `v10r-foundations` | — | — | — | v10r's implementation uses service-worker |
 | 3 | `navigation-structure` (light) | `v10r-foundations` | — | — | — | — |
-| 4 | `modal-layer-stack` (light) | `v10r-foundations` | — | — | — | — |
+| 4 | `modal-layer-stack` (deep) | `v10r-foundations` | — | — | — | — |
 | 5 | `keyboard-shortcuts` (light) | `v10r-foundations` | `modal-layer-stack` | — | — | — |
 | 6 | `page-header` (light) | `v10r-foundations` | — | — | — | — |
-| 7 | `app-shell-layout` (light) | `v10r-foundations` | — | `responsive-sidebar`, `page-header`, `navigation-structure` (optional) | — | — |
+| 7 | `app-shell-layout` (deep) | `v10r-foundations` | — | `responsive-sidebar`, `page-header`, `navigation-structure` (optional) | — | — |
 | 8 | `component-system` (deep) | `v10r-foundations` | — | — | — | — |
-| 9 | `schema-validated-forms` (light) | `v10r-foundations` | — | — | — | — |
+| 9 | `schema-validated-forms` (deep) | `v10r-foundations` | — | — | — | — |
 | 10 | `validation-timing` (light) | `v10r-foundations` | `schema-validated-forms` | — | — | — |
 | 11 | `multi-step-forms` (light) | `v10r-foundations` | `schema-validated-forms` | — | — | — |
 | 12 | `resource-anchor-integrity` (light) | `v10r-integrity` | — | — | `source-of-truth-gate` | — |
 | 13 | `graph-modeling` (light) | `v10r-data` | — | — | — | required graph-db |
 | 14 | `graph-traversal` (light) | `v10r-data` | `graph-modeling` | — | — | required graph-db |
 | 15 | `object-storage-adapter` (light) | `v10r-data` | — | — | — | required object-storage · v10r's implementation uses relational-db |
-| 16 | `file-uploads` (light) | `v10r-foundations` | `object-storage-adapter` | — | — | required object-storage · v10r's implementation uses relational-db |
-| 17 | `passwordless-auth` (light) | `v10r-identity-safety` | — | — | — | required relational-db, email-delivery |
+| 16 | `file-uploads` (deep) | `v10r-foundations` | `object-storage-adapter` | — | — | required object-storage · v10r's implementation uses relational-db |
+| 17 | `passwordless-auth` (deep) | `v10r-identity-safety` | — | — | — | required relational-db, email-delivery |
 | 18 | `session-lifecycle-ui` (light) | `v10r-foundations` | `passwordless-auth` | — | — | — |
-| 19 | `auth-forms` (light) | `v10r-foundations` | `passwordless-auth` | — | — | — |
-| 20 | `route-guards` (light) | `v10r-identity-safety` | — | — | — | — |
+| 19 | `auth-forms` (deep) | `v10r-foundations` | `passwordless-auth` | — | — | — |
+| 20 | `route-guards` (deep) | `v10r-identity-safety` | — | — | — | — |
 | 21 | `passkeys` (light) | `v10r-identity-safety` | `passwordless-auth` | — | — | required relational-db · v10r's implementation uses email-delivery |
-| 22 | `rate-limiting` (light) | `v10r-identity-safety` | — | — | — | conditional key-value-store |
+| 22 | `rate-limiting` (deep) | `v10r-identity-safety` | — | — | — | conditional key-value-store |
 | 23 | `hosted-mcp` (light) | `v10r-foundations` | `rate-limiting` | — | — | v10r's implementation uses relational-db |
 | 24 | `mcp-protocol-evolution` (deep) | `v10r-foundations` | `hosted-mcp` | — | — | — |
 | 25 | `mcp-authorization` (deep) | `v10r-foundations` | `hosted-mcp`, `passwordless-auth`, `rate-limiting` | — | — | required relational-db · v10r's implementation uses email-delivery |
@@ -58,7 +58,7 @@ Every pattern in an adoption relationship, in a valid build order (foundations a
 | 50 | `asset-production-engine` (deep) | `v10r-features` | — | — | — | — |
 | 51 | `comments` (light) | `v10r-features` | `rate-limiting`, `route-guards` | — | — | required relational-db |
 | 52 | `markdown-pipeline` (light) | `v10r-features` | — | — | — | v10r's implementation uses object-storage, relational-db |
-| 53 | `blog-engine` (light) | `v10r-features` | — | `markdown-pipeline`, `comments` (optional) | — | required relational-db · conditional object-storage |
+| 53 | `blog-engine` (deep) | `v10r-features` | — | `markdown-pipeline`, `comments` (optional) | — | required relational-db · conditional object-storage |
 | 54 | `markdown-editor` (light) | `v10r-features` | `markdown-pipeline` | — | — | — |
 | 55 | `prerendered-docs-site` (light) | `v10r-features` | `markdown-pipeline` | — | — | — |
 | 56 | `desk-workspace` (deep) | `v10r-features` | — | — | — | conditional relational-db |
@@ -129,7 +129,7 @@ Every pattern in an adoption relationship, in a valid build order (foundations a
 
 ## Infrastructure → patterns
 
-- **relational-db** (Relational database; v10r: PostgreSQL (Neon) through Drizzle): `mcp-authorization`, `agentic-architecture`, `session-lifecycle-ui`, `auth-forms`, `translated-database-content`, `postgres-connection`, `schema-type-inference`, `queries-mutations-split`, `polyglot-freshness`, `temporal-data-modeling`, `dev-to-prod-schema-workflow`, `database-branch-refresh`, `database-bootstrap-seed`, `passwordless-auth`, `oauth-sign-in`, `grant-requests`, `passkeys`, `step-up-verification`, `admin-area`, `gdpr-data-rights`, `data-retention`, `debug-pairing`, `audit-log`, `ai-surfaces` (conditional), `deskbot-approval-gate`, `layered-rag`, `retrieval-endpoints`, `chatbot-session` (conditional), `graph-rag`, `turn-trace`, `image-metadata-reader`, `ai-deskbot`, `pageview-collector`, `user-journeys`, `funnels`, `analytics-rollups`, `notification-outbox`, `notification-channels`, `notification-stream`, `notification-settings-matrix`, `job-scheduling`, `web-push`, `asset-production-pipeline`, `agentic-parametric-modeling`, `blog-engine`, `comments`, `desk-workspace` (conditional), `desk-spreadsheet-panel` (conditional), `desk-mobile-chrome` (conditional), `desk-panel-menus` (conditional), `desk-ai-effects`, `desk-explorer` (conditional), `screen-read-model`, `query-budget`, `multi-source-aggregation` (conditional), `name-check` (conditional), `derivation-key` (conditional), `provenance-record`, `durable-step-execution`, `versioned-document-session`, `dynamic-attributes`, `encryption-key-ring`, `untrusted-content-boundary`, `agent-actions`, `mcp-client`, `agent-to-agent`, `generative-ui`, `webmcp`, `ag-ui-endpoint`, `agent-observability`, `ai-eval-regression-suite`
+- **relational-db** (Relational database; v10r: PostgreSQL (Neon) through Drizzle): `mcp-authorization`, `agentic-architecture`, `session-lifecycle-ui`, `auth-forms`, `translated-database-content`, `postgres-connection`, `schema-type-inference`, `queries-mutations-split`, `polyglot-freshness`, `temporal-data-modeling`, `dev-to-prod-schema-workflow`, `database-branch-refresh`, `database-bootstrap-seed`, `passwordless-auth`, `oauth-sign-in`, `grant-requests`, `passkeys`, `step-up-verification`, `cross-device-sign-in`, `admin-area`, `gdpr-data-rights`, `data-retention`, `debug-pairing`, `audit-log`, `ai-surfaces` (conditional), `deskbot-approval-gate`, `layered-rag`, `retrieval-endpoints`, `chatbot-session` (conditional), `graph-rag`, `turn-trace`, `image-metadata-reader`, `ai-deskbot`, `pageview-collector`, `user-journeys`, `funnels`, `analytics-rollups`, `notification-outbox`, `notification-channels`, `notification-stream`, `notification-settings-matrix`, `job-scheduling`, `web-push`, `asset-production-pipeline`, `agentic-parametric-modeling`, `blog-engine`, `comments`, `desk-workspace` (conditional), `desk-spreadsheet-panel` (conditional), `desk-mobile-chrome` (conditional), `desk-panel-menus` (conditional), `desk-ai-effects`, `desk-explorer` (conditional), `screen-read-model`, `query-budget`, `multi-source-aggregation` (conditional), `name-check` (conditional), `one-time-payment`, `derivation-key` (conditional), `provenance-record`, `durable-step-execution`, `versioned-document-session`, `dynamic-attributes`, `encryption-key-ring`, `untrusted-content-boundary`, `agent-actions`, `mcp-client`, `agent-to-agent`, `generative-ui`, `webmcp`, `ag-ui-endpoint`, `agent-observability`, `ai-eval-regression-suite`
 - **vector-search** (Vector search; v10r: pgvector inside PostgreSQL): `layered-rag`, `retrieval-endpoints`, `graph-rag`
 - **graph-db** (Graph database; v10r: Neo4j Aura over the HTTP Query API): `neo4j-connection`, `graph-modeling`, `graph-traversal`, `polyglot-freshness`, `database-bootstrap-seed` (conditional), `gdpr-data-rights` (conditional), `layered-rag` (conditional), `retrieval-endpoints` (conditional), `graph-rag`
 - **key-value-store** (Shared key-value store; v10r: Redis (Upstash, REST)): `hosted-mcp` (conditional), `mcp-protocol-evolution` (conditional), `mcp-authorization` (conditional), `agentic-architecture` (conditional), `external-service-runtime` (conditional), `oauth-sign-in` (conditional), `step-up-verification` (conditional), `proof-of-work-captcha` (conditional), `rate-limiting` (conditional), `ai-token-budget` (conditional), `provider-routing` (conditional), `notification-stream` (conditional), `asset-production-pipeline` (conditional), `agentic-parametric-modeling` (conditional), `comments` (conditional), `hierarchical-cache` (conditional), `stale-while-revalidate` (conditional), `singleflight` (conditional), `resilience-policy` (conditional), `multi-source-aggregation` (conditional), `name-check` (conditional), `mcp-app-provider` (conditional), `portable-experience` (conditional)
@@ -137,7 +137,7 @@ Every pattern in an adoption relationship, in a valid build order (foundations a
 - **scheduler** (Scheduler; v10r: Vercel cron calling the jobs runner): `grant-requests` (conditional), `data-retention`, `analytics-rollups`, `notification-outbox` (conditional), `job-scheduling`, `encryption-key-ring`
 - **llm-provider** (LLM provider; v10r: provider-agnostic AI SDK adapters): `agentic-architecture`, `database-bootstrap-seed` (conditional), `ai-token-budget`, `ai-tool-harness`, `ai-surfaces`, `deskbot-approval-gate`, `layered-rag`, `retrieval-endpoints`, `chatbot-session`, `provider-routing`, `chatbot-site-awareness`, `graph-rag`, `turn-trace`, `image-metadata-reader`, `ai-deskbot`, `desk-ai-effects`, `untrusted-content-boundary`, `agent-actions`, `mcp-client`, `agent-to-agent`, `generative-ui`, `webmcp`, `ag-ui-endpoint`, `agent-observability`, `ai-eval-regression-suite`, `pim-sheet-transform`
 - **email-delivery** (Email delivery; v10r: Resend): `mcp-authorization`, `session-lifecycle-ui`, `auth-forms`, `passwordless-auth`, `passkeys`, `step-up-verification`, `notification-outbox` (conditional), `notification-channels` (conditional), `agentic-parametric-modeling`
-- **external-api** (External API; v10r: per pattern, named in when/why): `agentic-architecture` (conditional), `database-branch-refresh`, `oauth-sign-in`, `notification-outbox` (conditional), `notification-channels` (conditional), `multi-source-aggregation`, `name-check`, `mcp-client`, `agent-to-agent`
+- **external-api** (External API; v10r: per pattern, named in when/why): `agentic-architecture` (conditional), `database-branch-refresh`, `oauth-sign-in`, `notification-outbox` (conditional), `notification-channels` (conditional), `multi-source-aggregation`, `name-check`, `one-time-payment`, `mcp-client`, `agent-to-agent`
 - **web-worker** (Web worker; v10r: browser dedicated workers): `read-aloud` (conditional), `agentic-parametric-modeling` (conditional), `main-thread-budget`
 - **service-worker** (Service worker; v10r: SvelteKit service worker): `service-worker-caching`, `pwa-update-flow`, `web-push`
 - **wasm-toolchain** (WebAssembly toolchain; v10r: Rust compiled with wasm-pack): `wasm-compute-kernel`

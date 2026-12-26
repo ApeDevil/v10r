@@ -38,7 +38,7 @@ _What each check covers and its current result (generated ledger)._
 
 ## Proof
 
-- [`/docs`](/docs) (app route, no showcase)
+- `/docs` (app route, outside the showcase catalog)
 
 ## Relationships
 

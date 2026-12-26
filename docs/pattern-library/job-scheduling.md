@@ -65,7 +65,7 @@ _What each check covers and its current result (generated ledger)._
 ## Proof
 
 - [`/showcases/jobs`](/showcases/jobs)
-- [`/admin/jobs`](/admin/jobs) (app route, no showcase) — Registered jobs
+- `/admin/jobs` (app route, outside the showcase catalog) — Registered jobs
 
 ## Invariants
 

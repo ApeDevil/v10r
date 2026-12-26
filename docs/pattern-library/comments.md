@@ -44,7 +44,7 @@ _What each check covers and its current result (generated ledger)._
 
 ## Proof
 
-- [`/blog`](/blog) (app route, no showcase) — Comment threads on blog posts
+- `/blog` (app route, outside the showcase catalog) — Comment threads on blog posts
 
 ## Relationships
 

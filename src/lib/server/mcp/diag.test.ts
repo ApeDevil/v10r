@@ -35,7 +35,7 @@ describe('tool diag — every registry error is classified', () => {
 		// meta-vocabulary — the literal word "capability", say — scores a weak hit and is NOT a
 		// no-match. Fixtures here must be domain terms that appear nowhere in the registry.
 		for (const [tool, args] of [
-			['search_patterns', { query: 'stripe billing webhooks' }],
+			['search_patterns', { query: 'warehouse inventory barcode' }],
 			['trace_capability', { capability: 'kubernetes helm chart' }],
 			['recommend_emulation_plan', { capabilities: ['blockchain wallet'] }],
 		] as const) {
@@ -107,7 +107,7 @@ describe('every registry error hands the caller a next step', () => {
 	// by convention (both surfaces are text-only), with a fixed grep-able heading.
 	const ERROR_CALLS: ReadonlyArray<readonly [string, Record<string, unknown>]> = [
 		['search_patterns', { query: '   ' }],
-		['search_patterns', { query: 'stripe billing webhooks' }],
+		['search_patterns', { query: 'warehouse inventory barcode' }],
 		['search_patterns', { query: 'rag', category: 'no-such-category' }],
 		['get_pattern', { id: 'no-such-pattern-id' }],
 		['get_file_excerpt', { path: 'src/lib/server/auth/guards.ts' }],

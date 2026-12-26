@@ -45,7 +45,7 @@ _What each check covers and its current result (generated ledger)._
 
 ## Proof
 
-- `/pair/[code]` (app route, no showcase)
+- `/pair/[code]` (app route, outside the showcase catalog)
 
 ## Relationships
 

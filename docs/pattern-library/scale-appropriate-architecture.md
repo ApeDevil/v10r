@@ -61,8 +61,8 @@ _What each check covers and its current result (generated ledger)._
 
 ## Proof
 
-- [`/scalability`](/scalability) (app route, no showcase)
-- [`/studio/architecture`](/studio/architecture) (app route, no showcase) — Fit at scale section of the Studio overview
+- `/scalability` (app route, outside the showcase catalog)
+- `/studio/architecture` (app route, outside the showcase catalog) — Fit at scale section of the Studio overview
 
 ## Invariants
 

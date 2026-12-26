@@ -50,7 +50,7 @@ _What each check covers and its current result (generated ledger)._
 
 ## Proof
 
-- [`/credits`](/credits) (app route, no showcase) — Models & Photos section, rendered from assetCredits
+- `/credits` (app route, outside the showcase catalog) — Models & Photos section, rendered from assetCredits
 
 ## Invariants
 

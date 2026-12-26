@@ -18,7 +18,7 @@ export const COUNT_REGRESSIONS: readonly CountRegression[] = [
 	{
 		what: 'the planner always asks',
 		file: 'pattern-library/planner.ts',
-		from: 'if (candidate.exact) return true;',
+		from: 'if (candidate.exact || candidate.place !== null) return true;',
 		to: 'if (candidate) return false;',
 		worsens: ['planner-clear-adopted-right'],
 	},

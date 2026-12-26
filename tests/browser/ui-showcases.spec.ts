@@ -162,7 +162,7 @@ test.describe('tokens', () => {
 		expect(light.length).toBeGreaterThan(30);
 		expect(light.filter(({ alpha }) => alpha === 0)).toEqual([]);
 
-		await page.getByRole('button', { name: 'Toggle theme' }).click();
+		await page.getByRole('button', { name: 'Theme: Light' }).click();
 		await expect(page.locator('html')).toHaveClass(/dark/);
 		const dark = async () => new Map((await painted()).map(({ name, lightness }) => [name, lightness]));
 		const before = new Map(light.map(({ name, lightness }) => [name, lightness]));

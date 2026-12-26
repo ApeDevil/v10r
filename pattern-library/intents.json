@@ -679,6 +679,16 @@
 		"sudo mode, reauth, elevated session, Google Authenticator prompt",
 		"GitHub sudo mode, one-time password, recovery codes, acr_values, recent authentication check"
 	],
+	"cross-device-sign-in": [
+		"log in on my phone by scanning a code from the laptop",
+		"I am signed in on my computer and want my phone in the same account",
+		"how does WhatsApp Web style login work",
+		"scan to log in without typing my address on the small screen",
+		"Let people bring their mobile into an open account safely",
+		"End the phone's access without logging the computer out",
+		"device authorization flow, RFC 8628 style, QR login, linked devices, CTAP hybrid",
+		"WeChat or Discord scan login, session handover, pairing a handset"
+	],
 	"proof-of-work-captcha": [
 		"spam scripts keep submitting our contact form",
 		"do not want visitors clicking traffic lights to prove they are human",
@@ -1638,6 +1648,16 @@
 		"Warn about close matches but do not promise legal clearance",
 		"Namechk, USPTO search, WIPO, TMview, WHOIS lookup, brand clearance, company house",
 		"trademark screening tool, domain availability, fuzzy string matching, Soundex, startup naming, LEI lookup"
+	],
+	"one-time-payment": [
+		"let visitors pay with a credit card once",
+		"add a donate button that takes real money",
+		"the buyer closed the tab after paying and we never noticed",
+		"the same purchase was counted twice after the provider called us again",
+		"Sell a ticket for a fixed amount and mark the order as paid",
+		"Take money without storing card numbers ourselves",
+		"Stripe Checkout, PaymentIntent, PayPal, Mollie, Paddle, webhook signing secret",
+		"e-commerce order settlement, payment gateway, charge once, asynchronous bank debit"
 	],
 	"source-of-truth-gate": [
 		"the frontend list of statuses no longer matches the backend list",

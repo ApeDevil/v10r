@@ -53,8 +53,8 @@ _What each check covers and its current result (generated ledger)._
 
 ## Proof
 
-- [`/api/mcp/public`](/api/mcp/public) (app route, no showcase) — POST
-- [`/admin/mcp`](/admin/mcp) (app route, no showcase)
+- `/api/mcp/public` (app route, outside the showcase catalog) — POST
+- `/admin/mcp` (app route, outside the showcase catalog)
 
 ## Relationships
 

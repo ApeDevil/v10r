@@ -1,0 +1,841 @@
+{
+	"asks": [
+		{
+			"record": "locale-routing",
+			"also": ["translated-messages"],
+			"phrases": [
+				"multi language website",
+				"multilingual website",
+				"multiple languages",
+				"several languages",
+				"internationalization",
+				"internationalisation",
+				"i18n",
+				"language switcher",
+				"translate my website",
+				"site in two languages",
+				"bilingual website",
+				"language urls"
+			]
+		},
+		{
+			"record": "translated-messages",
+			"phrases": ["translate interface texts", "translated texts", "ui translations", "translation files"]
+		},
+		{
+			"record": "locale-formatting",
+			"phrases": ["date formatting", "currency formatting", "number formatting", "plural forms"]
+		},
+		{
+			"record": "translated-database-content",
+			"phrases": ["translated content", "translate blog posts", "multilingual content"]
+		},
+		{
+			"record": "one-time-payment",
+			"phrases": [
+				"payment",
+				"accept payments",
+				"online payment",
+				"card payment",
+				"credit card payment",
+				"one time payment",
+				"accept a one-time card payment",
+				"checkout",
+				"checkout page",
+				"stripe",
+				"stripe checkout",
+				"stripe payment",
+				"donation",
+				"donation button",
+				"pay online"
+			]
+		},
+		{
+			"record": "passwordless-auth",
+			"also": ["oauth-sign-in", "auth-forms"],
+			"phrases": [
+				"authentication",
+				"auth",
+				"user login",
+				"login",
+				"log in",
+				"sign in",
+				"user accounts",
+				"login system",
+				"user authentication",
+				"users can log in",
+				"login without password",
+				"magic link",
+				"magic link login",
+				"email login"
+			]
+		},
+		{
+			"record": "auth-forms",
+			"also": ["passwordless-auth", "oauth-sign-in"],
+			"phrases": [
+				"login form",
+				"sign in page",
+				"sign in form",
+				"sign up form",
+				"registration form",
+				"registration page"
+			]
+		},
+		{
+			"record": "passwordless-auth",
+			"also": ["oauth-sign-in", "auth-forms"],
+			"phrases": [
+				"sign up",
+				"signup",
+				"user registration",
+				"registration",
+				"password reset",
+				"forgot password",
+				"one time code by email"
+			]
+		},
+		{
+			"record": "oauth-sign-in",
+			"also": ["passwordless-auth"],
+			"phrases": [
+				"sign in with google",
+				"login with google",
+				"sign in with github",
+				"github login",
+				"social login",
+				"oauth",
+				"oauth login",
+				"single sign on"
+			]
+		},
+		{
+			"record": "cross-device-sign-in",
+			"also": ["passkeys"],
+			"phrases": [
+				"sign in on another device",
+				"sign in on another device with a qr code",
+				"qr code login",
+				"log in on my tv",
+				"device login"
+			]
+		},
+		{
+			"record": "passkeys",
+			"phrases": ["passkey login", "fingerprint login", "face id login", "webauthn"]
+		},
+		{
+			"record": "step-up-verification",
+			"phrases": [
+				"two factor authentication",
+				"2fa",
+				"mfa",
+				"multi factor authentication",
+				"authenticator app",
+				"confirm password before a sensitive action"
+			]
+		},
+		{
+			"record": "route-guards",
+			"also": ["grant-requests"],
+			"phrases": [
+				"user roles",
+				"roles and permissions",
+				"user roles and permissions",
+				"access control",
+				"authorization",
+				"protected pages",
+				"members only area",
+				"admin only pages"
+			]
+		},
+		{
+			"record": "grant-requests",
+			"phrases": ["request access"]
+		},
+		{
+			"record": "visitor-style-resolution",
+			"also": ["design-tokens"],
+			"phrases": [
+				"dark mode",
+				"dark theme",
+				"dark theme toggle",
+				"light and dark mode",
+				"theme switcher",
+				"theme toggle",
+				"night mode",
+				"color theme picker"
+			]
+		},
+		{
+			"record": "design-tokens",
+			"also": ["component-system"],
+			"phrases": ["design tokens", "brand colors", "css variables"]
+		},
+		{
+			"record": "component-system",
+			"also": ["design-tokens"],
+			"phrases": ["ui components", "component library", "ui kit", "buttons"]
+		},
+		{
+			"record": "fluid-styling",
+			"phrases": ["responsive design", "responsive layout", "mobile friendly website"]
+		},
+		{
+			"record": "schema-validated-forms",
+			"also": ["validation-timing"],
+			"phrases": [
+				"contact form",
+				"form",
+				"web form",
+				"form validation",
+				"feedback form",
+				"input validation",
+				"validate forms"
+			]
+		},
+		{
+			"record": "validation-timing",
+			"phrases": ["live validation", "inline validation"]
+		},
+		{
+			"record": "multi-step-forms",
+			"phrases": ["multi step form", "wizard", "form wizard", "onboarding wizard", "survey form"]
+		},
+		{
+			"record": "form-draft-recovery",
+			"phrases": ["save form draft", "autosave form"]
+		},
+		{
+			"record": "dynamic-attributes",
+			"phrases": ["custom fields", "user defined fields"]
+		},
+		{
+			"record": "file-uploads",
+			"also": ["object-storage-adapter"],
+			"phrases": [
+				"file upload",
+				"image upload",
+				"photo upload",
+				"upload profile pictures",
+				"profile picture",
+				"avatar upload",
+				"drag and drop upload"
+			]
+		},
+		{
+			"record": "object-storage-adapter",
+			"phrases": ["file storage", "image storage", "s3", "s3 storage"]
+		},
+		{
+			"record": "blog-engine",
+			"also": ["markdown-pipeline", "comments"],
+			"phrases": ["blog", "blog posts", "news section", "articles", "cms", "content management"]
+		},
+		{
+			"record": "comments",
+			"phrases": ["comments section", "blog comments", "user comments"]
+		},
+		{
+			"record": "markdown-editor",
+			"also": ["markdown-pipeline"],
+			"phrases": ["text editor", "rich text editor", "markdown editor"]
+		},
+		{
+			"record": "markdown-pipeline",
+			"phrases": ["render markdown", "markdown"]
+		},
+		{
+			"record": "prerendered-docs-site",
+			"also": ["docs-nav-hubs"],
+			"phrases": ["documentation site", "documentation", "docs", "docs site", "help center", "knowledge base"]
+		},
+		{
+			"record": "command-palette",
+			"phrases": ["site search", "search bar", "full text search", "search function", "search my website"]
+		},
+		{
+			"record": "toasts",
+			"phrases": [
+				"toast",
+				"toast message",
+				"success message",
+				"snackbar",
+				"popup message",
+				"show a success message",
+				"flash message"
+			]
+		},
+		{
+			"record": "modal-layer-stack",
+			"phrases": [
+				"popup",
+				"popup dialog",
+				"dialog",
+				"modal",
+				"modal dialog",
+				"popup window",
+				"lightbox",
+				"confirmation dialog"
+			]
+		},
+		{
+			"record": "app-shell-layout",
+			"also": ["responsive-sidebar", "navigation-structure"],
+			"phrases": ["page layout", "app layout", "website layout", "app shell"]
+		},
+		{
+			"record": "responsive-sidebar",
+			"also": ["navigation-structure"],
+			"phrases": [
+				"sidebar",
+				"side navigation",
+				"mobile menu",
+				"mobile navigation",
+				"hamburger menu",
+				"burger menu",
+				"side menu"
+			]
+		},
+		{
+			"record": "navigation-structure",
+			"also": ["responsive-sidebar"],
+			"phrases": ["navigation bar", "navbar", "navigation menu", "dropdown menu", "main menu"]
+		},
+		{
+			"record": "page-header",
+			"phrases": ["page title", "breadcrumbs"]
+		},
+		{
+			"record": "keyboard-shortcuts",
+			"phrases": ["hotkeys", "keyboard shortcut"]
+		},
+		{
+			"record": "loading-states",
+			"phrases": [
+				"loading spinner",
+				"spinner",
+				"loading indicator",
+				"loading screen",
+				"progress bar",
+				"skeleton screen",
+				"skeleton loader"
+			]
+		},
+		{
+			"record": "empty-states",
+			"phrases": ["empty state", "empty page"]
+		},
+		{
+			"record": "error-handling",
+			"phrases": ["error page", "404 page", "not found page", "handle errors"]
+		},
+		{
+			"record": "session-lifecycle-ui",
+			"phrases": ["session timeout", "automatic logout", "session expired"]
+		},
+		{
+			"record": "admin-area",
+			"also": ["route-guards"],
+			"phrases": [
+				"admin dashboard",
+				"admin panel",
+				"admin page",
+				"admin area",
+				"back office",
+				"backoffice",
+				"user management",
+				"manage users",
+				"data table",
+				"sortable table"
+			]
+		},
+		{
+			"record": "data-visualization",
+			"phrases": [
+				"charts",
+				"graphs and charts",
+				"statistics charts",
+				"interactive map",
+				"map",
+				"pie chart",
+				"bar chart",
+				"timeline",
+				"data visualization"
+			]
+		},
+		{
+			"record": "virtualized-rendering",
+			"phrases": ["infinite scroll", "long list", "endless scrolling", "large tables"]
+		},
+		{
+			"record": "node-graph-layout",
+			"phrases": ["network diagram", "org chart"]
+		},
+		{
+			"record": "pageview-collector",
+			"also": ["consent-gated-sessions"],
+			"phrases": [
+				"visitor statistics",
+				"count visitors",
+				"visitor counter",
+				"page views",
+				"track visitors",
+				"google analytics alternative"
+			]
+		},
+		{
+			"record": "funnels",
+			"phrases": ["conversion funnel", "conversion tracking"]
+		},
+		{
+			"record": "consent-cookies",
+			"also": ["consent-gated-sessions"],
+			"phrases": ["cookie banner", "cookie consent", "cookie notice", "cookie popup"]
+		},
+		{
+			"record": "gdpr-data-rights",
+			"also": ["consent-cookies", "data-retention"],
+			"phrases": [
+				"gdpr",
+				"gdpr compliance",
+				"delete my account",
+				"account deletion",
+				"data export",
+				"download my data",
+				"privacy"
+			]
+		},
+		{
+			"record": "notification-channels",
+			"also": ["notification-outbox"],
+			"phrases": [
+				"email notifications",
+				"send emails",
+				"transactional email",
+				"sms and email alerts",
+				"telegram notifications"
+			]
+		},
+		{
+			"record": "notification-outbox",
+			"also": ["notification-channels"],
+			"phrases": ["notification system"]
+		},
+		{
+			"record": "notification-stream",
+			"phrases": [
+				"in app notifications",
+				"notification bell",
+				"notification center",
+				"real time updates",
+				"realtime updates"
+			]
+		},
+		{
+			"record": "web-push",
+			"also": ["notification-channels"],
+			"phrases": ["push notifications", "browser notifications", "mobile notifications"]
+		},
+		{
+			"record": "notification-settings-matrix",
+			"phrases": ["notification settings", "notification preferences"]
+		},
+		{
+			"record": "honeypot",
+			"also": ["proof-of-work-captcha", "rate-limiting"],
+			"phrases": ["spam protection", "stop spam", "spam filter", "anti spam", "form spam"]
+		},
+		{
+			"record": "proof-of-work-captcha",
+			"phrases": ["captcha", "captcha without google", "bot protection", "recaptcha alternative"]
+		},
+		{
+			"record": "rate-limiting",
+			"phrases": [
+				"rate limit",
+				"rate limiter",
+				"rate limit my api",
+				"limit requests",
+				"api limits",
+				"brute force protection"
+			]
+		},
+		{
+			"record": "ai-surfaces",
+			"also": ["chatbot-session"],
+			"phrases": ["ai chatbot", "ai chat", "ai assistant", "chat assistant", "support chatbot", "chatgpt clone"]
+		},
+		{
+			"record": "layered-rag",
+			"phrases": ["chat with my documents", "ask questions about my documents", "rag", "ai search"]
+		},
+		{
+			"record": "provider-routing",
+			"phrases": ["connect an llm", "openai integration", "switch ai provider"]
+		},
+		{
+			"record": "ai-token-budget",
+			"phrases": ["limit ai costs", "ai usage limit"]
+		},
+		{
+			"record": "job-scheduling",
+			"phrases": [
+				"background jobs",
+				"background tasks",
+				"cron job",
+				"cron",
+				"scheduled tasks",
+				"scheduled jobs",
+				"run tasks every night",
+				"job queue"
+			]
+		},
+		{
+			"record": "web-app-manifest",
+			"also": ["service-worker-caching"],
+			"phrases": [
+				"installable app",
+				"install as app",
+				"pwa",
+				"progressive web app",
+				"add to home screen",
+				"app icon on the phone"
+			]
+		},
+		{
+			"record": "service-worker-caching",
+			"phrases": ["works offline", "offline app", "offline mode", "offline support"]
+		},
+		{
+			"record": "rest-api-conventions",
+			"phrases": ["rest api", "api endpoints", "json api", "public api", "api", "pagination"]
+		},
+		{
+			"record": "postgres-connection",
+			"also": ["schema-type-inference"],
+			"phrases": [
+				"database",
+				"database connection",
+				"connect a database",
+				"postgres",
+				"postgresql",
+				"sql database",
+				"store data"
+			]
+		},
+		{
+			"record": "dev-to-prod-schema-workflow",
+			"phrases": ["database migration", "schema migration"]
+		},
+		{
+			"record": "database-bootstrap-seed",
+			"phrases": ["seed data", "test data"]
+		},
+		{
+			"record": "audit-log",
+			"phrases": ["activity log", "who changed what"]
+		},
+		{
+			"record": "testing-infrastructure",
+			"phrases": ["testing", "unit tests", "automated tests", "write tests"]
+		},
+		{
+			"record": "deployment-target",
+			"phrases": ["deployment", "deploy", "deploy to vercel", "hosting"]
+		},
+		{
+			"record": "state-management",
+			"phrases": ["global state", "shared state", "store"]
+		},
+		{
+			"record": "performance-budget-ratchet",
+			"phrases": ["performance budget", "keep the website fast", "bundle size"]
+		},
+		{
+			"record": "critical-rendering-path",
+			"phrases": ["faster page load", "page speed", "core web vitals"]
+		},
+		{
+			"record": "desk-spreadsheet-panel",
+			"phrases": ["spreadsheet", "spreadsheet editor", "excel like table", "excel in the browser"]
+		},
+		{
+			"record": "desk-workspace",
+			"phrases": ["desktop like workspace", "dockable panels", "split view", "resizable panels", "ide layout"]
+		},
+		{
+			"record": "model-viewer-customizer",
+			"also": ["threlte-integration"],
+			"phrases": ["3d model viewer", "3d viewer", "product customizer", "3d product configurator"]
+		},
+		{
+			"record": "threlte-integration",
+			"phrases": ["3d graphics", "three js", "threejs", "3d animation"]
+		},
+		{
+			"record": "read-aloud",
+			"phrases": ["text to speech", "listen to article", "read page aloud"]
+		},
+		{
+			"record": "image-metadata-reader",
+			"phrases": ["photo metadata", "exif", "exif data"]
+		},
+		{
+			"record": "external-service-runtime",
+			"phrases": ["connect an external api", "third party api", "external api integration"]
+		},
+		{
+			"record": "encryption-key-ring",
+			"phrases": ["encrypt data", "data encryption", "encrypt api keys"]
+		},
+		{
+			"record": "optimistic-mutation",
+			"phrases": ["instant feedback on save"]
+		},
+		{
+			"record": "versioned-document-session",
+			"phrases": ["autosave", "document autosave"]
+		},
+		{
+			"record": "temporal-data-modeling",
+			"phrases": ["version history", "change history"]
+		}
+	],
+	"topics": [
+		{
+			"phrases": ["notifications", "user notifications"],
+			"records": [
+				"notification-outbox",
+				"notification-channels",
+				"notification-stream",
+				"web-push",
+				"notification-settings-matrix"
+			]
+		},
+		{
+			"phrases": ["menu", "navigation"],
+			"records": ["navigation-structure", "responsive-sidebar", "desk-panel-menus", "command-palette"]
+		},
+		{
+			"phrases": ["layout"],
+			"records": ["app-shell-layout", "desk-workspace", "fluid-styling"]
+		},
+		{
+			"phrases": ["login page"],
+			"records": ["auth-forms", "passwordless-auth", "oauth-sign-in", "passkeys"]
+		},
+		{
+			"phrases": ["audit trail"],
+			"records": ["audit-log", "provenance-record", "bot-decision-audit"]
+		},
+		{
+			"phrases": ["3d scene", "3d"],
+			"records": ["threlte-integration", "model-viewer-customizer", "adaptive-spatial-rendering"]
+		},
+		{
+			"phrases": ["search", "search box"],
+			"records": ["command-palette", "layered-rag", "retrieval-endpoints", "url-search-state"]
+		},
+		{
+			"phrases": ["delete old data"],
+			"records": ["data-retention", "gdpr-data-rights"]
+		},
+		{
+			"phrases": ["live updates"],
+			"records": ["notification-stream", "ag-ui-endpoint", "optimistic-mutation"]
+		},
+		{
+			"phrases": ["page is slow", "slow website"],
+			"records": ["critical-rendering-path", "main-thread-budget", "no-waterfall-loading", "performance-budget-ratchet"]
+		},
+		{
+			"phrases": ["multilingual", "localization", "localisation"],
+			"records": ["locale-routing", "translated-messages", "locale-formatting", "translated-database-content"]
+		},
+		{
+			"phrases": ["website analytics", "analytics", "web analytics"],
+			"records": ["pageview-collector", "funnels", "user-journeys"]
+		},
+		{
+			"phrases": ["chatbot"],
+			"records": ["ai-surfaces", "chatbot-session", "chatbot-site-awareness", "layered-rag"]
+		},
+		{
+			"phrases": ["permissions"],
+			"records": ["route-guards", "grant-requests", "ai-tool-harness"]
+		},
+		{
+			"phrases": ["error messages"],
+			"records": ["error-handling", "toasts", "rest-api-conventions"]
+		},
+		{
+			"phrases": ["stop spam submissions"],
+			"records": ["honeypot", "proof-of-work-captcha", "rate-limiting"]
+		}
+	],
+	"sets": [
+		{
+			"id": "marketing-site",
+			"title": "Marketing site",
+			"phrases": [
+				"marketing site",
+				"marketing website",
+				"landing page",
+				"company website",
+				"business website",
+				"portfolio website",
+				"portfolio site",
+				"homepage"
+			],
+			"records": [
+				"app-shell-layout",
+				"design-tokens",
+				"fluid-styling",
+				"schema-validated-forms",
+				"honeypot",
+				"consent-cookies",
+				"critical-rendering-path",
+				"error-handling"
+			]
+		},
+		{
+			"id": "app-with-login",
+			"title": "App with login",
+			"phrases": [
+				"app with login",
+				"web app with login",
+				"website with login",
+				"app with user accounts",
+				"saas app",
+				"saas",
+				"members area",
+				"membership site"
+			],
+			"records": [
+				"passwordless-auth",
+				"oauth-sign-in",
+				"auth-forms",
+				"route-guards",
+				"app-shell-layout",
+				"schema-validated-forms",
+				"postgres-connection",
+				"toasts",
+				"gdpr-data-rights"
+			]
+		},
+		{
+			"id": "blog-website",
+			"title": "Blog website",
+			"phrases": ["personal blog", "news website", "magazine website", "write a blog"],
+			"records": [
+				"blog-engine",
+				"markdown-pipeline",
+				"comments",
+				"app-shell-layout",
+				"fluid-styling",
+				"consent-cookies"
+			]
+		},
+		{
+			"id": "internal-tool",
+			"title": "Internal tool",
+			"phrases": ["internal tool", "internal app", "company intranet", "intranet", "admin tool", "backoffice app"],
+			"records": [
+				"admin-area",
+				"route-guards",
+				"passwordless-auth",
+				"schema-validated-forms",
+				"audit-log",
+				"postgres-connection",
+				"toasts",
+				"loading-states"
+			]
+		},
+		{
+			"id": "multilingual-site",
+			"title": "Multilingual site",
+			"phrases": [
+				"multilingual site",
+				"multilingual blog",
+				"complete multi language setup",
+				"multi language website with blog"
+			],
+			"records": ["locale-routing", "translated-messages", "locale-formatting", "translated-database-content"]
+		},
+		{
+			"id": "ai-app",
+			"title": "App with an AI assistant",
+			"phrases": ["app with ai assistant", "website with chatbot", "ai app", "ai powered app"],
+			"records": ["ai-surfaces", "chatbot-session", "provider-routing", "ai-token-budget", "rate-limiting"]
+		}
+	],
+	"uncovered": [
+		{
+			"topic": "Subscriptions and recurring billing",
+			"phrases": [
+				"subscription billing",
+				"subscriptions",
+				"recurring payments",
+				"recurring billing",
+				"monthly subscription",
+				"paid plans",
+				"invoices"
+			],
+			"nearest": ["one-time-payment"]
+		},
+		{
+			"topic": "Shops, carts and orders",
+			"phrases": [
+				"shopping cart",
+				"online shop",
+				"online store",
+				"e commerce",
+				"ecommerce",
+				"webshop",
+				"product catalog",
+				"shop"
+			],
+			"nearest": ["one-time-payment"]
+		},
+		{
+			"topic": "Newsletters and mailing lists",
+			"phrases": ["newsletter", "newsletter signup", "newsletter subscription", "mailing list", "email marketing"],
+			"nearest": ["notification-channels", "schema-validated-forms"]
+		},
+		{
+			"topic": "Calendars and bookings",
+			"phrases": [
+				"calendar",
+				"booking calendar",
+				"booking",
+				"booking system",
+				"appointments",
+				"appointment booking",
+				"reservations",
+				"event calendar"
+			],
+			"nearest": ["locale-formatting", "schema-validated-forms"]
+		},
+		{
+			"topic": "Search engine optimization",
+			"phrases": ["seo", "search engine optimization", "rank on google", "meta tags"],
+			"nearest": ["critical-rendering-path", "locale-routing"]
+		},
+		{
+			"topic": "Video hosting and calls",
+			"phrases": ["video upload", "video player", "video call", "video streaming", "video chat"],
+			"nearest": ["file-uploads"]
+		},
+		{
+			"topic": "Chat between people",
+			"phrases": ["live chat", "direct messages", "messaging between users", "group chat", "chat between users"],
+			"nearest": ["notification-stream"]
+		},
+		{
+			"topic": "Native mobile apps",
+			"phrases": ["native app", "ios app", "android app", "mobile app", "app store app"],
+			"nearest": ["web-app-manifest"]
+		}
+	]
+}

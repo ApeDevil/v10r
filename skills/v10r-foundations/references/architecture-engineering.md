@@ -61,10 +61,10 @@ _What each check covers and its current result (generated ledger)._
 
 ## Proof
 
-- `/studio/architecture` (app route, no showcase)
-- `/studio/architecture/explore` (app route, no showcase)
-- `/studio/architecture/design` (app route, no showcase)
-- `/studio/architecture/engineer` (app route, no showcase)
+- `/studio/architecture` (app route, outside the showcase catalog)
+- `/studio/architecture/explore` (app route, outside the showcase catalog)
+- `/studio/architecture/design` (app route, outside the showcase catalog)
+- `/studio/architecture/engineer` (app route, outside the showcase catalog)
 
 ## Invariants
 
