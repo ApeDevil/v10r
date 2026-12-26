@@ -12,7 +12,7 @@
 		"health": {
 			"failed": 1,
 			"not-run": 5,
-			"stale": 3,
+			"stale": 4,
 			"unscoped": 9,
 			"unverified-showcase": 159
 		},
@@ -2093,6 +2093,11 @@
 			"invariants": [],
 			"health": [
 				{
+					"evidence": "responsive-sidebar/drawer-yields",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
 					"evidence": "responsive-sidebar/showcase-showcases-shell-sidebar",
 					"state": "unverified-showcase",
 					"detail": "no executed check of the route"
@@ -2113,15 +2118,12 @@
 				{
 					"evidence": "responsive-sidebar/drawer-yields",
 					"kind": "browser-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
