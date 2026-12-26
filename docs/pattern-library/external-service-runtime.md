@@ -1,6 +1,6 @@
 ---
 title: "External service runtime"
-description: "A separately deployed service — reference: the Rust/Axum runtime lab, an order-rules engine, in its own OCI container — is reached only through one…"
+description: "A separately deployed service is reached through one server-only client with a generated contract."
 category: "Architecture & Request Pipeline"
 ---
 

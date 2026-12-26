@@ -1,6 +1,6 @@
 ---
 title: "Durable step execution"
-description: "Multi-step work that can be killed halfway survives without a workflow engine: a conditional status machine, one claim, a database-clock lease with a reaper…"
+description: "Work in several steps can be stopped halfway and continue without repeating a step."
 category: "Durable Execution"
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "AI desk effects"
-description: "AI tool results dispatch typed desk effects (open or focus a file's panel, refresh a file or the explorer, mark a tab) through an EffectActions facade; the…"
+description: "What the assistant does shows in the workspace, and an effect that fails is reported."
 category: "Desk Workspace"
 ---
 

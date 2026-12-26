@@ -1,6 +1,6 @@
 ---
 title: "Software Assurance"
-description: "Knowing, with stated confidence, that software does what it is specified to do (verification) and that what it does is fit for its use (validation). Testing…"
+description: "Evidence with a stated scope shows that software does what it should and is fit for its use."
 category: "Truth & Evidence"
 ---
 

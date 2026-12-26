@@ -1,6 +1,6 @@
 ---
 title: "MCP client"
-description: "Consume external MCP servers with the official TypeScript client: an SSRF-guarded fetch with no token passthrough, bounded listing with fingerprints and drift…"
+description: "The app uses tools from outside MCP servers through one guarded client."
 category: "AI"
 ---
 

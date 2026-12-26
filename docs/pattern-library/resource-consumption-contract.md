@@ -1,6 +1,6 @@
 ---
 title: "Resource-consumption contract"
-description: "A claim about what an operation costs (\"this page runs no function\", \"this route renders at most 60 times a minute\") is a typed declaration next to the code…"
+description: "A claim about cost stands next to the code, and a test holds it true."
 category: "Architecture & Request Pipeline"
 ---
 

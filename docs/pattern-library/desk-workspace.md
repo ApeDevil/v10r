@@ -1,6 +1,6 @@
 ---
 title: "Desk workspace"
-description: "A full-page multi-panel workspace on a binary split-tree dock: resizable panes, drag-and-drop tabs, a panel-type registry, typed cross-panel pub/sub…"
+description: "A workspace of panels can be split, dragged and restored, and fits a phone as well."
 category: "Desk Workspace"
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Composed panel menus"
-description: "A context-scoped registry where each panel instance registers its command menus, composed with a dock-supplied Panel floor menu and View menu into one array…"
+description: "Each panel adds its commands to one menu, which the desktop and the phone both show."
 category: "Desk Workspace"
 ---
 

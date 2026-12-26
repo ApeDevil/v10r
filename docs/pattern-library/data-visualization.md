@@ -1,6 +1,6 @@
 ---
 title: "Data visualization"
-description: "Svelte components over specialised renderers, each loaded only in the browser: Chart.js charts and scatter plots with an SSR-safe canvas lifecycle…"
+description: "Charts, maps, diagrams and heatmaps are Svelte components that load only when shown."
 category: "Data Viz"
 ---
 

@@ -66,7 +66,7 @@ export * from './primitives';
 
 ### The gate
 
-`src/lib/component-first.gate.test.ts` makes the rule executable (Stage 8D). It parses every
+`src/lib/component-first.gate.test.ts` makes the rule executable. It parses every
 `.svelte` file with the Svelte compiler (`src/lib/native-controls.ts`), finds native controls and
 ARIA widget roles outside `primitives/`, and fails on one that has no disposition in
 `src/lib/component-first.exceptions.ts`, and on an entry whose control is gone. Hidden inputs and
@@ -79,7 +79,7 @@ headless trigger children (`{#snippet child({ props })}<button {...props}>`) nee
 | `desk` | Coordinated with the Desk refactor (D-14); Desk paths only |
 
 A wrapper whose only purpose is passing the gate is not a remediation: extend the primitive (a
-`ref`, a `look`, `indeterminate`, `loading`) or add the missing one, as Stage 8D did with
+`ref`, a `look`, `indeterminate`, `loading`) or add the missing one, as was done with
 IconButton, FileInput, SelectableCard, the sortable `TableHeaderCell` and the composer `Textarea`.
 
 ---

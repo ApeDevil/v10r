@@ -1,6 +1,6 @@
 ---
 title: "Query budget and N+1 proof"
-description: "Database round trips counted per request by the driver's own logger, and per operation by a gate that runs each one over two data sizes — because N+1 is a…"
+description: "Tests count database queries and fail when their number grows with the data."
 category: "Data Velocity"
 ---
 

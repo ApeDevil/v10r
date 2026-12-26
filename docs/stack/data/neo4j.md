@@ -68,7 +68,7 @@ drifts from it. A name means one thing across both graphs.
 | `DEMONSTRATES` | relationship | demo | `Showcase → Technology` |
 | `REQUIRES` | relationship | demo | `Concept → Concept` |
 
-**Retired (Stage 8C, R-4/R-6).** `:Resource` and its `PART_OF` edges (the write-only catalog
+**Retired (R-4/R-6).** `:Resource` and its `PART_OF` edges (the write-only catalog
 projection), `HAS_CHILD` and `NEXT_CHUNK` between chunks (chunk hierarchy and order live in Postgres,
 which tier 2 reads), the unused `entity_search` fulltext and `entity_type` indexes, and the
 `resource_id` constraint. Nothing writes or creates them any more; removing what a live instance still

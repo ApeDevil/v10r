@@ -1,6 +1,6 @@
 ---
 title: "Read aloud"
-description: "Adaptive Content Narration: on-demand narration of substantial prose with the browser's own speech synthesis and on-device voices only. One deterministic…"
+description: "A page is read aloud with the browser's own voices, and nothing leaves the device."
 category: "UI Components & Design System"
 ---
 

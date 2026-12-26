@@ -1,6 +1,6 @@
 ---
 title: "Design tokens"
-description: "Centralizes breakpoints, fluid typography/spacing clamp() scales and z-index names in one tokens.ts file the UnoCSS theme consumes; per-theme values live in…"
+description: "Breakpoints, type sizes, spacing and layers have one source, and theme colours are CSS variables."
 category: "UI Components & Design System"
 ---
 

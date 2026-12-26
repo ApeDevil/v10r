@@ -1,6 +1,6 @@
 ---
 title: "Schema-validated forms"
-description: "The default form stack: one schema per form (Valibot) validated on the server and enhanced on the client (Superforms), type-safe and progressive-enhancement…"
+description: "One schema per form validates on the server and helps in the browser, and the form works without JavaScript."
 category: "Forms & Validation"
 ---
 

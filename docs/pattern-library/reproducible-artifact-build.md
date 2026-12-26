@@ -1,6 +1,6 @@
 ---
 title: "Reproducible artifact build"
-description: "Committed generated artifacts are proven current by the gate: regenerate-and-diff (missing and orphan outputs included) when the generator can run there, an…"
+description: "Generated files in the repository are rebuilt or fingerprinted to prove that they are current."
 category: "Derivation & Provenance"
 ---
 
