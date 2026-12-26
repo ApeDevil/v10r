@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** App Shell & Navigation · **Tier:** light · **Maturity (derived):** demonstrated (health: 2 unverified-showcase) · **Risk:** low — cosmetic per-visitor theming, no sensitive data involved
+**Category:** App Shell & Navigation · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 stale · 3 unverified-showcase) · **Risk:** low — cosmetic per-visitor theming, no sensitive data involved
 
 Per-visitor palette, typography and radius resolution: a randomizer over pre-validated, WCAG-compliant sets, a manual picker and optional saved custom palettes, kept orthogonal to the dark/light theme and deliberately without a site-wide brand lock.
 
@@ -51,7 +51,7 @@ Per-visitor palette, typography and radius resolution: a randomizer over pre-val
 
 _What each check covers and its current result (generated ledger)._
 
-- browser-test `tests/browser/ui-showcases.spec.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Ornaments take the primary colour of the visitor's palette. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/ui-showcases.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/ui-showcases.spec.ts))
+- browser-test `tests/browser/ui-showcases.spec.ts` (1 selected test group) — stale · claims: Ornaments take the primary colour of the visitor's palette. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/ui-showcases.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/ui-showcases.spec.ts))
 - unit-test `src/lib/state/device-shell.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: A static page resolves theme, width and style from the cookies the server reads ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/device-shell.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/device-shell.test.ts))
 - unit-test `src/lib/styles/random/style-config.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Changing one style dimension leaves the others alone ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/styles/random/style-config.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/styles/random/style-config.test.ts))
 
