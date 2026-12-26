@@ -4,86 +4,68 @@
 	"registry": "5b7b882430034076",
 	"summary": {
 		"maturity": {
-			"planned": 6,
-			"implemented": 21,
-			"demonstrated": 168,
-			"proven": 1
+			"planned": 5,
+			"implemented": 7,
+			"demonstrated": 182,
+			"proven": 2
 		},
 		"health": {
 			"failed": 1,
 			"not-run": 5,
-			"stale": 67,
+			"stale": 5,
 			"unscoped": 9,
-			"unverified-showcase": 173
+			"unverified-showcase": 167
 		},
 		"invariants": {
-			"verified": 78,
-			"partial": 286,
-			"unverified": 73,
+			"verified": 83,
+			"partial": 300,
+			"unverified": 54,
 			"failing": 0
 		}
 	},
 	"records": {
 		"multi-client-core": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 3 of 4 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "multi-client-core#domains-framework-free",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"multi-client-core/architecture-gate-framework-free"
+					],
+					"gap": "Static import scan (static and dynamic specifiers) of src/lib/server: no @sveltejs/kit (any entry point) or $app/ import outside the adapter shapes (server/http/**, *.hook.ts, *.adapter.ts), with an empty ratchet and planted violations. $app/env variable reads are ratcheted separately (26 recorded) and the dev/building flags are allowed, so the literal 'nothing from $app/' is not asserted; a re-export through a non-domain module is not followed."
 				},
 				{
 					"invariant": "multi-client-core#tools-return-errors",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"multi-client-core/multi-client-tool-adapter"
+					],
+					"gap": "Every manifest tool that calls a domain is run with that domain rejecting: all return { error } without the driver text. Tools that reach no domain are not run."
 				},
 				{
 					"invariant": "multi-client-core#manifest-fail-closed",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"multi-client-core/profile-manifest-equivalence"
+					],
+					"gap": "Each profile, fully granted, mounts exactly the TOOL_MANIFEST tools of its surface (infrastructure tools set aside), so a tool absent from the manifest is not mounted; that AI tools get a narrower permission set than the human UI is not asserted."
 				},
 				{
 					"invariant": "multi-client-core#userid-by-closure",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"multi-client-core/multi-client-tool-adapter",
+						"multi-client-core/signed-out-turn"
+					]
 				}
 			],
 			"health": [
-				{
-					"evidence": "multi-client-core/handle-chain-order",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/csrf-transport-gate",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/architecture-gate-framework-free",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/profile-manifest-equivalence",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/multi-client-tool-adapter",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/signed-out-turn",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "multi-client-core/showcase-showcases-cycle-form",
 					"state": "unverified-showcase",
@@ -104,45 +86,57 @@
 				{
 					"evidence": "multi-client-core/handle-chain-order",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/csrf-transport-gate",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/architecture-gate-framework-free",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"multi-client-core#domains-framework-free"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/profile-manifest-equivalence",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"multi-client-core#manifest-fail-closed"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -181,23 +175,34 @@
 				{
 					"evidence": "multi-client-core/multi-client-tool-adapter",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"verifies": [
+						"multi-client-core#userid-by-closure"
+					],
+					"partial": [
+						"multi-client-core#tools-return-errors"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/signed-out-turn",
 					"kind": "db-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"multi-client-core#userid-by-closure"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				}
 			]
@@ -2083,17 +2088,12 @@
 			]
 		},
 		"responsive-sidebar": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
 			"invariants": [],
 			"health": [
 				{
 					"evidence": "responsive-sidebar/drawer-yields",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "responsive-sidebar/sidebar-geometry",
 					"state": "stale",
 					"detail": "the files, packages or declaration it verified changed since it ran"
 				},
@@ -2129,12 +2129,14 @@
 				{
 					"evidence": "responsive-sidebar/sidebar-geometry",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
@@ -2588,20 +2590,26 @@
 			]
 		},
 		"component-system": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 3 of 3 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "component-system#no-raw-elements",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"component-system/component-first-gate"
+					],
+					"gap": "Every native control outside the primitive layer must be a listed disposition; the list allows named exceptions."
 				},
 				{
 					"invariant": "component-system#token-styling-pipeline",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"component-system/color-token-gate"
+					],
+					"gap": "Colour literals only, with listed data sources and exceptions; spacing literals are not checked."
 				},
 				{
 					"invariant": "component-system#zero-margin-gap-layout",
@@ -2617,21 +2625,6 @@
 					"detail": "the files, packages or declaration it verified changed since it ran"
 				},
 				{
-					"evidence": "component-system/component-first-gate",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "component-system/color-token-gate",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "component-system/form-field-wiring",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
 					"evidence": "component-system/showcase-showcases-ui-components",
 					"state": "unverified-showcase",
 					"detail": "its check component-system/ui-showcases has no applicable passing result"
@@ -2807,58 +2800,53 @@
 				{
 					"evidence": "component-system/component-first-gate",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"component-system#no-raw-elements"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "component-system/color-token-gate",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"component-system#token-styling-pipeline"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "component-system/form-field-wiring",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
 		},
 		"design-philosophy": {
-			"maturity": "planned",
-			"reason": "stated; no applicable conformance evidence",
+			"maturity": "demonstrated",
+			"reason": "conformance evidence shows an implementation following it; a principle is applied, never \"implemented\" or \"proven\"",
 			"invariants": [],
 			"health": [
-				{
-					"evidence": "design-philosophy/ui-showcases",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "design-philosophy/text-contrast",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "design-philosophy/showcase-showcases-ui-tokens",
-					"state": "unverified-showcase",
-					"detail": "its check design-philosophy/ui-showcases has no applicable passing result"
-				},
 				{
 					"evidence": "design-philosophy/showcase-showcases-shell-style",
 					"state": "unverified-showcase",
@@ -2869,12 +2857,12 @@
 				{
 					"evidence": "design-philosophy/showcase-showcases-ui-tokens",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "design-philosophy/ui-showcases",
-						"decision": "stale"
+						"decision": "supports-claims"
 					},
 					"verifies": [],
 					"partial": [],
@@ -2884,12 +2872,15 @@
 				{
 					"evidence": "design-philosophy/ui-showcases",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
@@ -2906,12 +2897,14 @@
 				{
 					"evidence": "design-philosophy/text-contrast",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
@@ -3612,46 +3605,20 @@
 			]
 		},
 		"design-tokens": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
 			"invariants": [],
-			"health": [
-				{
-					"evidence": "design-tokens/ui-showcases",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "design-tokens/token-scales",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "design-tokens/color-token-gate",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "design-tokens/showcase-showcases-ui-tokens",
-					"state": "unverified-showcase",
-					"detail": "its check design-tokens/ui-showcases has no applicable passing result"
-				},
-				{
-					"evidence": "design-tokens/showcase-showcases-ui-typography",
-					"state": "unverified-showcase",
-					"detail": "its check design-tokens/ui-showcases has no applicable passing result"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "design-tokens/showcase-showcases-ui-tokens",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "design-tokens/ui-showcases",
-						"decision": "stale"
+						"decision": "supports-claims"
 					},
 					"verifies": [],
 					"partial": [],
@@ -3661,12 +3628,12 @@
 				{
 					"evidence": "design-tokens/showcase-showcases-ui-typography",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "design-tokens/ui-showcases",
-						"decision": "stale"
+						"decision": "supports-claims"
 					},
 					"verifies": [],
 					"partial": [],
@@ -3676,79 +3643,60 @@
 				{
 					"evidence": "design-tokens/ui-showcases",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "design-tokens/token-scales",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "design-tokens/color-token-gate",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
 		},
 		"tonal-elevation": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
 			"invariants": [],
-			"health": [
-				{
-					"evidence": "tonal-elevation/ui-showcases",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "tonal-elevation/elevation-algebra",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "tonal-elevation/surface-nesting",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "tonal-elevation/elevation-hardcode-guard",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "tonal-elevation/showcase-showcases-ui-layouts",
-					"state": "unverified-showcase",
-					"detail": "its check tonal-elevation/ui-showcases has no applicable passing result"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "tonal-elevation/showcase-showcases-ui-layouts",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "tonal-elevation/ui-showcases",
-						"decision": "stale"
+						"decision": "supports-claims"
 					},
 					"verifies": [],
 					"partial": [],
@@ -3758,45 +3706,54 @@
 				{
 					"evidence": "tonal-elevation/ui-showcases",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "tonal-elevation/elevation-algebra",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "tonal-elevation/surface-nesting",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "tonal-elevation/elevation-hardcode-guard",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
@@ -6475,25 +6432,10 @@
 			]
 		},
 		"visitor-style-resolution": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
 			"invariants": [],
 			"health": [
-				{
-					"evidence": "visitor-style-resolution/ui-showcases",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "visitor-style-resolution/device-shell",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "visitor-style-resolution/style-merge",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "visitor-style-resolution/showcase-showcases-shell-style",
 					"state": "unverified-showcase",
@@ -6503,11 +6445,6 @@
 					"evidence": "visitor-style-resolution/showcase-account-settings",
 					"state": "unverified-showcase",
 					"detail": "no executed check of the route"
-				},
-				{
-					"evidence": "visitor-style-resolution/showcase-showcases-ui-decorative",
-					"state": "unverified-showcase",
-					"detail": "its check visitor-style-resolution/ui-showcases has no applicable passing result"
 				}
 			],
 			"evidence": [
@@ -6536,12 +6473,12 @@
 				{
 					"evidence": "visitor-style-resolution/showcase-showcases-ui-decorative",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "visitor-style-resolution/ui-showcases",
-						"decision": "stale"
+						"decision": "supports-claims"
 					},
 					"verifies": [],
 					"partial": [],
@@ -6551,34 +6488,41 @@
 				{
 					"evidence": "visitor-style-resolution/ui-showcases",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "visitor-style-resolution/device-shell",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "visitor-style-resolution/style-merge",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
@@ -6795,74 +6739,36 @@
 			]
 		},
 		"ai-surfaces": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "proven",
+			"reason": "every invariant (3, 0 inherited) is verified by applicable evidence",
 			"invariants": [
 				{
 					"invariant": "ai-surfaces#chatbot-no-desk-effects",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"ai-surfaces/chatbot-cannot-act",
+						"ai-surfaces/chatbot-whole-turn"
+					]
 				},
 				{
 					"invariant": "ai-surfaces#scope-follows-surface",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"ai-surfaces/scope-follows-surface"
+					]
 				},
 				{
 					"invariant": "ai-surfaces#route-decides-surface",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"ai-surfaces/route-decides-surface"
+					]
 				}
 			],
 			"health": [
-				{
-					"evidence": "ai-surfaces/orchestrator-chatbot-tools",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "ai-surfaces/orchestrator-chatbot-turns",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "ai-surfaces/profile-manifest",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "ai-surfaces/profile-declarations",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "ai-surfaces/tool-leak-guard",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "ai-surfaces/route-decides-surface",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "ai-surfaces/chatbot-cannot-act",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "ai-surfaces/scope-follows-surface",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "ai-surfaces/chatbot-whole-turn",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "ai-surfaces/showcase-showcases-ai-chatbot",
 					"state": "unverified-showcase",
@@ -6878,56 +6784,71 @@
 				{
 					"evidence": "ai-surfaces/orchestrator-chatbot-tools",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"ai-surfaces#chatbot-no-desk-effects"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "ai-surfaces/orchestrator-chatbot-turns",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "ai-surfaces/profile-manifest",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"ai-surfaces#chatbot-no-desk-effects",
+						"ai-surfaces#scope-follows-surface"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "ai-surfaces/profile-declarations",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "ai-surfaces/tool-leak-guard",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -6955,45 +6876,62 @@
 				{
 					"evidence": "ai-surfaces/route-decides-surface",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"ai-surfaces#route-decides-surface"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "ai-surfaces/chatbot-cannot-act",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"ai-surfaces#chatbot-no-desk-effects"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "ai-surfaces/scope-follows-surface",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"ai-surfaces#scope-follows-surface"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "ai-surfaces/chatbot-whole-turn",
 					"kind": "db-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"ai-surfaces#chatbot-no-desk-effects"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				}
 			]
@@ -9246,25 +9184,10 @@
 			]
 		},
 		"data-visualization": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
 			"invariants": [],
 			"health": [
-				{
-					"evidence": "data-visualization/viz-lifecycle",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "data-visualization/simple-chart-axis",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "data-visualization/heat-map-values",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "data-visualization/showcase-showcases-viz-charts",
 					"state": "unverified-showcase",
@@ -9334,48 +9257,49 @@
 				{
 					"evidence": "data-visualization/viz-lifecycle",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "data-visualization/simple-chart-axis",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "data-visualization/heat-map-values",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
 		},
 		"node-graph-layout": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
 			"invariants": [],
 			"health": [
-				{
-					"evidence": "node-graph-layout/dag-layout",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "node-graph-layout/showcase-showcases-viz-graphs",
 					"state": "unverified-showcase",
@@ -9397,12 +9321,14 @@
 				{
 					"evidence": "node-graph-layout/dag-layout",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
@@ -11188,15 +11114,10 @@
 			]
 		},
 		"blog-engine": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
 			"invariants": [],
 			"health": [
-				{
-					"evidence": "blog-engine/publication",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "blog-engine/showcase-blog",
 					"state": "unverified-showcase",
@@ -11218,12 +11139,15 @@
 				{
 					"evidence": "blog-engine/publication",
 					"kind": "db-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				}
 			]
@@ -11268,56 +11192,44 @@
 			]
 		},
 		"markdown-pipeline": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
 			"invariants": [],
-			"health": [
-				{
-					"evidence": "markdown-pipeline/blog-heading-anchors",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "markdown-pipeline/hostile-markdown",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "markdown-pipeline/blog-heading-anchors",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "markdown-pipeline/hostile-markdown",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
 		},
 		"markdown-editor": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
 			"invariants": [],
 			"health": [
-				{
-					"evidence": "markdown-editor/api-answers",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "markdown-editor/showcase-showcases-desk",
 					"state": "unverified-showcase",
@@ -11339,12 +11251,14 @@
 				{
 					"evidence": "markdown-editor/api-answers",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
@@ -11388,8 +11302,8 @@
 			]
 		},
 		"desk-workspace": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 5 of 6 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "desk-workspace#desktop-tree-persisted",
@@ -11400,171 +11314,146 @@
 				{
 					"invariant": "desk-workspace#one-focused-panel",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"desk-workspace/focus-derivation"
+					],
+					"gap": "Asserts one derived focused panel per createDockState instance and focus moves for addPanel/ensurePanelType/focusPanel/openOrCycle; that menus, AI page context and the mobile visible panel derive from it, and that every activation path goes through focusPanel(), are not asserted."
 				},
 				{
 					"invariant": "desk-workspace#schema-field-parity",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"desk-workspace/schema-parity"
+					],
+					"gap": "Compares top-level keys of one fixture typed Required<DockLayoutState> (so a new optional field forces a typecheck error first); nested fields of PanelDefinition and LayoutNode (e.g. indicator, meta, sizes) are not round-tripped, and \"same commit\" is enforced only as far as the gate runs on that commit."
 				},
 				{
 					"invariant": "desk-workspace#no-module-state",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"desk-workspace/menu-registry-isolation",
+						"desk-workspace/mobile-surface-isolation"
+					],
+					"gap": "asserts separate registries for panel menus only; other per-dock state and the context wiring are not asserted; asserts separate mobile surface state for two instances; the context wiring is not asserted"
 				},
 				{
 					"invariant": "desk-workspace#same-menu-array",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"desk-workspace/menu-composition",
+						"desk-workspace/menu-parity"
+					]
 				},
 				{
 					"invariant": "desk-workspace#effect-leaves-visible",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"desk-workspace/focus-seq",
+						"desk-workspace/effect-on-real-dock"
+					],
+					"gap": "Asserts only that focusSeq bumps on setFocusedLeaf; no test runs a desk effect and checks that an overlay auto-closes and the panel is left visible.; asserts the focused panel in the dock; that a phone overlay closes is not run"
 				}
 			],
 			"health": [
 				{
-					"evidence": "desk-workspace/focus-derivation",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-workspace/focus-seq",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-workspace/dock-algebra",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-workspace/schema-parity",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-workspace/menu-composition",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-workspace/menu-parity",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-workspace/ui-showcases",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-workspace/panel-conservation",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-workspace/layout-restore",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-workspace/menu-registry-isolation",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-workspace/mobile-surface-isolation",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-workspace/effect-on-real-dock",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
 					"evidence": "desk-workspace/showcase-showcases-desk",
 					"state": "unverified-showcase",
 					"detail": "no executed check of the route"
-				},
-				{
-					"evidence": "desk-workspace/showcase-showcases-ui-dock",
-					"state": "unverified-showcase",
-					"detail": "its check desk-workspace/ui-showcases has no applicable passing result"
 				}
 			],
 			"evidence": [
 				{
 					"evidence": "desk-workspace/focus-derivation",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"desk-workspace#one-focused-panel"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "desk-workspace/focus-seq",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"desk-workspace#effect-leaves-visible"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "desk-workspace/dock-algebra",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "desk-workspace/schema-parity",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"desk-workspace#schema-field-parity"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "desk-workspace/menu-composition",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"desk-workspace#same-menu-array"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "desk-workspace/menu-parity",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"desk-workspace#same-menu-array"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
@@ -11581,12 +11470,12 @@
 				{
 					"evidence": "desk-workspace/showcase-showcases-ui-dock",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "desk-workspace/ui-showcases",
-						"decision": "stale"
+						"decision": "supports-claims"
 					},
 					"verifies": [],
 					"partial": [],
@@ -11596,67 +11485,86 @@
 				{
 					"evidence": "desk-workspace/ui-showcases",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "desk-workspace/panel-conservation",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "desk-workspace/layout-restore",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "desk-workspace/menu-registry-isolation",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"desk-workspace#no-module-state"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "desk-workspace/mobile-surface-isolation",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"desk-workspace#no-module-state"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "desk-workspace/effect-on-real-dock",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"desk-workspace#effect-leaves-visible"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
@@ -16758,96 +16666,68 @@
 			]
 		},
 		"dynamic-attributes": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 5 of 5 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "dynamic-attributes#id-not-label",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"dynamic-attributes/operations",
+						"dynamic-attributes/merge"
+					],
+					"gap": "Asserts relabel keeps id, value and order on one example and that duplicate labels stay separate attributes; not stated as a property over every operation.; Shows a relabel on one side and a value edit on the other merge by id without conflict; one example."
 				},
 				{
 					"invariant": "dynamic-attributes#nothing-lost-silently",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"dynamic-attributes/codec",
+						"dynamic-attributes/operations",
+						"dynamic-attributes/merge",
+						"dynamic-attributes/dictionary",
+						"dynamic-attributes/db-persistence"
+					],
+					"gap": "Covers the unknown-kind-kept-opaque and newer-format-refused clauses; lossy kind changes and restorable removals are asserted in operations.test.ts, not here.; Covers lossy-change-keeps-previous and removal-restorable (with the oldest removal forgotten past the bound); unknown kinds and newer formats are asserted in codec.test.ts.; Shows merge keeps a removed-vs-edited attribute, the edited copy when both sides removed it, both values when both sides bound one definition, and restorable removals; the other clauses are asserted elsewhere.; Covers the lossy-kind-change clause for dictionary-bound attributes (kept_previous) and refusal of a dropped definition; removal restore, unknown kinds and newer formats are not asserted here.; Covers unknown-kind persistence through the database only."
 				},
 				{
 					"invariant": "dynamic-attributes#no-code-in-data",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"dynamic-attributes/codec",
+						"dynamic-attributes/projection"
+					],
+					"gap": "Asserts a regex pattern in config, a handler field, an onclick option field and a non-identifier kind are refused; that the UI selects controls from an application-built map and that nothing stored is evaluated or imported is not asserted.; Asserts a projection with an eval step or a render/onRender key is refused; other stored data and the control map are not covered."
 				},
 				{
 					"invariant": "dynamic-attributes#one-codec-guards-writes",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"dynamic-attributes/codec",
+						"dynamic-attributes/kv-store",
+						"dynamic-attributes/db-persistence",
+						"dynamic-attributes/one-verdict",
+						"dynamic-attributes/record-storage"
+					],
+					"gap": "Asserts the codec's refusals in isolation; its use on the client and before every server write is not exercised here.; Covers the client-side key-value store: a refused record is rejected on save and an unparseable stored value is never overwritten; the server write path is not exercised and the refused-save test does not read storage back.; Shows four invalid or hostile documents return invalid with the stored version still 0, and a stored newer-format record is left untouched with no revision written; client/server codec identity is not checked.; Every core kind, config and label: editor and server agree; the stored row is record-storage.; The record route on PGlite."
 				},
 				{
 					"invariant": "dynamic-attributes#versioned-stale-save",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"dynamic-attributes/kv-store",
+						"dynamic-attributes/db-persistence",
+						"dynamic-attributes/http-contract"
+					],
+					"gap": "Covers the key-value store: saves take an expected version and a stale save changes nothing; the server lane is asserted in record-mutations.pglite.test.ts.; Covers the server lane: a stale expectedVersion returns conflict and leaves content and revision history unchanged.; Shows the route refuses a save without expectedVersion before any mutation and maps conflict to 409; whether a stale save changes nothing is decided in the mocked mutation and not asserted here."
 				}
 			],
 			"health": [
-				{
-					"evidence": "dynamic-attributes/codec",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "dynamic-attributes/operations",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "dynamic-attributes/merge",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "dynamic-attributes/dictionary",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "dynamic-attributes/projection",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "dynamic-attributes/kv-store",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "dynamic-attributes/editor-state",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "dynamic-attributes/db-persistence",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "dynamic-attributes/http-contract",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "dynamic-attributes/one-verdict",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "dynamic-attributes/record-storage",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "dynamic-attributes/showcase-showcases-dynamic-attributes",
 					"state": "unverified-showcase",
@@ -16858,122 +16738,173 @@
 				{
 					"evidence": "dynamic-attributes/codec",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"dynamic-attributes#nothing-lost-silently",
+						"dynamic-attributes#no-code-in-data",
+						"dynamic-attributes#one-codec-guards-writes"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "dynamic-attributes/operations",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"dynamic-attributes#id-not-label",
+						"dynamic-attributes#nothing-lost-silently"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "dynamic-attributes/merge",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"dynamic-attributes#id-not-label",
+						"dynamic-attributes#nothing-lost-silently"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "dynamic-attributes/dictionary",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"dynamic-attributes#nothing-lost-silently"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "dynamic-attributes/projection",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"dynamic-attributes#no-code-in-data"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "dynamic-attributes/kv-store",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"dynamic-attributes#one-codec-guards-writes",
+						"dynamic-attributes#versioned-stale-save"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "dynamic-attributes/editor-state",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "dynamic-attributes/db-persistence",
 					"kind": "db-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"dynamic-attributes#nothing-lost-silently",
+						"dynamic-attributes#one-codec-guards-writes",
+						"dynamic-attributes#versioned-stale-save"
+					],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "dynamic-attributes/http-contract",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"dynamic-attributes#versioned-stale-save"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "dynamic-attributes/one-verdict",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"dynamic-attributes#one-codec-guards-writes"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "dynamic-attributes/record-storage",
 					"kind": "db-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"dynamic-attributes#one-codec-guards-writes"
+					],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				},
 				{
