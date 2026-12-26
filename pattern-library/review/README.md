@@ -25,3 +25,4 @@ Independent adoption trials of Intelligence records: `intelligence-adoption/READ
 Deliberate breaks of critical guarantees, and which tests notice them: `test-sensitivity/README.md`.
 Partial claims about approval made complete, claim by claim: `ex11/README.md`.
 Published statements compared with what the code does: `ex13/README.md`.
+Evidence lost between two revisions, found by comparison: `ex14/README.md`.
