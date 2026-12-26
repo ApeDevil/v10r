@@ -48,10 +48,10 @@ export function getHighlighter(): Promise<HighlighterCore> {
 	return highlighterPromise;
 }
 
-/** Comments in the light theme are darkened to stay readable on the tinted surfaces of the palettes. */
+/** The light theme's comment grey assumes white paper; the palettes tint theirs. */
 export const CODE_THEMES = {
 	themes: { light: 'github-light-high-contrast', dark: 'github-dark-high-contrast' },
-	colorReplacements: { 'github-light-high-contrast': { '#66707b': '#49525b' } },
+	colorReplacements: { 'github-light-high-contrast': { '#66707b': 'var(--color-muted)' } },
 };
 
 export async function highlight(code: string, lang: string): Promise<string> {
