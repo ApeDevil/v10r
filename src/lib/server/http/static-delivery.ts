@@ -151,6 +151,9 @@ export const SIGN_IN_FIRST_PAGES: readonly string[] = [
 	'/showcases/toolkits/image-metadata',
 ];
 
+/** Pages that moved, former address to present one: the routing table redirects each, so old links keep working. */
+export const MOVED_PAGES: Readonly<Record<string, string>> = { '/ced': '/cost-efficiency' };
+
 /**
  * Public pages whose file leaves with response headers of its own, by page path: the routing table
  * sends them with the page in every language. The page's load sets the same headers on a rendered

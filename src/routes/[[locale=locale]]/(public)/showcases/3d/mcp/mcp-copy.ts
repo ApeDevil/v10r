@@ -1,6 +1,6 @@
 /**
  * The words of the MCP 3D showcase, resolved in the build for the locale being written (as the 3D
- * hub's `spatial-copy.ts` and `/ced`'s `page-copy.ts` do). Only `+page.server.ts` imports this:
+ * hub's `spatial-copy.ts` and `/cost-efficiency`'s `page-copy.ts` do). Only `+page.server.ts` imports this:
  * the page's prose travels in its data in one language, instead of in its script in all three.
  * The component imports only the type.
  *

@@ -6,7 +6,7 @@ import { withoutHydrationMarks } from '../_sections/discipline-slots.ts';
 import { homeGateways } from '../_sections/home-gateways.ts';
 
 export const load = ({ locals: { locale } }) => ({
-	title: m.docs_section_foundation_title({}, { locale }),
+	title: m.nav_foundation({}, { locale }),
 	description: m.nav_foundation_description({}, { locale }),
 	docsLink: localizeHref('/docs/foundation', { locale }),
 	disciplines: withoutHydrationMarks(

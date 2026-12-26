@@ -99,6 +99,12 @@ const stations = disciplines.map((discipline, index) => ({ ...discipline, numera
 		.name {
 			white-space: nowrap;
 		}
+		li:first-child .name {
+			align-self: flex-start;
+		}
+		li:last-child .name {
+			align-self: flex-end;
+		}
 		li:not(.here) .name {
 			position: absolute;
 			clip-path: inset(50%);

@@ -1,5 +1,5 @@
 /**
- * What the six perspectives of `/ced` draw, derived in the build from the sources the page already
+ * What the six perspectives of `/cost-efficiency` draw, derived in the build from the sources the page already
  * reads: the canonical discipline and its contract table, the evidence documents, the registry record,
  * the declared limits and routes, the exposure map and the one cost engine. Nothing is written here a
  * second time; a reference that no longer resolves stops the build, as the page's load does.

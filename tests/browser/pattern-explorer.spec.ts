@@ -17,7 +17,7 @@ const perspective = (page: Page, label: string) =>
 test('the old address opens the Atlas with every record in its finder', async ({ page }) => {
 	await page.goto(EXPLORER);
 	await expect(page).toHaveURL(/\/ontology$/);
-	await expect(page.getByRole('heading', { name: 'Ontology Atlas' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Ontology', level: 1 })).toBeVisible();
 	const total = Number(((await tally(page).textContent()) ?? '').match(/(\d+) records/)?.[1]);
 	expect(total).toBeGreaterThan(100);
 	await expect(filed(page)).toHaveCount(total);

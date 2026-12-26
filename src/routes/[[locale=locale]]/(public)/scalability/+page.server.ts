@@ -11,6 +11,12 @@ import { EVALUATION_LIMITS } from '#lib/scalability/scale-evaluation.ts';
 import { getManifest } from '#lib/server/docs/loader.ts';
 import { resourceAdaptation } from '#lib/server/docs/resource-adaptation.ts';
 import { SCALE_DOCTRINE_SOURCE, scaleDoctrine } from '#lib/server/docs/scale-doctrine.ts';
+import {
+	catalogueTerms,
+	DOCTRINE_CATALOGUES,
+	SCALE_MODEL_CATALOGUE,
+	translateDrawing,
+} from '#lib/server/doctrine-translation/index.ts';
 import { narrateHtml, narrationTemplateHtml, wholeReadingHtml } from '#lib/server/narration/index.ts';
 import { docsUrlFor } from '#lib/server/patterns/index.ts';
 import {
@@ -29,6 +35,7 @@ import Skyline from './_components/Skyline.svelte';
 import Spectrum from './_components/Spectrum.svelte';
 import { type ArchitectureFacts, type ScaleEvidence, type SpectrumColumn, scaleCopy } from './page-copy.ts';
 import { pressureView } from './pressure.ts';
+import { scaleTerm } from './scale-term.ts';
 
 /** The six perspectives, in display order; the first is the default. A perspective is a fragment, never a query. */
 const PERSPECTIVES = [
@@ -61,7 +68,7 @@ const FURTHER = [
  * The spectrum's cards: each profile's parts, what appears with the move into it and what the move
  * takes away, and the transition that justifies the move (its first criterion's signal).
  */
-function spectrumColumns(): SpectrumColumn[] {
+function spectrumColumns(term: (text: string) => string): SpectrumColumn[] {
 	const profiles = referenceArchitectures();
 	const transitions = capacityTransitions();
 	return profiles.map((profile, index) => {
@@ -76,14 +83,14 @@ function spectrumColumns(): SpectrumColumn[] {
 			nodes: profile.model.nodes.map((node) => ({
 				id: node.id,
 				kind: node.kind,
-				label: node.label,
+				label: term(node.label),
 				fresh: before !== null && !kindsBefore.has(node.kind),
 				hypothetical: profile.realization[node.id] === 'hypothetical',
 			})),
-			gone: [...kindsBefore].filter((kind) => !kindsHere.has(kind)).map((kind) => NODE_KINDS[kind].label),
+			gone: [...kindsBefore].filter((kind) => !kindsHere.has(kind)).map((kind) => term(NODE_KINDS[kind].label)),
 			standingUnits: operationalComplexity(profile).standingUnits,
 			regions: profile.standing.regions,
-			into: into ? { strategies: [...into.strategies], signal: into.criteria[0]?.signal ?? '' } : null,
+			into: into ? { strategies: [...into.strategies], signal: term(into.criteria[0]?.signal ?? '') } : null,
 		};
 	});
 }
@@ -94,10 +101,15 @@ function spectrumColumns(): SpectrumColumn[] {
 // by the same call the browser makes on each change, so a reader without script still sees it.
 export const load = ({ locals }) => {
 	const locale = locals.locale;
-	const narrated = (html: string) => narrateHtml(withoutHydrationMarks(html), { lang: locale, template: false }).html;
 	const copy = scaleCopy(locale);
+	const narrated = (html: string) =>
+		narrateHtml(
+			translateDrawing(withoutHydrationMarks(html), { locale, catalogue: DOCTRINE_CATALOGUES['/scalability'], copy }),
+			{ lang: locale, template: false },
+		).html;
+	const terms = catalogueTerms(SCALE_MODEL_CATALOGUE, locale);
 	const doctrine = scaleDoctrine();
-	const columns = spectrumColumns();
+	const columns = spectrumColumns((text) => scaleTerm(terms, text));
 	const published = new Set(
 		Object.values(getManifest()).flatMap((entries: DocEntry[]) => entries.map((entry) => entry.sourcePath)),
 	);
@@ -128,7 +140,7 @@ export const load = ({ locals }) => {
 		return href ? [{ title: titles.get(path) ?? path, href }] : [];
 	});
 	const links = {
-		ced: localizeHref('/ced', { locale }),
+		ced: localizeHref('/cost-efficiency', { locale }),
 		studio: localizeHref('/studio/architecture', { locale }),
 	};
 	const evidence: ScaleEvidence = {
@@ -157,6 +169,7 @@ export const load = ({ locals }) => {
 	return {
 		title: copy.title,
 		copy,
+		terms,
 		slots: disciplineSlots('/scalability', locale, {
 			Picture: Skyline,
 			drawing: {
@@ -197,7 +210,7 @@ export const load = ({ locals }) => {
 		reading,
 		// The laboratory's dated price list travels in the file's data, not in its script.
 		prices,
-		doctrineHtml: narrated(render(Doctrine, { props: { doctrine, copy } }).body),
+		doctrineHtml: narrated(render(Doctrine, { props: { doctrine, heading: copy.rulesHeading } }).body),
 		evidenceHtml: narrated(
 			render(Pressure, { props: { pressure: pressureView(resourceAdaptation(), locale) } }).body +
 				render(Evidence, {

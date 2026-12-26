@@ -90,7 +90,7 @@ for nothing until it runs again. A principle is applied, not built, so it is dem
 ## Finite tests and a universal invariant
 
 Take the locale prefix of a path. A page path written for one locale and read back must be the
-same path: `/ced` written for German is `/de/ced`, and reading `/de/ced` back gives `/ced`. Three
+same path: `/cost-efficiency` written for German is `/de/cost-efficiency`, and reading `/de/cost-efficiency` back gives `/cost-efficiency`. Three
 examples are easy to write, and they pass.
 
 The universal invariant says more: for every site path p without a locale prefix and every

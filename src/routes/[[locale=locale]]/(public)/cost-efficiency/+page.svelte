@@ -3,9 +3,9 @@
  * Cost-Efficient Design: the public face of the `cost-efficient-design` principle, beside the
  * Ontology Atlas, as six perspectives on one discipline (`CED_PERSPECTIVES`). Each perspective is
  * drawn in the build (`+page.server.ts`, `_perspectives/`) and placed here as HTML, so this script
- * holds only the tabs and the lab; the canonical text is English and carries `lang="en"`.
+ * holds only the tabs and the lab.
  *
- * A perspective is a fragment of the one file (`/ced#flow`), never a query: switching costs no
+ * A perspective is a fragment of the one file (`/cost-efficiency#flow`), never a query: switching costs no
  * request. Without script the fragment alone chooses what shows (`:target`), and every link still
  * works; with script the same fragment drives the tabs, and the lab and the amplification examples
  * load the first time their perspective opens.
@@ -52,7 +52,7 @@ $effect(() => {
 
 <svelte:window onhashchange={follow} />
 
-<DisciplinePage current="/ced" title={copy.title} slots={data.slots}>
+<DisciplinePage current="/cost-efficiency" title={copy.title} slots={data.slots}>
 	{#snippet listen()}
 		<div class="read-aloud-whole" bind:this={whole}>{@html data.wholeReading}</div>
 	{/snippet}
@@ -85,6 +85,7 @@ $effect(() => {
 											prices={data.prices}
 											records={data.labRecords}
 											contractsHref={data.contractsHref}
+											referenceNote={data.referenceNote}
 										/>
 									</div>
 								{/await}
@@ -108,6 +109,7 @@ $effect(() => {
 										examples={data.amplification}
 										growth={data.growth}
 										instanceLimit={data.instanceLimit}
+										referenceNote={data.referenceNote}
 									/>
 									</div>
 								{/await}

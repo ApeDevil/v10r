@@ -22,9 +22,16 @@ type LeadDiscipline = Exclude<DisciplineHref, '/ontology'>;
 
 const SUMMARY: Record<LeadDiscipline, Words> = {
 	'/code-garden': m.home_discipline_code_garden_why,
-	'/ced': m.home_discipline_ced_why,
+	'/cost-efficiency': m.home_discipline_ced_why,
 	'/scalability': m.home_discipline_scalability_why,
 	'/assurance': m.home_discipline_assurance_why,
+};
+
+const LONG_NAME: Record<LeadDiscipline, Words> = {
+	'/code-garden': m.garden_title,
+	'/cost-efficiency': m.ced_title,
+	'/scalability': m.scale_title,
+	'/assurance': m.assurance_title,
 };
 
 const WALK: Record<LeadDiscipline, ReadonlyArray<{ title: Words; line: Words; href: string }>> = {
@@ -33,7 +40,7 @@ const WALK: Record<LeadDiscipline, ReadonlyArray<{ title: Words; line: Words; hr
 		{ title: m.garden_walk_growth, line: m.garden_walk_growth_line, href: '#cultivation' },
 		{ title: m.garden_walk_gates, line: m.garden_walk_gates_line, href: '#health' },
 	],
-	'/ced': [
+	'/cost-efficiency': [
 		{ title: m.ced_walk_demand, line: m.ced_walk_demand_line, href: '#flow' },
 		{ title: m.ced_walk_amplification, line: m.ced_walk_amplification_line, href: '#exposure' },
 		{ title: m.ced_walk_resources, line: m.ced_walk_resources_line, href: '#tradeoffs' },
@@ -65,7 +72,6 @@ export function disciplineSlots<Drawing extends Record<string, unknown>>(
 		drawing: Drawing;
 		credoLabel: string;
 		credo: string;
-		credoId?: string;
 		background?: string;
 	},
 ): DisciplineSlots {
@@ -84,5 +90,9 @@ export function disciplineSlots<Drawing extends Record<string, unknown>>(
 			deeper: m.nav_discipline_deeper({}, { locale }),
 		},
 	});
-	return { summary: SUMMARY[discipline]({}, { locale }), lead: withoutHydrationMarks(body) };
+	const summary = m.nav_discipline_summary(
+		{ name: LONG_NAME[discipline]({}, { locale }), summary: SUMMARY[discipline]({}, { locale }) },
+		{ locale },
+	);
+	return { summary, lead: withoutHydrationMarks(body) };
 }

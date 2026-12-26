@@ -132,6 +132,16 @@ describe('staticDeliveryRoutes', () => {
 		expect(personal).toMatchObject({ answeredBy: 'function', target: `${PUBLIC_ROUTE_PREFIX}/impressum` });
 	});
 
+	it('sends the former address of a moved page to the present one, in every language', () => {
+		for (const [from, to] of [
+			['/ced', '/cost-efficiency'],
+			['/de/ced', '/de/cost-efficiency'],
+			['/ru/ced/', '/ru/cost-efficiency'],
+		])
+			expect(request(from)).toMatchObject({ answeredBy: 'route', status: 308, headers: { Location: to } });
+		expect(request('/ced-notes').status).not.toBe(308);
+	});
+
 	it('sends the web app manifest of each language as a manifest (#317)', () => {
 		for (const address of ['/manifest.webmanifest', '/de/manifest.webmanifest']) {
 			const answer = request(address);

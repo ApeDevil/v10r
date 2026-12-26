@@ -8,7 +8,7 @@
  *
  *   bun run build && node --experimental-strip-types scripts/perf/serve-build-output.ts --port 4180 &
  *   node --experimental-strip-types scripts/perf/shell-hydration-probe.ts --origin http://localhost:4180 \
- *     [--paths /ced,/ontology] [--pictures <dir>] [--json]
+ *     [--paths /cost-efficiency,/ontology] [--pictures <dir>] [--json]
  *   node --experimental-strip-types scripts/perf/shell-hydration-probe.ts --compare <dirA> <dirB>
  *
  * The style cookie is fixed so every visit draws the same palette. It refuses any origin but this
@@ -209,7 +209,7 @@ async function main() {
 	if (dirs >= 0) return compare(process.argv[dirs + 1], process.argv[dirs + 2]);
 	const origin = argument('origin') ?? 'http://localhost:4180';
 	if (!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) throw new Error('Only a local origin is probed.');
-	const paths = (argument('paths') ?? '/ced,/ontology').split(',');
+	const paths = (argument('paths') ?? '/cost-efficiency,/ontology').split(',');
 	const pictures = argument('pictures');
 	if (pictures) mkdirSync(pictures, { recursive: true });
 	const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });

@@ -2,12 +2,11 @@ import type { Locale } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 
 const WORDS = {
-	title: m.assurance_title,
+	title: m.nav_assurance,
 	description: m.assurance_description,
 	credoLabel: m.assurance_credo_label,
 	tabsAria: m.assurance_tabs_aria,
 	tabsNote: m.assurance_tabs_note,
-	englishNote: m.assurance_english_note,
 	openDoctrine: m.assurance_open_doctrine,
 	furtherHeading: m.assurance_further_heading,
 	termsHeading: m.assurance_terms_heading,

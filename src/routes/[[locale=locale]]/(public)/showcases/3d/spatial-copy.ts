@@ -1,6 +1,6 @@
 /**
  * The words of the hub's Adaptive Spatial Rendering section and its parcel route demonstration,
- * resolved in the build for the locale being written (as `/ced`'s `page-copy.ts` does). Only
+ * resolved in the build for the locale being written (as `/cost-efficiency`'s `page-copy.ts` does). Only
  * `+page.server.ts` imports this: the section's prose travels in the page's data in one language,
  * instead of in the lazily loaded script in all three. Components import only the type.
  *

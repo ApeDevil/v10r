@@ -90,26 +90,29 @@ caption does not (`narrate-html.test.ts` holds that).
 
 ### Semantic ownership
 
-The owner of a text decides whether it is offered narration, at the stage where that is cheapest:
+The owner of a text decides whether it is offered narration, at the stage where that is cheapest.
+The rule for the header control: every page that teaches (the discipline pages, documents, tutorials)
+has it; a hub of cards and links has none.
 
 | Content family | Owner | How it is narrated |
 |---|---|---|
 | Docs: foundation, blueprint, stack, pattern library, the two root docs (`/docs/**`) | the markdown pipeline, called by `#lib/server/docs/loader.ts` | automatically, per section, and one whole-document reading, in English on every locale (`#lib/docs/language.ts`) |
 | Workflow tutorials (`/workflows/[slug]`) | the same pipeline, called by `#lib/server/workflows/tutorial.ts` | automatically, per section and whole, in the tutorial's own language (the reader's, or English where it has no translation) |
 | Blog posts (`/blog/[slug]`) | the same pipeline, called when a revision is rendered (`content:push`, the editor) | automatically, per section, in the post's language; stored with the revision (no whole reading: the post page has no title block target) |
-| Cost Efficiency (`/ced`) | the page's server load (`ced/+page.server.ts`) passes each drawn perspective through `narrateHtml` | automatically, per section, and one reading per perspective, named by it; the page places one template |
+| Cost Efficiency (`/cost-efficiency`) | the page's server load (`ced/+page.server.ts`) passes each drawn perspective through `narrateHtml` | automatically, per section, and one reading per perspective, named by it; the page places one template |
 | Software Assurance (`/assurance`) | the page's server load (`assurance/+page.server.ts`) passes each drawn perspective through `narrateHtml` | automatically, per section, and one reading per perspective, named by it; the page places one template. Tables, the invariant formula and the record list are not read; the policy offers 16 section controls and 5 perspective readings (en, de and ru alike) |
 | Architecture Studio overview (`/studio/architecture`) | the page's server load (`studio/architecture/+page.server.ts`) draws Principles, Cost at scale, Fit at scale and Evidence labs and passes each through `narrateHtml` | automatically, per section, in the page's language with the registry's English text marked `lang="en"`; the page places one template |
 | Landing page (`/`) | the page's one reading (`_sections/home-reading.ts`), drawn on the server | the Instantiate section's heading, line and explanation: about 50 words, an `always` reading (below) |
-| Code Garden (`/code-garden`) | the page's inventory (`code-garden/reading-targets.ts`) | hand-composed sections drawn with `ReadAloud`; equivalent to `always` on each listed section |
+| Code Garden (`/code-garden`) | the page's inventory (`code-garden/reading-targets.ts`) | hand-composed sections drawn with `ReadAloud`; equivalent to `always` on each listed section; and one reading per perspective, as on `/cost-efficiency` |
+| Ontology (`/ontology`) | the page's server load | one reading in the header: the page's introduction, not its list of records |
 
-Code Garden keeps its inventory for now. Its perspectives are drawn in the build like `/ced`'s and
+Code Garden keeps its inventory for now. Its perspectives are drawn in the build like `/cost-efficiency`'s and
 could move to `narrateHtml` (their HTML would also shrink, one template instead of eight drawn
 controls); that would let the policy choose its sections where its inventory chose eight by hand,
 which its tests pin (`reading-targets.test.ts`). Changing which sections it offers is its own
 decision, not a side effect of this one.
 
-The Studio overview inherits narration the way `/ced` does: its sections hold no control of their
+The Studio overview inherits narration the way `/cost-efficiency` does: its sections hold no control of their
 own, and the policy, run over the drawn text, decides (`page.test.ts` holds that). Measured en/de/ru
 (2026-12-11): Principles 131/129/134 words, Cost at scale 307/297/336, Fit at scale 680/678/806,
 Evidence labs 289/287/305; each gets one control beside its heading. Cost at scale marks its closed
@@ -124,7 +127,7 @@ drawn markup (2026-12-10, en/de/ru):
 | Family | What the policy finds | Why it has no control |
 |---|---|---|
 | Ontology Atlas record pages (`/ontology/[id]`, 552 pages) | 433 "eligible" sections on 263 pages, all relation lists ("Holds 7", "Implemented in 5"): a linked record and its one-line why per item | Structured relations, not explanation; each record's prose is its documentation page, which is narrated whole and per section |
-| Ontology hub (`/ontology`) | one list, "Every record, as filed" | A catalogue of links |
+| Ontology's list (`/ontology`) | "Every record, as filed" | A catalogue of links; the header control reads the introduction |
 | Showcases (`/showcases/**`, 126 pages) | 4 sections, all "Patterns shown here" lists | Lists of records beside a working demo; the demos' prose is a caption or two |
 | Studio decision records (`/studio/architecture`, "Decision records") | 7 records of 495 to 1,129 words each (5,071 in all), every one a closed `<details>`: alternatives, benefit and drawback lists, rules written as conditions | A catalogue of closed records, like the Atlas record pages; one control would read about five thousand words of text nobody opened. The catalogue stays in the page's script because the Studio's modes read it in the browser; drawing it in the build would carry its markup twice (page and data) for the same text |
 | Studio modes (`/studio/architecture/explore`, `design`, `engineer`) | not measured: their results are computed in the browser from the visitor's own workload or draft | Controls and live results, not text in the build; build-time narration cannot reach them |
@@ -138,9 +141,9 @@ preview is not the published page).
 ### Two reading modes
 
 - **Section**: one control beside a section's heading reads that section.
-- **Whole**: one control in the page header ("Read whole page", beside the title) reads a document
+- **Whole**: one control in the page header ("Read aloud", beside the title) reads a document
   from its title block to its last section, lead and short sections included, without the reader
-  starting each one. A tabbed composed page (`/ced`, `/assurance`) has the same header control; it
+  starting each one. A tabbed composed page (`/cost-efficiency`, `/code-garden`, `/scalability`, `/assurance`) has the same header control; it
   reads the perspective in view, and switching perspective stops it and points it at the new one.
   Nothing else sits in the text: each section has exactly one control (ApeDevil, 2026-12-22).
 
@@ -183,7 +186,7 @@ One pure policy, `src/lib/read-aloud/eligibility.ts`, decides every section:
   against English: measured on the site's translated content (three workflow tutorials and the
   blog post, 3,246 English words), German has 0.99 and Russian 0.82 words per English word.
 - A section qualifies at **60 English-equivalent words**: about two paragraphs, half a minute of
-  listening. Reconsidered for composed, structured content on `/ced` (2026-12-10): its drawn
+  listening. Reconsidered for composed, structured content on `/cost-efficiency` (2026-12-10): its drawn
   sections fall in two groups with nothing between them, explanation at 77 to 421 words and
   captions of tables or drawings at 0 to 40 (German and Russian the same within a few words). The
   threshold separates them, so it stays one number for every family; a short explanation that
@@ -238,8 +241,8 @@ HTML, twice: the page carries its HTML again as data).
 A whole reading's place is the page header's actions slot (`.read-aloud-whole`): the narration only
 decides it, and the page draws the control from `wholeReadingHtml` (the pipeline returns it as
 `wholeReading` for docs and tutorials). It is dressed from the template's second model
-(`data-read-aloud-whole`), with the words "Read whole page" and names that say so ("Read the whole
-page aloud: …"); `DocPage` wires header and text as one root. A control is named by
+(`data-read-aloud-whole`), with the same words, "Read aloud", and names that say so ("Read aloud: the
+whole page, …"); `DocPage` wires header and text as one root. A control is named by
 `data-read-aloud-section` where it carries one (a composed page's title), otherwise by its first
 target's heading, or the first heading inside it (the document's title).
 
@@ -270,7 +273,7 @@ document's controls speak its language, as the docs viewer's own chrome does.
 | Voice Assistance | `src/lib/read-aloud/voice-assistance.ts`, `voice-condition.ts`, `voice-choice.ts`; `src/lib/components/composites/read-aloud/VoiceAssistance.svelte`, `voice-assistance.css`; `src/lib/server/narration/voice-assistance.ts`; `src/routes/api/voice-assistance/[locale]/+server.ts` | The one dialog for a reading that cannot start: the condition the browser reports, setup steps per platform, Check voices again, and a per-language voice choice kept in the browser (below) |
 | Reading controls | `src/lib/components/composites/read-aloud/ReadAloudPlayer.svelte`, `src/lib/read-aloud/reading-rate.ts` | Pause/Resume and Speed while a reading plays, drawn once per page in the build as `<template data-read-aloud-player>` (`readingControlsTemplate`, `readingControlsHtml`); the narration places a copy beside the control that reads. `READING_RATES`: the speeds, normal first |
 
-A control names its targets by element id (`data-read-aloud="garden-intro garden-credo"`), so the
+A control names its targets by element id (`data-read-aloud="home-instances-intro home-instances-description"`), so the
 reading is scoped to exactly those elements and read in that order; a heading's id stands for its
 section. What is read: headings,
 paragraphs, list items, quotes and definition terms. What is not: navigation, controls, tables,
@@ -555,10 +558,10 @@ Content-origin independence and whole-document reading (#81), measured the same 
 
 HTML, gzip, every prerendered page against main: the 1,276 docs pages that exist on both grow by a
 median of 174 B (1.5 %; 90 % by at most 497 B): the whole reading's place and the template's second
-model. The landing page grows by 376 B (en), `/ced` by 0.9 to 1.1 KB (its eight section places, six
+model. The landing page grows by 376 B (en), `/cost-efficiency` by 0.9 to 1.1 KB (its eight section places, six
 perspective places and one template), the other 851 pages do not grow (median −97 B). The page that
 grows most is this document (+6.4 KB), whose text grew. Script: the dressing of a whole control and
-its name (+83 B in the attach chunk), the wiring on `/ced` and the landing page (+91 B, +108 B), a
+its name (+83 B in the attach chunk), the wiring on `/cost-efficiency` and the landing page (+91 B, +108 B), a
 repeated block heard once (in the lazy narration chunk). A first attempt drew the landing page's
 control with the component in its script; that split the control into a chunk of its own, cost
 50 B of baseline and 0.75 KB of total script, and failed both ratchets, so the control is drawn on
@@ -665,14 +668,14 @@ check and stays unverified until someone records it:
    again; press "Read aloud" on a section while it reads: the document stops. Then
    `/de/workflows/ai-project-folder` with a German voice installed.
 2. The landing page (`/`, `/de`, `/ru`): "Read aloud" under Instantiate reads the heading, its line
-   and the paragraph below the cards, nothing from the cards. `/ced`: "Read aloud" under Overview's
+   and the paragraph below the cards, nothing from the cards. `/cost-efficiency`: "Read aloud" under Overview's
    question reads Overview only; switch to System flow while it reads: it stops.
    `/studio/architecture` (and `/de`): "Read aloud" beside Principles reads the heading, its line
    and the ten rules, and stops before Decision records; Evidence labs on `/de` speaks the German
    labels in German and the English lab text in English; opening Explore while it reads stops it.
 3. Phone (iOS Safari, Android Chrome): the same pages; the control shows the icon alone, is easy to
    hit, and leaving the page stops the voice.
-4. Pause, resume and speed (each desktop browser above, then a phone): start "Read whole page" on
+4. Pause, resume and speed (each desktop browser above, then a phone): start "Read aloud" in the header of
    `/docs/foundation/cost-efficient-design`, press Pause mid-sentence, wait ten seconds, press
    Resume: the voice goes on from about the word it stopped at (or the paragraph's start, on a
    voice without word boundaries), and nothing is skipped. Press Speed three times while it reads:
@@ -729,7 +732,7 @@ worth it. A new page that shows pipeline HTML does it through `MarkdownProse` (w
 the content's language differs from the page's) and passes `narration: { lang }` to
 `renderBlogPost`.
 
-**A page that draws its content in the build** (`svelte/server`, placed with `{@html}`, as `/ced`
+**A page that draws its content in the build** (`svelte/server`, placed with `{@html}`, as `/cost-efficiency`
 does) needs no inventory: pass each drawn part through `narrateHtml(html, { lang, template: false })`
 (with `whole` for a part that should be read whole), place `narrationTemplateHtml(lang)` once,
 import `read-aloud.css`, call `attachReadAloud(root)` in an effect and `stopReadAloud()` when the

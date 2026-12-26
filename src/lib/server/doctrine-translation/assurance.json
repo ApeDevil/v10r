@@ -1,0 +1,538 @@
+{
+	"Production acceptance": {
+		"de": "Abnahme im laufenden Betrieb",
+		"ru": "Приёмка в рабочей среде"
+	},
+	"AI answer evaluation": {
+		"de": "Bewertung der KI-Antworten",
+		"ru": "Оценка ответов ИИ"
+	},
+	"Browser specs": {
+		"de": "Browser-Tests",
+		"ru": "Браузерные тесты"
+	},
+	"Pattern evidence ledger": {
+		"de": "Nachweisbuch der Patterns",
+		"ru": "Журнал подтверждений паттернов"
+	},
+	"Build and performance ratchet": {
+		"de": "Sperrklinke für Build und Leistung",
+		"ru": "Храповик сборки и производительности"
+	},
+	"Architecture and naming gates": {
+		"de": "Prüfungen von Architektur und Namen",
+		"ru": "Проверки архитектуры и имён"
+	},
+	"Database constraints": {
+		"de": "Einschränkungen der Datenbank",
+		"ru": "Ограничения базы данных"
+	},
+	"Unit and database tests": {
+		"de": "Unit- und Datenbanktests",
+		"ru": "Модульные тесты и тесты базы данных"
+	},
+	"Type check": {
+		"de": "Typprüfung",
+		"ru": "Проверка типов"
+	},
+	"testing": {
+		"de": "Testen",
+		"ru": "тестирование"
+	},
+	"What did the software do on these inputs, in this environment?": {
+		"de": "Was hat die Software bei diesen Eingaben in dieser Umgebung getan?",
+		"ru": "Что сделала программа на этих входных данных в этой среде?"
+	},
+	"Running it: unit, database, browser and evaluation runs": {
+		"de": "Ausführen: Läufe von Unit-, Datenbank-, Browser- und Bewertungstests",
+		"ru": "Запуск: модульные, базовые, браузерные и оценочные прогоны"
+	},
+	"What it does on inputs nobody ran": {
+		"de": "Was sie bei Eingaben tut, die niemand ausgeführt hat",
+		"ru": "Что она делает на входных данных, которые никто не запускал"
+	},
+	"verification": {
+		"de": "Verifikation",
+		"ru": "верификация"
+	},
+	"Did we build it right: does it conform to its specified requirements?": {
+		"de": "Haben wir es richtig gebaut: Entspricht es den festgelegten Anforderungen?",
+		"ru": "Правильно ли мы это построили: соответствует ли оно заданным требованиям?"
+	},
+	"Tests, gates, type checks, constraints, reviews and proofs against the specification": {
+		"de": "Tests, Prüfungen, Typprüfungen, Einschränkungen, Reviews und Beweise gegen die Spezifikation",
+		"ru": "Тесты, проверки, контроль типов, ограничения, ревью и доказательства относительно спецификации"
+	},
+	"That the specification is the right one": {
+		"de": "Dass die Spezifikation die richtige ist",
+		"ru": "Что спецификация верна"
+	},
+	"validation": {
+		"de": "Validierung",
+		"ru": "валидация"
+	},
+	"Did we build the right thing: is it fit for its intended use?": {
+		"de": "Haben wir das Richtige gebaut: Taugt es für seinen Zweck?",
+		"ru": "То ли мы построили: годится ли оно для своего назначения?"
+	},
+	"Acceptance by the people who use it, observation in real use, evaluations against real tasks": {
+		"de": "Abnahme durch die Menschen, die es nutzen, Beobachtung im echten Einsatz, Bewertung an echten Aufgaben",
+		"ru": "Приёмка теми, кто этим пользуется, наблюдение в реальной работе, оценка на реальных задачах"
+	},
+	"That every specified detail holds": {
+		"de": "Dass jede festgelegte Einzelheit stimmt",
+		"ru": "Что соблюдена каждая заданная деталь"
+	},
+	"formal verification": {
+		"de": "formale Verifikation",
+		"ru": "формальная верификация"
+	},
+	"Does a specified property hold for every input a model allows?": {
+		"de": "Gilt eine festgelegte Eigenschaft für jede Eingabe, die ein Modell zulässt?",
+		"ru": "Выполняется ли заданное свойство для любых входных данных, которые допускает модель?"
+	},
+	"A mathematical proof, checked by a machine, of a property of a model": {
+		"de": "Ein mathematischer Beweis einer Eigenschaft eines Modells, maschinell geprüft",
+		"ru": "Математическое доказательство свойства модели, проверенное машиной"
+	},
+	"That the model is the running code, or that the property is the one that matters": {
+		"de": "Dass das Modell der laufende Code ist oder dass die Eigenschaft die ist, auf die es ankommt",
+		"ru": "Что модель совпадает с работающим кодом или что важно именно это свойство"
+	},
+	"evidence": {
+		"de": "Nachweis",
+		"ru": "подтверждение"
+	},
+	"What supports a claim, and how far?": {
+		"de": "Was stützt eine Aussage, und wie weit?",
+		"ru": "Что подкрепляет утверждение и насколько?"
+	},
+	"A recorded result with its scope, provenance, freshness and limitations": {
+		"de": "Ein festgehaltenes Ergebnis mit Geltungsbereich, Herkunft, Aktualität und Grenzen",
+		"ru": "Записанный результат с областью действия, происхождением, свежестью и ограничениями"
+	},
+	"Anything outside the scope it states": {
+		"de": "Alles außerhalb des Bereichs, den er nennt",
+		"ru": "Всё, что вне указанной в нём области"
+	},
+	"Testing serves both questions. A unit test that checks a function against its specification is verification; a browser run of a showcase that a person watches to judge whether the page helps is validation. The method is the same; the question is different, and so is what the result may be used for.": {
+		"de": "Testen dient beiden Fragen. Ein Unit-Test, der eine Funktion an ihrer Spezifikation prüft, ist Verifikation; ein Browserlauf einer Vorführung, den ein Mensch ansieht, um zu beurteilen, ob die Seite hilft, ist Validierung. Die Methode ist dieselbe; die Frage ist eine andere, und damit auch, wofür das Ergebnis taugt.",
+		"ru": "Тестирование служит обоим вопросам. Модульный тест, сверяющий функцию со спецификацией, — верификация; прогон демонстрации в браузере, который человек смотрит, чтобы понять, помогает ли страница, — валидация. Метод один и тот же; вопрос другой, а значит, другое и то, для чего годится результат."
+	},
+	"Passing tests do not prove the implementation correct. They show that the cases that ran behaved as expected, in the environment they ran in, at the revision they ran on. An input nobody ran, a browser nobody used and a change made after the run are outside them.": {
+		"de": "Bestandene Tests beweisen nicht, dass die Umsetzung richtig ist. Sie zeigen, dass sich die ausgeführten Fälle wie erwartet verhielten, in der Umgebung und in dem Stand, in dem sie liefen. Eine Eingabe, die niemand ausgeführt hat, ein Browser, den niemand benutzt hat, und eine Änderung nach dem Lauf liegen außerhalb.",
+		"ru": "Пройденные тесты не доказывают, что реализация верна. Они показывают, что запущенные случаи вели себя как ожидалось — в той среде и на той версии, где они выполнялись. Непроверенный ввод, неиспользованный браузер и изменение, сделанное после прогона, остаются за их пределами."
+	},
+	"A mathematical model does not prove the implementation correct either. A proof shows that a property holds for every input of a model, under the assumptions the proof trusts. Whether the running code behaves like the model is a separate claim, and so is whether the property is the one users need. Neither a test suite nor a proof says the software is fit for real use; only validation speaks to that.": {
+		"de": "Auch ein mathematisches Modell beweist nicht, dass die Umsetzung richtig ist. Ein Beweis zeigt, dass eine Eigenschaft für jede Eingabe eines Modells gilt, unter den Annahmen, denen der Beweis vertraut. Ob sich der laufende Code wie das Modell verhält, ist eine eigene Aussage, und ebenso, ob die Eigenschaft die ist, die Nutzer brauchen. Weder eine Testsammlung noch ein Beweis sagt, dass die Software für den echten Einsatz taugt; dazu spricht nur die Validierung.",
+		"ru": "Математическая модель тоже не доказывает, что реализация верна. Доказательство показывает, что свойство выполняется для любых входных данных модели при допущениях, на которые оно опирается. Ведёт ли себя работающий код как модель — отдельное утверждение, как и то, нужно ли пользователям именно это свойство. Ни набор тестов, ни доказательство не говорят, что программа годна для реальной работы; об этом говорит только валидация."
+	},
+	"So every claim names its kind, its scope and what it leaves open. A claim that cannot say what supports it is a belief, and it is reported as unassessed, not as true.": {
+		"de": "Deshalb nennt jede Aussage ihre Art, ihren Geltungsbereich und was sie offen lässt. Eine Aussage, die nicht sagen kann, was sie stützt, ist ein Glaube und wird als nicht bewertet gemeldet, nicht als wahr.",
+		"ru": "Поэтому каждое утверждение называет свой вид, свою область и то, что оно оставляет открытым. Утверждение, которое не может сказать, что его подкрепляет, — это убеждение, и о нём сообщают как о неоценённом, а не как об истинном."
+	},
+	"Evidence counts only for the scope it states (the invariants or claims it covers, the environments it ran in); a result with no stated scope supports nothing, and partial coverage never stands for the whole.": {
+		"de": "Ein Nachweis zählt nur für den Bereich, den er nennt (die Invarianten oder Aussagen, die er abdeckt, die Umgebungen, in denen er lief); ein Ergebnis ohne genannten Bereich stützt nichts, und eine teilweise Abdeckung steht nie für das Ganze.",
+		"ru": "Подтверждение действует только в указанной области (инварианты или утверждения, которые оно охватывает, среды, где оно выполнялось); результат без указанной области не подкрепляет ничего, а частичный охват никогда не заменяет целое."
+	},
+	"Evidence about code or a claim that changed since it ran is stale and supports nothing until it runs again.": {
+		"de": "Ein Nachweis über Code oder eine Aussage, die sich seit dem Lauf geändert haben, ist veraltet und stützt nichts, bis er erneut läuft.",
+		"ru": "Подтверждение о коде или утверждении, изменившихся после прогона, устарело и не подкрепляет ничего, пока его не выполнят снова."
+	},
+	"A demonstration (a showcase, a measurement, a live check) shows behaviour under stated conditions and never verifies an invariant.": {
+		"de": "Eine Vorführung (ein Showcase, eine Messung, eine Prüfung im Betrieb) zeigt Verhalten unter genannten Bedingungen und verifiziert nie eine Invariante.",
+		"ru": "Демонстрация (витрина, замер, проверка вживую) показывает поведение в указанных условиях и никогда не верифицирует инвариант."
+	},
+	"A claim with no executed evidence is unassessed, never true: a check that did not run is not a pass, and a record with no invariants is never proven.": {
+		"de": "Eine Aussage ohne ausgeführten Nachweis ist nicht bewertet, nie wahr: Eine Prüfung, die nicht lief, ist nicht bestanden, und ein Eintrag ohne Invarianten ist nie nachgewiesen.",
+		"ru": "Утверждение без выполненного подтверждения не оценено, но никогда не истинно: незапущенная проверка — не пройденная, а запись без инвариантов никогда не считается подтверждённой."
+	},
+	"Software Assurance": {
+		"de": "Software-Absicherung",
+		"ru": "Гарантии качества ПО"
+	},
+	"Risk-Proportionate Assurance": {
+		"de": "Risikogerechte Absicherung",
+		"ru": "Гарантии, соразмерные риску"
+	},
+	"Formal verification": {
+		"de": "Formale Verifikation",
+		"ru": "Формальная верификация"
+	},
+	"The pattern registry derives a maturity for every record: planned, implemented, demonstrated or proven. Proven there means that every invariant the record declares is verified by applicable, passing, fresh machine checks of that record. It is a statement about declared invariants and the evidence that covers them, not a mathematical proof and not a claim of universal correctness.": {
+		"de": "Das Pattern-Register leitet für jeden Eintrag einen Reifegrad ab: geplant, umgesetzt, gezeigt oder nachgewiesen. Nachgewiesen heißt dort, dass jede Invariante, die der Eintrag deklariert, durch passende, bestandene, aktuelle maschinelle Prüfungen dieses Eintrags verifiziert ist. Das ist eine Aussage über deklarierte Invarianten und die Nachweise, die sie abdecken, kein mathematischer Beweis und kein Anspruch auf allgemeine Richtigkeit.",
+		"ru": "Реестр паттернов выводит зрелость каждой записи: запланировано, реализовано, показано или подтверждено. «Подтверждено» здесь значит, что каждый объявленный записью инвариант верифицирован подходящими, пройденными и свежими машинными проверками этой записи. Это утверждение об объявленных инвариантах и охватывающих их подтверждениях, а не математическое доказательство и не притязание на всеобщую правильность."
+	},
+	"A record with no invariants is never proven, however much passes, because an absence of claims is not proof. A showcase or a measurement demonstrates behaviour under stated conditions and never verifies an invariant. Evidence about code or a claim that changed since it ran is stale and counts for nothing until it runs again. A principle is applied, not built, so it is demonstrated at most.": {
+		"de": "Ein Eintrag ohne Invarianten ist nie nachgewiesen, wie viel auch bestanden wird, denn das Fehlen von Aussagen ist kein Nachweis. Eine Vorführung oder Messung zeigt Verhalten unter genannten Bedingungen und verifiziert nie eine Invariante. Ein Nachweis über Code oder eine Aussage, die sich seit dem Lauf geändert haben, ist veraltet und zählt nichts, bis er erneut läuft. Ein Prinzip wird angewandt, nicht gebaut; es ist also höchstens gezeigt.",
+		"ru": "Запись без инвариантов никогда не считается подтверждённой, сколько бы проверок ни прошло: отсутствие утверждений — не доказательство. Демонстрация или замер показывает поведение в указанных условиях и никогда не верифицирует инвариант. Подтверждение о коде или утверждении, изменившихся после прогона, устарело и не считается, пока его не выполнят снова. Принцип применяют, а не строят, поэтому он в лучшем случае показан."
+	},
+	"principle": {
+		"de": "Prinzip",
+		"ru": "принцип"
+	},
+	"demonstrated": {
+		"de": "gezeigt",
+		"ru": "показано"
+	},
+	"planned": {
+		"de": "geplant",
+		"ru": "запланировано"
+	},
+	"workflow": {
+		"de": "Workflow",
+		"ru": "рабочий процесс"
+	},
+	"pattern": {
+		"de": "Pattern",
+		"ru": "паттерн"
+	},
+	"Take the locale prefix of a path. A page path written for one locale and read back must be the same path: /cost-efficiency written for German is /de/cost-efficiency, and reading /de/cost-efficiency back gives /ced. Three examples are easy to write, and they pass.": {
+		"de": "Nehmen wir das Sprachpräfix eines Pfads. Ein Seitenpfad, der für eine Sprache geschrieben und wieder gelesen wird, muss derselbe Pfad sein: /cost-efficiency wird auf Deutsch zu /de/cost-efficiency, und /de/cost-efficiency gelesen ergibt wieder /ced. Drei Beispiele sind schnell geschrieben, und sie bestehen.",
+		"ru": "Возьмём языковой префикс пути. Путь страницы, записанный для языка и прочитанный обратно, должен остаться тем же: /cost-efficiency для немецкого — это /de/cost-efficiency, а чтение /de/cost-efficiency снова даёт /ced. Три примера написать легко, и они проходят."
+	},
+	"The invariant rests on assumptions, and they are part of the claim: paths are site-relative and start with a slash; the locale set is English, German and Russian; the base locale has no prefix; no page path begins with a locale's own segment. Change an assumption and the invariant may no longer hold, however many examples pass.": {
+		"de": "Die Invariante beruht auf Annahmen, und sie gehören zur Aussage: Pfade gelten innerhalb der Website und beginnen mit einem Schrägstrich; die Sprachen sind Englisch, Deutsch und Russisch; die Grundsprache hat kein Präfix; kein Seitenpfad beginnt mit dem Segment einer Sprache. Ändert sich eine Annahme, gilt die Invariante vielleicht nicht mehr, wie viele Beispiele auch bestehen.",
+		"ru": "Инвариант опирается на допущения, и они — часть утверждения: пути относятся к сайту и начинаются с косой черты; языки — английский, немецкий и русский; у базового языка нет префикса; ни один путь страницы не начинается с сегмента языка. Измените допущение — и инвариант может нарушиться, сколько бы примеров ни проходило."
+	},
+	"The three paths round-trip": {
+		"de": "Die drei Pfade kommen unverändert zurück",
+		"ru": "Три пути возвращаются без изменений"
+	},
+	"Every other path": {
+		"de": "Alle anderen Pfade",
+		"ru": "Все остальные пути"
+	},
+	"No counterexample in many thousands of generated paths": {
+		"de": "Kein Gegenbeispiel in vielen Tausend erzeugten Pfaden",
+		"ru": "Ни одного контрпримера среди многих тысяч сгенерированных путей"
+	},
+	"Inputs the generator cannot produce": {
+		"de": "Eingaben, die der Generator nicht erzeugen kann",
+		"ru": "Входные данные, которые генератор не может создать"
+	},
+	"Every path the site serves today round-trips: complete for the domain in use": {
+		"de": "Jeder Pfad, den die Website heute ausliefert, kommt unverändert zurück: vollständig für den genutzten Bereich",
+		"ru": "Каждый путь, который сайт отдаёт сегодня, возвращается без изменений: полно для используемой области"
+	},
+	"Paths added later, until the check runs again": {
+		"de": "Später hinzugefügte Pfade, bis die Prüfung wieder läuft",
+		"ru": "Пути, добавленные позже, пока проверка не запустится снова"
+	},
+	"Every path of the model round-trips, under its assumptions": {
+		"de": "Jeder Pfad des Modells kommt unverändert zurück, unter dessen Annahmen",
+		"ru": "Каждый путь модели возвращается без изменений при её допущениях"
+	},
+	"Whether the code is the model": {
+		"de": "Ob der Code das Modell ist",
+		"ru": "Совпадает ли код с моделью"
+	},
+	"Here checking every page path the build emits is the least costly sufficient evidence. The domain in use is finite, small and known at build time, so checking all of it is complete for what is served and costs milliseconds. A proof earns its cost when the domain is unbounded or too large to enumerate, a counterexample would be severe and hard to detect, and the property is stable enough that the proof will not be rewritten on every change.": {
+		"de": "Hier ist die Prüfung jedes Seitenpfads, den der Build ausgibt, der günstigste ausreichende Nachweis. Der genutzte Bereich ist endlich, klein und beim Bauen bekannt; ihn ganz zu prüfen ist also vollständig für das Ausgelieferte und kostet Millisekunden. Ein Beweis lohnt sich, wenn der Bereich unbegrenzt oder zu groß zum Aufzählen ist, ein Gegenbeispiel schwer wiegt und schwer zu entdecken ist und die Eigenschaft stabil genug ist, dass der Beweis nicht bei jeder Änderung neu geschrieben wird.",
+		"ru": "Здесь проверка каждого пути страницы, который создаёт сборка, — самое дешёвое достаточное подтверждение. Используемая область конечна, мала и известна при сборке, поэтому проверить её целиком — значит полностью охватить отдаваемое, и стоит это миллисекунды. Доказательство окупается, когда область безгранична или слишком велика для перебора, контрпример был бы тяжёлым и трудно обнаружимым, а свойство достаточно стабильно, чтобы доказательство не переписывали при каждом изменении."
+	},
+	"Read the risk first. Add evidence until the residual risk is acceptable and stated. Never trade a mandatory check for a cheaper one.": {
+		"de": "Zuerst das Risiko lesen. Nachweise hinzufügen, bis das Restrisiko annehmbar und benannt ist. Nie eine Pflichtprüfung gegen eine billigere tauschen.",
+		"ru": "Сначала прочитайте риск. Добавляйте подтверждения, пока остаточный риск не станет приемлемым и названным. Никогда не меняйте обязательную проверку на более дешёвую."
+	},
+	"Assurance costs time to build, time to run and time to maintain, and evidence that nobody needs still has to be kept green. Risk-Proportionate Assurance chooses the least costly combination of evidence sufficient for the risk of a change: more where a failure would be severe, likely, widespread, silent or irreversible; less where it would be small, visible and easy to undo. It is Cost-Efficient Design applied to evidence, and it adds to what a change must carry, never subtracts from it.": {
+		"de": "Absicherung kostet Zeit beim Bauen, beim Ausführen und bei der Pflege, und auch Nachweise, die niemand braucht, müssen grün bleiben. Risikogerechte Absicherung wählt die günstigste Kombination von Nachweisen, die für das Risiko einer Änderung ausreicht: mehr, wo ein Fehler schwer, wahrscheinlich, weitreichend, still oder unumkehrbar wäre; weniger, wo er klein, sichtbar und leicht rückgängig zu machen wäre. Sie ist kosteneffizientes Design, angewandt auf Nachweise, und sie fügt dem, was eine Änderung tragen muss, etwas hinzu und zieht nie etwas ab.",
+		"ru": "Обеспечение гарантий требует времени на создание, запуск и поддержку, и даже никому не нужные подтверждения приходится держать зелёными. Гарантии, соразмерные риску, — это самый дешёвый набор подтверждений, достаточный для риска изменения: больше там, где отказ был бы тяжёлым, вероятным, широким, незаметным или необратимым; меньше там, где он мал, заметен и легко отменяется. Это экономичное проектирование применительно к подтверждениям, и оно только добавляет к тому, что обязано нести изменение, но никогда не убавляет."
+	},
+	"A new label colour on one public page": {
+		"de": "Eine neue Farbe für eine Beschriftung auf einer öffentlichen Seite",
+		"ru": "Новый цвет подписи на одной публичной странице"
+	},
+	"An authorization rule for an admin action": {
+		"de": "Eine Berechtigungsregel für eine Admin-Aktion",
+		"ru": "Правило авторизации для действия администратора"
+	},
+	"A migration that rewrites stored rows": {
+		"de": "Eine Migration, die gespeicherte Zeilen umschreibt",
+		"ru": "Миграция, переписывающая сохранённые строки"
+	},
+	"A spending limit on a metered service": {
+		"de": "Eine Ausgabengrenze für einen abgerechneten Dienst",
+		"ru": "Предел расходов на тарифицируемый сервис"
+	},
+	"Consequence": {
+		"de": "Folge",
+		"ru": "Последствие"
+	},
+	"Likelihood and exposure": {
+		"de": "Wahrscheinlichkeit und Reichweite",
+		"ru": "Вероятность и подверженность"
+	},
+	"Uncertainty": {
+		"de": "Ungewissheit",
+		"ru": "Неопределённость"
+	},
+	"Reversibility": {
+		"de": "Umkehrbarkeit",
+		"ru": "Обратимость"
+	},
+	"Detectability": {
+		"de": "Entdeckbarkeit",
+		"ru": "Обнаруживаемость"
+	},
+	"Blast radius": {
+		"de": "Schadensradius",
+		"ru": "Радиус поражения"
+	},
+	"Cost of assurance": {
+		"de": "Kosten der Absicherung",
+		"ru": "Стоимость гарантий"
+	},
+	"Never raises it: a costly check must buy a reduction in risk worth its build, run and maintenance cost": {
+		"de": "Erhöht es nie: Eine teure Prüfung muss eine Risikominderung bringen, die ihre Kosten für Bau, Lauf und Pflege wert ist",
+		"ru": "Никогда не повышает: дорогая проверка должна давать снижение риска, которое стоит её создания, запуска и поддержки"
+	},
+	"Review and the type check": {
+		"de": "Review und Typprüfung",
+		"ru": "Ревью и проверка типов"
+	},
+	"Example tests": {
+		"de": "Beispieltests",
+		"ru": "Тесты на примерах"
+	},
+	"Gates and constraints": {
+		"de": "Prüfungen und Einschränkungen",
+		"ru": "Проверки и ограничения"
+	},
+	"Property-based testing": {
+		"de": "Eigenschaftsbasiertes Testen",
+		"ru": "Тестирование на основе свойств"
+	},
+	"Exhaustive checking of a bounded domain": {
+		"de": "Vollständige Prüfung eines begrenzten Bereichs",
+		"ru": "Полный перебор ограниченной области"
+	},
+	"Mathematical proof": {
+		"de": "Mathematischer Beweis",
+		"ru": "Математическое доказательство"
+	},
+	"Validation in use": {
+		"de": "Validierung im Einsatz",
+		"ru": "Валидация в работе"
+	},
+	"Poor contrast for some readers, seen at once and undone in one commit": {
+		"de": "Schwacher Kontrast für manche Leser, sofort zu sehen und mit einem Commit zurückgenommen",
+		"ru": "Слабый контраст для части читателей: заметен сразу и отменяется одним коммитом"
+	},
+	"A role no test names, denied by the default": {
+		"de": "Eine Rolle, die kein Test nennt, durch die Voreinstellung abgewiesen",
+		"ru": "Роль, которую не называет ни один тест, отклонена по умолчанию"
+	},
+	"Rows the snapshot lacked, restored from the backup": {
+		"de": "Zeilen, die im Abbild fehlten, aus der Sicherung wiederhergestellt",
+		"ru": "Строки, которых не было в снимке, восстановлены из резервной копии"
+	},
+	"An unpublished price, stated as unknown and capped outside": {
+		"de": "Ein nicht veröffentlichter Preis, als unbekannt benannt und außerhalb gedeckelt",
+		"ru": "Неопубликованная цена, названная неизвестной и ограниченная извне"
+	},
+	"Risk-proportionate does not mean optional. The repository's validate gate, its security controls, protected paths and the owner's approval of irreversible steps are not traded for a risk score, however low the risk looks. Prioritization decides where extra effort goes first; it never removes a check that a rule requires, and it never turns an unknown into a low risk. When the risk cannot be read, it is treated as high until it can.": {
+		"de": "Risikogerecht heißt nicht freiwillig. Die validate-Prüfung des Repositorys, seine Sicherheitskontrollen, geschützte Pfade und die Zustimmung des Eigentümers zu unumkehrbaren Schritten werden nicht gegen eine Risikobewertung getauscht, wie niedrig das Risiko auch aussieht. Priorisierung entscheidet, wohin zusätzlicher Aufwand zuerst geht; sie entfernt nie eine Prüfung, die eine Regel verlangt, und macht aus Unbekanntem nie ein niedriges Risiko. Lässt sich das Risiko nicht lesen, gilt es als hoch, bis es lesbar ist.",
+		"ru": "Соразмерно риску — не значит необязательно. Проверка validate в репозитории, меры безопасности, защищённые пути и согласие владельца на необратимые шаги не обмениваются на оценку риска, каким бы низким риск ни казался. Приоритизация решает, куда сначала направить дополнительные усилия; она никогда не убирает проверку, которой требует правило, и не превращает неизвестное в низкий риск. Если риск нельзя прочитать, он считается высоким, пока это не станет возможно."
+	},
+	"Name the claim.": {
+		"de": "Die Aussage benennen.",
+		"ru": "Назовите утверждение."
+	},
+	"Read the risk.": {
+		"de": "Das Risiko lesen.",
+		"ru": "Прочитайте риск."
+	},
+	"Keep every mandatory check.": {
+		"de": "Jede Pflichtprüfung behalten.",
+		"ru": "Сохраните все обязательные проверки."
+	},
+	"Choose the least costly sufficient evidence.": {
+		"de": "Den günstigsten ausreichenden Nachweis wählen.",
+		"ru": "Выберите самое дешёвое достаточное подтверждение."
+	},
+	"State the assumptions and the scope.": {
+		"de": "Annahmen und Geltungsbereich nennen.",
+		"ru": "Укажите допущения и область действия."
+	},
+	"Record the residual risk.": {
+		"de": "Das Restrisiko festhalten.",
+		"ru": "Запишите остаточный риск."
+	},
+	"Reassess on change.": {
+		"de": "Bei Änderungen neu bewerten.",
+		"ru": "Пересматривайте при изменениях."
+	},
+	"No combination of evidence removes all risk. What remains after the chosen evidence is residual risk, and it is stated with the change: the assumptions the evidence trusts, the scope it does not cover, how a failure would be detected and how it would be undone. A risk accepted silently is a risk nobody accepted.": {
+		"de": "Keine Kombination von Nachweisen nimmt jedes Risiko weg. Was nach den gewählten Nachweisen bleibt, ist das Restrisiko, und es wird mit der Änderung genannt: die Annahmen, denen die Nachweise vertrauen, der Bereich, den sie nicht abdecken, wie ein Fehler entdeckt und wie er rückgängig gemacht würde. Ein stillschweigend hingenommenes Risiko ist eines, das niemand angenommen hat.",
+		"ru": "Никакой набор подтверждений не устраняет весь риск. То, что остаётся после выбранных подтверждений, — остаточный риск, и его называют вместе с изменением: допущения, на которых держатся подтверждения, область, которую они не охватывают, как отказ был бы обнаружен и как отменён. Молча принятый риск — это риск, которого никто не принимал."
+	},
+	"Choose the property.": {
+		"de": "Die Eigenschaft wählen.",
+		"ru": "Выберите свойство."
+	},
+	"One sentence, from the risk reading: what must hold for every input, and why a sample is not enough.": {
+		"de": "Ein Satz, aus der Risikobetrachtung: was für jede Eingabe gelten muss und warum eine Stichprobe nicht reicht.",
+		"ru": "Одно предложение, исходя из оценки риска: что должно выполняться для любых входных данных и почему выборки мало."
+	},
+	"Write the specification.": {
+		"de": "Die Spezifikation schreiben.",
+		"ru": "Напишите спецификацию."
+	},
+	"In the language of the tool, next to a plain-language statement a reviewer can check against the requirement.": {
+		"de": "In der Sprache des Werkzeugs, neben einem Satz in Alltagssprache, den ein Prüfer mit der Anforderung vergleichen kann.",
+		"ru": "На языке инструмента, рядом с формулировкой простыми словами, которую рецензент может сверить с требованием."
+	},
+	"The property is precise and wrong: it says something nobody needed": {
+		"de": "Die Eigenschaft ist genau und falsch: Sie sagt etwas, das niemand brauchte",
+		"ru": "Свойство точное, но неверное: оно говорит то, что никому не было нужно"
+	},
+	"Build the model.": {
+		"de": "Das Modell bauen.",
+		"ru": "Постройте модель."
+	},
+	"The smallest abstraction of the code that still has the property, with every simplification written down as an assumption.": {
+		"de": "Die kleinste Abstraktion des Codes, die die Eigenschaft noch hat, mit jeder Vereinfachung als Annahme aufgeschrieben.",
+		"ru": "Наименьшая абстракция кода, у которой ещё есть это свойство; каждое упрощение записано как допущение."
+	},
+	"Prove it.": {
+		"de": "Beweisen.",
+		"ru": "Докажите его."
+	},
+	"In a proof assistant or with a solver. No admitted lemma, axiom or timeout is reported as part of a proof.": {
+		"de": "In einem Beweisassistenten oder mit einem Solver. Kein bloß angenommenes Lemma, kein Axiom und keine Zeitüberschreitung wird als Teil eines Beweises gemeldet.",
+		"ru": "В системе интерактивных доказательств или с решателем. Ни принятая на веру лемма, ни аксиома, ни тайм-аут не выдаются за часть доказательства."
+	},
+	"A proof that relies on an axiom, an admitted lemma or a solver timeout reported as success": {
+		"de": "Ein Beweis, der auf einem Axiom, einem bloß angenommenen Lemma oder einer als Erfolg gemeldeten Zeitüberschreitung des Solvers beruht",
+		"ru": "Доказательство, которое держится на аксиоме, принятой на веру лемме или тайм-ауте решателя, выданном за успех"
+	},
+	"Link it to the code.": {
+		"de": "Mit dem Code verbinden.",
+		"ru": "Свяжите с кодом."
+	},
+	"Extract the code from the proof, verify the code in place, or run the code against the model on generated inputs. State which link exists, and that without one the proof covers the model only.": {
+		"de": "Den Code aus dem Beweis erzeugen, den Code an Ort und Stelle verifizieren oder den Code mit erzeugten Eingaben gegen das Modell laufen lassen. Sagen, welche Verbindung es gibt, und dass der Beweis ohne eine nur für das Modell gilt.",
+		"ru": "Извлеките код из доказательства, верифицируйте код на месте или прогоните код против модели на сгенерированных данных. Скажите, какая связь есть, и что без неё доказательство охватывает только модель."
+	},
+	"Nothing connects them, and the proof is about a model nobody runs": {
+		"de": "Nichts verbindet sie, und der Beweis handelt von einem Modell, das niemand ausführt",
+		"ru": "Их ничто не связывает, и доказательство говорит о модели, которую никто не запускает"
+	},
+	"Validate it.": {
+		"de": "Validieren.",
+		"ru": "Проведите валидацию."
+	},
+	"Keep the tests and the observation in use that check the property is the needed one; a proof never replaces them.": {
+		"de": "Die Tests und die Beobachtung im Einsatz behalten, die prüfen, ob die Eigenschaft die gebrauchte ist; ein Beweis ersetzt sie nie.",
+		"ru": "Сохраните тесты и наблюдение в работе, проверяющие, что нужно именно это свойство; доказательство никогда их не заменяет."
+	},
+	"The verified property holds and the software is still unfit for its use": {
+		"de": "Die verifizierte Eigenschaft gilt, und die Software taugt trotzdem nicht für ihren Einsatz",
+		"ru": "Верифицированное свойство выполняется, а программа всё равно не годится для применения"
+	},
+	"State the trusted base.": {
+		"de": "Die Vertrauensbasis nennen.",
+		"ru": "Назовите доверенную основу."
+	},
+	"The checker, the semantics, the compiler, the environment and the excluded inputs.": {
+		"de": "Den Prüfer, die Semantik, den Compiler, die Umgebung und die ausgeschlossenen Eingaben.",
+		"ru": "Проверяющую программу, семантику, компилятор, среду и исключённые входные данные."
+	},
+	"An assumption the running system breaks without anyone noticing": {
+		"de": "Eine Annahme, die das laufende System bricht, ohne dass es jemand merkt",
+		"ru": "Допущение, которое работающая система нарушает незаметно для всех"
+	},
+	"Report it as evidence.": {
+		"de": "Als Nachweis berichten.",
+		"ru": "Сообщите как подтверждение."
+	},
+	"With its scope, the revision it holds for, and what it leaves open, and rerun the proof when the code or the specification changes.": {
+		"de": "Mit seinem Geltungsbereich, dem Stand, für den er gilt, und dem, was er offen lässt; den Beweis neu ausführen, wenn sich Code oder Spezifikation ändern.",
+		"ru": "С областью действия, версией, для которой оно верно, и тем, что остаётся открытым; повторяйте доказательство при изменении кода или спецификации."
+	},
+	"Formal verification proves that a specified property holds for every input a model allows, with the proof checked by a machine. It is a method to perform on the few properties that earn it, not an infrastructure to build and not a gate every change must pass. Velociraptor has no proof pipeline and runs no theorem prover; this page is the method, written so a project that needs it can adopt it, and the Software Assurance page says when it is worth its cost.": {
+		"de": "Formale Verifikation beweist, dass eine festgelegte Eigenschaft für jede Eingabe gilt, die ein Modell zulässt, wobei eine Maschine den Beweis prüft. Sie ist eine Methode für die wenigen Eigenschaften, die sie verdienen, keine Infrastruktur, die man aufbaut, und keine Prüfung, die jede Änderung bestehen muss. Velociraptor hat keine Beweiskette und betreibt keinen Theorembeweiser; diese Seite ist die Methode, aufgeschrieben, damit ein Projekt sie bei Bedarf übernehmen kann, und die Seite Software-Absicherung sagt, wann sie ihre Kosten wert ist.",
+		"ru": "Формальная верификация доказывает, что заданное свойство выполняется для любых входных данных, которые допускает модель, а доказательство проверяет машина. Это метод для немногих свойств, которые его заслуживают, а не инфраструктура, которую надо строить, и не проверка, которую обязано пройти каждое изменение. У Velociraptor нет конвейера доказательств, и он не запускает систему доказательства теорем; эта страница — сам метод, записанный так, чтобы проект, которому он нужен, мог его перенять, а страница «Гарантии качества ПО» говорит, когда он стоит своих затрат."
+	},
+	"The input space is unbounded or too large to enumerate, so tests can only sample it.": {
+		"de": "Der Eingaberaum ist unbegrenzt oder zu groß zum Aufzählen, sodass Tests nur Stichproben nehmen können.",
+		"ru": "Пространство входных данных безгранично или слишком велико для перебора, поэтому тесты могут лишь брать выборку."
+	},
+	"A counterexample would be severe and silent: a security boundary, a protocol that loses or duplicates data, a calculation that moves money, a concurrent algorithm.": {
+		"de": "Ein Gegenbeispiel wäre schwer und still: eine Sicherheitsgrenze, ein Protokoll, das Daten verliert oder verdoppelt, eine Berechnung, die Geld bewegt, ein nebenläufiger Algorithmus.",
+		"ru": "Контрпример был бы тяжёлым и незаметным: граница безопасности, протокол, который теряет или дублирует данные, расчёт, который перемещает деньги, параллельный алгоритм."
+	},
+	"The property is short to state and stable, so the proof will not be rewritten on every change.": {
+		"de": "Die Eigenschaft ist kurz zu formulieren und stabil, sodass der Beweis nicht bei jeder Änderung neu geschrieben wird.",
+		"ru": "Свойство коротко формулируется и стабильно, поэтому доказательство не придётся переписывать при каждом изменении."
+	},
+	"Cheaper evidence has been tried and leaves a gap the risk does not accept.": {
+		"de": "Günstigere Nachweise wurden versucht und lassen eine Lücke, die das Risiko nicht zulässt.",
+		"ru": "Более дешёвые подтверждения испробованы и оставляют пробел, недопустимый при таком риске."
+	},
+	"There is a way to link the model to the code, and people who can maintain the proof.": {
+		"de": "Es gibt einen Weg, das Modell mit dem Code zu verbinden, und Menschen, die den Beweis pflegen können.",
+		"ru": "Есть способ связать модель с кодом и люди, которые смогут поддерживать доказательство."
+	},
+	"The domain in use is finite and small: check all of it with an exhaustive test instead.": {
+		"de": "Der genutzte Bereich ist endlich und klein: stattdessen alles mit einem vollständigen Test prüfen.",
+		"ru": "Используемая область конечна и мала: проверьте её целиком исчерпывающим тестом."
+	},
+	"The specification is still moving, as in a new feature, a user interface or an exploratory design.": {
+		"de": "Die Spezifikation bewegt sich noch, wie bei einer neuen Funktion, einer Oberfläche oder einem Entwurf zum Erkunden.",
+		"ru": "Спецификация ещё меняется, как у новой функции, интерфейса или пробного проекта."
+	},
+	"The risk is low and reversible, and a failure would be visible at once.": {
+		"de": "Das Risiko ist niedrig und umkehrbar, und ein Fehler wäre sofort sichtbar.",
+		"ru": "Риск низок и обратим, а отказ был бы сразу заметен."
+	},
+	"Nothing links the model to the code, and nothing will: the proof would describe a different program.": {
+		"de": "Nichts verbindet das Modell mit dem Code, und nichts wird es: Der Beweis würde ein anderes Programm beschreiben.",
+		"ru": "Ничто не связывает модель с кодом и не свяжет: доказательство описывало бы другую программу."
+	},
+	"The property is about fitness for use, which no proof can show.": {
+		"de": "Die Eigenschaft handelt von der Tauglichkeit im Einsatz, die kein Beweis zeigen kann.",
+		"ru": "Свойство касается пригодности к применению, а её не покажет никакое доказательство."
+	},
+	"Example tests and gates": {
+		"de": "Beispieltests und Prüfungen",
+		"ru": "Тесты на примерах и проверки"
+	},
+	"The behaviour has a specification and a few cases or a source scan hold it": {
+		"de": "Das Verhalten hat eine Spezifikation, und wenige Fälle oder ein Durchlauf über den Quelltext halten es",
+		"ru": "У поведения есть спецификация, и его держат несколько случаев или просмотр исходного кода"
+	},
+	"Every input in use can be listed and checked in the build": {
+		"de": "Jede genutzte Eingabe lässt sich im Build auflisten und prüfen",
+		"ru": "Все используемые входные данные можно перечислить и проверить при сборке"
+	},
+	"The property is easy to state and generated inputs find counterexamples cheaply": {
+		"de": "Die Eigenschaft ist leicht zu formulieren, und erzeugte Eingaben finden Gegenbeispiele günstig",
+		"ru": "Свойство легко сформулировать, а сгенерированные данные дёшево находят контрпримеры"
+	},
+	"Model checking": {
+		"de": "Modellprüfung",
+		"ru": "Проверка моделей"
+	},
+	"The state space of a small model can be explored completely, as in a protocol or a state machine (here: src/lib/server/payments/attempt-lifecycle.exhaustive.test.ts)": {
+		"de": "Der Zustandsraum eines kleinen Modells lässt sich vollständig durchsuchen, wie bei einem Protokoll oder Zustandsautomaten (hier: src/lib/server/payments/attempt-lifecycle.exhaustive.test.ts)",
+		"ru": "Пространство состояний небольшой модели можно обойти полностью, как у протокола или конечного автомата (здесь: src/lib/server/payments/attempt-lifecycle.exhaustive.test.ts)"
+	},
+	"Runtime enforcement": {
+		"de": "Durchsetzung zur Laufzeit",
+		"ru": "Контроль во время выполнения"
+	},
+	"A constraint, a type or an assertion can refuse the bad state wherever it occurs": {
+		"de": "Eine Einschränkung, ein Typ oder eine Zusicherung kann den schlechten Zustand ablehnen, wo immer er auftritt",
+		"ru": "Ограничение, тип или утверждение в коде может отвергнуть плохое состояние, где бы оно ни возникло"
+	},
+	"Lean is an interactive theorem prover and a programming language: a specification and a model are written as definitions, a proof is written as a term or tactics, and the Lean kernel checks it. It is one choice among several (Coq/Rocq, Isabelle, Agda, F*, Dafny, TLA+ for model checking, SMT solvers such as Z3), and none is required to apply this method. For the locale-prefix invariant on the Software Assurance page, a Lean proof would define paths as lists of segments, define writing and reading the prefix, and prove that reading undoes writing for every path without a locale segment. It would cover that model; the generated i18n code would still need a link to it.": {
+		"de": "Lean ist ein interaktiver Theorembeweiser und eine Programmiersprache: Spezifikation und Modell werden als Definitionen geschrieben, ein Beweis als Term oder mit Taktiken, und der Lean-Kern prüft ihn. Es ist eine Wahl unter mehreren (Coq/Rocq, Isabelle, Agda, F*, Dafny, TLA+ zur Modellprüfung, SMT-Solver wie Z3), und keine davon ist für diese Methode nötig. Für die Invariante des Sprachpräfixes auf der Seite Software-Absicherung würde ein Lean-Beweis Pfade als Listen von Segmenten definieren, das Schreiben und Lesen des Präfixes definieren und beweisen, dass Lesen das Schreiben für jeden Pfad ohne Sprachsegment aufhebt. Er würde dieses Modell abdecken; der erzeugte i18n-Code bräuchte noch eine Verbindung dazu.",
+		"ru": "Lean — система интерактивного доказательства теорем и язык программирования: спецификация и модель записываются как определения, доказательство — как терм или тактики, а ядро Lean его проверяет. Это один из нескольких вариантов (Coq/Rocq, Isabelle, Agda, F*, Dafny, TLA+ для проверки моделей, SMT-решатели вроде Z3), и ни один из них не обязателен для этого метода. Для инварианта языкового префикса со страницы «Гарантии качества ПО» доказательство на Lean определило бы пути как списки сегментов, определило бы запись и чтение префикса и доказало бы, что чтение отменяет запись для любого пути без языкового сегмента. Оно охватило бы эту модель; сгенерированному коду i18n всё равно понадобилась бы связь с ней."
+	},
+	"Velociraptor installs no prover and claims no proof. Its strongest evidence today is exhaustive checks, gates, constraints and the derived maturity of the pattern registry, whose \"proven\" means every declared invariant is verified by applicable machine checks, not mathematical proof.": {
+		"de": "Velociraptor installiert keinen Beweiser und behauptet keinen Beweis. Seine stärksten Nachweise sind heute vollständige Prüfungen, Gates, Einschränkungen und der abgeleitete Reifegrad des Pattern-Registers, dessen „nachgewiesen“ heißt, dass jede deklarierte Invariante durch passende maschinelle Prüfungen verifiziert ist, nicht mathematisch bewiesen.",
+		"ru": "Velociraptor не устанавливает систему доказательства и не заявляет доказательств. Самые сильные его подтверждения сегодня — исчерпывающие проверки, гейты, ограничения и выведенная зрелость реестра паттернов, где «подтверждено» значит, что каждый объявленный инвариант верифицирован подходящими машинными проверками, а не доказан математически."
+	}
+}

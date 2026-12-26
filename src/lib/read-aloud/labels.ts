@@ -21,7 +21,7 @@ export interface ReadAloudLabels {
 
 /**
  * What a control reads: `section`, one section or region of a page ("Read aloud: …"), or `document`,
- * a whole document from its title to its end ("Read whole page"), so the two never sound alike.
+ * a whole document from its title to its end ("Read aloud: the whole page, …"), so the two never sound alike.
  */
 export type ReadingMode = 'section' | 'document';
 

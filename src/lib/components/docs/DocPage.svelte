@@ -6,6 +6,7 @@ import type { DocEntry } from '#lib/docs/types.ts';
 import { attachReadAloud } from '#lib/read-aloud/attach.ts';
 import { DOCUMENT_TARGETS } from '#lib/read-aloud/prose.ts';
 import type { TocEntry } from '#lib/server/blog/types.ts';
+import EnglishNote from './EnglishNote.svelte';
 
 interface Breadcrumb {
 	label: string;
@@ -95,6 +96,8 @@ $effect(() => {
 			{#if wholeReading}<div class="read-aloud-whole" {lang}>{@html wholeReading}</div>{/if}
 		</PageHeader>
 	</div>
+
+	{#if lang === DOCS_LANG}<EnglishNote />{/if}
 
 	{#if chipSections.length > 0}
 		<div class="toc-mobile">

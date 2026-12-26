@@ -12,15 +12,16 @@ interface Perspective {
 }
 
 interface Props {
+	label: string;
 	perspectives: Perspective[];
 	current: string;
 	hrefOf: (id: string) => string;
 }
 
-let { perspectives, current, hrefOf }: Props = $props();
+let { label, perspectives, current, hrefOf }: Props = $props();
 </script>
 
-<nav class="perspectives" aria-label="Atlas perspectives">
+<nav class="perspectives" aria-label={label}>
 	{#each perspectives as perspective, index (perspective.id)}
 		<a
 			href={hrefOf(perspective.id)}

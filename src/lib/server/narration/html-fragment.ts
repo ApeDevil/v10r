@@ -1,6 +1,6 @@
 /**
  * Build-rendered HTML as a hast tree and back, for narration only. A page drawn in the build with
- * `svelte/server` (the `/ced` and `/code-garden` perspectives) hands its markup over as a string;
+ * `svelte/server` (the `/cost-efficiency` and `/code-garden` perspectives) hands its markup over as a string;
  * narration reads that markup with the same tree walk it uses for the markdown pipeline, so what is
  * prose is decided by the content, never by where it came from.
  *

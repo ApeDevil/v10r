@@ -30,7 +30,7 @@ export const SECTION_PURPOSE: Readonly<Record<string, string>> = {
 		'the Ontology Atlas: every pattern, workflow and principle of the library and the relationships between them (builds on, composes, specializes, references), drawn as five perspectives of one ontology (Strata, Wheel, Plate, Constellation, Anatomy); opening a record shows what it is made of, what it stands on and its evidence',
 	'/code-garden':
 		'the Self-Expressive Code Garden: how the codebase keeps explaining itself as it grows, and the gates that hold it',
-	'/ced':
+	'/cost-efficiency':
 		'Cost Efficiency: Cost-Efficient Design (CED), the always-on discipline, in six perspectives (overview loop, system flow, cost exposure, trade-offs lab, contracts and limits, evidence): the credo, the cost model and its growth classes, the seven questions a change answers, why efficiency is not financial safety, and the pattern records the principle leans on',
 	'/scalability':
 		'Scalability: Scale-Appropriate Architecture, from static site to multi-region, with a bottleneck laboratory',

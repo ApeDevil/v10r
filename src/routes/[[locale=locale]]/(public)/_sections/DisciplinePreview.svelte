@@ -49,7 +49,7 @@ let { href }: { href: DisciplineHref } = $props();
 			<ellipse cx="82" cy="32" rx="5" ry="2.5" transform="rotate(40 82 32)" />
 			<ellipse cx="120" cy="22" rx="5" ry="2.5" transform="rotate(-40 120 22)" />
 		</g>
-	{:else if href === '/ced'}
+	{:else if href === '/cost-efficiency'}
 		<g class="gw-faint">
 			<line x1="16" y1="76" x2="192" y2="76" />
 			<line x1="16" y1="76" x2="16" y2="8" />

@@ -13,6 +13,7 @@ import {
 import { getManifest } from '#lib/server/docs/loader.ts';
 import { ROOT_DOCS } from '#lib/server/docs/markdown-urls.ts';
 import { ADAPTATION_KINDS, resourceAdaptation, SAFEGUARD_STATUSES } from '#lib/server/docs/resource-adaptation.ts';
+import { DOCTRINE_CATALOGUES, translateDrawing } from '#lib/server/doctrine-translation/index.ts';
 import { OPERATION_CRITICALITY, RESOURCE_OPERATIONS } from '#lib/server/entitlement/index.ts';
 import { narrateHtml, narrationTemplateHtml, wholeReadingHtml } from '#lib/server/narration/index.ts';
 import { docsUrlFor, PATTERN_BY_ID, REGISTRY } from '#lib/server/patterns/index.ts';
@@ -86,6 +87,12 @@ export const load = ({ locals }) => {
 		summary: statuses.map((entry) => `${copy[entry.status]}: ${entry.count}`).join(', '),
 	};
 
+	const narrated = (html: string) =>
+		narrateHtml(
+			translateDrawing(withoutHydrationMarks(html), { locale, catalogue: DOCTRINE_CATALOGUES['/assurance'], copy }),
+			{ lang: locale, template: false },
+		).html;
+
 	const costSafetyHref = docHref(COST_SAFETY_SOURCE);
 	const doctrine = assuranceDoctrine();
 	const figures = teachingFigures(doctrine, REGISTRY, (id) => localizeHref(anatomyHref(id), { locale }));
@@ -138,10 +145,7 @@ export const load = ({ locals }) => {
 				title,
 				question: perspective.question({}, { locale }),
 				icon: perspective.icon,
-				html: narrateHtml(withoutHydrationMarks(render(DRAWN[perspective.id], { props: { view } }).body), {
-					lang: locale,
-					template: false,
-				}).html,
+				html: narrated(render(DRAWN[perspective.id], { props: { view } }).body),
 			};
 		}),
 		narrationTemplate: narrationTemplateHtml(locale, 'document'),

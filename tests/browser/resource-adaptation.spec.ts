@@ -1,8 +1,8 @@
 import { expect, type Page, test } from '@playwright/test';
 
 const SECTIONS = [
-	{ path: '/ced#budgets', perspective: '#contracts', section: '#budgets', text: 'Provider' },
-	{ path: '/ced#units', perspective: '#evidence', section: '#units', text: '12 Dec' },
+	{ path: '/cost-efficiency#budgets', perspective: '#contracts', section: '#budgets', text: 'Provider' },
+	{ path: '/cost-efficiency#units', perspective: '#evidence', section: '#units', text: '12 Dec' },
 	{ path: '/scalability#pressure', perspective: null, section: '#pressure', text: 'model-inference-showcase' },
 	{ path: '/assurance#criticality', perspective: '#risk', section: '#criticality', text: 'Hosting spend is capped' },
 ] as const;

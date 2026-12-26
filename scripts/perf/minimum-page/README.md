@@ -125,7 +125,7 @@ consent banner, analytics, read-aloud and update prompts. That is why it is a bo
 svelte-island row shows the way between: its 50 KB is mostly Svelte plus bits-ui and floating-ui, which
 the toast's close button brings in through the tooltip of `IconButton`.
 
-**Also seen.** Hydration adds the "Read whole page" button to the docs header; the description then
+**Also seen.** Hydration adds the Read aloud button to the docs header; the description then
 wraps and the article moves down 29 px at 1440 px. 14 % of the first screen changes.
 
 ## Decision

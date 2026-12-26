@@ -44,9 +44,11 @@ interface Props {
 	growth: { growth: string; defect: boolean }[];
 	/** The declared per-instance render budget, the scale-out example's starting point. */
 	instanceLimit: number;
+	/** What a translated page says above its English quotes; null on the English page. */
+	referenceNote: string | null;
 }
 
-let { locale, copy, prices, examples, growth, instanceLimit }: Props = $props();
+let { locale, copy, prices, examples, growth, instanceLimit, referenceNote }: Props = $props();
 
 let selected = $state<AmplificationExampleId>('fan-out');
 const example = $derived(
@@ -178,7 +180,7 @@ const UNIT_LABEL: Record<WorkloadCostLine['unit'], keyof CedCopy['lab']> = {
 			{/each}
 			<Row>
 				<Cell>{copy.amplification.growth}</Cell>
-				{#each designs as design, i (i)}<Cell class="num"><span lang="en">{growth[design.growth]?.growth}</span></Cell>{/each}
+				{#each designs as design, i (i)}<Cell class="num">{growth[design.growth]?.growth}</Cell>{/each}
 			</Row>
 			{#if selected === 'address-space'}
 				<Row>
@@ -224,6 +226,7 @@ const UNIT_LABEL: Record<WorkloadCostLine['unit'], keyof CedCopy['lab']> = {
 <h3>{copy.amplification.advice}</h3>
 {#if !defect}<p class="note">{copy.amplification.noDefect}</p>{/if}
 <p>{words.advice}</p>
+{#if referenceNote}<p class="note">{referenceNote}</p>{/if}
 <ul class="plain">
 	{#if backing?.contract}
 		<li>
