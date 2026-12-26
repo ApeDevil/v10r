@@ -6,6 +6,7 @@ import { deLocalizeHref, localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
+import { errorHeading } from './error-heading.ts';
 
 interface Props {
 	status: number;
@@ -24,14 +25,10 @@ const icon = $derived.by(() => {
 	return 'i-lucide-triangle-alert';
 });
 
-const heading = $derived.by(() => {
-	if (status === 404) return m.composites_error_display_404_heading();
-	if (status === 403) return m.composites_error_display_403_heading();
-	if (status >= 500) return m.composites_error_display_500_heading();
-	return m.composites_error_display_default_heading();
-});
+const heading = $derived(errorHeading(status));
+const detail = $derived(status === 404 ? m.composites_error_display_404_message() : message);
 
-const showMessage = $derived(message && !message.includes('\n') && message.length < 200);
+const showMessage = $derived(detail && !detail.includes('\n') && detail.length < 200);
 
 let copied = $state(false);
 
@@ -61,7 +58,7 @@ function copyErrorId() {
 	<h1 class="error-heading">{heading}</h1>
 
 	{#if showMessage}
-		<p class="error-message">{message}</p>
+		<p class="error-message">{detail}</p>
 	{/if}
 
 	{#if errorId && status >= 500}

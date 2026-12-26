@@ -4,11 +4,19 @@ import { rangeParams } from '../range-params';
 import type { PageServerLoad } from './$types';
 
 const FUNNEL_STEPS = [
-	{ label: 'Landing', path: '/' },
-	{ label: 'Docs', path: '/docs' },
-	{ label: 'Pricing', path: '/pricing' },
-	{ label: 'Signup', path: '/signup' },
+	{ label: 'Home', path: '/' },
+	{ label: 'Showcases', path: '/showcases' },
+	{ label: 'Pattern Library', path: '/docs/pattern-library' },
+	{ label: 'Connect', path: '/showcases/mcp' },
 ];
+
+const SAMPLE_COUNTS = [420, 231, 96, 31];
+
+const SAMPLE_FUNNEL = FUNNEL_STEPS.map((step, index) => ({
+	...step,
+	count: SAMPLE_COUNTS[index],
+	rate: Math.round((SAMPLE_COUNTS[index] / SAMPLE_COUNTS[0]) * 100),
+}));
 
 export const load: PageServerLoad = async ({ url }) => {
 	const days = Number(readUrlState(url.searchParams, rangeParams('90')).range);
@@ -18,12 +26,10 @@ export const load: PageServerLoad = async ({ url }) => {
 		const funnel = await getFunnelSteps(days, FUNNEL_STEPS);
 		const queryMs = Math.round((performance.now() - start) * 100) / 100;
 
-		return { funnel, queryMs };
+		if (!funnel[0]?.count) return { funnel: SAMPLE_FUNNEL, sample: true };
+		return { funnel, queryMs, sample: false };
 	} catch {
-		return {
-			funnel: [],
-			error: 'Unknown database error',
-		};
+		return { funnel: SAMPLE_FUNNEL, sample: true };
 	}
 };
 

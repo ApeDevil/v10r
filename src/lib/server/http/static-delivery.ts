@@ -18,13 +18,12 @@
  *  - `VISITOR_COOKIE_PATTERN`: a visitor whose shell only the server can draw (the owner's debug
  *    pairing, a custom palette), so their requests for any public page go to the function.
  *
- * Three groups of those dynamic routes still answer most page requests without a function:
+ * Two groups of those dynamic routes still answer most page requests without a function:
  *
  *  - `FORM_PAGE_FILES`: the blank form is a file; its posts and data requests run the function.
  *  - `SIGNED_OUT_PAGE_FILES`: the page a reader without a session gets is a file.
- *  - `SIGN_IN_FIRST_PAGES`: a request without a session is sent to sign-in by the routing table.
  *
- * `scripts/build/static-delivery-routes.ts` writes the last five into the deployment's routing table;
+ * `scripts/build/static-delivery-routes.ts` writes the last four into the deployment's routing table;
  * `static-delivery.gate.test.ts` holds these declarations and the route files equal.
  */
 import {
@@ -52,6 +51,7 @@ export type DynamicReason =
 export const DYNAMIC_PUBLIC_ROUTES: Readonly<Record<string, DynamicReason>> = {
 	'/blog/*': 'live',
 	'/search': 'request',
+	'/[...path=unrouted]': 'request',
 	'/feedback': 'form',
 	// Each request renders under its experiment round, and the surface has a runtime switch.
 	'/showcases/3d/product-browser/[...class]': 'request',
@@ -134,22 +134,17 @@ export const formPageFile = (pagePath: string) => `${pagePath}/_form.html`;
  * shape of a session still reaches the function: these components read the account while they
  * render, and a file would show a signed-in reader the signed-out page.
  */
-export const SIGNED_OUT_PAGE_FILES: readonly string[] = ['/showcases/ai/chatbot', '/showcases/forms/advanced/draft'];
-
-/** Where the signed-out file of a page is published: under a name no page address can have. */
-export const signedOutPageFile = (pagePath: string) => `${pagePath}/_signed-out.html`;
-
-/**
- * Pages whose load does nothing for a visitor without an account but send them to sign-in. The
- * routing table gives that answer when no cookie has the shape of a session; the load still
- * decides for every request that carries one.
- */
-export const SIGN_IN_FIRST_PAGES: readonly string[] = [
+export const SIGNED_OUT_PAGE_FILES: readonly string[] = [
+	'/showcases/ai/chatbot',
+	'/showcases/forms/advanced/draft',
 	'/showcases/notifications/pipeline',
 	'/showcases/notifications/send',
 	'/showcases/toolkits/image-kit',
 	'/showcases/toolkits/image-metadata',
 ];
+
+/** Where the signed-out file of a page is published: under a name no page address can have. */
+export const signedOutPageFile = (pagePath: string) => `${pagePath}/_signed-out.html`;
 
 /**
  * Public pages whose file leaves with response headers of its own, by page path: the routing table

@@ -44,11 +44,13 @@ interface Props {
 	image: { width: number; height: number };
 	crops: CropFrame[];
 	cropNote: string | null;
+	/** False for the example picture: the comparison crop is made on the server from an upload. */
+	comparable?: boolean;
 	/** Exposes the live per-ratio pixel rects so the page can download/approve them. */
 	currentRects?: Partial<Record<CropRatio, CropRect>>;
 }
 
-let { imageId, previewUrl, image, crops, cropNote, currentRects = $bindable({}) }: Props = $props();
+let { imageId, previewUrl, image, crops, cropNote, comparable = true, currentRects = $bindable({}) }: Props = $props();
 
 const MIN_SCALE = 0.3;
 const W = $derived(image.width);
@@ -351,7 +353,7 @@ const isFallback = $derived(view[activeRatio].fallback);
 	</div>
 
 	<div class="crop-compare">
-		<Button type="button" variant="outline" size="sm" onclick={compare} disabled={comparing}>
+		<Button type="button" variant="outline" size="sm" onclick={compare} disabled={!comparable || comparing}>
 			{#if comparing}<Spinner size="sm" class="mr-2" />{/if}
 			<span class="i-lucide-columns-2 text-icon-sm mr-1" aria-hidden="true"></span>
 			Compare with deterministic crop

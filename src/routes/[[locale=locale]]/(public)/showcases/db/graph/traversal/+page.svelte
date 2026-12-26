@@ -85,10 +85,7 @@ function formatValue(val: unknown): string {
 }
 </script>
 {#if data.error}
-		<Alert variant="error" title="Database Error">
-			<code>{data.error}</code>
-			<p>Seed the graph from the <a href="/showcases/db/graph/model">Model</a> page first.</p>
-		</Alert>
+		<Alert variant="info" title={m.showcase_db_graph_unavailable_title()} description={m.showcase_db_graph_unavailable_desc()} />
 	{:else}
 		<NavSection {sections} ariaLabel="Traversal sections" />
 

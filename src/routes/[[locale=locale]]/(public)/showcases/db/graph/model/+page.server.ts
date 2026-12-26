@@ -1,6 +1,7 @@
 import { fail } from '@sveltejs/kit';
 import { isAdmin } from '#lib/server/http/guards.ts';
 import { getFullGraph, getLabelsWithCounts, getRelTypesWithCounts } from '#lib/server/showcases/graph/queries.ts';
+import { readFilledGraph } from '#lib/server/showcases/graph/refill.ts';
 import { reseedGraph } from '#lib/server/showcases/graph/seed.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -8,11 +9,10 @@ export const load: PageServerLoad = async ({ locals }) => {
 	const admin = isAdmin(locals.user);
 
 	try {
-		const [labels, relTypes, graphData] = await Promise.all([
-			getLabelsWithCounts(),
-			getRelTypesWithCounts(),
-			getFullGraph(),
-		]);
+		const [labels, relTypes, graphData] = await readFilledGraph(
+			() => Promise.all([getLabelsWithCounts(), getRelTypesWithCounts(), getFullGraph()]),
+			([, , graph]) => graph.nodes.length === 0,
+		);
 
 		return { title: 'Model - Graph - Showcases', labels, relTypes, graphData, isAdmin: admin };
 	} catch {
@@ -21,7 +21,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 			relTypes: [],
 			graphData: { nodes: [], edges: [], entityTypes: [], relationshipTypes: [] },
 			isAdmin: admin,
-			error: 'Unknown database error',
+			error: 'The graph database did not answer.',
 		};
 	}
 };

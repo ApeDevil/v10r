@@ -89,7 +89,7 @@
 	--fab-size: 56px;
 	--fab-gap: 8px;
 	--fab-gutter: 1rem;
-	--fab-bottom-1: calc(var(--safe-bottom) + var(--fab-gutter));
+	--fab-bottom-1: calc(max(var(--safe-bottom), var(--consent-banner-height, 0px)) + var(--fab-gutter));
 	--fab-bottom-2: calc(var(--fab-bottom-1) + var(--fab-size) + var(--fab-gap));
 	--fab-right-1: var(--fab-gutter);
 	--fab-right-2: calc(var(--fab-gutter) + var(--fab-size) + var(--fab-gap));
@@ -124,12 +124,6 @@
 	--surface-1: oklch(0.9 0.01 240); /* Raised - cards, panels */
 	--surface-2: oklch(0.94 0.008 240); /* Overlay - dropdowns, popovers */
 	--surface-3: oklch(1 0 0); /* Modal - highest, pure white */
-
-	/* Inverted theme — flips a surface against the page (cookie banner). Light page → dark look. */
-	--surface-inverse: oklch(0.11 0.006 250); /* = dark --surface-2 */
-	--fg-inverse: oklch(0.92 0.01 240);
-	--muted-inverse: oklch(0.78 0.015 240); /* = dark --color-muted */
-	--border-inverse: oklch(0.32 0.015 250); /* = dark --color-border */
 
 	/* ── Elevation appearance: three independent channels (Surface Tonal Elevation) ──
 	   Rung semantics: E1 raised chrome (cards, rail) · E2 floating/docked (menus, popovers,
@@ -407,12 +401,6 @@ html {
 	--surface-1: oklch(0.15 0.008 250); /* Raised - cards, panels */
 	--surface-2: oklch(0.11 0.006 250); /* Overlay - dropdowns, popovers */
 	--surface-3: oklch(0 0 0); /* Modal - highest, complete dark */
-
-	/* Inverted theme — dark page → light look (cookie banner) */
-	--surface-inverse: oklch(0.94 0.008 240); /* = light --surface-2 */
-	--fg-inverse: oklch(0.25 0.01 240);
-	--muted-inverse: oklch(0.45 0.02 260); /* = light --color-muted */
-	--border-inverse: oklch(0.85 0.01 240); /* light border, nudged off pure-white so dividers show */
 
 	/* Elevation rungs, dark: fills converge toward black, so the RIM (border ladder, inherited
 	   formulas above) is the load-bearing separator. The glow is the emanating brand bloom
@@ -1055,6 +1043,10 @@ main h3 {
 }
 main h4 {
 	font-size: var(--text-h4);
+}
+
+:where(a) {
+	color: var(--color-primary);
 }
 
 :where(main p, main li, main dd, main figcaption, .breadcrumbs) a {

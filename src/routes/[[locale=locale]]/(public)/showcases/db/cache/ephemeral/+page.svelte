@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Alert, Card, NavSection } from '#lib/components/composites/index.ts';
+import { Card, NavSection, SampleDataNotice } from '#lib/components/composites/index.ts';
 import { Cluster, Stack } from '#lib/components/layout/index.ts';
 import {
 	Badge,
@@ -72,12 +72,9 @@ function handleResult(successMsg?: string) {
 	};
 }
 </script>
-{#if data.error}
-		<Alert variant="error" title="Cache Error">
-			<code>{data.error}</code>
-			<p>Seed the cache from the <a href="/showcases/db/cache/connection">Connection</a> page first.</p>
-		</Alert>
-	{:else}
+{#if data.sample}
+	<div class="notice"><SampleDataNotice>{m.showcase_db_cache_sample()}</SampleDataNotice></div>
+{/if}
 		<NavSection {sections} ariaLabel="Ephemeral sections" />
 
 		<Stack gap="6">
@@ -108,6 +105,7 @@ function handleResult(successMsg?: string) {
 						<Typography variant="muted" as="p">No TTL entries found. Create one below or reseed from the Connection page.</Typography>
 					{/if}
 
+					<fieldset disabled={data.sample}>
 					<div class="create-ttl">
 						<Typography variant="muted" as="p">Create a key with TTL:</Typography>
 						<form
@@ -129,6 +127,7 @@ function handleResult(successMsg?: string) {
 							</div>
 						</form>
 					</div>
+					</fieldset>
 				</Card>
 			</section>
 
@@ -139,6 +138,7 @@ function handleResult(successMsg?: string) {
 						<Typography variant="muted" as="p">Access extends the TTL — like a session that stays alive while you're active. Click "Access" to reset the TTL.</Typography>
 					{/snippet}
 
+					<fieldset disabled={data.sample}>
 					<div class="slide-demo">
 						{#each data.snapshots.filter(s => !s.isExpired) as snapshot}
 							<div class="slide-row">
@@ -162,6 +162,7 @@ function handleResult(successMsg?: string) {
 							</div>
 						{/each}
 					</div>
+					</fieldset>
 
 					{#if slideResult}
 						<div class="slide-comparison" aria-live="polite">
@@ -195,7 +196,7 @@ function handleResult(successMsg?: string) {
 								return handleResult();
 							}}
 						>
-							<Button type="submit" variant="outline" size="sm" disabled={rateLoading}>
+							<Button type="submit" variant="outline" size="sm" disabled={rateLoading || data.sample}>
 								{#if rateLoading}<Spinner size="xs" class="mr-1" />{/if}
 								<span class="i-lucide-send h-4 w-4 mr-1" ></span>
 								{m.showcase_db_cache_ephemeral_send_request()}
@@ -301,9 +302,16 @@ function handleResult(successMsg?: string) {
 				</Card>
 			</section>
 		</Stack>
-	{/if}
 
 <style>
+	.notice {
+		margin-bottom: var(--spacing-5);
+	}
+
+	fieldset {
+		display: contents;
+	}
+
 
 	.ttl-grid {
 		display: grid;

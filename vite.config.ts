@@ -84,7 +84,7 @@ export default defineConfig({
 			// origin (the canonical link, the agent card's endpoints) comes from here. Not from an
 			// environment variable: the machine that builds a deployment may name a development origin.
 			// `static-delivery-routes.ts` refuses a build whose files still name the placeholder.
-			paths: { origin: SITE_ORIGIN },
+			paths: { origin: SITE_ORIGIN, relative: false },
 			// Public pages are written as files (#lib/server/http/static-delivery.ts), found by following
 			// links from the routes without parameters.
 			prerender: {

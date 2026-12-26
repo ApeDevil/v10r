@@ -31736,7 +31736,7 @@
 			"code": [
 				{
 					"path": "src/lib/server/http/static-delivery.ts",
-					"note": "DYNAMIC_PUBLIC_ROUTES, REQUEST_STATE, FORM_PAGE_FILES, SIGN_IN_FIRST_PAGES"
+					"note": "DYNAMIC_PUBLIC_ROUTES, REQUEST_STATE, FORM_PAGE_FILES, SIGNED_OUT_PAGE_FILES"
 				},
 				{
 					"path": "src/lib/server/http/render-budget.ts",

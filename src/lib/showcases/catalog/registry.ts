@@ -27,6 +27,8 @@ export interface ShowcaseDocLink {
 export interface ShowcaseSublink {
 	label: LabelFn;
 	href: string;
+	/** True when the page only shows an example until the visitor signs in. */
+	needsAccount?: boolean;
 	children?: ShowcaseSublink[];
 	/** In-app `/docs/...` pages that explain this sublink's pattern. */
 	docs?: ShowcaseDocLink[];
@@ -397,8 +399,8 @@ const showcaseDetails: Record<ShowcaseHref, ShowcaseDetails> = {
 		ariaLabel: m.showcase_notifications_aria,
 		docs: [{ href: '/docs/blueprint/notifications/routing', label: 'Notification Routing' }],
 		sublinks: [
-			{ label: m.showcase_notifications_tab_send, href: '/showcases/notifications/send' },
-			{ label: m.showcase_notifications_tab_pipeline, href: '/showcases/notifications/pipeline' },
+			{ label: m.showcase_notifications_tab_send, href: '/showcases/notifications/send', needsAccount: true },
+			{ label: m.showcase_notifications_tab_pipeline, href: '/showcases/notifications/pipeline', needsAccount: true },
 			{
 				label: m.showcase_notifications_tab_channels,
 				href: '/showcases/notifications/channels',
@@ -588,10 +590,11 @@ const showcaseDetails: Record<ShowcaseHref, ShowcaseDetails> = {
 		ariaLabel: m.showcase_toolkits_aria,
 		docs: [{ href: '/docs/blueprint/ai/image-kit', label: 'Image Kit' }],
 		sublinks: [
-			{ label: m.showcase_toolkits_tab_image_kit, href: '/showcases/toolkits/image-kit' },
+			{ label: m.showcase_toolkits_tab_image_kit, href: '/showcases/toolkits/image-kit', needsAccount: true },
 			{
 				label: m.showcase_toolkits_tab_image_metadata,
 				href: '/showcases/toolkits/image-metadata',
+				needsAccount: true,
 				docs: [{ href: '/docs/blueprint/ai/image-metadata', label: 'Image Metadata' }],
 			},
 		],

@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Card, FormField, NavSection } from '#lib/components/composites/index.ts';
+import { Card, FormField, NavSection, SignInNotice } from '#lib/components/composites/index.ts';
 import { NotificationCard } from '#lib/components/composites/notifications/index.ts';
 import { Stack } from '#lib/components/layout/index.ts';
 import { Badge, Button, Input, Select, Spinner, Textarea } from '#lib/components/primitives/index.ts';
@@ -47,6 +47,10 @@ const sections = $derived([
 <NavSection {sections} />
 
 <Stack gap="6">
+	{#if data.signedOut}
+		<SignInNotice />
+	{/if}
+
 	<Card id="send-quick">
 		{#snippet header()}
 			<div>
@@ -70,7 +74,7 @@ const sections = $derived([
 					}}
 				>
 					<input type="hidden" name="type" value={qt.type} />
-					<button type="submit" class="quick-card" disabled={sendingType === qt.type}>
+					<button type="submit" class="quick-card" disabled={data.signedOut || sendingType === qt.type}>
 						<span class="quick-icon">
 							{#if sendingType === qt.type}
 								<Spinner size="xs" />
@@ -153,7 +157,7 @@ const sections = $derived([
 					{/if}
 
 					<div>
-						<Button type="submit" disabled={sendingCustom || !customTitle.trim()}>
+						<Button type="submit" disabled={data.signedOut || sendingCustom || !customTitle.trim()}>
 							{#if sendingCustom}
 								<Spinner size="xs" class="mr-2" />
 								{m.showcase_notifications_send_btn_sending()}

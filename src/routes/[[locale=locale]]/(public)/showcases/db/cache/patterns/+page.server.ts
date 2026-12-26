@@ -12,22 +12,14 @@ import {
 	setHashField,
 	setString,
 } from '#lib/server/showcases/cache/mutations.ts';
-import { getEntryDetail, listShowcaseEntries, showcaseStats } from '#lib/server/showcases/cache/queries.ts';
+import { getEntryDetail, showcaseStats } from '#lib/server/showcases/cache/queries.ts';
+import { sampleEntryDetail } from '#lib/server/showcases/cache/seed-entries.ts';
+import { showcaseView } from '#lib/server/showcases/cache/showcase-view.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async () => {
-	try {
-		const entries = await listShowcaseEntries();
-
-		return { title: 'Patterns - Cache - Showcases', entries, stats: showcaseStats(entries) };
-	} catch (err) {
-		const cacheErr = classifyCacheError(err);
-		return {
-			entries: [],
-			stats: { keyCount: 0, keysByType: {} },
-			error: cacheErr.message,
-		};
-	}
+	const { entries, sample } = await showcaseView();
+	return { title: 'Patterns - Cache - Showcases', entries, stats: showcaseStats(entries), sample };
 };
 
 /** A free-text field: absent or a file reads as empty, never as a cast `null`. */
@@ -48,7 +40,8 @@ export const actions: Actions = {
 			if (!detail) return fail(404, { message: 'Key not found.' });
 			return { success: true, detail };
 		} catch {
-			return fail(500, { message: 'Inspect failed.' });
+			const detail = sampleEntryDetail(key);
+			return detail ? { success: true, detail } : fail(500, { message: 'Inspect failed.' });
 		}
 	},
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Alert, Card, ConfirmDialog } from '#lib/components/composites/index.ts';
+import { Card, ConfirmDialog, SampleDataNotice } from '#lib/components/composites/index.ts';
 import { Cluster, Stack } from '#lib/components/layout/index.ts';
 import { Badge, Button, Spinner, Typography } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
@@ -13,7 +13,9 @@ let testing = $state(false);
 let reseedDialogOpen = $state(false);
 let reseeding = $state(false);
 
-const latencyTier = $derived(data.latencyMs < 50 ? 'fast' : data.latencyMs < 200 ? 'normal' : 'degraded');
+const latencyTier = $derived(
+	data.latencyMs === null || data.latencyMs >= 200 ? 'degraded' : data.latencyMs < 50 ? 'fast' : 'normal',
+);
 
 const tierVariant = $derived(
 	latencyTier === 'fast' ? ('success' as const) : latencyTier === 'normal' ? ('warning' as const) : ('error' as const),
@@ -30,6 +32,9 @@ function recordHistory(ms: number) {
 }
 </script>
 <Stack gap="6">
+		{#if data.sample}
+			<SampleDataNotice>{m.showcase_db_cache_sample()}</SampleDataNotice>
+		{/if}
 		<Card>
 			{#snippet header()}
 				<Cluster justify="between">
@@ -41,7 +46,7 @@ function recordHistory(ms: number) {
 							testing = true;
 							return async ({ update }) => {
 								await update();
-								recordHistory(data.latencyMs);
+								if (data.latencyMs !== null) recordHistory(data.latencyMs);
 								testing = false;
 							};
 						}}
@@ -60,20 +65,22 @@ function recordHistory(ms: number) {
 			<div class="diag-grid">
 				<div class="diag-row">
 					<span class="diag-label">Connection</span>
-					{#if data.connected}
-						<Badge variant="success">Connected</Badge>
+					{#if data.sample}
+						<Badge variant="warning">Not answering</Badge>
 					{:else}
-						<Badge variant="error">Error</Badge>
+						<Badge variant="success">Connected</Badge>
 					{/if}
 				</div>
 
-				<div class="diag-row">
-					<span class="diag-label">PING Latency</span>
-					<span class="diag-value">
-						<code>{data.latencyMs}ms</code>
-						<Badge variant={tierVariant}>{tierLabel}</Badge>
-					</span>
-				</div>
+				{#if data.latencyMs !== null}
+					<div class="diag-row">
+						<span class="diag-label">PING Latency</span>
+						<span class="diag-value">
+							<code>{data.latencyMs}ms</code>
+							<Badge variant={tierVariant}>{tierLabel}</Badge>
+						</span>
+					</div>
+				{/if}
 
 				<div class="diag-row">
 					<span class="diag-label">Measured At</span>
@@ -93,68 +100,51 @@ function recordHistory(ms: number) {
 			{/if}
 		</Card>
 
-		{#if data.connected}
-			<Card>
-				{#snippet header()}
-					<Typography variant="h5" as="h2">{m.showcase_db_cache_connection_card_instance()}</Typography>
-				{/snippet}
+		<Card>
+			{#snippet header()}
+				<Typography variant="h5" as="h2">{m.showcase_db_cache_connection_card_instance()}</Typography>
+			{/snippet}
 
-				<div class="diag-grid">
-					<div class="diag-row">
-						<span class="diag-label">Showcase Keys</span>
-						<code class="diag-mono">{data.keyCount}</code>
-					</div>
-
-					<div class="diag-row">
-						<span class="diag-label">Endpoint</span>
-						<code class="diag-mono">{data.endpoint}</code>
-					</div>
-
-					<div class="diag-row">
-						<span class="diag-label">Protocol</span>
-						<code class="diag-mono">HTTP/REST</code>
-					</div>
+			<div class="diag-grid">
+				<div class="diag-row">
+					<span class="diag-label">Showcase Keys</span>
+					<code class="diag-mono">{data.keyCount}</code>
 				</div>
-			</Card>
 
-			<Card>
-				{#snippet header()}
-					<Typography variant="h5" as="h2">{m.showcase_db_cache_connection_card_latency()}</Typography>
-				{/snippet}
-
-				<div class="explanation">
-					<div class="tier-legend">
-						<Cluster gap="3">
-							<Badge variant="success">Fast</Badge>
-							<span>&lt; 50ms — Upstash region matches deployment region</span>
-						</Cluster>
-						<Cluster gap="3">
-							<Badge variant="warning">Normal</Badge>
-							<span>50–200ms — Cross-region or moderate network distance</span>
-						</Cluster>
-						<Cluster gap="3">
-							<Badge variant="error">Degraded</Badge>
-							<span>&gt; 200ms — Region mismatch or network issues</span>
-						</Cluster>
-					</div>
-
-					<p class="hint">For best latency, create the Upstash database in the same region as your Vercel functions (default: us-east-1).</p>
+				<div class="diag-row">
+					<span class="diag-label">Protocol</span>
+					<code class="diag-mono">HTTP/REST</code>
 				</div>
-			</Card>
-		{:else}
-			<Alert variant="error" title="Connection Error" description={data.error}>
-				{#snippet children()}
-					<p class="alert-text">Check that the following environment variables are set in <code>.env</code>:</p>
-					<ul class="env-checklist">
-						<li><code>UPSTASH_REDIS_REST_URL</code></li>
-						<li><code>UPSTASH_REDIS_REST_TOKEN</code></li>
-					</ul>
-				{/snippet}
-			</Alert>
-		{/if}
+			</div>
+		</Card>
+
+		<Card>
+			{#snippet header()}
+				<Typography variant="h5" as="h2">{m.showcase_db_cache_connection_card_latency()}</Typography>
+			{/snippet}
+
+			<div class="explanation">
+				<div class="tier-legend">
+					<Cluster gap="3">
+						<Badge variant="success">Fast</Badge>
+						<span>&lt; 50ms — Upstash region matches deployment region</span>
+					</Cluster>
+					<Cluster gap="3">
+						<Badge variant="warning">Normal</Badge>
+						<span>50–200ms — Cross-region or moderate network distance</span>
+					</Cluster>
+					<Cluster gap="3">
+						<Badge variant="error">Degraded</Badge>
+						<span>&gt; 200ms — Region mismatch or network issues</span>
+					</Cluster>
+				</div>
+
+				<p class="hint">For best latency, create the Upstash database in the same region as your Vercel functions (default: us-east-1).</p>
+			</div>
+		</Card>
 	</Stack>
 
-	{#if data.connected}
+	{#if !data.sample}
 		<Cluster justify="center" class="mt-6 mb-4">
 			<Button variant="outline" size="sm" onclick={() => reseedDialogOpen = true} disabled={reseeding}>
 				{#if reseeding}

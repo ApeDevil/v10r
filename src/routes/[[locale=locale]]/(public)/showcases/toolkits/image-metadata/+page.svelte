@@ -7,7 +7,7 @@ import { tick } from 'svelte';
 import { superForm } from 'sveltekit-superforms';
 import { valibotClient } from 'sveltekit-superforms/adapters';
 import { apiFetch } from '#lib/api.ts';
-import { Alert, Card, FormField, TagInput } from '#lib/components/composites/index.ts';
+import { Alert, Card, FormField, SignInNotice, TagInput } from '#lib/components/composites/index.ts';
 import { Cluster, Stack } from '#lib/components/layout/index.ts';
 import {
 	Badge,
@@ -32,6 +32,7 @@ import {
 	type ProvenanceState,
 } from '#lib/schemas/image-metadata.ts';
 import { enhance } from '$app/forms';
+import PhotoCredit from '../_components/PhotoCredit.svelte';
 import MetadataApprovalDialog from './_components/MetadataApprovalDialog.svelte';
 import type { PageProps } from './$types';
 
@@ -51,20 +52,24 @@ const {
 });
 
 let imageId = $state('');
-let previewUrl = $state('');
+// svelte-ignore state_referenced_locally
+const sample = data.sample;
+let previewUrl = $state<string>(sample?.previewUrl ?? '');
 let exifGps = $state<{ lat: number; lng: number } | null>(null);
 let exifDate = $state<string | null>(null);
 let uploadError = $state('');
 let uploading = $state(false);
 
-let provenance = $state<FieldProvenance>({
-	title: 'empty',
-	caption: 'empty',
-	altText: 'empty',
-	keywords: 'empty',
-	category: 'empty',
+const everyField = (value: ProvenanceState): FieldProvenance => ({
+	title: value,
+	caption: value,
+	altText: value,
+	keywords: value,
+	category: value,
 });
-let confidence = $state<Partial<Record<MetadataFieldKey, ConfidenceTier>>>({});
+
+let provenance = $state<FieldProvenance>(everyField(sample ? 'ai-draft' : 'empty'));
+let confidence = $state<Partial<Record<MetadataFieldKey, ConfidenceTier>>>(sample?.confidence ?? {});
 
 // Per-field "touched" — true once the user has edited the field. Drives the
 // taint-guarded merge: the AI never overwrites a human edit.
@@ -147,13 +152,7 @@ $effect(() => {
 });
 
 function resetForNewImage() {
-	provenance = {
-		title: 'empty',
-		caption: 'empty',
-		altText: 'empty',
-		keywords: 'empty',
-		category: 'empty',
-	};
+	provenance = everyField('empty');
 	confidence = {};
 	conflicts = {};
 	touched = { title: false, caption: false, altText: false, keywords: false, category: false };
@@ -317,6 +316,10 @@ const hasAnyValue = $derived(!!$form.title || !!$form.altText || !!$form.caption
 </script>
 
 <Stack gap="6">
+	{#if sample}
+		<SignInNotice />
+	{/if}
+
 	{#if $formMessage}
 		<Alert variant="success" title="Saved" description={$formMessage} />
 	{/if}
@@ -364,7 +367,7 @@ const hasAnyValue = $derived(!!$form.title || !!$form.altText || !!$form.caption
 			<Stack gap="4">
 				<FileInput label="Choose image" icon="i-lucide-image" name="image" accept="image/png,image/jpeg,image/webp" showSelection />
 				<Cluster gap="3">
-					<Button type="submit" variant="primary" disabled={uploading}>
+					<Button type="submit" variant="primary" disabled={!!sample || uploading}>
 						{#if uploading}<Spinner size="sm" class="mr-2" />{/if}
 						Upload
 					</Button>
@@ -383,6 +386,7 @@ const hasAnyValue = $derived(!!$form.title || !!$form.altText || !!$form.caption
 				<!-- Alt text mirrors the live form value so the preview reflects what will be saved. -->
 				<img src={previewUrl} alt={$form.altText || 'Uploaded image preview'} class="preview-img" />
 			</div>
+			{#if sample}<PhotoCredit credit={sample.credit} />{/if}
 		{/if}
 	</Card>
 
@@ -399,7 +403,9 @@ const hasAnyValue = $derived(!!$form.title || !!$form.altText || !!$form.caption
 					<span class="i-lucide-sparkles text-icon-sm mr-1" aria-hidden="true"></span>
 					Analyze image
 				</Button>
-				{#if !data.aiAvailable}
+				{#if sample}
+					<span class="text-fluid-xs text-muted">The values below come from the example picture.</span>
+				{:else if !data.aiAvailable}
 					<span class="text-fluid-xs text-muted">No vision provider configured — manual entry only.</span>
 				{:else if !imageId}
 					<span class="text-fluid-xs text-muted">Upload an image first.</span>

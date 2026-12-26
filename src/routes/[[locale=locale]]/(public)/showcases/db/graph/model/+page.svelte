@@ -70,10 +70,7 @@ function handleActionResult() {
 }
 </script>
 {#if data.error}
-		<Alert variant="error" title="Database Error">
-			<code>{data.error}</code>
-			<p>Use the Reset Data button to seed the graph, or check your Neo4j connection.</p>
-		</Alert>
+		<Alert variant="info" title={m.showcase_db_graph_unavailable_title()} description={m.showcase_db_graph_unavailable_desc()} />
 	{:else}
 		<NavSection {sections} ariaLabel="Model sections" />
 
@@ -113,7 +110,7 @@ function handleActionResult() {
 							</Table>
 						</div>
 					{:else}
-						<Typography variant="muted" as="p">No labels found. Use Reset Data to seed the graph.</Typography>
+						<Typography variant="muted" as="p">{m.showcase_db_graph_filling()}</Typography>
 					{/if}
 				</Card>
 			</section>
@@ -153,7 +150,7 @@ function handleActionResult() {
 							</Table>
 						</div>
 					{:else}
-						<Typography variant="muted" as="p">No relationship types found. Use Reset Data to seed the graph.</Typography>
+						<Typography variant="muted" as="p">{m.showcase_db_graph_filling()}</Typography>
 					{/if}
 				</Card>
 			</section>
@@ -185,7 +182,7 @@ function handleActionResult() {
 							ariaLabel="Tech stack knowledge graph"
 						/>
 					{:else}
-						<Typography variant="muted" as="p">No graph data. Click Reset Data to seed the knowledge graph.</Typography>
+						<Typography variant="muted" as="p">{m.showcase_db_graph_filling()}</Typography>
 					{/if}
 				</Card>
 			</section>

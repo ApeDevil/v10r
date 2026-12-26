@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Alert, Card, FormField, NavSection } from '#lib/components/composites/index.ts';
+import { Card, FormField, NavSection, SampleDataNotice } from '#lib/components/composites/index.ts';
 import { Cluster, Stack } from '#lib/components/layout/index.ts';
 import {
 	Badge,
@@ -86,12 +86,9 @@ const typeBadgeVariant = (type: string) => {
 	return map[type] ?? 'secondary';
 };
 </script>
-{#if data.error}
-		<Alert variant="error" title="Cache Error">
-			<code>{data.error}</code>
-			<p>Seed the cache from the <a href="/showcases/db/cache/connection">Connection</a> page first.</p>
-		</Alert>
-	{:else}
+{#if data.sample}
+	<div class="notice"><SampleDataNotice>{m.showcase_db_cache_sample()}</SampleDataNotice></div>
+{/if}
 		<NavSection {sections} ariaLabel="Pattern sections" />
 
 		<Stack gap="6">
@@ -192,6 +189,7 @@ const typeBadgeVariant = (type: string) => {
 							return handleResult();
 						}}
 					>
+						<fieldset disabled={data.sample}>
 						<div class="form-grid">
 							<FormField label="Key" id="str-key">
 								{#snippet children(_)}
@@ -215,6 +213,7 @@ const typeBadgeVariant = (type: string) => {
 								</Button>
 							</div>
 						</div>
+						</fieldset>
 					</form>
 				</Card>
 			</section>
@@ -247,6 +246,7 @@ const typeBadgeVariant = (type: string) => {
 						</div>
 					{/each}
 
+					<fieldset disabled={data.sample}>
 					<div class="hash-form">
 						<Typography variant="muted" as="p">Set or delete a field on <code>showcase:hash:feature-flags</code>:</Typography>
 						<div class="action-row">
@@ -279,6 +279,7 @@ const typeBadgeVariant = (type: string) => {
 							</form>
 						</div>
 					</div>
+					</fieldset>
 				</Card>
 			</section>
 
@@ -297,7 +298,7 @@ const typeBadgeVariant = (type: string) => {
 									<form method="POST" action="?/decrement" use:enhance={() => { actionLoading = `dec-${entry.key}`; return handleResult(); }}>
 										<input type="hidden" name="key" value={entry.key} />
 										<input type="hidden" name="amount" value="1" />
-										<Button type="submit" variant="outline" size="sm">-</Button>
+										<Button type="submit" variant="outline" size="sm" disabled={data.sample}>-</Button>
 									</form>
 									<form method="POST" action="?/inspect" use:enhance={() => {
 										return async (event) => {
@@ -313,7 +314,7 @@ const typeBadgeVariant = (type: string) => {
 									<form method="POST" action="?/increment" use:enhance={() => { actionLoading = `inc-${entry.key}`; return handleResult(); }}>
 										<input type="hidden" name="key" value={entry.key} />
 										<input type="hidden" name="amount" value="1" />
-										<Button type="submit" variant="outline" size="sm">+</Button>
+										<Button type="submit" variant="outline" size="sm" disabled={data.sample}>+</Button>
 									</form>
 								</div>
 							</div>
@@ -346,6 +347,7 @@ const typeBadgeVariant = (type: string) => {
 						</div>
 					{/each}
 
+					<fieldset disabled={data.sample}>
 					<div class="zset-form">
 						<div class="action-row">
 							<Input type="text" bind:value={newMember} placeholder="Member name" aria-label="Member name" />
@@ -363,6 +365,7 @@ const typeBadgeVariant = (type: string) => {
 							</form>
 						</div>
 					</div>
+					</fieldset>
 				</Card>
 			</section>
 
@@ -390,6 +393,7 @@ const typeBadgeVariant = (type: string) => {
 						</div>
 					{/each}
 
+					<fieldset disabled={data.sample}>
 					<div class="list-form">
 						<div class="action-row">
 							<Input type="text" bind:value={listValue} placeholder="Value to push" aria-label="Value to push" />
@@ -417,12 +421,20 @@ const typeBadgeVariant = (type: string) => {
 							</form>
 						</div>
 					</div>
+					</fieldset>
 				</Card>
 			</section>
 		</Stack>
-	{/if}
 
 <style>
+	.notice {
+		margin-bottom: var(--spacing-5);
+	}
+
+	fieldset {
+		display: contents;
+	}
+
 
 	.stats-grid {
 		display: grid;

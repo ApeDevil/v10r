@@ -1,11 +1,18 @@
 import { verifyConnection } from '#lib/server/showcases/graph/queries.ts';
+import { readFilledGraph } from '#lib/server/showcases/graph/refill.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 async function measureConnection() {
-	const start = performance.now();
+	let start = performance.now();
 
 	try {
-		const info = await verifyConnection();
+		const info = await readFilledGraph(
+			() => {
+				start = performance.now();
+				return verifyConnection();
+			},
+			({ nodeCount }) => nodeCount === 0,
+		);
 		const latencyMs = Math.round((performance.now() - start) * 100) / 100;
 
 		return {
@@ -26,7 +33,7 @@ async function measureConnection() {
 		return {
 			connected: false,
 			latencyMs,
-			error: 'Unknown database error',
+			error: 'The graph database did not answer.',
 			neo4jVersion: null,
 			edition: null,
 			nodeCount: null,

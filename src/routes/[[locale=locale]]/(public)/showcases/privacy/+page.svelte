@@ -84,7 +84,8 @@ const sections = $derived([
 			The data categories, cookies and rights on the next four pages describe what this codebase really does,
 			and every retention window is read from <code>src/lib/server/retention/schedule.ts</code>, so a changed
 			window changes the number on the page. The controller below is a template value: fill it from your own
-			operator record.
+			operator record. Who runs this site, and how to reach them, is on the
+			<a href={localizeHref('/impressum')}>legal notice</a>.
 		</p>
 	</section>
 
@@ -92,6 +93,7 @@ const sections = $derived([
 		<header class="section-head">
 			<h3 class="section-title">{m.showcase_privacy_section_controller()}</h3>
 			<Tag variant="muted" size="sm" label="GDPR Art. 13(1)(a)" />
+			<Tag variant="muted" size="sm" label={m.showcase_privacy_template_label()} />
 		</header>
 		<dl class="controller-grid">
 			<div class="controller-row">
@@ -104,7 +106,7 @@ const sections = $derived([
 			</div>
 			<div class="controller-row">
 				<dt>Contact</dt>
-				<dd><a href="mailto:{templateController.email}">{templateController.email}</a></dd>
+				<dd>{templateController.email}</dd>
 			</div>
 			<div class="controller-row">
 				<dt>Scope</dt>

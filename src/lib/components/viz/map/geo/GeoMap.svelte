@@ -50,13 +50,14 @@ const currentStyleUrl = $derived(styleProp ?? (theme.isDark ? darkStyle : lightS
 // Re-resolve style when theme changes (fall back to raw URL if rewrite fails)
 $effect(() => {
 	const url = currentStyleUrl;
-	fetchRewrittenStyle(url)
-		.then((s) => {
-			resolvedStyle = s;
-		})
-		.catch(() => {
-			resolvedStyle = url;
-		});
+	let superseded = false;
+	const show = (style: object | string) => {
+		if (!superseded) resolvedStyle = style;
+	};
+	fetchRewrittenStyle(url).then(show, () => show(url));
+	return () => {
+		superseded = true;
+	};
 });
 
 /**
