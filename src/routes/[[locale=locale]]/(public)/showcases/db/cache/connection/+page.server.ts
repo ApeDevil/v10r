@@ -1,3 +1,4 @@
+import * as m from '#lib/paraglide/messages.js';
 import { classifyCacheError } from '#lib/server/cache/errors.ts';
 import { reseedCache } from '#lib/server/showcases/cache/seed.ts';
 import { showcaseView } from '#lib/server/showcases/cache/showcase-view.ts';
@@ -8,6 +9,7 @@ async function measureConnection(fresh = false) {
 	return {
 		title: 'Connection - Cache - Showcases',
 		sample: view.sample,
+		sampleNotice: view.sample ? m.showcase_db_cache_sample() : null,
 		latencyMs: view.latencyMs,
 		keyCount: view.entries.length,
 		measuredAt: view.measuredAt,

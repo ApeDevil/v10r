@@ -6302,7 +6302,7 @@
 	"showcase_analytics_funnels_sample": "Für diesen Zeitraum gibt es noch keine erfassten Besuche. Diese Zahlen zeigen, wie ein Funnel zu lesen ist.",
 	"showcase_obs_overview_field_sample": "Messwerte echter Besuche werden beim Bauen der Seite gelesen, und dieser Build hatte keine. Diese Werte zeigen, wie die Tabelle zu lesen ist.",
 	"showcase_privacy_template_label": "Vorlage",
-	"composites_sign_in_notice_body": "Du siehst hier ein Beispiel. Zum Ausprobieren brauchst du ein Konto, weil dabei Dinge in deinem Namen gesendet oder gespeichert werden.",
+	"composites_sign_in_notice_body": "Du siehst hier ein Beispiel. Zum Ausprobieren brauchst du ein Konto.",
 	"composites_sign_in_notice_action": "Anmelden und ausprobieren",
 	"composites_link_card_needs_account": "braucht ein Konto"
 }

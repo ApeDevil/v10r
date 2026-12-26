@@ -23,8 +23,8 @@ const overallConversion = $derived(
 		</div>
 	</div>
 
-	{#if data.sample}
-		<SampleDataNotice>{m.showcase_analytics_funnels_sample()}</SampleDataNotice>
+	{#if data.sampleNotice}
+		<SampleDataNotice>{data.sampleNotice}</SampleDataNotice>
 	{/if}
 
 	<div class="conversion-banner">

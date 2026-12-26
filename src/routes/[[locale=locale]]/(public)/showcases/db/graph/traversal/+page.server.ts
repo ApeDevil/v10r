@@ -10,6 +10,7 @@ import {
 	getRecommendations,
 } from '#lib/server/showcases/graph/queries.ts';
 import { readFilledGraph } from '#lib/server/showcases/graph/refill.ts';
+import { graphOutage } from '../outage';
 import type { Actions, PageServerLoad } from './$types';
 
 const WRITE_PATTERN = /\b(CREATE|MERGE|SET|DELETE|DETACH|REMOVE|DROP|CALL\s+\{)\b/i;
@@ -26,7 +27,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		return {
 			nodes: [],
 			isAdmin: admin,
-			error: 'The graph database did not answer.',
+			outage: graphOutage(),
 		};
 	}
 };

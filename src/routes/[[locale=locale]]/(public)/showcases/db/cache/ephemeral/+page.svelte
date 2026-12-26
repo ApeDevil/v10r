@@ -72,8 +72,8 @@ function handleResult(successMsg?: string) {
 	};
 }
 </script>
-{#if data.sample}
-	<div class="notice"><SampleDataNotice>{m.showcase_db_cache_sample()}</SampleDataNotice></div>
+{#if data.sampleNotice}
+	<div class="notice"><SampleDataNotice>{data.sampleNotice}</SampleDataNotice></div>
 {/if}
 		<NavSection {sections} ariaLabel="Ephemeral sections" />
 

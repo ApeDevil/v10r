@@ -1,3 +1,4 @@
+import * as m from '#lib/paraglide/messages.js';
 import { getFunnelSteps } from '#lib/server/db/analytics/aggregations.ts';
 import { readUrlState } from '#lib/state/url-state.ts';
 import { rangeParams } from '../range-params';
@@ -26,10 +27,10 @@ export const load: PageServerLoad = async ({ url }) => {
 		const funnel = await getFunnelSteps(days, FUNNEL_STEPS);
 		const queryMs = Math.round((performance.now() - start) * 100) / 100;
 
-		if (!funnel[0]?.count) return { funnel: SAMPLE_FUNNEL, sample: true };
-		return { funnel, queryMs, sample: false };
+		if (!funnel[0]?.count) return { funnel: SAMPLE_FUNNEL, sampleNotice: m.showcase_analytics_funnels_sample() };
+		return { funnel, queryMs, sampleNotice: null };
 	} catch {
-		return { funnel: SAMPLE_FUNNEL, sample: true };
+		return { funnel: SAMPLE_FUNNEL, sampleNotice: m.showcase_analytics_funnels_sample() };
 	}
 };
 

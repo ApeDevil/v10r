@@ -84,8 +84,8 @@ function formatValue(val: unknown): string {
 	return String(val);
 }
 </script>
-{#if data.error}
-		<Alert variant="info" title={m.showcase_db_graph_unavailable_title()} description={m.showcase_db_graph_unavailable_desc()} />
+{#if data.outage}
+		<Alert variant="info" title={data.outage.title} description={data.outage.description} />
 	{:else}
 		<NavSection {sections} ariaLabel="Traversal sections" />
 

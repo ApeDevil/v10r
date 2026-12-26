@@ -1,5 +1,6 @@
 import { verifyConnection } from '#lib/server/showcases/graph/queries.ts';
 import { readFilledGraph } from '#lib/server/showcases/graph/refill.ts';
+import { graphOutage } from '../outage';
 import type { Actions, PageServerLoad } from './$types';
 
 async function measureConnection() {
@@ -33,7 +34,7 @@ async function measureConnection() {
 		return {
 			connected: false,
 			latencyMs,
-			error: 'The graph database did not answer.',
+			outage: graphOutage(),
 			neo4jVersion: null,
 			edition: null,
 			nodeCount: null,

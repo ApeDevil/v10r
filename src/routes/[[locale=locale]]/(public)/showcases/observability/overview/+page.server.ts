@@ -1,3 +1,4 @@
+import * as m from '#lib/paraglide/messages.js';
 import { getFieldVitals, getOriginHealth, scoreSnapshot, snapshot } from '#lib/server/perf/index.ts';
 import type { PageServerLoad } from './$types';
 import { SAMPLE_ORIGINS, SAMPLE_VITALS } from './sample-telemetry';
@@ -19,7 +20,7 @@ export const load: PageServerLoad = async () => {
 	const sample = vitals.length === 0 || origins.total === 0;
 
 	return {
-		sample,
+		sampleNotice: sample ? m.showcase_obs_overview_field_sample() : null,
 		vitals: sample ? SAMPLE_VITALS : vitals,
 		origins: sample ? SAMPLE_ORIGINS : origins,
 		lab: {

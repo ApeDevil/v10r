@@ -1,4 +1,5 @@
 import { fail } from '@sveltejs/kit';
+import * as m from '#lib/paraglide/messages.js';
 import { ipLimitKey } from '#lib/server/abuse/index.ts';
 import { classifyCacheError } from '#lib/server/cache/errors.ts';
 import { commandFields } from '#lib/server/http/command-form.ts';
@@ -14,7 +15,12 @@ export const load: PageServerLoad = async () => {
 		.filter((e) => e.key.includes(':ttl:') || e.ttl > 0)
 		.map((e) => ({ key: e.key, remainingSeconds: e.ttl, isExpired: e.ttl === -2 }));
 
-	return { title: 'Ephemeral - Cache - Showcases', snapshots, sample };
+	return {
+		title: 'Ephemeral - Cache - Showcases',
+		snapshots,
+		sample,
+		sampleNotice: sample ? m.showcase_db_cache_sample() : null,
+	};
 };
 
 /** A free-text field: absent or a file reads as empty, never as a cast `null`. */

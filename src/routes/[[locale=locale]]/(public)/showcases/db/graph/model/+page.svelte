@@ -69,8 +69,8 @@ function handleActionResult() {
 	};
 }
 </script>
-{#if data.error}
-		<Alert variant="info" title={m.showcase_db_graph_unavailable_title()} description={m.showcase_db_graph_unavailable_desc()} />
+{#if data.outage}
+		<Alert variant="info" title={data.outage.title} description={data.outage.description} />
 	{:else}
 		<NavSection {sections} ariaLabel="Model sections" />
 
@@ -110,7 +110,7 @@ function handleActionResult() {
 							</Table>
 						</div>
 					{:else}
-						<Typography variant="muted" as="p">{m.showcase_db_graph_filling()}</Typography>
+						<Typography variant="muted" as="p">{data.fillingNote}</Typography>
 					{/if}
 				</Card>
 			</section>
@@ -150,7 +150,7 @@ function handleActionResult() {
 							</Table>
 						</div>
 					{:else}
-						<Typography variant="muted" as="p">{m.showcase_db_graph_filling()}</Typography>
+						<Typography variant="muted" as="p">{data.fillingNote}</Typography>
 					{/if}
 				</Card>
 			</section>
@@ -182,7 +182,7 @@ function handleActionResult() {
 							ariaLabel="Tech stack knowledge graph"
 						/>
 					{:else}
-						<Typography variant="muted" as="p">{m.showcase_db_graph_filling()}</Typography>
+						<Typography variant="muted" as="p">{data.fillingNote}</Typography>
 					{/if}
 				</Card>
 			</section>

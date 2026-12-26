@@ -15,23 +15,21 @@ const WORDS: Record<
 > = {
 	en: {
 		offline: "You're offline",
-		needsConnection: "This page needs a connection. Your data is safe; try again once you're back online.",
+		needsConnection: "This page needs a connection. Try again once you're back online.",
 		unreachable: "This page didn't load",
 		noAnswer: 'You are connected, but the site did not answer. Try again.',
 		retry: 'Try again',
 	},
 	de: {
 		offline: 'Sie sind offline',
-		needsConnection:
-			'Diese Seite braucht eine Verbindung. Ihre Daten sind sicher; versuchen Sie es wieder, sobald Sie online sind.',
+		needsConnection: 'Diese Seite braucht eine Verbindung. Versuchen Sie es wieder, sobald Sie online sind.',
 		unreachable: 'Diese Seite wurde nicht geladen',
 		noAnswer: 'Sie sind verbunden, aber die Website hat nicht geantwortet. Versuchen Sie es noch einmal.',
 		retry: 'Erneut versuchen',
 	},
 	ru: {
 		offline: 'Вы не в сети',
-		needsConnection:
-			'Этой странице нужно соединение. Ваши данные в безопасности; попробуйте снова, когда появится сеть.',
+		needsConnection: 'Этой странице нужно соединение. Попробуйте снова, когда появится сеть.',
 		unreachable: 'Страница не загрузилась',
 		noAnswer: 'Вы в сети, но сайт не ответил. Попробуйте ещё раз.',
 		retry: 'Попробовать снова',

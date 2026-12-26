@@ -1,8 +1,10 @@
 import { fail } from '@sveltejs/kit';
+import * as m from '#lib/paraglide/messages.js';
 import { isAdmin } from '#lib/server/http/guards.ts';
 import { getFullGraph, getLabelsWithCounts, getRelTypesWithCounts } from '#lib/server/showcases/graph/queries.ts';
 import { readFilledGraph } from '#lib/server/showcases/graph/refill.ts';
 import { reseedGraph } from '#lib/server/showcases/graph/seed.ts';
+import { graphOutage } from '../outage';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {
@@ -14,14 +16,21 @@ export const load: PageServerLoad = async ({ locals }) => {
 			([, , graph]) => graph.nodes.length === 0,
 		);
 
-		return { title: 'Model - Graph - Showcases', labels, relTypes, graphData, isAdmin: admin };
+		return {
+			title: 'Model - Graph - Showcases',
+			labels,
+			relTypes,
+			graphData,
+			isAdmin: admin,
+			fillingNote: m.showcase_db_graph_filling(),
+		};
 	} catch {
 		return {
 			labels: [],
 			relTypes: [],
 			graphData: { nodes: [], edges: [], entityTypes: [], relationshipTypes: [] },
 			isAdmin: admin,
-			error: 'The graph database did not answer.',
+			outage: graphOutage(),
 		};
 	}
 };

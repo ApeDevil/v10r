@@ -1,22 +1,23 @@
 <script lang="ts">
 import type { Snippet } from 'svelte';
+import { BRAND_NAME } from '#lib/branding.ts';
 import { Button } from '#lib/components/primitives/index.ts';
 import { feedbackFormHref } from '#lib/feedback/source.ts';
 import { deLocalizeHref, localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
-import { errorHeading } from './error-heading.ts';
 
 interface Props {
 	status: number;
+	title?: string;
 	message?: string;
 	errorId?: string;
 	actions?: Snippet;
 	children?: Snippet;
 }
 
-let { status, message, errorId, actions, children }: Props = $props();
+let { status, title, message, errorId, actions, children }: Props = $props();
 
 const icon = $derived.by(() => {
 	if (status === 404) return 'i-lucide-compass';
@@ -25,7 +26,12 @@ const icon = $derived.by(() => {
 	return 'i-lucide-triangle-alert';
 });
 
-const heading = $derived(errorHeading(status));
+const heading = $derived.by(() => {
+	if (status === 404) return m.composites_error_display_404_heading();
+	if (status === 403) return m.composites_error_display_403_heading();
+	if (status >= 500) return m.composites_error_display_500_heading();
+	return m.composites_error_display_default_heading();
+});
 const detail = $derived(status === 404 ? m.composites_error_display_404_message() : message);
 
 const showMessage = $derived(detail && !detail.includes('\n') && detail.length < 200);
@@ -47,6 +53,10 @@ function copyErrorId() {
 	}
 }
 </script>
+
+<svelte:head>
+	<title>{title ?? heading} - {BRAND_NAME}</title>
+</svelte:head>
 
 <div class="error-display" role="alert">
 	<code class="error-badge">{status}</code>

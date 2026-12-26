@@ -1,5 +1,4 @@
 <script lang="ts">
-import { BRAND_NAME } from '#lib/branding.ts';
 import { ErrorDisplay } from '#lib/components/composites/index.ts';
 import { Button } from '#lib/components/primitives/index.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
@@ -15,12 +14,9 @@ $effect(() => {
 });
 </script>
 
-<svelte:head>
-	<title>{m.showcase_auth_error_heading()} - {BRAND_NAME}</title>
-</svelte:head>
-
 <ErrorDisplay
 	status={page.status}
+	title={m.showcase_auth_error_heading()}
 	message={page.error?.message}
 	errorId={page.error?.errorId}
 >

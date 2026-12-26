@@ -35,8 +35,8 @@ const LANE_LABEL: Record<string, () => string> = {
 <Stack gap="6">
 	<p class="lead">{m.showcase_obs_overview_lead()}</p>
 
-	{#if data.sample}
-		<SampleDataNotice>{m.showcase_obs_overview_field_sample()}</SampleDataNotice>
+	{#if data.sampleNotice}
+		<SampleDataNotice>{data.sampleNotice}</SampleDataNotice>
 	{/if}
 
 	<Card>

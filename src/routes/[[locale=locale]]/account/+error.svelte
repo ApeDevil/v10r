@@ -1,15 +1,10 @@
 <script lang="ts">
-import { BRAND_NAME } from '#lib/branding.ts';
-import { ErrorDisplay, errorHeading } from '#lib/components/composites/index.ts';
+import { ErrorDisplay } from '#lib/components/composites/index.ts';
 import { Button } from '#lib/components/primitives/index.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
 </script>
-
-<svelte:head>
-	<title>{errorHeading(page.status)} - {BRAND_NAME}</title>
-</svelte:head>
 
 <ErrorDisplay
 	status={page.status}

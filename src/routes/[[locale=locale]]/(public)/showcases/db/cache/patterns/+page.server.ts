@@ -1,4 +1,5 @@
 import { fail } from '@sveltejs/kit';
+import * as m from '#lib/paraglide/messages.js';
 import { classifyCacheError } from '#lib/server/cache/errors.ts';
 import { commandFields } from '#lib/server/http/command-form.ts';
 import {
@@ -19,7 +20,13 @@ import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async () => {
 	const { entries, sample } = await showcaseView();
-	return { title: 'Patterns - Cache - Showcases', entries, stats: showcaseStats(entries), sample };
+	return {
+		title: 'Patterns - Cache - Showcases',
+		entries,
+		stats: showcaseStats(entries),
+		sample,
+		sampleNotice: sample ? m.showcase_db_cache_sample() : null,
+	};
 };
 
 /** A free-text field: absent or a file reads as empty, never as a cast `null`. */

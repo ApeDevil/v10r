@@ -32,8 +32,8 @@ function recordHistory(ms: number) {
 }
 </script>
 <Stack gap="6">
-		{#if data.sample}
-			<SampleDataNotice>{m.showcase_db_cache_sample()}</SampleDataNotice>
+		{#if data.sampleNotice}
+			<SampleDataNotice>{data.sampleNotice}</SampleDataNotice>
 		{/if}
 		<Card>
 			{#snippet header()}

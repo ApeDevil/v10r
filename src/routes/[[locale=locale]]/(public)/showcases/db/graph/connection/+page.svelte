@@ -152,8 +152,8 @@ function recordHistory(ms: number) {
 					<p class="hint">Click Re-test to measure latency without a full page reload. Consecutive tests should show warm latency.</p>
 				</div>
 			</Card>
-		{:else}
-			<Alert variant="info" title={m.showcase_db_graph_unavailable_title()} description={m.showcase_db_graph_unavailable_desc()} />
+		{:else if data.outage}
+			<Alert variant="info" title={data.outage.title} description={data.outage.description} />
 		{/if}
 	</Stack>
 

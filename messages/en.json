@@ -6302,7 +6302,7 @@
 	"showcase_analytics_funnels_sample": "No recorded visits for this period yet. These numbers show how a funnel reads.",
 	"showcase_obs_overview_field_sample": "Measurements from real visits are read when the page is built, and this build had none. These values show how the table reads.",
 	"showcase_privacy_template_label": "Template",
-	"composites_sign_in_notice_body": "You are looking at an example. Trying it yourself needs an account, because it sends or stores things under your name.",
+	"composites_sign_in_notice_body": "You are looking at an example. Trying it yourself needs an account.",
 	"composites_sign_in_notice_action": "Sign in to try it",
 	"composites_link_card_needs_account": "needs an account"
 }

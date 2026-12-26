@@ -86,8 +86,8 @@ const typeBadgeVariant = (type: string) => {
 	return map[type] ?? 'secondary';
 };
 </script>
-{#if data.sample}
-	<div class="notice"><SampleDataNotice>{m.showcase_db_cache_sample()}</SampleDataNotice></div>
+{#if data.sampleNotice}
+	<div class="notice"><SampleDataNotice>{data.sampleNotice}</SampleDataNotice></div>
 {/if}
 		<NavSection {sections} ariaLabel="Pattern sections" />
 
