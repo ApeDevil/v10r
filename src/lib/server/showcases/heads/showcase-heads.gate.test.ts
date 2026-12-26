@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { locales } from '#lib/i18n/index.ts';
 import { PATTERN_BY_ID } from '#lib/server/patterns/index.ts';
+import { HEAD_COPY, showcaseSummary } from '#lib/server/showcases/head-copy/index.ts';
 import { showcases } from '#lib/showcases/catalog/registry.ts';
-import { HEAD_COPY, PATTERN_OF_PAGE, showcaseHead, showcasePageTitle } from './showcase-head';
+import { PATTERN_OF_PAGE, showcaseHead } from './showcase-head';
 
 const FULL_SCREEN_PAGES = ['/showcases/desk'];
 
@@ -41,7 +42,7 @@ describe.each(locales)('showcase heads in %s', (locale) => {
 	it('gives every page its own title, on the page and in the browser tab', () => {
 		const repeated = (titles: string[]) => titles.filter((title, index) => titles.indexOf(title) !== index);
 		expect(repeated(heads.map(({ head }) => head.title))).toEqual([]);
-		expect(repeated(heads.map(({ head }) => showcasePageTitle(head)))).toEqual([]);
+		expect(repeated(pages.map((path) => showcaseSummary(path, locale)?.title ?? ''))).toEqual([]);
 	});
 
 	it('ends the breadcrumb with the page title under its full group names', () => {
@@ -81,7 +82,7 @@ describe('showcaseHead', () => {
 			'Wizard form',
 		]);
 		expect(head.tabRows).toHaveLength(2);
-		expect(showcasePageTitle(head)).toBe('Wizard form - Forms');
+		expect(showcaseSummary('/showcases/forms/patterns/wizard', 'en')?.title).toBe('Wizard form - Forms');
 	});
 
 	it('gives a page below a described one the head of its ancestor', () => {

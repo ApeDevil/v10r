@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { showcases } from '#lib/showcases/catalog/registry.ts';
+import { HEAD_COPY } from '#lib/server/showcases/head-copy/index.ts';
 import { withPageHead } from './page-head';
 
 const shell = '<html><head><meta charset="utf-8" /></head><body data-x="1"><div></div></body></html>';
@@ -16,9 +16,11 @@ const files = import.meta.glob('/src/routes/**/showcases/{ui,3d,desk}/**/+page.{
 describe('a page drawn only in the browser', () => {
 	it('arrives with its title, a description and a sentence', () => {
 		const html = withPageHead(shell, '/showcases/ui/tokens');
-		expect(html).toContain('<title>Tokens - UI Components - v10r</title>');
-		expect(descriptionOf(html)).toMatch(/^Every design token with its value/);
-		expect(html).toMatch(/<body data-x="1">\s*<noscript><h1>Tokens - UI Components<\/h1><p>Every design token/);
+		expect(html).toContain('<title>Design values - UI Components - v10r</title>');
+		expect(descriptionOf(html)).toMatch(/^The named colors, distances, c/);
+		expect(html).toMatch(
+			/<body data-x="1">\s*<noscript><h1>Design values - UI Components<\/h1><p>The named colors, di/,
+		);
 	});
 
 	it('has words of its own at every address that turns server drawing off', () => {
@@ -42,10 +44,11 @@ describe('a page drawn on the server', () => {
 		);
 	});
 
-	it('names the page first where its header repeats the sentence of the showcase', () => {
-		const card = showcases.find(({ href }) => href === '/showcases/shell');
-		const html = withPageHead(drawn('', card?.description() ?? ''), '/showcases/shell/toasts');
-		expect(descriptionOf(html)).toBe(`Toasts. ${card?.description()}`);
+	it('takes the first line of its showcase head, which draws no description', () => {
+		const { title, see } = HEAD_COPY.en['/showcases/shell/toasts'];
+		const html = withPageHead('<html><head><title>x</title></head><body></body></html>', '/showcases/shell/toasts');
+		expect(title).toBeTruthy();
+		expect(descriptionOf(html)).toBe(see);
 	});
 
 	it('keeps the description it states', () => {
