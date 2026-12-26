@@ -63,7 +63,7 @@ test.describe('Read aloud on /code-garden', () => {
 
 	test('reads a section’s prose, not its code, drawings, tags or notes', async ({ page }) => {
 		await speech(page, { voices: ON_DEVICE });
-		await open(page, `${PAGE}#structure`);
+		await page.goto(`${PAGE}#structure`);
 		await control(page, 'garden-levels').click();
 		// The narration loads on this first activation: the control is still idle until it has, so
 		// wait for the reading itself, not for the state.
@@ -512,8 +512,8 @@ test.describe('Reading a whole page from its header', () => {
 		expect((await recordOf(page)).spoken.every((utterance) => utterance.lang === 'en')).toBe(true);
 		await speech(page, { voices: ON_DEVICE });
 		await page.goto('/de/workflows/ai-project-folder');
-		await expect(whole(page)).toHaveAccessibleName(/^Ganze Seite vorlesen: /);
-		await expect(whole(page)).toContainText('Ganze Seite vorlesen');
+		await expect(whole(page)).toHaveAccessibleName(/^Vorlesen: die ganze Seite, /);
+		await expect(whole(page)).toContainText('Vorlesen');
 	});
 
 	test('a phone: the control fits, is 44 px, and the page does not overflow', async ({ browser }) => {
@@ -896,7 +896,7 @@ test.describe('Composed pages: /assurance', () => {
 		await expect(distinctions).toHaveAttribute('data-read-aloud', 'risk');
 	});
 
-	test('a section reading is its own text, without the formula, in each block\u2019s language', async ({ page }) => {
+	test('a section reading is its own text in the page’s language, without the formula', async ({ page }) => {
 		await speech(page, { voices: ON_DEVICE });
 		await page.goto('/ru/assurance#invariant');
 		const section = page.locator('[data-read-aloud="invariant-heading"]');
@@ -906,12 +906,18 @@ test.describe('Composed pages: /assurance', () => {
 		await expect(section).toHaveAttribute('data-read-aloud-state', 'idle', { timeout: 20_000 });
 		const spoken = (await recordOf(page)).spoken;
 		const text = spoken.map((u) => u.text).join(' ');
-		expect(text).toContain('Take the locale prefix of a path.');
+		expect(text).toContain('Возьмём языковой префикс пути.');
 		expect(text).not.toContain('read(write(p, l))');
-		expect(text).not.toContain('Every page path the build emits');
-		const langs = new Set(spoken.map((u) => u.lang));
-		expect(langs.has('en')).toBe(true);
-		expect(langs.has('ru')).toBe(true);
+		expect(text).not.toMatch(/[A-Za-z]{3,} [a-z]{3,} [a-z]{3,}/);
+		expect([...new Set(spoken.map((u) => u.lang))]).toEqual(['ru']);
+	});
+
+	test('a page with parts that stay English reads each part in its own language', async ({ page }) => {
+		await speech(page, { voices: ON_DEVICE });
+		await page.goto('/de/scalability');
+		await page.locator('[data-read-aloud-whole]').click();
+		const languages = async () => [...new Set((await recordOf(page)).spoken.map((u) => u.lang))].sort();
+		await expect.poll(languages).toEqual(['de', 'en']);
 	});
 });
 
@@ -1083,8 +1089,8 @@ test.describe('Voice Assistance', () => {
 
 	test('names each missing language of a mixed-language text in the page’s language', async ({ page }) => {
 		await speech(page, { voices: [ON_DEVICE[0]] });
-		await open(page, '/de/code-garden');
-		await control(page, 'garden-lead').click();
+		await page.goto('/de/scalability');
+		await page.locator('[data-read-aloud-whole]').click();
 		await expect(condition(page, 'missing')).toBeVisible();
 		await expect(condition(page, 'missing')).toContainText('Deutsch');
 		await expect(condition(page, 'missing')).not.toContainText('Englisch');

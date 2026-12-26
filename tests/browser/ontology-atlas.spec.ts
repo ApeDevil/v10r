@@ -292,7 +292,7 @@ test('the selected record titles the page through history and clearing, and a la
 	await expect(page).toHaveTitle(new RegExp(`^${await heading.textContent()} — Ontologie`));
 	await expect(summary).not.toHaveText(rateLimiting ?? '');
 
-	await page.getByRole('link', { name: 'Clear the selection' }).click();
+	await page.getByRole('link', { name: 'Auswahl aufheben' }).click();
 	await expect(heading).toHaveCount(0);
 	await expect(page).toHaveTitle(/^Ontologie — /);
 	await page.goBack();
