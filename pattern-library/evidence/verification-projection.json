@@ -5,85 +5,66 @@
 	"summary": {
 		"maturity": {
 			"planned": 5,
-			"implemented": 7,
-			"demonstrated": 180,
+			"implemented": 6,
+			"demonstrated": 181,
 			"proven": 6
 		},
 		"health": {
-			"failed": 1,
 			"not-run": 5,
-			"stale": 12,
+			"stale": 6,
 			"unscoped": 9,
 			"unverified-showcase": 173
 		},
 		"invariants": {
-			"verified": 133,
-			"partial": 320,
-			"unverified": 65,
-			"failing": 2
+			"verified": 135,
+			"partial": 324,
+			"unverified": 61,
+			"failing": 0
 		}
 	},
 	"records": {
 		"multi-client-core": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 3 of 4 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "multi-client-core#domains-framework-free",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"multi-client-core/architecture-gate-framework-free"
+					],
+					"gap": "Static import scan (static and dynamic specifiers) of src/lib/server: no @sveltejs/kit (any entry point) or $app/ import outside the adapter shapes (server/http/**, *.hook.ts, *.adapter.ts), with an empty ratchet and planted violations. $app/env variable reads are ratcheted separately (26 recorded) and the dev/building flags are allowed, so the literal 'nothing from $app/' is not asserted; a re-export through a non-domain module is not followed."
 				},
 				{
 					"invariant": "multi-client-core#tools-return-errors",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"multi-client-core/multi-client-tool-adapter"
+					],
+					"gap": "Every manifest tool that calls a domain is run with that domain rejecting: all return { error } without the driver text. Tools that reach no domain are not run."
 				},
 				{
 					"invariant": "multi-client-core#manifest-fail-closed",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"multi-client-core/profile-manifest-equivalence"
+					],
+					"gap": "Each profile, fully granted, mounts exactly the TOOL_MANIFEST tools of its surface (infrastructure tools set aside), so a tool absent from the manifest is not mounted; that AI tools get a narrower permission set than the human UI is not asserted."
 				},
 				{
 					"invariant": "multi-client-core#userid-by-closure",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"multi-client-core/multi-client-tool-adapter",
+						"multi-client-core/signed-out-turn"
+					]
 				}
 			],
 			"health": [
-				{
-					"evidence": "multi-client-core/handle-chain-order",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/csrf-transport-gate",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/architecture-gate-framework-free",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/profile-manifest-equivalence",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/multi-client-tool-adapter",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/signed-out-turn",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "multi-client-core/showcase-showcases-cycle-form",
 					"state": "unverified-showcase",
@@ -104,45 +85,57 @@
 				{
 					"evidence": "multi-client-core/handle-chain-order",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/csrf-transport-gate",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/architecture-gate-framework-free",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"multi-client-core#domains-framework-free"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/profile-manifest-equivalence",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"multi-client-core#manifest-fail-closed"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -181,23 +174,34 @@
 				{
 					"evidence": "multi-client-core/multi-client-tool-adapter",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"verifies": [
+						"multi-client-core#userid-by-closure"
+					],
+					"partial": [
+						"multi-client-core#tools-return-errors"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/signed-out-turn",
 					"kind": "db-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"multi-client-core#userid-by-closure"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				}
 			]
@@ -5229,12 +5233,12 @@
 		},
 		"agent-skills": {
 			"maturity": "demonstrated",
-			"reason": "shown working; 3 of 3 invariants not verified",
+			"reason": "shown working; 2 of 3 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "agent-skills#skills-generated-gated",
 					"inherited": false,
-					"status": "failing",
+					"status": "verified",
 					"by": [
 						"agent-skills/committed-tree"
 					]
@@ -5242,10 +5246,13 @@
 				{
 					"invariant": "agent-skills#progressive-disclosure-limits",
 					"inherited": false,
-					"status": "failing",
+					"status": "partial",
 					"by": [
-						"agent-skills/committed-tree"
-					]
+						"agent-skills/committed-tree",
+						"agent-skills/renderer",
+						"agent-skills/spec-validator"
+					],
+					"gap": "Runs the validator over the committed tree, whose body check allows exactly 500 lines and 5,000 tokens (> not >=) against the invariant's \"under\", and counts tokens as characters/4; that detail lives in references/ is not asserted.; Validates the generated tree with the same validator (500-line / 5,000-token ceiling inclusive, chars/4 estimate); placement of detail in references/ is inferred from deep records having reference files, not asserted.; Shows bodies of 501 lines or 5,001 estimated tokens are rejected; bodies of exactly 500 lines / 5,000 tokens are accepted, which is not \"under\", and tokens are estimated as chars/4."
 				},
 				{
 					"invariant": "agent-skills#maturity-honest",
@@ -5258,11 +5265,6 @@
 				}
 			],
 			"health": [
-				{
-					"evidence": "agent-skills/committed-tree",
-					"state": "failed",
-					"detail": "committed skills/ tree > matches the registry (run bun run skills:build) and is spec-valid: v10r-foundations/references/architecture-engineering.md: expected '# Architecture Engineering\\n\\n> Gener…' to be '# Architecture Engineering\\n\\n> Gener…' // Object.is equality"
-				},
 				{
 					"evidence": "agent-skills/browser-interop-lab",
 					"state": "unscoped",
@@ -5283,12 +5285,18 @@
 				{
 					"evidence": "agent-skills/committed-tree",
 					"kind": "unit-test",
-					"decision": "failed",
-					"counts": false,
-					"result": "failed",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"decision": "verifies",
+					"counts": true,
+					"result": "passed",
+					"verifies": [
+						"agent-skills#skills-generated-gated"
+					],
+					"partial": [
+						"agent-skills#progressive-disclosure-limits"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -5299,6 +5307,7 @@
 					"result": "passed",
 					"verifies": [],
 					"partial": [
+						"agent-skills#progressive-disclosure-limits",
 						"agent-skills#maturity-honest"
 					],
 					"observed": [
@@ -5309,11 +5318,13 @@
 				{
 					"evidence": "agent-skills/spec-validator",
 					"kind": "unit-test",
-					"decision": "supports-claims",
+					"decision": "partially-verifies",
 					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
+					"partial": [
+						"agent-skills#progressive-disclosure-limits"
+					],
 					"observed": [
 						"node"
 					],
