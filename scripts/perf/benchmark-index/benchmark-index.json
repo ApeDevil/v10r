@@ -1,0 +1,295 @@
+[
+	{
+		"id": "discovery-right-first-english",
+		"goals": [434],
+		"kind": "count",
+		"workload": "84 answerable English requests of intent-holdout2.json",
+		"count": {
+			"value": 75,
+			"unit": "requests with the right record first",
+			"better": "more",
+			"before": 47
+		},
+		"revision": "fb5a1cb8",
+		"command": "bun run bench:compare --only discovery-right-first-english",
+		"needs": "nothing",
+		"source": "pattern-library/bench/intent-discovery.md",
+		"gate": "scripts/perf/held-results/held-results.test.ts"
+	},
+	{
+		"id": "discovery-right-first-german",
+		"goals": [527],
+		"kind": "count",
+		"workload": "40 answerable German requests of language-holdout.json",
+		"count": {
+			"value": 28,
+			"unit": "requests with the right record first",
+			"better": "more",
+			"before": 5
+		},
+		"revision": "fb5a1cb8",
+		"command": "bun run bench:compare --only discovery-right-first-german",
+		"needs": "nothing",
+		"source": "pattern-library/bench/language-discovery.md"
+	},
+	{
+		"id": "discovery-right-first-russian",
+		"goals": [527],
+		"kind": "count",
+		"workload": "40 answerable Russian requests of language-holdout.json",
+		"count": {
+			"value": 28,
+			"unit": "requests with the right record first",
+			"better": "more",
+			"before": 5
+		},
+		"revision": "fb5a1cb8",
+		"command": "bun run bench:compare --only discovery-right-first-russian",
+		"needs": "nothing",
+		"source": "pattern-library/bench/language-discovery.md"
+	},
+	{
+		"id": "planner-unclear-adopted",
+		"goals": [528],
+		"kind": "count",
+		"workload": "310 unclear requests of ambiguity-holdout.json and ambiguity-holdout2.json",
+		"count": {
+			"value": 8,
+			"unit": "requests the planner decides without asking",
+			"better": "less",
+			"before": 26
+		},
+		"revision": "fb5a1cb8",
+		"command": "bun run bench:compare --only planner-unclear-adopted",
+		"needs": "nothing",
+		"source": "pattern-library/bench/ambiguity.md"
+	},
+	{
+		"id": "planner-clear-adopted-right",
+		"goals": [528],
+		"kind": "count",
+		"workload": "208 clear requests of the same two sets",
+		"count": {
+			"value": 53,
+			"unit": "requests the planner answers rightly without asking",
+			"better": "more"
+		},
+		"revision": "fb5a1cb8",
+		"command": "bun run bench:compare --only planner-clear-adopted-right",
+		"needs": "nothing",
+		"source": "pattern-library/bench/ambiguity.md"
+	},
+	{
+		"id": "mcp-answer-bytes",
+		"goals": [435],
+		"kind": "count",
+		"workload": "50 recorded Pattern MCP calls of mcp-payload-calls.json",
+		"count": {
+			"value": 308863,
+			"unit": "bytes answered, guide and tool list included",
+			"better": "less",
+			"before": 367403
+		},
+		"revision": "fb5a1cb8",
+		"command": "bun run bench:compare --only mcp-answer-bytes",
+		"needs": "nothing",
+		"source": "pattern-library/bench/mcp-payload.md",
+		"gate": "scripts/perf/held-results/held-results.test.ts"
+	},
+	{
+		"id": "glyph-unfold-outlines",
+		"goals": [522],
+		"kind": "count",
+		"workload": "One unfold of the product browser in 34 pictures at 328 pixels",
+		"count": {
+			"value": 4131,
+			"unit": "outlines whose path data changes from one picture to the next",
+			"better": "less",
+			"before": 15229
+		},
+		"revision": "fb5a1cb8",
+		"command": "bun run bench:compare --only glyph-unfold-outlines",
+		"needs": "nothing",
+		"source": "scripts/perf/motion-work/README.md"
+	},
+	{
+		"id": "first-load-weight",
+		"goals": [410],
+		"kind": "count",
+		"workload": "Every route and served file of a production build",
+		"result": "Ceilings in budgets.json",
+		"revision": "fb5a1cb8",
+		"command": "NODE_ENV=production bun run scripts/perf/snapshot.ts --check",
+		"needs": "A production build",
+		"source": "scripts/perf/first-load/README.md",
+		"gate": "src/lib/server/perf/budgets.json"
+	},
+	{
+		"id": "crawler-function-runs",
+		"goals": [532, 533],
+		"kind": "count",
+		"workload": "A crawler follows every link of the build, with 40 posts",
+		"result": "771 function runs, from 10,978 requests",
+		"revision": "fb5a1cb8",
+		"command": "bun run cost:walk",
+		"needs": "A production build",
+		"source": "scripts/cost/site-walk/README.md",
+		"gate": "scripts/cost/site-walk/run.ts"
+	},
+	{
+		"id": "function-bundle-bytes",
+		"goals": [402, 534],
+		"kind": "count",
+		"workload": "The five function bundles of a production build",
+		"result": "225 MB; before #402 267.9 MB. At 721d1d13 92.5 of 224.2 MB was distinct",
+		"revision": "fb5a1cb8",
+		"command": "bun run cost:daily",
+		"needs": "A production build",
+		"source": "scripts/cost/bundle-duplicates/README.md",
+		"gate": "scripts/cost/daily-cost.ts"
+	},
+	{
+		"id": "list-screen-rows",
+		"goals": [400, 473],
+		"kind": "count",
+		"workload": "Each list screen over 420 and 4,200 synthetic rows in PGlite",
+		"result": "Log lists read only their page; exact totals, some filters and deep pages read more as data grows",
+		"revision": "38813d75",
+		"command": "bunx vitest run src/lib/server/perf/screen-read-growth.pglite.test.ts src/lib/server/perf/log-read-growth.pglite.test.ts",
+		"needs": "nothing",
+		"source": "src/lib/server/perf/log-read-growth.pglite.test.ts",
+		"gate": "src/lib/server/perf/log-read-growth.pglite.test.ts"
+	},
+	{
+		"id": "planted-faults-noticed",
+		"goals": [438, 515],
+		"kind": "count",
+		"workload": "168 deliberate breaks of critical behavior, one at a time in a copy",
+		"result": "164 noticed, 4 do no harm; the 64 of #438 ran at a122d8d",
+		"revision": "e55c9d20",
+		"command": "bun pattern-library/review/test-sensitivity/run.ts --workers 3",
+		"needs": "About 50 minutes",
+		"source": "pattern-library/review/test-sensitivity/README.md"
+	},
+	{
+		"id": "critical-evidence-lost",
+		"goals": [519],
+		"kind": "count",
+		"workload": "Every guarantee and its evidence at two revisions",
+		"result": "No critical loss over the 60 commits before",
+		"revision": "c2047c9c",
+		"command": "bun run patterns:gaps --since <older revision>",
+		"needs": "Git history",
+		"source": "pattern-library/review/ex14/README.md"
+	},
+	{
+		"id": "warm-navigation",
+		"goals": [411],
+		"kind": "timing",
+		"workload": "Returns to an opened page at 50 ms latency",
+		"result": "82 % within 50 ms, from 40 %",
+		"revision": "e38fba32",
+		"command": "node --experimental-strip-types scripts/perf/warm-navigation-probe.ts",
+		"needs": "A served production build and Chromium",
+		"source": "scripts/perf/warm-navigation.md"
+	},
+	{
+		"id": "glyph-unfold-frame",
+		"goals": [413, 520, 522],
+		"kind": "timing",
+		"workload": "One unfold of the product browser as SVG, eight runs a side",
+		"result": "Median main-thread time 32.8 ms on low-phone (28.5 to 39.9), from 45.6; 68 % over 16.7 ms",
+		"revision": "29832f8f",
+		"command": "node --experimental-strip-types scripts/perf/motion-work-probe.ts --against <checkout>",
+		"needs": "Chromium and a second checkout",
+		"source": "scripts/perf/motion-work/README.md"
+	},
+	{
+		"id": "spatial-placement",
+		"goals": [523],
+		"kind": "timing",
+		"workload": "The same unfold in ten placements: page, worker, vertex shader",
+		"result": "Shipped SVG 20 of 34 pictures on low-phone, best alternative 24",
+		"revision": "76937772",
+		"command": "node --experimental-strip-types scripts/perf/spatial-placement-probe.ts",
+		"needs": "Chromium",
+		"source": "scripts/perf/spatial-placement/README.md"
+	},
+	{
+		"id": "phone-acceptance",
+		"goals": [525],
+		"kind": "hardware",
+		"workload": "The spatial scenes on a real phone over adb",
+		"result": "Not measured: no phone was available",
+		"revision": "0b437765",
+		"command": "node --experimental-strip-types scripts/perf/device-acceptance/capture.ts",
+		"needs": "An Android phone with Chrome",
+		"source": "scripts/perf/device-acceptance/README.md"
+	},
+	{
+		"id": "browser-energy",
+		"goals": [524],
+		"kind": "energy",
+		"workload": "Five windows of fixed length: at rest, unfolding, in sustained motion",
+		"result": "Not measured: this machine has no sensor. Processor time is a proxy",
+		"revision": "c0650ae5",
+		"command": "node --experimental-strip-types scripts/perf/energy-protocol-probe.ts",
+		"needs": "A served build, Chromium and a power sensor",
+		"source": "scripts/perf/energy-protocol/README.md"
+	},
+	{
+		"id": "implementation-accuracy",
+		"goals": [436],
+		"kind": "ai trial",
+		"workload": "14 held-out changes, two agents a side",
+		"result": "24 of 28 right with the library, 23 without",
+		"revision": "33d99f73",
+		"command": "See the source",
+		"needs": "New agents and new tasks: the set is exposed",
+		"source": "pattern-library/bench/implementation-accuracy/README.md"
+	},
+	{
+		"id": "smallest-context",
+		"goals": [529],
+		"kind": "ai trial",
+		"workload": "The same 14 changes with three sizes of context handed over",
+		"result": "Card 24, excerpt 25, everything 25 of 28",
+		"revision": "952c6e0a",
+		"command": "See the source",
+		"needs": "New agents",
+		"source": "pattern-library/bench/smallest-context/README.md"
+	},
+	{
+		"id": "application-delivery",
+		"goals": [537, 538, 539, 540, 541, 542],
+		"kind": "ai trial",
+		"workload": "88 first attempts at whole applications and later changes",
+		"result": "None of twelve planned tests shows an effect",
+		"revision": "14caddbc",
+		"command": "node pattern-library/bench/application-comparisons/figures.mjs",
+		"needs": "nothing; new runs need about 88 agents",
+		"source": "pattern-library/bench/application-comparisons/README.md"
+	},
+	{
+		"id": "month-cost",
+		"goals": [531],
+		"kind": "cost estimate",
+		"workload": "A normal, a crawler-heavy and a burst month, modeled",
+		"result": "No modeled month costs €0.01 a day or less",
+		"revision": "6ced0fae",
+		"command": "node --experimental-strip-types scripts/cost/monthly-demand/run.ts",
+		"needs": "A production build",
+		"source": "scripts/cost/monthly-demand/README.md"
+	},
+	{
+		"id": "cost-model-fit",
+		"goals": [536],
+		"kind": "cost estimate",
+		"workload": "20 settled billing days against the model",
+		"result": "Observed over predicted 5.3 at 2,000 to 5,000 runs a day, 1.5 to 1.9 above",
+		"revision": "39943f5b",
+		"command": "node --experimental-strip-types scripts/cost/historical-reconciliation/run.ts <evidence.json>",
+		"needs": "Private billing evidence; without it a synthetic template runs",
+		"source": "scripts/cost/historical-reconciliation/README.md"
+	}
+]

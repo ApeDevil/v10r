@@ -31,6 +31,20 @@
 		]
 	},
 	{
+		"goal": 532,
+		"discipline": "First load and delivery",
+		"result": "Form and signed-out pages are files",
+		"heldBy": "gate",
+		"guards": ["scripts/build/form-page-files.test.ts", "scripts/build/signed-out-page-files.test.ts"]
+	},
+	{
+		"goal": 533,
+		"discipline": "First load and delivery",
+		"result": "A crawl runs no more functions than recorded",
+		"heldBy": "gate",
+		"guards": ["scripts/cost/site-walk/run.ts"]
+	},
+	{
 		"goal": 399,
 		"discipline": "Interaction and rendering",
 		"result": "The boundary comparison runs in a worker",
@@ -76,6 +90,57 @@
 		"guards": ["scripts/perf/compute-location/compute-location.test.ts"]
 	},
 	{
+		"goal": 520,
+		"discipline": "Interaction and rendering",
+		"result": "The stage of a frame that takes the time is known",
+		"heldBy": "on demand",
+		"guards": ["scripts/perf/frame-bottleneck-probe.ts"],
+		"reason": "Needs a browser; frame times are timing"
+	},
+	{
+		"goal": 521,
+		"discipline": "Interaction and rendering",
+		"result": "Cylinders with fewer sides save about 12 % on slow phones and are not used",
+		"heldBy": "on demand",
+		"guards": ["scripts/perf/adaptive-geometry-probe.ts"],
+		"reason": "Nothing was taken over; frame times are timing"
+	},
+	{
+		"goal": 522,
+		"discipline": "Interaction and rendering",
+		"result": "A glyph that moves is moved as a group, not drawn again",
+		"heldBy": "gate",
+		"guards": [
+			"src/lib/glyphs/svg-backend.test.ts",
+			"src/lib/glyphs/glyph-transition.test.ts",
+			"src/lib/components/3d/glyphs/glyph-svg.render.test.ts"
+		]
+	},
+	{
+		"goal": 523,
+		"discipline": "Interaction and rendering",
+		"result": "Drawing in a worker frees the page and is not clearly smoother",
+		"heldBy": "on demand",
+		"guards": ["scripts/perf/spatial-placement-probe.ts"],
+		"reason": "Nothing was taken over; frame times are timing"
+	},
+	{
+		"goal": 524,
+		"discipline": "Interaction and rendering",
+		"result": "Browser work in windows of fixed length",
+		"heldBy": "on demand",
+		"guards": ["scripts/perf/energy-protocol-probe.ts"],
+		"reason": "Needs a browser; energy needs a sensor this machine lacks"
+	},
+	{
+		"goal": 525,
+		"discipline": "Interaction and rendering",
+		"result": "How a real phone is accepted",
+		"heldBy": "on demand",
+		"guards": ["scripts/perf/device-acceptance/capture.ts"],
+		"reason": "Needs a phone; none was measured"
+	},
+	{
 		"goal": 400,
 		"discipline": "Server work, data and network",
 		"result": "List screens read about one page of rows",
@@ -108,6 +173,13 @@
 		"guards": ["src/lib/server/cache/concurrent-reads.test.ts"]
 	},
 	{
+		"goal": 473,
+		"discipline": "Server work, data and network",
+		"result": "Log lists read only the page they show",
+		"heldBy": "gate",
+		"guards": ["src/lib/server/perf/log-read-growth.pglite.test.ts"]
+	},
+	{
 		"goal": 402,
 		"discipline": "Infrastructure footprint",
 		"result": "Smaller function bundles",
@@ -133,6 +205,38 @@
 		"heldBy": "on demand",
 		"guards": ["scripts/cost/infrastructure-footprint/run.ts"],
 		"reason": "Needs a build, Redis and about 25 s; it changed nothing"
+	},
+	{
+		"goal": 531,
+		"discipline": "Infrastructure footprint",
+		"result": "What a month costs, modeled",
+		"heldBy": "on demand",
+		"guards": ["scripts/cost/monthly-demand/run.ts"],
+		"reason": "An estimate from prices that change"
+	},
+	{
+		"goal": 534,
+		"discipline": "Infrastructure footprint",
+		"result": "Distinct content of the function bundles is known",
+		"heldBy": "on demand",
+		"guards": ["scripts/cost/bundle-duplicates/docs-text.ts"],
+		"reason": "Nothing was changed; the ceiling on the bundles is the gate of #402"
+	},
+	{
+		"goal": 535,
+		"discipline": "Infrastructure footprint",
+		"result": "An editor with accounts needs two services",
+		"heldBy": "on demand",
+		"guards": ["scripts/cost/infrastructure-footprint/run-applications.ts"],
+		"reason": "Starts real servers; no gate does"
+	},
+	{
+		"goal": 536,
+		"discipline": "Infrastructure footprint",
+		"result": "The cost model compared with settled billing days",
+		"heldBy": "on demand",
+		"guards": ["scripts/cost/historical-reconciliation/run.ts"],
+		"reason": "Needs private billing evidence"
 	},
 	{
 		"goal": 417,
@@ -165,6 +269,69 @@
 		"result": "Assistant changes wait for approval and run once",
 		"heldBy": "gate",
 		"guards": ["src/lib/server/ai/proposals/approval-model.pglite.test.ts"]
+	},
+	{
+		"goal": 507,
+		"discipline": "Security and privacy",
+		"result": "A decision on a request, its right and its audit rows are stored together",
+		"heldBy": "gate",
+		"guards": ["src/lib/server/auth/grants.pglite.test.ts"]
+	},
+	{
+		"goal": 508,
+		"discipline": "Security and privacy",
+		"result": "A request older than 14 days cannot be decided",
+		"heldBy": "gate",
+		"guards": ["src/lib/server/auth/grants.pglite.test.ts"]
+	},
+	{
+		"goal": 509,
+		"discipline": "Security and privacy",
+		"result": "A stored credential opens only for its own record",
+		"heldBy": "gate",
+		"guards": ["src/lib/server/security/aes-gcm.test.ts"]
+	},
+	{
+		"goal": 510,
+		"discipline": "Security and privacy",
+		"result": "A key rotation keeps every byte of a credential",
+		"heldBy": "gate",
+		"guards": ["src/lib/server/jobs/encryption-reseal.pglite.test.ts"]
+	},
+	{
+		"goal": 511,
+		"discipline": "Security and privacy",
+		"result": "A one-time code works once",
+		"heldBy": "gate",
+		"guards": ["src/lib/server/auth/single-use-totp.pglite.test.ts"]
+	},
+	{
+		"goal": 512,
+		"discipline": "Security and privacy",
+		"result": "The privacy report masks every spelling of an address",
+		"heldBy": "gate",
+		"guards": ["src/lib/server/privacy/privacy.pglite.test.ts"]
+	},
+	{
+		"goal": 513,
+		"discipline": "Security and privacy",
+		"result": "A table counts as covered by a cascade only when every row has the parent",
+		"heldBy": "gate",
+		"guards": [
+			"src/lib/server/retention/coverage.gate.test.ts",
+			"src/lib/server/retention/optional-parent-endings.pglite.test.ts"
+		]
+	},
+	{
+		"goal": 516,
+		"discipline": "Security and privacy",
+		"result": "Eight claims about who may approve an action have full proof",
+		"heldBy": "gate",
+		"guards": [
+			"src/lib/server/ai/tool-approval.gate.test.ts",
+			"src/lib/server/ai/untrusted-content.gate.test.ts",
+			"src/lib/components/desk/panels/bot/desk-bot-session.svelte.test.ts"
+		]
 	},
 	{
 		"goal": 405,
@@ -220,6 +387,62 @@
 		]
 	},
 	{
+		"goal": 466,
+		"discipline": "Correct work under failure",
+		"result": "A notification routed twice schedules each channel once",
+		"heldBy": "gate",
+		"guards": ["src/lib/server/notifications/scheduling.pglite.test.ts"]
+	},
+	{
+		"goal": 467,
+		"discipline": "Correct work under failure",
+		"result": "A duplicate key answers 409, not 500",
+		"heldBy": "gate",
+		"guards": ["src/lib/server/db/errors.test.ts", "src/lib/server/db/errors.pglite.test.ts"]
+	},
+	{
+		"goal": 468,
+		"discipline": "Correct work under failure",
+		"result": "Two first saves of preferences both succeed",
+		"heldBy": "gate",
+		"guards": ["src/routes/api/preferences/first-preferences.pglite.test.ts"]
+	},
+	{
+		"goal": 469,
+		"discipline": "Correct work under failure",
+		"result": "A sign-in email stops after 5 seconds when its provider does not answer",
+		"heldBy": "gate",
+		"guards": ["src/lib/server/auth/send-auth-email-outage.pglite.test.ts"]
+	},
+	{
+		"goal": 470,
+		"discipline": "Correct work under failure",
+		"result": "A dependent job waits while its producer runs in another sweep",
+		"heldBy": "gate",
+		"guards": ["src/lib/server/jobs/overlapping-sweeps.pglite.test.ts"]
+	},
+	{
+		"goal": 471,
+		"discipline": "Correct work under failure",
+		"result": "The Markdown preview is empty when the editor is",
+		"heldBy": "gate",
+		"guards": ["src/lib/components/desk/panels/preview/markdown-preview.state.svelte.test.ts"]
+	},
+	{
+		"goal": 472,
+		"discipline": "Correct work under failure",
+		"result": "Leaving the page keeps the latest Desk arrangement",
+		"heldBy": "gate",
+		"guards": ["src/lib/components/desk/deferred-write.test.ts", "src/lib/components/desk/persistence.test.ts"]
+	},
+	{
+		"goal": 474,
+		"discipline": "Correct work under failure",
+		"result": "The cache outage test does not depend on the speed of the machine",
+		"heldBy": "gate",
+		"guards": ["src/lib/server/cache/cache-outage.test.ts"]
+	},
+	{
 		"goal": 403,
 		"discipline": "Architecture and clarity",
 		"result": "Which re-export layers could go",
@@ -247,6 +470,14 @@
 		"result": "The starting-design module states what it does silently",
 		"heldBy": "gate",
 		"guards": ["pattern-library/architecture-engineering/architecture-model.test.ts"]
+	},
+	{
+		"goal": 475,
+		"discipline": "Architecture and clarity",
+		"result": "The index files stay: removing them brings the visitor nothing",
+		"heldBy": "advisory",
+		"guards": ["scripts/perf/dev-loop-probe.ts"],
+		"reason": "Nothing was changed; seconds of the dev server are timing"
 	},
 	{
 		"goal": 406,
@@ -305,6 +536,62 @@
 		"reason": "Trials with AI workers do not repeat exactly"
 	},
 	{
+		"goal": 530,
+		"discipline": "Independent adoption",
+		"result": "Three records for outside tools can be adopted from the card alone",
+		"heldBy": "advisory",
+		"guards": ["pattern-library/review/ex25/README.md"],
+		"reason": "The answers of a model differ each time; the gate only checks the arithmetic and the frozen files"
+	},
+	{
+		"goal": 537,
+		"discipline": "Independent adoption",
+		"result": "The protocol for whole applications built with and without the library",
+		"heldBy": "advisory",
+		"guards": ["pattern-library/bench/application-delivery/README.md"],
+		"reason": "The answers of a model differ each time; the gate only checks the arithmetic and the frozen files"
+	},
+	{
+		"goal": 538,
+		"discipline": "Independent adoption",
+		"result": "Eighteen builds of a small application show no effect of the library",
+		"heldBy": "advisory",
+		"guards": ["pattern-library/bench/application-delivery-asset-list/README.md"],
+		"reason": "The answers of a model differ each time; the gate only checks the arithmetic and the frozen files"
+	},
+	{
+		"goal": 539,
+		"discipline": "Independent adoption",
+		"result": "Eighteen builds of a larger application show no effect of the library",
+		"heldBy": "advisory",
+		"guards": ["pattern-library/bench/application-delivery-asset-workspace/README.md"],
+		"reason": "The answers of a model differ each time; the gate only checks the arithmetic and the frozen files"
+	},
+	{
+		"goal": 540,
+		"discipline": "Independent adoption",
+		"result": "Over 52 builds of whole applications no effect of the library is shown",
+		"heldBy": "advisory",
+		"guards": ["pattern-library/bench/application-outcomes/README.md"],
+		"reason": "The answers of a model differ each time; the gate only checks the arithmetic and the frozen files"
+	},
+	{
+		"goal": 541,
+		"discipline": "Independent adoption",
+		"result": "Thirty-six later changes by other agents show no effect of the library",
+		"heldBy": "advisory",
+		"guards": ["pattern-library/bench/application-maintenance/README.md"],
+		"reason": "The answers of a model differ each time; the gate only checks the arithmetic and the frozen files"
+	},
+	{
+		"goal": 542,
+		"discipline": "Independent adoption",
+		"result": "All application trials taken together",
+		"heldBy": "advisory",
+		"guards": ["pattern-library/bench/application-comparisons/README.md"],
+		"reason": "The answers of a model differ each time; the gate only checks the arithmetic and the frozen files"
+	},
+	{
 		"goal": 407,
 		"discipline": "Discovery and AI use",
 		"result": "What an agent reads for a routine change",
@@ -333,6 +620,36 @@
 		"heldBy": "advisory",
 		"guards": ["pattern-library/bench/implementation-accuracy/README.md"],
 		"reason": "Runs of an AI model do not repeat exactly"
+	},
+	{
+		"goal": 526,
+		"discipline": "Discovery and AI use",
+		"result": "Most of what an agent reads lies outside this library",
+		"heldBy": "advisory",
+		"guards": ["pattern-library/bench/context-overhead/README.md"],
+		"reason": "Recorded agent runs; not repeated by a gate"
+	},
+	{
+		"goal": 527,
+		"discipline": "Discovery and AI use",
+		"result": "German and Russian requests find the right record more often",
+		"heldBy": "gate",
+		"guards": ["pattern-library/word-translation.test.ts"]
+	},
+	{
+		"goal": 528,
+		"discipline": "Discovery and AI use",
+		"result": "Unclear requests get a question more often",
+		"heldBy": "gate",
+		"guards": ["pattern-library/planner.test.ts"]
+	},
+	{
+		"goal": 529,
+		"discipline": "Discovery and AI use",
+		"result": "The card alone is enough to start with",
+		"heldBy": "advisory",
+		"guards": ["pattern-library/bench/smallest-context/README.md"],
+		"reason": "The answers of a model differ each time; the gate only checks the arithmetic and the frozen files"
 	},
 	{
 		"goal": 408,
@@ -379,5 +696,58 @@
 			"pattern-library/evidence/evidence-freshness.test.ts",
 			"scripts/patterns/verify-evidence.ts"
 		]
+	},
+	{
+		"goal": 444,
+		"discipline": "Assurance",
+		"result": "What holds the earlier results is itself checked",
+		"heldBy": "gate",
+		"guards": ["scripts/perf/held-results/held-results.test.ts"]
+	},
+	{
+		"goal": 445,
+		"discipline": "Assurance",
+		"result": "Every record is reconciled with its review and its trial",
+		"heldBy": "gate",
+		"guards": ["pattern-library/review/engineering-extremes/reconciliation.test.ts"]
+	},
+	{
+		"goal": 514,
+		"discipline": "Assurance",
+		"result": "Each of 103 high-risk claims names its proof or its gap",
+		"heldBy": "gate",
+		"guards": ["pattern-library/review/ex09/matrix.test.ts", "src/routes/api/ai/approval-authority.pglite.test.ts"]
+	},
+	{
+		"goal": 515,
+		"discipline": "Assurance",
+		"result": "Tests notice 103 of 104 more planted faults; the last does no harm",
+		"heldBy": "gate",
+		"guards": [
+			"src/lib/server/external-operations/execution.pglite.test.ts",
+			"src/routes/api/account/session-standing.pglite.test.ts"
+		]
+	},
+	{
+		"goal": 517,
+		"discipline": "Assurance",
+		"result": "Interface claims are checked in a browser",
+		"heldBy": "on demand",
+		"guards": ["tests/browser/ui-showcases.spec.ts"],
+		"reason": "Needs a browser"
+	},
+	{
+		"goal": 518,
+		"discipline": "Assurance",
+		"result": "Published statements match the code",
+		"heldBy": "gate",
+		"guards": ["pattern-library/guidance-behavior.test.ts"]
+	},
+	{
+		"goal": 519,
+		"discipline": "Assurance",
+		"result": "Lost evidence is found by comparing two revisions",
+		"heldBy": "gate",
+		"guards": ["pattern-library/evidence/evidence-regression.test.ts"]
 	}
 ]

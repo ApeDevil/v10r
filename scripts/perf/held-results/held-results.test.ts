@@ -97,11 +97,17 @@ describe('the complexity limit of the decision engine', () => {
 	});
 });
 
-describe('the results of Engineering Extremes', () => {
+describe('the results of the three excellence programs', () => {
 	const commands = gateCommands();
 
-	it('cover the 46 goals before this one, each once, in ten disciplines', () => {
-		expect(results.map((result) => result.goal).sort()).toEqual(Array.from({ length: 46 }, (_, at) => 398 + at));
+	const goalsFrom = (first: number, last: number) => Array.from({ length: last - first + 1 }, (_, at) => first + at);
+
+	it('cover every goal of #397 and #465 and all of #506 before #543, each once, in ten disciplines', () => {
+		expect(results.map((result) => result.goal).sort()).toEqual([
+			...goalsFrom(398, 445),
+			...goalsFrom(466, 475),
+			...goalsFrom(507, 542),
+		]);
 		expect(new Set(results.map((result) => result.discipline)).size).toBe(10);
 	});
 
