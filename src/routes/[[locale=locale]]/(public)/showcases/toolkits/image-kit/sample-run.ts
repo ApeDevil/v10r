@@ -24,4 +24,12 @@ const embed: EmbedOk = {
 	],
 };
 
-export const SAMPLE_RUN = { image: SAMPLE_IMAGE, crops, cropNote: 'the corner sofa', embed };
+const { title, caption, altText, keywords } = SAMPLE_IMAGE;
+
+export const SAMPLE_RUN = {
+	fields: { title, caption, altText, keywords, category: 'photo' },
+	image: SAMPLE_IMAGE,
+	crops,
+	cropNote: 'the corner sofa',
+	embed,
+};

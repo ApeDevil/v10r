@@ -65,13 +65,7 @@ let liveStatus = $state('');
 
 let fields = $state<EditFields>(
 	sample
-		? {
-				title: sample.image.title,
-				caption: sample.image.caption,
-				altText: sample.image.altText,
-				keywords: [...sample.image.keywords],
-				category: 'photo',
-			}
+		? { ...sample.fields, keywords: [...sample.fields.keywords] }
 		: { title: '', caption: '', altText: '', keywords: [], category: '' },
 );
 let confidence = $state<Partial<Record<MetadataFieldKey, ConfidenceTier>>>(sample?.image.confidence ?? {});
