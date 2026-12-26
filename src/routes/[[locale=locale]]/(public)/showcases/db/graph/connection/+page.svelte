@@ -37,7 +37,7 @@ function recordHistory(ms: number) {
 							testing = true;
 							return async ({ update }) => {
 								await update();
-								recordHistory(data.latencyMs);
+								if (data.connected) recordHistory(data.latencyMs);
 								testing = false;
 							};
 						}}
