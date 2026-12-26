@@ -158,6 +158,28 @@ describe('account shell', () => {
 		expect(storage.has(PENDING)).toBe(false);
 	});
 
+	it('the log-in link finds a sign-in this window missed, on a file and on a rendered page', async () => {
+		const shell = await load();
+		const { refreshAll } = await import('$app/navigation');
+		shell.followAccountShell(file());
+		await shell.recheckAccount();
+		expect(shell.accountShellOf(file()).session?.user.id).toBe('u1');
+		expect(refreshAll).not.toHaveBeenCalled();
+		runsIn.data = { ...anonymous, staticDelivery: false, locale: 'en' };
+		await shell.recheckAccount();
+		expect(refreshAll).toHaveBeenCalledTimes(1);
+	});
+
+	it('the log-in link of an anonymous reader asks once and changes nothing', async () => {
+		fetchMock.mockImplementation(async () => new Response(null, { status: 401 }));
+		const shell = await load();
+		shell.followAccountShell(file());
+		await shell.recheckAccount();
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+		expect(shell.accountShellOf(file())).toEqual(anonymous);
+		expect(storage.has(SIGNED_IN)).toBe(false);
+	});
+
 	it('a sign-out makes every following file anonymous', async () => {
 		const shell = await load();
 		shell.followAccountShell({ ...signedIn(), staticDelivery: false });

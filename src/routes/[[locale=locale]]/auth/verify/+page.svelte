@@ -4,7 +4,6 @@ import { Button, OneTimeCodeInput, Spinner } from '#lib/components/primitives/in
 import { continueAfterSignIn } from '#lib/continue-after-sign-in.ts';
 import { authErrorMessage } from '#lib/errors/index.ts';
 import * as m from '#lib/paraglide/messages.js';
-import { refreshAll } from '$app/navigation';
 
 let { data } = $props();
 
@@ -34,9 +33,6 @@ async function handleVerify() {
 			try {
 				localStorage.removeItem('v10r:pending-otp');
 			} catch {}
-			// Refresh the shared root-layout `session` so the shell reflects
-			// the authenticated user without a full reload.
-			await refreshAll();
 			continueAfterSignIn(data.returnTo);
 		}
 	} catch {
