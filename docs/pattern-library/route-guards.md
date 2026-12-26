@@ -10,7 +10,7 @@ category: "Identity & Access"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Identity & Access · **Tier:** deep · **Maturity (derived):** proven (health: 1 unverified-showcase) · 5/5 invariants verified · **Risk:** low — application-level authorization logic, no external calls
+**Category:** Identity & Access · **Tier:** deep · **Maturity (derived):** implemented (health: 3 invalid-observation · 1 unverified-showcase) · 0/5 invariants verified · **Risk:** low — application-level authorization logic, no external calls
 
 Server-side guard functions that check a user's capability grants or admin status before allowing access to a route or API endpoint.
 
@@ -40,11 +40,11 @@ Server-side guard functions that check a user's capability grants or admin statu
 
 ## Evidence
 
-_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+_What each check covers and its current result (generated ledger)._
 
-- db-test `src/lib/server/auth/authorization-boundary.pglite.test.ts` (2 selected test groups) — verifies (passed, current) · covers revoked-is-out · claims: Protected handlers refuse a session without the right, and a revoked one also with Redis down. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/authorization-boundary.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/authorization-boundary.pglite.test.ts))
-- unit-test `src/lib/server/http/guards.test.ts` — verifies (passed, current) · covers refusal-fits-the-door, not-yours-is-missing, no-list-no-admin · claims: Each guard refuses a missing user and a user without the right: pages redirect or answer 404, JSON guards answer 401 or 403; an unset admin list admits no one. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/guards.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/guards.test.ts))
-- unit-test `src/lib/server/security/authz-coverage.gate.test.ts` — verifies (passed, current) · covers every-door-names-a-guard · claims: Every endpoint method and every file with form actions names a guard or is allow-listed with a reason. It proves a guard is mentioned, not that it is reached. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/security/authz-coverage.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/security/authz-coverage.gate.test.ts))
+- db-test `src/lib/server/auth/authorization-boundary.pglite.test.ts` (2 selected test groups) — invalid observation · covers revoked-is-out · claims: Protected handlers refuse a session without the right, and a revoked one also with Redis down. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/authorization-boundary.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/authorization-boundary.pglite.test.ts))
+- unit-test `src/lib/server/http/guards.test.ts` — invalid observation · covers refusal-fits-the-door, not-yours-is-missing, no-list-no-admin · claims: Each guard refuses a missing user and a user without the right: pages redirect or answer 404, JSON guards answer 401 or 403; an unset admin list admits no one. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/guards.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/guards.test.ts))
+- unit-test `src/lib/server/security/authz-coverage.gate.test.ts` — invalid observation · covers every-door-names-a-guard · claims: Every endpoint method and every file with form actions names a guard or is allow-listed with a reason. It proves a guard is mentioned, not that it is reached. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/security/authz-coverage.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/security/authz-coverage.gate.test.ts))
 
 ## Proof
 
@@ -52,11 +52,11 @@ _What each check covers and its current result (generated ledger; proven = every
 
 ## Invariants
 
-- `refusal-fits-the-door` [verified] A page guard redirects to sign-in or answers 404; an endpoint guard returns 401 or 403 and never throws.
-- `not-yours-is-missing` [verified] A record that belongs to someone else answers like one that does not exist.
-- `no-list-no-admin` [verified] With the list of administrators unset nobody is one, and an id counts only as a whole.
-- `revoked-is-out` [verified] A revoked session or grant is refused on the next request, also while the shared store is down.
-- `every-door-names-a-guard` [verified] Every endpoint and form action names a guard or stands on a list with a reason.
+- `refusal-fits-the-door` [not verified] A page guard redirects to sign-in or answers 404; an endpoint guard returns 401 or 403 and never throws.
+- `not-yours-is-missing` [not verified] A record that belongs to someone else answers like one that does not exist.
+- `no-list-no-admin` [not verified] With the list of administrators unset nobody is one, and an id counts only as a whole.
+- `revoked-is-out` [not verified] A revoked session or grant is refused on the next request, also while the shared store is down.
+- `every-door-names-a-guard` [not verified] Every endpoint and form action names a guard or stands on a list with a reason.
 
 ## Emulation notes
 

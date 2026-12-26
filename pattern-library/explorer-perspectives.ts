@@ -193,6 +193,7 @@ export interface EvidenceCheck {
 	kind: PatternEvidenceKind;
 	/** A repository file, or a route / URL for a showcase or live check (inspectable). */
 	path: string;
+	appRoute: boolean;
 	tests: string[];
 	environments: string[];
 	covers: { invariant: string; partial?: string }[];
@@ -265,6 +266,7 @@ export function evidenceOf(registry: Registry, graph: PatternGraph, record: Patt
 			ref,
 			kind: entry.kind,
 			path: entry.path,
+			appRoute: entry.appRoute === true,
 			tests: entry.tests ?? [],
 			environments: entry.environments,
 			covers: entry.covers.map((c) => ({ invariant: c.invariant, ...(c.partial ? { partial: c.partial } : {}) })),

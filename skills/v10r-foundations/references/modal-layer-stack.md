@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** App Shell & Navigation · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 2/4 invariants verified, 2 partial · **Risk:** low — structural pattern, no external services
+**Category:** App Shell & Navigation · **Tier:** deep · **Maturity (derived):** implemented (health: 3 invalid-observation · 1 unverified-showcase) · 0/4 invariants verified · **Risk:** low — structural pattern, no external services
 
 One shared stack for dialogs, menus and other overlays: Escape closes only the topmost open layer, focus returns to what opened it, and the layers below stay open until they are on top (quick search, shortcuts help, session expiry).
 
@@ -37,9 +37,9 @@ One shared stack for dialogs, menus and other overlays: Escape closes only the t
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/state/layer-stack.svelte.test.ts` (1 selected test group) — verifies (passed, current) · covers top-layer-only (partly), own-menus-do-not-cover · claims: Only the top layer is dismissed, and a layer does not yield to one it opened ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/layer-stack.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/layer-stack.svelte.test.ts))
-- unit-test `src/lib/state/modals.svelte.test.ts` (1 selected test group) — verifies (passed, current) · covers one-app-dialog · claims: Opening one app-level dialog replaces another, and the replaced one cannot close it ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/modals.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/modals.svelte.test.ts))
-- browser-test `tests/browser/frontend-contracts.spec.ts` (1 selected test group) — partially verifies (passed, current) · covers top-layer-only (partly), focus-returns (partly) · claims: Escape closes the dialog and focus returns to its trigger ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/frontend-contracts.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/frontend-contracts.spec.ts))
+- unit-test `src/lib/state/layer-stack.svelte.test.ts` (1 selected test group) — invalid observation · covers top-layer-only (partly), own-menus-do-not-cover · claims: Only the top layer is dismissed, and a layer does not yield to one it opened ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/layer-stack.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/layer-stack.svelte.test.ts))
+- unit-test `src/lib/state/modals.svelte.test.ts` (1 selected test group) — invalid observation · covers one-app-dialog · claims: Opening one app-level dialog replaces another, and the replaced one cannot close it ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/modals.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/modals.svelte.test.ts))
+- browser-test `tests/browser/frontend-contracts.spec.ts` (1 selected test group) — invalid observation · covers top-layer-only (partly), focus-returns (partly) · claims: Escape closes the dialog and focus returns to its trigger ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/frontend-contracts.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/frontend-contracts.spec.ts))
 
 ## Proof
 
@@ -47,10 +47,10 @@ _What each check covers and its current result (generated ledger)._
 
 ## Invariants
 
-- `top-layer-only` [partially verified] One Escape or outside click closes only the layer that was on top when the key or button went down.
-- `own-menus-do-not-cover` [verified] A layer does not give way to one opened from inside it, however deep.
-- `one-app-dialog` [verified] Of the app-wide dialogs at most one is open, and one that was replaced cannot close its replacement.
-- `focus-returns` [partially verified] Closing a dialog returns the focus to what opened it.
+- `top-layer-only` [not verified] One Escape or outside click closes only the layer that was on top when the key or button went down.
+- `own-menus-do-not-cover` [not verified] A layer does not give way to one opened from inside it, however deep.
+- `one-app-dialog` [not verified] Of the app-wide dialogs at most one is open, and one that was replaced cannot close its replacement.
+- `focus-returns` [not verified] Closing a dialog returns the focus to what opened it.
 
 ## Emulation notes
 

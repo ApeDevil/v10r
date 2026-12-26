@@ -532,7 +532,7 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 					</summary>
 					<dl class="facts">
 						<dt>Reference</dt>
-						<dd><a href={link.href} rel={link.external ? 'noopener' : undefined}>{check.path}</a></dd>
+						<dd>{#if check.appRoute}{check.path}{:else}<a href={link.href} rel={link.external ? 'noopener' : undefined}>{check.path}</a>{/if}</dd>
 						{#if check.tests.length}<dt>Tests</dt><dd>{check.tests.join(' · ')}</dd>{/if}
 						<dt>Environments</dt>
 						<dd>{check.environments.join(', ')}</dd>

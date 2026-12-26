@@ -6787,7 +6787,12 @@
 				},
 				{
 					"path": "src/routes/[[locale=locale]]/auth/verify/+page.svelte",
-					"note": "One labelled one-time-code input"
+					"note": "Code entry, resend and a changed address"
+				},
+				{
+					"path": "src/lib/components/primitives/one-time-code-input",
+					"note": "One input, one drawn box per digit",
+					"kind": "dir"
 				},
 				{
 					"path": "src/routes/[[locale=locale]]/auth/login/+page.server.ts",
@@ -6827,6 +6832,19 @@
 					"path": "/showcases/forms/auth",
 					"covers": [],
 					"environments": ["browser"]
+				},
+				{
+					"id": "code-entry",
+					"kind": "browser-test",
+					"path": "tests/browser/one-time-code-input.spec.ts",
+					"tests": ["takes a whole code at once, inserted by autofill or pasted over an old one"],
+					"covers": [
+						{
+							"invariant": "code-entry-takes-a-paste"
+						}
+					],
+					"environments": ["browser"],
+					"routes": ["/showcases/forms/auth"]
 				},
 				{
 					"id": "return-address",
@@ -6871,7 +6889,7 @@
 			"emulation_notes": [
 				"The address check runs again where the redirect happens, on the login page and on the code page. Checking it only where the link is written leaves an open redirect.",
 				"Answer a known and an unknown address with the same words. A “no such account” message on the form undoes what the server hides.",
-				"Test the code entry with a real paste and with a phone’s one-time-code suggestion. Several boxes that each accept one character drop the other five.",
+				"Draw the boxes over one real input. Six inputs that each accept one character lose the rest of a paste or of a phone’s one-time-code suggestion, so test with both.",
 				"With another auth library keep the two pages (ask for the address, enter the code) and swap the client calls."
 			],
 			"risk": "medium — authentication flow, delegated to Better Auth client"

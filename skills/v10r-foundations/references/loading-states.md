@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** App Shell & Navigation · **Tier:** deep · **Maturity (derived):** demonstrated · 2/4 invariants verified, 2 partial · **Risk:** low — structural pattern, no external services
+**Category:** App Shell & Navigation · **Tier:** deep · **Maturity (derived):** implemented (health: 2 invalid-observation · 1 unverified-showcase) · 0/4 invariants verified · **Risk:** low — structural pattern, no external services
 
 Defines visual feedback for initial load, navigation, data fetch, action, and streaming states using skeleton screens and a navigation progress bar.
 
@@ -35,8 +35,8 @@ Defines visual feedback for initial load, navigation, data fetch, action, and st
 
 _What each check covers and its current result (generated ledger)._
 
-- browser-test `tests/browser/ui-showcases.spec.ts` (2 selected test groups) — verifies (passed, current) · covers running-action-locked, placeholder-keeps-space (partly) · claims: A running action is disabled and announced; skeletons take space and are announced. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/ui-showcases.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/ui-showcases.spec.ts))
-- unit-test `src/lib/components/primitives/skeleton/skeleton.render.test.ts` (1 selected test group) — verifies (passed, current) · covers wait-said-once, same-on-both-sides (partly) · claims: Placeholders are hidden from assistive technology and render the same on server and client ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/primitives/skeleton/skeleton.render.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/primitives/skeleton/skeleton.render.test.ts))
+- browser-test `tests/browser/ui-showcases.spec.ts` (2 selected test groups) — invalid observation · covers running-action-locked, placeholder-keeps-space (partly) · claims: A running action is disabled and announced; skeletons take space and are announced. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/ui-showcases.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/ui-showcases.spec.ts))
+- unit-test `src/lib/components/primitives/skeleton/skeleton.render.test.ts` (1 selected test group) — invalid observation · covers wait-said-once, same-on-both-sides (partly) · claims: Placeholders are hidden from assistive technology and render the same on server and client ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/primitives/skeleton/skeleton.render.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/primitives/skeleton/skeleton.render.test.ts))
 
 ## Proof
 
@@ -44,10 +44,10 @@ _What each check covers and its current result (generated ledger)._
 
 ## Invariants
 
-- `wait-said-once` [verified] A screen reader hears once that something loads; the placeholder bars are hidden from it.
-- `same-on-both-sides` [partially verified] A placeholder draws the same picture on the server and in the browser.
-- `running-action-locked` [verified] A button whose action runs is disabled and says so.
-- `placeholder-keeps-space` [partially verified] A placeholder takes room, so the page does not jump when the content arrives.
+- `wait-said-once` [not verified] A screen reader hears once that something loads; the placeholder bars are hidden from it.
+- `same-on-both-sides` [not verified] A placeholder draws the same picture on the server and in the browser.
+- `running-action-locked` [not verified] A button whose action runs is disabled and says so.
+- `placeholder-keeps-space` [not verified] A placeholder takes room, so the page does not jump when the content arrives.
 
 ## Emulation notes
 
