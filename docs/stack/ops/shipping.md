@@ -208,8 +208,9 @@ commit cannot start one, and a workflow that started one would already be the ma
 
 The runner builds with `.env.placeholder`, which is enough for the format-only config checks, but
 it cannot reach the database: the auth module's OAuth resource lookup fails, is logged, and the
-build still finishes (exit 0). Two releases went out this way on 2026-12-23, `7ffb5b8` and `e402c67`,
-in 9 and 13 minutes; whether that output equals maki's is not yet compared.
+build still finishes (exit 0). The first releases this way, from
+2026-12-23 on, took 9 to 13 minutes from push to live; whether that output equals maki's is not yet
+compared.
 
 One-time setup:
 
