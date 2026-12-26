@@ -1,6 +1,6 @@
 ---
 title: "URL state"
-description: "Search params are read and written through one typed spec shared by loads and components — invalid input falls back instead of throwing, defaults never reach…"
+description: "Keeps search and filters in the address, so a link shows the same view."
 category: "Architecture & Request Pipeline"
 ---
 

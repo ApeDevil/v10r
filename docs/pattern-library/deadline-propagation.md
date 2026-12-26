@@ -1,6 +1,6 @@
 ---
 title: "Deadline propagation"
-description: "A latency budget stamped once at the edge, from which every downstream operation takes what is LEFT rather than a fresh window of its own — so the request has…"
+description: "Gives every request a time limit that all its steps share."
 category: "Runtime Velocity"
 ---
 

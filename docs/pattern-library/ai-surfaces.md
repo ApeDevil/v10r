@@ -1,6 +1,6 @@
 ---
 title: "AI surfaces"
-description: "Two AI surfaces over one shared guard: a read-only, citation-faithful chatbot (Vely) and an agentic, mutating, approval-gated deskbot. The route decides the…"
+description: "Two assistants: one that only answers, and one that can act after asking."
 category: "AI"
 ---
 

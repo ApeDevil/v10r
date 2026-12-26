@@ -1,11 +1,4 @@
 {
-	"page": {
-		"documentTitle": "Supply inspector - Showcases",
-		"title": "Supply inspector",
-		"description": "What happens to code and data while a person discovers, opens, uses, closes and reopens a Desk panel and its nested tool, drawn from a hand-written supply log in an eager and an adaptive variant.",
-		"home": "Home",
-		"showcases": "Showcases"
-	},
 	"places": {
 		"desk": { "name": "Desk", "holds": "What the person sees and can choose" },
 		"server": { "name": "Server", "holds": "The deployed files" },

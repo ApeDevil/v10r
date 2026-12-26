@@ -1,6 +1,6 @@
 ---
 title: "Data Meaning Efficiency"
-description: "Cost-Efficient Design read for what a kept datum is for. A count that serves a decision is kept as an aggregate without an identifier; a row exists only for a…"
+description: "Collects only the data that a decision really needs."
 category: "Analytics"
 ---
 

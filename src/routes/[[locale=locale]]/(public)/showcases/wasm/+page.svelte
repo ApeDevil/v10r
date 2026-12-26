@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Card, NavSection, PageHeader, ShowcaseDocs } from '#lib/components/composites/index.ts';
+import { Card, NavSection, ShowcaseHead } from '#lib/components/composites/index.ts';
 import CodeBlock from '#lib/components/composites/info-dialog/CodeBlock.svelte';
 import { PageContainer, Stack } from '#lib/components/layout/index.ts';
 import * as m from '#lib/paraglide/messages.js';
@@ -18,17 +18,7 @@ const sections = $derived([
 </script>
 
 <PageContainer class="py-7">
-	<PageHeader
-		title={m.showcase_wasm_title()}
-		description={m.showcase_wasm_description()}
-		breadcrumbs={[
-			{ label: m.nav_home(), href: '/' },
-			{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
-			{ label: m.showcase_wasm_title() }
-		]}
-	>
-		<ShowcaseDocs />
-	</PageHeader>
+	<ShowcaseHead />
 
 	<NavSection {sections} />
 

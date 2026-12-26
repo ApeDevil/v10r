@@ -1,6 +1,6 @@
 ---
 title: "Keyboard shortcuts registry + help modal"
-description: "A central registry of keyboard shortcuts, single keys, Ctrl/⌘ chords and two-key sequences, listed in a help dialog. Plain keys stay silent while the person…"
+description: "Keyboard shortcuts for the whole app, with a help window that lists them."
 category: "App Shell & Navigation"
 ---
 

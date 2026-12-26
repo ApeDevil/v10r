@@ -1,6 +1,6 @@
 ---
 title: "Empty states"
-description: "Standardizes the anatomy (icon, title, description, action) for UI shown when there is no data — first-run, zero search results, deleted content, or error…"
+description: "What a page says when there is nothing to show yet, and what to do next."
 category: "App Shell & Navigation"
 ---
 

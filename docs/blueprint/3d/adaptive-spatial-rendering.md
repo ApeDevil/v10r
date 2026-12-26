@@ -1,3 +1,7 @@
+---
+description: "One spatial model is drawn as SVG by the server and in WebGL where the browser shows that it can run it."
+---
+
 # Adaptive Spatial Rendering
 
 One canonical spatial model and one state, drawn by several derived presentations: SVG that is

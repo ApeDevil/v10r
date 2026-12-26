@@ -1,3 +1,7 @@
+---
+description: "How a second device gets signed in with a phone, without a camera on the desktop."
+---
+
 # Cross-device sign-in
 
 How a second device gets signed in without a camera on the desktop, as a reusable reference:

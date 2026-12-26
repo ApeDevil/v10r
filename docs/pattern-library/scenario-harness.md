@@ -1,6 +1,6 @@
 ---
 title: "Performance scenario harness"
-description: "Representative paths driven under one adverse condition at a time — cold cache, expiry burst, hanging dependency, failing dependency, concurrency, refusal …"
+description: "Tests how the app copes when something is slow or broken."
 category: "Velocity Measurement"
 ---
 

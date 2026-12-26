@@ -18,6 +18,7 @@ import {
 import { type ByteClass, readCensus } from '#lib/ced/movement-census.ts';
 import type { CedSectionId } from '#lib/ced/sections.ts';
 import { type PriceList, pricedTotal, resourcesOfWalk, workloadCost } from '#lib/ced/workload-cost.ts';
+import { repositoryFileHref } from '#lib/docs/repository-links.ts';
 import { formatNumber } from '#lib/i18n/formatting.ts';
 import { type Locale, localizeHref } from '#lib/i18n/index.ts';
 import { anatomyHref } from '#lib/ontology/atlas-address.ts';
@@ -234,8 +235,9 @@ export function cedView(sources: CedViewSources): CedView {
 	const number = (value: number, options: Intl.NumberFormatOptions = {}) => formatNumber(value, locale, options);
 	const href = (path: string) => localizeHref(path, { locale });
 	const doc = (suffix: string) => {
-		const found = principle.docs.find((entry) => entry.path.endsWith(suffix))?.href;
-		return found ? href(found) : null;
+		const found = principle.docs.find((entry) => entry.path.endsWith(suffix));
+		if (!found) return null;
+		return found.href ? href(found.href) : repositoryFileHref(found.path);
 	};
 
 	const exposure = EXPOSURE_MODES.map((mode) => {

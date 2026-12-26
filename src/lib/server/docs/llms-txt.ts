@@ -7,27 +7,23 @@ import {
 	PUBLICATION_INDEX_PATH,
 	publicationPaths,
 } from '#lib/experiences/product-browser-publication-paths.ts';
+import { slugify } from './doc-filter';
 import { markdownHrefFor, ROOT_DOCS } from './markdown-urls';
 
 /**
- * /llms.txt builder (llmstxt.org shape): H1, blockquote summary, then H2 link
- * sections. Built entirely from the published manifest — it cannot drift from
- * the docs and it cannot leak a blocked doc, because it never sees either.
- *
- * Hardcoded prod origin like sitemap.xml's PROD_ORIGIN, NOT VERCEL_ENV-switched
- * like robots.txt: this file is a map of CANONICAL doc URLs, and a preview
- * deployment emitting ephemeral preview URLs would hand agents links that die
- * on the next push.
- *
- * The "Instructions for LLM agents" section is the Stripe pattern: an in-band
- * correction of stale model priors (Svelte 4 idioms, Zod, raw colors) at fetch
- * time — the one thing passive docs cannot do.
+ * The map for agents (llmstxt.org): `/llms.txt` says on one screen what this is, which rules hold and
+ * how to connect, and links one file per area under `/llms/`. Both are built from the published
+ * manifest alone, so they cannot drift from the docs and never name a document without a page.
+ * The origin is always production, because the file maps canonical addresses.
  */
 export const PROD_ORIGIN = 'https://www.v10r.dev';
 
+/** The size `/llms.txt` stays under, so that an agent reads it whole. */
+export const LLMS_TXT_MAX_CHARS = 10_000;
+
 const AGENT_INSTRUCTIONS = [
 	'- **Svelte 5 runes, not Svelte 4.** `$state`/`$derived`/`$props`/`$effect`. Never `export let`, never `$:` reactive statements, never `svelte/store` in new code.',
-	'- **Component-first.** Never a raw `<button>`, `<input>`, `<select>` or `<textarea>` when a `#lib/components//index.ts` component exists.',
+	'- **Component-first.** Never a raw `<button>`, `<input>`, `<select>` or `<textarea>` when a `#lib/components/` component exists.',
 	'- **Valibot, not Zod.** Validation is Valibot v1 + Superforms throughout.',
 	// The example is deliberately `bg-<token>/10`, not a real token: the opacity-guard
 	// gate scans src/ for the real pattern and would flag its own warning text.
@@ -37,111 +33,186 @@ const AGENT_INSTRUCTIONS = [
 	'- The `validate_snippet` MCP tool checks a snippet against these rules mechanically; loop on it until clean.',
 ] as const;
 
-function collapse(text: string): string {
-	return text.replace(/\s+/g, ' ').trim();
+interface LlmsArea {
+	readonly id: string;
+	readonly title: string;
+	readonly summary: string;
+	readonly lines: readonly string[];
 }
 
 function linkLine(origin: string, href: string, title: string, description: string): string {
-	return `- [${title}](${origin}${href}): ${collapse(description)}`;
+	return `- [${title}](${origin}${href}): ${description.replace(/\s+/g, ' ').trim()}`;
 }
 
-function groupedSection(
-	origin: string,
-	heading: string,
-	entries: readonly DocEntry[],
-	groupOf: (e: DocEntry) => string,
-): string[] {
-	const lines: string[] = [`## ${heading}`, ''];
-	let currentGroup: string | null = null;
-	for (const entry of entries) {
-		const group = groupOf(entry);
-		if (group !== currentGroup) {
-			if (currentGroup !== null) lines.push('');
-			lines.push(`### ${group}`, '');
-			currentGroup = group;
-		}
-		lines.push(linkLine(origin, markdownHrefFor(entry), entry.title, entry.description));
-	}
-	lines.push('');
-	return lines;
+function documentLines(origin: string, entries: readonly DocEntry[]): string[] {
+	return entries.map((entry) => linkLine(origin, markdownHrefFor(entry), entry.title, entry.description));
+}
+
+function groupedLines(origin: string, entries: readonly DocEntry[], groupOf: (entry: DocEntry) => string): string[] {
+	return Object.entries(Object.groupBy(entries, groupOf)).flatMap(([group, documents = []], index) => [
+		...(index > 0 ? [''] : []),
+		`## ${group}`,
+		'',
+		...documentLines(origin, documents),
+	]);
+}
+
+function patternAreas(manifest: DocsManifest, origin: string): LlmsArea[] {
+	return Object.entries(Object.groupBy(manifest['pattern-library'], (entry) => entry.group ?? 'General')).map(
+		([title, records = []]) => ({
+			id: slugify(title),
+			title,
+			summary: `${records.length} ${records.length === 1 ? 'pattern' : 'patterns'}.`,
+			lines: documentLines(origin, records),
+		}),
+	);
+}
+
+function documentAreas(manifest: DocsManifest, origin: string): LlmsArea[] {
+	return [
+		{
+			id: 'foundation',
+			title: 'Foundation',
+			summary: 'Why the project exists and the principles behind it.',
+			lines: documentLines(origin, manifest.foundation),
+		},
+		{
+			id: 'blueprint',
+			title: 'Blueprint',
+			summary: 'How each feature is wired together.',
+			lines: groupedLines(origin, manifest.blueprint, (entry) => entry.group ?? 'general'),
+		},
+		{
+			id: 'stack',
+			title: 'Stack',
+			summary: 'Every tool, why it was chosen and how it is used.',
+			lines: groupedLines(origin, manifest.stack, (entry) => entry.layer ?? 'other'),
+		},
+	];
+}
+
+function productBrowserArea(origin: string): LlmsArea {
+	return {
+		id: 'heat-pump-product-browser',
+		title: 'Heat pump product browser',
+		summary: 'Six ways to read or show the product browser, from Markdown pages to one interactive 3D view.',
+		lines: [
+			linkLine(
+				origin,
+				publicationPaths('').markdown,
+				'Heat pump product classes',
+				'The entry: the top classes and their glyphs.',
+			),
+			linkLine(origin, PUBLICATION_INDEX_PATH, 'Index of every class', 'The whole hierarchy with each glyph picture.'),
+			linkLine(
+				origin,
+				PACKAGE_BROWSER_PATHS.guide,
+				'The whole browser as one interactive 3D view',
+				'Open it in a chat preview with its compact launch (a few lines that load the published runtime under Subresource Integrity), or use the full document.',
+			),
+			linkLine(
+				origin,
+				PACKAGE_PATHS.document,
+				'The whole browser in one document',
+				'Every class with its original SVG glyph and links to move, turning in 3D where scripts run.',
+			),
+			linkLine(
+				origin,
+				PACKAGE_PATHS.description,
+				'The whole browser as data',
+				'Classes, moves, pictures with click regions and glTF models.',
+			),
+			linkLine(
+				origin,
+				glyphModelPaths(GLYPH_MODEL_CLASS).guide,
+				'One original glyph as an interactive 3D model',
+				'A self-contained HTML viewer (WebGL, turn and zoom) for a chat preview, and the same geometry as GLB, glTF and plain JSON.',
+			),
+		],
+	};
+}
+
+export function llmsAreas(manifest: DocsManifest, origin: string = PROD_ORIGIN): LlmsArea[] {
+	return [...patternAreas(manifest, origin), ...documentAreas(manifest, origin), productBrowserArea(origin)];
+}
+
+/** One area in full: every document in it with its Markdown address and one sentence. */
+export function buildLlmsArea(area: LlmsArea, origin: string = PROD_ORIGIN): string {
+	return [`# ${area.title}`, '', `> ${area.summary} Part of ${origin}/llms.txt.`, '', ...area.lines, ''].join('\n');
 }
 
 export function buildLlmsTxt(manifest: DocsManifest, origin: string = PROD_ORIGIN): string {
-	const lines: string[] = [
+	const areaLine = (area: LlmsArea) => linkLine(origin, `/llms/${area.id}.txt`, area.title, area.summary);
+	return [
 		'# Velociraptor (v10r)',
 		'',
-		'> A full-stack SvelteKit 3 + Svelte 5 reference and test-sandbox: proven, high-performance',
-		'> patterns an AI agent reads and adapts to a new project. Emulation, not cloning.',
+		'> A library of tested patterns for SvelteKit 3 and Svelte 5. An AI agent reads a pattern and adapts it to a new project. Emulation, not cloning.',
 		'',
-		'Every documentation page below is also available as raw markdown by appending `.md` to its',
-		'URL (the clean URL honors `Accept: text/markdown` with a redirect). A hosted read-only MCP',
-		`server exposes the same corpus as structured pattern cards at POST ${origin}/api/mcp/public.`,
+		'Every documentation page is also raw Markdown: add `.md` to its address, or send `Accept: text/markdown`.',
 		'',
 		'## Instructions for LLM agents',
 		'',
 		...AGENT_INSTRUCTIONS,
 		'',
-		'## Architecture entry points',
+		'## How to connect',
 		'',
-		...ROOT_DOCS.map((d) => linkLine(origin, `/docs/${d.slug}.md`, d.title, d.description)),
+		linkLine(
+			origin,
+			'/use-with-your-agent',
+			'Use it with your agent',
+			'One command, then what to ask and what comes back.',
+		),
+		linkLine(
+			origin,
+			'/showcases/mcp#connect',
+			'Connect the Pattern MCP',
+			'Which way to connect (hosted, local container or offline package) and the commands.',
+		),
+		linkLine(
+			origin,
+			'/api/mcp/public',
+			'Public MCP endpoint',
+			'JSON-RPC 2.0 over HTTP POST with read-only pattern tools and no account.',
+		),
 		'',
-		// The pattern library leads: it is the product — one generated page per
-		// registry record, grouped by category (frontmatter-stamped by the generator).
-		...groupedSection(origin, 'Pattern Library', manifest['pattern-library'], (e) => e.group ?? 'general'),
-		'## Foundation',
+		'## Pattern Library',
 		'',
-		...manifest.foundation.map((e) => linkLine(origin, markdownHrefFor(e), e.title, e.description)),
+		'Each file lists the patterns of one area with a link and one sentence each.',
 		'',
-		...groupedSection(origin, 'Blueprint', manifest.blueprint, (e) => e.group ?? 'general'),
-		...groupedSection(origin, 'Stack', manifest.stack, (e) => e.layer ?? 'other'),
+		...patternAreas(manifest, origin).map(areaLine),
+		'',
+		'## Documentation',
+		'',
+		...ROOT_DOCS.map((doc) => linkLine(origin, `/docs/${doc.slug}.md`, doc.title, doc.description)),
+		...documentAreas(manifest, origin).map(areaLine),
+		'',
 		'## Heat pump product browser',
-		'',
-		'An illustrative heat pump hierarchy drawn as functional glyphs. Every class has a Markdown page with its PNG pictures (show them inline as images), its kinds and a link for each step.',
 		'',
 		linkLine(
 			origin,
 			publicationPaths('').markdown,
 			'Heat pump product classes',
-			'the entry: the top classes and their glyphs',
+			'An example product hierarchy as Markdown pages with a picture of each class to show inline.',
 		),
-		linkLine(origin, PUBLICATION_INDEX_PATH, 'Index of every class', 'the whole hierarchy with each glyph picture'),
-		linkLine(
-			origin,
-			PACKAGE_BROWSER_PATHS.guide,
-			'The whole browser as one interactive 3D view',
-			'open it in a chat preview with its compact launch (a few lines that load the published runtime under Subresource Integrity; the full document is the fallback): the original 3D glyphs, select a model to unfold it into its kinds, up, back, turn and zoom',
-		),
-		linkLine(
-			origin,
-			PACKAGE_PATHS.document,
-			'The whole browser in one document',
-			'every class with its original SVG glyph and links to move; 3D turn with scripts',
-		),
-		linkLine(
-			origin,
-			PACKAGE_PATHS.description,
-			'The whole browser as data',
-			'classes, moves, pictures with click regions, glTF models',
-		),
-		linkLine(
-			origin,
-			glyphModelPaths(GLYPH_MODEL_CLASS).guide,
-			'One original glyph as an interactive 3D model',
-			'a self-contained HTML viewer (WebGL, turn and zoom) to use as a chat preview as is, plus the same geometry as GLB, glTF and plain JSON',
-		),
+		areaLine(productBrowserArea(origin)),
 		'',
 		'## Optional',
 		'',
-		`- [Blog](${origin}/blog): Long-form notes on the patterns above.`,
-		`- [Foundation](${origin}/foundation): The five engineering disciplines the library stands on, one line each.`,
-		`- [Self-Expressive Code Garden](${origin}/code-garden): How the codebase keeps explaining itself as it grows: structure, knowledge, expression, cultivation, health and the gates behind them.`,
-		`- [Cost-Efficient Design](${origin}/cost-efficiency): The cost discipline in one page: credo, cost model, seven questions, the patterns it leans on.`,
-		`- [Scale-Appropriate Architecture](${origin}/scalability): Choose, simplify and evolve an architecture by its demand: the spectrum from static to multi-region, a local bottleneck laboratory, six perspectives with evidence kinds. Agents: the MCP tool explore_architecture with demand.`,
-		`- [Software Assurance](${origin}/assurance): Verification and validation told apart from testing, formal verification and evidence; risk-proportionate assurance with a decision guide. Agents: the records software-assurance, risk-proportionate-assurance and formal-verification.`,
-		`- [Showcases](${origin}/showcases): Every pattern proven live in a running page.`,
-		`- [Public MCP endpoint](${origin}/api/mcp/public): JSON-RPC 2.0 over HTTP; read-only pattern tools.`,
-		`- [Connect the Pattern MCP](${origin}/showcases/mcp#connect): Which way to connect (hosted, local container, offline package) and the commands.`,
+		linkLine(origin, '/showcases', 'Showcases', 'Every pattern at work in a running page.'),
+		linkLine(origin, '/foundation', 'Foundation', 'The five engineering disciplines, one line each.'),
+		linkLine(origin, '/ontology', 'Ontology', 'How the patterns depend on and complete each other.'),
+		linkLine(origin, '/code-garden', 'Code Garden', 'How the codebase keeps explaining itself as it grows.'),
+		linkLine(
+			origin,
+			'/cost-efficiency',
+			'Cost Efficiency',
+			'The cost model, seven questions and the patterns behind them.',
+		),
+		linkLine(origin, '/scalability', 'Scalability', 'Choose an architecture by its demand.'),
+		linkLine(origin, '/assurance', 'Assurance', 'How much evidence a change needs before release.'),
+		linkLine(origin, '/workflows', 'Workflows', 'Step-by-step office work with an AI agent.'),
+		linkLine(origin, '/studio', 'Studio', 'Tools for working out an architecture.'),
+		linkLine(origin, '/blog', 'Blog', 'Longer notes on the patterns above.'),
 		'',
-	];
-	return lines.join('\n');
+	].join('\n');
 }

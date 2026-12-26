@@ -1,6 +1,6 @@
 ---
 title: "Shell layout"
-description: "Defines the app shell's structural layout — a collapsible sidebar for primary navigation, a main content area, and a persistent footer, with no global header."
+description: "The frame around every page: menu, content and footer."
 category: "App Shell & Navigation"
 ---
 

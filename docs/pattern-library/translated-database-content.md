@@ -1,6 +1,6 @@
 ---
 title: "Translated database content"
-description: "A source-column plus JSONB-sidecar convention (e.g. name / name_i18n) for translating short database fields, resolved at read time by the tc() helper with an…"
+description: "Keeps translations of names and titles next to the original in the database."
 category: "Internationalization (i18n)"
 ---
 

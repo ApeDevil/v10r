@@ -1,6 +1,6 @@
 ---
 title: "Honeypot"
-description: "A no-interaction bot check combining a hidden form field bots tend to fill with a minimum elapsed-time threshold between render and submit."
+description: "A hidden field that only bots fill in, which gives them away."
 category: "Anti-Abuse"
 ---
 

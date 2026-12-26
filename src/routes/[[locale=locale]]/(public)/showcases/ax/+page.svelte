@@ -8,7 +8,7 @@ import {
 	DiagRow,
 	NavSection,
 	PageHeader,
-	ShowcaseDocs,
+	ShowcaseHead,
 } from '#lib/components/composites/index.ts';
 import { CodeBlock } from '#lib/components/composites/info-dialog/index.ts';
 import { Button, Select, Spinner, Textarea } from '#lib/components/primitives/index.ts';
@@ -277,17 +277,7 @@ function restoreExample() {
 </script>
 
 <div class="page">
-	<PageHeader
-		title={m.showcase_ax_title()}
-		description={m.showcase_ax_description()}
-		breadcrumbs={[
-			{ label: m.nav_home(), href: '/' },
-			{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
-			{ label: m.showcase_ax_title() }
-		]}
-	>
-		<ShowcaseDocs />
-	</PageHeader>
+	<ShowcaseHead />
 
 	<NavSection {sections} />
 

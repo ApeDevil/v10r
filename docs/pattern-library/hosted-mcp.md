@@ -1,6 +1,6 @@
 ---
 title: "Hosted MCP"
-description: "Serves the pattern registry and a separate demo-state service over HTTP through distinct trust boundaries — an unauthenticated public endpoint, a bearer-gated…"
+description: "Offers this library to AI tools over the internet, read-only and without an account."
 category: "Architecture & Request Pipeline"
 ---
 

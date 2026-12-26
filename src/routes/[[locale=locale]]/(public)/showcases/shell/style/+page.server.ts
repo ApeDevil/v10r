@@ -4,7 +4,6 @@ import type { PageServerLoad } from './$types';
 export const load: PageServerLoad = ({ locals }) => {
 	const options = { locale: locals.locale };
 	return {
-		title: 'Style - Shell - Showcases',
 		copy: {
 			btn_dark: m.showcase_shell_style_btn_dark({}, options),
 			btn_light: m.showcase_shell_style_btn_light({}, options),

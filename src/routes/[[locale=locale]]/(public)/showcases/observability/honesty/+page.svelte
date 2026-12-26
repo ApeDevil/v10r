@@ -169,12 +169,12 @@ const delta = $derived(
 	}
 
 	.sample-tag.dev {
-		background: color-mix(in srgb, var(--color-warning) 18%, transparent);
-		color: var(--color-warning);
+		background: color-mix(in srgb, var(--color-warning) 12%, transparent);
+		color: var(--color-warning-fg);
 	}
 
 	.sample-tag.prod {
-		background: color-mix(in srgb, var(--color-success) 18%, transparent);
+		background: color-mix(in srgb, var(--color-success) 12%, transparent);
 		color: var(--color-success);
 	}
 

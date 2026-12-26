@@ -18,6 +18,7 @@ import { searchBlog } from './adapters/blog';
 import { docTitleRecords, searchDocs } from './adapters/docs';
 import { pageRecords } from './adapters/pages';
 import { showcaseRecords } from './adapters/showcases';
+import { withEverydayWords } from './everyday-words';
 
 export interface SearchContext {
 	locale: Locale;
@@ -75,7 +76,10 @@ export function buildSearchIndex(locale: Locale): SearchRecord[] {
 	const original = getLocale;
 	overwriteGetLocale(() => locale);
 	try {
-		const records = [...pageRecords(locale), ...showcaseRecords(locale), ...docTitleRecords(locale)];
+		const records = [
+			...withEverydayWords([...pageRecords(locale), ...showcaseRecords(locale)], locale),
+			...docTitleRecords(locale),
+		];
 		indexCache.set(locale, records);
 		return records;
 	} finally {

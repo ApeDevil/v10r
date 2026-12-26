@@ -12,7 +12,7 @@
  */
 
 import type { Locale } from '#lib/i18n/index.ts';
-import { extractSnippet, scoreRecords, tokenize, toResult } from '#lib/search/match.ts';
+import { extractSnippet, queryTokens, scoreRecords, toResult } from '#lib/search/match.ts';
 import { searchRecordId } from '#lib/search/resource-key.ts';
 import type { SearchRecord, SearchResult } from '#lib/search/types.ts';
 import { getManifest, getRawMarkdown } from '#lib/server/docs/manifest.ts';
@@ -81,7 +81,7 @@ export function docCorpus(): DocCorpus {
 				locale: 'en',
 				localeFallback: false,
 				title: entry.title,
-				icon: 'i-lucide-book-open',
+				icon: section === 'pattern-library' ? 'i-lucide-library' : 'i-lucide-book-open',
 				path: `/docs/${entry.section}/${entry.slug}`,
 				anchor: null,
 				breadcrumb: ['Docs', SECTION_LABEL[section] ?? section, ...(sub ? [sub] : [])],
@@ -97,7 +97,7 @@ export function docCorpus(): DocCorpus {
 }
 
 export function recordsContainingEveryToken(corpus: DocCorpus, query: string): SearchRecord[] {
-	const tokens = tokenize(query);
+	const tokens = queryTokens(query);
 	return corpus.records.filter((_, index) => tokens.every((token) => corpus.matchTexts[index].includes(token)));
 }
 

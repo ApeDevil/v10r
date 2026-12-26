@@ -1,6 +1,6 @@
 ---
 title: "MCP protocol evolution"
-description: "One endpoint serves both MCP generations — the 2025 initialize handshake and the stateless 2026-07-28 per-request _meta protocol — through the official…"
+description: "Serves old and new versions of the AI tool protocol from one address."
 category: "Architecture & Request Pipeline"
 ---
 
@@ -36,9 +36,9 @@ One endpoint serves both MCP generations — the 2025 initialize handshake and t
 ## Docs
 
 - `docs/blueprint/architecture/mcp-evolution/README.md` — Hub: the answers, the decisions and where each file fits ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/architecture/mcp-evolution/README.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/architecture/mcp-evolution/README.md))
-- [docs/blueprint/architecture/mcp-evolution/decision-record.md](/docs/blueprint/architecture/mcp-evolution/decision-record) — D1–D10: dual-era, the official SDK on every endpoint (D10), Code Mode and server-side discovery rejected with revisit triggers ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/architecture/mcp-evolution/decision-record.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/architecture/mcp-evolution/decision-record.md))
-- [docs/blueprint/architecture/mcp-evolution/matrix.md](/docs/blueprint/architecture/mcp-evolution/matrix) — The living compatibility record the monthly review updates ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/architecture/mcp-evolution/matrix.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/architecture/mcp-evolution/matrix.md))
-- [docs/blueprint/architecture/mcp-evolution/process.md](/docs/blueprint/architecture/mcp-evolution/process) — Sources, the monthly review with its SDK bump check, event-driven reviews, the conformance lane, what counts as worth adopting ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/architecture/mcp-evolution/process.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/architecture/mcp-evolution/process.md))
+- `docs/blueprint/architecture/mcp-evolution/decision-record.md` — D1–D10: dual-era, the official SDK on every endpoint (D10), Code Mode and server-side discovery rejected with revisit triggers ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/architecture/mcp-evolution/decision-record.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/architecture/mcp-evolution/decision-record.md))
+- `docs/blueprint/architecture/mcp-evolution/matrix.md` — The living compatibility record the monthly review updates ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/architecture/mcp-evolution/matrix.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/architecture/mcp-evolution/matrix.md))
+- `docs/blueprint/architecture/mcp-evolution/process.md` — Sources, the monthly review with its SDK bump check, event-driven reviews, the conformance lane, what counts as worth adopting ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/architecture/mcp-evolution/process.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/architecture/mcp-evolution/process.md))
 - [docs/blueprint/architecture/hosted-mcp.md](/docs/blueprint/architecture/hosted-mcp) — How the hosted adapter composes the SDK for both eras ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/architecture/hosted-mcp.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/architecture/hosted-mcp.md))
 
 ## Code

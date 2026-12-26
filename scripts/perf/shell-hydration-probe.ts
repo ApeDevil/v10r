@@ -23,7 +23,7 @@ interface ReaderState {
 	name: string;
 	viewport: { width: number; height: number };
 	widthCookie?: string;
-	layout?: { expanded: boolean; pinned: boolean };
+	layout?: { open: boolean };
 	reducedMotion?: boolean;
 }
 
@@ -32,12 +32,12 @@ const READER_STATES: ReaderState[] = [
 	{ name: 'width-160', viewport: { width: 1440, height: 900 }, widthCookie: '160' },
 	{ name: 'width-240', viewport: { width: 1440, height: 900 }, widthCookie: '240' },
 	{ name: 'width-320', viewport: { width: 1440, height: 900 }, widthCookie: '320' },
-	{ name: 'pinned', viewport: { width: 1440, height: 900 }, layout: { expanded: true, pinned: true } },
+	{ name: 'pinned', viewport: { width: 1440, height: 900 }, layout: { open: true } },
 	{
 		name: 'pinned-width-320',
 		viewport: { width: 1440, height: 900 },
 		widthCookie: '320',
-		layout: { expanded: true, pinned: true },
+		layout: { open: true },
 	},
 	{ name: 'fresh-reduced-motion', viewport: { width: 1440, height: 900 }, reducedMotion: true },
 	{ name: 'tablet', viewport: { width: 800, height: 1000 } },

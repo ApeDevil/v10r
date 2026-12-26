@@ -10,7 +10,7 @@ import {
 import { getClientIp } from '#lib/server/http/client-ip.ts';
 import { executeAiCycle } from '#lib/server/showcases/cycle/index.ts';
 import type { SimulateAiError } from '#lib/showcases/cycle/types.ts';
-import type { Actions, PageServerLoad } from './$types';
+import type { Actions } from './$types';
 
 /** A question, not a document: the prompt is the query itself. */
 const MAX_QUERY_LENGTH = 500;
@@ -20,8 +20,6 @@ const PRESSURE_REASON: Record<Exclude<ResourcePressure, 'normal'>, string> = {
 	critical: "today's site AI budget is nearly spent",
 	unknown: "the site's AI budget cannot be read right now",
 };
-
-export const load: PageServerLoad = async () => ({});
 
 export const actions: Actions = {
 	run: async (event) => {
@@ -55,7 +53,6 @@ export const actions: Actions = {
 				: undefined;
 		const result = await executeAiCycle({ query, simulateError, prepared }, admission.budgetId);
 		return {
-			title: 'AI Cycle - Request Cycle - Showcases',
 			trace: result.trace,
 			success: result.success,
 			error: result.error,

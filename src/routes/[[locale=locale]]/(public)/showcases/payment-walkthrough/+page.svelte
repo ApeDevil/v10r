@@ -5,13 +5,11 @@ import ShowcaseLayout from '#lib/components/composites/showcase-layout/ShowcaseL
 import Button from '#lib/components/primitives/button/Button.svelte';
 import RadioGroup from '#lib/components/primitives/radio-group/RadioGroup.svelte';
 import type { WalkthroughActor } from '#lib/showcases/payment-walkthrough/payment-walkthrough.ts';
-import { getShowcaseCard } from '../showcases';
 
 let { data } = $props();
 
 const PLAY_INTERVAL_MS = 2400;
 
-const card = getShowcaseCard('/showcases/payment-walkthrough');
 const walkthrough = $derived(data.walkthrough);
 const copy = $derived(walkthrough.copy);
 
@@ -89,7 +87,7 @@ $effect(() => {
 });
 </script>
 
-<ShowcaseLayout {card}>
+<ShowcaseLayout>
 	<div class="page">
 		<Alert variant="warning" title={copy.banner_title} description={copy.banner_body} />
 
@@ -296,10 +294,15 @@ $effect(() => {
 	}
 
 	.message.upcoming {
-		opacity: 0.35;
+		color: var(--color-muted);
+	}
+
+	.message.upcoming .arrow {
+		--stroke: dashed;
 	}
 
 	.message.current {
+		--color-muted: var(--color-on-primary-container);
 		background: var(--color-primary-container);
 		color: var(--color-on-primary-container);
 	}
@@ -327,7 +330,7 @@ $effect(() => {
 		position: absolute;
 		inset-inline: calc(100% / (2 * var(--lanes)));
 		inset-block-end: 0;
-		border-block-end: 2px solid currentcolor;
+		border-block-end: 2px var(--stroke, solid) currentcolor;
 	}
 
 	.arrow[data-direction='right']::before,

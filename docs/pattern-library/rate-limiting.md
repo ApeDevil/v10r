@@ -1,6 +1,6 @@
 ---
 title: "Rate limiting"
-description: "A sliding-window rate limiter factory that produces per-purpose limiters (email, IP, comments, grants). A shared key-value store (Upstash Redis) enforces each…"
+description: "Limits how often one visitor can do something, so nobody overloads the site."
 category: "Anti-Abuse"
 ---
 

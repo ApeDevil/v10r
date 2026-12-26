@@ -1,6 +1,6 @@
 ---
 title: "Resource-consumption contract"
-description: "A claim about what an operation costs (\"this page runs no function\", \"this route renders at most 60 times a minute\") is a typed declaration next to the code…"
+description: "Writes down what a feature may use, and checks it."
 category: "Architecture & Request Pipeline"
 ---
 
@@ -10,7 +10,7 @@ category: "Architecture & Request Pipeline"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** demonstrated · 1/2 invariants verified, 1 partial · **Risk:** low — declarations and gates; the accounting reports, it never deletes
+**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** implemented (health: 1 stale) · 0/2 invariants verified · **Risk:** low — declarations and gates; the accounting reports, it never deletes
 
 A claim about what an operation costs ("this page runs no function", "this route renders at most 60 times a minute") is a typed declaration next to the code with a gate that holds it equal to the code or the build; and every meaningful resource area is accounted by construction: its unit, owner, trigger, evidence source and coverage, its bound and who may reclaim it. Unknown is not zero, units are not summed, a configured allowance is not consumption. No contract or accounting framework: one declaration and one gate per kind of claim.
 
@@ -46,12 +46,12 @@ A claim about what an operation costs ("this page runs no function", "this route
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/ced/workload-cost.test.ts` (1 selected test group) — verifies (passed, current) · covers unknown-not-zero (partly), units-kept-apart ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/ced/workload-cost.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/ced/workload-cost.test.ts))
+- unit-test `src/lib/ced/workload-cost.test.ts` (1 selected test group) — stale · covers unknown-not-zero (partly), units-kept-apart ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/ced/workload-cost.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/ced/workload-cost.test.ts))
 
 ## Invariants
 
-- `unknown-not-zero` [partially verified] A resource with no measurement or no price is reported as unknown, never as zero; a total over the known lines says it covers only them, so a partial total is a lower bound.
-- `units-kept-apart` [verified] Each resource is accounted in its own unit on its own line and never summed with or converted into another; money is derived last, and only for a resource that is billed.
+- `unknown-not-zero` [not verified] A resource with no measurement or no price is reported as unknown, never as zero; a total over the known lines says it covers only them, so a partial total is a lower bound.
+- `units-kept-apart` [not verified] Each resource is accounted in its own unit on its own line and never summed with or converted into another; money is derived last, and only for a resource that is billed.
 
 ## Emulation notes
 

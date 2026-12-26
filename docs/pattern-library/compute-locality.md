@@ -1,6 +1,6 @@
 ---
 title: "Compute and data locality"
-description: "A locality map derived from the environment rather than typed into a table: which region each system runs in, which of them are not observable at all, and the…"
+description: "Puts computing close to the data it uses."
 category: "Runtime Velocity"
 ---
 

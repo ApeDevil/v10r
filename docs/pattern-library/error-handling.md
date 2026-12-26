@@ -1,6 +1,6 @@
 ---
 title: "Error handling"
-description: "Classifies errors into expected, unexpected, form, and API categories, each with its own mechanism: error() in a load, handleError for faults, fail() in an…"
+description: "Decides what people see when something goes wrong, and what is only logged."
 category: "Architecture & Request Pipeline"
 ---
 

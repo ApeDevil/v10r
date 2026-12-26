@@ -195,7 +195,7 @@ $effect(() => {
 	}
 	.garden :global([data-kind='illustrative']),
 	.garden :global([data-kind='reported']) {
-		--tag: var(--color-warning);
+		--tag: var(--color-warning-fg);
 	}
 
 	/* Philosophy: the three disciplines side by side, the facets as beds. */

@@ -1,6 +1,6 @@
 ---
 title: "Queries/mutations split"
-description: "Splits each domain's database access into separate queries.ts (reads) and mutations.ts (writes) modules."
+description: "Keeps code that reads data apart from code that changes it."
 category: "Databases & Storage"
 ---
 

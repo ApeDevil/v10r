@@ -267,7 +267,7 @@ async function executeDeleteAll() {
 	}
 
 	.usage-label.warning {
-		color: var(--color-warning);
+		color: var(--color-warning-fg);
 	}
 
 	.usage-label.error {
@@ -280,7 +280,7 @@ async function executeDeleteAll() {
 		background: color-mix(in srgb, var(--color-warning) 8%, transparent);
 		border: 1px solid color-mix(in srgb, var(--color-warning) 20%, transparent);
 		font-size: 12px;
-		color: var(--color-warning);
+		color: var(--color-warning-fg);
 	}
 
 	.empty-state {
@@ -353,7 +353,7 @@ async function executeDeleteAll() {
 
 	.confirm-text {
 		font-size: 12px;
-		color: var(--color-warning);
+		color: var(--color-warning-fg);
 	}
 
 	.confirm-strip.danger .confirm-text {

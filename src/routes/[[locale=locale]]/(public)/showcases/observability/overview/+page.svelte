@@ -148,7 +148,7 @@ const LANE_LABEL: Record<string, () => string> = {
 	}
 
 	.stat.provisional .stat-value {
-		opacity: 0.65;
+		color: var(--color-muted);
 	}
 
 	.stat-label {

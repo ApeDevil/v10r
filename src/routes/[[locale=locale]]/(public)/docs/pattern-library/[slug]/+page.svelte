@@ -1,6 +1,7 @@
 <script lang="ts">
 import DocPage from '#lib/components/docs/DocPage.svelte';
 import { localizeHref } from '#lib/i18n/index.ts';
+import PatternLead from './_sections/PatternLead.svelte';
 
 let { data } = $props();
 
@@ -14,13 +15,14 @@ const RELATION = { builds_on: 'foundation', composes: 'part of the procedure', r
 	wholeReading={data.wholeReading}
 	breadcrumbs={[
 		{ label: 'Home', href: '/' },
-		{ label: 'Docs', href: '/docs' },
 		{ label: 'Pattern Library', href: '/docs/pattern-library' },
 		{ label: data.entry.title },
 	]}
 	backHref="/docs/pattern-library"
 	backLabel="Pattern Library"
-/>
+>
+	{#if data.lead}<PatternLead {...data.lead} />{/if}
+</DocPage>
 {#if data.appliedBy.length > 0}
 	<aside class="applied-by" aria-labelledby="applied-by-heading">
 		<h2 id="applied-by-heading">Applied by workflows</h2>

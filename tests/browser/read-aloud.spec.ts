@@ -582,7 +582,7 @@ test.describe('Composed pages: /cost-efficiency and the landing page', () => {
 	});
 
 	for (const [locale, name] of [
-		['', 'Read aloud: INSTANTIATE'],
+		['', 'Read aloud: USE IT WITH YOUR AGENT'],
 		['/de', /^Vorlesen: /],
 		['/ru', /^Читать вслух: /],
 	] as const)

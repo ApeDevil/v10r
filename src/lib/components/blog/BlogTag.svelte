@@ -41,7 +41,7 @@ const tagGlyph = $derived(tag.glyph || (!tag.icon ? tag.name.charAt(0).toUpperCa
 <style>
 	.colored-tag :global(.tag) {
 		border: 1px solid var(--tag-hue);
-		color: var(--tag-hue);
+		color: var(--color-fg);
 		background: color-mix(in srgb, var(--tag-hue) 10%, transparent);
 	}
 </style>

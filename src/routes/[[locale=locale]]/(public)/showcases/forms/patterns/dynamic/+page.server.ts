@@ -5,7 +5,7 @@ import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async () => {
 	const form = await superValidate({ title: '', tags: [] as string[] }, valibot(dynamicSchema));
-	return { title: 'Dynamic - Patterns - Showcases', form };
+	return { form };
 };
 
 export const actions: Actions = {

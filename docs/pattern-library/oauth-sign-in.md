@@ -1,6 +1,6 @@
 ---
 title: "OAuth sign-in"
-description: "Sign-in via OAuth 2.0 providers, GitHub and Google, configured as Better Auth social providers, with provider tokens encrypted at rest."
+description: "Sign-in with a GitHub or Google account."
 category: "Identity & Access"
 ---
 

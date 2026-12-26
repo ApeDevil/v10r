@@ -556,11 +556,9 @@ $effect(() => {
 	}
 	@keyframes settle {
 		from {
-			opacity: 0.55;
 			transform: scale(0.94);
 		}
 		to {
-			opacity: 1;
 			transform: none;
 		}
 	}
@@ -672,7 +670,7 @@ $effect(() => {
 	.scale :global(.modes td) {
 		white-space: nowrap;
 	}
-	.scale :global(.meters li[data-off]) {
+	.scale :global(.meters li[data-off] .meter) {
 		opacity: 0.6;
 	}
 	.scale :global(.meter),

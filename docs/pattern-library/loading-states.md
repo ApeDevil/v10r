@@ -1,6 +1,6 @@
 ---
 title: "Loading states"
-description: "Defines visual feedback for initial load, navigation, data fetch, action, and streaming states using skeleton screens and a navigation progress bar."
+description: "Shows that something is loading, with a placeholder in the shape of what is coming."
 category: "App Shell & Navigation"
 ---
 

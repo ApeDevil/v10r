@@ -87,7 +87,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 
 	const recentNotifications = await loadRecentNotifications(locals.user.id, locals.locale);
 
-	return { title: 'Pipeline - Notifications - Showcases', recentNotifications };
+	return { recentNotifications };
 };
 
 export const actions: Actions = {

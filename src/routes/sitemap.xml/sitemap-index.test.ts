@@ -18,13 +18,17 @@ describe('the sitemap index', () => {
 });
 
 describe('the discovery files the build writes', () => {
-	it('prerenders robots.txt, llms.txt, the index and the pages sitemap, and leaves the blog sitemap to run time', async () => {
+	it('prerenders robots.txt, llms.txt with its area files, the index and the pages sitemap, and leaves the blog sitemap to run time', async () => {
 		const prerendered = await Promise.all(
-			['../robots.txt/+server', '../llms.txt/+server', './+server', '../sitemap-pages.xml/+server'].map(
-				async (route) => ((await import(route)) as { prerender?: boolean }).prerender,
-			),
+			[
+				'../robots.txt/+server',
+				'../llms.txt/+server',
+				'../llms/[area].txt/+server',
+				'./+server',
+				'../sitemap-pages.xml/+server',
+			].map(async (route) => ((await import(route)) as { prerender?: boolean }).prerender),
 		);
-		expect(prerendered).toEqual([true, true, true, true]);
+		expect(prerendered).toEqual([true, true, true, true, true]);
 		expect(((await import('../sitemap-blog.xml/+server')) as { prerender?: boolean }).prerender).toBeUndefined();
 	}, 60_000);
 

@@ -1,3 +1,7 @@
+---
+description: "How to know, with stated confidence, that software does what it should and is fit for its use."
+---
+
 # Software Assurance
 
 Software Assurance is the discipline of knowing, with stated confidence, that software does what
