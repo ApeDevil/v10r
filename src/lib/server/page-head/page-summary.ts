@@ -22,11 +22,7 @@ const OWN_DESCRIPTIONS: Readonly<Record<string, LabelFn>> = {
 	'/showcases/ui/decorative/backgrounds': m.showcase_ui_decorative_backgrounds_summary,
 	'/showcases/ui/typography': m.showcase_ui_typography_summary,
 	'/showcases/ui/tokens': m.showcase_ui_tokens_summary,
-	'/showcases/3d/static-scene': m.showcase_3d_static_description,
-	'/showcases/3d/animated-scene': m.showcase_3d_animated_description,
 	'/showcases/3d/compose': m.showcase_3d_compose_description,
-	'/showcases/3d/produce': m.showcase_3d_produce_description,
-	'/showcases/3d/mcp': m.showcase_3d_mcp_description,
 };
 
 /** Pages outside the showcase cards that need words of their own. */
