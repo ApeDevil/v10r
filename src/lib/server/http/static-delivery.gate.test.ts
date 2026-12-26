@@ -82,6 +82,10 @@ describe('static delivery gate', () => {
 	const VISITOR_READ = /\blocals\b|\bcookies\b|\brequest\b|searchParams|url\.search|getClientAddress/;
 	const pageComponent = (route: string) => readFileSync(join(PUBLIC_DIR, route, '+page.svelte'), 'utf8');
 	const pageServer = (route: string) => readFileSync(join(PUBLIC_DIR, route, '+page.server.ts'), 'utf8');
+	const visitorIndependentLoads = (route: string) =>
+		(pageServer(route).match(/export (?:const|async function|function) load\b.*/g) ?? []).every((declaration) =>
+			/^export const load: PageServerLoad = async \(\) => \{/.test(declaration),
+		);
 	const readingLayouts = (route: string) =>
 		route.split('/').flatMap((_, index, parts) => {
 			const dir = join(PUBLIC_DIR, ...parts.slice(1, index + 1));
@@ -95,7 +99,7 @@ describe('static delivery gate', () => {
 	it('a form page written as a file never reads the visitor (#414)', () => {
 		for (const route of FORM_PAGE_FILES) {
 			expect(DYNAMIC_PUBLIC_ROUTES[route], route).toBe('form');
-			expect(pageServer(route), route).toMatch(/export const load: PageServerLoad = async \(\) => \{/);
+			expect(visitorIndependentLoads(route), route).toBe(true);
 			expect(pageServer(route), route).not.toMatch(/Date\.now|new Date|Math\.random|randomUUID|getRequestEvent/);
 			expect(existsSync(join(PUBLIC_DIR, route, '+page.ts')), route).toBe(false);
 			expect(pageComponent(route), `${route}: a file has no account`).not.toMatch(
@@ -110,7 +114,7 @@ describe('static delivery gate', () => {
 			expect(FORM_PAGE_FILES, route).not.toContain(route);
 			expect(dynamicPublicRoute(route), route).toBe(route);
 			const server = existsSync(join(PUBLIC_DIR, route, '+page.server.ts')) ? pageServer(route) : '';
-			if (server) expect(server, route).toMatch(/export const load: PageServerLoad = async \(\) => \{/);
+			if (server) expect(visitorIndependentLoads(route), route).toBe(true);
 			expect(server, route).not.toMatch(/Date\.now|new Date|Math\.random|randomUUID|getRequestEvent/);
 			const account = pageComponent(route).match(/(?:page\.data|\bdata)\.(?!form\b)\w+/g);
 			expect(new Set(account?.map((read) => read.split('.').at(-1))), route).toEqual(new Set(['session']));
