@@ -1,6 +1,6 @@
 ---
 title: "Portable interactive experience"
-description: "One interactive piece works on the website, in chat apps and for browser agents."
+description: "One interactive demo that works on the website and inside AI chats."
 category: "AI"
 ---
 

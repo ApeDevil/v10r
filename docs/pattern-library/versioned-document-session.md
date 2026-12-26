@@ -1,6 +1,6 @@
 ---
 title: "Versioned document session"
-description: "Edits are saved with their version, so two editors never overwrite each other unnoticed."
+description: "Saves while you type, and never overwrites someone else's changes."
 category: "Durable Execution"
 ---
 

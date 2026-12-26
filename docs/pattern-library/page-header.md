@@ -1,6 +1,6 @@
 ---
 title: "Page header"
-description: "Each page draws its own breadcrumbs, title and actions inside the content area."
+description: "The same title, path and buttons at the top of every page."
 category: "App Shell & Navigation"
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Modals & layer stack"
-description: "Dialogs and menus share one stack, so Escape closes only the top layer and focus returns to its opener."
+description: "Dialogs and menus that close one at a time and return you to where you were."
 category: "App Shell & Navigation"
 ---
 

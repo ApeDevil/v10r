@@ -1,6 +1,6 @@
 ---
 title: "Cross-device debug pairing"
-description: "An admin pairs a phone by QR code to see its page views without signing in on it."
+description: "Links your phone to your computer for a short time to follow what the phone does."
 category: "Admin & Privacy"
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "OAuth sign-in"
-description: "People sign in with GitHub or Google, and provider tokens are encrypted when stored."
+description: "Sign-in with a GitHub or Google account."
 category: "Identity & Access"
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Provider registry & routing"
-description: "Each AI turn picks a provider and moves to the next one when a limit is reached."
+description: "Picks an AI model for each question and switches when one is not available."
 category: "AI"
 ---
 

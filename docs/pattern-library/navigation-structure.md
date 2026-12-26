@@ -1,6 +1,6 @@
 ---
 title: "Navigation structure & progressive disclosure"
-description: "A click on a menu item always navigates, and its subpages open on hover or behind a chevron."
+description: "A menu where a click always opens the page and its subpages appear when you need them."
 category: "App Shell & Navigation"
 ---
 

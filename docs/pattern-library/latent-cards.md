@@ -1,6 +1,6 @@
 ---
 title: "Latent Cards — actions that rest neutral and wake on intent"
-description: "The actions on a card rest in a neutral colour and light up when someone turns to the card."
+description: "Cards whose buttons stay quiet until you point at the card."
 category: "UI Components & Design System"
 ---
 

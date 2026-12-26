@@ -1,6 +1,6 @@
 ---
 title: "Service-worker caching contract"
-description: "The service worker caches only hashed files and icons, and a kill switch can remove it."
+description: "Shows a helpful page when the connection is gone."
 category: "PWA"
 ---
 

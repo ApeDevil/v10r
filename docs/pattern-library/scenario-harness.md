@@ -1,6 +1,6 @@
 ---
 title: "Performance scenario harness"
-description: "Typical paths are tested under one bad condition at a time, such as a service that hangs."
+description: "Tests how the app copes when something is slow or broken."
 category: "Velocity Measurement"
 ---
 

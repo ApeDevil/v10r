@@ -1,6 +1,6 @@
 ---
 title: "Jobs and scheduling"
-description: "A registry says which jobs run and how often, and any host only has to supply the clock."
+description: "Runs regular work in the background, such as a nightly clean-up."
 category: "Jobs & Scheduling"
 ---
 

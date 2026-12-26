@@ -1,6 +1,6 @@
 ---
 title: "Explosive Discovery — nested depth for dense menus and pages"
-description: "A crowded menu or page is regrouped into a few directions that open step by step."
+description: "A way to tidy crowded menus: a few clear directions first, details on demand."
 category: "UI Components & Design System"
 ---
 

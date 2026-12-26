@@ -6,9 +6,11 @@ import * as m from '#lib/paraglide/messages.js';
  * Expanded mode: Icons + labels
  */
 
-import { adminNavItem, navItems } from '#lib/nav/index.ts';
+import { deLocalizeHref } from '#lib/i18n/index.ts';
+import { activeNavHref, adminNavItem, navItems } from '#lib/nav/index.ts';
 import { getSidebar } from '#lib/state/sidebar.svelte.ts';
 import { cn } from '#lib/utils/cn.ts';
+import { page } from '$app/state';
 import NavItem from './NavItem.svelte';
 
 interface Props {
@@ -24,6 +26,7 @@ const sidebar = getSidebar();
 
 const isExpanded = $derived(forceExpanded || sidebar.expanded);
 const effectiveItems = $derived(isAdmin ? [...navItems, adminNavItem] : navItems);
+const activeHref = $derived(activeNavHref(deLocalizeHref(page.url.pathname), effectiveItems));
 </script>
 
 <nav class={cn('flex-1 overflow-y-auto p-2 scrollbar-nav', className)} aria-label={m.shell_main_navigation()}>
@@ -34,6 +37,7 @@ const effectiveItems = $derived(isAdmin ? [...navItems, adminNavItem] : navItems
 					href={item.href}
 					icon={item.icon}
 					label={item.label}
+					active={item.href === activeHref}
 					children={item.children}
 					menu={item.menu}
 					forceExpanded={isExpanded}

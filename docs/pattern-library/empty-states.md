@@ -1,6 +1,6 @@
 ---
 title: "Empty states"
-description: "A screen with no data shows an icon, a title, an explanation and the next step."
+description: "What a page says when there is nothing to show yet, and what to do next."
 category: "App Shell & Navigation"
 ---
 

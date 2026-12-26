@@ -1,6 +1,6 @@
 ---
 title: "Multi-client core"
-description: "One layer of business logic serves pages, AI tools, the REST API and background jobs through thin adapters."
+description: "Write a feature once and use it from the website, an API, background jobs and an AI assistant."
 category: "Architecture & Request Pipeline"
 ---
 

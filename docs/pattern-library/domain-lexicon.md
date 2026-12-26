@@ -1,6 +1,6 @@
 ---
 title: "Domain Lexicon"
-description: "One reviewed list links everyday words in three languages to the patterns they mean."
+description: "Knows which everyday words mean the same thing, in several languages."
 category: "AI"
 ---
 

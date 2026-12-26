@@ -1,6 +1,6 @@
 ---
 title: "Temporal data modeling"
-description: "Four ways to keep history in a table are used only as far as a real question needs them."
+description: "Remembers what was true when, for data that changes over time."
 category: "Databases & Storage"
 ---
 

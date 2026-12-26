@@ -1,6 +1,6 @@
 ---
 title: "Resource anchor integrity"
-description: "The build fails when a link points to a heading or a file that does not exist."
+description: "Finds links that point to a section that no longer exists."
 category: "Truth & Evidence"
 ---
 

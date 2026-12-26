@@ -1,6 +1,6 @@
 ---
 title: "In-app SSE stream & notification center"
-description: "New notifications appear at once over a server-sent event stream."
+description: "New notifications appear at once, without reloading the page."
 category: "Notifications"
 ---
 

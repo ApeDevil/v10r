@@ -1,6 +1,6 @@
 ---
 title: "AG-UI endpoint over the turn stream"
-description: "The existing assistant also answers clients that speak the AG-UI protocol."
+description: "Connects an existing AI assistant to other chat apps."
 category: "AI"
 ---
 

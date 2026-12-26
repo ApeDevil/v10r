@@ -1,6 +1,6 @@
 ---
 title: "Bounded address space"
-description: "The number of addresses a crawler can make the server draw is small and fixed."
+description: "Stops crawlers from finding endless pages and running up the bill."
 category: "Architecture & Request Pipeline"
 ---
 

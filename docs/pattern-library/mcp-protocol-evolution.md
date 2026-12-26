@@ -1,6 +1,6 @@
 ---
 title: "MCP protocol evolution"
-description: "One endpoint speaks both generations of the MCP protocol through the official TypeScript SDK."
+description: "Serves old and new versions of the AI tool protocol from one address."
 category: "Architecture & Request Pipeline"
 ---
 

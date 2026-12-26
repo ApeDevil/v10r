@@ -1,6 +1,6 @@
 ---
 title: "Bounded observability"
-description: "Logs grow with time and not with traffic, because repeats are counted instead of written."
+description: "Keeps logs small even when many things go wrong at once."
 category: "Architecture & Request Pipeline"
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Turn trace as OpenTelemetry GenAI spans"
-description: "AI turns are exported as OpenTelemetry spans that contain no message text."
+description: "Shows how an AI assistant behaves in daily use."
 category: "AI"
 ---
 

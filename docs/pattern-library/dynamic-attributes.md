@@ -1,6 +1,6 @@
 ---
 title: "Dynamic attributes"
-description: "Users add their own labelled fields to a record, and renaming one never loses data."
+description: "Lets people add their own fields to a record."
 category: "Forms & Validation"
 ---
 

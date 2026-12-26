@@ -1,6 +1,6 @@
 ---
 title: "Self-Expressive Refactoring"
-description: "A codebase is reworked in small safe steps until its names, structure and rules explain it."
+description: "Steps to turn code that is hard to read into code that explains itself."
 category: "Truth & Evidence"
 ---
 

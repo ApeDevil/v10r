@@ -1,6 +1,6 @@
 ---
 title: "Bot decision & abuse audit"
-description: "Every anti-abuse check answers with the same type of decision, and each blocked request is logged once."
+description: "Records why a request was refused as a bot, so mistakes can be found."
 category: "Anti-Abuse"
 ---
 

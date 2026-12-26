@@ -1,6 +1,6 @@
 ---
 title: "Software Assurance"
-description: "Evidence with a stated scope shows that software does what it should and is fit for its use."
+description: "Says what has been checked, how it was checked, and what is still open."
 category: "Truth & Evidence"
 ---
 

@@ -104,7 +104,7 @@ The owner of a text decides whether it is offered narration, at the stage where 
 | Cost Efficiency (`/ced`) | the page's server load (`ced/+page.server.ts`) passes each drawn perspective through `narrateHtml` | automatically, per section, and one reading per perspective, named by it; the page places one template |
 | Software Assurance (`/assurance`) | the page's server load (`assurance/+page.server.ts`) passes each drawn perspective through `narrateHtml` | automatically, per section, and one reading per perspective, named by it; the page places one template. Tables, the invariant formula and the record list are not read; the policy offers 16 section controls and 5 perspective readings (en, de and ru alike) |
 | Architecture Studio overview (`/studio/architecture`) | the page's server load (`studio/architecture/+page.server.ts`) draws Principles, Cost at scale, Fit at scale and Evidence labs and passes each through `narrateHtml` | automatically, per section, in the page's language with the registry's English text marked `lang="en"`; the page places one template |
-| Landing page (`/`) | the page's one reading (`_sections/home-reading.ts`), drawn on the server | the Instantiate section's heading, line and explanation: about 50 words, an `always` reading (below) |
+| Landing page (`/`) | the page's one reading (`_sections/home-reading.ts`), drawn on the server | the "Use it with your agent" section's heading, line and explanation: about 50 words, an `always` reading (below) |
 | Code Garden (`/code-garden`) | the page's inventory (`code-garden/reading-targets.ts`) | hand-composed sections drawn with `ReadAloud`; equivalent to `always` on each listed section |
 
 Code Garden keeps its inventory for now. Its perspectives are drawn in the build like `/ced`'s and
@@ -668,8 +668,8 @@ check and stays unverified until someone records it:
    document": the title, the description once, then every section to the last one without pressing
    again; press "Read aloud" on a section while it reads: the document stops. Then
    `/de/workflows/ai-project-folder` with a German voice installed.
-2. The landing page (`/`, `/de`, `/ru`): "Read aloud" under Instantiate reads the heading, its line
-   and the paragraph below the cards, nothing from the cards. `/ced`: "Read aloud" under Overview's
+2. The landing page (`/`, `/de`, `/ru`): "Read aloud" under "Use it with your agent" reads the heading, its
+   line and the paragraph below, not the command and not the example sites. `/ced`: "Read aloud" under Overview's
    question reads Overview only; switch to System flow while it reads: it stops.
    `/studio/architecture` (and `/de`): "Read aloud" beside Principles reads the heading, its line
    and the ten rules, and stops before Decision records; Evidence labs on `/de` speaks the German

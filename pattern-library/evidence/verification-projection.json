@@ -4,21 +4,21 @@
 	"registry": "2150a9b8ba01f750",
 	"summary": {
 		"maturity": {
-			"planned": 7,
-			"implemented": 25,
-			"demonstrated": 162,
+			"planned": 6,
+			"implemented": 17,
+			"demonstrated": 171,
 			"proven": 2
 		},
 		"health": {
 			"not-run": 5,
-			"stale": 75,
+			"stale": 55,
 			"unscoped": 9,
 			"unverified-showcase": 171
 		},
 		"invariants": {
-			"verified": 76,
-			"partial": 272,
-			"unverified": 89,
+			"verified": 80,
+			"partial": 275,
+			"unverified": 82,
 			"failing": 0
 		}
 	},
@@ -202,20 +202,10 @@
 			]
 		},
 		"middleware-hook-chain": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
 			"invariants": [],
 			"health": [
-				{
-					"evidence": "middleware-hook-chain/handle-chain-order",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "middleware-hook-chain/hook-answers-by-returning",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "middleware-hook-chain/api-write-any-spelling",
 					"state": "stale",
@@ -226,23 +216,27 @@
 				{
 					"evidence": "middleware-hook-chain/handle-chain-order",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "middleware-hook-chain/hook-answers-by-returning",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -259,106 +253,87 @@
 			]
 		},
 		"rest-api-conventions": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
 			"invariants": [],
-			"health": [
-				{
-					"evidence": "rest-api-conventions/csrf-transport-gate",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "rest-api-conventions/bounded-body",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "rest-api-conventions/rate-limit-posture",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "rest-api-conventions/api-error-envelope",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "rest-api-conventions/bounded-pagination",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "rest-api-conventions/page-parameter-gate",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "rest-api-conventions/csrf-transport-gate",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "rest-api-conventions/bounded-body",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "rest-api-conventions/rate-limit-posture",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "rest-api-conventions/api-error-envelope",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "rest-api-conventions/bounded-pagination",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "rest-api-conventions/page-parameter-gate",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
@@ -3241,58 +3216,48 @@
 					"by": [
 						"read-aloud/eligibility-policy",
 						"read-aloud/pipeline-narration",
-						"read-aloud/composed-narration",
-						"read-aloud/read-aloud-browser"
+						"read-aloud/composed-narration"
 					],
-					"gap": "the policy itself: the threshold boundary, sums of blocks, language weighing for de and ru, link-only blocks, overrides and determinism; on synthetic blocks; rendered markdown: one control per substantial section at the boundary, subsections read with their section, the highest rank as section rank, code/tables/link lists not counted, the lead without a control, author overrides, a newly added section inheriting, no change without narration; build-rendered markup: sections drawn in their own <section> decided by the policy, a newly added composed section inheriting, tables/code/skipped parts not counted, heading overrides, per-language template; the markup written back unchanged; on synthetic fragments; a built docs page shows one control per substantial h2 beside its heading, none on a short section or a subsection, no duplicates; /ced shows controls decided from its drawn perspectives; mocked speech, Chromium only"
+					"gap": "the policy itself: the threshold boundary, sums of blocks, language weighing for de and ru, link-only blocks, overrides and determinism; on synthetic blocks; rendered markdown: one control per substantial section at the boundary, subsections read with their section, the highest rank as section rank, code/tables/link lists not counted, the lead without a control, author overrides, a newly added section inheriting, no change without narration; build-rendered markup: sections drawn in their own <section> decided by the policy, a newly added composed section inheriting, tables/code/skipped parts not counted, heading overrides, per-language template; the markup written back unchanged; on synthetic fragments"
 				},
 				{
 					"invariant": "read-aloud#whole-reading",
 					"inherited": false,
 					"status": "partial",
 					"by": [
-						"read-aloud/composed-narration",
-						"read-aloud/read-aloud-browser"
+						"read-aloud/composed-narration"
 					],
-					"gap": "a whole-document place before the lead with two template models, offered where every section is short and not on a document of code, never sections marked skipped, a document marked never without one; a region reading named by its label; on synthetic documents; a built docs page reads title, description, every section and the last one in order, no table cell or code listing, no block twice in a row, each section block once; switching with section controls and pagehide; a document of short sections; English on /ru, German words for a German tutorial; 44 px and no overflow on a phone; absent without script; mocked speech, Chromium only"
+					"gap": "a whole-document place before the lead with two template models, offered where every section is short and not on a document of code, never sections marked skipped, a document marked never without one; a region reading named by its label; on synthetic documents"
 				},
 				{
 					"invariant": "read-aloud#reader-starts-reading",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"read-aloud/read-aloud-browser"
-					],
-					"gap": "start, Stop, switching between controls, a perspective change and client-side route changes, including one between two documents that re-wires the new one; with speechSynthesis mocked, in Chromium only; a /ced perspective switch stops its reading"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "read-aloud#on-device-voice-only",
 					"inherited": false,
 					"status": "partial",
 					"by": [
-						"read-aloud/local-voice-choice",
-						"read-aloud/read-aloud-browser"
+						"read-aloud/local-voice-choice"
 					],
-					"gap": "the choice itself: only localService voices, exact tag before language, null when none; a chosen voice honoured only while listed, on-device and of its language; on synthetic voice lists; a network-only voice list speaks nothing and offers Voice setup, recovering on voiceschanged; a chosen voice is honoured and a stale, foreign or unreadable choice falls back; mocked voices"
+					"gap": "the choice itself: only localService voices, exact tag before language, null when none; a chosen voice honoured only while listed, on-device and of its language; on synthetic voice lists"
 				},
 				{
 					"invariant": "read-aloud#rendered-prose-only",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"read-aloud/read-aloud-browser"
-					],
-					"gap": "the Code Garden introduction in German and English blocks in reading order without breadcrumbs, control or label; a docs section read with its subsection and stopping before the next, in English on /de; a German tutorial with German voices; mocked playback; a /ced perspective read whole without other perspectives' text or code names; the landing page's heading, line and explanation without its cards in en, de and ru"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "read-aloud#nothing-leaves-the-device",
 					"inherited": false,
 					"status": "partial",
 					"by": [
-						"read-aloud/read-aloud-browser",
 						"read-aloud/voice-assistance-browser"
 					],
-					"gap": "no request after activation except same-origin scripts, and with Voice Assistance open only its same-origin guidance file; nothing requested and no voice listed before a reader asks; with speechSynthesis mocked, so a real engine's own traffic is not observed; reading and Voice Assistance contact no other origin; declining the download offer sends nothing and keeps nothing; after agreement only api.github.com and huggingface.co are contacted, and a model that is not the pinned one is refused and not kept (stand-in responses, no real download)"
+					"gap": "reading and Voice Assistance contact no other origin; declining the download offer sends nothing and keeps nothing; after agreement only api.github.com and huggingface.co are contacted, and a model that is not the pinned one is refused and not kept (stand-in responses, no real download)"
 				},
 				{
 					"invariant": "read-aloud#reading-without-it",
@@ -3301,40 +3266,32 @@
 					"by": [
 						"read-aloud/garden-inventory",
 						"read-aloud/pipeline-narration",
-						"read-aloud/composed-narration",
-						"read-aloud/read-aloud-browser"
+						"read-aloud/composed-narration"
 					],
-					"gap": "every control in the built /code-garden HTML starts hidden, and the controls match the inventory exactly in en, de and ru; pipeline controls start hidden and carry no hydration markers; author raw HTML never survives sanitizing; whole and section places start hidden; no visible control and fragment navigation intact without script; Voice setup without speechSynthesis"
+					"gap": "every control in the built /code-garden HTML starts hidden, and the controls match the inventory exactly in en, de and ru; pipeline controls start hidden and carry no hydration markers; author raw HTML never survives sanitizing; whole and section places start hidden"
 				},
 				{
 					"invariant": "read-aloud#state-never-stuck",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"read-aloud/read-aloud-browser"
-					],
-					"gap": "completion, an utterance failure (reported in Voice Assistance with its code), cancellation and a late voice list return the control to a true state and name"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "read-aloud#reading-controls-in-place",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"read-aloud/read-aloud-browser"
-					],
-					"gap": "no group on a quiet page, one beside the reading control; pause speaks nothing, resume speaks the rest of the block from the reported word, twice in a row, and from the block's start without boundaries; each speed step re-speaks from that word at the new rate, none while paused, back to 1x after four, kept for the next reading; Stop, another control, completion with focus return and navigation remove it; keyboard; words in en, de and ru on docs, a tutorial, /code-garden, the landing page and /ced; 44 px and no overflow on phones; absent without speech synthesis; boundaries and playback mocked, Chromium only"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "read-aloud#voice-assistance",
 					"inherited": false,
 					"status": "partial",
 					"by": [
-						"read-aloud/read-aloud-browser",
 						"read-aloud/voice-assistance-browser",
 						"read-aloud/voice-condition",
 						"read-aloud/voice-assistance-markup"
 					],
-					"gap": "a network-only, empty, late or mixed-language voice list and an absent API open one dialog with the matching condition and missing languages in the page's language; setup opened on the platform the user agent names, another chosen by hand; Check voices again waits for a late list and returns the control without reading; Escape and Back to reading return focus; a failed utterance; fits a 360 px phone with 44 px targets in ru; mocked speech, Chromium only; a section reading's Change voice opens the shared dialog, and I hear nothing in it shows the checks, while the browser reports speech; a missing German voice offers setup and the optional download; mocked voices; the reported condition from what the browser lists: unsupported, pending, empty, network-only, missing languages of a mixed-language target, error, ready; counts; on synthetic voice lists; the build-drawn dialog in en, de and ru: one modal dialog with its own styles, every condition, view and platform, no script; Linux commands the reader runs and official and upstream links; previews in their own language"
+					"gap": "a section reading's Change voice opens the shared dialog, and I hear nothing in it shows the checks, while the browser reports speech; a missing German voice offers setup and the optional download; mocked voices; the reported condition from what the browser lists: unsupported, pending, empty, network-only, missing languages of a mixed-language target, error, ready; counts; on synthetic voice lists; the build-drawn dialog in en, de and ru: one modal dialog with its own styles, every condition, view and platform, no script; Linux commands the reader runs and official and upstream links; previews in their own language"
 				},
 				{
 					"invariant": "read-aloud#voice-choice",
@@ -3342,11 +3299,10 @@
 					"status": "partial",
 					"by": [
 						"read-aloud/local-voice-choice",
-						"read-aloud/read-aloud-browser",
 						"read-aloud/voice-assistance-browser",
 						"read-aloud/voice-choice-storage"
 					],
-					"gap": "a stale, network or foreign chosen voice falls back to the automatic choice; on synthetic voice lists; the reading controls' settings pause the reading and open Voices; a chosen on-device voice previews its fixed sentence, applies on resume, persists across a reload and resets to automatic; network voices are never offered; mocked speech, Chromium only; the same sample played and stopped with each voice, a chosen voice kept and used by the next reading; mocked voices; a choice per language kept, returned to automatic and forgotten; unreadable entries and missing storage read as no choice and never throw; storage stubbed"
+					"gap": "a stale, network or foreign chosen voice falls back to the automatic choice; on synthetic voice lists; the same sample played and stopped with each voice, a chosen voice kept and used by the next reading; mocked voices; a choice per language kept, returned to automatic and forgotten; unreadable entries and missing storage read as no choice and never throw; storage stubbed"
 				},
 				{
 					"invariant": "read-aloud#verified-provisioning",
@@ -3362,7 +3318,13 @@
 					"gap": "configuration then model fetched directly with anonymous options, kept with their digests only on a pin match; caps, 429/5xx, redirect and configuration refusals keep nothing; cancel; a storage refusal clears what was written; a kept model that no longer matches is detected; injected fetch, real SHA-256; every pinned upstream commit confirmed anonymously before any download; a removed commit stops it and is told apart from a blocked, rate-limited or unexpected answer; cancel; injected fetch; a runtime file fetched once from this site and read from the voice cache after that; over-cap or failed fetches keep nothing; a removed file told from a blocked one by a bodiless check; earlier versions pruned; in-memory Cache Storage; the runtime files are declared as an opt-in capability that no ordinary page loads, and the edge rule path matches every runtime file and nothing else; nothing requested before agreement or on opening the offer; the source check before a direct GET without body or cookie; a model that is not the pinned one refused and nothing kept; cancel; removed and blocked sources and runtime files told apart before any download; a corrupted kept voice deleted without a request; a second start after a reload transfers none of the runtime; upstream answered by stand-ins, Chromium on the dev server only"
 				}
 			],
-			"health": [],
+			"health": [
+				{
+					"evidence": "read-aloud/read-aloud-browser",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				}
+			],
 			"evidence": [
 				{
 					"evidence": "read-aloud/local-voice-choice",
@@ -3446,27 +3408,12 @@
 				{
 					"evidence": "read-aloud/read-aloud-browser",
 					"kind": "browser-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"read-aloud#section-eligibility",
-						"read-aloud#whole-reading",
-						"read-aloud#reader-starts-reading",
-						"read-aloud#on-device-voice-only",
-						"read-aloud#rendered-prose-only",
-						"read-aloud#nothing-leaves-the-device",
-						"read-aloud#reading-without-it",
-						"read-aloud#state-never-stuck",
-						"read-aloud#reading-controls-in-place",
-						"read-aloud#voice-assistance",
-						"read-aloud#voice-choice"
-					],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
@@ -3639,8 +3586,8 @@
 			]
 		},
 		"design-tokens": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
 			"invariants": [],
 			"health": [
 				{
@@ -3650,11 +3597,6 @@
 				},
 				{
 					"evidence": "design-tokens/token-scales",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "design-tokens/color-token-gate",
 					"state": "stale",
 					"detail": "the files, packages or declaration it verified changed since it ran"
 				},
@@ -3725,12 +3667,14 @@
 				{
 					"evidence": "design-tokens/color-token-gate",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
@@ -4239,17 +4183,12 @@
 			]
 		},
 		"locale-routing": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
 			"invariants": [],
 			"health": [
 				{
 					"evidence": "locale-routing/locale-matcher",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "locale-routing/blog-sitemap-locales",
 					"state": "stale",
 					"detail": "the files, packages or declaration it verified changed since it ran"
 				},
@@ -4285,12 +4224,14 @@
 				{
 					"evidence": "locale-routing/blog-sitemap-locales",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
@@ -4511,6 +4452,11 @@
 					"evidence": "pattern-index/explorer-browser",
 					"state": "stale",
 					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "pattern-index/atlas-browser",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
 				}
 			],
 			"evidence": [
@@ -4574,15 +4520,12 @@
 				{
 					"evidence": "pattern-index/atlas-browser",
 					"kind": "browser-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
@@ -9259,25 +9202,10 @@
 			]
 		},
 		"data-visualization": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
 			"invariants": [],
 			"health": [
-				{
-					"evidence": "data-visualization/viz-lifecycle",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "data-visualization/simple-chart-axis",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "data-visualization/heat-map-values",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "data-visualization/showcase-showcases-viz-charts",
 					"state": "unverified-showcase",
@@ -9347,34 +9275,40 @@
 				{
 					"evidence": "data-visualization/viz-lifecycle",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "data-visualization/simple-chart-axis",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "data-visualization/heat-map-values",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
@@ -12339,6 +12273,11 @@
 			],
 			"health": [
 				{
+					"evidence": "intent-preloading/intent-preload-browser",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
 					"evidence": "intent-preloading/showcase-showcases-velocity-interaction",
 					"state": "unverified-showcase",
 					"detail": "no executed check of the route"
@@ -12380,15 +12319,12 @@
 				{
 					"evidence": "intent-preloading/intent-preload-browser",
 					"kind": "browser-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
@@ -13061,14 +12997,17 @@
 			]
 		},
 		"no-waterfall-loading": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 3 of 3 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "no-waterfall-loading#no-accidental-waterfalls",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"no-waterfall-loading/velocity-measurements"
+					],
+					"gap": "Only the synthetic 'waterfall' showcase measurement: the parallel arm takes less than half the serial time with the same 4 origin calls; no latency-sensitive app path (e.g. sessionPopulate in hooks.server.ts) is asserted."
 				},
 				{
 					"invariant": "no-waterfall-loading#no-hot-path-n-plus-one",
@@ -13085,11 +13024,6 @@
 			],
 			"health": [
 				{
-					"evidence": "no-waterfall-loading/velocity-measurements",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
 					"evidence": "no-waterfall-loading/query-count-scaling-gate",
 					"state": "stale",
 					"detail": "the files, packages or declaration it verified changed since it ran"
@@ -13104,12 +13038,16 @@
 				{
 					"evidence": "no-waterfall-loading/velocity-measurements",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"no-waterfall-loading#no-accidental-waterfalls"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -13911,8 +13849,8 @@
 			]
 		},
 		"data-movement-efficiency": {
-			"maturity": "planned",
-			"reason": "stated; no applicable conformance evidence",
+			"maturity": "demonstrated",
+			"reason": "conformance evidence shows an implementation following it; a principle is applied, never \"implemented\" or \"proven\"",
 			"invariants": [
 				{
 					"invariant": "data-movement-efficiency#moved-when-used",
@@ -13929,8 +13867,11 @@
 				{
 					"invariant": "data-movement-efficiency#every-class-bounded",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"data-movement-efficiency/served-file-class"
+					],
+					"gap": "classifies the built output's files and fails on a kind no class declares; the ceilings themselves are held by validate:build on a production build, and requests per view are counted (median_route_files) but not ratcheted (inventory finding 42)"
 				},
 				{
 					"invariant": "data-movement-efficiency#sent-once",
@@ -13941,8 +13882,11 @@
 				{
 					"invariant": "data-movement-efficiency#declared-type",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"data-movement-efficiency/extensionless-json-type"
+					],
+					"gap": "the written routing table gives the prerendered extensionless endpoints a JSON content type; what the CDN then encodes in production is not observed"
 				}
 			],
 			"health": [
@@ -13962,17 +13906,7 @@
 					"detail": "the files, packages or declaration it verified changed since it ran"
 				},
 				{
-					"evidence": "data-movement-efficiency/served-file-class",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
 					"evidence": "data-movement-efficiency/graph-seed-vector-once",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "data-movement-efficiency/extensionless-json-type",
 					"state": "stale",
 					"detail": "the files, packages or declaration it verified changed since it ran"
 				},
@@ -14039,12 +13973,16 @@
 				{
 					"evidence": "data-movement-efficiency/served-file-class",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"data-movement-efficiency#every-class-bounded"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -14061,12 +13999,16 @@
 				{
 					"evidence": "data-movement-efficiency/extensionless-json-type",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"data-movement-efficiency#declared-type"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -15033,32 +14975,41 @@
 			]
 		},
 		"latency-tracing": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 2 of 5 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "latency-tracing#span-cost-capped",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"latency-tracing/request-timing-unit"
+					],
+					"gap": "asserts the span list stops at MAX_SPANS; per-span overhead is not measured"
 				},
 				{
 					"invariant": "latency-tracing#unattributed-is-floor",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"latency-tracing/request-timing-unit"
+					]
 				},
 				{
 					"invariant": "latency-tracing#detail-only-insiders",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"latency-tracing/request-timing-disclosure"
+					]
 				},
 				{
 					"invariant": "latency-tracing#span-names-sanitized",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"latency-tracing/request-timing-unit"
+					]
 				},
 				{
 					"invariant": "latency-tracing#coverage-stated",
@@ -15069,21 +15020,6 @@
 			],
 			"health": [
 				{
-					"evidence": "latency-tracing/request-timing-unit",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "latency-tracing/handle-chain-tracer-outermost",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "latency-tracing/request-timing-disclosure",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
 					"evidence": "latency-tracing/showcase-showcases-observability-overview",
 					"state": "unverified-showcase",
 					"detail": "no executed check of the route"
@@ -15093,23 +15029,33 @@
 				{
 					"evidence": "latency-tracing/request-timing-unit",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"verifies": [
+						"latency-tracing#unattributed-is-floor",
+						"latency-tracing#span-names-sanitized"
+					],
+					"partial": [
+						"latency-tracing#span-cost-capped",
+						"latency-tracing#detail-only-insiders"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "latency-tracing/handle-chain-tracer-outermost",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -15126,12 +15072,16 @@
 				{
 					"evidence": "latency-tracing/request-timing-disclosure",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"latency-tracing#detail-only-insiders"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
@@ -19643,99 +19593,109 @@
 			"evidence": []
 		},
 		"static-delivery": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 3 of 4 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "static-delivery#file-unless-declared",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"static-delivery/static-delivery-gate"
+					],
+					"gap": "Reads every public route file: a route saying prerender = false must be declared, and a declared route must say it; the built output itself is checked by the routing-table test."
 				},
 				{
 					"invariant": "static-delivery#declared-state-only",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"static-delivery/static-delivery-routes"
+					],
+					"gap": "The written routing table sends declared request state and visitor cookies to the function and answers device cookies and undeclared parameters from the file; checked on a synthetic table, not on Vercel's router."
 				},
 				{
 					"invariant": "static-delivery#request-state-budgeted",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"static-delivery/render-budget"
+					]
 				},
 				{
 					"invariant": "static-delivery#dynamic-render-budgeted",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"static-delivery/render-budget",
+						"static-delivery/dynamic-render-budget-hook"
+					],
+					"gap": "The per-page instance counter refuses past its limit, and each account has a counter of its own; where it runs in the request is asserted by the hook test.; Past the budget the hook answers 503 without calling resolve; that it runs after sessionPopulate is held by the handle-chain gate."
 				}
 			],
-			"health": [
-				{
-					"evidence": "static-delivery/static-delivery-gate",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "static-delivery/static-delivery-routes",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "static-delivery/render-budget",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "static-delivery/dynamic-render-budget-hook",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "static-delivery/static-delivery-gate",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"static-delivery#file-unless-declared",
+						"static-delivery#request-state-budgeted"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "static-delivery/static-delivery-routes",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"static-delivery#declared-state-only"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "static-delivery/render-budget",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"verifies": [
+						"static-delivery#request-state-budgeted"
+					],
+					"partial": [
+						"static-delivery#dynamic-render-budgeted"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "static-delivery/dynamic-render-budget-hook",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"static-delivery#dynamic-render-budgeted"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]

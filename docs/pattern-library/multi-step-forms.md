@@ -1,6 +1,6 @@
 ---
 title: "Multi-step and dynamic forms"
-description: "A wizard validates each step, lists of fields grow, and one choice narrows the next."
+description: "Long forms split into steps, with lists that grow and fields that depend on each other."
 category: "Forms & Validation"
 ---
 

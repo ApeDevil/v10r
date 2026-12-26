@@ -1,6 +1,6 @@
 ---
 title: "Form draft recovery"
-description: "What someone typed into a form is kept in the browser and offered back after a crash."
+description: "Brings back what you typed when a page closes too early."
 category: "Forms & Validation"
 ---
 

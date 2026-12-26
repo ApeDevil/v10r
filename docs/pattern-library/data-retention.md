@@ -1,6 +1,6 @@
 ---
 title: "Data retention policy & purge jobs"
-description: "One schedule states how long each kind of record is kept, and jobs delete what is older."
+description: "Says how long each kind of data is kept, and deletes it on time."
 category: "Admin & Privacy"
 ---
 

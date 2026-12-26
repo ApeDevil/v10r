@@ -1,6 +1,6 @@
 ---
 title: "Hierarchical cache"
-description: "A read tries memory, then Redis, then the source, under one declared policy."
+description: "Keeps answers close at hand, so slow sources are asked less often."
 category: "Data Velocity"
 ---
 

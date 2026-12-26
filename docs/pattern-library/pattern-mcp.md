@@ -1,6 +1,6 @@
 ---
 title: "Pattern MCP"
-description: "A read-only local MCP server hands coding agents the patterns with their docs, code and tests."
+description: "Lets an AI coding tool on your computer read this library."
 category: "Architecture & Request Pipeline"
 ---
 

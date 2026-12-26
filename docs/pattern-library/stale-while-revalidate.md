@@ -1,6 +1,6 @@
 ---
 title: "Stale-while-revalidate"
-description: "A slightly old answer is served at once while a fresh one is fetched behind it."
+description: "Shows the last known answer at once and fetches a fresh one behind it."
 category: "Data Velocity"
 ---
 

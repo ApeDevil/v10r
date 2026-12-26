@@ -1,6 +1,6 @@
 ---
 title: "AI daily token budget"
-description: "A daily limit per user and for the whole site keeps AI use from running up a bill."
+description: "A daily limit on AI use, for each person and for the whole site."
 category: "Anti-Abuse"
 ---
 

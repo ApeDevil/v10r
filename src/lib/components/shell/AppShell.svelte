@@ -271,7 +271,8 @@ const searchItems = $derived<CommandPaletteItem[]>([
 		class={cn(
 			'flex-1 min-w-0 flex flex-col overflow-x-clip md:pl-[var(--sidebar-rail-width)]',
 			'transition-[padding] duration-fast motion-reduce:transition-none',
-			chatDocked && 'md:pr-[28rem]'
+			chatDocked && 'md:pr-[28rem]',
+			sidebar.pinned && 'beside-sidebar'
 		)}
 	>
 		{#if announcements.length > 0}
@@ -312,3 +313,16 @@ const searchItems = $derived<CommandPaletteItem[]>([
 {/if}
 
 <SessionMonitor />
+
+<style>
+	@media (min-width: 1024px) {
+		main.beside-sidebar,
+		:global(:root[data-sidebar-restore]) main {
+			padding-left: var(--sidebar-expanded-width);
+		}
+	}
+
+	:global(:root[data-sidebar-restore]) main {
+		transition: none;
+	}
+</style>

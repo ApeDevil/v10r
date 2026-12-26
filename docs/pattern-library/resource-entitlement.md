@@ -1,6 +1,6 @@
 ---
 title: "Resource Entitlement"
-description: "Public pages are free files for all, and costly work is limited per kind of caller."
+description: "Decides who may use something scarce, and how much of it."
 category: "Anti-Abuse"
 ---
 

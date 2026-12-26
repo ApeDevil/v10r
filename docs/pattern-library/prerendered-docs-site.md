@@ -1,6 +1,6 @@
 ---
 title: "Prerendered docs site"
-description: "The docs pages are built from the repository's Markdown files, and a broken page stops the build."
+description: "A documentation website built from plain text files."
 category: "Content & Blog"
 ---
 

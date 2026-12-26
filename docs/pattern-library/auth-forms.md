@@ -1,6 +1,6 @@
 ---
 title: "Auth forms"
-description: "The forms for signing in by magic link, code or OAuth are built directly on the Better Auth client."
+description: "Sign-in and sign-up forms that work without a password."
 category: "Forms & Validation"
 ---
 

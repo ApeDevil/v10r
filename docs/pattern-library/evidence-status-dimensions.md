@@ -1,6 +1,6 @@
 ---
 title: "Evidence status dimensions"
-description: "How sure we are is recorded as separate answers, never as one score."
+description: "Says how sure a result is, and why."
 category: "Truth & Evidence"
 ---
 

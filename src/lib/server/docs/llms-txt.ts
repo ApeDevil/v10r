@@ -158,6 +158,12 @@ export function buildLlmsTxt(manifest: DocsManifest, origin: string = PROD_ORIGI
 		'',
 		linkLine(
 			origin,
+			'/use-with-your-agent',
+			'Use it with your agent',
+			'One command, then what to ask and what comes back.',
+		),
+		linkLine(
+			origin,
 			'/showcases/mcp#connect',
 			'Connect the Pattern MCP',
 			'Which way to connect (hosted, local container or offline package) and the commands.',

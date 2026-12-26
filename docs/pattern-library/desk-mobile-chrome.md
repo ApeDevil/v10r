@@ -1,6 +1,6 @@
 ---
 title: "Desk mobile chrome"
-description: "On a phone the workspace shows its panels as tabs with one small bar of controls."
+description: "Makes a workspace with many panels usable on a phone."
 category: "Desk Workspace"
 ---
 

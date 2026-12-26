@@ -1,6 +1,6 @@
 ---
 title: "Shell layout"
-description: "The app frame has a collapsible sidebar, a content area and a footer, with no header across the top."
+description: "The frame around every page: menu, content and footer."
 category: "App Shell & Navigation"
 ---
 

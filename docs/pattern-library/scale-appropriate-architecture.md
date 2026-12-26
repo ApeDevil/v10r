@@ -1,6 +1,6 @@
 ---
 title: "Scale-Appropriate Architecture"
-description: "An architecture fits the demand it really has, with the least complexity and a way back."
+description: "Builds for the number of users you have, with a plan for more."
 category: "Architecture & Request Pipeline"
 ---
 

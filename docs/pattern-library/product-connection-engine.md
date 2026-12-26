@@ -1,6 +1,6 @@
 ---
 title: "Product composition engine"
-description: "3D parts with typed connectors join into one product that can be edited."
+description: "Joins 3D products where their connections really fit."
 category: "3D"
 ---
 

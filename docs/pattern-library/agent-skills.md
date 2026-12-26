@@ -1,6 +1,6 @@
 ---
 title: "Agent Skills generated from the pattern registry"
-description: "The pattern registry is turned into Agent Skills that any compatible agent can load."
+description: "Packs the library as instructions that AI coding tools can load."
 category: "Docs & Agent Experience"
 ---
 

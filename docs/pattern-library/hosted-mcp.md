@@ -1,6 +1,6 @@
 ---
 title: "Hosted MCP"
-description: "The pattern registry is served over HTTP through separate public, private and admin endpoints."
+description: "Offers this library to AI tools over the internet, read-only and without an account."
 category: "Architecture & Request Pipeline"
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Formatting & CLDR plural correctness"
-description: "Dates, numbers, currencies and plurals are formatted for the reader's language with the native Intl API."
+description: "Shows dates, numbers and prices the way each language writes them."
 category: "Internationalization (i18n)"
 ---
 

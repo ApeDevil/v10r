@@ -1,6 +1,6 @@
 ---
 title: "Node graphs"
-description: "D3 computes positions for networks, trees and Sankey diagrams, and Svelte draws them."
+description: "Draws networks, trees and flows with a tidy arrangement."
 category: "Data Viz"
 ---
 

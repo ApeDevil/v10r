@@ -1,6 +1,6 @@
 ---
 title: "Main-thread budget"
-description: "Heavy browser work moves to a worker only where a measurement shows that it helps."
+description: "Moves heavy calculations aside so that the page keeps responding."
 category: "Runtime Velocity"
 ---
 

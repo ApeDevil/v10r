@@ -1,6 +1,6 @@
 ---
 title: "Asset delivery pipeline"
-description: "Images and fonts are served so that they neither delay nor shift the page."
+description: "Keeps pictures and fonts from slowing a page down."
 category: "Runtime Velocity"
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Adaptive spatial rendering"
-description: "A small 3D model arrives as a drawing in the page and turns interactive where the device allows."
+description: "Draws the same 3D object as a picture, an animation or a full 3D view."
 category: "3D"
 ---
 

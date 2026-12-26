@@ -1,6 +1,6 @@
 ---
 title: "Deadline propagation"
-description: "Each request gets one time budget, and every step may use only what is left of it."
+description: "Gives every request a time limit that all its steps share."
 category: "Runtime Velocity"
 ---
 

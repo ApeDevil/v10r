@@ -54,46 +54,35 @@ Orchestration of state across app shell components: sidebar, modals, theme, toas
 
 ```typescript
 // src/lib/state/sidebar.svelte.ts
-import { browser } from '$app/env';
 import { getContext, setContext } from 'svelte';
+import { MediaQuery } from 'svelte/reactivity';
 
-interface SidebarState {
-  expanded: boolean;     // Rail vs full sidebar (desktop)
-  pinned: boolean;       // Stay expanded vs collapse on blur
-  mobileOpen: boolean;   // Drawer open (mobile)
-}
-
-const STORAGE_KEY = 'sidebar-state';
+export const SIDEBAR_PIN = { minWidth: 1024, openFrom: 1200 } as const;
+export const SIDEBAR_STORAGE_KEY = 'sidebar-state';
 const SIDEBAR_CTX = Symbol('sidebar');
 
 export function createSidebarState() {
-  // Load from localStorage
-  const stored = browser ? localStorage.getItem(STORAGE_KEY) : null;
-  const initial: SidebarState = stored
-    ? JSON.parse(stored)
-    : { expanded: false, pinned: false, mobileOpen: false };
-
-  let state = $state<SidebarState>(initial);
-
-  // Persist on change
-  $effect(() => {
-    if (browser) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        expanded: state.expanded,
-        pinned: state.pinned,
-        // Don't persist mobileOpen
-      }));
-    }
+  const state = $state({
+    choice: storedChoice(),   // open or closed, null until the visitor decides
+    peeking: false,           // expanded by a hover or a tap, never persisted
+    mobileOpen: false,
   });
+  const canPin = new MediaQuery(`(min-width: ${SIDEBAR_PIN.minWidth}px)`, false);
+  const startsOpen = new MediaQuery(`(min-width: ${SIDEBAR_PIN.openFrom}px)`, false);
+  const pinned = $derived(canPin.current && (state.choice ?? startsOpen.current));
 
   return {
-    get expanded() { return state.expanded; },
-    get pinned() { return state.pinned; },
+    get expanded() { return pinned || state.peeking; },
+    get pinned() { return pinned; },
     get mobileOpen() { return state.mobileOpen; },
 
-    expand() { state.expanded = true; },
-    collapse() { if (!state.pinned) state.expanded = false; },
-    togglePin() { state.pinned = !state.pinned; },
+    expand() { state.peeking = true; },
+    collapse() { state.peeking = false; },
+    togglePin() {
+      state.choice = !pinned;
+      state.peeking = false;
+      storeChoice(state.choice);   // the only write to localStorage
+    },
 
     openMobile() { state.mobileOpen = true; },
     closeMobile() { state.mobileOpen = false; },

@@ -1,6 +1,6 @@
 ---
 title: "Optimistic mutation"
-description: "The screen shows a change at once and takes back exactly that change if it fails."
+description: "Shows your change at once and takes it back if saving fails."
 category: "Interaction Velocity"
 ---
 

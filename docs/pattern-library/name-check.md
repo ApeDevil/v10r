@@ -1,6 +1,6 @@
 ---
 title: "Name check"
-description: "A proposed name is checked against trademarks, company registers and domains."
+description: "Checks whether a name is still free as a trademark, a company and a web address."
 category: "External Integrations"
 ---
 

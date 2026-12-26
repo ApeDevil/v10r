@@ -1,6 +1,6 @@
 ---
 title: "AI surfaces"
-description: "A read-only chatbot and an assistant that can act share one guard, and the route decides which one answers."
+description: "Two assistants: one that only answers, and one that can act after asking."
 category: "AI"
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Component-first UI system"
-description: "Components are built in layers, from styled atoms to page structure, and take every style from design tokens."
+description: "Ready-made buttons, fields, menus and cards that all look and behave alike."
 category: "UI Components & Design System"
 ---
 

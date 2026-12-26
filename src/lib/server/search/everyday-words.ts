@@ -13,6 +13,12 @@ export const EVERYDAY_WORDS: Readonly<Record<string, WordsByLanguage>> = {
 		de: 'Einführung, Überblick, Start, starten, anfangen, loslegen, beginnen',
 		ru: 'введение, обзор, начало, начать, старт',
 	},
+	'/tour': { en: 'tour, intro, how it works, start', de: 'Tour, Rundgang, Einstieg', ru: 'тур, обзор, начало' },
+	'/use-with-your-agent': {
+		en: 'connect, install, mcp, claude code, codex, ai agent',
+		de: 'verbinden, installieren, KI-Agent',
+		ru: 'подключить, установить, агент',
+	},
 	'/docs': {
 		en: 'documentation, guide, manual, help, start',
 		de: 'Dokumentation, Anleitung, Handbuch, Hilfe',

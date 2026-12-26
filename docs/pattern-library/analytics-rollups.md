@@ -1,6 +1,6 @@
 ---
 title: "Rollup & cleanup jobs"
-description: "Nightly jobs turn yesterday's events into daily totals and delete what is past its time."
+description: "Turns raw visits into daily totals and deletes the raw data."
 category: "Analytics"
 ---
 

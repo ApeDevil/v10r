@@ -1,6 +1,6 @@
 ---
 title: "Route guards & per-route authorization"
-description: "The server checks a user's permissions before a page or an endpoint answers."
+description: "Makes sure that only the right people can open a page."
 category: "Identity & Access"
 ---
 

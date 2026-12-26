@@ -1,6 +1,6 @@
 ---
 title: "Comment-Free Codebase"
-description: "Names, types, constraints and tests carry the meaning, and a comment stays only as an exception."
+description: "Code whose names explain it, so it needs almost no comments."
 category: "Docs & Agent Experience"
 ---
 

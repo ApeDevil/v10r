@@ -1,6 +1,6 @@
 ---
 title: "Desk workspace"
-description: "A workspace of panels can be split, dragged and restored, and fits a phone as well."
+description: "A workspace in the browser with panels you can move, resize and stack."
 category: "Desk Workspace"
 ---
 

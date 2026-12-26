@@ -1,6 +1,6 @@
 ---
 title: "Untrusted-content boundary"
-description: "Text from outside is marked as data for the AI, and sending anything out needs approval."
+description: "Stops hidden instructions in a text from steering the AI assistant."
 category: "AI"
 ---
 

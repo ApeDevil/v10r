@@ -1,6 +1,6 @@
 ---
 title: "Generative UI"
-description: "A model composes a screen from a fixed set of components, and anything else is refused."
+description: "An AI assistant puts together a small screen from approved building blocks."
 category: "AI"
 ---
 

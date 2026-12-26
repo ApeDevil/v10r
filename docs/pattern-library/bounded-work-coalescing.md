@@ -1,6 +1,6 @@
 ---
 title: "Bounded work coalescing"
-description: "Equal expensive requests share one run, and requests past a limit are refused early."
+description: "Shares expensive work between equal requests and limits how much runs at once."
 category: "Runtime Velocity"
 ---
 

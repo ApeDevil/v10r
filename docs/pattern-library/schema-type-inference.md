@@ -1,6 +1,6 @@
 ---
 title: "Schema and type inference"
-description: "Tables are defined in TypeScript, one Postgres schema per domain, and their types follow from them."
+description: "Describes the database once, so code that does not fit it is caught early."
 category: "Databases & Storage"
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "External service runtime"
-description: "A separately deployed service is reached through one server-only client with a generated contract."
+description: "Connects a separate service, written in another language, to the app safely."
 category: "Architecture & Request Pipeline"
 ---
 

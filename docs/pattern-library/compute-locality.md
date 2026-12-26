@@ -1,6 +1,6 @@
 ---
 title: "Compute and data locality"
-description: "A map of regions shows how far one request travels between its services."
+description: "Puts computing close to the data it uses."
 category: "Runtime Velocity"
 ---
 

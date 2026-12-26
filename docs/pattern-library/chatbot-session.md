@@ -1,6 +1,6 @@
 ---
 title: "Persistent minimizable chatbot session"
-description: "The conversation with the chatbot stays open while the reader moves from page to page."
+description: "Keeps a chat open while you move from page to page."
 category: "AI"
 ---
 

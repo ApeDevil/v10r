@@ -1,6 +1,6 @@
 ---
 title: "Update flow"
-description: "A new version loads with the next navigation, or one message offers a reload."
+description: "Updates an installed web app without interrupting anyone."
 category: "PWA"
 ---
 

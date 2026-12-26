@@ -1,6 +1,6 @@
 ---
 title: "Audit log"
-description: "Every privileged admin action is recorded with who, what and when, and records cannot be edited."
+description: "Records what administrators changed, and when."
 category: "Admin & Privacy"
 ---
 

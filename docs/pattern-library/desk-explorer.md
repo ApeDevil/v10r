@@ -1,6 +1,6 @@
 ---
 title: "Explorer panel"
-description: "One tree shows files from every source and offers only the actions that each one allows."
+description: "One file tree for documents that come from different places."
 category: "Desk Workspace"
 ---
 

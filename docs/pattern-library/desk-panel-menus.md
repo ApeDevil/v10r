@@ -1,6 +1,6 @@
 ---
 title: "Composed panel menus"
-description: "Each panel adds its commands to one menu, which the desktop and the phone both show."
+description: "Each panel brings its own menu to one shared place."
 category: "Desk Workspace"
 ---
 

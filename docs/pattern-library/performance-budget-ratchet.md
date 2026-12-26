@@ -1,6 +1,6 @@
 ---
 title: "Performance budget and ratchet"
-description: "Size limits sit just above today's value, so growth needs a decision."
+description: "Sets size and speed limits that stop the site from getting slower over time."
 category: "Velocity Measurement"
 ---
 

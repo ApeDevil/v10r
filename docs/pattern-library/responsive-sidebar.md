@@ -1,6 +1,6 @@
 ---
 title: "Responsive sidebar"
-description: "The sidebar is a rail that widens on hover on a desktop and a drawer within thumb reach on a phone."
+description: "A side menu on a computer that becomes a drawer within thumb's reach on a phone."
 category: "App Shell & Navigation"
 ---
 

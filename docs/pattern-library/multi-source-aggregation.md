@@ -1,6 +1,6 @@
 ---
 title: "Multi-source aggregation"
-description: "One report combines unreliable sources and says which of them answered."
+description: "Combines answers from several sources, and says which ones did not answer."
 category: "External Integrations"
 ---
 

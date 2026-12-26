@@ -1,6 +1,6 @@
 ---
 title: "Cost-Efficient Design"
-description: "Seven questions remove needless work first, then limit what the rest may cost."
+description: "Asks what every feature costs to run before it is built."
 category: "Architecture & Request Pipeline"
 ---
 

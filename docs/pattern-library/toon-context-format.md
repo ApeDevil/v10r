@@ -1,6 +1,6 @@
 ---
 title: "TOON token-efficient context format"
-description: "A compact format for table rows in prompts was measured and not adopted."
+description: "A shorter way to write tables for an AI, tested and not adopted."
 category: "AI"
 ---
 

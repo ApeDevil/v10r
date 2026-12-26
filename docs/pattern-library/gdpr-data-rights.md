@@ -1,6 +1,6 @@
 ---
 title: "GDPR data rights"
-description: "Users can export their personal data and delete their account from every store."
+description: "Lets people download the data you hold about them, or have it erased."
 category: "Admin & Privacy"
 ---
 

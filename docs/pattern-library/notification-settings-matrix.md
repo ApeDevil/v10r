@@ -1,6 +1,6 @@
 ---
 title: "Settings matrix"
-description: "Users choose in a grid which kinds of notification reach them on which channel."
+description: "Lets people choose which messages reach them, and where."
 category: "Notifications"
 ---
 

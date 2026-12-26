@@ -1,6 +1,6 @@
 ---
 title: "Full-screen model viewer and customizer"
-description: "A full-screen viewer changes the materials, parts and shapes of a 3D model."
+description: "Look at a 3D model from all sides and change its colours and parts."
 category: "3D"
 ---
 

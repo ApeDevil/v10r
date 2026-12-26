@@ -1,27 +1,38 @@
 import { getContext, setContext } from 'svelte';
+import { MediaQuery } from 'svelte/reactivity';
 import { apiFetch } from '#lib/api.ts';
 import { setCookie } from '#lib/utils/cookies.ts';
 import { browser } from '$app/env';
 import { clampSidebarWidth, SIDEBAR_WIDTH, sidebarGeometry } from './sidebar-width';
 
 interface SidebarState {
-	expanded: boolean; // Rail vs full sidebar (desktop) — persisted preference, this device
-	pinned: boolean; // Stay expanded vs collapse on blur — persisted preference, this device
+	choice: boolean | null; // The visitor's own open/closed choice, null until made — persisted, this device
+	peeking: boolean; // Expanded by a hover or a tap — transient interaction, never persisted
 	mobileOpen: boolean; // Drawer open (mobile) — transient interaction, never persisted
 	expandedWidth: number; // Derived from the width cookie (`sidebar-width.ts` owns it)
 }
+
+/** From which viewport width the sidebar can stay open beside the page, and from which it starts open. */
+export const SIDEBAR_PIN = { minWidth: 1024, openFrom: 1200 } as const;
 
 export const SIDEBAR_STORAGE_KEY = 'sidebar-state';
 const SIDEBAR_CTX = Symbol('sidebar');
 const BROADCAST_CHANNEL = 'sidebar-width';
 
-/** The persisted rail/pin preference, or none when absent or unreadable. */
-function storedLayout(): { expanded?: boolean; pinned?: boolean } | null {
+function storedChoice(): boolean | null {
 	if (!browser) return null;
 	try {
-		return JSON.parse(localStorage.getItem(SIDEBAR_STORAGE_KEY) ?? 'null');
+		return JSON.parse(localStorage.getItem(SIDEBAR_STORAGE_KEY) ?? 'null')?.open ?? null;
 	} catch {
 		return null;
+	}
+}
+
+function storeChoice(open: boolean) {
+	try {
+		localStorage.setItem(SIDEBAR_STORAGE_KEY, JSON.stringify({ open }));
+	} catch {
+		// Storage unavailable (private mode): the choice lasts this page only.
 	}
 }
 
@@ -30,26 +41,16 @@ function storedLayout(): { expanded?: boolean; pinned?: boolean } | null {
  * the one width authority, so SSR, the pre-hydration script and the hydrated state agree.
  */
 export function createSidebarState(initialWidth: number = SIDEBAR_WIDTH.default) {
-	const parsed = storedLayout();
-	const initial: SidebarState = {
-		expanded: parsed?.expanded ?? false,
-		pinned: parsed?.pinned ?? false,
+	const state = $state<SidebarState>({
+		choice: storedChoice(),
+		peeking: false,
 		mobileOpen: false,
 		expandedWidth: initialWidth,
-	};
-
-	const state = $state<SidebarState>(initial);
-
-	// Persist the rail/pin preference (the width has its own owner; mobileOpen is transient)
-	$effect(() => {
-		if (browser) {
-			try {
-				localStorage.setItem(SIDEBAR_STORAGE_KEY, JSON.stringify({ expanded: state.expanded, pinned: state.pinned }));
-			} catch {
-				// Storage unavailable (private mode): the preference lasts this page only.
-			}
-		}
 	});
+
+	const canPin = new MediaQuery(`(min-width: ${SIDEBAR_PIN.minWidth}px)`, false);
+	const startsOpen = new MediaQuery(`(min-width: ${SIDEBAR_PIN.openFrom}px)`, false);
+	const pinned = $derived(canPin.current && (state.choice ?? startsOpen.current));
 
 	$effect(() => {
 		if (browser) {
@@ -76,10 +77,10 @@ export function createSidebarState(initialWidth: number = SIDEBAR_WIDTH.default)
 
 	return {
 		get expanded() {
-			return state.expanded;
+			return pinned || state.peeking;
 		},
 		get pinned() {
-			return state.pinned;
+			return pinned;
 		},
 		get mobileOpen() {
 			return state.mobileOpen;
@@ -89,17 +90,17 @@ export function createSidebarState(initialWidth: number = SIDEBAR_WIDTH.default)
 		},
 
 		expand() {
-			state.expanded = true;
+			state.peeking = true;
 		},
 
 		collapse() {
-			if (!state.pinned) {
-				state.expanded = false;
-			}
+			state.peeking = false;
 		},
 
 		togglePin() {
-			state.pinned = !state.pinned;
+			state.choice = !pinned;
+			state.peeking = false;
+			storeChoice(state.choice);
 		},
 
 		closeMobile() {

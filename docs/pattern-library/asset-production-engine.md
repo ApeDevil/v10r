@@ -1,6 +1,6 @@
 ---
 title: "Asset production engine"
-description: "A structured request becomes one checked 3D file, or a list of reasons why not."
+description: "Builds a 3D model from a description and checks it before use."
 category: "3D"
 ---
 

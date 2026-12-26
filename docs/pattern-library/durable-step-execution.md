@@ -1,6 +1,6 @@
 ---
 title: "Durable step execution"
-description: "Work in several steps can be stopped halfway and continue without repeating a step."
+description: "Long work carries on where it stopped after a crash."
 category: "Durable Execution"
 ---
 

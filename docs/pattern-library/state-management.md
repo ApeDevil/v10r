@@ -1,6 +1,6 @@
 ---
 title: "State management"
-description: "Svelte runes hold component state, and shared state is kept so that no request leaks into another."
+description: "Clear rules for where a page keeps what it knows, so visitors never see each other's data."
 category: "Architecture & Request Pipeline"
 ---
 

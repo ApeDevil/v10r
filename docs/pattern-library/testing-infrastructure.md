@@ -1,6 +1,6 @@
 ---
 title: "Testing infrastructure"
-description: "Unit tests, database tests on a prebuilt snapshot, and gates that hold architecture and naming rules."
+description: "Fast tests for logic, and tests that run against a real database engine."
 category: "Architecture & Request Pipeline"
 ---
 

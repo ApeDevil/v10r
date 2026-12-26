@@ -1,6 +1,6 @@
 ---
 title: "Screen read model"
-description: "Busy screens read from data prepared for them instead of repeating the same joins."
+description: "Keeps the data of a busy page ready in the shape that the page needs."
 category: "Data Velocity"
 ---
 

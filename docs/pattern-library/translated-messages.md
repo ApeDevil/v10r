@@ -1,6 +1,6 @@
 ---
 title: "Translated messages"
-description: "Interface texts live in one JSON file per language and compile to typed functions."
+description: "Every text of the app in several languages, with a check that none is missing."
 category: "Internationalization (i18n)"
 ---
 

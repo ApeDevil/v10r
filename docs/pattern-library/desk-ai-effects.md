@@ -1,6 +1,6 @@
 ---
 title: "AI desk effects"
-description: "What the assistant does shows in the workspace, and an effect that fails is reported."
+description: "The workspace opens or updates files when the assistant changes them."
 category: "Desk Workspace"
 ---
 

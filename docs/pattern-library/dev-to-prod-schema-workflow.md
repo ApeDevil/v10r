@@ -1,6 +1,6 @@
 ---
 title: "Dev-to-prod schema workflow"
-description: "Schema changes reach production as SQL that a person has read, once real data is at stake."
+description: "Changes the structure of a live database without losing data."
 category: "Database Operations"
 ---
 

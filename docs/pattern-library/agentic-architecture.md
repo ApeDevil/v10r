@@ -1,6 +1,6 @@
 ---
 title: "Agentic architecture"
-description: "One core of tools, approvals and traces stays in charge while each AI standard is only an adapter to it."
+description: "Opens an app to AI assistants without building the app a second time."
 category: "Architecture & Request Pipeline"
 ---
 

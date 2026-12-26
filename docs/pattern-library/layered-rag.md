@@ -1,6 +1,6 @@
 ---
 title: "Grounded retrieval with a corpus map"
-description: "The chatbot searches the docs and the catalogue first and checks every path that its answer names."
+description: "Finds the right passages for an AI answer, from several sources at once."
 category: "AI"
 ---
 

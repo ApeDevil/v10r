@@ -1,6 +1,6 @@
 ---
 title: "Database branch refresh from production"
-description: "The development database is reset from production, and every run is recorded."
+description: "Resets the test database to a fresh copy of the real one."
 category: "Database Operations"
 ---
 

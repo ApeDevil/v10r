@@ -1,6 +1,6 @@
 ---
 title: "Docs navigation hubs"
-description: "Every docs folder has a README with a topic table, so an agent opens only the file it needs."
+description: "Documentation with a signpost in every folder, so people and AI tools find the right page."
 category: "Docs & Agent Experience"
 ---
 

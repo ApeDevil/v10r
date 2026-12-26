@@ -1,6 +1,6 @@
 ---
 title: "Graph modeling"
-description: "Entities become nodes and their relationships become edges in a Neo4j graph."
+description: "Stores things and the links between them as a network."
 category: "Databases & Storage"
 ---
 

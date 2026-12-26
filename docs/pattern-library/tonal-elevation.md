@@ -1,6 +1,6 @@
 ---
 title: "Tonal elevation engine"
-description: "Each surface works out its depth from its parent, so nested panels get the right shade."
+description: "Panels, menus and dialogs get lighter or darker by themselves to show what lies on top."
 category: "UI Components & Design System"
 ---
 

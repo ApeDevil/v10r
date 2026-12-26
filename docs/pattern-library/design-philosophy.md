@@ -1,6 +1,6 @@
 ---
 title: "Design philosophy & three-tier theming"
-description: "Five content-first design principles and three tiers of tokens keep themes consistent and accessible."
+description: "Five design rules and named colours that keep every page consistent."
 category: "UI Components & Design System"
 ---
 
