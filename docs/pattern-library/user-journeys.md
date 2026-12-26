@@ -1,6 +1,6 @@
 ---
 title: "User journeys"
-description: "One database query ranks the steps that visitors take from page to page."
+description: "Shows which page visitors open next."
 category: "Analytics"
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Agentic parametric modeling"
-description: "An assistant describes a solid as data, and one kernel builds and checks it."
+description: "An AI assistant designs a 3D part whose sizes you can still change."
 category: "3D"
 ---
 

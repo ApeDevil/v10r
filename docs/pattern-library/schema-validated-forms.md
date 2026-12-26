@@ -1,6 +1,6 @@
 ---
 title: "Schema-validated forms"
-description: "One schema per form validates on the server and helps in the browser, and the form works without JavaScript."
+description: "Forms that check their input in the browser and again on the server, from one set of rules."
 category: "Forms & Validation"
 ---
 

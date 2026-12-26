@@ -1,6 +1,6 @@
 ---
 title: "Deployment target"
-description: "The app deploys to Vercel's Node.js functions and stays ready for a move to a Bun container."
+description: "How the app gets from the repository to a running website."
 category: "Architecture & Request Pipeline"
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Query budget and N+1 proof"
-description: "Tests count database queries and fail when their number grows with the data."
+description: "Counts how often a page asks the database and stops it from creeping up."
 category: "Data Velocity"
 ---
 

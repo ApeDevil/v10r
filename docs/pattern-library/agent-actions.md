@@ -1,6 +1,6 @@
 ---
 title: "Agent actions"
-description: "Every action the assistant may take is one entry with its risk and the place where it runs."
+description: "Lists everything an assistant may do, with the risk of each action."
 category: "AI"
 ---
 

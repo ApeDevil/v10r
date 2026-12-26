@@ -1,6 +1,6 @@
 ---
 title: "Side-effect-free component tree"
-description: "Marking components as free of side effects lets the build drop the unused ones."
+description: "Leaves unused components out of the download."
 category: "Runtime Velocity"
 ---
 

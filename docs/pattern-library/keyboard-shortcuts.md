@@ -1,6 +1,6 @@
 ---
 title: "Keyboard shortcuts registry + help modal"
-description: "All keyboard shortcuts are registered in one place, listed in a help dialog and silent while someone types."
+description: "Keyboard shortcuts for the whole app, with a help window that lists them."
 category: "App Shell & Navigation"
 ---
 

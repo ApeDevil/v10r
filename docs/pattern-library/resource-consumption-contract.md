@@ -1,6 +1,6 @@
 ---
 title: "Resource-consumption contract"
-description: "A claim about cost stands next to the code, and a test holds it true."
+description: "Writes down what a feature may use, and checks it."
 category: "Architecture & Request Pipeline"
 ---
 

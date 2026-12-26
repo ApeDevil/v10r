@@ -1,6 +1,6 @@
 ---
 title: "Source-of-truth gate"
-description: "Every fact has one owner, and a test fails when a copy differs."
+description: "Makes sure that every fact is written down in one place only."
 category: "Truth & Evidence"
 ---
 

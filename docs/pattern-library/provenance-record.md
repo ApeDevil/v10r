@@ -1,6 +1,6 @@
 ---
 title: "Provenance record"
-description: "A value records its source, what produced it and on whose behalf."
+description: "Records where a piece of information came from."
 category: "Derivation & Provenance"
 ---
 

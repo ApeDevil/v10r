@@ -1,6 +1,6 @@
 ---
 title: "Data visualization"
-description: "Charts, maps, diagrams and heatmaps are Svelte components that load only when shown."
+description: "Charts, maps and diagrams that load only when they are needed."
 category: "Data Viz"
 ---
 

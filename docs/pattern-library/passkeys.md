@@ -1,6 +1,6 @@
 ---
 title: "Passkeys"
-description: "People sign in with a passkey, and every change to their passkeys is reported to them."
+description: "Sign-in with a fingerprint, a face or the device PIN."
 category: "Identity & Access"
 ---
 

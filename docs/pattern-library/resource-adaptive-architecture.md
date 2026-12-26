@@ -1,6 +1,6 @@
 ---
 title: "Resource-Adaptive Architecture"
-description: "When a resource runs short, optional work stops first and essential work goes on."
+description: "Keeps the important parts running when resources get short."
 category: "Anti-Abuse"
 ---
 

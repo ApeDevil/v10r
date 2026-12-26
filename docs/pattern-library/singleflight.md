@@ -1,6 +1,6 @@
 ---
 title: "Singleflight stampede protection"
-description: "Many callers who want the same thing at the same time share one piece of work."
+description: "When many people ask the same thing at once, the work is done only once."
 category: "Data Velocity"
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Locale routing"
-description: "The language is part of the address, and English has no prefix."
+description: "Gives each language its own web address, such as /de for German."
 category: "Internationalization (i18n)"
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Graph traversal"
-description: "Cypher queries find shortest paths and connections several steps away in the graph."
+description: "Answers questions such as \"how are these two connected?\"."
 category: "Databases & Storage"
 ---
 

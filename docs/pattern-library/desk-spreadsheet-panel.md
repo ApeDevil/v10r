@@ -1,6 +1,6 @@
 ---
 title: "Spreadsheet panel"
-description: "A spreadsheet in the workspace shares one formula engine between the grid and the assistant."
+description: "A small spreadsheet with formulas inside the workspace."
 category: "Desk Workspace"
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Idle and speculative work"
-description: "Useful extra work waits until the page is ready and the browser is idle."
+description: "Prepares the next step while the browser has nothing else to do."
 category: "Interaction Velocity"
 ---
 

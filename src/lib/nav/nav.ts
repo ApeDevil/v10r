@@ -47,6 +47,9 @@ export const adminNavItem: NavItem = {
 	],
 };
 
+/** Linked from the footer, not the menu: search and the assistant still read it. */
+export const blogNavItem: NavItem = { href: '/blog', label: m.nav_blog, icon: 'i-lucide-newspaper' };
+
 export const navItems: NavItem[] = [
 	{
 		href: '/',
@@ -55,10 +58,10 @@ export const navItems: NavItem[] = [
 		keywords: ['Velociraptor', 'v10r'],
 	},
 	{
-		href: '/foundation',
-		label: m.docs_section_foundation_title,
-		icon: 'i-lucide-compass',
-		children: disciplines,
+		href: '/docs/pattern-library',
+		label: m.nav_patterns,
+		icon: 'i-lucide-library',
+		keywords: ['Pattern Library'],
 	},
 	{
 		href: '/showcases',
@@ -68,6 +71,12 @@ export const navItems: NavItem[] = [
 			cards.map((card) => ({ href: card.href, label: card.title, group: domain.label })),
 		),
 		menu: showcaseDomains.map((domain) => ({ href: `/showcases#${domain.id}`, label: domain.label })),
+	},
+	{
+		href: '/foundation',
+		label: m.docs_section_foundation_title,
+		icon: 'i-lucide-compass',
+		children: disciplines,
 	},
 	{
 		href: '/workflows',
@@ -95,11 +104,20 @@ export const navItems: NavItem[] = [
 		href: '/docs',
 		label: m.nav_docs,
 		icon: 'i-lucide-book-open',
-		children: DOCS_SECTIONS.map((section) => ({ href: section.href, label: section.title })),
-	},
-	{
-		href: '/blog',
-		label: m.nav_blog,
-		icon: 'i-lucide-newspaper',
+		children: DOCS_SECTIONS.filter((section) => section.href !== '/docs/pattern-library').map((section) => ({
+			href: section.href,
+			label: section.title,
+		})),
 	},
 ];
+
+/** The entry a path belongs to: the one whose own or child address is the longest match, so `/docs/pattern-library` is not also Docs. */
+export function activeNavHref(path: string, items: readonly NavItem[] = navItems): string | undefined {
+	let best: { href: string; length: number } | undefined;
+	for (const item of items)
+		for (const root of [item.href, ...(item.children ?? []).map((child) => child.href)]) {
+			const covers = path === root || (root !== '/' && path.startsWith(`${root}/`));
+			if (covers && root.length > (best?.length ?? 0)) best = { href: item.href, length: root.length };
+		}
+	return best?.href;
+}

@@ -263,7 +263,7 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 	{#if view.layout && !selected && !view.matches}
 		<div class="pace" class:touring>
 			<a class="tour-link" href="#tour">
-				<span class="i-lucide-compass" aria-hidden="true"></span> New here? Start with the 1-minute tour
+				<span class="i-lucide-compass" aria-hidden="true"></span> How to read this map
 			</a>
 			<div class="pace-choice" role="group" aria-label="How much to show">
 				<span class="label">Show</span>

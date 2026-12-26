@@ -1,6 +1,6 @@
 ---
 title: "Retrieval ingest/search endpoints"
-description: "Documents enter the search corpus and are queried through a small set of HTTP endpoints."
+description: "Feeds documents to the AI assistant's knowledge and searches them."
 category: "AI"
 ---
 

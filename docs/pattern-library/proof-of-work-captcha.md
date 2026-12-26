@@ -1,6 +1,6 @@
 ---
 title: "ALTCHA proof-of-work captcha"
-description: "The browser solves a small puzzle that the server checks, with no outside captcha service."
+description: "Keeps bots out without picture puzzles."
 category: "Anti-Abuse"
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Derivation key"
-description: "A key made from inputs and code version tells whether a derived result is still current."
+description: "Notices when a calculated result is out of date."
 category: "Derivation & Provenance"
 ---
 

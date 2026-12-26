@@ -1,6 +1,6 @@
 ---
 title: "Scroll-driven spatial transformation"
-description: "Scrolling moves a 3D composition from one form to another and back."
+description: "A drawing that changes shape as you scroll, forwards and back."
 category: "3D"
 ---
 

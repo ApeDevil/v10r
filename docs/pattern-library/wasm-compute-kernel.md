@@ -1,6 +1,6 @@
 ---
 title: "WebAssembly compute kernel"
-description: "Rust compiled to WebAssembly does heavy browser work, measured against the same code in JavaScript."
+description: "Runs heavy calculations in the browser with fast Rust code."
 category: "Architecture & Request Pipeline"
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Image metadata reader"
-description: "A model suggests a title, caption and alt text for an image, and a person approves them."
+description: "An AI suggests a title and description for a picture, and a person approves them."
 category: "AI"
 ---
 

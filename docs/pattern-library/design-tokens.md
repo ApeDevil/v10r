@@ -1,6 +1,6 @@
 ---
 title: "Design tokens"
-description: "Breakpoints, type sizes, spacing and layers have one source, and theme colours are CSS variables."
+description: "Sizes, spacing and screen widths defined in one place and used everywhere."
 category: "UI Components & Design System"
 ---
 

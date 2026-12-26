@@ -1,6 +1,6 @@
 ---
 title: "Markdown editor"
-description: "A plain Markdown editor saves every version and shows a live preview."
+description: "Write formatted text and see the result beside it."
 category: "Content & Blog"
 ---
 

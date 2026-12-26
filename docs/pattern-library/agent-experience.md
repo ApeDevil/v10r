@@ -1,6 +1,6 @@
 ---
 title: "Agent experience surfaces"
-description: "Coding agents get an instruction file, Markdown pages, llms.txt and errors that say what to do next."
+description: "Makes a project easy to read for AI coding tools."
 category: "Docs & Agent Experience"
 ---
 

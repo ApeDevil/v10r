@@ -1,6 +1,6 @@
 ---
 title: "Data Meaning Efficiency"
-description: "Data is kept only for a stated purpose, as a count where a count is enough."
+description: "Collects only the data that a decision really needs."
 category: "Analytics"
 ---
 

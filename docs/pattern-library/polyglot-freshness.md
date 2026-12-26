@@ -1,6 +1,6 @@
 ---
 title: "Polyglot freshness"
-description: "References between Postgres and Neo4j stay valid because every deletion leaves a cleanup to complete."
+description: "Keeps two databases in agreement when something is deleted or changed."
 category: "Databases & Storage"
 ---
 

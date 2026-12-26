@@ -1,6 +1,6 @@
 ---
 title: "Asset rights manifest"
-description: "Every third-party file has its author, licence and source on record."
+description: "Keeps track of who made each picture and font, and its licence."
 category: "Truth & Evidence"
 ---
 

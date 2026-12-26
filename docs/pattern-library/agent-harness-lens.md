@@ -1,6 +1,6 @@
 ---
 title: "Agent-harness audit lens"
-description: "A checklist names the one part of an AI agent that owns each safety limit."
+description: "A checklist for reviewing how an AI assistant is kept under control."
 category: "AI"
 ---
 

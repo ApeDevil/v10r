@@ -1,6 +1,6 @@
 ---
 title: "Error handling"
-description: "Errors fall into four kinds, and each kind has its own way of reaching the reader."
+description: "Decides what people see when something goes wrong, and what is only logged."
 category: "Architecture & Request Pipeline"
 ---
 

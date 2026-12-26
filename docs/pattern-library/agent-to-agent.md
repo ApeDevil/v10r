@@ -1,6 +1,6 @@
 ---
 title: "Agent to agent"
-description: "The app offers an agent to other agents and delegates only to agents on its list."
+description: "Lets one AI assistant hand a task to another."
 category: "AI"
 ---
 

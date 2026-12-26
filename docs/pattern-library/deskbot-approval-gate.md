@@ -1,6 +1,6 @@
 ---
 title: "Deskbot approval gate"
-description: "The assistant proposes every change as a plan that a person approves and can undo once."
+description: "The assistant proposes a change, and nothing happens until a person says yes."
 category: "AI"
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Resilience policy"
-description: "Four separate rules decide how to treat a service that is slow or failing."
+description: "Decides what happens when another service is slow or down."
 category: "Runtime Velocity"
 ---
 

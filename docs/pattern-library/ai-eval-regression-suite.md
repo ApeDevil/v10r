@@ -1,6 +1,6 @@
 ---
 title: "AI eval regression suite"
-description: "A fixed set of questions checks that AI answers keep their quality."
+description: "Asks the assistant the same test questions after every change, to catch worse answers."
 category: "AI"
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Virtualized rendering"
-description: "A long list draws only the rows that fit on the screen."
+description: "Scrolls through thousands of rows as smoothly as through twenty."
 category: "Interaction Velocity"
 ---
 

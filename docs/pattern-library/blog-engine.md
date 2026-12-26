@@ -1,6 +1,6 @@
 ---
 title: "Blog engine"
-description: "A blog with several authors keeps every revision and publishes each language on its own."
+description: "A blog with several authors, languages and a history of every change."
 category: "Content & Blog"
 ---
 

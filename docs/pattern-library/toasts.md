@@ -1,6 +1,6 @@
 ---
 title: "Toasts"
-description: "Short messages that stack and fade tell people whether what they just did worked."
+description: "Short messages that confirm an action, such as \"Saved\", and then go away."
 category: "App Shell & Navigation"
 ---
 

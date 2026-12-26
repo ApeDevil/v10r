@@ -1,6 +1,6 @@
 ---
 title: "Admin area, guards & data-table pattern"
-description: "The admin pages share one sidebar, one guard and one design for data tables."
+description: "The pages where administrators look after users, data and settings."
 category: "Admin & Privacy"
 ---
 

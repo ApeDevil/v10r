@@ -1,6 +1,6 @@
 ---
 title: "Database bootstrap and seed"
-description: "Seed scripts fill a database with base and demo data and can run again without undoing edits."
+description: "Fills an empty database with starting and example data."
 category: "Database Operations"
 ---
 

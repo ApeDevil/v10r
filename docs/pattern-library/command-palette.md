@@ -1,6 +1,6 @@
 ---
 title: "Quick search command palette"
-description: "One search box finds pages at once in the browser and adds full-text results from the server."
+description: "One search box for the whole site, opened with a keyboard shortcut."
 category: "App Shell & Navigation"
 ---
 

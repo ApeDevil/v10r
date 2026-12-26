@@ -1,6 +1,6 @@
 ---
 title: "Channel providers"
-description: "Email, Telegram, Discord and web push sit behind one send function with a time limit."
+description: "Sends the same message by email, Telegram, Discord or push."
 category: "Notifications"
 ---
 

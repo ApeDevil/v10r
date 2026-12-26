@@ -1,6 +1,6 @@
 ---
 title: "Heavy dependency quarantine"
-description: "Large libraries load only where they are used, so other pages stay small."
+description: "Keeps large optional parts out of the first download."
 category: "Runtime Velocity"
 ---
 

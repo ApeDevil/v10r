@@ -115,7 +115,7 @@ export default defineConfig({
 					// If that script's body changes, recompute from the repo root with:
 					//   python3 -c "import re,hashlib,base64;b=re.search(r'<script[^>]*>(.*?)</script>',open('src/app.html').read(),re.S).group(1);print('sha256-'+base64.b64encode(hashlib.sha256(b.encode()).digest()).decode())"
 					// Dev never enforces CSP, so a stale hash only surfaces in production.
-					'script-src': ['self', 'wasm-unsafe-eval', 'sha256-4EpwyQ5ywAhnKsMRTzwtd1ivlSGtS0ptKT0GXP5pXoY='],
+					'script-src': ['self', 'wasm-unsafe-eval', 'sha256-LfGnc3Zc/K5tyJZv6ud97CZAlLSggx0Tp9ZtetN7J0U='],
 					'style-src': ['self', 'unsafe-inline'],
 					'img-src': [
 						'self',

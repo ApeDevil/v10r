@@ -1,6 +1,6 @@
 ---
 title: "AI tool manifest and harness split"
-description: "Each AI tool is a thin wrapper, and one registry holds its risk and where it may be used."
+description: "Gives an AI assistant a fixed set of tools, each with its own safety level."
 category: "AI"
 ---
 

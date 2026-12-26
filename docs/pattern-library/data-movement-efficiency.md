@@ -1,6 +1,6 @@
 ---
 title: "Data Movement Efficiency"
-description: "Data is moved only when it is needed, already reduced, and as rarely as possible."
+description: "Sends no more data than the next step needs."
 category: "Architecture & Request Pipeline"
 ---
 

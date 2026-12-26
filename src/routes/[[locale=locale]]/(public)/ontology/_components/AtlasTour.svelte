@@ -24,7 +24,7 @@ $effect(() => {
 $effect(() => card?.scrollIntoView());
 </script>
 
-<aside bind:this={card} aria-label="Tour of the map">
+<aside bind:this={card} aria-label="How to read this map">
 	<p class="count">{at + 1} of {stops.length}</p>
 	<div aria-live="polite">
 		<h2>{stop.title}</h2>

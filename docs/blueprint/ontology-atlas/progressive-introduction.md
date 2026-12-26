@@ -63,8 +63,8 @@ pace control steps aside.
 **Refine**, which opens by itself when one of them is in use. The key and the hint are folded under
 **Key and controls**. Both use native `<details>` and need no JavaScript.
 
-**The tour** (`atlasTour` in `src/lib/ontology/atlas-tour.ts`). "New here? Start with the 1-minute
-tour", on this page and on Home, walks a newcomer through five stops: the whole map, the three
+**The tour** (`atlasTour` in `src/lib/ontology/atlas-tour.ts`). "How to read this map",
+on this page, walks a newcomer through five stops: the whole map, the three
 landmarks, and the reader's turn. The stage moves to each landmark and lights its connections. The
 landmarks stay derived: one that nobody has written words for is introduced by its connections.
 On a phone the drawing comes before the controls that change it.

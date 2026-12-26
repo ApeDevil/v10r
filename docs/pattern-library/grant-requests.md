@@ -1,6 +1,6 @@
 ---
 title: "Grant requests"
-description: "Users ask for a permission, an admin decides, and unanswered requests expire after 14 days."
+description: "People ask for access, an administrator decides, and requests expire."
 category: "Identity & Access"
 ---
 

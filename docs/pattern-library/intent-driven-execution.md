@@ -1,6 +1,6 @@
 ---
 title: "Intent-Driven Execution"
-description: "Work that a reader may never need waits for a sign that they need it."
+description: "Starts heavy work only when there is a sign that you need it."
 category: "Interaction Velocity"
 ---
 

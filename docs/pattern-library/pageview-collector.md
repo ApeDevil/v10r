@@ -1,6 +1,6 @@
 ---
 title: "Pageview collector hook"
-description: "The last step of the request chain records page views only for visitors who agreed."
+description: "Counts page visits without following people."
 category: "Analytics"
 ---
 

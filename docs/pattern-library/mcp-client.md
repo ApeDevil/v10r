@@ -1,6 +1,6 @@
 ---
 title: "MCP client"
-description: "The app uses tools from outside MCP servers through one guarded client."
+description: "Lets the app use tools that other services offer to AI."
 category: "AI"
 ---
 

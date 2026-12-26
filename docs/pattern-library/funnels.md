@@ -1,6 +1,6 @@
 ---
 title: "Funnels"
-description: "A funnel counts each session once per step and only when the earlier steps came first."
+description: "Shows at which step people give up, for example before signing up."
 category: "Analytics"
 ---
 

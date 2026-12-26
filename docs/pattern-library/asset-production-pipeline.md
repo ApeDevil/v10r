@@ -1,6 +1,6 @@
 ---
 title: "Asset production pipeline"
-description: "One job checks, builds, records and stores 3D files for the website, a command line and MCP."
+description: "Follows a 3D model from the request to the finished, checked file."
 category: "3D"
 ---
 

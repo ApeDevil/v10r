@@ -1,6 +1,6 @@
 ---
 title: "File uploads"
-description: "Files go straight to storage with a signed address and are recorded only after the server reads them back."
+description: "Lets people upload files straight to storage, with the type and size checked first."
 category: "Forms & Validation"
 ---
 

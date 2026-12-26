@@ -1,6 +1,6 @@
 ---
 title: "Session lifecycle UI"
-description: "The app warns before a session expires and offers to sign in again without losing the page."
+description: "Warns people before their sign-in ends and lets them sign in again without losing the page."
 category: "App Shell & Navigation"
 ---
 

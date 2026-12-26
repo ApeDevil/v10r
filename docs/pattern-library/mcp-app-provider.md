@@ -1,6 +1,6 @@
 ---
 title: "MCP App provider"
-description: "An MCP tool returns a small interactive view together with a complete text answer."
+description: "Adds an interactive view to a tool that AI chats can open."
 category: "AI"
 ---
 

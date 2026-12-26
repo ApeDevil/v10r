@@ -1,6 +1,6 @@
 ---
 title: "No-waterfall data loading"
-description: "Requests that do not depend on each other run at the same time."
+description: "Loads things side by side instead of one after the other."
 category: "Data Velocity"
 ---
 

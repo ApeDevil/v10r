@@ -1,6 +1,6 @@
 ---
 title: "Deskbot"
-description: "An assistant inside the workspace works with its files and asks before it changes them."
+description: "An assistant that works inside a workspace with your files."
 category: "AI"
 ---
 

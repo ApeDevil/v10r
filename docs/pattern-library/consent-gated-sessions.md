@@ -1,6 +1,6 @@
 ---
 title: "Consent-gated sessions"
-description: "A session identifier exists only after consent, and other visits only add to a count."
+description: "Links visits together only for people who agreed to it."
 category: "Analytics"
 ---
 

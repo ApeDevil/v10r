@@ -1,6 +1,6 @@
 ---
 title: "Loading states"
-description: "Skeleton screens and a progress bar show that a page, a request or an action is under way."
+description: "Shows that something is loading, with a placeholder in the shape of what is coming."
 category: "App Shell & Navigation"
 ---
 

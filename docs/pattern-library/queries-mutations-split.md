@@ -1,6 +1,6 @@
 ---
 title: "Queries/mutations split"
-description: "Each domain keeps its database reads and its writes in separate modules."
+description: "Keeps code that reads data apart from code that changes it."
 category: "Databases & Storage"
 ---
 

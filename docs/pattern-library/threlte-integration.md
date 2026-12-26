@@ -1,6 +1,6 @@
 ---
 title: "Threlte integration"
-description: "3D scenes run in the browser only and stop drawing when nothing moves."
+description: "Shows 3D scenes on a web page."
 category: "3D"
 ---
 

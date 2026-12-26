@@ -1,6 +1,6 @@
 ---
 title: "Validation timing"
-description: "Three moments to check a field are compared: while typing, after a pause, and on leaving the field."
+description: "Decides when a form points out a mistake: while typing, after leaving a field, or on sending."
 category: "Forms & Validation"
 ---
 

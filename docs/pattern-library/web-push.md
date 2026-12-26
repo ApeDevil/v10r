@@ -1,6 +1,6 @@
 ---
 title: "Web push channel"
-description: "Push messages carry no personal data, and the content loads after sign-in."
+description: "Sends messages to a phone or computer even when the site is closed."
 category: "PWA"
 ---
 

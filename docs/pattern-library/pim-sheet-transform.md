@@ -1,6 +1,6 @@
 ---
 title: "PIM sheet transform with AI agents"
-description: "An AI agent writes the recipe that turns a supplier's sheet into an import file, and code runs it."
+description: "Turns a supplier's product list into the format your system imports."
 category: "Office Workflows"
 ---
 

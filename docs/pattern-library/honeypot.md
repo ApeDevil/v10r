@@ -1,6 +1,6 @@
 ---
 title: "Honeypot"
-description: "A hidden field and a minimum time to submit catch simple bots without asking people anything."
+description: "A hidden field that only bots fill in, which gives them away."
 category: "Anti-Abuse"
 ---
 

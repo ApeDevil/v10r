@@ -1,6 +1,6 @@
 ---
 title: "Data Computation Efficiency"
-description: "Expensive work is done only for the rows that are shown, and only after measuring."
+description: "Does each calculation once, in the cheapest place that fits."
 category: "Architecture & Request Pipeline"
 ---
 

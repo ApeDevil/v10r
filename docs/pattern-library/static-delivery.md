@@ -1,6 +1,6 @@
 ---
 title: "Static delivery"
-description: "Every public page is a file unless it is declared to need the server."
+description: "Serves pages as ready-made files, which is fast and costs almost nothing."
 category: "Architecture & Request Pipeline"
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Middleware hook chain"
-description: "One ordered chain of SvelteKit hooks handles headers, language, sign-in and guards for every request."
+description: "Every request passes the same checks in the same order, from security to sign-in."
 category: "Architecture & Request Pipeline"
 ---
 

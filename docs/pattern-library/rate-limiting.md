@@ -1,6 +1,6 @@
 ---
 title: "Rate limiting"
-description: "Requests are limited per purpose across all servers, with a local limit when the shared store is down."
+description: "Limits how often one visitor can do something, so nobody overloads the site."
 category: "Anti-Abuse"
 ---
 

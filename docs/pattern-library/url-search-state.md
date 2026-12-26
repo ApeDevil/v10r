@@ -1,6 +1,6 @@
 ---
 title: "URL state"
-description: "Filters and tabs live in the address through one typed description that ignores bad input."
+description: "Keeps search and filters in the address, so a link shows the same view."
 category: "Architecture & Request Pipeline"
 ---
 

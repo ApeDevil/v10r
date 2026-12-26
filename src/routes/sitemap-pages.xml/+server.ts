@@ -29,6 +29,8 @@ const BASE_PATHS = [
 	'/docs/system-abstraction',
 	'/feedback',
 	'/foundation',
+	'/tour',
+	'/use-with-your-agent',
 	...DISCIPLINE_HREFS,
 ];
 

@@ -1,6 +1,6 @@
 ---
 title: "WebMCP publication of client actions"
-description: "Actions on a page are offered to the browser's own AI agent, where there is one."
+description: "Offers a page's actions to an AI assistant built into the browser."
 category: "AI"
 ---
 

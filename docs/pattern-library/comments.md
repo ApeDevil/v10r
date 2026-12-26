@@ -1,6 +1,6 @@
 ---
 title: "Comments"
-description: "Readers comment on posts, can edit for a short time, and admins can hide a comment."
+description: "Readers can comment, and administrators can hide what does not belong."
 category: "Content & Blog"
 ---
 

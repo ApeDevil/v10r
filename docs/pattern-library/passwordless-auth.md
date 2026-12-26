@@ -1,6 +1,6 @@
 ---
 title: "Passwordless auth"
-description: "People sign in with a magic link or a six-digit code by email, so no password is ever stored."
+description: "Sign-in by email link or six-digit code, without a password."
 category: "Identity & Access"
 ---
 

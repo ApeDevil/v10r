@@ -1,6 +1,6 @@
 ---
 title: "Neo4j connection"
-description: "Neo4j is reached over its HTTP Query API with fetch, without a driver or a connection pool."
+description: "Connects the app to a graph database, which stores how things are linked."
 category: "Databases & Storage"
 ---
 

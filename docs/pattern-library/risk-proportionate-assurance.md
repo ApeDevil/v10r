@@ -1,6 +1,6 @@
 ---
 title: "Risk-Proportionate Assurance"
-description: "The risk of a change decides how much evidence it needs before release."
+description: "Tests risky changes thoroughly and harmless ones lightly."
 category: "Truth & Evidence"
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Reproducible artifact build"
-description: "Generated files in the repository are rebuilt or fingerprinted to prove that they are current."
+description: "Checks that generated files still match what they were made from."
 category: "Derivation & Provenance"
 ---
 

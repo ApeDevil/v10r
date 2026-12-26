@@ -1,6 +1,6 @@
 ---
 title: "Encryption key ring"
-description: "Stored secrets name the key that sealed them, so a key can be replaced safely."
+description: "Stores passwords and keys encrypted, and lets you change the key."
 category: "Admin & Privacy"
 ---
 

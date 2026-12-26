@@ -1,6 +1,6 @@
 ---
 title: "Notification router, outbox and delivery worker"
-description: "A notification is queued for each channel and retried until it is delivered or gives up."
+description: "Makes sure a notification is sent once, even when a service is down for a while."
 category: "Notifications"
 ---
 

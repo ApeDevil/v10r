@@ -1,6 +1,6 @@
 ---
 title: "Visitor style resolution"
-description: "Each visitor can pick or shuffle colours, type and corners from sets checked for contrast."
+description: "Gives each visitor a colour theme, or lets them pick one."
 category: "App Shell & Navigation"
 ---
 

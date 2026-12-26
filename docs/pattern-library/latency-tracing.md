@@ -1,6 +1,6 @@
 ---
 title: "Latency tracing"
-description: "Every layer reports its time, and the part that no layer explains is shown too."
+description: "Shows where the time goes while a page loads."
 category: "Velocity Measurement"
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Chatbot site awareness"
-description: "The chatbot knows which page the reader is on, so “how does this work?” has an answer."
+description: "Lets the assistant know which page you are looking at."
 category: "AI"
 ---
 

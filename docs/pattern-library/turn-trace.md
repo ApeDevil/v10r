@@ -1,6 +1,6 @@
 ---
 title: "Turn trace and turn graph"
-description: "Every AI turn records what was available, used and cited, and its owner can open it as a graph."
+description: "Shows what an AI answer was based on, step by step."
 category: "AI"
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Adaptive feature supply"
-description: "Panels can load their code on first use, but loading them with the page tested better."
+description: "Loads each part of a large app only when you open it."
 category: "Desk Workspace"
 ---
 

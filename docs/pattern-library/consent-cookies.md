@@ -1,6 +1,6 @@
 ---
 title: "Consent & cookies"
-description: "Nothing that is not essential is stored in the browser until the visitor agrees."
+description: "A cookie banner that is respected: nothing optional is stored before a yes."
 category: "Admin & Privacy"
 ---
 

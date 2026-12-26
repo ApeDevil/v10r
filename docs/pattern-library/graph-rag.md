@@ -1,6 +1,6 @@
 ---
 title: "Graph RAG pipeline"
-description: "Search by meaning is combined with a knowledge graph to give answers that can be explained."
+description: "Finds AI answers through text and through the links between facts."
 category: "AI"
 ---
 

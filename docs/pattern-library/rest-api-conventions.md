@@ -1,6 +1,6 @@
 ---
 title: "REST API conventions"
-description: "REST endpoints share one shape: validated input, bounded lists and bodies, and one error format."
+description: "Every API address checks its input and answers errors in the same way."
 category: "Architecture & Request Pipeline"
 ---
 

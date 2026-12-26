@@ -1,6 +1,6 @@
 ---
 title: "MCP authorization"
-description: "An MCP service that needs a user account is protected by OAuth, with the app as its own authorization server."
+description: "Lets an AI tool act for a signed-in person, only with that person's permission."
 category: "Architecture & Request Pipeline"
 ---
 

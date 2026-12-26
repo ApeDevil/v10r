@@ -1,6 +1,6 @@
 ---
 title: "Object storage adapter"
-description: "Files live in Cloudflare R2, and browsers upload and download them through signed addresses."
+description: "Stores files such as pictures and documents in the cloud."
 category: "Databases & Storage"
 ---
 

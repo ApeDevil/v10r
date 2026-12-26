@@ -1,6 +1,6 @@
 ---
 title: "Critical rendering path"
-description: "The first screen is drawn from the server's HTML, without waiting for JavaScript."
+description: "Makes the first thing you see appear as early as possible."
 category: "Runtime Velocity"
 ---
 

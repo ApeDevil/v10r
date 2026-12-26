@@ -1,6 +1,6 @@
 ---
 title: "Translated database content"
-description: "Short database texts keep their translations in a JSON column beside the original."
+description: "Keeps translations of names and titles next to the original in the database."
 category: "Internationalization (i18n)"
 ---
 

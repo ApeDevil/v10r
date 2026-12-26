@@ -1,6 +1,6 @@
 ---
 title: "Architecture Engineering"
-description: "Recorded decisions and ordered rules pick an architecture for a workload and say why."
+description: "Helps you decide where code runs and where data lives, and shows the reason for each choice."
 category: "Architecture & Request Pipeline"
 ---
 

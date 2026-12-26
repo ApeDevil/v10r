@@ -1,10 +1,8 @@
-import { SITE_ORIGIN } from '#lib/experiences/experience-address.ts';
 import type { Locale } from '#lib/i18n/index.ts';
+import { CONNECT_COMMAND, PATTERN_LIBRARY_ENDPOINT } from '#lib/mcp/pattern-library-connection.ts';
 import * as m from '#lib/paraglide/messages.js';
 
 type Message = (inputs: Record<string, never>, options: { locale: Locale }) => string;
-
-const HOSTED_ENDPOINT = `${SITE_ORIGIN}/api/mcp/public`;
 
 const CONNECT = {
 	title: m.showcase_mcp_connect_title,
@@ -43,8 +41,8 @@ export function connectCopy(locale: Locale): ConnectCopy {
 	) as Record<keyof typeof CONNECT, string>;
 	return {
 		...words,
-		hostedEndpoint: HOSTED_ENDPOINT,
-		hostedCommand: `claude mcp add --transport http v10r ${HOSTED_ENDPOINT}`,
+		hostedEndpoint: PATTERN_LIBRARY_ENDPOINT,
+		hostedCommand: CONNECT_COMMAND,
 		containerCommand: [
 			'claude mcp add --scope user --transport stdio v10r-patterns -- \\',
 			'  podman run -i --rm --network=none -v /path/to/v10r:/v10r:ro \\',

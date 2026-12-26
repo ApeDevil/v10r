@@ -1,6 +1,6 @@
 ---
 title: "Step-up verification"
-description: "A code from an authenticator app is asked for again right before a sensitive action."
+description: "Asks for one more proof right before something sensitive happens."
 category: "Identity & Access"
 ---
 

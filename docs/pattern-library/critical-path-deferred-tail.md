@@ -1,6 +1,6 @@
 ---
 title: "Critical path / deferred tail"
-description: "The response waits only for what the reader asked for, and the rest runs after it."
+description: "Answers first and finishes the less urgent work afterwards."
 category: "Runtime Velocity"
 ---
 

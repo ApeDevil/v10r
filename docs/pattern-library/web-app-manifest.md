@@ -1,6 +1,6 @@
 ---
 title: "Localized manifest & installability"
-description: "The app can be installed with its name and description in the reader's language."
+description: "Lets people install the website like an app."
 category: "PWA"
 ---
 

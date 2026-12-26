@@ -1,6 +1,6 @@
 ---
 title: "Fluid responsive styling"
-description: "Type and spacing scale with the screen, and components adapt to the width of their container."
+description: "Text and spacing that adapt smoothly from a phone to a large screen."
 category: "UI Components & Design System"
 ---
 

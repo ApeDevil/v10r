@@ -1,6 +1,6 @@
 ---
 title: "Cost & usage monitoring"
-description: "One admin view shows AI use for chat and images with an estimated reference cost."
+description: "Shows how much the AI features are used and what they would cost."
 category: "AI"
 ---
 

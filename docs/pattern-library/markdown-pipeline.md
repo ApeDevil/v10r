@@ -1,6 +1,6 @@
 ---
 title: "Markdown pipeline and custom syntax"
-description: "Markdown is rendered to safe HTML and can embed components through a small custom syntax."
+description: "Turns simply formatted text into safe web pages."
 category: "Content & Blog"
 ---
 
