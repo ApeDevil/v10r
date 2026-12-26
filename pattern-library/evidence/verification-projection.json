@@ -11,7 +11,7 @@
 		},
 		"health": {
 			"not-run": 5,
-			"stale": 4,
+			"stale": 3,
 			"unscoped": 9,
 			"unverified-showcase": 159
 		},
@@ -15102,11 +15102,6 @@
 			],
 			"health": [
 				{
-					"evidence": "performance-budget-ratchet/held-results",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
 					"evidence": "performance-budget-ratchet/showcase-showcases-observability-budgets",
 					"state": "unverified-showcase",
 					"detail": "no executed check of the route"
@@ -15154,12 +15149,14 @@
 				{
 					"evidence": "performance-budget-ratchet/held-results",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
-					"result": "incomplete",
+					"decision": "supports-claims",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{

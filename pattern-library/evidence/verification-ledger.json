@@ -22614,18 +22614,16 @@
 			"record": "performance-budget-ratchet",
 			"kind": "unit-test",
 			"lane": "vitest",
-			"result": "incomplete",
+			"result": "passed",
 			"counts": {
-				"passed": 7,
+				"passed": 109,
 				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
 				"skipped": 0,
-				"missing": 1
+				"missing": 0
 			},
-			"missing": [
-				"the results of Engineering Extremes"
-			],
+			"missing": [],
 			"failures": [],
 			"covers": [],
 			"declaredEnvironments": [
@@ -22639,15 +22637,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-26T01:26:58.984Z",
-			"contentIdentity": "cc43482b47b92d452852ebcb1deee558",
+			"executedAt": "2026-12-26T01:50:33.514Z",
+			"contentIdentity": "184257e6b6b500170c98b9beed1845a3",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "3bf3e496-c36f-44e2-b2d9-cbe5d353e3c3"
+			"run": "f9308f84-c2a0-45aa-b77c-8de3165ecdf8"
 		},
 		{
 			"evidence": "performance-budget-ratchet/snapshot-ratchet-gate",
