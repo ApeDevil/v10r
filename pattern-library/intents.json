@@ -67,7 +67,9 @@
 		"developers should run quick checks separately from the ones that need tables",
 		"fail the run automatically when code violates our agreed structure",
 		"jest or testcontainers alternative, embedded wasm postgres, fixtures, flaky specs, integration vs unit",
-		"archunit or dependency-cruiser style architecture tests, lint the codebase with assertions"
+		"archunit or dependency-cruiser style architecture tests, lint the codebase with assertions",
+		"all tests are green even though I deliberately broke the rule they guard",
+		"mutation testing, fault injection, false green, skipped integration run, two-connection race"
 	],
 	"pattern-mcp": [
 		"Claude Code keeps grepping our repo and never finds the right example",
@@ -647,7 +649,9 @@
 		"Only staff with the right permission may open the billing screens",
 		"API callers without rights should get a proper refusal instead of data",
 		"RBAC, access control, permission check, role check, protected routes, requireAdmin, authz middleware",
-		"CASL, Casbin, Spring Security PreAuthorize, broken access control, IDOR, privileges, unauthorized versus forbidden"
+		"CASL, Casbin, Spring Security PreAuthorize, broken access control, IDOR, privileges, unauthorized versus forbidden",
+		"access was taken away mid-save and the entry was stored anyway",
+		"revoked permission, lost rights, TOCTOU, check-then-write race, SELECT FOR SHARE"
 	],
 	"grant-requests": [
 		"a user wants permission to write posts and has to email us",
@@ -1387,7 +1391,9 @@
 		"Popular pages should not hit the database every time",
 		"Accept data that is a minute old if it loads faster",
 		"L1 L2, memcached, LRU, SWR, read-through, cache-aside, valkey",
-		"memoize results, in-memory store plus KV, expiry time, unstable_cache, multi-level store"
+		"memoize results, in-memory store plus KV, expiry time, unstable_cache, multi-level store",
+		"a post we took down keeps showing up although we cleared its stored copy",
+		"cache purge, takedown, unpublish, recalled article, removed content still served"
 	],
 	"stale-while-revalidate": [
 		"home page breaks whenever the upstream service has a hiccup",
@@ -1747,7 +1753,9 @@
 		"Continue an interrupted import from where it stopped",
 		"An approved plan must finish even if the server goes down midway",
 		"Temporal, Inngest, Trigger.dev, AWS Step Functions, DBOS, Restate, Azure Durable Functions, resumable jobs",
-		"job queue, stuck job recovery, visibility timeout, heartbeat, distributed lock, BullMQ, pg-boss, saga steps"
+		"job queue, stuck job recovery, visibility timeout, heartbeat, distributed lock, BullMQ, pg-boss, saga steps",
+		"an old create request arrives again after the note was removed and brings it back",
+		"late retry, repeated create, resurrected row, tombstone, replay after deletion"
 	],
 	"versioned-document-session": [
 		"my colleague's edits vanished because I saved after them",
