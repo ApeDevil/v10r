@@ -1,9 +1,6 @@
-import { pushSchema } from 'drizzle-kit/api';
 import { eq, isNull, sql } from 'drizzle-orm';
-import { drizzle } from 'drizzle-orm/node-postgres';
 import { pgSchema, text } from 'drizzle-orm/pg-core';
-import pg from 'pg';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DbHandle } from '#lib/server/db/index.ts';
 import { rowsOf } from '#lib/server/db/rows.ts';
 import { adminAuditLog, adminSchema } from '#lib/server/db/schema/admin/audit-log.ts';
@@ -23,9 +20,19 @@ import { startLocalPostgres } from '#lib/server/test/local-postgres.fixture.ts';
 const proofSchema = pgSchema('proof');
 const entry = proofSchema.table('entry', { id: text('id').primaryKey(), authorId: text('author_id').notNull() });
 
-const server = await startLocalPostgres();
-const pool = new pg.Pool({ connectionString: server.url, max: 8, lock_timeout: 10_000 });
-const db = drizzle(pool) as unknown as DbHandle;
+const postgres = await startLocalPostgres({
+	proofSchema,
+	entry,
+	authSchema,
+	user,
+	session,
+	grant,
+	grantKindEnum,
+	actorAttributionEnum,
+	adminSchema,
+	adminAuditLog,
+});
+const db = postgres.db as unknown as DbHandle;
 vi.doMock('#lib/server/db/index.ts', () => ({ db }));
 
 const { listActiveGrantKinds, revokeCapability } = await import('#lib/server/auth/grants.ts');
@@ -55,7 +62,7 @@ const untilWaiting = (count: number) =>
 
 const openTransactions = new Set<() => void>();
 
-/** Opens a transaction, runs `step` in it and keeps it open until `commit` is called. */
+/** Opens a transaction, runs `body` in it and keeps it open until `commit` is called. */
 async function heldOpen<T>(
 	run: (step: (tx: Transaction) => Promise<void>) => Promise<T>,
 	body: (tx: Transaction) => Promise<unknown>,
@@ -99,26 +106,8 @@ async function revocationBeforeCommit() {
 	};
 }
 
-beforeAll(async () => {
-	const tables = {
-		proofSchema,
-		entry,
-		authSchema,
-		user,
-		session,
-		grant,
-		grantKindEnum,
-		actorAttributionEnum,
-		adminSchema,
-		adminAuditLog,
-	};
-	const { apply } = await pushSchema(tables, db as never, ['proof', 'auth', 'admin']);
-	await apply();
-});
-
 afterAll(async () => {
-	await pool.end();
-	await server.close();
+	await postgres.close();
 });
 
 afterEach(() => {
