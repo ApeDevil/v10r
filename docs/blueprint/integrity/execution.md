@@ -41,6 +41,39 @@ not, mark the call as sent before making it and treat a lost answer as *unknown*
 up by your own reference, repeat it under the same idempotency key while the service still honours
 the key, or stop for a person.
 
+**A retry that arrives after the delete.** A receipt stops a duplicate only while it exists. If a
+note is created, deleted, and the first create is sent again late, a server without the receipt
+sees a new request and brings the note back. `src/lib/server/test/replay-after-deletion.fixture.ts`
+is a self-contained example of a create that does not, with synthetic tables. No v10r route uses it.
+
+- *The request carries its issue time inside the [bound body](../velocity/interaction.md#optimistic-mutation).*
+  A retry sends the same bytes, so it cannot make itself younger.
+- *The receipt outlives the note and ends with the request.* It has no foreign key to the note, and
+  it expires at issue time plus the protection window (24 hours here), not at the time it was
+  stored. A request whose receipt may be gone is therefore always too old to be accepted.
+- *Claim first, then read the clock.* The claim can wait for another transaction past the expiry, so
+  its age is judged with `clock_timestamp()` in the claiming statement; `now()` is the time the
+  transaction began.
+
+| The retry arrives | Answer |
+|---|---|
+| Inside the window, note still there | The first answer again |
+| Inside the window, note deleted | The first id, with `noteExists: false`; nothing is stored |
+| Beyond the window, receipt pruned or not | Refused as `expired`. The client reads the current state and asks the person |
+| Any time, as a new request made on purpose | A new note with a new id. Late retries of the old create or delete, which name the old id, leave it alone |
+
+A device clock more than the window behind, or more than five minutes ahead, is refused on its first
+attempt; nothing is lost silently, but that person cannot create until the clock is right. Where that
+matters, let the server hand out the issue time with the form. The window protects against late
+retries, not against a client that forges a new issue time: that is a new request.
+
+*What it costs.* One receipt took 261 bytes with its indexes on PostgreSQL 16. At 10,000 creates a day
+that is about 2.6 MB for a 24-hour window, 80 MB for 30 days, and nearly 1 GB a year if receipts are
+never deleted. Choose the window from the longest time a client can hold a request, such as an
+offline queue. Late pruning costs storage, never safety, so it can ride on other work. A receipt
+keeps an account id, a note id and a hash of the body after the delete. A short body can be guessed
+from its hash, so erase receipts with the account.
+
 **Compensation is not atomicity.** An approved plan stops at the first step that is not
 `ok`, and the steps before it stay committed. Undoing them is a separate, compensating run
 with its own receipts. No cross-step rollback is ever claimed.
