@@ -99,6 +99,7 @@ describe('failed saves', () => {
 		const before = files.contents();
 		const attempt = {
 			'create-project': () => storage.createProject({ id: newProjectId(), name: 'New' }),
+			'place-project': () => storage.placeProject({ id: newProjectId(), name: 'New', documents: [], assets: [] }),
 			'rename-project': () => storage.renameProject(ref.project, 'New'),
 			'create-document': () => storage.createDocument(ref.project, { id: newDocumentId(), path: 'n.md' }, ''),
 			'save-document': () => storage.saveDocument(ref, 'new', revision),
