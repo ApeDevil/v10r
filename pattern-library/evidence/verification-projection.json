@@ -5,21 +5,20 @@
 	"summary": {
 		"maturity": {
 			"planned": 5,
-			"implemented": 11,
-			"demonstrated": 177,
-			"proven": 5
+			"implemented": 6,
+			"demonstrated": 181,
+			"proven": 6
 		},
 		"health": {
-			"invalid-observation": 3,
-			"not-run": 23,
-			"stale": 25,
+			"not-run": 5,
+			"stale": 6,
 			"unscoped": 9,
 			"unverified-showcase": 173
 		},
 		"invariants": {
-			"verified": 127,
-			"partial": 304,
-			"unverified": 93,
+			"verified": 137,
+			"partial": 323,
+			"unverified": 64,
 			"failing": 0
 		}
 	},
@@ -503,18 +502,7 @@
 			"maturity": "demonstrated",
 			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
 			"invariants": [],
-			"health": [
-				{
-					"evidence": "testing-infrastructure/planted-faults",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "testing-infrastructure/lane-verdict",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "testing-infrastructure/architecture-gate",
@@ -545,23 +533,28 @@
 				{
 					"evidence": "testing-infrastructure/planted-faults",
 					"kind": "db-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "supports-claims",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "testing-infrastructure/lane-verdict",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "supports-claims",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
@@ -6113,66 +6106,51 @@
 			]
 		},
 		"route-guards": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "proven",
+			"reason": "every invariant (5, 0 inherited) is verified by applicable evidence",
 			"invariants": [
 				{
 					"invariant": "route-guards#refusal-fits-the-door",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"route-guards/guards"
+					]
 				},
 				{
 					"invariant": "route-guards#not-yours-is-missing",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"route-guards/guards"
+					]
 				},
 				{
 					"invariant": "route-guards#no-list-no-admin",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"route-guards/guards"
+					]
 				},
 				{
 					"invariant": "route-guards#revoked-is-out",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"route-guards/authorization-boundary"
+					]
 				},
 				{
 					"invariant": "route-guards#every-door-names-a-guard",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"route-guards/guard-coverage"
+					]
 				}
 			],
 			"health": [
-				{
-					"evidence": "route-guards/authorization-boundary",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "route-guards/guards",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "route-guards/guard-coverage",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "route-guards/same-decision",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "route-guards/planted-faults",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
 				{
 					"evidence": "route-guards/showcase-showcases-auth-authz",
 					"state": "unverified-showcase",
@@ -6183,12 +6161,17 @@
 				{
 					"evidence": "route-guards/authorization-boundary",
 					"kind": "db-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"route-guards#revoked-is-out"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				},
 				{
@@ -6205,45 +6188,61 @@
 				{
 					"evidence": "route-guards/guards",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"route-guards#refusal-fits-the-door",
+						"route-guards#not-yours-is-missing",
+						"route-guards#no-list-no-admin"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "route-guards/guard-coverage",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"route-guards#every-door-names-a-guard"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "route-guards/same-decision",
 					"kind": "db-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "supports-claims",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "route-guards/planted-faults",
 					"kind": "db-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "supports-claims",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				}
 			]
@@ -9977,30 +9976,10 @@
 			]
 		},
 		"pwa-update-flow": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
 			"invariants": [],
 			"health": [
-				{
-					"evidence": "pwa-update-flow/waits-until-asked",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "pwa-update-flow/tabs-decide-for-themselves",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "pwa-update-flow/update-in-the-browser",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "pwa-update-flow/update-during-a-conflict",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
 				{
 					"evidence": "pwa-update-flow/showcase-showcases-pwa",
 					"state": "unverified-showcase",
@@ -10022,45 +10001,55 @@
 				{
 					"evidence": "pwa-update-flow/waits-until-asked",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "pwa-update-flow/tabs-decide-for-themselves",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "supports-claims",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "pwa-update-flow/update-in-the-browser",
 					"kind": "browser-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "supports-claims",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "pwa-update-flow/update-during-a-conflict",
 					"kind": "browser-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "supports-claims",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				}
 			]
@@ -13176,32 +13165,44 @@
 			]
 		},
 		"optimistic-mutation": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 4 of 6 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "optimistic-mutation#confirmed-stored-separately",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"optimistic-mutation/optimistic-value-unit",
+						"optimistic-mutation/concurrent-writers"
+					],
+					"gap": "asserts confirmed stays old while current shows the intent and that a returned server value is adopted; when commit returns nothing the test asserts confirmed becomes the locally applied value, which is not the server's answer; Every order of two changes, their answers and reads against an in-memory server."
 				},
 				{
 					"invariant": "optimistic-mutation#rollback-removes-intent",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"optimistic-mutation/optimistic-value-unit"
+					]
 				},
 				{
 					"invariant": "optimistic-mutation#apply-is-pure",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"optimistic-mutation/optimistic-value-unit"
+					],
+					"gap": "re-folding over a reconcile shows apply re-run against a new base; purity is a caller obligation nothing checks"
 				},
 				{
 					"invariant": "optimistic-mutation#same-key-executes-once",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"optimistic-mutation/optimistic-value-unit",
+						"optimistic-mutation/bound-request"
+					]
 				},
 				{
 					"invariant": "optimistic-mutation#security-never-optimistic",
@@ -13212,31 +13213,14 @@
 				{
 					"invariant": "optimistic-mutation#retry-keeps-its-request",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"optimistic-mutation/bound-request"
+					],
+					"gap": "Against an in-memory server; that a caller binds a new request after an edit is its own job."
 				}
 			],
 			"health": [
-				{
-					"evidence": "optimistic-mutation/optimistic-value-unit",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "optimistic-mutation/temporary-id-unit",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "optimistic-mutation/concurrent-writers",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "optimistic-mutation/bound-request",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
 				{
 					"evidence": "optimistic-mutation/showcase-showcases-velocity-interaction",
 					"state": "unverified-showcase",
@@ -13247,34 +13231,48 @@
 				{
 					"evidence": "optimistic-mutation/optimistic-value-unit",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"verifies": [
+						"optimistic-mutation#rollback-removes-intent",
+						"optimistic-mutation#same-key-executes-once"
+					],
+					"partial": [
+						"optimistic-mutation#confirmed-stored-separately",
+						"optimistic-mutation#apply-is-pure"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "optimistic-mutation/temporary-id-unit",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "optimistic-mutation/concurrent-writers",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"optimistic-mutation#confirmed-stored-separately"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -13291,12 +13289,18 @@
 				{
 					"evidence": "optimistic-mutation/bound-request",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"decision": "verifies",
+					"counts": true,
+					"result": "passed",
+					"verifies": [
+						"optimistic-mutation#same-key-executes-once"
+					],
+					"partial": [
+						"optimistic-mutation#retry-keeps-its-request"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
@@ -13705,16 +13709,6 @@
 			],
 			"health": [
 				{
-					"evidence": "hierarchical-cache/withdrawable-read",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "hierarchical-cache/planted-faults",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
 					"evidence": "hierarchical-cache/showcase-showcases-velocity-data",
 					"state": "unverified-showcase",
 					"detail": "no executed check of the route"
@@ -13847,23 +13841,28 @@
 				{
 					"evidence": "hierarchical-cache/withdrawable-read",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "supports-claims",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "hierarchical-cache/planted-faults",
 					"kind": "db-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "supports-claims",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				}
 			]
@@ -13910,11 +13909,6 @@
 				}
 			],
 			"health": [
-				{
-					"evidence": "stale-while-revalidate/withdrawal-by-purge",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
 				{
 					"evidence": "stale-while-revalidate/showcase-showcases-velocity-data",
 					"state": "unverified-showcase",
@@ -13984,12 +13978,14 @@
 				{
 					"evidence": "stale-while-revalidate/withdrawal-by-purge",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "supports-claims",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
@@ -16255,13 +16251,15 @@
 		},
 		"performance-budget-ratchet": {
 			"maturity": "demonstrated",
-			"reason": "shown working; 7 of 7 invariants not verified",
+			"reason": "shown working; 5 of 7 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "performance-budget-ratchet#targets-distinct-from-gates",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"performance-budget-ratchet/snapshot-ratchet-gate"
+					]
 				},
 				{
 					"invariant": "performance-budget-ratchet#ratchets-move-down",
@@ -16272,8 +16270,12 @@
 				{
 					"invariant": "performance-budget-ratchet#dev-lab-field-separate",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"performance-budget-ratchet/snapshot-ratchet-gate",
+						"performance-budget-ratchet/budgets-unit"
+					],
+					"gap": "asserts the committed snapshot is production and a development one is not scoreable; mixing with field data is covered by budget kinds in budgets.test.ts; asserts each budget has kind lab or field and lab/field TTFB budgets are distinct; dev-mode measurements are not addressed here"
 				},
 				{
 					"invariant": "performance-budget-ratchet#only-deterministic-ratcheted",
@@ -16284,8 +16286,11 @@
 				{
 					"invariant": "performance-budget-ratchet#non-production-refused",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"performance-budget-ratchet/snapshot-ratchet-gate"
+					],
+					"gap": "isScoreable refuses a development snapshot and the gate requires it for the committed one; scoreSnapshot itself scores what it is given"
 				},
 				{
 					"invariant": "performance-budget-ratchet#route-scores-full-chain",
@@ -16296,21 +16301,13 @@
 				{
 					"invariant": "performance-budget-ratchet#one-measuring-tool",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"performance-budget-ratchet/snapshot-ratchet-gate"
+					]
 				}
 			],
 			"health": [
-				{
-					"evidence": "performance-budget-ratchet/snapshot-ratchet-gate",
-					"state": "invalid-observation",
-					"detail": "no digest for covered performance-budget-ratchet#one-measuring-tool"
-				},
-				{
-					"evidence": "performance-budget-ratchet/budgets-unit",
-					"state": "invalid-observation",
-					"detail": "no digest for covered performance-budget-ratchet#one-measuring-tool"
-				},
 				{
 					"evidence": "performance-budget-ratchet/showcase-showcases-observability-budgets",
 					"state": "unverified-showcase",
@@ -16326,23 +16323,36 @@
 				{
 					"evidence": "performance-budget-ratchet/snapshot-ratchet-gate",
 					"kind": "unit-test",
-					"decision": "invalid-observation",
-					"counts": false,
-					"result": "none",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"decision": "verifies",
+					"counts": true,
+					"result": "passed",
+					"verifies": [
+						"performance-budget-ratchet#targets-distinct-from-gates",
+						"performance-budget-ratchet#one-measuring-tool"
+					],
+					"partial": [
+						"performance-budget-ratchet#dev-lab-field-separate",
+						"performance-budget-ratchet#non-production-refused"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "performance-budget-ratchet/budgets-unit",
 					"kind": "unit-test",
-					"decision": "invalid-observation",
-					"counts": false,
-					"result": "none",
+					"decision": "partially-verifies",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"performance-budget-ratchet#dev-lab-field-separate",
+						"performance-budget-ratchet#one-measuring-tool"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -17656,343 +17666,395 @@
 			]
 		},
 		"durable-step-execution": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 7 of 7 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "durable-step-execution#conditional-transitions",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"durable-step-execution/outbox-claim-fence-reaper",
+						"durable-step-execution/proposal-state-machine",
+						"durable-step-execution/dbops-idempotency-lock"
+					],
+					"gap": "Outbox only: claim takes only due pending rows, a second claim gets nothing, and a stale-fence markSent/markFailed returns false/null instead of throwing; concurrency is serialised on single-connection PGlite, so no real race is exercised.; Proposal domain only: a second approve, a late approve after reject, a second markExecuting, markExecuted on pending and a repeated markExpiredIfPending all return null and leave the row unchanged; no concurrent caller is run.; advanceOperation finishes once, and a cancel during the restore call survives its answer and its failure; dbops only."
 				},
 				{
 					"invariant": "durable-step-execution#lease-paired-fence",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"durable-step-execution/outbox-claim-fence-reaper",
+						"durable-step-execution/proposal-state-machine",
+						"durable-step-execution/execute-proposal-receipts-fence"
+					],
+					"gap": "A stale markSent/markFailed is refused after a re-claim and after the reaper dead-letters the row; a late success deliberately still lands after a requeue to pending.; Only the lease half: markInterruptedIfStale leaves a fresh heartbeat alone and heals a zero-lease row to failed(interrupted) with receipts intact; the fence is not exercised in this file.; A run healed before a step commits nothing, and one healed by markInterruptedIfStale after its last step reports the stored status; a lapse in real time is not waited for."
 				},
 				{
 					"invariant": "durable-step-execution#receipt-same-transaction",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"durable-step-execution/execute-proposal-receipts-fence"
+					],
+					"gap": "Asserts that a step's mutation rolls back when its receipt write throws (one desk_rename_file step, via a mocked writer) and that a fenced step's cell write rolls back; other step tools and a failing effect with a committed receipt are not exercised."
 				},
 				{
 					"invariant": "durable-step-execution#stable-step-identity",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"durable-step-execution/proposal-state-machine",
+						"durable-step-execution/execute-proposal-receipts-fence"
+					],
+					"gap": "A second receipt for the same stepIndex is rejected and only one receipt remains; that a retry derives the same index from the frozen payload is not asserted here.; A two-step plan resumes after its first receipt and runs the second once."
 				},
 				{
 					"invariant": "durable-step-execution#terminal-answers-from-receipts",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"durable-step-execution/proposal-state-machine",
+						"durable-step-execution/execute-proposal-receipts-fence"
+					],
+					"gap": "Asserts the receipts survive a re-read after executed; does not assert that a repeat of the terminal run is answered from them without re-execution.; A second executeProposal on an executed plan re-executes nothing, and a recorded conflict stays the stop."
 				},
 				{
 					"invariant": "durable-step-execution#external-effects-declared",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"durable-step-execution/dbops-idempotency-lock"
+					],
+					"gap": "Asserts one implementation: a repeated idempotency key replays the original operation without re-firing the mocked Neon restore; the at-least-once side and the 'each implementation says which' declaration are not asserted."
 				},
 				{
 					"invariant": "durable-step-execution#late-retry-refused",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"durable-step-execution/replay-after-deletion"
+					],
+					"gap": "The self-contained example on one connection; outbox, plans and branch resets do not expire receipts."
 				}
 			],
-			"health": [
-				{
-					"evidence": "durable-step-execution/outbox-claim-fence-reaper",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "durable-step-execution/proposal-state-machine",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "durable-step-execution/execute-proposal-receipts-fence",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "durable-step-execution/dbops-idempotency-lock",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "durable-step-execution/replay-after-deletion",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "durable-step-execution/planted-faults",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "durable-step-execution/outbox-claim-fence-reaper",
 					"kind": "db-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"durable-step-execution#conditional-transitions",
+						"durable-step-execution#lease-paired-fence"
+					],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "durable-step-execution/proposal-state-machine",
 					"kind": "db-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"durable-step-execution#conditional-transitions",
+						"durable-step-execution#lease-paired-fence",
+						"durable-step-execution#stable-step-identity",
+						"durable-step-execution#terminal-answers-from-receipts"
+					],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "durable-step-execution/execute-proposal-receipts-fence",
 					"kind": "db-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"durable-step-execution#lease-paired-fence",
+						"durable-step-execution#receipt-same-transaction",
+						"durable-step-execution#stable-step-identity",
+						"durable-step-execution#terminal-answers-from-receipts"
+					],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "durable-step-execution/dbops-idempotency-lock",
 					"kind": "db-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"durable-step-execution#conditional-transitions",
+						"durable-step-execution#external-effects-declared"
+					],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "durable-step-execution/replay-after-deletion",
 					"kind": "db-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "partially-verifies",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"durable-step-execution#late-retry-refused"
+					],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "durable-step-execution/planted-faults",
 					"kind": "db-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "supports-claims",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				}
 			]
 		},
 		"versioned-document-session": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 4 of 4 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "versioned-document-session#base-version-cas",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"versioned-document-session/autosave-queue-lifecycle",
+						"versioned-document-session/desk-file-put-contract",
+						"versioned-document-session/server-compare-and-swap",
+						"versioned-document-session/concurrent-editors",
+						"versioned-document-session/two-editors-route"
+					],
+					"gap": "Client side only: every save is called with the confirmed base version, and a two-tab case shows the loser stopped by an in-test fake server that returns conflict on a stale version; the real server compare-and-swap is not exercised.; The route requires expectedVersion (400 before any mutation) and maps a conflict result to 409 version_conflict, but updateSpreadsheetByFileId/updateRecordByFileId are mocked, so the stale-version rejection itself is not exercised.; The real mutations reject a stale version and change nothing for spreadsheets and markdown; PGlite is one connection, so truly concurrent writers are not exercised.; Every order of two editors against an in-memory server.; The sheet route on PGlite, one connection."
 				},
 				{
 					"invariant": "versioned-document-session#one-unsaved-place",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"versioned-document-session/autosave-queue-lifecycle",
+						"versioned-document-session/draft-slots",
+						"versioned-document-session/interrupted-document",
+						"versioned-document-session/recovery-in-the-browser"
+					],
+					"gap": "With a mocked drafts store: drafts are not cleared on network failure, edits made during an in-flight save or a reload survive, a 409 loser keeps its draft, and recovered/dismissed drafts are discarded; slot isolation is asserted in document-drafts.test.ts.; With an in-memory Storage: a writer never touches another writer’s slot, siblings are listed newest first without malformed slots, and a closed tab’s work reaches the next session; a real browser with two tabs is not exercised.; Reload, crash, lost answer and offline in every order, with stand-ins for storage and server.; The same editor: a lost answer, a conflict and an app update in one session."
 				},
 				{
 					"invariant": "versioned-document-session#conflict-user-resolved",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"versioned-document-session/autosave-queue-lifecycle",
+						"versioned-document-session/desk-file-put-contract",
+						"versioned-document-session/concurrent-editors",
+						"versioned-document-session/field-merge",
+						"versioned-document-session/recovery-in-the-browser"
+					],
+					"gap": "A conflict sets snapshot.conflict, blocks further saves, and ends on discardAndReload, a successful rebase, or a read that finds nothing unsaved; a refusing merge leaves it in place; it runs against mocks and a fake in-memory server, not the HTTP route.; Asserts a stale save gets an explicit 409 rather than being applied; the mocked mutation means no stored state is checked.; The same orders.; Documents with named fields, two simulated writers and an in-memory server.; One example editor in Chromium; the document server and the other writer are simulated."
 				},
 				{
 					"invariant": "versioned-document-session#session-outlives-component",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"versioned-document-session/autosave-queue-lifecycle"
+					],
+					"gap": "Asserts that unsubscribing the panel listener does not cancel the queue and that an explicit flush() then saves; it does not assert that closing a panel itself triggers the flush."
 				}
 			],
-			"health": [
-				{
-					"evidence": "versioned-document-session/autosave-queue-lifecycle",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "versioned-document-session/desk-file-put-contract",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "versioned-document-session/draft-slots",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "versioned-document-session/server-compare-and-swap",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "versioned-document-session/concurrent-editors",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "versioned-document-session/interrupted-document",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "versioned-document-session/two-editors-route",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "versioned-document-session/field-merge",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "versioned-document-session/planted-faults",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "versioned-document-session/recovery-in-the-browser",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "versioned-document-session/autosave-queue-lifecycle",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"versioned-document-session#base-version-cas",
+						"versioned-document-session#one-unsaved-place",
+						"versioned-document-session#conflict-user-resolved",
+						"versioned-document-session#session-outlives-component"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "versioned-document-session/desk-file-put-contract",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"versioned-document-session#base-version-cas",
+						"versioned-document-session#conflict-user-resolved"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "versioned-document-session/draft-slots",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"versioned-document-session#one-unsaved-place"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "versioned-document-session/server-compare-and-swap",
 					"kind": "db-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"versioned-document-session#base-version-cas"
+					],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "versioned-document-session/concurrent-editors",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"versioned-document-session#base-version-cas",
+						"versioned-document-session#conflict-user-resolved"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "versioned-document-session/interrupted-document",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"versioned-document-session#one-unsaved-place"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "versioned-document-session/two-editors-route",
 					"kind": "db-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"versioned-document-session#base-version-cas"
+					],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "versioned-document-session/field-merge",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "partially-verifies",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"versioned-document-session#conflict-user-resolved"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "versioned-document-session/planted-faults",
 					"kind": "db-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "supports-claims",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "versioned-document-session/recovery-in-the-browser",
 					"kind": "browser-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "partially-verifies",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"versioned-document-session#one-unsaved-place",
+						"versioned-document-session#conflict-user-resolved"
+					],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				}
 			]
@@ -18653,25 +18715,34 @@
 		},
 		"form-draft-recovery": {
 			"maturity": "demonstrated",
-			"reason": "shown working; 5 of 6 invariants not verified",
+			"reason": "shown working; 4 of 6 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "form-draft-recovery#offered-never-applied",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"form-draft-recovery/draft-store"
+					],
+					"gap": "Asserts that a draft equal to the form is no offer and that typing over an offered draft keeps its other fields; that restoring needs a click is not asserted."
 				},
 				{
 					"invariant": "form-draft-recovery#no-credentials-stored",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"form-draft-recovery/draft-store"
+					],
+					"gap": "Raw storage is checked for password, apiToken, an excluded field and a field outside the form; detection is by field name, so an unusual name can pass."
 				},
 				{
 					"invariant": "form-draft-recovery#per-account-keys",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"form-draft-recovery/draft-store",
+						"form-draft-recovery/account-change"
+					]
 				},
 				{
 					"invariant": "form-draft-recovery#leave-prompt-lossy-only",
@@ -18693,31 +18764,15 @@
 				{
 					"invariant": "form-draft-recovery#kept-means-held",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"form-draft-recovery/interrupted-form-browser",
+						"form-draft-recovery/refused-storage"
+					],
+					"gap": "One form in Chromium whose storage is erased while it is open.; Storage that throws, ignores writes or is erased; the leave prompt itself is seen only in the browser test."
 				}
 			],
 			"health": [
-				{
-					"evidence": "form-draft-recovery/draft-store",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "form-draft-recovery/interrupted-form-browser",
-					"state": "invalid-observation",
-					"detail": "no digest for covered form-draft-recovery#kept-means-held"
-				},
-				{
-					"evidence": "form-draft-recovery/account-change",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "form-draft-recovery/refused-storage",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
 				{
 					"evidence": "form-draft-recovery/showcase-showcases-forms-advanced-draft",
 					"state": "unverified-showcase",
@@ -18728,12 +18783,19 @@
 				{
 					"evidence": "form-draft-recovery/draft-store",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"verifies": [
+						"form-draft-recovery#per-account-keys"
+					],
+					"partial": [
+						"form-draft-recovery#offered-never-applied",
+						"form-draft-recovery#no-credentials-stored"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -18769,12 +18831,18 @@
 				{
 					"evidence": "form-draft-recovery/interrupted-form-browser",
 					"kind": "browser-test",
-					"decision": "invalid-observation",
-					"counts": false,
-					"result": "none",
+					"decision": "partially-verifies",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"form-draft-recovery#newer-value-kept",
+						"form-draft-recovery#kept-means-held"
+					],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
@@ -18791,23 +18859,31 @@
 				{
 					"evidence": "form-draft-recovery/account-change",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
-					"verifies": [],
+					"decision": "verifies",
+					"counts": true,
+					"result": "passed",
+					"verifies": [
+						"form-draft-recovery#per-account-keys"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "form-draft-recovery/refused-storage",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "partially-verifies",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"form-draft-recovery#kept-means-held"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
