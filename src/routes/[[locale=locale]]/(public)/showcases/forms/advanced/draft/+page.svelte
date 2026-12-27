@@ -23,7 +23,7 @@ const { form, errors, enhance, submitting, delayed, tainted, message: formMessag
 // The password field is never stored: credential-like names are dropped before any write.
 const draft = createFormDraft(sf, {
 	formId: 'showcase-draft-message',
-	owner: page.data.session?.user.id ?? null,
+	owner: () => page.data.session?.user.id ?? null,
 });
 
 const fieldLabels: Record<string, () => string> = {
