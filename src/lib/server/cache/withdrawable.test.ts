@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSharedRedis, type SharedRedis, startCacheInstance } from './shared-redis.fixture';
+import { createWithdrawableSource, type WithdrawableSource } from './withdrawable-source.fixture';
 
 type Instance = Awaited<ReturnType<typeof startCacheInstance>>;
 
@@ -22,56 +23,13 @@ afterEach(() => {
 
 const later = (seconds: number) => vi.setSystemTime(Date.now() + seconds * 1000);
 
-function createSource() {
-	let published: { text: string; revision: string } | null = { text: 'first', revision: 'r1' };
-	let revisions = 1;
-	let answering = Promise.resolve();
-	const asked = { revision: 0, text: 0 };
-	let down = false;
-	return {
-		asked,
-		withdraw: () => {
-			published = null;
-		},
-		publish: (text: string) => {
-			published = { text, revision: `r${++revisions}` };
-		},
-		fail: (next: boolean) => {
-			down = next;
-		},
-		holdAnswers() {
-			const { promise, resolve } = Promise.withResolvers<void>();
-			answering = promise;
-			return () => {
-				answering = Promise.resolve();
-				resolve();
-			};
-		},
-		async revision() {
-			asked.revision++;
-			if (down) throw new Error('source down');
-			return published?.revision ?? null;
-		},
-		async text() {
-			asked.text++;
-			if (down) throw new Error('source down');
-			const read = published;
-			await answering;
-			if (!read) throw new Error('withdrawn');
-			return read.text;
-		},
-	};
-}
-
-type Source = ReturnType<typeof createSource>;
-
 const articles = (instance: Instance) =>
 	instance.definePolicy({ namespace: 'articles', ttl: TTL, staleFor: STALE_FOR, scope: 'shared', jitter: 0 });
 
-const readCached = async (instance: Instance, source: Source) =>
+const readCached = async (instance: Instance, source: WithdrawableSource) =>
 	(await instance.readThrough(articles(instance), ARTICLE, source.text)).value;
 
-const readChecked = async (instance: Instance, source: Source) =>
+const readChecked = async (instance: Instance, source: WithdrawableSource) =>
 	(await instance.readWithdrawable(articles(instance), ARTICLE, source.revision, source.text))?.value ?? null;
 
 async function purge(instance: Instance): Promise<boolean> {
@@ -85,7 +43,7 @@ async function purge(instance: Instance): Promise<boolean> {
 describe('withdrawing by purge from an age-bounded cache', () => {
 	it('works while every copy is reachable and nothing is in flight', async () => {
 		const instance = await startCacheInstance(redis);
-		const source = createSource();
+		const source = createWithdrawableSource();
 		await readCached(instance, source);
 		source.withdraw();
 
@@ -95,7 +53,7 @@ describe('withdrawing by purge from an age-bounded cache', () => {
 
 	it('brings the text back after a failed purge, also to an instance started later', async () => {
 		const instance = await startCacheInstance(redis);
-		const source = createSource();
+		const source = createWithdrawableSource();
 		await readCached(instance, source);
 		source.withdraw();
 		redis.fail('writes');
@@ -107,7 +65,7 @@ describe('withdrawing by purge from an age-bounded cache', () => {
 
 	it('leaves the copy another instance holds, even once a repeated purge succeeds', async () => {
 		const [purging, other] = [await startCacheInstance(redis), await startCacheInstance(redis)];
-		const source = createSource();
+		const source = createWithdrawableSource();
 		await readCached(purging, source);
 		await readCached(other, source);
 		source.withdraw();
@@ -122,7 +80,7 @@ describe('withdrawing by purge from an age-bounded cache', () => {
 
 	it('is undone by a refresh that loaded the text before the withdrawal', async () => {
 		const instance = await startCacheInstance(redis);
-		const source = createSource();
+		const source = createWithdrawableSource();
 		await readCached(instance, source);
 		later(TTL + 1);
 		const answer = source.holdAnswers();
@@ -141,7 +99,7 @@ describe('withdrawing by purge from an age-bounded cache', () => {
 	it('exposes the text for the load time plus ttl plus staleFor when refreshes keep failing', async () => {
 		const loadSeconds = 5;
 		const instance = await startCacheInstance(redis);
-		const source = createSource();
+		const source = createWithdrawableSource();
 		const answer = source.holdAnswers();
 		const loading = readCached(instance, source);
 		await vi.waitFor(() => expect(source.asked.text).toBe(1));
@@ -161,7 +119,7 @@ describe('withdrawing by purge from an age-bounded cache', () => {
 describe('readWithdrawable', () => {
 	it('answers an ordinary hit from memory: one revision asked, no load, no Redis command', async () => {
 		const instance = await startCacheInstance(redis);
-		const source = createSource();
+		const source = createWithdrawableSource();
 		await readChecked(instance, source);
 		const before = { ...source.asked, commands: redis.commands.length };
 
@@ -177,7 +135,7 @@ describe('readWithdrawable', () => {
 		'all',
 	] as const)('withdraws at once on every instance without any purge, Redis fault: %s', async (fault) => {
 		const running = [await startCacheInstance(redis), await startCacheInstance(redis)];
-		const source = createSource();
+		const source = createWithdrawableSource();
 		for (const instance of running) expect(await readChecked(instance, source)).toBe('first');
 		redis.fail(fault);
 		source.withdraw();
@@ -191,7 +149,7 @@ describe('readWithdrawable', () => {
 
 	it('keeps the text withdrawn when a refresh that loaded it earlier finishes late, and recovers on republish', async () => {
 		const instance = await startCacheInstance(redis);
-		const source = createSource();
+		const source = createWithdrawableSource();
 		await readChecked(instance, source);
 		later(TTL + 1);
 		const answer = source.holdAnswers();
@@ -213,7 +171,7 @@ describe('readWithdrawable', () => {
 
 	it('refuses rather than serve a copy whose revision it cannot check', async () => {
 		const instance = await startCacheInstance(redis);
-		const source = createSource();
+		const source = createWithdrawableSource();
 		await readChecked(instance, source);
 		source.fail(true);
 

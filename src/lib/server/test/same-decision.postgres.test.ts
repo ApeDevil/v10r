@@ -1,4 +1,4 @@
-import { isNull, sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DbHandle } from '#lib/server/db/index.ts';
 import { rowsOf } from '#lib/server/db/rows.ts';
@@ -47,7 +47,7 @@ async function askWhileBeingRevoked(end: 'commit' | 'roll back') {
 		await tx
 			.update(grant)
 			.set({ revokedAt: new Date(), revokedBy: 'operator-1', revokedByAttribution: 'known' })
-			.where(isNull(grant.revokedAt));
+			.where(eq(grant.userId, 'author-1'));
 		answers = [decide(formAction, locals), decide(apiEndpoint, locals)];
 		await untilWaiting(2);
 		if (end === 'roll back') throw undone;
