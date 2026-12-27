@@ -4,7 +4,8 @@ import { createWorkspaceIn } from './folder-connection.ts';
 import { PretendDisk } from './folder-handle.fixture.ts';
 import { createFolderStorage, folderReplacement } from './folder-storage.ts';
 import { newDocumentId, newProjectId } from './identity.ts';
-import { accepted, describeWorkspaceStorage, refusalOf } from './storage-contract.fixture.ts';
+import { accepted, refusalOf } from './storage-answers.fixture.ts';
+import { describeWorkspaceStorage } from './storage-contract.fixture.ts';
 
 const PROJECT = 'Mine/projects/Private plans';
 

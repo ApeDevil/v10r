@@ -23,20 +23,24 @@ import {
 } from './portable-path.ts';
 import { parseRecoveryCopy, recoveryCopyText } from './recovery-copy.ts';
 import { parseSaveRecord, type SaveRecord, saveRecordText } from './save-record.ts';
-import type {
-	DocumentCheck,
-	EarlierRevision,
-	FoundRecoveryCopies,
-	PlacedFile,
-	PlacingWatch,
-	ProjectContents,
-	ProjectSummary,
-	StorageAnswer,
-	StorageCapabilities,
-	StorageOperation,
-	StoredDocument,
-	WholeProject,
-	WorkspaceStorage,
+import {
+	countKeptRevisions,
+	type DocumentCheck,
+	type EarlierRevision,
+	type FoundRecoveryCopies,
+	type PlacedContent,
+	type PlacedDocument,
+	type PlacedFile,
+	type PlacingWatch,
+	type ProjectContents,
+	type ProjectOutline,
+	type ProjectSummary,
+	type StorageAnswer,
+	type StorageCapabilities,
+	type StorageOperation,
+	type StoredDocument,
+	type WholeProject,
+	type WorkspaceStorage,
 } from './storage.ts';
 import {
 	HELPER_FOLDER_NAME,
@@ -61,8 +65,6 @@ export interface FileStorageOptions {
 	files: WorkspaceFiles;
 	workspace: WorkspaceId;
 	capabilities: StorageCapabilities;
-	historyRevisions: number;
-	historyBytes: number;
 	/** Tests hand in a reader that knows an older format. */
 	parseProject?: (text: string) => ParsedManifest<ProjectManifest>;
 	fault?: (operation: StorageOperation) => WriteFault | null;
@@ -113,9 +115,51 @@ function documentContent(file: WorkspaceFile) {
 	return content;
 }
 
+/** Throws a `WorkspaceFileProblem` where the project cannot be stored as it is. */
+export function outlinedManifest(
+	{ id, name, documents, assets }: ProjectOutline,
+	capabilities: Pick<StorageCapabilities, 'maxDocumentBytes' | 'maxAssetBytes'>,
+): ProjectManifest {
+	if (documents.some(({ path }) => documentPathProblem(path)) || assets.some(({ path }) => pathProblem(path)))
+		throw refuse('invalid-path');
+	const fits =
+		documents.every((document) =>
+			[document, ...(document.earlier ?? [])].every(({ content }) => content.size <= capabilities.maxDocumentBytes),
+		) && assets.every(({ content }) => content.size <= capabilities.maxAssetBytes);
+	if (!fits || documents.length + assets.length > MAX_PROJECT_ENTRIES) throw refuse('too-large');
+	const manifest = {
+		kind: 'portable-project' as const,
+		format: PROJECT_FORMAT as 1,
+		id,
+		name,
+		documents: documents.map((document) => ({ id: document.id, path: document.path })),
+		assets: assets.map((asset) => ({
+			id: asset.id,
+			path: asset.path,
+			bytes: asset.content.size,
+			sha256: asset.sha256,
+		})),
+	};
+	const parsed = parseProjectManifest(manifestText(manifest));
+	if (parsed.ok) return parsed.manifest;
+	if (parsed.problem === 'repeated-identity') throw refuse('identity-taken');
+	if (parsed.problem === 'colliding-paths') throw refuse('path-taken');
+	throw refuse(parsed.problem === 'too-large' ? 'too-large' : 'invalid-content');
+}
+
+/** Null when the content cannot be read or is not what its digest says. */
+export async function placedBytes({ content, sha256 }: PlacedContent): Promise<Uint8Array | null> {
+	try {
+		const bytes = new Uint8Array(await content.arrayBuffer());
+		return (await contentSha256(bytes)) === sha256 ? bytes : null;
+	} catch {
+		return null;
+	}
+}
+
 /** Format 1 on any files: one ordinary file per document, a manifest per project, helpers apart. */
 export function createFileStorage(options: FileStorageOptions): WorkspaceStorage {
-	const { files, capabilities, historyRevisions, historyBytes, parseProject = parseProjectManifest } = options;
+	const { files, capabilities, parseProject = parseProjectManifest } = options;
 	const supports = (operation: StorageOperation) => capabilities.operations.has(operation);
 
 	/** A place that can no longer show this workspace's identity is never read from or written to. */
@@ -316,11 +360,10 @@ export function createFileStorage(options: FileStorageOptions): WorkspaceStorage
 	/** A file from elsewhere can carry an old date, so the revision just kept counts first wherever its name sorts. */
 	async function trimHistory(history: string, latest: string) {
 		const others = (await newestFirst(history)).filter((path) => path !== latest);
-		let bytes = 0;
-		for (const [age, path] of [latest, ...others].entries()) {
-			bytes += (await files.bytes(path)) ?? 0;
-			if (age > 0 && (age >= historyRevisions || bytes > historyBytes)) await files.remove(path);
-		}
+		const revisions = [latest, ...others];
+		const sizes: number[] = [];
+		for (const path of revisions) sizes.push((await files.bytes(path)) ?? 0);
+		for (const path of revisions.slice(countKeptRevisions(sizes, capabilities))) await files.remove(path);
 	}
 
 	/** Keeps what is there, then the text on its way, then changes the document. Every stop leaves a readable text. */
@@ -370,49 +413,11 @@ export function createFileStorage(options: FileStorageOptions): WorkspaceStorage
 		return bytes && (await contentSha256(bytes)) === record.sha256 ? record : null;
 	}
 
-	function projectFrom({ id, name, documents, assets }: WholeProject): ProjectManifest {
-		if (documents.some(({ path }) => documentPathProblem(path)) || assets.some(({ path }) => pathProblem(path)))
-			throw refuse('invalid-path');
-		const fits =
-			documents.every(({ content }) => content.size <= capabilities.maxDocumentBytes) &&
-			assets.every(({ content }) => content.size <= capabilities.maxAssetBytes);
-		if (!fits || documents.length + assets.length > MAX_PROJECT_ENTRIES) throw refuse('too-large');
-		const manifest = {
-			kind: 'portable-project' as const,
-			format: PROJECT_FORMAT as 1,
-			id,
-			name,
-			documents: documents.map((document) => ({ id: document.id, path: document.path })),
-			assets: assets.map((asset) => ({
-				id: asset.id,
-				path: asset.path,
-				bytes: asset.content.size,
-				sha256: asset.sha256,
-			})),
-		};
-		const parsed = parseProjectManifest(manifestText(manifest));
-		if (parsed.ok) return parsed.manifest;
-		if (parsed.problem === 'repeated-identity') throw refuse('identity-taken');
-		if (parsed.problem === 'colliding-paths') throw refuse('path-taken');
-		throw refuse(parsed.problem === 'too-large' ? 'too-large' : 'invalid-content');
-	}
-
 	async function requireFreeProject(id: ProjectId) {
 		for (const found of await readProjects()) {
 			const listed = readable(found).some(({ manifest }) => manifest.id === id);
 			if (listed || found.lastKnown?.id === id) throw refuse('identity-taken');
 		}
-	}
-
-	async function placedBytes({ content, sha256 }: Pick<PlacedFile<unknown>, 'content' | 'sha256'>) {
-		let bytes: Uint8Array;
-		try {
-			bytes = new Uint8Array(await content.arrayBuffer());
-		} catch {
-			throw refuse('damaged');
-		}
-		if ((await contentSha256(bytes)) !== sha256) throw refuse('damaged');
-		return bytes;
 	}
 
 	async function takeAway(
@@ -421,6 +426,7 @@ export function createFileStorage(options: FileStorageOptions): WorkspaceStorage
 		paths: readonly string[],
 	) {
 		await inWorkspace(async () => {
+			await files.removeHelpers(helperPath(folder, 'history'));
 			const copy = lastKnownPath(folder);
 			if ((await files.bytes(copy)) !== null) await files.remove(copy);
 		});
@@ -437,9 +443,10 @@ export function createFileStorage(options: FileStorageOptions): WorkspaceStorage
 	 * The project file comes last, so a page that ends on the way leaves files that are no project. It takes a turn per file
 	 * and not one for all, or every save elsewhere would wait for a large project.
 	 */
-	async function placeWhole(whole: WholeProject, { signal, onPlaced }: PlacingWatch): Promise<ProjectId | null> {
+	async function placeWhole(whole: WholeProject, watch: PlacingWatch): Promise<ProjectId | null> {
 		requireOperation('place-project');
-		const manifest = projectFrom(whole);
+		const { signal, onPlaced, beforeListing } = watch;
+		const manifest = outlinedManifest(whole, capabilities);
 		const bytes = projectBytes(manifest);
 		const fault = options.fault?.('place-project');
 		if (fault?.when === 'before') throw refuse(fault.reason);
@@ -452,22 +459,42 @@ export function createFileStorage(options: FileStorageOptions): WorkspaceStorage
 			folder = `${PROJECTS_FOLDER_NAME}/${projectFolderName(manifest.name, await files.folders(PROJECTS_FOLDER_NAME))}`;
 			return folder;
 		};
+		const earlierTextsOf = (file: PlacedDocument | PlacedFile<AssetId>): readonly PlacedContent[] => {
+			const earlier = supports('read-history') && 'earlier' in file ? (file.earlier ?? []) : [];
+			const newestFirst = earlier.map(({ content }) => content.size).reverse();
+			return earlier.slice(earlier.length - countKeptRevisions(newestFirst, capabilities));
+		};
+		/** Earlier texts pass through the document's own file, because only that gives them revisions in their order. */
+		const placeText = async (file: PlacedFile<DocumentId | AssetId>, content: Uint8Array, isEarlier: boolean) => {
+			const project = await claimFolder();
+			const path = `${project}/${file.path}`;
+			let latest = placed.at(-1);
+			if (latest?.path === path) latest.revision = await files.replace(path, content, latest.revision);
+			else {
+				latest = { path, revision: await files.create(path, content) };
+				placed.push(latest);
+			}
+			const kept = `${historyFolder(project, file.id as DocumentId)}/${latest.revision}.txt`;
+			if (isEarlier) await withoutDoubt(() => files.replace(kept, content));
+		};
 		const undo = async () => {
 			const paths = [...whole.documents, ...whole.assets].map(({ path }) => path);
 			if (folder) await takeAway(folder, placed, paths);
 		};
 		try {
 			for (const [at, file] of [...whole.documents, ...whole.assets].entries()) {
+				const isDocument = at < whole.documents.length;
+				for (const text of [...earlierTextsOf(file), file]) {
+					if (signal?.aborted) break;
+					const content = await placedBytes(text);
+					if (!content) throw refuse('damaged');
+					if (isDocument && decodeDocumentText(content) === null) throw refuse('invalid-content');
+					await inWorkspace(() => placeText(file, content, text !== file));
+				}
 				if (signal?.aborted) break;
-				const content = await placedBytes(file);
-				if (at < whole.documents.length && decodeDocumentText(content) === null) throw refuse('invalid-content');
-				await inWorkspace(async () => {
-					const path = `${await claimFolder()}/${file.path}`;
-					placed.push({ path, revision: await files.create(path, content) });
-				});
-				onPlaced?.(placed.length);
+				onPlaced?.(at + 1);
 			}
-			if (signal?.aborted) {
+			if (signal?.aborted || (await beforeListing?.()) === false) {
 				await undo();
 				return null;
 			}

@@ -12,7 +12,8 @@ import { MemoryFiles } from './memory-storage.ts';
 import { type AllowancePlan, createResourceAccount } from './resource-account.ts';
 import { remainingResource } from './resource-policy.ts';
 import type { StorageAnswer } from './storage.ts';
-import { accepted, describeWorkspaceStorage, refusalOf } from './storage-contract.fixture.ts';
+import { accepted, refusalOf } from './storage-answers.fixture.ts';
+import { describeWorkspaceStorage } from './storage-contract.fixture.ts';
 
 type Trouble = 'not-sent' | 'request-lost' | 'answer-lost' | 'signed-out';
 

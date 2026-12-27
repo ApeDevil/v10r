@@ -1,6 +1,6 @@
 # Managed storage and resource accounting
 
-Piece #606 of Adaptive Workspace & Resources (#597): a portable workspace kept by a service, and what a person used of it.
+Pieces #606 and #607 of Adaptive Workspace & Resources (#597): a portable workspace kept by a service, and what a person used of it.
 
 **State.** The adapter and the account are complete and tested. The service behind them is a stand-in in memory
 (`managed-reference.ts`): no server, database, account or payment took part, and every allowance in the tests is made up.
@@ -53,6 +53,21 @@ A lost answer leaves open whether the change happened. Every call carries an ide
 
 A real service has to store the change, the remembered answer and the count in one transaction. The stand-in does one change at a time instead.
 
+## A whole project
+
+A project is too much for one request, so `placeProject` becomes several, under one identity made by the page:
+
+| Call | The service |
+|---|---|
+| `beginPlacement` | gets names, paths, sizes and digests, checks them and the identity, and sets the space aside |
+| `placeContent` | takes one content, and only if it has a size and digest from that list. Equal contents are sent once |
+| `finishPlacement` | lists the project, if every content is there |
+| `dropPlacement` | forgets it and frees the space, after a refusal or a cancel |
+
+- **Nothing is listed before `finishPlacement`.** It is the only call whose lost answer leaves open whether the project is there.
+- **An abandoned one ends by itself**: after a day, or when the same project is begun again.
+- **What is set aside counts as used**, shown as `held`, so other work cannot take it meanwhile.
+
 ## Counting
 
 | | Stored bytes | Compute, transfer, AI tokens |
@@ -96,5 +111,6 @@ const { storage, usage } = await connectManagedStorage(service);
 - Earlier revisions, recovery copies, names and project files are not counted. A real service has to bound them itself; the stand-in bounds only revisions.
 - The stand-in forgets everything with the page, so its `lasting` is `tab` and its documents are never called saved.
 - Adopting, forgetting, checking and restoring files is `unsupported`: nobody else can change files in a service.
-- Placing a whole project, and so restoring a backup, is `unsupported`: it is too much for one request. #607 decides how it travels.
+- One content is one request, so an asset has to fit into one. The bytes that travel are not counted against `transfer-bytes`.
+- A project's earlier revisions arrive with it and, like all earlier revisions, are not counted.
 - Not tried: a real connection, two processes, a database, or real accounts.

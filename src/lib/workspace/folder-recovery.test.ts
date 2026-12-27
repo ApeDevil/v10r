@@ -8,7 +8,7 @@ import { newDocumentId, newProjectId, type WorkspaceId } from './identity.ts';
 import { type ProjectManifest, parseProjectManifest } from './manifest.ts';
 import { beginSave, editDocument, openedDocument, reconcileDocument, saveStatus, settleSave } from './save-state.ts';
 import type { StorageAnswer, WorkspaceStorage } from './storage.ts';
-import { accepted, refusalOf } from './storage-contract.fixture.ts';
+import { accepted, refusalOf } from './storage-answers.fixture.ts';
 import { createTurnsBetweenTabs } from './workspace-files.ts';
 
 const PROJECT = 'Mine/projects/Plans';
@@ -397,9 +397,7 @@ describe('a project file in an older format', () => {
 		createFileStorage({
 			files: createFolderFiles(folder),
 			workspace,
-			capabilities: storage.capabilities,
-			historyRevisions: 10,
-			historyBytes: 1000,
+			capabilities: { ...storage.capabilities, historyBytes: 1000 },
 			parseProject,
 		});
 	const KEPT = `${HELPERS}/project.format-1.json`;

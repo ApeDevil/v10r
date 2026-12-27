@@ -1,14 +1,39 @@
-import type { WorkspaceId } from './identity.ts';
+import { placedBytes } from './file-storage.ts';
+import type { ProjectId, WorkspaceId } from './identity.ts';
 import type { ResourceUsage } from './resource-account.ts';
-import type { StorageAnswer, StorageCapabilities, WorkspaceStorage } from './storage.ts';
+import type {
+	PlacingWatch,
+	ProjectOutline,
+	StorageAnswer,
+	StorageCapabilities,
+	StorageRefusal,
+	StorageRefusalReason,
+	WholeProject,
+	WorkspaceStorage,
+} from './storage.ts';
 
-export type StorageMethod = Exclude<keyof WorkspaceStorage, 'workspace' | 'capabilities'>;
+/** A whole project is too much for one request, so it arrives through `ProjectPlacement` instead. */
+export type StorageMethod = Exclude<keyof WorkspaceStorage, 'workspace' | 'capabilities' | 'placeProject'>;
 
-const EFFECT: Readonly<Record<StorageMethod, 'reads' | 'writes'>> = {
+/**
+ * One project on its way into a service, under an identity the page makes. Nothing of it is listed before
+ * `finishPlacement`, and a service forgets one that is never finished.
+ */
+export interface ProjectPlacement {
+	/** Checks the project and sets its space aside. Takes the place of an unfinished placement of the same project. */
+	beginPlacement(placement: string, outline: ProjectOutline): Promise<StorageAnswer<null>>;
+	/** Takes a content that the outline names by this digest. The same content is sent once. */
+	placeContent(placement: string, sha256: string, content: Uint8Array): Promise<StorageAnswer<null>>;
+	finishPlacement(placement: string): Promise<StorageAnswer<ProjectId>>;
+	/** An unknown placement is fine. */
+	dropPlacement(placement: string): Promise<StorageAnswer<null>>;
+}
+export type ServiceMethod = StorageMethod | keyof ProjectPlacement;
+
+const EFFECT: Readonly<Record<ServiceMethod, 'reads' | 'writes'>> = {
 	projects: 'reads',
 	openProject: 'reads',
 	createProject: 'writes',
-	placeProject: 'writes',
 	renameProject: 'writes',
 	restoreProject: 'writes',
 	readDocument: 'reads',
@@ -28,15 +53,19 @@ const EFFECT: Readonly<Record<StorageMethod, 'reads' | 'writes'>> = {
 	keepRecovery: 'writes',
 	recoveryCopies: 'reads',
 	dropRecovery: 'writes',
+	beginPlacement: 'writes',
+	placeContent: 'writes',
+	finishPlacement: 'writes',
+	dropPlacement: 'writes',
 };
-const STORAGE_METHODS = Object.keys(EFFECT) as StorageMethod[];
+const SERVICE_METHODS = Object.keys(EFFECT) as ServiceMethod[];
 
-export const changesStorage = (method: StorageMethod) => EFFECT[method] === 'writes';
+export const changesStorage = (method: ServiceMethod) => EFFECT[method] === 'writes';
 
 export interface ManagedCall {
 	/** The same for every attempt of one call, so a service carries it out once however often it arrives. */
 	request: string;
-	method: StorageMethod;
+	method: ServiceMethod;
 	input: readonly unknown[];
 }
 
@@ -72,6 +101,63 @@ export interface ManagedStorageOptions {
 
 const waitLonger = (attempt: number) => new Promise<void>((resolve) => setTimeout(resolve, 500 * 2 ** attempt));
 
+const refused = (reason: StorageRefusalReason): StorageRefusal => ({ status: 'refused', reason, stored: 'unchanged' });
+
+function outlineOf({ id, name, documents, assets }: WholeProject): ProjectOutline {
+	const outlined = ({ content, sha256 }: { content: { size: number }; sha256: string }) => ({
+		content: { size: content.size },
+		sha256,
+	});
+	return {
+		id,
+		name,
+		documents: documents.map((document) => ({
+			id: document.id,
+			path: document.path,
+			...outlined(document),
+			earlier: document.earlier?.map(outlined) ?? [],
+		})),
+		assets: assets.map((asset) => ({ id: asset.id, path: asset.path, ...outlined(asset) })),
+	};
+}
+
+/** Only the last request can leave open whether the project is there: before it, nothing is listed. */
+async function placeInService(
+	service: ProjectPlacement,
+	whole: WholeProject,
+	{ signal, onPlaced, beforeListing }: PlacingWatch,
+): Promise<StorageAnswer<ProjectId | null>> {
+	const placement = crypto.randomUUID();
+	/** Without a connection the service forgets it by itself. */
+	const giveUp = async <T extends StorageAnswer<null>>(answer: T): Promise<T> => {
+		if (answer.status !== 'refused' || answer.reason !== 'access-lost') await service.dropPlacement(placement);
+		return answer;
+	};
+	const cancelled: StorageAnswer<null> = { status: 'done', value: null };
+	if (signal?.aborted) return cancelled;
+	const begun = await service.beginPlacement(placement, outlineOf(whole));
+	if (begun.status === 'refused') return refused(begun.reason);
+	const sent = new Set<string>();
+	let files = 0;
+	for (const file of [...whole.documents, ...whole.assets]) {
+		const earlier = 'earlier' in file ? (file.earlier ?? []) : [];
+		for (const part of [...earlier, file]) {
+			if (signal?.aborted) return giveUp(cancelled);
+			if (sent.has(part.sha256)) continue;
+			const content = await placedBytes(part);
+			if (!content) return giveUp(refused('damaged'));
+			const taken = await service.placeContent(placement, part.sha256, content);
+			if (taken.status === 'refused') return giveUp(refused(taken.reason));
+			sent.add(part.sha256);
+		}
+		onPlaced?.(++files);
+	}
+	if (signal?.aborted || (await beforeListing?.()) === false) return giveUp(cancelled);
+	const finished = await service.finishPlacement(placement);
+	if (finished.status === 'refused' && finished.stored === 'unchanged') return giveUp(refused(finished.reason));
+	return finished;
+}
+
 /** Rejects when the service cannot be reached: without it, nobody knows which workspace this is. */
 export async function connectManagedStorage(
 	service: ManagedService,
@@ -80,7 +166,7 @@ export async function connectManagedStorage(
 	const { workspace, capabilities, usage: described } = await service.describe();
 	let lastUsage = described;
 
-	async function send(method: StorageMethod, input: readonly unknown[]): Promise<StorageAnswer<unknown>> {
+	async function send(method: ServiceMethod, input: readonly unknown[]): Promise<StorageAnswer<unknown>> {
 		const call: ManagedCall = { request: crypto.randomUUID(), method, input: structuredClone(input) };
 		let mayHaveLanded = false;
 		for (let attempt = 0; attempt < attempts; attempt++) {
@@ -97,11 +183,17 @@ export async function connectManagedStorage(
 	}
 
 	const methods = Object.fromEntries(
-		STORAGE_METHODS.map((method) => [method, (...input: unknown[]) => send(method, input)]),
-	) as unknown as Pick<WorkspaceStorage, StorageMethod>;
+		SERVICE_METHODS.map((method) => [method, (...input: unknown[]) => send(method, input)]),
+	) as unknown as Pick<WorkspaceStorage, StorageMethod> & ProjectPlacement;
+	const { beginPlacement, placeContent, finishPlacement, dropPlacement, ...storageMethods } = methods;
+
+	const placeProject: WorkspaceStorage['placeProject'] = async (whole, watch = {}) =>
+		capabilities.operations.has('place-project')
+			? placeInService({ beginPlacement, placeContent, finishPlacement, dropPlacement }, whole, watch)
+			: refused('unsupported');
 
 	return {
-		storage: { workspace, capabilities, ...methods },
+		storage: { workspace, capabilities, ...storageMethods, placeProject },
 		async usage() {
 			try {
 				lastUsage = await service.usage();

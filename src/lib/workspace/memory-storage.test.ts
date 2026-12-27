@@ -5,7 +5,8 @@ import { newAssetId, newDocumentId, newProjectId, newWorkspaceId, newWriterId } 
 import { createMemoryStorage, MemoryFiles, type MemoryStorageOptions } from './memory-storage.ts';
 import { beginSave, editDocument, openedDocument, reconcileDocument, saveStatus, settleSave } from './save-state.ts';
 import { STORAGE_OPERATIONS, type StorageOperation } from './storage.ts';
-import { accepted, describeWorkspaceStorage, refusalOf } from './storage-contract.fixture.ts';
+import { accepted, refusalOf } from './storage-answers.fixture.ts';
+import { describeWorkspaceStorage } from './storage-contract.fixture.ts';
 
 const opened = (options: Partial<MemoryStorageOptions> = {}) => {
 	const shared = { workspace: newWorkspaceId(), files: new MemoryFiles(), ...options };

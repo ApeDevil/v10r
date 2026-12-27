@@ -148,8 +148,6 @@ export function createMemoryStorage(options: MemoryStorageOptions): WorkspaceSto
 	return createFileStorage({
 		files: workspaceFilesIn(files),
 		workspace,
-		historyRevisions,
-		historyBytes,
 		fault,
 		capabilities: {
 			operations: new Set(options.operations ?? STORAGE_OPERATIONS),
@@ -158,6 +156,8 @@ export function createMemoryStorage(options: MemoryStorageOptions): WorkspaceSto
 			staleWriters: 'enforced',
 			maxDocumentBytes: options.maxDocumentBytes ?? 1_000_000,
 			maxAssetBytes: options.maxAssetBytes ?? 1_000_000,
+			historyRevisions,
+			historyBytes,
 		},
 	});
 }
