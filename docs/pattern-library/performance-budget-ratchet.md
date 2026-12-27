@@ -71,7 +71,7 @@ _What each check covers and its current result (generated ledger)._
 - Field and lab budgets for the same metric name are different numbers. Scoring a real-user p75 against a warm-preview budget reports a failure on every healthy deployment.
 - Derive the chain from the build, not from file paths: v10r parses the route dictionary in the generated client app.js. Scoring page nodes only had under-reported the median route by 81 KB gz, because the public shell layout alone was ~160 KB.
 - Growth inside the headroom passes in silence. Where a slow creep matters, commit the measured value too and fail when it changes unrecorded. Keep one entry per raise (old, new, reason); one long comment string becomes unreadable.
-- Record the compressor's version beside the ceilings. An older Bun gzipped the same build 16 KB smaller, which hid a planted 7.8 KB regression. The gap is no fixed factor, so a tolerance does not help: after a tool update measure again and move version and ceilings together.
+- Record the compressor's version beside the ceilings: an older Bun gzipped one build 16 KB smaller and hid a planted 7.8 KB regression. The gap is no fixed factor, so no tolerance fits; after a tool update move version and ceilings together.
 
 ## Relationships
 

@@ -89,14 +89,12 @@ style or an admin-only `Server-Timing` detail disqualifies it.
 - Invalidation is expiry or a changed key: no delete reaches another instance's local tier.
 - The local tier is bounded (`LOCAL_MAX_ENTRIES`), oldest-used evicted first.
 
-**Content that can be withdrawn.** A purge is not enough: it can fail, misses other instances'
-memory, and a refresh already running stores the old text again. With `readThrough` and a purge,
-withdrawn text can be served for load time + `ttl` × (1 + `jitter` / 2) + `staleFor`.
-`readWithdrawable` (`withdrawable.ts`) asks the primary source for the revision on every read and
-puts it in the key, so a read that starts after the withdrawal never gets the text. It costs one
-source call per read and gives up stale-if-error; if the revision costs as much as the content, do
-not cache it. Copies stay in Redis unserved until they expire, so this is not erasure, and browser
-and CDN copies are outside it. It is a tested example; no production read uses it yet.
+**Content that can be withdrawn.** A purge can fail, misses other instances' memory, and is undone
+by a refresh already running. With `readThrough`, withdrawn text can be served for load time +
+`ttl` × (1 + `jitter` / 2) + `staleFor`. `readWithdrawable` (`withdrawable.ts`) reads the revision
+from the primary source every time and puts it in the key, so the next read never gets the text. It
+costs one source call per read and gives up stale-if-error. Redis copies stay unserved until they
+expire; browser and CDN copies are outside it. No production read uses it yet.
 
 **Implementation.** `src/lib/server/cache/tiered.ts`, tests in `tiered*.test.ts`.
 
@@ -123,8 +121,7 @@ content, aggregate counts, search suggestions.
 **Do not use for** authorization, account security state, balances requiring strong
 consistency, or destructive-action validation. A stale permission is a wrong permission, and
 this module cannot tell the difference — the call site can, which is why the policy lives
-there. Nor for content that must vanish when withdrawn: a source that throws for it is served
-stale for the whole window.
+there.
 
 **The stale window is also the outage tolerance.** Past it the entry is gone and a dead origin
 is an error, so choose it from the longest outage to ride out. `compute` needs its own time

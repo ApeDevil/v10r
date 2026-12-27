@@ -63,7 +63,7 @@ _What each check covers and its current result (generated ledger)._
 - `$effect` never runs under vitest's node environment — unit-test the state machine and prove the reactive wiring in a browser.
 - A failed answer is not a failed save: after a timeout or a dropped connection the write may have landed, so re-read and `reconcile` instead of trusting the rollback.
 - An answer or a read can predate a change confirmed after it was sent. Do not adopt it: accept the intent, mark the outcome stale and read again.
-- After a lost answer retry the request named by the failed outcome, then send later edits as their own. The server compares a hash of the body and refuses the key with other content (422), scopes keys by account and operation, and commits key, effect and answer in one transaction.
+- After a lost answer retry the request named by the failed outcome, then send later edits as their own. The server refuses the key with another body (422), scopes keys by account and operation, and commits key, effect and answer in one transaction.
 
 ---
 

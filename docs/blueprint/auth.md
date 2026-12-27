@@ -626,7 +626,7 @@ export function requireAdmin(locals: App.Locals, returnTo?: string) {
 
 Capability guards (`guardApiBlogAuthor`) return a normal 403 — the 404 disguise is reserved for admin pages, where even acknowledging the surface exists is the leak. A layout `load` runs before neither an endpoint nor a form action: guard each one (`authz-coverage.gate.test.ts`). See [Live showcase](/showcases/auth/authz).
 
-A guard answers for the moment it runs. A revocation that commits after it does not stop the write. Where a write must not outlive the right, `writeWhileGranted` (`#lib/server/granted-write.ts`) locks the grant with `FOR SHARE` in the write's own transaction; both commit orders are shown on real PostgreSQL by `bun run test:postgres`. It covers rights stored in `auth.grant`, not administrators, whose right comes from configuration. No route uses it yet.
+A guard answers for the moment it runs. A revocation that commits after it does not stop the write. `writeWhileGranted` (`#lib/server/granted-write.ts`) does: it locks the grant with `FOR SHARE` in the write's own transaction. It covers rights stored in `auth.grant`, not administrators. No route uses it yet.
 
 ### Audit Log: No Foreign Key by Design
 

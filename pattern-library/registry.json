@@ -1120,7 +1120,7 @@
 					"claims": [
 						{
 							"scope": "infrastructure",
-							"claim": "For four guarantees each faulty variant is noticed by the expected checks only, correct variants raise no alarm, and every check notices a fault."
+							"claim": "For four guarantees every faulty variant is noticed and no correct one raises an alarm."
 						}
 					],
 					"environments": ["node", "pglite"]
@@ -9932,7 +9932,7 @@
 					"claims": [
 						{
 							"scope": "security",
-							"claim": "Seven faulty entry points, such as one that announces before it asks, are each noticed; two correct ones raise no alarm."
+							"claim": "Seven faulty entry points are noticed, two correct ones raise no alarm."
 						}
 					],
 					"environments": ["node", "pglite"]
@@ -9943,8 +9943,8 @@
 				"Put the owner into the query itself (where id and owner match). A check after the read is one forgotten line away from a leak.",
 				"Give administrators by an immutable id, not by email address: an address can be claimed again.",
 				"A test that lists every route file and looks for a guard finds the new endpoint nobody protected. Start it with a list of reasons, not of file names.",
-				"A right read by the guard can be revoked before the write commits, and the write still lands. Select the row that holds the right with FOR SHARE and write in the same transaction (read committed). FOR KEY SHARE is too weak: a revocation changes no key column. Rights from configuration have no row to lock.",
-				"Let one function decide and write; actions and endpoints only translate its answer. Test every entry point around one revocation and compare all it left behind: rows with their owner, messages with their number. Keep a second person who holds the right, or a check that forgets whose right it is passes."
+				"A right can be revoked after the guard read it, and the write still lands. Select the row that holds it with FOR SHARE and write in the same transaction (read committed). FOR KEY SHARE is too weak: a revocation changes no key column. Rights from configuration have no row to lock.",
+				"Let one function decide and write; actions and endpoints only translate its answer. Test them all around one revocation and compare what is left: rows with their owner, messages with their number. Keep a second holder of the right, or a check that forgets whose right it is passes."
 			],
 			"risk": "low — application-level authorization logic, no external calls"
 		},
@@ -16131,14 +16131,14 @@
 					"claims": [
 						{
 							"scope": "capability",
-							"claim": "An update requested during a save conflict waits for the user, and the new page offers the draft again."
+							"claim": "An update requested during a save conflict waits for the user and keeps the draft."
 						}
 					],
 					"environments": ["browser"]
 				}
 			],
 			"emulation_notes": [],
-			"risk": "medium — each open tab decides for itself whether to reload, so an editor that keeps input outside form fields must cancel beforeunload until its save is confirmed. The kill switch and the framework's own reload for a missing old file skip the check"
+			"risk": "medium — an editor that keeps input outside form fields must cancel beforeunload until its save is confirmed. The kill switch and the framework's reload for a missing old file skip the check"
 		},
 		{
 			"id": "web-push",
@@ -20739,7 +20739,7 @@
 				"`$effect` never runs under vitest's node environment — unit-test the state machine and prove the reactive wiring in a browser.",
 				"A failed answer is not a failed save: after a timeout or a dropped connection the write may have landed, so re-read and `reconcile` instead of trusting the rollback.",
 				"An answer or a read can predate a change confirmed after it was sent. Do not adopt it: accept the intent, mark the outcome stale and read again.",
-				"After a lost answer retry the request named by the failed outcome, then send later edits as their own. The server compares a hash of the body and refuses the key with other content (422), scopes keys by account and operation, and commits key, effect and answer in one transaction."
+				"After a lost answer retry the request named by the failed outcome, then send later edits as their own. The server refuses the key with another body (422), scopes keys by account and operation, and commits key, effect and answer in one transaction."
 			],
 			"risk": "low — client-side state; the server contract is unchanged"
 		},
@@ -21537,7 +21537,7 @@
 					"claims": [
 						{
 							"scope": "capability",
-							"claim": "Five faulty ways to withdraw, such as deleting only the cached copy, are each noticed; two correct ones raise no alarm."
+							"claim": "Five faulty ways to withdraw are noticed, two correct ones raise no alarm."
 						}
 					],
 					"environments": ["node", "pglite"]
@@ -21548,7 +21548,7 @@
 				"Jitter the per-key TTL. Keys written together otherwise expire together, and synchronised expiry is how a cache becomes a stampede.",
 				"Skip the local tier for per-user policies only while the shared store is reliable: it saves one entry per user on a warm instance, and without the store every read is a miss. Give each store call a time limit.",
 				"The CDN is a tier with its own admission rules: Vercel caches a function response only with s-maxage (max-age alone is the browser's) and never one that sets a cookie. v10r's crawler endpoints carried s-maxage and were never cached, because every cookieless crawler was handed a style cookie; the cookie is now kept only on app-shell responses.",
-				"Invalidate by expiry or by a revision in the key. A purge can fail, misses the copies in other instances' memory, and is undone by a refresh already running, so with the local tier on the TTL is the real staleness bound. Content that must disappear at once needs its revision read from the primary source on every read (`withdrawable.ts`), and the read fails when that does; if the revision costs as much as the content, do not cache it. Old copies stay unserved until they expire: that is no erasure, and browser and CDN copies are outside it."
+				"Invalidate by expiry or by a revision in the key. A purge can fail, misses other instances' memory, and is undone by a refresh already running. Content that must disappear at once needs its revision read from the primary source on every read (`withdrawable.ts`), failing when that fails; if that costs as much as the content, do not cache it. Browser and CDN copies stay outside."
 			],
 			"risk": "medium — a mis-scoped key is a data leak, which is why the key builder refuses rather than warns"
 		},
@@ -25756,7 +25756,7 @@
 				"Field and lab budgets for the same metric name are different numbers. Scoring a real-user p75 against a warm-preview budget reports a failure on every healthy deployment.",
 				"Derive the chain from the build, not from file paths: v10r parses the route dictionary in the generated client app.js. Scoring page nodes only had under-reported the median route by 81 KB gz, because the public shell layout alone was ~160 KB.",
 				"Growth inside the headroom passes in silence. Where a slow creep matters, commit the measured value too and fail when it changes unrecorded. Keep one entry per raise (old, new, reason); one long comment string becomes unreadable.",
-				"Record the compressor's version beside the ceilings. An older Bun gzipped the same build 16 KB smaller, which hid a planted 7.8 KB regression. The gap is no fixed factor, so a tolerance does not help: after a tool update measure again and move version and ceilings together."
+				"Record the compressor's version beside the ceilings: an older Bun gzipped one build 16 KB smaller and hid a planted 7.8 KB regression. The gap is no fixed factor, so no tolerance fits; after a tool update move version and ceilings together."
 			],
 			"risk": "low — measurement and gating only; no runtime behaviour"
 		},
@@ -28091,11 +28091,7 @@
 				},
 				{
 					"path": "src/lib/server/test/replay-after-deletion.fixture.ts",
-					"note": "Example server: create, delete and prune with receipts that expire. No v10r route uses it"
-				},
-				{
-					"path": "src/lib/server/test/replay-after-deletion.postgres.test.ts",
-					"note": "Duplicates and pruning on real PostgreSQL. Run by hand: bun run test:postgres"
+					"note": "Example server with receipts that expire; no v10r route uses it. Races: replay-after-deletion.postgres.test.ts beside it, bun run test:postgres"
 				}
 			],
 			"invariants": [
@@ -28289,7 +28285,7 @@
 					"claims": [
 						{
 							"scope": "capability",
-							"claim": "Seven faulty servers, such as one that prunes an hour early, are each noticed; two correct ones raise no alarm."
+							"claim": "Seven faulty servers are noticed, two correct ones raise no alarm."
 						}
 					],
 					"environments": ["node", "pglite"]
@@ -28301,7 +28297,7 @@
 				"Never re-issue an external call you cannot key idempotently; poll the operation you started instead (dbops), or accept duplicates explicitly (notifications). If the starting call itself times out there is nothing to poll: mark it as sent before the call, then treat the outcome as unknown, look it up by your own reference, repeat under the same key while the service still honours it, or stop for a person.",
 				"Heal lazily on read where nothing else needs the slot — a dead run discovered on the next status request needs no extra cron.",
 				"Give every external call its own time limit, shorter than the lease: one hanging send otherwise stops the worker, and its late report meets the fence.",
-				"Expire a receipt at the request's own issue time plus the window, give it no foreign key to the record, claim the key first and only then read the age with `clock_timestamp()`. Not needed where repeating ends in the same state, such as setting a value."
+				"Expire a receipt at the request's issue time plus the window, without a foreign key to the record. Claim the key first, then read the age with `clock_timestamp()`. Not needed where repeating ends in the same state."
 			],
 			"risk": "medium — leases without fences and app-clock leases are the classic failures; both are checked here"
 		},
@@ -28596,7 +28592,7 @@
 					"claims": [
 						{
 							"scope": "capability",
-							"claim": "Seven faulty merges, such as sending the whole stale document again, are each noticed; two correct ones raise no alarm."
+							"claim": "Seven faulty merges are noticed, two correct ones raise no alarm."
 						}
 					],
 					"environments": ["node", "pglite"]
@@ -28625,7 +28621,7 @@
 				"A conflict screen shows both texts and offers mine, theirs or a merge; save the choice on the version that was shown, so a third write is a new conflict. A stale recovered draft has no base: a merge cannot run, keeping mine can.",
 				"Compare unsaved content with null, never by truthiness: an emptied note is a change to save.",
 				"document-autosave.ts and document-drafts.ts are enough to start from. After a lost answer a stale version may be your own save: keep every text sent without an answer, and compare the stored content with them, ignoring key order, before you report a conflict.",
-				"For content with named fields never send the whole stale object again on the new version: the server accepts it and the other writer's edit is gone. Merge field by field, and tie each choice to both values that were shown. Fields valid only together are one field; a value changed and changed back cannot be seen.",
+				"With named fields never send the whole stale object again on the new version: the server accepts it and the other edit is gone. Merge field by field and tie each choice to both values shown. Fields valid only together are one field.",
 				"A refused save is not proof of another writer: the browser may have sent your own save twice."
 			],
 			"risk": "low — the failure mode is a silent overwrite, which the version check turns into a visible conflict"
