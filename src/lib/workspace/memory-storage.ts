@@ -39,6 +39,7 @@ import {
 const WORKSPACE_MANIFEST = 'workspace.json';
 const PROJECTS = 'projects/';
 const HELPERS = '.workspace/';
+const CONTENT_PATH = /^projects\/[^/]+\/(?!\.workspace\/)/;
 
 interface MemoryFile {
 	content: Uint8Array;
@@ -60,6 +61,11 @@ export class MemoryFiles {
 	get = (path: string) => this.files.get(path);
 	remove = (path: string) => this.files.delete(path);
 	under = (prefix: string) => [...this.files.keys()].filter((path) => path.startsWith(prefix));
+	/** Documents and assets, without project files, earlier revisions and recovery copies. */
+	contentBytes = () =>
+		[...this.files]
+			.filter(([path]) => CONTENT_PATH.test(path) && path.split('/')[2] !== PROJECT_MANIFEST_NAME)
+			.reduce((bytes, [, { content }]) => bytes + content.length, 0);
 	contents = () => new Map([...this.files].map(([path, { content }]) => [path, new TextDecoder().decode(content)]));
 }
 
@@ -98,7 +104,7 @@ function projectText(manifest: ProjectManifest): string {
 
 const tokenOf = (file: MemoryFile) => String(file.written).padStart(12, '0') as RevisionToken;
 
-async function sha256(content: Uint8Array): Promise<string> {
+export async function contentSha256(content: Uint8Array): Promise<string> {
 	const digest = await crypto.subtle.digest('SHA-256', content.slice());
 	return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
@@ -403,13 +409,13 @@ export function createMemoryStorage(options: MemoryStorageOptions): WorkspaceSto
 		readAsset: (project, asset) =>
 			answer(async () => {
 				const { entry, file } = locateAsset(project, asset);
-				if ((await sha256(file.content)) !== entry.sha256) throw new Refused('damaged');
+				if ((await contentSha256(file.content)) !== entry.sha256) throw new Refused('damaged');
 				return file.content.slice();
 			}),
 
 		addAsset: async (projectId, { id, path }, content) => {
 			const bytes = content.slice();
-			const entry: AssetEntry = { id, path, bytes: bytes.length, sha256: await sha256(bytes) };
+			const entry: AssetEntry = { id, path, bytes: bytes.length, sha256: await contentSha256(bytes) };
 			return write('add-asset', () => {
 				if (pathProblem(path)) throw new Refused('invalid-path');
 				if (bytes.length > capabilities.maxAssetBytes) throw new Refused('too-large');
