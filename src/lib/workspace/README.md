@@ -1,12 +1,13 @@
 # Portable workspace contracts
 
 What a person's own workspace is, whatever keeps it: a folder they chose, a managed service, or one browser tab.
-Piece #601 of Adaptive Workspace & Resources (#597). It rests on what was found about
+Pieces #601 and #605 of Adaptive Workspace & Resources (#597). It rests on what was found about
 [the Desk](../../../docs/blueprint/desk/workspace-audit.md), [folder access](../../../scripts/workspace/folder-access/README.md)
 and [storage formats](../../../scripts/perf/workspace-storage/README.md).
 
-**State.** Contracts, format 1, a storage in memory that follows both, and a [managed storage](managed-storage.md) with a stand-in service. No page uses them yet. Nothing here has written
-to a real folder or a service. Nothing imports the Desk, Svelte, the network or browser storage.
+**State.** Contracts, format 1, a storage in memory that follows both, a [managed storage](managed-storage.md) with a stand-in service,
+and a first job, indexing documents for search. No page uses them yet. Nothing here has written
+to a real folder or a service. Nothing imports the Desk, Svelte, the network or browser storage. The only remote services are stand-ins.
 
 A *portable workspace* is not the Desk's `Workspace`, which is a saved panel layout.
 
@@ -21,6 +22,11 @@ A *portable workspace* is not the Desk's `Workspace`, which is a saved panel lay
 | `save-state.ts` | What an editor may say about a document: saved, unsaved, failed, unconfirmed, conflict |
 | `resource-policy.ts` | What is included, used and left, and whether a use fits |
 | `execution-policy.ts` | Where a job runs, and what a person agreed to |
+| `document-index.ts` | Which documents contain which words, in memory only |
+| `document-indexer.ts` | Building that index on the page or in a worker |
+| `index-project.ts` | The local job: limits, progress, cancelling |
+| `remote-run.ts` | The only way to a remote service: question, consent, one request |
+| `simulated-remote.ts` | A service played in memory, with example figures |
 | `memory-storage.ts` | The reference storage, and the format as a map of files |
 | `managed-storage.ts` | `WorkspaceStorage` on a service: the calls, repeating them safely, reading use |
 | `managed-reference.ts` | A stand-in for that service, in memory, for tests and examples |
@@ -151,6 +157,25 @@ These two are separate from storage on purpose. `decideExecution` does not recei
 - **Unknown is not free.** An allowance that is missing or cannot be read admits nothing. `unmetered` has to be said explicitly.
 - **Examples are marked.** `basis: 'example'` is shown as an example, never as a price or a measurement.
 
+### Running a job
+
+`indexProject` is the example of a local job. It takes any storage and has no way to send anything.
+
+- **Bounded.** `INDEXING_LIMITS` caps documents, bytes and time, `MAX_INDEX_WORDS` the size of the index. A document that does not fit is named in `leftOut`, so a search can say that it is incomplete.
+- **Cancelled at once.** The worker is ended, also in the middle of a document, and its index is gone. The caller closes a finished indexer when the project closes.
+- **Never stored.** The index holds words of private documents. It lives in memory and is rebuilt.
+
+`runRemotely` is the other place, chosen by the person and never by a failed local job.
+
+1. The policy, the connection and the allowances are checked. If one refuses, nobody is asked and nothing is sent.
+2. `askConsent` shows the `RemoteDisclosure`: recipient, documents, bytes, estimated use.
+3. All three are checked again, because the question may have been open for minutes.
+4. The request is sent once. It is the byte sequence that was measured for the question, so a later edit is not in it, and neither are names, paths or the project.
+
+A cancelled or failed run says with `sent` whether documents left the device. If they did, the use may have been counted; there is
+no retry, and another attempt asks again. The answer is untrusted input: `DocumentIndex.fromUntrusted` accepts only an index of the documents that were sent.
+Whether a worker is worth it, and the requests counted in a browser: [workspace-indexing](../../../scripts/perf/workspace-indexing/README.md).
+
 The policy decides, it does not count. `resource-account.ts` counts; see [managed storage](managed-storage.md).
 
 ## For the pieces that follow
@@ -160,7 +185,6 @@ The policy decides, it does not count. `resource-account.ts` counts; see [manage
 | #602 folder | `WorkspaceStorage` on a folder handle | telling cancelled, denied, moved and replaced folders apart before a storage exists |
 | #603 saving | promises 1 to 3 on a disk, bounded history, migration step 3 | exclusive writers, two tabs, damaged files, the limits of history |
 | #604 export | the format in one file | safe unpacking, digests of documents, projects larger than memory |
-| #605 execution | the runner behind `decideExecution` | progress and cancelling |
 | #607 transfer | copying through the contract; a test does it for documents | assets, history (by saving old texts in order), checking before switching |
 
 If one of them needs a promise this contract does not make, change the contract and its suite, not only the adapter.
