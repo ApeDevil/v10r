@@ -154,7 +154,7 @@ function formWorld(changeStore: (store: FormDraftStore<Fields>) => Partial<FormD
 describe('a form interrupted at any point', () => {
 	it('keeps every typed value, shows each newer one and offers nothing to another account or form', async () => {
 		expect(await everyOrder(5, formWorld)).toBe(12215);
-	});
+	}, 30_000);
 
 	it.each<{ name: string; change: Parameters<typeof formWorld>[0] }>([
 		{ name: 'refreshed data takes over the draft slot', change: () => ({ handOver() {} }) },

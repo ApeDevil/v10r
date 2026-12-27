@@ -38,9 +38,12 @@ export interface DocumentAutosaveOptions<T> {
  * Three-way resolution for `rebase`: the content both sides started from (undefined after a stale
  * draft was adopted), this editor's, and the server's. Returns the content to save over the
  * server's version, or null to stay in conflict. "Keep mine" returns `local` only while `remote`
- * is still the text the user was shown, so a third write is a new conflict.
+ * is still the text the user was shown, so a third write is a new conflict. Content made of named
+ * fields goes through `mergeFields` instead: returning `local` there undoes other writers' fields.
+ * `sent` holds the first and the last save without an answer: either may be what the server stored
+ * before somebody else wrote, so a field that equals `base` can still be this user's edit.
  */
-export type DocumentRebase<T> = (base: T | undefined, local: T, remote: T) => T | null;
+export type DocumentRebase<T> = (base: T | undefined, local: T, remote: T, sent: readonly T[]) => T | null;
 
 export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 	let version = 0;
@@ -269,7 +272,7 @@ export function createDocumentAutosave<T>(options: DocumentAutosaveOptions<T>) {
 			return 'failed';
 		}
 		if (generation !== start) return 'unresolved';
-		const merged = resolve(confirmed, pending ?? content, remote.content);
+		const merged = resolve(confirmed, pending ?? content, remote.content, unanswered);
 		if (merged === null) return 'unresolved';
 		++readSequence;
 		startFrom(remote.version, remote.content);
