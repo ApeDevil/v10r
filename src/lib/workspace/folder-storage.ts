@@ -2,6 +2,7 @@ import { createFileStorage } from './file-storage.ts';
 import { createFolderFiles } from './folder-files.ts';
 import type { WorkspaceId } from './identity.ts';
 import { STORAGE_OPERATIONS, type StorageCapabilities, type WorkspaceStorage } from './storage.ts';
+import { createTurnsBetweenTabs } from './workspace-files.ts';
 
 const HISTORY_REVISIONS = 10;
 const HISTORY_BYTES = 20_000_000;
@@ -14,9 +15,10 @@ export const createFolderStorage = (
 	folder: FileSystemDirectoryHandle,
 	workspace: WorkspaceId,
 	limits: Partial<Pick<StorageCapabilities, 'maxDocumentBytes' | 'maxAssetBytes'>> = {},
+	locks: LockManager | undefined = navigator.locks,
 ): WorkspaceStorage =>
 	createFileStorage({
-		files: createFolderFiles(folder),
+		files: createFolderFiles(folder, locks && createTurnsBetweenTabs(workspace, locks)),
 		workspace,
 		historyRevisions: HISTORY_REVISIONS,
 		historyBytes: HISTORY_BYTES,

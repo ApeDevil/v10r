@@ -4,7 +4,7 @@ import type { WriteFault } from './file-storage.ts';
 import { newAssetId, newDocumentId, newProjectId, newWorkspaceId, newWriterId } from './identity.ts';
 import { createMemoryStorage, MemoryFiles, type MemoryStorageOptions } from './memory-storage.ts';
 import { beginSave, editDocument, openedDocument, reconcileDocument, saveStatus, settleSave } from './save-state.ts';
-import { STORAGE_OPERATIONS } from './storage.ts';
+import { STORAGE_OPERATIONS, type StorageOperation } from './storage.ts';
 import { accepted, describeWorkspaceStorage, refusalOf } from './storage-contract.fixture.ts';
 
 const opened = (options: Partial<MemoryStorageOptions> = {}) => {
@@ -31,6 +31,12 @@ async function withDocument(options: Partial<MemoryStorageOptions> = {}) {
 	);
 	return { ...context, ref, revision };
 }
+
+const READING_OPERATIONS = ['read-history', 'check-document'] as const satisfies StorageOperation[];
+const isWriting = (
+	operation: StorageOperation,
+): operation is Exclude<StorageOperation, (typeof READING_OPERATIONS)[number]> =>
+	!(READING_OPERATIONS as readonly StorageOperation[]).includes(operation);
 
 describe('failed saves', () => {
 	let fault: WriteFault | null = null;
@@ -76,9 +82,7 @@ describe('failed saves', () => {
 		expect([saveStatus(known), known.stored, known.content]).toEqual(['unsaved', 'second', 'third']);
 	});
 
-	it.each(
-		STORAGE_OPERATIONS.filter((operation) => operation !== 'read-history'),
-	)('leaves every file as it was when %s fails', async (operation) => {
+	it.each(STORAGE_OPERATIONS.filter(isWriting))('leaves every file as it was when %s fails', async (operation) => {
 		const { storage, ref, revision, files } = await withFault({ when: 'before', reason: 'no-space' });
 		fault = null;
 		const asset = newAssetId();
@@ -87,6 +91,10 @@ describe('failed saves', () => {
 		accepted(await storage.createDocument(ref.project, { id: gone, path: 'gone.md' }, ''));
 		files.remove('projects/Private plans/gone.md');
 		files.put('projects/Private plans/added.md', 'added');
+		const lost = newProjectId();
+		accepted(await storage.createProject({ id: lost, name: 'Lost' }));
+		accepted(await storage.renameProject(lost, 'Lost plans'));
+		files.remove('projects/Lost/project.json');
 		fault = { when: 'before', reason: 'no-space' };
 		const before = files.contents();
 		const attempt = {
@@ -107,7 +115,9 @@ describe('failed saves', () => {
 					base: revision,
 					content: 'x',
 				}),
-		}[operation as Exclude<typeof operation, 'read-history'>];
+			'restore-document': () => storage.restoreDocument({ ...ref, document: gone }, 'x'),
+			'restore-project': () => storage.restoreProject(lost),
+		}[operation];
 		expect(await attempt()).toEqual({ status: 'refused', reason: 'no-space', stored: 'unchanged' });
 		expect(files.contents()).toEqual(before);
 	});
@@ -121,6 +131,7 @@ describe('the portable layout', () => {
 			'workspace.json',
 			'projects/Private plans/project.json',
 			'projects/Private plans/plan.md',
+			'projects/Private plans/.workspace/project.json',
 		]);
 		expect(contents.get('projects/Private plans/plan.md')).toBe('first');
 		expect(JSON.parse(contents.get('workspace.json') ?? '')).toEqual({
@@ -178,14 +189,14 @@ describe('the portable layout', () => {
 	});
 
 	it.each([
-		['{"kind":"portable-project","format":2}', 'newer-format'],
-		['{ half', 'damaged'],
-	])('shows a project file it cannot use and leaves it alone: %s', async (text, state) => {
+		['{"kind":"portable-project","format":2}', { state: 'newer-format' }],
+		['{ half', { state: 'damaged', restorable: null }],
+	])('shows a project file it cannot use and leaves it alone: %s', async (text, summary) => {
 		const { storage, files, ref } = await withDocument();
 		files.put('projects/Other/project.json', text);
 		expect(accepted(await storage.projects())).toEqual([
 			{ state: 'ready', id: ref.project, name: 'Private plans' },
-			{ state },
+			summary,
 		]);
 		expect(files.contents().get('projects/Other/project.json')).toBe(text);
 	});

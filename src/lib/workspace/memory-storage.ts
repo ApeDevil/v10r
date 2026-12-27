@@ -64,6 +64,10 @@ const tokenOf = (file: MemoryFile) => String(file.written).padStart(12, '0') as 
 
 function workspaceFilesIn(files: MemoryFiles): WorkspaceFiles {
 	const below = (folder: string) => files.under(`${folder}/`);
+	const requireStill = (path: string, expected: RevisionToken) => {
+		const file = files.get(path);
+		if (!file || tokenOf(file) !== expected) throw new WorkspaceFileProblem(file ? 'conflict' : 'missing');
+	};
 	return {
 		inTurn: files.inTurn,
 		async read(path, maxBytes) {
@@ -77,7 +81,10 @@ function workspaceFilesIn(files: MemoryFiles): WorkspaceFiles {
 			if (files.get(path)) throw new WorkspaceFileProblem('path-taken');
 			return tokenOf(files.put(path, content));
 		},
-		replace: async (path, content) => tokenOf(files.put(path, content)),
+		async replace(path, content, expected) {
+			if (expected) requireStill(path, expected);
+			return tokenOf(files.put(path, content));
+		},
 		async respell(path, name) {
 			const target = path.slice(0, path.lastIndexOf('/') + 1) + name;
 			const file = files.get(path);
@@ -85,7 +92,10 @@ function workspaceFilesIn(files: MemoryFiles): WorkspaceFiles {
 			files.remove(path);
 			return tokenOf(files.put(target, file.content));
 		},
-		remove: async (path) => void files.remove(path),
+		async remove(path, expected) {
+			if (expected) requireStill(path, expected);
+			files.remove(path);
+		},
 		removeHelpers: async (folder) => below(folder).forEach(files.remove),
 		list: async (folder) =>
 			below(folder).filter((path) => !path.slice(folder.length).split('/').includes(HELPER_FOLDER_NAME)),
