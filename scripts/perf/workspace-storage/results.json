@@ -1,0 +1,3134 @@
+{
+	"damage": {
+		"documents": 5000,
+		"files": 1,
+		"sqlite": [
+			{
+				"share": 0,
+				"lost": 5000
+			},
+			{
+				"share": 0.1,
+				"lost": 2
+			},
+			{
+				"share": 0.3,
+				"lost": 116
+			},
+			{
+				"share": 0.5,
+				"lost": 2
+			},
+			{
+				"share": 0.7,
+				"lost": 2
+			},
+			{
+				"share": 0.9,
+				"lost": 0
+			}
+		]
+	},
+	"environment": {
+		"browser": "159.0.8154.112",
+		"processors": 4,
+		"model": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+		"sqlite": "@sqlite.org/sqlite-wasm@3.55.0-build1",
+		"rounds": 9
+	},
+	"names": [
+		{
+			"name": "a.txt",
+			"ms": {
+				"median": 2.91,
+				"min": 2.21,
+				"max": 6.2,
+				"samples": 9
+			}
+		},
+		{
+			"name": "a.md",
+			"ms": {
+				"median": 3.24,
+				"min": 2.16,
+				"max": 4.98,
+				"samples": 9
+			}
+		},
+		{
+			"name": "a.csv",
+			"ms": {
+				"median": 3.09,
+				"min": 2.22,
+				"max": 5.06,
+				"samples": 9
+			}
+		},
+		{
+			"name": "a.json",
+			"ms": {
+				"median": 2.75,
+				"min": 2.3,
+				"max": 4.69,
+				"samples": 9
+			}
+		},
+		{
+			"name": "a.jsonl",
+			"ms": {
+				"median": 2.83,
+				"min": 2.13,
+				"max": 3.69,
+				"samples": 9
+			}
+		},
+		{
+			"name": "a.html",
+			"ms": {
+				"median": 263.94,
+				"min": 263.06,
+				"max": 266.41,
+				"samples": 9
+			}
+		},
+		{
+			"name": "a.svg",
+			"ms": {
+				"median": 263.2,
+				"min": 262.31,
+				"max": 265.86,
+				"samples": 9
+			}
+		},
+		{
+			"name": "a.sqlite",
+			"ms": {
+				"median": 263.54,
+				"min": 261.81,
+				"max": 265.09,
+				"samples": 9
+			}
+		},
+		{
+			"name": "a.db",
+			"ms": {
+				"median": 265.02,
+				"min": 262.99,
+				"max": 284.84,
+				"samples": 9
+			}
+		},
+		{
+			"name": "a.bin",
+			"ms": {
+				"median": 268.9,
+				"min": 267.7,
+				"max": 272.24,
+				"samples": 9
+			}
+		},
+		{
+			"name": "a.zip",
+			"ms": {
+				"median": 269.14,
+				"min": 267.79,
+				"max": 280.45,
+				"samples": 9
+			}
+		},
+		{
+			"name": "a.gz",
+			"ms": {
+				"median": 262.97,
+				"min": 261.85,
+				"max": 264.4,
+				"samples": 9
+			}
+		},
+		{
+			"name": "a.xlsx",
+			"ms": {
+				"median": 263.27,
+				"min": 262.07,
+				"max": 265.78,
+				"samples": 9
+			}
+		},
+		{
+			"name": "a.v10r",
+			"ms": {
+				"median": 263.41,
+				"min": 262.28,
+				"max": 264.03,
+				"samples": 9
+			}
+		},
+		{
+			"name": "00000001",
+			"ms": {
+				"median": 262.6,
+				"min": 261.18,
+				"max": 263.59,
+				"samples": 9
+			}
+		},
+		{
+			"name": "00000001.md",
+			"ms": {
+				"median": 2.5,
+				"min": 2.03,
+				"max": 4.78,
+				"samples": 9
+			}
+		}
+	],
+	"change": [
+		{
+			"megabytes": 0.004,
+			"ms": {
+				"median": 2.36,
+				"min": 1.89,
+				"max": 4.33,
+				"samples": 9
+			}
+		},
+		{
+			"megabytes": 1,
+			"ms": {
+				"median": 11.86,
+				"min": 10.77,
+				"max": 12.32,
+				"samples": 9
+			}
+		},
+		{
+			"megabytes": 10,
+			"ms": {
+				"median": 90.87,
+				"min": 88.38,
+				"max": 95.04,
+				"samples": 9
+			}
+		},
+		{
+			"megabytes": 50,
+			"ms": {
+				"median": 440.36,
+				"min": 423.47,
+				"max": 447.55,
+				"samples": 9
+			}
+		},
+		{
+			"megabytes": 200,
+			"ms": {
+				"median": 1679.13,
+				"min": 1643.73,
+				"max": 1944.2,
+				"samples": 9
+			}
+		}
+	],
+	"memory": [
+		{
+			"kind": "small",
+			"store": "files",
+			"openKb": 88,
+			"openWasmKb": 0,
+			"savedKb": 119,
+			"savedWasmKb": 0,
+			"searchedKb": 337,
+			"searchedWasmKb": 0
+		},
+		{
+			"kind": "small",
+			"store": "sqlite",
+			"openKb": 1853,
+			"openWasmKb": 8192,
+			"savedKb": 1951,
+			"savedWasmKb": 8192,
+			"searchedKb": 1965,
+			"searchedWasmKb": 8192
+		},
+		{
+			"kind": "many",
+			"store": "files",
+			"openKb": 670,
+			"openWasmKb": 0,
+			"savedKb": 703,
+			"savedWasmKb": 0,
+			"searchedKb": 21011,
+			"searchedWasmKb": 0
+		},
+		{
+			"kind": "many",
+			"store": "sqlite",
+			"openKb": 1890,
+			"openWasmKb": 45696,
+			"savedKb": 1976,
+			"savedWasmKb": 75712,
+			"searchedKb": 1990,
+			"searchedWasmKb": 75712
+		},
+		{
+			"kind": "sheet",
+			"store": "files",
+			"openKb": 88,
+			"openWasmKb": 0,
+			"savedKb": 657,
+			"savedWasmKb": 0,
+			"searchedKb": 1411,
+			"searchedWasmKb": 0
+		},
+		{
+			"kind": "sheet",
+			"store": "sqlite",
+			"openKb": 1853,
+			"openWasmKb": 8192,
+			"savedKb": 2545,
+			"savedWasmKb": 8192,
+			"searchedKb": 2560,
+			"searchedWasmKb": 8192
+		},
+		{
+			"kind": "table",
+			"store": "files",
+			"openKb": 88,
+			"openWasmKb": 0,
+			"savedKb": 13575,
+			"savedWasmKb": 0,
+			"searchedKb": 20517,
+			"searchedWasmKb": 0
+		},
+		{
+			"kind": "table",
+			"store": "sqlite",
+			"openKb": 1854,
+			"openWasmKb": 16768,
+			"savedKb": 11024,
+			"savedWasmKb": 36352,
+			"searchedKb": 11039,
+			"searchedWasmKb": 36352
+		}
+	],
+	"times": [
+		{
+			"kind": "small",
+			"store": "files",
+			"place": "page",
+			"savedText": {
+				"path": "documents/note-00042.md",
+				"length": 2074,
+				"hash": "5348f2e5a445879f"
+			},
+			"steps": {
+				"open": {
+					"ms": {
+						"median": 2.56,
+						"min": 2.32,
+						"max": 3.2,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 5
+					},
+					"value": 100
+				},
+				"first search": {
+					"ms": {
+						"median": 3.18,
+						"min": 2.23,
+						"max": 3.84,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 5
+					},
+					"value": 3
+				},
+				"read": {
+					"ms": {
+						"median": 1.77,
+						"min": 1.41,
+						"max": 2.42,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 9
+					},
+					"value": 2074
+				},
+				"edit": {
+					"ms": {
+						"median": 0.03,
+						"min": 0.02,
+						"max": 0.13,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 9
+					},
+					"value": 9
+				},
+				"save": {
+					"ms": {
+						"median": 12.54,
+						"min": 11.1,
+						"max": 16.33,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0.01,
+						"min": 0,
+						"max": 0.17,
+						"samples": 9
+					},
+					"value": 4148
+				},
+				"search": {
+					"ms": {
+						"median": 0.07,
+						"min": 0.07,
+						"max": 3.08,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 5
+					},
+					"value": 3
+				},
+				"scan": {
+					"ms": {
+						"median": 26.38,
+						"min": 23.68,
+						"max": 29.8,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0.42,
+						"min": 0.22,
+						"max": 0.77,
+						"samples": 5
+					},
+					"value": 3
+				},
+				"reconcile": {
+					"ms": {
+						"median": 15.95,
+						"min": 15.11,
+						"max": 18.92,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0.14,
+						"min": 0,
+						"max": 0.53,
+						"samples": 5
+					},
+					"value": 0
+				},
+				"listing": {
+					"ms": {
+						"median": 3.99,
+						"min": 3.43,
+						"max": 5.1,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 5
+					},
+					"value": 9516
+				},
+				"rebuild": {
+					"ms": {
+						"median": 35.35,
+						"min": 33.18,
+						"max": 37.38,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0.53,
+						"min": 0.26,
+						"max": 0.83,
+						"samples": 5
+					},
+					"value": 100
+				}
+			}
+		},
+		{
+			"kind": "small",
+			"store": "files",
+			"place": "worker",
+			"savedText": {
+				"path": "documents/note-00042.md",
+				"length": 2074,
+				"hash": "5348f2e5a445879f"
+			},
+			"steps": {
+				"open": {
+					"ms": {
+						"median": 10.58,
+						"min": 9.57,
+						"max": 11.81,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0.04,
+						"samples": 5
+					},
+					"value": 100
+				},
+				"first search": {
+					"ms": {
+						"median": 2.73,
+						"min": 2.33,
+						"max": 3.04,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 5
+					},
+					"value": 3
+				},
+				"read": {
+					"ms": {
+						"median": 1.77,
+						"min": 1.68,
+						"max": 3.41,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 9
+					},
+					"value": 2074
+				},
+				"edit": {
+					"ms": {
+						"median": 0.24,
+						"min": 0.19,
+						"max": 0.44,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 9
+					},
+					"value": 9
+				},
+				"save": {
+					"ms": {
+						"median": 12.12,
+						"min": 10.98,
+						"max": 14.95,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0.14,
+						"samples": 9
+					},
+					"value": 4148
+				},
+				"search": {
+					"ms": {
+						"median": 0.29,
+						"min": 0.28,
+						"max": 3.27,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 5
+					},
+					"value": 3
+				},
+				"scan": {
+					"ms": {
+						"median": 25.71,
+						"min": 24.61,
+						"max": 26.61,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0.2,
+						"min": 0.18,
+						"max": 0.63,
+						"samples": 5
+					},
+					"value": 3
+				},
+				"reconcile": {
+					"ms": {
+						"median": 16.58,
+						"min": 15.71,
+						"max": 17.42,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0.13,
+						"min": 0.09,
+						"max": 0.22,
+						"samples": 5
+					},
+					"value": 0
+				},
+				"listing": {
+					"ms": {
+						"median": 3.72,
+						"min": 3.39,
+						"max": 4.05,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 5
+					},
+					"value": 9516
+				},
+				"rebuild": {
+					"ms": {
+						"median": 36.09,
+						"min": 34.51,
+						"max": 37.56,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0.51,
+						"min": 0.17,
+						"max": 0.65,
+						"samples": 5
+					},
+					"value": 100
+				}
+			}
+		},
+		{
+			"kind": "small",
+			"store": "sqlite",
+			"place": "page",
+			"savedText": {
+				"path": "documents/note-00042.md",
+				"length": 2074,
+				"hash": "5348f2e5a445879f"
+			},
+			"steps": {
+				"open": {
+					"ms": {
+						"median": 81.3,
+						"min": 78.35,
+						"max": 84.58,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 26.16,
+						"min": 20.93,
+						"max": 28.77,
+						"samples": 5
+					},
+					"value": 100
+				},
+				"first search": {
+					"ms": {
+						"median": 9.27,
+						"min": 9.19,
+						"max": 13.07,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 5.28,
+						"min": 5.2,
+						"max": 9.08,
+						"samples": 5
+					},
+					"value": 3
+				},
+				"read": {
+					"ms": {
+						"median": 0.41,
+						"min": 0.27,
+						"max": 2.3,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 9
+					},
+					"value": 2074
+				},
+				"edit": {
+					"ms": {
+						"median": 0.01,
+						"min": 0.01,
+						"max": 0.11,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 9
+					},
+					"value": 9
+				},
+				"save": {
+					"ms": {
+						"median": 7.93,
+						"min": 6.23,
+						"max": 17.77,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 4.19,
+						"samples": 9
+					},
+					"value": 413696
+				},
+				"search": {
+					"ms": {
+						"median": 0.3,
+						"min": 0.26,
+						"max": 4.63,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0.63,
+						"samples": 5
+					},
+					"value": 3
+				},
+				"rebuild": {
+					"ms": {
+						"median": 12.71,
+						"min": 11.36,
+						"max": 18.71,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 1.76,
+						"min": 1.12,
+						"max": 7.28,
+						"samples": 5
+					},
+					"value": 100
+				}
+			}
+		},
+		{
+			"kind": "small",
+			"store": "sqlite",
+			"place": "worker",
+			"savedText": {
+				"path": "documents/note-00042.md",
+				"length": 2074,
+				"hash": "5348f2e5a445879f"
+			},
+			"steps": {
+				"open": {
+					"ms": {
+						"median": 115.34,
+						"min": 111.69,
+						"max": 121.35,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 1.41,
+						"min": 0.11,
+						"max": 3.04,
+						"samples": 5
+					},
+					"value": 100
+				},
+				"first search": {
+					"ms": {
+						"median": 9.95,
+						"min": 8.88,
+						"max": 12.27,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0.04,
+						"samples": 5
+					},
+					"value": 3
+				},
+				"read": {
+					"ms": {
+						"median": 0.71,
+						"min": 0.56,
+						"max": 2.83,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 9
+					},
+					"value": 2074
+				},
+				"edit": {
+					"ms": {
+						"median": 0.27,
+						"min": 0.2,
+						"max": 0.68,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 9
+					},
+					"value": 9
+				},
+				"save": {
+					"ms": {
+						"median": 9.33,
+						"min": 7.96,
+						"max": 18.42,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0.02,
+						"samples": 9
+					},
+					"value": 413696
+				},
+				"search": {
+					"ms": {
+						"median": 0.52,
+						"min": 0.43,
+						"max": 5.65,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 5
+					},
+					"value": 3
+				},
+				"rebuild": {
+					"ms": {
+						"median": 13.75,
+						"min": 11.85,
+						"max": 19.31,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0.05,
+						"samples": 5
+					},
+					"value": 100
+				}
+			}
+		},
+		{
+			"kind": "sheet",
+			"store": "files",
+			"place": "page",
+			"savedText": {
+				"path": "documents/budget.sheet.json",
+				"length": 553172,
+				"hash": "b24ad08f9f48315c"
+			},
+			"steps": {
+				"open": {
+					"ms": {
+						"median": 3.35,
+						"min": 2.17,
+						"max": 4.79,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 5
+					},
+					"value": 101
+				},
+				"first search": {
+					"ms": {
+						"median": 5.53,
+						"min": 5.44,
+						"max": 6.11,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 5
+					},
+					"value": 3
+				},
+				"read": {
+					"ms": {
+						"median": 3.47,
+						"min": 2.7,
+						"max": 4.06,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 9
+					},
+					"value": 553172
+				},
+				"edit": {
+					"ms": {
+						"median": 15.24,
+						"min": 13.56,
+						"max": 20.71,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 11.26,
+						"min": 9.57,
+						"max": 16.71,
+						"samples": 9
+					},
+					"value": 9
+				},
+				"save": {
+					"ms": {
+						"median": 23.91,
+						"min": 21.8,
+						"max": 27.52,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0.09,
+						"min": 0.01,
+						"max": 0.12,
+						"samples": 9
+					},
+					"value": 1106344
+				},
+				"search": {
+					"ms": {
+						"median": 0.15,
+						"min": 0.1,
+						"max": 6.64,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 5
+					},
+					"value": 3
+				},
+				"scan": {
+					"ms": {
+						"median": 27.51,
+						"min": 25.79,
+						"max": 31.53,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0.26,
+						"min": 0.17,
+						"max": 0.68,
+						"samples": 5
+					},
+					"value": 3
+				},
+				"reconcile": {
+					"ms": {
+						"median": 17.99,
+						"min": 16.78,
+						"max": 18.53,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0.1,
+						"min": 0,
+						"max": 0.3,
+						"samples": 5
+					},
+					"value": 0
+				},
+				"listing": {
+					"ms": {
+						"median": 5.36,
+						"min": 3.72,
+						"max": 6.46,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 5
+					},
+					"value": 9748
+				},
+				"rebuild": {
+					"ms": {
+						"median": 46.96,
+						"min": 46.83,
+						"max": 48.17,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0.52,
+						"min": 0.38,
+						"max": 1.15,
+						"samples": 5
+					},
+					"value": 101
+				}
+			}
+		},
+		{
+			"kind": "sheet",
+			"store": "files",
+			"place": "worker",
+			"savedText": {
+				"path": "documents/budget.sheet.json",
+				"length": 553172,
+				"hash": "b24ad08f9f48315c"
+			},
+			"steps": {
+				"open": {
+					"ms": {
+						"median": 11.93,
+						"min": 10.27,
+						"max": 15.69,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0.08,
+						"samples": 5
+					},
+					"value": 101
+				},
+				"first search": {
+					"ms": {
+						"median": 7.91,
+						"min": 6.11,
+						"max": 8.64,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 5
+					},
+					"value": 3
+				},
+				"read": {
+					"ms": {
+						"median": 3.34,
+						"min": 2.81,
+						"max": 4.59,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 9
+					},
+					"value": 553172
+				},
+				"edit": {
+					"ms": {
+						"median": 16.47,
+						"min": 13.84,
+						"max": 25.92,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0.05,
+						"min": 0,
+						"max": 0.1,
+						"samples": 9
+					},
+					"value": 9
+				},
+				"save": {
+					"ms": {
+						"median": 25.55,
+						"min": 23.13,
+						"max": 27.94,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0.08,
+						"min": 0.05,
+						"max": 0.11,
+						"samples": 9
+					},
+					"value": 1106344
+				},
+				"search": {
+					"ms": {
+						"median": 0.32,
+						"min": 0.29,
+						"max": 6.31,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 5
+					},
+					"value": 3
+				},
+				"scan": {
+					"ms": {
+						"median": 24.97,
+						"min": 23.68,
+						"max": 27.18,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0.2,
+						"min": 0.08,
+						"max": 0.92,
+						"samples": 5
+					},
+					"value": 3
+				},
+				"reconcile": {
+					"ms": {
+						"median": 16.17,
+						"min": 15.33,
+						"max": 17.13,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0.04,
+						"min": 0.01,
+						"max": 0.39,
+						"samples": 5
+					},
+					"value": 0
+				},
+				"listing": {
+					"ms": {
+						"median": 3.95,
+						"min": 3.63,
+						"max": 4.71,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 5
+					},
+					"value": 9748
+				},
+				"rebuild": {
+					"ms": {
+						"median": 45.42,
+						"min": 42.6,
+						"max": 48.22,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0.6,
+						"min": 0.09,
+						"max": 1.34,
+						"samples": 5
+					},
+					"value": 101
+				}
+			}
+		},
+		{
+			"kind": "sheet",
+			"store": "sqlite",
+			"place": "page",
+			"savedText": {
+				"path": "documents/budget.sheet.json",
+				"length": 553172,
+				"hash": "b24ad08f9f48315c"
+			},
+			"steps": {
+				"open": {
+					"ms": {
+						"median": 85.71,
+						"min": 82.55,
+						"max": 90.32,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 22.29,
+						"min": 21.38,
+						"max": 31.97,
+						"samples": 5
+					},
+					"value": 101
+				},
+				"first search": {
+					"ms": {
+						"median": 9.56,
+						"min": 7.95,
+						"max": 10.32,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 5.58,
+						"min": 3.98,
+						"max": 6.33,
+						"samples": 5
+					},
+					"value": 3
+				},
+				"read": {
+					"ms": {
+						"median": 17.11,
+						"min": 14.75,
+						"max": 41.33,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 13.11,
+						"min": 10.76,
+						"max": 37.34,
+						"samples": 9
+					},
+					"value": 553172
+				},
+				"edit": {
+					"ms": {
+						"median": 0.05,
+						"min": 0.03,
+						"max": 0.14,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 9
+					},
+					"value": 9
+				},
+				"save": {
+					"ms": {
+						"median": 17.74,
+						"min": 16.7,
+						"max": 34.08,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0.07,
+						"min": 0,
+						"max": 2.35,
+						"samples": 9
+					},
+					"value": 1445888
+				},
+				"search": {
+					"ms": {
+						"median": 0.32,
+						"min": 0.29,
+						"max": 5.01,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 1.02,
+						"samples": 5
+					},
+					"value": 3
+				},
+				"rebuild": {
+					"ms": {
+						"median": 47.93,
+						"min": 45.49,
+						"max": 60.51,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 27.17,
+						"min": 25.01,
+						"max": 39.03,
+						"samples": 5
+					},
+					"value": 101
+				}
+			}
+		},
+		{
+			"kind": "sheet",
+			"store": "sqlite",
+			"place": "worker",
+			"savedText": {
+				"path": "documents/budget.sheet.json",
+				"length": 553172,
+				"hash": "b24ad08f9f48315c"
+			},
+			"steps": {
+				"open": {
+					"ms": {
+						"median": 111.49,
+						"min": 107.18,
+						"max": 112,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0.62,
+						"min": 0.16,
+						"max": 2.24,
+						"samples": 5
+					},
+					"value": 101
+				},
+				"first search": {
+					"ms": {
+						"median": 10.36,
+						"min": 9.84,
+						"max": 10.73,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0.05,
+						"samples": 5
+					},
+					"value": 3
+				},
+				"read": {
+					"ms": {
+						"median": 18.03,
+						"min": 15.15,
+						"max": 45.46,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0.05,
+						"min": 0,
+						"max": 0.32,
+						"samples": 9
+					},
+					"value": 553172
+				},
+				"edit": {
+					"ms": {
+						"median": 0.3,
+						"min": 0.22,
+						"max": 0.43,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 9
+					},
+					"value": 9
+				},
+				"save": {
+					"ms": {
+						"median": 18.9,
+						"min": 17.02,
+						"max": 25.65,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0.06,
+						"min": 0.01,
+						"max": 0.13,
+						"samples": 9
+					},
+					"value": 1445888
+				},
+				"search": {
+					"ms": {
+						"median": 0.62,
+						"min": 0.56,
+						"max": 6.41,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 5
+					},
+					"value": 3
+				},
+				"rebuild": {
+					"ms": {
+						"median": 51.49,
+						"min": 46.38,
+						"max": 64.21,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0.1,
+						"min": 0.08,
+						"max": 0.6,
+						"samples": 5
+					},
+					"value": 101
+				}
+			}
+		},
+		{
+			"kind": "table",
+			"store": "files",
+			"place": "page",
+			"savedText": {
+				"path": "documents/measurements.csv",
+				"length": 6890322,
+				"hash": "d798231714781842"
+			},
+			"steps": {
+				"open": {
+					"ms": {
+						"median": 2.63,
+						"min": 1.94,
+						"max": 7.02,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 5
+					},
+					"value": 101
+				},
+				"first search": {
+					"ms": {
+						"median": 28.8,
+						"min": 26.28,
+						"max": 31.62,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 16.73,
+						"min": 15.09,
+						"max": 19.6,
+						"samples": 5
+					},
+					"value": 3
+				},
+				"read": {
+					"ms": {
+						"median": 19.17,
+						"min": 16.33,
+						"max": 25.97,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 4.88,
+						"min": 3.39,
+						"max": 7.82,
+						"samples": 9
+					},
+					"value": 6890322
+				},
+				"edit": {
+					"ms": {
+						"median": 14.84,
+						"min": 8.59,
+						"max": 19.84,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 10.86,
+						"min": 4.6,
+						"max": 15.85,
+						"samples": 9
+					},
+					"value": 9
+				},
+				"save": {
+					"ms": {
+						"median": 138.07,
+						"min": 128.85,
+						"max": 174.29,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 8.61,
+						"min": 6.6,
+						"max": 12.62,
+						"samples": 9
+					},
+					"value": 13780644
+				},
+				"search": {
+					"ms": {
+						"median": 0.69,
+						"min": 0.58,
+						"max": 28.07,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 13.99,
+						"samples": 5
+					},
+					"value": 3
+				},
+				"scan": {
+					"ms": {
+						"median": 42.91,
+						"min": 41.11,
+						"max": 45.59,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 6.57,
+						"min": 4.9,
+						"max": 7.34,
+						"samples": 5
+					},
+					"value": 3
+				},
+				"reconcile": {
+					"ms": {
+						"median": 17.67,
+						"min": 16.91,
+						"max": 21.19,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0.12,
+						"min": 0,
+						"max": 0.92,
+						"samples": 5
+					},
+					"value": 0
+				},
+				"listing": {
+					"ms": {
+						"median": 5.57,
+						"min": 4.24,
+						"max": 6.65,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 5
+					},
+					"value": 9625
+				},
+				"rebuild": {
+					"ms": {
+						"median": 133.95,
+						"min": 129.28,
+						"max": 143.71,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 9.34,
+						"min": 7.35,
+						"max": 10.31,
+						"samples": 5
+					},
+					"value": 101
+				}
+			}
+		},
+		{
+			"kind": "table",
+			"store": "files",
+			"place": "worker",
+			"savedText": {
+				"path": "documents/measurements.csv",
+				"length": 6890322,
+				"hash": "d798231714781842"
+			},
+			"steps": {
+				"open": {
+					"ms": {
+						"median": 10.44,
+						"min": 9.6,
+						"max": 13.93,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0.01,
+						"min": 0,
+						"max": 0.12,
+						"samples": 5
+					},
+					"value": 101
+				},
+				"first search": {
+					"ms": {
+						"median": 29.29,
+						"min": 27.69,
+						"max": 29.59,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0.09,
+						"min": 0.04,
+						"max": 0.52,
+						"samples": 5
+					},
+					"value": 3
+				},
+				"read": {
+					"ms": {
+						"median": 17.53,
+						"min": 16.02,
+						"max": 23.86,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0.06,
+						"min": 0,
+						"max": 0.11,
+						"samples": 9
+					},
+					"value": 6890322
+				},
+				"edit": {
+					"ms": {
+						"median": 11.74,
+						"min": 7.64,
+						"max": 18.42,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0.01,
+						"min": 0,
+						"max": 0.08,
+						"samples": 9
+					},
+					"value": 9
+				},
+				"save": {
+					"ms": {
+						"median": 139.53,
+						"min": 130.39,
+						"max": 145.23,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0.14,
+						"min": 0.12,
+						"max": 0.57,
+						"samples": 9
+					},
+					"value": 13780644
+				},
+				"search": {
+					"ms": {
+						"median": 1.03,
+						"min": 0.8,
+						"max": 27.36,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0.09,
+						"samples": 5
+					},
+					"value": 3
+				},
+				"scan": {
+					"ms": {
+						"median": 41.21,
+						"min": 36.33,
+						"max": 47.62,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0.08,
+						"min": 0.03,
+						"max": 0.58,
+						"samples": 5
+					},
+					"value": 3
+				},
+				"reconcile": {
+					"ms": {
+						"median": 16.81,
+						"min": 15.45,
+						"max": 18.82,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0.11,
+						"min": 0,
+						"max": 0.55,
+						"samples": 5
+					},
+					"value": 0
+				},
+				"listing": {
+					"ms": {
+						"median": 4.4,
+						"min": 3.61,
+						"max": 5.66,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 5
+					},
+					"value": 9625
+				},
+				"rebuild": {
+					"ms": {
+						"median": 119.16,
+						"min": 117.2,
+						"max": 120.57,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0.15,
+						"min": 0.05,
+						"max": 1.03,
+						"samples": 5
+					},
+					"value": 101
+				}
+			}
+		},
+		{
+			"kind": "table",
+			"store": "sqlite",
+			"place": "page",
+			"savedText": {
+				"path": "documents/measurements.csv",
+				"length": 6890322,
+				"hash": "d798231714781842"
+			},
+			"steps": {
+				"open": {
+					"ms": {
+						"median": 102.95,
+						"min": 100.56,
+						"max": 106.53,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 21.84,
+						"min": 21.53,
+						"max": 27.8,
+						"samples": 5
+					},
+					"value": 101
+				},
+				"first search": {
+					"ms": {
+						"median": 9.9,
+						"min": 8.05,
+						"max": 11.24,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 5.9,
+						"min": 4.07,
+						"max": 7.26,
+						"samples": 5
+					},
+					"value": 3
+				},
+				"read": {
+					"ms": {
+						"median": 178.7,
+						"min": 137.86,
+						"max": 258.23,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 174.72,
+						"min": 133.88,
+						"max": 254.27,
+						"samples": 9
+					},
+					"value": 6890322
+				},
+				"edit": {
+					"ms": {
+						"median": 0.03,
+						"min": 0.03,
+						"max": 0.2,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 9
+					},
+					"value": 9
+				},
+				"save": {
+					"ms": {
+						"median": 128.41,
+						"min": 120.32,
+						"max": 139.74,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 6.43,
+						"min": 5.83,
+						"max": 14.81,
+						"samples": 9
+					},
+					"value": 13426688
+				},
+				"search": {
+					"ms": {
+						"median": 0.38,
+						"min": 0.31,
+						"max": 5.4,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 1.42,
+						"samples": 5
+					},
+					"value": 3
+				},
+				"rebuild": {
+					"ms": {
+						"median": 299.13,
+						"min": 293.71,
+						"max": 336.23,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 182.17,
+						"min": 178.73,
+						"max": 219.79,
+						"samples": 5
+					},
+					"value": 101
+				}
+			}
+		},
+		{
+			"kind": "table",
+			"store": "sqlite",
+			"place": "worker",
+			"savedText": {
+				"path": "documents/measurements.csv",
+				"length": 6890322,
+				"hash": "d798231714781842"
+			},
+			"steps": {
+				"open": {
+					"ms": {
+						"median": 134.19,
+						"min": 124.34,
+						"max": 138.56,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0.92,
+						"min": 0.11,
+						"max": 2.66,
+						"samples": 5
+					},
+					"value": 101
+				},
+				"first search": {
+					"ms": {
+						"median": 9.78,
+						"min": 9.09,
+						"max": 13.72,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0.04,
+						"samples": 5
+					},
+					"value": 3
+				},
+				"read": {
+					"ms": {
+						"median": 136.77,
+						"min": 131.19,
+						"max": 205.54,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0.1,
+						"min": 0.05,
+						"max": 0.83,
+						"samples": 9
+					},
+					"value": 6890322
+				},
+				"edit": {
+					"ms": {
+						"median": 0.32,
+						"min": 0.24,
+						"max": 3.81,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 9
+					},
+					"value": 9
+				},
+				"save": {
+					"ms": {
+						"median": 120.65,
+						"min": 118.11,
+						"max": 140.85,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0.09,
+						"min": 0.06,
+						"max": 1.96,
+						"samples": 9
+					},
+					"value": 13426688
+				},
+				"search": {
+					"ms": {
+						"median": 0.81,
+						"min": 0.63,
+						"max": 5.1,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 5
+					},
+					"value": 3
+				},
+				"rebuild": {
+					"ms": {
+						"median": 299.91,
+						"min": 290.81,
+						"max": 337.48,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0.1,
+						"min": 0.07,
+						"max": 0.12,
+						"samples": 5
+					},
+					"value": 101
+				}
+			}
+		},
+		{
+			"kind": "many",
+			"store": "files",
+			"place": "page",
+			"savedText": {
+				"path": "documents/note-00042.md",
+				"length": 4105,
+				"hash": "1a75310e222a4f3f"
+			},
+			"steps": {
+				"open": {
+					"ms": {
+						"median": 8.74,
+						"min": 5.57,
+						"max": 10.53,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0.32,
+						"min": 0,
+						"max": 0.68,
+						"samples": 5
+					},
+					"value": 5000
+				},
+				"first search": {
+					"ms": {
+						"median": 107.9,
+						"min": 103.77,
+						"max": 138.85,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 77.25,
+						"min": 76.96,
+						"max": 104.36,
+						"samples": 5
+					},
+					"value": 125
+				},
+				"read": {
+					"ms": {
+						"median": 2.55,
+						"min": 1.75,
+						"max": 3.58,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 9
+					},
+					"value": 4105
+				},
+				"edit": {
+					"ms": {
+						"median": 0.04,
+						"min": 0.02,
+						"max": 0.14,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 9
+					},
+					"value": 9
+				},
+				"save": {
+					"ms": {
+						"median": 19.88,
+						"min": 15.88,
+						"max": 26.76,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0.05,
+						"min": 0.01,
+						"max": 0.19,
+						"samples": 9
+					},
+					"value": 8210
+				},
+				"search": {
+					"ms": {
+						"median": 4.3,
+						"min": 3.17,
+						"max": 105.98,
+						"samples": 3
+					},
+					"blockedMs": {
+						"median": 0.32,
+						"min": 0,
+						"max": 79.93,
+						"samples": 3
+					},
+					"value": 125
+				},
+				"scan": {
+					"ms": {
+						"median": 1290.19,
+						"min": 1224.16,
+						"max": 1327.87,
+						"samples": 3
+					},
+					"blockedMs": {
+						"median": 2.1,
+						"min": 1.87,
+						"max": 11.7,
+						"samples": 3
+					},
+					"value": 125
+				},
+				"reconcile": {
+					"ms": {
+						"median": 706.29,
+						"min": 670.03,
+						"max": 707.78,
+						"samples": 3
+					},
+					"blockedMs": {
+						"median": 1.5,
+						"min": 0.99,
+						"max": 1.82,
+						"samples": 3
+					},
+					"value": 0
+				},
+				"listing": {
+					"ms": {
+						"median": 13.53,
+						"min": 12.57,
+						"max": 30.93,
+						"samples": 3
+					},
+					"blockedMs": {
+						"median": 0.16,
+						"min": 0,
+						"max": 13.65,
+						"samples": 3
+					},
+					"value": 485201
+				},
+				"rebuild": {
+					"ms": {
+						"median": 1470.09,
+						"min": 1407.95,
+						"max": 2751.52,
+						"samples": 3
+					},
+					"blockedMs": {
+						"median": 56.15,
+						"min": 43.2,
+						"max": 251.82,
+						"samples": 3
+					},
+					"value": 5000
+				}
+			}
+		},
+		{
+			"kind": "many",
+			"store": "files",
+			"place": "worker",
+			"savedText": {
+				"path": "documents/note-00042.md",
+				"length": 4105,
+				"hash": "1a75310e222a4f3f"
+			},
+			"steps": {
+				"open": {
+					"ms": {
+						"median": 14.04,
+						"min": 12.22,
+						"max": 16.07,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0.03,
+						"min": 0,
+						"max": 0.06,
+						"samples": 5
+					},
+					"value": 5000
+				},
+				"first search": {
+					"ms": {
+						"median": 95.28,
+						"min": 90.04,
+						"max": 98.56,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0.09,
+						"min": 0.05,
+						"max": 0.94,
+						"samples": 5
+					},
+					"value": 125
+				},
+				"read": {
+					"ms": {
+						"median": 2.34,
+						"min": 1.7,
+						"max": 2.71,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 9
+					},
+					"value": 4105
+				},
+				"edit": {
+					"ms": {
+						"median": 0.26,
+						"min": 0.19,
+						"max": 0.47,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 9
+					},
+					"value": 9
+				},
+				"save": {
+					"ms": {
+						"median": 13.79,
+						"min": 11.85,
+						"max": 17.71,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0.02,
+						"min": 0,
+						"max": 0.08,
+						"samples": 9
+					},
+					"value": 8210
+				},
+				"search": {
+					"ms": {
+						"median": 4.23,
+						"min": 4.02,
+						"max": 100.31,
+						"samples": 3
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0.08,
+						"samples": 3
+					},
+					"value": 125
+				},
+				"scan": {
+					"ms": {
+						"median": 1223.2,
+						"min": 1063.85,
+						"max": 1224.81,
+						"samples": 3
+					},
+					"blockedMs": {
+						"median": 1.31,
+						"min": 1.17,
+						"max": 1.47,
+						"samples": 3
+					},
+					"value": 125
+				},
+				"reconcile": {
+					"ms": {
+						"median": 702.37,
+						"min": 648.88,
+						"max": 709.05,
+						"samples": 3
+					},
+					"blockedMs": {
+						"median": 1.79,
+						"min": 1.21,
+						"max": 2.31,
+						"samples": 3
+					},
+					"value": 0
+				},
+				"listing": {
+					"ms": {
+						"median": 17.35,
+						"min": 13.99,
+						"max": 669.28,
+						"samples": 3
+					},
+					"blockedMs": {
+						"median": 0.05,
+						"min": 0,
+						"max": 4.28,
+						"samples": 3
+					},
+					"value": 485201
+				},
+				"rebuild": {
+					"ms": {
+						"median": 1524.54,
+						"min": 1336.27,
+						"max": 1539.38,
+						"samples": 3
+					},
+					"blockedMs": {
+						"median": 1.45,
+						"min": 1.29,
+						"max": 10.41,
+						"samples": 3
+					},
+					"value": 5000
+				}
+			}
+		},
+		{
+			"kind": "many",
+			"store": "sqlite",
+			"place": "page",
+			"savedText": {
+				"path": "documents/note-00042.md",
+				"length": 4105,
+				"hash": "1a75310e222a4f3f"
+			},
+			"steps": {
+				"open": {
+					"ms": {
+						"median": 185.1,
+						"min": 180.56,
+						"max": 200.48,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 70.43,
+						"min": 66.35,
+						"max": 71.91,
+						"samples": 5
+					},
+					"value": 5000
+				},
+				"first search": {
+					"ms": {
+						"median": 8.96,
+						"min": 8.52,
+						"max": 14.78,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 4.98,
+						"min": 4.54,
+						"max": 10.8,
+						"samples": 5
+					},
+					"value": 125
+				},
+				"read": {
+					"ms": {
+						"median": 0.79,
+						"min": 0.57,
+						"max": 3.86,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 9
+					},
+					"value": 4105
+				},
+				"edit": {
+					"ms": {
+						"median": 0.02,
+						"min": 0.01,
+						"max": 0.13,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 9
+					},
+					"value": 9
+				},
+				"save": {
+					"ms": {
+						"median": 374.97,
+						"min": 350.26,
+						"max": 424.43,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 28.02,
+						"min": 25.07,
+						"max": 64.83,
+						"samples": 9
+					},
+					"value": 38084608
+				},
+				"search": {
+					"ms": {
+						"median": 1.01,
+						"min": 0.91,
+						"max": 8.08,
+						"samples": 3
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 4.09,
+						"samples": 3
+					},
+					"value": 125
+				},
+				"rebuild": {
+					"ms": {
+						"median": 987.57,
+						"min": 860.63,
+						"max": 1245.35,
+						"samples": 3
+					},
+					"blockedMs": {
+						"median": 639.38,
+						"min": 496.4,
+						"max": 866.56,
+						"samples": 3
+					},
+					"value": 5000
+				}
+			}
+		},
+		{
+			"kind": "many",
+			"store": "sqlite",
+			"place": "worker",
+			"savedText": {
+				"path": "documents/note-00042.md",
+				"length": 4105,
+				"hash": "1a75310e222a4f3f"
+			},
+			"steps": {
+				"open": {
+					"ms": {
+						"median": 208.64,
+						"min": 196.41,
+						"max": 244.07,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 1.26,
+						"min": 0.95,
+						"max": 1.96,
+						"samples": 5
+					},
+					"value": 5000
+				},
+				"first search": {
+					"ms": {
+						"median": 12.58,
+						"min": 7.82,
+						"max": 15.57,
+						"samples": 5
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 5
+					},
+					"value": 125
+				},
+				"read": {
+					"ms": {
+						"median": 1.08,
+						"min": 0.69,
+						"max": 2.69,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 9
+					},
+					"value": 4105
+				},
+				"edit": {
+					"ms": {
+						"median": 0.27,
+						"min": 0.23,
+						"max": 0.38,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 9
+					},
+					"value": 9
+				},
+				"save": {
+					"ms": {
+						"median": 355.77,
+						"min": 337.95,
+						"max": 384.73,
+						"samples": 9
+					},
+					"blockedMs": {
+						"median": 0.16,
+						"min": 0.1,
+						"max": 0.74,
+						"samples": 9
+					},
+					"value": 38084608
+				},
+				"search": {
+					"ms": {
+						"median": 1.66,
+						"min": 1.3,
+						"max": 6.08,
+						"samples": 3
+					},
+					"blockedMs": {
+						"median": 0,
+						"min": 0,
+						"max": 0,
+						"samples": 3
+					},
+					"value": 125
+				},
+				"rebuild": {
+					"ms": {
+						"median": 961.17,
+						"min": 910.3,
+						"max": 1062.19,
+						"samples": 3
+					},
+					"blockedMs": {
+						"median": 0.73,
+						"min": 0.19,
+						"max": 2.66,
+						"samples": 3
+					},
+					"value": 5000
+				}
+			}
+		}
+	],
+	"kill": [
+		{
+			"store": "files",
+			"kills": 40,
+			"whole": 40,
+			"acknowledgedLost": 0,
+			"leftHiddenCopy": 13,
+			"staleListing": 40,
+			"outcomes": [
+				{
+					"acknowledged": 5,
+					"onDisk": 5,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 4,
+					"onDisk": 4,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 3,
+					"onDisk": 3,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 4,
+					"onDisk": 4,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 6,
+					"onDisk": 6,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 3,
+					"onDisk": 3,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 6,
+					"onDisk": 7,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 4,
+					"onDisk": 4,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 5,
+					"onDisk": 5,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 6,
+					"onDisk": 6,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 7,
+					"onDisk": 7,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 8,
+					"onDisk": 8,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 3,
+					"onDisk": 3,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 4,
+					"onDisk": 4,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 6,
+					"onDisk": 6,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 7,
+					"onDisk": 7,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 7,
+					"onDisk": 7,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 9,
+					"onDisk": 9,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 4,
+					"onDisk": 4,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 5,
+					"onDisk": 5,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 6,
+					"onDisk": 6,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 7,
+					"onDisk": 7,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 7,
+					"onDisk": 7,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 3,
+					"onDisk": 3,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 4,
+					"onDisk": 4,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 5,
+					"onDisk": 5,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 7,
+					"onDisk": 7,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 6,
+					"onDisk": 6,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 3,
+					"onDisk": 3,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 7,
+					"onDisk": 7,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 4,
+					"onDisk": 4,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 4,
+					"onDisk": 4,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 6,
+					"onDisk": 6,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 7,
+					"onDisk": 7,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 4,
+					"onDisk": 4,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 8,
+					"onDisk": 8,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 4,
+					"onDisk": 4,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 5,
+					"onDisk": 5,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 6,
+					"onDisk": 6,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": true
+				},
+				{
+					"acknowledged": 7,
+					"onDisk": 7,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": true
+				}
+			]
+		},
+		{
+			"store": "sqlite",
+			"kills": 40,
+			"whole": 40,
+			"acknowledgedLost": 0,
+			"leftHiddenCopy": 26,
+			"staleListing": 0,
+			"outcomes": [
+				{
+					"acknowledged": 3,
+					"onDisk": 3,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 18,
+					"onDisk": 18,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 16,
+					"onDisk": 16,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 21,
+					"onDisk": 21,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 11,
+					"onDisk": 11,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 3,
+					"onDisk": 4,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 24,
+					"onDisk": 24,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 23,
+					"onDisk": 23,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 8,
+					"onDisk": 8,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 8,
+					"onDisk": 9,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 31,
+					"onDisk": 31,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 19,
+					"onDisk": 19,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 6,
+					"onDisk": 6,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 4,
+					"onDisk": 4,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 8,
+					"onDisk": 8,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 26,
+					"onDisk": 26,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 11,
+					"onDisk": 12,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 15,
+					"onDisk": 15,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 23,
+					"onDisk": 23,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 14,
+					"onDisk": 15,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 9,
+					"onDisk": 9,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 18,
+					"onDisk": 19,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 3,
+					"onDisk": 3,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 15,
+					"onDisk": 15,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 5,
+					"onDisk": 5,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 12,
+					"onDisk": 12,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 19,
+					"onDisk": 19,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 13,
+					"onDisk": 13,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 21,
+					"onDisk": 21,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 4,
+					"onDisk": 4,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 6,
+					"onDisk": 6,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 8,
+					"onDisk": 8,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 19,
+					"onDisk": 19,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 15,
+					"onDisk": 15,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 16,
+					"onDisk": 17,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 5,
+					"onDisk": 6,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 14,
+					"onDisk": 15,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 9,
+					"onDisk": 9,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 10,
+					"onDisk": 11,
+					"whole": true,
+					"leftovers": 0,
+					"staleListing": null
+				},
+				{
+					"acknowledged": 13,
+					"onDisk": 13,
+					"whole": true,
+					"leftovers": 1,
+					"staleListing": null
+				}
+			]
+		}
+	],
+	"inPlace": {
+		"pickedFolder": "InvalidStateError: Failed to execute 'createSyncAccessHandle' on 'FileSystemFileHandle': Access Handles may only be created on temporary file systems",
+		"privateFileSystem": "opened"
+	}
+}
