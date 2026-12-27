@@ -4,7 +4,7 @@ description: "v10r reference patterns for Features in SvelteKit + TypeScript app
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "85d81af50fcd6bdf"
+  registry-digest: "abd9b81569c4073f"
   generated: "true"
 ---
 
@@ -59,7 +59,7 @@ Maturity is derived from the evidence, never declared: **proven** = every declar
 
 - Localized manifest & installability (`web-app-manifest`, **demonstrated**) — The web manifest is prerendered once per language and each page links the manifest of its own…
 - Service-worker caching contract (`service-worker-caching`, **demonstrated**) — The custom service worker precaches only the icons and the offline page's own assets (parsed from…
-- Update flow (`pwa-update-flow`, **demonstrated**) — A pending service-worker update rides the next client-side navigation silently, or for…
+- Update flow (`pwa-update-flow`, **implemented**) — A pending service-worker update rides the next client-side navigation silently, or for…
 - Web push channel (`web-push`, **demonstrated**) — Web push uses one Declarative Web Push JSON payload carrying no PII (brand title, generic body…
 
 ### Data Viz

@@ -4,7 +4,7 @@ description: "v10r reference patterns for Integrity in SvelteKit + TypeScript ap
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "85d81af50fcd6bdf"
+  registry-digest: "abd9b81569c4073f"
   generated: "true"
 ---
 
@@ -68,9 +68,9 @@ Maturity is derived from the evidence, never declared: **proven** = every declar
 
 ### Durable Execution
 
-- **[Durable step execution](references/durable-step-execution.md)** (**demonstrated** · needs required relational-db) — Multi-step work that can be killed halfway survives without a workflow engine: a conditional status machine, one claim, a…
+- **[Durable step execution](references/durable-step-execution.md)** (**implemented** · needs required relational-db) — Multi-step work that can be killed halfway survives without a workflow engine: a conditional status machine, one claim, a…
   - Use for short, few-step work that outlives a request or can be interrupted — outbox delivery, replaying an approved AI plan…
   - Avoid when: The work is one statement — a single transaction is already all-or-nothing
-- **[Versioned document session](references/versioned-document-session.md)** (**demonstrated** · needs required relational-db) — A browser-edited document stays server-authoritative: debounced serialised saves carrying their base version, compare-and-swap…
+- **[Versioned document session](references/versioned-document-session.md)** (**implemented** · needs required relational-db) — A browser-edited document stays server-authoritative: debounced serialised saves carrying their base version, compare-and-swap…
   - Use for documents a user edits over time while the server, another tab or an AI write can change them — sheets, notes, settings…
   - Avoid when: The input is append-only (a message, a form submission) — one request with an idempotency key suffices

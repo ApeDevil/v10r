@@ -10,7 +10,7 @@ category: "Forms & Validation"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Forms & Validation · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 2/5 invariants verified, 3 partial · **Risk:** low — a failed write degrades to the old behaviour (a leave prompt), and a bad draft is discarded by type checks
+**Category:** Forms & Validation · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 stale · 1 invalid-observation · 2 not-run · 1 unverified-showcase) · 1/6 invariants verified, 1 partial · **Risk:** low — a failed write degrades to the old behaviour (a leave prompt), and a bad draft is discarded by type checks
 
 What a person types into a form is kept in localStorage per account and form, stripped of credential-like fields, offered back after a closed tab or crash (never applied on its own), cleared on a valid submit; the leave prompt fires only when the draft could not be kept.
 
@@ -47,10 +47,12 @@ What a person types into a form is kept in localStorage per account and form, st
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/state/form-draft.test.ts` (1 selected test group) — verifies (passed, current) · covers offered-never-applied (partly), no-credentials-stored (partly), per-account-keys · claims: The draft store round-trips typed data with a savedAt, clears, drops drafts of another form version, unknown fields, wrongly typed values and unparseable JSON on read, and reports a refused write while surviving missing or throwing storage. isSensitiveField flags credential-like names in camelCase, snake_case and kebab-case without flagging plain names. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/form-draft.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/form-draft.test.ts))
+- unit-test `src/lib/state/form-draft.test.ts` (1 selected test group) — stale · covers offered-never-applied (partly), no-credentials-stored (partly), per-account-keys (partly) · claims: The draft store round-trips typed data with a savedAt, clears, drops drafts of another form version, unknown fields, wrongly typed values and unparseable JSON on read, and reports a refused write while surviving missing or throwing storage. isSensitiveField flags credential-like names in camelCase, snake_case and kebab-case without flagging plain names. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/form-draft.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/form-draft.test.ts))
 - unit-test `src/lib/state/leave-guard.test.ts` (1 selected test group) — partially verifies (passed, current) · covers leave-prompt-lossy-only (partly) · claims: leaveDecision allows without asking when nothing would be lost, cancels a document unload without its own confirm, and follows the confirm answer for in-app navigations. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/leave-guard.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/leave-guard.test.ts))
 - unit-test `src/lib/state/interrupted-work.test.ts` (1 selected test group) — verifies (passed, current) · covers newer-value-kept ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/interrupted-work.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/interrupted-work.test.ts))
-- browser-test `tests/browser/interrupted-work.spec.ts` — partially verifies (passed, current) · covers newer-value-kept (partly) · claims: A crash while typing, a refused submit and a second tab lose nothing typed. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/interrupted-work.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/interrupted-work.spec.ts))
+- browser-test `tests/browser/interrupted-work.spec.ts` — invalid observation · covers newer-value-kept (partly), kept-means-held (partly) · claims: A crash while typing, a refused submit and a second tab lose nothing typed. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/interrupted-work.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/interrupted-work.spec.ts))
+- unit-test `src/lib/state/form-draft-recovery.test.ts` (1 selected test group) — not executed · covers per-account-keys (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/form-draft-recovery.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/form-draft-recovery.test.ts))
+- unit-test `src/lib/state/form-draft-recovery.test.ts` (1 selected test group) — not executed · covers kept-means-held (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/form-draft-recovery.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/form-draft-recovery.test.ts))
 
 ## Proof
 
@@ -58,11 +60,12 @@ _What each check covers and its current result (generated ledger)._
 
 ## Invariants
 
-- `offered-never-applied` [partially verified] A draft is offered, never applied on its own, and never offered when it equals the form.
-- `no-credentials-stored` [partially verified] No credential-like field and no field outside the form's shape is ever written to storage.
-- `per-account-keys` [verified] Drafts are keyed per account and form; another account in the same browser sees none.
+- `offered-never-applied` [not verified] A draft is offered, never applied on its own, and never offered when it equals the form.
+- `no-credentials-stored` [not verified] No credential-like field and no field outside the form's shape is ever written to storage.
+- `per-account-keys` [not verified] Drafts are keyed per account and form; another account in the same browser sees none. When a page learns that its account changed, the earlier account's drafts leave the page.
 - `leave-prompt-lossy-only` [partially verified] The leave prompt fires only for work that could not be kept.
 - `newer-value-kept` [verified] Restoring a draft never replaces a newer value on its own: the person sees both and chooses.
+- `kept-means-held` [not verified] A draft counts as kept only while the browser holds it; text the browser refused is offered from memory, and leaving asks.
 
 ## Emulation notes
 
@@ -73,6 +76,7 @@ _What each check covers and its current result (generated ledger)._
 - Give every page load its own slot and store on every change, without a pause. Form libraries write the server's answer over the form: keep what was typed since
 - Put the record into the form id when one form edits many (`product:42`), or one record's draft is offered on another. Everyone signed out in one browser shares the `anon` draft: give a public form that asks for personal data no draft.
 - Sign-out must erase the drafts (here `Clear-Site-Data: "storage"`); without it the text stays readable on a shared computer. Drafts here do not expire.
+- Read the owner again on every change, not once at page load, and read a stored draft back before saying it is kept. Until a tab hears of a sign-out elsewhere, typing still goes to the earlier account.
 
 ## Relationships
 

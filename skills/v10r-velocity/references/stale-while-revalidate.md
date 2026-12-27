@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Data Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 1/4 invariants verified, 3 partial · **Risk:** medium — the staleness window is a correctness decision, not a tuning knob
+**Category:** Data Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 not-run · 1 unverified-showcase) · 1/4 invariants verified, 3 partial · **Risk:** medium — the staleness window is a correctness decision, not a tuning knob
 
 A value past its TTL but inside its stale window is returned immediately and refreshed behind the response; a failing refresh leaves the stale value in place rather than turning a slow dependency into a 500.
 
@@ -21,6 +21,7 @@ A value past its TTL but inside its stale window is returned immediately and ref
 - The value is authorization, account security state or a balance needing strong consistency — a stale permission is a wrong permission
 - The read guards a destructive action, where waiting for a current value beats acting on a slightly stale one
 - The host freezes instances after the response and offers no after-response hook — a refresh killed halfway leaves the value stale
+- The content can be withdrawn and must vanish at once: a source that throws for withdrawn content is served stale for the whole window
 
 ## Alternatives
 
@@ -41,6 +42,7 @@ _What each check covers and its current result (generated ledger)._
 - unit-test `src/lib/server/cache/swr.test.ts` (1 selected test group) — verifies (passed, current) · covers explicit-stale-window (partly), revalidation-never-blocks (partly), cold-miss-throws · claims: A cold read computes and reports tier origin; a second read is served from the local tier without recomputing. 50 concurrent cold readers trigger one compute. A failing background refresh leaves the stale value servable on the next read. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/swr.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/swr.test.ts))
 - unit-test `src/lib/server/cache/swr.shared.test.ts` — partially verifies (passed, current) · covers revalidation-never-blocks (partly) · claims: Four instances with one stale key run the origin once between them; the other three adopt the stored refresh. 50 concurrent stale readers on one instance send 3 Redis commands (GET, claim, write) instead of one claim each. A failing refresh keeps the stale value served, and another instance refreshes once the claim lapses; a TTL shorter than 30 s still refreshes every TTL. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/swr.shared.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/swr.shared.test.ts))
 - unit-test `src/lib/server/cache/stale-window.gate.test.ts` — partially verifies (passed, current) · covers stale-not-security-state (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/stale-window.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/stale-window.gate.test.ts))
+- unit-test `src/lib/server/cache/withdrawable.test.ts` (1 selected test group) — not executed · claims: Withdrawn text comes back after a failed purge or a late refresh, and stays exposed for the load time plus ttl plus staleFor. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/withdrawable.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/withdrawable.test.ts))
 
 ## Proof
 

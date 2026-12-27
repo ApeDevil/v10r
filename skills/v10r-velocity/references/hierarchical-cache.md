@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Data Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 4 unverified-showcase) · 1/6 invariants verified, 5 partial · **Risk:** medium — a mis-scoped key is a data leak, which is why the key builder refuses rather than warns
+**Category:** Data Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 2 not-run · 4 unverified-showcase) · 1/6 invariants verified, 5 partial · **Risk:** medium — a mis-scoped key is a data leak, which is why the key builder refuses rather than warns
 
 A read walks outward from process memory to Redis to the origin. The policy declares namespace, TTL, stale window and scope, and `cacheKey` refuses both scope mistakes — a per-user key with no owner, and a shared key handed one.
 
@@ -35,6 +35,7 @@ A read walks outward from process memory to Redis to the origin. The policy decl
 ## Code
 
 - `src/lib/server/cache/tiered.ts` — Policy, key discipline, both tiers, TTL jitter ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/tiered.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/tiered.ts))
+- `src/lib/server/cache/withdrawable.ts` — readWithdrawable: stops serving at the next read. No production read uses it yet ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/withdrawable.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/withdrawable.ts))
 - `src/lib/server/cache/client.ts` — The nullable Upstash client every consumer must handle ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/client.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/client.ts))
 - `src/lib/server/style/cookie-scope.ts` — Keeps the style cookie off responses meant for the CDN ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/style/cookie-scope.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/style/cookie-scope.ts))
 - `src/lib/server/cache/` — Redis cache client ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/cache) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/cache))
@@ -47,6 +48,8 @@ _What each check covers and its current result (generated ledger)._
 - unit-test `src/lib/server/style/cookie-scope.test.ts` — supports claims only (passed, current; covers no invariant) · claims: scopeStyleCookie keeps the style cookie on HTML pages and page data, strips only it (not lookalikes or other cookies) from endpoint responses so they stay CDN-cacheable, and tolerates immutable headers. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/style/cookie-scope.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/style/cookie-scope.test.ts))
 - unit-test `src/lib/server/cache/account-isolation.test.ts` (1 selected test group) — partially verifies (passed, current) · covers values-closed-to-readers (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/account-isolation.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/account-isolation.test.ts))
 - unit-test `src/lib/server/cache/tiered.shared.test.ts` — partially verifies (passed, current) · covers no-redis-always-miss (partly), declared-owner-scope (partly) · claims: A read walks local, then shared, then misses; a shared hit is promoted so the next read sends no Redis command, and the Redis expiry covers TTL plus stale window. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/tiered.shared.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/tiered.shared.test.ts))
+- unit-test `src/lib/server/cache/withdrawable.test.ts` (1 selected test group) — not executed · claims: A read that starts after a withdrawal never gets the text, also after a restart or a late refresh, and fails when the revision cannot be read. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/withdrawable.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/withdrawable.test.ts))
+- db-test `src/lib/server/test/planted-faults.pglite.test.ts` (1 selected test group) — not executed · claims: Five faulty ways to withdraw, such as deleting only the cached copy, are each noticed; two correct ones raise no alarm. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/test/planted-faults.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/test/planted-faults.pglite.test.ts))
 
 ## Proof
 
@@ -70,7 +73,7 @@ _What each check covers and its current result (generated ledger)._
 - Jitter the per-key TTL. Keys written together otherwise expire together, and synchronised expiry is how a cache becomes a stampede.
 - Skip the local tier for per-user policies only while the shared store is reliable: it saves one entry per user on a warm instance, and without the store every read is a miss. Give each store call a time limit.
 - The CDN is a tier with its own admission rules: Vercel caches a function response only with s-maxage (max-age alone is the browser's) and never one that sets a cookie. v10r's crawler endpoints carried s-maxage and were never cached, because every cookieless crawler was handed a style cookie; the cookie is now kept only on app-shell responses.
-- Invalidate by expiry or by putting a revision in the key id. A delete in the shared tier cannot reach the local copies other instances hold, so with the local tier on, the TTL is the real staleness bound.
+- Invalidate by expiry or by a revision in the key. A purge can fail, misses the copies in other instances' memory, and is undone by a refresh already running, so with the local tier on the TTL is the real staleness bound. Content that must disappear at once needs its revision read from the primary source on every read (`withdrawable.ts`), and the read fails when that does; if the revision costs as much as the content, do not cache it. Old copies stay unserved until they expire: that is no erasure, and browser and CDN copies are outside it.
 
 ## Relationships
 

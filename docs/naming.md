@@ -182,6 +182,7 @@ For *translation* vocabulary (en/de/ru term lock, voice per locale) see
 | Reading a CSS custom property at runtime | `getCssVar` | `getCSSVar` |
 | The tabbed chart/data/code demo wrapper | `VizDemoCard` | mcp-local `DemoCard` |
 | A measured segment of one request | `span` (`RequestTiming`, `http/request-timing.ts`) | — |
+| A cached read that stops at the next read once its source withdraws the content | **withdrawable read** (`readWithdrawable`, `server/cache/withdrawable.ts`) | `revocable cache`, `purge` (that deletes the shared copy only) |
 | A level in the cache hierarchy | `CacheTier` (`local` / `shared` / `origin`) | `CacheLayer`, `CacheStore` |
 | Work that runs after the response | `deferAfterResponse` (`platform/after-response.ts`) | a bare `waitUntil` at each call site |
 | Work streamed inside a response body | `safeDeferPromise` (`http/defer.ts`) | — |

@@ -97,6 +97,10 @@ emit ~1,130 cases for ~4 rules; a failure was a needle in a field of green, and 
 was impossible because no title could be typed in advance. This is also what
 `eslint-plugin-vitest`'s `valid-title` rule exists to prevent.
 
+**A critical check is paired with the fault it has to notice.** Next to one faulty variant stand
+two correct ones, built differently, that must raise no alarm. How, with four worked guarantees:
+`src/lib/server/test/README.md`.
+
 **Every scan asserts it scanned something.** A gate that silently matches nothing passes
 forever. `showcases/ai/leak-gate.test.ts` scanned a mistyped directory for its whole life and
 its single non-empty sentinel was satisfied by its *other* root — so non-emptiness is now
