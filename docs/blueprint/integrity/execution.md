@@ -118,6 +118,9 @@ for sheets, `record-session.svelte.ts` for [dynamic-attribute records](../dynami
   automatic rebase. A document kind that can merge offers it as a button: `rebase(resolve)`
   hands the kind's merge the confirmed base, the local copy and the stored one, and saves the
   result against the stored version (records merge by attribute id; sheets do not merge).
+  For content made of named fields, `mergeFields` (`#lib/state/field-merge.ts`) keeps both writers'
+  separate edits and asks about a field both changed; no product screen uses it yet. Sending the
+  stale document again on the new version is accepted, and drops the other writer's edit.
 - **Per-writer drafts.** Every unsaved snapshot is written to its own localStorage slot
   (`v10r:spreadsheet-draft:{user}:{file}:{writerId}`), so one tab never erases another's
   draft. On load, sibling drafts are offered to adopt or discard, never applied silently. A

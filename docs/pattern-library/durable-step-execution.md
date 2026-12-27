@@ -10,7 +10,7 @@ category: "Durable Execution"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Durable Execution · **Tier:** deep · **Maturity (derived):** demonstrated · 0/6 invariants verified, 6 partial · **Risk:** medium — leases without fences and app-clock leases are the classic failures; both are checked here
+**Category:** Durable Execution · **Tier:** deep · **Maturity (derived):** demonstrated · 0/7 invariants verified, 7 partial · **Risk:** medium — leases without fences and app-clock leases are the classic failures; both are checked here
 
 Multi-step work that can be killed halfway survives without a workflow engine: a conditional status machine, one claim, a database-clock lease with a reaper, a fence so a stale owner cannot write, and per-step receipts committed with each step's effect.
 
@@ -42,6 +42,7 @@ Multi-step work that can be killed halfway survives without a workflow engine: a
 - `src/lib/server/db/ai/proposals.ts` — Conditional transitions, DB-clock heartbeat lease, lockExecuting fence, markInterruptedIfStale ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/ai/proposals.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/ai/proposals.ts))
 - `src/lib/server/ai/proposals/execute-proposal.ts` — Receipt per step in the step's own transaction; fence checked first ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/proposals/execute-proposal.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/proposals/execute-proposal.ts))
 - `src/lib/server/dbops/operations.ts` — Idempotency key, one-in-flight, status-guarded transitions, poll-only external effect ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/dbops/operations.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/dbops/operations.ts))
+- `src/lib/server/test/replay-after-deletion.fixture.ts` — Example server with receipts that expire; no v10r route uses it. Races: replay-after-deletion.postgres.test.ts beside it, bun run test:postgres ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/test/replay-after-deletion.fixture.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/test/replay-after-deletion.fixture.ts))
 
 ## Evidence
 
@@ -51,6 +52,8 @@ _What each check covers and its current result (generated ledger)._
 - db-test `src/lib/server/db/ai/proposals.pglite.test.ts` — partially verifies (passed, current) · covers conditional-transitions (partly), lease-paired-fence (partly), stable-step-identity (partly), terminal-answers-from-receipts (partly) · claims: approveProposal refuses an expired proposal without stamping an approver, markExecuting refuses a proposal that expired after approval, and getProposalWithExpiry reports expiry from the database clock. A source-shape assertion pins that both granting statements bound expiry with sql`now()` through one notExpired() helper and never with new Date(). ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/ai/proposals.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/ai/proposals.pglite.test.ts))
 - db-test `src/lib/server/ai/proposals/execute-proposal.pglite.test.ts` — partially verifies (passed, current) · covers receipt-same-transaction (partly), lease-paired-fence (partly), stable-step-identity (partly), terminal-answers-from-receipts (partly) · claims: executeProposal runs every step, writes one receipt per step with indexes [0, 1], marks the proposal executed and saves a deterministic receipt message in the conversation. The plan stops at the first step that is not ok, keeps the earlier step's effect, names a version conflict as 'conflict', and reports later steps as not run. receiptText renders a failed plan deterministically from the receipts, including 'nothing was rolled back' and 'not run' lines. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/proposals/execute-proposal.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/proposals/execute-proposal.pglite.test.ts))
 - db-test `src/lib/server/dbops/operations.pglite.test.ts` — partially verifies (passed, current) · covers conditional-transitions (partly), external-effects-declared (partly) · claims: The partial-unique index blocks a second in-flight refresh with ConflictError and leaves exactly one row, and the lock is freed once the prior operation is terminal. A failed Neon operation marks the dbops operation failed with an error message. The public operation projection exposes a neonOpCount and omits devBranchId, parentBranchId, neonOperationIds and neonOpStatuses. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/dbops/operations.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/dbops/operations.pglite.test.ts))
+- db-test `src/lib/server/test/replay-after-deletion.pglite.test.ts` — partially verifies (passed, current) · covers late-retry-refused (partly) · claims: A deleted note comes back when its receipt is deleted with it, or is pruned while the server does not ask for the age of the request. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/test/replay-after-deletion.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/test/replay-after-deletion.pglite.test.ts))
+- db-test `src/lib/server/test/planted-faults.pglite.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Seven faulty servers are noticed, two correct ones raise no alarm. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/test/planted-faults.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/test/planted-faults.pglite.test.ts))
 
 ## Invariants
 
@@ -60,6 +63,7 @@ _What each check covers and its current result (generated ledger)._
 - `stable-step-identity` [partially verified] Step identity is stable across retries (a position in a frozen payload or a row id), never a count of calls made.
 - `terminal-answers-from-receipts` [partially verified] A terminal run answers repeats from its receipts and never re-executes.
 - `external-effects-declared` [partially verified] External effects are at-least-once unless the API takes an idempotency key — each implementation says which.
+- `late-retry-refused` [partially verified] A receipt outlives the record it created, and a request too old to still have a receipt is refused, never executed.
 
 ## Emulation notes
 
@@ -68,6 +72,7 @@ _What each check covers and its current result (generated ledger)._
 - Never re-issue an external call you cannot key idempotently; poll the operation you started instead (dbops), or accept duplicates explicitly (notifications). If the starting call itself times out there is nothing to poll: mark it as sent before the call, then treat the outcome as unknown, look it up by your own reference, repeat under the same key while the service still honours it, or stop for a person.
 - Heal lazily on read where nothing else needs the slot — a dead run discovered on the next status request needs no extra cron.
 - Give every external call its own time limit, shorter than the lease: one hanging send otherwise stops the worker, and its late report meets the fence.
+- Expire a receipt at the request's issue time plus the window, without a foreign key to the record. Claim the key first, then read the age with `clock_timestamp()`. Not needed where repeating ends in the same state.
 
 ## Relationships
 

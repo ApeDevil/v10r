@@ -46,6 +46,7 @@ A browser-edited document stays server-authoritative: debounced serialised saves
 - `src/lib/server/db/desk/mutations.ts` — The compare-and-swap itself: UPDATE … WHERE version = expected ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/desk/mutations.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/desk/mutations.ts))
 - `pattern-library/bench/state-architectures/README.md` — Whole document, one value or only the changes: losses, conflicts, time and code compared ([GitHub](https://github.com/ApeDevil/v10r/blob/main/pattern-library/bench/state-architectures/README.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/pattern-library/bench/state-architectures/README.md))
 - `pattern-library/bench/state-architectures/keyed-changes.ts` — The alternative that keeps only changed parts ([GitHub](https://github.com/ApeDevil/v10r/blob/main/pattern-library/bench/state-architectures/keyed-changes.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/pattern-library/bench/state-architectures/keyed-changes.ts))
+- `src/lib/state/field-merge.ts` — mergeFields: joins two versions of a document with named fields. No product screen uses it yet ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/field-merge.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/field-merge.ts))
 
 ## Evidence
 
@@ -58,6 +59,9 @@ _What each check covers and its current result (generated ledger)._
 - unit-test `src/lib/state/concurrent-writers.test.ts` (1 selected test group) — partially verifies (passed, current) · covers base-version-cas (partly), conflict-user-resolved (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/concurrent-writers.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/concurrent-writers.test.ts))
 - unit-test `src/lib/state/interrupted-work.test.ts` (1 selected test group) — partially verifies (passed, current) · covers one-unsaved-place (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/interrupted-work.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/interrupted-work.test.ts))
 - db-test `src/routes/api/desk/files/[id]/two-editors.pglite.test.ts` (1 selected test group) — partially verifies (passed, current) · covers base-version-cas (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/desk/files/[id]/two-editors.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/desk/files/[id]/two-editors.pglite.test.ts))
+- unit-test `src/lib/state/field-merge.test.ts` — partially verifies (passed, current) · covers conflict-user-resolved (partly) · claims: Edits of different fields both survive a retried save, a field both changed waits for a choice, and a third write to it asks again. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/field-merge.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/field-merge.test.ts))
+- db-test `src/lib/server/test/planted-faults.pglite.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Seven faulty merges are noticed, two correct ones raise no alarm. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/test/planted-faults.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/test/planted-faults.pglite.test.ts))
+- browser-test `tests/browser/recovery-scenario.spec.ts` — partially verifies (passed, current) · covers conflict-user-resolved (partly), one-unsaved-place (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/recovery-scenario.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/recovery-scenario.spec.ts))
 
 ## Invariants
 
@@ -74,6 +78,8 @@ _What each check covers and its current result (generated ledger)._
 - A conflict screen shows both texts and offers mine, theirs or a merge; save the choice on the version that was shown, so a third write is a new conflict. A stale recovered draft has no base: a merge cannot run, keeping mine can.
 - Compare unsaved content with null, never by truthiness: an emptied note is a change to save.
 - document-autosave.ts and document-drafts.ts are enough to start from. After a lost answer a stale version may be your own save: keep every text sent without an answer, and compare the stored content with them, ignoring key order, before you report a conflict.
+- With named fields never send the whole stale object again on the new version: the server accepts it and the other edit is gone. Merge field by field and tie each choice to both values shown. Fields valid only together are one field.
+- A refused save is not proof of another writer: the browser may have sent your own save twice.
 
 ## Relationships
 

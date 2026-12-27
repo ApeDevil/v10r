@@ -89,6 +89,13 @@ style or an admin-only `Server-Timing` detail disqualifies it.
 - Invalidation is expiry or a changed key: no delete reaches another instance's local tier.
 - The local tier is bounded (`LOCAL_MAX_ENTRIES`), oldest-used evicted first.
 
+**Content that can be withdrawn.** A purge can fail, misses other instances' memory, and is undone
+by a refresh already running. With `readThrough`, withdrawn text can be served for load time +
+`ttl` × (1 + `jitter` / 2) + `staleFor`. `readWithdrawable` (`withdrawable.ts`) reads the revision
+from the primary source every time and puts it in the key, so the next read never gets the text. It
+costs one source call per read and gives up stale-if-error. Redis copies stay unserved until they
+expire; browser and CDN copies are outside it. No production read uses it yet.
+
 **Implementation.** `src/lib/server/cache/tiered.ts`, tests in `tiered*.test.ts`.
 
 ## Stale-while-revalidate

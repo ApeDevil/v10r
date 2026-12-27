@@ -372,6 +372,7 @@ it, because the binding keeps the record it started with. Drafts do not expire.
 - Restoring never replaces a newer value; the person sees both and chooses.
 - No credential-like field and no field outside the form's shape is ever written.
 - Drafts are keyed per account; another account in the same browser sees none.
+- A draft counts as kept only while the browser holds it; text it refused is offered from memory, and leaving asks.
 - An accepted submit clears the draft of the page that sent it; a refused one does not.
 
 Live: `/showcases/forms/advanced/draft`.
