@@ -1,0 +1,57 @@
+import type { RevisionToken } from './identity.ts';
+import type { StorageRefusal, StorageRefusalReason } from './storage.ts';
+
+export const WORKSPACE_MANIFEST_NAME = 'workspace.json';
+export const HELPER_FOLDER_NAME = '.workspace';
+
+export interface WorkspaceFile {
+	content: Uint8Array;
+	revision: RevisionToken;
+}
+
+/**
+ * The few file operations format 1 needs. Paths are relative to the workspace, separated by `/`.
+ * Every operation either finishes or throws a `WorkspaceFileProblem`.
+ */
+export interface WorkspaceFiles {
+	/** Null when no file is there. Refuses with `too-large` before reading more than `maxBytes`. */
+	read(path: string, maxBytes: number): Promise<WorkspaceFile | null>;
+	/** Null when no file is there. */
+	bytes(path: string): Promise<number | null>;
+	/** Refuses with `path-taken` when anything is there. */
+	create(path: string, content: Uint8Array): Promise<RevisionToken>;
+	/** Creates the file or replaces its content. */
+	replace(path: string, content: Uint8Array): Promise<RevisionToken>;
+	/** Changes only the case or Unicode form of a file's name, in its own folder. */
+	respell(path: string, name: string): Promise<RevisionToken>;
+	remove(path: string): Promise<void>;
+	/** Removes a helper folder with all it holds. A folder that is not there is fine. */
+	removeHelpers(folder: string): Promise<void>;
+	/** Paths of all files below a folder, without the helper folder unless `folder` is inside it. */
+	list(folder: string): Promise<string[]>;
+	/** Names of the folders directly in a folder. */
+	folders(folder: string): Promise<string[]>;
+	/** Runs one piece of work after the other for everybody who shares these files. */
+	inTurn<T>(work: () => Promise<T>): Promise<T>;
+}
+
+/** Carries codes only, like the refusal it turns into. */
+export class WorkspaceFileProblem extends Error {
+	readonly reason: StorageRefusalReason;
+	readonly stored: StorageRefusal['stored'];
+
+	constructor(reason: StorageRefusalReason, stored: StorageRefusal['stored'] = 'unchanged') {
+		super(reason);
+		this.reason = reason;
+		this.stored = stored;
+	}
+}
+
+export function createTurns(): WorkspaceFiles['inTurn'] {
+	let last: Promise<unknown> = Promise.resolve();
+	return (work) => {
+		const turn = last.then(work);
+		last = turn.catch(() => undefined);
+		return turn;
+	};
+}

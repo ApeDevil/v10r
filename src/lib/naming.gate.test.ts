@@ -183,6 +183,7 @@ const I18N_AREAS = [
 	'tour',
 	'viz',
 	'workflow',
+	'workspace',
 ];
 
 /**
