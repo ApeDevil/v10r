@@ -13,7 +13,7 @@ const START_DEADLINE_MS = 15_000;
 const WAIT_DEADLINE_MS = 10_000;
 const POLL_MS = 20;
 
-export interface LocalPostgres<Schema extends Record<string, unknown>> {
+export interface PostgresServer<Schema extends Record<string, unknown>> {
 	/** What the server itself answers, such as `16.4`. */
 	version: string;
 	/** The production driver over a pool: transactions open at the same time hold different connections. */
@@ -82,7 +82,7 @@ async function until(isTrue: () => Promise<boolean>, deadlineMs: number, failure
  */
 export async function startLocalPostgres<Schema extends Record<string, unknown>>(
 	schema: Schema,
-): Promise<LocalPostgres<Schema>> {
+): Promise<PostgresServer<Schema>> {
 	const programs = serverPrograms();
 	const account = serverAccount();
 	const folder = mkdtempSync(join(tmpdir(), 'v10r-postgres-'));

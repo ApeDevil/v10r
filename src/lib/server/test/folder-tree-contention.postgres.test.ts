@@ -5,15 +5,15 @@ import { assetFolder } from '#lib/server/db/schema/blog/asset-folder.ts';
 import { blogSchema } from '#lib/server/db/schema/blog/schema.ts';
 import { isCycleMove, lockFolderTree } from '#lib/server/db/shared/folder-tree.ts';
 import { makeUser } from './fixtures';
-import { type LocalPostgres, startLocalPostgres } from './local-postgres.fixture';
+import { type PostgresServer, startLocalPostgres } from './local-postgres.fixture';
 
 const schema = { authSchema, user, blogSchema, assetFolder };
-type Transaction = Parameters<Parameters<LocalPostgres<typeof schema>['db']['transaction']>[0]>[0];
+type Transaction = Parameters<Parameters<PostgresServer<typeof schema>['db']['transaction']>[0]>[0];
 
 const OWNER = 'owner-one';
 const OTHER_OWNER = 'other-two';
 
-let postgres: LocalPostgres<typeof schema>;
+let postgres: PostgresServer<typeof schema>;
 
 beforeAll(async () => {
 	postgres = await startLocalPostgres(schema);
