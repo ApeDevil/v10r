@@ -75,7 +75,7 @@ never "choose Documents". Windows adds Program Files, the Windows folder and app
 - `createWritable()` writes to `doc.md.crswap` beside the document. The document changes only when `close()`
   resolves, so that is the earliest moment for "Saved".
 - Killing the browser in the middle of a write left the last saved version whole, and the `.crswap` file behind.
-- Closing a file of some types makes Chrome contact Google's download check. Piece #600 measured which: `.txt`, `.md`,
+- Closing a file of some types makes Chrome contact Google's download check. [Piece #600](../../perf/workspace-storage/README.md) measured which: `.txt`, `.md`,
   `.csv` and `.json` stay local, while `.html`, `.svg`, `.sqlite` and `.xlsx` do not. "No network" holds for the page,
   not for the browser.
 - Two writers with default options both succeed and the last `close()` wins silently.
