@@ -20,8 +20,6 @@ export const createFolderStorage = (
 	createFileStorage({
 		files: createFolderFiles(folder, locks && createTurnsBetweenTabs(workspace, locks)),
 		workspace,
-		historyRevisions: HISTORY_REVISIONS,
-		historyBytes: HISTORY_BYTES,
 		capabilities: {
 			operations: new Set(STORAGE_OPERATIONS),
 			lasting: 'stored',
@@ -29,6 +27,8 @@ export const createFolderStorage = (
 			staleWriters: 'checked',
 			maxDocumentBytes: 20_000_000,
 			maxAssetBytes: 100_000_000,
+			historyRevisions: HISTORY_REVISIONS,
+			historyBytes: HISTORY_BYTES,
 			...limits,
 		},
 	});
