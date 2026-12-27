@@ -9,10 +9,18 @@ export type ReloadReadiness = 'ready' | 'unsaved' | 'unknown';
 
 const holdsText = (field: Element) => ('value' in field ? field.value !== '' : (field.textContent ?? '').trim() !== '');
 
+/** Call it while the root layout is being set up, before any page or the router listens. */
 export function watchReloadReadiness(page: EventTarget) {
 	const edited = new Set<Element>();
 	const remember = (event: Event) => edited.add(event.target as Element);
 	page.addEventListener('input', remember, true);
+
+	let waived = false;
+	// Browsers run `beforeunload` listeners in the order they were added, so this one has to be the first.
+	const silenceGuards = (event: Event) => {
+		if (waived) event.stopImmediatePropagation();
+	};
+	page.addEventListener('beforeunload', silenceGuards, true);
 
 	return {
 		/** `unknown`: a field someone edited is still on the page, and no editor answers for it. */
@@ -23,10 +31,11 @@ export function watchReloadReadiness(page: EventTarget) {
 		},
 		/** The user has agreed to lose the input, so the browser must not ask a second time. */
 		waive() {
-			page.addEventListener('beforeunload', (event) => event.stopImmediatePropagation(), { capture: true, once: true });
+			waived = true;
 		},
 		stop() {
 			page.removeEventListener('input', remember, true);
+			page.removeEventListener('beforeunload', silenceGuards, true);
 		},
 	};
 }

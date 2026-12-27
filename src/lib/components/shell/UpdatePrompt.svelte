@@ -13,8 +13,10 @@
  * Neither reloads over unsaved input: `app-update.ts` decides, per tab.
  */
 
+import { onDestroy } from 'svelte';
 import * as m from '#lib/paraglide/messages.js';
 import { getToast } from '#lib/state/toast.svelte.ts';
+import { browser } from '$app/env';
 import { beforeNavigate } from '$app/navigation';
 import { updated } from '$app/state';
 import { createAppUpdate } from './app-update.ts';
@@ -25,7 +27,6 @@ const IDLE_PROMPT_MS = 30 * 60 * 1000;
 const toast = getToast();
 
 let registration: ServiceWorkerRegistration | undefined;
-let update: ReturnType<typeof createAppUpdate> | undefined;
 let offered: string | undefined;
 let superseded = false;
 
@@ -39,17 +40,17 @@ function offer() {
 	});
 }
 
-$effect(() => {
-	const readiness = watchReloadReadiness(window);
-	update = createAppUpdate({
+const readiness = browser ? watchReloadReadiness(window) : undefined;
+const update =
+	readiness &&
+	createAppUpdate({
 		readiness,
 		waitingWorker: () => registration?.waiting,
 		load: (destination) => (destination ? location.assign(destination) : location.reload()),
 		offer,
 		confirmLoss: () => window.confirm(m.shell_update_unsaved_confirm()),
 	});
-	return readiness.stop;
-});
+onDestroy(() => readiness?.stop());
 
 $effect(() => {
 	if (!('serviceWorker' in navigator)) return;

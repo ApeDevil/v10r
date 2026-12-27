@@ -69,7 +69,7 @@ async function openTab(context: BrowserContext, path: string, { refuseDrafts = f
 		});
 	await page.clock.install();
 	await page.goto(site.origin + path);
-	await page.waitForFunction(() => navigator.serviceWorker.controller !== null || navigator.serviceWorker.ready);
+	await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
 	await page.evaluate(() => Object.assign(window, { firstDocument: true }));
 	return {
 		page,
@@ -77,7 +77,7 @@ async function openTab(context: BrowserContext, path: string, { refuseDrafts = f
 		answers: (value: boolean) => {
 			answer = value;
 		},
-		sameDocument: () => page.evaluate(() => 'firstDocument' in window),
+		sameDocument: () => page.evaluate(() => 'firstDocument' in window).catch(() => false),
 	};
 }
 
@@ -85,7 +85,9 @@ async function write(page: Page) {
 	await expect(async () => {
 		await message(page).fill('');
 		await message(page).fill(WORK);
-		await expect(page.getByText(/Draft kept in this browser|could not/i).first()).toBeVisible({ timeout: 700 });
+		await expect(page.getByText(/Draft kept in this browser|refused to keep a draft/i).first()).toBeVisible({
+			timeout: 700,
+		});
 	}).toPass();
 	await message(page).blur();
 }
@@ -99,8 +101,10 @@ async function nextRelease(page: Page) {
 	});
 	await page.waitForFunction(async () => (await navigator.serviceWorker.getRegistration())?.waiting);
 	await page.clock.runFor(6 * 60 * 1000);
-	await page.clock.fastForward(HOUR);
-	await expect(reload(page)).toBeVisible();
+	await expect(async () => {
+		await page.clock.fastForward(HOUR);
+		await expect(reload(page)).toBeVisible({ timeout: 500 });
+	}).toPass();
 }
 
 test('one tab updates; a tab with typed text keeps it, and updates when its user agrees', async ({ context }) => {
@@ -122,6 +126,7 @@ test('one tab updates; a tab with typed text keeps it, and updates when its user
 	await reload(editing.page).click();
 	await expect.poll(() => editing.questions).toEqual(['confirm']);
 	expect(await editing.sameDocument()).toBe(true);
+	await expect(reload(editing.page)).toHaveCount(1);
 	editing.answers(true);
 	await reload(editing.page).click();
 	await expect.poll(editing.sameDocument).toBe(false);

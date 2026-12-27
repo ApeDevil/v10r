@@ -7,6 +7,8 @@ type Save = 'saved' | 'dirty' | 'pending' | 'failed';
 /** One open document: an editor that may guard its work, and the update that wants to reload it. */
 function openTab({ guarded = true } = {}) {
 	const page = new EventTarget();
+	const readiness = watchReloadReadiness(page);
+	const nativePrompt = vi.fn();
 	const field = { value: '', isConnected: true };
 	let save: Save = 'saved';
 	let answer = false;
@@ -18,11 +20,13 @@ function openTab({ guarded = true } = {}) {
 		page.addEventListener('beforeunload', (event) => {
 			if (save !== 'saved') event.preventDefault();
 		});
-	const readiness = watchReloadReadiness(page);
 	const update = createAppUpdate({
 		readiness,
 		waitingWorker: () => worker,
-		load: (destination) => loads.push(destination ?? 'same page'),
+		load: (destination) => {
+			if (!page.dispatchEvent(new Event('beforeunload', { cancelable: true }))) nativePrompt();
+			loads.push(destination ?? 'same page');
+		},
 		offer,
 		confirmLoss: asked,
 	});
@@ -34,6 +38,7 @@ function openTab({ guarded = true } = {}) {
 		offer,
 		loads,
 		worker,
+		nativePrompt,
 		answers: (value: boolean) => {
 			answer = value;
 		},
@@ -128,13 +133,14 @@ describe('the user updates', () => {
 		expect(tab.loads).toEqual(['same page']);
 	});
 
-	it('after agreeing to lose the work', () => {
+	it('after agreeing to lose the work, without a second question from the browser', () => {
 		const tab = openTab();
 		tab.set('failed');
 		tab.answers(true);
 		tab.update.accept();
 		vi.runAllTimers();
 		expect(tab.asked).toHaveBeenCalledOnce();
+		expect(tab.nativePrompt).not.toHaveBeenCalled();
 		expect(tab.loads).toEqual(['same page']);
 	});
 
