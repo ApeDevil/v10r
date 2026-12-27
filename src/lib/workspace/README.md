@@ -5,7 +5,7 @@ Piece #601 of Adaptive Workspace & Resources (#597). It rests on what was found 
 [the Desk](../../../docs/blueprint/desk/workspace-audit.md), [folder access](../../../scripts/workspace/folder-access/README.md)
 and [storage formats](../../../scripts/perf/workspace-storage/README.md).
 
-**State.** Contracts, format 1 and a storage in memory that follows both. No page uses them yet. Nothing here has written
+**State.** Contracts, format 1, a storage in memory that follows both, and a [managed storage](managed-storage.md) with a stand-in service. No page uses them yet. Nothing here has written
 to a real folder or a service. Nothing imports the Desk, Svelte, the network or browser storage.
 
 A *portable workspace* is not the Desk's `Workspace`, which is a saved panel layout.
@@ -22,6 +22,9 @@ A *portable workspace* is not the Desk's `Workspace`, which is a saved panel lay
 | `resource-policy.ts` | What is included, used and left, and whether a use fits |
 | `execution-policy.ts` | Where a job runs, and what a person agreed to |
 | `memory-storage.ts` | The reference storage, and the format as a map of files |
+| `managed-storage.ts` | `WorkspaceStorage` on a service: the calls, repeating them safely, reading use |
+| `managed-reference.ts` | A stand-in for that service, in memory, for tests and examples |
+| `resource-account.ts` | Counting use against configured allowances, each request once |
 | `storage-contract.fixture.ts` | The test suite every storage has to pass |
 
 ## The parts
@@ -148,7 +151,7 @@ These two are separate from storage on purpose. `decideExecution` does not recei
 - **Unknown is not free.** An allowance that is missing or cannot be read admits nothing. `unmetered` has to be said explicitly.
 - **Examples are marked.** `basis: 'example'` is shown as an example, never as a price or a measurement.
 
-The policy decides, it does not count. Recording use so that a repeated request is counted once is for the managed storage (#606).
+The policy decides, it does not count. `resource-account.ts` counts; see [managed storage](managed-storage.md).
 
 ## For the pieces that follow
 
@@ -158,7 +161,6 @@ The policy decides, it does not count. Recording use so that a repeated request 
 | #603 saving | promises 1 to 3 on a disk, bounded history, migration step 3 | exclusive writers, two tabs, damaged files, the limits of history |
 | #604 export | the format in one file | safe unpacking, digests of documents, projects larger than memory |
 | #605 execution | the runner behind `decideExecution` | progress and cancelling |
-| #606 managed | `WorkspaceStorage` on a service | counting use |
 | #607 transfer | copying through the contract; a test does it for documents | assets, history (by saving old texts in order), checking before switching |
 
 If one of them needs a promise this contract does not make, change the contract and its suite, not only the adapter.
