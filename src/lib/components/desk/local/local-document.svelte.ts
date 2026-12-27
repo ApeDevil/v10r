@@ -35,6 +35,7 @@ export type DocumentPhase =
 const isGone = (reason: StorageRefusalReason) => reason === 'missing' || reason === 'damaged';
 
 const lost: StorageRefusal = { status: 'refused', reason: 'failed', stored: 'unknown' };
+const dropped: StorageRefusal = { status: 'refused', reason: 'failed', stored: 'unchanged' };
 
 /** One open document of the selected folder. It outlives its panels, so closing or switching never drops text. */
 export class LocalDocument {
@@ -50,6 +51,7 @@ export class LocalDocument {
 	#host: DocumentHost;
 	#turn: Promise<unknown> = Promise.resolve();
 	#timer: ReturnType<typeof setTimeout> | undefined;
+	#dropped = false;
 	#savedAt = Number.NEGATIVE_INFINITY;
 	#waitingSince: number | null = null;
 
@@ -79,7 +81,9 @@ export class LocalDocument {
 		return turn;
 	}
 
+	/** Work that was still waiting when the document was dropped must not reach a folder connected since. */
 	async #ask<T>(request: (storage: WorkspaceStorage) => Promise<StorageAnswer<T>>): Promise<StorageAnswer<T>> {
+		if (this.#dropped) return dropped;
 		const answer = await request(this.#host.storage).catch(() => lost);
 		if (answer.status === 'refused') this.#host.onrefused(answer);
 		return answer;
@@ -248,6 +252,7 @@ export class LocalDocument {
 	/** Forgets the text. Whoever calls it has saved it or was told to let it go. */
 	drop() {
 		clearTimeout(this.#timer);
+		this.#dropped = true;
 		this.text = null;
 		this.phase = { name: 'opening' };
 	}

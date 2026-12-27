@@ -152,6 +152,22 @@ describe('losing the folder', () => {
 	});
 });
 
+describe('disconnecting', () => {
+	it('lets nothing that was still waiting reach the folder or the next one', async () => {
+		const { disk, session, document } = await writing();
+		const before = disk.contents();
+		const waiting = [document.open(), document.move('Elsewhere.md'), document.delete()];
+		session.disconnect();
+		const other = await started();
+		const untouched = other.disk.contents();
+		await session.connect(other.connection);
+		await Promise.all(waiting);
+		expect(disk.contents()).toEqual(before);
+		expect(other.disk.contents()).toEqual(untouched);
+		expect(document.phase.name).not.toBe('open');
+	});
+});
+
 describe('what the last save left behind', () => {
 	it.each([
 		['last-save', 'saved here'],
