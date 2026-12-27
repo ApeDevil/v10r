@@ -10,13 +10,7 @@ import {
 	type RevisionToken,
 } from './identity.ts';
 import type { StorageAnswer, StorageOperation, WorkspaceStorage } from './storage.ts';
-
-export function accepted<T>(answer: StorageAnswer<T>): T {
-	if (answer.status !== 'done') throw new Error(`refused: ${answer.reason}`);
-	return answer.value;
-}
-
-export const refusalOf = (answer: StorageAnswer<unknown>) => (answer.status === 'refused' ? answer.reason : 'done');
+import { accepted, refusalOf } from './storage-answers.fixture.ts';
 
 export interface StorageUnderContract {
 	storage: WorkspaceStorage;
@@ -238,6 +232,9 @@ export function describeWorkspaceStorage(name: string, open: () => Promise<Stora
 			expect(accepted(await cancelled)).toBeNull();
 			expect(accepted(await storage.projects())).toEqual(before);
 
+			expect(accepted(await storage.placeProject(whole, { beforeListing: async () => false }))).toBeNull();
+			expect(accepted(await storage.projects())).toEqual(before);
+
 			expect(accepted(await storage.placeProject(whole))).toBe(whole.id);
 			const contents = accepted(await storage.openProject(whole.id));
 			expect(contents).toMatchObject({ name: 'Research', missing: [], unlisted: [] });
@@ -247,6 +244,33 @@ export function describeWorkspaceStorage(name: string, open: () => Promise<Stora
 			);
 			expect(accepted(await storage.readAsset(whole.id, whole.assets[0].id))).toHaveLength(6);
 			expect(await attempt({})).toBe('identity-taken');
+		});
+
+		it('places a document with its earlier revisions, of which it keeps the newest', async ({ skip }) => {
+			const { storage } = await withProject();
+			if (!supports(storage, 'place-project') || !supports(storage, 'read-history')) return skip();
+			const { historyRevisions } = storage.capabilities;
+			const placed = async (text: string) => {
+				const bytes = new TextEncoder().encode(text);
+				return { content: new Blob([bytes]), sha256: await contentSha256(bytes) };
+			};
+			const drafts = Array.from({ length: historyRevisions + 2 }, (_, at) => (at % 3 === 0 ? 'same' : `draft ${at}`));
+			const id = newDocumentId();
+			const project = newProjectId();
+			const plan = { id, path: 'plan.md', ...(await placed('final')), earlier: await Promise.all(drafts.map(placed)) };
+			accepted(await storage.placeProject({ id: project, name: 'Research', documents: [plan], assets: [] }));
+			const ref = { project, document: id };
+			const kept = async () => {
+				const revisions = accepted(await storage.earlierRevisions(ref));
+				return Promise.all(revisions.map(async ({ revision }) => accepted(await storage.readRevision(ref, revision))));
+			};
+			const newestFirst = drafts.toReversed();
+			expect(await kept()).toEqual(newestFirst.slice(0, historyRevisions));
+			const { content, revision } = accepted(await storage.readDocument(ref));
+			expect(content).toBe('final');
+			accepted(await storage.saveDocument(ref, 'next', revision));
+			expect(await kept()).toEqual(['final', ...newestFirst].slice(0, historyRevisions));
+			expect(accepted(await storage.openProject(project)).unlisted).toEqual([]);
 		});
 
 		it('finds everything again after reopening', async ({ skip }) => {

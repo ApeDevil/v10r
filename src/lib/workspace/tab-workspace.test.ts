@@ -3,7 +3,7 @@ import { createBackup } from './create-backup.ts';
 import { newProjectId } from './identity.ts';
 import { documentFile, importDocuments } from './loose-documents.ts';
 import { backupFileName } from './start-download.ts';
-import { accepted, refusalOf } from './storage-contract.fixture.ts';
+import { accepted, refusalOf } from './storage-answers.fixture.ts';
 import { createTabWorkspace } from './tab-workspace.ts';
 
 async function withProject(maxBytes?: number) {

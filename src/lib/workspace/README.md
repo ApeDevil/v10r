@@ -1,16 +1,17 @@
 # Portable workspace contracts
 
 What a person's own workspace is, whatever keeps it: a folder they chose, a managed service, or one browser tab.
-Pieces #601 to #605 of Adaptive Workspace & Resources (#597). It rests on what was found about
+Pieces #601 to #607 of Adaptive Workspace & Resources (#597). It rests on what was found about
 [the Desk](../../../docs/blueprint/desk/workspace-audit.md), [folder access](../../../scripts/workspace/folder-access/README.md)
 and [storage formats](../../../scripts/perf/workspace-storage/README.md).
 
 **State.** Contracts, format 1, a storage in memory, one in a folder the person chooses with the dialog that sets it up
 ([`WorkspaceSetupDialog.svelte`](../components/workspace/WorkspaceSetupDialog.svelte)), a
-[managed storage](managed-storage.md) with a stand-in service, a first job, indexing documents for search, and backup files
-with their dialog ([`WorkspaceBackupDialog.svelte`](../components/workspace/WorkspaceBackupDialog.svelte)). The Desk uses
-the folder, the tab workspace and the backups in its
-[Local mode](../../../docs/blueprint/desk/README.md#local-a-folder-on-this-device). The only remote services are stand-ins.
+[managed storage](managed-storage.md) with a stand-in service, a first job, indexing documents for search, backup files
+with their dialog ([`WorkspaceBackupDialog.svelte`](../components/workspace/WorkspaceBackupDialog.svelte)), and copying a
+project between two of these places, without a dialog. The Desk uses the folder, the tab workspace and the backups in its
+[Local mode](../../../docs/blueprint/desk/README.md#local-a-folder-on-this-device). No page copies projects yet. The only
+remote services are stand-ins.
 Nothing here imports the Desk, Svelte or the network. Only `remembered-folders.ts` uses browser storage, for a reference
 to the folder and never for anything in it.
 
@@ -46,6 +47,8 @@ A *portable workspace* is not the Desk's `Workspace`, which is a saved panel lay
 | `tab-workspace.ts` | A workspace in memory that knows whether something in it is in no file yet |
 | `loose-documents.ts` | Single files into a project, and one document as a file |
 | `start-download.ts` | Handing a file to the browser, under a name that says nothing about its content |
+| `project-transfer.ts` | Copying one project from any storage to any other: disclosure, consent, copy, comparison |
+| `document-links.ts` | The relative links of a Markdown document, and where they lead |
 | `managed-storage.ts` | `WorkspaceStorage` on a service: the calls, repeating them safely, reading use |
 | `managed-reference.ts` | A stand-in for that service, in memory, for tests and examples |
 | `resource-account.ts` | Counting use against configured allowances, each request once |
@@ -145,7 +148,7 @@ A folder cannot change two files together. The order makes every stopping point 
 
 | Step | Order | Left behind if interrupted |
 |---|---|---|
-| Place a whole project | every file, copy of the manifest, manifest | files that are no project, or a project `restoreProject` completes |
+| Place a whole project | every file, copy of the manifest, manifest. Of a document, first its earlier texts, oldest first | files that are no project, or a project `restoreProject` completes |
 | Create, add an asset | file, copy of the manifest, manifest | an unlisted file |
 | Save | earlier text into history, new text into the save record, the document, then old revisions go | the old document, with the new text in the record |
 | Move | new file, manifest, then remove the old file | an unlisted copy |
@@ -176,7 +179,7 @@ the document on a disk that ignores case.
 
 A document keeps at most ten earlier revisions and 20 MB in a folder, and always the text that the last save replaced, even
 if that is larger or carries an old date. Clearing old revisions comes after the save, and a failure there does not turn a
-finished save into a refused one. The save record adds one more copy of the text. Recovery copies are never cleared by the
+finished save into a refused one. Every storage names its two limits in `capabilities`. The save record adds one more copy of the text. Recovery copies are never cleared by the
 storage, because they may be the only copy; the editor drops its own. An editor that saves every few seconds uses up ten
 revisions in a minute, so it should save less often than it keeps recovery copies.
 
@@ -303,6 +306,49 @@ The digests show that a file is whole. They do not show who made it.
 `backup.test.ts` makes the round trip from a folder to a fresh one and to a tab, ends the page after every change to a
 pretend disk, and tries the refusals above. `workspace-backup.spec.ts` does it in Chromium with real downloads.
 
+## Copying a project to another place
+
+`project-transfer.ts` copies one project between any two storages, in either direction. `prepareTransfer` reads it and says
+what a copy would hold; `run` copies after consent and compares.
+
+```ts
+const prepared = await prepareTransfer({ project, from, to });
+if (prepared.status === 'prepared') {
+	const consent = (await personAgrees(prepared.disclosure)) ? consentToTransfer(prepared.disclosure) : null;
+	const outcome = await prepared.run(consent, { signal, onProgress });
+	if (outcome.status === 'verified') openInstead(to, outcome.project);
+}
+```
+
+1. **Read.** Every document, asset and earlier revision is read once and its digest kept, so a large project does not have to fit into memory. The destination is only looked at.
+2. **Disclose.** Both places, bytes, room, how many earlier revisions fit, and everything that stays behind: unreadable or too large files, unlisted files, unsaved texts, and links that will find nothing in the copy. The disclosure holds paths, so it is shown and never logged.
+3. **Agree.** Consent covers one disclosure and the content behind it. Content that changed since is not sent.
+4. **Copy.** The room is checked again, then `placeProject` writes all or nothing. Before the project is listed, the source is compared once more.
+5. **Compare.** The copy is read back from the destination: name, identities, paths, every text, asset and earlier revision. Then the source is compared a last time.
+
+**Only `verified` allows a page to open the copy in place of the source.** Every other outcome says with `copy` whether something is there:
+
+| Outcome | What happened | Next |
+|---|---|---|
+| `verified` | The copy is equal and the source still is what was copied | |
+| `source-changed` | Somebody saved meanwhile. With `copy: 'there'` the copy has the earlier state | prepare again |
+| `not-verified` | The destination lists something other than what it was given | stay with the source |
+| `refused` | A code, and which side it came from | depends on the code |
+| `cancelled`, `not-agreed` | The person stopped or did not agree | |
+
+- **The source is never changed.** Its type here has no writing operation. Neither side is deleted, also not after a success; the person does that.
+- **Running again is safe.** `run` finds an equal copy and only compares it, so a lost answer (`copy: 'unknown'`) never makes a second one. A new preparation does too, except for a separate copy, which gets its identity from the preparation.
+- **Nothing is merged.** A project that is there in another state is `identity-taken`, and stays. `separateAs` copies beside it as another project. So a project that went to a service and changed there comes back as a second one.
+- **Room.** An allowance that is exhausted or cannot be read refuses before anything is sent. For a folder use `UNKNOWN_DISK_SPACE`: browsers do not tell, and a full disk ends the copy with nothing left there.
+- **Earlier revisions get new tokens**, in the same order. The destination's limits decide how many fit. Recovery copies and the save record stay behind.
+- **An interrupted copy into a folder** can leave files that are no project, or a project `restoreProject` completes, as with a backup.
+
+`project-transfer.test.ts` runs between a pretend disk and the stand-in service: the round trip, cancelling at every step, the
+connection lost at every request, the page ended after every change to the disk, two pages at once, changes on either side,
+and a destination that keeps something else. `project-transfer.spec.ts` does the round trip in Chromium with a folder in the
+browser's private storage, counts no request, and closes the page while it copies. Not tried: a real service, a folder on a
+real disk, large projects, phones, Firefox and Safari.
+
 ## Work in one tab
 
 Where a browser has no folder access, `createTabWorkspace` keeps documents in memory: a backup or single files are opened as
@@ -364,6 +410,6 @@ The policy decides, it does not count. `resource-account.ts` counts; see [manage
 | Piece | Implements | Left open here |
 |---|---|---|
 | #609 text, #610 sheets and records | an editor per document ending, registered in [`document-editors.ts`](../components/desk/local/document-editors.ts) | everything around the editor is there: opening, saving, conflicts, moving. An editor gets text and reports text |
-| #607 transfer | copying through the contract; a test does it for documents | `place-project` on a service, which so far refuses it, history (by saving old texts in order), checking before switching |
+| A page that copies projects | `prepareTransfer` and a dialog that shows its disclosure | the texts, and switching only after `verified` |
 
 If one of them needs a promise this contract does not make, change the contract and its suite, not only the adapter.

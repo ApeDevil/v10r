@@ -10,7 +10,7 @@ import { newAssetId, newDocumentId, newProjectId, newWorkspaceId, newWriterId, t
 import { createMemoryStorage, MemoryFiles } from './memory-storage.ts';
 import { type Backup, type OpeningOptions, openBackup, restoreFromBackup } from './open-backup.ts';
 import type { WorkspaceStorage } from './storage.ts';
-import { accepted, refusalOf } from './storage-contract.fixture.ts';
+import { accepted, refusalOf } from './storage-answers.fixture.ts';
 import { createStoredZip, readStoredZip } from './stored-zip.ts';
 
 const TEXTS = {

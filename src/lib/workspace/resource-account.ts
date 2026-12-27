@@ -32,7 +32,8 @@ export interface ResourceAccountOptions {
 export interface ResourceAccount {
 	usage(): ResourceUsage[];
 	setPlans(plans: readonly AllowancePlan[]): void;
-	recordStoredBytes(bytes: number): void;
+	/** `held` is the part set aside for a project that is still arriving. */
+	recordStoredBytes(bytes: number, held?: number): void;
 	/** Freeing or keeping the size is always admitted, also over the limit. */
 	admitStoredGrowth(bytes: number): 'admitted' | 'exhausted' | 'unknown';
 	/** Sets the estimate aside before a run starts. */
@@ -75,6 +76,7 @@ export function createResourceAccount(options: ResourceAccountOptions): Resource
 	const { now = Date.now, available = () => true } = options;
 	let plans = options.plans;
 	let storedBytes = 0;
+	let heldBytes = 0;
 	const runs = new Map<string, Run>();
 
 	/** A run counts where it began, also when it ends after a reset. It is remembered for one more period. */
@@ -95,7 +97,7 @@ export function createResourceAccount(options: ResourceAccountOptions): Resource
 			usedBasis,
 		};
 		if (!available()) return { ...allowance, used: 'unknown', held: 'unknown' };
-		if (plan.resource === 'storage-bytes') return { ...allowance, used: storedBytes, held: 0 };
+		if (plan.resource === 'storage-bytes') return { ...allowance, used: storedBytes, held: heldBytes };
 		let used = 0;
 		let held = 0;
 		for (const run of runs.values()) {
@@ -116,8 +118,9 @@ export function createResourceAccount(options: ResourceAccountOptions): Resource
 			plans = next;
 		},
 
-		recordStoredBytes(bytes) {
+		recordStoredBytes(bytes, held = 0) {
 			storedBytes = bytes;
+			heldBytes = held;
 		},
 
 		admitStoredGrowth: (bytes) =>

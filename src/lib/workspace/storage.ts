@@ -33,6 +33,22 @@ export interface StorageCapabilities {
 	staleWriters: 'enforced' | 'checked';
 	maxDocumentBytes: number;
 	maxAssetBytes: number;
+	/** The text that the last save replaced is kept even where it is larger than `historyBytes`. */
+	historyRevisions: number;
+	historyBytes: number;
+}
+
+/** How many of a document's earlier revisions stay, given their sizes from the newest to the oldest. */
+export function countKeptRevisions(
+	sizes: readonly number[],
+	{ historyRevisions, historyBytes }: Pick<StorageCapabilities, 'historyRevisions' | 'historyBytes'>,
+): number {
+	let bytes = 0;
+	const tooOld = sizes.findIndex((size, age) => {
+		bytes += size;
+		return age > 0 && (age >= historyRevisions || bytes > historyBytes);
+	});
+	return tooOld < 0 ? sizes.length : tooOld;
 }
 
 export type StorageRefusalReason =
@@ -107,24 +123,40 @@ export interface FoundRecoveryCopies {
 	damaged: number;
 }
 
-export interface PlacedFile<Id> {
-	id: Id;
-	path: string;
-	content: Blob;
+/** A `Blob`, or anything that reads its content only when its turn comes. */
+export type ContentSource = Pick<Blob, 'size' | 'arrayBuffer'>;
+
+export interface PlacedContent<Content = ContentSource> {
+	content: Content;
 	/** Content that turns out to be anything else is refused as `damaged`. */
 	sha256: string;
 }
 
-export interface WholeProject {
+export interface PlacedFile<Id, Content = ContentSource> extends PlacedContent<Content> {
+	id: Id;
+	path: string;
+}
+
+export interface PlacedDocument<Content = ContentSource> extends PlacedFile<DocumentId, Content> {
+	/** Oldest first. Of more than the storage keeps, only the newest are stored. */
+	earlier?: readonly PlacedContent<Content>[];
+}
+
+export interface WholeProject<Content = ContentSource> {
 	id: ProjectId;
 	name: string;
-	documents: readonly PlacedFile<DocumentId>[];
-	assets: readonly PlacedFile<AssetId>[];
+	documents: readonly PlacedDocument<Content>[];
+	assets: readonly PlacedFile<AssetId, Content>[];
 }
+
+/** A project without its contents: what a storage has to know before it takes them. */
+export type ProjectOutline = WholeProject<Pick<Blob, 'size'>>;
 
 export interface PlacingWatch {
 	signal?: AbortSignal;
 	onPlaced?: (files: number) => void;
+	/** Asked when everything is there and nothing is listed yet. With `false` all of it is taken away again. */
+	beforeListing?: () => Promise<boolean>;
 }
 
 export interface WorkspaceStorage {
@@ -136,7 +168,7 @@ export interface WorkspaceStorage {
 	createProject(project: { id: ProjectId; name: string }): Promise<StorageAnswer<null>>;
 	/**
 	 * Adds a finished project. It is listed only when all of it is there; refused or cancelled, what was already written is
-	 * taken away again. Resolves to null when cancelled. Other work on the workspace goes on between two files.
+	 * taken away again. Resolves to null when cancelled or not to be listed. Other work on the workspace goes on between two files.
 	 */
 	placeProject(project: WholeProject, watch?: PlacingWatch): Promise<StorageAnswer<ProjectId | null>>;
 	renameProject(project: ProjectId, name: string): Promise<StorageAnswer<null>>;
