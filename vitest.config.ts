@@ -1,6 +1,7 @@
 import { sveltekit } from '@sveltejs/kit/vite';
 import { configDefaults, defineConfig } from 'vitest/config';
 import { a2uiZodDedupe } from './scripts/build/a2ui-zod-dedupe.ts';
+import { LaneReporter } from './src/lib/server/test/lane-reporter.ts';
 
 /**
  * Two lanes, because they have nothing in common but the runner.
@@ -21,6 +22,16 @@ const PGLITE = 'src/**/*.pglite.test.ts';
  */
 const NEO4J = 'src/**/*.neo4j.test.ts';
 const REDIS = 'src/**/*.redis.test.ts';
+const POSTGRES = 'src/**/*.postgres.test.ts';
+
+const OPTIONAL_LANES = [
+	{ name: 'neo4j', files: NEO4J, command: 'bun run test:neo4j' },
+	{ name: 'redis', files: REDIS, command: 'bun run test:redis' },
+	{ name: 'postgres', files: POSTGRES, command: 'bun run test:postgres' },
+];
+const requestedLanes = OPTIONAL_LANES.map(({ name }) => name).filter(
+	(name) => process.env[`V10R_${name.toUpperCase()}_LANE`],
+);
 
 const shared = {
 	environment: 'node' as const,
@@ -33,7 +44,7 @@ export default defineConfig({
 	test: {
 		// The evidence reporter records what the runner knows (suite paths, `.fails`, module and hook
 		// errors, the lane) for the verification ledger, from this same run: the suite never runs twice.
-		reporters: ['default', './scripts/patterns/evidence-reporter.ts'],
+		reporters: ['default', './scripts/patterns/evidence-reporter.ts', new LaneReporter(OPTIONAL_LANES, requestedLanes)],
 		projects: [
 			{
 				// The zod resolution the app build uses, so web_core is tested as it ships.
@@ -59,7 +70,7 @@ export default defineConfig({
 						'scripts/perf/**/*.test.ts',
 					],
 					// `exclude` REPLACES vitest's defaults — spread them back or node_modules is scanned.
-					exclude: [...configDefaults.exclude, PGLITE, NEO4J, REDIS],
+					exclude: [...configDefaults.exclude, PGLITE, NEO4J, REDIS, POSTGRES],
 				},
 			},
 			{
@@ -77,7 +88,7 @@ export default defineConfig({
 					hookTimeout: 30_000,
 				},
 			},
-			...(process.env.V10R_NEO4J_LANE
+			...(requestedLanes.includes('neo4j')
 				? [
 						{
 							plugins: [sveltekit()],
@@ -85,11 +96,19 @@ export default defineConfig({
 						},
 					]
 				: []),
-			...(process.env.V10R_REDIS_LANE
+			...(requestedLanes.includes('redis')
 				? [
 						{
 							plugins: [sveltekit()],
 							test: { ...shared, name: 'redis', include: [REDIS], testTimeout: 30_000, hookTimeout: 60_000 },
+						},
+					]
+				: []),
+			...(requestedLanes.includes('postgres')
+				? [
+						{
+							plugins: [sveltekit()],
+							test: { ...shared, name: 'postgres', include: [POSTGRES], testTimeout: 30_000, hookTimeout: 60_000 },
 						},
 					]
 				: []),
