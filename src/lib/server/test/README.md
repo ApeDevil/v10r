@@ -44,13 +44,13 @@ two transactions by what the server reports; do not order them with a sleep.
 ## Does a check notice when the guarantee is broken?
 
 `planted-faults.pglite.test.ts` answers that for four guarantees, as part of `bun run validate`: withdrawn
-content, a deleted note, a revoked right and edits in a conflict. `planted-faults.fixture.ts` lists for each one:
+content, a deleted note, a revoked right and edits in a conflict. It lists for each one:
 
 - **correct variants**, at least two, built differently: no check may raise an alarm;
 - **faulty variants**, each with the checks that have to notice it: those raise an alarm, all others stay quiet;
 - **checks** that answer yes or no. One that throws fails the test, so a crash never counts as noticed.
 
-Every check needs a fault that it notices. The faults are stand-ins in the fixture; the product has no switch for them.
+Every check needs a fault that it notices. The faults are stand-ins in the test; the product has no switch for them.
 A check that reads only the status, or only the row it expects, misses effects: compare everything the request left behind.
 Lock waits and commit order are not covered here, because this lane has one connection; the control cases of the
 `postgres` lane show those. The update prompt during a conflict is covered by `tests/browser/recovery-scenario.spec.ts`.

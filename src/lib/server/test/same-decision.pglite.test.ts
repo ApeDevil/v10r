@@ -1,6 +1,5 @@
 import type { PGlite } from '@electric-sql/pglite';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { actionThatTrustsTheStartOfTheRequest, endpointThatAnnouncesBeforeItAsks } from './planted-faults.fixture';
 import * as adapters from './same-decision.adapter';
 import { AROUND_THE_REVOCATION, decisionsAroundOneRevocation, ENTRY_TABLE, publishing } from './same-decision.fixture';
 
@@ -25,33 +24,5 @@ describe('one revocation, asked at two entry points', () => {
 			AROUND_THE_REVOCATION,
 			AROUND_THE_REVOCATION,
 		]);
-	});
-
-	it('exposes an action that trusts the right read when the request began', async () => {
-		const [action, endpoint] = await decisionsAroundOneRevocation(example, [
-			actionThatTrustsTheStartOfTheRequest(example),
-			apiEndpoint,
-		]);
-
-		expect(endpoint).toEqual(AROUND_THE_REVOCATION);
-		expect(action).toEqual({
-			...AROUND_THE_REVOCATION,
-			'begun before it, decided after it': AROUND_THE_REVOCATION['before it'],
-		});
-	});
-
-	it('exposes an endpoint that refuses correctly but has already announced the entry', async () => {
-		const [action, endpoint] = await decisionsAroundOneRevocation(example, [
-			formAction,
-			endpointThatAnnouncesBeforeItAsks(example),
-		]);
-		const refusedTooLate = { answer: 'refused', stored: [], announced: ['entry'] };
-
-		expect(action).toEqual(AROUND_THE_REVOCATION);
-		expect(endpoint).toEqual({
-			'before it': { ...AROUND_THE_REVOCATION['before it'], announced: ['entry', 'entry'] },
-			'begun before it, decided after it': refusedTooLate,
-			'begun after it': refusedTooLate,
-		});
 	});
 });
