@@ -146,5 +146,5 @@ export const parseWorkspaceManifest = (text: string): ParsedManifest<WorkspaceMa
 export const parseProjectManifest = (text: string): ParsedManifest<ProjectManifest> =>
 	readManifest(text, { kind: 'portable-project', format: PROJECT_FORMAT, migrations: {}, accept: acceptProject });
 
-export const manifestText = (manifest: WorkspaceManifest | ProjectManifest) =>
+export const manifestText = <T extends { kind: string; format: number }>(manifest: T) =>
 	`${JSON.stringify(manifest, null, '\t')}\n`;

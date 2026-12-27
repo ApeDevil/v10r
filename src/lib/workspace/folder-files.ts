@@ -201,6 +201,16 @@ export function createFolderFiles(root: FileSystemDirectoryHandle, inTurn = crea
 				await orNull(async () => (await folderAt(parents)).removeEntry(name, { recursive: true }));
 			}),
 
+		removeEmptyFolder: (path) =>
+			attempt(async () => {
+				const { parents, name } = split(path);
+				try {
+					await (await folderAt(parents)).removeEntry(name);
+				} catch (error) {
+					if (errorName(error) !== 'InvalidModificationError' && !isAbsent(error)) throw error;
+				}
+			}),
+
 		list: (path) =>
 			attempt(async () => {
 				const folder = await orNull(() => folderAt(path.split('/')));

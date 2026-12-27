@@ -8,6 +8,7 @@ const EFFECT: Readonly<Record<StorageMethod, 'reads' | 'writes'>> = {
 	projects: 'reads',
 	openProject: 'reads',
 	createProject: 'writes',
+	placeProject: 'writes',
 	renameProject: 'writes',
 	restoreProject: 'writes',
 	readDocument: 'reads',

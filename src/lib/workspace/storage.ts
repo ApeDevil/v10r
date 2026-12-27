@@ -4,6 +4,7 @@ import type { RecoveryCopy } from './recovery-copy.ts';
 
 export const STORAGE_OPERATIONS = [
 	'create-project',
+	'place-project',
 	'rename-project',
 	'create-document',
 	'save-document',
@@ -106,6 +107,26 @@ export interface FoundRecoveryCopies {
 	damaged: number;
 }
 
+export interface PlacedFile<Id> {
+	id: Id;
+	path: string;
+	content: Blob;
+	/** Content that turns out to be anything else is refused as `damaged`. */
+	sha256: string;
+}
+
+export interface WholeProject {
+	id: ProjectId;
+	name: string;
+	documents: readonly PlacedFile<DocumentId>[];
+	assets: readonly PlacedFile<AssetId>[];
+}
+
+export interface PlacingWatch {
+	signal?: AbortSignal;
+	onPlaced?: (files: number) => void;
+}
+
 export interface WorkspaceStorage {
 	readonly workspace: WorkspaceId;
 	readonly capabilities: StorageCapabilities;
@@ -113,6 +134,11 @@ export interface WorkspaceStorage {
 	projects(): Promise<StorageAnswer<ProjectSummary[]>>;
 	openProject(project: ProjectId): Promise<StorageAnswer<ProjectContents>>;
 	createProject(project: { id: ProjectId; name: string }): Promise<StorageAnswer<null>>;
+	/**
+	 * Adds a finished project. It is listed only when all of it is there; refused or cancelled, what was already written is
+	 * taken away again. Resolves to null when cancelled. Other work on the workspace goes on between two files.
+	 */
+	placeProject(project: WholeProject, watch?: PlacingWatch): Promise<StorageAnswer<ProjectId | null>>;
 	renameProject(project: ProjectId, name: string): Promise<StorageAnswer<null>>;
 	/**
 	 * Puts back the last known list of a project whose own file is damaged or gone, and keeps the damaged one as a helper.
