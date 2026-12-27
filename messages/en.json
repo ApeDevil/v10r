@@ -2470,6 +2470,7 @@
 	"auth_login_standalone_oauth_caveat": "Signs you in via your browser.",
 	"shell_update_available": "A new version is available.",
 	"shell_update_reload": "Reload",
+	"shell_update_unsaved_confirm": "Input on this page may not be saved. Reload and lose it?",
 	"composites_dock_mobile_bar": "Desk panels",
 	"composites_dock_mobile_more": "More panel actions",
 	"composites_dock_mobile_open_panels": "Open panels",
