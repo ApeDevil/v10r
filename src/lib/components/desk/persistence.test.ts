@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { LeafNode } from '#lib/desk/layout.types.ts';
 
 /**
  * localStorage round-trips for the desk.
@@ -25,6 +26,7 @@ vi.stubGlobal('localStorage', {
 	clear: () => store.clear(),
 });
 
+const { withoutPanelTypes } = await import('./dock.operations');
 const { saveDockState, loadDockState } = await import('./dock.persistence');
 const { saveDeskSettings, loadDeskSettings, DEFAULT_THEME } = await import('./desk-settings.persistence');
 const workspace = await import('./workspace.persistence');
@@ -34,6 +36,28 @@ const leaf = (id: string, tabs: string[], activeTab = tabs[0]) => ({ type: 'leaf
 const panels = { p1: { id: 'p1', type: 'editor', label: 'P1' }, p2: { id: 'p2', type: 'editor', label: 'P2' } };
 
 beforeEach(() => store.clear());
+
+describe('panels that must not be remembered', () => {
+	it('leave neither a tab nor a definition behind, open or closed', () => {
+		const document = (id: string) => ({ id, type: 'document', label: `${id}-secret-name`, meta: { fileId: id } });
+		const root = {
+			type: 'split' as const,
+			id: 's',
+			direction: 'horizontal' as const,
+			sizes: [30, 70] as [number, number],
+			children: [leaf('l1', ['p1', 'd1'], 'd1'), leaf('l2', ['d2'])] as [LeafNode, LeafNode],
+		};
+		const kept = withoutPanelTypes(
+			root,
+			{ ...panels, d1: document('d1'), d2: document('d2'), shut: document('shut') },
+			['document'],
+		);
+		expect(kept).toEqual({ root: leaf('l1', ['p1']), panels });
+		expect(withoutPanelTypes(leaf('l2', ['d2']), { d2: document('d2') }, ['document']).root).toEqual(
+			leaf('empty', [], ''),
+		);
+	});
+});
 
 describe('dock layout persistence', () => {
 	it('round-trips a saved layout', () => {

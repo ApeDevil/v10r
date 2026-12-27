@@ -6534,6 +6534,7 @@
 	"workspace_local_project_restore": "Letzte Liste wiederherstellen",
 	"workspace_local_project_twice": "„{name}“ ist zweimal vorhanden, vermutlich als Kopie. Verschieben Sie einen der beiden Ordner und aktualisieren Sie dann.",
 	"workspace_local_untitled": "Unbenannt",
+	"workspace_local_new_document": "Neues Dokument",
 	"workspace_local_new_folder": "Neuer Ordner",
 	"workspace_local_copy": "{name} Kopie",
 	"workspace_local_empty_folder": "Ein leerer Ordner besteht nur in diesem Tab, bis ein Dokument darin liegt.",

@@ -6534,6 +6534,7 @@
 	"workspace_local_project_restore": "Put the last list back",
 	"workspace_local_project_twice": "“{name}” is here twice, probably as a copy. Move one of the two folders away, then refresh.",
 	"workspace_local_untitled": "Untitled",
+	"workspace_local_new_document": "New document",
 	"workspace_local_new_folder": "New folder",
 	"workspace_local_copy": "{name} copy",
 	"workspace_local_empty_folder": "An empty folder exists only in this tab until a document is in it.",

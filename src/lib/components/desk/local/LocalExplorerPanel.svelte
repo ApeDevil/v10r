@@ -164,6 +164,16 @@ $effect(() => panelMenus.register(panelId, { menuBar: menus }));
 			<Button size="sm" type="submit" disabled={session.busy || !newName.trim()}>{m.workspace_local_create()}</Button>
 		</form>
 	{/if}
+	{#if session.tree}
+		<div class="projects">
+			<Button size="sm" variant="outline" disabled={session.busy} onclick={() => createDocument(chosen())}>
+				{m.workspace_local_new_document()}
+			</Button>
+			<Button size="sm" variant="ghost" disabled={session.busy} onclick={() => createFolder(chosen())}>
+				{m.workspace_local_new_folder()}
+			</Button>
+		</div>
+	{/if}
 	{#if session.problem}<p class="problem" role="alert">{problemText(session.problem)}</p>{/if}
 	{#each otherProjects as project}
 		<div class="problem">

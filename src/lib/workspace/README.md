@@ -7,8 +7,9 @@ and [storage formats](../../../scripts/perf/workspace-storage/README.md).
 
 **State.** Contracts, format 1, a storage in memory, one in a folder the person chooses with the dialog that sets it up
 ([`WorkspaceSetupDialog.svelte`](../components/workspace/WorkspaceSetupDialog.svelte)), a
-[managed storage](managed-storage.md) with a stand-in service, and a first job, indexing documents for search. No page uses
-them yet. The only remote services are stand-ins.
+[managed storage](managed-storage.md) with a stand-in service, and a first job, indexing documents for search. The Desk
+uses the folder in its [Local mode](../../../docs/blueprint/desk/README.md#local-a-folder-on-this-device). The only remote
+services are stand-ins.
 Nothing here imports the Desk, Svelte or the network. Only `remembered-folders.ts` uses browser storage, for a reference
 to the folder and never for anything in it.
 
@@ -286,7 +287,7 @@ The policy decides, it does not count. `resource-account.ts` counts; see [manage
 | Piece | Implements | Left open here |
 |---|---|---|
 | #604 export | the format in one file | safe unpacking, digests of documents, projects larger than memory |
-| #608 Desk | the dialog and the connection in Local mode | naming the remembered folder on `/privacy`, reconnecting after `access-lost`, asking `checkDocument` on opening and offering the choice |
+| #609 text, #610 sheets and records | an editor per document ending, registered in [`document-editors.ts`](../components/desk/local/document-editors.ts) | everything around the editor is there: opening, saving, conflicts, moving. An editor gets text and reports text |
 | #607 transfer | copying through the contract; a test does it for documents | assets, history (by saving old texts in order), checking before switching |
 
 If one of them needs a promise this contract does not make, change the contract and its suite, not only the adapter.

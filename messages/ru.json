@@ -6534,6 +6534,7 @@
 	"workspace_local_project_restore": "Вернуть последний список",
 	"workspace_local_project_twice": "«{name}» есть здесь дважды, вероятно, это копия. Уберите одну из папок и обновите список.",
 	"workspace_local_untitled": "Без названия",
+	"workspace_local_new_document": "Новый документ",
 	"workspace_local_new_folder": "Новая папка",
 	"workspace_local_copy": "{name} копия",
 	"workspace_local_empty_folder": "Пустая папка существует только в этой вкладке, пока в ней нет документа.",

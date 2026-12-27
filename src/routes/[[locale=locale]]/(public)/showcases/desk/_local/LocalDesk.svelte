@@ -89,6 +89,7 @@ function reopenDocuments(ready: DockState) {
 
 function closed(panel: PanelDefinition, restore: () => void) {
 	const id = documentOf(panel);
+	if (id && !session.documents.has(id)) return;
 	const undo = () => {
 		if (!id || session.openDocument(id)) restore();
 	};

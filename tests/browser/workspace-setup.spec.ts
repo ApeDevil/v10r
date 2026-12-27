@@ -3,7 +3,7 @@ import { expect, test } from './fixed-conditions.ts';
 
 /**
  * The folders here are real browser handles in the browser's private storage, so no native window opens. The native
- * windows are covered by `scripts/workspace/setup-dialog/probe.ts`. Needs the dev server: no page has the dialog yet.
+ * windows are covered by `scripts/workspace/setup-dialog/probe.ts`. Needs the dev server, which serves the fixture; `desk-local.spec.ts` uses the dialog where it lives.
  */
 interface SetupWindow {
 	picks: (string | null)[];
