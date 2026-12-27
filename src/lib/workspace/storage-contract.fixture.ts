@@ -1,0 +1,230 @@
+import { describe, expect, it } from 'vitest';
+import {
+	type DocumentId,
+	newAssetId,
+	newDocumentId,
+	newProjectId,
+	newWriterId,
+	type ProjectId,
+	type RevisionToken,
+} from './identity.ts';
+import type { StorageAnswer, StorageOperation, WorkspaceStorage } from './storage.ts';
+
+export function accepted<T>(answer: StorageAnswer<T>): T {
+	if (answer.status !== 'done') throw new Error(`refused: ${answer.reason}`);
+	return answer.value;
+}
+
+export const refusalOf = (answer: StorageAnswer<unknown>) => (answer.status === 'refused' ? answer.reason : 'done');
+
+export interface StorageUnderContract {
+	storage: WorkspaceStorage;
+	/** Opens the same stored workspace again, as after closing the page. Left out where nothing outlives the page. */
+	reopen?: () => Promise<WorkspaceStorage>;
+}
+
+const TEXTS = ['', 'plain', '\uFEFFwith a byte order mark', 'line\r\nends\n', 'Grüße, 日本語, 👩‍🔬\u0000'];
+
+/** Every storage of a portable workspace passes this suite; what it does not support, it has to refuse cleanly. */
+export function describeWorkspaceStorage(name: string, open: () => Promise<StorageUnderContract>) {
+	async function withProject() {
+		const opened = await open();
+		const project = newProjectId();
+		accepted(await opened.storage.createProject({ id: project, name: 'Research' }));
+		return { ...opened, project };
+	}
+
+	async function withDocument(content = 'first') {
+		const opened = await withProject();
+		const document = newDocumentId();
+		const revision = accepted(
+			await opened.storage.createDocument(opened.project, { id: document, path: 'notes/plan.md' }, content),
+		);
+		return { ...opened, ref: { project: opened.project, document }, revision };
+	}
+
+	const supports = (storage: WorkspaceStorage, operation: StorageOperation) =>
+		storage.capabilities.operations.has(operation);
+
+	describe(`${name} keeps the workspace storage contract`, () => {
+		it('stores text unchanged', async () => {
+			const { storage, ref, revision } = await withDocument();
+			let expected = revision;
+			for (const text of TEXTS) {
+				expected = accepted(await storage.saveDocument(ref, text, expected));
+				expect(accepted(await storage.readDocument(ref))).toEqual({ content: text, revision: expected });
+			}
+		});
+
+		it('refuses a stale save and changes nothing', async () => {
+			const { storage, ref, revision } = await withDocument();
+			const second = accepted(await storage.saveDocument(ref, 'second', revision));
+			expect(await storage.saveDocument(ref, 'stale', revision)).toEqual({
+				status: 'refused',
+				reason: 'conflict',
+				stored: 'unchanged',
+			});
+			expect(accepted(await storage.readDocument(ref))).toEqual({ content: 'second', revision: second });
+		});
+
+		it('lets one of two simultaneous saves win and refuses the other', async () => {
+			const { storage, ref, revision } = await withDocument();
+			const answers = await Promise.all(
+				['left', 'right'].map((content) => storage.saveDocument(ref, content, revision)),
+			);
+			expect(answers.map(refusalOf).sort()).toEqual(['conflict', 'done']);
+			const winner = answers.findIndex((answer) => answer.status === 'done');
+			expect(accepted(await storage.readDocument(ref)).content).toBe(['left', 'right'][winner]);
+		});
+
+		it('gives a new revision to every save, also when the text returns to an earlier one', async () => {
+			const { storage, ref, revision } = await withDocument('same');
+			const changed = accepted(await storage.saveDocument(ref, 'other', revision));
+			const returned = accepted(await storage.saveDocument(ref, 'same', changed));
+			expect(new Set([revision, changed, returned]).size).toBe(3);
+			expect(refusalOf(await storage.saveDocument(ref, 'late', revision))).toBe('conflict');
+		});
+
+		it('refuses text that UTF-8 cannot carry and text over its limit', async () => {
+			const { storage, ref, revision } = await withDocument();
+			expect(refusalOf(await storage.saveDocument(ref, 'half \uD83D', revision))).toBe('invalid-content');
+			const tooLong = 'x'.repeat(storage.capabilities.maxDocumentBytes + 1);
+			expect(refusalOf(await storage.saveDocument(ref, tooLong, revision))).toBe('too-large');
+			expect(accepted(await storage.readDocument(ref))).toEqual({ content: 'first', revision });
+		});
+
+		it('refuses unsafe, taken and colliding paths and used identities', async () => {
+			const { storage, project, ref } = await withDocument();
+			const create = async (path: string, id: DocumentId = newDocumentId()) =>
+				refusalOf(await storage.createDocument(project, { id, path }, 'new'));
+			for (const path of ['../outside.md', '/etc/passwd.md', '.hidden.md', 'aux.txt', 'project.json', 'a.exe'])
+				expect(await create(path)).toBe('invalid-path');
+			for (const path of ['notes/plan.md', 'Notes/PLAN.md', 'notes/plan.md/part.md'])
+				expect(await create(path)).toBe('path-taken');
+			expect(await create('notes/other.md', ref.document)).toBe('identity-taken');
+			expect(accepted(await storage.openProject(project)).documents).toEqual([
+				{ id: ref.document, path: 'notes/plan.md' },
+			]);
+			expect(accepted(await storage.readDocument(ref)).content).toBe('first');
+		});
+
+		it('keeps identity and content when a document moves', async ({ skip }) => {
+			const { storage, project, ref } = await withDocument();
+			if (!supports(storage, 'move-document')) return skip();
+			const revision = accepted(await storage.moveDocument(ref, 'archive/plan.md'));
+			expect(accepted(await storage.readDocument(ref))).toEqual({ content: 'first', revision });
+			accepted(await storage.moveDocument(ref, 'archive/Plan.md'));
+			expect(accepted(await storage.readDocument(ref)).content).toBe('first');
+			const contents = accepted(await storage.openProject(project));
+			expect(contents.documents).toEqual([{ id: ref.document, path: 'archive/Plan.md' }]);
+			expect([contents.missing, contents.unlisted]).toEqual([[], []]);
+		});
+
+		it('deletes only the revision the person saw', async ({ skip }) => {
+			const { storage, project, ref, revision } = await withDocument();
+			if (!supports(storage, 'delete-document')) return skip();
+			const second = accepted(await storage.saveDocument(ref, 'second', revision));
+			expect(refusalOf(await storage.deleteDocument(ref, revision))).toBe('conflict');
+			expect(accepted(await storage.readDocument(ref)).content).toBe('second');
+			accepted(await storage.deleteDocument(ref, second));
+			expect(refusalOf(await storage.readDocument(ref))).toBe('missing');
+			expect(accepted(await storage.openProject(project)).documents).toEqual([]);
+		});
+
+		it('keeps earlier revisions, newest first', async ({ skip }) => {
+			const { storage, ref, revision } = await withDocument();
+			if (!supports(storage, 'read-history')) return skip();
+			const second = accepted(await storage.saveDocument(ref, 'second', revision));
+			accepted(await storage.saveDocument(ref, 'third', second));
+			const earlier = accepted(await storage.earlierRevisions(ref));
+			expect(earlier).toHaveLength(2);
+			const texts = await Promise.all(
+				earlier.map(async (entry) => accepted(await storage.readRevision(ref, entry.revision))),
+			);
+			expect(texts).toEqual(['second', 'first']);
+			expect(refusalOf(await storage.readRevision(ref, 'never-issued' as RevisionToken))).toBe('missing');
+		});
+
+		it('keeps one recovery copy per writer and leaves the document alone', async ({ skip }) => {
+			const { storage, project, ref, revision } = await withDocument();
+			if (!supports(storage, 'keep-recovery')) return skip();
+			const [mine, theirs] = [newWriterId(), newWriterId()];
+			const copy = { document: ref.document, base: revision };
+			accepted(await storage.keepRecovery(project, { ...copy, writer: mine, content: 'older' }));
+			accepted(await storage.keepRecovery(project, { ...copy, writer: mine, content: 'mine' }));
+			accepted(await storage.keepRecovery(project, { ...copy, writer: theirs, content: 'theirs' }));
+			const found = accepted(await storage.recoveryCopies(project));
+			expect(found.copies.map(({ content }) => content).sort()).toEqual(['mine', 'theirs']);
+			accepted(await storage.dropRecovery(ref, mine));
+			expect(accepted(await storage.recoveryCopies(project)).copies).toEqual([
+				{ ...copy, writer: theirs, content: 'theirs' },
+			]);
+			expect(accepted(await storage.readDocument(ref))).toEqual({ content: 'first', revision });
+		});
+
+		it('returns assets byte for byte and never replaces one', async ({ skip }) => {
+			const { storage, project } = await withProject();
+			if (!supports(storage, 'add-asset')) return skip();
+			const id = newAssetId();
+			const bytes = new Uint8Array([0, 255, 137, 80, 13, 10]);
+			const entry = accepted(await storage.addAsset(project, { id, path: 'images/chart.png' }, bytes));
+			expect(entry.bytes).toBe(6);
+			expect([...accepted(await storage.readAsset(project, id))]).toEqual([...bytes]);
+			expect(refusalOf(await storage.addAsset(project, { id, path: 'images/new.png' }, bytes))).toBe('identity-taken');
+			const other = { id: newAssetId(), path: 'images/chart.png' };
+			expect(refusalOf(await storage.addAsset(project, other, bytes))).toBe('path-taken');
+			expect(accepted(await storage.openProject(project)).assets).toEqual([entry]);
+		});
+
+		it('keeps projects apart', async () => {
+			const { storage, ref } = await withDocument();
+			const other: ProjectId = newProjectId();
+			accepted(await storage.createProject({ id: other, name: 'Research' }));
+			accepted(await storage.createDocument(other, { id: ref.document, path: 'notes/plan.md' }, 'copy'));
+			expect(accepted(await storage.readDocument(ref)).content).toBe('first');
+			expect(refusalOf(await storage.createProject({ id: other, name: 'Again' }))).toBe('identity-taken');
+			expect(accepted(await storage.projects())).toEqual([
+				{ state: 'ready', id: ref.project, name: 'Research' },
+				{ state: 'ready', id: other, name: 'Research' },
+			]);
+		});
+
+		it('finds everything again after reopening', async ({ skip }) => {
+			const { storage, reopen, ref, revision } = await withDocument();
+			if (!reopen) return skip();
+			const saved = accepted(await storage.saveDocument(ref, 'kept', revision));
+			const again = await reopen();
+			expect(again.workspace).toBe(storage.workspace);
+			expect(accepted(await again.readDocument(ref))).toEqual({ content: 'kept', revision: saved });
+			expect(refusalOf(await again.saveDocument(ref, 'stale', revision))).toBe('conflict');
+		});
+
+		it('refuses every operation it does not list, and changes nothing', async () => {
+			const { storage, project, ref, revision } = await withDocument();
+			const attempts: Record<StorageOperation, () => Promise<StorageAnswer<unknown>>> = {
+				'create-project': () => storage.createProject({ id: newProjectId(), name: 'Other' }),
+				'rename-project': () => storage.renameProject(project, 'Other'),
+				'create-document': () => storage.createDocument(project, { id: newDocumentId(), path: 'b.md' }, ''),
+				'save-document': () => storage.saveDocument(ref, 'changed', revision),
+				'move-document': () => storage.moveDocument(ref, 'c.md'),
+				'delete-document': () => storage.deleteDocument(ref, revision),
+				'adopt-document': () => storage.adoptDocument(project, { id: newDocumentId(), path: 'd.md' }),
+				'forget-missing-document': () => storage.forgetMissingDocument(ref),
+				'add-asset': () => storage.addAsset(project, { id: newAssetId(), path: 'e.png' }, new Uint8Array(1)),
+				'delete-asset': () => storage.deleteAsset(project, newAssetId()),
+				'read-history': () => storage.earlierRevisions(ref),
+				'keep-recovery': () => storage.recoveryCopies(project),
+			};
+			const before = accepted(await storage.openProject(project));
+			for (const [operation, attempt] of Object.entries(attempts)) {
+				if (supports(storage, operation as StorageOperation)) continue;
+				expect([operation, await attempt()]).toEqual([
+					operation,
+					{ status: 'refused', reason: 'unsupported', stored: 'unchanged' },
+				]);
+			}
+			expect(accepted(await storage.openProject(project))).toEqual(before);
+			expect(accepted(await storage.readDocument(ref))).toEqual({ content: 'first', revision });
+		});
+	});
+}

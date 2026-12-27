@@ -19,7 +19,7 @@ interface EntryEvent {
 	request: Request;
 	locals: App.Locals;
 }
-export type Handler = (event: EntryEvent) => Promise<object>;
+type Handler = (event: EntryEvent) => Promise<object>;
 
 const BODIES = {
 	form: (title: string) => new URLSearchParams({ title }),
