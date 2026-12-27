@@ -1,0 +1,32 @@
+import { createFileStorage } from './file-storage.ts';
+import { createFolderFiles } from './folder-files.ts';
+import type { WorkspaceId } from './identity.ts';
+import { STORAGE_OPERATIONS, type StorageCapabilities, type WorkspaceStorage } from './storage.ts';
+
+const HISTORY_REVISIONS = 10;
+const HISTORY_BYTES = 20_000_000;
+
+/** Chrome on Android writes straight into the file, so an interrupted save there can damage it. */
+export const folderReplacement = (userAgent = navigator.userAgent): StorageCapabilities['replacement'] =>
+	/\bAndroid\b/.test(userAgent) ? 'none' : 'atomic';
+
+export const createFolderStorage = (
+	folder: FileSystemDirectoryHandle,
+	workspace: WorkspaceId,
+	limits: Partial<Pick<StorageCapabilities, 'maxDocumentBytes' | 'maxAssetBytes'>> = {},
+): WorkspaceStorage =>
+	createFileStorage({
+		files: createFolderFiles(folder),
+		workspace,
+		historyRevisions: HISTORY_REVISIONS,
+		historyBytes: HISTORY_BYTES,
+		capabilities: {
+			operations: new Set(STORAGE_OPERATIONS),
+			lasting: 'stored',
+			replacement: folderReplacement(),
+			staleWriters: 'checked',
+			maxDocumentBytes: 20_000_000,
+			maxAssetBytes: 100_000_000,
+			...limits,
+		},
+	});

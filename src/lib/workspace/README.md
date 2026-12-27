@@ -5,8 +5,10 @@ Piece #601 of Adaptive Workspace & Resources (#597). It rests on what was found 
 [the Desk](../../../docs/blueprint/desk/workspace-audit.md), [folder access](../../../scripts/workspace/folder-access/README.md)
 and [storage formats](../../../scripts/perf/workspace-storage/README.md).
 
-**State.** Contracts, format 1 and a storage in memory that follows both. No page uses them yet. Nothing here has written
-to a real folder or a service. Nothing imports the Desk, Svelte, the network or browser storage.
+**State.** Contracts, format 1, a storage in memory and one in a folder the person chooses, with the dialog that sets it
+up ([`WorkspaceSetupDialog.svelte`](../components/workspace/WorkspaceSetupDialog.svelte)). No page offers the dialog yet.
+Nothing here imports the Desk, Svelte or the network. Only `remembered-folders.ts` uses browser storage, for a reference
+to the folder and never for anything in it.
 
 A *portable workspace* is not the Desk's `Workspace`, which is a saved panel layout.
 
@@ -21,7 +23,12 @@ A *portable workspace* is not the Desk's `Workspace`, which is a saved panel lay
 | `save-state.ts` | What an editor may say about a document: saved, unsaved, failed, unconfirmed, conflict |
 | `resource-policy.ts` | What is included, used and left, and whether a use fits |
 | `execution-policy.ts` | Where a job runs, and what a person agreed to |
-| `memory-storage.ts` | The reference storage, and the format as a map of files |
+| `workspace-files.ts` | `WorkspaceFiles`, the few file operations the format needs |
+| `file-storage.ts` | Format 1 on any `WorkspaceFiles`: every rule about projects, documents, history and recovery |
+| `memory-storage.ts` | Files in memory, for tests and work that lasts as long as the tab |
+| `folder-files.ts`, `folder-storage.ts` | Files in a chosen folder, and what such a storage can promise |
+| `folder-connection.ts` | Choosing, creating, opening and reconnecting a folder, before a storage exists |
+| `remembered-folders.ts` | The folders a person asked this browser to remember |
 | `storage-contract.fixture.ts` | The test suite every storage has to pass |
 
 ## The parts
@@ -122,6 +129,44 @@ A folder cannot change two files together. The order makes every stopping point 
 A move that changes only case must be a rename of the file. Writing the new name and removing the old one would delete
 the document on a disk that ignores case.
 
+## A folder on the person's disk
+
+`folder-connection.ts` turns a folder into a storage or into one code that says why not. Before the browser's own window
+opens, the dialog says that the folder holds the only copy, that backing it up is the person's job, and how far the
+permission reaches.
+
+| Way in | What it does | What it leaves alone |
+|---|---|---|
+| Create inside a chosen folder | Adds `Velociraptor`, or `Velociraptor 2` when that name holds something else | Everything beside it. It looks for `workspace.json` and for its own folder name, and lists nothing else |
+| Create in a folder made for it | Uses the chosen folder itself | A folder that holds anything is refused, by names only |
+| Open | Finds `workspace.json` in the folder or in its `Velociraptor`; opens a writer and drops it to see that saving is possible | Writes nothing |
+| Reconnect | Asks for access again, then compares the identity in the folder with the remembered one | A moved, emptied or replaced folder is refused before anything is written |
+
+- **Creating writes `workspace.json` and reads it back.** If that fails, the file and the folder it made are removed again.
+- **The chosen parent folder is not kept.** The connection and the remembered entry hold the workspace folder only. The
+  browser's permission is wider: Chrome keeps it for the parent, and lists the parent again when it asks on a later visit.
+  Only a folder made for the workspace avoids that, so the dialog offers it.
+- **Remembering is off until the person ticks it.** One IndexedDB entry holds the handle, the workspace's identity and a
+  date. Clearing site data, which signing out also does, removes the entry and leaves the folder as it is.
+- **Every operation checks the identity first.** A handle is a path, and access can still read `granted` for another
+  folder at the same place. If the identity is gone or different, the answer is `access-lost`.
+- **`cancelled` covers three things**, because the browser gives one answer for a closed window, a refused question and a
+  place it does not allow.
+- **A revision token** is the file's time and a hash of its content. If a disk records two saves at one time and the text
+  returned to an earlier state, both states share a token. Their text is the same.
+
+`folder-storage.test.ts` runs the contract on a pretend disk, with and without regard for case. The real windows, a real
+folder, withdrawn access, a browser restart and a moved folder run in
+[`setup-dialog/probe.ts`](../../../scripts/workspace/setup-dialog/probe.ts) (Chrome 159 on Linux, 27 December 2026):
+
+```bash
+bun run dev   # in another terminal, with a .env
+node --experimental-strip-types scripts/workspace/setup-dialog/probe.ts --shots <directory>
+```
+
+Not tried: Windows, macOS, phones, synchronized folders. On Android the storage reports `replacement: 'none'`, and the
+dialog says that an interrupted save can damage a file. Interrupted saves, two tabs and a full disk are for #603.
+
 ## What an editor may say
 
 `save-state.ts` turns the answers of a storage into one status:
@@ -154,11 +199,11 @@ The policy decides, it does not count. Recording use so that a repeated request 
 
 | Piece | Implements | Left open here |
 |---|---|---|
-| #602 folder | `WorkspaceStorage` on a folder handle | telling cancelled, denied, moved and replaced folders apart before a storage exists |
-| #603 saving | promises 1 to 3 on a disk, bounded history, migration step 3 | exclusive writers, two tabs, damaged files, the limits of history |
+| #603 saving | promises 1 to 3 on a disk, bounded history, migration step 3 | taking turns between two tabs (`inTurn` covers one connection), damaged files, the limits of history |
 | #604 export | the format in one file | safe unpacking, digests of documents, projects larger than memory |
 | #605 execution | the runner behind `decideExecution` | progress and cancelling |
 | #606 managed | `WorkspaceStorage` on a service | counting use |
+| #608 Desk | the dialog and the connection in Local mode | naming the remembered folder on `/privacy`, reconnecting after `access-lost` |
 | #607 transfer | copying through the contract; a test does it for documents | assets, history (by saving old texts in order), checking before switching |
 
 If one of them needs a promise this contract does not make, change the contract and its suite, not only the adapter.
