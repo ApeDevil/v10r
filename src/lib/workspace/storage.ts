@@ -15,6 +15,9 @@ export const STORAGE_OPERATIONS = [
 	'delete-asset',
 	'read-history',
 	'keep-recovery',
+	'check-document',
+	'restore-document',
+	'restore-project',
 ] as const;
 export type StorageOperation = (typeof STORAGE_OPERATIONS)[number];
 
@@ -60,7 +63,9 @@ export type StorageAnswer<T> = { status: 'done'; value: T } | StorageRefusal;
 export type ProjectSummary =
 	| { state: 'ready'; id: ProjectId; name: string }
 	| { state: 'duplicate-project'; id: ProjectId; name: string }
-	| { state: 'damaged' | 'newer-format' };
+	/** `restorable` is the project as this storage last wrote it, when that copy can be read. */
+	| { state: 'damaged'; restorable: { id: ProjectId; name: string } | null }
+	| { state: 'newer-format' };
 
 export interface ProjectContents {
 	id: ProjectId;
@@ -83,6 +88,18 @@ export interface EarlierRevision {
 	bytes: number;
 }
 
+export interface DocumentCheck {
+	/**
+	 * `as-saved`: exactly what the last save wrote.
+	 * `save-unfinished`: the last save never reached the document.
+	 * `differs`: another program changed it, or a save was cut off where `replacement` is `none`.
+	 * `no-record`: not saved here yet, or its helpers are gone.
+	 */
+	state: 'as-saved' | 'save-unfinished' | 'differs' | 'no-record' | 'damaged' | 'missing';
+	/** The text of the last save that was begun. */
+	lastSave: string | null;
+}
+
 export interface FoundRecoveryCopies {
 	copies: readonly RecoveryCopy[];
 	/** Copies that are there and cannot be read. They are kept. */
@@ -97,11 +114,23 @@ export interface WorkspaceStorage {
 	openProject(project: ProjectId): Promise<StorageAnswer<ProjectContents>>;
 	createProject(project: { id: ProjectId; name: string }): Promise<StorageAnswer<null>>;
 	renameProject(project: ProjectId, name: string): Promise<StorageAnswer<null>>;
+	/**
+	 * Puts back the last known list of a project whose own file is damaged or gone, and keeps the damaged one as a helper.
+	 * Refuses with `conflict` while the project can be read.
+	 */
+	restoreProject(project: ProjectId): Promise<StorageAnswer<null>>;
 
 	readDocument(ref: DocumentRef): Promise<StorageAnswer<StoredDocument>>;
 	createDocument(project: ProjectId, entry: DocumentEntry, content: string): Promise<StorageAnswer<RevisionToken>>;
 	/** Refuses with `conflict`, changing nothing, unless the document is still at `expected`. */
 	saveDocument(ref: DocumentRef, content: string, expected: RevisionToken): Promise<StorageAnswer<RevisionToken>>;
+	/** Compares the document with the last save. Changes nothing. */
+	checkDocument(ref: DocumentRef): Promise<StorageAnswer<DocumentCheck>>;
+	/**
+	 * Writes the text the person chose where the document is damaged or missing. Refuses with `conflict` while it can be
+	 * read, because then `saveDocument` can protect what is there.
+	 */
+	restoreDocument(ref: DocumentRef, content: string): Promise<StorageAnswer<RevisionToken>>;
 	/** The document keeps its identity, content and history. */
 	moveDocument(ref: DocumentRef, path: string): Promise<StorageAnswer<RevisionToken>>;
 	/** Also deletes its history and recovery copies. */
@@ -123,7 +152,7 @@ export interface WorkspaceStorage {
 	): Promise<StorageAnswer<AssetEntry>>;
 	deleteAsset(project: ProjectId, asset: AssetId): Promise<StorageAnswer<null>>;
 
-	/** Newest first. Bounded, so an old revision may be gone. */
+	/** Newest first, also for a damaged or missing document. Bounded, so an old revision may be gone. */
 	earlierRevisions(ref: DocumentRef): Promise<StorageAnswer<EarlierRevision[]>>;
 	readRevision(ref: DocumentRef, revision: RevisionToken): Promise<StorageAnswer<string>>;
 

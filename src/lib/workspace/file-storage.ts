@@ -22,7 +22,9 @@ import {
 	projectFolderName,
 } from './portable-path.ts';
 import { parseRecoveryCopy, recoveryCopyText } from './recovery-copy.ts';
+import { parseSaveRecord, type SaveRecord, saveRecordText } from './save-record.ts';
 import type {
+	DocumentCheck,
 	EarlierRevision,
 	FoundRecoveryCopies,
 	ProjectContents,
@@ -45,8 +47,8 @@ const PROJECTS = 'projects';
 /** UTF-8 needs at most three bytes for one UTF-16 code unit. */
 const MAX_MANIFEST_BYTES = MAX_MANIFEST_CHARACTERS * 3;
 /** JSON writes one control character as six bytes. */
-const RECOVERY_BYTES_PER_DOCUMENT_BYTE = 6;
-const RECOVERY_ENVELOPE_BYTES = 1000;
+const HELPER_BYTES_PER_DOCUMENT_BYTE = 6;
+const HELPER_ENVELOPE_BYTES = 1000;
 
 /** `before`: nothing is written. `answer-lost`: everything is written and the caller is not told. */
 export type WriteFault = { when: 'before'; reason: 'no-space' | 'access-lost' | 'failed' } | { when: 'answer-lost' };
@@ -58,12 +60,30 @@ export interface FileStorageOptions {
 	capabilities: StorageCapabilities;
 	historyRevisions: number;
 	historyBytes: number;
+	/** Tests hand in a reader that knows an older format. */
+	parseProject?: (text: string) => ParsedManifest<ProjectManifest>;
 	fault?: (operation: StorageOperation) => WriteFault | null;
+}
+
+interface ReadManifest<T> {
+	/** Null when the file was too large to read. */
+	file: WorkspaceFile | null;
+	parsed: ParsedManifest<T>;
 }
 
 interface LocatedProject {
 	folder: string;
 	manifest: ProjectManifest;
+	migratedFrom: number | null;
+	file: WorkspaceFile;
+}
+
+interface FoundProject {
+	folder: string;
+	/** Null when the project file is gone. */
+	main: ReadManifest<ProjectManifest> | null;
+	/** The list as last written, read only when the project file itself cannot be used. */
+	lastKnown: ProjectManifest | null;
 }
 
 type FileChanges = Pick<WorkspaceFiles, 'create' | 'replace' | 'respell' | 'remove'>;
@@ -92,30 +112,43 @@ function documentContent(file: WorkspaceFile) {
 
 /** Format 1 on any files: one ordinary file per document, a manifest per project, helpers apart. */
 export function createFileStorage(options: FileStorageOptions): WorkspaceStorage {
-	const { files, capabilities, historyRevisions, historyBytes } = options;
+	const { files, capabilities, historyRevisions, historyBytes, parseProject = parseProjectManifest } = options;
+	const supports = (operation: StorageOperation) => capabilities.operations.has(operation);
 
 	/** A place that can no longer show this workspace's identity is never read from or written to. */
 	async function requireWorkspace() {
-		const parsed = await readManifestFile(WORKSPACE_MANIFEST_NAME, parseWorkspaceManifest);
-		if (!parsed) throw refuse('access-lost');
+		const read = await readManifestFile(WORKSPACE_MANIFEST_NAME, parseWorkspaceManifest);
+		if (!read) throw refuse('access-lost');
+		const { parsed } = read;
 		if (!parsed.ok) throw refuse(parsed.problem === 'newer-format' ? 'newer-format' : 'damaged');
 		if (parsed.manifest.id !== options.workspace) throw refuse('access-lost');
 	}
 
-	const answer = <T>(work: () => Promise<T>): Promise<StorageAnswer<T>> =>
-		files.inTurn(async () => {
-			try {
+	async function answer<T>(work: () => Promise<T>): Promise<StorageAnswer<T>> {
+		try {
+			const value = await files.inTurn(async () => {
 				await requireWorkspace();
-				return { status: 'done', value: await work() };
-			} catch (error) {
-				if (!(error instanceof WorkspaceFileProblem)) throw error;
-				return { status: 'refused', reason: error.reason, stored: error.stored };
-			}
-		});
+				return work();
+			});
+			return { status: 'done', value };
+		} catch (error) {
+			if (!(error instanceof WorkspaceFileProblem)) throw error;
+			return { status: 'refused', reason: error.reason, stored: error.stored };
+		}
+	}
 
 	const requireOperation = (operation: StorageOperation) => {
-		if (!capabilities.operations.has(operation)) throw refuse('unsupported');
+		if (!supports(operation)) throw refuse('unsupported');
 	};
+
+	/** A helper whose write is in doubt says nothing about the documents. */
+	async function withoutDoubt<Done>(work: () => Promise<Done>) {
+		try {
+			return await work();
+		} catch (error) {
+			throw error instanceof WorkspaceFileProblem ? refuse(error.reason) : error;
+		}
+	}
 
 	/** `prepare` checks and may refuse; the function it returns writes. Once one file changed, a problem leaves `unknown`. */
 	const write = <T>(
@@ -131,8 +164,9 @@ export function createFileStorage(options: FileStorageOptions): WorkspaceStorage
 			const noting =
 				<Rest extends unknown[], Done>(act: (path: string, ...rest: Rest) => Promise<Done>) =>
 				async (path: string, ...rest: Rest) => {
+					if (isHelper(path)) return withoutDoubt(() => act(path, ...rest));
 					const done = await act(path, ...rest);
-					changed ||= !isHelper(path);
+					changed = true;
 					return done;
 				};
 			let value: T;
@@ -154,34 +188,55 @@ export function createFileStorage(options: FileStorageOptions): WorkspaceStorage
 	const projectFolders = async () => (await files.folders(PROJECTS)).map((name) => `${PROJECTS}/${name}`);
 
 	/** Null when there is no such file. */
-	async function readManifestFile<T>(path: string, parse: (text: string) => ParsedManifest<T>) {
+	async function readManifestFile<T>(
+		path: string,
+		parse: (text: string) => ParsedManifest<T>,
+	): Promise<ReadManifest<T> | null> {
 		const size = await files.bytes(path);
 		if (size === null) return null;
-		if (size > MAX_MANIFEST_BYTES) return { ok: false as const, problem: 'too-large' as const };
+		if (size > MAX_MANIFEST_BYTES) return { file: null, parsed: { ok: false, problem: 'too-large' } };
 		const file = await files.read(path, MAX_MANIFEST_BYTES);
-		return file && parse(decodeDocumentText(file.content) ?? '');
+		return file && { file, parsed: parse(decodeDocumentText(file.content) ?? '') };
 	}
 
-	async function readProjects() {
-		const found: { folder: string; parsed: ParsedManifest<ProjectManifest> }[] = [];
+	const helperPath = (folder: string, name: string) => `${folder}/${HELPER_FOLDER_NAME}/${name}`;
+	const lastKnownPath = (folder: string) => helperPath(folder, PROJECT_MANIFEST_NAME);
+	const manifestPath = (folder: string) => `${folder}/${PROJECT_MANIFEST_NAME}`;
+
+	async function readProjects(): Promise<FoundProject[]> {
+		const found: FoundProject[] = [];
 		for (const folder of await projectFolders()) {
-			const parsed = await readManifestFile(`${folder}/${PROJECT_MANIFEST_NAME}`, parseProjectManifest);
-			if (parsed) found.push({ folder, parsed });
+			const main = await readManifestFile(manifestPath(folder), parseProject);
+			const usable = main && (main.parsed.ok || main.parsed.problem === 'newer-format');
+			const copy =
+				usable || !supports('restore-project') ? null : await readManifestFile(lastKnownPath(folder), parseProject);
+			const lastKnown = copy?.parsed.ok ? copy.parsed.manifest : null;
+			if (main || lastKnown) found.push({ folder, main, lastKnown });
 		}
 		return found;
 	}
 
+	const readable = ({ folder, main }: FoundProject): LocatedProject[] =>
+		main?.file && main.parsed.ok ? [{ folder, file: main.file, ...main.parsed }] : [];
+
 	async function locate(project: ProjectId): Promise<LocatedProject> {
-		const found = (await readProjects()).flatMap(({ folder, parsed }) =>
-			parsed.ok && parsed.manifest.id === project ? [{ folder, manifest: parsed.manifest }] : [],
-		);
-		if (found.length === 0) throw refuse('missing');
+		const projects = await readProjects();
+		const found = projects.flatMap(readable).filter(({ manifest }) => manifest.id === project);
 		if (found.length > 1) throw refuse('duplicate-project');
-		return found[0];
+		if (found.length === 1) return found[0];
+		if (projects.some(({ lastKnown }) => lastKnown?.id === project)) throw refuse('damaged');
+		const newer = projects.some(({ main }) => main && !main.parsed.ok && main.parsed.problem === 'newer-format');
+		throw refuse(newer ? 'newer-format' : 'missing');
 	}
 
-	const storeManifest = (change: FileChanges, { folder }: LocatedProject, manifest: ProjectManifest) =>
-		change.replace(`${folder}/${PROJECT_MANIFEST_NAME}`, projectBytes(manifest));
+	async function storeManifest(change: FileChanges, located: LocatedProject, manifest: ProjectManifest) {
+		const { folder, file, migratedFrom } = located;
+		const bytes = projectBytes(manifest);
+		if (migratedFrom !== null)
+			await change.replace(helperPath(folder, `project.format-${migratedFrom}.json`), file.content);
+		if (supports('restore-project')) await change.replace(lastKnownPath(folder), bytes);
+		await change.replace(manifestPath(folder), bytes, file.revision);
+	}
 
 	async function locateDocument(ref: DocumentRef) {
 		const project = await locate(ref.project);
@@ -235,6 +290,9 @@ export function createFileStorage(options: FileStorageOptions): WorkspaceStorage
 	}
 
 	const historyFolder = (folder: string, document: DocumentId) => `${folder}/${HELPER_FOLDER_NAME}/history/${document}`;
+	const saveRecordFolder = (folder: string, document: DocumentId) =>
+		`${folder}/${HELPER_FOLDER_NAME}/saves/${document}`;
+	const saveRecordPath = (folder: string, document: DocumentId) => `${saveRecordFolder(folder, document)}/last.json`;
 	const recoveryFolder = (folder: string) => `${folder}/${HELPER_FOLDER_NAME}/recovery`;
 	const recoveryPath = (folder: string, document: DocumentId, writer: WriterId) =>
 		`${recoveryFolder(folder)}/${document}/${writer}.json`;
@@ -242,25 +300,66 @@ export function createFileStorage(options: FileStorageOptions): WorkspaceStorage
 	async function removeHelpers(folder: string, document: DocumentId) {
 		await files.removeHelpers(historyFolder(folder, document));
 		await files.removeHelpers(`${recoveryFolder(folder)}/${document}`);
+		await files.removeHelpers(saveRecordFolder(folder, document));
 	}
 
 	const newestFirst = async (history: string) => (await files.list(history)).sort().reverse();
 
-	async function keepRevision(folder: string, document: DocumentId, file: WorkspaceFile) {
-		const history = historyFolder(folder, document);
-		await files.replace(`${history}/${file.revision}.txt`, file.content);
+	/** A file from elsewhere can carry an old date, so the revision just kept counts first wherever its name sorts. */
+	async function trimHistory(history: string, latest: string) {
+		const others = (await newestFirst(history)).filter((path) => path !== latest);
 		let bytes = 0;
-		for (const [age, path] of (await newestFirst(history)).entries()) {
+		for (const [age, path] of [latest, ...others].entries()) {
 			bytes += (await files.bytes(path)) ?? 0;
 			if (age > 0 && (age >= historyRevisions || bytes > historyBytes)) await files.remove(path);
 		}
 	}
 
-	async function readRecovery(path: string) {
-		const limit = capabilities.maxDocumentBytes * RECOVERY_BYTES_PER_DOCUMENT_BYTE + RECOVERY_ENVELOPE_BYTES;
+	/** Keeps what is there, then the text on its way, then changes the document. Every stop leaves a readable text. */
+	async function commitDocument(
+		change: FileChanges,
+		{ path, folder, document }: { path: string; folder: string; document: DocumentId },
+		replaced: WorkspaceFile | null,
+		content: string,
+		bytes: Uint8Array,
+	): Promise<RevisionToken> {
+		const history = historyFolder(folder, document);
+		const kept = replaced && `${history}/${replaced.revision}.txt`;
+		if (kept) await change.replace(kept, replaced.content);
+		if (supports('check-document')) {
+			const base = replaced && (await contentSha256(replaced.content));
+			const record = saveRecordText({ base, sha256: await contentSha256(bytes), content });
+			await change.replace(saveRecordPath(folder, document), new TextEncoder().encode(record));
+		}
+		const revision = replaced ? await change.replace(path, bytes, replaced.revision) : await change.create(path, bytes);
+		if (kept) {
+			try {
+				await trimHistory(history, kept);
+			} catch (error) {
+				if (!(error instanceof WorkspaceFileProblem)) throw error;
+			}
+		}
+		return revision;
+	}
+
+	/** Null when the helper is missing or too large to be ours. */
+	async function readHelper(path: string) {
+		const limit = capabilities.maxDocumentBytes * HELPER_BYTES_PER_DOCUMENT_BYTE + HELPER_ENVELOPE_BYTES;
 		if (((await files.bytes(path)) ?? 0) > limit) return null;
 		const file = await files.read(path, limit);
-		return file && parseRecoveryCopy(decodeDocumentText(file.content) ?? '');
+		return file && (decodeDocumentText(file.content) ?? '');
+	}
+
+	async function readRecovery(path: string) {
+		const text = await readHelper(path);
+		return text === null ? null : parseRecoveryCopy(text);
+	}
+
+	async function readSaveRecord(folder: string, document: DocumentId): Promise<SaveRecord | null> {
+		const text = await readHelper(saveRecordPath(folder, document));
+		const record = text === null ? null : parseSaveRecord(text);
+		const bytes = record && encodeDocumentText(record.content);
+		return bytes && (await contentSha256(bytes)) === record.sha256 ? record : null;
 	}
 
 	/** On a disk that ignores case, the file of `Notes/a.md` can be listed as `notes/a.md`. */
@@ -289,10 +388,14 @@ export function createFileStorage(options: FileStorageOptions): WorkspaceStorage
 		projects: () =>
 			answer(async () => {
 				const found = await readProjects();
-				return found.map(({ parsed }): ProjectSummary => {
-					if (!parsed.ok) return { state: parsed.problem === 'newer-format' ? 'newer-format' : 'damaged' };
-					const { id, name } = parsed.manifest;
-					const copies = found.filter((other) => other.parsed.ok && other.parsed.manifest.id === id);
+				const identities = found.flatMap(readable).map(({ manifest }) => manifest.id);
+				return found.map(({ main, lastKnown }): ProjectSummary => {
+					if (!main || !main.parsed.ok) {
+						if (main?.parsed.ok === false && main.parsed.problem === 'newer-format') return { state: 'newer-format' };
+						return { state: 'damaged', restorable: lastKnown && { id: lastKnown.id, name: lastKnown.name } };
+					}
+					const { id, name } = main.parsed.manifest;
+					const copies = identities.filter((identity) => identity === id);
 					return { state: copies.length > 1 ? 'duplicate-project' : 'ready', id, name };
 				});
 			}),
@@ -306,7 +409,7 @@ export function createFileStorage(options: FileStorageOptions): WorkspaceStorage
 
 		createProject: ({ id, name }) =>
 			write('create-project', async () => {
-				const taken = (await readProjects()).some(({ parsed }) => parsed.ok && parsed.manifest.id === id);
+				const taken = (await readProjects()).flatMap(readable).some(({ manifest }) => manifest.id === id);
 				if (taken) throw refuse('identity-taken');
 				const folder = `${PROJECTS}/${projectFolderName(name, await files.folders(PROJECTS))}`;
 				const project = { kind: 'portable-project' as const, format: PROJECT_FORMAT as 1, id, name };
@@ -320,9 +423,29 @@ export function createFileStorage(options: FileStorageOptions): WorkspaceStorage
 		renameProject: (project, name) =>
 			write('rename-project', async () => {
 				const located = await locate(project);
-				const bytes = projectBytes({ ...located.manifest, name });
+				const manifest = { ...located.manifest, name };
+				projectBytes(manifest);
 				return async (change) => {
-					await change.replace(`${located.folder}/${PROJECT_MANIFEST_NAME}`, bytes);
+					await storeManifest(change, located, manifest);
+					return null;
+				};
+			}),
+
+		restoreProject: (project) =>
+			write('restore-project', async () => {
+				const projects = await readProjects();
+				if (projects.flatMap(readable).some(({ manifest }) => manifest.id === project)) throw refuse('conflict');
+				const lost = projects.filter(({ lastKnown }) => lastKnown?.id === project);
+				if (lost.length > 1) throw refuse('duplicate-project');
+				const [{ folder, main, lastKnown } = { folder: '', main: null, lastKnown: null }] = lost;
+				if (!lastKnown) throw refuse('missing');
+				if (main && !main.file) throw refuse('too-large');
+				const bytes = projectBytes(lastKnown);
+				return async (change) => {
+					if (main?.file) {
+						await change.replace(helperPath(folder, 'project.damaged.json'), main.file.content);
+						await change.replace(manifestPath(folder), bytes, main.file.revision);
+					} else await change.create(manifestPath(folder), bytes);
 					return null;
 				};
 			}),
@@ -351,10 +474,33 @@ export function createFileStorage(options: FileStorageOptions): WorkspaceStorage
 			write('save-document', async () => {
 				const bytes = documentBytes(content);
 				const { project, path, file } = await requireRevision(ref, expected);
-				return async (change) => {
-					await keepRevision(project.folder, ref.document, file);
-					return change.replace(path, bytes);
-				};
+				const place = { path, folder: project.folder, document: ref.document };
+				return (change) => commitDocument(change, place, file, content, bytes);
+			}),
+
+		checkDocument: (ref) =>
+			answer(async (): Promise<DocumentCheck> => {
+				requireOperation('check-document');
+				const { project, path } = await locateDocument(ref);
+				const record = await readSaveRecord(project.folder, ref.document);
+				const lastSave = record?.content ?? null;
+				const file = await files.read(path, capabilities.maxDocumentBytes);
+				if (!file) return { state: 'missing', lastSave };
+				if (decodeDocumentText(file.content) === null) return { state: 'damaged', lastSave };
+				if (!record) return { state: 'no-record', lastSave };
+				const found = await contentSha256(file.content);
+				if (found === record.sha256) return { state: 'as-saved', lastSave };
+				return { state: found === record.base ? 'save-unfinished' : 'differs', lastSave };
+			}),
+
+		restoreDocument: (ref, content) =>
+			write('restore-document', async () => {
+				const bytes = documentBytes(content);
+				const { project, path } = await locateDocument(ref);
+				const file = await files.read(path, capabilities.maxDocumentBytes);
+				if (file && decodeDocumentText(file.content) !== null) throw refuse('conflict');
+				const place = { path, folder: project.folder, document: ref.document };
+				return (change) => commitDocument(change, place, file, content, bytes);
 			}),
 
 		moveDocument: (ref, target) =>
@@ -384,7 +530,7 @@ export function createFileStorage(options: FileStorageOptions): WorkspaceStorage
 					}
 					const revision = await change.create(targetPath, file.content);
 					await storeManifest(change, project, manifest);
-					await change.remove(path);
+					await change.remove(path, file.revision);
 					return revision;
 				};
 			}),
@@ -395,7 +541,7 @@ export function createFileStorage(options: FileStorageOptions): WorkspaceStorage
 				const documents = project.manifest.documents.filter(({ id }) => id !== ref.document);
 				return async (change) => {
 					await storeManifest(change, project, { ...project.manifest, documents });
-					await change.remove(path);
+					await change.remove(path, expected);
 					await removeHelpers(project.folder, ref.document);
 					return null;
 				};
@@ -477,7 +623,7 @@ export function createFileStorage(options: FileStorageOptions): WorkspaceStorage
 		earlierRevisions: (ref) =>
 			answer(async (): Promise<EarlierRevision[]> => {
 				requireOperation('read-history');
-				const { project } = await openDocument(ref);
+				const { project } = await locateDocument(ref);
 				const history = historyFolder(project.folder, ref.document);
 				const revisions: EarlierRevision[] = [];
 				for (const path of await newestFirst(history)) {
@@ -490,7 +636,7 @@ export function createFileStorage(options: FileStorageOptions): WorkspaceStorage
 		readRevision: (ref, revision) =>
 			answer(async () => {
 				requireOperation('read-history');
-				const { project } = await openDocument(ref);
+				const { project } = await locateDocument(ref);
 				const path = (await newestFirst(historyFolder(project.folder, ref.document))).find((kept) =>
 					kept.endsWith(`/${revision}.txt`),
 				);

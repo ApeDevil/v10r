@@ -95,5 +95,5 @@ const { storage, usage } = await connectManagedStorage(service);
 
 - Earlier revisions, recovery copies, names and project files are not counted. A real service has to bound them itself; the stand-in bounds only revisions.
 - The stand-in forgets everything with the page, so its `lasting` is `tab` and its documents are never called saved.
-- Adopting and forgetting files is `unsupported`: nobody else can put files into a service.
+- Adopting, forgetting, checking and restoring files is `unsupported`: nobody else can change files in a service.
 - Not tried: a real connection, two processes, a database, or real accounts.

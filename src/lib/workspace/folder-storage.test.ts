@@ -89,7 +89,7 @@ describe('a save that fails', () => {
 
 	it('is not called unchanged when the browser fails while finishing it', async () => {
 		const { disk, storage, ref, revision } = await withDocument();
-		Object.assign(disk, { failWritesWith: 'InvalidStateError', failWhen: 'close' });
+		Object.assign(disk, { failWritesWith: 'InvalidStateError', failWhen: 'close', failOnly: /plan\.md$/ });
 		expect(await storage.saveDocument(ref, 'second', revision)).toMatchObject({ reason: 'failed', stored: 'unknown' });
 	});
 });
