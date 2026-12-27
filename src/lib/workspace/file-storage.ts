@@ -27,23 +27,26 @@ import type {
 	DocumentCheck,
 	EarlierRevision,
 	FoundRecoveryCopies,
+	PlacedFile,
+	PlacingWatch,
 	ProjectContents,
 	ProjectSummary,
 	StorageAnswer,
 	StorageCapabilities,
 	StorageOperation,
 	StoredDocument,
+	WholeProject,
 	WorkspaceStorage,
 } from './storage.ts';
 import {
 	HELPER_FOLDER_NAME,
+	PROJECTS_FOLDER_NAME,
 	WORKSPACE_MANIFEST_NAME,
 	type WorkspaceFile,
 	WorkspaceFileProblem,
 	type WorkspaceFiles,
 } from './workspace-files.ts';
 
-const PROJECTS = 'projects';
 /** UTF-8 needs at most three bytes for one UTF-16 code unit. */
 const MAX_MANIFEST_BYTES = MAX_MANIFEST_CHARACTERS * 3;
 /** JSON writes one control character as six bytes. */
@@ -124,18 +127,22 @@ export function createFileStorage(options: FileStorageOptions): WorkspaceStorage
 		if (parsed.manifest.id !== options.workspace) throw refuse('access-lost');
 	}
 
-	async function answer<T>(work: () => Promise<T>): Promise<StorageAnswer<T>> {
+	const inWorkspace = <T>(work: () => Promise<T>) =>
+		files.inTurn(async () => {
+			await requireWorkspace();
+			return work();
+		});
+
+	async function settled<T>(work: Promise<T>): Promise<StorageAnswer<T>> {
 		try {
-			const value = await files.inTurn(async () => {
-				await requireWorkspace();
-				return work();
-			});
-			return { status: 'done', value };
+			return { status: 'done', value: await work };
 		} catch (error) {
 			if (!(error instanceof WorkspaceFileProblem)) throw error;
 			return { status: 'refused', reason: error.reason, stored: error.stored };
 		}
 	}
+
+	const answer = <T>(work: () => Promise<T>) => settled(inWorkspace(work));
 
 	const requireOperation = (operation: StorageOperation) => {
 		if (!supports(operation)) throw refuse('unsupported');
@@ -185,7 +192,8 @@ export function createFileStorage(options: FileStorageOptions): WorkspaceStorage
 			return value;
 		});
 
-	const projectFolders = async () => (await files.folders(PROJECTS)).map((name) => `${PROJECTS}/${name}`);
+	const projectFolders = async () =>
+		(await files.folders(PROJECTS_FOLDER_NAME)).map((name) => `${PROJECTS_FOLDER_NAME}/${name}`);
 
 	/** Null when there is no such file. */
 	async function readManifestFile<T>(
@@ -362,6 +370,127 @@ export function createFileStorage(options: FileStorageOptions): WorkspaceStorage
 		return bytes && (await contentSha256(bytes)) === record.sha256 ? record : null;
 	}
 
+	function projectFrom({ id, name, documents, assets }: WholeProject): ProjectManifest {
+		if (documents.some(({ path }) => documentPathProblem(path)) || assets.some(({ path }) => pathProblem(path)))
+			throw refuse('invalid-path');
+		const fits =
+			documents.every(({ content }) => content.size <= capabilities.maxDocumentBytes) &&
+			assets.every(({ content }) => content.size <= capabilities.maxAssetBytes);
+		if (!fits || documents.length + assets.length > MAX_PROJECT_ENTRIES) throw refuse('too-large');
+		const manifest = {
+			kind: 'portable-project' as const,
+			format: PROJECT_FORMAT as 1,
+			id,
+			name,
+			documents: documents.map((document) => ({ id: document.id, path: document.path })),
+			assets: assets.map((asset) => ({
+				id: asset.id,
+				path: asset.path,
+				bytes: asset.content.size,
+				sha256: asset.sha256,
+			})),
+		};
+		const parsed = parseProjectManifest(manifestText(manifest));
+		if (parsed.ok) return parsed.manifest;
+		if (parsed.problem === 'repeated-identity') throw refuse('identity-taken');
+		if (parsed.problem === 'colliding-paths') throw refuse('path-taken');
+		throw refuse(parsed.problem === 'too-large' ? 'too-large' : 'invalid-content');
+	}
+
+	async function requireFreeProject(id: ProjectId) {
+		for (const found of await readProjects()) {
+			const listed = readable(found).some(({ manifest }) => manifest.id === id);
+			if (listed || found.lastKnown?.id === id) throw refuse('identity-taken');
+		}
+	}
+
+	async function placedBytes({ content, sha256 }: Pick<PlacedFile<unknown>, 'content' | 'sha256'>) {
+		let bytes: Uint8Array;
+		try {
+			bytes = new Uint8Array(await content.arrayBuffer());
+		} catch {
+			throw refuse('damaged');
+		}
+		if ((await contentSha256(bytes)) !== sha256) throw refuse('damaged');
+		return bytes;
+	}
+
+	async function takeAway(
+		folder: string,
+		placed: readonly { path: string; revision: RevisionToken }[],
+		paths: readonly string[],
+	) {
+		await inWorkspace(async () => {
+			const copy = lastKnownPath(folder);
+			if ((await files.bytes(copy)) !== null) await files.remove(copy);
+		});
+		for (const { path, revision } of placed) await inWorkspace(() => files.remove(path, revision));
+		const folders = new Set([folder, `${folder}/${HELPER_FOLDER_NAME}`]);
+		for (const path of paths)
+			for (let slash = path.indexOf('/'); slash >= 0; slash = path.indexOf('/', slash + 1))
+				folders.add(`${folder}/${path.slice(0, slash)}`);
+		const deepestFirst = [...folders].sort((a, b) => b.length - a.length);
+		for (const emptied of deepestFirst) await inWorkspace(() => files.removeEmptyFolder(emptied));
+	}
+
+	/**
+	 * The project file comes last, so a page that ends on the way leaves files that are no project. It takes a turn per file
+	 * and not one for all, or every save elsewhere would wait for a large project.
+	 */
+	async function placeWhole(whole: WholeProject, { signal, onPlaced }: PlacingWatch): Promise<ProjectId | null> {
+		requireOperation('place-project');
+		const manifest = projectFrom(whole);
+		const bytes = projectBytes(manifest);
+		const fault = options.fault?.('place-project');
+		if (fault?.when === 'before') throw refuse(fault.reason);
+		const placed: { path: string; revision: RevisionToken }[] = [];
+		let folder: string | null = null;
+		let listing = false;
+		const claimFolder = async () => {
+			if (folder) return folder;
+			await requireFreeProject(manifest.id);
+			folder = `${PROJECTS_FOLDER_NAME}/${projectFolderName(manifest.name, await files.folders(PROJECTS_FOLDER_NAME))}`;
+			return folder;
+		};
+		const undo = async () => {
+			const paths = [...whole.documents, ...whole.assets].map(({ path }) => path);
+			if (folder) await takeAway(folder, placed, paths);
+		};
+		try {
+			for (const [at, file] of [...whole.documents, ...whole.assets].entries()) {
+				if (signal?.aborted) break;
+				const content = await placedBytes(file);
+				if (at < whole.documents.length && decodeDocumentText(content) === null) throw refuse('invalid-content');
+				await inWorkspace(async () => {
+					const path = `${await claimFolder()}/${file.path}`;
+					placed.push({ path, revision: await files.create(path, content) });
+				});
+				onPlaced?.(placed.length);
+			}
+			if (signal?.aborted) {
+				await undo();
+				return null;
+			}
+			await inWorkspace(async () => {
+				const at = await claimFolder();
+				await requireFreeProject(manifest.id);
+				if (supports('restore-project')) await withoutDoubt(() => files.replace(lastKnownPath(at), bytes));
+				listing = true;
+				await files.create(manifestPath(at), bytes);
+			});
+		} catch (error) {
+			if (!(error instanceof WorkspaceFileProblem) || (listing && error.stored === 'unknown')) throw error;
+			try {
+				await undo();
+			} catch {
+				throw refuse(error.reason, 'unknown');
+			}
+			throw error;
+		}
+		if (fault) throw refuse('failed', 'unknown');
+		return manifest.id;
+	}
+
 	/** On a disk that ignores case, the file of `Notes/a.md` can be listed as `notes/a.md`. */
 	async function comparedWithDisk(folder: string, listed: readonly { id: DocumentId | AssetId; path: string }[]) {
 		const present = await filesIn(folder);
@@ -411,7 +540,7 @@ export function createFileStorage(options: FileStorageOptions): WorkspaceStorage
 			write('create-project', async () => {
 				const taken = (await readProjects()).flatMap(readable).some(({ manifest }) => manifest.id === id);
 				if (taken) throw refuse('identity-taken');
-				const folder = `${PROJECTS}/${projectFolderName(name, await files.folders(PROJECTS))}`;
+				const folder = `${PROJECTS_FOLDER_NAME}/${projectFolderName(name, await files.folders(PROJECTS_FOLDER_NAME))}`;
 				const project = { kind: 'portable-project' as const, format: PROJECT_FORMAT as 1, id, name };
 				const bytes = projectBytes({ ...project, documents: [], assets: [] });
 				return async (change) => {
@@ -419,6 +548,8 @@ export function createFileStorage(options: FileStorageOptions): WorkspaceStorage
 					return null;
 				};
 			}),
+
+		placeProject: (project, watch = {}) => settled(placeWhole(project, watch)),
 
 		renameProject: (project, name) =>
 			write('rename-project', async () => {

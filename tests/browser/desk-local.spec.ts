@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixed-conditions.ts';
 
@@ -300,6 +301,53 @@ test('stays as it is when an account signs in and out in another tab', async ({ 
 	}
 });
 
+test('without folder access it works in this tab, says so, asks before leaving, and moves on as a backup file', async ({
+	page,
+}) => {
+	await page.addInitScript(() => Reflect.deleteProperty(window, 'showDirectoryPicker'));
+	const asksBeforeLeaving = () =>
+		page.evaluate(() => !window.dispatchEvent(new Event('beforeunload', { cancelable: true })));
+	await openLocalDesk(page);
+	await expect(desk(page)).toContainText('everything since your last backup file is gone');
+	await desk(page).getByRole('button', { name: 'Work only in this tab' }).click();
+	const notice = desk(page).getByRole('alert').filter({ hasText: 'Only in this tab' });
+	await expect(notice).toBeVisible();
+	await desk(page).getByRole('textbox', { name: 'Project name' }).fill('Secret diary');
+	await desk(page).getByRole('button', { name: 'Create', exact: true }).click();
+	await newDocument(page, 'Secret plan');
+	await text(page, 'Secret plan.md').fill('typed in the tab');
+	await expect(notice).toContainText('changes that are in no backup file yet');
+	expect(await asksBeforeLeaving()).toBe(true);
+
+	await notice.getByRole('button', { name: 'Save a backup file' }).click();
+	const download = page.waitForEvent('download');
+	await page.getByRole('dialog').getByRole('button', { name: 'Save a backup file' }).click();
+	const backup = await (await download).path();
+	await page.keyboard.press('Escape');
+	await expect(notice).toContainText('No changes since your last backup file');
+	await expect(status(page)).toHaveText('Only in this tab');
+	expect(await asksBeforeLeaving()).toBe(false);
+	expect(await keptByTheBrowser(page)).not.toMatch(SECRET);
+
+	await page.reload();
+	await expect(page.getByText(SECRET)).toHaveCount(0);
+	await desk(page).getByRole('button', { name: 'Open a backup' }).click();
+	const dialog = page.getByRole('dialog');
+	await dialog
+		.locator('input[type=file]')
+		.first()
+		.setInputFiles({
+			name: 'backup.zip',
+			mimeType: 'application/zip',
+			buffer: await readFile(backup),
+		});
+	await dialog.getByRole('button', { name: 'Open in this tab' }).click();
+	await expect(dialog).toContainText('Added');
+	await page.keyboard.press('Escape');
+	await row(page, 'Secret plan.md').click();
+	await expect(text(page, 'Secret plan.md')).toHaveValue('typed in the tab');
+});
+
 test('a link to an account panel opens the account Desk', async ({ page }) => {
 	await openLocalDesk(page);
 	await page.goto('/showcases/desk?open=bot');
@@ -313,7 +361,7 @@ for (const locale of ['', '/de', '/ru'])
 		await page.goto(`${locale}/showcases/desk`);
 		await page.evaluate(() => localStorage.setItem('desk-mode', 'local'));
 		await page.reload();
-		await expect(desk(page).getByRole('button')).toBeVisible();
+		await expect(desk(page).getByRole('button').first()).toBeVisible();
 		const sideways = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 		expect(sideways).toBeLessThanOrEqual(0);
 	});

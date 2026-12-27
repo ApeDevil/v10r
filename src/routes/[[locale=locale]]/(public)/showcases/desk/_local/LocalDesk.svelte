@@ -1,7 +1,7 @@
 <!--
 @component
-The Desk on a folder of this device. It needs no account and sends nothing: the Explorer and the documents come from the
-folder, the saved layout never names a document, and telemetry rests while this is open.
+The Desk on a folder of this device, or on a workspace that exists only in this tab where the browser cannot work in
+folders. It needs no account and sends nothing: the Explorer and the documents come from there, the saved layout never names a document, and telemetry rests while this is open.
 -->
 <script lang="ts">
 import { untrack } from 'svelte';
@@ -23,11 +23,13 @@ import {
 	nameOf,
 } from '#lib/components/desk/local/index.ts';
 import { Button } from '#lib/components/primitives/index.ts';
-import { WorkspaceSetupDialog } from '#lib/components/workspace/index.ts';
+import { WorkspaceSetupDialog, WorkspaceTabNotice } from '#lib/components/workspace/index.ts';
 import { getLocale } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { getToast } from '#lib/state/toast.svelte.ts';
+import { canWorkInFolder } from '#lib/workspace/folder-connection.ts';
 import type { DocumentId } from '#lib/workspace/identity.ts';
+import { createTabWorkspace } from '#lib/workspace/tab-workspace.ts';
 
 const NAMESPACE = 'desk-local';
 const EXPLORER: PanelDefinition = {
@@ -45,6 +47,10 @@ const toast = getToast();
 
 let dock = $state.raw<DockState | null>(null);
 let setupOpen = $state(false);
+let backupOpen = $state(false);
+/** The dialog is loaded when it is first asked for, and stays. */
+let backupWanted = $state(false);
+const folders = canWorkInFolder();
 /** What to do once the person has agreed to lose unsaved text. */
 let discarding = $state.raw<(() => void) | null>(null);
 
@@ -123,8 +129,15 @@ $effect(() => {
 
 async function leaveFolder(leave: () => void) {
 	await session.saveAll();
-	if (session.unsaved.length > 0) discarding = leave;
+	if (session.losesOnLeaving) discarding = leave;
 	else leave();
+}
+
+/** A backup reads what is stored, so typed text is stored first. */
+async function openBackups() {
+	await session.saveAll();
+	backupWanted = true;
+	backupOpen = true;
 }
 
 function showUnsaved() {
@@ -133,12 +146,15 @@ function showUnsaved() {
 </script>
 
 <div class="local-desk" data-testid="local-desk">
-	{#if session.connection}
+	{#if session.place}
+		{#if session.tab}<WorkspaceTabNotice tab={session.tab} onsave={openBackups} />{/if}
 		<header>
-			<p>
-				<strong>{m.workspace_local_working_in({ folder: session.connection.folder.name })}</strong>
-				<span class="note">{m.workspace_local_only_copy()}</span>
-			</p>
+			{#if session.connection}
+				<p>
+					<strong>{m.workspace_local_working_in({ folder: session.connection.folder.name })}</strong>
+					<span class="note">{m.workspace_local_only_copy()}</span>
+				</p>
+			{/if}
 			{#if session.unsaved.length > 0}
 				<p role="status">
 					{m.workspace_local_unsaved({ count: session.unsaved.length })}
@@ -146,11 +162,14 @@ function showUnsaved() {
 				</p>
 			{/if}
 			<div class="actions">
-				<Button size="sm" variant="outline" onclick={() => leaveFolder(() => (setupOpen = true))}>
-					{m.workspace_local_change_folder()}
-				</Button>
+				<Button size="sm" variant="outline" onclick={openBackups}>{m.workspace_backup_title()}</Button>
+				{#if folders}
+					<Button size="sm" variant="outline" onclick={() => leaveFolder(() => (setupOpen = true))}>
+						{session.connection ? m.workspace_local_change_folder() : m.workspace_setup_choose()}
+					</Button>
+				{/if}
 				<Button size="sm" variant="outline" onclick={() => leaveFolder(() => session.disconnect())}>
-					{m.workspace_local_disconnect()}
+					{session.connection ? m.workspace_local_disconnect() : m.workspace_local_end_tab()}
 				</Button>
 			</div>
 		</header>
@@ -183,9 +202,16 @@ function showUnsaved() {
 	{:else}
 		<div class="start">
 			<h2>{m.workspace_setup_title()}</h2>
-			<p>{m.workspace_setup_intro()}</p>
-			<p>{m.workspace_setup_risk_text()}</p>
-			<Button onclick={() => (setupOpen = true)}>{m.workspace_setup_choose()}</Button>
+			{#if folders}
+				<p>{m.workspace_setup_intro()}</p>
+				<p>{m.workspace_setup_risk_text()}</p>
+				<Button onclick={() => (setupOpen = true)}>{m.workspace_setup_choose()}</Button>
+			{:else}
+				<p>{m.workspace_setup_unsupported_title()}. {m.workspace_setup_unsupported_text()}</p>
+				<p>{m.workspace_backup_tab_text()}</p>
+				<Button onclick={() => session.openTab(createTabWorkspace())}>{m.workspace_local_start_in_tab()}</Button>
+			{/if}
+			<Button variant="outline" onclick={openBackups}>{m.workspace_backup_open_heading()}</Button>
 		</div>
 	{/if}
 </div>
@@ -195,10 +221,21 @@ function showUnsaved() {
 	locale={getLocale()}
 	onconnected={(connection) => void session.connect(connection)}
 />
+{#if backupWanted}
+	{#await import('#lib/components/workspace/WorkspaceBackupDialog.svelte') then { default: WorkspaceBackupDialog }}
+		<WorkspaceBackupDialog
+			bind:open={backupOpen}
+			locale={getLocale()}
+			place={session.place}
+			onopenedintab={(tab) => void session.openTab(tab)}
+			onprojectadded={() => void session.refresh()}
+		/>
+	{/await}
+{/if}
 <ConfirmDialog
 	bind:open={() => discarding !== null, (open) => { if (!open) discarding = null; }}
-	title={m.workspace_local_discard_title()}
-	description={m.workspace_local_discard_text({ count: session.unsaved.length })}
+	title={session.tab ? m.workspace_backup_tab_title() : m.workspace_local_discard_title()}
+	description={session.tab ? m.workspace_backup_tab_leave() : m.workspace_local_discard_text({ count: session.unsaved.length })}
 	destructive
 	confirmLabel={m.workspace_local_discard()}
 	onconfirm={() => {

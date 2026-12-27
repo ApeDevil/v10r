@@ -28,17 +28,34 @@ interface MemoryFile {
 export class MemoryFiles {
 	private readonly files = new Map<string, MemoryFile>();
 	private writes = 0;
+	private bytes = 0;
+	private readonly maxBytes: number;
+	/** Called after every change. */
+	onchange: (() => void) | null = null;
 	readonly inTurn = createTurns();
+
+	constructor({ maxBytes = Number.POSITIVE_INFINITY } = {}) {
+		this.maxBytes = maxBytes;
+	}
 
 	put(path: string, content: Uint8Array | string): MemoryFile {
 		const bytes = typeof content === 'string' ? new TextEncoder().encode(content) : content.slice();
+		const total = this.bytes - this.sizeOf(path) + bytes.length;
+		if (total > this.maxBytes) throw new WorkspaceFileProblem('no-space');
 		const file = { content: bytes, written: ++this.writes };
 		this.files.set(path, file);
+		this.bytes = total;
+		this.onchange?.();
 		return file;
 	}
 
+	remove(path: string) {
+		this.bytes -= this.sizeOf(path);
+		if (this.files.delete(path)) this.onchange?.();
+	}
+
+	private sizeOf = (path: string) => this.files.get(path)?.content.length ?? 0;
 	get = (path: string) => this.files.get(path);
-	remove = (path: string) => this.files.delete(path);
 	under = (prefix: string) => [...this.files.keys()].filter((path) => path.startsWith(prefix));
 	/** Documents and assets, without project files, earlier revisions and recovery copies. */
 	contentBytes = () =>
@@ -96,7 +113,10 @@ function workspaceFilesIn(files: MemoryFiles): WorkspaceFiles {
 			if (expected) requireStill(path, expected);
 			files.remove(path);
 		},
-		removeHelpers: async (folder) => below(folder).forEach(files.remove),
+		async removeHelpers(folder) {
+			for (const path of below(folder)) files.remove(path);
+		},
+		removeEmptyFolder: async () => {},
 		list: async (folder) =>
 			below(folder).filter((path) => !path.slice(folder.length).split('/').includes(HELPER_FOLDER_NAME)),
 		folders: async (folder) => [

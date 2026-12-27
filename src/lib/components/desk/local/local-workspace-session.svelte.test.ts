@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createWorkspaceInside } from '#lib/workspace/folder-connection.ts';
 import { PretendDisk } from '#lib/workspace/folder-handle.fixture.ts';
-import type { DocumentId } from '#lib/workspace/identity.ts';
+import { type DocumentId, newProjectId } from '#lib/workspace/identity.ts';
+import { createTabWorkspace } from '#lib/workspace/tab-workspace.ts';
 import { AUTOSAVE } from './local-document.svelte.ts';
 import { LocalWorkspaceSession } from './local-workspace-session.svelte.ts';
 
@@ -286,6 +287,28 @@ describe('files and folders', () => {
 		if (damaged.state !== 'damaged' || !damaged.restorable) throw new Error('Not reported as damaged.');
 		await session.restoreProject(damaged.restorable.id);
 		expect(paths(session)).toEqual(['Monday.md', 'Tuesday.md']);
+	});
+});
+
+describe('a workspace only in this tab', () => {
+	it('never says saved, and is lost on leaving until a backup file holds it', async () => {
+		const { session } = await writing();
+		const tab = createTabWorkspace();
+		await session.openTab(tab);
+		expect(session.connection).toBeNull();
+		expect(session.losesOnLeaving).toBe(false);
+		await session.createProject('Trip');
+		const document = await opened(session, await session.createDocument('', 'Packing'));
+		document.edit('socks');
+		await document.save();
+		expect(document.status).toBe('only-in-this-tab');
+		expect(session.unsaved).toEqual([]);
+		expect(session.losesOnLeaving).toBe(true);
+		tab.beginCopy()();
+		expect(session.losesOnLeaving).toBe(false);
+		session.disconnect();
+		await tab.storage.createProject({ id: newProjectId(), name: 'Later' });
+		expect(session.losesOnLeaving).toBe(false);
 	});
 });
 

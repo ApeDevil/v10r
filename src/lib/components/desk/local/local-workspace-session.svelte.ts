@@ -9,6 +9,7 @@ import type {
 	StorageRefusalReason,
 	WorkspaceStorage,
 } from '#lib/workspace/storage.ts';
+import type { TabWorkspace, WorkspacePlace } from '#lib/workspace/tab-workspace.ts';
 import { ExplorerState } from '../panels/explorer/explorer.state.svelte.ts';
 import { LocalDocument } from './local-document.svelte.ts';
 import { LOCAL_ROOT } from './local-nodes.ts';
@@ -34,14 +35,17 @@ export type LocalProblem =
 	| { kind: 'reconnect'; problem: FolderProblem }
 	| { kind: 'partly'; done: number; wanted: number };
 
-type ConnectedFolder = Omit<FolderConnection, 'status'>;
+export type ConnectedFolder = Omit<FolderConnection, 'status'>;
 
 /**
- * The folder one tab works in, with its projects and open documents. It belongs to no account and lives in memory only,
+ * The folder one tab works in, or a workspace that exists only in that tab, with its projects and open documents. It belongs to no account and lives in memory only,
  * outside every component, so a switch of mode, account or page neither drops text nor hands it to anybody.
  */
 export class LocalWorkspaceSession {
 	connection = $state.raw<ConnectedFolder | null>(null);
+	tab = $state.raw<TabWorkspace | null>(null);
+	/** True while the tab workspace holds something that is in no backup file. */
+	onlyInThisTab = $state(false);
 	accessLost = $state(false);
 	projects = $state.raw<readonly ProjectSummary[]>([]);
 	contents = $state.raw<ProjectContents | null>(null);
@@ -51,6 +55,8 @@ export class LocalWorkspaceSession {
 	readonly documents = new SvelteMap<DocumentId, LocalDocument>();
 	/** Which folders are unfolded and what is chosen, kept while the Explorer is closed. */
 	readonly explorer = new ExplorerState();
+
+	#unwatchTab: (() => void) | undefined;
 
 	constructor() {
 		this.explorer.expanded.add(LOCAL_ROOT);
@@ -64,9 +70,20 @@ export class LocalWorkspaceSession {
 		return [...this.documents.values()].filter((document) => document.holdsUnsavedText);
 	}
 
+	/** Leaving the page now would lose something. */
+	get losesOnLeaving(): boolean {
+		return this.onlyInThisTab || this.unsaved.length > 0;
+	}
+
+	get place(): WorkspacePlace | null {
+		if (this.tab) return { kind: 'tab', tab: this.tab };
+		return this.connection && { kind: 'folder', storage: this.connection.storage };
+	}
+
 	get storage(): WorkspaceStorage {
-		if (!this.connection) throw new Error('No folder is connected.');
-		return this.connection.storage;
+		const storage = this.connection?.storage ?? this.tab?.storage;
+		if (!storage) throw new Error('No workspace is open.');
+		return storage;
 	}
 
 	onrefused = ({ reason }: StorageRefusal) => {
@@ -84,6 +101,17 @@ export class LocalWorkspaceSession {
 		if (same) await Promise.all([...this.documents.values()].map((document) => document.retry()));
 	}
 
+	async openTab(tab: TabWorkspace): Promise<void> {
+		this.disconnect();
+		this.tab = tab;
+		const compare = () => {
+			this.onlyInThisTab = tab.hasUncopiedChanges;
+		};
+		compare();
+		this.#unwatchTab = tab.watch(compare);
+		await this.refresh();
+	}
+
 	/** Has to run directly in a click, because the browser may ask. */
 	async reconnect(): Promise<void> {
 		if (!this.connection) return;
@@ -93,11 +121,14 @@ export class LocalWorkspaceSession {
 		if (answer.status === 'refused') this.problem = { kind: 'reconnect', problem: answer.problem };
 	}
 
-	/** Changes nothing in the folder. */
+	/** Changes nothing in a folder; a workspace that exists only in this tab ends. */
 	disconnect() {
 		for (const document of this.documents.values()) document.drop();
 		this.documents.clear();
 		this.connection = null;
+		this.#unwatchTab?.();
+		this.tab = null;
+		this.onlyInThisTab = false;
 		this.accessLost = false;
 		this.projects = [];
 		this.contents = null;
@@ -355,16 +386,16 @@ export class LocalWorkspaceSession {
 
 let session: LocalWorkspaceSession | undefined;
 
-/** While text is unsaved the browser asks before it leaves, and hiding the page saves at once. */
+/** While something would be lost the browser asks before it leaves, and hiding the page saves at once. */
 function watchLeaving(watched: LocalWorkspaceSession) {
 	const ask = (event: BeforeUnloadEvent) => event.preventDefault();
 	const saveWhenHidden = () => {
 		if (document.visibilityState === 'hidden') void watched.saveAll();
 	};
 	$effect.root(() => {
-		const holdsText = $derived(watched.unsaved.length > 0);
+		const losesOnLeaving = $derived(watched.losesOnLeaving);
 		$effect(() => {
-			if (!holdsText) return;
+			if (!losesOnLeaving) return;
 			window.addEventListener('beforeunload', ask);
 			document.addEventListener('visibilitychange', saveWhenHidden);
 			return () => {

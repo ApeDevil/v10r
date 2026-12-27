@@ -2,6 +2,7 @@ import type { RevisionToken, WorkspaceId } from './identity.ts';
 import type { StorageRefusal, StorageRefusalReason } from './storage.ts';
 
 export const WORKSPACE_MANIFEST_NAME = 'workspace.json';
+export const PROJECTS_FOLDER_NAME = 'projects';
 export const HELPER_FOLDER_NAME = '.workspace';
 
 export interface WorkspaceFile {
@@ -31,6 +32,8 @@ export interface WorkspaceFiles {
 	remove(path: string, expected?: RevisionToken): Promise<void>;
 	/** Removes a helper folder with all it holds. A folder that is not there is fine. */
 	removeHelpers(folder: string): Promise<void>;
+	/** A folder that holds anything, or is not there, stays as it is. */
+	removeEmptyFolder(folder: string): Promise<void>;
 	/** Paths of all files below a folder, without the helper folder unless `folder` is inside it. */
 	list(folder: string): Promise<string[]>;
 	/** Names of the folders directly in a folder. */
