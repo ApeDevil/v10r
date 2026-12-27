@@ -48,6 +48,10 @@ export const VIRTUAL_ROOT: Record<NodeSource, string | null> = {
 	'blog-post': 'virtual:blog',
 	'asset-folder': 'virtual:assets',
 	'blog-asset': 'virtual:assets',
+	'local-document': 'virtual:local',
+	'local-folder': 'virtual:local',
+	'local-asset': 'virtual:local',
+	'local-unlisted': 'virtual:local',
 	virtual: null,
 };
 

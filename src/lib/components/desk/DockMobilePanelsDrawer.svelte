@@ -137,6 +137,7 @@ function createWorkspace() {
 			{/each}
 		</ul>
 
+		{#if dock.namedLayouts}
 		<section class="workspace-section" aria-labelledby="mobile-workspaces-heading">
 			<h3 id="mobile-workspaces-heading" class="section-heading">{m.composites_dock_mobile_workspaces()}</h3>
 			<ul class="panel-list">
@@ -172,6 +173,7 @@ function createWorkspace() {
 				{/if}
 			</ul>
 		</section>
+		{/if}
 
 		<div class="drawer-footer">
 			<button

@@ -1,5 +1,6 @@
 <script lang="ts">
-import type { LayoutNode } from '#lib/components/desk/index.ts';
+import { ConfirmDialog } from '#lib/components/composites/confirm-dialog/index.ts';
+import type { DockState, LayoutNode } from '#lib/components/desk/index.ts';
 import { DockLayout } from '#lib/components/desk/index.ts';
 import { ChatPanel } from '#lib/components/desk/panels/bot/index.ts';
 import { AuthorGate, EditorPanel } from '#lib/components/desk/panels/editor/index.ts';
@@ -9,9 +10,12 @@ import { MarkdownPanel } from '#lib/components/desk/panels/markdown/index.ts';
 import { PreviewPanel } from '#lib/components/desk/panels/preview/index.ts';
 import { SpreadsheetPanel } from '#lib/components/desk/panels/spreadsheet/index.ts';
 import { DESK_ACTIVITY_BAR_ITEMS, DESK_PANEL_TYPES, DESK_PANELS } from '#lib/desk/panels.ts';
+import * as m from '#lib/paraglide/messages.js';
 import { getToast } from '#lib/state/toast.svelte.ts';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
+import DeskModeBar from './_local/DeskModeBar.svelte';
+import { type DeskMode, preferDeskMode, preferredDeskMode } from './_local/desk-mode.ts';
 
 const toast = getToast();
 
@@ -45,6 +49,25 @@ $effect(() => {
 	);
 	return () => clearTimeout(timer);
 });
+
+// A link to a panel or a post means the account's Desk, whichever one was open last.
+const linksToAccount = ['open', 'panel', 'post'].some((name) => page.url.searchParams.has(name));
+let mode = $state<DeskMode>(linksToAccount ? 'account' : preferredDeskMode());
+let leavingUnsaved = $state(false);
+let accountDock: DockState | null = null;
+
+function switchMode(next: DeskMode) {
+	leavingUnsaved = false;
+	mode = next;
+	accountDock = null;
+	preferDeskMode(next);
+}
+
+/** Sheets and records save by themselves and Local keeps its text; only a post in the editor goes with its panel. */
+function chooseMode(next: DeskMode) {
+	if (mode === 'account' && accountDock && accountDock.unsavedBuffers.size > 0) leavingUnsaved = true;
+	else switchMode(next);
+}
 
 const initialRoot: LayoutNode = {
 	type: 'split',
@@ -101,7 +124,12 @@ function getPanelType(panelId: string): string | undefined {
 }
 </script>
 <div class="desk-page">
-	{#if page.data.deskGuest}
+	<DeskModeBar {mode} guest={page.data.deskGuest} onchoose={chooseMode} />
+	{#if mode === 'local'}
+		{#await import('./_local/LocalDesk.svelte') then { default: LocalDesk }}
+			<LocalDesk />
+		{/await}
+	{:else if page.data.deskGuest}
 		{#await import('#lib/components/desk/guest/GuestDesk.svelte') then { default: GuestDesk }}
 			<GuestDesk />
 		{/await}
@@ -119,6 +147,9 @@ function getPanelType(panelId: string): string | undefined {
 		{serverPresets}
 		{serverWorkspaces}
 		{serverActiveWorkspaceId}
+		onready={(dock) => {
+			accountDock = dock;
+		}}
 		onPanelClosed={(panel, restore) =>
 			toast?.show({
 				type: 'info',
@@ -162,6 +193,15 @@ function getPanelType(panelId: string): string | undefined {
 		{/snippet}
 	</DockLayout>
 	{/if}
+	<ConfirmDialog
+		bind:open={leavingUnsaved}
+		title={m.showcase_desk_mode_leave_title()}
+		description={m.showcase_desk_mode_leave_text()}
+		destructive
+		confirmLabel={m.showcase_desk_mode_leave()}
+		onconfirm={() => switchMode('local')}
+		oncancel={() => (leavingUnsaved = false)}
+	/>
 </div>
 
 <style>

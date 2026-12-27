@@ -39,6 +39,8 @@ export interface DockStateOptions {
 	 * toggle rows from the same list the bar renders, without prop drilling.
 	 */
 	activityBarItems?: ActivityBarItem[];
+	/** False where layouts cannot be saved under a name. */
+	namedLayouts?: boolean;
 }
 
 export function createDockState(
@@ -333,6 +335,7 @@ export function createDockState(
 		unsavedBuffers,
 		/** What the activity bar offers (host-supplied); View derives its toggle rows from it. */
 		activityBarItems,
+		namedLayouts: options.namedLayouts ?? true,
 		/** Effective focused leaf id (total — falls back to the first non-empty leaf). */
 		get focusedLeafId() {
 			return resolveFocusedLeaf()?.id ?? null;
