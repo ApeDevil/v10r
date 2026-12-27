@@ -36,7 +36,7 @@ const db = postgres.db as unknown as DbHandle;
 vi.doMock('#lib/server/db/index.ts', () => ({ db }));
 
 const { listActiveGrantKinds, revokeCapability } = await import('#lib/server/auth/grants.ts');
-const { guardApiBlogAuthor } = await import('./guards');
+const { guardApiBlogAuthor } = await import('./http/guards');
 const { writeWhileGranted } = await import('./granted-write');
 
 type Transaction = Parameters<Parameters<DbHandle['transaction']>[0]>[0];
