@@ -8,7 +8,6 @@ import { expect, test } from './fixed-conditions.ts';
 interface SetupWindow {
 	picks: (string | null)[];
 	connections: { name: string; workspace: string }[];
-	showDirectoryPicker: () => Promise<FileSystemDirectoryHandle>;
 }
 
 async function openDialog(page: Page, path = '/impressum') {
@@ -17,7 +16,7 @@ async function openDialog(page: Page, path = '/impressum') {
 		const setup = window as unknown as SetupWindow;
 		setup.picks = [];
 		setup.connections = [];
-		if (setup.showDirectoryPicker)
+		if ('showDirectoryPicker' in window)
 			Object.assign(window, {
 				showDirectoryPicker: async () => {
 					const name = setup.picks.shift();

@@ -289,7 +289,7 @@
       "served": false
     },
     "src": {
-      "total": 3706,
+      "total": 10192,
       "files": [
         "src/app.css",
         "src/app.d.ts",
