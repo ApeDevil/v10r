@@ -28,11 +28,13 @@
  * whose answer was lost may still have landed: re-read before trusting the rollback.
  */
 
+import type { BoundRequest } from './bound-request.ts';
+
 export type OptimisticStatus = 'idle' | 'pending' | 'error';
 
 export interface OptimisticMutation<T> {
 	/**
-	 * Stable identity for this intent — the client-side idempotency key.
+	 * Stable identity for this intent: what a double-click is recognised by.
 	 *
 	 * Derive it from what the mutation MEANS, target value included
 	 * (`rename:file-7:notes.md`): a timestamp makes every double-click a distinct intent,
@@ -40,6 +42,11 @@ export interface OptimisticMutation<T> {
 	 * idempotency key: a later, equal rename would get the first one's stored answer.
 	 */
 	key: string;
+	/**
+	 * What `commit` sends. A mutation with the same `key` joins only when its body is the same too,
+	 * so an edited batch is sent instead of being answered by the batch before it.
+	 */
+	request?: BoundRequest;
 	/**
 	 * What this write replaces (`todo:7`). Writes to one target are sent one at a time, in the
 	 * order they were made, so the server ends on the last one; and only the newest can be joined,
@@ -63,7 +70,10 @@ export interface OptimisticMutation<T> {
 }
 
 /** `stale`: saved, but the answer cannot be ordered against another one. `refresh` to see what the server holds. */
-export type OptimisticOutcome = { ok: true; stale?: true } | { ok: false; error: Error };
+export type OptimisticOutcome =
+	| { ok: true; stale?: true }
+	/** `request`: the one that was sent, also for a caller that joined. After a lost answer retry with it, not a new one. */
+	| { ok: false; error: Error; request?: BoundRequest };
 
 interface PendingIntent<T> {
 	/** Monotonic within one OptimisticValue. Identity by primitive, never by object reference. */
@@ -108,7 +118,7 @@ export class OptimisticValue<T> {
 	#reads = 0;
 	#error = $state<Error | null>(null);
 	/** Target (or key, without one) → its newest unsettled mutation, to join or to wait for. */
-	#inFlight = new Map<string, { key: string; seq: number; outcome: Promise<OptimisticOutcome> }>();
+	#inFlight = new Map<string, { key: string; body?: string; seq: number; outcome: Promise<OptimisticOutcome> }>();
 
 	constructor(initial: T) {
 		this.#base = initial;
@@ -177,7 +187,8 @@ export class OptimisticValue<T> {
 	async mutate(mutation: OptimisticMutation<T>): Promise<OptimisticOutcome> {
 		const lane = mutation.target ?? mutation.key;
 		const newest = this.#inFlight.get(lane);
-		if (newest?.key === mutation.key) return newest.outcome;
+		const body = mutation.request?.body;
+		if (newest?.key === mutation.key && newest.body === body) return newest.outcome;
 
 		this.#error = null;
 		const intent: PendingIntent<T> = { seq: this.#nextSeq++, key: mutation.key, apply: mutation.apply };
@@ -204,13 +215,13 @@ export class OptimisticValue<T> {
 				this.#settle(intent.seq, false);
 				const error = cause instanceof Error ? cause : new Error(String(cause));
 				this.#error = error;
-				return { ok: false, error };
+				return mutation.request ? { ok: false, error, request: mutation.request } : { ok: false, error };
 			} finally {
 				if (this.#inFlight.get(lane)?.seq === intent.seq) this.#inFlight.delete(lane);
 			}
 		})();
 
-		this.#inFlight.set(lane, { key: mutation.key, seq: intent.seq, outcome: settle });
+		this.#inFlight.set(lane, { key: mutation.key, body, seq: intent.seq, outcome: settle });
 		return settle;
 	}
 

@@ -335,7 +335,7 @@ browser where the next account reads it.
 |---|---|---|
 | Draft store | `src/lib/state/form-draft.ts` | One `localStorage` slot per page load, `v10r:form-draft:<userId or anon>:<formId>:<page load>`, on the slots of `document-drafts.ts`, so two tabs never overwrite each other. A write keeps only the fields that differ from the loaded data, each with the value it replaced, and drops credential-like names (password, token, card, …) and `exclude`d fields. A read keeps only the form's own fields with the form's types. Storage is injected and every failure is "no draft" |
 | Recovery | `src/lib/state/form-draft-recovery.ts` | Follows the Superforms data: every change is stored in the same task, with no debounce to lose on a crash. Framework-free, so every order of events is tested |
-| Superforms binding | `src/lib/state/form-draft.svelte.ts` | `createFormDraft(sf, { formId, owner })` and `use:enhance={draft.submission}`. A stored draft that differs from the form becomes an **offer**. Storage is touched only in `$effect`, so SSR and hydration agree |
+| Superforms binding | `src/lib/state/form-draft.svelte.ts` | `createFormDraft(sf, { formId, owner: () => userId })` and `use:enhance={draft.submission}`. A stored draft that differs from the form becomes an **offer**. Storage is touched only in `$effect`, so SSR and hydration agree |
 | Offer UI | `DraftRecoveryNotice` (composite) | Restore or discard. A field with a newer value is listed with the drafted text and changes only through **Replace them with my draft** |
 | Leave guard | `src/lib/state/leave-guard.svelte.ts` | `guardUnsavedChanges(isDirty, message)`: one `beforeNavigate` — a `confirm` for in-app navigation, `cancel()` for `type === 'leave'` so the browser shows its own unload prompt. No own `beforeunload` listener |
 
@@ -346,13 +346,17 @@ refused submit, and offers input that a page refresh replaced.
 
 **Guard only what is lost.** A form whose draft was written loses nothing on leave, so its guard
 predicate is `draft.saveFailed` — the prompt appears only when the browser refused
-the write (quota, private mode) or a changed field holds what a draft cannot carry (a nested object). A component with no draft (the palette workshop) guards plain
+the write (quota, private mode), no longer holds it (another tab signed out) or a changed field holds what a draft cannot carry (a nested object). Text it refused stays in memory, and is offered when a refresh replaces it. A component with no draft (the palette workshop) guards plain
 `dirty`.
 
 **Sign-out erases drafts on purpose.** Sign-out sends `Clear-Site-Data: "storage"`; a draft is a
 convenience for the person at this browser, not a record, and it must not outlive their session
 on a shared machine. Work that has to survive sign-out is a server-side draft
 (`versioned-document-session`), not this.
+
+**The account can change under an open page.** A refresh after a sign-in or sign-out in another tab brings
+the next account's data to the same component. So `owner` is a function: the page drops the earlier
+account's offer and stores later typing for the new one. Text typed signed out is not carried into an account.
 
 **Limits.** An action that redirects sends no form back, so call `draft.clear()` in `onResult` once
 the redirect means success, not a trip to the sign-in page. The same goes for a reset button:

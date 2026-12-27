@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BYTE_CLASSES, CEILING_CLASSES } from '#lib/ced/movement-census.ts';
-import { budgets, ceilings } from './budgets';
+import { acceptedGzip, budgets, ceilings } from './budgets';
 import { checkRatchets, isScoreable, type LabSnapshot, scoreSnapshot, snapshot, snapshotAgeDays } from './snapshot';
 
 /**
@@ -21,6 +21,16 @@ describe('lab snapshot ratchet', () => {
 				'  podman exec -e NODE_ENV=production v10r bun run build\n' +
 				'  podman exec -e NODE_ENV=production v10r bun run scripts/perf/snapshot.ts',
 		).toBe(true);
+	});
+
+	it('was gzipped by the zlib revision its ceilings were accepted with', () => {
+		expect(snapshot.zlib, acceptedGzip.note).toBe(acceptedGzip.zlib);
+	});
+
+	it('scores no snapshot that another zlib revision gzipped, even one within every ceiling', () => {
+		const nodeZlib = process.versions.zlib;
+		expect(nodeZlib).not.toBe(acceptedGzip.zlib);
+		expect(() => checkRatchets({ ...snapshot, zlib: nodeZlib })).toThrow(nodeZlib);
 	});
 
 	it.each(checkRatchets())('$metric stays within its accepted ceiling', ({ metric, value, ceiling, exceeds }) => {
@@ -82,6 +92,19 @@ describe('lab snapshot ratchet', () => {
 		} as LabSnapshot;
 		const over = checkRatchets(grown).filter((check) => check.exceeds);
 		expect(over.map((check) => check.metric)).toEqual([metric]);
+	});
+
+	it.each(Object.keys(ceilings))('fails when %s grows, however much every other metric saves', (metric) => {
+		const savedElsewhere = Object.fromEntries(Object.keys(ceilings).map((other) => [other, 0]));
+		const regressed = {
+			...snapshot,
+			metrics: { ...snapshot.metrics, ...savedElsewhere, [metric]: ceilings[metric] + 0.1 },
+		} as LabSnapshot;
+		expect(
+			checkRatchets(regressed)
+				.filter((check) => check.exceeds)
+				.map((check) => check.metric),
+		).toEqual([metric]);
 	});
 
 	it('stays green over a red target, because only a ceiling fails the build', () => {

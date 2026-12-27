@@ -18,6 +18,9 @@ and how much evidence a change needs for its risk, is the
 | `unit` | `src/**/*.test.ts` | 5s | pure computation, no I/O |
 | `db` | `src/**/*.pglite.test.ts` | 30s | restores a PGlite datadir snapshot per file |
 
+A guarantee between two connections is proved only by `bun run test:postgres`, outside `validate`:
+`src/lib/server/test/README.md`.
+
 ```bash
 podman exec v10r bunx vitest run                  # both
 podman exec v10r bunx vitest run --project unit   # the fast inner loop

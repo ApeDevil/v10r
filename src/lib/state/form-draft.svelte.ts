@@ -7,7 +7,7 @@
  *
  * ```ts
  * const sf = superForm(data.form, { validators: valibotClient(schema) });
- * const draft = createFormDraft(sf, { formId: 'profile', owner: data.user?.id ?? null });
+ * const draft = createFormDraft(sf, { formId: 'profile', owner: () => data.user?.id ?? null });
  * // <form method="POST" use:enhance={draft.submission}>
  * ```
  */
@@ -24,7 +24,8 @@ import {
 export interface FormDraftOptions<T> {
 	/** Names the record too when one form edits many (`product:42`), inside a `{#key}` for that record. */
 	formId: string;
-	owner: string | null;
+	/** Read again on every change: the account can change while the page stays open. */
+	owner: () => string | null;
 	version?: number;
 	exclude?: readonly (keyof T & string)[];
 	storage?: () => Storage | null;
@@ -33,7 +34,7 @@ export interface FormDraftOptions<T> {
 export interface FormDraftBinding {
 	/** A stored draft that differs from the form, waiting for the person to decide. */
 	readonly offer: DraftOffer | null;
-	/** True when the last write could not keep every change — the only case where leaving loses work. */
+	/** True when the browser does not hold every change — the only case where leaving loses work. */
 	readonly saveFailed: boolean;
 	/** For the form's `use:enhance`: ends the draft on an accepted submit and keeps later typing. */
 	readonly submission: DraftSubmissionEvents;
@@ -52,12 +53,14 @@ export function createFormDraft<T extends Record<string, unknown>>(
 	sf.form.subscribe((data) => {
 		template = $state.snapshot(data) as T;
 	})();
-	const store = createFormDraftStore<T>({
-		...options,
-		template,
-		storage: options.storage ?? (() => (browser ? window.localStorage : null)),
-	});
-	const recovery = createFormDraftRecovery(sf, store, () => {
+	const openStore = (owner: string | null) =>
+		createFormDraftStore<T>({
+			...options,
+			owner,
+			template,
+			storage: options.storage ?? (() => (browser ? window.localStorage : null)),
+		});
+	const recovery = createFormDraftRecovery(sf, options.owner, openStore, () => {
 		offer = recovery.offer;
 		saveFailed = recovery.saveFailed;
 	});
@@ -65,13 +68,17 @@ export function createFormDraft<T extends Record<string, unknown>>(
 	let saveFailed = $state(false);
 
 	$effect(() => untrack(() => recovery.open()));
+	$effect(() => {
+		options.owner();
+		untrack(recovery.followOwner);
+	});
 
 	return {
 		get offer() {
 			return offer;
 		},
 		get saveFailed() {
-			return saveFailed;
+			return saveFailed || recovery.saveFailed;
 		},
 		submission: recovery.submission,
 		restore: recovery.restore,
