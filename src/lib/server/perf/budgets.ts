@@ -49,6 +49,16 @@ export type BudgetKey = keyof typeof raw.budgets;
  */
 export const ceilings = raw.ceilings as Readonly<Record<string, number>>;
 
+export const acceptedGzip: Readonly<{ zlib: string; acceptedOn: string; note: string }> = raw.gzip;
+
+export function assertAcceptedGzip(zlib: string | undefined): void {
+	if (zlib === acceptedGzip.zlib) return;
+	throw new Error(
+		`The ceilings were accepted with zlib ${acceptedGzip.zlib} (${acceptedGzip.acceptedOn}); this runtime gzips with ` +
+			`zlib ${zlib ?? 'unknown'}, so its sizes cannot be compared with them. ${acceptedGzip.note}`,
+	);
+}
+
 /**
  * Score a measurement. Every budget here is "lower is better", so the comparison
  * is one-directional by construction — if a "higher is better" budget is ever
