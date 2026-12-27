@@ -79,6 +79,7 @@ const config: KnipConfig = {
 		'scripts/perf/readiness-probe.ts',
 		'scripts/perf/spatial-render-probe.ts',
 		'scripts/perf/vely-turn-tap.js',
+		'scripts/workspace/folder-access/{probe.ts,page.js}',
 		'static/showcases/3d/product-browser/experience.js',
 		'static/showcases/3d/product-browser/package-browser.js',
 		'tests/browser/mcp-apps-host/host.ts',
