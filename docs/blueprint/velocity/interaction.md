@@ -47,13 +47,35 @@ Consequences of the design worth knowing:
   two writes to one row can overlap, give them the same `target`: they are sent one at a time,
   so the server ends on the last one. Resolving with nothing orders the screen, not the server.
 
-**Duplicate protection.** Every mutation carries a `key`, the client-side idempotency key.
+**Duplicate protection.** Every mutation carries a `key`, which names the intent.
 Two mutations with the same key are the same intent: the second joins the first instead of
 running again, so a double-clicked button executes once. Derive it from what the mutation
 *means*, target value included (`rename:file-7:notes.md`): without the value a second, different
-rename is dropped, and a timestamp makes every double-click distinct. It is not an idempotency
-header: that one must be unique per request, so send a UUID. With a `target` only its newest
+rename is dropped, and a timestamp makes every double-click distinct. With a `target` only its newest
 write can be joined, so on → off → on keeps the third click.
+
+**Retrying a write that must not run twice.** The `key` joins clicks on one screen; the server never
+sees it. An append or a batch also needs a request identity: `bindRequest(payload)`
+(`#lib/state/bound-request.ts`) freezes a fresh UUID together with the serialised body. Pass it as
+`request` and send exactly its two fields from `commit`. Two mutations then join only when `key` and
+body are equal, so an edited batch is sent rather than answered by the one before it.
+
+- *The answer was lost:* retry with the `request` in the failed outcome, not with the current
+  screen. The server repeats its answer or does the work for the first time. Then send later edits.
+- *The user means a new operation, equal content or not:* call `bindRequest` again.
+- *The page may be reloaded before the retry:* store the request, which is plain data.
+
+The browser cannot make a retry safe alone. The server must:
+
+- keep the key under the signed-in account and the operation, with a hash of the body, and check
+  authorization on every attempt;
+- claim the key (unique index) and store effect and answer in one transaction;
+- repeat the stored answer for the same key and body, and refuse the key with another body (`422`);
+- answer `409` while the first attempt still runs;
+- keep keys longer than any client retries, and publish how long. After that, read before retrying.
+
+The status codes follow the IETF draft
+[Idempotency-Key header](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/).
 
 **Failure behaviour.** `mutate` never throws and never rejects. It resolves with
 `{ ok: false, error }` and records the failure on `.error`, because a fire-and-forget caller
@@ -86,7 +108,8 @@ It replaced a capture-and-restore rollback: a failed move put back the parent it
 which wiped out a later move that had succeeded.
 
 **Implementation.** `src/lib/state/optimistic.svelte.ts`, tests in
-`src/lib/state/optimistic.svelte.test.ts`; the tree variant in
+`src/lib/state/optimistic.svelte.test.ts`; the lost answer against a simulated server in
+`src/lib/state/bound-request.test.ts`; the tree variant in
 `src/lib/components/desk/panels/explorer/explorer-intents.ts` (tests alongside).
 
 ## Intent-based preloading
