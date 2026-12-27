@@ -3,11 +3,12 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { type Findings, files, permissions } from './chromium.ts';
+import { files, permissions } from './chromium.ts';
+import type { FolderFindings } from './desktop.ts';
 import { fallback } from './fallback.ts';
 
 const HERE = import.meta.dirname;
-const ARMS: Record<string, (shots?: string) => Promise<Findings>> = {
+const ARMS: Record<string, (shots?: string) => Promise<FolderFindings>> = {
 	permissions: (shots) => permissions(HERE, shots),
 	files: (shots) => files(HERE, shots),
 	'fallback-chromium': () => fallback(HERE, 'chromium', 4596),
@@ -21,7 +22,7 @@ const { values, positionals } = parseArgs({
 });
 
 if (values.arm && values.into) {
-	const findings = await ARMS[values.arm](values.shots).catch((error: Error & { findings?: Findings }) => ({
+	const findings = await ARMS[values.arm](values.shots).catch((error: Error & { findings?: FolderFindings }) => ({
 		...error.findings,
 		stopped: error.message,
 	}));
@@ -31,7 +32,7 @@ if (values.arm && values.into) {
 	const shots = values.shots && resolve(values.shots);
 	if (shots) mkdirSync(shots, { recursive: true });
 	const arms = positionals.length > 0 ? positionals : Object.keys(ARMS);
-	const results: Record<string, Findings> = {};
+	const results: Record<string, FolderFindings> = {};
 	await Promise.all(
 		arms.map(async (arm) => {
 			const into = join(answers, `${arm}.json`);

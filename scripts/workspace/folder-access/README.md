@@ -75,6 +75,9 @@ never "choose Documents". Windows adds Program Files, the Windows folder and app
 - `createWritable()` writes to `doc.md.crswap` beside the document. The document changes only when `close()`
   resolves, so that is the earliest moment for "Saved".
 - Killing the browser in the middle of a write left the last saved version whole, and the `.crswap` file behind.
+- Closing a file of some types makes Chrome contact Google's download check. Piece #600 measured which: `.txt`, `.md`,
+  `.csv` and `.json` stay local, while `.html`, `.svg`, `.sqlite` and `.xlsx` do not. "No network" holds for the page,
+  not for the browser.
 - Two writers with default options both succeed and the last `close()` wins silently.
   `createWritable({ mode: 'exclusive' })` refuses the second one with `NoModificationAllowedError`. That covers
   writers in this browser, not other programs.
@@ -155,7 +158,7 @@ Its limits, which the interface has to state:
 
 ## Run it again
 
-About 40 seconds. It needs `xvfb-run`, `openbox`, `xdotool` and ImageMagick's `import`, and for the other two
+About 50 seconds. It needs `xvfb-run`, `openbox`, `xdotool` and ImageMagick's `import`, and for the other two
 engines `geckodriver` with Firefox and the package `webkit2gtk-driver`.
 
 ```bash
@@ -166,7 +169,8 @@ node --experimental-strip-types scripts/workspace/folder-access/probe.ts \
 `PLAYWRIGHT_CHROMIUM_EXECUTABLE`, `GECKODRIVER`, `FIREFOX`, `WEBKIT_DRIVER` and `WEBKIT_BROWSER` name other
 binaries. Every folder is made in the temporary directory and deleted afterwards; the browser gets one of them as
 its home. The prompts are answered by position in a 1000 × 700 window, so a new Chrome version can need new
-positions: `--shots` shows where they are. The last two full runs gave identical findings.
+positions: `--shots` shows where they are. Four full runs gave identical findings. Two others
+stopped early on timing faults of the probe, since fixed; what they had found until then was the same.
 
 ## Sources
 

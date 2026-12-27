@@ -14,14 +14,24 @@ import {
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { type BrowserContext, chromium, type Page } from 'playwright';
-import { capture, chooseFolder, chooserIsOpen, clickAt, pause, press, servePage, until } from './desktop.ts';
+import {
+	capture,
+	chooseFolder,
+	chooserIsOpen,
+	clickAt,
+	type FolderFindings,
+	pause,
+	press,
+	questionIsOpen,
+	servePage,
+	until,
+	untilAnswerable,
+} from './desktop.ts';
 
 const EXECUTABLE = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ?? '/opt/pw-browsers/chromium';
 const RETURNING_VISIT = { thisTime: [285, 268], everyVisit: [285, 314], deny: [285, 361] } as const;
 const FILE_ACCESS_ICON = [706, 62] as const;
 const REMOVE_ACCESS = [598, 194] as const;
-
-export type Findings = Record<string, unknown>;
 
 async function openProbe(here: string, port: number, shots?: string) {
 	const home = mkdtempSync(join(tmpdir(), 'folder-access-'));
@@ -134,9 +144,9 @@ async function answerFor(probe: Probe, name: string, path: string) {
 	return { refusedByBrowser, page: await probe.outcome() };
 }
 
-export async function permissions(here: string, shots?: string): Promise<Findings> {
+export async function permissions(here: string, shots?: string): Promise<FolderFindings> {
 	const probe = await openProbe(here, 4591, shots);
-	const findings: Findings = {};
+	const findings: FolderFindings = {};
 	try {
 		findings.surface = await probe.run('return probe.surface()');
 		await probe.open(`http://plain.test:${probe.port}/`);
@@ -163,7 +173,7 @@ export async function permissions(here: string, shots?: string): Promise<Finding
 			etc: '/etc',
 			root: '/',
 		};
-		const sensitive: Findings = {};
+		const sensitive: FolderFindings = {};
 		for (const [name, path] of Object.entries({ ...places, ...others }))
 			sensitive[name] = await answerFor(probe, name, path);
 		findings.places = sensitive;
@@ -183,18 +193,18 @@ export async function permissions(here: string, shots?: string): Promise<Finding
 		findings.afterRestart = await probe.run('return probe.permission(await probe.recall())');
 		findings.requestWithoutGesture = await probe.outcome();
 		await probe.act('request');
-		await pause(800);
+		await pause(1500);
 		probe.shoot('returning-visit');
 		clickAt(...RETURNING_VISIT.deny);
 		findings.returningDenied = await probe.outcome();
 		await probe.act('request');
-		await pause(800);
+		await untilAnswerable();
 		probe.shoot('asked-again-after-denial');
 		press('Tab', 'Return');
 		findings.askedAgainAfterDenial = await probe.outcome();
 		await probe.restart();
 		await probe.act('request');
-		await pause(800);
+		await pause(1500);
 		clickAt(...RETURNING_VISIT.everyVisit);
 		findings.returningEveryVisit = await probe.outcome();
 
@@ -213,10 +223,10 @@ export async function permissions(here: string, shots?: string): Promise<Finding
 	return findings;
 }
 
-export async function files(here: string, shots?: string): Promise<Findings> {
+export async function files(here: string, shots?: string): Promise<FolderFindings> {
 	const probe = await openProbe(here, 4592, shots);
 	const work = join(probe.home, 'work');
-	const findings: Findings = {};
+	const findings: FolderFindings = {};
 	const onDisk = (name: string) => readFileSync(join(work, name), 'utf8');
 	try {
 		await probe.pickAndAllow(work);
@@ -228,7 +238,7 @@ export async function files(here: string, shots?: string): Promise<Findings> {
 				return probe.readText(child, 'plan.md');`),
 			disk: onDisk('notes/plan.md'),
 		};
-		const names: Findings = {};
+		const names: FolderFindings = {};
 		for (const name of [
 			'../escape.txt',
 			'a/b.txt',
@@ -319,12 +329,11 @@ export async function files(here: string, shots?: string): Promise<Findings> {
 		};
 
 		await probe.act('request');
-		await pause(800);
+		await pause(1500);
 		probe.shoot('after-crash');
-		clickAt(...RETURNING_VISIT.thisTime);
-		await pause(500);
-		const returningPrompt = (await probe.page.evaluate('probe.outcome')) !== null;
-		if (!returningPrompt) press('Tab', 'Return');
+		const returningPrompt = !questionIsOpen();
+		if (returningPrompt) clickAt(...RETURNING_VISIT.thisTime);
+		else press('Tab', 'Return');
 		findings.reconnectAfterCrash = { returningPrompt, page: await probe.outcome() };
 		renameSync(work, `${work}-moved`);
 		findings.folderMovedAway = {

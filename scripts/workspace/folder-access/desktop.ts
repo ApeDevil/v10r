@@ -5,6 +5,8 @@ import { extname, join } from 'node:path';
 
 const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript' };
 
+export type FolderFindings = Record<string, unknown>;
+
 export const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 export async function until<T>(what: string, check: () => T | Promise<T>, timeoutMs = 8000): Promise<NonNullable<T>> {
@@ -38,6 +40,7 @@ const xdotool = (...args: string[]) => {
 	}
 };
 
+const CLICK_PROTECTION_MS = 800;
 const CHOOSER = '^Select ';
 
 export const chooserIsOpen = () => xdotool('search', '--onlyvisible', '--name', CHOOSER) !== '';
@@ -47,6 +50,16 @@ export const press = (...keys: string[]) => xdotool('key', '--clearmodifiers', '
 export const clickAt = (x: number, y: number) => xdotool('mousemove', String(x), String(y), 'click', '1');
 
 export const capture = (path: string) => execFileSync('import', ['-window', 'root', path]);
+
+export const questionIsOpen = () => {
+	const pixel = execFileSync('import', ['-window', 'root', '-crop', '1x1+500+500', '-depth', '8', 'gray:-']);
+	return pixel[0] < 200;
+};
+
+export async function untilAnswerable() {
+	await until('the question over the page', questionIsOpen);
+	await pause(CLICK_PROTECTION_MS);
+}
 
 export async function chooseFolder(path: string) {
 	await until('the folder chooser', chooserIsOpen);
@@ -61,4 +74,5 @@ export async function chooseFolder(path: string) {
 		press('Return');
 		await pause(700);
 	}
+	await untilAnswerable();
 }

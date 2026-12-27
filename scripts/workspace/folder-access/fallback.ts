@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
-import type { Findings } from './chromium.ts';
+import type { FolderFindings } from './desktop.ts';
 import { pause, servePage, until } from './desktop.ts';
 
 const ELEMENT = 'element-6066-11e4-a52e-4f735466cecf';
@@ -101,7 +101,7 @@ const launch: Record<string, (downloads: string) => Promise<Browser>> = {
 		}),
 };
 
-export async function fallback(here: string, engine: string, port: number): Promise<Findings> {
+export async function fallback(here: string, engine: string, port: number): Promise<FolderFindings> {
 	const home = mkdtempSync(join(tmpdir(), 'folder-access-'));
 	const work = join(home, 'work');
 	const downloads = join(home, 'downloads');
@@ -115,10 +115,10 @@ export async function fallback(here: string, engine: string, port: number): Prom
 		rmSync(home, { recursive: true, force: true });
 		throw error;
 	});
-	const findings: Findings = { version: browser.version };
+	const findings: FolderFindings = { version: browser.version };
 	try {
 		await browser.open(`http://localhost:${port}/`);
-		await until('the page', async () => ((await browser.run('return probe.ready')) as { value?: boolean }).value);
+		await until('the page', () => browser.run('return probe.ready').catch(() => null));
 		findings.surface = await browser.run('return probe.surface()');
 		const requestsBefore = site.requests.length;
 		await browser.choose('#files', join(work, 'doc.md'));
