@@ -127,3 +127,52 @@ test('restoring keeps what was typed since and shows the older text until the pe
 	await expect(message(page)).toHaveValue('Older text.');
 	await expect(page.getByText('Unsent draft')).toBeHidden();
 });
+
+test('leaving asks first once the kept draft was erased under the open form', async ({ page }) => {
+	await openForm(page);
+	await page.evaluate(() => localStorage.clear());
+	const asked = page.waitForEvent('dialog');
+	await page.close({ runBeforeUnload: true });
+	const dialog = await asked;
+	expect(dialog.type()).toBe('beforeunload');
+	await dialog.accept();
+});
+
+test('text typed before and after a sign-in in another tab stays with its own writer', async ({ page }) => {
+	await openForm(page);
+	await message(page).fill('Typed while signed out.');
+	await page.route('**/draft/__data.json*', async (route) => {
+		const response = await route.fetch();
+		const answer = await response.json();
+		for (const node of answer.nodes) {
+			const [root] = node?.data ?? [];
+			if (root?.session === undefined) continue;
+			const at = node.data.length;
+			const expiresAt = new Date(Date.now() + 86_400_000).toISOString();
+			node.data.push(
+				{ expiresAt: at + 1, user: at + 2 },
+				expiresAt,
+				{ id: at + 3, email: at + 4 },
+				'ada',
+				'ada@example.test',
+			);
+			root.session = at;
+		}
+		await route.fulfill({ response, json: answer });
+	});
+	await page.evaluate(() => {
+		localStorage.setItem('v10r:auth-pending', String(Date.now()));
+		window.dispatchEvent(new Event('focus'));
+	});
+	await expect(message(page)).toHaveValue('');
+	await expect(page.getByText('Unsent draft')).toBeHidden();
+	await message(page).fill('Typed by ada.');
+	const drafts = await page.evaluate(() =>
+		Object.entries({ ...localStorage }).filter(([key]) => key.startsWith('v10r:form-draft:')),
+	);
+	const of = (owner: string) => JSON.stringify(drafts.filter(([key]) => key.startsWith(`v10r:form-draft:${owner}:`)));
+	expect(of('ada')).toContain('Typed by ada.');
+	expect(of('ada')).not.toContain('Typed while signed out.');
+	expect(of('anon')).toContain('Typed while signed out.');
+	expect(of('anon')).not.toContain('Typed by ada.');
+});
