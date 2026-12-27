@@ -27,3 +27,4 @@ export {
 	writeTiered,
 } from './tiered';
 export * from './types';
+export { readWithdrawable } from './withdrawable';
