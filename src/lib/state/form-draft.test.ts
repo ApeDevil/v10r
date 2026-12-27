@@ -113,12 +113,13 @@ describe('form drafts', () => {
 
 	it('reports a change it cannot carry, but not one it leaves out on purpose', () => {
 		const nested = { title: '', lines: [] as { sku: string }[], due: null as string | null, password: '', note: '' };
+		const storage = memoryStorage();
 		const s = createFormDraftStore({
 			formId: 'order',
 			owner: null,
 			template: nested,
 			exclude: ['note'],
-			storage: () => memoryStorage(),
+			storage: () => storage,
 		});
 		expect(s.write({ ...nested, title: 'x' })).toBe(true);
 		expect(s.write({ ...nested, password: 'hunter2', note: 'left out' })).toBe(true);

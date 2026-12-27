@@ -66,6 +66,8 @@ export interface FormDraft<T> {
 	data: Partial<T>;
 	/** What each drafted field held before the person changed it. */
 	base: Partial<T>;
+	/** The browser refused or lost it: this page alone holds it, and leaving loses it. */
+	inMemory?: true;
 }
 
 export interface FormDraftStore<T> {
@@ -73,10 +75,12 @@ export interface FormDraftStore<T> {
 	list(): FormDraft<T>[];
 	/**
 	 * Store the fields of `data` that differ from `base`, the data the form was loaded with. False
-	 * when any change could not be kept: the browser refused, or a changed field holds a value a
-	 * draft cannot carry.
+	 * when any change could not be kept: the browser refused or ignored the write, or a changed field
+	 * holds a value a draft cannot carry.
 	 */
 	write(data: T, base?: T): boolean;
+	/** Whether the browser still holds what was written: another tab's sign-out erases it unannounced. */
+	holdsAll(): boolean;
 	/** Forget this page load's own draft. */
 	clear(): void;
 	/** Drop a listed draft once it was restored or waved off. */
@@ -173,7 +177,8 @@ export function createFormDraftStore<T extends object>(options: FormDraftStoreOp
 	const exclude: readonly string[] = options.exclude ?? [];
 	const fields = draftableFields(options.template, exclude);
 
-	const openSlot = () =>
+	let page = crypto.randomUUID();
+	const openSlot = (writerId: string = page) =>
 		createDocumentDrafts<StoredDraft>(
 			() => {
 				const storage = options.storage();
@@ -184,11 +189,26 @@ export function createFormDraftStore<T extends object>(options: FormDraftStoreOp
 				namespace: 'form',
 				userId: options.owner ?? 'anon',
 				fileId: options.formId,
-				writerId: crypto.randomUUID(),
+				writerId,
 				accepts: isStoredDraft,
 			},
 		);
 	let slot = openSlot();
+	let latest: FormDraft<T> | null = null;
+	let inMemory: FormDraft<T>[] = [];
+
+	const holdsLatest = () => {
+		const expected = latest;
+		if (!expected) return true;
+		let held = false;
+		attempt(() => {
+			const stored = openSlot('')
+				.list()
+				.find(({ key }) => key.endsWith(`:${expected.key}`));
+			held = stored !== undefined && !changed(stored.content, { data: expected.data, base: expected.base });
+		});
+		return held;
+	};
 
 	/** Run a storage access; false when the browser refuses it. */
 	function attempt(access: () => void): boolean {
@@ -202,7 +222,7 @@ export function createFormDraftStore<T extends object>(options: FormDraftStoreOp
 
 	return {
 		list() {
-			const drafts: FormDraft<T>[] = [];
+			const drafts = [...inMemory];
 			attempt(() => {
 				for (const { key, version: stored, updatedAt, content } of slot.list()) {
 					const data = sanitize(content.data, options.template, fields);
@@ -210,31 +230,41 @@ export function createFormDraftStore<T extends object>(options: FormDraftStoreOp
 					drafts.push({ key, savedAt: updatedAt, data, base: sanitize(content.base, options.template, fields) });
 				}
 			});
-			return drafts;
+			return drafts.sort((a, b) => b.savedAt - a.savedAt);
 		},
 
 		write(data, base = options.template) {
 			const edits = changedFields(data, base);
 			const kept = sanitize(edits, options.template, fields);
 			const names = Object.keys(kept);
-			const stored = attempt(() => {
-				if (names.length > 0) slot.write(version, { data: kept, base: sanitize(base, options.template, names) });
-				else slot.clear();
-			});
+			latest = null;
+			if (names.length > 0) {
+				const content = { data: kept, base: sanitize(base, options.template, names) };
+				latest = JSON.parse(JSON.stringify({ key: page, savedAt: Date.now(), ...content }));
+				attempt(() => slot.write(version, content));
+			} else attempt(() => slot.clear());
 			return (
-				stored && Object.keys(edits).every((name) => name in kept || exclude.includes(name) || isSensitiveField(name))
+				holdsLatest() &&
+				Object.keys(edits).every((name) => name in kept || exclude.includes(name) || isSensitiveField(name))
 			);
 		},
 
+		holdsAll: () => inMemory.length === 0 && holdsLatest(),
+
 		clear() {
+			latest = null;
 			attempt(() => slot.clear());
 		},
 
 		discard(key) {
+			inMemory = inMemory.filter((draft) => draft.key !== key);
 			attempt(() => slot.discard(key));
 		},
 
 		handOver() {
+			if (latest && !holdsLatest()) inMemory = [...inMemory, { ...latest, inMemory: true }];
+			latest = null;
+			page = crypto.randomUUID();
 			slot = openSlot();
 		},
 	};
