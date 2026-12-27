@@ -1,5 +1,9 @@
+import { spawnSync } from 'node:child_process';
+import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import {
+	acceptedGzip,
+	assertAcceptedGzip,
 	type BudgetKey,
 	budgets,
 	FIELD_METRICS,
@@ -89,5 +93,56 @@ describe('hasEnoughSamples', () => {
 		expect(hasEnoughSamples(MIN_SAMPLES_FOR_P75)).toBe(true);
 		expect(hasEnoughSamples(MIN_SAMPLES_FOR_P75 - 1)).toBe(false);
 		expect(hasEnoughSamples(0)).toBe(false);
+	});
+});
+
+const WORDS =
+	'permission notice copyright software warranty liability holder granted copies portions merchantability'.split(' ');
+
+function licenceText(words: number): string {
+	let draw = 1;
+	return Array.from({ length: words }, () => {
+		draw = (draw * 48271) % 2147483647;
+		return WORDS[draw % WORDS.length];
+	}).join(' ');
+}
+
+function licenceList(packages: number): string {
+	const licence = licenceText(900);
+	return Array.from({ length: packages }, (_, index) => `Package ${index}\n${licence.slice(index * 13)}\n`).join('\n');
+}
+
+function gzipOnBun(texts: readonly string[]): { zlib: string; bytes: number[] } {
+	const program =
+		"import { gzipSync } from 'node:zlib'; const texts = await Bun.stdin.json(); " +
+		'console.log(JSON.stringify({ zlib: process.versions.zlib, bytes: texts.map((text) => gzipSync(text).byteLength) }));';
+	const run = spawnSync('bun', ['-e', program], { input: JSON.stringify(texts), encoding: 'utf8' });
+	if (run.status !== 0) throw new Error(run.stderr);
+	return JSON.parse(run.stdout);
+}
+
+describe('the pinned gzip measurement', () => {
+	const before = licenceList(40);
+	const grown = licenceList(44);
+	const onBun = gzipOnBun([before, grown, before]);
+	const onNode = [before, grown].map((text) => gzipSync(text).byteLength);
+
+	it('is the one of the Bun that builds this repository', () => {
+		expect(() => assertAcceptedGzip(onBun.zlib)).not.toThrow();
+	});
+
+	it('refuses the gzip of the Node process these tests run in', () => {
+		expect(() => assertAcceptedGzip(process.versions.zlib)).toThrow(acceptedGzip.zlib);
+		expect(() => assertAcceptedGzip(undefined)).toThrow(/unknown/);
+	});
+
+	it('gives the same text the same size every time', () => {
+		expect(onBun.bytes[2]).toBe(onBun.bytes[0]);
+	});
+
+	it('shows a growth that a change of runtime would hide', () => {
+		expect(onBun.bytes[1]).toBeGreaterThan(onBun.bytes[0]);
+		expect(onNode[1]).toBeGreaterThan(onNode[0]);
+		expect(onNode[1]).toBeLessThan(onBun.bytes[0]);
 	});
 });
