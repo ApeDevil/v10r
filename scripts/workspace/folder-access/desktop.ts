@@ -61,7 +61,7 @@ export async function untilAnswerable() {
 	await pause(CLICK_PROTECTION_MS);
 }
 
-export async function chooseFolder(path: string) {
+export async function answerChooser(path: string) {
 	await until('the folder chooser', chooserIsOpen);
 	await pause(300);
 	press('ctrl+l');
@@ -74,5 +74,9 @@ export async function chooseFolder(path: string) {
 		press('Return');
 		await pause(700);
 	}
+}
+
+export async function chooseFolder(path: string) {
+	await answerChooser(path);
 	await untilAnswerable();
 }

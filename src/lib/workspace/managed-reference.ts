@@ -1,7 +1,8 @@
 import { canonicalJson } from '#lib/utils/canonical-json.ts';
+import { contentSha256 } from './file-storage.ts';
 import type { WorkspaceId } from './identity.ts';
 import { changesStorage, type ManagedCall, type ManagedService, type StorageMethod } from './managed-storage.ts';
-import { contentSha256, createMemoryStorage, MemoryFiles, type MemoryStorageOptions } from './memory-storage.ts';
+import { createMemoryStorage, MemoryFiles, type MemoryStorageOptions } from './memory-storage.ts';
 import type { ResourceAccount } from './resource-account.ts';
 import { STORAGE_OPERATIONS, type StorageAnswer, type StorageOperation, type WorkspaceStorage } from './storage.ts';
 

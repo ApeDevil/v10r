@@ -1,7 +1,8 @@
 import { inspect } from 'node:util';
 import { describe, expect, it } from 'vitest';
+import type { WriteFault } from './file-storage.ts';
 import { newAssetId, newDocumentId, newProjectId, newWorkspaceId, newWriterId } from './identity.ts';
-import { createMemoryStorage, MemoryFiles, type MemoryStorageOptions, type WriteFault } from './memory-storage.ts';
+import { createMemoryStorage, MemoryFiles, type MemoryStorageOptions } from './memory-storage.ts';
 import { beginSave, editDocument, openedDocument, reconcileDocument, saveStatus, settleSave } from './save-state.ts';
 import { STORAGE_OPERATIONS } from './storage.ts';
 import { accepted, describeWorkspaceStorage, refusalOf } from './storage-contract.fixture.ts';
