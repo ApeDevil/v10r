@@ -9,7 +9,7 @@
  * Regenerate with `scripts/perf/snapshot.ts` after a production build.
  */
 
-import { type BudgetKey, type BudgetVerdict, budgets, ceilings, scoreBudget } from './budgets';
+import { assertAcceptedGzip, type BudgetKey, type BudgetVerdict, budgets, ceilings, scoreBudget } from './budgets';
 import type { ClassInventory } from './served-file-class';
 import raw from './snapshot.json';
 
@@ -66,6 +66,7 @@ export interface LabSnapshot {
 	/** Short SHA the build came from, `-dirty` when the tree differed from it. */
 	gitSha: string | null;
 	nodeEnv: string;
+	zlib: string;
 	metrics: SnapshotMetrics;
 	transfer: ClassInventory[];
 	optIn: OptInTransferLine[];
@@ -133,6 +134,7 @@ export interface RatchetCheck {
  * silently skipped.
  */
 export function checkRatchets(snap: LabSnapshot = snapshot): RatchetCheck[] {
+	assertAcceptedGzip(snap.zlib);
 	return Object.entries(ceilings).map(([metric, ceiling]) => {
 		const value = snap.metrics[metric as keyof SnapshotMetrics];
 		if (typeof value !== 'number') {
