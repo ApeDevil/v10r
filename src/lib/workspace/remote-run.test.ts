@@ -196,3 +196,11 @@ it('lets the service refuse a second run that the first left no room for', async
 	expect(outcomes.map(({ status }) => status).sort()).toEqual(['failed', 'finished']);
 	expect(spent()[1]).toBe(1);
 });
+
+it('counts a run once when its request arrives again', async () => {
+	const { run, send, service, spent } = remoteRun();
+	await runRemotely(run);
+	const once = spent();
+	await expect(service.send(send.mock.calls[0][0])).rejects.toThrow('not admitted');
+	expect(spent()).toEqual(once);
+});

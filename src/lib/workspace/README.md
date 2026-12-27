@@ -5,8 +5,9 @@ Pieces #601 and #605 of Adaptive Workspace & Resources (#597). It rests on what 
 [the Desk](../../../docs/blueprint/desk/workspace-audit.md), [folder access](../../../scripts/workspace/folder-access/README.md)
 and [storage formats](../../../scripts/perf/workspace-storage/README.md).
 
-**State.** Contracts, format 1, a storage in memory that follows both, and a first job, indexing documents for search. No page uses them yet. Nothing here has written
-to a real folder or a service. Nothing imports the Desk, Svelte, the network or browser storage. The only remote service is simulated.
+**State.** Contracts, format 1, a storage in memory that follows both, a [managed storage](managed-storage.md) with a stand-in service,
+and a first job, indexing documents for search. No page uses them yet. Nothing here has written
+to a real folder or a service. Nothing imports the Desk, Svelte, the network or browser storage. The only remote services are stand-ins.
 
 A *portable workspace* is not the Desk's `Workspace`, which is a saved panel layout.
 
@@ -27,6 +28,9 @@ A *portable workspace* is not the Desk's `Workspace`, which is a saved panel lay
 | `remote-run.ts` | The only way to a remote service: question, consent, one request |
 | `simulated-remote.ts` | A service played in memory, with example figures |
 | `memory-storage.ts` | The reference storage, and the format as a map of files |
+| `managed-storage.ts` | `WorkspaceStorage` on a service: the calls, repeating them safely, reading use |
+| `managed-reference.ts` | A stand-in for that service, in memory, for tests and examples |
+| `resource-account.ts` | Counting use against configured allowances, each request once |
 | `storage-contract.fixture.ts` | The test suite every storage has to pass |
 
 ## The parts
@@ -172,7 +176,7 @@ A cancelled or failed run says with `sent` whether documents left the device. If
 no retry, and another attempt asks again. The answer is untrusted input: `DocumentIndex.fromUntrusted` accepts only an index of the documents that were sent.
 Whether a worker is worth it, and the requests counted in a browser: [workspace-indexing](../../../scripts/perf/workspace-indexing/README.md).
 
-The policy decides, it does not count. Recording use so that a repeated request is counted once is for the managed storage (#606).
+The policy decides, it does not count. `resource-account.ts` counts; see [managed storage](managed-storage.md).
 
 ## For the pieces that follow
 
@@ -181,7 +185,6 @@ The policy decides, it does not count. Recording use so that a repeated request 
 | #602 folder | `WorkspaceStorage` on a folder handle | telling cancelled, denied, moved and replaced folders apart before a storage exists |
 | #603 saving | promises 1 to 3 on a disk, bounded history, migration step 3 | exclusive writers, two tabs, damaged files, the limits of history |
 | #604 export | the format in one file | safe unpacking, digests of documents, projects larger than memory |
-| #606 managed | `WorkspaceStorage` on a service | counting use; `RemoteRequest.run` names a run, so that one can be counted once |
 | #607 transfer | copying through the contract; a test does it for documents | assets, history (by saving old texts in order), checking before switching |
 
 If one of them needs a promise this contract does not make, change the contract and its suite, not only the adapter.
