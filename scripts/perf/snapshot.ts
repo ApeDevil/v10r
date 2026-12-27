@@ -360,6 +360,7 @@ async function main() {
 		gitSha: gitSha(),
 		/** The gate refuses to score a snapshot that does not say `production`. */
 		nodeEnv: process.env.NODE_ENV ?? 'unknown',
+		zlib: process.versions.zlib,
 		metrics: {
 			/** Gzipped JS every route loads, regardless of which page you land on. */
 			baseline_js_kb: kb(baselineBytes),

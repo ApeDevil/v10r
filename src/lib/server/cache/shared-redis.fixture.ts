@@ -114,15 +114,17 @@ export async function startCacheInstance(redis: SharedRedis | null) {
 	vi.doMock('#lib/server/platform/after-response.ts', () => ({
 		deferAfterResponse: (_label: string, work: () => Promise<unknown>) => tail.push(work),
 	}));
-	const [tiered, swr, singleflight] = await Promise.all([
+	const [tiered, swr, singleflight, withdrawable] = await Promise.all([
 		import('./tiered'),
 		import('./swr'),
 		import('./singleflight'),
+		import('./withdrawable'),
 	]);
 	return {
 		...tiered,
 		...swr,
 		...singleflight,
+		...withdrawable,
 		async settleTail() {
 			await Promise.allSettled(tail.splice(0).map((work) => work()));
 		},

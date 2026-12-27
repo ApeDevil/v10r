@@ -9,7 +9,9 @@
  *   answer over the form and calls it clean, so what was typed while the request ran is put back,
  *   and a refused submit stays a draft.
  * - When the page's data is refreshed under unsent input, Superforms replaces that input too. It
- *   becomes an offer.
+ *   becomes an offer, also where the browser refused to store it.
+ * - Drafts belong to the account that is signed in now. When it changes under an open page, the page
+ *   lets go of the earlier account's drafts and keeps only what is typed from then on.
  */
 import type { SuperFormEvents } from 'sveltekit-superforms/client';
 import { changedFields, compareDraft, type FormDraft, type FormDraftStore } from './form-draft.ts';
@@ -40,19 +42,24 @@ const copy = <T>(data: T): T => JSON.parse(JSON.stringify(data));
 
 export function createFormDraftRecovery<T extends Record<string, unknown>>(
 	sf: DraftableForm<T>,
-	store: FormDraftStore<T>,
+	currentOwner: () => string | null,
+	openStore: (owner: string | null) => FormDraftStore<T>,
 	notify: () => void,
 ) {
+	let owner = currentOwner();
+	let store = openStore(owner);
 	let current = read(sf.form);
 	// `$form.field = …` edits the store's object in place, so the baseline has to be a copy.
 	let base = copy(current);
 	let waiting: FormDraft<T>[] = [];
 	let offered: FormDraft<T> | undefined;
 	let offer: DraftOffer | null = null;
-	let saveFailed = false;
+	let writeFailed = false;
 	let sent: T | null = null;
 	let answer: 'accepted' | 'refused' | null = null;
 	let late: Partial<T> = {};
+
+	const saveFailed = () => writeFailed || !store.holdsAll();
 
 	const differs = (draft: FormDraft<T>) => {
 		const { restorable, contested } = compareDraft(draft, current);
@@ -80,18 +87,33 @@ export function createFormDraftRecovery<T extends Record<string, unknown>>(
 	function startOver(): void {
 		store.clear();
 		base = copy(current);
-		saveFailed = false;
+		writeFailed = false;
+	}
+
+	function followOwner(): void {
+		const next = currentOwner();
+		if (next === owner) return;
+		owner = next;
+		store = openStore(owner);
+		waiting = store.list();
+		base = copy(current);
+		writeFailed = false;
+		sent = answer = null;
+		late = {};
+		present();
 	}
 
 	function follow(data: T): void {
 		current = data;
+		followOwner();
 		if (read(sf.tainted) !== undefined) {
 			if (sent) late = changedFields(current, sent);
-			saveFailed = !store.write(current, base);
+			writeFailed = !store.write(current, base);
 		} else if (answer !== 'refused') {
 			if (!answer) {
 				store.handOver();
 				waiting = store.list();
+				for (const draft of waiting) if (draft.inMemory && !differs(draft)) forget(draft);
 			}
 			startOver();
 		}
@@ -118,15 +140,17 @@ export function createFormDraftRecovery<T extends Record<string, unknown>>(
 
 	return {
 		submission,
+		followOwner,
 		get offer() {
 			return offer;
 		},
 		get saveFailed() {
-			return saveFailed;
+			return saveFailed();
 		},
 		/** Start following the form; returns the way to stop. */
 		open(): () => void {
 			current = read(sf.form);
+			followOwner();
 			waiting = store.list();
 			// The data this page was loaded with already holds these, so they were saved.
 			for (const draft of waiting) if (!differs(draft)) forget(draft);
@@ -138,7 +162,7 @@ export function createFormDraftRecovery<T extends Record<string, unknown>>(
 			const { restorable, contested } = compareDraft(draft, current);
 			sf.form.set({ ...current, ...restorable, ...(replaceNewer && contested) }, { taint: true });
 			// The stored copy goes only once this page load holds all of it.
-			if (!saveFailed && !differs(draft)) forget(draft);
+			if (!differs(draft) && (draft.inMemory || !saveFailed())) forget(draft);
 			present();
 		},
 		discard(): void {
