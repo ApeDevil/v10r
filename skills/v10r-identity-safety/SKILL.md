@@ -4,7 +4,7 @@ description: "v10r reference patterns for Identity & Safety in SvelteKit + TypeS
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "85d81af50fcd6bdf"
+  registry-digest: "c6e048e40bc1e8f1"
   generated: "true"
 ---
 
@@ -39,7 +39,7 @@ Maturity is derived from the evidence, never declared: **proven** = every declar
 - **[OAuth sign-in](references/oauth-sign-in.md)** (**demonstrated** · needs required relational-db, external-api · conditional key-value-store · v10r's implementation uses email-delivery) — Sign-in via OAuth 2.0 providers, GitHub and Google, configured as Better Auth social providers, with provider tokens encrypted…
   - Offer it alongside magic link/OTP as an alternative sign-in path for users who prefer an existing provider account.
   - Avoid when: You need the provider's API on the user's behalf: these grants ask for identity scopes only
-- **[Route guards & per-route authorization](references/route-guards.md)** (proven) — Server-side guard functions that check a user's capability grants or admin status before allowing access to a route or API…
+- **[Route guards & per-route authorization](references/route-guards.md)** (proven · needs conditional relational-db) — Server-side guard functions that check a user's capability grants or admin status before allowing access to a route or API…
   - Use on any route or endpoint that must restrict access beyond plain authentication: admin pages answer 404 to non-admins, JSON…
   - Avoid when: A layout load is the only guard: it runs before neither endpoints nor form actions, so guard each of those itself
 - Grant requests (`grant-requests`, **demonstrated**) — A request-approve-expire workflow where users request a named capability, an admin approves or…

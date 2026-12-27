@@ -20,10 +20,13 @@ Server-side guard functions that check a user's capability grants or admin statu
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/route-guards)
 
+**Needs:** conditional relational-db (when a write must not outlive the right: the right is then a row, locked in the write's own transaction)
+
 ## Avoid when
 
 - A layout load is the only guard: it runs before neither endpoints nor form actions, so guard each of those itself
 - The return address is checked only when written: check it against your own origin again after sign-in, or it is an open redirect
+- The guard's answer is reused for a write that must not outlive the right: check again under a lock, inside the write's own transaction
 
 ## Alternatives
 
@@ -37,6 +40,8 @@ Server-side guard functions that check a user's capability grants or admin statu
 
 - `src/lib/server/http/guards.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/guards.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/guards.ts))
 - `src/lib/server/security/authz-coverage.gate.test.ts` — The test that lists every door ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/security/authz-coverage.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/security/authz-coverage.gate.test.ts))
+- `src/lib/server/granted-write.ts` — writeWhileGranted: holds a stored right until the write commits. No route uses it yet ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/granted-write.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/granted-write.ts))
+- `src/lib/server/granted-write.postgres.test.ts` — Both commit orders on real PostgreSQL. Run by hand: bun run test:postgres ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/granted-write.postgres.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/granted-write.postgres.test.ts))
 
 ## Evidence
 
@@ -45,6 +50,8 @@ _What each check covers and its current result (generated ledger; proven = every
 - db-test `src/lib/server/auth/authorization-boundary.pglite.test.ts` (2 selected test groups) — verifies (passed, current) · covers revoked-is-out · claims: Protected handlers refuse a session without the right, and a revoked one also with Redis down. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/authorization-boundary.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/authorization-boundary.pglite.test.ts))
 - unit-test `src/lib/server/http/guards.test.ts` — verifies (passed, current) · covers refusal-fits-the-door, not-yours-is-missing, no-list-no-admin · claims: Each guard refuses a missing user and a user without the right: pages redirect or answer 404, JSON guards answer 401 or 403; an unset admin list admits no one. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/guards.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/guards.test.ts))
 - unit-test `src/lib/server/security/authz-coverage.gate.test.ts` — verifies (passed, current) · covers every-door-names-a-guard · claims: Every endpoint method and every file with form actions names a guard or is allow-listed with a reason. It proves a guard is mentioned, not that it is reached. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/security/authz-coverage.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/security/authz-coverage.gate.test.ts))
+- db-test `src/lib/server/test/same-decision.pglite.test.ts` — supports claims only (passed, current; covers no invariant) · claims: A form action and an endpoint around one revocation give the same answer, and a refusal stores and announces nothing. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/test/same-decision.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/test/same-decision.pglite.test.ts))
+- db-test `src/lib/server/test/planted-faults.pglite.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Seven faulty entry points are noticed, two correct ones raise no alarm. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/test/planted-faults.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/test/planted-faults.pglite.test.ts))
 
 ## Proof
 
@@ -64,6 +71,8 @@ _What each check covers and its current result (generated ledger; proven = every
 - Put the owner into the query itself (where id and owner match). A check after the read is one forgotten line away from a leak.
 - Give administrators by an immutable id, not by email address: an address can be claimed again.
 - A test that lists every route file and looks for a guard finds the new endpoint nobody protected. Start it with a list of reasons, not of file names.
+- A right can be revoked after the guard read it, and the write still lands. Select the row that holds it with FOR SHARE and write in the same transaction (read committed). FOR KEY SHARE is too weak: a revocation changes no key column. Rights from configuration have no row to lock.
+- Let one function decide and write; actions and endpoints only translate its answer. Test them all around one revocation and compare what is left: rows with their owner, messages with their number. Keep a second holder of the right, or a check that forgets whose right it is passes.
 
 ## Relationships
 
