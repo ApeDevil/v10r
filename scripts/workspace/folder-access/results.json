@@ -1,0 +1,488 @@
+{
+	"permissions": {
+		"surface": {
+			"value": {
+				"userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+				"secureContext": true,
+				"showDirectoryPicker": "function",
+				"showOpenFilePicker": "function",
+				"showSaveFilePicker": "function",
+				"requestPermission": "function",
+				"createWritable": "function",
+				"move": "function",
+				"fileSystemObserver": "function",
+				"originPrivateFileSystem": "function",
+				"folderInput": true,
+				"downloadAttribute": true,
+				"shareFiles": false
+			}
+		},
+		"insecureOrigin": {
+			"value": {
+				"userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+				"secureContext": false,
+				"showDirectoryPicker": "undefined",
+				"showOpenFilePicker": "undefined",
+				"showSaveFilePicker": "undefined",
+				"requestPermission": "undefined",
+				"createWritable": "undefined",
+				"move": "undefined",
+				"fileSystemObserver": "undefined",
+				"originPrivateFileSystem": "undefined",
+				"folderInput": true,
+				"downloadAttribute": true,
+				"shareFiles": false
+			}
+		},
+		"pickWithoutGesture": {
+			"error": "SecurityError",
+			"message": "Failed to execute 'showDirectoryPicker' on 'Window': Must be handling a user gesture to show a file picker."
+		},
+		"chooserCancelled": {
+			"error": "AbortError",
+			"message": "Failed to execute 'showDirectoryPicker' on 'Window': The user aborted a request."
+		},
+		"editDenied": {
+			"error": "AbortError",
+			"message": "Failed to execute 'showDirectoryPicker' on 'Window': The user aborted a request."
+		},
+		"places": {
+			"home": {
+				"refusedByBrowser": true,
+				"page": {
+					"error": "AbortError",
+					"message": "Failed to execute 'showDirectoryPicker' on 'Window': The user aborted a request."
+				}
+			},
+			"ssh": {
+				"refusedByBrowser": true,
+				"page": {
+					"error": "AbortError",
+					"message": "Failed to execute 'showDirectoryPicker' on 'Window': The user aborted a request."
+				}
+			},
+			"documents": {
+				"refusedByBrowser": true,
+				"page": {
+					"error": "AbortError",
+					"message": "Failed to execute 'showDirectoryPicker' on 'Window': The user aborted a request."
+				}
+			},
+			"documentsChild": {
+				"refusedByBrowser": false,
+				"page": {
+					"error": "AbortError",
+					"message": "Failed to execute 'showDirectoryPicker' on 'Window': The user aborted a request."
+				}
+			},
+			"downloads": {
+				"refusedByBrowser": true,
+				"page": {
+					"error": "AbortError",
+					"message": "Failed to execute 'showDirectoryPicker' on 'Window': The user aborted a request."
+				}
+			},
+			"etc": {
+				"refusedByBrowser": true,
+				"page": {
+					"error": "AbortError",
+					"message": "Failed to execute 'showDirectoryPicker' on 'Window': The user aborted a request."
+				}
+			},
+			"root": {
+				"refusedByBrowser": true,
+				"page": {
+					"error": "AbortError",
+					"message": "Failed to execute 'showDirectoryPicker' on 'Window': The user aborted a request."
+				}
+			}
+		},
+		"picked": {
+			"value": {
+				"name": "work",
+				"permission": {
+					"read": "granted",
+					"readwrite": "granted"
+				}
+			}
+		},
+		"afterReload": {
+			"value": {
+				"read": "granted",
+				"readwrite": "granted"
+			}
+		},
+		"afterRestart": {
+			"value": {
+				"read": "prompt",
+				"readwrite": "prompt"
+			}
+		},
+		"requestWithoutGesture": {
+			"error": "SecurityError",
+			"message": "Failed to execute 'requestPermission' on 'FileSystemHandle': User activation is required to request permissions."
+		},
+		"returningDenied": {
+			"value": {
+				"before": {
+					"read": "prompt",
+					"readwrite": "prompt"
+				},
+				"answer": "prompt",
+				"after": {
+					"read": "prompt",
+					"readwrite": "prompt"
+				}
+			}
+		},
+		"askedAgainAfterDenial": {
+			"value": {
+				"before": {
+					"read": "prompt",
+					"readwrite": "prompt"
+				},
+				"answer": "granted",
+				"after": {
+					"read": "granted",
+					"readwrite": "granted"
+				}
+			}
+		},
+		"returningEveryVisit": {
+			"value": {
+				"before": {
+					"read": "prompt",
+					"readwrite": "prompt"
+				},
+				"answer": "granted",
+				"after": {
+					"read": "granted",
+					"readwrite": "granted"
+				}
+			}
+		},
+		"afterRestartWithEveryVisit": {
+			"value": {
+				"read": "granted",
+				"readwrite": "granted"
+			}
+		},
+		"writeWithoutPrompt": {},
+		"readOnlyPick": {
+			"value": {
+				"name": "other",
+				"permission": {
+					"read": "granted",
+					"readwrite": "prompt"
+				}
+			}
+		}
+	},
+	"files": {
+		"childCreation": {
+			"page": {
+				"value": "# Plan"
+			},
+			"disk": "# Plan"
+		},
+		"childNames": {
+			"../escape.txt": {
+				"error": "TypeError",
+				"message": "Failed to execute 'getFileHandle' on 'FileSystemDirectoryHandle': Name is not allowed."
+			},
+			"a/b.txt": {
+				"error": "TypeError",
+				"message": "Failed to execute 'getFileHandle' on 'FileSystemDirectoryHandle': Name is not allowed."
+			},
+			"..": {
+				"error": "TypeError",
+				"message": "Failed to execute 'getFileHandle' on 'FileSystemDirectoryHandle': Name is not allowed."
+			},
+			".hidden": {
+				"value": "written"
+			},
+			"run.sh": {
+				"value": "written"
+			},
+			"link.desktop": {
+				"value": "written"
+			},
+			"aux.txt": {
+				"error": "TypeError",
+				"message": "Failed to execute 'getFileHandle' on 'FileSystemDirectoryHandle': Name is not allowed."
+			},
+			"x.lnk": {
+				"error": "TypeError",
+				"message": "Failed to execute 'getFileHandle' on 'FileSystemDirectoryHandle': Name is not allowed."
+			},
+			"ä 表.md": {
+				"value": "written"
+			}
+		},
+		"gitConfig": {
+			"error": "SecurityError",
+			"message": "Failed to execute 'getFileHandle' on 'FileSystemDirectoryHandle': An attempt was made to break through the security policy of the user agent."
+		},
+		"symbolicLinks": {
+			"listed": {
+				"value": []
+			},
+			"file": {
+				"error": "NotFoundError",
+				"message": "A requested file or directory could not be found at the time an operation was processed."
+			},
+			"folder": {
+				"error": "NotFoundError",
+				"message": "A requested file or directory could not be found at the time an operation was processed."
+			}
+		},
+		"commitOnClose": {
+			"besideWhileOpen": ["doc.md", "doc.md.crswap"],
+			"whileOpen": "version 1",
+			"afterClose": "version 2"
+		},
+		"secondWriter": {
+			"shared": {
+				"value": "first"
+			},
+			"exclusive": {
+				"error": "NoModificationAllowedError",
+				"message": "Failed to execute 'createWritable' on 'FileSystemFileHandle': An attempt was made to modify an object where modifications are not allowed."
+			}
+		},
+		"changedOutside": {
+			"earlierSnapshot": {
+				"error": "NotReadableError",
+				"message": "The requested file could not be read, typically due to permission problems that have occurred after a reference to a file was acquired."
+			},
+			"modifiedTimeMoved": {
+				"value": true
+			},
+			"writeStillAccepted": {
+				"value": "version 3"
+			}
+		},
+		"moveAndRemove": {
+			"moveFile": {
+				"value": "moved"
+			},
+			"moveFolder": {
+				"error": "TypeError",
+				"message": "(intermediate value).move is not a function"
+			},
+			"remove": {
+				"value": "removed"
+			}
+		},
+		"browserKilledWhileWriting": {
+			"document": "version 3",
+			"left": ["doc.md", "doc.md.crswap"]
+		},
+		"reconnectAfterCrash": {
+			"returningPrompt": false,
+			"page": {
+				"value": {
+					"before": {
+						"read": "prompt",
+						"readwrite": "prompt"
+					},
+					"answer": "granted",
+					"after": {
+						"read": "granted",
+						"readwrite": "granted"
+					}
+				}
+			}
+		},
+		"folderMovedAway": {
+			"permission": {
+				"value": {
+					"read": "granted",
+					"readwrite": "granted"
+				}
+			},
+			"read": {
+				"error": "NotFoundError",
+				"message": "A requested file or directory could not be found at the time an operation was processed."
+			},
+			"create": {
+				"error": "NotFoundError",
+				"message": "A requested file or directory could not be found at the time an operation was processed."
+			}
+		},
+		"otherFolderAtSamePath": {
+			"value": "a different folder at the same path"
+		},
+		"revokedByUser": {
+			"permission": {
+				"value": {
+					"read": "prompt",
+					"readwrite": "prompt"
+				}
+			},
+			"read": {
+				"error": "NotAllowedError",
+				"message": "Failed to execute 'getFile' on 'FileSystemFileHandle': The request is not allowed by the user agent or the platform in the current context."
+			},
+			"write": {
+				"error": "NotAllowedError",
+				"message": "Failed to execute 'getFileHandle' on 'FileSystemDirectoryHandle': The request is not allowed by the user agent or the platform in the current context."
+			},
+			"disk": "version 3"
+		},
+		"siteDataCleared": {
+			"handleLeft": {
+				"value": false
+			},
+			"disk": "version 3",
+			"readAfterPickingAgain": {
+				"value": "version 3"
+			}
+		}
+	},
+	"fallback-chromium": {
+		"version": "159.0.8154.112",
+		"surface": {
+			"value": {
+				"userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+				"secureContext": true,
+				"showDirectoryPicker": "function",
+				"showOpenFilePicker": "function",
+				"showSaveFilePicker": "function",
+				"requestPermission": "function",
+				"createWritable": "function",
+				"move": "function",
+				"fileSystemObserver": "function",
+				"originPrivateFileSystem": "function",
+				"folderInput": true,
+				"downloadAttribute": true,
+				"shareFiles": false
+			}
+		},
+		"editor": {
+			"value": "original and an edit"
+		},
+		"leavingIsQuestioned": {
+			"value": true
+		},
+		"download": "original and an edit",
+		"original": "original",
+		"stateShown": {
+			"value": "Download of doc.md started. The browser does not report whether it finished; the original is unchanged."
+		},
+		"folderChosen": {
+			"value": ["work/doc.md", "work/notes/plan.md"]
+		},
+		"browserHeldData": {
+			"value": {
+				"localStorage": 0,
+				"sessionStorage": 0,
+				"cookies": 0,
+				"databases": 0,
+				"caches": 0,
+				"originPrivateFiles": {
+					"value": 0
+				},
+				"address": ""
+			}
+		},
+		"requestsWhileEditing": []
+	},
+	"fallback-firefox": {
+		"version": "firefox 140.12.0",
+		"surface": {
+			"value": {
+				"createWritable": "function",
+				"downloadAttribute": true,
+				"fileSystemObserver": "undefined",
+				"folderInput": true,
+				"move": "function",
+				"originPrivateFileSystem": "function",
+				"requestPermission": "undefined",
+				"secureContext": true,
+				"shareFiles": false,
+				"showDirectoryPicker": "undefined",
+				"showOpenFilePicker": "undefined",
+				"showSaveFilePicker": "undefined",
+				"userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0"
+			}
+		},
+		"editor": {
+			"value": "original and an edit"
+		},
+		"leavingIsQuestioned": {
+			"value": true
+		},
+		"download": "original and an edit",
+		"original": "original",
+		"stateShown": {
+			"value": "Download of doc.md started. The browser does not report whether it finished; the original is unchanged."
+		},
+		"folderChosen": {
+			"error": "invalid argument: File not found: …/work"
+		},
+		"browserHeldData": {
+			"value": {
+				"address": "",
+				"caches": 0,
+				"cookies": 0,
+				"databases": 0,
+				"localStorage": 0,
+				"originPrivateFiles": {
+					"value": 0
+				},
+				"sessionStorage": 0
+			}
+		},
+		"requestsWhileEditing": []
+	},
+	"fallback-webkit": {
+		"version": "MiniBrowser 2.52.6",
+		"surface": {
+			"value": {
+				"shareFiles": false,
+				"createWritable": "undefined",
+				"showOpenFilePicker": "undefined",
+				"downloadAttribute": true,
+				"fileSystemObserver": "undefined",
+				"secureContext": true,
+				"showSaveFilePicker": "undefined",
+				"requestPermission": "undefined",
+				"folderInput": true,
+				"originPrivateFileSystem": "undefined",
+				"showDirectoryPicker": "undefined",
+				"move": "undefined",
+				"userAgent": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15"
+			}
+		},
+		"editor": {
+			"value": "original and an edit"
+		},
+		"leavingIsQuestioned": {
+			"value": true
+		},
+		"download": "original and an edit",
+		"original": "original",
+		"stateShown": {
+			"value": "Download of doc.md started. The browser does not report whether it finished; the original is unchanged."
+		},
+		"folderChosen": {
+			"value": [""]
+		},
+		"browserHeldData": {
+			"value": {
+				"sessionStorage": 0,
+				"cookies": 0,
+				"databases": 0,
+				"caches": 0,
+				"localStorage": 0,
+				"address": "",
+				"originPrivateFiles": {
+					"error": "TypeError",
+					"message": "undefined is not an object (evaluating 'navigator.storage.getDirectory')"
+				}
+			}
+		},
+		"requestsWhileEditing": []
+	}
+}
