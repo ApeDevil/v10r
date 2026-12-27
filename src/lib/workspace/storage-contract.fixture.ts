@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { contentSha256 } from './file-storage.ts';
 import {
 	type DocumentId,
 	newAssetId,
@@ -206,6 +207,48 @@ export function describeWorkspaceStorage(name: string, open: () => Promise<Stora
 			]);
 		});
 
+		it('places a whole project, or nothing of it', async ({ skip }) => {
+			const { storage, project } = await withProject();
+			if (!supports(storage, 'place-project')) return skip();
+			const placed = async <Id>(id: Id, path: string, text: string) => {
+				const bytes = new TextEncoder().encode(text);
+				return { id, path, content: new Blob([bytes]), sha256: await contentSha256(bytes) };
+			};
+			const whole = {
+				id: newProjectId(),
+				name: 'Research',
+				documents: [
+					await placed(newDocumentId(), 'notes/plan.md', '\uFEFFplan'),
+					await placed(newDocumentId(), 'a.md', ''),
+				],
+				assets: [await placed(newAssetId(), 'images/chart.png', 'pixels')],
+			};
+			const [first, second] = whole.documents;
+			const before = accepted(await storage.projects());
+			const attempt = async (change: Partial<typeof whole>) =>
+				refusalOf(await storage.placeProject({ ...whole, ...change }));
+			expect(await attempt({ id: project })).toBe('identity-taken');
+			expect(await attempt({ documents: [first, { ...second, id: first.id }] })).toBe('identity-taken');
+			expect(await attempt({ documents: [first, { ...second, path: 'Notes/PLAN.md' }] })).toBe('path-taken');
+			expect(await attempt({ documents: [first, { ...second, path: '../outside.md' }] })).toBe('invalid-path');
+			expect(await attempt({ documents: [first, { ...second, sha256: first.sha256 }] })).toBe('damaged');
+			expect(await attempt({ name: ' ' })).toBe('invalid-content');
+			const stop = new AbortController();
+			const cancelled = storage.placeProject(whole, { signal: stop.signal, onPlaced: () => stop.abort() });
+			expect(accepted(await cancelled)).toBeNull();
+			expect(accepted(await storage.projects())).toEqual(before);
+
+			expect(accepted(await storage.placeProject(whole))).toBe(whole.id);
+			const contents = accepted(await storage.openProject(whole.id));
+			expect(contents).toMatchObject({ name: 'Research', missing: [], unlisted: [] });
+			expect(contents.documents).toEqual(whole.documents.map(({ id, path }) => ({ id, path })));
+			expect(accepted(await storage.readDocument({ project: whole.id, document: first.id })).content).toBe(
+				'\uFEFFplan',
+			);
+			expect(accepted(await storage.readAsset(whole.id, whole.assets[0].id))).toHaveLength(6);
+			expect(await attempt({})).toBe('identity-taken');
+		});
+
 		it('finds everything again after reopening', async ({ skip }) => {
 			const { storage, reopen, ref, revision } = await withDocument();
 			if (!reopen) return skip();
@@ -220,6 +263,7 @@ export function describeWorkspaceStorage(name: string, open: () => Promise<Stora
 			const { storage, project, ref, revision } = await withDocument();
 			const attempts: Record<StorageOperation, () => Promise<StorageAnswer<unknown>>> = {
 				'create-project': () => storage.createProject({ id: newProjectId(), name: 'Other' }),
+				'place-project': () => storage.placeProject({ id: newProjectId(), name: 'Other', documents: [], assets: [] }),
 				'rename-project': () => storage.renameProject(project, 'Other'),
 				'create-document': () => storage.createDocument(project, { id: newDocumentId(), path: 'b.md' }, ''),
 				'save-document': () => storage.saveDocument(ref, 'changed', revision),

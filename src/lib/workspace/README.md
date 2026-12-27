@@ -1,13 +1,14 @@
 # Portable workspace contracts
 
 What a person's own workspace is, whatever keeps it: a folder they chose, a managed service, or one browser tab.
-Pieces #601, #603 and #605 of Adaptive Workspace & Resources (#597). It rests on what was found about
+Pieces #601 to #605 of Adaptive Workspace & Resources (#597). It rests on what was found about
 [the Desk](../../../docs/blueprint/desk/workspace-audit.md), [folder access](../../../scripts/workspace/folder-access/README.md)
 and [storage formats](../../../scripts/perf/workspace-storage/README.md).
 
 **State.** Contracts, format 1, a storage in memory, one in a folder the person chooses with the dialog that sets it up
 ([`WorkspaceSetupDialog.svelte`](../components/workspace/WorkspaceSetupDialog.svelte)), a
-[managed storage](managed-storage.md) with a stand-in service, and a first job, indexing documents for search. No page uses
+[managed storage](managed-storage.md) with a stand-in service, a first job, indexing documents for search, and backup files
+with their dialog ([`WorkspaceBackupDialog.svelte`](../components/workspace/WorkspaceBackupDialog.svelte)). No page uses
 them yet. The only remote services are stand-ins.
 Nothing here imports the Desk, Svelte or the network. Only `remembered-folders.ts` uses browser storage, for a reference
 to the folder and never for anything in it.
@@ -37,6 +38,13 @@ A *portable workspace* is not the Desk's `Workspace`, which is a saved panel lay
 | `folder-files.ts`, `folder-storage.ts` | Files in a chosen folder, and what such a storage can promise |
 | `folder-connection.ts` | Choosing, creating, opening and reconnecting a folder, before a storage exists |
 | `remembered-folders.ts` | The folders a person asked this browser to remember |
+| `stored-zip.ts` | Writing a ZIP without compression, and reading only such a ZIP |
+| `backup-manifest.ts` | `backup.json`, the list inside a backup file |
+| `create-backup.ts` | Projects of any storage into one backup file |
+| `open-backup.ts` | Checking a backup file as untrusted input, and restoring a project from it |
+| `tab-workspace.ts` | A workspace in memory that knows whether something in it is in no file yet |
+| `loose-documents.ts` | Single files into a project, and one document as a file |
+| `start-download.ts` | Handing a file to the browser, under a name that says nothing about its content |
 | `managed-storage.ts` | `WorkspaceStorage` on a service: the calls, repeating them safely, reading use |
 | `managed-reference.ts` | A stand-in for that service, in memory, for tests and examples |
 | `resource-account.ts` | Counting use against configured allowances, each request once |
@@ -136,6 +144,7 @@ A folder cannot change two files together. The order makes every stopping point 
 
 | Step | Order | Left behind if interrupted |
 |---|---|---|
+| Place a whole project | every file, copy of the manifest, manifest | files that are no project, or a project `restoreProject` completes |
 | Create, add an asset | file, copy of the manifest, manifest | an unlisted file |
 | Save | earlier text into history, new text into the save record, the document, then old revisions go | the old document, with the new text in the record |
 | Move | new file, manifest, then remove the old file | an unlisted copy |
@@ -234,6 +243,74 @@ storage reports `replacement: 'none'`, and the dialog says that an interrupted s
 only played on the pretend disk. A killed browser can leave a `.crswap` file with private text beside the document (2 after
 14 kills). The storage ignores it and does not delete it.
 
+## Backup files
+
+A backup is one file that holds projects and needs nothing else to be read. `createBackup` makes it from any storage,
+`openBackup` checks it, `restoreFromBackup` adds one project from it to any storage that supports `place-project`.
+
+**Earlier versions are not a backup.** History, the save record and recovery copies lie in the same folder as the documents
+and are lost with it. They undo a mistake. A backup file helps only once the person has put it on another disk or device,
+which no page can check, so the dialog says it.
+
+| | Earlier versions | Backup file |
+|---|---|---|
+| Where | `.workspace/` in the project | A file the person keeps |
+| Made | By each save | When the person asks |
+| Holds | The last ten texts of one document | The saved state of all documents and assets, no history |
+| Helps against | A wrong edit, an interrupted save | A lost or damaged folder, changing the browser or device |
+
+### The file
+
+```
+projects/<folder>/project.json      as in format 1
+projects/<folder>/<path>            the documents and assets
+backup.json                         kind, format, createdAt, projects, projectsLeftOut, files
+```
+
+`backup.json` has the path, size and SHA-256 of every other file, and per project how many files could not be read when it
+was made. The file is an ordinary ZIP **without compression**. That costs space, but opening it can never unpack to more than
+its own size, and each file is read alone, so neither making nor opening one holds all of it in memory. Any ZIP program
+unpacks it to ordinary files, and an unpacked project folder can be put into `projects/` by hand.
+
+- **What is left out is said.** Missing, damaged or too large files are named, unsaved texts, unlisted files and unreadable projects counted. Losing access refuses the whole backup.
+- **Each document is as it was when it was read.** Two documents changed at the same moment may be one save apart.
+- **Limits.** 2 GB, 60,000 files, 100 MB for one file; in a tab 200 MB, 20,000 files and 50 MB.
+- **The file name holds only date and time.** A page's own requests stay at zero, but a browser may ask its maker about a downloaded ZIP and mention the name.
+
+### Opening one
+
+A chosen file is untrusted input. All of this is checked before anything is written, and each refusal is one code:
+
+| Code | Found |
+|---|---|
+| `not-a-backup` | No ZIP, or one without `backup.json` |
+| `damaged` | Cut off, a wrong digest, a file too many or too few, two files on the same bytes, a list that does not fit |
+| `repacked` | Compressed or encrypted by another program |
+| `unsafe-path` | A name that leaves its project, is hidden or reserved, or cannot exist on every system |
+| `too-large` | Over a limit, known from the sizes before the content is read |
+| `newer-format` | Made by a newer version. Older formats migrate in memory like the manifests |
+
+The digests show that a file is whole. They do not show who made it.
+
+### Restoring
+
+- **Only ever adds.** A project that is already there, also as a damaged one, is refused as `identity-taken` and stays as it is. On request the backup becomes a second project with a new identity and name.
+- **All or nothing.** `placeProject` writes the files into a folder of its own and `project.json` last. Refused or cancelled, it removes them again. If the page ends on the way, the leftover folder is no project, and restoring again uses another name.
+- **Files are compared once more** with their digest while they are written, in case the backup file changed after the check.
+- **Identities stay the same**, so links and references still fit. History starts new.
+
+`backup.test.ts` makes the round trip from a folder to a fresh one and to a tab, ends the page after every change to a
+pretend disk, and tries the refusals above. `workspace-backup.spec.ts` does it in Chromium with real downloads.
+
+## Work in one tab
+
+Where a browser has no folder access, `createTabWorkspace` keeps documents in memory: a backup or single files are opened as
+copies, and leave as a download. It never writes into browser storage. The rules for a page:
+
+- **Say it before opening and as long as it is open** (`WorkspaceTabNotice.svelte`): closing, reloading or a crash loses everything since the last file. There is no recovery.
+- **"Download started", never "saved".** Browsers do not report whether a download arrived.
+- **Ask before leaving** while `hasUncopiedChanges`. An incomplete backup does not clear it. A change made while the backup was being read counts as not copied.
+
 ## What an editor may say
 
 `save-state.ts` turns the answers of a storage into one status:
@@ -285,8 +362,7 @@ The policy decides, it does not count. `resource-account.ts` counts; see [manage
 
 | Piece | Implements | Left open here |
 |---|---|---|
-| #604 export | the format in one file | safe unpacking, digests of documents, projects larger than memory |
-| #608 Desk | the dialog and the connection in Local mode | naming the remembered folder on `/privacy`, reconnecting after `access-lost`, asking `checkDocument` on opening and offering the choice |
-| #607 transfer | copying through the contract; a test does it for documents | assets, history (by saving old texts in order), checking before switching |
+| #608 Desk | the dialogs and the connection in Local mode, a tab workspace where there is no folder access | naming the remembered folder on `/privacy`, reconnecting after `access-lost`, asking `checkDocument` on opening and offering the choice |
+| #607 transfer | copying through the contract; a test does it for documents | `place-project` on a service, which so far refuses it, history (by saving old texts in order), checking before switching |
 
 If one of them needs a promise this contract does not make, change the contract and its suite, not only the adapter.
