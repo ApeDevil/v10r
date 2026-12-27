@@ -289,7 +289,7 @@
       "served": false
     },
     "src": {
-      "total": 10117,
+      "total": 10120,
       "files": [
         "src/app.css",
         "src/app.d.ts",
@@ -1967,7 +1967,7 @@
       "served": true
     },
     "src/lib/server": {
-      "total": 1387,
+      "total": 1390,
       "files": [
         "src/lib/server/a2a/agent-card.ts",
         "src/lib/server/a2a/config.ts",
