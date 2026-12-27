@@ -30808,15 +30808,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-27T09:50:46.440Z",
-			"contentIdentity": "c7027a5d97ca5cbcb9fc19e3844532ea",
+			"executedAt": "2026-12-27T10:54:08.518Z",
+			"contentIdentity": "aa9a4244148acbe94c4f0d777cb6bf9e",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "01d3e757-ca9c-48ca-b197-f4ccecc4434e"
+			"run": "36c9ed22-b3b2-4fd8-8370-a6435a4581ea"
 		},
 		{
 			"evidence": "testing-infrastructure/naming-gate",
