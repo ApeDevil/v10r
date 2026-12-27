@@ -3,6 +3,7 @@ import { createDocumentAutosave, type DocumentSave, type DocumentSnapshot } from
 import { createDocumentDrafts } from './document-drafts.ts';
 import { createFormDraftStore, type FormDraftStore } from './form-draft.ts';
 import { createFormDraftRecovery } from './form-draft-recovery.ts';
+import { type Fields, superformsDouble } from './superforms-double.ts';
 
 function memoryStorage(): Storage {
 	const entries = new Map<string, string>();
@@ -46,51 +47,6 @@ async function everyOrder(
 	return orders;
 }
 
-type Fields = Record<'title' | 'body', string>;
-
-/** What Superforms does to a form's data and its tainted state, as read in `superForm.js`. */
-function superformsDouble(loaded: Fields) {
-	let data = { ...loaded };
-	let clean = { ...loaded };
-	let tainted: Record<string, true | undefined> | undefined;
-	const followers = new Set<(data: Fields) => void>();
-	const tell = () => {
-		for (const follow of followers) follow(data);
-	};
-	return {
-		form: {
-			subscribe(follow: (data: Fields) => void) {
-				follow(data);
-				followers.add(follow);
-				return () => void followers.delete(follow);
-			},
-			set(next: Fields) {
-				tainted ??= {};
-				for (const name of ['title', 'body'] as const) {
-					if (next[name] !== data[name]) tainted[name] = next[name] === clean[name] ? undefined : true;
-				}
-				data = { ...next };
-				tell();
-			},
-		},
-		tainted: {
-			subscribe(follow: (value: unknown) => void) {
-				follow(tainted);
-				return () => {};
-			},
-		},
-		get data() {
-			return data;
-		},
-		replace(next: Fields) {
-			tainted = undefined;
-			clean = { ...next };
-			data = { ...next };
-			tell();
-		},
-	};
-}
-
 type SubmitAnswer = Parameters<ReturnType<typeof createFormDraftRecovery>['submission']['onUpdate']>[0];
 
 function formWorld(changeStore: (store: FormDraftStore<Fields>) => Partial<FormDraftStore<Fields>> = () => ({})) {
@@ -101,8 +57,17 @@ function formWorld(changeStore: (store: FormDraftStore<Fields>) => Partial<FormD
 	const owed = new Set<string>();
 	const openPage = ({ owner = 'ada', formId = 'note' } = {}) => {
 		const form = superformsDouble(server);
-		const store = createFormDraftStore<Fields>({ formId, owner, template: { ...server }, storage: () => storage });
-		const recovery = createFormDraftRecovery(form, { ...store, ...changeStore(store) }, () => {});
+		const template = { ...server };
+		const openStore = () => {
+			const store = createFormDraftStore<Fields>({ formId, owner, template, storage: () => storage });
+			return { ...store, ...changeStore(store) };
+		};
+		const recovery = createFormDraftRecovery(
+			form,
+			() => owner,
+			openStore,
+			() => {},
+		);
 		return { form, recovery, close: recovery.open(), sent: null as Fields | null };
 	};
 	let page = openPage();
