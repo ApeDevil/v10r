@@ -44,6 +44,11 @@
 		"field_fcp_ms": { "warn": 1800, "fail": 3000, "kind": "field", "note": "p75 FCP. good<=1800, poor>3000" },
 		"field_ttfb_ms": { "warn": 800, "fail": 1800, "kind": "field", "note": "p75 TTFB. good<=800, poor>1800" }
 	},
+	"gzip": {
+		"zlib": "12731092979c6d07f42da27da673a9f6c7b13586",
+		"acceptedOn": "bun 1.4.5",
+		"note": "The zlib revision every gzipped ceiling was accepted with. Another revision gives the same build other sizes: on one build of 44f1f3c, Bun 1.3.12 read total_client_js_kb 16 KB and markdown_largest_kb 15 KB lower than Bun 1.4.5, enough to hide a real regression. When a runtime update brings a new revision, run scripts/perf/snapshot.ts --check on one build with the old and the new runtime, then change this pin and move each ceiling by the difference in one commit."
+	},
 	"ceilings": {
 		"route_js_kb": 515,
 		"baseline_js_kb": 101.9,
