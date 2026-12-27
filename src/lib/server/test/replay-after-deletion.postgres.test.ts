@@ -1,3 +1,4 @@
+import type { PoolClient } from '@neondatabase/serverless';
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import type { DbHandle } from '#lib/server/db/index.ts';
@@ -14,8 +15,6 @@ const db = postgres.db as unknown as DbHandle;
 await postgres.db.$client.query(REPLAY_TABLES);
 const store = noteStore(db);
 
-type Connection = Awaited<ReturnType<typeof postgres.db.$client.connect>>;
-
 const askFor = (title: string, issuedAt = Date.now()) =>
 	bindRequest({ title, issuedAt: new Date(issuedAt).toISOString() } satisfies NoteDraft);
 const noteCount = async () => rowsOf(await db.execute(sql`SELECT 1 FROM replay.note`)).length;
@@ -29,7 +28,7 @@ const untilOneWaits = () =>
 		})
 		.toBe(1);
 
-async function holdingTransaction<T>(work: (connection: Connection) => Promise<T>) {
+async function holdingTransaction<T>(work: (connection: PoolClient) => Promise<T>) {
 	const connection = await postgres.db.$client.connect();
 	try {
 		await connection.query('BEGIN');
