@@ -1,8 +1,13 @@
-import { pathCollisionKey } from './portable-path.ts';
-
 const INLINE_TARGET = /\]\(\s*(?:<([^<>\n]*)>|((?:[^\s()<>]|\([^\s()<>]*\))+))/g;
 const DEFINED_TARGET = /^ {0,3}\[[^\]\n]+\]:[ \t]*(?:<([^<>\n]*)>|(\S+))/gm;
 const LEAVES_THE_FOLDERS = /^(?:[a-z][a-z0-9+.-]*:|[/\\#?])/i;
+
+export interface RelativeLink {
+	/** As written. */
+	target: string;
+	/** Within the project, null when it leads out of it. */
+	path: string | null;
+}
 
 function decoded(target: string): string | null {
 	try {
@@ -12,28 +17,25 @@ function decoded(target: string): string | null {
 	}
 }
 
-/** Null when the target is no relative link, `outside` when it leaves the project. */
-function linkedPath(from: string, target: string): string | 'outside' | null {
+/** Null when the target is no relative link. */
+function linkFrom(document: string, target: string): RelativeLink | null {
 	const path = LEAVES_THE_FOLDERS.test(target) ? null : decoded(target.split(/[?#]/, 1)[0]);
 	if (!path) return null;
-	const parts = from.split('/').slice(0, -1);
+	const parts = document.split('/').slice(0, -1);
 	for (const part of path.split('/')) {
 		if (part === '..') {
-			if (parts.length === 0) return 'outside';
+			if (parts.length === 0) return { target, path: null };
 			parts.pop();
 		} else if (part && part !== '.') parts.push(part);
 	}
-	return parts.join('/');
+	return { target, path: parts.join('/') };
 }
 
-/** Relative links of a Markdown document, as written, that lead out of the project or to one of the `absent` paths. */
-export function linksWithoutTarget(path: string, text: string, absent: ReadonlySet<string>): string[] {
-	if (!/\.md$/i.test(path)) return [];
+/** Every relative link of a Markdown document once. Other documents have none. */
+export function relativeLinks(document: string, text: string): RelativeLink[] {
+	if (!/\.md$/i.test(document)) return [];
 	const targets = [INLINE_TARGET, DEFINED_TARGET].flatMap((pattern) =>
 		Array.from(text.matchAll(pattern), ([, bracketed, bare]) => bracketed ?? bare),
 	);
-	return [...new Set(targets)].filter((target) => {
-		const linked = linkedPath(path, target);
-		return linked !== null && (linked === 'outside' || absent.has(pathCollisionKey(linked)));
-	});
+	return [...new Set(targets)].flatMap((target) => linkFrom(document, target) ?? []);
 }

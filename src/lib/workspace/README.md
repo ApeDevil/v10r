@@ -46,7 +46,7 @@ A *portable workspace* is not the Desk's `Workspace`, which is a saved panel lay
 | `loose-documents.ts` | Single files into a project, and one document as a file |
 | `start-download.ts` | Handing a file to the browser, under a name that says nothing about its content |
 | `project-transfer.ts` | Copying one project from any storage to any other: disclosure, consent, copy, comparison |
-| `document-links.ts` | Links of a Markdown document that would find nothing in a copy |
+| `document-links.ts` | The relative links of a Markdown document, and where they lead |
 | `managed-storage.ts` | `WorkspaceStorage` on a service: the calls, repeating them safely, reading use |
 | `managed-reference.ts` | A stand-in for that service, in memory, for tests and examples |
 | `resource-account.ts` | Counting use against configured allowances, each request once |

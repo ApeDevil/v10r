@@ -1,5 +1,5 @@
 import { canonicalJson } from '#lib/utils/canonical-json.ts';
-import { linksWithoutTarget } from './document-links.ts';
+import { type RelativeLink, relativeLinks } from './document-links.ts';
 import { encodeDocumentText } from './document-text.ts';
 import { contentSha256 } from './file-storage.ts';
 import { type AssetId, type DocumentId, type DocumentRef, newProjectId, type ProjectId } from './identity.ts';
@@ -224,7 +224,7 @@ async function readSource(
 	const filesNotCopied: FileNotCopied[] = [];
 	const documents: CopiedDocument[] = [];
 	const assets: PlacedFile<AssetId>[] = [];
-	const linked: { document: DocumentId; path: string; text: string }[] = [];
+	const links: (RelativeLink & { document: DocumentId })[] = [];
 	let revisionsNotCopied = 0;
 	let done = 0;
 	const step = () => {
@@ -264,7 +264,7 @@ async function readSource(
 		else if (bytes) {
 			const readAgain = async () => textBytes(acceptedFrom('source', await storage.readDocument(ref)).content);
 			documents.push({ id, path, ...(await readLater(bytes, readAgain)), earlier: await readEarlier(ref) });
-			linked.push({ document: id, path, text: answer.value.content });
+			for (const link of relativeLinks(path, answer.value.content)) links.push({ document: id, ...link });
 		}
 		step();
 	}
@@ -281,9 +281,9 @@ async function readSource(
 		step();
 	}
 	const absent = new Set([...filesNotCopied.map(({ path }) => path), ...contents.unlisted].map(pathCollisionKey));
-	const brokenLinks = linked.flatMap(({ document, path, text }) =>
-		linksWithoutTarget(path, text, absent).map((target) => ({ document, target })),
-	);
+	const brokenLinks = links
+		.filter(({ path }) => path === null || absent.has(pathCollisionKey(path)))
+		.map(({ document, target }) => ({ document, target }));
 	const identity =
 		separateAs === undefined ? { id: contents.id, name: contents.name } : { id: newProjectId(), name: separateAs };
 	return {
