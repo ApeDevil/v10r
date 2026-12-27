@@ -1,14 +1,9 @@
-import { type ActionFailure, fail, isActionFailure } from '@sveltejs/kit';
 import { sql } from 'drizzle-orm';
-import { listActiveGrantKinds, revokeCapability } from '#lib/server/auth/grants.ts';
 import type { DbHandle } from '#lib/server/db/index.ts';
 import { rowsOf } from '#lib/server/db/rows.ts';
 import { session, user } from '#lib/server/db/schema/auth/_better-auth.ts';
 import { grant } from '#lib/server/db/schema/auth/grant.ts';
 import { writeWhileGranted } from '#lib/server/granted-write.ts';
-import { readCommandFields } from '#lib/server/http/command-form.ts';
-import { guardApiUser, requireAuth } from '#lib/server/http/guards.ts';
-import { apiCreated, apiError } from '#lib/server/http/response.ts';
 import { makeUser } from './fixtures';
 
 export const ENTRY_TABLE = `
@@ -24,7 +19,7 @@ interface EntryEvent {
 	request: Request;
 	locals: App.Locals;
 }
-type Handler = (event: EntryEvent) => Promise<Response | ActionFailure | object>;
+export type Handler = (event: EntryEvent) => Promise<object>;
 
 const BODIES = {
 	form: (title: string) => new URLSearchParams({ title }),
@@ -36,14 +31,14 @@ export interface EntryPoint {
 	handle: Handler;
 }
 
-export interface Decision {
+export interface EntryPointDecision {
 	answer: 'allowed' | 'refused';
 	stored: boolean;
 	announced: boolean;
 }
 
-const ALLOWED: Decision = { answer: 'allowed', stored: true, announced: true };
-const REFUSED: Decision = { answer: 'refused', stored: false, announced: false };
+const ALLOWED: EntryPointDecision = { answer: 'allowed', stored: true, announced: true };
+const REFUSED: EntryPointDecision = { answer: 'refused', stored: false, announced: false };
 
 /** What every entry point has to decide around one revocation. */
 export const AROUND_THE_REVOCATION = {
@@ -52,15 +47,21 @@ export const AROUND_THE_REVOCATION = {
 	'begun after it': REFUSED,
 };
 
-function decisionIn(result: Awaited<ReturnType<Handler>>): Decision['answer'] {
-	if (result instanceof Response || isActionFailure(result)) {
+/** A `Response` and a failed form action both carry a status; a form action that succeeded carries none. */
+function answerIn(result: object): EntryPointDecision['answer'] {
+	if ('status' in result) {
 		if (result.status === 403) return 'refused';
 		if (result.status !== 201) throw new Error(`Neither allowed nor refused: ${result.status}`);
 	}
 	return 'allowed';
 }
 
-export function publishing(db: DbHandle) {
+interface RightsStore {
+	listActiveGrantKinds: (userId: string) => Promise<App.Locals['grants']>;
+	revokeCapability: (revocation: typeof RIGHT & { actor: Pick<typeof OPERATOR, 'id' | 'email'> }) => Promise<void>;
+}
+
+export function publishing(db: DbHandle, { listActiveGrantKinds, revokeCapability }: RightsStore) {
 	const announced: string[] = [];
 	const announce = (title: string) => void announced.push(title);
 	const store = (handle: Pick<DbHandle, 'execute'>, title: string, authorId: string) =>
@@ -73,37 +74,6 @@ export function publishing(db: DbHandle) {
 		return granted;
 	}
 
-	const formAction: Handler = async ({ request, locals }) => {
-		const { user: caller } = requireAuth(locals);
-		const command = await readCommandFields(request, ['title']);
-		if (!command.ok) return fail(400, { error: 'title required' });
-		if (!(await publishEntry(caller.id, command.fields.title))) return fail(403, { error: 'not permitted' });
-		return { published: true };
-	};
-
-	const apiEndpoint: Handler = async ({ request, locals }) => {
-		const guard = guardApiUser(locals);
-		if ('error' in guard) return guard.error;
-		const { title } = (await request.json()) as { title: string };
-		if (!(await publishEntry(guard.user.id, title))) return apiError(403, 'forbidden_no_grant', 'Not permitted');
-		return apiCreated({ title });
-	};
-
-	const actionThatTrustsTheStartOfTheRequest: Handler = async ({ request, locals }) => {
-		const { user: caller } = requireAuth(locals);
-		const title = String((await request.formData()).get('title'));
-		if (!locals.grants?.includes(RIGHT.kind)) return fail(403, { error: 'not permitted' });
-		await store(db, title, caller.id);
-		announce(title);
-		return { published: true };
-	};
-
-	const endpointThatAnnouncesBeforeItAsks: Handler = async (event) => {
-		const { title } = (await event.request.clone().json()) as { title: string };
-		announce(title);
-		return apiEndpoint(event);
-	};
-
 	async function requestBegun(): Promise<App.Locals> {
 		return {
 			user: AUTHOR,
@@ -115,19 +85,18 @@ export function publishing(db: DbHandle) {
 	let requests = 0;
 
 	/** Sends one request and reads the answer together with everything it left behind. */
-	async function decide({ accepts, handle }: EntryPoint, locals: App.Locals): Promise<Decision> {
+	async function decide({ accepts, handle }: EntryPoint, locals: App.Locals): Promise<EntryPointDecision> {
 		const title = `entry-${++requests}`;
 		const request = new Request('https://v10r.test/entries', { method: 'POST', body: BODIES[accepts](title) });
-		const answer = decisionIn(await handle({ request, locals }));
+		const answer = answerIn(await handle({ request, locals }));
 		const stored = rowsOf(await db.execute(sql`SELECT 1 FROM proof.entry WHERE title = ${title}`)).length === 1;
 		return { answer, stored, announced: announced.includes(title) };
 	}
 
 	return {
-		formAction: { accepts: 'form', handle: formAction },
-		apiEndpoint: { accepts: 'json', handle: apiEndpoint },
-		actionThatTrustsTheStartOfTheRequest: { accepts: 'form', handle: actionThatTrustsTheStartOfTheRequest },
-		endpointThatAnnouncesBeforeItAsks: { accepts: 'json', handle: endpointThatAnnouncesBeforeItAsks },
+		announce,
+		publishEntry,
+		storeUnchecked: (title: string, authorId: string) => store(db, title, authorId),
 		requestBegun,
 		decide,
 		revoke: () => revokeCapability({ ...RIGHT, actor: { id: OPERATOR.id, email: OPERATOR.email } }),
@@ -144,16 +113,16 @@ export function publishing(db: DbHandle) {
 				expiresAt: new Date(Date.now() + 3_600_000),
 			});
 		},
-	} as const;
+	};
 }
 
 /** Sends every entry point the same requests around one and the same revocation. */
 export async function decisionsAroundOneRevocation(
 	{ decide, requestBegun, revoke }: ReturnType<typeof publishing>,
 	entryPoints: readonly EntryPoint[],
-): Promise<Record<keyof typeof AROUND_THE_REVOCATION, Decision>[]> {
+): Promise<Record<keyof typeof AROUND_THE_REVOCATION, EntryPointDecision>[]> {
 	const askAll = async (locals: App.Locals) => {
-		const decisions: Decision[] = [];
+		const decisions: EntryPointDecision[] = [];
 		for (const entryPoint of entryPoints) decisions.push(await decide(entryPoint, locals));
 		return decisions;
 	};

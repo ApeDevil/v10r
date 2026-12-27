@@ -25,8 +25,11 @@ const { AROUND_THE_REVOCATION, decisionsAroundOneRevocation, ENTRY_TABLE, publis
 	'./same-decision.fixture'
 );
 await postgres.db.$client.query(ENTRY_TABLE);
-const example = publishing(db);
-const { formAction, apiEndpoint, decide, requestBegun } = example;
+const adapters = await import('./same-decision.adapter');
+const example = publishing(db, await import('#lib/server/auth/grants.ts'));
+const { decide, requestBegun } = example;
+const formAction = adapters.formAction(example.publishEntry);
+const apiEndpoint = adapters.apiEndpoint(example.publishEntry);
 
 const untilWaiting = (count: number) =>
 	expect
