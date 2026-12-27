@@ -602,12 +602,10 @@ On grant/revoke: the mutation deletes all sessions for the affected user. Next s
 
 ### Guards
 
-| Guard | Check | Replaces |
-|-------|-------|---------|
-| `guardApiBlogAuthor(locals)` | `locals.grants?.includes('blog-author')` or admin | `requireAuthor` |
-| `guardApiBlogAuthor(locals)` | same, **returns** 401/403 JSON | `requireApiAuthor` |
-| `guardApiBlogAuthor(locals)` | same, returns early | `guardApiAuthor` |
-| `guardApiAdmin(locals)` | admin env check | (new) |
+| Guard | Check |
+|-------|-------|
+| `guardApiBlogAuthor(locals)` | `locals.grants` includes `blog-author`, or admin; returns 401/403 JSON |
+| `guardApiAdmin(locals)` | admin env check; returns 401/403 JSON |
 
 Admin (env-pinned via `ADMIN_USER_ID`, a comma-separated list of admin user ids — multiple admins) always passes all capability checks.
 
@@ -625,6 +623,8 @@ export function requireAdmin(locals: App.Locals, returnTo?: string) {
 ```
 
 Capability guards (`guardApiBlogAuthor`) return a normal 403 — the 404 disguise is reserved for admin pages, where even acknowledging the surface exists is the leak. A layout `load` runs before neither an endpoint nor a form action: guard each one (`authz-coverage.gate.test.ts`). See [Live showcase](/showcases/auth/authz).
+
+A guard answers for the moment it runs. A revocation that commits after it does not stop the write. `writeWhileGranted` (`#lib/server/granted-write.ts`) does: it locks the grant with `FOR SHARE` in the write's own transaction. It covers rights stored in `auth.grant`, not administrators. No route uses it yet.
 
 ### Audit Log: No Foreign Key by Design
 
@@ -669,50 +669,10 @@ addition is that the login page carries an OAuth authorization request across si
 
 ## Route Protection
 
-### Server-Side (Recommended)
+`requireAuth` and `requireAdmin` in `src/lib/server/http/guards.ts` redirect to sign-in with the return address and hand back the checked user. There is no client-side guard: the server refuses before anything renders.
 
 ```typescript
-// src/routes/[[locale=locale]]/account/overview/+page.server.ts
-import { redirect } from '@sveltejs/kit';
-import { auth } from '#lib/server/auth/index.ts';
-
-export async function load({ request }) {
-  const session = await auth.api.getSession({ headers: request.headers });
-
-  if (!session) {
-    redirect(303, '/auth/login');
-  }
-
-  return {
-    user: session.user,
-  };
-}
-```
-
-### Helper Function
-
-```typescript
-// Illustrative — the shipped guards are requireAuth/requireAdmin in src/lib/server/http/guards.ts
-import { redirect } from '@sveltejs/kit';
-import { auth } from '#lib/server/auth/index.ts';
-import type { RequestEvent } from '@sveltejs/kit';
-
-export async function requireAuth(event: RequestEvent) {
-  const session = await auth.api.getSession({
-    headers: event.request.headers,
-  });
-
-  if (!session) {
-    const returnTo = encodeURIComponent(event.url.pathname);
-    redirect(303, `/auth/login?redirect=${returnTo}`);
-  }
-
-  return session;
-}
-```
-
-```typescript
-// src/routes/[[locale=locale]]/account/settings/+page.server.ts
+// the shape of src/routes/[[locale=locale]]/account/overview/+page.server.ts
 import { requireAuth } from '#lib/server/http/guards.ts';
 
 export function load(event) {
@@ -720,33 +680,6 @@ export function load(event) {
   return { user };
 }
 ```
-
-### Client-Side Guard
-
-```svelte
-<!-- src/routes/[[locale=locale]]/account/+layout.svelte -->
-<script lang="ts">
-  import { page } from '$app/state';
-  import { goto } from '$app/navigation';
-  import { browser } from '$app/env';
-
-  const user = $derived(page.data.user);
-
-  $effect(() => {
-    if (browser && !user) {
-      goto('/auth/login');
-    }
-  });
-</script>
-
-{#if user}
-  <slot />
-{:else}
-  <div>Loading...</div>
-{/if}
-```
-
-**Note:** Server-side guards (in `+page.server.ts`) are preferred — they prevent the page from rendering at all. Client-side guards are a fallback for SPA navigation.
 
 ---
 

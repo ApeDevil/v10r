@@ -10,7 +10,7 @@ category: "Velocity Measurement"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Velocity Measurement · **Tier:** deep · **Maturity (derived):** demonstrated (health: 2 unverified-showcase) · 1/6 invariants verified, 2 partial · **Risk:** low — measurement and gating only; no runtime behaviour
+**Category:** Velocity Measurement · **Tier:** deep · **Maturity (derived):** demonstrated (health: 2 unverified-showcase) · 2/7 invariants verified, 2 partial · **Risk:** low — measurement and gating only; no runtime behaviour
 
 Two thresholds with different jobs: targets are where we want to be and never fail a build, ceilings sit just above the value measured when they were accepted and move up only by an explicit, reviewed decision. A gate wired to a target gets muted the afternoon it is added.
 
@@ -45,8 +45,8 @@ Two thresholds with different jobs: targets are where we want to be and never fa
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/server/perf/snapshot.gate.test.ts` — verifies (passed, current) · covers targets-distinct-from-gates, dev-lab-field-separate (partly), non-production-refused (partly) · claims: Every metric with a ceiling in budgets.json is at or below that ceiling in the committed snapshot.json. Every ceiling names a numeric metric the snapshot emits, and the snapshot carries an ISO timestamp and a git SHA. An unparseable generatedAt is treated as infinitely stale. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/snapshot.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/snapshot.gate.test.ts))
-- unit-test `src/lib/server/perf/budgets.test.ts` — partially verifies (passed, current) · covers dev-lab-field-separate (partly) · claims: scoreBudget passes at or below warn, warns up to and including fail, fails above, and throws on an unknown key. Every Web Vitals field metric maps to a field-kind budget, unknown metrics map to null, and hasEnoughSamples gates at MIN_SAMPLES_FOR_P75. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/budgets.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/budgets.test.ts))
+- unit-test `src/lib/server/perf/snapshot.gate.test.ts` — verifies (passed, current) · covers targets-distinct-from-gates, dev-lab-field-separate (partly), non-production-refused (partly), one-measuring-tool · claims: Every metric with a ceiling in budgets.json is at or below that ceiling in the committed snapshot.json. Every ceiling names a numeric metric the snapshot emits, and the snapshot carries an ISO timestamp and a git SHA. An unparseable generatedAt is treated as infinitely stale. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/snapshot.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/snapshot.gate.test.ts))
+- unit-test `src/lib/server/perf/budgets.test.ts` — partially verifies (passed, current) · covers dev-lab-field-separate (partly), one-measuring-tool (partly) · claims: scoreBudget passes at or below warn, warns up to and including fail, fails above, and throws on an unknown key. Every Web Vitals field metric maps to a field-kind budget, unknown metrics map to null, and hasEnoughSamples gates at MIN_SAMPLES_FOR_P75. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/budgets.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/budgets.test.ts))
 - unit-test `scripts/perf/held-results/held-results.test.ts` (3 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: Every recorded result names a guard that exists and runs, and the counts of this tree stay under their limits. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/perf/held-results/held-results.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/perf/held-results/held-results.test.ts))
 
 ## Proof
@@ -62,6 +62,7 @@ _What each check covers and its current result (generated ledger)._
 - `only-deterministic-ratcheted` [not verified] A metric is only ratcheted when it is deterministic enough to be reproducible — which is why cold-start time is reported and not gated.
 - `non-production-refused` [partially verified] A lab snapshot from a non-production build is refused rather than scored.
 - `route-scores-full-chain` [not verified] A per-route budget scores what a visitor downloads: the shared baseline, every layout on the route's chain, and the page — never the page node alone.
+- `one-measuring-tool` [verified] A ceiling is compared only with a measurement from the tool version it was accepted with; another version is refused, not tolerated.
 
 ## Emulation notes
 
@@ -70,6 +71,7 @@ _What each check covers and its current result (generated ledger)._
 - Field and lab budgets for the same metric name are different numbers. Scoring a real-user p75 against a warm-preview budget reports a failure on every healthy deployment.
 - Derive the chain from the build, not from file paths: v10r parses the route dictionary in the generated client app.js. Scoring page nodes only had under-reported the median route by 81 KB gz, because the public shell layout alone was ~160 KB.
 - Growth inside the headroom passes in silence. Where a slow creep matters, commit the measured value too and fail when it changes unrecorded. Keep one entry per raise (old, new, reason); one long comment string becomes unreadable.
+- Record the compressor's version beside the ceilings: an older Bun gzipped one build 16 KB smaller and hid a planted 7.8 KB regression. The gap is no fixed factor, so no tolerance fits; after a tool update move version and ceilings together.
 
 ## Relationships
 
