@@ -1,0 +1,346 @@
+{
+	"environment": {
+		"revision": "e0999c3d",
+		"browser": "159.0.8154.112",
+		"cpu": "4 x Intel(R) Xeon(R) Processor @ 2.10GHz",
+		"rounds": 9
+	},
+	"consent": [
+		{
+			"case": "not allowed",
+			"asked": false,
+			"outcome": {
+				"status": "refused",
+				"reason": "remote-not-allowed"
+			},
+			"requests": 0,
+			"used": {
+				"transfer-bytes": 0,
+				"compute-seconds": 0
+			}
+		},
+		{
+			"case": "offline",
+			"asked": false,
+			"outcome": {
+				"status": "refused",
+				"reason": "offline"
+			},
+			"requests": 0,
+			"used": {
+				"transfer-bytes": 0,
+				"compute-seconds": 0
+			}
+		},
+		{
+			"case": "allowance used up",
+			"asked": false,
+			"outcome": {
+				"status": "refused",
+				"reason": "allowance-exhausted"
+			},
+			"requests": 0,
+			"used": {
+				"transfer-bytes": 0,
+				"compute-seconds": 0
+			}
+		},
+		{
+			"case": "allowance not readable",
+			"asked": false,
+			"outcome": {
+				"status": "refused",
+				"reason": "allowance-unknown"
+			},
+			"requests": 0,
+			"used": {
+				"transfer-bytes": 0,
+				"compute-seconds": 0
+			}
+		},
+		{
+			"case": "declined",
+			"asked": true,
+			"outcome": {
+				"status": "declined"
+			},
+			"requests": 0,
+			"used": {
+				"transfer-bytes": 0,
+				"compute-seconds": 0
+			}
+		},
+		{
+			"case": "closed with Escape",
+			"asked": true,
+			"outcome": {
+				"status": "declined"
+			},
+			"requests": 0,
+			"used": {
+				"transfer-bytes": 0,
+				"compute-seconds": 0
+			}
+		},
+		{
+			"case": "connection lost while asked, then agreed",
+			"asked": true,
+			"outcome": {
+				"status": "refused",
+				"reason": "offline"
+			},
+			"requests": 0,
+			"used": {
+				"transfer-bytes": 0,
+				"compute-seconds": 0
+			}
+		},
+		{
+			"case": "agreed",
+			"asked": true,
+			"outcome": {
+				"status": "finished",
+				"found": 3
+			},
+			"requests": 1,
+			"used": {
+				"transfer-bytes": 217560,
+				"compute-seconds": 1
+			}
+		}
+	],
+	"offline": {
+		"outcome": "indexed",
+		"requests": 0
+	},
+	"responsiveness": [
+		{
+			"kind": "small",
+			"documents": 100,
+			"place": "page",
+			"ms": {
+				"median": 10.5,
+				"min": 7.7,
+				"max": 12.8
+			},
+			"blockedMs": {
+				"median": 0,
+				"min": 0,
+				"max": 0
+			},
+			"pageBusyMs": {
+				"median": 10.9,
+				"min": 8.5,
+				"max": 13.1
+			},
+			"progressReports": {
+				"median": 2,
+				"min": 2,
+				"max": 2
+			},
+			"cancel": {
+				"outcomes": ["cancelled"],
+				"noticedMs": {
+					"median": 0,
+					"min": -0.2,
+					"max": 0.1
+				},
+				"endedMs": {
+					"median": 0,
+					"min": -0.2,
+					"max": 0.1
+				}
+			}
+		},
+		{
+			"kind": "small",
+			"documents": 100,
+			"place": "worker",
+			"ms": {
+				"median": 25.9,
+				"min": 24.1,
+				"max": 33.6
+			},
+			"blockedMs": {
+				"median": 0.1,
+				"min": 0,
+				"max": 0.1
+			},
+			"pageBusyMs": {
+				"median": 8.3,
+				"min": 7.4,
+				"max": 11.3
+			},
+			"progressReports": {
+				"median": 2,
+				"min": 2,
+				"max": 2
+			},
+			"cancel": {
+				"outcomes": ["cancelled"],
+				"noticedMs": {
+					"median": -0.7,
+					"min": -0.9,
+					"max": -0.7
+				},
+				"endedMs": {
+					"median": -0.7,
+					"min": -0.9,
+					"max": -0.6
+				}
+			}
+		},
+		{
+			"kind": "many",
+			"documents": 5000,
+			"place": "page",
+			"ms": {
+				"median": 783.5,
+				"min": 742.5,
+				"max": 1003.2
+			},
+			"blockedMs": {
+				"median": 7.1,
+				"min": 2.3,
+				"max": 48.4
+			},
+			"pageBusyMs": {
+				"median": 775.9,
+				"min": 735.4,
+				"max": 992.5
+			},
+			"progressReports": {
+				"median": 9,
+				"min": 9,
+				"max": 11
+			},
+			"cancel": {
+				"outcomes": ["cancelled"],
+				"noticedMs": {
+					"median": -0.3,
+					"min": -0.6,
+					"max": 0.3
+				},
+				"endedMs": {
+					"median": -0.2,
+					"min": -0.6,
+					"max": 0.5
+				}
+			}
+		},
+		{
+			"kind": "many",
+			"documents": 5000,
+			"place": "worker",
+			"ms": {
+				"median": 1530,
+				"min": 1179.2,
+				"max": 1763.6
+			},
+			"blockedMs": {
+				"median": 1.9,
+				"min": 0.4,
+				"max": 40.6
+			},
+			"pageBusyMs": {
+				"median": 491.2,
+				"min": 348.7,
+				"max": 579.8
+			},
+			"progressReports": {
+				"median": 17,
+				"min": 13,
+				"max": 19
+			},
+			"cancel": {
+				"outcomes": ["cancelled"],
+				"noticedMs": {
+					"median": 0.2,
+					"min": 0.1,
+					"max": 0.3
+				},
+				"endedMs": {
+					"median": 0.3,
+					"min": 0.2,
+					"max": 0.5
+				}
+			}
+		},
+		{
+			"kind": "table",
+			"documents": 101,
+			"place": "page",
+			"ms": {
+				"median": 276.8,
+				"min": 252.1,
+				"max": 316.1
+			},
+			"blockedMs": {
+				"median": 262.7,
+				"min": 238,
+				"max": 301.9
+			},
+			"pageBusyMs": {
+				"median": 277.6,
+				"min": 252.6,
+				"max": 316.9
+			},
+			"progressReports": {
+				"median": 2,
+				"min": 2,
+				"max": 2
+			},
+			"cancel": {
+				"outcomes": ["indexed"],
+				"noticedMs": {
+					"median": 100.5,
+					"min": 91,
+					"max": 157.8
+				},
+				"endedMs": {
+					"median": 100.2,
+					"min": 90.6,
+					"max": 157.5
+				}
+			}
+		},
+		{
+			"kind": "table",
+			"documents": 101,
+			"place": "worker",
+			"ms": {
+				"median": 311.6,
+				"min": 293.4,
+				"max": 450.2
+			},
+			"blockedMs": {
+				"median": 27,
+				"min": 24.1,
+				"max": 33.2
+			},
+			"pageBusyMs": {
+				"median": 43.6,
+				"min": 39.6,
+				"max": 51.7
+			},
+			"progressReports": {
+				"median": 2,
+				"min": 2,
+				"max": 2
+			},
+			"cancel": {
+				"outcomes": ["cancelled"],
+				"noticedMs": {
+					"median": -0.5,
+					"min": -0.6,
+					"max": -0.3
+				},
+				"endedMs": {
+					"median": -0.4,
+					"min": -0.5,
+					"max": -0.1
+				}
+			}
+		}
+	]
+}
