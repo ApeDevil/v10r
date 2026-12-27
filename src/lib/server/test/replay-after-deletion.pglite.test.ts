@@ -129,6 +129,15 @@ describe('a client clock that is wrong', () => {
 	});
 });
 
+describe('a delete sent by another account', () => {
+	it('leaves the note where it is', async () => {
+		const { noteId } = await store.create(ACCOUNT, askFor('plan'));
+		await store.remove('account-2', noteId);
+
+		expect(await titles()).toEqual(['plan']);
+	});
+});
+
 describe('creating the same note again on purpose', () => {
 	it.each([
 		['inside the window', HOUR],

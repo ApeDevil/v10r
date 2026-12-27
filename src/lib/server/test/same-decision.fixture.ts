@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { sql } from 'drizzle-orm';
 import type { DbHandle } from '#lib/server/db/index.ts';
 import { rowsOf } from '#lib/server/db/rows.ts';
@@ -13,6 +14,8 @@ CREATE TABLE proof.entry (title text PRIMARY KEY, author_id text NOT NULL);
 
 const AUTHOR = makeUser({ id: 'author-1' });
 const OPERATOR = makeUser({ id: 'operator-1' });
+/** Holds the same right throughout, so a check that forgets to ask whose right it is stays allowed. */
+const COLLEAGUE = makeUser({ id: 'colleague-1' });
 const RIGHT = { userId: AUTHOR.id, kind: 'blog-author' as const };
 
 interface EntryEvent {
@@ -33,12 +36,14 @@ export interface EntryPoint {
 
 export interface EntryPointDecision {
 	answer: 'allowed' | 'refused';
-	stored: boolean;
-	announced: boolean;
+	/** Every row the request left, as `<title> by <author>`, with the title it sent shown as `entry`. */
+	stored: string[];
+	/** Every announcement the request made, in the same form without the author. */
+	announced: string[];
 }
 
-const ALLOWED: EntryPointDecision = { answer: 'allowed', stored: true, announced: true };
-const REFUSED: EntryPointDecision = { answer: 'refused', stored: false, announced: false };
+const ALLOWED: EntryPointDecision = { answer: 'allowed', stored: ['entry by author-1'], announced: ['entry'] };
+const REFUSED: EntryPointDecision = { answer: 'refused', stored: [], announced: [] };
 
 /** What every entry point has to decide around one revocation. */
 export const AROUND_THE_REVOCATION = {
@@ -82,15 +87,17 @@ export function publishing(db: DbHandle, { listActiveGrantKinds, revokeCapabilit
 		} as unknown as App.Locals;
 	}
 
-	let requests = 0;
-
 	/** Sends one request and reads the answer together with everything it left behind. */
 	async function decide({ accepts, handle }: EntryPoint, locals: App.Locals): Promise<EntryPointDecision> {
-		const title = `entry-${++requests}`;
+		const title = randomUUID();
+		const leftBehind = (texts: string[]) =>
+			texts.filter((text) => text.includes(title)).map((text) => text.replace(title, 'entry'));
 		const request = new Request('https://v10r.test/entries', { method: 'POST', body: BODIES[accepts](title) });
 		const answer = answerIn(await handle({ request, locals }));
-		const stored = rowsOf(await db.execute(sql`SELECT 1 FROM proof.entry WHERE title = ${title}`)).length === 1;
-		return { answer, stored, announced: announced.includes(title) };
+		const rows = rowsOf<{ entry: string }>(
+			await db.execute(sql`SELECT title || ' by ' || author_id AS entry FROM proof.entry ORDER BY title`),
+		);
+		return { answer, stored: leftBehind(rows.map(({ entry }) => entry)), announced: leftBehind(announced) };
 	}
 
 	return {
@@ -104,8 +111,11 @@ export function publishing(db: DbHandle, { listActiveGrantKinds, revokeCapabilit
 		async startWithTheRight(): Promise<void> {
 			announced.length = 0;
 			await db.execute(sql`TRUNCATE proof.entry, ${user} CASCADE`);
-			await db.insert(user).values([AUTHOR, OPERATOR]);
-			await db.insert(grant).values({ id: 'grt_author', ...RIGHT, grantedBy: OPERATOR.id });
+			await db.insert(user).values([AUTHOR, OPERATOR, COLLEAGUE]);
+			await db.insert(grant).values([
+				{ id: 'grt_author', ...RIGHT, grantedBy: OPERATOR.id },
+				{ id: 'grt_colleague', ...RIGHT, userId: COLLEAGUE.id, grantedBy: OPERATOR.id },
+			]);
 			await db.insert(session).values({
 				id: 'ses_author',
 				userId: AUTHOR.id,
