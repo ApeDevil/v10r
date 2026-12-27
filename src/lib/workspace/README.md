@@ -97,7 +97,7 @@ Format 1 is the first, so there is no migration yet. `readManifest` is tested wi
 4. **A refusal is a code.** No path, name, text or system message goes into it.
 5. **What is not supported is refused** as `unsupported` and listed as absent in `capabilities.operations`, so an interface can leave it out beforehand.
 6. **Files it did not list are only named**, never opened, changed or deleted, until the person adopts one.
-7. **Text comes back exactly**, with its line ends and byte order mark. Text that UTF-8 cannot carry is refused rather than altered.
+7. **Text comes back exactly**, with its line ends and byte order mark. Text that UTF-8 cannot carry is refused rather than altered. So read bytes through `decodeDocumentText`: the browser's own `File.text()` drops the mark and replaces what it cannot read.
 
 Four capabilities have to be told to people honestly:
 
