@@ -40,10 +40,13 @@ export async function alarmsFor<Variant>({ checks }: Guarantee<Variant>, variant
 	return alarms;
 }
 
-const isRefused = (attempt: Promise<unknown>) =>
+const failsWith = (reason: string, attempt: Promise<unknown>) =>
 	attempt.then(
 		() => false,
-		() => true,
+		(error: Error) => {
+			if (error.message !== reason) throw error;
+			return true;
+		},
 	);
 
 type CacheInstance = Awaited<ReturnType<typeof startCacheInstance>>;
@@ -173,7 +176,7 @@ export const withdrawnContentStaysGone: Guarantee<WithdrawableReader> = {
 			const { read, source } = await published(reader);
 			await read();
 			source.fail(true);
-			return isRefused(read());
+			return failsWith('source down', read());
 		},
 	},
 };
