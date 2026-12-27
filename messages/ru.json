@@ -2470,6 +2470,7 @@
 	"auth_login_standalone_oauth_caveat": "Вход выполняется через браузер.",
 	"shell_update_available": "Доступна новая версия.",
 	"shell_update_reload": "Обновить",
+	"shell_update_unsaved_confirm": "Возможно, введённые на этой странице данные не сохранены. Обновить и потерять их?",
 	"composites_dock_mobile_bar": "Панели рабочего стола",
 	"composites_dock_mobile_more": "Другие действия с панелями",
 	"composites_dock_mobile_open_panels": "Открытые панели",
