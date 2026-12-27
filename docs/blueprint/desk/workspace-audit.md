@@ -4,7 +4,7 @@ draft: true
 
 # Desk persistence and privacy audit
 
-Piece AW-01 (#598) of the Adaptive Workspace program (#597), read at `55efeb5c`. It records where
+Piece AW-01 (#598) of the Adaptive Workspace program (#597), read at `55efeb5c`; the update row in §4 follows `aebd04f7`. It records where
 the Desk keeps and sends a person's work today, what would leak once a workspace lives in a local
 folder, and the fewest seams that prevent it. It changes no runtime code.
 
@@ -63,8 +63,9 @@ Ordered by what they would expose of a local workspace. L1 to L4 also affect tod
   have to be chosen again. Files in the folder are unaffected. Not exercised here.
 - `src/lib/state/unsaved-work.ts` counts sheets and records by user id. It knows neither unsaved
   blog text nor work without an account (C).
-- An application update reloads every open tab on `controllerchange`; the prompt looks at the
-  focused field, not at unsaved work (`UpdatePrompt.svelte`) (C). #582 owns this.
+- An application update now waits for tabs with unsaved input (#582, landed during this audit). It
+  learns that only from an editor that cancels `beforeunload`, or from an edited field still on the
+  page. A local save still being written to a folder is neither until its editor cancels too (C).
 - Guest saves have no error path: with storage refusing writes, typing raised an uncaught error and
   showed no message (B). Closing the page inside 400 ms can lose the last edit (C).
 - HTML and data are never cached by the service worker, so the Desk does not open offline (C). #611.
@@ -79,7 +80,7 @@ Ordered by what they would expose of a local workspace. L1 to L4 also affect tod
 | `ExplorerNode`, `panels/explorer/node.ts` and `adapters/` | Tree, selection, menus, capability flags | Loading and actions are bound to API routes |
 | Spreadsheet, record and Markdown panels | Rendering and editing | Each reaches its own HTTP calls |
 | `renderMarkdown` (guest and Desk Markdown) | Local preview | None found |
-| #582 readiness contract | One answer to "may this page reload?" | Open; the workspace registers as a participant |
+| `src/lib/components/shell/reload-readiness.ts` (#582) | One answer to "may this page reload?" | A workspace has to cancel `beforeunload` until its write completes |
 | #590 recovery scenario | Browser proof of draft, conflict, sign-out and update together | Queued; add a local case after it lands |
 
 The blog editor is not a good first local editor: no version check, no draft, remote preview.
@@ -99,8 +100,8 @@ The blog editor is not a good first local editor: no version check, no draft, re
    Closes L1, L6 and L8 for local work.
 6. **Command identity.** Telemetry sends a fixed command id, never a label; workspace errors carry a
    code, never a name. Closes L2 and L4.
-7. **Unsaved-work participant.** The workspace reports pending writes to sign-out and to #582,
-   without needing a user id.
+7. **Unsaved-work participant.** The workspace reports pending writes to sign-out and holds
+   `beforeunload` until they complete, without needing a user id.
 
 Storage location, execution and AI choice stay separate values: choosing a folder does not choose a
 model or a place to compute. Seams 1 to 3 belong in the workspace contracts (#601); 4 to 7 are Desk
