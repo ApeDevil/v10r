@@ -23,6 +23,15 @@ export class PretendDisk {
 	questions = 0;
 	failWritesWith: string | null = null;
 	failWhen: 'open' | 'write' | 'close' = 'write';
+	/** Limits `failWritesWith` to the files whose path matches. */
+	failOnly: RegExp | null = null;
+	/** The page is gone after this many changes: whatever it still tries reaches the disk no more. */
+	changesUntilCrash = Number.POSITIVE_INFINITY;
+	/** Writes go straight into the file, as on Android, so a crash leaves the half that was written. */
+	tearsWrites = false;
+	/** Runs when a save has written its text and not yet finished it. */
+	whileWriting: ((path: string) => void) | null = null;
+	changes = 0;
 	/** Reads made through `getFile`, by path. */
 	readonly opened: string[] = [];
 	private readonly ignoresCase: boolean;
@@ -97,11 +106,10 @@ export class PretendDisk {
 
 	/** Like a real handle this is a path: it finds whatever stands there now. */
 	folder(path: string): FileSystemDirectoryHandle {
-		const at = (create = false) => {
+		const at = () => {
 			this.requireAccess();
 			const entry = this.find(path);
 			if (!isFolder(entry)) throw refusal(entry ? 'TypeMismatchError' : 'NotFoundError');
-			if (create) this.requireWrites('open');
 			return entry;
 		};
 		const pathOf = (name: string) => (path ? `${path}/${name}` : name);
@@ -112,7 +120,9 @@ export class PretendDisk {
 			if (existing && existing.kind !== kind) throw refusal('TypeMismatchError');
 			if (existing) return;
 			if (!create) throw refusal('NotFoundError');
-			at(true).entries.set(
+			this.requireWrites('open', pathOf(name));
+			this.change();
+			at().entries.set(
 				key,
 				kind === 'file'
 					? { kind, name, content: new Uint8Array(), lastModified: Date.now() }
@@ -132,11 +142,13 @@ export class PretendDisk {
 				return disk.file(pathOf(name));
 			},
 			async removeEntry(name: string, { recursive = false } = {}) {
-				const folder = at(true);
+				const folder = at();
+				disk.requireWrites('open', pathOf(name));
 				const key = disk.keyOf(folder, name);
 				const entry = folder.entries.get(key);
 				if (!entry) throw refusal('NotFoundError');
 				if (isFolder(entry) && entry.entries.size > 0 && !recursive) throw refusal('InvalidModificationError');
+				disk.change();
 				folder.entries.delete(key);
 			},
 			async *entries() {
@@ -178,17 +190,23 @@ export class PretendDisk {
 			},
 			async createWritable() {
 				at();
-				disk.requireWrites('open');
+				disk.requireWrites('open', current);
 				let pending: Uint8Array | null = null;
 				return {
 					async write(content: Uint8Array) {
-						disk.requireWrites('write');
+						disk.requireWrites('write', current);
 						pending = content.slice();
+						disk.whileWriting?.(current);
 					},
 					async close() {
 						disk.requireAccess();
-						disk.requireWrites('close');
-						Object.assign(at(), { content: pending ?? new Uint8Array(), lastModified: Date.now() });
+						disk.requireWrites('close', current);
+						const file = at();
+						const content = pending ?? new Uint8Array();
+						disk.change(() => {
+							if (disk.tearsWrites) file.content = content.slice(0, content.length >> 1);
+						});
+						Object.assign(file, { content, lastModified: Date.now() });
 					},
 					async abort() {
 						pending = null;
@@ -197,7 +215,8 @@ export class PretendDisk {
 			},
 			async move(name: string) {
 				at();
-				disk.requireWrites('open');
+				disk.requireWrites('open', current);
+				disk.change();
 				disk.rename(current, name);
 				current = current.slice(0, current.lastIndexOf('/') + 1) + name;
 			},
@@ -209,7 +228,13 @@ export class PretendDisk {
 		if (this.permission !== 'granted') throw refusal('NotAllowedError');
 	}
 
-	private requireWrites(step: PretendDisk['failWhen']) {
-		if (this.failWritesWith && this.failWhen === step) throw refusal(this.failWritesWith);
+	private requireWrites(step: PretendDisk['failWhen'], path: string) {
+		const concerned = this.failOnly === null || this.failOnly.test(path);
+		if (this.failWritesWith && this.failWhen === step && concerned) throw refusal(this.failWritesWith);
+	}
+
+	private change(cutOff?: () => void) {
+		if (this.changes === this.changesUntilCrash) cutOff?.();
+		if (this.changes++ >= this.changesUntilCrash) throw refusal('AbortError');
 	}
 }

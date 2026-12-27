@@ -6,8 +6,14 @@ import { createMemoryStorage, MemoryFiles, type MemoryStorageOptions } from './m
 import type { ResourceAccount } from './resource-account.ts';
 import { STORAGE_OPERATIONS, type StorageAnswer, type StorageOperation, type WorkspaceStorage } from './storage.ts';
 
-/** Nobody else can put a file into a service or take one away, so there is nothing to adopt or to forget. */
-const ONLY_IN_FOLDERS: readonly StorageOperation[] = ['adopt-document', 'forget-missing-document'];
+/** Nobody else can change a file in a service, so there is nothing to adopt, to forget or to put back. */
+const ONLY_IN_FOLDERS: readonly StorageOperation[] = [
+	'adopt-document',
+	'forget-missing-document',
+	'check-document',
+	'restore-document',
+	'restore-project',
+];
 export const MANAGED_OPERATIONS = STORAGE_OPERATIONS.filter((operation) => !ONLY_IN_FOLDERS.includes(operation));
 
 const DAY = 86_400_000;

@@ -162,6 +162,23 @@ export function describeWorkspaceStorage(name: string, open: () => Promise<Stora
 			expect(accepted(await storage.readDocument(ref))).toEqual({ content: 'first', revision });
 		});
 
+		it('recognizes a finished save', async ({ skip }) => {
+			const { storage, ref, revision } = await withDocument();
+			if (!supports(storage, 'check-document')) return skip();
+			expect(accepted(await storage.checkDocument(ref))).toEqual({ state: 'no-record', lastSave: null });
+			accepted(await storage.saveDocument(ref, 'second', revision));
+			expect(accepted(await storage.checkDocument(ref))).toEqual({ state: 'as-saved', lastSave: 'second' });
+		});
+
+		it('restores nothing over what can be read', async ({ skip }) => {
+			const { storage, project, ref, revision } = await withDocument();
+			if (!supports(storage, 'restore-document') || !supports(storage, 'restore-project')) return skip();
+			expect(refusalOf(await storage.restoreDocument(ref, 'other'))).toBe('conflict');
+			expect(refusalOf(await storage.restoreProject(project))).toBe('conflict');
+			expect(refusalOf(await storage.restoreProject(newProjectId()))).toBe('missing');
+			expect(accepted(await storage.readDocument(ref))).toEqual({ content: 'first', revision });
+		});
+
 		it('returns assets byte for byte and never replaces one', async ({ skip }) => {
 			const { storage, project } = await withProject();
 			if (!supports(storage, 'add-asset')) return skip();
@@ -214,6 +231,9 @@ export function describeWorkspaceStorage(name: string, open: () => Promise<Stora
 				'delete-asset': () => storage.deleteAsset(project, newAssetId()),
 				'read-history': () => storage.earlierRevisions(ref),
 				'keep-recovery': () => storage.recoveryCopies(project),
+				'check-document': () => storage.checkDocument(ref),
+				'restore-document': () => storage.restoreDocument(ref, 'restored'),
+				'restore-project': () => storage.restoreProject(project),
 			};
 			const before = accepted(await storage.openProject(project));
 			for (const [operation, attempt] of Object.entries(attempts)) {

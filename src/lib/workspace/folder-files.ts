@@ -14,7 +14,8 @@ export const errorName = (error: unknown) =>
 const isAbsent = (error: unknown) => ['NotFoundError', 'TypeMismatchError'].includes(errorName(error));
 
 function problemOf(error: unknown, stored: WorkspaceFileProblem['stored'] = 'unchanged'): WorkspaceFileProblem {
-	if (error instanceof WorkspaceFileProblem) return error;
+	if (error instanceof WorkspaceFileProblem)
+		return stored === 'unknown' ? new WorkspaceFileProblem(error.reason, stored) : error;
 	switch (errorName(error)) {
 		case 'NotAllowedError':
 		case 'SecurityError':
@@ -61,7 +62,7 @@ async function pastTheTimeOf(file: File) {
 }
 
 /** The files of a workspace in the folder a person chose. Files it was not asked for are listed by name, never opened. */
-export function createFolderFiles(root: FileSystemDirectoryHandle): WorkspaceFiles {
+export function createFolderFiles(root: FileSystemDirectoryHandle, inTurn = createTurns()): WorkspaceFiles {
 	const split = (path: string) => {
 		const parts = path.split('/');
 		return { parents: parts.slice(0, -1), name: parts[parts.length - 1] };
@@ -83,19 +84,30 @@ export function createFolderFiles(root: FileSystemDirectoryHandle): WorkspaceFil
 
 	async function storedToken(handle: FileSystemFileHandle, content: Uint8Array) {
 		try {
-			return await tokenOf(await handle.getFile(), content);
+			const file = await handle.getFile();
+			const revision = await tokenOf(file, await bytesOf(file));
+			if (revision !== (await tokenOf(file, content))) throw new WorkspaceFileProblem('failed');
+			return revision;
 		} catch (error) {
 			throw problemOf(error, 'unknown');
 		}
 	}
 
-	async function write(handle: FileSystemFileHandle, content: Uint8Array) {
+	async function requireStill(expected: RevisionToken, handle: FileSystemFileHandle) {
+		const file = await handle.getFile();
+		if ((await tokenOf(file, await bytesOf(file))) !== expected) throw new WorkspaceFileProblem('conflict');
+		const now = await handle.getFile();
+		if (now.lastModified !== file.lastModified || now.size !== file.size) throw new WorkspaceFileProblem('conflict');
+	}
+
+	async function write(handle: FileSystemFileHandle, content: Uint8Array, expected?: RevisionToken) {
 		const stream = await handle.createWritable({
 			keepExistingData: false,
 			mode: 'exclusive',
 		} as FileSystemCreateWritableOptions);
 		try {
 			await stream.write(content.slice());
+			if (expected) await requireStill(expected, handle);
 		} catch (error) {
 			await stream.abort().catch(() => undefined);
 			throw error;
@@ -139,7 +151,7 @@ export function createFolderFiles(root: FileSystemDirectoryHandle): WorkspaceFil
 		});
 
 	return {
-		inTurn: createTurns(),
+		inTurn,
 
 		read: (path, maxBytes) =>
 			attempt(async () => {
@@ -154,12 +166,13 @@ export function createFolderFiles(root: FileSystemDirectoryHandle): WorkspaceFil
 
 		create,
 
-		replace: (path, content) =>
+		replace: (path, content, expected) =>
 			attempt(async () => {
 				const handle = await fileAt(path);
+				if (!handle && expected) throw new WorkspaceFileProblem('missing');
 				if (!handle) return create(path, content);
 				await pastTheTimeOf(await handle.getFile());
-				return write(handle, content);
+				return write(handle, content, expected);
 			}),
 
 		respell: (path, name) =>
@@ -173,8 +186,10 @@ export function createFolderFiles(root: FileSystemDirectoryHandle): WorkspaceFil
 				return storedToken(handle, content);
 			}),
 
-		remove: (path) =>
+		remove: (path, expected) =>
 			attempt(async () => {
+				const handle = expected && (await fileAt(path));
+				if (handle) await requireStill(expected, handle);
 				const { parents, name } = split(path);
 				await (await folderAt(parents)).removeEntry(name);
 			}),

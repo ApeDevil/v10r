@@ -1,4 +1,4 @@
-import type { RevisionToken } from './identity.ts';
+import type { RevisionToken, WorkspaceId } from './identity.ts';
 import type { StorageRefusal, StorageRefusalReason } from './storage.ts';
 
 export const WORKSPACE_MANIFEST_NAME = 'workspace.json';
@@ -20,11 +20,15 @@ export interface WorkspaceFiles {
 	bytes(path: string): Promise<number | null>;
 	/** Refuses with `path-taken` when anything is there. */
 	create(path: string, content: Uint8Array): Promise<RevisionToken>;
-	/** Creates the file or replaces its content. */
-	replace(path: string, content: Uint8Array): Promise<RevisionToken>;
+	/**
+	 * Creates the file or replaces its content. With `expected` it refuses with `conflict` unless the file is still at
+	 * that revision, checked as late as these files allow.
+	 */
+	replace(path: string, content: Uint8Array, expected?: RevisionToken): Promise<RevisionToken>;
 	/** Changes only the case or Unicode form of a file's name, in its own folder. */
 	respell(path: string, name: string): Promise<RevisionToken>;
-	remove(path: string): Promise<void>;
+	/** With `expected`, a file that changed meanwhile stays and the answer is `conflict`. */
+	remove(path: string, expected?: RevisionToken): Promise<void>;
 	/** Removes a helper folder with all it holds. A folder that is not there is fine. */
 	removeHelpers(folder: string): Promise<void>;
 	/** Paths of all files below a folder, without the helper folder unless `folder` is inside it. */
@@ -53,5 +57,20 @@ export function createTurns(): WorkspaceFiles['inTurn'] {
 		const turn = last.then(work);
 		last = turn.catch(() => undefined);
 		return turn;
+	};
+}
+
+/** Takes turns with every tab and worker of this site in this browser. The browser ends the turn of a page that is gone. */
+export function createTurnsBetweenTabs(workspace: WorkspaceId, locks: LockManager): WorkspaceFiles['inTurn'] {
+	return async <T>(work: () => Promise<T>) => {
+		let begun = false;
+		try {
+			return (await locks.request(`workspace-files:${workspace}`, () => {
+				begun = true;
+				return work();
+			})) as T;
+		} catch (error) {
+			throw begun ? error : new WorkspaceFileProblem('failed');
+		}
 	};
 }

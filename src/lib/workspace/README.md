@@ -1,7 +1,7 @@
 # Portable workspace contracts
 
 What a person's own workspace is, whatever keeps it: a folder they chose, a managed service, or one browser tab.
-Pieces #601 and #605 of Adaptive Workspace & Resources (#597). It rests on what was found about
+Pieces #601, #603 and #605 of Adaptive Workspace & Resources (#597). It rests on what was found about
 [the Desk](../../../docs/blueprint/desk/workspace-audit.md), [folder access](../../../scripts/workspace/folder-access/README.md)
 and [storage formats](../../../scripts/perf/workspace-storage/README.md).
 
@@ -21,6 +21,7 @@ A *portable workspace* is not the Desk's `Workspace`, which is a saved panel lay
 | `document-text.ts` | Text to bytes and back without a change |
 | `manifest.ts` | The two manifest files: reading, checking, migrating, writing |
 | `recovery-copy.ts` | The stored form of unsaved text |
+| `save-record.ts` | The stored form of the last save that was begun |
 | `storage.ts` | `WorkspaceStorage`, the contract every storage implements, with its capabilities and refusals |
 | `save-state.ts` | What an editor may say about a document: saved, unsaved, failed, unconfirmed, conflict |
 | `resource-policy.ts` | What is included, used and left, and whether a use fits |
@@ -60,6 +61,10 @@ projects/<folder>/project.json                   kind, format, id, name, documen
 projects/<folder>/<path>                         the documents and assets, as ordinary files
 projects/<folder>/.workspace/history/<document id>/<revision>.txt
 projects/<folder>/.workspace/recovery/<document id>/<writer>.json
+projects/<folder>/.workspace/saves/<document id>/last.json      text of the last save that was begun
+projects/<folder>/.workspace/project.json                       copy of the list of files
+projects/<folder>/.workspace/project.format-<n>.json            the list before an upgrade
+projects/<folder>/.workspace/project.damaged.json               the list that a restored one replaced
 ```
 
 ```json
@@ -100,9 +105,9 @@ Nothing is repaired or skipped silently, and an unknown field is refused, becaus
 
 1. A reader migrates one format at a time, in memory, and reports where it started (`migratedFrom`).
 2. A `newer-format` is shown and never written.
-3. Before the first write in the new format, the storage keeps the old manifest beside it. A failed upgrade leaves the old one in place.
+3. Reading upgrades nothing on the disk. The first change of the list keeps the old file as `.workspace/project.format-<n>.json`, then writes the new one. If either write fails, the old file stays in place and the next change tries again.
 
-Format 1 is the first, so there is no migration yet. `readManifest` is tested with made-up steps. Point 3 is for the storage that first needs it.
+Format 1 is the first, so there is no migration yet. All three points are tested with made-up older shapes.
 
 ## What a storage promises
 
@@ -131,13 +136,39 @@ A folder cannot change two files together. The order makes every stopping point 
 
 | Step | Order | Left behind if interrupted |
 |---|---|---|
-| Create, add an asset | file, then manifest | an unlisted file |
-| Save | earlier text into history, then the document | one revision too many |
+| Create, add an asset | file, copy of the manifest, manifest | an unlisted file |
+| Save | earlier text into history, new text into the save record, the document, then old revisions go | the old document, with the new text in the record |
 | Move | new file, manifest, then remove the old file | an unlisted copy |
 | Delete | manifest, then file and helpers | an unlisted file |
 
 A move that changes only case must be a rename of the file. Writing the new name and removing the old one would delete
 the document on a disk that ignores case.
+
+### Finding out what a save left behind
+
+`checkDocument` compares the document with the save record. It changes nothing and decides nothing.
+
+| State | What happened | What a page can offer |
+|---|---|---|
+| `as-saved` | The document is what the last save wrote | |
+| `save-unfinished` | The last save never reached the document | the stored text, or `lastSave` |
+| `differs` | Another program changed it. With `replacement: 'none'` it can also be a save that was cut off | both texts, side by side |
+| `damaged`, `missing` | It is no text, or its file is gone | `restoreDocument` with `lastSave` or an earlier revision |
+| `no-record` | Not saved since it was created or adopted, or `.workspace/` was deleted | |
+
+- **Nothing is put back unasked.** The person chooses. While the document can be read, the choice goes through `saveDocument` and its revision, and `restoreDocument` refuses with `conflict`.
+- **Keeping the stored text** after `save-unfinished` or `differs` means saving that text once more. That settles the record.
+- **What is replaced is kept**, a damaged file too: it becomes an earlier revision that reads as `damaged`.
+- **A damaged or lost `project.json`** is reported by `projects()` with the project it was, if the copy can be read. `restoreProject` puts the list back. A file in a newer format is never replaced.
+- **`workspace.json`** has no copy. It is written once and never changed.
+
+### Limits of history
+
+A document keeps at most ten earlier revisions and 20 MB in a folder, and always the text that the last save replaced, even
+if that is larger or carries an old date. Clearing old revisions comes after the save, and a failure there does not turn a
+finished save into a refused one. The save record adds one more copy of the text. Recovery copies are never cleared by the
+storage, because they may be the only copy; the editor drops its own. An editor that saves every few seconds uses up ten
+revisions in a minute, so it should save less often than it keeps recovery copies.
 
 ## A folder on the person's disk
 
@@ -174,8 +205,34 @@ bun run dev   # in another terminal, with a .env
 node --experimental-strip-types scripts/workspace/setup-dialog/probe.ts --shots <directory>
 ```
 
-Not tried: Windows, macOS, phones, synchronized folders. On Android the storage reports `replacement: 'none'`, and the
-dialog says that an interrupted save can damage a file. Interrupted saves, two tabs and a full disk are for #603.
+### Saving there
+
+- **Finished means read back.** After `close()` the file is read again. If it holds anything else, the answer is `unknown`, not `done`.
+- **Tabs take turns.** Every tab and worker of this site waits for one [Web Lock](https://developer.mozilla.org/en-US/docs/Web/API/Web_Locks_API) named after the workspace's identity, so two tabs never mix their changes and the later one gets a clear `conflict`. The browser ends the turn of a tab that closes or crashes.
+- **Other programs cannot be asked to wait.** The new text is written beside the document first, and the document is compared once more just before it is replaced. A few milliseconds remain. A change that falls exactly there is replaced without a trace, which is why `staleWriters` says `checked`.
+- **Deleting and moving compare once more too.** If the file changed meanwhile, it stays as an unlisted file.
+
+`folder-recovery.test.ts` ends the page after every single change to a pretend disk, with whole and with torn writes, and
+opens the folder again. [`folder-saves/probe.ts`](../../../scripts/workspace/folder-saves/probe.ts) does the following in a
+real folder (Chrome 159 on Linux, 27 December 2026):
+
+| Tried | Seen |
+|---|---|
+| Two tabs save the same document at once, 20 times | One save won each time, the other was a `conflict` |
+| Another program writes at a moment spread over a save of 1.8 MB, 80 times | 45 conflicts, 32 times its text came last, 3 times its text was lost in the last milliseconds |
+| Browser killed while saving, 14 times | Each document whole, never older than the last save called done; 4 times the next text was in the record |
+| Disk full at the record, then at the document | `no-space`, `unchanged`, the old text in place |
+| Document and `project.json` damaged between visits | Both came back on request |
+
+```bash
+node --experimental-strip-types scripts/workspace/folder-saves/probe.ts
+```
+
+Not tried: Windows, macOS, phones, synchronized folders, network drives, power loss. The browser does not say whether the
+disk itself has finished, so after a power cut a save that was called done can be missing or damaged. On Android the
+storage reports `replacement: 'none'`, and the dialog says that an interrupted save can damage a file; the torn writes were
+only played on the pretend disk. A killed browser can leave a `.crswap` file with private text beside the document (2 after
+14 kills). The storage ignores it and does not delete it.
 
 ## What an editor may say
 
@@ -228,9 +285,8 @@ The policy decides, it does not count. `resource-account.ts` counts; see [manage
 
 | Piece | Implements | Left open here |
 |---|---|---|
-| #603 saving | promises 1 to 3 on a disk, bounded history, migration step 3 | taking turns between two tabs (`inTurn` covers one connection), damaged files, the limits of history |
 | #604 export | the format in one file | safe unpacking, digests of documents, projects larger than memory |
-| #608 Desk | the dialog and the connection in Local mode | naming the remembered folder on `/privacy`, reconnecting after `access-lost` |
+| #608 Desk | the dialog and the connection in Local mode | naming the remembered folder on `/privacy`, reconnecting after `access-lost`, asking `checkDocument` on opening and offering the choice |
 | #607 transfer | copying through the contract; a test does it for documents | assets, history (by saving old texts in order), checking before switching |
 
 If one of them needs a promise this contract does not make, change the contract and its suite, not only the adapter.
