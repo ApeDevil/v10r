@@ -1,0 +1,278 @@
+import { inspect } from 'node:util';
+import { describe, expect, it } from 'vitest';
+import { newAssetId, newDocumentId, newProjectId, newWorkspaceId, newWriterId } from './identity.ts';
+import { createMemoryStorage, MemoryFiles, type MemoryStorageOptions, type WriteFault } from './memory-storage.ts';
+import { beginSave, editDocument, openedDocument, reconcileDocument, saveStatus, settleSave } from './save-state.ts';
+import { STORAGE_OPERATIONS } from './storage.ts';
+import { accepted, describeWorkspaceStorage, refusalOf } from './storage-contract.fixture.ts';
+
+const opened = (options: Partial<MemoryStorageOptions> = {}) => {
+	const shared = { workspace: newWorkspaceId(), files: new MemoryFiles(), ...options };
+	return { ...shared, storage: createMemoryStorage(shared), another: () => createMemoryStorage(shared) };
+};
+
+describeWorkspaceStorage('memory', async () => {
+	const { storage, another } = opened();
+	return { storage, reopen: async () => another() };
+});
+
+describeWorkspaceStorage('memory without optional operations', async () => {
+	const { storage } = opened({ operations: ['create-project', 'create-document', 'save-document'] });
+	return { storage };
+});
+
+async function withDocument(options: Partial<MemoryStorageOptions> = {}) {
+	const context = opened(options);
+	const ref = { project: newProjectId(), document: newDocumentId() };
+	accepted(await context.storage.createProject({ id: ref.project, name: 'Private plans' }));
+	const revision = accepted(
+		await context.storage.createDocument(ref.project, { id: ref.document, path: 'plan.md' }, 'first'),
+	);
+	return { ...context, ref, revision };
+}
+
+describe('failed saves', () => {
+	let fault: WriteFault | null = null;
+	const withFault = async (next: WriteFault) => {
+		fault = null;
+		const context = await withDocument({ fault: () => fault });
+		fault = next;
+		return context;
+	};
+
+	it.each([
+		'no-space',
+		'access-lost',
+		'failed',
+	] as const)('keeps the stored text and the typed text on %s', async (reason) => {
+		const { storage, ref, files } = await withFault({ when: 'before', reason });
+		const before = files.contents();
+		const typed = editDocument(openedDocument(accepted(await storage.readDocument(ref)), 'stored'), 'second');
+		const sending = beginSave(typed);
+		if (!sending) throw new Error('nothing was sent');
+		const failed = settleSave(sending, await storage.saveDocument(ref, sending.content, sending.revision));
+		expect([saveStatus(failed), failed.content]).toEqual(['failed', 'second']);
+		expect(files.contents()).toEqual(before);
+
+		fault = null;
+		const retried = beginSave(failed);
+		if (!retried) throw new Error('nothing was sent again');
+		const saved = settleSave(retried, await storage.saveDocument(ref, retried.content, retried.revision));
+		expect(saveStatus(saved)).toBe('saved');
+		expect(accepted(await storage.readDocument(ref)).content).toBe('second');
+	});
+
+	it('does not call a save without an answer saved or failed until the document was read again', async () => {
+		const { storage, ref } = await withFault({ when: 'answer-lost' });
+		const typed = editDocument(openedDocument(accepted(await storage.readDocument(ref)), 'stored'), 'second');
+		const sending = beginSave(typed);
+		if (!sending) throw new Error('nothing was sent');
+		const settled = settleSave(sending, await storage.saveDocument(ref, sending.content, sending.revision));
+		expect(saveStatus(settled)).toBe('unconfirmed');
+		expect(beginSave(settled)).toBeNull();
+		const edited = editDocument(settled, 'third');
+		const known = reconcileDocument(edited, accepted(await storage.readDocument(ref)));
+		expect([saveStatus(known), known.stored, known.content]).toEqual(['unsaved', 'second', 'third']);
+	});
+
+	it.each(
+		STORAGE_OPERATIONS.filter((operation) => operation !== 'read-history'),
+	)('leaves every file as it was when %s fails', async (operation) => {
+		const { storage, ref, revision, files } = await withFault({ when: 'before', reason: 'no-space' });
+		fault = null;
+		const asset = newAssetId();
+		accepted(await storage.addAsset(ref.project, { id: asset, path: 'a.png' }, new Uint8Array(3)));
+		const gone = newDocumentId();
+		accepted(await storage.createDocument(ref.project, { id: gone, path: 'gone.md' }, ''));
+		files.remove('projects/Private plans/gone.md');
+		files.put('projects/Private plans/added.md', 'added');
+		fault = { when: 'before', reason: 'no-space' };
+		const before = files.contents();
+		const attempt = {
+			'create-project': () => storage.createProject({ id: newProjectId(), name: 'New' }),
+			'rename-project': () => storage.renameProject(ref.project, 'New'),
+			'create-document': () => storage.createDocument(ref.project, { id: newDocumentId(), path: 'n.md' }, ''),
+			'save-document': () => storage.saveDocument(ref, 'new', revision),
+			'move-document': () => storage.moveDocument(ref, 'new.md'),
+			'delete-document': () => storage.deleteDocument(ref, revision),
+			'adopt-document': () => storage.adoptDocument(ref.project, { id: newDocumentId(), path: 'added.md' }),
+			'forget-missing-document': () => storage.forgetMissingDocument({ ...ref, document: gone }),
+			'add-asset': () => storage.addAsset(ref.project, { id: newAssetId(), path: 'b.png' }, new Uint8Array(1)),
+			'delete-asset': () => storage.deleteAsset(ref.project, asset),
+			'keep-recovery': () =>
+				storage.keepRecovery(ref.project, {
+					document: ref.document,
+					writer: newWriterId(),
+					base: revision,
+					content: 'x',
+				}),
+		}[operation as Exclude<typeof operation, 'read-history'>];
+		expect(await attempt()).toEqual({ status: 'refused', reason: 'no-space', stored: 'unchanged' });
+		expect(files.contents()).toEqual(before);
+	});
+});
+
+describe('the portable layout', () => {
+	it('is ordinary files next to a project file', async () => {
+		const { files, workspace, ref } = await withDocument();
+		const contents = files.contents();
+		expect([...contents.keys()]).toEqual([
+			'workspace.json',
+			'projects/Private plans/project.json',
+			'projects/Private plans/plan.md',
+		]);
+		expect(contents.get('projects/Private plans/plan.md')).toBe('first');
+		expect(JSON.parse(contents.get('workspace.json') ?? '')).toEqual({
+			kind: 'portable-workspace',
+			format: 1,
+			id: workspace,
+		});
+		expect(JSON.parse(contents.get('projects/Private plans/project.json') ?? '')).toEqual({
+			kind: 'portable-project',
+			format: 1,
+			id: ref.project,
+			name: 'Private plans',
+			documents: [{ id: ref.document, path: 'plan.md' }],
+			assets: [],
+		});
+	});
+
+	it('refuses to open the files of another workspace', () => {
+		const { files } = opened();
+		expect(() => createMemoryStorage({ workspace: newWorkspaceId(), files })).toThrow('another workspace');
+	});
+
+	it('takes a project folder into another workspace with its identities', async () => {
+		const source = await withDocument();
+		const target = opened();
+		for (const [path, text] of source.files.contents()) if (path.startsWith('projects/')) target.files.put(path, text);
+		expect(accepted(await target.storage.projects())).toEqual([
+			{ state: 'ready', id: source.ref.project, name: 'Private plans' },
+		]);
+		expect(accepted(await target.storage.readDocument(source.ref)).content).toBe('first');
+	});
+
+	it('copies a project through the contract alone, keeping identities', async () => {
+		const { storage, ref } = await withDocument();
+		const target = opened().storage;
+		const project = accepted(await storage.openProject(ref.project));
+		accepted(await target.createProject(project));
+		for (const entry of project.documents) {
+			const { content } = accepted(await storage.readDocument({ project: ref.project, document: entry.id }));
+			accepted(await target.createDocument(ref.project, entry, content));
+		}
+		expect(accepted(await target.openProject(ref.project))).toEqual(project);
+		expect(accepted(await target.readDocument(ref)).content).toBe('first');
+	});
+
+	it('names a folder copied inside the workspace a duplicate and writes to neither', async () => {
+		const { storage, files, ref, revision } = await withDocument();
+		for (const [path, text] of files.contents())
+			if (path.startsWith('projects/')) files.put(path.replace('Private plans', 'Private plans copy'), text);
+		expect(accepted(await storage.projects()).map(({ state }) => state)).toEqual([
+			'duplicate-project',
+			'duplicate-project',
+		]);
+		expect(refusalOf(await storage.saveDocument(ref, 'second', revision))).toBe('duplicate-project');
+	});
+
+	it.each([
+		['{"kind":"portable-project","format":2}', 'newer-format'],
+		['{ half', 'damaged'],
+	])('shows a project file it cannot use and leaves it alone: %s', async (text, state) => {
+		const { storage, files, ref } = await withDocument();
+		files.put('projects/Other/project.json', text);
+		expect(accepted(await storage.projects())).toEqual([
+			{ state: 'ready', id: ref.project, name: 'Private plans' },
+			{ state },
+		]);
+		expect(files.contents().get('projects/Other/project.json')).toBe(text);
+	});
+});
+
+describe('changes made by other programs', () => {
+	const FOLDER = 'projects/Private plans';
+
+	it('makes a later save a conflict', async () => {
+		const { storage, files, ref, revision } = await withDocument();
+		files.put(`${FOLDER}/plan.md`, 'edited elsewhere');
+		expect(refusalOf(await storage.saveDocument(ref, 'mine', revision))).toBe('conflict');
+		expect(accepted(await storage.readDocument(ref)).content).toBe('edited elsewhere');
+	});
+
+	it('reports a file that is not text as damaged', async () => {
+		const { storage, files, ref } = await withDocument();
+		files.put(`${FOLDER}/plan.md`, new Uint8Array([0xff, 0xfe, 0x00]));
+		expect(refusalOf(await storage.readDocument(ref))).toBe('damaged');
+	});
+
+	it('reports an asset whose bytes changed as damaged', async () => {
+		const { storage, files, ref } = await withDocument();
+		const id = newAssetId();
+		accepted(await storage.addAsset(ref.project, { id, path: 'a.png' }, new Uint8Array([1])));
+		files.put(`${FOLDER}/a.png`, new Uint8Array([2]));
+		expect(refusalOf(await storage.readAsset(ref.project, id))).toBe('damaged');
+	});
+
+	it('lists what appeared and disappeared, and reconnects a renamed document with its history', async () => {
+		const { storage, files, ref, revision } = await withDocument();
+		accepted(await storage.saveDocument(ref, 'second', revision));
+		files.remove(`${FOLDER}/plan.md`);
+		files.put(`${FOLDER}/renamed.md`, 'second');
+		const contents = accepted(await storage.openProject(ref.project));
+		expect([contents.missing, contents.unlisted]).toEqual([[ref.document], ['renamed.md']]);
+		accepted(await storage.adoptDocument(ref.project, { id: ref.document, path: 'renamed.md' }));
+		expect(accepted(await storage.readDocument(ref)).content).toBe('second');
+		expect(accepted(await storage.earlierRevisions(ref))).toHaveLength(1);
+	});
+
+	it('forgets a document only once its file is gone', async () => {
+		const { storage, files, ref } = await withDocument();
+		expect(refusalOf(await storage.forgetMissingDocument(ref))).toBe('conflict');
+		files.remove(`${FOLDER}/plan.md`);
+		accepted(await storage.forgetMissingDocument(ref));
+		expect(accepted(await storage.openProject(ref.project)).documents).toEqual([]);
+	});
+
+	it('never writes over a file it did not list', async () => {
+		const { storage, files, ref } = await withDocument();
+		files.put(`${FOLDER}/theirs.md`, 'theirs');
+		const create = storage.createDocument(ref.project, { id: newDocumentId(), path: 'Theirs.md' }, 'mine');
+		expect(refusalOf(await create)).toBe('path-taken');
+		expect(refusalOf(await storage.moveDocument(ref, 'theirs.md'))).toBe('path-taken');
+		expect(files.contents().get(`${FOLDER}/theirs.md`)).toBe('theirs');
+	});
+
+	it('counts a damaged recovery copy and keeps it', async () => {
+		const { storage, files, ref } = await withDocument();
+		const path = `${FOLDER}/.workspace/recovery/${ref.document}/broken.json`;
+		files.put(path, '{ half');
+		expect(accepted(await storage.recoveryCopies(ref.project))).toEqual({ copies: [], damaged: 1 });
+		expect(files.get(path)).toBeDefined();
+	});
+});
+
+it('bounds history by number and by bytes, and always keeps the latest earlier text', async () => {
+	const count = async (options: Partial<MemoryStorageOptions>) => {
+		const { storage, ref, revision } = await withDocument(options);
+		let expected = revision;
+		for (let save = 0; save < 6; save++)
+			expected = accepted(await storage.saveDocument(ref, `${save}`.repeat(100), expected));
+		return accepted(await storage.earlierRevisions(ref)).length;
+	};
+	expect(await count({ historyRevisions: 3 })).toBe(3);
+	expect(await count({ historyBytes: 250 })).toBe(2);
+	expect(await count({ historyBytes: 10 })).toBe(1);
+});
+
+it('puts no name, path or text into a refusal', async () => {
+	const { storage, files, ref, revision } = await withDocument();
+	files.put('projects/Private plans/plan.md', 'SECRET');
+	const refusals = [
+		await storage.saveDocument(ref, 'SECRET', revision),
+		await storage.moveDocument(ref, '../SECRET.md'),
+		await storage.createProject({ id: newProjectId(), name: ' SECRET' }),
+	];
+	expect(refusals.map(refusalOf)).toEqual(['conflict', 'invalid-path', 'invalid-content']);
+	expect(inspect(refusals, { depth: null })).not.toMatch(/SECRET|plan/);
+});
