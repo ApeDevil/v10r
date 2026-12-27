@@ -191,6 +191,7 @@ describe('writeWhileGranted', () => {
 		const revoked = revoke();
 		await untilWaiting(1);
 		expect(await rightIsActive()).toBe(true);
+		expect(await entries()).toEqual([]);
 		await writer.commit();
 		await revoked;
 
