@@ -5,8 +5,9 @@ Piece #601 of Adaptive Workspace & Resources (#597). It rests on what was found 
 [the Desk](../../../docs/blueprint/desk/workspace-audit.md), [folder access](../../../scripts/workspace/folder-access/README.md)
 and [storage formats](../../../scripts/perf/workspace-storage/README.md).
 
-**State.** Contracts, format 1, a storage in memory and one in a folder the person chooses, with the dialog that sets it
-up ([`WorkspaceSetupDialog.svelte`](../components/workspace/WorkspaceSetupDialog.svelte)). No page offers the dialog yet.
+**State.** Contracts, format 1, a storage in memory, one in a folder the person chooses with the dialog that sets it up
+([`WorkspaceSetupDialog.svelte`](../components/workspace/WorkspaceSetupDialog.svelte)), and a
+[managed storage](managed-storage.md) with a stand-in service. No page uses them yet.
 Nothing here imports the Desk, Svelte or the network. Only `remembered-folders.ts` uses browser storage, for a reference
 to the folder and never for anything in it.
 
@@ -29,6 +30,9 @@ A *portable workspace* is not the Desk's `Workspace`, which is a saved panel lay
 | `folder-files.ts`, `folder-storage.ts` | Files in a chosen folder, and what such a storage can promise |
 | `folder-connection.ts` | Choosing, creating, opening and reconnecting a folder, before a storage exists |
 | `remembered-folders.ts` | The folders a person asked this browser to remember |
+| `managed-storage.ts` | `WorkspaceStorage` on a service: the calls, repeating them safely, reading use |
+| `managed-reference.ts` | A stand-in for that service, in memory, for tests and examples |
+| `resource-account.ts` | Counting use against configured allowances, each request once |
 | `storage-contract.fixture.ts` | The test suite every storage has to pass |
 
 ## The parts
@@ -193,7 +197,7 @@ These two are separate from storage on purpose. `decideExecution` does not recei
 - **Unknown is not free.** An allowance that is missing or cannot be read admits nothing. `unmetered` has to be said explicitly.
 - **Examples are marked.** `basis: 'example'` is shown as an example, never as a price or a measurement.
 
-The policy decides, it does not count. Recording use so that a repeated request is counted once is for the managed storage (#606).
+The policy decides, it does not count. `resource-account.ts` counts; see [managed storage](managed-storage.md).
 
 ## For the pieces that follow
 
@@ -202,7 +206,6 @@ The policy decides, it does not count. Recording use so that a repeated request 
 | #603 saving | promises 1 to 3 on a disk, bounded history, migration step 3 | taking turns between two tabs (`inTurn` covers one connection), damaged files, the limits of history |
 | #604 export | the format in one file | safe unpacking, digests of documents, projects larger than memory |
 | #605 execution | the runner behind `decideExecution` | progress and cancelling |
-| #606 managed | `WorkspaceStorage` on a service | counting use |
 | #608 Desk | the dialog and the connection in Local mode | naming the remembered folder on `/privacy`, reconnecting after `access-lost` |
 | #607 transfer | copying through the contract; a test does it for documents | assets, history (by saving old texts in order), checking before switching |
 

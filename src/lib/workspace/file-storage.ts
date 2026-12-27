@@ -79,7 +79,7 @@ function projectBytes(manifest: ProjectManifest): Uint8Array {
 	return bytes;
 }
 
-async function sha256(content: Uint8Array): Promise<string> {
+export async function contentSha256(content: Uint8Array): Promise<string> {
 	const digest = await crypto.subtle.digest('SHA-256', content.slice());
 	return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
@@ -441,7 +441,7 @@ export function createFileStorage(options: FileStorageOptions): WorkspaceStorage
 				const { entry, path } = await locateAsset(project, asset);
 				const file = await files.read(path, capabilities.maxAssetBytes);
 				if (!file) throw refuse('missing');
-				if ((await sha256(file.content)) !== entry.sha256) throw refuse('damaged');
+				if ((await contentSha256(file.content)) !== entry.sha256) throw refuse('damaged');
 				return file.content;
 			}),
 
@@ -451,7 +451,7 @@ export function createFileStorage(options: FileStorageOptions): WorkspaceStorage
 				if (pathProblem(path)) throw refuse('invalid-path');
 				if (bytes.length > capabilities.maxAssetBytes) throw refuse('too-large');
 				const project = await locate(projectId);
-				const entry: AssetEntry = { id, path, bytes: bytes.length, sha256: await sha256(bytes) };
+				const entry: AssetEntry = { id, path, bytes: bytes.length, sha256: await contentSha256(bytes) };
 				await requireFreeEntry(project, entry);
 				return async (change) => {
 					await change.create(`${project.folder}/${path}`, bytes);

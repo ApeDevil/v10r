@@ -2,7 +2,7 @@ import { decodeDocumentText } from './document-text.ts';
 import { createFileStorage, type WriteFault } from './file-storage.ts';
 import type { RevisionToken, WorkspaceId } from './identity.ts';
 import { manifestText, parseWorkspaceManifest, WORKSPACE_FORMAT } from './manifest.ts';
-import { pathCollisionKey } from './portable-path.ts';
+import { PROJECT_MANIFEST_NAME, pathCollisionKey } from './portable-path.ts';
 import {
 	STORAGE_OPERATIONS,
 	type StorageCapabilities,
@@ -16,6 +16,8 @@ import {
 	WorkspaceFileProblem,
 	type WorkspaceFiles,
 } from './workspace-files.ts';
+
+const CONTENT_PATH = /^projects\/[^/]+\/(?!\.workspace\/)/;
 
 interface MemoryFile {
 	content: Uint8Array;
@@ -38,6 +40,11 @@ export class MemoryFiles {
 	get = (path: string) => this.files.get(path);
 	remove = (path: string) => this.files.delete(path);
 	under = (prefix: string) => [...this.files.keys()].filter((path) => path.startsWith(prefix));
+	/** Documents and assets, without project files, earlier revisions and recovery copies. */
+	contentBytes = () =>
+		[...this.files]
+			.filter(([path]) => CONTENT_PATH.test(path) && path.split('/')[2] !== PROJECT_MANIFEST_NAME)
+			.reduce((bytes, [, { content }]) => bytes + content.length, 0);
 	contents = () => new Map([...this.files].map(([path, { content }]) => [path, new TextDecoder().decode(content)]));
 }
 
