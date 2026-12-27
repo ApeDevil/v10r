@@ -10,15 +10,16 @@ const ADDRESS = '/api/shared-trip';
 const isTrip = (content: unknown): content is Trip =>
 	typeof content === 'object' && content !== null && FIELDS.every((field) => field in content);
 
-const element = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}) =>
-	Object.assign(document.createElement(tag), props);
+const button = (label: string, onclick: () => void) =>
+	Object.assign(document.createElement('button'), { textContent: label, onclick });
+const input = (label: string) => Object.assign(document.createElement('input'), { ariaLabel: label });
 
 /** Puts an editor for the shared trip on the page: the accepted state modules, joined the way a feature joins them. */
 export function openTripEditor() {
-	const inputs = Object.fromEntries(FIELDS.map((field) => [field, element('input', { ariaLabel: `Trip ${field}` })]));
-	const status = element('p', { role: 'status', ariaLabel: 'Trip status' });
-	const actions = element('div');
-	const editor = element('section', { ariaLabel: 'Trip' });
+	const inputs = Object.fromEntries(FIELDS.map((field) => [field, input(`Trip ${field}`)]));
+	const status = Object.assign(document.createElement('p'), { role: 'status', ariaLabel: 'Trip status' });
+	const actions = document.createElement('div');
+	const editor = Object.assign(document.createElement('section'), { ariaLabel: 'Trip' });
 	editor.append(...Object.values(inputs), status, actions);
 	editor.style.cssText = 'position: fixed; inset: 0 auto auto 50%; z-index: 9999';
 	document.body.append(editor);
@@ -54,7 +55,6 @@ export function openTripEditor() {
 		choices = [...choices, { ...field, keep }];
 		void combine().then(draw);
 	};
-	const action = (label: string, onclick: () => void) => element('button', { textContent: label, onclick });
 
 	function draw() {
 		const { loaded, conflict, error, saving, unsaved, recovery } = autosave.snapshot;
@@ -69,13 +69,13 @@ export function openTripEditor() {
 						? 'Saving'
 						: 'Saved';
 		actions.replaceChildren(
-			...(error ? [action('Save again', () => void autosave.flush())] : []),
-			...(conflict ? [action('Combine', () => void combine().then(draw))] : []),
+			...(error ? [button('Save again', () => void autosave.flush())] : []),
+			...(conflict ? [button('Combine', () => void combine().then(draw))] : []),
 			...contested.flatMap((field) => [
-				action(`Keep my ${field.field}: ${field.mine}`, () => choose(field, 'mine')),
-				action(`Keep their ${field.field}: ${field.theirs}`, () => choose(field, 'theirs')),
+				button(`Keep my ${field.field}: ${field.mine}`, () => choose(field, 'mine')),
+				button(`Keep their ${field.field}: ${field.theirs}`, () => choose(field, 'theirs')),
 			]),
-			...recovery.map((draft) => action('Restore draft', () => autosave.recover(draft))),
+			...recovery.map((draft) => button('Restore draft', () => autosave.recover(draft))),
 		);
 	}
 
