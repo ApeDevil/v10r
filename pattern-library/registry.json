@@ -15934,7 +15934,7 @@
 			"tier": "light",
 			"title": "Service-worker caching contract",
 			"category": "pwa",
-			"summary": "The custom service worker precaches only the icons and the offline page's own assets (parsed from its HTML), fills the rest of the hashed build cache-first as it is used, serves HTML and __data.json network-only, copies one page's application files for offline use only when a person asks, never intercepts /api/* or SSE, and ships a kill switch that force-wipes caches and unregisters on a bad deploy.",
+			"summary": "The custom service worker precaches only the icons and the offline page's own assets (parsed from its HTML), fills the rest of the hashed build cache-first as it is used, serves HTML and __data.json network-only, never intercepts /api/* or SSE, and ships a kill switch that force-wipes caches and unregisters on a bad deploy.",
 			"when_to_use": "Use when you need an installable offline shell without caching personalized HTML, plus a documented recovery path for a broken worker.",
 			"avoid_when": [
 				"Unvisited routes must work fully offline — precaching only the offline shell leaves them to the offline page"

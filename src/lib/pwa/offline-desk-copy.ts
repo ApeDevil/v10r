@@ -32,7 +32,7 @@ async function completeCopies(): Promise<string[]> {
 /** The page of the latest complete copy. */
 export async function offlineDeskPage(): Promise<Response | undefined> {
 	const latest = (await completeCopies()).at(-1);
-	return latest && (await caches.open(latest)).match(OFFLINE_PAGE);
+	return latest ? (await caches.open(latest)).match(OFFLINE_PAGE) : undefined;
 }
 
 export async function fromOfflineDesk(request: Request): Promise<Response | undefined> {

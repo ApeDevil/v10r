@@ -14,7 +14,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Category:** PWA · **Tier:** light · **Maturity (derived):** implemented (health: 2 stale · 1 not-run · 1 unverified-showcase) · **Risk:** medium — touches deploy config and can affect every installed client if misconfigured
 
-The custom service worker precaches only the icons and the offline page's own assets (parsed from its HTML), fills the rest of the hashed build cache-first as it is used, serves HTML and __data.json network-only, copies one page's application files for offline use only when a person asks, never intercepts /api/* or SSE, and ships a kill switch that force-wipes caches and unregisters on a bad deploy.
+The custom service worker precaches only the icons and the offline page's own assets (parsed from its HTML), fills the rest of the hashed build cache-first as it is used, serves HTML and __data.json network-only, never intercepts /api/* or SSE, and ships a kill switch that force-wipes caches and unregisters on a bad deploy.
 
 **When to use:** Use when you need an installable offline shell without caching personalized HTML, plus a documented recovery path for a broken worker.
 
