@@ -17,8 +17,8 @@ function decoded(target: string): string | null {
 	}
 }
 
-/** Null when the target is no relative link. */
-function linkFrom(document: string, target: string): RelativeLink | null {
+/** Where a link of this document leads. Null when the target is no relative link. */
+export function relativeLink(document: string, target: string): RelativeLink | null {
 	const path = LEAVES_THE_FOLDERS.test(target) ? null : decoded(target.split(/[?#]/, 1)[0]);
 	if (!path) return null;
 	const parts = document.split('/').slice(0, -1);
@@ -37,5 +37,5 @@ export function relativeLinks(document: string, text: string): RelativeLink[] {
 	const targets = [INLINE_TARGET, DEFINED_TARGET].flatMap((pattern) =>
 		Array.from(text.matchAll(pattern), ([, bracketed, bare]) => bracketed ?? bare),
 	);
-	return [...new Set(targets)].flatMap((target) => linkFrom(document, target) ?? []);
+	return [...new Set(targets)].flatMap((target) => relativeLink(document, target) ?? []);
 }

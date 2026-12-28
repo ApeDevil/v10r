@@ -77,7 +77,7 @@ export function localNodes(tree: ProjectTree): ExplorerNode[] {
 			icon: 'i-lucide-book-open',
 			iconColor: 'var(--color-primary)',
 			isFolder: true,
-			capabilities: new Set<NodeCapability>(['rename', 'new-document', 'new-folder']),
+			capabilities: new Set<NodeCapability>(['rename', 'new-document', 'new-text-file', 'new-folder']),
 			sortKey: '0',
 		},
 		...foldersOf(tree).map((path) =>
@@ -85,6 +85,7 @@ export function localNodes(tree: ProjectTree): ExplorerNode[] {
 				'rename',
 				'move',
 				'new-document',
+				'new-text-file',
 				'new-folder',
 				'delete',
 			]),

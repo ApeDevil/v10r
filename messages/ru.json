@@ -6565,6 +6565,8 @@
 	"workspace_local_refused_path_taken": "Такое имя уже занято.",
 	"workspace_local_refused_too_large": "Слишком большой размер.",
 	"workspace_local_refused_damaged": "Файл не читается как текст.",
+	"workspace_local_refused_invalid_content": "В тексте есть символ, который нельзя сохранить.",
+	"workspace_local_no_preview": "Предпросмотр показать нельзя. На ваш текст это не влияет.",
 	"workspace_local_refused_failed": "Папка не приняла изменение.",
 	"workspace_local_doubtful": "Возможно, часть выполнена. Список ниже показывает, что есть сейчас.",
 	"workspace_local_name_unusable": "Это имя подходит не для всех систем. Не используйте / \\ : * ? \" < > |, точку в начале и точку или пробел в конце.",
