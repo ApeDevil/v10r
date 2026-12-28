@@ -65,6 +65,13 @@ const cookies = $derived([
 		duration: "until you choose “Forget”, log out or clear the site's data",
 		basis: 'explicitly requested by you, § 25(2) TDDDG',
 	},
+	{
+		name: 'offline-desk',
+		purpose:
+			'Application files that open the Desk on this device without a connection, stored when you ask for it and renewed with each version of this website. It holds none of your documents, names or account data.',
+		duration: "until you log out or clear the site's data",
+		basis: 'explicitly requested by you, § 25(2) TDDDG',
+	},
 ]);
 
 const recipients = [

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { type OfflineDeskProgress, PREPARE_OFFLINE_DESK } from './offline-desk-copy.ts';
 
 const ORIGIN = 'https://www.example.com';
 const OFFLINE_HTML = '<title>offline</title><script src="/_app/immutable/nodes/offline.js"></script>';
@@ -65,8 +66,11 @@ async function startWorker(version: string, tabs: Tab[] = []) {
 	vi.doMock('$app/env', () => ({ version }));
 	vi.doMock('$app/manifest', () => ({
 		assets: [{ path: 'icons/icon-192.png' }, { path: 'models/chair.glb' }],
-		immutable: [{ path: '_app/immutable/nodes/offline.js' }, { path: '_app/immutable/nodes/other.js' }],
+		immutable: ['offline', 'other', 'desk', 'editor'].map((name) => ({ path: `_app/immutable/nodes/${name}.js` })),
 		prerendered: [{ path: 'offline' }],
+	}));
+	vi.doMock('../../service-worker/offline-desk-files.ts', () => ({
+		OFFLINE_DESK_FILES: ['_app/immutable/nodes/desk.js', '_app/immutable/nodes/editor.js'],
 	}));
 	vi.stubGlobal('caches', {
 		open: async (name: string) => {
@@ -74,9 +78,17 @@ async function startWorker(version: string, tabs: Tab[] = []) {
 			return stores.get(name);
 		},
 		keys: async () => [...stores.keys()],
+		match: async (request: RequestInfo) => {
+			for (const store of stores.values()) {
+				const hit = await store.match(request);
+				if (hit) return hit;
+			}
+		},
 		delete: async (name: string) => stores.delete(name),
 	});
-	vi.stubGlobal('fetch', (request: Request) => network(request));
+	vi.stubGlobal('fetch', (request: Request | string, options?: RequestInit) =>
+		network(typeof request === 'string' ? new Request(new URL(request, ORIGIN), options) : request),
+	);
 	const workerModule = '../../service-worker/index.ts';
 	await import(/* @vite-ignore */ workerModule);
 
@@ -102,11 +114,17 @@ async function startWorker(version: string, tabs: Tab[] = []) {
 	return { actions, dispatch, visit };
 }
 
+const site = async (request: Request) =>
+	served(new URL(request.url).pathname === '/offline' ? OFFLINE_HTML : request.url);
+const offline = async () => {
+	throw new TypeError('offline');
+};
+
 const cachedPaths = () => [...stores.values()].flatMap((cache) => [...cache.entries.keys()]).sort();
 
 async function installed(version = '1', tabs: Tab[] = []) {
 	stores = new Map();
-	network = async (request) => served(new URL(request.url).pathname === '/offline' ? OFFLINE_HTML : request.url);
+	network = site;
 	const worker = await startWorker(version, tabs);
 	await worker.dispatch('install');
 	await worker.dispatch('activate');
@@ -115,7 +133,8 @@ async function installed(version = '1', tabs: Tab[] = []) {
 
 afterEach(() => {
 	vi.unstubAllGlobals();
-	for (const id of ['$app/service-worker', '$app/env', '$app/manifest']) vi.doUnmock(id);
+	for (const id of ['$app/service-worker', '$app/env', '$app/manifest', '../../service-worker/offline-desk-files.ts'])
+		vi.doUnmock(id);
 });
 
 describe('the worker as shipped', () => {
@@ -178,6 +197,123 @@ describe('the worker as shipped', () => {
 		expect(actions).not.toContain('skipWaiting');
 		await dispatch('message', { data: 'SKIP_WAITING' });
 		expect(actions).toContain('skipWaiting');
+	});
+});
+
+describe('the offline Desk', () => {
+	type Worker = Awaited<ReturnType<typeof startWorker>>;
+	const COPY = [
+		'/_app/immutable/nodes/desk.js',
+		'/_app/immutable/nodes/editor.js',
+		'/_app/immutable/nodes/offline.js',
+		'/offline',
+	];
+	/** Tells the copy's page from the one every worker stores. */
+	const COPIED_HTML = '<title>copied</title>';
+	const copies = () => [...stores.keys()].filter((name) => name.startsWith('offline-desk-'));
+
+	async function prepare({ dispatch }: Worker) {
+		const answers: OfflineDeskProgress[] = [];
+		const port = { postMessage: (answer: OfflineDeskProgress) => answers.push(answer) };
+		await dispatch('message', { data: PREPARE_OFFLINE_DESK, ports: [port] });
+		return answers;
+	}
+
+	async function release(version: string) {
+		const worker = await startWorker(version);
+		await worker.dispatch('install');
+		await worker.dispatch('activate');
+		return worker;
+	}
+
+	it('is copied only when asked for, and holds its page and build files, nothing else', async () => {
+		const worker = await installed();
+		expect(copies()).toEqual([]);
+		const answers = await prepare(worker);
+		expect(answers.at(0)).toEqual({ state: 'preparing', done: 0, total: 3 });
+		expect(answers.at(-1)).toEqual({ state: 'ready' });
+		expect([...(stores.get('offline-desk-1')?.entries.keys() ?? [])].sort()).toEqual(COPY);
+	});
+
+	it('opens for the address of the Desk in any language, only when the network fails, and loads its parts', async () => {
+		const worker = await installed();
+		await prepare(worker);
+		await stores.get('offline-desk-1')?.put('/offline', served(COPIED_HTML));
+		expect(await (await worker.visit('/showcases/desk', 'navigate'))?.text()).toContain('/showcases/desk');
+		network = offline;
+		for (const address of ['/showcases/desk', '/de/showcases/desk', '/desk', '/showcases/desk?open=editor'])
+			expect(await (await worker.visit(address, 'navigate'))?.text()).toBe(COPIED_HTML);
+		for (const address of ['/', '/showcases', '/showcases/desk/other', '/showcases/supply/desk/adaptive'])
+			expect(await (await worker.visit(address, 'navigate'))?.text()).toBe(OFFLINE_HTML);
+		expect((await worker.visit('/_app/immutable/nodes/editor.js'))?.ok).toBe(true);
+	});
+
+	it.each([
+		[
+			'a file is missing',
+			async (request: Request) =>
+				request.url.endsWith('editor.js') ? new Response('', { status: 404 }) : site(request),
+		],
+		['the network goes away', offline],
+		[
+			'a file is private',
+			async (request: Request) =>
+				request.url.endsWith('editor.js') ? served('x', { 'cache-control': 'private' }) : site(request),
+		],
+		[
+			'the page is of another release',
+			async (request: Request) =>
+				request.url.endsWith('/offline') ? served('<script src="/_app/immutable/nodes/newer.js">') : site(request),
+		],
+	])('leaves no half copy when %s, and can be asked again', async (_when, broken) => {
+		const worker = await installed();
+		network = broken;
+		expect((await prepare(worker)).at(-1)).toEqual({ state: 'failed' });
+		expect(copies()).toEqual([]);
+		network = site;
+		expect((await prepare(worker)).at(-1)).toEqual({ state: 'ready' });
+	});
+
+	it('is renewed by the next release, which loads only what changed and keeps one earlier copy', async () => {
+		await prepare(await installed());
+		const asked: string[] = [];
+		network = (request) => {
+			asked.push(new URL(request.url).pathname);
+			return site(request);
+		};
+		await release('2');
+		expect(asked.filter((path) => /(?:desk|editor)\.js$/.test(path))).toEqual([]);
+		expect(copies()).toEqual(['offline-desk-1', 'offline-desk-2']);
+		await release('3');
+		expect(copies()).toEqual(['offline-desk-2', 'offline-desk-3']);
+	});
+
+	it('stays as it was when the next release cannot be copied, and does not hold that release back', async () => {
+		await prepare(await installed());
+		await stores.get('offline-desk-1')?.put('/offline', served(COPIED_HTML));
+		network = async (request) => (request.cache === 'no-cache' ? new Response('', { status: 503 }) : site(request));
+		const next = await release('2');
+		expect(copies()).toEqual(['offline-desk-1']);
+		network = offline;
+		expect(await (await next.visit('/showcases/desk', 'navigate'))?.text()).toBe(COPIED_HTML);
+	});
+
+	it('is not copied by a release for somebody who never asked', async () => {
+		await installed();
+		await release('2');
+		expect(copies()).toEqual([]);
+	});
+
+	it('is copied once when two tabs ask at the same time', async () => {
+		const worker = await installed();
+		let pages = 0;
+		network = (request) => {
+			if (request.url.endsWith('/offline')) pages += 1;
+			return site(request);
+		};
+		const both = await Promise.all([prepare(worker), prepare(worker)]);
+		expect(both.map((answers) => answers.at(-1))).toEqual([{ state: 'ready' }, { state: 'ready' }]);
+		expect(pages).toBe(1);
 	});
 });
 

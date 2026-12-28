@@ -3,11 +3,13 @@
  * Offline fallback — precached by the service worker and served for any
  * navigation that fails on the network. Self-contained by design: no AppShell
  * and no load functions. The words are inline because the file is written once,
- * before anyone knows whose address it will answer for.
+ * before anyone knows whose address it will answer for. For the Desk's address it
+ * opens the Desk on this device, if this browser holds the copy of it.
  */
-import { onMount } from 'svelte';
+import { type Component, onMount } from 'svelte';
 import { Button } from '#lib/components/primitives/index.ts';
 import { baseLocale, getLocale, type Locale } from '#lib/i18n/runtime.ts';
+import { opensDesk } from '#lib/pwa/offline-desk-copy.ts';
 
 const WORDS: Record<
 	Locale,
@@ -38,6 +40,7 @@ const WORDS: Record<
 
 let locale = $state<Locale>(baseLocale);
 let online = $state(false);
+let Desk = $state.raw<Component | null>(null);
 
 const words = $derived(WORDS[locale]);
 const title = $derived(online ? words.unreachable : words.offline);
@@ -46,22 +49,33 @@ onMount(() => {
 	locale = getLocale();
 	document.documentElement.lang = locale;
 	online = navigator.onLine;
+	if (!opensDesk(location.pathname)) return;
+	import('./_desk/OfflineDesk.svelte').then(
+		(loaded) => {
+			Desk = loaded.default;
+		},
+		() => {},
+	);
 });
 </script>
 
 <svelte:window ononline={() => (online = true)} onoffline={() => (online = false)} />
 
 <svelte:head>
-	<title>{title} · v10r</title>
+	{#if !Desk}<title>{title} · v10r</title>{/if}
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
+{#if Desk}
+	<Desk />
+{:else}
 <main class="offline">
 	<img src="/icons/icon-192.png" alt="" width="96" height="96" class="offline-logo" />
 	<h1 class="offline-title">{title}</h1>
 	<p class="offline-line">{online ? words.noAnswer : words.needsConnection}</p>
 	<Button size="lg" onclick={() => location.reload()}>{words.retry}</Button>
 </main>
+{/if}
 
 <style>
 	.offline {

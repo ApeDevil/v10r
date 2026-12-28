@@ -32,7 +32,7 @@ On iOS there is no sound wrapper at all: **the installed PWA is the iOS app.**
 
 ## Service-worker caching contract (locked)
 
-"Offline-capable" is scoped honestly: installable shell, instant repeat loads, branded `/offline` fallback — **not** offline CRUD.
+"Offline-capable" is scoped honestly: installable shell, instant repeat loads, branded `/offline` fallback — **not** offline CRUD. One page is the exception, and only where a person asked for it: [the offline Desk](#the-offline-desk).
 
 1. **Precache the offline shell, not the build** (cache-first): prerendered `/offline`, the hashed assets its HTML loads (`offlineShellAssets`), `static/icons/`. Every other hashed file enters the cache on first use. Excludes `models/`, `blender-assets/`, `logo/`, `favicon.svg` (iOS cache budget). The full build was precached until 2026-10: ~2.2 MB gz of JS plus every font face, downloaded in the background by every first-time visitor (SvelteKit registers the worker for everyone, as `type: 'module'`) and again after every deploy — for no offline gain, since HTML is never cached and every offline navigation lands on `/offline` anyway.
 2. **HTML + `__data.json`: network-only, all routes, no exceptions.** Every HTML response is personalized (palette `transformPageChunk`); `__data.json` carries root-layout session data. Offline navigation ⇒ precached `/offline`.
@@ -50,6 +50,10 @@ On iOS there is no sound wrapper at all: **the installed PWA is the iOS app.**
 - **What counts as unsaved** (`reload-readiness.ts`; focus says nothing about it): `unsaved` when an editor cancels `beforeunload`, which is how `guardUnsavedChanges` and the desk panels already hold a page; `unknown` when a field someone edited is still on the page and no editor answers for it. Both wait for the user. An editor opts in by cancelling `beforeunload` until its save is confirmed. Its handler also runs when the tab is only asked, so it may save but must not tear anything down. A page that saved without such a guard is asked about once too often, never once too few.
 - **Outside this rule:** the kill switch, and SvelteKit's own reload when a chunk of the old build is gone. A guarded editor still gets the browser's leave prompt there; unguarded text does not.
 - `version.pollInterval: 5 min` (`sveltekit()` options) powers `updated.current` from `$app/state`, hidden tabs included; focus, visibility and a failed navigation check at once, a plain in-app navigation does not. A visible tab learns of a deploy within 5 minutes (12 checks per tab-hour instead of 60), so Tier 2 can come 35 minutes after it (`scripts/perf/update-detection-probe.ts`).
+
+## The offline Desk
+
+"Make available offline" in the Desk on this device has the worker store the `/offline` page and the hashed files that Desk can load, and nothing else; from then on its address opens without a connection. How it stays complete across releases, its cost and its limits: [the offline Desk](../../src/lib/pwa/offline-desk.md).
 
 ## Web push contract
 

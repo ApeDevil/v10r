@@ -15967,6 +15967,10 @@
 					"note": "offlineShellAssets: what install precaches"
 				},
 				{
+					"path": "src/lib/pwa/offline-desk-copy.ts",
+					"note": "The copy of one page's application files, made on request and renewed by each new worker"
+				},
+				{
 					"path": "src/routes/offline",
 					"note": "The offline page: links inside the app need their own answer offline",
 					"kind": "dir"
@@ -16011,11 +16015,25 @@
 					"claims": [
 						{
 							"scope": "security",
-							"claim": "Run against fake caches, the shipped worker stores no page or data response, answers an offline navigation only with the offline page, and refuses a hashed asset marked private."
+							"claim": "Run against fake caches, the shipped worker stores no page or data response, answers an offline navigation with the prerendered offline page, and refuses a hashed asset marked private."
 						},
 						{
 							"scope": "capability",
 							"claim": "Install fetches only the offline shell; activation and sign-out drop earlier builds and leave other features' caches."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "offline-copy-on-request",
+					"kind": "unit-test",
+					"path": "src/lib/pwa/service-worker.test.ts",
+					"tests": ["the offline Desk"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Run against fake caches, the copy is made only on request, is complete or absent, never mixes two releases, and a next release that cannot renew it still installs and leaves the earlier copy working."
 						}
 					],
 					"environments": ["node"]
