@@ -145,7 +145,7 @@ test('previews Markdown without a request, opens linked documents, and keeps fil
 	await expect(text(page, 'Secret notes.txt')).toHaveValue('first\nsecond\nthird');
 	await page.keyboard.press('ControlOrMeta+s');
 	await expect(status(page)).toHaveText('Saved in Velociraptor');
-	expect((await files(page))['Secret notes.txt']).toBe('first\r\nsecond\r\nthird');
+	expect((await files(page))['Secret notes.txt']).toBe('\uFEFFfirst\r\nsecond\r\nthird');
 	expect(errors).toEqual([]);
 });
 

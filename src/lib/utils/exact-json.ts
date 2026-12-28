@@ -7,15 +7,25 @@ const significantDigits = (number: string) =>
 		.replace(/[-.]/g, '')
 		.replace(/^0+|0+$/g, '');
 
+/** Walks without recursion, which a deeply nested file would exhaust. */
+function countKeys(value: unknown): number {
+	const waiting = [value];
+	let keys = 0;
+	while (waiting.length > 0) {
+		const next = waiting.pop();
+		if (next === null || typeof next !== 'object') continue;
+		const inner = Object.values(next);
+		if (!Array.isArray(next)) keys += inner.length;
+		for (const item of inner) waiting.push(item);
+	}
+	return keys;
+}
+
 /** `exact` is false when the text says more than the value holds: a repeated key, or a number with too many digits. */
 export function parseExactJson(text: string): { value: unknown; exact: boolean } | null {
 	let value: unknown;
-	let kept = 0;
 	try {
-		value = JSON.parse(text, (_, part) => {
-			if (part && typeof part === 'object' && !Array.isArray(part)) kept += Object.keys(part).length;
-			return part;
-		});
+		value = JSON.parse(text);
 	} catch {
 		return null;
 	}
@@ -25,5 +35,5 @@ export function parseExactJson(text: string): { value: unknown; exact: boolean }
 		else if (!token.startsWith('"') && significantDigits(token) !== significantDigits(String(Number(token))))
 			return { value, exact: false };
 	}
-	return { value, exact: keys === kept };
+	return { value, exact: keys === countKeys(value) };
 }
