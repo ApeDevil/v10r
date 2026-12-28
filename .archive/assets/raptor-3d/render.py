@@ -15,7 +15,7 @@ for shades, tag in ((False, "bare"), (True, "glasses")):
     for gape, jaw in ((0, "closed"), (34, "open")):
         drop = 0 if gape == 0 else -0.38
         STILLS[f"side-{tag}-{jaw}"] = dict(around=0, up=2, gape=gape, shades=shades, look=(1.1, 0, 0.25 + drop))
-        STILLS[f"front-{tag}-{jaw}"] = dict(around=90, up=4, gape=gape, shades=shades, look=(1.1, 0, 0.27 + drop), far=7.6)
+        STILLS[f"front-{tag}-{jaw}"] = dict(around=90, up=4, gape=gape, shades=shades, look=(1.1, 0, 0.27 + drop * 1.1), far=7.6 if gape == 0 else 9.4)
         STILLS[f"quarter-{tag}-{jaw}"] = dict(around=48, up=14, gape=gape, shades=shades, look=(1.1, 0, 0.27 + drop), far=9.2)
         STILLS[f"logo-{tag}-{jaw}"] = LOGO | dict(shades=shades) | ({} if gape else dict(gape=0, look=(1.03, 0, 0.18)))
 STILLS |= {
