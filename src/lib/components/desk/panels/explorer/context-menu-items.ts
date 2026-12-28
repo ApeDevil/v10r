@@ -41,6 +41,9 @@ export interface ContextMenuCallbacks {
 	onNewSpreadsheet?: (node: ExplorerNode) => void;
 	onNewRecord?: (node: ExplorerNode) => void;
 	onNewPost?: (node: ExplorerNode) => void;
+	onNewDocument?: (node: ExplorerNode) => void;
+	onAdopt?: (node: ExplorerNode) => void;
+	onForget?: (node: ExplorerNode) => void;
 	/** Open the "Move to…" dialog for a node. */
 	onMoveRequest?: (node: ExplorerNode) => void;
 	/** Commit a move (drag-drop or dialog confirm). */
@@ -80,6 +83,7 @@ const GROUPS: CapabilityItemDef[][] = [
 		{ capability: 'duplicate', label: 'Duplicate', icon: 'i-lucide-copy', action: 'duplicate' },
 	],
 	[
+		{ capability: 'adopt', label: 'Add to Project', icon: 'i-lucide-plus', action: 'adopt' },
 		{ capability: 'export-markdown', label: 'Export as Markdown', icon: 'i-lucide-download', action: 'exportMarkdown' },
 		{
 			capability: 'insert-into-document',
@@ -92,12 +96,16 @@ const GROUPS: CapabilityItemDef[][] = [
 	// Group 5: Create (folder nodes only) — every create capability a folder
 	// declares has a row here, so the folder itself is the context the new item lands in.
 	[
+		{ capability: 'new-document', label: 'New Document', icon: 'i-lucide-plus', action: 'newDocument' },
 		{ capability: 'new-folder', label: 'New Folder', icon: 'i-lucide-folder-plus', action: 'newFolder' },
 		{ capability: 'new-spreadsheet', label: 'New Spreadsheet', icon: 'i-lucide-sheet', action: 'newSpreadsheet' },
 		{ capability: 'new-record', label: 'New Record', icon: 'i-lucide-list-tree', action: 'newRecord' },
 		{ capability: 'new-post', label: 'New Post', icon: 'i-lucide-plus', action: 'newPost' },
 	],
-	[{ capability: 'delete', label: 'Delete', icon: 'i-lucide-trash-2', action: 'delete', destructive: true }],
+	[
+		{ capability: 'forget', label: 'Remove from List', icon: 'i-lucide-x', action: 'forget', destructive: true },
+		{ capability: 'delete', label: 'Delete', icon: 'i-lucide-trash-2', action: 'delete', destructive: true },
+	],
 ];
 
 export function buildContextMenuItems(node: ExplorerNode): MenuEntry[] {
@@ -152,6 +160,9 @@ export function dispatchMenuAction(action: string, node: ExplorerNode, callbacks
 		newSpreadsheet: 'onNewSpreadsheet',
 		newRecord: 'onNewRecord',
 		newPost: 'onNewPost',
+		newDocument: 'onNewDocument',
+		adopt: 'onAdopt',
+		forget: 'onForget',
 		moveRequest: 'onMoveRequest',
 	};
 	const key = map[action];

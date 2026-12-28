@@ -1,0 +1,334 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createWorkspaceInside } from '#lib/workspace/folder-connection.ts';
+import { PretendDisk } from '#lib/workspace/folder-handle.fixture.ts';
+import { type DocumentId, newProjectId } from '#lib/workspace/identity.ts';
+import { createTabWorkspace } from '#lib/workspace/tab-workspace.ts';
+import { AUTOSAVE } from './local-document.svelte.ts';
+import { LocalWorkspaceSession } from './local-workspace-session.svelte.ts';
+
+const PROJECT = 'Plans/Velociraptor/projects/Diary';
+
+async function started() {
+	const disk = new PretendDisk();
+	disk.put('Plans');
+	const connection = await createWorkspaceInside(disk.folder('Plans'));
+	if (connection.status !== 'connected') throw new Error('The pretend disk refused the workspace.');
+	const session = new LocalWorkspaceSession();
+	await session.connect(connection);
+	await session.createProject('Diary');
+	return { disk, session, connection };
+}
+
+async function opened(session: LocalWorkspaceSession, id: DocumentId | null) {
+	const document = id && session.openDocument(id);
+	if (!document) throw new Error('No document.');
+	await document.open();
+	return document;
+}
+
+async function writing(name = 'Monday') {
+	const start = await started();
+	const id = await start.session.createDocument('', name);
+	return { ...start, id: id as DocumentId, document: await opened(start.session, id) };
+}
+
+const paths = ({ contents }: LocalWorkspaceSession) => contents?.documents.map(({ path }) => path).sort();
+const filesOf = (disk: PretendDisk) =>
+	Object.keys(disk.contents())
+		.filter((path) => path.startsWith(PROJECT) && !path.includes('.workspace') && !path.endsWith('/'))
+		.map((path) => path.slice(PROJECT.length + 1))
+		.sort();
+
+beforeEach(() => void vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'], shouldAdvanceTime: true }));
+afterEach(() => void vi.useRealTimers());
+
+describe('saving', () => {
+	it('says saved only when the text is in the file', async () => {
+		const { disk, session, document } = await writing();
+		document.edit('first words');
+		expect(document.status).toBe('unsaved');
+		expect(session.unsaved).toEqual([document]);
+		const saving = document.save();
+		await saving;
+		expect(document.status).toBe('saved');
+		expect(disk.contents()[`${PROJECT}/Monday.md`]).toBe('first words');
+		expect(session.unsaved).toEqual([]);
+	});
+
+	it('waits for a pause, and keeps its own saves apart', async () => {
+		const { document } = await writing();
+		const save = vi.spyOn(document, 'save');
+		document.edit('a');
+		vi.advanceTimersByTime(AUTOSAVE.afterPauseMs - 1);
+		document.edit('ab');
+		vi.advanceTimersByTime(AUTOSAVE.afterPauseMs - 1);
+		expect(save).not.toHaveBeenCalled();
+		vi.advanceTimersByTime(1);
+		await save.mock.results[0].value;
+		expect(document.status).toBe('saved');
+		document.edit('abc');
+		vi.advanceTimersByTime(AUTOSAVE.apartMs - 1);
+		expect(save).toHaveBeenCalledTimes(1);
+		vi.advanceTimersByTime(1);
+		expect(save).toHaveBeenCalledTimes(2);
+	});
+
+	it('keeps the text when the disk is full, and saves it later', async () => {
+		const { disk, document } = await writing();
+		disk.failWritesWith = 'QuotaExceededError';
+		document.edit('too much');
+		await document.save();
+		expect(document.status).toBe('failed');
+		expect(document.needsAttention).toBe(true);
+		disk.failWritesWith = null;
+		await document.retry();
+		expect(document.status).toBe('saved');
+	});
+
+	it.each([
+		['typed', 'mine'],
+		['stored', 'theirs'],
+	] as const)('never overwrites another program, and keeps the %s text when told to', async (keep, left) => {
+		const { disk, document } = await writing();
+		disk.put(`${PROJECT}/Monday.md`, 'theirs');
+		document.edit('mine');
+		await document.save();
+		expect(document.status).toBe('conflict');
+		expect(document.stored?.content).toBe('theirs');
+		expect(disk.contents()[`${PROJECT}/Monday.md`]).toBe('theirs');
+		await document.resolve(keep);
+		expect(document.status).toBe('saved');
+		expect(disk.contents()[`${PROJECT}/Monday.md`]).toBe(left);
+	});
+
+	it('writes a file again that another program deleted', async () => {
+		const { disk, document } = await writing();
+		disk.delete(`${PROJECT}/Monday.md`);
+		document.edit('still here');
+		await document.save();
+		expect(document.status).toBe('failed');
+		await document.writeAgain(document.text?.content ?? '');
+		expect(document.status).toBe('saved');
+		expect(disk.contents()[`${PROJECT}/Monday.md`]).toBe('still here');
+	});
+});
+
+describe('losing the folder', () => {
+	it('keeps the text, says so, and saves it after a new permission', async () => {
+		const { disk, session, document } = await writing();
+		document.edit('written on the train');
+		disk.permission = 'prompt';
+		await document.save();
+		expect(session.accessLost).toBe(true);
+		expect(document.holdsUnsavedText).toBe(true);
+		disk.answerToQuestion = 'denied';
+		await session.reconnect();
+		expect(session.problem).toEqual({ kind: 'reconnect', problem: 'denied' });
+		expect(document.text?.content).toBe('written on the train');
+		disk.answerToQuestion = 'granted';
+		await session.reconnect();
+		expect(session.accessLost).toBe(false);
+		expect(document.status).toBe('saved');
+		expect(disk.contents()[`${PROJECT}/Monday.md`]).toBe('written on the train');
+	});
+
+	it('writes nothing into another workspace at the same place', async () => {
+		const { disk, session, document } = await writing();
+		const manifest = 'Plans/Velociraptor/workspace.json';
+		disk.put(manifest, disk.contents()[manifest].replace(/"id": ?"[^"]+"/, '"id":"somebody-else"'));
+		const before = disk.contents();
+		document.edit('mine');
+		await document.save();
+		await session.reconnect();
+		expect(session.problem).toEqual({ kind: 'reconnect', problem: 'different-workspace' });
+		expect(disk.contents()).toEqual(before);
+	});
+
+	it('forgets names and text when another folder is connected', async () => {
+		const { session } = await writing();
+		const other = await started();
+		await session.connect(other.connection);
+		expect(session.documents.size).toBe(0);
+		expect(paths(session)).toEqual([]);
+	});
+});
+
+describe('disconnecting', () => {
+	it('lets nothing that was still waiting reach the folder or the next one', async () => {
+		const { disk, session, document } = await writing();
+		const before = disk.contents();
+		const waiting = [document.open(), document.move('Elsewhere.md'), document.delete()];
+		session.disconnect();
+		const other = await started();
+		const untouched = other.disk.contents();
+		await session.connect(other.connection);
+		await Promise.all(waiting);
+		expect(disk.contents()).toEqual(before);
+		expect(other.disk.contents()).toEqual(untouched);
+		expect(document.phase.name).not.toBe('open');
+	});
+});
+
+describe('what the last save left behind', () => {
+	it.each([
+		['last-save', 'saved here'],
+		['stored', 'changed elsewhere'],
+	] as const)('is shown on opening, and %s settles it', async (use, left) => {
+		const { disk, session, id, document } = await writing();
+		document.edit('saved here');
+		await document.save();
+		await session.closeDocument(id, () => false);
+		disk.put(`${PROJECT}/Monday.md`, 'changed elsewhere');
+		const again = await opened(session, id);
+		expect(again.lastSave).toEqual({ interrupted: false, content: 'saved here' });
+		again.edit('typed over the question');
+		expect(again.text?.content).toBe('changed elsewhere');
+		await again.settleLastSave(use);
+		expect(disk.contents()[`${PROJECT}/Monday.md`]).toBe(left);
+		await session.closeDocument(id, () => false);
+		expect((await opened(session, id)).lastSave).toBeNull();
+	});
+
+	it('brings back the newest text of a missing document', async () => {
+		const { disk, session, id, document } = await writing();
+		document.edit('saved here');
+		await document.save();
+		await session.closeDocument(id, () => false);
+		disk.delete(`${PROJECT}/Monday.md`);
+		const again = await opened(session, id);
+		expect(again.phase).toEqual({ name: 'refused', reason: 'missing', recovered: 'saved here' });
+		await again.writeAgain('saved here');
+		expect(again.status).toBe('saved');
+	});
+});
+
+describe('files and folders', () => {
+	it('moves a folder with an open document, and the next save goes to the new place', async () => {
+		const { disk, session, id, document } = await writing();
+		await session.moveDocument(id, 'Week/Monday.md');
+		await session.createDocument('Week', 'Tuesday');
+		document.edit('unsaved while moving');
+		await session.moveFolder('Week', 'Year/Week 1');
+		expect(session.problem).toBeNull();
+		expect(document.path).toBe('Year/Week 1/Monday.md');
+		expect(document.status).toBe('unsaved');
+		await document.save();
+		expect(document.status).toBe('saved');
+		expect(filesOf(disk)).toEqual(['Year/Week 1/Monday.md', 'Year/Week 1/Tuesday.md', 'project.json']);
+		expect(disk.contents()[`${PROJECT}/Year/Week 1/Monday.md`]).toBe('unsaved while moving');
+	});
+
+	it('says how far it came when a move stops half way', async () => {
+		const { disk, session, id } = await writing();
+		await session.moveDocument(id, 'Week/Monday.md');
+		await session.createDocument('Week', 'Tuesday');
+		disk.failWritesWith = 'QuotaExceededError';
+		disk.failOnly = /Year\/Tuesday/;
+		await session.moveFolder('Week', 'Year');
+		expect(session.problem).toEqual({ kind: 'partly', done: 1, wanted: 2 });
+		expect(paths(session)).toEqual(['Week/Tuesday.md', 'Year/Monday.md']);
+	});
+
+	it('keeps a folder in view after its last document has left, and writes no empty folder', async () => {
+		const { disk, session, id } = await writing();
+		expect(session.createFolder('', 'Ideas')).toBe('Ideas');
+		expect(filesOf(disk)).toEqual(['Monday.md', 'project.json']);
+		await session.moveDocument(id, 'Ideas/Monday.md');
+		expect(session.emptyFolders).toEqual([]);
+		await session.deleteDocument(id);
+		expect(session.emptyFolders).toEqual(['Ideas']);
+		expect(session.documents.size).toBe(0);
+	});
+
+	it('deletes the documents of a folder and nothing the project does not list', async () => {
+		const { disk, session, id } = await writing();
+		await session.moveDocument(id, 'Week/Monday.md');
+		disk.put(`${PROJECT}/Week/receipt.pdf`, 'private');
+		await session.refresh();
+		await session.deleteFolder('Week');
+		expect(session.problem).toEqual({ kind: 'name', problem: 'holds-other-files' });
+		disk.delete(`${PROJECT}/Week/receipt.pdf`);
+		await session.refresh();
+		await session.deleteFolder('Week');
+		expect(paths(session)).toEqual([]);
+		expect(session.emptyFolders).toEqual([]);
+	});
+
+	it('does not delete an open document that another program has changed', async () => {
+		const { disk, session, id } = await writing();
+		disk.put(`${PROJECT}/Monday.md`, 'theirs');
+		await session.deleteDocument(id);
+		expect(session.problem).toEqual({ kind: 'refused', reason: 'conflict', doubtful: false });
+		expect(disk.contents()[`${PROJECT}/Monday.md`]).toBe('theirs');
+	});
+
+	it('duplicates, adopts and forgets', async () => {
+		const { disk, session, id, document } = await writing();
+		document.edit('text');
+		await document.save();
+		await session.duplicateDocument(id, (name) => `${name} copy`);
+		disk.put(`${PROJECT}/found.txt`, 'from elsewhere');
+		await session.refresh();
+		await session.adoptFile('found.txt');
+		expect(paths(session)).toEqual(['Monday copy.md', 'Monday.md', 'found.txt']);
+		expect(disk.contents()[`${PROJECT}/Monday copy.md`]).toBe('text');
+		disk.delete(`${PROJECT}/Monday.md`);
+		await session.refresh();
+		await session.forgetMissing(id);
+		expect(paths(session)).toEqual(['Monday copy.md', 'found.txt']);
+	});
+
+	it('puts a damaged project list back when asked', async () => {
+		const { disk, session } = await writing();
+		await session.createDocument('', 'Tuesday');
+		disk.put(`${PROJECT}/project.json`, '{');
+		await session.refresh();
+		const [damaged] = session.projects;
+		if (damaged.state !== 'damaged' || !damaged.restorable) throw new Error('Not reported as damaged.');
+		await session.restoreProject(damaged.restorable.id);
+		expect(paths(session)).toEqual(['Monday.md', 'Tuesday.md']);
+	});
+});
+
+describe('a workspace only in this tab', () => {
+	it('never says saved, and is lost on leaving until a backup file holds it', async () => {
+		const { session } = await writing();
+		const tab = createTabWorkspace();
+		await session.openTab(tab);
+		expect(session.connection).toBeNull();
+		expect(session.losesOnLeaving).toBe(false);
+		await session.createProject('Trip');
+		const document = await opened(session, await session.createDocument('', 'Packing'));
+		document.edit('socks');
+		await document.save();
+		expect(document.status).toBe('only-in-this-tab');
+		expect(session.unsaved).toEqual([]);
+		expect(session.losesOnLeaving).toBe(true);
+		tab.beginCopy()();
+		expect(session.losesOnLeaving).toBe(false);
+		session.disconnect();
+		await tab.storage.createProject({ id: newProjectId(), name: 'Later' });
+		expect(session.losesOnLeaving).toBe(false);
+	});
+});
+
+describe('closing a panel', () => {
+	it('saves first, and keeps the text here when that fails', async () => {
+		const { disk, session, id, document } = await writing();
+		document.edit('last words');
+		disk.failWritesWith = 'QuotaExceededError';
+		await session.closeDocument(id, () => false);
+		expect(session.unsaved).toEqual([document]);
+		disk.failWritesWith = null;
+		await session.closeDocument(id, () => false);
+		expect(session.documents.size).toBe(0);
+		expect(disk.contents()[`${PROJECT}/Monday.md`]).toBe('last words');
+	});
+
+	it('leaves the document open when its panel came back meanwhile', async () => {
+		const { session, id, document } = await writing();
+		document.edit('back again');
+		await session.closeDocument(id, () => true);
+		expect(session.documents.get(id)).toBe(document);
+	});
+});

@@ -154,3 +154,20 @@ export function nextPanelOfType(
 	const currentIndex = currentId ? ids.indexOf(currentId) : -1;
 	return ids[(currentIndex + 1) % ids.length];
 }
+
+/** The same layout without the panels of these types, open or closed. */
+export function withoutPanelTypes(
+	root: LayoutNode,
+	panels: Record<string, PanelDefinition>,
+	types: readonly string[],
+): { root: LayoutNode; panels: Record<string, PanelDefinition> } {
+	const kept = Object.fromEntries(Object.entries(panels).filter(([, panel]) => !types.includes(panel.type)));
+	const strip = (node: LayoutNode): LayoutNode => {
+		if (node.type === 'split') return { ...node, children: [strip(node.children[0]), strip(node.children[1])] };
+		const tabs = node.tabs.filter((id) => Object.hasOwn(kept, id));
+		return { ...node, tabs, activeTab: tabs.includes(node.activeTab) ? node.activeTab : (tabs[0] ?? '') };
+	};
+	const stripped = strip(root);
+	const empty: LeafNode = { type: 'leaf', id: 'empty', tabs: [], activeTab: '' };
+	return { root: collapseEmptyLeaves(stripped) ?? empty, panels: kept };
+}

@@ -76,7 +76,7 @@ function tooltip(item: ActivityBarItem): string {
 					</button>
 				{/each}
 					<div class="dock-activity-spacer"></div>
-					<WorkspaceZone />
+					{#if dock.namedLayouts}<WorkspaceZone />{/if}
 					<button
 						class="dock-activity-btn"
 						title="{m.composites_desk_prefs_title()} — {PREFERENCES_SHORTCUT}"

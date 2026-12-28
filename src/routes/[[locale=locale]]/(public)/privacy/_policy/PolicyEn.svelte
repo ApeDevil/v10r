@@ -51,6 +51,20 @@ const cookies = $derived([
 		duration: 'up to 1 year',
 		basis: 'explicitly requested by you, § 25(2) TDDDG',
 	},
+	{
+		name: 'desk-mode, desk-local',
+		purpose:
+			'Desk on this device: opens it again in the same mode and with the same panel arrangement. No project name, file name or text is stored here.',
+		duration: "the mode until you switch back, the arrangement until you clear the site's data",
+		basis: 'explicitly requested by you, § 25(2) TDDDG',
+	},
+	{
+		name: 'portable-workspace',
+		purpose:
+			"Reference to a folder on your device that you asked this browser to remember: the folder with its name, the workspace's identifier and the date. Your documents stay in that folder and are not sent to us.",
+		duration: "until you choose “Forget”, log out or clear the site's data",
+		basis: 'explicitly requested by you, § 25(2) TDDDG',
+	},
 ]);
 
 const recipients = [

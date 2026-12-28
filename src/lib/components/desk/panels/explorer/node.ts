@@ -19,7 +19,10 @@ export type NodeCapability =
 	| 'new-folder'
 	| 'new-spreadsheet'
 	| 'new-record'
-	| 'new-post';
+	| 'new-post'
+	| 'new-document'
+	| 'adopt'
+	| 'forget';
 
 export type NodeSource =
 	| 'desk-file'
@@ -28,6 +31,10 @@ export type NodeSource =
 	| 'blog-folder'
 	| 'blog-asset'
 	| 'asset-folder'
+	| 'local-document'
+	| 'local-folder'
+	| 'local-asset'
+	| 'local-unlisted'
 	| 'virtual';
 
 export interface ExplorerNode {

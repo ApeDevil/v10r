@@ -52,6 +52,20 @@ const cookies = $derived([
 		duration: 'bis zu 1 Jahr',
 		basis: 'vom Nutzer ausdrücklich gewünscht, § 25 Abs. 2 TDDDG',
 	},
+	{
+		name: 'desk-mode, desk-local',
+		purpose:
+			'Desk auf diesem Gerät: öffnet ihn wieder im selben Modus und mit derselben Anordnung der Panels. Projektnamen, Dateinamen und Texte werden hier nicht gespeichert.',
+		duration: 'der Modus, bis Sie zurückwechseln; die Anordnung, bis Sie die Websitedaten löschen',
+		basis: 'vom Nutzer ausdrücklich gewünscht, § 25 Abs. 2 TDDDG',
+	},
+	{
+		name: 'portable-workspace',
+		purpose:
+			'Verweis auf einen Ordner Ihres Geräts, den sich dieser Browser auf Ihren Wunsch merkt: der Ordner mit seinem Namen, die Kennung des Arbeitsbereichs und das Datum. Ihre Dokumente bleiben in diesem Ordner und werden nicht an uns gesendet.',
+		duration: 'bis Sie „Vergessen“ wählen, sich abmelden oder die Websitedaten löschen',
+		basis: 'vom Nutzer ausdrücklich gewünscht, § 25 Abs. 2 TDDDG',
+	},
 ]);
 
 const recipients = [

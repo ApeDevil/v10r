@@ -4,7 +4,7 @@ import { createFolderStorage } from '#lib/workspace/folder-storage.ts';
 import { newDocumentId, newProjectId } from '#lib/workspace/identity.ts';
 import BackupDialogFixture from './BackupDialogFixture.svelte';
 
-/** Puts the dialog on any page of the dev server, until the Desk offers it. With a folder it makes a workspace there. */
+/** Puts the dialog alone on a page of the dev server. With a folder it makes a workspace there. */
 export async function openBackupDialog(locale: string, folder: FileSystemDirectoryHandle | null) {
 	const target = document.body.insertBefore(document.createElement('div'), document.body.firstChild);
 	const connection = folder && (await createWorkspaceIn(folder));

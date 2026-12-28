@@ -68,15 +68,17 @@ function toRegistryKeys(shortcut: string): string {
 // dialog (shift+/) while the desk is mounted. Display-only — this component is
 // the dispatcher, so the shell handler must never fire them a second time.
 $effect(() => {
-	const unregister = [
-		registerShortcut({
-			id: 'desk:workspace-switch',
-			keys: 'mod+alt+1–9',
-			description: 'Switch to workspace 1–9',
-			category: 'desk',
-			dispatch: false,
-		}),
-	];
+	const unregister: (() => void)[] = [];
+	if (dock.namedLayouts)
+		unregister.push(
+			registerShortcut({
+				id: 'desk:workspace-switch',
+				keys: 'mod+alt+1–9',
+				description: 'Switch to workspace 1–9',
+				category: 'desk',
+				dispatch: false,
+			}),
+		);
 	for (const menu of menus) {
 		for (const item of menu.items) {
 			if (item.type === 'separator' || !item.shortcut || !item.label) continue;

@@ -1,14 +1,13 @@
 <!--
 @component
-Says for as long as a tab workspace is open that its documents exist only here, whether something is in no backup file
-yet, and asks before the page is left while that is so.
+Says for as long as a tab workspace is open that its documents exist only here, and whether something is in no backup file
+yet. Whoever holds the workspace asks before the page is left, because it knows whether leaving loses it.
 -->
 <script lang="ts">
 import { createSubscriber } from 'svelte/reactivity';
 import { Alert } from '#lib/components/composites/alert/index.ts';
 import { Button } from '#lib/components/primitives/button/index.ts';
 import * as m from '#lib/paraglide/messages.js';
-import { guardUnsavedChanges } from '#lib/state/leave-guard.svelte.ts';
 import type { TabWorkspace } from '#lib/workspace/tab-workspace.ts';
 
 interface Props {
@@ -23,8 +22,6 @@ const hasUncopiedChanges = $derived.by(() => {
 	subscribe();
 	return tab.hasUncopiedChanges;
 });
-
-guardUnsavedChanges(() => tab.hasUncopiedChanges, m.workspace_backup_tab_leave);
 </script>
 
 <Alert variant="warning" title={m.workspace_backup_tab_title()}>

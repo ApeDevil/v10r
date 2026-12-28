@@ -27,9 +27,9 @@ import {
 } from './desk-settings.persistence';
 import { setDeskSettingsContext } from './desk-settings.state.svelte';
 import type { DeskTheme } from './desk-settings.types';
-import { collapseEmptyLeaves, collectPanelIds, findNode } from './dock.operations';
+import { collapseEmptyLeaves, collectPanelIds, findNode, withoutPanelTypes } from './dock.operations';
 import { DOCK_LAYOUT_KEY, loadDockState, saveDockState } from './dock.persistence';
-import { setDockContext } from './dock.state.svelte';
+import { type DockState, setDockContext } from './dock.state.svelte';
 import { setDockMobileContext } from './dock-mobile.state.svelte';
 import { fileIdOfPanel, filePanelId, findFilePanel } from './file-panel';
 import { focusPanel } from './panel-actions';
@@ -102,6 +102,10 @@ interface Props {
 	serverActiveWorkspaceId?: string | null;
 	/** Fires after any panel close — the host wires undo UX (e.g. toast calling `restore`). */
 	onPanelClosed?: (panel: PanelDefinition, restore: () => void) => void;
+	/** Panel types whose name, file and position are never written to browser storage. Turns named layouts off as well. */
+	privatePanelTypes?: readonly string[];
+	/** Hands the host the dock, to open panels from outside it. */
+	onready?: (dock: DockState) => void;
 	panelContent: Snippet<[string]>;
 	class?: string;
 }
@@ -122,6 +126,8 @@ let {
 	serverWorkspaces = [],
 	serverActiveWorkspaceId = null,
 	onPanelClosed,
+	privatePanelTypes = [],
+	onready,
 	panelContent,
 	class: className,
 }: Props = $props();
@@ -180,7 +186,9 @@ const dock = setDockContext(restoredRoot, mergedPanels, saved?.activityBarPositi
 	// a plain re-add (closePanel keeps the definition in the registry).
 	onPanelClosed: (panel) => onPanelClosed?.(panel, () => dock.addPanel(panel)),
 	activityBarItems,
+	namedLayouts: privatePanelTypes.length === 0,
 });
+untrack(() => onready?.(dock));
 
 // Panel menu registry — context-scoped so two DockLayouts never share one.
 const panelMenus = setPanelMenusContext();
@@ -249,6 +257,7 @@ const deskSettings = setDeskSettingsContext(initialTheme, {
 		if (authenticated) saveThemeToApi(theme);
 	},
 	onCreatePreset: async (name, workspace, typeStyles) => {
+		if (!authenticated) return null;
 		try {
 			const res = await apiFetch('/api/desk/theme', {
 				method: 'POST',
@@ -263,6 +272,7 @@ const deskSettings = setDeskSettingsContext(initialTheme, {
 		}
 	},
 	onDeletePreset: async (presetId) => {
+		if (!authenticated) return false;
 		try {
 			// Item route, no body: the repo has no body-carrying DELETE anywhere.
 			const res = await apiFetch(`/api/desk/theme/presets/${encodeURIComponent(presetId)}`, {
@@ -369,8 +379,11 @@ const pendingWrites: DeferredWrite[] = [];
 // svelte-ignore state_referenced_locally
 if (persist && browser) {
 	const dockWrite = createDeferredWrite(persistKey, () => {
-		const root = $state.snapshot(dock.root) as LayoutNode;
-		const panels = $state.snapshot(dock.panels) as Record<string, PanelDefinition>;
+		const { root, panels } = withoutPanelTypes(
+			$state.snapshot(dock.root) as LayoutNode,
+			$state.snapshot(dock.panels) as Record<string, PanelDefinition>,
+			privatePanelTypes,
+		);
 		saveDockState(root, panels, persistKey, dock.activityBarPosition, dock.focusedLeafId ?? undefined);
 		if (workspace.activeId) workspace.onDockChange();
 	});
@@ -386,7 +399,7 @@ if (persist && browser) {
 }
 
 // svelte-ignore state_referenced_locally
-if (browser && !authenticated) {
+if (browser && !authenticated && dock.namedLayouts) {
 	const workspacesWrite = createDeferredWrite(workspacesKey, () =>
 		saveWorkspaceStore($state.snapshot(workspace.workspaces) as Workspace[], workspace.activeId, workspacesKey),
 	);

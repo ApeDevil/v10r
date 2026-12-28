@@ -71,6 +71,8 @@ interface QueuedEvent {
 let initialized = false;
 let queue: QueuedEvent[] = [];
 let hasConsent = false;
+/** Views on a person's own files that are open right now. While there is one, nothing is recorded. */
+let privateViews = 0;
 /** Supplied by the app; lets the module read the current templated route. */
 let routeOf: () => string = () => '(unknown)';
 
@@ -78,7 +80,7 @@ function push(kind: QueuedEvent['kind'], name: string, extra: Partial<QueuedEven
 	// `initialized` is the dev gate (see initTelemetry): callers outside this
 	// module — trackCommand — must not queue on a dev server either.
 	if (!initialized) return;
-	if (!hasConsent) return;
+	if (!hasConsent || privateViews > 0) return;
 	queue.push({
 		eventId: crypto.randomUUID(),
 		kind,
@@ -110,6 +112,24 @@ function flush(): void {
  */
 export function trackCommand(via: CommandVia, command: string): void {
 	push('action', 'command_invoked', { props: { via, command: command.slice(0, 60) } });
+}
+
+/**
+ * Records nothing until the returned function is called, for views that show a person's own files: a command label or an
+ * error message can carry a file name. What was recorded before is sent now, so that no request falls into the view.
+ */
+export function suspendTelemetry(): () => void {
+	flush();
+	privateViews += 1;
+	let suspended = true;
+	return () => {
+		if (!suspended) return;
+		suspended = false;
+		privateViews -= 1;
+		touchedForm = null;
+		engagedMs = 0;
+		if (initialized) resumeEngagement();
+	};
 }
 
 /** Called by the app whenever the consent tier changes. */

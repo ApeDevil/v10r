@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixed-conditions.ts';
 
-/** Needs the dev server: no page has the dialog yet. The folder is a real handle in the browser's private storage. */
+/** Needs the dev server, which serves the fixture; `desk-local.spec.ts` uses the dialog where it lives. The folder is a real handle in the browser's private storage. */
 type Fixture = Awaited<
 	ReturnType<typeof import('../../src/lib/components/workspace/backup-dialog.fixture.ts').openBackupDialog>
 >;
@@ -107,7 +107,7 @@ test('refuses damaged and foreign files and can be tried again', async ({ page }
 	expect(Object.keys(await texts(page))).toHaveLength(2);
 });
 
-test('without a folder it warns first, works in the tab, and asks before unsaved work is left', async ({ page }) => {
+test('without a folder it warns first, works in the tab, and says what no file holds yet', async ({ page }) => {
 	await page.addInitScript(() => Reflect.deleteProperty(window, 'showDirectoryPicker'));
 	const dialog = await openDialog(page, null);
 	const before = await storedInBrowser(page);
@@ -127,18 +127,13 @@ test('without a folder it warns first, works in the tab, and asks before unsaved
 	const notice = page.getByRole('alert').filter({ hasText: 'Only in this tab' });
 	await expect(notice).toContainText('No changes since your last backup file');
 
-	const asksBeforeLeaving = () =>
-		page.evaluate(() => !window.dispatchEvent(new Event('beforeunload', { cancelable: true })));
 	await addProject(page, 'New', { 'a.md': 'typed here' });
 	await expect(notice).toContainText('changes that are in no backup file yet');
-	// The router answers only once the page behind the dialog has started.
-	await expect.poll(asksBeforeLeaving).toBe(true);
 
 	await notice.getByRole('button', { name: 'Save a backup file' }).press('Enter');
 	const backup = await saveBackup(page);
 	await page.keyboard.press('Escape');
 	await expect(notice).toContainText('No changes since your last backup file');
-	expect(await asksBeforeLeaving()).toBe(false);
 	expect(requests).toEqual([]);
 	expect(await storedInBrowser(page)).toBe(before);
 

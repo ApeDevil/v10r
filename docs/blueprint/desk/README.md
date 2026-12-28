@@ -12,6 +12,18 @@ The desk (`/showcases/desk`) is a full-page immersive workspace built on DockLay
 
 A signed-out visitor is not sent to sign-in. The layout load returns `deskGuest: true` without touching the database, and the page loads `GuestDesk` (`#lib/components/desk/guest/`) on demand: the same DockLayout with three browser-only panels (notes, budget sheet, a sample assistant conversation), three workflow layouts, an Add panel menu and Reset demo. Everything it keeps sits under the `desk-guest` localStorage keys; it calls no `/api/desk` endpoint. The assistants answer only signed-in readers, so the guest assistant panel links to sign-in with `returnTo` set to the Desk with the bot open. Signed-in readers get the full Desk unchanged. Checked by `tests/browser/desk-guest.spec.ts`.
 
+## Local: a folder on this device
+
+"This device" in the bar above the Desk opens `LocalDesk` (the route's `_local/`), with or without an account. Projects, documents and recovery live in a folder the person chooses, through the [workspace contracts](../../../src/lib/workspace/README.md). Why it is built apart from the account's Desk: every one of that Desk's lanes (API, drafts, context, layouts) leaves the device or keeps a copy in the browser.
+
+- `LocalWorkspaceSession` (`#lib/components/desk/local/`) holds the connection, the project and the open documents. It outlives the page and an account change, so unsaved text survives both; while there is any, it holds `beforeunload`.
+- **Saved** means the storage confirmed the write. Saves follow 5 s after the last keystroke and at least 30 s apart, because a document keeps only ten earlier revisions.
+- **Nothing private is remembered.** `privatePanelTypes` keeps document panels out of the stored layout, `suspendTelemetry()` stops all telemetry while Local is open, and no Local panel offers context to the assistant. The browser keeps the mode, the arrangement and, if asked, a reference to the folder; `/privacy` names all three.
+- **Where the browser has no folder access** the same view works on a workspace in the tab's memory, says so all the time, and never says "saved". Backup files are offered in both.
+- Links with `?open`, `?panel` or `?post` mean the account's Desk and open that one.
+
+Checked by `tests/browser/desk-local.spec.ts`.
+
 ## Desk Infrastructure
 
 The origin design for the shared infrastructure (DockLayout, panel registry, activity bar, layout presets) lives in [blog.md](../blog.md) under "Editor: Desk Integration" — the desk was built alongside the blog as the first content type. That section is a design record; the current authoritative structure is this file. Key concepts:
