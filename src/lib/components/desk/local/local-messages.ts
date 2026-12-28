@@ -9,7 +9,7 @@ const REFUSAL_TEXT: Partial<Record<StorageRefusalReason, () => string>> = {
 	conflict: m.workspace_local_refused_conflict,
 	'path-taken': m.workspace_local_refused_path_taken,
 	'invalid-path': m.workspace_local_name_unusable,
-	'invalid-content': m.workspace_local_name_unusable,
+	'invalid-content': m.workspace_local_refused_invalid_content,
 	'too-large': m.workspace_local_refused_too_large,
 	'no-space': m.workspace_setup_problem_no_space,
 	'access-lost': m.workspace_local_access_lost,

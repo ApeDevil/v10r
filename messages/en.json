@@ -6565,6 +6565,8 @@
 	"workspace_local_refused_path_taken": "Something with that name is already there.",
 	"workspace_local_refused_too_large": "It is too large.",
 	"workspace_local_refused_damaged": "The file cannot be read as text.",
+	"workspace_local_refused_invalid_content": "It contains a character that cannot be stored.",
+	"workspace_local_no_preview": "The preview cannot be shown. Your text is not affected.",
 	"workspace_local_refused_failed": "The folder did not accept it.",
 	"workspace_local_doubtful": "Part of it may have happened. The list below shows what is there now.",
 	"workspace_local_name_unusable": "That name does not work on every system. Avoid / \\ : * ? \" < > |, a dot at the start and a dot or space at the end.",

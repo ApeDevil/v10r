@@ -4,7 +4,7 @@
  * go through Svelte's escaping.
  */
 import { describe, expect, it } from 'vitest';
-import { renderMarkdown } from './markdown';
+import { renderDocument, renderMarkdown } from './markdown';
 
 const authored = { untrusted: false } as const;
 
@@ -160,5 +160,72 @@ describe('renderMarkdown — authored content opts out', () => {
 		const html = renderMarkdown('<script>x()</script>![i](https://example.org/i.png)', authored);
 		expect(html).not.toContain('<script');
 		expect(html).not.toContain('<img');
+	});
+});
+
+describe('renderDocument — a file that may come from anybody', () => {
+	const documents = new Map([['Übersicht & Plan.md', 'the-plan']]);
+	const render = (source: string) =>
+		renderDocument(source, (target) => documents.get(decodeURIComponent(target)) ?? null);
+
+	it('shows a picture as its description, or as its address when it has none', () => {
+		expect(render('![A cat](https://pictures.example/cat.png)')).toContain('<span data-picture>A cat</span>');
+		expect(render('![](cat.png)')).toContain('<span data-picture>cat.png</span>');
+	});
+
+	it.each([
+		'<iframe src="https://remote.example"></iframe>',
+		'<video src="https://remote.example/v" poster="https://remote.example/p"></video>',
+		'<svg><image href="https://remote.example/i"/></svg>',
+		'<style>@import "https://remote.example/c";</style>',
+		'<link rel="stylesheet" href="https://remote.example/c">',
+		'<meta http-equiv="refresh" content="0;url=https://remote.example">',
+		'<p style="background:url(https://remote.example/b)">x</p>',
+		'<table background="https://remote.example/b"><tr><td>x</td></tr></table>',
+		'<object data="https://remote.example/o"></object><embed src="https://remote.example/e">',
+		'<input type="image" src="https://remote.example/i">',
+		'<a href="https://other.example" ping="https://remote.example">x</a>',
+	])('keeps nothing that would load: %s', (source) => {
+		expect(render(source)).not.toContain('remote.example');
+	});
+
+	it('keeps links to other sites, without telling them where the reader came from', () => {
+		expect(render('[site](https://anywhere.example/a?b=1)')).toContain(
+			'<a href="https://anywhere.example/a?b=1" target="_blank" rel="noopener noreferrer">site</a>',
+		);
+		expect(render('[mail](mailto:a@b.example)')).toContain('href="mailto:a@b.example"');
+	});
+
+	it('turns a link to another document into a button that names it', () => {
+		expect(render('[the plan](<Übersicht & Plan.md>)')).toContain(
+			'<button type="button" data-document="the-plan">the plan</button>',
+		);
+	});
+
+	it.each([
+		'gone.md',
+		'/docs',
+		'//evil.example/p',
+		'#part',
+		'javascript:alert(1)',
+		'data:text/html,x',
+	])('leaves only the words of a link to %s, so that no address of this site is requested', (target) => {
+		const html = render(`[words](${target})`);
+		expect(html).toContain('words');
+		expect(html).not.toMatch(/href|data-document/);
+	});
+
+	it('lets a file bring neither buttons nor classes of its own', () => {
+		const html = render('<button data-document="the-plan" onclick="x()" class="fixed">press</button>');
+		expect(html).toContain('press');
+		expect(html).not.toMatch(/<button|data-document|onclick|class/);
+	});
+
+	it('keeps the state of a checklist, where a list starts and how a column is aligned', () => {
+		const html = render('- [x] done\n- [ ] open\n\n3. three\n\n| a |\n|--:|\n| 1 |');
+		expect(html).toContain('☑');
+		expect(html).toContain('☐');
+		expect(html).toContain('<ol start="3">');
+		expect(html).toContain('<td align="right">');
 	});
 });

@@ -138,10 +138,64 @@ const AUTHORED_OPTIONS = buildOptions(false);
 // biome-ignore lint/suspicious/noControlCharactersInRegex: intentional - this regex strips control characters before HTML sanitisation
 const CONTROL_CHARS_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
 
+const parseMarkdown = (source: string) =>
+	marked.parse(source.replace(CONTROL_CHARS_RE, ''), { async: false }) as string;
+
+/** The document a relative link leads to, as the value of `data-document`; null leaves only the link's text. */
+export type LinkedDocument = (target: string) => string | null;
+
+/** A picture would be fetched as soon as it is drawn, so its description stands in for it. */
+const PICTURE_IN_WORDS: sanitizeHtml.Transformer = (_tagName, { alt, src }) => ({
+	tagName: 'span',
+	attribs: { 'data-picture': '' },
+	text: alt || src || '',
+});
+
+const WORDS_ONLY: sanitizeHtml.Transformer = () => ({ tagName: 'span', attribs: {} });
+
+function documentOptions(linkedDocument: LinkedDocument): sanitizeHtml.IOptions {
+	return {
+		...UNTRUSTED_OPTIONS,
+		allowedTags: [...ALLOWED_TAGS, 'button'],
+		allowedAttributes: {
+			a: ['href', 'target', 'rel'],
+			button: ['type', 'data-document'],
+			span: ['data-picture'],
+			ol: ['start'],
+			th: ['align'],
+			td: ['align'],
+		},
+		allowedSchemes: ['http', 'https', 'mailto'],
+		transformTags: {
+			a: (_tagName, { href = '' }): sanitizeHtml.Tag => {
+				const url = absoluteUrl(href);
+				if (url && /^(?:https?|mailto):$/.test(url.protocol))
+					return { tagName: 'a', attribs: { href, target: '_blank', rel: 'noopener noreferrer' } };
+				const linked = url ? null : linkedDocument(href);
+				return linked === null
+					? { tagName: 'span', attribs: {} }
+					: { tagName: 'button', attribs: { type: 'button', 'data-document': linked } };
+			},
+			button: WORDS_ONLY,
+			img: PICTURE_IN_WORDS,
+			input: (_tagName, attribs) => ({
+				tagName: 'span',
+				attribs: {},
+				text: attribs.type !== 'checkbox' ? '' : 'checked' in attribs ? '☑' : '☐',
+			}),
+		},
+	};
+}
+
+/**
+ * A person's own document, which may come from anybody. Showing it asks no server for anything, also not when the
+ * pointer rests on a link: only links to other sites stay links, and they wait for a click.
+ */
+export const renderDocument = (source: string, linkedDocument: LinkedDocument): string =>
+	sanitizeHtml(parseMarkdown(source), documentOptions(linkedDocument));
+
 /** Parse markdown to sanitized HTML. Sync, safe for chat rendering. SSR-compatible. */
 export function renderMarkdown(source: string, options: RenderMarkdownOptions = {}): string {
 	const untrusted = options.untrusted ?? true;
-	const cleaned = source.replace(CONTROL_CHARS_RE, '');
-	const html = marked.parse(cleaned, { async: false }) as string;
-	return sanitizeHtml(html, untrusted ? UNTRUSTED_OPTIONS : AUTHORED_OPTIONS);
+	return sanitizeHtml(parseMarkdown(source), untrusted ? UNTRUSTED_OPTIONS : AUTHORED_OPTIONS);
 }

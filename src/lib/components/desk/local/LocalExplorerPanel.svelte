@@ -43,9 +43,9 @@ async function createProject(event: SubmitEvent) {
 	newName = '';
 }
 
-async function createDocument(node: ExplorerNode | null | undefined) {
+async function createDocument(node: ExplorerNode | null | undefined, ending?: '.txt') {
 	const folder = folderForNew(node);
-	const created = await session.createDocument(folder, m.workspace_local_untitled());
+	const created = await session.createDocument(folder, m.workspace_local_untitled(), '', ending);
 	if (!created) return;
 	explorer.expanded.add(folder ? `folder:${folder}` : LOCAL_ROOT);
 	explorer.selectedId = created;
@@ -101,7 +101,8 @@ const callbacks: ContextMenuCallbacks = {
 	onRename: rename,
 	onDelete: remove,
 	onDuplicate: (node) => void session.duplicateDocument(documentIdOf(node), (name) => m.workspace_local_copy({ name })),
-	onNewDocument: createDocument,
+	onNewDocument: (node) => createDocument(node),
+	onNewTextFile: (node) => createDocument(node, '.txt'),
 	onNewFolder: createFolder,
 	onAdopt: (node) => void session.adoptFile(pathOfNode(node)),
 	onForget: (node) => void session.forgetMissing(documentIdOf(node)),
@@ -122,6 +123,12 @@ const menus = $derived<MenuBarMenu[]>([
 				icon: 'i-lucide-plus',
 				disabled: !session.tree,
 				onSelect: () => createDocument(chosen()),
+			},
+			{
+				label: 'New Text File',
+				icon: 'i-lucide-file-text',
+				disabled: !session.tree,
+				onSelect: () => createDocument(chosen(), '.txt'),
 			},
 			{
 				label: 'New Folder',

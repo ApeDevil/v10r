@@ -290,6 +290,54 @@ describe('files and folders', () => {
 	});
 });
 
+describe('text and Markdown files', () => {
+	it('keeps every character through saving and opening again, and empties a file when all text is deleted', async () => {
+		const { disk, session } = await started();
+		const id = (await session.createDocument('', 'Übersicht 🦖', '', '.txt')) as DocumentId;
+		const document = await opened(session, id);
+		expect(document.text?.content).toBe('');
+		const words = 'Grüße, Привет, 你好, e\u0301, 👩‍👩‍👧\r\n';
+		document.edit(words);
+		await session.closeDocument(id, () => false);
+		expect(disk.contents()[`${PROJECT}/Übersicht 🦖.txt`]).toBe(words);
+		const again = await opened(session, id);
+		expect(again.text?.content).toBe(words);
+		again.edit('');
+		await again.save();
+		expect(again.status).toBe('saved');
+		expect(disk.contents()[`${PROJECT}/Übersicht 🦖.txt`]).toBe('');
+	});
+
+	it('refuses half a character without losing the text, and saves once it is whole', async () => {
+		const { disk, document } = await writing();
+		document.edit('half \uD83E');
+		await document.save();
+		expect(document.text?.obstacle).toMatchObject({ kind: 'failed', refusal: { reason: 'invalid-content' } });
+		expect(disk.contents()[`${PROJECT}/Monday.md`]).toBe('');
+		document.edit('whole 🦖');
+		await document.save();
+		expect(disk.contents()[`${PROJECT}/Monday.md`]).toBe('whole 🦖');
+	});
+
+	it('finds the document a link leads to, also after the linking one has moved', async () => {
+		const { session, id, document } = await writing();
+		const plan = await session.createDocument('Work', 'Der Plän');
+		expect(session.linkedDocument(document, 'Work/Der%20Pl%C3%A4n.md#part')).toBe(plan);
+		expect(session.linkedDocument(document, 'Work/der%20pla%CC%88n.md')).toBe(plan);
+		expect(session.linkedDocument(document, 'Work/gone.md')).toBeNull();
+		expect(session.linkedDocument(document, '../Work/Der%20Pl%C3%A4n.md')).toBeNull();
+		await session.moveDocument(id, 'Diary/Monday.md');
+		expect(session.linkedDocument(document, '../Work/Der%20Pl%C3%A4n.md')).toBe(plan);
+	});
+
+	it('leads nowhere from a document whose project is no longer the open one', async () => {
+		const { session, document } = await writing();
+		await session.createProject('Trip');
+		await session.createDocument('', 'Monday');
+		expect(session.linkedDocument(document, 'Monday.md')).toBeNull();
+	});
+});
+
 describe('a workspace only in this tab', () => {
 	it('never says saved, and is lost on leaving until a backup file holds it', async () => {
 		const { session } = await writing();

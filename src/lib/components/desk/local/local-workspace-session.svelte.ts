@@ -1,6 +1,8 @@
 import { SvelteMap } from 'svelte/reactivity';
+import { relativeLink } from '#lib/workspace/document-links.ts';
 import { type FolderConnection, type FolderProblem, reconnectWorkspace } from '#lib/workspace/folder-connection.ts';
 import { type DocumentId, newDocumentId, newProjectId, type ProjectId } from '#lib/workspace/identity.ts';
+import { pathCollisionKey } from '#lib/workspace/portable-path.ts';
 import type {
 	ProjectContents,
 	ProjectSummary,
@@ -232,6 +234,14 @@ export class LocalWorkspaceSession {
 		this.documents.set(id, document);
 		void document.open();
 		return document;
+	}
+
+	/** Null when the link leads out of the project, to nothing in it, or the project is no longer the open one. */
+	linkedDocument({ ref, path }: LocalDocument, target: string): DocumentId | null {
+		const linked = relativeLink(path, target)?.path;
+		if (!linked || this.contents?.id !== ref.project) return null;
+		const key = pathCollisionKey(linked);
+		return this.contents.documents.find((listed) => pathCollisionKey(listed.path) === key)?.id ?? null;
 	}
 
 	/** Its panel is closed: the text is saved first and stays here when that is refused. */
